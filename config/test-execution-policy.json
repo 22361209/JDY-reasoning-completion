@@ -4228,7 +4228,7 @@
       "owner": "project-test-maintainers",
       "applicability": "ADMIN credential, exact module admission or private runtime capability source changes",
       "classificationReason": "Read-only TypeScript AST contract over the actual manifest and helper closure; browser and process examples are parsed strings, with no browser or external runtime launched",
-      "sourceSha256": "87f40514bb57eb7586bceb27c39717d1a0ef830625a48670873d34f60ef7147a",
+      "sourceSha256": "32093f0d8deeeddde53815f036bb93716a03548a028a7dcfb68980040b5534ac",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4734,7 +4734,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "8734a2f989533fb1feacf62247510106f1b491397f94fc99a23ce26d4b7fd06f",
+      "sourceSha256": "8b9153b66ad0e350910cf60ebee6aca1c0834a5bff5fa09d712c5b54a0c611cd",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11447,7 +11447,7 @@
       "owner": "project-test-maintainers",
       "applicability": "Owned authentication context, target isolation, parent child authority, control pipe lifetime or live process proof changes",
       "classificationReason": "Pure VM contracts using actual auth, context and bootstrap with memory OS and HTTP doubles; covers legacy defaults, fixed bindings, standard Readable control lifetime and sticky revocation without real OS lifecycle evidence",
-      "sourceSha256": "9a75092c267a5c94ec1fa490d95d798fdef527502c120688253e44c2e07be94f",
+      "sourceSha256": "96a2fc9a0585bd108b8995d2478993b8b6aba4f547f59b8cd8b76dad1d048fd5",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11480,7 +11480,7 @@
       "owner": "project-test-maintainers",
       "applicability": "Owned A86 parent cancellation, complete closure, private output or retained screenshot changes",
       "classificationReason": "Pure VM contracts execute actual parent control, A86 output and resource retention functions with memory doubles; complete outer runtime remains pending real validation",
-      "sourceSha256": "436b0573b5b92a8fadce3a23b525a9fc92ed760aef4aa698cbf60492b1b6e2e4",
+      "sourceSha256": "a9604d0767ca752edf3f943806b25997943e8a406552f07660167191059410b4",
       "timingStatus": "unmeasured",
       "measurement": null
     }

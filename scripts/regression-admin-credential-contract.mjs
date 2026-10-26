@@ -1113,7 +1113,7 @@ const a227ContextMutations = [
   ["shared proof predicate disabled", "function need(value) { if (!value) fail(); }", "function need(value) { return value; }"],
   ["native capture loses freeze", "const native = Object.freeze({", "const native = ({"],
   ["native exec capture replaced", "read: readSync, exec: execFileSync, publicKey:", "read: readSync, exec: globalThis.ownedExecutor, publicKey:"],
-  ["private probe executes shell", "function probe(executable, args) { return native.exec(executable, args, psOptions); }", 'function probe(executable, args) { return native.exec("/bin/sh", ["-c", executable], psOptions); }'],
+  ["private probe executes shell", "try { return native.exec(executable, args, psOptions); }", 'try { return native.exec("/bin/sh", ["-c", executable], psOptions); }'],
   ["private probe changes environment", 'PATH: "/usr/bin:/bin:/usr/sbin:/sbin"', 'PATH: process.env.PATH'],
   ["process probe executable changed", 'probe("/bin/ps", ["-ww", "-p", string(processId), "-o",', 'probe("/bin/sh", ["-ww", "-p", string(processId), "-o",'],
   ["cwd probe executable changed", 'probe("/usr/sbin/lsof", ["-a", "-p", string(pid(processId)), "-d", "cwd", "-Fn"])', 'probe("/bin/sh", ["-a", "-p", string(pid(processId)), "-d", "cwd", "-Fn"])']

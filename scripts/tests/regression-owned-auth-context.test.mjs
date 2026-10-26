@@ -319,7 +319,8 @@ async function contextFixture({ suitePublished = true } = {}) {
   const files = new Map(), calls = [], scopeRoot = `${repo}/verification/runs/${scope}`;
   const suiteRoot = `${root}/private/suite.lock`, ownerPath = `${suiteRoot}/owner.json`;
   let nextInode = 1000, nextFd = 100;
-  const control = { rootValid: true, servicesValid: true, runtimeValid: true, onRead: null, onSnapshot: null, snapshots: 0 };
+  const control = { rootValid: true, servicesValid: true, runtimeValid: true, onRead: null, onSnapshot: null, snapshots: 0, onProbe: null,
+    commandOutput: null, listenerOutput: null, cwdOutput: null };
   function node(bytes = "", patch = {}) {
     return { bytes: Buffer.from(bytes), dev: 7, ino: nextInode++, uid: 501, kind: "file", mode: 0o100600,
       nlink: 1, mtimeMs: 1, ctimeMs: 1, ...patch };
@@ -506,16 +507,32 @@ async function contextFixture({ suitePublished = true } = {}) {
     };
     const execFileSync = (executable, args, options) => {
       calls.push({ op: "probe", side, executable, args: copy(args) });
+      control.onProbe?.(executable, side);
       assert.equal(options.env.LANG, "en_US.UTF-8"); assert.equal(options.env.LC_ALL, "en_US.UTF-8");
       if (executable === "/bin/ps" && args.includes("-axo")) {
         assert.deepEqual(copy(args), ["-ww", "-axo", "pid=,ppid=,pgid=,state=,lstart=,comm="]);
         control.onSnapshot?.(++control.snapshots);
         return [...observations.values()].map(row => `${row.pid} ${row.parentPid} ${row.pgid} ${row.state} ${row.lstart} ${row.comm}`).join("\n") + "\n";
       }
+      if (executable === "/bin/ps" && args.at(-1) === "pid=,command=") {
+        assert.deepEqual(copy(args), ["-ww", "-p", "601,602", "-o", "pid=,command="]);
+        return control.commandOutput ?? [601, 602].filter(processId => observations.has(processId))
+          .map(processId => `${processId} ${observations.get(processId).command}\n`).join("");
+      }
       if (executable === "/usr/sbin/lsof" && args[0] === "-nP") {
-        const port = Number(args[1].slice("-iTCP:".length));
-        assert.deepEqual(copy(args), ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fpn"]);
-        return (listeners.get(port) ?? []).map(row => `p${row.pid}\nn${row.address}\n`).join("");
+        assert.deepEqual(copy(args), ["-nP", "-iTCP:18081", "-iTCP:15174", "-sTCP:LISTEN", "-Fpfn"]);
+        const grouped = new Map(); let descriptorNumber = 20;
+        for (const port of [18081, 15174]) for (const row of listeners.get(port) ?? []) {
+          if (!grouped.has(row.pid)) grouped.set(row.pid, []);
+          grouped.get(row.pid).push(`f${descriptorNumber++}\nn${row.address}\n`);
+        }
+        return control.listenerOutput ?? [...grouped].map(([processId, records]) => `p${processId}\n${records.join("")}`).join("");
+      }
+      if (executable === "/usr/sbin/lsof" && args.at(-1) === "-Fpfn") {
+        const processes = args[2].split(",").map(Number);
+        assert.deepEqual(copy(args), ["-a", "-p", [...new Set(processes)].sort((a, b) => a - b).join(","), "-d", "cwd", "-Fpfn"]);
+        return control.cwdOutput ?? processes.filter(processId => observations.has(processId))
+          .map(processId => `p${processId}\nfcwd\nn${observations.get(processId).cwd}\n`).join("");
       }
       const observed = observations.get(Number(args[args.indexOf("-p") + 1]));
       if (!observed) throw failure("PROCESS_ABSENT");
@@ -524,10 +541,6 @@ async function contextFixture({ suitePublished = true } = {}) {
         return `p${observed.pid}\nn${observed.cwd}\n`;
       }
       assert.equal(executable, "/bin/ps");
-      if (args.at(-1) === "command=" && args[0] === "-ww") {
-        assert.deepEqual(copy(args), ["-ww", "-p", String(observed.pid), "-o", "command="]);
-        return observed.command + "\n";
-      }
       if (args.includes("lstart=")) {
         assert.deepEqual(copy(args), ["-p", String(observed.pid), "-o", "lstart=", "-o", "command="]);
         return `${observed.lstart} ${observed.command}\n`;
@@ -542,7 +555,9 @@ async function contextFixture({ suitePublished = true } = {}) {
       cwd: () => repo, stdin, env: side === "child" ? {
         JDY_REGRESSION_EXECUTION_BASELINE_FD: "8", JDY_REGRESSION_PARENT_WATCHDOG_FD: "6"
       } : {}, ...processPatch };
+    const clock = { now: 0, error: null };
     const context = createContext({ Buffer, process,
+      performance: { now() { if (clock.error) throw clock.error; return clock.now++; } },
       console: { error: error => calls.push({ op: "bootstrap-error", side, error: String(error) }) } });
     const builtins = new Map([
       ["node:fs", synthetic(context, "fs", fs)], ["node:child_process", synthetic(context, "process", { execFileSync,
@@ -598,7 +613,7 @@ async function contextFixture({ suitePublished = true } = {}) {
     };
     const module = obtain("./regression-owned-auth-context.mjs");
     await module.link(obtain); await module.evaluate();
-    return { api: module.namespace, fds, stdin, streams, process, evaluate: text => runInContext(text, context),
+    return { api: module.namespace, fds, stdin, streams, process, clock, evaluate: text => runInContext(text, context),
       async runBootstrap() { const bootstrap = obtain("./regression-child-bootstrap.mjs"); await bootstrap.link(obtain); await bootstrap.evaluate(); } };
   }
   const parent = await realm("parent");
@@ -672,6 +687,61 @@ test("real context parent first proves a branded runtime then requires the separ
   const missing = await contextFixture({ suitePublished: false });
   await missing.parent.api.initializeOwnedAuthParent(missing.run);
   assert.throws(() => missing.parent.api.assertOwnedAuthBinding(), unproven);
+});
+
+test("real context parent timing observes success and failure with isolated numeric copies and unchanged authentication errors", async () => {
+  const empty = { recheck: { callCount: 0, failedCount: 0, durationMs: 0 },
+    ps: { callCount: 0, failedCount: 0, durationMs: 0 }, lsof: { callCount: 0, failedCount: 0, durationMs: 0 } };
+  const f = await contextFixture(), api = f.parent.api;
+  assert.deepEqual(copy(api.readOwnedAuthTimingObservation()), empty);
+  assert.equal(f.calls.length, 0, "reading counters performs no filesystem, process or authentication operation");
+  assert.throws(() => api.readOwnedAuthTimingObservation({ target: "/foreign" }), unproven);
+  assert.equal(f.calls.length, 0);
+  await api.initializeOwnedAuthParent(f.run);
+  const initialized = copy(api.readOwnedAuthTimingObservation());
+  assert.equal(initialized.recheck.callCount, 0);
+  for (const name of ["ps", "lsof"]) {
+    const executable = name === "ps" ? "/bin/ps" : "/usr/sbin/lsof";
+    assert.equal(initialized[name].callCount, f.calls.filter(call => call.op === "probe" && call.side === "parent"
+      && call.executable === executable).length, "initialization probes are included");
+    assert(initialized[name].callCount > 0); assert.equal(initialized[name].failedCount, 0);
+    assert.equal(initialized[name].durationMs, initialized[name].callCount, "controlled clock measures each completed probe");
+  }
+  assert.deepEqual(copy(api.assertOwnedAuthBinding()), targets());
+  const measured = copy(api.readOwnedAuthTimingObservation()), copyOne = api.readOwnedAuthTimingObservation();
+  assert.equal(measured.recheck.callCount, 1); assert.equal(measured.recheck.failedCount, 0);
+  assert(measured.recheck.durationMs >= measured.ps.durationMs - initialized.ps.durationMs
+    + measured.lsof.durationMs - initialized.lsof.durationMs, "recheck includes its nested process probes");
+  copyOne.recheck.callCount = -1; copyOne.ps.durationMs = Infinity; copyOne.lsof = { target: "/foreign" };
+  const callsBeforeRead = f.calls.length;
+  assert.deepEqual(copy(api.readOwnedAuthTimingObservation()), measured);
+  assert.equal(f.calls.length, callsBeforeRead);
+  assert.deepEqual(Object.keys(measured).sort(), ["lsof", "ps", "recheck"]);
+  for (const row of Object.values(measured)) {
+    assert.deepEqual(Object.keys(row).sort(), ["callCount", "durationMs", "failedCount"]);
+    assert(Object.values(row).every(value => typeof value === "number" && Number.isFinite(value) && value >= 0));
+  }
+  for (const [name, executable] of [["ps", "/bin/ps"], ["lsof", "/usr/sbin/lsof"]]) {
+    const rejected = await contextFixture(); await rejected.parent.api.initializeOwnedAuthParent(rejected.run);
+    const before = copy(rejected.parent.api.readOwnedAuthTimingObservation());
+    const original = failure("PRIVATE_PROBE_FAILURE"), clockError = failure("PRIVATE_CLOCK_FAILURE");
+    rejected.control.onProbe = command => {
+      if (command === executable) { rejected.parent.clock.error = clockError; throw original; }
+    };
+    assert.throws(() => rejected.parent.api.assertOwnedAuthBinding(), unproven,
+      "the existing public authentication error survives probe and finalization clock failures");
+    const after = copy(rejected.parent.api.readOwnedAuthTimingObservation());
+    assert.equal(after.recheck.callCount, before.recheck.callCount + 1);
+    assert.equal(after.recheck.failedCount, before.recheck.failedCount + 1);
+    assert.equal(after[name].callCount, before[name].callCount + 1);
+    assert.equal(after[name].failedCount, before[name].failedCount + 1);
+    assert(Object.values(after).flatMap(Object.values).every(value => typeof value === "number" && Number.isFinite(value) && value >= 0));
+    assert(!JSON.stringify(after).includes("PRIVATE_"));
+    assert.throws(() => rejected.parent.api.ownedAuthTargets(), unproven, "the original failure latch still denies authority");
+  }
+  const childWorld = await contextFixture(), child = await childWorld.prepareChild();
+  assert.equal(child.api.assertOwnedAuthBinding().runId, runId);
+  assert.deepEqual(copy(child.api.readOwnedAuthTimingObservation()), empty, "child authorization does not issue timing observations");
 });
 
 test("real context refuses forged parent roots and runtime verification failures without trusting caller methods", async () => {
@@ -866,9 +936,17 @@ test("real context continually rejects dead applications stolen listeners change
     ["supervisor died", f => f.observations.delete(601)],
     ["listener process died", f => f.observations.delete(701)],
     ["port is no longer listening", f => f.listeners.set(18081, [])],
+    ["frontend port is no longer listening", f => f.listeners.set(15174, [])],
     ["foreign process stole the port", f => {
       f.observations.set(801, { ...f.observations.get(701), pid: 801, parentPid: 100, pgid: 801 });
       f.listeners.set(18081, [{ pid: 801, address: "127.0.0.1:18081" }]);
+    }],
+    ["foreign listener coexists with the proved listener", f => {
+      f.observations.set(801, { ...f.observations.get(701), pid: 801, parentPid: 100, pgid: 801 });
+      f.listeners.get(18081).push({ pid: 801, address: "127.0.0.1:18081" });
+    }],
+    ["backend port belongs to the frontend process", f => {
+      f.listeners.set(18081, [{ pid: 702, address: "127.0.0.1:18081" }]);
     }],
     ["listener escaped loopback", f => f.listeners.set(18081, [{ pid: 701, address: "*:18081" }])],
     ["supervisor full command changed", f => { f.observations.get(601).command += " foreign"; }],
@@ -915,6 +993,74 @@ test("real context continually rejects dead applications stolen listeners change
     assert(!Object.hasOwn(f.readJson(`${root}/resources.json`).resources.find(row => row.role === "backend"), field),
       "the failed receipt is deliberately absent from the disk double");
     assert.throws(() => f.parent.api.assertOwnedAuthBinding(), unproven, `parent observes unpublished ${field}`);
+  }
+});
+
+test("real context batched application observations keep fresh bounded probes and reject malformed records", async () => {
+  const commandOutput = (f, pids = [601, 602]) => pids.map(processId => `${processId} ${f.observations.get(processId).command}\n`).join("");
+  const cwdOutput = (f, pids = [601, 602, 701, 702]) => pids.map(processId => `p${processId}\nfcwd\nn${f.observations.get(processId).cwd}\n`).join("");
+  const backendListener = "p701\nf20\nn127.0.0.1:18081\n", frontendListener = "p702\nf21\nn127.0.0.1:15174\n";
+  const listenerOutput = backendListener + frontendListener;
+  for (const mode of ["parent", "child"]) {
+    const f = await contextFixture(); let api;
+    f.control.onSnapshot = () => {};
+    if (mode === "child") api = (await f.prepareChild()).api;
+    else { api = f.parent.api; await api.initializeOwnedAuthParent(f.run); api.createOwnedAuthChildBinding(); }
+    for (let observation = 0; observation < 2; observation++) {
+      if (observation === 1) {
+        f.control.commandOutput = commandOutput(f, [602, 601]);
+        f.control.listenerOutput = frontendListener + backendListener;
+        f.control.cwdOutput = cwdOutput(f, [702, 701, 602, 601]);
+      }
+      const before = f.calls.length, snapshotsBefore = f.control.snapshots;
+      assert.deepEqual(copy(api.assertOwnedAuthBinding()), targets(), `${mode}: fresh observation ${observation}`);
+      const probes = f.calls.slice(before).filter(call => call.op === "probe" && call.side === mode);
+      const snapshots = probes.flatMap((call, index) => call.executable === "/bin/ps" && call.args.includes("-axo") ? [index] : []);
+      assert.equal(snapshots.length, 2); assert.equal(f.control.snapshots, snapshotsBefore + 2);
+      // Only the inclusive applicationOwnership span: core's separate parent
+      // identity probes and the child's private authority checks stay outside.
+      const applicationProbes = probes.slice(snapshots[0], snapshots[1] + 1);
+      assert.deepEqual(applicationProbes.map(call => call.executable),
+        ["/bin/ps", "/bin/ps", "/usr/sbin/lsof", "/usr/sbin/lsof", "/bin/ps"]);
+      assert.deepEqual(applicationProbes[1].args, ["-ww", "-p", "601,602", "-o", "pid=,command="]);
+      assert.deepEqual(applicationProbes[2].args,
+        ["-nP", "-iTCP:18081", "-iTCP:15174", "-sTCP:LISTEN", "-Fpfn"], "listener observation has no PID filter");
+      assert.deepEqual(applicationProbes[3].args, ["-a", "-p", "601,602,701,702", "-d", "cwd", "-Fpfn"]);
+    }
+  }
+  const malformed = [
+    ...[601, 602].map(processId => [`command PID ${processId} missing`, f => {
+      f.control.commandOutput = commandOutput(f, [601, 602].filter(value => value !== processId));
+    }]),
+    ["duplicate command PID", f => { f.control.commandOutput = commandOutput(f, [601, 602, 601]); }],
+    ["foreign command PID", f => { f.control.commandOutput = commandOutput(f) + "801 foreign command\n"; }],
+    ...[601, 602, 701, 702].flatMap(processId => [
+      [`cwd PID ${processId} missing`, f => { f.control.cwdOutput = cwdOutput(f, [601, 602, 701, 702].filter(value => value !== processId)); }],
+      [`cwd PID ${processId} repeated`, f => { f.control.cwdOutput = cwdOutput(f, [601, 602, 701, 702, processId]); }]
+    ]),
+    ["listener FD before PID", f => { f.control.listenerOutput = "f20\n" + listenerOutput; }],
+    ["listener name before FD", f => { f.control.listenerOutput = listenerOutput.replace("p701\nf20\n", "p701\n"); }],
+    ["listener PID repeated", f => { f.control.listenerOutput = listenerOutput + backendListener; }],
+    ["listener FD repeated", f => { f.control.listenerOutput = backendListener + "f20\nn127.0.0.1:18081\n" + frontendListener; }],
+    ["listener name repeated", f => { f.control.listenerOutput = backendListener + "n127.0.0.1:18081\n" + frontendListener; }],
+    ["listener PID interrupts pending FD", f => { f.control.listenerOutput = "p701\nf20\n" + frontendListener; }],
+    ["listener final FD has no name", f => { f.control.listenerOutput = backendListener + "p702\nf21\n"; }],
+    ["listener port is outside both targets", f => { f.control.listenerOutput = listenerOutput.replace(":15174", ":15175"); }],
+    ["cwd FD before PID", f => { f.control.cwdOutput = "fcwd\n" + cwdOutput(f); }],
+    ["cwd name before FD", f => { f.control.cwdOutput = cwdOutput(f).replace("p601\nfcwd\n", "p601\n"); }],
+    ["cwd FD repeated", f => { f.control.cwdOutput = cwdOutput(f).replace("p601\nfcwd\n", "p601\nfcwd\nfcwd\n"); }],
+    ["cwd name repeated", f => { f.control.cwdOutput = cwdOutput(f).replace("p601\nfcwd\n", `p601\nfcwd\nn${repo}/backend\n`); }],
+    ["cwd PID interrupts missing name", f => { f.control.cwdOutput = "p601\nfcwd\n" + cwdOutput(f, [602, 701, 702]); }],
+    ["foreign cwd PID", f => { f.control.cwdOutput = cwdOutput(f) + "p801\nfcwd\nn/foreign\n"; }]
+  ];
+  for (const mode of ["parent", "child"]) for (const [label, mutate] of malformed) {
+    const f = await contextFixture(); let api;
+    if (mode === "child") api = (await f.prepareChild()).api;
+    else { api = f.parent.api; await api.initializeOwnedAuthParent(f.run); api.createOwnedAuthChildBinding(); }
+    mutate(f);
+    assert.throws(() => api.assertOwnedAuthBinding(), unproven, `${mode}: ${label}`);
+    f.control.commandOutput = null; f.control.listenerOutput = null; f.control.cwdOutput = null;
+    assert.throws(() => api.ownedAuthTargets(), unproven, `${mode}: repairing batch output cannot restore authority`);
   }
 });
 

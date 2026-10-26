@@ -148,7 +148,7 @@ const canonicalAstPrinter = ts.createPrinter({ removeComments: true, newLine: ts
 // executable context change requires independent review and a new source pin.
 // TypeScript printing preserves literal contents while removing comments and
 // normalizing formatting; do not replace this with whitespace-stripped text.
-const ownedAuthContextCanonicalSha256 = "298401adcb393bab482b8f1fbdfe4eb5b59e2e93ed432647c75ada025e93084e";
+const ownedAuthContextCanonicalSha256 = "02dd04f693602134b351092c7c964cb3654ba6c7888dd8bffdc25209d855008d";
 
 function analyzeRegressionLocalAccess(script, sourceFile) {
   if (sourceFile.parseDiagnostics?.length) return {

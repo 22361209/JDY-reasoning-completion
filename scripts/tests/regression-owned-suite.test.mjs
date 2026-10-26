@@ -20,6 +20,19 @@ function productionFunction(source, name) {
   return matches[0][0].replace(/^export /, "");
 }
 
+test("owned integration synchronous profiling preserves returns and original failures without asynchronous work", () => {
+  let now = 0;
+  const context = createContext({ performance: { now: () => now } });
+  runInContext(productionFunction(runnerSource, "observeOwnedA86Sync"), context);
+  const counter = { callCount: 0, failedCount: 0, durationMs: 0 }, value = { unchanged: true };
+  assert.equal(context.observeOwnedA86Sync(counter, () => { now = 7; return value; }), value);
+  const failure = new Error("original failure");
+  assert.throws(() => context.observeOwnedA86Sync(counter, () => { now = 12; throw failure; }), error => error === failure);
+  assert.deepEqual(counter, { callCount: 2, failedCount: 1, durationMs: 12 });
+  assert.equal(context.observeOwnedA86Sync(null, () => value), value);
+  assert.deepEqual(counter, { callCount: 2, failedCount: 1, durationMs: 12 });
+});
+
 test("owned prestart parser admits only the two exact A86 execution boundaries", () => {
   const base = ["area:inventory", "--only", "scripts/a86-other-stock-in-regression.mjs", "--owned-a86"];
   assert.equal(parseFullPreparationArguments(base).ownedA86Boundary, null);
@@ -765,9 +778,13 @@ function timingObservationFixture(f = parentDiagnosticsFixture()) {
   };
   runInContext(["captureOwnedA86ResultEvidence", "persistOwnedA86TimingObservation"]
     .map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+  if (f.context.authContext) f.context.authContext.readOwnedAuthTimingObservation = () => ({
+    recheck: { callCount: 1, failedCount: 0, durationMs: 2 },
+    ps: { callCount: 2, failedCount: 0, durationMs: 1 }, lsof: { callCount: 1, failedCount: 0, durationMs: 0.5 }
+  });
   return { ...f, result, receiptFiles, reads, timingControl, publishResult,
     capture: (value = result) => f.context.captureOwnedA86ResultEvidence(f.run, value),
-    persistTiming: (baseline, elapsed) => f.context.persistOwnedA86TimingObservation(f.run, baseline, elapsed) };
+    persistTiming: (baseline, elapsed, profile) => f.context.persistOwnedA86TimingObservation(f.run, baseline, elapsed, profile) };
 }
 
 async function prestartOuterFixture(boundary, failure = null) {
@@ -949,6 +966,9 @@ test("owned integration timing observation retains finished copied timing with f
   timing.endStage("reporting");
   timing.recordOutcome("business", "PASS"); timing.recordOutcome("recovery", "NOT_REQUIRED"); timing.recordOutcome("cleanup", "PASS");
   const elapsed = timing.finish();
+  const profile = { scope: "PARENT_PROCESS_ONLY", durations: "INCLUSIVE_DO_NOT_SUM_WITH_STAGE_TOTALS",
+    integrity: { assertBaseline: { callCount: 2, failedCount: 0, durationMs: 4 } },
+    ownedAuth: { recheck: { callCount: 1, failedCount: 0, durationMs: 3 } } };
   f.timingControl.afterSave = () => { clockMs += 100; };
   f.timingControl.beforeRead = () => { clockMs += 7; };
   const original = Buffer.from(f.receiptFiles.get("result.json")), expected = {
@@ -957,10 +977,10 @@ test("owned integration timing observation retains finished copied timing with f
     boundary: { start: "OWNED_TIMER_CONSTRUCTION", end: "TIMING_FINISH_AFTER_BASE_RESULT_READBACK",
       excludedTail: ["OBSERVATION_SAVE_AND_READBACK", "TERMINAL_OUTPUT", "INDEPENDENT_ACCEPTANCE"],
       unresolved: ["NODE_STARTUP_AND_ENTRY_PREPARATION", "PRE_TIMER_DYNAMIC_IMPORTS", "BUILD_WITHIN_SETUP", "RECOVERY_WITHIN_EXECUTION"] },
-    timing: copy(elapsed)
+    timing: copy(elapsed), workProfile: copy(profile)
   };
   f.events.length = 0;
-  assert.equal(f.persistTiming(baseline, elapsed), true);
+  assert.equal(f.persistTiming(baseline, elapsed, profile), true);
   assert.deepEqual(copy(f.run.state.ownedTimingObservation), expected);
   assert.deepEqual(JSON.parse(f.receiptFiles.get("resources.json")).ownedTimingObservation, expected);
   assert.equal(elapsed.totalMs, 26); assert.equal(elapsed.automatedMs, 26);
@@ -971,6 +991,7 @@ test("owned integration timing observation retains finished copied timing with f
   assert.deepEqual(f.events, ["root-proof", "timing-save", "save", ["evidence-read", "resources.json"],
     ["evidence-read", "result.json"], "root-proof"]);
   elapsed.stages.reporting.durationMs = 999; elapsed.outcomes.business = "FAIL";
+  profile.integrity.assertBaseline.durationMs = 999;
   baseline.bytes++; baseline.sha256 = "f".repeat(64);
   assert.deepEqual(copy(f.run.state.ownedTimingObservation), expected, "caller mutations cannot rewrite the retained observation");
   assert(f.receiptFiles.get("result.json").equals(original), "the provisional base result is never rewritten");

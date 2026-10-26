@@ -14,6 +14,70 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
 
+## 阶段七检查点：完整A86首次同工作量实测提速
+
+两轮完整原A86均正常exit0、business/suite/cleanup PASS，原断言及两套恢复检查保持。生产/测试独审0 P1/P2；新增及直接影响19个不同纯合同分阶段通过，原435静态反例保持，两个夹具失败及定点修复保留。改动只有有限数字测点、同次认证内批量ps/lsof与必要来源pin/测试/登记/文档，不减少认证次数、不跨调用缓存、不改变timeout或业务源码。
+
+| 同口径内部观察 | 优化前35107d8d | 优化后b67e2674 |
+| --- | ---: | ---: |
+| 全部阶段总时长 | 186.285秒 | 160.812秒 |
+| setup（含构建/启动） | 21.277秒 | 18.323秒 |
+| execution（含恢复） | 153.606秒 | 131.482秒 |
+| cleanup | 5.715秒 | 5.482秒 |
+| 首次有效反馈 | 180.552秒 | 155.310秒 |
+| 父认证复核次数 | 178 | 178 |
+| 父认证复核包含耗时 | 42.227秒 | 26.173秒 |
+| 父ps次数 / 包含耗时 | 1,422 / 13.013秒 | 1,243 / 12.719秒 |
+| 父lsof次数 / 包含耗时 | 1,253 / 28.513秒 | 537 / 12.683秒 |
+| 来源capture/assert/read包含耗时 | 11.674秒 | 11.757秒 |
+
+单次对照总减少25.473811秒（13.674614%），父认证复核减少16.053508秒；setup另减少2.954543秒，不能把所有差异都归因于批量查询或声称稳定/p95提速。两轮同机darwin/arm64/12CPU/24GiB、mixed缓存、独立新环境、单成员并发1，A86源码SHA均为fc35631b5b0a556f723861e013a3cd2f3ab1bd1381289e0c9c24d92e9a9c3f16，751应用工作负载完全相同；34 binding差异仅auth-context/preflight/登记policy。完整观察仍eligibleForMeasurement=false，入口前缀/独立build/recovery/发行尾程及可信消费尚缺；13.675%未达到期望30%，首反馈155.310秒未达到60秒，不把本检查点称为全测试治理完成。
+
+优化后run为`b67e2674-4b18-4600-9348-21262e169dfc`（exec37701 terminal0）。来源34/751/11在解除冻结前全匹配；793项精确删除链、可追溯8PID/4PGID、四端口/根句柄、两准确owned容器、Docker及原PG/Redis完整基线、租约六事件、三回执两截图和result→观察绑定均独审PASS。九项关闭true，child invocation sealed=true/partial=false；未保留历史子孙逐个fresh核对不冒报。resources SHA 8cea5d983400bdda555adeff98a9541f25a4a4879182cf66998b57ee22e6deaf、result SHA 4daecd725cfd8b7d866f4e682145201d07fe660e0f64f6087c368a32a3ae97ee、deletion SHA a3d7b029747b8bc3d860609926db13b89f32611ed8893f7e35d926baa51f0f50。两轮均没有新清理未决，不更改历史失败回执。
+
+预算记录：本阶段第8/10提交以本地commit成功为生效条件，提交前7/10。20:31读取后台Goal active，累计14,072,110 tokens/34,649秒；与此前实时快照相比增加2,154秒（35分54秒，含成果核对与本切片），后台更新存在延迟，归档尾程另计。token/墙钟无上限，提交70%停等已取消，每包10上限保持；full/push/部署0。已知原2236文档缺链和阶段四javadoc恢复UNPROVEN不扩修。下一步继续分解未归属的child执行与恢复成本，并完成独立build、全程可信计时及业务写入后中断证明；全部现有/未来测试目标不变。
+
+
+## 阶段七冻结：先测量完整A86的重复校验成本
+
+2026-10-26：用户复核投入产出后，确认当前尚无完整原测试已获“改造且耗时达标”的验收。本片优先形成完整A86同口径提速证据；不以登记、纯合同或独立环境数量代替该成果。上一轮为成果说明，未新增实现或测量；本轮继续实际诊断。唯一活动包仍A227-03，7/10提交、full0，token/墙钟/累计代理unbounded、最多并发3名子代理；原数据、安全、发布及每包10提交上限保持。
+
+第一步只读探针：同一Node进程按顺序各调用一次现有captureRegressionExecutionBaselineSync(strictClean:false)与assertRegressionExecutionBaselineSync，以原execFileSync透传包装记录Git调用数及包含耗时，只输出耗时、文件数、总字节与rootDigest。禁止调用persist/capability/runtime创建方法；无新文件、临时根、服务或业务写入。测量时来源不修改；结果仅诊断，不替代真实A86计时，不据一次冷热缓存样本放松完整性检查。
+
+后续如需真实定位，仅在原函数/原resources回执中记录固定名称、次数、失败次数与包含耗时；不记录SQL、凭据、参数或原始进程输出，不新增通用框架。所有业务/权限/完整性/恢复清理检查保持，先测量再按实际占比选择优化。Root唯一写docs/config并执行测量，子代理默认只读；生产/测试写权及准确验证集另行冻结后再改动。已有正常188.426秒及负例104秒保留为历史观察，不能在缺同口径对照时宣称提速。
+
+阶段七实测与接线冻结：只读探针通过，15,452文件/542,894,789字节，capture 1,642.414334ms（Git 7次/78.172166ms），assert 775.491333ms（Git 7次/80.428582ms），rootDigest e80475e04a47c7bcf8085f3e0d9ac735143e3ec33cf35b9093e674b8c7543529。无持久资源、无清理义务。该样本仅支持继续测量认证检查，不能直接推算整轮提速。
+
+有限测点写权：a227_profile_design唯一写regression-owned-auth-context.mjs及其原测试文件，Root唯一写run-regression-tier.mjs、原owned-suite测试和docs/config。认证模块只加recheck、ps、lsof三个固定计数/失败数/累计毫秒的只读快照，不更改检查顺序、参数、返回值、错误或目标授权；父runner仅包装原capture/assert/readPersisted并将固定数字统计并入原ownedTimingObservation。包含耗时不可与阶段总时长相加；子进程未收集部分明确不冒报。仅新增/直接受影响纯合同一次，独审后运行一次原正常A86以取得完整工作量的诊断，真实资源、原断言、两套CAS和精确清理仍走原合同；源码执行期间冻结，不运行full，不重复负例，不更改超时或缓存校验。
+
+父runner测点验证冻结：`node --test --test-name-pattern='^(owned integration synchronous profiling |owned integration timing observation |owned integration parent outer |owned prestart continuous outer )' scripts/tests/regression-owned-suite.test.mjs`，新增同步透传1组、原计时观察3组、原outer3组及负例outer2组，共9组。认证文件改动使原静态准入源码pin必须刷新；Root仅更新regression-preflight.mjs的canonical AST SHA，原扫描和负例集合保持，随后一次执行原regression-admin-credential-contract.mjs。这些测点与源码pin不改原运行授权。
+
+父runner专项9/9首次通过210.398875ms。认证测点写者已交权，冻结认证3组：`node --experimental-vm-modules --test --test-name-pattern='^(real context parent timing |real context parent first proves |real context legacy import )' scripts/tests/regression-owned-auth-context.test.mjs`，新增完整模块计数/失证/时钟异常/child不发行1组，直接影响父初始化及旧导入无IO2组。无真实资源。
+
+认证专项3/3首次通过112.769333ms，生产/测试独审0 P1/P2。原静态合同首次失败于“private probe executes shell”的源码片段定位：原单行probe已被本片计时try/finally包裹，不是业务或权限拒绝。Root仅更新同一反例的准确原native.exec片段（不删断言/负例），该文件纳入本片允许路径，复验原静态合同。独审补充直接受影响的4组（forged parent roots、parent loses authority、child rechecks proof、dead applications/races）另一次定向执行；已过3组及父runner9组不重跑。
+
+实际测量准入：父runner9组、认证新增/受影响7组共16个不同纯合同通过；补充4组583.973291ms。静态合同修正定位后435反例、172成员、27helper全部通过，原失败保留。canonical pin为9c11fff4e240b70c8cebdca520ed3d249c3705897b3d152b22577b01957830e4。登记4入口摘要随来源更新，未把诊断当measured。
+
+唯一真实命令为`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86`，运行前A227-03 active-run缺失、所有lease-created均有准确lease-released。原runner先持久意图后创建一个新UUID根及专属PG/Redis/Java/Vite，完整原业务/认证/UI/两套CAS不减；结束沿原关闭、逐身份删除及原服务基线校验，仅保留原三回执和两截图，数字profile并入resources。源码从本命令开始至业务/清理与独审来源核对完成冻结。若失败保留首错及唯一现场并按原准确恢复，不另启新run；本次是新增测点后的完整工作量定位，不是无改动重复门禁。
+
+阶段七优化前完整实测：run `35107d8d-5a7e-4887-8e8d-581b87781752`正常A86、suite及cleanup PASS，exec7398实际exit0。内部总186,285.419167ms、外层186,313.115125ms、首反馈180,551.684042ms；准备21,277.249917ms、execution153,606.308334ms、cleanup5,714.963958ms。父端recheck178次42,226.867295ms，ps1,422次13,012.904694ms，lsof1,253次28,512.551437ms；recheck包含内部ps/lsof，不能相加。来源capture1次2,221.352166ms、assert12次9,366.124041ms、readPersisted2次86.075375ms。已独审核34来源、751应用来源和11应用helper均匹配，解除来源冻结；本run资源独审继续，尚不以内部PASS代替独审结论。
+
+优化范围冻结：a227_profile_design唯一写owned-auth-context及其原测试，Root唯一写预检canonical pin、必要静态反例定位和docs/config。只合并同一次applicationOwnership内的原生查询：两个supervisor完整command变1条ps、两个端口的全局LISTEN变1条lsof、全部已证明supervisor/listener的cwd变1条lsof；每次仍执行原前后全量ps快照、逐role分类/完整命令nonce与hash/回环端口/每PID目录/祖先链/最终身份及绑定比较。不跨认证调用缓存、不减少178次认证、不删除业务或安全断言、不改变timeout。端口查询禁止加PID筛选，避免漏外来占用；缺任一端口/PID/字段、重复歧义、跨role或未知进程必须拒绝。扩充原OS内存夹具与原死亡/抢占/race等组，不创建probe服务；在下一次原完整A86的真实环境验证批量命令兼容与全部原断言，并比较同等工作量总时长及调用数。未得到实测前不声称任何加速比例。
+
+优化前run资源独审PASS：793项sealed/plan/intent/deletion逐身份、SHA、祖先capability及顺序匹配且目标全缺失；可追溯8PID/4PGID缺失，四端口及根无句柄，两owned容器缺失，Docker/原PG与Redis完整基线保持，准确租约六事件闭合。根身份0700、仅三回执与两截图（0600单链接）及结果/观察绑定均通过。正常child历史成员按原协议清空，其他子孙依赖原signed closure/ACK与九项屏障，不宣称未保留身份逐个fresh核对。resources SHA 76e4f16d0b3604b932bbc57cea8341cdd0bc7b4b66d600a6869a422e65d6a6f6、result SHA 7fb58672a7329714ec5785743f007c8bdba27fc9d44f1961a8a03fd101a7a2cf、deletion SHA a850b2607ba2094e01ca02ac0cee0a6cf3eea1e5c1883484a1aa25132ca95a54。未更改该历史run证据。
+
+批量查询生产候选及原VM适配已由a227_profile_design交权。为并行，剩余负例测试仅由a227_latency_path写原regression-owned-auth-context.test.mjs，a227_profile_review只读审生产，Root保留所有其余写权；无两人同写。原前后快照、认证次数及业务工作量保持，最终候选通过后再冻结一次准确测试集合。
+
+批量生产独审0 P1/P2；canonical pin更新为02dd04f693602134b351092c7c964cb3654ba6c7888dd8bffdc25209d855008d后原435静态反例、172成员、27helper首次PASS，无新增静态豁免。测试写者已交权：原continually组增加前端端口缺失、合法与外来listener共存、跨role监听3项；新增batch组26种畸形输出分别跑parent/child，并核两模式连续两次fresh调用准确3ps+2lsof及合法输出重排。冻结一次命令：`node --experimental-vm-modules --test --test-name-pattern='^(real context (parent first proves |parent timing |continually rejects |batched application observations |permits proven unrelated )|real child authorizes exact )' scripts/tests/regression-owned-auth-context.test.mjs`，仅6个新增/直接影响组，不重跑其余已过集合。
+
+批量6组首次5/6 PASS（622.621542ms）。新增batch组的独立snapshot计数断言失败：原VM只在安装onSnapshot回调时求值递增，默认null导致0而不是2；实际probe记录已为2。Root为该新组安装空回调激活原计数，不改生产或任何断言，只复验新增batch组，原已过5组不重跑。
+
+批量新增组定点1/1 PASS603.868666ms，其余5组复用首次通过；6个不同组全部具通过证据，原首轮夹具失败保留。来源登记仅刷新受影响测试摘要，1,030/966未测/64未决/0measured保持。接下来优化后唯一真实命令仍为`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86`，相同原A86源码/751应用文件、同机/单并发/新独立环境/相同断言与清理，比较优化前35107d8d及本次新run的总时长、setup差异、父认证178次及原生调用数。只在本diff发生实际失败时定点修复，不为漂亮数据重复运行；执行至来源独审完成继续源码冻结。不得将诊断观察升级为完整可信measurement。
+
+## 2026-10-26提交阈值续行
+
+**2026-10-26 A227提交阈值续行授权已生效。** 用户明确“取消 A227 提交 70% 停等，保留每包 10 次上限”，记录为`user_authorized_20261026_a227_commit_threshold_continuation`；本Goal及后续治理包达到提交70%改为报告并连续执行，每包10次提交及full/范围外/原数据/安全/发布边界保持。唯一活动包A227-03「独立HTTP/UI运行环境与A86剩余义务」，已提交7/10、HEAD25d635fe、full0；后台实读Goal active，无需再次请求恢复。全范围治理尚未完成，以下停等记录保留为已解除历史。
+
 ## 阶段六第三切片检查点：两种业务启动前负例通过，提交阈值待决定
 
 2026-10-26：before-start-cancel与reject-child-binding均真实exit0、expectedBoundary PASS；业务FAIL及准确首错保留，NOT_STARTED、原suite恢复/postflight、九项关闭、来源、清理与计时观察发行全部通过。两个成功run分别104.208秒和104.110秒，清理4.921秒和5.273秒，三预算WITHIN；完整计时观察绑定当前result的真实bytes/SHA，仍eligibleForMeasurement=false。构建/恢复独立分段、入口和发行尾程、可信测量消费者尚未完成，不将这两项当全项目测量达标。

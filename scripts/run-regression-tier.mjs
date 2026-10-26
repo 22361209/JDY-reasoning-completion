@@ -131,14 +131,20 @@ const console = ownedContext ? { log: (...values) => ownedContext.diagnostics.pu
 const verificationDir = ownedContext?.targets.paths.artifactsDir ?? path.join(rootDir, "verification");
 const suiteApiBase = ownedContext?.targets.apiBase ?? "http://127.0.0.1:8080";
 const {
-  assertRegressionExecutionBaselineSync,
+  assertRegressionExecutionBaselineSync: assertBaseline,
   assertRegressionExecutionSourcesTrackedSync,
-  captureRegressionExecutionBaselineSync,
+  captureRegressionExecutionBaselineSync: captureBaseline,
   createRegressionExecutionBaselineCapability,
   createRegressionOwnedExecutionBaselineCapability,
   persistRegressionExecutionBaselineSync,
-  readPersistedRegressionExecutionBaselineSync
+  readPersistedRegressionExecutionBaselineSync: readPersistedBaseline
 } = await import("./helpers/regression-execution-integrity.mjs");
+const assertRegressionExecutionBaselineSync = options => observeOwnedA86Sync(
+  ownedContext?.integrityTiming?.assertBaseline, () => assertBaseline(options));
+const captureRegressionExecutionBaselineSync = options => observeOwnedA86Sync(
+  ownedContext?.integrityTiming?.captureBaseline, () => captureBaseline(options));
+const readPersistedRegressionExecutionBaselineSync = options => observeOwnedA86Sync(
+  ownedContext?.integrityTiming?.readPersistedBaseline, () => readPersistedBaseline(options));
 
 const bootstrapExecutionBaseline = captureRegressionExecutionBaselineSync({
   rootDir,
@@ -4138,7 +4144,16 @@ function captureOwnedA86ResultEvidence(run, result) {
   return { relative: "result.json", bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
-function persistOwnedA86TimingObservation(run, resultEvidence, elapsed) {
+function observeOwnedA86Sync(counter, operation) {
+  if (!counter) return operation();
+  const began = performance.now();
+  counter.callCount += 1;
+  try { return operation(); }
+  catch (error) { counter.failedCount += 1; throw error; }
+  finally { counter.durationMs += performance.now() - began; }
+}
+
+function persistOwnedA86TimingObservation(run, resultEvidence, elapsed, workProfile = null) {
   run.assertRoot();
   if (elapsed?.state !== "FINISHED" || resultEvidence?.relative !== "result.json"
     || !Number.isSafeInteger(resultEvidence.bytes) || resultEvidence.bytes < 1
@@ -4152,6 +4167,7 @@ function persistOwnedA86TimingObservation(run, resultEvidence, elapsed) {
       excludedTail: ["OBSERVATION_SAVE_AND_READBACK", "TERMINAL_OUTPUT", "INDEPENDENT_ACCEPTANCE"],
       unresolved: ["NODE_STARTUP_AND_ENTRY_PREPARATION", "PRE_TIMER_DYNAMIC_IMPORTS", "BUILD_WITHIN_SETUP", "RECOVERY_WITHIN_EXECUTION"] },
     timing: JSON.parse(JSON.stringify(elapsed)) };
+  if (workProfile) observation.workProfile = JSON.parse(JSON.stringify(workProfile));
   run.state.ownedTimingObservation = observation;
   const expectedResources = Buffer.from(JSON.stringify(run.state, null, 2) + "\n");
   run.save();
@@ -4198,6 +4214,8 @@ async function runOwnedA86() {
     budget: { targetMs: 300000, gracefulDeadlineMs: 900000, cleanupMs: 180000 } });
   let binding, capability, lease, run, artifacts, targets, suiteResult, result, outcomeError = null;
   let resultEvidence = null, timingObservationPublished = false;
+  const integrityTiming = Object.fromEntries(["captureBaseline", "assertBaseline", "readPersistedBaseline"]
+    .map(name => [name, { callCount: 0, failedCount: 0, durationMs: 0 }]));
   const boundary = preparationArguments.ownedA86Boundary ?? null;
   let expectedBoundaryVerified = false;
   let runtimeStopped = false, sourceUnchanged = false, outputWritten = false, suiteEntered = false, retainedScreenshots = [], feedback = false;
@@ -4248,7 +4266,7 @@ async function runOwnedA86() {
     });
     await observe("execution", async () => {
       suiteEntered = true;
-      suiteResult = await executeSuite({ run, targets, control, diagnostics, boundary,
+      suiteResult = await executeSuite({ run, targets, control, diagnostics, boundary, integrityTiming,
         recordChildStart: () => {},
         captureFailure: error => { suitePrimaryFailure ??= control.firstFailure() ?? error; },
         captureCleanupFailure: (operation, error) => { suiteCleanupFailures.push({ operation, error }); },
@@ -4354,7 +4372,10 @@ async function runOwnedA86() {
     elapsed = timing.finish();
   } catch { errors.push({ operation: "timing-finish", code: "TIMING_OBSERVATION_FAILED" }); }
   if (run && resultEvidence && elapsed) {
-    try { timingObservationPublished = persistOwnedA86TimingObservation(run, resultEvidence, elapsed); }
+    try { timingObservationPublished = persistOwnedA86TimingObservation(run, resultEvidence, elapsed, {
+      scope: "PARENT_PROCESS_ONLY", durations: "INCLUSIVE_DO_NOT_SUM_WITH_STAGE_TOTALS",
+      integrity: integrityTiming, ownedAuth: authContext.readOwnedAuthTimingObservation()
+    }); }
     catch (error) {
       delete run.state.ownedTimingObservation;
       recordFailure(error, "OWNED_A86_TIMING_PUBLICATION_FAILED");

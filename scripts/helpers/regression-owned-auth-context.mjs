@@ -20,6 +20,7 @@ const getPrototype = Object.getPrototypeOf.bind(Object), hasOwn = Object.hasOwn.
 const entries = Object.entries.bind(Object), fromEntries = Object.fromEntries.bind(Object), objectPrototype = Object.prototype;
 const ownKeys = Reflect.ownKeys.bind(Reflect), isArray = Array.isArray.bind(Array), isProxy = types.isProxy.bind(types);
 const freeze = Object.freeze.bind(Object), isInteger = Number.isSafeInteger.bind(Number);
+const timingNow = performance.now.bind(performance), timingFinite = Number.isFinite.bind(Number);
 const join = path.join.bind(path), resolve = path.resolve.bind(path), dirname = path.dirname.bind(path);
 const parsePath = path.parse.bind(path), separator = path.sep, string = String, number = Number;
 const bufferFrom = Buffer.from.bind(Buffer), bufferAlloc = Buffer.alloc.bind(Buffer), isBuffer = Buffer.isBuffer.bind(Buffer);
@@ -73,6 +74,28 @@ let suiteBinding = null, pendingFrame = null, childBinding = null, baseline = nu
 let approvedTargets = null;
 let bootstrapAttempted = false, gateBytes = "", gateOpened = false;
 let ownedControl = null, gateResolve = null, gateReject = null, gateWaitAttempted = false;
+// Diagnostic counters are consumed only by the parent owner. Initialization
+// probes count too; child authorization never enables or publishes them.
+let parentTimingEnabled = false;
+const authTiming = {
+  recheck: { callCount: 0, failedCount: 0, durationMs: 0 },
+  ps: { callCount: 0, failedCount: 0, durationMs: 0 },
+  lsof: { callCount: 0, failedCount: 0, durationMs: 0 }
+};
+function timingReading() {
+  try { const value = timingNow(); return timingFinite(value) && value >= 0 ? value : null; }
+  catch { return null; } // Diagnostics must never replace an authentication outcome.
+}
+function finishTiming(row, startedAt, failed) {
+  if (!row) return;
+  row.callCount += 1;
+  if (failed) row.failedCount += 1;
+  const endedAt = timingReading();
+  if (startedAt !== null && endedAt !== null && endedAt >= startedAt) {
+    const total = row.durationMs + endedAt - startedAt;
+    if (timingFinite(total)) row.durationMs = total;
+  }
+}
 
 function revokeOwnedChild() {
   mode = "failed"; gateOpened = false; pendingFrame = null; baseline = null;
@@ -222,7 +245,15 @@ function unique(rows, key, value) {
   need(isArray(rows)); const found = rows.filter(row => plain(row)[key] === value); need(found.length === 1); return found[0];
 }
 function resource(value, kind, id) { need(value.kind === kind && value.scope === SCOPE && value.owner === id && value.status === "CREATED"); }
-function probe(executable, args) { return native.exec(executable, args, psOptions); }
+function probe(executable, args) {
+  const row = parentTimingEnabled ? executable === "/bin/ps" ? authTiming.ps
+    : executable === "/usr/sbin/lsof" ? authTiming.lsof : null : null;
+  const startedAt = row ? timingReading() : null;
+  let failed = false;
+  try { return native.exec(executable, args, psOptions); }
+  catch (error) { failed = true; throw error; }
+  finally { finishTiming(row, startedAt, failed); }
+}
 function processRow(processId, command = false) {
   pid(processId);
   const output = probe("/bin/ps", ["-ww", "-p", string(processId), "-o",
@@ -263,23 +294,78 @@ function applicationClassification(row, rows) {
 }
 function applicationOwnership(rows, descriptor, parent) {
   const first = applicationSnapshot(), proofs = [];
-  for (const row of rows) {
-    const observed = applicationClassification(row, first), roleRoot = join(ROOT, row.role);
-    const command = trim(probe("/bin/ps", ["-ww", "-p", string(row.groupId), "-o", "command="]));
+  const applications = rows.map(row => ({ row, observed: applicationClassification(row, first),
+    roleRoot: join(ROOT, row.role), port: descriptor.ports[row.role === "backend" ? "api" : "frontend"], listeners: [] }));
+  const commands = [], commandOutput = probe("/bin/ps", ["-ww", "-p", rows.map(row => row.groupId).join(","), "-o", "pid=,command="]);
+  for (const line of split(commandOutput, /\r?\n/).filter(value => trim(value))) {
+    const match = regexExec(/^\s*([1-9][0-9]*)\s+(.+)$/, line); need(match);
+    const processId = pid(number(match[1])); unique(rows, "groupId", processId);
+    need(!commands.some(value => value.pid === processId));
+    commands.push({ pid: processId, command: trim(match[2]) });
+  }
+  need(commands.length === rows.length);
+  for (const { row, roleRoot } of applications) {
+    const command = unique(commands, "pid", row.groupId).command;
     const suffix = ` ${join(ROOT, "scripts/isolated-app-process.py")} _owned-supervise ${row.role} ${row.owner} ${row.nonce}`;
     need(endsWith(command, suffix) && endsWith(slice(command, 0, -suffix.length), " -B")
       && same(row.supervisorIdentity, { cwd: roleRoot, commandFingerprint: hash(command) }));
-    verifyCwd(row.groupId, roleRoot);
-    const port = descriptor.ports[row.role === "backend" ? "api" : "frontend"];
-    const output = probe("/usr/sbin/lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fpn"]);
-    let listener = null; const listeners = [];
-    for (const line of split(output, /\r?\n/).filter(Boolean)) {
-      if (regexTest(/^p[0-9]+$/, line)) { listener = number(slice(line, 1)); continue; }
-      if (startsWith(line, "f")) continue;
-      need(line === `n127.0.0.1:${port}` && listener && observed.matching.some(entry => entry.pid === listener));
-      verifyCwd(listener, roleRoot); if (!listeners.includes(listener)) listeners.push(listener);
+  }
+  // Port selection stays global: selecting only known PIDs would hide a foreign
+  // process that acquired either port. Bind each p/f/n record before using it.
+  const listenerOutput = probe("/usr/sbin/lsof", ["-nP", `-iTCP:${descriptor.ports.api}`,
+    `-iTCP:${descriptor.ports.frontend}`, "-sTCP:LISTEN", "-Fpfn"]);
+  const listenerProcesses = [], listenerFiles = [];
+  let listener = null, pendingFile = false, processHasFile = false;
+  for (const line of split(listenerOutput, /\r?\n/).filter(Boolean)) {
+    if (regexTest(/^p[1-9][0-9]*$/, line)) {
+      need(!pendingFile && (listener === null || processHasFile));
+      listener = pid(number(slice(line, 1))); need(!listenerProcesses.includes(listener));
+      listenerProcesses.push(listener); processHasFile = false;
+    } else if (regexTest(/^f[0-9]+$/, line)) {
+      need(listener !== null && !pendingFile);
+      const descriptorNumber = number(slice(line, 1));
+      need(isInteger(descriptorNumber) && descriptorNumber >= 0 && string(descriptorNumber) === slice(line, 1));
+      const key = `${listener}:${descriptorNumber}`; need(!listenerFiles.includes(key));
+      listenerFiles.push(key); pendingFile = true;
+    } else {
+      const match = regexExec(/^n127\.0\.0\.1:([0-9]+)$/, line);
+      need(match && listener !== null && pendingFile);
+      const application = unique(applications, "port", number(match[1]));
+      need(line === `n127.0.0.1:${application.port}` && application.observed.matching.some(entry => entry.pid === listener));
+      if (!application.listeners.includes(listener)) application.listeners.push(listener);
+      pendingFile = false; processHasFile = true;
     }
+  }
+  need(listener !== null && !pendingFile && processHasFile);
+  const workingDirectories = [];
+  for (const { row, roleRoot, listeners } of applications) {
     need(listeners.length > 0);
+    for (const processId of [row.groupId, ...listeners]) {
+      const prior = workingDirectories.filter(value => value.pid === processId);
+      if (prior.length) need(prior.length === 1 && prior[0].expected === roleRoot);
+      else workingDirectories.push({ pid: processId, expected: roleRoot });
+    }
+  }
+  const cwdOutput = probe("/usr/sbin/lsof", ["-a", "-p",
+    workingDirectories.map(value => value.pid).sort((a, b) => a - b).join(","), "-d", "cwd", "-Fpfn"]);
+  const seenDirectories = [];
+  let directoryPid = null, directoryFd = false, directoryName = false;
+  for (const line of split(cwdOutput, /\r?\n/).filter(Boolean)) {
+    if (regexTest(/^p[1-9][0-9]*$/, line)) {
+      need(directoryPid === null || directoryName);
+      directoryPid = pid(number(slice(line, 1))); unique(workingDirectories, "pid", directoryPid);
+      need(!seenDirectories.includes(directoryPid)); seenDirectories.push(directoryPid);
+      directoryFd = false; directoryName = false;
+    } else if (line === "fcwd") {
+      need(directoryPid !== null && !directoryFd && !directoryName); directoryFd = true;
+    } else {
+      need(directoryPid !== null && directoryFd && !directoryName
+        && line === `n${unique(workingDirectories, "pid", directoryPid).expected}`);
+      directoryName = true;
+    }
+  }
+  need(directoryName && seenDirectories.length === workingDirectories.length);
+  for (const { row, observed, listeners } of applications) {
     // Pin only the live supervisor/listener chain. A separately proved new
     // descendant may extend the owner ledger without replacing this authority.
     const chain = [];
@@ -486,24 +572,32 @@ function assertParentMonitor(run) {
 }
 
 function recheck(withSuite) {
-  need(mode === "parent" || mode === "child");
-  if (mode === "child") assertOwnedControlLifetime();
-  if (mode === "parent") {
-    assertParentRoot.call(parentRun); need(parentRun.scope === SCOPE && cwd() === ROOT); assertParentMonitor(parentRun);
+  const row = parentTimingEnabled ? authTiming.recheck : null;
+  const startedAt = row ? timingReading() : null;
+  let failed = false;
+  try {
+    need(mode === "parent" || mode === "child");
+    if (mode === "child") assertOwnedControlLifetime();
+    if (mode === "parent") {
+      assertParentRoot.call(parentRun); need(parentRun.scope === SCOPE && cwd() === ROOT); assertParentMonitor(parentRun);
+    }
+    const current = core(runtimeId); need(current.digest === coreBinding);
+    if (mode === "parent") { need(current.parent.pid === PID && same(processRow(PID), current.parent)); verifyCwd(PID); }
+    if (withSuite || mode === "child") {
+      const suiteState = suite(current);
+      if (suiteBinding !== null) need(suiteState.digest === suiteBinding);
+      else suiteBinding = suiteState.digest;
+      if (mode === "child") need(gateOpened && same(observedChild(current, suiteState), childBinding));
+    }
+    return current.targets;
   }
-  const current = core(runtimeId); need(current.digest === coreBinding);
-  if (mode === "parent") { need(current.parent.pid === PID && same(processRow(PID), current.parent)); verifyCwd(PID); }
-  if (withSuite || mode === "child") {
-    const suiteState = suite(current);
-    if (suiteBinding !== null) need(suiteState.digest === suiteBinding);
-    else suiteBinding = suiteState.digest;
-    if (mode === "child") need(gateOpened && same(observedChild(current, suiteState), childBinding));
-  }
-  return current.targets;
+  catch (error) { failed = true; throw error; }
+  finally { finishTiming(row, startedAt, failed); }
 }
 
 export async function initializeOwnedAuthParent(run) {
   need(arguments.length === 1 && mode === null && !bootstrapAttempted); mode = "initializing";
+  parentTimingEnabled = true;
   try {
     const [{ RunResources }, { assertOwnedServiceCaller }, { verifyOwnedRuntime }] = await Promise.all([
       import("./layered-regression-resources.mjs"), import("./layered-regression-postgres.mjs"), import("./regression-owned-runtime.mjs")]);
@@ -596,4 +690,12 @@ export function takeExecutionBaselineForGuard() {
     need(mode === "child" && !baselineTaken && baseline); recheck(true);
     baselineTaken = true; const result = baseline; baseline = null; return result;
   } catch { revokeOwnedChild(); fail(); }
+}
+
+// Inclusive diagnostic times, not an authorization proof or an additive stage
+// breakdown: recheck includes its ps/lsof probes. A failed clock contributes no
+// duration and cannot affect the original operation; this is not trusted timing.
+export function readOwnedAuthTimingObservation() {
+  noArgs(arguments);
+  return { recheck: { ...authTiming.recheck }, ps: { ...authTiming.ps }, lsof: { ...authTiming.lsof } };
 }
