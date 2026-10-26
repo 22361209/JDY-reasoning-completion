@@ -140,3 +140,89 @@ PG准确ID d50e547c9bc3e0981527407444d77e5fde117da1279a06899a8f9eaa15f58fb3、lo
 纯合同首次22/22、模板修正4项、map排序修正3项分别通过，累计24个不同用例，末次不是完整24同跑。独审4项P2在首次真实前关闭；真实又暴露并修正Docker省略字段/JSON map顺序两项本diff适配问题，旧A226函数体、原172 full/13 smoke以及业务断言未改。无新增范围外失败，既有2236文档缺链不重跑/修正。最终登记检查1,018入口、954 unmeasured/64 blocked、performanceComplete=false；可信全阶段发布/预算执行仍待后续，不把本次终端计时填为全范围measured。
 
 本阶段墙钟约36分钟，含实施/独审/两次失败定位/准确恢复/最终实测；Goal最近累计1,933,945（较本轮初始1,437,052增加496,893），约占规划15,000,000的12.9%，计量持续、不重置。当前包将完成第3/10个本地提交，full0/0、并发最多3、push/部署0。A227-03整体继续in_progress/Goal active；下一步按已发现复用点接Python已登记supervisor、离线Maven和任务内Vite缓存，然后统一auth/guard/Java/A86。真实HTTP/UI、真实失败/中断组合、全阶段可信测量、全部现有测试治理及未来准入仍未完成。
+
+## 阶段四冻结：独属应用进程与真实健康链
+
+基线3911d647，工作区干净、上一阶段全部资源已独审闭合；3/10提交，Goal active累计1,951,625起，墙钟/累计代理unbounded、规划15,000,000及70%停止/10提交硬上限保持，full0。本阶段继续实际应用启动与关闭，不把纯数据合同或服务health当作A86全链验收。
+
+三路只读复用评估已完成：选择JS唯一owner直接启动已有Python supervisor的新固定owned分支，复用stdin放行、持续group leader和现有process-tree身份算法；不迁入A207 Applications的另一套state/lock，不重建通用进程框架。旧runOwnedProcess按整run判断单child关闭，不适用于两个常驻应用，保持旧函数不动。新handle仅按自己的resource判断退出，最终仍由run.processesClosed核全部进程；两个role全部关闭后才seal输出树。只用准确PID的SIGTERM，首次及每次信号前复核整role无身份歧义；不得killpg/SIGKILL或认领未知PID。启动命令限定不daemon化的Maven/Java与Vite，不宣称防御任意未观察到的进程逃逸。
+
+允许路径：scripts/isolated-app-process.py增加owned supervisor固定入口及对应纯Python合同scripts/tests/test_owned_app_supervisor.py（明确实施代理唯一写）；新增scripts/helpers/regression-owned-app-processes.mjs及scripts/tests/regression-owned-app-processes.test.mjs（明确实施/测试负责人）；新增固定Vite入口scripts/helpers/regression-owned-vite.mjs及纯合同scripts/tests/regression-owned-vite.test.mjs；root新增scripts/helpers/regression-owned-runtime.mjs、scripts/regression-owned-apps-contract.mjs，必要时在已有layered-regression-postgres.mjs只导出当前caller/lease核验函数供复用。root独写docs/config/shared整合。默认旧A207/A226行为、frontend/vite.config.ts、backend/pom.xml及业务Java均不改；实际需要额外路径须先补本冻结。
+
+JS先核真实A227-03根/当前parent/活动lease/源码及已证明PGRedis，再取得动态API/UI端口并生成既有严格descriptor；端口选择probe先登记、释放后再启动，若碰撞即失败且不得换端口或复用别人的listener。每role先process INTENT，spawn固定/usr/bin/python3 -B supervisor为独立PGID、stdin私有pipe；核准确PID/PGID/启动时间/cwd/命令/role/nonce并持久完整ledger和launch摘要后才写私有启动输入及放行标记。Python再次核固定schema/role/nonce/当前父进程及准确任务ledger/lease/配置来源，任意env或descriptor本身不授执行权；仅派生固定命令和白名单环境，不接受任意command/argv。登记/来源/写盘失败或取消关闭stdin，不放行应用。
+
+后端固定准确缓存Maven -o --no-transfer-progress -Dmaven.test.skip=true -Djdy.build.directory=<任务根>/build spring-boot:run；该skip只限启动应用的测试编译，不取消任何原测试义务。Maven和fork Java各设task/tmp，后端固定SERVER_ADDRESS=127.0.0.1、动态PG/Redis/API、local与受控BLD-TEST初始化开关。复用jdy_backend_build_fingerprint及已有Flyway初始迁移，不复制seed、不用旧target产物。指纹回显还须结合fresh task build/来源/准确listener身份，不单凭health通过。离线缺依赖即失败，不下载。
+
+Vite固定入口复用已安装createServer、原vite.config.ts和全部plugin，configLoader=runner，cacheDir=<任务根>/vite-cache，准确loopback/strictPort/proxy；监听前核resolved config，关闭等待server.close。不要生成node_modules/.vite/.vite-temp，不继承NODE_OPTIONS/JVM/Spring/shell注入变量。build/tmp/vite-cache/private日志均任务根登记producer树，源和输入按准确清单hash。机密仅私有stdin/运行环境或已登记临时文件，不进入公开state/result；成功、失败分别保留首错/恢复/清理。
+
+准入门禁：对应新增纯JS VM/Python mock合同各一次，覆盖登记先于launch、假scope/owner/lease/source/输入拒绝、并存role单独关闭、未知/漂移0误信号、日志/缓存路径、EOF/中断及固定命令环境；失败/新diff只复验受影响项。独审后一次真实独属PG/Redis+后端+Vite准备、后端/代理health和frontend壳可用、准确进程/端口/来源及全部资源关闭的有限往返；尚不登录、跑A86或浏览器，具体命令和真实资源意图在执行前补齐。真实故障/中断组合仍属于后续A86包内验收义务。原服务及原库不动，无full/push/部署/历史清理。
+
+阶段四补充允许路径scripts/tests/regression-owned-runtime.test.mjs：由独立测试代理唯一写入的纯VM合同，直接覆盖root owner与真实入口，针对launch前全源码、目录登记save失败后的准确收尾、HTTP绝对deadline/后置listener核验和各项finally。仅内存mock，不增加真实资源或真实门禁次数。
+
+阶段四纯门禁准确命令冻结：`node --experimental-vm-modules --test scripts/tests/regression-owned-app-processes.test.mjs scripts/tests/regression-owned-vite.test.mjs scripts/tests/regression-owned-runtime.test.mjs`；`python3 -B -m unittest discover -s scripts/tests -p test_owned_app_supervisor.py`。均直接加载生产实现但替换外部副作用，内存夹具，无真实服务/应用/临时文件；`-B`防止Python字节码落地。只执行一次完整定向集合，出现本diff失败后只跑直接受影响组。身份/清理之外的来源、故障退出与HTTP窗口由独立代码审查同时核对；未通过前不启动真实资源。
+
+阶段四纯门禁已执行：JS三文件35/35 PASS，143.83975ms；Python首次14/14 PASS 0.031s，后新增进程快照失败保留leader合同及直接受影响pipe合同分别1/1 PASS、各0.004s，累计15个不同Python组分阶段通过。独审关闭root owner四项P2、Python两项故障保留leader及JS完整argv/cwd信号前核验；最终Python和JS/Vite有限复核均0剩余P1/P2。未创建真实资源。新增5入口持续unmeasured，不填可信全流程测量。
+
+阶段四真实命令冻结：`node scripts/regression-owned-apps-contract.mjs`。当前A227-03四个既有run清理PASS、lease RELEASED且active-run不存在。准入一次新的UUID/租约根，先登记后创建两个tmpfs PG/Redis、两个独立PGID应用监督树、两个短期loopback选端口probe、tmp/private/build/vite-cache四个producer树及已有短期PG凭据文件。原服务仅最小只读基线；无登录/A86/浏览器/full/下载/发布。业务验证为准确listener与直接/代理health、frontend壳及源码不变；finally逐角色TERM、精确容器关闭、producer seal/文件清理和lease释放；失败先保留首错并清理，未核清不得启动另一run。
+
+真实来源绑定（其余依赖由入口自动记录）：apps-contract cd997acf3ff7634bf0bd686cbaabe6efe7f36c93036c5c62294882e23e78f273；runtime 35ff4579d52504a449255b9e7d8cf207dd7ec03c43f64dad61677450ff2d7bd9；app-processes c6673f0d27626eda88beb56afaee399c9f9b951ee587c74f50651f8e8ad1b45d；vite 9cb84616dcdae6fda9efc7043b430f8ba41161fd9185e08dd997f40c9b55be2a；Python b40ced11c00b09c7185bb601f8d5f0d77a7f724830186f93516abfc472ac4496。计时从模块加载后的首条记录覆盖到result落盘，stdout和独审尾程另计，不冒充进程启动前后完整测量。
+
+阶段四首次真实run8b349cbb-5e3d-4494-af9f-b1e81a523e6e业务FAIL/清理CLEANUP_PENDING，终端至result落盘17,126.393791ms，首错OWNED_APPLICATION_EXITED、backend次错OWNED_APPLICATION_PROCESS_CHANGED。子进程已消失而监督层未传递其非零退出，私有日志清理前未提取足够诊断，因此当前不能确证前端底层退出原因；不推断业务成功。修正仅当前owned分支：准确子返回码与固定错误码回执、清理前只保留固定诊断及已拥有进程的关闭前最终观察；未知身份仍拒绝信号。Python新增子失败/正常TERM两subcase与直接受影响launch合同分别1/1通过0.003/0.002s，累计16不同组分阶段通过。
+
+独立只读核验确认上述run全部准确资源实际消失：parent37968、groups39398/39506及ledger39460无存续；52706/52707/52698/52700无listener、根无句柄；两个准确容器a4a7fb4379cfba9e31d5e1747718d40586cbac1e3006385b2ffc39455c473737及fe63d60e3cb07a075e84db78abea6211c7e6c48fd1ea63a960a98c8d719a36a2为NoSuch，原服务稳定基线保持；7/7删除计划与准确回执匹配、四树及凭据缺失、lease释放链完整。原resources ded8ac54a8903db6d8210840308061a8ea3a6dab9c3e7e65f3a1dfdb62c4b2db、result 3bc0d967477641e00accef7e889cdd1fa78be038a9f3932a60fdaa45c76cf77d、deletion 67e773ef58ddef7a4f4da9c8306a042fc8d0dbed0c1276c39bbb6cf60f1fcca5。
+
+准入一次本run准确回执恢复，不启动新资源：固定UUID、校验上述原result/resources摘要、RunResources.load并assertOrphan/processesClosed；按现有recover模式把recoveryErrors完整转history，复核已释放准确容器与原基线、cleanupFiles验证已删除路径、releaseRecoveredLayerLease复核已有释放。原业务FAIL/firstError/来源/计时保持，原result完整嵌入recoveryReceipt.originalResult；本恢复仅证明当前清理闭合，不消除原运行失败或补称缺失的子退出信息。恢复使用未改的resources/postgres/unlink控制代码准确绑定；Python后续修复差异另记，不改原sourceBinding。
+
+首次真实run的准确恢复已通过：916.310709ms至恢复result落盘，cleanupPASS、businessFAIL/原首错保持，原恢复错误转history；新result fe594c7bf1db063ae515ae33f3763f65c15a97318d573a8c8261ff60c8d2306b。独审只核回执差异，原结果重算摘要匹配、资源集合及deletion回执不变、限定恢复源码一致，没有重复扫描外部资源。
+
+子退出码修复再次定点独审发现并关闭两个竞态：组空后必须wait取得确定退出码，不使用较早poll的None；停止请求仅允许预期TERM的-15/143及正常0，不能吞掉1/段错等错误。新增stale-poll与退出码组一次2/2 PASS 0.006s，Python累计17个不同组分阶段通过。首次失败前端具体原因仍未知；只读核现有Vite参数/环境/lease/config无确证不符，等待固定诊断补验，不推测归因。
+
+退出码及脱敏诊断修复定点门禁12/12 PASS 136.596541ms（新增6组及直接受影响旧6组）；JS累计41个不同组分阶段通过。最终新增逻辑独审0剩余P1/P2。日志仅全run进程无存续后读准确inode/nofollow/0600/singlelink文件末尾16KiB，保存固定code、buildFailure/tailTruncated及typed childOutcome，不保留原文；关闭前仅当前owner真实handle补最后一次已证明连续后代，已有漂移、孤儿及信号后未知PID仍拒绝。
+
+准入一次本diff定点修后真实补验，仍同固定命令node scripts/regression-owned-apps-contract.mjs与原资源合同；此前run清理PASS且无active lease。由于首次前端直接原因未知，本次同时验证退出诊断并定位，不声称已修复底层启动问题；若仍失败先精确收尾再定点处理。冻结源码： scripts/regression-owned-apps-contract.mjs cd997acf3ff7634bf0bd686cbaabe6efe7f36c93036c5c62294882e23e78f273； scripts/helpers/regression-owned-runtime.mjs 35ff4579d52504a449255b9e7d8cf207dd7ec03c43f64dad61677450ff2d7bd9； scripts/helpers/regression-owned-app-processes.mjs f1f690caf91fcc17e9af021ad0e53d117b3cf1cf443607bf0f6c7e8190683a07； scripts/helpers/regression-owned-vite.mjs 9cb84616dcdae6fda9efc7043b430f8ba41161fd9185e08dd997f40c9b55be2a； scripts/isolated-app-process.py 8d6b5efee1d5e19dc8fe3bba47b597ddc5431f910e289a5802491cca4bd57095；
+
+第二次真实78c01353-21ea-4f63-b61f-1992b0d3bba0业务FAIL/清理PENDING，16,610.200791ms至result落盘；固定诊断已正确保存前端ENVIRONMENT_UNPROVEN/child1、后端143/stoppingtrue及原首错。只读clean-env Python→Node探针确证macOS自动添加__CF_USER_TEXT_ENCODING=0x1F5:0x19:0x34（UID501），原白名单误拒。修正限darwin该系统键、合法有界十六进制和当前UID匹配，其余白名单保持；此为本diff真实平台适配错误。后端post-TERM身份变化原因仍未确证，保持保守拒绝与单独错误记录。
+
+第二run独审确认准确parent41382、groups42811/42919及42873、四端口53511/53512/53508/53509及根句柄均缺失；两个准确容器24ba700ff35afbbdc0868d290ce80e72b7ea71cd827b7f5df053448d4d60dd9d与f645a8ed0469bcc156d21f4a22b84e8667dac244d73852d276ac3972309445f3为NoSuch，原服务基线保持；7/7删除回执及lease释放完整。允许按上次同一准确recover模式恢复本run回执，原result完整嵌入、业务FAIL/首错/源码/计时保持，所有原recoveryErrors转history；无创建或业务重跑。冻结原resources af600050a63f1d167871984451301cc2958807745deb54347391cce39e048dfc、result 4d1ccfa4c2dc219382b6d44cbee3a8c406c4f278f2f3aeac4716261bbc0268b5、deletion 30540566de5bfbf40d7d1bd426f73d66ff2857b54a550d5d6c712a2697731395。审查时16控制源/11app源/749文件完整摘要均匹配原运行，后续修正不得改原binding。
+
+第二run回执恢复959.743792ms通过并获独审：新result 9d2735a1418a85ed3bff8067f8907edafbe4fcd126a7c7e80d3def132ff41ffb、cleanupPASS/businessFAIL，原结果摘要、首错、两项恢复错history及全部原资源/删除/来源证据保留。没有重复外部资源扫描。
+
+Darwin文本编码修正3个定点合同PASS 78.15075ms（新增1组，JS累计42不同组）；独审0P1/P2。后端身份错误增加同一失败快照的固定phase、PID/PPID/PGID/lstart/comm哈希及signal统计，复用既有closeAmbiguity思路，不记录raw命令、不改变拒绝条件，3项直接受影响合同PASS112.072333ms。只读分析证实Python的ps探针虽新session但仍是supervisor后代、可能短暂unproven；现有证据不足以确定本次PID，下一次由准确快照定位。
+
+待这项仅诊断diff定点复核通过后，准入一次修后真实健康往返，仍原固定命令/资源合同。前端真实平台误拒已获确证修正，后端错误保持保守判定并留明确观察，不通过重复调用掩盖失败。准确新源码由入口绑定，原两个失败及恢复记录保持。
+
+第三次真实d0a30338-e992-42fa-ab03-580ff961e2c1失败22,534.03325ms：前端已越过环境误拒；原首错PROCESS_CHANGED，准确closeObservation出现supervisor的新session后代且comm哈希等于(ps)，前端终止过渡出现(node)/(esbuild)，根因不再仅推断。当前backend group45849、Maven45912、Java46904仍活；前端组已消失；两个准确容器仍存，四树未seal。另输出隔离元数据检查失败，须保留现场另查。原parent44440已发布terminal FAIL/PENDING并释放lease，但被未闭合ChildProcess句柄保持存活，不能直接当orphan，也不杀parent。
+
+准入本run精确人工收尾：先核原result SHA8eb22e0ae885516b91173dcba7e0a01e579c53c637669a5f234a7ad5f27a2436、resources f55d4ef1e7904ae829b8c6b07dafaf3eb8236689ed3f5f471654ecc1f4a6e630、所有16控制源、准确parent/leaseReleased/noactive以及监督完整argv/cwd；持久登记manualCloseIntent后，仅对固定已登记backend PID46904/45912/45849逐个SIGTERM。每个信号前核整role全部成员无unknown/drift；如短命探针导致不明，只有界等待重读，不信号未知、不强杀、不扩大PID集合。保留原结果及来源快照，实际parent应在child handles关闭后自行退出，随后再按orphan模式准确关闭两个容器、诊断/四树seal/清理及恢复回执。未经证明的输出变化单独保留，不自动清理根外路径。
+
+第三run精确收尾已完成并获完整独审：只TERM准确Java46904，原Maven/监督/parent自行退出；恢复至result落盘3,626.683209ms，owned cleanupPASS、businessFAIL/原首错保持；776/776删除计划/回执匹配，全部准确容器/进程/端口消失、原服务保持、lease闭合。result 2e7240f27886868266e412cf68d6aea6589f5abb2a04438e9256b9ff6fae0fb7，resources e64a963fba9179662079d8949de90cb093ab649d1bf9669ad0f28365ff941974，deletion538ed8af15139bce388f5cdb6653d560f14aa4ef5592d49227d47cbb098ada22。原root外生成javadoc保留，identity/hash与记录同，但原字节无快照、restoration UNPROVEN，不称原build保持。
+
+阶段四必要修正范围补充：新owned监督循环采用Darwin系统libproc的原地进程组枚举，消除由监督自身ps子进程造成的未知后代；旧A207 Processes/入口不动，无ps fallback、不放松unknown信号授权，native能力在启动应用前核验，查询错误/截断/缺自身不得判空。对应Python helper/test由指定代理独写。允许root改backend/pom.xml添加仅owned显式-P启用的输出隔离profile；本地缓存spring-modulith-apt1.4.12字节码已确证固定target/generated-spring-modulith/javadoc.json忽略project.build.directory，可通过现有-Aorg.springframework.boot.configurationprocessor.additionalMetadataLocations前缀把输出导至任务build树。不得禁APT或删断言，旧默认/A226保持，若参数会损失现有metadata须先补齐等价性。
+
+Native查询与固定Maven profile命令的13个直接受影响Python合同一次PASS 0.031s，新增4组、累计21个不同Python组分阶段通过。旧A207 Processes/入口代码保持；native函数仅owned使用，首次能力证明在Popen前。关闭等待补充冻结：仅同role本次已成功验证TERM后的原PID+lstart comm变化可停止所有剩余信号并有界等待准确消失；新PID/start变化或其他错误仍硬拒，不更新ledger/不信号漂移者，共享A226 helper判据保持。该设计已独审，实施与对应纯负例由明确代理负责。
+
+Native/POM定点只读独审已通过0P1/P2：计数/容量/缺self严格拒绝、启动前自证、spawn后故障保留leader；profile无默认activation，owned固定-P显式启用，APT与旧默认/A226行为保持。实际任务内构建输出仍待下一次受影响实测证明。现有A226同版APT静态上有相同输出路径假设，记录为后续独立依赖事项，不重写历史验收、不在本diff扩修旧入口。
+
+有界wait-only实现定点15/15 PASS224.525167ms（新增8+旧直接受影响7）；JS累计50不同组分阶段通过。每个signal快照拒unknown/start漂移；仅本role本次实际TERM成功的私有sent允许comm转退出等待，local Symbol停止整批且不再续发，ledger不改；caller/source/lease/save等其他错误不被转换，等待仍15秒/准确全空/真实handle闭合/退出码核验。初次关闭和每个实际signal前完整argv/cwd保持，纯等待不重复退出中的lsof。
+
+第四次真实补验准入：native/POM/退出等待定点门禁及独审通过后仍执行node scripts/regression-owned-apps-contract.mjs一次，资源合同不变，前3失败/恢复保留。前3run当前owned资源均准确关闭并独审；根外既有javadoc变更保留并披露，不追溯假称恢复。此次必须证明当前基线下无新的根外输出变更，真实健康和owned清理均通过后才接纳阶段。冻结本次主要源码： scripts/regression-owned-apps-contract.mjs cd997acf3ff7634bf0bd686cbaabe6efe7f36c93036c5c62294882e23e78f273； scripts/helpers/regression-owned-runtime.mjs 35ff4579d52504a449255b9e7d8cf207dd7ec03c43f64dad61677450ff2d7bd9； scripts/helpers/regression-owned-app-processes.mjs bf70ccdcd91db4a492de79c20d99b8cb4fe12be492311e5e520fb8d39255c801； scripts/helpers/regression-owned-vite.mjs f4b4acba5f5a613f98509bf96799a417defc097c52d520c2c80aba267cd12ca5； scripts/isolated-app-process.py 61a9500c520887afd0543cfc81d83982bb68748ddaa6d66469b2e648c653344b； backend/pom.xml edb89c0a6917343a7eb1e7f0719a83ed95c085bded53ea5cdf07f8e3935ec82d；
+
+## 阶段四验收检查点：独属应用健康往返已通过
+
+2026-10-26T03:21Z：最终run1c5e1b8e-4130-4cdd-9f84-0d3bfe2a4be3业务PASS/owned cleanupPASS，首错null、恢复及清理次错均空。准确PG/Redis动态loopback、固定Python supervisor、离线Maven新build及Vite任务缓存完成准备；直连和代理/api/system/health、frontend壳、准确listener/完整源码复核均通过。健康通过只涵盖本阶段合同，不含登录、浏览器、A86业务、guard迁移或完整失败/中断矩阵。
+
+记录开始至result落盘31,447.790208ms：能力/来源准备6,496.870375、准备6,245.347417、构建等待及健康执行14,038.0185、清理4,660.696625、报告6.35225ms，未归属间隙0.505041ms；首个有效反馈26,780.59725ms。缓存镜像/Maven依赖已热，数据库和应用构建目录新建（mixed）；darwin/arm64/CPU12/24GiB，无本轮业务夹具行。构建阶段尚未从后台启动等待中独立拆出，计时不含Node启动/模块加载、终端回执输出及独审尾程，不冒充全阶段可信发布或端到端A86时间。
+
+进程parent51352，backend组52758、frontend组52864；两supervisor outcome0，child143/stoppingtrue。实际TERM后同PID/lstart的comm退出过渡触发wait-only，两role均无unproven、未扩大信号权限；全部身份消失后才seal/delete。PG ac8f9cedd814564566f2e528e16a6a466ce90d59544aae529340ece4876b5b82端口55157，Redis f317a058b9a2ba196fc2dda667c902bf09311514f302d256c8ec289f651e1fe3端口55158，API55160/UI55161。779项删除计划含任务build的758项，明确包括新classes/SystemHealthController.class及build/target/generated-spring-modulith/javadoc.json；四producer树、短期凭据与两个准确容器均闭合，lease释放。原服务稳定基线保持；本次owner的五个禁止输出根metadata前后复核通过，完整旧metadata只在owner内存，不宣称独审可重建它。
+
+最小回执摘要：resources 1bd08320723656ea98bf201ce9dd5b3eafa786a5f4dd524de296a48fe4fc2906；result dfaa1ea3552e8a0bdbed57e919e03e6a90e62b537f08622a2205ff3475eb8eb3；deletion 0308a101560ae4f105c07c6abd1bf8cb92a6097bf57375e2ba116d98c7ff6db2。独立资源核验PASS见下文，本地提交后继续下一阶段。
+
+本阶段三次先前失败和三次准确恢复单独保留，不合并为一次无失败通过。第三次既有backend/target/generated-spring-modulith/javadoc.json被改写，当前文件保留、原字节未存，restoration UNPROVEN；最终新profile防止再次写出根外，不倒推历史原构建保持。另A226相同APT路径假设仅静态发现，作为后续独立依赖事项保留，不改写或重跑已接纳历史。
+
+累计50个不同JS和21个不同Python纯合同分阶段通过，不声称最终71项同时整跑。新增5入口及修改POM/监督来源登记检查通过：1,023 registered、959 unmeasured/64 blocked、measured0、performanceComplete=false；可信发布与预算执行待后续。full/push/部署0。阶段墙钟约87分钟，包含实现、独审、3次失败定位与精准恢复；Goal最新累计4,666,193，较阶段初1,951,625增加2,714,568，约占规划15,000,000的31.1%，持续累计未重置。准备本包第4/10个本地提交，Goal/整包继续active/in_progress，下一步统一认证/guard/Java/A86接线。
+
+2026-10-26T03:28:59Z 最终独立资源验收PASS、0剩余P1/P2：779项计划/回执逐项identity匹配且全缺失；build758项含526个class及本轮新javadoc。parent51352、backend52758/52820/53724、frontend52864/52940/52967、准确组和后代、四端口及根句柄均缺失；两个准确容器NoSuch、原PGRedis稳定基线保持。16控制源/11app源/完整749文件来源全匹配，lease创建/释放链完整、active缺失；两role正常wait-only/退出码与实际absence一致。根外既有javadoc inode117843849、size14673、SHA92e150c9b41d7e7d420cb97f030359f073cb565b9b898d6ff2f3b55dd6be13dd、mtime1792983751949.7412与第三run保留前值相同，本轮无新增变化；第三run恢复未证状态保持。独审未重建owner内存中的完整outputBaseline、未重跑业务。阶段从实现至该独审尾程约95分钟。
+
+文档及登记独审0P1/P2：5个新增入口和POM/监督更新来源摘要准确，1023/959/64/0与真实登记一致；50JS/21Python分阶段及31.448秒终端边界表述成立，未把provisional结果写作可信measured。旧分层生成物问题已另记planned的A227-03-D1，未激活；当前唯一活动包仍A227-03。阶段四可提交有限健康合同，整包/全目标不据此完成。
+
+提交前Goal实际累计4,805,096 tokens、12,399秒，约占规划15,000,000的32.0%；阶段相对初值增加2,853,471 tokens，墙钟约94分钟。第4/10提交、full0/0，均未达70%停止阈值。Goal仍active，后台无数值token上限，以上为项目规划计量而非新增授权。

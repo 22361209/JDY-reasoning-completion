@@ -138,7 +138,7 @@ function ownedRun(run) {
   requireThat(run.scope === "A227-03", "OWNED_SERVICE_SCOPE_REQUIRED");
 }
 function saveOwned(run) { RunResources.prototype.save.call(run); }
-function assertOwnedServiceCaller(run, recovery = false) {
+export function assertOwnedServiceCaller(run, recovery = false) {
   ownedRun(run);
   const current = processSnapshot().find((entry) => entry.pid === process.pid);
   if (!current || !equal(current, run.state.parent)) {

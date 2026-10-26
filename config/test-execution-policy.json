@@ -115,8 +115,8 @@
       "timeClass": "build",
       "owner": "project-test-maintainers",
       "applicability": "build/test manifest or launcher",
-      "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "71d834de2671f022a2375ff94f1da3fcd63a9dd7da7beb36a05fe7c8f58e07af",
+      "classificationReason": "Maven build manifest; the explicitly enabled owned runtime profile redirects generated Modulith documentation into the task build tree while default build and annotation processing remain active.",
+      "sourceSha256": "edb89c0a6917343a7eb1e7f0719a83ed95c085bded53ea5cdf07f8e3935ec82d",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11351,6 +11351,61 @@
       "sourceSha256": "9a20d143a9fb902271e30da51e72ad3ab01a2e5ae2130a922eefab631c13569b",
       "timingStatus": "unmeasured",
       "measurement": null
+    },
+    "scripts/regression-owned-apps-contract.mjs": {
+      "path": "scripts/regression-owned-apps-contract.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
+      "classificationReason": "One owned application health round trip with source binding, direct and proxied health, task-only outputs and precise cleanup; no A86 or browser business assertions",
+      "sourceSha256": "cd997acf3ff7634bf0bd686cbaabe6efe7f36c93036c5c62294882e23e78f273",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-app-processes.test.mjs": {
+      "path": "scripts/tests/regression-owned-app-processes.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
+      "classificationReason": "Pure VM process owner contracts for durable launch, exact listener and process identity, independent role closure, interruption and unavailable outcomes",
+      "sourceSha256": "9d033e6d600701909d070406b40cb0c0da4ac570da17e7d48031309255cf85de",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-runtime.test.mjs": {
+      "path": "scripts/tests/regression-owned-runtime.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
+      "classificationReason": "Pure VM runtime and outer contract checks for capability, full-source launch checks, bounded HTTP, post-request identity and independent cleanup",
+      "sourceSha256": "cc2ddfc4de1fb2c54e44bd8a599c75f3ef16872025577ede40a1067208a24b85",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-vite.test.mjs": {
+      "path": "scripts/tests/regression-owned-vite.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
+      "classificationReason": "Pure VM fixed Vite entry contracts for private launch input, live ownership, configured task cache and proxy, and graceful closure",
+      "sourceSha256": "9452d5034419144a19f3731a4d2596c930715d2bfb23791d594682161c177e0c",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/test_owned_app_supervisor.py": {
+      "path": "scripts/tests/test_owned_app_supervisor.py",
+      "kind": "python",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
+      "classificationReason": "Pure mock supervisor contracts for durable ownership, fixed commands and environment, private input errors and descendant-preserving shutdown",
+      "sourceSha256": "ff9a3f2628ecb7a7ac357aa84fd6ed3bce308379f9ec244571168234dfce469b",
+      "timingStatus": "unmeasured",
+      "measurement": null
     }
   },
   "reviews": {
@@ -11453,8 +11508,8 @@
     },
     "scripts/isolated-app-process.py": {
       "disposition": "support",
-      "sourceSha256": "d7e5a55154fa7a3ad676c32d833bd3958c7efe132e034f2f50d748b742014fe0",
-      "reason": "Reviewed exported helper, fixture, runtime adapter, parser or configuration; executed through its owning entry."
+      "sourceSha256": "61a9500c520887afd0543cfc81d83982bb68748ddaa6d66469b2e648c653344b",
+      "reason": "Reviewed existing application supervisor plus fixed A227 owned child entry; executed through its owning runtime contract and pure supervisor tests, no independent business test entry."
     },
     "scripts/java-env.sh": {
       "disposition": "support",

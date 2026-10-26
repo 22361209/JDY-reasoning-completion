@@ -152,4 +152,24 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<profile>
+			<id>owned-regression-runtime</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-compiler-plugin</artifactId>
+						<configuration>
+							<compilerArgs>
+								<!-- Modulith 1.4 resolves its fixed target path from this processor prefix. -->
+								<arg>-Aorg.springframework.boot.configurationprocessor.additionalMetadataLocations=${project.build.directory}/src/main/resources</arg>
+							</compilerArgs>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>
