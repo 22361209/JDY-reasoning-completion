@@ -567,7 +567,7 @@
       "owner": "project-test-maintainers",
       "applicability": "Java test annotation or framework import",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "738f5833ffa95dbc42d47f254405dedfcb4864fbf53e073d4038c2b4de17e92b",
+      "sourceSha256": "6841905b0b720a460c1e58e12e73bbde63682f2adb403238a111c7c7ab5c7ecf",
       "timingStatus": "unmeasured",
       "measurement": null
     },
