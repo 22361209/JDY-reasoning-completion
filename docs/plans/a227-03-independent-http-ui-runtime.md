@@ -17,7 +17,7 @@ outOfScopePolicy: record-and-stop
 
 ## 预算和当前阶段
 
-墙钟/累计代理unbounded，Goal规划15,000,000持续累计，提交最多10、目标不超过3，并发3子代理；仅无历史委派，默认只读。Goal卡片仍blocked、最后可见1,067,957，本轮增量不可得，不自行重置或声称0。full0，不push/部署；既定70%等停止规则保持。root唯一写docs/config和共享接线，各独立源码文件委派前明确唯一写者。
+墙钟/累计代理unbounded，Goal规划15,000,000持续累计，提交最多10、阶段三起实施目标不超过6，并发3子代理；仅无历史委派，默认只读。原3提交软目标因独立owner/服务/应用及认证接线需分阶段验收调整，10提交硬上限和70%停止规则不变。Goal已恢复active，阶段三起累计1,437,052，不重置；旧blocked计数见历史检查点。full0，不push/部署。root唯一写docs/config和共享接线，各独立源码文件委派前明确唯一写者。
 
 当前先做有界只读接线盘点，复用现有隔离运行/认证/子进程/资源/计时helper，形成准确改动清单后才实现。每阶段仅一次针对性门禁；失败或新diff只复验受影响部分，不重复已通过A227-02或fast/full。预期正常A86真实1次、必要失败/中断保护各一次，具体命令和资源身份合同在运行前冻结；不得以计划替代成功证据。
 
@@ -98,3 +98,45 @@ RunResources.load存在lease-only/空根恢复写入，不能用于只读descrip
 独立只读资源验收确认唯一scope-fixture.txt登记身份/删除计划/journal一致且实际缺失；租约创建到准确释放链完整，active-run缺失；父PID31543已退出，限定根lsof无句柄，state/result一致，根仅resources.json/result.json/deletion.ndjson三份回执。无容器/数据库/应用进程或原服务操作。最小SHA256：result af67dea5605b3dfa57dd919a1ef1b421baa495336a35ba7107c88ddbb1ea23d0；resources b293fbdf7305eda8a217d2034021e15c92a3fd5d14f3b45f89b32ea640deb7e5；deletion 595ffa1f42bb2e6e50a3b8ca590080b98e81781d7e96e72b1578fa307f4d5369。
 
 本轮恢复Goal至此实际经过1299秒（包含调查/实施/审查/验收），Goal最新已计累计1,408,379，恢复后截至该计数增340,422，占项目规划15,000,000约9.4%；工具本身未设数值上限，规划不重置。当前包阶段提交2/10、full0/0、并发最多3，push/部署0。当前包及全目标均继续active/in_progress，下一阶段接专属PG/Redis与应用进程owner，然后统一认证/guard/Java和A86目标；真实HTTP/UI、故障/中断、全阶段计时/可信发布、全部测试实测和未来归档仍待完成。
+
+## 阶段三冻结：专属服务生命周期
+
+2026-10-26基线182b819c，当前2/10提交。阶段三先完成真实PG/Redis启动与关闭，随后再接应用进程；不把服务往返称为HTTP/UI已验收。只读核对Docker29.5.3可用，原PG/Redis仍exited，沿用已获Docker启动授权。
+
+允许在scripts/helpers/layered-regression-postgres.mjs增加固定A227-03服务模式（唯一实现代理）；旧A226导出/默认/持久格式不变。新增scripts/tests/regression-owned-services.test.mjs为纯内存专项（明确测试代理唯一写入），新增scripts/regression-owned-services-contract.mjs为root负责的有限真实入口。复用regression-docker-lease.mjs规范CLI/socket身份API、RunResources准确根/资源/租约和既有容器生命周期，不新建通用框架。root维护本包、docs09/12、总计划、时间登记。
+
+新模式仅接受真实A227-03 RunResources，固定PG jdy_erp/jdy及Redis DB0；本机规范Docker端点及daemon绑定、缓存完整镜像引用/准确image ID、pull=never、动态127.0.0.1端口，拒标准端口及混合归属。两容器分别tmpfs覆盖PG数据目录和Redis /data，无新volume/network；创建前登记意图，准确ID/名称/镜像/标签/挂载/tmpfs/配置/启动时间和实际端口登记并核验。凭据只在登记的私有临时文件和进程内，最终删除，不进公开回执。原两服务按准确名称定位并冻结ID/名称/启动/运行状态/挂载/端口等稳定字段，允许原服务运行或停止（不存在仅在准确no-such时可证明），不操作原服务或原库。
+
+门禁一次node --experimental-vm-modules --test scripts/tests/regression-owned-services.test.mjs；以真实生产模块和内存Docker/fs/RunResources依赖模拟，覆盖正确启动/配置与回收、错scope/伪造owner、端点/daemon/资源身份/动态端口漂移、未知创建/删除结果、局部失败/取消和首错/清理分离，不创建真实负例。代码及合同独审后一次node scripts/regression-owned-services-contract.mjs：一个新UUID根、两准确tmpfs容器及一份短期PG凭据文件，只查询本轮服务身份/就绪，不跑业务、应用或A86；正常finally精确stop/rm/文件删除/租约关闭。该入口记录来源与准备/验证/清理/报告边界、原服务不变和两容器准确缺失；不隐式下载、不接纳不明结果。只有登记资源可清理，不扫描或删除其他容器。运行前补齐源码/资源准入检查；成功后独立资源审查。
+
+后续应用阶段准确文件/命令仍须冻结。原DB/fast/full不重跑，full0；原172 full/13 smoke成员及业务断言保持。
+
+阶段三真实运行前准入：22组纯VM一次22/22 PASS，164.33875ms；4项本diff审查问题（计时不能阻断清理、清理/报告期取消不得PASS、单资源错误回执失败仍关闭其他资源、原服务实际网络变化检测）均已修正并纳入纯合同。登记门禁1,018入口、954未测64未决、performanceComplete=false，仍未可信发布测量。A227-03仅原1a0b8c93终态PASS/PASS且lease RELEASED，无active-run；缓存PG/Redis准确ID分别081f1bc7...a1b4171和33d7c9a2...ebfdb，未下载。
+
+本次真实命令固定node scripts/regression-owned-services-contract.mjs；helper SHA256 5146ec1b08b6b903952985a24fcc2388918068ef15a0de9d7807d4f48dd9b1d7，入口b4190fc06a9dcf8fb2667667c712ac93c1c15a4a0e4867b80d2869aa9b546ce8，测试ddfadd7a9bda30d95e90c3594cee56ef9f8a494c2b3ee4b20991eb026f9ec53b。入口在首次外部创建前取得新scope租约并登记UUID根，明确创建两个tmpfs/动态loopback容器与runtime-postgres.env，root负责finally关闭和独审。读取就绪通过容器自身healthcheck和有限inspect，不建立应用/浏览器或业务fixture。结果JSON保存临时计时快照（INCOMPLETE），终端完成计时覆盖该结果写入，终端输出本身/独审尾程不在其中；不把该数据填为全范围可信测量。
+
+阶段三首次真实回执308ad335-616c-4a72-b3fc-11c54d762ea0：业务FAIL、cleanupPASS，完整至result落盘1,278.651917ms（准备970.894958、清理299.974625），0容器/0凭据文件、lease已释放。首错OWNED_SERVICE_DOCKER_COMMAND_FAILED；只读重现定位原服务Go inspect模板.HostConfig.Tmpfs被Docker省略，map has no entry for key Tmpfs。同因只读缓存镜像投影又证实Config.User省略。均本diff模板问题，不是既有业务失败；不隐藏或改写原回执。独审确认resources/deletionPlan为空、仅3份回执、parent PID33198退出、限定根无句柄、租约链完整。result SHA256 8f582bc5ab89b1dac5fb62dd7a705cd8236f106c00d8a62bbc3a7ba70a74d6f9。
+
+定点修正：原服务独立最小字段投影；可空配置用Go index读取；User/PidMode缺省只归一默认空值，非空/危险配置和必需tmpfs/healthcheck仍拒。原服务和两缓存镜像只读投影已通过。首错现在允许追加白名单operation和整数exitCode，仍不记raw stderr/argv/env。新增一组Go模板缺键语义及3个直接受影响合同一次4/4 PASS，70.852625ms；累计23个不同用例分阶段通过，不称修后23整组重跑。独审确认修法无剩余P1/P2。
+
+按本包失败/新diff只复验受影响部分规则，准入一次修后服务成功往返，仍同命令node scripts/regression-owned-services-contract.mjs，新UUID/newlease、同两tmpfs容器/短期凭据和准确清理，无业务/A86/full。首次未创建任何外部服务；本次不重复未改DB/fast等门禁。当前绑定：scripts/helpers/layered-regression-postgres.mjs SHA256 7ba5a86a07721976f35822e30fb582e95251c5fb1d48b274636d93cbd3fc7699；scripts/regression-owned-services-contract.mjs SHA256 b8dd9c72f2752ea1604a5e53b0474894202151ac3400c5d0e008fc9643f0840e；scripts/tests/regression-owned-services.test.mjs SHA256 057675512b27c0d50fb5d14a67159d34e9230d3d328f624d17edc28edc123af4。
+
+第二次真实回执ab800e3e-ba77-4208-a6de-db391f7d1e52：业务FAIL/清理CLEANUP_PENDING，至result落盘2,002.357417ms。精确已创建未启动PG a18594876b33f679200a32038f7fd444379bc761ed58a7f897148d2e2f2aa5a4因CONTAINER_IDENTITY_CHANGED保留；无Redis/应用，runtime-postgres.env已准确删除、lease已释放。只读逐字段检查确认是本diff以JSON.stringify顺序比较Docker map（Labels/RestartPolicy）导致误拒；不是外来资源，不按名称删除。已改新分支比较为递归规范对象key顺序，数组顺序/字段集/类型/值仍严格；独审静态通过。
+
+先恢复清理该run，不启动下一环境：复用现有run-layered-regression recover流程，仅在无文件落地的node模块指令中固定上述UUID/A227-03与容器ID，RunResources.load后assertOrphan、核原binding（仅helper准确摘要兼容）/父身份/资源集合/原回执；原recoveryErrors归档history后closeOwnedRuntimeServices→cleanupFiles→releaseRecoveredLayerLease，原lease已RELEASED。仅当前准确资源允许操作；firstError及businessFAIL保持，原结果完整嵌入新恢复回执，原资源及timing证据不抹去。原result SHA256 6ad87893135fa04dbd503303bdf4539f21565d4947ed992bb1aa666aa8957cbb；旧helper 7ba5a86a07721976f35822e30fb582e95251c5fb1d48b274636d93cbd3fc7699→当前helper 0240ec7399527d688db9663182e1f47c0d354402e9e108e2a1fc2d901c252570。先补纯合同，成功关闭后再独立验收；恢复不得写原数据、创建容器或按前缀清理。
+
+排序修正定点合同：新增Docker map排序组、直接受影响dead-owner恢复及模板兼容组一次3/3 PASS，80.216375ms；累计24个不同用例分阶段通过。准确恢复命令已执行：ab800e3e业务FAIL和CONTAINER_IDENTITY_CHANGED保持；唯一a18594876b33f679200a32038f7fd444379bc761ed58a7f897148d2e2f2aa5a4已准确rm并以NoSuch核验，phase CLOSED、cleanup PASS、新errors空；恢复通过新result落盘2,027.398667ms，不计入原2,002.357417ms。原result完整嵌入recoveryReceipt.originalResult，原recoveryErrors入history，原binding/初始timing保留；当前恢复源码兼容和前后摘要另列，不抹第一失败。
+
+待该恢复独立资源审查PASS后，准入一次仅受影响的最终正常服务往返（同固定命令/资源合同，helper 0240ec7399527d688db9663182e1f47c0d354402e9e108e2a1fc2d901c252570）。这是同包本diff真实适配修正后的补验，不是未修改重跑；仍不执行A86/应用/DB方法/fast/full或任何原服务变更。前两次失败和精确恢复均保留；若新问题再出现，先核首错与清理，不以增加次数代替定位。
+
+## 阶段三验收检查点：服务生命周期已通过
+
+2026-10-26T01:53Z：最终正常run4a335029-ecc0-4a4e-8512-f1b3aa096d6b业务PASS/cleanupPASS/phaseCLOSED，首错null、恢复/清理次错空，8份源码绑定保持。记录起点至result.json写入6,347.1725ms：能力/来源准备0.768292、服务准备4,124.488834、验证182.237583、清理2,037.969833、报告1.181916，未归属间隙0.526042ms；首个有效结果4,307.832833ms。缓存镜像已热、两个容器数据全新（mixed），darwin/arm64/可用CPU12/24GiB，无应用构建或业务数据。此计时不包括Node启动/模块加载、终端完成回执输出和独审尾程；不冒充应用全流程耗时或全测试性能已证。
+
+PG准确ID d50e547c9bc3e0981527407444d77e5fde117da1279a06899a8f9eaa15f58fb3、loopback端口50223；Redis准确ID c417307ac148bd5d693e50a0fe5e57982d0ea78f3019cc1e444b9690214be7f5、端口50229。独审以规范Docker端点对两个准确ID确认no-such，原PG/Redis准确ID及所有冻结基线字段（含实际端口和网络）保持，原服务均exited。唯一凭据文件按inode157617553/计划/journal确认删除，lease完整释放且active-run缺失，PID34611退出、限定根lsof无句柄，只留3个0600单链接回执。全部临时资源闭合；不保留密码/环境原文。
+
+最小摘要：resources bf0d8774c52db7037877da05bf325a7164167e2d80301f7841a4f983792a9a68；result 5586e8b7fa27c7a387f32834ec2636a7527fac9089f932a893b9543a412c0c33；deletion d8ee2dfcbd6146ff1941e814a12048292727010b14d5e6e6261490f47da486ab。第二次失败run准确恢复也已独审PASS：业务仍FAIL、原失败完整保留，当前result df371f23f4a40b525e91188db54e529f10a9b10455e9c8287039443405109fc3；第一precreate失败独审保持。三次真实调用及一次精确恢复均单独记账，不合并成一次无失败通过。
+
+纯合同首次22/22、模板修正4项、map排序修正3项分别通过，累计24个不同用例，末次不是完整24同跑。独审4项P2在首次真实前关闭；真实又暴露并修正Docker省略字段/JSON map顺序两项本diff适配问题，旧A226函数体、原172 full/13 smoke以及业务断言未改。无新增范围外失败，既有2236文档缺链不重跑/修正。最终登记检查1,018入口、954 unmeasured/64 blocked、performanceComplete=false；可信全阶段发布/预算执行仍待后续，不把本次终端计时填为全范围measured。
+
+本阶段墙钟约36分钟，含实施/独审/两次失败定位/准确恢复/最终实测；Goal最近累计1,933,945（较本轮初始1,437,052增加496,893），约占规划15,000,000的12.9%，计量持续、不重置。当前包将完成第3/10个本地提交，full0/0、并发最多3、push/部署0。A227-03整体继续in_progress/Goal active；下一步按已发现复用点接Python已登记supervisor、离线Maven和任务内Vite缓存，然后统一auth/guard/Java/A86。真实HTTP/UI、真实失败/中断组合、全阶段可信测量、全部现有测试治理及未来准入仍未完成。

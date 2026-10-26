@@ -11329,6 +11329,28 @@
       "sourceSha256": "378396e9ec231fd2ffebf16a187fd7ddb183f3898ad4ed72b0eeb8bd3c14fb63",
       "timingStatus": "unmeasured",
       "measurement": null
+    },
+    "scripts/regression-owned-services-contract.mjs": {
+      "path": "scripts/regression-owned-services-contract.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned service lifecycle, canonical endpoint, source publication or close changes",
+      "classificationReason": "One owned PG and Redis service round trip with original-service identity and precise cleanup; no application or business assertions",
+      "sourceSha256": "b8dd9c72f2752ea1604a5e53b0474894202151ac3400c5d0e008fc9643f0840e",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-services.test.mjs": {
+      "path": "scripts/tests/regression-owned-services.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned service lifecycle, canonical endpoint, source publication or close changes",
+      "classificationReason": "Pure VM production lifecycle and outer orchestration contracts, including target drift, unknown outcomes and independent close failures",
+      "sourceSha256": "9a20d143a9fb902271e30da51e72ad3ab01a2e5ae2130a922eefab631c13569b",
+      "timingStatus": "unmeasured",
+      "measurement": null
     }
   },
   "reviews": {
