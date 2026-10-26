@@ -92,11 +92,17 @@ export function parseFullPreparationArguments(rawArgs) {
   let prepareOnly = false;
   let ownedSmoke = false;
   let ownedA86 = false;
+  let ownedA86Boundary = null;
   let targetProposalFile = null;
   const remainingArgs = [];
   for (let i = 0; i < rawArgs.length; i += 1) {
     const arg = rawArgs[i];
-    if (arg === "--owned-a86") {
+    if (arg === "--owned-a86-boundary") {
+      expect(ownedA86Boundary === null, "PREPARATION_DUPLICATE_FLAG");
+      const boundary = rawArgs[++i];
+      expect(["before-start-cancel", "reject-child-binding"].includes(boundary), "OWNED_A86_BOUNDARY_INVALID");
+      ownedA86Boundary = boundary;
+    } else if (arg === "--owned-a86") {
       expect(!ownedA86, "PREPARATION_DUPLICATE_FLAG");
       ownedA86 = true;
     } else if (arg === "--owned-smoke") {
@@ -128,7 +134,9 @@ export function parseFullPreparationArguments(rawArgs) {
   if (ownedA86) expect(!ownedSmoke && !targetProposalFile && requestedTier === "area:inventory"
     && onlyScripts.length === 1 && onlyScripts[0] === "scripts/a86-other-stock-in-regression.mjs"
     && !tierArgs.some(arg => arg === "--continue" || arg === "--continue-on-failure"), "OWNED_A86_ONLY");
-  return { prepareOnly, ownedSmoke, ownedA86, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
+  if (ownedA86Boundary !== null) expect(ownedA86 && !prepareOnly
+    && !tierArgs.some(arg => executionFlags.has(arg)), "OWNED_A86_BOUNDARY_EXECUTION_ONLY");
+  return { prepareOnly, ownedSmoke, ownedA86, ownedA86Boundary, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
     readOnlyListing: tierArgs.some((arg) => ["--help", "-h", "--list"].includes(arg)) };
 }
 

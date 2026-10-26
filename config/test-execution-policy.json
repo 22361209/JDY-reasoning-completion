@@ -4734,7 +4734,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "3ea03da4b0537a0e81fb628580f65bf408ce3db7e009f7d3048fd697190ce129",
+      "sourceSha256": "8734a2f989533fb1feacf62247510106f1b491397f94fc99a23ce26d4b7fd06f",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11480,7 +11480,7 @@
       "owner": "project-test-maintainers",
       "applicability": "Owned A86 parent cancellation, complete closure, private output or retained screenshot changes",
       "classificationReason": "Pure VM contracts execute actual parent control, A86 output and resource retention functions with memory doubles; complete outer runtime remains pending real validation",
-      "sourceSha256": "f9a154f4768502ccdef9dbf704257aecfd51462cfaaa2c7f0a5f4b3c91d13a5d",
+      "sourceSha256": "436b0573b5b92a8fadce3a23b525a9fc92ed760aef4aa698cbf60492b1b6e2e4",
       "timingStatus": "unmeasured",
       "measurement": null
     }

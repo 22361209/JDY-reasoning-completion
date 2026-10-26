@@ -14,6 +14,64 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
 
+## 阶段六第三切片检查点：两种业务启动前负例通过，提交阈值待决定
+
+2026-10-26：before-start-cancel与reject-child-binding均真实exit0、expectedBoundary PASS；业务FAIL及准确首错保留，NOT_STARTED、原suite恢复/postflight、九项关闭、来源、清理与计时观察发行全部通过。两个成功run分别104.208秒和104.110秒，清理4.921秒和5.273秒，三预算WITHIN；完整计时观察绑定当前result的真实bytes/SHA，仍eligibleForMeasurement=false。构建/恢复独立分段、入口和发行尾程、可信测量消费者尚未完成，不将这两项当全项目测量达标。
+
+代码/测试独审0剩余P1/P2；24个不同纯合同分阶段通过，新增15组、直接影响原9组。首次21项19/21，两夹具定点2/2；后续仅空账本修复4/4（2新+2受影响）及输出来源修复2/2（1新+1受影响），不重复无变更集合。真实验证暴露的两项本diff缺陷均保留失败证据并定点修复；两个失败run的资源恢复均独审PASS，原FAIL/CLEANUP_PENDING/suite-barrier错误不擦除、不补签缺失证明。两个成功run各788准确删除，均独审PASS，原服务基线保持、租约释放、只留三回执，无本包活动资源。
+
+reject-child-binding成功run为`96539e30-2a72-4f50-bf08-c5adfa6fbdf7`，首错OWNED_AUTH_CONTEXT_UNPROVEN；独审8个已观察PID/4PGID缺失、四端口及根无句柄、两容器缺失、准确租约链闭合、34来源和751应用文件匹配。before-start-cancel成功run和两次原失败详见下方冻结/运行记录。未重复阶段五正常A86的188.426秒业务证据。
+
+改动只含runner、原准备参数解析、原owned-suite合同、两入口来源登记及本包/交接/当前任务文档；范围/交付/回归三权威配置不变，full/push/部署0。全量登记1,030=966未测+64未决、0measured，performanceComplete=false。原2236历史文档缺链、阶段四既有javadoc恢复UNPROVEN不扩修。
+
+当前任务/交接的真实checkTaskAndSnapshot选择性检查PASS，未重扫未改的历史缺链；git diff --check通过。截至17:21:07后台计量，本轮续行计时增2,378秒（39分38秒），Goal累计12,811,885 tokens；此后独审归档尾程另计，后台有更新延迟。token无上限授权继续有效。此检查点以本地第7/10提交成功为生效条件，提交前仍6/10；提交成功即触发AGENTS.md仍适用的提交70%停等，停止新增实现并等待用户决定。不得把token取消上限推定为提交阈值授权。整包仍in_progress、全Goal未完成；后续为业务写入后的合作取消与两套CAS、独立build/恢复/完整可信计时、再到全范围实测和新增准入执行。
+
+## 阶段六第三切片冻结：业务启动前的真实拒绝与取消
+
+首次真实负例及定点恢复（2026-10-26）：`4818e086-5603-4c75-9c12-f674e95c1433` 的 before-start-cancel 在97,043.446958ms报告FAIL；首错OWNED_A86_BEFORE_START_CANCELLED符合注入，但suite-barrier/OWNED_A86_CLOSE_FAILED、total0、NOT_STARTED缺失，不能当负例通过。直接诊断为已证明的child退出后live ledger裁空，后续refresh再次调用merge(empty,empty)，误判root从未证明；finally重复失败阻断原关闭屏障。原计时业务/恢复/清理FAIL及三预算WITHIN保持，人工恢复不回填为原执行成功。
+
+恢复前原签名reader独立核实header-only、零spawn/Docker intent/member/partial，fixture entries0；suite identity/postflight通过。按fresh全字段匹配仅向父12590发送TERM，原exec退出143；随后原orphan恢复函数准确关闭专属应用和容器，原服务不变。795个seal目标由原精确删除器删除，根仅三回执、无句柄、租约RELEASED。原business FAIL、expectedBoundary FAIL、CLEANUP_PENDING和suite-barrier历史错误保留；既有resources内另存failedBoundaryRecovery及resourceCleanup RECOVERED，不补写原未产生的NOT_STARTED证明，不擦错误换PASS。独审已核34项binding及751文件来源全匹配，资源明细最终独审另记。下一负例尚未启动。
+
+本diff修复冻结：指定实施代理唯一写runner，测试代理唯一写原owned-suite测试，root唯一写docs/config。仅固定两个boundary在原CAS后身份、启动时签名空header摘要、全部历史观察PID/PGID缺失和来源未变均证明时，跳过refresh及closeDetached中空到空的重新初始化；live账本仍空，历史观察不回灌信号权限，正常路径及严格NOT_STARTED验收保持。新增两个聚焦合同必须使用真实merge/classifier执行live→empty→重复empty→close并反证身份复用/未知成员/header或来源漂移；直接受影响旧合同另列。只复验此次失败路径，既有正常A86与已过不相关合同不重跑，full0。
+
+失败run资源独审结论RESOURCE RECOVERY PASS：795项计划/seal/意图/回执逐身份、内容与祖先capability完全一致，全部目标缺失；6准确PID及4PGID缺失、四端口无listener、根无句柄，两准确专属容器缺失，Docker endpoint/daemon及原PG/Redis全部基线匹配；租约释放链完整，根原身份/0700及仅三份0600单链接回执通过。原失败计时观察绑定保全的原result SHA，恢复后result已另写而不能继续匹配该观察；eligibleForMeasurement=false保持。资源恢复不补签原关闭/负例验收，也不计完整恢复耗时。
+
+定点修复生产/测试独审0确定P1/P2，写者均交权。冻结四项命令：`node --test --test-name-pattern='^owned prestart (injection follows |ledger refresh |repeated empty ledger |empty ledger rejects )' scripts/tests/regression-owned-suite.test.mjs`，只包含两个新增重复空账本合同及直接影响的原injection/refresh两组，纯VM无新资源。通过后更新两入口摘要、运行登记检查，再按原准确before-start-cancel命令复验；两真实run间先完成各自资源独审，来源从执行capture至结束冻结。
+
+四项首次4/4 PASS、510.647833ms，未复跑其余19项。两入口摘要已更新，登记检查PASS：1,030=966未测+64未决、0measured，performanceComplete=false。复验仍使用既有runner、单个新A227-03 UUID根及原已授权资源生命周期；第一条通过并独审准确资源后才进入尚未执行的reject-child-binding。原失败和独立恢复记录保持。
+
+第二真实负例`b4c886a7-d728-43cd-9e67-0a57e94a7e3e`在99,362.805708ms仍FAIL。空账本修复有效，原processOwnership/childProcessGroup/secret/auxiliaryFixtures/noActiveChild/lastChildGone均true；NOT_STARTED仍缺失、dockerLeaseClosure与suiteReleased未通过。私有原输出确证父本地取消诊断无尾换行，与child的固定Error行拼接，造成按行解析的completion.failureCode=null；首个严格拒绝由该条件直接触发。后续finally的forceClose标记不倒推为原退出强制：原exit/close均1、无signal/forced。全部失败结论保持。
+
+第二次恢复沿用已独审原路径：父14203单PID准确TERM、exec退出143，orphan closeOwnedRuntime stopped=true/errors=[]，原精确删除794项，根仅三回执/无句柄/leaseRELEASED。原suite-barrier错误及CLEANUP_PENDING保留，独立resourceCleanup RECOVERED不补签NOT_STARTED；原错误行形态仅保存布尔/原因代码及私有文件SHA，凭据和原输出不进入长期回执。独审已核34来源及751文件全匹配后解除源码冻结，完整资源独审另记。
+
+第二定点冻结：仅runner分离真实child.stderr收集，固定拒绝码只由该通道解析，原父子混合诊断保持；既有私有completion追加当时已观察的secretStreamEnded/dockerWatchdogAckEnded/channelError/failureCode，不增文件或权限，不回填finally之后的credential/forceClose状态。测试在既有owned-suite增加一个实际data回调与finish合同，另适配并验证直接影响的原completion组；涵盖父诊断拼接、分块child错误、仅父伪错误不能提供证明。源码/测试独审后冻结准确集合一次执行，通过再复验原失败路径；不重复空账本四项或正常A86。
+
+第二失败run最终资源独审RESOURCE RECOVERY PASS：794计划/seal/意图/回执逐身份/内容/祖先能力一致、目标全缺失；8已观察PID及4PGID缺失，四端口无listener，根无句柄，两准确容器缺失；原服务与Docker全部基线保持，租约准确释放、active缺失，根原身份/0700及三份0600单链接回执通过。原FAIL/缺证及原失败计时边界保持，不计为负例成功或恢复总时长。
+
+第二定点写者交权，冻结两组准确命令：`node --test --test-name-pattern='^(owned integration parent child completion |owned prestart child stderr provenance )' scripts/tests/regression-owned-suite.test.mjs`。新增组执行原data/finish/start-gate catch/后续forceClose；旧组保留原raw status/secret/ACK/timeout断言并核四安全字段。同次通过并独审后更新入口摘要与登记，再按原before-start-cancel命令复验；该run独审通过前不启动绑定拒绝负例。
+
+第二定点生产/测试独审0剩余P1/P2，两组首次2/2 PASS、58.349667ms，前次四项未重跑。两入口摘要更新后登记PASS，仍1,030/966未测/64未决/0measured；此次复验来源自capture起冻结，继续原准确命令与单run资源合同。
+
+第三真实run `5025ac15-2f41-47dc-8fbf-8dcfbddd1a54` 的before-start-cancel已通过：exec exit0、expectedBoundary PASS、业务FAIL保留预期取消首错，恢复/清理PASS，runtimeStopped/sourceUnchanged/完整观察发行true、次错空。终端104,207.849375ms，清理4,921.381959ms、首反馈99,258.506083ms，三预算WITHIN。独审确认NOT_STARTED完整、header-only/sealed=false/ACK缺失、九项closure及原恢复/postflight全通过；788精确删除、6准确PID/4PGID/四端口/根句柄/两容器全部缺失，原服务基线保持、lease释放、根仅三回执。34来源及751文件匹配，FINISHED观察绑定当前result真实bytes/SHA，eligibleForMeasurement=false保持，不冒称完整build/recovery分段或发行尾程。两次原FAIL及资源独立恢复记录保持。
+
+第二边界准入：以上before-start-cancel独审完成后，首次执行`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86 --owned-a86-boundary reject-child-binding`。生产/测试不变，不重复合同/正常A86；新UUID与准确资源仍由原runner登记，来源执行期间冻结。预期固定错误OWNED_AUTH_CONTEXT_UNPROVEN、before-import证明与全部原恢复/清理/来源/计时同样须通过，执行后先独审再进入提交检查点。
+
+2026-10-26继续Goal，上一轮为progress；基线9eea134a干净，提交6/10、full0，token无上限。三路只读分析确定：未开start门或owned binding拒绝发生在guard及A86 import之前，真实不会产生watchdog seal/ACK；现父端按正常运行要求ACK无法关闭。业务已写后的取消另需合作取消及原两套CAS，不能用本片代替。本片只冻结业务启动前两个准确边界，不扩展为任意失败child豁免。
+
+写权：指定实施代理唯一写scripts/run-regression-tier.mjs及scripts/helpers/regression-full-preparation.mjs；root唯一写docs/config并做独审，指定测试代理仅写既有scripts/tests/regression-owned-suite.test.mjs。其他源码只读，特别不改guard/bootstrap/auth/A86/Java或signed ledger格式；任何需要扩大文件边界先回报root再冻结。只使用父端固定枚举`before-start-cancel`与`reject-child-binding`，无任意路径、命令、URL、env或回调入口。前者在准确child身份/CAS/monitor完成后、写start前撤权；后者先取得真实child binding，仅改变私有FD8副本的bindingSha256为确定不同合法摘要，不改owner/runtime/来源。
+
+唯一关闭例外须联合证明：固定owned A86及本次冻结枚举、来源baseline未变、准确父子身份/CAS已完成、真实exit/close及FD3/7自然EOF且无强制/通道错误、签名header-only零intent/member/partial、原凭据在删除前仍同私有inode/完整内容未消费、最终准确PID/PGID全缺失无drift/unproven。保留真实sealed:false和ACK不存在，单列NOT_STARTED证明，绝不伪置正常ACK/业务PASS。是否defer watchdog依据实际签名member而非start布尔；未开门先通过已持有管道EOF自然关闭，超时只允许原准确身份SIGTERM，不SIGKILL/按前缀处理。
+
+预期负例验收独立于business结果：必须保存首个拒绝/取消原因、未启动证明与原suite恢复/九项关闭/来源/准确资源证据；仅严格匹配预期且原恢复全部通过时才能走原seal/cleanupFiles/lease release。任一缺项保留现场和CLEANUP_PENDING。不得重跑或删改历史失败，不将container删除作为业务恢复。原normal路径完整ACK及全部断言保持。
+
+验证分两步：先新增及直接受影响纯VM/解析合同合并一次、生产和测试独审、来源登记；再以上述两个固定边界各一次真实独立run，执行前另记准确命令/资源意图与故障判据。每次仍单一A227-03 UUID根，专属PG/Redis/应用和原服务只读基线沿用已授权机制；各run资源独审后才进下一run。已有188.426秒正常A86证据复用，不额外跑normal或full；出现本diff失败只定点修复与复验。到第7次提交触发仍有效的提交70%规则时报告停等，不能把取消token限制扩成提交授权。
+
+第三切片真实运行准入：生产/测试独审0剩余P1/P2，21个不同合同首次19/21 PASS、246.695334ms；两夹具失败保留：通用函数提取器在runScript多行解构参数列0右括号处提前截止，以及负例替身未模拟requireClosed对header-only的拒绝。只改失败两组后定点2/2 PASS、408.597916ms，不重跑原19。新增12组、直接受影响原9组；覆盖来源/自然EOF/凭据漂移拒删/全部已观察PID/预期首错后的新失证/旧正常ACK/负例恢复与预算。全部21均为纯合同，不能代替真实进程证明。
+
+登记检查PASS：1,030=966未测+64未决、0measured，两个改动入口摘要已更新。原435凭据静态负例的被检manifest/认证helper源码未改，复用原证据；真实入口仍执行原preflight，不另重复静态全集。格式检查通过。运行前代码与测试冻结，执行期间不改来源文件。
+
+两条串行命令为`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86 --owned-a86-boundary before-start-cancel`，随后相同命令仅将末项改为`reject-child-binding`。每次由原runner先登记新UUID及准确进程/PG/Redis/应用/目录意图再创建资源；无外部临时脚本或/tmp散落，全部输出仍在该run根。只读核原服务新鲜基线，禁止修改原容器。负例成功必须exit0、expectedBoundary PASS、business FAIL保留首错、cleanup PASS、全部恢复/关闭/来源/计时与三预算通过，并由独审核完整删除链、观察PID/PGID缺失、四端口/根句柄、原服务基线、租约释放以及仅三回执；无需不存在的A86截图。任何缺项不启动第二run，先保留本轮唯一失败现场和明确原因。真实结果尚待执行，不将此准入段当完成证据。
+
 ## 阶段六当前检查点：关闭与计时观察合同接纳，整包继续
 
 本检查点的第6/10归档计数以本次本地提交成功为生效条件；提交前已用仍为5/10，不据待提交文案宣称提交已经完成。

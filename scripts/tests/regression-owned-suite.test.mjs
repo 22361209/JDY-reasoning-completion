@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { readFileSync } from "node:fs";
+import { constants, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { createContext, runInContext } from "node:vm";
-import { classifyRegressionProcessGroupLedger, signalRegressionProcessGroupLedger } from "../helpers/regression-process-tree.mjs";
+import { adoptRegressionProcessLedgerRecords, classifyRegressionProcessGroupLedger, mergeRegressionProcessGroupLedger,
+  signalRegressionProcessGroupLedger } from "../helpers/regression-process-tree.mjs";
 import { createTestStageTiming } from "../helpers/test-stage-timing.mjs";
+import { parseFullPreparationArguments } from "../helpers/regression-full-preparation.mjs";
 
 const runnerSource = readFileSync(new URL("../run-regression-tier.mjs", import.meta.url), "utf8");
 const a86Source = readFileSync(new URL("../a86-other-stock-in-regression.mjs", import.meta.url), "utf8");
@@ -17,6 +19,563 @@ function productionFunction(source, name) {
   assert.equal(matches.length, 1, `production function ${name} must remain unique`);
   return matches[0][0].replace(/^export /, "");
 }
+
+test("owned prestart parser admits only the two exact A86 execution boundaries", () => {
+  const base = ["area:inventory", "--only", "scripts/a86-other-stock-in-regression.mjs", "--owned-a86"];
+  assert.equal(parseFullPreparationArguments(base).ownedA86Boundary, null);
+  for (const args of [[], ["smoke"], ["full"], ["full", "--prepare-only"], ["smoke", "--list"],
+    ["full", "--help"], ["smoke", "--owned-smoke", "--continue-on-failure"], [...base, "--prepare-only"], [...base, "--list"]]) {
+    const parsed = parseFullPreparationArguments(args);
+    assert.equal(parsed.ownedA86Boundary, null); assert.equal(parsed.tier, args[0] ?? "smoke");
+    assert.equal(parsed.prepareOnly, args.includes("--prepare-only"));
+    assert.equal(parsed.readOnlyListing, args.includes("--list") || args.includes("--help"));
+    assert.equal(parsed.ownedA86, args.includes("--owned-a86"));
+    assert.equal(parsed.ownedSmoke, args.includes("--owned-smoke"));
+  }
+  for (const args of [["full", ...base.slice(1)], ["smoke", ...base.slice(1)], ["area:sales", ...base.slice(1)],
+    ["area:inventory:continue", ...base.slice(1)], [...base, "--continue"], [...base, "--continue-on-failure"],
+    [...base, "--owned-smoke"], [...base, "--target", "not-read.json"], [...base, "--only", "scripts/a58-user-management-regression.mjs"],
+    ["area:inventory", "--owned-a86"], ["area:inventory", "--owned-a86", "--only", "scripts/a58-user-management-regression.mjs"]])
+    assert.throws(() => parseFullPreparationArguments(args), /OWNED_A86_ONLY/);
+  assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86"]), /PREPARATION_DUPLICATE_FLAG/);
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const parsed = parseFullPreparationArguments([...base, "--owned-a86-boundary", boundary]);
+    assert.equal(parsed.ownedA86Boundary, boundary); assert.equal(parsed.ownedA86, true);
+    assert.equal(parsed.prepareOnly, false); assert.equal(parsed.readOnlyListing, false);
+    assert.deepEqual(parsed.remainingArgs, base.slice(0, -1));
+    for (const contradictory of ["--prepare-only", "--list", "--help", "-h", "--continue", "--continue-on-failure"])
+      assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary", boundary, contradictory]), contradictory);
+    for (const args of [base.filter(value => value !== "--owned-a86"), ["full", ...base.slice(1)],
+      ["area:inventory:continue", ...base.slice(1)], ["smoke", ...base.slice(1)],
+      ["area:inventory", "--owned-a86"],
+      ["area:inventory", "--only", "scripts/a87-other-stock-out-regression.mjs", "--owned-a86"],
+      [...base, "--only", "scripts/a87-other-stock-out-regression.mjs"], [...base, "--owned-smoke"],
+      [...base, "--target", "memory-target.json"]]) {
+      assert.throws(() => parseFullPreparationArguments([...args, "--owned-a86-boundary", boundary]), JSON.stringify(args));
+    }
+    assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary", boundary, "--owned-a86-boundary", boundary]));
+    assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary", boundary, "--owned-a86-boundary",
+      boundary === "before-start-cancel" ? "reject-child-binding" : "before-start-cancel"]));
+  }
+  for (const value of ["", "before-start", "before-start-cancel ", "reject-child-binding/extra", "arbitrary", "--list"])
+    assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary", value]), JSON.stringify(value));
+  assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary"]));
+  assert.throws(() => parseFullPreparationArguments([...base, "--owned-a86-boundary=before-start-cancel"]));
+});
+
+test("owned prestart FD8 rejection changes one copied digest deterministically without changing its owner binding", () => {
+  const start = runnerSource.indexOf("    const childBinding = ownedContext"), end = runnerSource.indexOf("    activeChildDetachedSpawnLedger =", start);
+  assert(start >= 0 && end > start);
+  for (const boundary of [null, "before-start-cancel", "reject-child-binding"]) for (const first of ["0", "1", "f"]) {
+    const original = Object.freeze({ bindingSha256: first + "a".repeat(63), version: 2,
+      runId: "memory-owner", descriptor: Object.freeze({ identity: "memory-runtime" }) });
+    const before = JSON.stringify(original), calls = [];
+    const context = createContext({ ownedContext: { boundary, createChildBinding() { calls.push("binding"); return original; } },
+      secretDir: "/memory/private", executionBaseline: { rootDigest: "b".repeat(64) }, rootDir: "/memory/repo",
+      createRegressionOwnedExecutionBaselineCapability(value) { calls.push(value); return {}; },
+      createRegressionExecutionBaselineCapability() { assert.fail("owned binding must retain its owned capability"); } });
+    runInContext(runnerSource.slice(start, end), context);
+    assert.equal(calls.length, 2); assert.equal(calls[0], "binding");
+    const dispatched = calls[1].owned;
+    assert.equal(JSON.stringify(original), before); assert.equal(dispatched.descriptor, original.descriptor);
+    assert.deepEqual(Object.keys(dispatched), Object.keys(original));
+    if (boundary === "reject-child-binding") {
+      assert.notEqual(dispatched, original); assert.match(dispatched.bindingSha256, /^[a-f0-9]{64}$/);
+      assert.notEqual(dispatched.bindingSha256, original.bindingSha256);
+      assert.equal(dispatched.bindingSha256, (first === "0" ? "1" : "0") + original.bindingSha256.slice(1));
+    } else assert.equal(dispatched, original);
+  }
+});
+
+test("owned prestart injection follows owner CAS and ledger monitor before the real start gate exactly once", async () => {
+  const marker = "      onChild: async (handle) => {", start = runnerSource.indexOf(marker);
+  const end = runnerSource.indexOf("\n      }\n    });", start);
+  const gateStart = runnerSource.indexOf("      Promise.resolve(onChild(handle)).then(() => {");
+  const gateEnd = runnerSource.indexOf("\n    });\n  } finally", gateStart);
+  assert(start >= 0 && end > start && gateStart > end && gateEnd > gateStart);
+  for (const boundary of [null, "before-start-cancel", "reject-child-binding"]) {
+    const events = [], { control } = suiteControlFixture(), handle = controlledHandle(events);
+    handle.startGateOpened = false; handle.identityReady = false;
+    handle.childProcessLedger = [{ pid: 502, parentPidAtProof: 401, pgidAtProof: 502, lstart: "memory-start", commandFingerprint: "a".repeat(64) }];
+    handle.childDetachedSpawnLedger = { file: "001.detached-processes.jsonl", runId: "memory-suite" };
+    let release; const persisted = new Promise(resolve => { release = resolve; });
+    const context = createContext({ Error, ownedContext: { boundary, control, recordChildStart: () => events.push("child-start") },
+      handle, child: handle.child, script: "scripts/a86-other-stock-in-regression.mjs", settled: false,
+      activeChild: null, lastChild: null, childProcessGroupClosed: true, processOwnershipComplete: true, setupError: "", stderr: "", secretDir: "/memory/private",
+      cancelOwnedSuiteChild: () => events.push("cancel"), proveChildProcessLeaderOwnership: () => { events.push("leader-proof"); return "a".repeat(64); },
+      assertSuiteExecutionIntegrity: () => events.push("source-proof"), refreshChildProcessLedger: () => events.push("ledger-proof"),
+      suiteLock: { update: async () => { events.push("owner-CAS"); await persisted; events.push("owner-CAS-complete"); } },
+      startChildProcessLedgerMonitor: () => events.push("monitor-start"),
+      readRegressionDetachedSpawnLedger(options) {
+        assert.deepEqual(copy(options), { secretDir: "/memory/private", reference: handle.childDetachedSpawnLedger,
+          expectedParentPid: 502, requireClosed: true, allowHeaderOnly: true }); events.push("header-read");
+        return { headerOnly: true, sealed: false, hasPartialRecord: false, failedCount: 0, members: [], dockerIntents: [],
+          pendingDockerIntents: [], completedDockerIntentIds: [], abortedDockerIntentIds: [], pendingIntentIds: [],
+          safeSummary: { available: true, bytes: 72, sha256: "c".repeat(64), sealed: false, partial: false } };
+      } });
+    runInContext(productionFunction(runnerSource, "assertOwnedA86PrestartHeader"), context);
+    runInContext(`async function onChild(handle) {${runnerSource.slice(start + marker.length, end)}\n}`, context);
+    const pending = runInContext(runnerSource.slice(gateStart, gateEnd), context);
+    assert.equal(control.firstFailure(), null); assert.equal(handle.identityReady, false);
+    assert.equal(events.includes("monitor-start"), false); assert(!events.some(event => Array.isArray(event) && event[0] === "start"));
+    release(); await pending;
+    assert.equal(handle.identityReady, true); assert(events.indexOf("owner-CAS-complete") < events.indexOf("monitor-start"));
+    if (boundary) {
+      assert.deepEqual(copy(handle.identityAtStart), handle.childProcessLedger); assert.notEqual(handle.identityAtStart, handle.childProcessLedger);
+      assert.notEqual(handle.identityAtStart[0], handle.childProcessLedger[0]);
+      assert.deepEqual(copy(handle.observedProcessIdentities), handle.childProcessLedger); assert.notEqual(handle.observedProcessIdentities[0], handle.identityAtStart[0]);
+      assert.deepEqual(copy(handle.prestartHeaderEvidence), { bytes: 72, sha256: "c".repeat(64) }); assert.equal(Object.isFrozen(handle.prestartHeaderEvidence), true);
+      assert(events.indexOf("monitor-start") < events.indexOf("header-read"));
+    } else { assert.equal(handle.identityAtStart, undefined); assert(!events.includes("header-read")); }
+    assert.equal(events.filter(event => event === "monitor-start").length, 1);
+    const starts = events.filter(event => Array.isArray(event) && event[0] === "start");
+    assert.equal(starts.length, boundary === "before-start-cancel" ? 0 : 1);
+    if (boundary === "before-start-cancel") {
+      assert.equal(control.firstFailure().code, "OWNED_A86_BEFORE_START_CANCELLED");
+      assert(events.indexOf("monitor-start") < events.indexOf("fd0-close"));
+      assert.equal(events.filter(event => event === "cancel").length, 1);
+      assert(!events.some(event => Array.isArray(event) && event[0] === "force-close"));
+    } else { assert.equal(control.firstFailure(), null); assert.equal(handle.startGateOpened, true); }
+  }
+});
+
+function prestartCredentialFixture() {
+  const file = "/memory/private/001.json", bytes = Buffer.from('{"private":"memory-credential"}'), calls = [];
+  const metadata = { dev: 7, ino: 11, uid: 501, nlink: 1, mode: 0o100600, size: bytes.length, mtimeMs: 10, ctimeMs: 11,
+    isFile: () => true, isSymbolicLink: () => false };
+  const control = { before: { ...metadata }, after: { ...metadata }, named: { ...metadata }, bytes: Buffer.from(bytes), error: null };
+  let stats = 0;
+  const context = createContext({ Error, constants, process: { getuid: () => 501 },
+    openSync(selected, flags) { assert.equal(selected, file); assert.equal(flags, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      calls.push("open"); if (control.error) throw control.error; return 9; },
+    fstatSync(fd) { assert.equal(fd, 9); return stats++ % 2 === 0 ? control.before : control.after; },
+    readFileSync(fd) { assert.equal(fd, 9); return control.bytes; },
+    lstatSync(selected) { assert.equal(selected, file); return control.named; }, closeSync(fd) { assert.equal(fd, 9); calls.push("close"); } });
+  runInContext(productionFunction(runnerSource, "assertOwnedA86CredentialUnconsumed"), context);
+  return { calls, control, metadata, context, file, bytes,
+    check: original => context.assertOwnedA86CredentialUnconsumed(file, { device: "7", inode: "11" }, bytes, original) };
+}
+
+test("owned prestart credential proof binds complete bytes one private inode and every metadata observation before unlink", async () => {
+  const good = prestartCredentialFixture(), snapshot = good.check();
+  assert.deepEqual(copy(snapshot), Object.fromEntries(["dev", "ino", "uid", "nlink", "mode", "size", "mtimeMs", "ctimeMs"].map(key => [key, good.metadata[key]])));
+  assert.deepEqual(copy(good.check(snapshot)), copy(snapshot)); assert.deepEqual(good.calls, ["open", "close", "open", "close"]);
+  for (const point of ["before", "after", "named", "original"]) for (const key of Object.keys(snapshot)) {
+    const f = prestartCredentialFixture(), original = { ...snapshot };
+    if (point === "original") original[key]++; else f.control[point][key]++;
+    assert.throws(() => f.check(original), /OWNED_A86_CREDENTIAL_CONSUMPTION_UNPROVEN/, `${point}.${key}`);
+    assert.deepEqual(f.calls, ["open", "close"]);
+  }
+  for (const mutate of [f => { f.control.before.isFile = () => false; }, f => { f.control.named.isSymbolicLink = () => true; },
+    f => { f.control.bytes[0] ^= 1; }, f => { f.control.bytes = f.control.bytes.subarray(1); },
+    f => { f.control.before.mode = f.control.after.mode = f.control.named.mode = 0o100644; },
+    f => { f.control.before.nlink = f.control.after.nlink = f.control.named.nlink = 2; }]) {
+    const f = prestartCredentialFixture(); mutate(f);
+    assert.throws(() => f.check(), /OWNED_A86_CREDENTIAL_CONSUMPTION_UNPROVEN/); assert.deepEqual(f.calls, ["open", "close"]);
+  }
+  const absent = prestartCredentialFixture(); absent.control.error = Object.assign(new Error("memory consumed credential"), { code: "ENOENT" });
+  assert.throws(() => absent.check(), error => error === absent.control.error); assert.deepEqual(absent.calls, ["open"]);
+  // runScript has a multiline destructured signature whose closing brace is at
+  // column zero. Use its two fixed top-level boundaries instead of the compact
+  // function extractor, which would stop in that signature before its body.
+  const starts = [...runnerSource.matchAll(/^async function runScript\(/gm)];
+  const ends = [...runnerSource.matchAll(/^function assertOwnedA86CredentialUnconsumed\(/gm)];
+  assert.equal(starts.length, 1); assert.equal(ends.length, 1); assert(ends[0].index > starts[0].index);
+  const production = runnerSource.slice(starts[0].index, ends[0].index);
+  const finalizers = [...production.matchAll(/^  \} finally \{/gm)], endings = [...production.matchAll(/^  \}\n\}/gm)];
+  assert.equal(finalizers.length, 1, "runScript must keep one outer finally independent of its first statement or comments");
+  assert.equal(endings.length, 1, "runScript must keep one outer finally and function closing brace pair");
+  assert(endings[0].index > finalizers[0].index);
+  const cleanup = production.slice(finalizers[0].index + finalizers[0][0].length, endings[0].index);
+  for (const boundary of ["before-start-cancel", "reject-child-binding", null, "legacy"]) {
+    for (const failure of [null, "inode", "bytes", "mode", "nlink", "read", "missing-child", "missing-baseline", "unlink"]) {
+      const f = prestartCredentialFixture(), baseline = f.check(), childHandle = { credentialUnconsumed: false };
+      f.calls.length = 0;
+      if (failure === "inode") f.control.named.ino++;
+      if (failure === "bytes") f.control.bytes[0] ^= 1;
+      if (failure === "mode") f.control.before.mode = 0o100644;
+      if (failure === "nlink") f.control.before.nlink = 2;
+      if (failure === "read") f.control.error = Object.assign(new Error("memory identity unreadable"), { code: "EACCES" });
+      Object.assign(f.context, { ownedContext: boundary === "legacy" ? null : { boundary },
+        childHandle: failure === "missing-child" ? null : childHandle,
+        credentialBaseline: failure === "missing-baseline" ? null : baseline,
+        credentialPath: f.file, credentialIdentity: { device: "7", inode: "11" }, credentialBytes: f.bytes,
+        unlink: async selected => { assert.equal(selected, f.file); f.calls.push("unlink"); if (failure === "unlink") throw new Error("memory unlink unavailable"); } });
+      runInContext(`async function finalizeCredential() {${cleanup}\n}`, f.context);
+      await f.context.finalizeCredential();
+      const proven = failure === null || failure === "unlink", selectedBoundary = boundary !== null && boundary !== "legacy";
+      assert.equal(childHandle.credentialUnconsumed, proven, `${boundary}:${failure}`);
+      assert.equal(f.calls.includes("unlink"), !selectedBoundary || proven, `${boundary}:${failure}`);
+      if (proven) assert(f.calls.indexOf("close") < f.calls.indexOf("unlink"), "the real successful final proof closes its descriptor before unlink");
+      if (selectedBoundary && !proven) assert.equal(f.calls.filter(value => value === "unlink").length, 0,
+        "failed or unavailable proof preserves the exact credential path for independent cleanup");
+    }
+  }
+});
+
+const prestartClosureFields = ["processOwnershipComplete", "childProcessGroupClosed", "dockerLeaseClosureComplete", "secretChannelComplete",
+  "auxiliaryFixturesClosed", "suiteReleased", "noActiveChild", "lastChildGone", "lastChildEvidenceClosed"];
+function prestartClosureFixture(boundary = "before-start-cancel") {
+  const script = "scripts/a86-other-stock-in-regression.mjs", events = [], runId = "memory-suite", { control } = suiteControlFixture();
+  if (boundary === "before-start-cancel") control.revoke(Object.assign(new Error("memory expected cancellation"), { code: "OWNED_A86_BEFORE_START_CANCELLED" }));
+  const handle = { child: { pid: 502 }, childScript: script, runId, childProcessFingerprint: "a".repeat(64), childProcessGuardToken: "b".repeat(32),
+    childDetachedSpawnLedger: { file: "001.detached-processes.jsonl", guardToken: "b".repeat(32), childScript: script, runId },
+    childProcessLedger: [], identityAtStart: [{ pid: 502, parentPidAtProof: 401, pgidAtProof: 502,
+      lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "a".repeat(64) }], secretDir: "/memory/private", identityReady: true, credentialUnconsumed: true,
+    processLedgerError: null, prestartTerminationRequested: false, forceCloseRequested: false, outputDescriptorsClosed: true,
+    dockerLeaseClosureVerified: false, dockerWatchdogAckPayload: "", startGateOpened: boundary === "reject-child-binding", notStartedProof: null,
+    completion: { exitObserved: true, closeObserved: true, exitStatus: 1, closeStatus: 1, exitSignal: null, closeSignal: null,
+      childCloseForced: false, forcedCloseMessage: "", channelError: false, secretStreamClosed: true, secretStreamEnded: true,
+      secretReportComplete: true, dockerWatchdogAckClosed: true, dockerWatchdogAckEnded: true, failureCode: "OWNED_AUTH_CONTEXT_UNPROVEN" } };
+  const detached = { headerOnly: true, sealed: false, hasPartialRecord: false, failedCount: 0, members: [], dockerIntents: [],
+    pendingDockerIntents: [], completedDockerIntentIds: [], abortedDockerIntentIds: [], pendingIntentIds: [],
+    safeSummary: { available: true, bytes: 72, sha256: "c".repeat(64), sealed: false, partial: false } };
+  const state = { sourceError: null, ledgerError: null, ackPresent: false, ackError: null,
+    classification: { matching: [], drifted: [], unproven: [] }, launched: [], alive: false, durableAck: "", ackResult: { closed: true }, ackReadError: null };
+  handle.observedProcessIdentities = copy(handle.identityAtStart); handle.observedIdentityDrift = false;
+  const context = createContext({ Error, Buffer, path, runId, scripts: [script], fullScripts: [script], secretDir: "/memory/private", childInvocationEvidence: [],
+    ownedContext: { boundary, control, captureFailure: error => events.push(["failure", error.code]) },
+    assertSuiteExecutionIntegrity() { events.push("source"); if (state.sourceError) throw state.sourceError; },
+    readRegressionDetachedSpawnLedger(options) { events.push(["ledger", copy(options)]); if (state.ledgerError) throw state.ledgerError; return detached; },
+    lstatSync(file) { assert.equal(file, "/memory/private/001.docker-watchdog.ack"); events.push("ack-absence");
+      if (state.ackError) throw state.ackError; if (state.ackPresent) return {}; throw Object.assign(new Error("memory absent ack"), { code: "ENOENT" }); },
+    persistedChildProcessClassification(observed) { assert.equal(observed, handle); events.push("classification"); return state.classification; },
+    classifyRegressionProcessGroupLedger, processGroupIdentitySnapshot: () => state.launched,
+    processGroupIsAlive(observed) { assert.equal(observed, handle); events.push("group-absence"); return state.alive; },
+    readDurableDockerWatchdogAck: () => state.durableAck,
+    readRegressionDockerWatchdogAck(options) { events.push(["read-ack", copy(options)]); if (state.ackReadError) throw state.ackReadError; return state.ackResult; },
+    unlinkSync: file => events.push(["unlink", file]) });
+  runInContext(["assertChildProcessLedgerMetadata", "dockerWatchdogDurableAckPath", "captureChildInvocationEvidence", "proveOwnedA86NotStarted",
+    "closeChildDockerLeaseWatchdog", "isOwnedA86NotStartedProof", "childLeaseClosureProven"].map(name => productionFunction(runnerSource, name)).join("\n"), context);
+  return { context, handle, detached, state, events, control,
+    prove: () => context.proveOwnedA86NotStarted(handle), close: () => context.closeChildDockerLeaseWatchdog(handle),
+    closed: () => context.childLeaseClosureProven(handle) };
+}
+
+test("owned prestart NOT_STARTED requires every natural completion credential identity source and zero-ledger fact", () => {
+  const fixture = boundary => {
+    const f = prestartClosureFixture(boundary), read = f.context.readRegressionDetachedSpawnLedger;
+    f.context.readRegressionDetachedSpawnLedger = options => {
+      const ledger = read(options);
+      // The real signed reader accepts an unsealed header only when the caller
+      // explicitly opts into allowHeaderOnly. Normal ACK closure has no such opt-in.
+      if (options.requireClosed && (ledger.hasPartialRecord || ledger.pendingIntentIds?.length > 0
+        || (!ledger.sealed && !(options.allowHeaderOnly && ledger.headerOnly)))) {
+        throw new Error("regression detached spawn ledger has an unclosed spawn intent");
+      }
+      return ledger;
+    };
+    return f;
+  };
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const f = fixture(boundary), proof = f.close();
+    assert.equal(Object.isFrozen(proof), true); assert.equal(proof.status, "NOT_STARTED"); assert.equal(proof.boundary, boundary);
+    assert.equal(f.handle.notStartedProof, proof); assert.equal(f.closed(), true);
+    assert.equal(f.handle.dockerLeaseClosureVerified, false); assert.equal(f.handle.dockerLeaseClosureResult, undefined);
+    assert.equal(f.detached.sealed, false); assert.equal(f.handle.dockerWatchdogAckPayload, "");
+    assert.equal(f.events.some(event => Array.isArray(event) && event[0] === "read-ack"), false);
+    assert.deepEqual(f.events.filter(event => Array.isArray(event) && event[0] === "failure"), [["failure", proof.reasonCode]]);
+    const mutations = [g => { g.context.ownedContext = null; }, g => { g.context.ownedContext.boundary = "other"; },
+      g => { g.context.scripts.push("scripts/other.mjs"); }, g => { g.handle.childScript = "scripts/other.mjs"; },
+      g => { g.handle.childProcessFingerprint = "unproven"; }, g => { g.handle.childDetachedSpawnLedger.runId = "other"; },
+      g => { g.handle.childDetachedSpawnLedger.guardToken = "c".repeat(32); }, g => { g.handle.processLedgerError = new Error("memory monitor lost"); },
+      g => { g.handle.startGateOpened = !g.handle.startGateOpened; }, g => { g.handle.dockerWatchdogAckPayload = "memory partial ACK"; },
+      g => { g.handle.identityAtStart = []; }, g => { g.handle.identityAtStart.push(copy(g.handle.identityAtStart[0])); }, g => { g.handle.identityAtStart[0].pid = 503; },
+      g => { g.handle.identityAtStart = null; }, g => { g.state.launched = copy(g.handle.identityAtStart); },
+      g => { g.state.launched = [{ ...g.handle.identityAtStart[0], lstart: "reused PID" }]; },
+      g => { g.state.launched = [{ ...g.handle.identityAtStart[0], pid: 999 }]; },
+      g => { g.handle.observedProcessIdentities = null; }, g => { g.handle.observedProcessIdentities = []; },
+      g => { g.handle.observedProcessIdentities.push(copy(g.handle.observedProcessIdentities[0])); },
+      g => { g.handle.observedIdentityDrift = true; }, g => { delete g.handle.observedIdentityDrift; },
+      g => { g.detached.safeSummary.available = false; }, g => { g.detached.safeSummary.sealed = true; }, g => { g.detached.safeSummary.partial = true; },
+      g => { g.control.revoke(new Error("memory second failure")); }, g => { g.state.sourceError = new Error("memory source changed"); },
+      g => { g.state.ledgerError = new Error("memory signature invalid"); }, g => { g.state.ackPresent = true; },
+      g => { g.state.ackError = Object.assign(new Error("memory ACK unreadable"), { code: "EACCES" }); }, g => { g.state.alive = true; }];
+    for (const key of ["identityReady", "credentialUnconsumed", "outputDescriptorsClosed"])
+      for (const value of [false, undefined, 1]) mutations.push(g => { g.handle[key] = value; });
+    for (const key of ["prestartTerminationRequested", "forceCloseRequested", "dockerLeaseClosureVerified"])
+      for (const value of [true, undefined]) mutations.push(g => { g.handle[key] = value; });
+    for (const [key, value] of Object.entries(f.handle.completion)) {
+      mutations.push(g => { delete g.handle.completion[key]; });
+      mutations.push(g => { g.handle.completion[key] = typeof value === "boolean" ? !value : value === 1 ? 0 : value === null ? "SIGTERM" : "other"; });
+    }
+    for (const key of ["headerOnly", "sealed", "hasPartialRecord", "failedCount"]) {
+      mutations.push(g => { delete g.detached[key]; });
+      mutations.push(g => { g.detached[key] = key === "failedCount" ? 1 : !g.detached[key]; });
+    }
+    for (const key of ["members", "dockerIntents", "pendingDockerIntents", "completedDockerIntentIds", "abortedDockerIntentIds", "pendingIntentIds"]) {
+      mutations.push(g => { delete g.detached[key]; }); mutations.push(g => { g.detached[key].push({ id: "memory-intent" }); });
+    }
+    for (const key of ["matching", "drifted", "unproven"]) mutations.push(g => { g.state.classification[key].push({ pid: 502 }); });
+    for (const [index, mutate] of mutations.entries()) {
+      const g = fixture(boundary); mutate(g);
+      assert.throws(g.close, `${boundary} missing prerequisite ${index}`);
+      assert.equal(g.handle.notStartedProof, null); assert.equal(g.handle.dockerLeaseClosureResult, undefined);
+      assert(!g.events.some(event => Array.isArray(event) && event[0] === "failure"));
+      if (g.context.ownedContext === null) {
+        assert.throws(g.prove, /OWNED_A86_NOT_STARTED_UNPROVEN/);
+        assert(!g.events.some(event => Array.isArray(event) && event[0] === "read-ack"),
+          "the normal route refuses its unclosed signed ledger before any ACK parser can accept it");
+      }
+    }
+    const probes = fixture(boundary);
+    probes.handle.identityAtStart.push({ pid: 503, parentPidAtProof: 502, pgidAtProof: 502,
+      lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "d".repeat(64) });
+    probes.handle.observedProcessIdentities = copy(probes.handle.identityAtStart);
+    assert.equal(probes.close().status, "NOT_STARTED", "closed accurately registered auth probes do not imply a business start");
+  }
+});
+
+test("owned prestart ledger refresh retains observed closed probes and latches reuse without changing normal live membership", () => {
+  const leader = { pid: 502, parentPidAtProof: 401, pgidAtProof: 502, lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "a".repeat(64), proof: "root" };
+  const probe = { ...leader, pid: 503, parentPidAtProof: 502, commandFingerprint: "b".repeat(64), proof: "descendant" };
+  const observation = ({ proof, ...value }) => value;
+  const live = row => ({ pid: row.pid, parentPid: row.parentPidAtProof, pgid: row.pgidAtProof, lstart: row.lstart, commandFingerprint: row.commandFingerprint });
+  for (const boundary of [null, "reject-child-binding"]) {
+    const handle = { child: { pid: 502 }, childProcessLedger: [copy(leader)], identityAtStart: [copy(leader)], identityReady: true,
+      observedProcessIdentities: boundary ? [observation(leader)] : null, observedIdentityDrift: false };
+    let members = [live(leader), live(probe)], observations = 0;
+    const context = createContext({ ownedContext: { boundary }, secretDir: "/memory/private", adoptRegressionProcessLedgerRecords, mergeRegressionProcessGroupLedger,
+      readRegressionDetachedSpawnLedger: () => ({ members: [] }), processGroupIdentitySnapshot() { observations++; return members; } });
+    runInContext(["assertOwnedA86PrestartHeader", "canSkipOwnedPrestartEmptyLedgerMerge", "refreshChildProcessLedger"]
+      .map(name => productionFunction(runnerSource, name)).join("\n"), context);
+    assert.equal(context.refreshChildProcessLedger(handle), true); assert.deepEqual(copy(handle.childProcessLedger), [leader, probe]);
+    members = [live(leader)]; assert.equal(context.refreshChildProcessLedger(handle), true);
+    assert.deepEqual(copy(handle.childProcessLedger), [leader]);
+    if (boundary) {
+      assert.deepEqual(copy(handle.observedProcessIdentities), [observation(leader), observation(probe)]);
+      members = [live(leader), live({ ...probe, lstart: "Mon Oct 26 00:01:00 2026" })];
+      context.refreshChildProcessLedger(handle); assert.equal(handle.observedIdentityDrift, true);
+      assert.deepEqual(copy(handle.observedProcessIdentities), [observation(leader), observation(probe)], "reused PID cannot replace the original observation");
+      members = []; context.refreshChildProcessLedger(handle); assert.equal(handle.observedIdentityDrift, true);
+      assert.deepEqual(copy(handle.childProcessLedger), []); assert.deepEqual(copy(handle.identityAtStart), [leader]);
+    } else assert.equal(handle.observedProcessIdentities, null);
+    assert.equal(observations, boundary ? 4 : 2, "the observation copy never starts a second process scan");
+  }
+});
+
+function prestartEmptyLedgerFixture(boundary = "before-start-cancel") {
+  const f = prestartClosureFixture(boundary), leader = copy(f.handle.identityAtStart[0]);
+  const probe = { ...leader, pid: 503, parentPidAtProof: 502, commandFingerprint: "d".repeat(64) };
+  const state = { live: [leader], groupAlive: false, snapshotError: null, groupError: null };
+  const merges = [], snapshots = [], signals = [], publications = [];
+  f.handle.childProcessLedger = [copy(leader)]; f.handle.detachedLedgerClosed = false;
+  const read = f.context.readRegressionDetachedSpawnLedger;
+  Object.assign(f.context, {
+    processOwnershipComplete: true, setupError: "", adoptRegressionProcessLedgerRecords, classifyRegressionProcessGroupLedger,
+    mergeRegressionProcessGroupLedger(options) { merges.push(copy(options)); return mergeRegressionProcessGroupLedger(options); },
+    processGroupIdentitySnapshot(groupId, persisted, descendants) {
+      assert.equal(groupId, 502); assert.equal(descendants, true); snapshots.push(copy(persisted));
+      if (state.snapshotError) throw state.snapshotError; return copy(state.live);
+    },
+    readRegressionDetachedSpawnLedger(options) {
+      const ledger = read(options);
+      if (options.requireClosed && (ledger.hasPartialRecord || ledger.pendingIntentIds?.length > 0
+        || (!ledger.sealed && !(options.allowHeaderOnly && ledger.headerOnly)))) {
+        throw new Error("regression detached spawn ledger has an unclosed spawn intent");
+      }
+      return ledger;
+    },
+    process: { platform: "darwin", kill(pid, signal) {
+      if (signal === 0) {
+        assert.equal(pid, -502); if (state.groupError) throw state.groupError;
+        if (state.groupAlive) return; throw Object.assign(new Error("memory group absent"), { code: "ESRCH" });
+      }
+      signals.push([pid, signal]); assert.fail("empty-ledger closure cannot signal any process");
+    } },
+    signalPersistedChildProcessMembers(...args) { signals.push(args); assert.fail("empty-ledger closure cannot create a signal capability"); },
+    setInterval: () => ({ unref() {} }), clearInterval: () => f.events.push("monitor-clear")
+  });
+  runInContext(["assertOwnedA86PrestartHeader", "canSkipOwnedPrestartEmptyLedgerMerge", "refreshChildProcessLedger", "startChildProcessLedgerMonitor",
+    "processGroupIsAlive", "persistedChildProcessClassification", "closeCompletedChildGroup", "closeChildDetachedSpawnLedger"]
+    .map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+  f.handle.prestartHeaderEvidence = f.context.assertOwnedA86PrestartHeader(f.detached);
+  return { ...f, emptyState: state, merges, snapshots, signals, publications, leader, probe,
+    async reachEmpty() {
+      state.live = [leader, probe]; assert.equal(f.context.refreshChildProcessLedger(f.handle), true);
+      f.context.startChildProcessLedgerMonitor(f.handle, async ledger => publications.push(copy(ledger)), async error => { throw error; });
+      state.live = []; await f.handle.stopProcessLedgerMonitor();
+      assert.deepEqual(copy(f.handle.childProcessLedger), []);
+      assert.deepEqual(publications, [[]]); assert.equal(f.handle.processLedgerError, null);
+      assert.equal(merges.length, 2, "the original merge must establish live membership and then prune it exactly once");
+    }
+  };
+}
+
+test("owned prestart repeated empty ledger preserves proven absence through monitor group and detached closure", async () => {
+  assert.throws(() => mergeRegressionProcessGroupLedger({ ledger: [], members: [], groupId: 502 }),
+    /root exited before its ownership ledger was persisted/, "the original empty initialization rejection remains unchanged");
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const f = prestartEmptyLedgerFixture(boundary); await f.reachEmpty();
+    const observed = copy(f.handle.observedProcessIdentities), launch = copy(f.handle.identityAtStart);
+    assert.deepEqual(observed, [f.leader, f.probe]); assert.deepEqual(launch, [f.leader]);
+    assert.equal(await f.context.closeCompletedChildGroup(f.handle), "");
+    assert.equal(f.context.refreshChildProcessLedger(f.handle), false, "the next empty refresh is an unchanged live set");
+    assert.equal(f.close().status, "NOT_STARTED", "empty closure does not replace the original strict non-start proof");
+    assert.equal(f.context.closeChildDetachedSpawnLedger(f.handle), false);
+    assert.equal(f.context.closeChildDetachedSpawnLedger(f.handle), false, "the complete detached close remains repeatable");
+    assert.equal(f.handle.detachedLedgerClosed, true); assert.equal(f.closed(), true);
+    assert.equal(f.handle.dockerLeaseClosureVerified, false); assert.equal(f.detached.sealed, false);
+    assert.deepEqual(copy(f.handle.childProcessLedger), []); assert.deepEqual(copy(f.handle.observedProcessIdentities), observed);
+    assert.deepEqual(copy(f.handle.identityAtStart), launch); assert.equal(f.merges.length, 2);
+    assert(f.snapshots.some(rows => rows.length === 2 && rows[0].pid === 502 && rows[1].pid === 503),
+      "every historical process remains in the read-only absence selector after the live ledger empties");
+    assert.deepEqual(f.signals, []); assert.deepEqual(f.publications, [[]]);
+    assert(!f.events.some(event => Array.isArray(event) && ["unlink", "read-ack"].includes(event[0])));
+  }
+});
+
+test("owned prestart empty ledger rejects missing launch proof header source reuse and surviving groups without side effects", async () => {
+  const mutations = [
+    ["normal", f => { f.context.ownedContext.boundary = null; }], ["legacy", f => { f.context.ownedContext = null; }],
+    ["unknown-boundary", f => { f.context.ownedContext.boundary = "other"; }], ["not-ready", f => { f.handle.identityReady = false; }],
+    ["missing-header", f => { f.handle.prestartHeaderEvidence = null; }], ["launch-missing", f => { f.handle.identityAtStart = []; }],
+    ["launch-duplicate", f => { f.handle.identityAtStart.push(copy(f.handle.identityAtStart[0])); }],
+    ["history-missing", f => { f.handle.observedProcessIdentities = []; }], ["history-drift", f => { f.handle.observedIdentityDrift = true; }],
+    ["wrong-script", f => { f.handle.childScript = "scripts/other.mjs"; }], ["owner-drift", f => { f.handle.childDetachedSpawnLedger.runId = "other"; }],
+    ["source-drift", f => { f.state.sourceError = new Error("memory source changed"); }],
+    ["header-bytes", f => { f.detached.safeSummary.bytes++; }], ["header-hash", f => { f.detached.safeSummary.sha256 = "e".repeat(64); }],
+    ["header-only", f => { f.detached.headerOnly = false; }], ["header-seal", f => { f.detached.sealed = true; }],
+    ["header-partial", f => { f.detached.hasPartialRecord = true; }], ["header-failed", f => { f.detached.failedCount = 1; }],
+    ["summary-unavailable", f => { f.detached.safeSummary.available = false; }], ["summary-sealed", f => { f.detached.safeSummary.sealed = true; }],
+    ["summary-partial", f => { f.detached.safeSummary.partial = true; }],
+    ["leader-live", f => { f.emptyState.live = [f.leader]; }], ["probe-live", f => { f.emptyState.live = [f.probe]; }],
+    ["leader-reused", f => { f.emptyState.live = [{ ...f.leader, lstart: "reused leader" }]; }],
+    ["probe-reused", f => { f.emptyState.live = [{ ...f.probe, lstart: "reused probe" }]; }],
+    ["command-drift", f => { f.emptyState.live = [{ ...f.probe, commandFingerprint: "f".repeat(64) }]; }],
+    ["unknown-member", f => { f.emptyState.live = [{ ...f.probe, pid: 999 }]; }],
+    ["group-live", f => { f.emptyState.groupAlive = true; }],
+    ["group-unproven", f => { f.emptyState.groupError = Object.assign(new Error("memory group inaccessible"), { code: "EPERM" }); }],
+    ["snapshot-error", f => { f.emptyState.snapshotError = new Error("memory process enumeration failed"); }]
+  ];
+  for (const key of ["dockerIntents", "pendingDockerIntents", "completedDockerIntentIds", "abortedDockerIntentIds", "pendingIntentIds"])
+    mutations.push([key, f => { f.detached[key].push({ id: "memory-new-intent" }); }]);
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) for (const operation of ["group-close", "detached-close"]) {
+    for (const [name, mutate] of mutations) {
+      const f = prestartEmptyLedgerFixture(boundary); await f.reachEmpty();
+      const historical = copy(f.handle.observedProcessIdentities); mutate(f);
+      const beforeClose = copy(f.handle.childProcessLedger);
+      if (operation === "group-close") await assert.rejects(f.context.closeCompletedChildGroup(f.handle), `${boundary}:${operation}:${name}`);
+      else assert.throws(() => f.context.closeChildDetachedSpawnLedger(f.handle), `${boundary}:${operation}:${name}`);
+      assert.equal(f.handle.detachedLedgerClosed, false, name); assert.equal(f.handle.notStartedProof, null, name);
+      assert.equal(f.handle.dockerLeaseClosureVerified, false, name); assert.deepEqual(copy(f.handle.childProcessLedger), beforeClose, name);
+      if (!["history-missing", "history-drift"].includes(name)) assert.deepEqual(copy(f.handle.observedProcessIdentities), historical, name);
+      assert.deepEqual(f.signals, [], name); assert.deepEqual(f.publications, [[]], name);
+      assert(!f.events.some(event => Array.isArray(event) && ["unlink", "read-ack", "failure"].includes(event[0])), name);
+    }
+  }
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const f = prestartEmptyLedgerFixture(boundary); await f.reachEmpty();
+    f.detached.headerOnly = false; f.detached.sealed = true;
+    f.detached.members = [{ ...f.probe, pid: 504, pgidAtProof: 504 }];
+    f.detached.safeSummary.bytes++; f.detached.safeSummary.sha256 = "e".repeat(64); f.detached.safeSummary.sealed = true;
+    assert.throws(() => f.context.canSkipOwnedPrestartEmptyLedgerMerge(f.handle, f.detached), /PRESTART_HEADER_UNPROVEN/);
+    const count = f.merges.length;
+    f.context.refreshChildProcessLedger(f.handle);
+    assert.equal(f.merges.length, count + 1, "new signed members go through the original adoption and real merge, never the empty shortcut");
+    assert.deepEqual(copy(f.handle.childProcessLedger), []);
+    assert.throws(f.close, /NOT_STARTED_UNPROVEN/, "a later ordinary merge cannot turn the changed header into accepted non-start evidence");
+    assert.equal(f.handle.notStartedProof, null); assert.equal(f.handle.dockerLeaseClosureVerified, false); assert.deepEqual(f.signals, []);
+  }
+});
+
+test("owned prestart cancellation defers only a signed watchdog and grants natural EOF before exact TERM fallback", () => {
+  const install = f => {
+    const timers = [], signals = [];
+    f.handle.childProcessLedger = [{ pid: 502, parentPidAtProof: 401, pgidAtProof: 502,
+      lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "a".repeat(64) }];
+    Object.assign(f.context, { processOwnershipComplete: true, setupError: "", classifyRegressionProcessGroupLedger, signalRegressionProcessGroupLedger,
+      process: { kill: (pid, signal) => signals.push([pid, signal]) },
+      refreshChildProcessLedger: () => f.events.push("refresh"),
+      processGroupIdentitySnapshot: () => copy(f.handle.childProcessLedger),
+      setTimeout(callback, delay) { const timer = { callback, delay, unref() {} }; timers.push(timer); return timer; } });
+    f.handle.forceClose = value => { f.handle.forceCloseRequested = true; f.events.push(["force-close", value]); };
+    runInContext(["dockerWatchdogPid", "signalPersistedChildProcessMembers", "cancelOwnedSuiteChild"]
+      .map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+    return { timers, signals, cancel: () => f.context.cancelOwnedSuiteChild(f.handle) };
+  };
+  for (const count of [0, 1]) for (const startGateOpened of [false, true]) {
+    const f = prestartClosureFixture("reject-child-binding"), g = install(f); f.context.ownedContext.boundary = null;
+    f.handle.startGateOpened = startGateOpened;
+    if (count) { f.detached.members = [{ pid: 503 }]; f.handle.childProcessLedger.push({ ...f.handle.childProcessLedger[0], pid: 503, pgidAtProof: 503 }); }
+    g.cancel(); assert.deepEqual(g.signals, [[502, "SIGTERM"]]); assert.equal(g.timers.length, 0);
+    assert.equal(f.context.processOwnershipComplete, true); assert.equal(f.context.setupError, "");
+    assert.equal(f.events.filter(event => Array.isArray(event) && event[0] === "force-close").length, 1);
+  }
+  const natural = prestartClosureFixture(), g = install(natural); g.cancel();
+  assert.deepEqual(g.signals, []); assert.equal(g.timers.length, 1); assert.equal(g.timers[0].delay, 5000);
+  assert.equal(natural.handle.prestartTerminationRequested, false); assert.equal(natural.handle.forceCloseRequested, false);
+  g.timers[0].callback(); assert.deepEqual(g.signals, [[502, "SIGTERM"]]);
+  assert.equal(natural.handle.prestartTerminationRequested, true); assert.equal(natural.handle.forceCloseRequested, true);
+  assert.throws(natural.prove, /OWNED_A86_NOT_STARTED_UNPROVEN/);
+  const ambiguous = prestartClosureFixture("reject-child-binding"), a = install(ambiguous);
+  ambiguous.detached.members = [{ pid: 503 }, { pid: 504 }]; a.cancel();
+  assert.deepEqual(a.signals, []); assert.equal(ambiguous.context.processOwnershipComplete, false);
+  assert.equal(ambiguous.context.setupError, "OWNED_A86_WATCHDOG_IDENTITY_UNPROVEN");
+});
+
+function prestartSuiteOutcome(boundary = "before-start-cancel") {
+  return { ok: false, total: 1, expectedTotal: 1, infrastructurePassed: true, suiteIdentityClosed: true, postflightPassed: true,
+    closure: Object.fromEntries(prestartClosureFields.map(key => [key, true])),
+    notStartedProof: { version: 1, status: "NOT_STARTED", boundary,
+      reasonCode: boundary === "before-start-cancel" ? "OWNED_A86_BEFORE_START_CANCELLED" : "OWNED_AUTH_CONTEXT_UNPROVEN",
+      sourceUnchanged: true, identityReady: true, credentialUnconsumed: true, headerOnly: true, naturalCompletion: true, allProcessesGone: true, ackAbsent: true },
+    observation: { child: { script: "scripts/a86-other-stock-in-regression.mjs", invocation: { available: true, sealed: false, partial: false } } } };
+}
+
+test("owned prestart expected boundary requires all nine closures original recovery infrastructure and exact first refusal", () => {
+  const context = createContext({ Error });
+  runInContext(["assertOwnedSuiteClosure", "isOwnedA86NotStartedProof", "assertOwnedA86ExpectedBoundary", "ownedA86ExpectedBoundaryControlPassed"]
+    .map(name => productionFunction(runnerSource, name)).join("\n"), context);
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const good = prestartSuiteOutcome(boundary), first = { code: good.notStartedProof.reasonCode };
+    const { control } = suiteControlFixture(), reason = Object.assign(new Error("memory primary"), first);
+    if (boundary === "before-start-cancel") control.revoke(reason);
+    assert.equal(context.ownedA86ExpectedBoundaryControlPassed(control, boundary), true);
+    if (boundary === "before-start-cancel") { control.revoke(reason); assert.equal(context.ownedA86ExpectedBoundaryControlPassed(control, boundary), true); }
+    control.revoke(Object.assign(new Error("memory new application failure"), { code: "OWNED_A86_APPLICATION_FAILED" }));
+    assert.equal(context.ownedA86ExpectedBoundaryControlPassed(control, boundary), false);
+    assert.equal(context.assertOwnedA86ExpectedBoundary(good, boundary, first), true);
+    const mutations = [value => { value.ok = true; }, value => { value.total = 0; }, value => { value.expectedTotal = 2; },
+      value => { value.notStartedProof = null; }, value => { value.notStartedProof.boundary = "other"; },
+      value => { value.notStartedProof.status = "PASS"; }, value => { value.notStartedProof.version = 2; },
+      value => { value.notStartedProof.reasonCode = "OWNED_A86_SUITE_FAILED"; }, value => { value.observation.child.script = "scripts/other.mjs"; },
+      value => { value.observation.child.invocation.sealed = true; }, value => { value.observation.child.invocation.partial = true; },
+      value => { value.observation.child.invocation.available = false; }];
+    for (const key of ["infrastructurePassed", "suiteIdentityClosed", "postflightPassed"])
+      for (const invalid of [false, undefined, 1]) mutations.push(value => { value[key] = invalid; });
+    for (const key of prestartClosureFields) for (const invalid of [false, undefined, 1]) mutations.push(value => { value.closure[key] = invalid; });
+    for (const key of ["sourceUnchanged", "identityReady", "credentialUnconsumed", "headerOnly", "naturalCompletion", "allProcessesGone", "ackAbsent"])
+      for (const invalid of [false, undefined, 1]) mutations.push(value => { value.notStartedProof[key] = invalid; });
+    for (const [index, mutate] of mutations.entries()) {
+      const value = copy(good); mutate(value);
+      assert.throws(() => context.assertOwnedA86ExpectedBoundary(value, boundary, first), `prerequisite ${index}`);
+    }
+    for (const firstError of [null, {}, { code: "OWNED_A86_SUITE_FAILED" }, { code: "OWNED_A86_CLOSE_FAILED" }])
+      assert.throws(() => context.assertOwnedA86ExpectedBoundary(good, boundary, firstError));
+    assert.throws(() => context.assertOwnedA86ExpectedBoundary(good, "other", first));
+  }
+});
+
+test("owned prestart normal watchdog closure still requires the real sealed ACK and rejects ordinary failures", () => {
+  for (const owned of [true, false]) {
+    const f = prestartClosureFixture(); f.context.ownedContext = owned ? { boundary: null } : null;
+    f.detached.headerOnly = false; f.detached.sealed = true; f.detached.members = [{ pid: 503 }];
+    f.detached.dockerIntents = [{ id: "memory-intent" }]; f.detached.completedDockerIntentIds = ["memory-intent"];
+    f.state.durableAck = "memory-signed-ack"; f.handle.dockerWatchdogAckPayload = "memory-partial-stream";
+    assert.equal(f.close(), f.state.ackResult); assert.equal(f.closed(), true); assert.equal(f.handle.notStartedProof, null);
+    assert.equal(f.handle.dockerLeaseClosureVerified, true);
+    const ack = f.events.find(event => Array.isArray(event) && event[0] === "read-ack")[1];
+    assert.equal(ack.payload, "memory-signed-ack"); assert.equal(ack.requireSealed, true);
+    assert.deepEqual(ack.expectedIntentIds, ["memory-intent"]); assert.deepEqual(ack.expectedCompletedIds, ["memory-intent"]);
+    assert.equal(f.events.filter(event => Array.isArray(event) && event[0] === "unlink").length, 1);
+    assert.equal(f.close(), f.state.ackResult, "normal signed closure remains idempotent");
+    const bad = prestartClosureFixture(); bad.context.ownedContext = owned ? { boundary: null } : null;
+    bad.state.ackReadError = new Error("memory ACK rejected");
+    assert.throws(bad.close, /memory ACK rejected/); assert.equal(bad.closed(), false);
+    assert.equal(bad.handle.dockerLeaseClosureVerified, false); assert.equal(bad.handle.notStartedProof, null);
+  }
+});
 
 function suiteControlFixture(checkDeadline = () => {}) {
   const context = createContext({ Error, checkDeadline });
@@ -36,8 +595,10 @@ test("owned integration parent control latches first failure and closes both gat
     const events = [], first = new Error("memory-first"), second = new Error("memory-second"), { control } = suiteControlFixture();
     const handle = controlledHandle(events, options);
     assert.equal(control.firstFailure(), null);
+    assert.equal(control.hasAdditionalFailure(), false);
     control.attachChild(handle, observed => { assert.equal(observed, handle); events.push("cancel"); throw second; });
     assert.equal(control.revoke(first), first); assert.equal(control.revoke(second), first);
+    assert.equal(control.hasAdditionalFailure(), true);
     assert.equal(control.firstFailure(), first);
     assert.deepEqual(events, options.brokenStdin ? ["fd0-close", "fd6-close"] : ["fd0-close", "fd6-close", "cancel"]);
     if (options.brokenStdin) assert.throws(() => control.assertClosed(), /OWNED_A86_CONTROL_CLOSE_UNPROVEN/);
@@ -157,7 +718,7 @@ function parentDiagnosticsFixture() {
     resources: [{ kind: "tree", relative: "private", status: "CREATED", identity: { device: 7, inode: 10, uid: 501 } }] },
     assertRoot() { events.push("root-proof"); if (control.rootError) throw control.rootError; },
     save() { events.push("save"); } };
-  const context = createContext({ Buffer, path, createHash,
+  const context = createContext({ Buffer, path, createHash, preparationArguments: { ownedA86Boundary: null },
     lstatSync(selected) { assert.equal(selected, `${root}/private`); events.push("private-proof");
       return { dev: 7, ino: 10, uid: 501, isDirectory: () => true, isSymbolicLink: () => false, ...control.directory }; },
     writeFileSync(selected, bytes, options) {
@@ -208,6 +769,141 @@ function timingObservationFixture(f = parentDiagnosticsFixture()) {
     capture: (value = result) => f.context.captureOwnedA86ResultEvidence(f.run, value),
     persistTiming: (baseline, elapsed) => f.context.persistOwnedA86TimingObservation(f.run, baseline, elapsed) };
 }
+
+async function prestartOuterFixture(boundary, failure = null) {
+  const f = parentDiagnosticsFixture(), logs = [], outcome = prestartSuiteOutcome(boundary);
+  const primaryCode = failure === "business-and-cleanup" ? "OWNED_A86_BUSINESS_FIRST" : outcome.notStartedProof.reasonCode;
+  const primary = Object.assign(new Error("PRIVATE_PRESTART_FIRST"), { code: primaryCode });
+  const cleanup = Object.assign(new Error("PRIVATE_PRESTART_CLEANUP"), { code: "OWNED_A86_CLEANUP_SECOND" });
+  let clockMs = 0, invalidClock = false, sourceChanged = false;
+  const timing = createTestStageTiming({ clock: () => invalidClock ? NaN : clockMs,
+    metadata: { cacheState: "mixed", machine: { platform: "darwin", arch: "arm64", cpuCount: 12, memoryGiB: 24 },
+      workload: { testCount: 1, concurrency: 1 } },
+    budget: { targetMs: 300000, gracefulDeadlineMs: 900000, cleanupMs: 180000 } });
+  if (failure === "missing-proof") outcome.notStartedProof = null;
+  if (failure?.startsWith("closure:")) outcome.closure[failure.slice(8)] = false;
+  if (failure === "normal-success") outcome.ok = true;
+  if (failure === "diagnostics") f.control.writeError = cleanup;
+  Object.assign(f.run, {
+    save() { f.events.push("save"); if (this.state.expectedBoundary) {
+      f.events.push("expected-proof-save"); if (failure === "proof-save") throw cleanup;
+    } },
+    directory: relative => ({ relative, status: "CREATED" }),
+    firstError(code) { this.state.firstError ??= { code }; this.state.business = "FAIL"; this.save(); },
+    cleanupFiles() { f.events.push("files-cleanup"); if (failure === "file-cleanup") throw cleanup; this.state.cleanup = "PASS"; },
+    seal() { f.events.push("artifacts-seal"); },
+    report(options) { clockMs += 2; f.events.push("report"); return { ok: this.state.business === "PASS" && this.state.cleanup === "PASS",
+      contract: options.contract, timingBeforePublication: options.timingBeforePublication }; }
+  });
+  Object.assign(f.context, { Error, began: 0, performance: { now: () => clockMs }, runId: "memory-run", scope: "A227-03", timing,
+    preparationArguments: { ownedA86Boundary: boundary },
+    sourceBinding: () => [{ path: "memory-source", sha256: (sourceChanged ? "b" : "a").repeat(64) }],
+    RunResources: { create: () => f.run }, acquireLayerLease: () => ({ release: () => f.events.push("lease-release") }),
+    runtime: { prepareOwnedRuntimeInputs: () => { clockMs += 2; return {}; }, startOwnedRuntime: async () => { clockMs += 3; },
+      closeOwnedRuntime: async () => { clockMs += failure === "cleanup-budget" ? 180001 : 5; f.events.push("runtime-close");
+        if (failure === "runtime-close") throw cleanup; return { stopped: true }; } },
+    authContext: { initializeOwnedAuthParent: async () => ({ paths: { privateDir: "/memory/run/private" } }) },
+    executeSuite: async owned => {
+      assert.equal(owned.boundary, boundary); f.events.push("suite-enter");
+      owned.control.setClosureProbe(() => outcome.closure);
+      if (failure !== "normal-success") {
+        if (boundary === "before-start-cancel" && failure !== "business-and-cleanup") owned.control.revoke(primary);
+        owned.captureFailure(primary);
+      }
+      if (["suite-cleanup", "business-and-cleanup"].includes(failure)) owned.captureCleanupFailure("suite-restoration", cleanup);
+      if (failure === "extra-revoke") owned.control.revoke(cleanup);
+      sourceChanged = failure === "source-changed";
+      clockMs += failure === "target-budget" ? 300001 : failure === "deadline-budget" ? 900001 : 7;
+      invalidClock = failure === "invalid-clock";
+      return outcome;
+    },
+    retainOwnedA86Screenshots() { f.events.push("retain-screenshots"); return []; },
+    setTimeout: () => ({ unref() {} }), clearTimeout() {}, process: { on() {}, off() {}, exitCode: null },
+    console: { log: value => logs.push(JSON.parse(value)) }
+  });
+  const t = timingObservationFixture(f);
+  if (failure === "timing-publication") t.timingControl.saveError = cleanup;
+  t.timingControl.beforeRead = () => { clockMs += 1; };
+  runInContext(["assertOwnedSuiteClosure", "createOwnedA86Control", "isOwnedA86NotStartedProof", "assertOwnedA86ExpectedBoundary", "ownedA86ExpectedBoundaryControlPassed",
+    "ownedA86ExpectedBoundaryTimingPassed"].map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+  const production = productionFunction(runnerSource, "runOwnedA86"), marker = "  let binding, capability, lease, run, artifacts, targets, suiteResult, result, outcomeError = null;";
+  const start = production.indexOf(marker); assert(start > 0); assert.equal(start, production.lastIndexOf(marker));
+  runInContext(`async function executeOuter() {\n${production.slice(start, -1)}\n}`, f.context);
+  await f.context.executeOuter(); assert.equal(logs.length, 1);
+  return { ...f, ...t, summary: logs[0], primary, cleanup, outcome };
+}
+
+test("owned prestart continuous outer accepts only restored expected rejection while business remains FAIL", async () => {
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) {
+    const f = await prestartOuterFixture(boundary), summary = f.summary;
+    assert.equal(summary.ok, true); assert.equal(summary.expectedBoundary, "PASS"); assert.equal(summary.expectedBoundaryVerified, true);
+    assert.equal(summary.business, "FAIL"); assert.equal(summary.suitePassed, false); assert.equal(summary.cleanup, "PASS");
+    assert.equal(summary.firstError.code, f.primary.code); assert.equal(f.context.process.exitCode, 0);
+    assert.equal(summary.timingThroughResultPublication.status, "FAIL");
+    assert.deepEqual(summary.timingThroughResultPublication.outcomes, { business: "FAIL", recovery: "PASS", cleanup: "PASS" });
+    assert.equal(f.run.state.lease.status, "RELEASED"); assert.equal(f.run.state.expectedBoundary.status, "PROVEN_BEFORE_FILE_CLEANUP");
+    assert(!f.events.includes("retain-screenshots"));
+    assert.equal(f.run.state.expectedBoundary.business, "FAIL"); assert.equal(f.run.state.expectedBoundary.firstError.code, f.primary.code);
+    assert.deepEqual(copy(f.run.state.expectedBoundary.closure), f.outcome.closure);
+    assert(f.events.indexOf("diagnostics-write") < f.events.indexOf("runtime-close"));
+    assert(f.events.indexOf("expected-proof-save") < f.events.indexOf("artifacts-seal"));
+    assert(f.events.indexOf("artifacts-seal") < f.events.indexOf("files-cleanup"));
+    assert(f.events.indexOf("files-cleanup") < f.events.indexOf("lease-release"));
+    assert.equal(JSON.parse(f.files.get(f.file)).firstFailure.message, f.primary.message);
+    assert.equal(JSON.parse(f.receiptFiles.get("result.json")).ok, false, "expected rejection must not rewrite the business result");
+    assert(!JSON.stringify(summary).includes("PRIVATE_"));
+  }
+});
+
+test("owned prestart continuous outer rejects missing recovery extra failures cleanup budgets and invalid timing without masking first error", async () => {
+  const failures = ["missing-proof", "normal-success", "suite-cleanup", "business-and-cleanup", "extra-revoke", "source-changed",
+    "diagnostics", "proof-save", "runtime-close", "file-cleanup", "target-budget", "deadline-budget", "cleanup-budget", "invalid-clock", "timing-publication",
+    ...prestartClosureFields.map(key => `closure:${key}`)];
+  for (const boundary of ["before-start-cancel", "reject-child-binding"]) for (const failure of failures) {
+    const f = await prestartOuterFixture(boundary, failure), summary = f.summary;
+    assert.equal(summary.ok, false, `${boundary}:${failure}`); assert.equal(summary.expectedBoundary, "FAIL", failure);
+    assert.notEqual(f.context.process.exitCode, 0, failure);
+    if (failure !== "normal-success") {
+      assert.equal(summary.business, "FAIL", failure); assert.equal(summary.firstError.code, f.primary.code, failure);
+      if (failure !== "diagnostics") assert.equal(JSON.parse(f.files.get(f.file)).firstFailure.message, f.primary.message, failure);
+    }
+    if (["missing-proof", "suite-cleanup", "business-and-cleanup", "extra-revoke", "source-changed", "diagnostics", "proof-save", "runtime-close", "invalid-clock"].includes(failure)
+      || failure.startsWith("closure:")) {
+      assert.equal(summary.cleanup, "CLEANUP_PENDING", failure);
+      assert(!f.events.includes("files-cleanup"), failure); assert(!f.events.includes("lease-release"), failure);
+    }
+    if (failure === "business-and-cleanup") {
+      const diagnostic = JSON.parse(f.files.get(f.file));
+      assert.equal(diagnostic.firstFailure.message, f.primary.message);
+      assert.equal(diagnostic.cleanupFailures[0].error.message, f.cleanup.message);
+      assert.equal(diagnostic.cleanupFailures[0].operation, "suite-restoration");
+    }
+    if (failure.endsWith("-budget")) {
+      const budgets = summary.timingThroughResultPublication?.budgetEvaluation;
+      assert(Object.values(budgets).some(row => row.status === "EXCEEDED"), failure);
+    }
+    assert(!JSON.stringify(summary).includes("PRIVATE_"));
+  }
+});
+
+test("owned prestart timing acceptance keeps FAIL business but requires valid finished recovery cleanup and all budgets", () => {
+  let clockMs = 0;
+  const timing = createTestStageTiming({ clock: () => clockMs, budget: { targetMs: 100, gracefulDeadlineMs: 200, cleanupMs: 50 } });
+  timing.startStage("execution"); clockMs = 10; timing.endStage("execution");
+  timing.startStage("cleanup"); clockMs = 20; timing.endStage("cleanup");
+  timing.recordOutcome("business", "FAIL"); timing.recordOutcome("recovery", "PASS"); timing.recordOutcome("cleanup", "PASS");
+  const elapsed = timing.finish(), context = createContext({});
+  runInContext(productionFunction(runnerSource, "ownedA86ExpectedBoundaryTimingPassed"), context);
+  assert.equal(context.ownedA86ExpectedBoundaryTimingPassed(elapsed), true);
+  const mutations = [value => { value.state = "RUNNING"; }, value => { value.status = "PASS"; }, value => { value.timingValid = false; },
+    value => { value.instrumentationErrors.push("TIMING_CLOCK_REGRESSED"); }, value => { value.activeStage = "cleanup"; },
+    value => { value.totalMs = null; }, value => { value.totalMs = -1; }, value => { value.totalMs = NaN; },
+    value => { value.outcomes.business = "PASS"; }, value => { value.outcomes.cleanup = "FAIL"; },
+    value => { value.outcomes.recovery = "NOT_REQUIRED"; }, value => { value.outcomes.recovery = "FAIL"; }];
+  for (const key of ["target", "gracefulDeadline", "cleanup"]) for (const status of ["EXCEEDED", "NOT_CONFIGURED", "UNOBSERVED", "IN_PROGRESS", "NOT_APPLICABLE"])
+    mutations.push(value => { value.budgetEvaluation[key].status = status; });
+  for (const mutate of mutations) { const value = copy(elapsed); mutate(value); assert.equal(context.ownedA86ExpectedBoundaryTimingPassed(value), false); }
+});
 
 test("owned integration timing capture binds exact result bytes hash and owner before accepting publication", () => {
   const f = timingObservationFixture(), original = Buffer.from(f.receiptFiles.get("result.json"));
@@ -353,6 +1049,7 @@ test("owned integration suite outcome retains only copied observational identiti
   let failClosure = false;
   const context = createContext({ results: [{}], scripts: ["scripts/a86-other-stock-in-regression.mjs"],
     suiteIdentity: { cleanup: { ok: true, closed: true } }, postflight: { ok: true },
+    setupError: "", executionIntegrityComplete: true, secretScan: { ok: true }, terminationSignal: null,
     runId: "memory-suite", executionBaseline: { rootDigest: "c".repeat(64), ...privateFields },
     lastChild: { child: { pid: 502 }, childScript: "scripts/a86-other-stock-in-regression.mjs",
       childProcessFingerprint: "d".repeat(64), childProcessLedger: [member], invocationEvidence: invocation, ...privateFields },
@@ -366,6 +1063,7 @@ test("owned integration suite outcome retains only copied observational identiti
       invocation: { available: true, bytes: 123, sha256: "b".repeat(64), sealed: true, partial: false } }
   };
   assert.deepEqual(copy(result.observation), expected);
+  assert.equal(result.infrastructurePassed, true); assert.equal(result.notStartedProof, null);
   assert.equal(result.ok, false); assert.equal(result.total, 1); assert.equal(result.expectedTotal, 1);
   assert.equal(result.closure, closure); assert.equal(result.closure.childProcessGroupClosed, false);
   assert(!JSON.stringify(result).includes("PRIVATE_"));
@@ -376,6 +1074,15 @@ test("owned integration suite outcome retains only copied observational identiti
   assert.deepEqual(copy(incomplete.observation.child.invocation), { available: true,
     bytes: 123, sha256: "e".repeat(64), sealed: false, partial: true });
   assert.equal(incomplete.ok, false); assert.equal(incomplete.closure, closure);
+  const proof = prestartSuiteOutcome().notStartedProof;
+  context.lastChild.notStartedProof = proof; context.lastChild.observedProcessIdentities = [copy(member)];
+  const retainedProof = context.ownedSuiteResult().notStartedProof;
+  assert.deepEqual(copy(retainedProof), proof); assert.notEqual(retainedProof, proof);
+  proof.ackAbsent = false; assert.equal(retainedProof.ackAbsent, true);
+  for (const [key, invalid] of [["setupError", "memory failure"], ["executionIntegrityComplete", false], ["secretScan", { ok: false }], ["terminationSignal", "SIGTERM"]]) {
+    const before = context[key]; context[key] = invalid;
+    assert.equal(context.ownedSuiteResult().infrastructurePassed, false, key); context[key] = before;
+  }
   context.lastChild.invocationEvidence = { available: false, ...privateFields };
   assert.deepEqual(copy(context.ownedSuiteResult().observation.child.invocation), { available: false });
   context.lastChild = null; context.results = [];
@@ -650,7 +1357,7 @@ test("owned integration parent outer publishes timing only after capture and fin
   }
 });
 
-test("owned integration parent child completion retains raw events and closure failures without secret payloads", () => {
+function childCompletionFixture({ writeFails = false, boundary = null } = {}) {
   const start = runnerSource.indexOf('      let stdout = "";');
   const end = runnerSource.indexOf("      const scheduleSecretDescriptorFailure =", start);
   const closeTimerStart = runnerSource.indexOf("      const scheduleChildCloseFailure =", end);
@@ -659,11 +1366,10 @@ test("owned integration parent child completion retains raw events and closure f
   const eventsEnd = runnerSource.indexOf("      Promise.resolve(onChild(handle)).then(() => {", eventsStart);
   assert(start >= 0 && end > start && closeTimerStart > end && closeTimerEnd > closeTimerStart && eventsStart > closeTimerEnd && eventsEnd > eventsStart);
   const production = `${runnerSource.slice(start, end)}\n${runnerSource.slice(closeTimerStart, closeTimerEnd)}\n${runnerSource.slice(eventsStart, eventsEnd)}`;
-  const fixture = ({ writeFails = false } = {}) => {
     const child = new EventEmitter(), saved = [], results = [], calls = [], timers = [];
     child.stdout = new EventEmitter(); child.stderr = new EventEmitter(); child.stdin = new EventEmitter(); child.stdio = [];
     child.stdout.destroy = () => calls.push("stdout-destroy"); child.stderr.destroy = () => calls.push("stderr-destroy");
-    for (const fd of [3, 7]) { child.stdio[fd] = new EventEmitter(); child.stdio[fd].destroy = () => calls.push(["destroy", fd]); }
+    for (const fd of [3, 6, 7, 9]) { child.stdio[fd] = new EventEmitter(); child.stdio[fd].destroy = () => calls.push(["destroy", fd]); }
     const report = { ok: true, error: "", values: new Set(["PRIVATE_COMPLETION_SECRET"]) };
     const handle = { outputDescriptorsClosed: false, closeParentWatchdogControl: () => calls.push("fd6-close"),
       closeDockerWatchdogOwnerControl: () => calls.push("fd9-close") };
@@ -671,7 +1377,7 @@ test("owned integration parent child completion retains raw events and closure f
       RegressionSecretFrameCollector: class {
         push() {} fail(message) { report.ok = false; report.error = message; } finish() { return report; }
       },
-      ownedContext: { recordChildOutput(value) { if (writeFails) throw new Error("memory private output unavailable"); saved.push(copy(value)); },
+      ownedContext: { boundary, recordChildOutput(value) { if (writeFails) throw new Error("memory private output unavailable"); saved.push(copy(value)); },
         control: { revoke() { assert.fail("completion events must not open a new start-gate failure"); } } },
       resolve: value => results.push(copy(value)), clearTimeout() {}, childDescriptorCloseGraceMs: 10,
       setTimeout(callback) { timers.push(callback); return {}; },
@@ -681,10 +1387,14 @@ test("owned integration parent child completion retains raw events and closure f
     runInContext(production, context);
     return { child, saved, results, calls, timers, handle, context,
       closeStreams() { child.stdio[3].emit("close"); child.stdio[7].emit("close"); } };
-  };
+}
+
+test("owned integration parent child completion retains raw events and closure failures without secret payloads", () => {
+  const fixture = childCompletionFixture;
   const expectedKeys = ["finishStatus", "exitObserved", "exitStatus", "exitSignal", "closeObserved", "closeStatus", "closeSignal",
     "childCloseForced", "secretStreamClosed", "secretReportOk", "secretReportComplete", "secretReportError",
-    "dockerWatchdogAckClosed", "dockerWatchdogAckComplete", "dockerWatchdogAckError", "forcedCloseMessage"].sort();
+    "dockerWatchdogAckClosed", "dockerWatchdogAckComplete", "dockerWatchdogAckError", "forcedCloseMessage",
+    "secretStreamEnded", "dockerWatchdogAckEnded", "channelError", "failureCode"].sort();
   for (const ackFails of [false, true]) {
     const f = fixture(); f.child.stdout.emit("data", Buffer.from("memory child stdout"));
     f.child.stderr.emit("data", Buffer.from("memory child stderr"));
@@ -702,9 +1412,33 @@ test("owned integration parent child completion retains raw events and closure f
     assert.equal(completion.dockerWatchdogAckClosed, true); assert.equal(completion.dockerWatchdogAckComplete, !ackFails);
     assert.equal(completion.dockerWatchdogAckError, ackFails ? "regression Docker watchdog acknowledgement failed: memory acknowledgement failure" : "");
     assert.equal(completion.forcedCloseMessage, ""); assert(!JSON.stringify(f.saved).includes("PRIVATE_COMPLETION_"));
+    assert.equal(f.handle.completion.secretStreamEnded, false); assert.equal(f.handle.completion.dockerWatchdogAckEnded, false,
+      "close events alone cannot claim a natural EOF");
+    assert.equal(f.handle.completion.channelError, ackFails);
+    for (const key of ["secretStreamEnded", "dockerWatchdogAckEnded", "channelError", "failureCode"])
+      assert.equal(completion[key], f.handle.completion[key], key);
+    assert.equal(completion.failureCode, null);
     assert.deepEqual(f.results[0].sensitiveValues, ["PRIVATE_COMPLETION_SECRET"]);
     assert.equal(f.results[0].dockerWatchdogAckPayload, "PRIVATE_COMPLETION_ACK_PAYLOAD");
     f.child.emit("close", 0, null); assert.equal(f.saved.length, 1, "finish remains one-shot");
+  }
+  const natural = fixture(); natural.child.stderr.emit("data", Buffer.from("Error: OWNED_AUTH_CONTEXT_UNPROVEN\n"));
+  natural.child.emit("exit", 1, null); natural.child.stdio[3].emit("end"); natural.child.stdio[7].emit("end");
+  natural.closeStreams(); natural.child.emit("close", 1, null);
+  assert.equal(natural.handle.completion.secretStreamEnded, true); assert.equal(natural.handle.completion.dockerWatchdogAckEnded, true);
+  assert.equal(natural.handle.completion.channelError, false); assert.equal(natural.handle.completion.failureCode, "OWNED_AUTH_CONTEXT_UNPROVEN");
+  assert.equal(natural.saved[0].completion.secretStreamEnded, true); assert.equal(natural.saved[0].completion.dockerWatchdogAckEnded, true);
+  assert.equal(natural.saved[0].completion.channelError, false); assert.equal(natural.saved[0].completion.failureCode, "OWNED_AUTH_CONTEXT_UNPROVEN");
+  const channelError = fixture({ boundary: "before-start-cancel" }); channelError.child.stdio[3].emit("error", new Error("memory FD3 error"));
+  channelError.child.emit("exit", 1, null); channelError.closeStreams(); channelError.child.emit("close", 1, null);
+  assert.equal(channelError.handle.completion.channelError, true); assert.equal(channelError.handle.completion.secretReportComplete, false);
+  assert.equal(channelError.saved[0].completion.channelError, true);
+  for (const selected of ["stdout", "stderr", 6, 9]) {
+    const f = fixture({ boundary: "reject-child-binding" });
+    const stream = typeof selected === "number" ? f.child.stdio[selected] : f.child[selected];
+    stream.emit("error", new Error("memory owned stream failure"));
+    f.child.emit("exit", 1, null); f.closeStreams(); f.child.emit("close", 1, null);
+    assert.equal(f.handle.completion.channelError, true, String(selected));
   }
   const signaled = fixture(); signaled.child.emit("exit", null, "SIGTERM"); signaled.closeStreams(); signaled.child.emit("close", null, "SIGTERM");
   const signalCompletion = signaled.saved[0].completion;
@@ -728,6 +1462,55 @@ test("owned integration parent child completion retains raw events and closure f
   assert.equal(failed.saved.length, 0); assert.equal(failed.results[0].status, 1);
   assert.equal(failed.context.processOwnershipComplete, false); assert.equal(failed.handle.outputDescriptorsClosed, false);
   assert.equal(failed.context.setupError, "OWNED_A86_PRIVATE_OUTPUT_FAILED");
+});
+
+test("owned prestart child stderr provenance survives parent diagnostics and chunking without accepting parent-only errors", async () => {
+  const gateStart = runnerSource.indexOf("      Promise.resolve(onChild(handle)).then(() => {");
+  const gateEnd = runnerSource.indexOf("\n    });\n  } finally", gateStart);
+  const forceStart = runnerSource.indexOf("        forceClose(message) {"), forceEnd = runnerSource.indexOf("\n      };", forceStart);
+  assert(gateStart >= 0 && gateEnd > gateStart && forceStart >= 0 && forceEnd > forceStart);
+  const auth = "Error: OWNED_AUTH_CONTEXT_UNPROVEN\n", code = "OWNED_AUTH_CONTEXT_UNPROVEN";
+  const cases = [
+    { name: "parent-prefix", prefix: [], suffix: [auth], parent: "OWNED_A86_BEFORE_START_CANCELLED", expected: code },
+    { name: "child-chunks", prefix: [], suffix: ["Er", "ror: OWNED_", "AUTH_CONTEXT_UN", "PROVEN", "\n"],
+      parent: "OWNED_A86_BEFORE_START_CANCELLED", expected: code },
+    { name: "parent-between-chunks", prefix: ["Error: OWNED_AUTH_"], suffix: ["CONTEXT_UNPROVEN", "\n"],
+      parent: "OWNED_A86_BEFORE_START_CANCELLED", expected: code },
+    { name: "parent-only-auth", prefix: [], suffix: ["memory unrelated child error\n"], parent: `\n${auth}`, expected: null },
+    { name: "parent-supplies-missing-suffix", prefix: ["Error: OWNED_AUTH_"], suffix: [], parent: "CONTEXT_UNPROVEN\n", expected: null },
+    { name: "normal-raw-status", prefix: [], suffix: ["memory ordinary stderr\n"], parent: null, expected: null }
+  ];
+  for (const entry of cases) {
+    const f = childCompletionFixture({ boundary: entry.parent === null ? null : "before-start-cancel" }), { control } = suiteControlFixture();
+    f.context.ownedContext.control = control; f.context.onChild = async () => {};
+    f.child.stdin.destroy = () => f.calls.push("fd0-close"); f.child.stdin.write = value => f.calls.push(["start", value]);
+    Object.assign(f.handle, { child: f.child, identityReady: true, startGateOpened: false, forceCloseRequested: false });
+    runInContext(`Object.assign(handle, {${runnerSource.slice(forceStart, forceEnd)}});`, f.context);
+    if (entry.parent !== null) control.revoke(Object.assign(new Error(entry.parent), { code: "OWNED_A86_BEFORE_START_CANCELLED" }));
+    for (const chunk of entry.prefix) f.child.stderr.emit("data", Buffer.from(chunk));
+    await runInContext(runnerSource.slice(gateStart, gateEnd), f.context);
+    for (const chunk of entry.suffix) f.child.stderr.emit("data", Buffer.from(chunk));
+    const status = entry.parent === null ? 0 : 1;
+    f.child.emit("exit", status, null); f.child.stdio[3].emit("end"); f.child.stdio[7].emit("end");
+    f.closeStreams(); f.child.emit("close", status, null);
+    assert.equal(f.saved.length, 1, entry.name); assert.equal(f.results.length, 1, entry.name);
+    const mixed = entry.prefix.join("") + (entry.parent === null ? "" : `\nregression child ledger update failed: ${entry.parent}`) + entry.suffix.join("");
+    assert.equal(f.saved[0].stderr, mixed, `${entry.name}: private mixed stderr preserves its original byte ordering`);
+    assert.equal(f.results[0].stderr, mixed, entry.name); assert.equal(f.results[0].status, status, entry.name);
+    assert.equal(f.saved[0].completion.finishStatus, status); assert.equal(f.saved[0].completion.exitStatus, status);
+    assert.equal(f.saved[0].completion.closeStatus, status);
+    assert.equal(f.handle.completion.failureCode, entry.expected, entry.name);
+    assert.equal(f.saved[0].completion.failureCode, entry.expected, entry.name);
+    assert.equal(f.saved[0].completion.secretStreamEnded, true); assert.equal(f.saved[0].completion.dockerWatchdogAckEnded, true);
+    assert.equal(f.saved[0].completion.channelError, false); assert.equal(f.handle.outputDescriptorsClosed, true);
+    assert(!Object.hasOwn(f.saved[0], "childStderr"), "the isolated classification buffer does not create a new persisted raw field");
+    assert.equal(f.handle.forceCloseRequested, false);
+    assert.equal(f.calls.filter(value => Array.isArray(value) && value[0] === "start").length, entry.parent === null ? 1 : 0);
+    const retained = copy(f.saved[0]), retainedCompletion = copy(f.handle.completion);
+    f.child.stderr.emit("data", Buffer.from(auth)); f.child.emit("close", status, null);
+    f.handle.forceClose("memory late close request"); assert.equal(f.handle.forceCloseRequested, true);
+    assert.equal(f.saved.length, 1); assert.deepEqual(f.saved[0], retained); assert.deepEqual(copy(f.handle.completion), retainedCompletion);
+  }
 });
 
 test("owned integration parent watchdog owner EOF avoids owned signals while retaining legacy TERM and ACK failure", () => {
