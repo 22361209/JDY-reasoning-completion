@@ -134,7 +134,8 @@ async function fixture() {
       control.rows.push({ pid: child.applicationPid, parentPid: child.pid, pgid: child.pid,
         lstart: `Mon Oct 26 10:01:${String(child.pid % 60).padStart(2, "0")} 2026`, commandFingerprint: hash(role === "backend" ? "java" : "node") });
       child.port = payload.descriptor.ports[role === "backend" ? "api" : "frontend"];
-      if (control.pipeFailure) { child.stdin.emit("error", failure("SECRET_SHOULD_NOT_ESCAPE")); done(failure("PIPE_FAILED")); }
+      if (control.pipeFailure === "callback-only") done(failure("SECRET_SHOULD_NOT_ESCAPE"));
+      else if (control.pipeFailure) { child.stdin.emit("error", failure("SECRET_SHOULD_NOT_ESCAPE")); done(failure("PIPE_FAILED")); }
       else done();
     };
     return child;
@@ -706,5 +707,180 @@ test("wait-only never converts source, lease, save or an ordinary process error 
     const code = mode.endsWith("source") ? "OWNED_APPLICATION_SOURCE_CHANGED" : mode.endsWith("lease")
       ? "OWNED_SERVICE_LEASE_INACTIVE" : mode === "save" ? "RECEIPT_FAILED" : "OWNED_APPLICATION_PROCESS_CHANGED";
     assert(h.run.state.recoveryErrors.some(row => row.code === code), `${mode} remains a hard failure`);
+  }
+});
+
+test("failure notification rejects unsupported callbacks before application state or resources are created", async () => {
+  for (const onFailure of [null, false, "callback", {}, async () => {}, function* () {}, new Proxy(() => {}, {})]) {
+    const h = await fixture();
+    await assert.rejects(() => h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure }),
+      error => error.code === "OWNED_APPLICATION_FAILURE_NOTIFY_INVALID");
+    assert.equal(h.run.state.ownedApplications, undefined); assert.equal(h.control.saved.length, 0);
+    assert.equal(h.control.servicesCalls, 0); assert.equal(h.control.calls.length, 0); assert.equal(h.control.fds.size, 0);
+    assert.equal(h.run.state.resources.filter(row => row.kind === "process").length, 0);
+    assert(!h.control.files.has(`${root}/private/backend.log`));
+  }
+});
+
+test("monitor failure notifies synchronously after latching and before its first receipt attempt", async () => {
+  for (const receiptFails of [false, true]) {
+    const h = await fixture(), events = [], notices = [], observations = [];
+    await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure(notice) {
+      events.push("notify"); notices.push(notice);
+      observations.push({ code: h.resource("backend").monitorError, saved: h.control.saved.length,
+        frozen: Object.isFrozen(notice), signals: h.control.signals.length });
+    } });
+    h.api.refreshOwnedApplicationProcess(h.run, "backend");
+    const resource = h.resource("backend"), timer = [...h.control.timers][0], savedBefore = h.control.saved.length;
+    const child = h.control.children.get(resource.groupId), originalCommand = child.command;
+    child.command = originalCommand.replace(" -B ", " -E -B ");
+    h.control.onSave = state => {
+      if (state.resources.find(row => row.role === "backend")?.monitorError) {
+        events.push("save"); h.control.onSave = null;
+        if (receiptFails) throw failure("RECEIPT_FAILED");
+      }
+    };
+    assert.doesNotThrow(() => timer.fn());
+    assert.deepEqual(events, ["notify", "save"]);
+    assert.deepEqual(copy(notices), [{ role: "backend", runId, code: "OWNED_APPLICATION_SUPERVISOR_CHANGED" }]);
+    assert.deepEqual(observations, [{ code: "OWNED_APPLICATION_SUPERVISOR_CHANGED", saved: savedBefore, frozen: true, signals: 0 }]);
+    assert.equal(resource.monitorReceiptError, receiptFails ? "OWNED_APPLICATION_RECEIPT_FAILED" : undefined);
+    assert.equal(h.control.timers.size, 0); assert.equal(h.control.signals.length, 0);
+    child.command = originalCommand;
+    assert.throws(() => h.api.refreshOwnedApplicationProcess(h.run, "backend"), error => error.code === "OWNED_APPLICATION_SUPERVISOR_CHANGED");
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+    assert.equal(resource.status, "RELEASED"); assert.equal(notices.length, 1);
+  }
+});
+
+test("post-launch stdin failure notifies before a failed save and preserves the input error for cleanup", async () => {
+  const h = await fixture(), events = [], notices = [];
+  await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure(notice) {
+    events.push("notify"); notices.push({ value: notice, latched: h.resource("backend").monitorError });
+  } });
+  const resource = h.resource("backend"), child = h.control.children.get(resource.groupId);
+  h.control.onSave = () => { events.push("save"); h.control.onSave = null; throw failure("RECEIPT_FAILED"); };
+  assert.doesNotThrow(() => child.stdin.emit("error", failure("SECRET_SHOULD_NOT_ESCAPE")));
+  assert.deepEqual(events, ["notify", "save"]);
+  assert.deepEqual(copy(notices), [{ value: { role: "backend", runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" },
+    latched: "OWNED_APPLICATION_INPUT_WRITE_FAILED" }]);
+  assert.equal(resource.monitorReceiptError, "OWNED_APPLICATION_RECEIPT_FAILED");
+  assert.throws(() => h.api.verifyOwnedApplicationProcess(h.run, "backend"), error => error.code === "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+  assert.equal(h.control.signals.length, 0);
+  assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+  assert.equal(resource.status, "RELEASED"); assert.equal(notices.length, 1);
+  assert(!JSON.stringify(h.control.saved).includes("SECRET_SHOULD_NOT_ESCAPE"));
+});
+
+test("a stdin end callback error without an error event still notifies once and preserves exact closure", async () => {
+  for (const pipeFailure of ["callback-only", true]) {
+    const h = await fixture(), notices = [];
+    h.control.pipeFailure = pipeFailure;
+    await assert.rejects(() => h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure(notice) { notices.push(notice); } }),
+      error => error.code === "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+    assert.deepEqual(copy(notices), [{ role: "backend", runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" }]);
+    assert.equal(h.resource("backend").monitorError, "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+    assert.equal(h.control.fds.size, 0); assert.equal(h.control.signals.length, 0);
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+    assert.equal(h.resource("backend").status, "RELEASED"); assert.equal(notices.length, 1);
+  }
+});
+
+test("a throwing failure callback cannot replace the first monitor error or block exact cleanup", async () => {
+  for (const mode of ["error", "throwing-code", "proxy"]) {
+    const h = await fixture(); let notified = 0, exceptionReads = 0;
+    const codeGetter = Object.defineProperty({}, "code", { get() { exceptionReads++; throw failure("EXCEPTION_CODE_READ_FAILED"); } });
+    const notificationError = mode === "error" ? failure("PARENT_NOTIFY_FAILED") : mode === "throwing-code" ? codeGetter
+      : new Proxy({}, { get() { exceptionReads++; throw failure("EXCEPTION_PROXY_READ_FAILED"); } });
+    h.run.state.firstError = { code: "FIRST_BUSINESS_ERROR" }; h.run.state.business = "FAIL";
+    await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure() { notified++; throw notificationError; } });
+    h.api.refreshOwnedApplicationProcess(h.run, "backend");
+    const resource = h.resource("backend"), child = h.control.children.get(resource.groupId), timer = [...h.control.timers][0];
+    const originalCommand = child.command; child.command = originalCommand.replace(" -B ", " -E -B ");
+    assert.doesNotThrow(() => timer.fn());
+    assert.equal(notified, 1); assert.equal(resource.monitorError, "OWNED_APPLICATION_SUPERVISOR_CHANGED");
+    assert.equal(resource.monitorNotifyError, "OWNED_APPLICATION_FAILURE_NOTIFY_FAILED"); assert.equal(exceptionReads, 0);
+    assert.equal(h.run.state.firstError.code, "FIRST_BUSINESS_ERROR"); assert.equal(h.control.signals.length, 0);
+    child.command = originalCommand;
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+    assert.equal(resource.status, "RELEASED"); assert.equal(h.run.state.firstError.code, "FIRST_BUSINESS_ERROR");
+  }
+});
+
+test("non-void failure callback results never await or invoke thenables and retain the original error", async () => {
+  for (const mode of ["rejected-promise", "pending-promise", "thenable", "value"]) {
+    const h = await fixture(); let notified = 0, thenReads = 0, thenCalls = 0;
+    const thenable = Object.defineProperty({}, "then", { get() { thenReads++; return () => { thenCalls++; }; } });
+    await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure() {
+      notified++;
+      if (mode === "rejected-promise") return Promise.reject(failure("ASYNC_NOTIFY_REJECTED"));
+      if (mode === "pending-promise") return new Promise(() => {});
+      return mode === "thenable" ? thenable : true;
+    } });
+    const resource = h.resource("backend"), child = h.control.children.get(resource.groupId);
+    assert.doesNotThrow(() => child.stdin.emit("error", failure("PIPE_FAILED")));
+    assert.equal(notified, 1); assert.equal(resource.monitorError, "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+    assert.equal(resource.monitorNotifyError, mode.endsWith("promise")
+      ? "OWNED_APPLICATION_FAILURE_NOTIFY_ASYNC" : "OWNED_APPLICATION_FAILURE_NOTIFY_RESULT_INVALID");
+    assert.equal(thenReads, 0); assert.equal(thenCalls, 0); assert.equal(h.control.signals.length, 0);
+    await Promise.resolve();
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+    assert.equal(resource.status, "RELEASED"); assert.equal(notified, 1);
+  }
+});
+
+test("reentrant and repeated monitor or stdin failures notify once even when every failure receipt throws", async () => {
+  const h = await fixture(), notices = []; let timer;
+  await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure(notice) {
+    notices.push(notice); timer.fn();
+  } });
+  h.api.refreshOwnedApplicationProcess(h.run, "backend");
+  const resource = h.resource("backend"), child = h.control.children.get(resource.groupId);
+  timer = [...h.control.timers][0]; const originalCommand = child.command;
+  child.command = originalCommand.replace(" -B ", " -E -B ");
+  h.control.onSave = () => { throw failure("RECEIPT_FAILED"); };
+  assert.doesNotThrow(() => timer.fn());
+  assert.doesNotThrow(() => child.stdin.emit("error", failure("LATER_INPUT_ERROR")));
+  assert.doesNotThrow(() => timer.fn());
+  assert.equal(notices.length, 1); assert.equal(notices[0].code, "OWNED_APPLICATION_SUPERVISOR_CHANGED");
+  assert.equal(resource.monitorError, "OWNED_APPLICATION_SUPERVISOR_CHANGED");
+  assert.equal(h.control.signals.length, 0);
+  h.control.onSave = null; child.command = originalCommand;
+  assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true);
+  assert.equal(resource.status, "RELEASED"); assert.equal(notices.length, 1);
+});
+
+test("failure notification grants no signal authority to unknown or drifted process identities", async () => {
+  for (const mode of ["unknown", "drift"]) {
+    const h = await fixture(), notices = [];
+    await h.api.startOwnedApplication(h.run, "backend", h.input("backend"), { onFailure(notice) { notices.push(notice); } });
+    h.api.refreshOwnedApplicationProcess(h.run, "backend");
+    const resource = h.resource("backend"), timer = [...h.control.timers][0], originalLedger = copy(resource.ledger);
+    const member = h.control.rows.find(row => row.pid === resource.groupId + 1);
+    if (mode === "unknown") {
+      // No live prior identity remains to prove the newly observed group member.
+      h.control.rows = h.control.rows.filter(row => row.pgid !== resource.groupId);
+      h.control.rows.push({ ...member, pid: member.pid + 1, parentPid: 999 });
+    } else member.lstart = "reused pid";
+    assert.doesNotThrow(() => timer.fn());
+    assert.equal(notices.length, 1); assert.equal(notices[0].code, "REGRESSION_PERSISTED_PROCESS_LEDGER_UNPROVEN");
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, false);
+    assert.equal(h.control.signals.length, 0); assert.equal(resource.status, "CREATED");
+    assert.deepEqual(copy(resource.ledger), originalLedger); assert.equal(h.control.logReads.length, 0);
+  }
+});
+
+test("omitting failure notification preserves monitor and stdin failure latching and exact cleanup", async () => {
+  for (const mode of ["monitor", "stdin"]) {
+    const h = await fixture(); await h.api.startOwnedApplication(h.run, "backend", h.input("backend"));
+    h.api.refreshOwnedApplicationProcess(h.run, "backend");
+    const resource = h.resource("backend"), child = h.control.children.get(resource.groupId), timer = [...h.control.timers][0];
+    const originalCommand = child.command;
+    if (mode === "monitor") { child.command = originalCommand.replace(" -B ", " -E -B "); assert.doesNotThrow(() => timer.fn()); }
+    else assert.doesNotThrow(() => child.stdin.emit("error", failure("PIPE_FAILED")));
+    const expected = mode === "monitor" ? "OWNED_APPLICATION_SUPERVISOR_CHANGED" : "OWNED_APPLICATION_INPUT_WRITE_FAILED";
+    assert.equal(resource.monitorError, expected); assert.equal(resource.monitorNotifyError, undefined);
+    assert.equal(h.control.signals.length, 0); child.command = originalCommand;
+    assert.equal((await h.api.closeOwnedApplicationProcesses(h.run)).closed, true); assert.equal(resource.status, "RELEASED");
   }
 });

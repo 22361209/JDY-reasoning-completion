@@ -1,17 +1,18 @@
 import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { installApiSession, loginAsAdmin } from "./helpers/regression-auth.mjs";
+import { executeRegressionSql, installApiSession, loginAsAdmin, regressionExecutionTargets } from "./helpers/regression-auth.mjs";
 import { saveDocument, auditDocument } from "./helpers/document-actions.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
-const screenshotDir = path.join(rootDir, "verification/playwright");
-const resultPath = path.join(rootDir, "verification/a86-other-stock-in-regression.json");
-const frontendUrl = "http://127.0.0.1:5173/";
-const apiBase = "http://127.0.0.1:8080";
+const executionTargets = regressionExecutionTargets();
+const screenshotDir = path.join(executionTargets.artifactsDir, "playwright");
+const resultPath = path.join(executionTargets.artifactsDir, "a86-other-stock-in-regression.json");
+const frontendUrl = `${executionTargets.frontendBase}/`;
+const apiBase = executionTargets.apiBase;
 const batch = new Date().toISOString().replace(/\D/g, "").slice(0, 17);
 const runToken = `${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`.toUpperCase();
 const fixtureKey = `A86-${runToken}`;
@@ -66,6 +67,7 @@ function sqlLiteral(value) {
 }
 
 function dbScalar(sql) {
+  if (executionTargets.owned) return executeRegressionSql(sql);
   return execFileSync("docker", [
     "exec", "jdy-erp-postgres", "psql", "-X", "-v", "ON_ERROR_STOP=1", "-qAt",
     "-U", "jdy", "-d", "jdy_erp", "-c", sql
@@ -73,6 +75,10 @@ function dbScalar(sql) {
 }
 
 function dbExecute(sql) {
+  if (executionTargets.owned) {
+    executeRegressionSql(sql);
+    return;
+  }
   execFileSync("docker", [
     "exec", "jdy-erp-postgres", "psql", "-X", "-v", "ON_ERROR_STOP=1", "-q",
     "-U", "jdy", "-d", "jdy_erp", "-c", sql
@@ -499,7 +505,7 @@ async function createAndAuditInFrontend() {
     await page.locator(".business-head h2").filter({ hasText: "其他入库单" }).click();
     const formShot = `a86-other-stock-in-form-audited-${batch}-${runToken}.png`;
     await page.screenshot({ path: path.join(screenshotDir, formShot), fullPage: true });
-    captured.push(`verification/playwright/${formShot}`);
+    captured.push(path.relative(rootDir, path.join(screenshotDir, formShot)).split(path.sep).join("/"));
 
     await page.getByTestId("module-库存管理").hover();
     await page.getByTestId("query-other-in-form").click();
@@ -511,7 +517,7 @@ async function createAndAuditInFrontend() {
     await page.getByText(billNo).waitFor({ state: "visible", timeout: 10000 });
     const listShot = `a86-other-stock-in-list-${batch}-${runToken}.png`;
     await page.screenshot({ path: path.join(screenshotDir, listShot), fullPage: true });
-    captured.push(`verification/playwright/${listShot}`);
+    captured.push(path.relative(rootDir, path.join(screenshotDir, listShot)).split(path.sep).join("/"));
   } finally {
     await browser.close();
   }
@@ -772,6 +778,63 @@ function serializeError(error) {
   return { name: error.name ?? "Error", message: error.message ?? String(error), stack: error.stack ?? "" };
 }
 
+function publicA86Number(value) {
+  if (!["number", "string"].includes(typeof value) || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function publicA86Stock(value) {
+  if (!value) return null;
+  return Object.fromEntries(["rows", "onHand", "available", "reserved"]
+    .map((key) => [key, publicA86Number(value[key])]));
+}
+
+function publicA86Cleanup(value, residueKeys, snapshotKeys) {
+  const snapshots = value.targets?.snapshots;
+  return {
+    attempted: value.attempted === true,
+    passed: value.passed === true,
+    residue: value.residue ? Object.fromEntries(residueKeys
+      .map((key) => [key, publicA86Number(value.residue[key])])) : null,
+    snapshotCounts: snapshots ? Object.fromEntries(snapshotKeys
+      .map((key) => [key, Array.isArray(snapshots[key]) ? snapshots[key].length : null])) : null,
+    snapshotsSha256: snapshots ? createHash("sha256").update(JSON.stringify(snapshots)).digest("hex") : null
+  };
+}
+
+function publicA86Result(value) {
+  // Do not spread SQL/HTTP objects or error text into the public result. The
+  // complete original evidence belongs only to the pre-registered private tree.
+  return {
+    mode: "OWNED_A86",
+    generatedAt: value.generatedAt,
+    preconditions: {
+      healthStatus: value.preconditions.healthStatus === "UP" ? "UP" : null,
+      testInventoryAdjustmentApi: value.preconditions.testInventoryAdjustmentApi === true,
+      tenantVerified: value.preconditions.tenantCode === "BLD-TEST" && value.preconditions.schemaName === "public"
+    },
+    fixture: { qty, unitPrice },
+    stock: {
+      before: publicA86Stock(value.stock.before),
+      afterAudit: publicA86Stock(value.stock.afterAudit),
+      afterReverse: publicA86Stock(value.stock.afterReverse)
+    },
+    statuses: Object.fromEntries(["afterAudit", "afterReverse"].map((key) =>
+      [key, ["AUDITED", "DRAFT"].includes(value.statuses[key]) ? value.statuses[key] : null])),
+    ownedCandidateCounts: { afterAudit: value.ownedCandidates.afterAudit.length, afterReverse: value.ownedCandidates.afterReverse.length },
+    screenshots: value.identityCleanup.passed === true ? value.screenshots : [],
+    cleanup: publicA86Cleanup(value.cleanup,
+      ["headers", "lines", "transactions", "balances", "warehouse", "logs", "locks"],
+      ["warehouses", "headers", "lines", "transactions", "balances", "logs", "locks"]),
+    identityCleanup: publicA86Cleanup(value.identityCleanup,
+      ["users", "roles", "grants", "sessionScopes", "logs", "locks"],
+      ["users", "roleLinks", "grants", "sessionScopes", "logs", "locks"]),
+    failure: value.failure ? { code: "A86_BUSINESS_FAILED" } : null,
+    cleanupFailure: value.cleanupFailure ? { code: "A86_CLEANUP_FAILED" } : null
+  };
+}
+
 const health = await request("/api/system/health");
 assert(health.status === 200, `A86 health precondition should return 200, got ${health.status}`);
 assert(health.body?.testInventoryAdjustmentApi === true, `A86 requires health.testInventoryAdjustmentApi=true before any fixture write, got ${health.text}`);
@@ -910,8 +973,25 @@ const result = {
   cleanupFailure: serializeError(cleanupError)
 };
 
-await writeFile(resultPath, JSON.stringify(result, null, 2));
-console.log(JSON.stringify(result, null, 2));
+if (executionTargets.owned) {
+  let outputError = null;
+  try {
+    await writeFile(path.join(executionTargets.privateDir, "a86-cleanup.raw.json"), JSON.stringify(result, null, 2), { flag: "wx", mode: 0o600 });
+    const publicResult = publicA86Result(result);
+    await writeFile(resultPath, JSON.stringify(publicResult, null, 2), { flag: "wx", mode: 0o600 });
+    console.log(JSON.stringify(publicResult, null, 2));
+  } catch {
+    outputError = new Error("A86_OUTPUT_FAILED");
+  }
+  // Preserve first-business-error priority without allowing the bootstrap's
+  // stderr handler to publish raw SQL snapshots or authentication material.
+  if (primaryError) throw new Error("A86_BUSINESS_FAILED");
+  if (cleanupError) throw new Error("A86_CLEANUP_FAILED");
+  if (outputError) throw outputError;
+} else {
+  await writeFile(resultPath, JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result, null, 2));
 
-if (primaryError) throw primaryError;
-if (cleanupError) throw cleanupError;
+  if (primaryError) throw primaryError;
+  if (cleanupError) throw cleanupError;
+}

@@ -15,6 +15,9 @@ import {
   writeSync
 } from "node:fs";
 import path from "node:path";
+import { homedir } from "node:os";
+import { ownedAuthTargets, assertOwnedAuthBinding } from "./regression-owned-auth-context.mjs";
+import { regressionDockerExecutable, regressionDockerHostArgument } from "./regression-docker-lease.mjs";
 import { encodeRegressionSecretFrame } from "./regression-secret-channel.mjs";
 import {
   regressionRedisDeleteOwnedPrimaryLua,
@@ -28,13 +31,46 @@ import {
   readRegressionFixtureLedger
 } from "./regression-fixture-ledger.mjs";
 
-const nativeFetch = globalThis.fetch.bind(globalThis);
+const capturedFetch = globalThis.fetch.bind(globalThis);
+const ownedRuntimeTargets = ownedAuthTargets();
+const ownedBootstrap = Boolean(ownedRuntimeTargets
+  && path.resolve(process.argv[1] ?? "") === path.join(import.meta.dirname, "regression-child-bootstrap.mjs"));
+assert(!ownedRuntimeTargets || !process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID,
+  "owned regression cannot mix legacy owned smoke modes");
+const OwnedURL = URL;
+const OwnedRequest = globalThis.Request;
+const ownedUrlRead = Object.freeze(Object.fromEntries(
+  ["origin", "href", "protocol", "hostname", "port", "username", "password", "search", "hash", "pathname"].map(key =>
+    [key, Function.call.bind(Object.getOwnPropertyDescriptor(OwnedURL.prototype, key).get)])
+));
+const ownedRequestUrl = typeof OwnedRequest === "function"
+  ? Function.call.bind(Object.getOwnPropertyDescriptor(OwnedRequest.prototype, "url").get) : null;
+const nativeFetch = (input, options) => {
+  input = assertOwnedHttpTarget(input);
+  return capturedFetch(input, ownedRuntimeTargets ? { ...options, redirect: "error" } : options);
+};
 // Captured before the child guard installs its public FD mutation boundary.
 // This private path only writes validated secret frames to the captured channel.
 const trustedSecretReportWriteSync = writeSync;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const mainApiBase = "http://127.0.0.1:8080";
-const mainFrontendBase = "http://127.0.0.1:5173";
+const mainApiBase = ownedRuntimeTargets?.apiBase ?? "http://127.0.0.1:8080";
+const mainFrontendBase = ownedRuntimeTargets?.frontendBase ?? "http://127.0.0.1:5173";
+
+// Metadata is needed while the proved parent is preparing its suite lock.
+// Query the existing runtime proof without requiring that lock to exist yet;
+// every subsequent privileged operation still performs its strict binding check.
+export function regressionExecutionTargets() {
+  assert(arguments.length === 0, "regression execution targets take no arguments");
+  const targets = ownedAuthTargets();
+  return Object.freeze({
+    owned: Boolean(targets),
+    apiBase: targets?.apiBase ?? "http://127.0.0.1:8080",
+    frontendBase: targets?.frontendBase ?? "http://127.0.0.1:5173",
+    artifactsDir: targets?.paths.artifactsDir ?? path.resolve(import.meta.dirname, "../../verification"),
+    privateDir: targets?.paths.privateDir ?? null
+  });
+}
+
 const regressionRequestFencePath = "/api/system/regression-request-fence";
 const redisUsernameAttribute = "sessionAttr:jdy.username";
 const runtimeCredentialFileEnvironment = "JDY_REGRESSION_ADMIN_CREDENTIAL_FILE";
@@ -52,6 +88,7 @@ const isolatedBackendOnly = (() => {
   const value = String(process.env[isolatedBackendOnlyEnvironment] ?? "");
   delete process.env[isolatedBackendOnlyEnvironment];
   if (!value) return false;
+  assert(!ownedRuntimeTargets, "owned regression cannot mix isolated backend modes");
   if (value !== "1") throw new Error("isolated regression backend marker is invalid");
   return true;
 })();
@@ -88,6 +125,68 @@ const standardRoleCodes = new Map([
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+function assertOwnedTarget(kind, value, allowPath = false) {
+  if (!ownedRuntimeTargets) return;
+  assertOwnedAuthBinding();
+  const expected = kind === "frontend" ? mainFrontendBase : mainApiBase;
+  let url;
+  try { url = new OwnedURL(value); } catch { throw new Error("owned regression target is invalid"); }
+  assert(ownedUrlRead.origin(url) === expected && !ownedUrlRead.username(url) && !ownedUrlRead.password(url)
+    && !ownedUrlRead.search(url) && !ownedUrlRead.hash(url)
+    && (allowPath || ["", "/"].includes(ownedUrlRead.pathname(url))),
+    "owned regression refuses a different origin");
+}
+
+function assertOwnedHttpTarget(input) {
+  if (!ownedRuntimeTargets) return input;
+  assertOwnedAuthBinding();
+  let url, raw, selected = input;
+  try {
+    if (typeof input === "string") raw = input;
+    else if (input instanceof OwnedURL) { raw = ownedUrlRead.href(input); selected = raw; }
+    else if (ownedRequestUrl && input instanceof OwnedRequest) raw = ownedRequestUrl(input);
+    else throw new Error();
+    url = new OwnedURL(raw);
+  }
+  catch { throw new Error("owned regression HTTP target is invalid"); }
+  assert(ownedUrlRead.origin(url) === mainApiBase && !ownedUrlRead.username(url)
+    && !ownedUrlRead.password(url) && !ownedUrlRead.hash(url),
+    "owned regression HTTP target is outside this runtime");
+  return selected;
+}
+
+function assertOwnedBrowser(page) {
+  if (ownedRuntimeTargets) assertOwnedTarget("frontend", page.url(), true);
+}
+
+function ownedDatabaseEnvironment(environment = process.env) {
+  if (!ownedRuntimeTargets) return null;
+  assertOwnedAuthBinding();
+  const { postgres, redis } = ownedRuntimeTargets;
+  const expected = {
+    JDY_POSTGRES_CONTAINER: postgres.container, JDY_POSTGRES_USER: postgres.user,
+    JDY_POSTGRES_DATABASE: postgres.database, JDY_DATABASE: postgres.database, JDY_DATABASE_USER: postgres.user,
+    JDY_DB_URL: postgres.jdbcUrl, JDY_DB_USERNAME: postgres.user,
+    JDY_REDIS_CONTAINER: redis.container, JDY_REDIS_DB: String(redis.database),
+    JDY_REDIS_HOST: redis.host, JDY_REDIS_PORT: String(redis.port),
+    JDY_API_BASE: mainApiBase, JDY_WEB_PORT: ownedUrlRead.port(new OwnedURL(mainFrontendBase))
+  };
+  for (const [key, value] of Object.entries(expected)) {
+    assert(environment[key] === undefined || environment[key] === value,
+      "owned regression refuses mixed database or application targets");
+  }
+  assert(environment.JDY_DATABASE_PASSWORD === undefined && environment.JDY_DB_PASSWORD === undefined,
+    "owned regression database commands do not accept ambient passwords");
+  return ownedRuntimeTargets;
+}
+
+function dockerInvocation() {
+  return ownedRuntimeTargets
+    ? { command: regressionDockerExecutable, prefix: ["--host", regressionDockerHostArgument],
+      options: { env: { HOME: homedir(), PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "C" } } }
+    : { command: "docker", prefix: [], options: {} };
 }
 
 function sortedUnique(values) {
@@ -210,6 +309,7 @@ function consumeRuntimeCredentialFile(credentialPath, expectedIdentity) {
 }
 
 async function reportPlaywrightSessionCookies(page) {
+  assertOwnedBrowser(page);
   const cookies = await page.context().cookies();
   for (const cookie of cookies) {
     if (cookie.name === "SESSION" && cookie.value) reportSensitiveCookie(`SESSION=${cookie.value}`);
@@ -219,22 +319,23 @@ async function reportPlaywrightSessionCookies(page) {
 function canonicalOrigin(value, label, { allowPath = false } = {}) {
   let parsed;
   try {
-    parsed = new URL(String(value ?? ""));
+    parsed = new (ownedRuntimeTargets ? OwnedURL : URL)(String(value ?? ""));
   } catch {
     throw new Error(`${label} must be one canonical local HTTP URL`);
   }
-  if (parsed.protocol !== "http:"
-    || !["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname)
-    || parsed.username
-    || parsed.password
-    || parsed.search
-    || parsed.hash) {
+  const field = key => ownedRuntimeTargets ? ownedUrlRead[key](parsed) : parsed[key];
+  if (field("protocol") !== "http:"
+    || !["127.0.0.1", "localhost", "[::1]"].includes(field("hostname"))
+    || field("username")
+    || field("password")
+    || field("search")
+    || field("hash")) {
     throw new Error(`${label} must be one credential-free canonical local HTTP URL`);
   }
-  if (!allowPath && !["", "/"].includes(parsed.pathname)) {
+  if (!allowPath && !["", "/"].includes(field("pathname"))) {
     throw new Error(`${label} must not contain a path`);
   }
-  return parsed.origin;
+  return field("origin");
 }
 
 function readRuntimeCredentials() {
@@ -243,11 +344,19 @@ function readRuntimeCredentials() {
   const credentialPath = String(process.env[runtimeCredentialFileEnvironment] ?? "");
   const credentialIdentity = String(process.env[runtimeCredentialIdentityEnvironment] ?? "");
   if (!runId && !credentialPath && !credentialIdentity) {
+    assert(!ownedBootstrap, "owned regression child requires its suite credential capability");
     cachedRuntimeCredentials = null;
     return cachedRuntimeCredentials;
   }
   if (!runId || !credentialPath || !credentialIdentity) {
     throw new Error("regression run-scoped ADMIN metadata is incomplete");
+  }
+  if (ownedRuntimeTargets) {
+    assertOwnedAuthBinding();
+    assert(runId === ownedRuntimeTargets.suiteRunId
+      && path.dirname(credentialPath) === path.join(ownedRuntimeTargets.paths.suiteLockDir, "private")
+      && /^\d{3}\.json$/.test(path.basename(credentialPath)),
+    "owned regression credential path or run identity is invalid");
   }
   const rawCredential = consumeRuntimeCredentialFile(
     credentialPath,
@@ -311,6 +420,7 @@ function readRuntimeCredentials() {
 readRuntimeCredentials();
 
 export function regressionAdminCredentials() {
+  if (ownedRuntimeTargets) assertOwnedAuthBinding();
   const runtime = readRuntimeCredentials();
   return runtime
     ? { username: runtime.username, password: runtime.password }
@@ -318,6 +428,7 @@ export function regressionAdminCredentials() {
 }
 
 export function regressionAdminIdentity() {
+  if (ownedRuntimeTargets) assertOwnedAuthBinding();
   const runtime = readRuntimeCredentials();
   return runtime
     ? { username: runtime.username, userId: runtime.userId, mode: "run-scoped" }
@@ -331,6 +442,7 @@ export async function manageRegressionRequestFence(
   explicitControlCapability = ""
 ) {
   const origin = canonicalOrigin(targetApiBase, "regression request fence API");
+  assertOwnedTarget("api", origin);
   assert(origin === mainApiBase, "regression request fence refuses a non-main API origin");
   const username = String(identity?.username ?? "");
   const userId = String(identity?.userId ?? "");
@@ -488,10 +600,15 @@ export async function closeRegressionFixtureRequestFenceForLedger(
 export async function fillRegressionAdminPassword(locator) {
   assert(locator && typeof locator.fill === "function",
     "regression ADMIN password target must provide a Playwright-compatible fill operation");
+  if (ownedRuntimeTargets) {
+    assert(typeof locator.page === "function", "owned regression password target must identify its page");
+    assertOwnedBrowser(locator.page());
+  }
   await locator.fill(regressionAdminCredentials().password);
 }
 
 function effectiveLoginCredentials(targetKind, target, username, password) {
+  assertOwnedTarget(targetKind, target, targetKind === "frontend");
   const runtime = readRuntimeCredentials();
   const normalizedUsername = String(username ?? "").trim();
   const isSharedAdmin = normalizedUsername.toLowerCase() === "admin";
@@ -586,22 +703,29 @@ function commandCleanupFailure(message, error, tool, startedAt) {
 }
 
 function runPsql(sql, label) {
-  const postgresUser = process.env.JDY_POSTGRES_USER || process.env.JDY_DATABASE_USER || "jdy";
-  const postgresDatabase = process.env.JDY_POSTGRES_DATABASE || "jdy_erp";
+  const owned = ownedDatabaseEnvironment();
+  const postgresUser = owned?.postgres.user ?? (process.env.JDY_POSTGRES_USER || process.env.JDY_DATABASE_USER || "jdy");
+  const postgresDatabase = owned?.postgres.database ?? (process.env.JDY_POSTGRES_DATABASE || "jdy_erp");
+  const invocation = dockerInvocation();
   const startedAt = Date.now();
   try {
     return execFileSync(
-      "docker",
+      invocation.command,
       [
-        "exec", process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres",
+        ...invocation.prefix, "exec", owned?.postgres.container ?? (process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres"),
         "psql", "-X", "-v", "ON_ERROR_STOP=1", "-qAt", "-U", postgresUser, "-d", postgresDatabase,
         "-c", sql
       ],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+      { ...invocation.options, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim();
   } catch (error) {
     throw commandCleanupFailure(`${label} failed`, error, "PSQL", startedAt);
   }
+}
+
+export function executeRegressionSql(sql) {
+  assert(arguments.length === 1 && typeof sql === "string", "regression SQL requires exactly one string");
+  return runPsql(sql, "regression SQL");
 }
 
 function dbJson(sql, label) {
@@ -627,6 +751,8 @@ const mainRegressionRedisDatabase = 0;
 export function resolveRegressionRedisTarget(environment = process.env) {
   assert(environment && typeof environment === "object" && !Array.isArray(environment),
     "regression Redis environment is invalid");
+  const owned = ownedDatabaseEnvironment(environment);
+  if (owned) return { container: owned.redis.container, database: owned.redis.database };
   const container = String(environment.JDY_REDIS_CONTAINER || mainRegressionRedisContainer);
   const databaseText = String(environment.JDY_REDIS_DB || "0");
   assert(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(container),
@@ -638,6 +764,7 @@ export function resolveRegressionRedisTarget(environment = process.env) {
 
 export function assertMainRegressionRedisTarget(environment = process.env) {
   const target = resolveRegressionRedisTarget(environment);
+  if (ownedRuntimeTargets) return target;
   assert(target.container === mainRegressionRedisContainer
     && target.database === mainRegressionRedisDatabase,
   `full regression Redis target must be ${mainRegressionRedisContainer} DB ${mainRegressionRedisDatabase}`);
@@ -646,15 +773,16 @@ export function assertMainRegressionRedisTarget(environment = process.env) {
 
 function redisCommand(...args) {
   const target = resolveRegressionRedisTarget();
+  const invocation = dockerInvocation();
   const startedAt = Date.now();
   try {
     return execFileSync(
-      "docker",
+      invocation.command,
       [
-        "exec", target.container,
+        ...invocation.prefix, "exec", target.container,
         "redis-cli", "-n", String(target.database), "--raw", ...args
       ],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+      { ...invocation.options, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim();
   } catch (error) {
     const command = /^[A-Z]+$/i.test(String(args[0] ?? "")) ? String(args[0]).toUpperCase() : "UNKNOWN";
@@ -664,15 +792,16 @@ function redisCommand(...args) {
 
 function redisCommandBuffer(...args) {
   const target = resolveRegressionRedisTarget();
+  const invocation = dockerInvocation();
   const startedAt = Date.now();
   try {
     const output = execFileSync(
-      "docker",
+      invocation.command,
       [
-        "exec", target.container,
+        ...invocation.prefix, "exec", target.container,
         "redis-cli", "-n", String(target.database), "--raw", ...args
       ],
-      { stdio: ["ignore", "pipe", "pipe"] }
+      { ...invocation.options, stdio: ["ignore", "pipe", "pipe"] }
     );
     let end = output.length;
     if (end > 0 && output[end - 1] === 0x0a) end -= 1;
@@ -1146,6 +1275,7 @@ export async function loginAs(
       await reportPlaywrightSessionCookies(page);
       return;
     }
+    assertOwnedBrowser(page);
     await page.context().clearCookies();
     await page.evaluate(() => {
       localStorage.clear();
@@ -1157,15 +1287,21 @@ export async function loginAs(
   }
   if (!visible) throw new Error("login page did not appear for stale session recovery");
   const usernameInput = page.getByTestId("login-username");
-  if (await usernameInput.isVisible({ timeout: 1000 }).catch(() => false)) await usernameInput.fill(username);
+  if (await usernameInput.isVisible({ timeout: 1000 }).catch(() => false)) {
+    assertOwnedBrowser(page);
+    await usernameInput.fill(username);
+  }
   const accountSetSelect = page.getByTestId("login-account-set");
   if (await accountSetSelect.isVisible({ timeout: 1000 }).catch(() => false)) await accountSetSelect.selectOption(accountSetCode);
+  assertOwnedBrowser(page);
   await page.getByTestId("login-password").fill(password);
+  assertOwnedBrowser(page);
   await page.getByTestId("login-submit").click();
   await page.getByTestId("content-area").waitFor({ state: "visible", timeout: 10000 });
   if (expectedRole) {
     await page.getByTestId("session-user-role").filter({ hasText: expectedRole }).waitFor({ state: "visible", timeout: 10000 });
   }
+  assertOwnedBrowser(page);
   const session = await page.evaluate(async () => {
     const response = await fetch("/api/system/session");
     return { status: response.status, body: await response.json() };
@@ -1192,6 +1328,7 @@ export async function loginAsAdmin(page, password = "admin123", accountSetCode =
 }
 
 export async function openAccountMenu(page) {
+  assertOwnedBrowser(page);
   const accountMenu = page.getByTestId("session-account-menu");
   if (await accountMenu.isVisible({ timeout: 1000 }).catch(() => false)) {
     const expanded = await accountMenu.evaluate((node) => node.parentElement?.hasAttribute("open") ?? false).catch(() => false);
@@ -1207,16 +1344,19 @@ export async function openAccountMenu(page) {
 }
 
 export async function logout(page) {
+  assertOwnedBrowser(page);
   const logoutButton = page.getByTestId("session-logout");
   if (!(await logoutButton.isVisible({ timeout: 500 }).catch(() => false))) await openAccountMenu(page);
   const logoutResponse = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return url.pathname === "/api/system/logout" && response.request().method() === "POST";
   }, { timeout: 10000 });
+  assertOwnedBrowser(page);
   await page.getByTestId("session-logout").click();
   const response = await logoutResponse;
   if (!response.ok()) throw new Error(`browser logout failed ${response.status()}`);
   await page.getByTestId("login-page").waitFor({ state: "visible", timeout: 10000 });
+  assertOwnedBrowser(page);
   const session = await page.evaluate(async () => {
     const probe = await fetch("/api/system/session");
     return { status: probe.status, body: await probe.json() };
@@ -1230,6 +1370,7 @@ export async function logout(page) {
 }
 
 export async function openPasswordChange(page) {
+  assertOwnedBrowser(page);
   const passwordButton = page.getByTestId("session-password-change");
   if (!(await passwordButton.isVisible({ timeout: 500 }).catch(() => false))) await openAccountMenu(page);
   await page.getByTestId("session-password-change").click();
@@ -1271,6 +1412,7 @@ delete process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID;
 let a105UiNext = 0;
 let a105UiFirstPath = null;
 export async function requestWithRegressionA105UiConfirmation(apiBase, pathname, options = {}) {
+  assert(!ownedRuntimeTargets, "A105 is not admitted by the owned A86 runtime");
   const runtime = readRuntimeCredentials();
   assert(runtime && /^[a-f0-9]{32}$/.test(a105OwnedRuntimeId), "A105 owned suite identity required");
   assert(a105BootstrapBound, "A105 UI confirmation importer mismatch");
@@ -1391,6 +1533,7 @@ export async function requestWithRegressionAdminConfirmation(
   { sessionCookie = "", reason = "", invalidPassword = false, body = {} } = {}
 ) {
   const origin = canonicalOrigin(apiBase, "regression ADMIN confirmation target");
+  assertOwnedTarget("api", origin);
   const runtime = readRuntimeCredentials();
   if (runtime && origin !== mainApiBase) {
     throw new Error("regression ADMIN confirmation refuses a non-main origin while suite credentials are active");
@@ -1427,6 +1570,7 @@ export async function postPublicPasswordResetRequest(
   { username = "", contactNote = "", forwardedFor = "" } = {}
 ) {
   const origin = canonicalOrigin(apiBase, "public password-reset regression target");
+  assertOwnedTarget("api", origin);
   const headers = new Headers({ "Content-Type": "application/json" });
   if (forwardedFor) headers.set("X-Forwarded-For", forwardedFor);
   return nativeFetch(`${origin}/api/system/password-reset-requests`, {
@@ -1440,6 +1584,7 @@ export async function postPublicPasswordResetRequest(
 // These two authentication requests use an individual connection. Synchronous
 // fixture inspection elsewhere must not leave them reusing an idle fetch socket.
 function logoutHttpRequest(url, options) {
+  assertOwnedHttpTarget(url);
   return new Promise((resolve, reject) => {
     let request = null, response = null, bodyEnded = false, requestClosed = false, body = "", failure = null;
     let resolveBody, rejectBody;
@@ -1499,6 +1644,7 @@ function logoutFailure(stage, startedAt, error, status = null) {
 
 export async function logoutApiSession(apiBase, sessionCookie) {
   const origin = canonicalOrigin(apiBase, "regression API logout target");
+  assertOwnedTarget("api", origin);
   if (readRuntimeCredentials() && origin !== mainApiBase) {
     throw new Error("regression API logout refuses a non-main origin while suite credentials are active");
   }
@@ -1572,14 +1718,23 @@ export async function installApiSession(
   options.onSessionCookie?.(sessionCookie);
   const originalFetch = globalThis.fetch.bind(globalThis);
   globalThis.fetch = async (input, init = {}) => {
-    const rawUrl = typeof input === "string" || input instanceof URL ? String(input) : input.url;
+    if (ownedRuntimeTargets) input = assertOwnedHttpTarget(input);
+    const rawUrl = ownedRuntimeTargets
+      ? (typeof input === "string" ? input : ownedRequestUrl(input))
+      : (typeof input === "string" || input instanceof URL ? String(input) : input.url);
     let target;
     try {
-      target = new URL(rawUrl, `${origin}/`);
+      target = new (ownedRuntimeTargets ? OwnedURL : URL)(rawUrl, `${origin}/`);
     } catch {
+      if (ownedRuntimeTargets) throw new Error("owned regression session target is invalid");
       return originalFetch(input, init);
     }
-    if (target.origin !== origin || target.pathname === "/api/system/login") return originalFetch(input, init);
+    if (ownedRuntimeTargets) {
+      init = { ...init, redirect: "error" };
+    }
+    const targetOrigin = ownedRuntimeTargets ? ownedUrlRead.origin(target) : target.origin;
+    const targetPath = ownedRuntimeTargets ? ownedUrlRead.pathname(target) : target.pathname;
+    if (targetOrigin !== origin || targetPath === "/api/system/login") return originalFetch(input, init);
     const headers = new Headers(init.headers ?? (typeof input === "string" ? undefined : input.headers));
     const callerProvidedCookie = headers.has("Cookie");
     if (!callerProvidedCookie) headers.set("Cookie", sessionCookie);
@@ -1589,6 +1744,7 @@ export async function installApiSession(
     options.onSessionCookie?.(sessionCookie);
     const retryHeaders = new Headers(init.headers ?? (typeof input === "string" ? undefined : input.headers));
     retryHeaders.set("Cookie", sessionCookie);
+    if (ownedRuntimeTargets) input = assertOwnedHttpTarget(input);
     return originalFetch(input, { ...init, headers: retryHeaders });
   };
   return sessionCookie;
@@ -2314,6 +2470,7 @@ export async function closeAndRecoverRegressionFixtureLedger(
 
 export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
   apiBase = canonicalOrigin(apiBase, "isolated regression fixture API target");
+  assertOwnedTarget("api", apiBase);
   if (readRuntimeCredentials() && apiBase !== mainApiBase) {
     throw new Error("isolated regression fixture refuses a non-main origin while suite credentials are active");
   }

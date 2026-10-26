@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -7,14 +8,16 @@ import { promisify } from "node:util";
 import {
   assertMainRegressionRedisTarget,
   captureUserSessionInvariant,
-  createIsolatedAdminSessionFixture
+  createIsolatedAdminSessionFixture,
+  regressionExecutionTargets
 } from "./regression-auth.mjs";
 
 const execFileAsync = promisify(execFile);
 const requireFromFrontendPackage = createRequire(path.resolve(import.meta.dirname, "../../frontend/package.json"));
 const ts = requireFromFrontendPackage("typescript");
-const apiBase = "http://127.0.0.1:8080";
-const frontendBase = "http://127.0.0.1:5173";
+const executionTargets = regressionExecutionTargets();
+const apiBase = executionTargets.apiBase;
+const frontendBase = executionTargets.frontendBase;
 const accountSetCode = "BLD-TEST";
 const accountSetSchema = "public";
 const declaredDirectSqlRoleMutators = new Set([
@@ -118,6 +121,124 @@ const approvedRegressionLocalModuleForImporter = (importer, dependency) => {
   const restrictedImporters = restrictedRegressionLocalModuleImporters.get(dependency);
   return !restrictedImporters || restrictedImporters.has(importer);
 };
+// These new edges are deliberately not general manifest/helper capabilities.
+const ownedAuthContextPath = "scripts/helpers/regression-owned-auth-context.mjs";
+const ownedRegressionStaticEdges = new Map([
+  [ownedAuthContextPath, [
+    { importer: "scripts/helpers/regression-auth.mjs", specifier: "./regression-owned-auth-context.mjs",
+      exports: ["ownedAuthTargets", "assertOwnedAuthBinding"] },
+    { importer: "scripts/helpers/regression-docker-lease.mjs", specifier: "./regression-owned-auth-context.mjs",
+      exports: ["ownedAuthTargets"] }
+  ]],
+  ["scripts/helpers/regression-docker-lease.mjs", [{ importer: "scripts/helpers/regression-auth.mjs",
+    specifier: "./regression-docker-lease.mjs", exports: ["regressionDockerExecutable", "regressionDockerHostArgument"] }]],
+  ["scripts/helpers/regression-owned-runtime-context.mjs", [{ importer: ownedAuthContextPath,
+    specifier: "./regression-owned-runtime-context.mjs", exports: ["parseOwnedRuntimeDescriptor", "deriveOwnedRuntimeTargets"] }]]
+]);
+const ownedRegressionStaticTarget = (specifier) => [...ownedRegressionStaticEdges.keys()]
+  .find(target => path.posix.basename(target) === path.posix.basename(String(specifier).split(/[?#]/, 1)[0]));
+const ownedPrivateRuntimeModuleNames = new Set([
+  "layered-regression-resources.mjs", "layered-regression-postgres.mjs",
+  "regression-owned-runtime.mjs", "regression-execution-integrity.mjs"
+]);
+const canonicalAstPrinter = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
+// Source binding for the independently reviewed A227-03 context and its owned
+// auth/bootstrap behavior contracts. This is not a scanner exemption: matching source grants
+// only the four private import nodes and one native exec capture below. Any
+// executable context change requires independent review and a new source pin.
+// TypeScript printing preserves literal contents while removing comments and
+// normalizing formatting; do not replace this with whitespace-stripped text.
+const ownedAuthContextCanonicalSha256 = "298401adcb393bab482b8f1fbdfe4eb5b59e2e93ed432647c75ada025e93084e";
+
+function analyzeRegressionLocalAccess(script, sourceFile) {
+  if (sourceFile.parseDiagnostics?.length) return {
+    staticImportIsProven: () => false, ownedCapabilityInvalid: true,
+    runtimeLoadIsProven: () => false, privateExecCaptureIsProven: () => false
+  };
+  const staticImportIsProven = (node) => {
+    const specifier = node.moduleSpecifier?.text;
+    if (ownedPrivateRuntimeModuleNames.has(path.posix.basename(String(specifier).split(/[?#]/, 1)[0]))) return false;
+    const target = ownedRegressionStaticTarget(specifier);
+    if (!target) return null;
+    const edges = ownedRegressionStaticEdges.get(target), clause = node.importClause;
+    const bindings = clause?.namedBindings;
+    return edges.some(edge => Boolean(script === edge.importer && specifier === edge.specifier && ts.isImportDeclaration(node)
+      && clause && !clause.name && !clause.isTypeOnly && !node.attributes
+      && bindings && ts.isNamedImports(bindings) && bindings.elements.length === edge.exports.length
+      && new Set(bindings.elements.map(element => element.name.text)).size === bindings.elements.length
+      && bindings.elements.every(element => !element.propertyName && !element.isTypeOnly && edge.exports.includes(element.name.text))));
+  };
+  const runtimeLoads = new Set(), privateExecCaptures = new Set(), ownedControlMarkerNodes = new Set();
+  const isPrivateIdentityBridge = (node) => {
+    if (script !== "scripts/helpers/regression-auth.mjs"
+      || node.expression.kind !== ts.SyntaxKind.ImportKeyword
+      || node.arguments.length !== 1 || !ts.isStringLiteral(node.arguments[0])
+      || node.arguments[0].text !== "./regression-child-process-guard.mjs") return false;
+    let declaration = node.parent;
+    while (declaration && !ts.isFunctionDeclaration(declaration)) declaration = declaration.parent;
+    if (!declaration || declaration.name?.text !== "captureA208CurrentExecutionIdentity"
+      || declaration.parameters.length !== 0 || declaration.body?.statements.length !== 3) return false;
+    const [check, load, result] = declaration.body.statements;
+    const compact = value => value?.getText(sourceFile).replace(/\s+/g, "");
+    return ts.isExpressionStatement(check) && ts.isCallExpression(check.expression)
+      && compact(check.expression.expression) === "assert" && check.expression.arguments.length === 2
+      && compact(check.expression.arguments[0]) === "arguments.length===0&&isolatedBackendOnly"
+      && ts.isStringLiteral(check.expression.arguments[1])
+      && ts.isVariableStatement(load) && load.declarationList.declarations.length === 1
+      && (load.declarationList.flags & ts.NodeFlags.Const) !== 0
+      && compact(load.declarationList.declarations[0].name) === "{captureA208CurrentExecutionIdentitySync}"
+      && ts.isAwaitExpression(load.declarationList.declarations[0].initializer)
+      && load.declarationList.declarations[0].initializer.expression === node
+      && ts.isReturnStatement(result) && compact(result.expression) === "captureA208CurrentExecutionIdentitySync()";
+  };
+  let ownedCapabilityInvalid = false;
+  // Import-only fragments prove just the exact static edge, never a private
+  // runtime capability. A full context still undergoes every ordinary scan.
+  if (script === ownedAuthContextPath && sourceFile.statements.some(node => !ts.isImportDeclaration(node))) {
+    const digest = createHash("sha256").update(canonicalAstPrinter.printFile(sourceFile)).digest("hex");
+    ownedCapabilityInvalid = digest !== ownedAuthContextCanonicalSha256;
+    if (!ownedCapabilityInvalid) {
+      const statementFor = node => {
+        while (node.parent && node.parent !== sourceFile) node = node.parent;
+        return node;
+      };
+      const collectPrivateNodes = node => {
+        const statement = statementFor(node);
+        if (ts.isPropertyAccessExpression(node) && node.name.text === "JDY_REGRESSION_PARENT_WATCHDOG_FD"
+          && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "env"
+          && ts.isIdentifier(node.expression.expression) && node.expression.expression.text === "processReference"
+          && ts.isFunctionDeclaration(statement) && statement.name?.text === "installOwnedControlLifetime") {
+          ownedControlMarkerNodes.add(node);
+        }
+        if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+          && ts.isFunctionDeclaration(statement)) {
+          const targets = statement.name?.text === "initializeOwnedAuthParent"
+            ? ["./layered-regression-resources.mjs", "./layered-regression-postgres.mjs", "./regression-owned-runtime.mjs"]
+            : statement.name?.text === "prepareOwnedAuthBootstrap" ? ["./regression-execution-integrity.mjs"] : [];
+          if (node.arguments.length === 1 && ts.isStringLiteral(node.arguments[0]) && targets.includes(node.arguments[0].text)) {
+            runtimeLoads.add(node);
+          }
+        }
+        if (ts.isIdentifier(node) && node.text === "execFileSync"
+          && ts.isPropertyAssignment(node.parent) && node.parent.initializer === node
+          && ts.isIdentifier(node.parent.name) && node.parent.name.text === "exec"
+          && ts.isVariableStatement(statement) && statement.declarationList.declarations.length === 1
+          && ts.isIdentifier(statement.declarationList.declarations[0].name)
+          && statement.declarationList.declarations[0].name.text === "native") privateExecCaptures.add(node);
+        ts.forEachChild(node, collectPrivateNodes);
+      };
+      collectPrivateNodes(sourceFile);
+      if (runtimeLoads.size !== 4 || privateExecCaptures.size !== 1 || ownedControlMarkerNodes.size !== 2) ownedCapabilityInvalid = true;
+    }
+  }
+  return {
+    staticImportIsProven,
+    ownedCapabilityInvalid,
+    ownedParentWatchdogMarkerIsProven: !ownedCapabilityInvalid && ownedControlMarkerNodes.size === 2,
+    runtimeLoadIsProven: node => isPrivateIdentityBridge(node) || (!ownedCapabilityInvalid && runtimeLoads.has(node)),
+    privateExecCaptureIsProven: node => !ownedCapabilityInvalid && privateExecCaptures.has(node)
+  };
+}
 const auditedRegressionLocalDependencyPaths = [...approvedRegressionLocalModulePaths]
   .filter((modulePath) => ![
     "frontend/node_modules/typescript/lib/typescript.js",
@@ -137,7 +258,7 @@ export async function loadAuditedRegressionLocalDependencySources(rootDir) {
     visited.add(script);
     const source = await readFile(path.join(rootDir, script), "utf8");
     for (const dependency of staticRegressionLocalDependencies(script, source)) {
-      if (!approvedRegressionLocalModulePaths.has(dependency)) {
+      if (!approvedRegressionLocalModulePaths.has(dependency) && !ownedRegressionStaticEdges.has(dependency)) {
         throw new Error(`Regression helper dependency is outside the audited local module set: ${script} -> ${dependency}`);
       }
       if (!visited.has(dependency)) queue.push(dependency);
@@ -169,6 +290,8 @@ const regressionAuthAllowedManifestExports = new Set([
   "verifyRedisSessionReleased"
 ]);
 const regressionAuthRestrictedManifestExports = new Map([
+  ["regressionExecutionTargets", new Set(["scripts/a86-other-stock-in-regression.mjs"])],
+  ["executeRegressionSql", new Set(["scripts/a86-other-stock-in-regression.mjs"])],
   ["requestWithRegressionA105UiConfirmation", new Set(["scripts/a105-bill-lifecycle-regression.mjs"])],
   ["captureUserSessionInvariant", new Set([
     "scripts/a58-user-management-regression.mjs",
@@ -356,7 +479,7 @@ export function classifyRunScopedAdminUsage(sources) {
     if (sourceWithoutComments.includes("JDY_REGRESSION_CHILD_GUARD_TOKEN")
       || sourceWithoutComments.includes("JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD")
       || sourceWithoutComments.includes("JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD")
-      || sourceWithoutComments.includes("JDY_REGRESSION_PARENT_WATCHDOG_FD")
+      || (sourceWithoutComments.includes("JDY_REGRESSION_PARENT_WATCHDOG_FD") && !analysis.ownedParentWatchdogMarkerIsProven)
       || (script !== "scripts/helpers/regression-process-tree.mjs"
         && /\bprocess\s*\.\s*(?:kill|_kill|_debugProcess|_debugEnd|exit|abort|reallyExit)\s*\(/.test(sourceWithoutComments))
       || /\bprocess\s*\.\s*(?:binding|_linkedBinding|dlopen)\s*\(/.test(sourceWithoutComments)
@@ -382,6 +505,7 @@ export function classifyRunScopedAdminUsage(sources) {
 
 function analyzeAdminCredentialSource(script, source) {
   const sourceFile = ts.createSourceFile(script, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const localAccess = analyzeRegressionLocalAccess(script, sourceFile);
   const parseDiagnostics = (sourceFile.parseDiagnostics || []).map((diagnostic) => (
     ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")
   ));
@@ -712,7 +836,7 @@ function analyzeAdminCredentialSource(script, source) {
   let rawSharedAdminCredentialObjectCount = 0;
   let rawSensitiveConfirmationTransportCount = 0;
   let unapprovedSharedAdminPasswordMaterialCount = 0;
-  let unapprovedLocalModuleReferenceCount = 0;
+  let unapprovedLocalModuleReferenceCount = localAccess.ownedCapabilityInvalid ? 1 : 0;
   const isolatedPortProof = {
     randomListenCount: 0,
     addressDeclarationCount: 0,
@@ -790,11 +914,13 @@ function analyzeAdminCredentialSource(script, source) {
       && ts.isStringLiteral(node.moduleSpecifier)) {
       const specifier = node.moduleSpecifier.text;
       const localModulePath = resolveLocalModulePath(specifier);
+      const ownedStaticProof = localAccess.staticImportIsProven(node);
       if (isProhibitedDynamicExecutionModule(specifier)
         || specifier.includes("?")
         || specifier.includes("#")
         || /^(?:\/|file:|data:|https?:)/i.test(specifier)
-        || (localModulePath && !approvedRegressionLocalModuleForImporter(script, localModulePath))) {
+        || ownedStaticProof === false
+        || (localModulePath && ownedStaticProof !== true && !approvedRegressionLocalModuleForImporter(script, localModulePath))) {
         unapprovedLocalModuleReferenceCount += 1;
       }
       if (resolvesRegressionAuthModule(specifier)) {
@@ -846,7 +972,7 @@ function analyzeAdminCredentialSource(script, source) {
         || (ts.isIdentifier(node.expression) && node.expression.text === "require"))
       && node.arguments.length >= 0) {
       const specifier = node.arguments.length === 1 ? evaluateString(node.arguments[0]) : null;
-      unapprovedLocalModuleReferenceCount += 1;
+      if (!localAccess.runtimeLoadIsProven(node)) unapprovedLocalModuleReferenceCount += 1;
       if (resolvesRegressionAuthModule(specifier)) authModuleReferenceCount += 1;
     }
     ts.forEachChild(node, collectAuthImports);
@@ -924,7 +1050,7 @@ function analyzeAdminCredentialSource(script, source) {
     if (ts.isIdentifier(node) && importedChildProcessLocals.has(node.text)) {
       const directCall = ts.isCallExpression(node.parent) && node.parent.expression === node;
       const importBinding = ts.isImportSpecifier(node.parent);
-      if (!directCall && !importBinding) unsafeChildProcessExecutionCount += 1;
+      if (!directCall && !importBinding && !localAccess.privateExecCaptureIsProven(node)) unsafeChildProcessExecutionCount += 1;
     }
     if (ts.isIdentifier(node) && importedPlaywrightChromiumLocals.has(node.text)) {
       const importBinding = ts.isImportSpecifier(node.parent);
@@ -1085,6 +1211,7 @@ function analyzeAdminCredentialSource(script, source) {
     : { backendBindingProven: false, authCallsProven: false };
   return {
     parseDiagnostics,
+    ownedParentWatchdogMarkerIsProven: localAccess.ownedParentWatchdogMarkerIsProven,
     importedAuthLocals,
     calledAuthExports,
     authCallSites,
@@ -1530,29 +1657,11 @@ export function staticRegressionLocalDependencies(script, source) {
   if ((sourceFile.parseDiagnostics || []).length > 0) {
     throw new Error(`Audited regression helper cannot be parsed: ${script}`);
   }
+  const localAccess = analyzeRegressionLocalAccess(script, sourceFile);
+  if (localAccess.ownedCapabilityInvalid) {
+    throw new Error(`Audited owned regression capability is outside its reviewed local proof: ${script}`);
+  }
   const dependencies = new Set();
-  const isPrivateIdentityBridge = (node) => {
-    if (script !== "scripts/helpers/regression-auth.mjs"
-      || node.expression.kind !== ts.SyntaxKind.ImportKeyword
-      || node.arguments.length !== 1 || !ts.isStringLiteral(node.arguments[0])
-      || node.arguments[0].text !== "./regression-child-process-guard.mjs") return false;
-    let declaration = node.parent;
-    while (declaration && !ts.isFunctionDeclaration(declaration)) declaration = declaration.parent;
-    if (!declaration || declaration.name?.text !== "captureA208CurrentExecutionIdentity"
-      || declaration.parameters.length !== 0 || declaration.body?.statements.length !== 3) return false;
-    const [check, load, result] = declaration.body.statements;
-    const compact = (value) => value?.getText(sourceFile).replace(/\s+/g, "");
-    return ts.isExpressionStatement(check) && ts.isCallExpression(check.expression)
-      && compact(check.expression.expression) === "assert" && check.expression.arguments.length === 2
-      && compact(check.expression.arguments[0]) === "arguments.length===0&&isolatedBackendOnly"
-      && ts.isStringLiteral(check.expression.arguments[1])
-      && ts.isVariableStatement(load) && load.declarationList.declarations.length === 1
-      && (load.declarationList.flags & ts.NodeFlags.Const) !== 0
-      && compact(load.declarationList.declarations[0].name) === "{captureA208CurrentExecutionIdentitySync}"
-      && ts.isAwaitExpression(load.declarationList.declarations[0].initializer)
-      && load.declarationList.declarations[0].initializer.expression === node
-      && ts.isReturnStatement(result) && compact(result.expression) === "captureA208CurrentExecutionIdentitySync()";
-  };
   const resolve = (specifier) => {
     if (!specifier.startsWith(".")) return;
     if (specifier.includes("?") || specifier.includes("#")) {
@@ -1564,6 +1673,9 @@ export function staticRegressionLocalDependencies(script, source) {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
       && node.moduleSpecifier
       && ts.isStringLiteral(node.moduleSpecifier)) {
+      if (localAccess.staticImportIsProven(node) === false) {
+        throw new Error(`Audited regression helper dependency is outside its exact private import edge: ${script}`);
+      }
       resolve(node.moduleSpecifier.text);
     }
     if (ts.isCallExpression(node)
@@ -1572,10 +1684,9 @@ export function staticRegressionLocalDependencies(script, source) {
       const argument = node.arguments.length === 1 && ts.isStringLiteralLike(node.arguments[0])
         ? node.arguments[0].text
         : "";
-      // Sole privileged bridge to the already-installed bootstrap guard. The
-      // entire zero-argument body is proven above; manifest dynamic imports and
-      // all other helper runtime local loading still fail closed.
-      if ((!argument || argument.startsWith(".")) && !isPrivateIdentityBridge(node)) {
+      // Only the shared, locally proven A208/A227 private bridges bypass this
+      // rejection. Their privileged targets do not become ordinary dependencies.
+      if ((script === ownedAuthContextPath || !argument || argument.startsWith(".")) && !localAccess.runtimeLoadIsProven(node)) {
         throw new Error(`Audited regression helper cannot use runtime local module loading: ${script}`);
       }
     }
@@ -1664,9 +1775,15 @@ export async function runRegressionPreflight({ rootDir, tier, scripts, adminFixt
   let frontendProcessCwd = null;
   let frontendProxyTarget = null;
   if (frontendRequired) {
-    const frontendProcess = await assertFrontendProcessWorkspace(rootDir);
-    frontendProcessCwd = frontendProcess.cwd;
-    frontendProxyTarget = await resolveFrontendProxyTarget(rootDir, frontendProcess.pid);
+    if (executionTargets.owned) {
+      const frontendProcess = await assertOwnedFrontendWorkspace(rootDir);
+      frontendProcessCwd = frontendProcess.cwd;
+      frontendProxyTarget = frontendProcess.proxyTarget;
+    } else {
+      const frontendProcess = await assertFrontendProcessWorkspace(rootDir);
+      frontendProcessCwd = frontendProcess.cwd;
+      frontendProxyTarget = await resolveFrontendProxyTarget(rootDir, frontendProcess.pid);
+    }
     if (frontendProxyTarget !== apiBase) {
       throw new Error(`Frontend proxy target must be the direct regression API: frontend=${frontendProxyTarget}, api=${apiBase}`);
     }
@@ -2038,6 +2155,23 @@ async function workspaceBackendFingerprint(rootDir) {
     throw new Error(`Could not calculate the current workspace backend fingerprint: ${JSON.stringify(fingerprint)}`);
   }
   return fingerprint;
+}
+
+async function assertOwnedFrontendWorkspace(rootDir) {
+  // This zero-argument bridge re-proves the registered owner, application
+  // listener ancestry/cwd, source binding and live runtime before returning metadata.
+  const before = regressionExecutionTargets();
+  if (!before.owned || !sameJson(before, executionTargets)) throw new Error("OWNED_PREFLIGHT_TARGET_CHANGED");
+  const [workspace, expectedWorkspace, frontend] = await Promise.all([
+    realpath(rootDir), realpath(path.resolve(import.meta.dirname, "../..")), realpath(path.join(rootDir, "frontend"))
+  ]);
+  if (workspace !== expectedWorkspace || frontend !== path.join(expectedWorkspace, "frontend")) {
+    throw new Error("OWNED_PREFLIGHT_WORKSPACE_CHANGED");
+  }
+  if (!sameJson(regressionExecutionTargets(), before)) throw new Error("OWNED_PREFLIGHT_TARGET_CHANGED");
+  // Owned Vite validates its inline /api proxy against these same immutable
+  // targets; runRegressionPreflight still verifies the actual HTTP proxy below.
+  return { cwd: frontend, proxyTarget: before.apiBase };
 }
 
 async function assertFrontendProcessWorkspace(rootDir) {

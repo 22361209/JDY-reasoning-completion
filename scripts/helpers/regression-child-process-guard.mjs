@@ -37,6 +37,7 @@ import {
   consumeRegressionExecutionBaselineCapabilitySync
 } from "./regression-execution-integrity.mjs";
 import { regressionIsolatedBackendOnly } from "./regression-auth.mjs";
+import { takeExecutionBaselineForGuard, assertOwnedAuthLifetime } from "./regression-owned-auth-context.mjs";
 
 export const regressionChildGuardTokenEnvironment = "JDY_REGRESSION_CHILD_GUARD_TOKEN";
 export const regressionDetachedSpawnLedgerFdEnvironment = "JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD";
@@ -500,6 +501,8 @@ function captureExecutionBaseline() {
     fail("tracked execution baseline capability is unavailable");
   }
   delete process.env[regressionExecutionBaselineFdEnvironment];
+  const ownedBaseline = takeExecutionBaselineForGuard();
+  if (ownedBaseline !== null) return ownedBaseline;
   try {
     return consumeRegressionExecutionBaselineCapabilitySync(8, workspaceRoot);
   } catch (error) {
@@ -940,16 +943,20 @@ function normalizedDockerInvocation(argv) {
   const tool = argv[index + 1];
   const toolArguments = trustedArraySlice(argv, index + 2);
   if (!container || !tool) return null;
+  const owned = regressionDockerOwnership?.targetKind === "a227-03";
+  const role = owned ? regressionDockerOwnership.containers[container]?.role : null;
+  const postgres = owned ? role === "postgres" : container === regressionDockerPostgresContainer;
+  const redis = owned ? role === "redis" : container === regressionDockerRedisContainer;
   let normalizedToolArguments = null;
-  if (container === regressionDockerPostgresContainer && tool === "psql") {
+  if (postgres && tool === "psql") {
     normalizedToolArguments = normalizedPsqlArguments(toolArguments);
-  } else if (container === regressionDockerPostgresContainer && tool === "pg_dump") {
+  } else if (postgres && tool === "pg_dump") {
     normalizedToolArguments = normalizedPgDumpArguments(toolArguments);
-  } else if (container === regressionDockerPostgresContainer && tool === "createdb") {
+  } else if (postgres && tool === "createdb") {
     normalizedToolArguments = normalizedCreateDatabaseArguments(toolArguments);
-  } else if (container === regressionDockerPostgresContainer && tool === "dropdb") {
+  } else if (postgres && tool === "dropdb") {
     normalizedToolArguments = normalizedDropDatabaseArguments(toolArguments);
-  } else if (container === regressionDockerRedisContainer && tool === "redis-cli") {
+  } else if (redis && tool === "redis-cli") {
     normalizedToolArguments = normalizedRedisArguments(toolArguments);
   }
   if (!normalizedToolArguments) return null;
@@ -1204,8 +1211,12 @@ function invocationPolicy(command, args, options) {
       executable: trustedPathResolve(executable)
     };
   }
-  if (executable === "docker") {
-    const docker = normalizedDockerInvocation(argv);
+  const ownedDocker = regressionDockerOwnership?.targetKind === "a227-03";
+  if ((!ownedDocker && executable === "docker") || (ownedDocker && executable === regressionDockerExecutable)) {
+    const docker = ownedDocker
+      ? (argv[0] === "--host" && argv[1] === regressionDockerHostArgument
+        ? normalizedDockerInvocation(trustedArraySlice(argv, 2)) : null)
+      : normalizedDockerInvocation(argv);
     return docker
       ? { allowed: true, allowDetached: false, ...docker }
       : { allowed: false, allowDetached: false, executable };
@@ -1269,13 +1280,29 @@ function guardedEnvironment(environment) {
   for (const [name] of trustedObjectEntries(guarded)) {
     if (trustedStringStartsWith(name, "DOCKER_")) delete guarded[name];
   }
-  guarded.JDY_POSTGRES_CONTAINER = regressionDockerPostgresContainer;
+  const ownedDocker = regressionDockerOwnership?.targetKind === "a227-03";
+  const targetFor = role => {
+    for (const [id, target] of trustedObjectEntries(regressionDockerOwnership.containers)) {
+      if (target.role === role) return { id, ...target };
+    }
+    fail("owned Docker environment target is unavailable");
+  };
+  const postgres = ownedDocker ? targetFor("postgres") : null;
+  const redis = ownedDocker ? targetFor("redis") : null;
+  guarded.JDY_POSTGRES_CONTAINER = postgres?.id ?? regressionDockerPostgresContainer;
   guarded.JDY_POSTGRES_USER = "jdy";
   guarded.JDY_POSTGRES_DATABASE = "jdy_erp";
   guarded.JDY_DATABASE = "jdy_erp";
   guarded.JDY_DATABASE_USER = "jdy";
-  guarded.JDY_DATABASE_PASSWORD = "jdy_dev";
-  guarded.JDY_REDIS_CONTAINER = regressionDockerRedisContainer;
+  if (ownedDocker) {
+    delete guarded.JDY_DATABASE_PASSWORD;
+    delete guarded.JDY_DB_PASSWORD;
+    guarded.JDY_DB_URL = `jdbc:postgresql://127.0.0.1:${postgres.port}/jdy_erp`;
+    guarded.JDY_DB_USERNAME = "jdy";
+    guarded.JDY_REDIS_HOST = "127.0.0.1";
+    guarded.JDY_REDIS_PORT = trustedString(redis.port);
+  } else guarded.JDY_DATABASE_PASSWORD = "jdy_dev";
+  guarded.JDY_REDIS_CONTAINER = redis?.id ?? regressionDockerRedisContainer;
   guarded.JDY_REDIS_DB = "0";
   guarded.PATH = trustedPath;
   guarded.JAVA_HOME = trustedJavaHome;
@@ -1464,10 +1491,10 @@ function canonicalRecord(record) {
 function appendDetachedSpawnLedgerRecord(descriptorProof, signer, record) {
   assertControlDescriptorProof(descriptorProof);
   if (signer.sealed) fail("detached spawn ledger is already sealed");
-  signer.sequence += 1;
+  const nextSequence = signer.sequence + 1;
   const signedRecord = {
     ...record,
-    sequence: signer.sequence,
+    sequence: nextSequence,
     previousHash: signer.previousHash
   };
   signedRecord.signature = trustedBufferToString(
@@ -1475,12 +1502,26 @@ function appendDetachedSpawnLedgerRecord(descriptorProof, signer, record) {
     "base64"
   );
   const payload = trustedBufferFrom(`${trustedJsonStringify(signedRecord)}\n`);
+  if (regressionDockerOwnership?.targetKind === "a227-03") {
+    // Reserve a terminal frame for every admitted pending tool and the seal.
+    // The signed reader retains its existing 1 MiB envelope; admission must
+    // fail before launch, without consuming a sequence or stranding its tail.
+    const pending = signer.dockerIntentCount - signer.dockerCompletedCount - signer.dockerAbortedCount
+      + (record.type === "docker-intent" ? 1 : 0)
+      - (trustedArrayIncludes(["docker-completed", "docker-aborted"], record.type) ? 1 : 0);
+    const size = trustedFstatSync(4).size;
+    if (!trustedNumberIsInteger(size) || size < 0 || pending < 0
+      || size + payload.length + pending * 384 + (record.type === "seal" ? 0 : 1024) > 1024 * 1024) {
+      fail("owned Docker signed ledger space was exhausted before launch");
+    }
+  }
   let offset = 0;
   while (offset < payload.length) {
     offset += trustedLedgerWriteSync(4, payload, offset, payload.length - offset, null);
   }
   trustedLedgerFsyncSync(4);
   assertControlDescriptorProof(descriptorProof);
+  signer.sequence = nextSequence;
   signer.previousHash = trustedCreateHash("sha256").update(canonicalRecord(signedRecord)).digest("hex");
   if (record.type === "intent") signer.intentCount += 1;
   else if (record.type === "docker-intent") signer.dockerIntentCount += 1;
@@ -1699,7 +1740,10 @@ function startRegressionDockerLeaseWatchdog({
     child.unref();
   } catch (error) {
     try {
-      if (child?.pid && process.platform !== "win32") {
+      if (dockerRuntimeOwnership.targetKind === "a227-03") {
+        // Leave the signed intent/member for the parent's fresh identity barrier.
+        // An unproved numeric PID or PGID never authorizes owned cleanup signals.
+      } else if (child?.pid && process.platform !== "win32") {
         trustedProcessRawKill(-child.pid, trustedSignalNumberByName.SIGKILL);
       } else if (child?.pid) {
         trustedProcessRawKill(child.pid, trustedSignalNumberByName.SIGKILL);
@@ -1864,6 +1908,7 @@ function protectFilesystemFileHandle(handle) {
       const original = prototype[name];
       if (typeof original !== "function") continue;
       const guarded = function guardedFileHandleMutation(...args) {
+        assertOwnedAuthLifetime();
         check(this, name);
         return trustedReflectApply(original, this, args);
       };
@@ -1889,6 +1934,7 @@ function protectFilesystemFileHandle(handle) {
   const originalClose = handle.close;
   objectDefineProperty(handle, "close", { configurable: false, enumerable: true, writable: false,
     value: function guardedFileHandleClose(...args) {
+      assertOwnedAuthLifetime();
       check(handle, "close");
       return trustedReflectApply(originalClose, handle, args);
     }
@@ -1918,6 +1964,7 @@ function installSuiteLockFilesystemBoundary(descriptorProof = null) {
     const original = target?.[name];
     if (typeof original !== "function") return;
     const guarded = function guardedFilesystemMutation(...args) {
+      assertOwnedAuthLifetime();
       const stream = name === "createReadStream" || name === "createWriteStream";
       if (stream && args[1] && typeof args[1] === "object") {
         args[1] = snapshotPlainRecord(args[1], "filesystem stream options");
@@ -1991,6 +2038,7 @@ function installSuiteLockFilesystemBoundary(descriptorProof = null) {
     const original = fsModule?.[name];
     if (typeof original !== "function") return;
     const guarded = function guardedFilesystemDescriptorMutation(...args) {
+      assertOwnedAuthLifetime();
       assertFilesystemDescriptorAllowed(args[0], name);
       return trustedReflectApply(original, fsModule, args);
     };
@@ -2040,11 +2088,14 @@ function prepareRegressionDockerInvocation(policy, descriptorProof, signer) {
   }
   assertCanonicalRegressionDockerEndpointSync(regressionDockerOwnership.endpoint);
   const leaseId = trustedBufferToString(trustedRandomBytes(16), "hex");
-  const applicationName = policy.container === regressionDockerPostgresContainer
-    ? (policy.applicationName || `jdy_regression_${leaseId}`)
-    : "";
   const containerIdentity = regressionDockerOwnership.containers[policy.container];
   if (!containerIdentity) fail("Docker lease target identity is unavailable");
+  const owned = regressionDockerOwnership.targetKind === "a227-03";
+  const applicationName = (owned ? containerIdentity.role === "postgres" : policy.container === regressionDockerPostgresContainer)
+    ? (policy.applicationName || `jdy_regression_${leaseId}`) : "";
+  if (owned && trustedStringReplace(regressionDockerOwnership.runtimeRunId, /-/g, "") !== regressionDockerOwnership.runId) {
+    fail("owned Docker runtime does not match the signed suite");
+  }
   appendDetachedSpawnLedgerRecord(descriptorProof, signer, {
     type: "docker-intent",
     id: leaseId,
@@ -2055,7 +2106,9 @@ function prepareRegressionDockerInvocation(policy, descriptorProof, signer) {
     endpointFingerprint: regressionDockerOwnership.endpointFingerprint,
     imageId: containerIdentity.imageId,
     tool: policy.tool,
-    applicationName
+    applicationName,
+    ...(owned ? { targetKind: "a227-03", runtimeRunId: regressionDockerOwnership.runtimeRunId,
+      role: containerIdentity.role, port: containerIdentity.port, serviceShapeSha256: containerIdentity.serviceShapeSha256 } : {})
   });
   return {
     dockerLeaseId: leaseId,
@@ -2101,6 +2154,7 @@ function defineGuardedMethod(target, name, value) {
 }
 
 function installNetworkBoundary() {
+  const originalFetch = globalThis.fetch;
   const originalHttpRequest = httpModule.request;
   const originalHttpGet = httpModule.get;
   const originalHttpsRequest = httpsModule.request;
@@ -2145,6 +2199,7 @@ function installNetworkBoundary() {
     return snapshot;
   };
   const assertHttpTarget = (args) => {
+    assertOwnedAuthLifetime();
     const snapshot = snapshotNetworkArguments(args, "HTTP", { allowFirstUrl: true });
     const candidates = trustedArraySlice(snapshot, 0, 2);
     for (let index = 0; index < candidates.length; index += 1) {
@@ -2157,6 +2212,7 @@ function installNetworkBoundary() {
     return snapshot;
   };
   const assertTcpTarget = (args) => {
+    assertOwnedAuthLifetime();
     const snapshot = snapshotNetworkArguments(args, "TCP");
     const first = snapshot[0];
     if (typeof first === "string"
@@ -2164,7 +2220,13 @@ function installNetworkBoundary() {
       fail("Unix socket connections are forbidden");
     }
     const port = typeof first === "number" ? first : trustedNumber(first?.port || 0);
-    if (port === 5432 || port === 6379) {
+    let ownedDatabasePort = false;
+    if (regressionDockerOwnership?.targetKind === "a227-03") {
+      for (const [, target] of trustedObjectEntries(regressionDockerOwnership.containers)) {
+        if (target.port === port) ownedDatabasePort = true;
+      }
+    }
+    if (port === 5432 || port === 6379 || ownedDatabasePort) {
       fail("direct database and Redis TCP connections are forbidden");
     }
     return snapshot;
@@ -2205,6 +2267,7 @@ function installNetworkBoundary() {
     }
   };
   const guardedSocketConnect = function guardedSocketConnect(...args) {
+    assertOwnedAuthLifetime();
     if (approvedNetConnectDepth > 0) {
       return trustedReflectApply(originalSocketConnect, this, args);
     }
@@ -2213,6 +2276,22 @@ function installNetworkBoundary() {
   const guardedTlsConnect = function guardedTlsConnect(...args) {
     return trustedReflectApply(originalTlsConnect, this, assertTcpTarget(args));
   };
+  // Keep-alive fetch requests need not enter Socket.connect again. The auth
+  // helper may subsequently install its session wrapper; preserve that setter
+  // while guarding every replacement and every retained wrapper as well.
+  if (assertOwnedAuthLifetime() === true && typeof originalFetch === "function") {
+    const protectFetch = implementation => function guardedFetch(...args) {
+      assertOwnedAuthLifetime();
+      return trustedReflectApply(implementation, this, args);
+    };
+    let currentFetch = protectFetch(originalFetch);
+    objectDefineProperty(globalThis, "fetch", { configurable: false, enumerable: true,
+      get() { return currentFetch; },
+      set(implementation) {
+        currentFetch = typeof implementation === "function" ? protectFetch(implementation) : implementation;
+      }
+    });
+  }
   for (const [target, name, method] of [
     [httpModule, "request", guardedHttpRequest],
     [httpModule, "get", guardedHttpGet],
@@ -2284,11 +2363,13 @@ function installGuard() {
   const originalPrototypeSpawn = childProcess.ChildProcess.prototype.spawn;
   let approvedPrototypeSpawnDepth = 0;
   const guardedPrototypeSpawn = function guardedPrototypeSpawn(options) {
+    assertOwnedAuthLifetime();
     if (approvedPrototypeSpawnDepth <= 0) fail("direct ChildProcess.prototype.spawn is forbidden");
     return originalPrototypeSpawn.call(this, options);
   };
   childProcess.ChildProcess.prototype.spawn = guardedPrototypeSpawn;
   const guardedSpawn = (command, argsOrOptions, options) => {
+    assertOwnedAuthLifetime();
     assertControlDescriptorProof(descriptorProof);
     assertExecutionIntegrity();
     const request = snapshotSpawnInvocation(command, argsOrOptions, options);
@@ -2327,7 +2408,9 @@ function installGuard() {
         try { abortRegressionDockerInvocation(invocation, descriptorProof, detachedSpawnSigner); }
         catch { /* An unclosed signed intent keeps recovery fail-closed. */ }
       }
-      try { if (child?.exitCode === null) child.kill("SIGKILL"); } catch { /* outer PGID cleanup remains authoritative */ }
+      try {
+        if (regressionDockerOwnership?.targetKind !== "a227-03" && child?.exitCode === null) child.kill("SIGKILL");
+      } catch { /* outer PGID cleanup remains authoritative */ }
       throw error;
     } finally {
       approvedPrototypeSpawnDepth -= 1;
@@ -2335,6 +2418,7 @@ function installGuard() {
     return child;
   };
   const guardedSpawnSync = (command, argsOrOptions, options) => {
+    assertOwnedAuthLifetime();
     assertControlDescriptorProof(descriptorProof);
     assertExecutionIntegrity();
     const request = snapshotSpawnInvocation(command, argsOrOptions, options);
@@ -2365,6 +2449,7 @@ function installGuard() {
     return result;
   };
   const guardedExecFileSync = (command, argsOrOptions, options) => {
+    assertOwnedAuthLifetime();
     assertControlDescriptorProof(descriptorProof);
     assertExecutionIntegrity();
     const request = snapshotSpawnInvocation(command, argsOrOptions, options);
@@ -2407,6 +2492,7 @@ function installGuard() {
   ]);
   for (const name of ["exec", "execFile", "execSync", "fork", "_forkChild"]) {
     guardedMethods.set(name, () => {
+      assertOwnedAuthLifetime();
       assertControlDescriptorProof(descriptorProof);
       fail(`${name} is forbidden`);
     });
@@ -2443,11 +2529,13 @@ function installGuard() {
     configurable: false,
     writable: false,
     value(pid, signal, childHandle) {
+      assertOwnedAuthLifetime();
       const targetPid = trustedNumber(pid);
       if (trustedNumberIsInteger(targetPid)
         && targetPid > 1
         && targetPid !== process.pid
-        && (signal === "SIGTERM" || signal === "SIGKILL" || signal === 0)
+        && (signal === "SIGTERM" || signal === 0
+          || (signal === "SIGKILL" && regressionDockerOwnership?.targetKind !== "a227-03"))
         && approvedChildOwnsSignalTarget(childHandle, targetPid, originalExecFileSync)) {
         const signalNumber = signal === 0 ? 0 : trustedSignalNumberByName[signal];
         return trustedProcessRawKill(targetPid, signalNumber);

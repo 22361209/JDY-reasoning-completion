@@ -41,7 +41,10 @@ export function preparationSourceBinding(entry, bytes) {
   const a105Ui = entry.ordinal === 93 && entry.script === "scripts/a105-bill-lifecycle-regression.mjs"
     && entry.sourceSha256 === "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc"
     && sourceSha256 === "078cf47145a78fad48d56910f38a9874300e5cc230383a8254e801158c899b34";
-  expect(exact || a105Ui || (entry.ordinal === 123
+  const a86Owned = entry.ordinal === 71 && entry.script === "scripts/a86-other-stock-in-regression.mjs"
+    && entry.sourceSha256 === "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e"
+    && sourceSha256 === "fc35631b5b0a556f723861e013a3cd2f3ab1bd1381289e0c9c24d92e9a9c3f16";
+  expect(exact || a105Ui || a86Owned || (entry.ordinal === 123
     && entry.script === "scripts/a143-master-data-import-regression.mjs"
     && entry.sourceSha256 === "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668"
     && sourceSha256 === "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0"),
@@ -51,6 +54,9 @@ export function preparationSourceBinding(entry, bytes) {
       adaptedFrom: "A224_A105_SIMPLE_PATH_R5_CODEX_UI",
       change: "EXACT_ONE_IMPORT_ALIAS_ONLY_BUSINESS_ASSERTIONS_UNCHANGED",
       executionRequires: "OWNED_SMOKE_RUNTIME_AND_SCOPED_CREDENTIAL_CAPABILITY",
+      inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } : a86Owned ? { id: "A227_A86_OWNED_TARGETS_20261026",
+      change: "EXACT_OWNED_TARGET_SQL_AND_PRIVATE_REPORT_ADAPTER_BUSINESS_ASSERTIONS_PRESERVED",
+      executionRequires: "OWNED_A86_RUNTIME_AND_SCOPED_CREDENTIAL_CAPABILITY",
       inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } : { id: "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
       acceptedCommit: "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
       historicalStaticResultSha256: "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
@@ -85,11 +91,15 @@ function readPublicJson(file) {
 export function parseFullPreparationArguments(rawArgs) {
   let prepareOnly = false;
   let ownedSmoke = false;
+  let ownedA86 = false;
   let targetProposalFile = null;
   const remainingArgs = [];
   for (let i = 0; i < rawArgs.length; i += 1) {
     const arg = rawArgs[i];
-    if (arg === "--owned-smoke") {
+    if (arg === "--owned-a86") {
+      expect(!ownedA86, "PREPARATION_DUPLICATE_FLAG");
+      ownedA86 = true;
+    } else if (arg === "--owned-smoke") {
       expect(!ownedSmoke, "PREPARATION_DUPLICATE_FLAG");
       ownedSmoke = true;
     } else if (arg === "--prepare-only") {
@@ -115,7 +125,10 @@ export function parseFullPreparationArguments(rawArgs) {
   const requestedTier = positional[0] ?? "smoke";
   const tier = requestedTier.endsWith(":continue") ? requestedTier.slice(0, -9) : requestedTier;
   expect(tier === "smoke" || tier === "full" || /^area:[a-z0-9_-]+$/.test(tier), "PREPARATION_UNKNOWN_TIER");
-  return { prepareOnly, ownedSmoke, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
+  if (ownedA86) expect(!ownedSmoke && !targetProposalFile && requestedTier === "area:inventory"
+    && onlyScripts.length === 1 && onlyScripts[0] === "scripts/a86-other-stock-in-regression.mjs"
+    && !tierArgs.some(arg => arg === "--continue" || arg === "--continue-on-failure"), "OWNED_A86_ONLY");
+  return { prepareOnly, ownedSmoke, ownedA86, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
     readOnlyListing: tierArgs.some((arg) => ["--help", "-h", "--list"].includes(arg)) };
 }
 

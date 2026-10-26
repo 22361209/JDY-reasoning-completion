@@ -32,8 +32,9 @@ const controls = [
 
 async function fixture(options = {}) {
   const nodes = new Map(), order = [], releases = [], launches = [], requests = [], servers = [], timers = new Map(), handlers = new Map();
+  const failureHooks = new Map();
   const approved = new WeakSet(), activeApps = new Set();
-  const control = { ports: [18081, 15174], sourceBeforeRelease: null, postHttp: null, ...options };
+  const control = { ports: [18081, 15174], sourceBeforeRelease: null, postHttp: null, saves: 0, ...options };
   let inode = 1, now = 0, nextTimer = 1, output;
   function put(file, bytes = "", kind = "file") {
     const parent = path.dirname(file);
@@ -60,6 +61,7 @@ async function fixture(options = {}) {
     assertRoot() { requireThat(approved.has(this) && this.scope === scope && this.state.owner === scope, "OWNER_UNPROVEN"); }
     save() {
       this.assertRoot();
+      control.saves++;
       const last = this.state.resources.at(-1);
       if (control.directorySaveFailure && last?.kind === "tree" && last.relative === control.directorySaveFailure && last.status === "CREATED") {
         control.directorySaveFailure = null; throw failure("DIRECTORY_FINAL_SAVE_FAILED");
@@ -112,10 +114,12 @@ async function fixture(options = {}) {
   const processes = {
     async startOwnedApplication(value, role, input, hooks) {
       launches.push({ role, input: copy(input), hasFinalCheck: typeof hooks.checkCancellation === "function" }); order.push(`application-start:${role}`);
+      failureHooks.set(role, hooks.onFailure);
       value.state.ownedApplications ??= {};
       const resource = value.intent("process", `application-${role}`); resource.role = role; resource.status = "CREATED";
       if (control.sourceBeforeRelease === role) put(`${repo}/frontend/src/added-at-launch.ts`, "new source after parent precheck");
       hooks.checkCancellation(); releases.push(role); activeApps.add(role);
+      if (control.failureAtLaunch === role) hooks.onFailure(Object.freeze({ role, runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" }));
     },
     verifyOwnedApplicationProcess(_run, role) { order.push(`application-verify:${role}`); return { ready: control.notReady !== role }; },
     async closeOwnedApplicationProcesses(value) {
@@ -207,8 +211,8 @@ async function fixture(options = {}) {
     if (control.cancelOnPort && run.state.resources.some(item => item.kind === "port-selection" && item.status === "CREATED")) throw failure("CANCELLED_AFTER_PORT_BIND");
     if (control.cancelled) throw failure("CANCELLED_AFTER_HTTP");
   };
-  return { api, run, control, nodes, put, order, releases, launches, requests, servers, timers, check,
-    async start() { const capability = api.prepareOwnedRuntimeInputs(); return api.startOwnedRuntime(run, capability, check); },
+  return { api, run, control, nodes, put, order, releases, launches, requests, servers, timers, check, failureHooks,
+    async start(runtimeOptions) { const capability = api.prepareOwnedRuntimeInputs(); return api.startOwnedRuntime(run, capability, check, runtimeOptions); },
     async outer() {
       const timing = new SourceTextModule(timingSource, { context }); modules.set("./test-stage-timing.mjs", timing);
       const outer = new SourceTextModule(outerSource, { context }); await outer.link(link); await outer.evaluate();
@@ -311,4 +315,76 @@ test("the real outer contract rejects final source drift after an otherwise succ
   assert.equal(result.output.ok, false); assert.equal(result.output.business, "FAIL"); assert.equal(result.output.sourceUnchanged, false);
   assert.equal(result.output.firstError.code, "EXECUTION_SOURCE_CHANGED"); assert.equal(result.exitCode, 1);
   assert(h.order.includes("files")); assert(h.order.includes("lease-release"));
+});
+
+test("runtime rejects unsupported failure callbacks before state, services, ports or applications are allocated", async () => {
+  for (const onFailure of [null, false, "callback", {}, async () => {}, function* () {}, new Proxy(() => {}, {})]) {
+    const h = await fixture(), capability = h.api.prepareOwnedRuntimeInputs();
+    const orderBefore = [...h.order];
+    await assert.rejects(() => h.api.startOwnedRuntime(h.run, capability, h.check, { onFailure }),
+      error => error.code === "OWNED_APPLICATION_FAILURE_NOTIFY_INVALID");
+    assert.equal(h.run.state.resources.length, 0); assert.equal(h.run.state.applicationSourceBinding, undefined);
+    assert.equal(h.control.saves, 0);
+    assert.deepEqual(h.order, orderBefore); assert.equal(h.servers.length, 0); assert.equal(h.launches.length, 0);
+    assert.equal(h.failureHooks.size, 0);
+  }
+});
+
+test("runtime shares one failure latch across both roles and notifies the parent once before cleanup", async () => {
+  const h = await fixture(), notices = [], parentResult = new Promise(() => {});
+  await h.start({ onFailure(notice) { notices.push(notice); return parentResult; } });
+  const backend = h.failureHooks.get("backend"), frontend = h.failureHooks.get("frontend");
+  assert.equal(typeof backend, "function"); assert.equal(frontend, backend);
+  const first = Object.freeze({ role: "backend", runId, code: "OWNED_APPLICATION_SUPERVISOR_CHANGED" });
+  assert.equal(backend(first), parentResult, "the app helper must receive the result to enforce its synchronous callback contract");
+  frontend(Object.freeze({ role: "frontend", runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" }));
+  backend(first);
+  assert.deepEqual(notices, [first]); assert.equal(notices[0], first);
+  assert.equal(h.order.filter(event => event.startsWith("application-close:")).length, 0);
+  assert.equal((await h.api.closeOwnedRuntime(h.run)).stopped, true);
+  assert.deepEqual(h.order.filter(event => event.startsWith("application-close:") || event === "services-close"),
+    ["application-close:frontend", "application-close:backend", "services-close"]);
+  assert.equal(notices.length, 1);
+});
+
+test("runtime latches before parent reentry or throw and leaves exact cleanup available", async () => {
+  const h = await fixture(), notices = [], thrown = failure("PARENT_NOTIFY_FAILED");
+  const first = Object.freeze({ role: "backend", runId, code: "OWNED_APPLICATION_SUPERVISOR_CHANGED" });
+  const later = Object.freeze({ role: "frontend", runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" });
+  await h.start({ onFailure(notice) {
+    notices.push(notice); h.failureHooks.get("frontend")(later); throw thrown;
+  } });
+  assert.throws(() => h.failureHooks.get("backend")(first), error => error === thrown);
+  assert.doesNotThrow(() => h.failureHooks.get("frontend")(later));
+  assert.doesNotThrow(() => h.failureHooks.get("backend")(first));
+  assert.deepEqual(notices, [first]); assert.equal((await h.api.closeOwnedRuntime(h.run)).stopped, true);
+});
+
+test("a launch-time role failure blocks later publication with or without a parent callback and preserves cleanup", async () => {
+  for (const failureAtLaunch of ["backend", "frontend"]) {
+    for (const withCallback of [false, true]) {
+      const h = await fixture({ failureAtLaunch }), notices = [];
+      const runtimeOptions = withCallback ? { onFailure(notice) { notices.push(notice); } } : undefined;
+      await assert.rejects(() => h.start(runtimeOptions), error => error.code === "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+      const launched = failureAtLaunch === "backend" ? ["backend"] : ["backend", "frontend"];
+      assert.deepEqual(h.releases, launched); assert.deepEqual(h.launches.map(row => row.role), launched);
+      assert.equal(h.run.state.resources.some(row => row.relative === "application-frontend"), failureAtLaunch === "frontend");
+      assert.equal(h.failureHooks.has("frontend"), failureAtLaunch === "frontend");
+      assert.equal(notices.length, withCallback ? 1 : 0);
+      if (withCallback) assert.deepEqual(copy(notices[0]), { role: failureAtLaunch, runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" });
+      assert(h.servers.every(server => !server.listening && server.closeCalls === 1));
+      assert.equal((await h.api.closeOwnedRuntime(h.run)).stopped, true);
+      assert.deepEqual(h.order.filter(event => event.startsWith("seal:")), ["seal:tmp", "seal:private", "seal:build", "seal:vite-cache"]);
+    }
+  }
+});
+
+test("omitting the runtime failure callback retains the third cancellation argument and normal closure", async () => {
+  const h = await fixture(), capability = h.api.prepareOwnedRuntimeInputs(); let checks = 0;
+  await h.api.startOwnedRuntime(h.run, capability, () => { checks++; h.check(); });
+  assert(checks > 0); assert.equal(typeof h.failureHooks.get("backend"), "function");
+  assert.equal(h.failureHooks.get("backend"), h.failureHooks.get("frontend"));
+  assert.doesNotThrow(() => h.failureHooks.get("backend")(Object.freeze({ role: "backend", runId, code: "OWNED_APPLICATION_INPUT_WRITE_FAILED" })));
+  assert.doesNotThrow(() => h.failureHooks.get("frontend")(Object.freeze({ role: "frontend", runId, code: "OWNED_APPLICATION_SUPERVISOR_CHANGED" })));
+  assert.equal((await h.api.closeOwnedRuntime(h.run)).stopped, true);
 });

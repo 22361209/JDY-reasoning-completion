@@ -1,11 +1,17 @@
 import { createHash } from "node:crypto";
 import {
+  closeSync,
+  constants as fsConstants,
+  fstatSync,
   lstatSync,
+  openSync,
+  readSync,
   readFileSync
 } from "node:fs";
 import http from "node:http";
 import { homedir } from "node:os";
 import path from "node:path";
+import { ownedAuthTargets } from "./regression-owned-auth-context.mjs";
 
 export const regressionDockerLeaseVersion = 2;
 export const regressionDockerSocketPath = path.join(homedir(), ".docker/run/docker.sock");
@@ -365,6 +371,124 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+const ownedUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const ownedRoles = ["postgres", "redis"];
+const ownedRoot = path.resolve(import.meta.dirname, "../../verification/runs/A227-03");
+const ownedSpecs = Object.freeze({
+  postgres: { reference: "docker.io/library/postgres:16", port: 5432,
+    tmpfs: { "/var/lib/postgresql/data": "rw,nosuid,size=768m" }, command: ["postgres"], health: "pg_isready -U jdy -d jdy_erp" },
+  redis: { reference: "docker.io/library/redis:7", port: 6379,
+    tmpfs: { "/data": "rw,nosuid,size=64m" }, command: ["redis-server", "--save", "", "--appendonly", "no"], health: "redis-cli -n 0 ping" }
+});
+function canonicalOwned(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalOwned).join(",")}]`;
+  if (value && typeof value === "object") return `{${Object.keys(value).sort()
+    .map(key => `${JSON.stringify(key)}:${canonicalOwned(value[key])}`).join(",")}}`;
+  assert(value === null || ["string", "number", "boolean"].includes(typeof value), "regression owned Docker proof contains an invalid value");
+  return JSON.stringify(value);
+}
+function sameOwned(left, right) { return canonicalOwned(left) === canonicalOwned(right); }
+function ownedShapeDigest(shape) { return createHash("sha256").update(canonicalOwned(shape)).digest("hex"); }
+function assertOwnedTargetRun(target, runId) {
+  if (target.targetKind === "a227-03") assert(target.runtimeRunId.replaceAll("-", "") === runId,
+    "regression owned Docker lease belongs to a different suite");
+}
+function readOwnedDockerState(targets) {
+  assert(ownedUuid.test(targets.runId) && targets.paths.runRoot === path.join(ownedRoot, targets.runId),
+    "regression owned Docker runtime root is invalid");
+  const rootInfo = lstatSync(targets.paths.runRoot);
+  assert(rootInfo.isDirectory() && !rootInfo.isSymbolicLink() && rootInfo.uid === process.getuid()
+    && (rootInfo.mode & 0o777) === 0o700, "regression owned Docker runtime root is unsafe");
+  const file = path.join(targets.paths.runRoot, "resources.json"), beforePath = lstatSync(file);
+  const metadata = info => ({ dev: info.dev, ino: info.ino, uid: info.uid, mode: info.mode,
+    nlink: info.nlink, size: info.size, mtimeMs: info.mtimeMs, ctimeMs: info.ctimeMs });
+  const safe = info => info.isFile() && !info.isSymbolicLink() && info.nlink === 1
+    && info.uid === process.getuid() && (info.mode & 0o777) === 0o600 && info.size > 0 && info.size <= 8 * 1024 * 1024;
+  assert(safe(beforePath), "regression owned Docker resources are unsafe");
+  const fd = openSync(file, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+  let state;
+  try {
+    const before = fstatSync(fd);
+    assert(safe(before) && sameOwned(metadata(before), metadata(beforePath)), "regression owned Docker resources changed");
+    const bytes = Buffer.alloc(before.size); let offset = 0;
+    while (offset < bytes.length) { const count = readSync(fd, bytes, offset, bytes.length - offset, offset);
+      assert(count > 0, "regression owned Docker resources are truncated"); offset += count; }
+    assert(sameOwned(metadata(before), metadata(fstatSync(fd))) && sameOwned(metadata(before), metadata(lstatSync(file))),
+      "regression owned Docker resources changed");
+    state = JSON.parse(bytes.toString("utf8"));
+  } finally { closeSync(fd); }
+  const rootIdentity = state.rootIdentity;
+  assert(rootIdentity && typeof rootIdentity === "object" && !Array.isArray(rootIdentity)
+    && Object.keys(rootIdentity).sort().join(",") === "ctimeMs,device,inode,kind,mtimeMs,nlink,size,uid"
+    && ["device", "inode", "uid", "nlink", "size"].every(key => Number.isSafeInteger(rootIdentity[key]) && rootIdentity[key] >= 0)
+    && rootIdentity.nlink > 0 && ["mtimeMs", "ctimeMs"].every(key => Number.isFinite(rootIdentity[key])),
+  "regression owned Docker root metadata is invalid");
+  // RunResources records full creation metadata; only these four fields are
+  // stable directory identity while registered producers add owned children.
+  assert(state.version === 1 && state.scope === "A227-03" && state.owner === "A227-03"
+    && state.runId === targets.runId && state.root === targets.paths.runRoot
+    && sameOwned({ device: rootIdentity.device, inode: rootIdentity.inode, uid: rootIdentity.uid, kind: rootIdentity.kind },
+      { device: rootInfo.dev, inode: rootInfo.ino, uid: rootInfo.uid, kind: "directory" }),
+  "regression owned Docker resource owner is invalid");
+  const service = state.ownedRuntimeServices;
+  assert(service?.version === 1 && service.scope === "A227-03" && service.runId === targets.runId
+    && service.phase === "READY" && Array.isArray(state.resources), "regression owned Docker services are not ready");
+  const containers = ownedRoles.map(role => {
+    const rows = state.resources.filter(row => row.kind === "container" && row.role === role);
+    assert(rows.length === 1, "regression owned Docker service identity is ambiguous");
+    const row = rows[0];
+    assert(row.scope === "A227-03" && row.owner === targets.runId && row.status === "CREATED" && row.pending === null
+      && row.relative === `runtime-${role}` && row.name === `jdy-a22703-${targets.runId}-${role}`
+      && row.id === targets[role].container && row.port === targets[role].port
+      && row.imageReference === ownedSpecs[role].reference && /^sha256:[0-9a-f]{64}$/.test(row.image)
+      && /^[0-9a-f]{64}$/.test(row.environmentSha256), "regression owned Docker service proof is invalid");
+    return { role, id: row.id, relative: row.relative, name: row.name, imageReference: row.imageReference,
+      image: row.image, startedAt: row.startedAt, port: row.port, environmentSha256: row.environmentSha256,
+      createdSnapshot: row.createdSnapshot };
+  });
+  assert(state.resources.filter(row => row.kind === "container").length === 2,
+    "regression owned Docker service set is ambiguous");
+  return { docker: service.docker, containers };
+}
+
+// This projection matches the already persisted A227-03 service identity. It
+// intentionally hashes environment values and never retains them in an intent.
+function observedOwnedServiceShape(item, target) {
+  const spec = ownedSpecs[target.role], config = item?.Config, sourceHost = item?.HostConfig;
+  assert(spec && config && sourceHost && Array.isArray(config.Env)
+    && config.Env.every(value => typeof value === "string"), "regression owned Docker service inspection is invalid");
+  const environmentSha256 = createHash("sha256").update(JSON.stringify([...config.Env].sort())).digest("hex");
+  const host = Object.fromEntries(["Binds", "Tmpfs", "PortBindings", "NetworkMode", "Privileged", "PidMode", "AutoRemove",
+    "RestartPolicy", "ReadonlyRootfs", "CapAdd", "SecurityOpt"].map(key => [key,
+    key === "PidMode" ? String(sourceHost[key] || "") : sourceHost[key] ?? null]));
+  const state = item.State;
+  const ports = item.NetworkSettings?.Ports, portKey = `${spec.port}/tcp`;
+  assert(item.Id === target.containerId && item.Name === `/jdy-a22703-${target.runtimeRunId}-${target.role}`
+    && item.Image === target.imageId && typeof item.Created === "string" && item.Created.length > 0
+    && state?.StartedAt === target.containerStartedAt && state.Status === "running" && state.Running === true
+    && state.Paused === false && state.Restarting === false && state.Dead === false && item.RestartCount === 0
+    && config.Image === target.imageId && String(config.User || "") === ""
+    && sameOwned(config.Labels, { "jdy.regression.scope": "A227-03", "jdy.regression.run": target.runtimeRunId,
+      "jdy.regression.role": target.role }) && sameOwned(config.Cmd, spec.command)
+    && sameOwned(config.Entrypoint, ["docker-entrypoint.sh"])
+    && sameOwned(config.Healthcheck?.Test, ["CMD-SHELL", spec.health])
+    && config.Healthcheck.Interval === 1_000_000_000 && config.Healthcheck.Timeout === 3_000_000_000
+    && config.Healthcheck.Retries === 30 && Array.isArray(item.Mounts) && item.Mounts.length === 0
+    && (host.Binds === null || sameOwned(host.Binds, [])) && sameOwned(host.Tmpfs, spec.tmpfs)
+    && sameOwned(host.PortBindings, { [portKey]: [{ HostIp: "127.0.0.1", HostPort: "" }] })
+    && host.NetworkMode === "bridge" && !host.Privileged && host.PidMode === "" && !host.AutoRemove
+    && !host.ReadonlyRootfs && (host.CapAdd === null || sameOwned(host.CapAdd, []))
+    && (host.SecurityOpt === null || sameOwned(host.SecurityOpt, []))
+    && sameOwned(host.RestartPolicy, { Name: "no", MaximumRetryCount: 0 })
+    && sameOwned(Object.keys(item.NetworkSettings?.Networks || {}), ["bridge"])
+    && ports && sameOwned(Object.keys(ports), [portKey]) && ports[portKey]?.length === 1
+    && ports[portKey][0].HostIp === "127.0.0.1" && ports[portKey][0].HostPort === String(target.port),
+  "regression owned Docker container identity changed after lease capture");
+  return { id: item.Id, name: item.Name, created: item.Created, image: item.Image,
+    config: { image: config.Image, labels: config.Labels, command: config.Cmd, entrypoint: config.Entrypoint,
+      user: String(config.User || ""), environmentSha256, healthcheck: config.Healthcheck }, host, mounts: item.Mounts };
+}
+
 export function assertCanonicalRegressionDockerEndpointSync(expected = null) {
   const executable = lstatSync(regressionDockerExecutable);
   if (!executable.isFile()
@@ -405,6 +529,8 @@ export function regressionDockerEndpointFingerprint(endpoint) {
 
 export function captureRegressionDockerOwnershipSync({ execFileSync }) {
   assert(typeof execFileSync === "function", "regression Docker ownership requires a trusted synchronous executor");
+  const owned = ownedAuthTargets();
+  const ownedProof = owned ? readOwnedDockerState(owned) : null;
   const endpoint = assertCanonicalRegressionDockerEndpointSync();
   const options = {
     encoding: "utf8",
@@ -420,7 +546,8 @@ export function captureRegressionDockerOwnershipSync({ execFileSync }) {
     ], options));
     inspected = JSON.parse(execFileSync(regressionDockerExecutable, [
       "--host", regressionDockerHostArgument, "inspect",
-      regressionDockerPostgresContainer, regressionDockerRedisContainer
+      ...(owned ? ownedRoles.map(role => owned[role].container)
+        : [regressionDockerPostgresContainer, regressionDockerRedisContainer])
     ], options));
   } catch (error) {
     throw new Error(`regression Docker ownership could not be captured: ${error instanceof Error ? error.message : String(error)}`);
@@ -431,6 +558,29 @@ export function captureRegressionDockerOwnershipSync({ execFileSync }) {
   assert(Array.isArray(inspected) && inspected.length === 2,
     "regression Docker container ownership set is incomplete");
   const containers = {};
+  if (owned) {
+    assert(sameOwned(ownedProof.docker, { endpoint, daemonId }), "regression owned Docker engine proof changed");
+    for (const row of ownedProof.containers) {
+      const matches = inspected.filter(item => item?.Id === row.id);
+      assert(matches.length === 1, "regression owned Docker inspection set is ambiguous");
+      const target = { targetKind: "a227-03", runtimeRunId: owned.runId, role: row.role, port: row.port,
+        containerId: row.id, imageId: row.image, containerStartedAt: row.startedAt };
+      assert(/^[0-9a-f]{64}$/.test(row.id)
+        && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(row.startedAt),
+      "regression owned Docker captured identity is invalid");
+      const shape = observedOwnedServiceShape(matches[0], target);
+      assert(matches[0].State.Health?.Status === "healthy" && sameOwned(shape, row.createdSnapshot)
+        && shape.config.environmentSha256 === row.environmentSha256, "regression owned Docker service proof changed");
+      containers[row.id] = Object.freeze({ id: row.id, imageId: row.image, startedAt: row.startedAt,
+        role: row.role, port: row.port, serviceShapeSha256: ownedShapeDigest(shape) });
+    }
+    assert(sameOwned(readOwnedDockerState(owned), ownedProof) && sameOwned(ownedAuthTargets(), owned),
+      "regression owned Docker context changed during capture");
+    assertCanonicalRegressionDockerEndpointSync(endpoint);
+    return Object.freeze({ version: 2, targetKind: "a227-03", runtimeRunId: owned.runId,
+      endpoint: Object.freeze(endpoint), endpointFingerprint: regressionDockerEndpointFingerprint(endpoint),
+      daemonId, containers: Object.freeze(containers) });
+  }
   for (const container of inspected) {
     const name = String(container?.Name || "").replace(/^\//, "");
     const specification = regressionDockerContainerSpecifications[name];
@@ -480,16 +630,30 @@ export function normalizeRegressionDockerLeaseIntent(intent) {
   const imageId = String(intent?.imageId || "");
   const tool = String(intent?.tool || "");
   const applicationName = String(intent?.applicationName || "");
+  const owned = intent?.targetKind === "a227-03";
+  const postgres = owned ? intent.role === "postgres" : container === regressionDockerPostgresContainer;
+  const redis = owned ? intent.role === "redis" : container === regressionDockerRedisContainer;
+  if (["targetKind", "runtimeRunId", "role", "port", "serviceShapeSha256"].some(key => Object.hasOwn(intent || {}, key))) {
+    assert(owned && Object.keys(intent).sort().join(",") === "applicationName,container,containerId,containerStartedAt,daemonId,endpointFingerprint,id,imageId,port,role,runtimeRunId,serviceShapeSha256,targetKind,tool"
+      && ["id", "container", "containerId", "containerStartedAt", "daemonId", "endpointFingerprint", "imageId", "tool", "applicationName"]
+        .every(key => typeof intent[key] === "string" && !/[\x00-\x1f\x7f]/.test(intent[key]))
+      && typeof intent.runtimeRunId === "string" && ownedUuid.test(intent.runtimeRunId)
+      && container === containerId && ownedRoles.includes(intent.role)
+      && Number.isInteger(intent.port) && intent.port >= 1024 && intent.port <= 65535
+      && ![5432, 6379, 8080, 5173].includes(intent.port)
+      && typeof intent.serviceShapeSha256 === "string" && /^[0-9a-f]{64}$/.test(intent.serviceShapeSha256),
+    "regression owned Docker lease proof is invalid");
+  }
   assert(/^[0-9a-f]{32}$/.test(id), "regression Docker lease id is invalid");
   assert(/^[0-9a-f]{64}$/.test(containerId)
     && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(containerStartedAt)
     && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daemonId)
     && /^[0-9a-f]{64}$/.test(endpointFingerprint)
     && /^sha256:[0-9a-f]{64}$/.test(imageId)
-    && ((container === regressionDockerPostgresContainer
+    && ((postgres
       && ["psql", "pg_dump", "createdb", "dropdb"].includes(tool)
       && /^(?:a172_lock_[0-9]{10}|jdy_regression_[0-9a-f]{32})$/.test(applicationName))
-    || (container === regressionDockerRedisContainer && tool === "redis-cli" && applicationName === "")),
+    || (redis && tool === "redis-cli" && applicationName === "")),
   "regression Docker lease container/tool pair is invalid");
   return {
     id,
@@ -500,7 +664,9 @@ export function normalizeRegressionDockerLeaseIntent(intent) {
     endpointFingerprint,
     imageId,
     tool,
-    applicationName
+    applicationName,
+    ...(owned ? { targetKind: "a227-03", runtimeRunId: intent.runtimeRunId, role: intent.role,
+      port: intent.port, serviceShapeSha256: intent.serviceShapeSha256 } : {})
   };
 }
 
@@ -573,6 +739,12 @@ async function assertRegressionDockerLeaseTarget(intent) {
     requestPath: `/containers/${intent.containerId}/json`,
     endpointFingerprint: intent.endpointFingerprint
   }), "Docker container ownership inspection");
+  if (intent.targetKind === "a227-03") {
+    const shape = observedOwnedServiceShape(inspected, intent);
+    assert(ownedShapeDigest(shape) === intent.serviceShapeSha256,
+      "regression owned Docker service shape changed after lease capture");
+    return;
+  }
   const specification = regressionDockerContainerSpecifications[intent.container];
   const labels = inspected?.Config?.Labels || {};
   if (String(inspected?.Id || "") !== intent.containerId
@@ -593,7 +765,8 @@ async function assertRegressionDockerLeaseTarget(intent) {
 }
 
 function regressionDockerOwnershipTarget(ownership, container) {
-  assert(ownership?.version === 1,
+  const owned = ownership?.version === 2 && ownership?.targetKind === "a227-03";
+  assert(ownership?.version === 1 || owned,
     "regression Docker ownership capture version is invalid");
   assert(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(ownership?.daemonId || ""))
     && /^[0-9a-f]{64}$/.test(String(ownership?.endpointFingerprint || "")),
@@ -611,7 +784,9 @@ function regressionDockerOwnershipTarget(ownership, container) {
     containerStartedAt: captured.startedAt,
     daemonId: ownership.daemonId,
     endpointFingerprint: ownership.endpointFingerprint,
-    imageId: captured.imageId
+    imageId: captured.imageId,
+    ...(owned ? { targetKind: "a227-03", runtimeRunId: ownership.runtimeRunId, role: captured.role,
+      port: captured.port, serviceShapeSha256: captured.serviceShapeSha256 } : {})
   };
 }
 
@@ -659,7 +834,19 @@ async function scavengeDockerClosedReceiptsForTarget(target) {
 }
 
 export async function scavengeRegressionDockerClosedReceipts({ ownership }) {
-  const targets = [regressionDockerPostgresContainer, regressionDockerRedisContainer]
+  const owned = ownership?.targetKind === "a227-03";
+  if (owned) {
+    const current = ownedAuthTargets();
+    assert(current && current.runId === ownership.runtimeRunId
+      && sameOwned(Object.keys(ownership.containers).sort(), ownedRoles.map(role => current[role].container).sort()),
+    "regression owned Docker scavenger targets are not authorized");
+    for (const role of ownedRoles) {
+      const captured = ownership.containers[current[role].container];
+      assert(captured?.role === role && captured.port === current[role].port,
+        "regression owned Docker scavenger role is not authorized");
+    }
+  }
+  const targets = (owned ? Object.keys(ownership.containers) : [regressionDockerPostgresContainer, regressionDockerRedisContainer])
     .map((container) => regressionDockerOwnershipTarget(ownership, container));
   const scavenged = [];
   for (const target of targets) {
@@ -714,6 +901,23 @@ export async function cleanupRegressionDockerLeaseIntents({ intents, runId, guar
   assert(Array.isArray(intents) && intents.length <= maximumRecoverableDockerIntents,
     "regression Docker cleanup intent list is invalid");
   const normalized = intents.map(normalizeRegressionDockerLeaseIntent);
+  for (const intent of normalized) assertOwnedTargetRun(intent, runId);
+  if (normalized.some(intent => intent.targetKind === "a227-03")) {
+    assert(normalized.every(intent => intent.targetKind === "a227-03"),
+      "regression owned Docker cleanup refuses mixed target modes");
+    const targets = new Map();
+    for (const intent of normalized) {
+      const proof = { containerId: intent.containerId, containerStartedAt: intent.containerStartedAt,
+        daemonId: intent.daemonId, endpointFingerprint: intent.endpointFingerprint, imageId: intent.imageId,
+        runtimeRunId: intent.runtimeRunId, role: intent.role, port: intent.port, serviceShapeSha256: intent.serviceShapeSha256 };
+      const previous = targets.get(intent.role);
+      const other = targets.get(intent.role === "postgres" ? "redis" : "postgres");
+      assert((!previous || sameOwned(previous, proof))
+        && (!other || (other.containerId !== proof.containerId && other.port !== proof.port)),
+      "regression owned Docker cleanup target set changed");
+      targets.set(intent.role, proof);
+    }
+  }
   if (new Set(normalized.map(({ id }) => id)).size !== normalized.length) {
     throw new Error("regression Docker cleanup intent list contains duplicate lease ids");
   }

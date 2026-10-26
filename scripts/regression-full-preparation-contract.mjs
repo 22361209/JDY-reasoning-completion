@@ -23,19 +23,23 @@ const args = process.argv.slice(2);
 assert(args.length === 0 || (args.length === 1 && args[0] === "--source-binding-only"), "invalid contract selection");
 const sourceBindingOnly = args.length === 1;
 const selectedLabels = new Set([
-  "complete ordered manifest and matrix", "only the accepted A143 and adapted A105 bytes use source compatibility",
+  "complete ordered manifest and matrix", "only the accepted A143 adapted A105 and owned A86 bytes use source compatibility",
   "every one of 172 source edits remains rejected", "A143 compatibility cannot move to another path ordinal or frozen hash",
   "preparation report leaves frozen inventory untouched", "CLI interruption or signal cannot become PASS",
   "dirty offline preparation makes no writes, network or subprocesses",
   "A143 selected preparation reports current and historical hashes separately",
   "real full remains rejected before execution imports", "A143 compatible source grants no full execution authority",
-  "preparation branch precedes all original execution helpers and side effects", "tested source binding remains unchanged"
+  "preparation branch precedes all original execution helpers and side effects", "tested source binding remains unchanged",
+  "A86 compatibility cannot move to another path ordinal or frozen hash",
+  "owned A86 arguments reject every incompatible execution mode before resources",
+  "owned A86 preparation and listing remain offline exact selections",
+  "A86 compatible source grants no full execution authority"
 ]);
 const run = RunResources.create("contract-a143-preparation");
 const outputs = run.directory("outputs", "bounded offline CLI stdout, removed after assertions");
 const cases = [], cliResults = [];
 const binding = () => Object.fromEntries(["scripts/run-regression-tier.mjs", "scripts/helpers/regression-full-preparation.mjs",
-  "scripts/regression-full-preparation-contract.mjs", "scripts/a143-master-data-import-regression.mjs",
+  "scripts/regression-full-preparation-contract.mjs", "scripts/a143-master-data-import-regression.mjs", "scripts/a86-other-stock-in-regression.mjs",
   "config/regression-manifest.json", preparationMatrixPath].map(file =>
   [file, createHash("sha256").update(readFileSync(path.join(rootDir, file))).digest("hex")]));
 run.state.binding = binding(); run.save();
@@ -64,11 +68,12 @@ check("complete ordered manifest and matrix", () => {
   assert.equal(loaded.matrix.entries.filter((entry) => entry.manualStopRequired).length, 18);
   assert.equal(createHash("sha256").update(readFileSync(path.join(rootDir, preparationMatrixPath))).digest("hex"), preparationMatrixSha256);
 });
-check("only the accepted A143 and adapted A105 bytes use source compatibility", () => {
+check("only the accepted A143 adapted A105 and owned A86 bytes use source compatibility", () => {
   const compatible = Object.entries(loaded.sourceBindings).filter(([, b]) => b.compatibility);
-  assert.deepEqual(compatible.map(([script]) => script), ["scripts/a105-bill-lifecycle-regression.mjs", "scripts/a143-master-data-import-regression.mjs"]);
-  assert.equal(compatible[0][1].compatibility.id, "A226_A105_OWNED_UI_20261024");
-  assert.equal(compatible[1][1].compatibility.acceptedCommit, "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a");
+  assert.deepEqual(compatible.map(([script]) => script), ["scripts/a86-other-stock-in-regression.mjs", "scripts/a105-bill-lifecycle-regression.mjs", "scripts/a143-master-data-import-regression.mjs"]);
+  assert.equal(compatible[0][1].compatibility.id, "A227_A86_OWNED_TARGETS_20261026");
+  assert.equal(compatible[1][1].compatibility.id, "A226_A105_OWNED_UI_20261024");
+  assert.equal(compatible[2][1].compatibility.acceptedCommit, "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a");
 });
 check("every one of 172 source edits remains rejected", () => {
   for (const entry of loaded.matrix.entries) denied(() => preparationSourceBinding(entry,
@@ -79,12 +84,33 @@ check("A143 compatibility cannot move to another path ordinal or frozen hash", (
   for (const patch of [{ script: "scripts/a58-user-management-regression.mjs" }, { ordinal: 124 }, { sourceSha256: "0".repeat(64) }])
     denied(() => preparationSourceBinding({ ...entry, ...patch }, bytes), "PREPARATION_SOURCE_DIGEST_CHANGED");
 });
+check("A86 compatibility cannot move to another path ordinal or frozen hash", () => {
+  const entry = loaded.matrix.entries.find(e => e.ordinal === 71), bytes = readFileSync(path.join(rootDir, entry.script));
+  assert.equal(entry.script, "scripts/a86-other-stock-in-regression.mjs");
+  assert.equal(entry.sourceSha256, "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e");
+  const binding = preparationSourceBinding(entry, bytes);
+  assert.equal(binding.sourceSha256, createHash("sha256").update(bytes).digest("hex"));
+  assert.notEqual(binding.sourceSha256, binding.inventorySourceSha256);
+  for (const patch of [{ script: "scripts/a58-user-management-regression.mjs" }, { ordinal: 72 }, { sourceSha256: "0".repeat(64) }])
+    denied(() => preparationSourceBinding({ ...entry, ...patch }, bytes), "PREPARATION_SOURCE_DIGEST_CHANGED");
+});
+check("owned A86 arguments reject every incompatible execution mode before resources", () => {
+  const selected = ["area:inventory", "--only", "scripts/a86-other-stock-in-regression.mjs", "--owned-a86"];
+  assert.equal(parseFullPreparationArguments(selected).ownedA86, true);
+  for (const args of [["full", ...selected.slice(1)], ["smoke", ...selected.slice(1)], ["area:sales", ...selected.slice(1)],
+    ["area:inventory:continue", ...selected.slice(1)], [...selected, "--continue"], [...selected, "--continue-on-failure"],
+    [...selected, "--owned-smoke"], [...selected, "--target", "not-read.json"], [...selected, "--only", "scripts/a58-user-management-regression.mjs"],
+    ["area:inventory", "--owned-a86"], ["area:inventory", "--owned-a86", "--only", "scripts/a58-user-management-regression.mjs"]]) {
+    denied(() => parseFullPreparationArguments(args), "OWNED_A86_ONLY");
+  }
+  denied(() => parseFullPreparationArguments([...selected, "--owned-a86"]), "PREPARATION_DUPLICATE_FLAG");
+});
 check("preparation report leaves frozen inventory untouched", () => {
   const frozen = JSON.stringify(loaded.matrix), parsed = parseFullPreparationArguments(["full", "--prepare-only"]);
   const report = fullPreparationReport(loaded, parsed, selectFullPreparation(loaded, parsed));
   assert.equal(JSON.stringify(loaded.matrix), frozen);
-  assert.equal(report.scripts.filter(e => e.compatibility).length, 2);
-  assert.equal(report.scripts.filter(e => e.sourceSha256 === e.inventorySourceSha256).length, 170);
+  assert.equal(report.scripts.filter(e => e.compatibility).length, 3);
+  assert.equal(report.scripts.filter(e => e.sourceSha256 === e.inventorySourceSha256).length, 169);
 });
 check("CLI interruption or signal cannot become PASS", () => {
   const normal = { interrupted: null, signal: null, monitorError: null, timedOut: false, code: 0 };
@@ -250,6 +276,18 @@ await invoke(["full"], "REGRESSION_MANUAL_PASSWORD_REQUIRED");
 check("real full remains rejected before execution imports", () => {});
 await invoke(["full", "--only", "scripts/a143-master-data-import-regression.mjs"], "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY");
 check("A143 compatible source grants no full execution authority", () => {});
+const ownedSelection = ["area:inventory", "--only", "scripts/a86-other-stock-in-regression.mjs", "--owned-a86"];
+const a86Prepared = await invoke([...ownedSelection, "--prepare-only"]);
+const a86Listed = await invoke([...ownedSelection, "--list"]);
+check("owned A86 preparation and listing remain offline exact selections", () => {
+  assert.equal(a86Prepared.selectedCount, 1); assert.equal(a86Prepared.servicesContacted, 0); assert.equal(a86Prepared.testsExecuted, 0);
+  assert.equal(a86Prepared.scripts[0].script, "scripts/a86-other-stock-in-regression.mjs");
+  assert.equal(a86Prepared.scripts[0].compatibility.id, "A227_A86_OWNED_TARGETS_20261026");
+  assert.equal(a86Prepared.scripts[0].notAnExecutionPass, true);
+  assert.deepEqual(a86Listed.scripts, ["scripts/a86-other-stock-in-regression.mjs"]); assert.equal(a86Listed.total, 1);
+});
+await invoke(["full", "--only", "scripts/a86-other-stock-in-regression.mjs"], "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY");
+check("A86 compatible source grants no full execution authority", () => {});
 check("preparation branch precedes all original execution helpers and side effects", () => {
   const source = readFileSync(path.join(rootDir, "scripts/run-regression-tier.mjs"), "utf8");
   const gate = source.indexOf("assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries)");
@@ -261,7 +299,7 @@ check("preparation branch precedes all original execution helpers and side effec
 });
 check("tested source binding remains unchanged", () => assert.deepEqual(binding(), run.state.binding));
 if (sourceBindingOnly) assert.deepEqual(cases.map(c => c.label).sort(), [...selectedLabels].sort());
-else assert.equal(checks, 52);
+else assert.equal(checks, 56);
 run.state.business = "PASS";
 } catch (error) { run.firstError("PREPARATION_CONTRACT_ASSERTION", { message: error.message }); }
 finally {

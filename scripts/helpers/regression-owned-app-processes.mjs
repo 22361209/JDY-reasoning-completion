@@ -225,6 +225,39 @@ function logDiagnostics(run, resource) {
   } finally { if (fd !== undefined) closeSync(fd); }
 }
 function active(run, role) { return activeRuns.get(run)?.get(role); }
+function recordApplicationFailure(run, handle, error, code) {
+  const { resource } = handle, first = handle.monitorError === null;
+  if (first) {
+    // The original object stays private. Persisted and notified values contain
+    // only the bounded error code, never an exception message or private input.
+    handle.monitorFailure = error;
+    handle.monitorError = code;
+    resource.monitorError = code;
+  }
+  resource.monitorLastError = code;
+  handle.monitorFailureCount = Math.min(handle.monitorFailureCount + 1, Number.MAX_SAFE_INTEGER);
+  resource.monitorFailureCount = handle.monitorFailureCount;
+  if (handle.monitor) { clearInterval(handle.monitor); handle.monitor = null; }
+  if (first && handle.onFailure) {
+    try {
+      const result = handle.onFailure(Object.freeze({ role: resource.role, runId: resource.owner, code }));
+      if (types.isPromise(result)) {
+        // A synchronous callback must return void. Consume an accidental ordinary
+        // native Promise rejection without waiting or invoking a caller's `then`.
+        resource.monitorNotifyError = "OWNED_APPLICATION_FAILURE_NOTIFY_ASYNC";
+        Promise.prototype.then.call(result, undefined, () => {});
+      } else if (result !== undefined) {
+        resource.monitorNotifyError = "OWNED_APPLICATION_FAILURE_NOTIFY_RESULT_INVALID";
+      }
+    } catch {
+      // Callback exceptions are untrusted: even reading their `code` can throw.
+      resource.monitorNotifyError ??= "OWNED_APPLICATION_FAILURE_NOTIFY_FAILED";
+    }
+  }
+  // Notification must not depend on persistence. A receipt failure is secondary
+  // and must not escape this event handler or prevent the owner's exact cleanup.
+  try { save(run); } catch { resource.monitorReceiptError = "OWNED_APPLICATION_RECEIPT_FAILED"; }
+}
 function processProof(run, resource, initialize = false) {
   const identity = JSON.stringify({ owner: resource.owner, scope: resource.scope, relative: resource.relative,
     role: resource.role, nonce: resource.nonce, groupId: resource.groupId, supervisorIdentity: resource.supervisorIdentity,
@@ -277,9 +310,11 @@ export function refreshOwnedApplicationProcess(run, role) {
   return { resource, observed };
 }
 
-export async function startOwnedApplication(run, role, input, { checkCancellation = () => {} } = {}) {
+export async function startOwnedApplication(run, role, input, { checkCancellation = () => {}, onFailure } = {}) {
   assertOwnedServiceCaller(run);
   requireThat(run.scope === "A227-03" && roles.includes(role) && typeof checkCancellation === "function", "OWNED_APPLICATION_INPUT_INVALID");
+  requireThat(onFailure === undefined || typeof onFailure === "function" && !types.isProxy(onFailure)
+    && !types.isAsyncFunction(onFailure) && !types.isGeneratorFunction(onFailure), "OWNED_APPLICATION_FAILURE_NOTIFY_INVALID");
   const values = record(input, ["descriptor", "toolchain", "backendFingerprint", ...(role === "backend" ? ["password"] : [])]);
   const descriptor = parseOwnedRuntimeDescriptor(values.descriptor, { expectedTaskId: "A227-03", expectedRunId: run.state.runId });
   const toolchain = toolchainFor(values.toolchain);
@@ -308,12 +343,13 @@ export async function startOwnedApplication(run, role, input, { checkCancellatio
       env: { HOME: toolchain.home, PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "en_US.UTF-8" },
       stdio: ["pipe", descriptorFd, descriptorFd],
     });
-    handle = { child, resource, closed: false, launchAttempted: false, monitor: null, monitorError: null, outcome: null };
+    handle = { child, resource, closed: false, launchAttempted: false, monitor: null, monitorError: null,
+      monitorFailure: null, monitorFailureCount: 0, onFailure, outcome: null };
     if (!activeRuns.has(run)) activeRuns.set(run, new Map());
     activeRuns.get(run).set(role, handle);
     child.once("error", () => { handle.outcome = { spawnError: true }; });
     child.once("close", (code, signal) => { handle.closed = true; handle.outcome ??= { code, signal }; });
-    child.stdin?.on("error", () => { handle.monitorError ??= "OWNED_APPLICATION_INPUT_WRITE_FAILED"; });
+    child.stdin?.on("error", error => recordApplicationFailure(run, handle, error, "OWNED_APPLICATION_INPUT_WRITE_FAILED"));
     closeSync(descriptorFd); descriptorFd = null;
     if (!child.pid) {
       resource.spawnFailed = true; resource.status = "RELEASED"; save(run);
@@ -340,17 +376,17 @@ export async function startOwnedApplication(run, role, input, { checkCancellatio
       child.stdin.once("error", failed);
       child.stdin.end(raw + "\nlaunch\n", error => {
         child.stdin.removeListener("error", failed);
-        if (error) failed(); else resolve();
+        if (error) {
+          recordApplicationFailure(run, handle, error, "OWNED_APPLICATION_INPUT_WRITE_FAILED");
+          failed();
+        } else resolve();
       });
     });
     requireThat(!handle.monitorError, handle.monitorError || "OWNED_APPLICATION_INPUT_WRITE_FAILED");
     handle.monitor = setInterval(() => {
       try { refreshOwnedApplicationProcess(run, role); }
       catch (error) {
-        handle.monitorError ??= safeCode(error, "OWNED_APPLICATION_MONITOR_FAILED");
-        resource.monitorError = handle.monitorError;
-        clearInterval(handle.monitor); handle.monitor = null;
-        try { save(run); } catch { resource.monitorReceiptError = "OWNED_APPLICATION_RECEIPT_FAILED"; }
+        recordApplicationFailure(run, handle, error, safeCode(error, "OWNED_APPLICATION_MONITOR_FAILED"));
       }
     }, 300);
     handle.monitor.unref?.();

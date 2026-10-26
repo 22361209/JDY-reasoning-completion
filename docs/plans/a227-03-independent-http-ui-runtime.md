@@ -13,9 +13,215 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
 
+## 阶段五验收检查点：正常A86真实全链通过，整包继续
+
+2026-10-26T07:06Z，第四真实run `7a6554c9-f933-4d83-8722-82464da8496c` 正常通过，business/cleanup/suite/runtimeStopped/sourceUnchanged均PASS，firstError=null、次错空。A86原登录、HTTP、UI、业务及两套CAS清理主体保持；独审0剩余P1/P2。前三次失败及诊断不足、确定修复、准确恢复的边界见下方第六切片记录，不以最终成功覆盖首错。
+
+终端计时188,425.640375ms（约3分8.4秒）：能力5,879.365542、准备20,153.286、执行156,922.547917、清理5,456.076666、报告8.253583，间隙6.110667ms；首个有效反馈182,955.514125ms。outerDuration188,438.525625ms。mixed缓存、darwin/arm64/12CPU/24GiB、单成员并发1；低于当前browser目标300,000ms。构建仍并在setup，Node启动/入口准备解析及后续独审不在此边界，持久result仍保留reporting阶段的INCOMPLETE快照；因此尚不发布可信measured或声称交付合同全部计时已完成。
+
+资源独审PASS：793项删除计划/意图/回执精确一致且全部缺失；父63659及6个应用成员/3个组、4端口无占用，根无句柄。两个专属准确ID已不存在，原PG/Redis全部基线字段保持且仍exited；租约准确释放、active缺失。根仅原三回执与两1366×768 PNG，均0600/单链接。form SHA16240d2b236ae82fe2ceb8de2b129c1ee7c12563e6f6fbf1053e908e4638dfa1；list SHAea42f0645075c95c0b68a23428e882d95772e72a7db81fe7593e9f835b505454。人工图片复核已审核表单数量7/单价1/金额7与列表已审核状态均可见。suite原子孙账本与私有完成数据已按正常协议删除，独审没有事后二次逐PID重建；正常owner的完整关闭屏障通过不冒充独立重读已删数据。
+
+三份最小回执SHA：resources 7ed88bfd0241ca2a7f0558fe906722fd907afe7d05678a75b368f7ca75e17f0c；result be2ee49e8399708101c671a507fada19f93153b403117797d73691280551888a；deletion 6767197213dac88bf85d26e75dedf1a0fc6473ecc502f577707a49b366b9d1c0。34个执行绑定源与真实运行后源码一致；截图与原artifacts准确封存记录匹配，未长期保留原SQL/凭据。
+
+本阶段逐切片专项和首错均在下方留痕；第六切片累计37个不同VM合同有通过证据（33初集+2诊断+1completion+1EOF，失败仅定点复验），435负例静态合同/16项离线准备已通过；最新EOF组47.010458ms。最终登记门禁PASS1,030入口=966未测+64未决、0measured，performanceComplete=false；格式差异检查通过。A86试点通过不能代表全项目完成。
+
+本阶段以第5/10本地提交归档，full0、push/部署0；A227-03仍in_progress，Goal active。自本轮05:47:12至07:06:50墙钟1小时19分38秒（含实施、独审、4次真实尝试与恢复），Goal累计10,024,210/规划15,000,000（66.8%，本轮增2,134,235），70%停实现阈值10,500,000保持；预算不重置。下一阶段须先冻结真实主动拒绝/中断验证、build独立计时和可信完成回执发布，再处理A227-04全范围逐批实测。既有2236链接、阶段四原javadoc字节恢复UNPROVEN等范围外事项保持原边界。
+
+以下为已执行冻结与历史检查点，不将旧“尚未接线/未暂存”描述当当前状态。
+
+## 阶段五实施冻结：认证接线，先验证 Java 运行身份
+
+2026-10-26基线ee462a51，当前4/10提交、full0，Goal累计4,856,320（规划约32.4%）；本阶段仍属于同一包，不重置预算。三路只读调用图证实现有动态端口会绕过Java共享管理员守卫，auth/child/Docker仍绑定原服务。完整接线继续复用现有suite、fixture ledger、SQL/Redis语法及A86原业务/CAS算法，不另造业务runner。
+
+第一实施切片只允许新增backend/src/main/java/com/jdy/erp/system/security/RegressionOwnedRuntimeContext.java，修改同目录RegressionSharedAdminLoginGuard.java；指定Java实施代理为唯一写者。新增同包RegressionOwnedRuntimeContextTest.java及修改RegressionSharedAdminLoginGuardTest.java由独立测试代理唯一写入。root负责必要的有限Java门禁入口scripts/regression-owned-auth-contract.mjs、docs/config登记；其他认证/child/Docker/A86父入口暂只读，后续明确接口后再准入。该切片不声称完整认证或A86已通过，也不单独耗用一次阶段提交。
+
+Java上下文从现有固定任务tmp与实际class codeSource推导候选A227-03根，不能接受任意env开闸。候选一旦成立，路径/账本/lease/父链损坏必须拒绝，不能退回非8080不适用。读取既有resources、准确root与private/tmp/build目录身份、唯一created/lease-created登记、live lease及backend启动记录；纯descriptor只是交叉验证数据。Java自身→Maven→Python supervisor→资源owner的活进程链须与登记PID/父PID/lstart/命令身份一致；使用ProcessHandle原地查询，不启动ps/lsof或任意子进程。秒精度启动时间及实际可执行路径的等价规则必须明确、缺字段拒绝；不能仅凭PID。首次请求校验，避免启动Bean时Java后代尚未登记的竞态。suiteRunId固定UUID去连字符，锁固定private/suite.lock，旧owner schema及其旧完整命令fingerprint语义保持；owned另核owner.pid/runId与已证明资源owner一致，绝不把旧fingerprint当comm哈希。
+
+旧8080分支、其他普通端口不适用、profile/BLD-TEST/loopback/能力token约束、先拒admin再SQL、session不可替换、请求完成边界、精确fixture/generation的恢复关闭全部保留。新候选失证时共享admin拒绝和fixture控制拒绝，不能解释成无锁；运行期间锁及根替换必须被发现。当前无新suite owner格式或凭据格式，也无新恢复OPEN权限。
+
+验证冻结：新增上下文正负合同与原guard/health/CurrentSession/response completion/fixture controller必要26项合并一次固定Java专项，无数据库/Redis/浏览器。复用backend-test.sh、缓存Maven、RunResources/runOwnedProcess及JUnit回执解析；显式-Powned-regression-runtime、离线、所有build/tmp/JUnit/log集中一个新A227-03 UUID根，执行前再登记准确命令和资源意图。单次针对性门禁；只因本diff失败或新增修正复验受影响项，既有DB/health/fast/full不重跑。代码与资源分别独审。
+
+后续接线仍待实施：同owner的suite生命周期与固定A86 dispatch、auth求值前的child身份证明、准确容器ID的Docker执行/恢复分支、A86有限目标/私有输出适配及ordinal71准确SHA兼容。原A86私密cleanup快照只准临时私有存储，最终脱敏；不改历史matrix，不删除业务/身份/CAS/清理断言。
+
+本切片唯一真实命令冻结为`node scripts/regression-owned-auth-contract.mjs`，无参数。准入前须完成两Java源/两测试源和runner独审、准确方法集合及登记检查。入口将acquire固定A227-03新UUID租约并创建run，登记build/private/tmp三树、private/maven.log和单个受控Maven进程；日志归已登记private树。命令固定backend-test.sh、-Powned-regression-runtime、-o、六个测试类及任务内build/tmp，禁原DB/Redis访问地址为loopback端口1；缓存Maven未命中即停止，不下载。JUnit按明确class+method全集合检查无缺失/重复/跳过，而非仅六类各有一项；计时故障不能跳过报告/清理。执行后先核准确进程全闭，再seal/删除三树及释放租约，仅保留resources/result/deletion脱敏回执。原backend/target元数据本轮前后比较，不追认阶段四历史字节恢复。首次成功后独立资源审查，失败先保留首错并按本diff定点修正，不重跑未改业务或full。
+
 状态in_progress；2026-10-26，基线e8564791，开包工作区干净。沿用全测试治理与Docker启动授权，A227-02服务/DB部分已通过且独立提交；本包推进已批准的独立运行环境，原A86完整成员和断言保持。A225不进入本包。
 
+### 阶段五当前检查点：Java规则部分，不是完整认证验收
+
+2026-10-26T03:56Z，唯一run0150fe69-0a35-489f-bf53-00198536d0de：39/39 PASS（新增context9、guard4，旧guard7/health2/session7/completion3/fixture7），无跳过/缺失/重复。当前两生产源、两测试源和固定门禁入口已完成独审；两项runner P2（部分方法误通过、计时异常阻断结果发布）在执行前修复并复核。运行未使用PG/Redis/应用/浏览器。
+
+从记录起点至result落盘9,674.974958ms，准备能力41.030125、资源准备126.129083、Maven构建及规则执行8,094.845292、清理1,377.046750、报告35.561833，间隙0.361875ms；首个有效反馈8,262.248958ms，JUnit方法合计0.976秒。构建尚与执行合并，Node启动/模块导入、终端输出与独审不在此边界；result内保留provisional快照，terminal完成回执另报。mixed缓存、darwin/arm64/12CPU/24GiB，不能将该时间当完整A86或可信全范围测量。
+
+资源独审PASS/0 P1/P2：父58554、Maven组58579及登记后代缺失，任务根无句柄；1039项删除计划/已seal条目/回执完全匹配且全部目标缺失（build1036/private2/tmp1）。唯一created/lease-created及准确释放链完整，active缺失，根仅三份0600/uid501/singlelink回执。561文件来源及入口/timing摘要当前一致。owner内存中的原backend/target本轮metadata前后比较通过，独审不能重建此前快照，不追认阶段四历史恢复。
+
+最小SHA256：resources f0dcbc153e5b3acc8f64f0846c2d8fd9ecd40a2349e56b0d5a36a5cac69c4300；result 4125a57a24d998cfd04cfc66fba3f3d686d80e2cfc2399bb92705db19490fd3c；deletion 655b6c053ece6789bb2842a0a4d3620d929b4b88b9c9adca5d6e9306a5b43db9。登记门禁1,025/961 unmeasured/64 blocked/0 measured，performanceComplete=false；新增源码登记不冒充可信测量。
+
+当前阶段五首切片尚未单独提交，保持4/10提交/full0。本轮至规则检查点约23分钟，Goal累计5,421,547（规划36.1%），不重置。真实ProcessHandle/macOS祖先链、同owner suite/auth bootstrap、Docker精确目标/恢复、A86私有输出及全部原HTTP/UI/CAS仍待接线/实测；下一切片先冻结私有能力接口，保留旧入口默认行为。A227-03与全Goal均继续in_progress/active。
+
+下一切片只读定位（尚未实现/准入）：父runScript已有onChild先证明leader、refresh ledger并CAS登记running-child的PID/script/完整命令fingerprint/token/签名ledger reference，然后才stdin写start。child的data回调可在auth导入前验证owned上下文；现FD8为私有已unlink的只读执行baseline，拟用独立严格v2 envelope传递runtime UUID及不可变binding摘要，旧v1消费保持。FD4签名header、owner.childProcessLedger和child reference可复用绑定当前child，不另建PID账本。新上下文需在guard同步builtin前私有捕获必要native只读调用，不能在安装后盲调使用ESM live imports的RunResources/processSnapshot；公开面不允许任意路径/命令/env或重新发证。现FD0/6的父死后整组SIGKILL不能默认带入新mode，须先冻结与独属资源精确关闭相容的合同，再真实dispatch。上述仅下一步接口依据，未声称这些接点已修改。
+
 ## 预算和当前阶段
+
+### 阶段五第六切片冻结：父运行器、Docker与A86完整候选接线
+
+第三真实A86与关闭顺序修复：run32268d08-7dbc-4598-834d-e7d6e55b588f首轮173,322.16925ms，raw exit/close/finish均0、无signal/forced、secret完整；唯一明确拒绝为watchdog owner-close立即信号前的OWNED_A86_PROCESS_IDENTITY_UNPROVEN，sticky ACK error令父normalize为1。后续9项closure/29次Docker调用及postflight均通过，整项仍FAIL。确证的是校验拒绝，具体哪个PID变化未留存，不追认细节。先保存安全completion/4原hash/边界后按现恢复链精确删除793项并释放租约，独审PASS，原FAIL保持。
+
+生产定点删除owned FD9 EOF后立即refresh/TERM，保留FD9 end/destroy、watchdog既有OWNER_EOF处理、原ACK deadline及全部sealed签名/ID/结果验证、后续完整身份准确TERM。legacy旧TERM保持；不放宽身份、不加新timer，不修改PASS判据。代码独审0P1/P2后，只运行`node --experimental-vm-modules --test --test-name-pattern='^owned integration parent watchdog owner EOF avoids ' scripts/tests/regression-owned-suite.test.mjs`新增1组，涵盖owned零信号/幂等、legacy旧分支和真实ACK deadline无确认仍FAIL。前一completion单组已PASS49.032667ms，不重复。通过后更新runner/此测试摘要与登记，再用原准确命令第四次真实复验；原三次失败证据和恢复边界全部保留，full仍0。
+
+第二真实A86检查点：run38ffdf0d-ce42-492d-9c4e-b29ffa2554ea首轮退出173,226.022667ms（不含随后诊断/恢复）；原A86公开报告无business/cleanup错误、identityCleanup true、两图，suite postflight及九项closure全true，29次Docker调用均完成。父runner子结果status1，原始exit/signal/ACK错误未留存，不能确定原因或将业务报告代替整项验收。资源已准确关闭后保留失败现场与lease；私有诊断复核后先把最小非秘密摘要、原四文件SHA及子孙PID账本已删除无法二次逐PID独审的边界写入state，再seal artifacts并用现RunResources精确清理/释放。恢复命令0.978秒；恢复后独审793项删除链与准确身份一致、根仅三回执/无句柄/lease准确释放，businessFAIL及causeProven=false保持。原服务全基线未变且exited。
+
+下一定点只补private child-output.completion退出观察元数据：原始exit/close事件与status/signal、finish入参、forced/secret/ACK状态和错误；不写secret values/ACK payload，不改normalize/信号/cleanup判据。源码独审0P1/P2后仅执行`node --experimental-vm-modules --test --test-name-pattern='^owned integration parent child completion retains ' scripts/tests/regression-owned-suite.test.mjs`新1组，执行真实finish/事件/timeout片段，保留raw0被ACK归一化1的证据。通过后更新runner及此测试摘要，仍未测；按原准确命令第三次复验失败链路，不重复已过业务专项或full。第三次前无active lease且所有前次资源已闭合，从capture至结束冻结源码/索引/配置。
+
+定点修复专项：4组首轮3/4 PASS、95.733084ms；outer夹具的跨VM Error构造器导致instanceof不一致，生产将其规范为撤权通用错。仅测试context注入同一Error构造器后，定点outer1/1 PASS、52.936167ms，原三组未重跑。实际生产函数/outer连续body断言保持，覆盖先撤权A后派生B仍保留A、清理C独立、无child失败不删现场/不release；并覆盖真实八字段Docker root metadata正负。生产源码、测试改动已独审，执行失败均保留；未重复435静态或16准备。更新三个受影响入口摘要后再次执行登记门禁，仍不发布可信测量。随后按原准确命令第二次真实A86，第一轮FAIL及独审清理证据保持不改。
+
+首次真实A86与定点修复冻结（2026-10-26T06:25Z）：run041eb437-cd03-48b0-9f08-fe0bd6db6d01在suite准备阶段FAIL，未登记suite child；总36,608.813542ms（能力4,813.048375、准备20,000.1485、execution准备失败7,187.9765、清理4,593.254958、报告7.752542），运行器首错仅OWNED_A86_SUITE_FAILED。runtimeStopped/cleanup PASS独审：785准确删除目标、全部登记进程/组/4端口闭合、专属两容器准确ID不存在、原两服务完整基线保持且exited、租约释放、根无句柄，仅三回执。不是A86业务通过或可信完成测量。
+
+该次失败细节因无child分支清理了临时诊断，只能保留缺失事实。静态确认Docker读取将完整八字段rootIdentity与四字段对象全等比较，真实数据必拒；不能追认为日志已证首因。定点修复严格八字段格式并仅比四个稳定身份字段，保留source/文件双读/服务绑定；测试改真实八字段并覆盖身份漂移/缺字段/非法类型。父runner在suite前登记私有diagnostics意图、closeRuntime seal前wx0600写入首因/清理错/完整诊断；suiteEntered失败含无child均保留现场与lease，CLEANUP_PENDING，24h复核，不向public输出原文本。首错优先已有control latch，清理错另列，旧入口保持。
+
+代码独审0剩余P1/P2后，只运行`node --experimental-vm-modules --test --test-name-pattern='^owned integration (Docker capture |parent (diagnostics preserve|outer retains))' scripts/tests/regression-owned-docker.test.mjs scripts/tests/regression-owned-suite.test.mjs`恰4组（受影响Docker2+新增真实helper/outer2）；不重跑原32+1或静态435。修复门禁通过且登记摘要更新后，用原准确owned-a86命令复验首次未通过的真实路径，source/index/config从capture到结束冻结。新失败先读私有证据、核清准确身份后按既有RunResources恢复流程清理，不制造全局恢复权限。
+
+第六切片离线检查点（2026-10-26T06:22Z）：新增及直接影响33个VM合同首轮32/33 PASS，363.7715ms；唯一FAIL是watchdog函数提取正则在多行参数首个行首右括号截断，生产函数未执行。仅夹具改为两个唯一函数声明之间的完整片段后定点1/1 PASS，64.447167ms，原32组未重跑；独审确认完整函数及owned/legacy×identity/readiness四分支断言保持。父首错归因P2已在执行前修复：先读撤权首因，catch优先已锁存错误，finally独立记录关闭失败。
+
+静态合同首次PASS：172成员、27辅助模块、435负例，其中A227为148，四条精确静态边、两类私有桥，外层2.35秒。full-preparation定向16/16 PASS、1.52秒；run为verification/runs/A226/7fb2c5bb-20b8-4b3a-954b-ec1e197e990a，业务/清理PASS，独审确认8项准确删除、7个登记进程及组/父缺失、根无句柄、只留三份准确回执。代码、测试、资源与登记独审0剩余P1/P2。登记门禁PASS1,030入口=966未测+64未决、0可信测量，performanceComplete=false；VM/离线准备时间均不冒充完整真实运行计时。
+
+本轮从05:47:12至06:22:14约35分02秒，Goal累计9,483,470（规划63.2%，本轮增1,593,495），仍4/10提交/full0，阶段五未提交。下一步真实A86；全项目现有与未来测试合理耗时的总Goal保持active，不能以当前试点或登记通过代替完成。
+
+第六真实A86执行前冻结：沿用上方准确owned-a86命令，仅运行一个完整原A86成员，full0。限同run根verification/runs/A227-03/<UUID>/，UUID/服务准确ID/动态端口/父与子孙身份由现runner创建前登记并在回执体现；启动前A226与A227-03均无active lease，Docker在线，原PG/Redis均exited，不为测试启动原服务。新源先加入Git索引以满足原tracked-source防线，不生成阶段提交、不放宽来源检查；从capture至结束不再修改源码/索引/配置。运行目标300000ms、正常截止900000ms、清理预算180000ms；先关闭套件/FD/Docker执行租约，再停专属应用与容器并精确删临时树；成功只保留固定两张经CAS身份清理后的截图和原回执。失败保留同根私有现场与准确身份，不打印私密stdout/SQL快照，不强杀未知进程，不将CLEANUP_PENDING记为完成。命令结束后先独立资源核对再决定复验/修复；本diff失败仅修定点，其它失败独立记录。
+
+第六切片执行前专项冻结（2026-10-26）：Docker/context/guard、A86/auth、preflight/full-preparation与资源保图代码已独审；父runner独审全部确定问题修复并交权后才执行。准确VM命令为 `node --experimental-vm-modules --test --test-name-pattern='^(owned integration |real context parent first proves |real child authorizes exact owner FD4 |real child rechecks proof after authorization |real owned parent loses authority on source root lease journal service or application proof drift|owned guard internal signed seal )' scripts/tests/regression-owned-auth-context.test.mjs scripts/tests/regression-owned-child-bootstrap.test.mjs scripts/tests/regression-owned-docker.test.mjs scripts/tests/regression-owned-suite.test.mjs`，预期33组（新增28+受影响context4+原seal1），仅内存doubles/实际生产函数，不创建持久资源。其后仅执行受本diff影响的 `/usr/bin/time -p node scripts/regression-admin-credential-contract.mjs` 及 `/usr/bin/time -p node scripts/regression-full-preparation-contract.mjs --source-binding-only`。后者沿用原RunResources在 verification/runs/A226/<run-id>/ 创建前登记outputs及准确离线CLI进程，结束关闭/精确删除，仅留原三回执；预期16项，full执行数0，不启动真实服务。发生失败只复验定点受影响项，不重跑已过集合；原首次失败保留。新增2个VM入口和变更摘要登记后运行一次 `node scripts/test-execution-policy.mjs check`。上述不是完整A86、OS关闭或可信全测试计时实证；真实运行还须单独冻结源码、目标与资源身份。
+
+独审修复：owned watchdog启动异常、受管spawn异常及manifest信号入口均禁旧SIGKILL；父保图精确匹配原form带audited/list不带audited的两文件名。context经独审后的canonical AST pin为298401adcb393bab482b8f1fbdfe4eb5b59e2e93ed432647c75ada025e93084e，未放宽原完整source绑定；历史matrix不改，仅准入ordinal71/path/历史SHA与当前A86 fc35631b5b0a556f723861e013a3cd2f3ab1bd1381289e0c9c24d92e9a9c3f16的精确兼容。
+
+2026-10-26T05:47Z继续Goal，上一轮为progress；现场HEAD ee462a51、4/10提交/full0，Goal7,889,975（规划52.6%），前五切片源码未暂存、已接纳专项不无故重跑。本片目标是接通既有runner的真实A86候选路径，不能再以独立模块通过代替实际执行。仍按同包时间/并发/累计预算，不新业务runner、不改manifest成员/历史matrix、不push或部署。
+
+所有权：root唯一写run-regression-tier.mjs、regression-preflight.mjs、regression-full-preparation.mjs及docs/config；指定Docker实施者唯一写regression-docker-lease.mjs、regression-docker-lease-watchdog.mjs、regression-detached-spawn-ledger.mjs、regression-child-process-guard.mjs及owned-auth-context内部service证明；指定A86实施者唯一写regression-auth.mjs及a86-other-stock-in-regression.mjs；独立测试者唯一写已有owned-auth-context/owned-child-bootstrap测试、新owned-docker/owned-suite测试与full-preparation合同。未明确文件只读；交权后再分配review/定点修复。
+
+入口仅新增准确owned A86模式，冻结候选CLI为`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86`。资源创建前拒full/continue/额外script/其他tier/owned-smoke/target proposal混用；listing/prepare仍只读、不创建资源。既有执行主体包入executeSuite且复用全部原suite生命周期；scriptsForTier与文件末尾纯诊断helpers保留外层，维护旧源码合同。owned outer沿用RunResources/lease/runtime/timing，先启动并initializeOwnedAuthParent，再求值auth/preflight；旧默认入口不变。owned early exit须经过outer finally，套件发布成功不是最终runtime清理成功。
+
+本轮suite UUID去连字符、private/suite.lock与provisional、artifacts和私密A86证据均固定同一run根，创建前登记；遇owned旧锁/未核清遗留停止，不进入旧共享stale强杀恢复。FD8用现v2生产者，保留leader证明、签名账本与CAS先于start；任何monitor/CAS/应用失证先锁存、关闭FD0/6、取消等待，之后才尝试保存。owned所有重复信号/超时/开门前/异常finally/SIGKILL与suite已完成后自杀分支隔离；只有完整新鲜无歧义身份集才准确TERM。保留既有child handle与ledger，不另建PID账本。child及后代、输出FD、签名seal/Docker ACK、原fixture/session/fence恢复及suite锁释放全部明确闭合，才可关闭runtime和清理树；未知则CLEANUP_PENDING并保留同根现场，绝不把run.processesClosed当suite后代证明。
+
+Docker继续原规范CLI/socket与SQL/Redis允许语法。live capture从已授权零参context准确ID及固定services账本复核；context内部digest补入服务不可变证明，公共targets schema不变。guard只接准确绝对CLI/--host/两个ID，owned不继承旧容器或密码env。旧签名intent保持；新增明确owned discriminant与runtimeRunId/role/port/脱敏shape摘要，签名reader、normal/recovery/watchdog同一严格验证，runId与suite绑定、工具配对及记录空间保留。准确ID/image/start/daemon/endpoint/既有shape实时前后相符才执行原cleanup；先完成lease/SQL/Redis/watchdog闭合再停PG/Redis，不扩大恢复权限。
+
+auth增加只读零参regressionExecutionTargets与委托既有runPsql的固定SQL桥，A86仍只import原auth，preflight仅准确允许A86使用新桥；不开放新私有模块边。目标查询仅返回owned标志、api/frontend及artifacts/private输出路径，不返回凭据/任意执行函数。预检继续真实直连/代理health、fingerprint、权限/角色/安全/管理员与Redis基线；owned listener来源复用context活证明而不再硬查5173或旧Vite env，legacy检查保持。A86只改目标/SQL传输/输出；原业务/UI、事务、两套CAS、残留断言和首错优先原体保留。完整raw快照与错误仅0600保存在父预登记private producer，公共结果白名单且stderr不得泄漏原快照；最终准确删除私有证据，仅留最小脱敏摘要及必要图片。ordinal71准确旧SHA→独审唯一新SHA兼容登记，历史矩阵不改。
+
+代码接齐后先独立review和受影响的有限合同；具体去重命令、资源合同和源码SHA在执行前冻结。已有Java39/DB/health/full不重复。真实一次完整A86仅在父/子/Docker/预检/输出边界均通过后准入，并将准备、构建、执行、恢复、清理、落盘分阶段计时；使用现browser分类预算（target300000/graceful900000/cleanup180000ms），超时不能靠加大timeout、删断言或销毁容器替代业务清理。全范围1,028/964未测/64未决状态只是本片前基线，后续可信计时和全部测试治理继续。
+
+第六切片执行中所有权调整：root已将run-regression-tier.mjs完整唯一写权交给指定父运行器实施者，root停止写该文件并继续负责preflight/full-preparation/docs/config。A86/auth实施交权后，root只修独审发现的公开healthStatus把真实UP误转null问题；业务体不动。另已确认现resource cleanup只保留三份JSON，不能删除A86原合同要求的两张截图却宣称UI证据完成：root准入layered-regression-resources.mjs的有限retainA86Screenshot接口，仅A227-03/owned-a86、业务及子孙屏障通过且应用进程关闭后，保留两个固定PNG文件名/有限大小/准确身份，cleanup前后重核而不删除；不能成为任意路径或任意原始内容保留规则。新分支及旧默认受影响边界由独立测试者纳入owned-suite合同，真实验收前另独审。所有临时raw和日志仍在原单根准确删除。
+
+### 阶段五第五切片冻结：真实bootstrap撤权接线
+
+第四切片模块专项已接纳，继续同一包、4/10提交/full0，Goal最近7,193,368（规划48.0%）。本片只接已有child基础设施，实际父运行器及Docker目标选择随后接入；不建立新runner、恢复权限或PID账本。指定实施代理唯一写scripts/helpers/regression-owned-auth-context.mjs、regression-child-bootstrap.mjs、regression-child-process-guard.mjs；测试代理唯一写现regression-owned-auth-context.test.mjs及新regression-owned-child-bootstrap.test.mjs；root独占preflight来源pin、静态负例必要锚点、docs/config。独立review只读，交权后才执行门禁。
+
+bootstrap仅当既有固定FD8 marker为8时识别私有frame，合法v1及无marker保持旧行为；候选v2损坏必须拒绝，不降级。owned先prepare并监听控制门，等待完整严格start再authorize，之后才加载fixture/auth/guard/manifest；分片start可接收，提前EOF/error/非法字节均永久撤权。owned不启动旧整组SIGKILL watchdog，FD6由私有只读监听贯穿manifest import后的child寿命；FD0/6任一已观察到的EOF/error/close永久禁止新的受管操作，绝不重新授证。不声称event loop阻塞时可同步观察kernel事件。FD0监听移除/暂停/编码或流状态漂移须轻量拒绝，FD6不公开。控制监听不得单独延长已完成child寿命，也不得在顶层import返回时误关闭仍需监控的FD6。
+
+context只扩零参严格等待及轻量lifetime查询，旧parent/legacy既有API行为保持；FD8一次消费后guard改取已封存baseline，owned不得二次read/close FD8。guard现有受管新进程/网络/外部文件操作先查轻量撤权状态；原固定descriptor身份、来源、SQL/Redis语法与禁止路径保持。内部签名回执封存和准确清理仍可完成，撤权不制造新的关闭权限，不因通知去杀未知身份。真实owned Docker适配尚未完成，本片不启动真实dispatch。
+
+复用已有VM上下文与真实bootstrap/guard函数的受控加载，禁止复制业务算法作为测试；覆盖旧v1/无marker默认、v2顺序/门分片/拒绝/双FD、等待期间及import完成后失证、单次FD8交接、受管入口拒绝和独立seal。具体去重集合/准确命令在源码独审后执行前冻结；只运行新增及本diff受影响组，不重复无关Java/DB/health/full。context完整canonical AST pin必须在新源独审后由root精确更新，并复验依赖来源的原静态合同；这次源变化使其成为受影响门禁，不放宽准入规则。
+
+存续验证边界限定Node标准Readable控制面及捕获的状态getter、listener和FD身份；不宣称对任意未文档化native内部对象操纵构成完整沙箱。独审提出直接_handle.readStop的候选边界但未运行复现，本片不凭JS reading字段假证内核读状态，也不扩新底层权限。原source绑定/raw binding禁止保持；已在途请求和浏览器后台活动仍须父准确关闭屏障证明，拒绝新调用不等于它们已经结束。实施前审查发现两FD同时过早unref可能使等待start的child提前退出，已改为FD0保活至manifest finally，仅FD6提前unref；该边界纳入专项，不以VM保活计数冒称OS实证。
+
+第五切片执行前专项冻结：代码/测试/新pin均独审0剩余P1/P2后，运行`node --experimental-vm-modules --test --test-name-pattern='^(owned lifetime context |owned bootstrap |owned guard |real context legacy import |real context parent first proves |real context recognizes legacy FD8 |real child preparation seals FD8 |real child authorizes exact owner FD4 |real child refuses wrong fragmented |real child rechecks proof after authorization )' scripts/tests/regression-owned-auth-context.test.mjs scripts/tests/regression-owned-child-bootstrap.test.mjs`恰29组（新增context8/bootstrap与guard14、旧直接受影响7）。全部VM doubles，没有真实临时资源。之后单次运行受新context来源变更直接影响的`/usr/bin/time -p node scripts/regression-admin-credential-contract.mjs`；只刷新一个canonical pin及一个返回namespace负例的实际源码锚点，原398负例/三静态边不减少。执行前发现锚点初稿不连续，已改为finally close8加return true并独审确认唯一匹配，无门禁失败被覆盖。
+
+冻结SHA256：context 66a5646823a1123a94559d5fcddc0f6522dd3db5c93074f1e221dadd5a4d4006；bootstrap ee8f98f57745aefd634ae28692696e78299fd33ce293f78357a1abd918f3ff39；guard 0627d579a6af4fc6b638bbf9c9d6e56762d6d3cd4d9b1338bf270584fd088eb9；context-test 1350e25bfd0c249d848ff638988b72d17ee760db819753321a3c2ead428c8bff；bootstrap-test 250869c2c6c05db15c8df9521d9e87e7cd43d1f15148be9fd6e94c9677e632af；preflight 55fd9ab6b9feb8099f1e077015bbe848b0c218baf17530b724b4b7f567e81aa0；credential-contract 6660a1747bf53af31f7a80e411d0acd137c05161953eff9b2cd2a40ed1c3119e；canonical pin cf3c1a3a0d5751210730abeb1ff1cc6b37ee20a39b26af0f381578fe4c7850a6。
+
+第五切片首次回执（2026-10-26T05:40Z）：29/29 VM专项首次PASS，Node605.916792ms、无失败/跳过；没有真实资源。随后受影响静态合同首次FAIL、外层real0.30秒/user0.53/sys0.02：完整classifier将新context对JDY_REGRESSION_PARENT_WATCHDOG_FD的固定读取/删除命中通用guard-capability拒绝。原FAIL保持，不重跑已过29组。只修该当前diff引入的准入冲突：root在同一canonical源码分析中识别已审定两处准确marker节点，完整pin+节点匹配才准该一个标记；其他guard标记、操作、普通importer及变更源仍拒，不整体跳过扫描。补有限负例并独审后，仅重跑这条失败的静态合同；可信性能状态仍不变。
+
+### 阶段五第五切片检查点：子端撤权接线合同通过
+
+2026-10-26T05:43:53Z：冻结29组首次29/29 PASS，Node605.916792ms（新增22、旧直接受影响7），0失败/跳过；随后静态首轮FAIL0.30秒保持，根因和窄修见上。修后只复验这条受影响静态合同，PASS172成员/27辅助模块/402负例（原398加4），a227负例115、三静态边/两私有桥种类/一格式等价正例保持；外层real2.07秒/user3.43/sys0.07。29组没有重跑，也未重复无关Java/DB/health/full。
+
+三生产源、两VM测试、marker准入窄修及新pin分别独审0剩余P1/P2。实际bootstrap调用prepare→严格完整start→authorize→fixture/auth/guard/manifest；合法v1和无marker保留旧watchdog。owned不启动旧整组强杀watchdog，FD0保活至import finally，私有FD6跨越import存续；已观察双FD终止后永久撤权。guard一次取sealed baseline、后续受管进程/HTTP与fetch连接复用/既有文件入口拒绝，签名seal独立完成。标准Readable暂停/编码/listener与FD漂移覆盖，未文档化native内部操纵和真实OS时序边界保持；不能据此称真实父子死亡、在途请求排空或A86已经验证。
+
+本轮context/bootstrap/guard和两VM测试SHA与上方冻结值完全相同；修后preflight为79b3ba49b53647f51cdd18fc43a11350c1d906231d200455377354e11f5e1ef6，credential-contract为5dfe6c8e0a9eafad36dc0bd6a6406a8878397e735df2734f6482fbd6b92017c4，canonical pin cf3c1a3a0d5751210730abeb1ff1cc6b37ee20a39b26af0f381578fe4c7850a6保持。新bootstrap合同登记contract/unmeasured，两个既有受影响测试摘要更新；登记门禁PASS1,028入口、964未测、64未决、0可信测量，performanceComplete=false，不将VM或静态耗时冒充全范围运行测量。
+
+本切片仅内存测试、源码读取及终端输出，所有命令正常收束；未创建真实服务、容器或持久临时资源。自本轮04:47:29至05:43:53墙钟56分24秒，包含第三至第五切片、独审及失败定点修复；不是单条测试耗时。Goal7,865,150（规划52.4%），相对本轮6,389,632增1,475,518 tokens；仍4/10提交/full0、阶段五未暂存或提交、Goal active/A227-03 in_progress。下一步接真实父取消/套件子孙关闭屏障、Docker准确ID与恢复以及A86私有输出；之后才准入真实认证/HTTP/UI。全项目现有及未来测试的合理预算、可信计时和逐批实测目标不变。
+
+第五切片文档/登记最终只读独审PASS、0 P1/P2：三处当前摘要及本检查点一致，1,028=964未测+64未决、0可信测量；三个受影响入口真实摘要、contract预算/适用条件及measurement:null匹配。暂存列表为空，生产源码仍审定值，无新增门禁或资源操作。
+
+### 阶段五第四切片冻结：应用失证的直接通知
+
+第三切片静态门禁已通过，继续同包实施，4/10提交/full0、Goal最近6,898,306（规划46.0%），不重置。先将应用monitor的失证直接交给已验证的父闭包，再接真实child撤权；不把仅持久化标记当可靠通知。
+
+允许scripts/helpers/regression-owned-app-processes.mjs和regression-owned-runtime.mjs由指定实施代理唯一写入；现有scripts/tests/regression-owned-app-processes.test.mjs和regression-owned-runtime.test.mjs由独立测试代理唯一写入；root docs/config。只扩已有启动options/调用链的可选失败通知，不新建事件框架/恢复权能或PID账本，默认既有调用保持。回调由真实owner调用时传入，不读descriptor/env；启动前验证类型。首次应用监控或启动后输入管道错误须先锁存原始错误并同步调用通知，之后才尝试save；保存/通知失败不能覆盖首错或阻止原准确清理。两role汇总通知幂等，不能因再次观察/保存失败重复取消。未知或失证资源仍保留准确关闭规则，不发额外信号。
+
+本切片不修改context/preflight/bootstrap/guard/Docker/父runner，不声称child已收到通知；新通知将由下一接线切片的实际父runner消费。测试在现VM helper合同追加有界通知顺序、保存失败仍通知、回调失败不丢首错、重复失败幂等和默认兼容；准确去重门禁名单在交接前冻结。只运行新增及直接受影响组，不重跑刚过静态398或Java/DB/health/full。无真实运行资源。
+
+接口及单次专项冻结：app原options增加可选同步onFailure；runtime保持第三checkCancellation参数，第四options增加onFailure。通知为冻结{role,runId,code}，原Error仅内存保存；未定义回调保持既有调用，通知异常只记固定次码。普通原生Promise误返回消费拒绝但不等待，thenable不调用then；不为任意恶意异步回调提供全局异常框架。两role首次失败共享闩，frontend await结束后还须核首次失败，避免backend在该await内失证却返回成功。
+
+去重集合17组：新增app9/runtime5，加直接默认兼容app完整durable launch、两个role共存和runtime正常启动/关闭3组。准确命令`node --experimental-vm-modules --test --test-name-pattern='^(failure notification |monitor failure notifies |post-launch stdin failure |a stdin end callback error |a throwing failure callback |non-void failure callback |reentrant and repeated |omitting failure notification |runtime rejects unsupported failure callbacks |runtime shares one failure latch |runtime latches before |a launch-time role failure blocks |omitting the runtime failure callback |launch waits for a durable |two roles coexist |normal runtime closes port probes)' scripts/tests/regression-owned-app-processes.test.mjs scripts/tests/regression-owned-runtime.test.mjs`。现close/TERM函数体未变，其他旧关闭矩阵不重复；首次失败保留且仅修复/复验本diff受影响项。代码/测试独审交权后执行，仍全部VM doubles，无外部资源。
+
+### 阶段五第四切片检查点：失证先通知再保存
+
+2026-10-26T05:18Z，冻结的17组首次17/17 PASS、无失败或跳过，Node报告142.00025ms。新增app9/runtime5及直接默认兼容3组；全部VM doubles，未创建容器、应用、数据库或持久临时资源。Node命令正常退出，不将此结果当真实父子撤权或完整清理证明。代码与测试独审0剩余P1/P2，通知异常属性读取及frontend await末尾失证竞态均在执行前修正；准确close/TERM函数体保持，未重复其他旧关闭矩阵、静态398、Java39或业务/full。
+
+首个monitor或stdin失败先在内存锁存并同步通知，再尝试写回；保存失败不吞通知，重复/重入不重复通知，异常通知不覆盖原错。两role共用首次失败闩，启动等待中发生的backend失证会阻止最终成功返回。现runtime只提供接口，实际父runner尚未消费通知，FD0/6撤权、签名child后代关闭屏障及Docker/A86接线继续待实现。
+
+准确SHA256：app helper b08075480eb5cb9de35a2b0192d710f50c14132a9a0c85e2ca8c39d182c6ee4c；runtime helper 6148a28cd3d4f8253f628a7d7040411b3022f7a29ca7731ef1f176be26a4cb02；app test 23acfd4d87567c8461e869bdd055c89379d19f6d5795164f1fa5f2fc05ce8ec2；runtime test a0b134aab52b5afde2ee4077a7098651c2bf20a3201d063a659fc9551e238c17。两个既有入口更新适用性/原因和源码摘要，类别及unmeasured保持；登记回执因上下文输出截断，仅读元数据补取一次，05:22Z确认PASS：1,027登记、963未测、64未决、0可信测量，performanceComplete=false。17组行为合同没有重跑。
+
+最近Goal计量7,193,368/规划48.0%，4/10提交、full0，阶段五未提交。自本轮04:47:29至05:18:30约31分01秒，包含第三/第四切片及独审，非单项运行耗时。A227-03 in_progress、Goal active，全项目现有及未来测试目标不变；此处只接纳失证通知模块边界。
+
+### 阶段五第三切片冻结：旧预检精确准入
+
+2026-10-26继续Goal，上一轮分类progress，当前基线ee462a51、4/10提交/full0，Goal累计6,389,632（规划42.6%），预算持续不重置。本切片先解除新增认证模块造成的旧预检拒绝，不运行真实业务。允许修改scripts/helpers/regression-preflight.mjs（指定独立实施代理唯一写入）及scripts/regression-admin-credential-contract.mjs（独立测试代理唯一写入）；root独占docs/config。其他生产源码本切片只读，父子通知/实际dispatch/Docker后续再冻结。
+
+保留原A208私有桥及完整manifest/helper扫描；新增静态边仅限准确auth→context两个查询导出、auth→Docker两个常量、context→descriptor两个解析导出，拒别名/namespace/default/side-effect/re-export及不符importer。两种context私有动态桥只可初始化真实parent和封存FD8固定数据；提取器、classifier与native exec私有捕获使用一致的有限证明，不整体排除模块、不开放任意import或命令，也不引入通用AST框架。优先复用现有TypeScript AST。实现前曾选择局部声明来源冻结；独审发现其已扩至五十余声明且仍有能力引用逃逸，现明确改为已审context的完整canonical AST来源绑定以减少自制分析框架。来源不符即拒，来源匹配后仍执行完整credential/dependency扫描，仅准确四个私有动态加载节点和native.exec捕获节点获准；绝不整模块跳过或直接PASS，不把来源相符当运行身份/语义证明。后续源码改动必须独审、更新单一来源pin并验证实际受影响行为；注释/空白可规范化，字符串字面值变化仍拒。
+
+测试复用既有admin credential合同，追加真实三条静态边/两种私有桥通过及错误importer/导出/路径、去掉gate/owner检查、改FD、泄露namespace、新增动态加载/任意probe拒绝矩阵；同一恶意输入须同时覆盖提取器与classifier，防判据分裂。保留原完整manifest和helper闭包合同。代码/测试独审后一次准确针对性门禁（命令及资源边界在执行前核定）；本diff失败只复验受影响部分，已通过38组、Java39、DB/health/fast/full不重跑。准入通过不代表真实认证或全测试完成。
+
+静态核对既有合同仅readFile/import解析/内存断言及终端JSON，没有真实fixture、写文件、应用或数据库操作。准确专项冻结为`node scripts/regression-admin-credential-contract.mjs`，保留原完整172-member及helper闭包检查；不新建测试入口。源码分析在单次sourceFile解析内复用，不对每个visit节点重建AST/摘要。root在代码/测试独审交接后执行一次，随后更新该已有入口的准确摘要及登记门禁，可信性能状态仍依实际证据单独判断。
+
+计时使用唯一命令外层`/usr/bin/time -p node scripts/regression-admin-credential-contract.mjs`，计入Node启动/导入/执行及输出，不将该纯静态合同时间误作运行环境或全项目业务测量。当前继承环境无JDY_REGRESSION_*及NODE_OPTIONS，避免导入auth误消费运行凭据。既有登记将本入口因源码中的Playwright示例自动归为browser；本次准确源码审查已证全部示例仅字符串/AST，执行不启浏览器，故root将这一条改为contract类别并绑定当前摘要，不顺手改其他历史分类。
+
+### 阶段五第三切片检查点：静态准入恢复
+
+2026-10-26T05:06Z，唯一固定静态合同首次PASS：scannedScripts172、mainCredentialScripts141、isolatedBackendExclusions7、auditedLocalDependencies27、adversarialCases398（含新增112），新增三静态边/两私有桥种类/一份注释空白等价源码正例均通过。外层time报告real2.10秒、user3.43秒、sys0.10秒，包含Node启动、模块导入、源码扫描和输出；不是HTTP/UI或新context的真实OS复核耗时。代码及合同独审0 P1/P2，原A208和全部manifest/helper闭包保留。没有重复已过38组、Java39、DB/health/fast/full。
+
+本轮关闭局部设计阶段发现的任意native读/close调用、ROOT及捕获来源改写、openSync/bytes能力引用逃逸与side-effect import崩溃；最终以完整canonical AST来源约束替代膨胀的局部分析清单，源码不符两API共同拒绝，源码相符也不跳过完整扫描。变体通过证明来源准入边界，不冒称逐分支运行语义验证。来源pin不得自动刷新，后续修改必须独审并执行受影响合同。
+
+审定SHA256：preflight 8bd211a44d1d42c212618dfa3fac3a940ed2edaf347fbce813b02f455d6fffbb；admin-credential-contract 2651112a0eb37ccb24f37417719b90f9b37e9db55184fc159e35923cd898aa9e；context canonical AST pin 0dd8741605cb79f76459644c7578bc3ba48225b922904fc922bf797ea4fc967a。已有入口由误判browser改为contract，当前摘要登记门禁PASS：1,027/963 unmeasured/64 blocked/0 measured，performanceComplete=false；2.10秒未冒充可信运行器计时发布。
+
+本切片仅读源码/内存解析与终端输出，未创建持久临时资源，命令正常退出；不涉及真实清理验收。自本轮首个Goal核对04:47:29至05:06:34墙钟约19分05秒（含设计收敛/实施/独审/门禁），最近Goal计量6,898,306/规划46.0%，相对6,389,632增508,674 tokens。当前仍4/10提交、full0，阶段五未提交，Goal active/A227-03 in_progress。静态依赖准入阻断已解除，真实父子失证通知、bootstrap/guard/Docker精确目标及父运行器/A86接线仍待实施；全范围测量目标保持。
+
+### 阶段五第二切片冻结：私有认证上下文与FD8传递
+
+2026-10-26继续Goal，上一轮分类progress（39规则实测及独审、源码已落盘），当前HEAD仍ee462a51、4/10提交、full0，累计5,523,997（规划36.8%）。先完成能供既有auth/parent/child消费的统一认证上下文与私有传输，随后再接完整dispatch；不以纯数据合同替代真实A86。
+
+允许新增scripts/helpers/regression-owned-auth-context.mjs（指定runtime代理唯一写入）；仅该模块可建立当前进程的owned上下文。parent初始化只接真实已启动且复核通过的A227-03 RunResources，不接普通descriptor/env；复用assertOwnedServiceCaller、verifyOwnedRuntime及既有immutable身份。child分两步：先从现FD8识别/封存owned私有frame（不授业务权），start gate后核准确resources/root/live lease/journal、固定suite.lock/owner、当前PID/PPID/PGID/lstart/完整命令、FD4签名header及现child ledger，再开放只读targets。固定A86与当前workspace，suiteRunId=runtime UUID去横线；旧suite完整命令fingerprint与资源comm fingerprint分别核验。失效不能回legacy，重复初始化/普通对象冒充/换run/来源变化均拒绝。模块在guard前捕获有限native只读调用，仅用于固定目标证明；不公开任意命令/路径/env执行能力，不调用可能恢复写入的RunResources.load作为child证明。父发child frame时将既有root/parent/lease/descriptor、suite目录身份及owner不变字段规范摘要绑定，不包括secret、ownerRevision或不断增长的ledger。旧23字段owner/10字段credential及FD4签名协议不扩宽，不另建PID账本。
+
+允许scripts/helpers/regression-execution-integrity.mjs新增独立严格v2私有frame生产/消费API（指定auth代理唯一写入），v1原导出/格式/行为保持。v2准确字段version/rootDir/baseline/owned，owned仅runtimeRunId/bindingSha256；原8MiB/完整baseline shape/0600/uid/nlink0/稳定FD读取边界保持，新模式须额外严格类型/UUID/摘要/字段集并拒v1/v2混用。这里只传数据，不发认证权。可增加仅位置读取的固定帧识别，legacy识别不得改变FD offset或提前关闭旧通道。child完成消费后由新上下文私存baseline，后续guard一次取用，不重复read/close FD8。
+
+root唯一修改scripts/helpers/regression-auth.mjs以消费已证明上下文：旧默认路径保持，新模式所有身份的HTTP/fence/logout/confirmation准确origin核验，PG/Redis只取准确容器ID及固定jdy/jdy_erp/Redis0，拒env混用；保留旧凭据消费、fixture ledger、角色/tenant/session/CAS恢复算法。A105等特殊模式本切片不放开。必要测试新增scripts/tests/regression-owned-auth-context.test.mjs及regression-owned-execution-capability.test.mjs，由独立测试代理唯一写入；以生产模块+内存FS/process/FD/HTTP双替身证明权限及混用拒绝，旧v1 roundtrip与auth默认/凭据消费纳入直接受影响集合。root维护docs/config登记。
+
+本切片不创建真实运行资源；代码独审后一次纯合同门禁，准确命令在测试名单稳定后记录。已过39 Java规则、DB、health、fast/full不重跑。父入口/bootstrap/guard/Docker/watchdog/A86在此切片仍只读，待上下文接口和精确关闭协议冻结再接；尤其不默认继承旧FD0/6整组SIGKILL权限。新代码未被真实dispatch调用前只能接纳模块合同，不能写为完整认证已验收。
+
+执行前独审补充：auth的URL对象在401等待期间可被修改导致重试目标漂移，已改为实际发送前用捕获的原生getter固定URL字符串，Request读取原生内部url，重试再次核身份，复核关闭。context的suite摘要须包含旧CAS禁止替换的tier/username/requestFenceControlDigest；运行应用不能仅凭静态启动记录，须用捕获的固定ps/lsof和既有纯process-tree分类核supervisor、准确loopback监听PID及其已登记身份，再次快照复核。只在本helper补只读证明，不刷新/写账本；固定常驻supervisor与listener身份，合法新增已证明的其他后代不能导致误拒。两处context审查项在专项前修正并补负例。
+
+已定位的本diff后续接线依赖：旧preflight白名单未包含新增auth上下文与Docker常量依赖，新上下文的固定动态加载也尚未有精确准入。因此当前模块默认行为合同不能代表旧预检或完整入口兼容；下一接线切片必须解决，禁止泛化放开业务脚本任意动态import。此项仍属A227-03未完成实现，不移作范围外问题或隐去。
+
+第二切片唯一专项命令冻结为`node --experimental-vm-modules --test scripts/tests/regression-owned-execution-capability.test.mjs scripts/tests/regression-owned-auth-context.test.mjs`，共38组（FD8传输10、auth12、context父子与存续身份16），无需磁盘夹具、临时run、数据库或应用进程；VM仅读生产与测试源码，所有OS/FD/HTTP依赖由内存double替代。源码和测试分别独审后执行；本diff失败先保留具体首错，仅修正对应受影响项。登记门禁`node scripts/test-execution-policy.mjs check`在准确两入口摘要更新后运行一次。旧Java39与其他业务门禁不重复。
+
+监控失败边界补充：app owner既有monitorError/monitorReceiptError一旦出现，当前模块拒绝两role上的自有标记；parent还核内存账本，避免save失败后磁盘旧副本继续授权。child只能看到已持久化失败，尚不能观察父内存中未落盘的失证，真实dispatch准入前必须把父监控失证通过既有gate关闭传播，并验证中断/首错/准确关闭。当前负例仅证明磁盘标记拒绝及parent内存拒绝，不能声称child已覆盖save失败传播；这是下一接线切片的明确阻塞条件。本切片新增用例引起准确SHA变化后只复验登记元数据。
+
+第二切片首次专项38组：37 PASS、1 FAIL，无取消/跳过，Node报告1160.097042ms。首错位于execution-capability的producer恶意对象组：测试用分号拆分Proxy源码，把trap中的throw拼为return throw，发生SyntaxError；失败的Proxy子场景在构造fixture时失败，尚未调用该次生产producer，同组前四子场景已进入生产断言。auth12/context16/其余transport9均已通过。修正仅将五个夹具表达式改成明确return的完整函数体，不改生产/断言。独审后准入唯一受影响组命令`node --experimental-vm-modules --test --test-name-pattern='^producer rejects proxies accessors symbols non-enumerable or extra keys before any file write$' scripts/tests/regression-owned-execution-capability.test.mjs`，不重复已过37组，首次失败保持。无真实资源或清理残留。
+
+### 阶段五第二切片检查点：私有认证模块合同
+
+2026-10-26T04:40Z：上述fixture定点修正独审通过，受影响1/1 PASS，Node总54.224458ms/该组5.015792ms。累计38个不同组分阶段通过，不声称修后38整组同跑；1,160.097042ms首轮失败记录保持。生产与测试在本切片模块边界独审0 P1/P2；URL重试目标、suite固定字段、运行listener与父链、监控失证标记/父内存拒绝均已实现。所有用例使用内存double，无本切片数据库/应用/容器或持久临时资源；Node测试进程正常结束，不冒称完成真实运行清理验收。
+
+准确来源SHA256：context ff02df381bd05ffc0d0a55d0e592958d17dc2055474fe1994fb41e604cdfdf98；auth 5162509997536180ec912e3307876f45e2ad5861481096fe1e872fe6ca2791a3；integrity 94e2322b6851dd8b57609c4a20531971f46c0b7022c0b6417d81238e57609dcc；context-test 74b164e38fb6741cb2ab02186679620f40c9893f52c3a8168a23315e51e07da1；capability-test 1bcc53d7ee60b452e3b0207f085d3df954bf1b00bac75c171f6acb3e8fe2508d。
+
+准确两入口登记及摘要更新后的元数据门禁PASS：1,027入口/963 unmeasured/64 blocked/0 measured，performanceComplete=false；不把VM总时长发布成真实OS调用或全项目可信测量。每次context复核的源码哈希及ps/lsof开销尚未实测，后续真实端到端须计入。没有重复Java39/DB/health/fast/full。
+
+至此Goal active、累计6,262,819（规划41.8%）；相对第二切片计量基点5,523,997增加738,822 tokens、Goal活动计时增加2,010秒，墙钟未另设统一起点。仍4/10提交、full0，本阶段Java与JS切片均待完整接线验收后一起提交，不提交会破坏旧预检准入的中间状态。下一切片先冻结parent/preflight/bootstrap/guard与准确关闭合同，解决旧静态白名单、父内存失证向child传播，再接Docker精确ID与A86私有输出/ordinal71来源兼容。真实ProcessHandle、登录/HTTP/UI/CAS及全测试实测继续未完成；A227-03 in_progress、全Goal范围不变。
+
+下一切片只读设计依据（未准入实现）：preflight不仅有静态白名单，还在collectAuthImports/inspect分别拒动态加载及exec别名捕获，须用同一有限私有桥判据覆盖三处；新静态边限定auth→context的两个查询导出、auth→Docker的两个常量、context→纯descriptor的两个解析导出，不能放宽业务脚本直接import。原A208桥与完整manifest/helper闭包扫描保持，优先在既有admin credential合同追加正反矩阵，不复制运行身份合同。最终精确AST方案仍待冻结审查。
+
+关闭协议只读推荐（未实施）：owned分支不默认启动只会整组SIGKILL的旧parent-watchdog；复用FD0严格start/终止与FD6终止EOF，可信bootstrap/context收到失证只撤销新IO。活父应在monitor或持久化失败时先同步传播，再进入现finally按准确ledger关闭，不能因回执写失败跳过关闭；每次发信号前先拒任何drift/unproven，不能照搬底层先signal matching再检查歧义的旧包装。父进程不可处理地死亡时不新增orphan杀进程权限，明确保留CLEANUP_PENDING、下次进入先证明父ABSENT并按既有准确恢复合同处理。不得把此候选方案写为已验证中断处理。
+
+另需外层关闭屏障：suite child及签名detached ledger全部明确退出前，不能停止owned容器或清理任务树；当前RunResources.processesClosed只认识Java/Vite，不能替代manifest后代证明。旧pre-gate/stdin-error/重复信号/两秒或五秒兜底KILL均须从新分支隔离，FD6监听须跨越manifest顶层import并覆盖child寿命。有限合同应覆盖保存失败也通知、CAS失败、开闩前取消、双FD任一EOF、重复取消、未知/PID重用零信号、child退出但后代仍活以及父死只保留待恢复。
+
+真实运行来源准备已只读确认：现FD8 baseline取git index roster、采集工作树实际bytes/inode，不包括untracked；它还要求scripts内全部JS/Shell进入baseline，故本轮新增helper和测试均须在真实capture前完成审查并git add。非full的strictClean=false可仅暂存而不额外提交；capture后不得再动index/HEAD/源码。full仍要求全工作区干净，不为本包改规则。当前尚未暂存或真实dispatch。
 
 墙钟/累计代理unbounded，Goal规划15,000,000持续累计，提交最多10、阶段三起实施目标不超过6，并发3子代理；仅无历史委派，默认只读。原3提交软目标因独立owner/服务/应用及认证接线需分阶段验收调整，10提交硬上限和70%停止规则不变。Goal已恢复active，阶段三起累计1,437,052，不重置；旧blocked计数见历史检查点。full0，不push/部署。root唯一写docs/config和共享接线，各独立源码文件委派前明确唯一写者。
 

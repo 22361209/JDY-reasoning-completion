@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
 import {
   classifyRunScopedAdminUsage,
@@ -121,6 +122,10 @@ assertBlocked("runner-signal", `
 
 assertBlocked("guard-signing-capability", `
   const descriptor = process.env.JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD;
+`, "child-process guard capability");
+
+assertBlocked("owned-control-marker-business-read", `
+  const descriptor = process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;
 `, "child-process guard capability");
 
 assertBlocked("unsafe-playwright-executable", `
@@ -919,6 +924,235 @@ assertA208Blocked("Other entries cannot receive A208 identity capability", unreg
 assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a208EntryScript,
   `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
 
+// A227 admission is exercised against actual sources. Parsing each mutation
+// first prevents a malformed fixture from masquerading as a security rejection.
+const a227AuthScript = "scripts/helpers/regression-auth.mjs";
+const a227ContextScript = "scripts/helpers/regression-owned-auth-context.mjs";
+const a227LeaseScript = "scripts/helpers/regression-docker-lease.mjs";
+const [a227AuthSource, a227ContextSource, a227LeaseSource] = await Promise.all(
+  [a227AuthScript, a227ContextScript, a227LeaseScript].map(script => readFile(path.join(rootDir, script), "utf8"))
+);
+function parsedOwnedFixture(label, script, source) {
+  const parsed = ts.createSourceFile(script, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  assert.deepEqual(parsed.parseDiagnostics, [], `${label} must be syntactically valid before preflight`);
+  return parsed;
+}
+function replaceOwnedFixture(label, before, after) {
+  assert.notEqual(before, after, `${label} must change the fixture`);
+  assert.equal(a227ContextSource.split(before).length, 2, `${label} must target exactly one real source fragment`);
+  return a227ContextSource.replace(before, after);
+}
+let a227OwnedAdversarialCases = 0;
+function assertOwnedPreflightBlocked(label, script, source) {
+  parsedOwnedFixture(label, script, source);
+  assert.throws(() => staticRegressionLocalDependencies(script, source), error =>
+    error instanceof Error && !/cannot be parsed/.test(error.message),
+  `${label} must be rejected by the dependency extractor`);
+  const result = classify(script, source);
+  assert(result.violations.some(violation => violation.script === script),
+    `${label} must also be rejected by the classifier: ${JSON.stringify(result)}`);
+  a227OwnedAdversarialCases += 1;
+}
+const a227StaticEdges = [
+  { importer: a227AuthScript, source: a227AuthSource, specifier: "./regression-owned-auth-context.mjs",
+    names: ["ownedAuthTargets", "assertOwnedAuthBinding"], forbidden: "initializeOwnedAuthParent" },
+  { importer: a227AuthScript, source: a227AuthSource, specifier: "./regression-docker-lease.mjs",
+    names: ["regressionDockerExecutable", "regressionDockerHostArgument"], forbidden: "cleanupRegressionDockerLeaseIntents" },
+  { importer: a227ContextScript, source: a227ContextSource, specifier: "./regression-owned-runtime-context.mjs",
+    names: ["parseOwnedRuntimeDescriptor", "deriveOwnedRuntimeTargets"], forbidden: "unreviewedOwnedRuntimeExport" },
+  { importer: a227LeaseScript, source: a227LeaseSource, specifier: "./regression-owned-auth-context.mjs",
+    names: ["ownedAuthTargets"], forbidden: "assertOwnedAuthBinding" }
+];
+assert.equal(a227StaticEdges.length, 4, "the reviewed owned closure contains exactly four static edges");
+for (const { importer, source, specifier, names, forbidden } of a227StaticEdges) {
+  const parsed = parsedOwnedFixture(specifier, importer, source);
+  const declarations = parsed.statements.filter(node => ts.isImportDeclaration(node)
+    && ts.isStringLiteral(node.moduleSpecifier) && node.moduleSpecifier.text === specifier);
+  assert.equal(declarations.length, 1, `${specifier} must have one actual static import`);
+  const declaration = declarations[0].getText(parsed);
+  const dependency = path.posix.join(path.posix.dirname(importer), specifier);
+  assert.deepEqual(staticRegressionLocalDependencies(importer, declaration), [dependency],
+    `${specifier} admits its actual named static edge`);
+  assert.deepEqual(classify(importer, declaration).violations, [],
+    `${specifier} has the same positive classification`);
+  assert(staticRegressionLocalDependencies(importer, source).includes(dependency),
+    `${specifier} remains in its real importer's complete dependency scan`);
+
+  const named = names.join(", ");
+  const quoted = JSON.stringify(specifier);
+  const variants = [
+    ["unreviewed export", `import { ${forbidden} } from ${quoted};`],
+    ["extra export", `import { ${named}, ${forbidden} } from ${quoted};`],
+    ["aliased binding", `import { ${[`${names[0]} as ownedAlias`, ...names.slice(1)].join(", ")} } from ${quoted};`],
+    ["self-aliased binding", `import { ${[`${names[0]} as ${names[0]}`, ...names.slice(1)].join(", ")} } from ${quoted};`],
+    ["duplicate export with distinct local", `import { ${named}, ${names[0]} as ownedDuplicate } from ${quoted};`],
+    ["namespace import", `import * as ownedNamespace from ${quoted};`],
+    ["default import", `import ownedDefault from ${quoted};`],
+    ["default plus named import", `import ownedDefault, { ${named} } from ${quoted};`],
+    ["side-effect import", `import ${quoted};`],
+    ["named re-export", `export { ${named} } from ${quoted};`],
+    ["namespace re-export", `export * from ${quoted};`],
+    ["query path", declaration.replace(specifier, `${specifier}?copy`)],
+    ["fragment path", declaration.replace(specifier, `${specifier}#copy`)],
+    ["normalized path", declaration.replace(specifier, `././${specifier.slice(2)}`)],
+    ["parent-normalized path", declaration.replace(specifier, `./../helpers/${specifier.slice(2)}`)],
+    ["absolute path", declaration.replace(specifier, path.join(rootDir, dependency))],
+    ["runtime import", `const ownedNamespace = await import(${quoted});`]
+  ];
+  for (const [label, variant] of variants) {
+    assertOwnedPreflightBlocked(`${specifier}: ${label}`, importer, variant);
+  }
+  assertOwnedPreflightBlocked(`${specifier}: business importer`, "scripts/a86-other-stock-in-regression.mjs",
+    declaration.replace(specifier, `./helpers/${specifier.slice(2)}`));
+  assertOwnedPreflightBlocked(`${specifier}: helper proxy importer`, "scripts/helpers/contract-owned-proxy.mjs",
+    declaration);
+}
+
+const a227A86Script = "scripts/a86-other-stock-in-regression.mjs";
+const a227RestrictedAuthExports = ["regressionExecutionTargets", "executeRegressionSql"];
+function assertA86RestrictedAuthBlocked(label, script, source, dependencies = [a227AuthScript]) {
+  parsedOwnedFixture(label, script, source);
+  assert(classify(script, source).violations.some(violation => violation.script === script),
+    `${label} must be rejected by the auth classifier`);
+  // Auth export admission belongs to the classifier; the extractor must keep
+  // returning only the literal dependency, never an owned private capability.
+  if (dependencies === null) {
+    assert.throws(() => staticRegressionLocalDependencies(script, source), /query\/hash aliases/,
+      `${label} must retain the extractor's query/hash rejection`);
+  } else {
+    assert.deepEqual(staticRegressionLocalDependencies(script, source), dependencies,
+      `${label} must not grant an additional private dependency`);
+  }
+  a227OwnedAdversarialCases += 1;
+}
+for (const names of [...a227RestrictedAuthExports.map(name => [name]), a227RestrictedAuthExports]) {
+  const source = `import { ${names.join(", ")} } from "./helpers/regression-auth.mjs";`;
+  parsedOwnedFixture("A86 restricted auth import", a227A86Script, source);
+  assert.deepEqual(classify(a227A86Script, source).violations, [],
+    "the exact A86 entry may import its reviewed execution targets and SQL bridge");
+  assert.deepEqual(staticRegressionLocalDependencies(a227A86Script, source), [a227AuthScript],
+    "A86 restricted auth exports add only the existing auth dependency");
+}
+for (const name of a227RestrictedAuthExports) {
+  const source = `import { ${name} } from "./helpers/regression-auth.mjs";`;
+  for (const importer of ["scripts/a86-other-stock-in-regression-copy.mjs", "scripts/a86-other-regression.mjs",
+    "scripts/a58-user-management-regression.mjs"]) {
+    assertA86RestrictedAuthBlocked(`${name}: exact business importer`, importer, source);
+  }
+  assertA86RestrictedAuthBlocked(`${name}: extra auth export`, a227A86Script,
+    `import { ${name}, unreviewedOwnedAuthExport } from "./helpers/regression-auth.mjs";`);
+  for (const suffix of ["?copy", "#copy"]) {
+    assertA86RestrictedAuthBlocked(`${name}: modified auth path`, a227A86Script,
+      source.replace("regression-auth.mjs", `regression-auth.mjs${suffix}`), null);
+  }
+  assertA86RestrictedAuthBlocked(`${name}: normalized auth path`, a227A86Script,
+    source.replace("./helpers/", "./helpers/../helpers/"));
+}
+
+const a227PrivateBridges = [
+  ["initializeOwnedAuthParent", ["./layered-regression-resources.mjs", "./layered-regression-postgres.mjs", "./regression-owned-runtime.mjs"]],
+  ["prepareOwnedAuthBootstrap", ["./regression-execution-integrity.mjs"]]
+];
+const a227ContextAst = parsedOwnedFixture("actual owned context", a227ContextScript, a227ContextSource);
+for (const [name, expectedImports] of a227PrivateBridges) {
+  const declaration = a227ContextAst.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === name);
+  assert(declaration, `the actual context must retain ${name}`);
+  const imports = [];
+  const collect = node => {
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      assert.equal(node.arguments.length, 1, `${name} uses fixed one-argument imports`);
+      assert(ts.isStringLiteral(node.arguments[0]), `${name} uses literal imports`);
+      imports.push(node.arguments[0].text);
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(declaration);
+  assert.deepEqual(imports, expectedImports, `${name} retains its real finite dynamic bridge`);
+}
+assert.deepEqual(staticRegressionLocalDependencies(a227ContextScript, a227ContextSource), [
+  "scripts/helpers/regression-owned-runtime-context.mjs", "scripts/helpers/regression-process-tree.mjs"
+], "actual private dynamic bridges do not promote privileged runtime modules into the static closure");
+assert.deepEqual(classify(a227ContextScript, a227ContextSource).violations, [],
+  "the full actual owned context passes reviewed-source admission and the complete classifier");
+const a227TriviaEquivalentSource = replaceOwnedFixture("comment and whitespace equivalence",
+  "function need(value) { if (!value) fail(); }",
+  "function need( value ) { /* unchanged source-admission contract */ if ( !value ) fail(); }");
+parsedOwnedFixture("comment and whitespace equivalence", a227ContextScript, a227TriviaEquivalentSource);
+assert.deepEqual(staticRegressionLocalDependencies(a227ContextScript, a227TriviaEquivalentSource), [
+  "scripts/helpers/regression-owned-runtime-context.mjs", "scripts/helpers/regression-process-tree.mjs"
+], "comments and whitespace preserve canonical source admission and dependency scanning");
+assert.deepEqual(classify(a227ContextScript, a227TriviaEquivalentSource).violations, [],
+  "comments and whitespace preserve canonical source admission and complete classification");
+
+// These mutations prove fail-closed source admission. They do not claim that
+// preflight independently re-proves each modified function's runtime semantics.
+const a227ContextMutations = [
+  ["parent argument/state gate removed", "need(arguments.length === 1 && mode === null && !bootstrapAttempted);", "need(true);"],
+  ["parent root check removed", "RunResources.prototype.assertRoot.call(run); need(run.scope === SCOPE);", "need(run.scope === SCOPE);"],
+  ["parent scope check removed", "RunResources.prototype.assertRoot.call(run); need(run.scope === SCOPE);", "RunResources.prototype.assertRoot.call(run);"],
+  ["parent caller checks removed", "assertOwnedServiceCaller(run); await verifyOwnedRuntime(run); assertOwnedServiceCaller(run); assertParentMonitor(run);", "await verifyOwnedRuntime(run); assertParentMonitor(run);"],
+  ["parent runtime verification removed", "await verifyOwnedRuntime(run);", "void run;"],
+  ["parent monitor check removed", "assertOwnedServiceCaller(run); assertParentMonitor(run);", "assertOwnedServiceCaller(run);"],
+  ["parent PID owner check removed", "need(current.parent.pid === PID && cwd() === ROOT);", "need(cwd() === ROOT);"],
+  ["parent imported capability escapes", "RunResources.prototype.assertRoot.call(run); need(run.scope === SCOPE);", "globalThis.ownedEscape = RunResources; RunResources.prototype.assertRoot.call(run); need(run.scope === SCOPE);"],
+  ["parent destructured import alias", "{ assertOwnedServiceCaller }, { verifyOwnedRuntime }", "{ assertOwnedServiceCaller: ownedCaller }, { verifyOwnedRuntime }"],
+  ...["layered-regression-resources", "layered-regression-postgres", "regression-owned-runtime"].map(name =>
+    [`parent ${name} path alias`, `import("./${name}.mjs")`, `import("./${name}.mjs?copy")`]),
+  ["bootstrap capability path alias", 'import("./regression-execution-integrity.mjs")', 'import("././regression-execution-integrity.mjs")'],
+  ["bootstrap argument/state gate removed", 'noArgs(arguments); need(mode === null && !bootstrapAttempted); bootstrapAttempted = true; mode = "preparing";', 'bootstrapAttempted = true; mode = "preparing";'],
+  ["bootstrap inspect FD changed", "inspectRegressionOwnedExecutionCapabilitySync(8, ROOT)", "inspectRegressionOwnedExecutionCapabilitySync(9, ROOT)"],
+  ["bootstrap consume FD changed", "consumeRegressionOwnedExecutionBaselineCapabilitySync(8, ROOT)", "consumeRegressionOwnedExecutionBaselineCapabilitySync(9, ROOT)"],
+  ["bootstrap close FD changed", "finally { native.close(8); }", "finally { native.close(9); }"],
+  ["bootstrap start gate bypassed", 'gateOpened = gateBytes === "start\\n";', "gateOpened = true;"],
+  ["child authorization start gate removed", 'need(mode === "prepared" && gateOpened && pendingFrame);', 'need(mode === "prepared" && pendingFrame);'],
+  ["bootstrap namespace escapes globally", 'const capability = await import("./regression-execution-integrity.mjs");', 'const capability = await import("./regression-execution-integrity.mjs"); globalThis.ownedEscape = capability;'],
+  ["bootstrap returns privileged namespace", 'finally { native.close(8); }\n    return true;', 'finally { native.close(8); }\n    return capability;'],
+  ["owned control marker changes fixed descriptor", 'processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD === "6"', 'processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD === "7"'],
+  ["owned control marker escapes before deletion", 'delete processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;', 'globalThis.ownedEscape = processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;'],
+  ["bootstrap extra namespace call", 'need(mode === "preparing");', 'need(mode === "preparing"); capability.unreviewedOwnedOperation();'],
+  ["shared proof predicate disabled", "function need(value) { if (!value) fail(); }", "function need(value) { return value; }"],
+  ["native capture loses freeze", "const native = Object.freeze({", "const native = ({"],
+  ["native exec capture replaced", "read: readSync, exec: execFileSync, publicKey:", "read: readSync, exec: globalThis.ownedExecutor, publicKey:"],
+  ["private probe executes shell", "function probe(executable, args) { return native.exec(executable, args, psOptions); }", 'function probe(executable, args) { return native.exec("/bin/sh", ["-c", executable], psOptions); }'],
+  ["private probe changes environment", 'PATH: "/usr/bin:/bin:/usr/sbin:/sbin"', 'PATH: process.env.PATH'],
+  ["process probe executable changed", 'probe("/bin/ps", ["-ww", "-p", string(processId), "-o",', 'probe("/bin/sh", ["-ww", "-p", string(processId), "-o",'],
+  ["cwd probe executable changed", 'probe("/usr/sbin/lsof", ["-a", "-p", string(pid(processId)), "-d", "cwd", "-Fn"])', 'probe("/bin/sh", ["-a", "-p", string(pid(processId)), "-d", "cwd", "-Fn"])']
+];
+for (const [label, before, after] of a227ContextMutations) {
+  assertOwnedPreflightBlocked(label, a227ContextScript, replaceOwnedFixture(label, before, after));
+}
+assertOwnedPreflightBlocked("owned control marker fragment is not a reviewed context", a227ContextScript,
+  'const descriptor = process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;');
+for (const [label, extra] of [
+  ["extra local dynamic import", 'await import("./layered-regression-resources.mjs");'],
+  ["extra unresolved dynamic import", "await import(process.env.OWNED_MODULE);"],
+  ["extra builtin dynamic import", 'await import("node:fs");'],
+  ["extra builtin require", 'const ownedFs = require("node:fs");'],
+  ["extra arbitrary probe", 'probe("/bin/sh", ["-c", "true"]);'],
+  ["extra otherwise-readonly probe", 'probe("/bin/ps", ["-p", "1", "-o", "pid="]);'],
+  ["extra direct native exec", 'native.exec("/bin/sh", ["-c", "true"], psOptions);'],
+  ["extra raw captured executable", 'execFileSync("/bin/sh", ["-c", "true"]);'],
+  ["private native open attempts a write", 'native.open("/tmp/owned-escape", constants.O_WRONLY | constants.O_CREAT);'],
+  ["private native closes arbitrary descriptor", "native.close(1);"],
+  ["private probe captured by alias", "const ownedProbeAlias = probe;"],
+  ["private executable read through Reflect", 'const ownedExecAlias = Reflect.get(native, "exec");'],
+  ["private executable bound to alias", "const ownedBoundExec = native.exec.bind(null);"],
+  ["private probe reassigned", "probe = globalThis.ownedProbe;"],
+  ["private native namespace exported", "export { native };"],
+  ["private probe exported", "export { probe };"],
+  ["private native namespace escapes globally", "globalThis.ownedEscape = native;"],
+  ["raw filesystem primitive escapes through process", "process.ownedEscape = openSync;"],
+  ["private byte reader escapes through process", "process.ownedEscape = bytes;"],
+  ["private probe escapes globally", "globalThis.ownedEscape = probe;"]
+]) assertOwnedPreflightBlocked(label, a227ContextScript, `${a227ContextSource}\n${extra}\n`);
+assertOwnedPreflightBlocked("private bridges moved to another helper", "scripts/helpers/contract-owned-proxy.mjs", a227ContextSource);
+assertOwnedPreflightBlocked("private bridges moved to a business entry", "scripts/a86-other-stock-in-regression.mjs", a227ContextSource);
+for (const dependency of ["layered-regression-resources", "layered-regression-postgres", "regression-owned-runtime", "regression-execution-integrity"]) {
+  assertOwnedPreflightBlocked(`${dependency}: business cannot import privileged dynamic target`, "scripts/a86-other-stock-in-regression.mjs",
+    `import * as ownedInfrastructure from "./helpers/${dependency}.mjs";`);
+}
+adversarialCases += a227OwnedAdversarialCases;
+
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
 const a62SessionImport = 'import { captureUserSessionInvariant } from "./helpers/regression-auth.mjs";';
 for (const importer of ["scripts/a62-user-unlock-regression.mjs", "scripts/a196-password-security-regression.mjs"]) {
@@ -1122,6 +1356,15 @@ assert(!manifestResult.mainCredentialScripts.includes(a208EntryScript),
 assert(manifestResult.spawnedBackendExclusions.includes(a136EntryScript), "the actual A136 source must prove its isolated origin");
 assert(!manifestResult.mainCredentialScripts.includes(a136EntryScript), "the actual A136 source must not receive main-instance credentials");
 const auditedDependencySources = await loadAuditedRegressionLocalDependencySources(rootDir);
+const a227AuditedHelperPaths = [a227ContextScript, "scripts/helpers/regression-docker-lease.mjs",
+  "scripts/helpers/regression-owned-runtime-context.mjs"];
+assert.deepEqual(auditedDependencySources.filter(({ script }) => a227AuditedHelperPaths.includes(script))
+  .map(({ script }) => script).sort(), [...a227AuditedHelperPaths].sort(),
+"all three actual A227 helpers must enter the complete audited source closure");
+for (const privileged of ["layered-regression-resources", "layered-regression-postgres", "regression-owned-runtime", "regression-execution-integrity"]) {
+  assert(!auditedDependencySources.some(({ script }) => script === `scripts/helpers/${privileged}.mjs`),
+    `${privileged} must remain a private dynamic capability outside the business helper closure`);
+}
 const a58AuditedHelperPaths = ["scripts/helpers/a58-owned-user-fixture.mjs", "scripts/helpers/regression-artifact-secret-detection.mjs"];
 assert.deepEqual(auditedDependencySources.filter(({ script }) => a58AuditedHelperPaths.includes(script)).map(({ script }) => script).sort(),
   [...a58AuditedHelperPaths].sort(), "both actual A58 helpers must be in the audited source closure");
@@ -1150,5 +1393,9 @@ console.log(JSON.stringify({
   adversarialCases,
   a136AdversarialCases,
   a58RestrictedNegativeCases: 16,
+  a227OwnedStaticEdges: a227StaticEdges.length,
+  a227OwnedPrivateBridgeKinds: a227PrivateBridges.length,
+  a227OwnedTriviaEquivalentSources: 1,
+  a227OwnedAdversarialCases,
   auditedLocalDependencies: auditedDependencySources.length
 }));

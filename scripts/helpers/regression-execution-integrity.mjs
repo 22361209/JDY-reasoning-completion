@@ -15,6 +15,7 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
+import { types as utilTypes } from "node:util";
 
 const trustedExecFileSync = nodeExecFileSync.bind(null);
 // The guard later replaces public fs methods and synchronizes ESM bindings.
@@ -586,4 +587,191 @@ export function consumeRegressionExecutionBaselineCapabilitySync(descriptor, exp
   "tracked execution capability ownership is invalid");
   validateBaselineShape(capability.baseline, rootDir);
   return capability.baseline;
+}
+
+// These new readers are used before guard installation and retain only read-only
+// native operations. The v1 exports above keep their original format and behavior.
+const ownedCapabilityFstat = fstatSync;
+const ownedCapabilityRead = readSync;
+const ownedCapabilityOwnKeys = Reflect.ownKeys;
+const ownedCapabilityDescriptor = Object.getOwnPropertyDescriptor;
+const ownedCapabilityPrototype = Object.getPrototypeOf;
+const ownedCapabilityHasOwn = Object.hasOwn;
+const ownedCapabilityIsFinite = Number.isFinite;
+const ownedCapabilityBytesEqual = Function.call.bind(Buffer.prototype.equals);
+const ownedCapabilityObjectPrototype = Object.prototype;
+const ownedCapabilityArrayPrototype = Array.prototype;
+const ownedCapabilityIsProxy = utilTypes.isProxy;
+const consumedOwnedCapabilities = new TrustedSet();
+const ownedCapabilityError = "OWNED_EXECUTION_CAPABILITY_INVALID";
+
+function ownedCapabilityRequire(condition) {
+  if (!condition) throw new TrustedError(ownedCapabilityError);
+}
+
+function ownedCapabilityRecord(value, names) {
+  ownedCapabilityRequire(value !== null && typeof value === "object" && !ownedCapabilityIsProxy(value)
+    && ownedCapabilityPrototype(value) === ownedCapabilityObjectPrototype);
+  const keys = ownedCapabilityOwnKeys(value);
+  ownedCapabilityRequire(keys.length === names.length
+    && keys.every(key => typeof key === "string" && names.includes(key)));
+  const result = {};
+  // Preserve entry insertion order: the accepted baseline digest binds its JSON bytes.
+  for (const key of keys) {
+    const field = ownedCapabilityDescriptor(value, key);
+    ownedCapabilityRequire(field?.enumerable && ownedCapabilityHasOwn(field, "value"));
+    result[key] = field.value;
+  }
+  return result;
+}
+
+function ownedCapabilityPath(value) {
+  ownedCapabilityRequire(typeof value === "string" && !/[\x00-\x1f\x7f]/.test(value)
+    && trustedPathIsAbsolute(value) && trustedPathResolve(value) === value);
+  return value;
+}
+
+function ownedCapabilityBaseline(value, rootDir) {
+  const baseline = ownedCapabilityRecord(value,
+    ["version", "head", "strictClean", "rosterSha256", "totalBytes", "entries", "rootDigest"]);
+  for (const name of ["head", "rosterSha256", "rootDigest"]) ownedCapabilityRequire(typeof baseline[name] === "string");
+  const entries = baseline.entries;
+  ownedCapabilityRequire(entries !== null && !ownedCapabilityIsProxy(entries) && trustedArrayIsArray(entries)
+    && ownedCapabilityPrototype(entries) === ownedCapabilityArrayPrototype);
+  const length = ownedCapabilityDescriptor(entries, "length")?.value;
+  ownedCapabilityRequire(trustedNumberIsInteger(length) && length > 0 && length <= maximumTrackedFiles
+    && ownedCapabilityOwnKeys(entries).length === length + 1);
+  baseline.entries = [];
+  for (let index = 0; index < length; index += 1) {
+    const field = ownedCapabilityDescriptor(entries, trustedString(index));
+    ownedCapabilityRequire(field?.enumerable && ownedCapabilityHasOwn(field, "value"));
+    const entry = ownedCapabilityRecord(field.value, ["path", "gitMode", "gitObject", "device", "inode", "mode", "size", "sha256"]);
+    for (const name of ["path", "gitMode", "gitObject", "device", "inode", "sha256"]) {
+      ownedCapabilityRequire(typeof entry[name] === "string");
+    }
+    trustedArrayPush(baseline.entries, trustedObjectFreeze(entry));
+  }
+  validateBaselineShape(baseline, rootDir);
+  trustedObjectFreeze(baseline.entries);
+  return trustedObjectFreeze(baseline);
+}
+
+function ownedCapabilityEnvelope(value, expectedRootDir) {
+  const envelope = ownedCapabilityRecord(value, ["version", "rootDir", "baseline", "owned"]);
+  const rootDir = ownedCapabilityPath(envelope.rootDir);
+  ownedCapabilityRequire(envelope.version === 2 && rootDir === ownedCapabilityPath(expectedRootDir));
+  const owned = ownedCapabilityRecord(envelope.owned, ["runtimeRunId", "bindingSha256"]);
+  ownedCapabilityRequire(typeof owned.runtimeRunId === "string" && typeof owned.bindingSha256 === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/.test(owned.runtimeRunId)
+    && /^[0-9a-f]{64}(?![\s\S])/.test(owned.bindingSha256));
+  return trustedObjectFreeze({ version: 2, rootDir,
+    baseline: ownedCapabilityBaseline(envelope.baseline, rootDir), owned: trustedObjectFreeze(owned) });
+}
+
+function ownedCapabilityMetadata(metadata, owned = false) {
+  ownedCapabilityRequire(trustedStatsIsFile(metadata) && !trustedStatsIsSymbolicLink(metadata)
+    && metadata.nlink === 0 && trustedNumberIsSafeInteger(metadata.size)
+    && metadata.size > 0 && metadata.size <= maximumBaselineBytes && (metadata.mode & 0o077) === 0
+    && ownedCapabilityIsFinite(metadata.mtimeMs) && ownedCapabilityIsFinite(metadata.ctimeMs));
+  if (owned) ownedCapabilityRequire(trustedUid !== null && metadata.uid === trustedUid && (metadata.mode & 0o7777) === 0o600);
+}
+
+function ownedCapabilityFrame(descriptor) {
+  ownedCapabilityRequire(trustedNumberIsInteger(descriptor) && descriptor >= 3);
+  const before = ownedCapabilityFstat(descriptor);
+  ownedCapabilityMetadata(before);
+  const bytes = trustedBufferAlloc(before.size);
+  let offset = 0;
+  while (offset < bytes.length) {
+    const count = ownedCapabilityRead(descriptor, bytes, offset, bytes.length - offset, offset);
+    ownedCapabilityRequire(trustedNumberIsInteger(count) && count > 0 && count <= bytes.length - offset);
+    offset += count;
+  }
+  ownedCapabilityRequire(ownedCapabilityRead(descriptor, trustedBufferAlloc(1), 0, 1, offset) === 0);
+  const after = ownedCapabilityFstat(descriptor);
+  ownedCapabilityMetadata(after);
+  for (const field of ["dev", "ino", "uid", "mode", "nlink", "size", "mtimeMs", "ctimeMs"]) {
+    ownedCapabilityRequire(after[field] === before[field]);
+  }
+  return { bytes, metadata: after, value: trustedJsonParse(trustedBufferToString(bytes, "utf8")) };
+}
+
+function ownedCapabilityCanonicalFrame(frame) {
+  // v2 producers emit exactly one JSON serialization plus LF. Preserve those
+  // bytes so duplicate keys, replacement decoding and trailing data cannot hide.
+  ownedCapabilityRequire(frame.value?.version === 2 && ownedCapabilityBytesEqual(frame.bytes,
+    trustedBufferFrom(`${trustedJsonStringify(frame.value)}\n`)));
+}
+
+/** Position-only identification: never changes the offset or closes a legacy FD. No authentication is granted. */
+export function inspectRegressionOwnedExecutionCapabilitySync(descriptor, expectedRootDir) {
+  try {
+    const frame = ownedCapabilityFrame(descriptor);
+    if (frame.value?.version === 1) {
+      ownedCapabilityRequire(canonicalObjectKeys(frame.value) === "baseline,rootDir,version"
+        && trustedPathResolve(trustedString(frame.value.rootDir || "")) === trustedPathResolve(expectedRootDir));
+      validateBaselineShape(frame.value.baseline, trustedPathResolve(expectedRootDir));
+      return null;
+    }
+    ownedCapabilityCanonicalFrame(frame);
+    ownedCapabilityMetadata(frame.metadata, true);
+    ownedCapabilityEnvelope(frame.value, expectedRootDir);
+    return trustedObjectFreeze({ version: 2 });
+  } catch { throw new TrustedError(ownedCapabilityError); }
+}
+
+/** Returns data only. The caller owns closing the FD and must separately prove runtime/owner/child identity. */
+export function consumeRegressionOwnedExecutionBaselineCapabilitySync(descriptor, expectedRootDir) {
+  try {
+    const frame = ownedCapabilityFrame(descriptor);
+    ownedCapabilityCanonicalFrame(frame);
+    ownedCapabilityMetadata(frame.metadata, true);
+    const envelope = ownedCapabilityEnvelope(frame.value, expectedRootDir);
+    const identity = `${frame.metadata.dev}:${frame.metadata.ino}`;
+    if (trustedSetHas(consumedOwnedCapabilities, identity)) {
+      throw new TrustedError("OWNED_EXECUTION_CAPABILITY_ALREADY_CONSUMED");
+    }
+    trustedSetAdd(consumedOwnedCapabilities, identity);
+    return trustedObjectFreeze({ baseline: envelope.baseline, owned: envelope.owned });
+  } catch (error) {
+    if (error?.message === "OWNED_EXECUTION_CAPABILITY_ALREADY_CONSUMED") throw error;
+    throw new TrustedError(ownedCapabilityError);
+  }
+}
+
+/** Publishes one private data frame, not an owned-runtime authorization capability. */
+export function createRegressionOwnedExecutionBaselineCapability(options) {
+  let descriptor = -1, temporary = "", createdIdentity = null;
+  try {
+    const input = ownedCapabilityRecord(options, ["secretDir", "baseline", "rootDir", "owned"]);
+    const secretDir = ownedCapabilityPath(input.secretDir);
+    const envelope = ownedCapabilityEnvelope({ version: 2, rootDir: input.rootDir, baseline: input.baseline, owned: input.owned }, input.rootDir);
+    const payload = trustedBufferFrom(`${trustedJsonStringify(envelope)}\n`);
+    ownedCapabilityRequire(payload.length <= maximumBaselineBytes);
+    temporary = trustedPathJoin(secretDir, `.execution-baseline.${process.pid}.${trustedBufferToString(randomBytes(8), "hex")}.tmp`);
+    writeFileSync(temporary, payload, { mode: 0o600, flag: "wx" });
+    createdIdentity = lstatSync(temporary);
+    descriptor = openSync(temporary, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+    const opened = fstatSync(descriptor);
+    ownedCapabilityRequire(trustedStatsIsFile(createdIdentity) && !trustedStatsIsSymbolicLink(createdIdentity)
+      && opened.dev === createdIdentity.dev && opened.ino === createdIdentity.ino
+      && opened.uid === trustedUid && opened.nlink === 1 && (opened.mode & 0o7777) === 0o600);
+    const linked = lstatSync(temporary);
+    ownedCapabilityRequire(linked.dev === opened.dev && linked.ino === opened.ino && linked.nlink === 1);
+    unlinkSync(temporary);
+    const frame = ownedCapabilityFrame(descriptor);
+    ownedCapabilityMetadata(frame.metadata, true);
+    ownedCapabilityRequire(ownedCapabilityBytesEqual(frame.bytes, payload));
+    return { descriptor };
+  } catch {
+    if (descriptor >= 0) { try { closeSync(descriptor); } catch { /* Preserve refusal; caller never received this FD. */ } }
+    if (createdIdentity) {
+      try {
+        const current = lstatSync(temporary);
+        if (trustedStatsIsFile(current) && !trustedStatsIsSymbolicLink(current) && current.nlink === 1
+          && current.uid === trustedUid && current.dev === createdIdentity.dev && current.ino === createdIdentity.ino) unlinkSync(temporary);
+      } catch { /* An unknown replacement is not ours to remove. */ }
+    }
+    throw new TrustedError(ownedCapabilityError);
+  }
 }

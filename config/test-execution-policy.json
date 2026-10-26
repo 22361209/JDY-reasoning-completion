@@ -1435,8 +1435,8 @@
       "timeClass": "rule",
       "owner": "project-test-maintainers",
       "applicability": "Java test annotation or framework import",
-      "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "2a0ea09278cc44831411a2b4af598fc7a3c01436c594b848260e3c938744bd10",
+      "classificationReason": "Existing shared admin and fixture-control rules plus owned-runtime fail-closed and identity binding rules; original assertions preserved",
+      "sourceSha256": "e0d4ba58a86a7849e296350aaa00ed3a7cf1f423d7a638a4ac23558c0f949526",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -3853,7 +3853,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "sourceSha256": "fc35631b5b0a556f723861e013a3cd2f3ab1bd1381289e0c9c24d92e9a9c3f16",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4224,11 +4224,11 @@
     "scripts/regression-admin-credential-contract.mjs": {
       "path": "scripts/regression-admin-credential-contract.mjs",
       "kind": "node",
-      "timeClass": "browser",
+      "timeClass": "contract",
       "owner": "project-test-maintainers",
-      "applicability": "explicit test filename",
-      "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "33651096ef2755840ef76772beb5f99ceb79a9a623f80a5d8ebc0009690443be",
+      "applicability": "ADMIN credential, exact module admission or private runtime capability source changes",
+      "classificationReason": "Read-only TypeScript AST contract over the actual manifest and helper closure; browser and process examples are parsed strings, with no browser or external runtime launched",
+      "sourceSha256": "87f40514bb57eb7586bceb27c39717d1a0ef830625a48670873d34f60ef7147a",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4338,7 +4338,7 @@
       "owner": "project-test-maintainers",
       "applicability": "explicit test filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "2a6bb6648636a11ae428e878366bbbfb3acca116a4a3de7eb651f34e01669f10",
+      "sourceSha256": "b5c8a439eb9f9855fa7e18a1947451b5ccab915f8895b3df84ba57d08d2ab11b",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4734,7 +4734,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "6653b2a5c6878e253e56aea07995e8d482b089582b706cfd03dbbbb4b5358f42",
+      "sourceSha256": "7cb4fbdc5124d5a72ef318748d2bdc526dccfc9a6f030ef5dcc777094770c217",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11368,9 +11368,9 @@
       "kind": "node",
       "timeClass": "contract",
       "owner": "project-test-maintainers",
-      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
-      "classificationReason": "Pure VM process owner contracts for durable launch, exact listener and process identity, independent role closure, interruption and unavailable outcomes",
-      "sourceSha256": "9d033e6d600701909d070406b40cb0c0da4ac570da17e7d48031309255cf85de",
+      "applicability": "A227 owned application launch, health, source identity, failure notification or cleanup changes",
+      "classificationReason": "Pure VM process owner contracts for durable launch, fixed process identity, synchronous failure notification before persistence and independent exact closure",
+      "sourceSha256": "23acfd4d87567c8461e869bdd055c89379d19f6d5795164f1fa5f2fc05ce8ec2",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11379,9 +11379,9 @@
       "kind": "node",
       "timeClass": "contract",
       "owner": "project-test-maintainers",
-      "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
-      "classificationReason": "Pure VM runtime and outer contract checks for capability, full-source launch checks, bounded HTTP, post-request identity and independent cleanup",
-      "sourceSha256": "cc2ddfc4de1fb2c54e44bd8a599c75f3ef16872025577ede40a1067208a24b85",
+      "applicability": "A227 owned application launch, health, source identity, failure notification or cleanup changes",
+      "classificationReason": "Pure VM runtime and outer contracts for capability, source checks, bounded HTTP, one-shot owner failure propagation and cleanup independent of notification errors",
+      "sourceSha256": "a0b134aab52b5afde2ee4077a7098651c2bf20a3201d063a659fc9551e238c17",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -11404,6 +11404,83 @@
       "applicability": "A227 owned application launch, health, source identity, output confinement or cleanup changes",
       "classificationReason": "Pure mock supervisor contracts for durable ownership, fixed commands and environment, private input errors and descendant-preserving shutdown",
       "sourceSha256": "ff9a3f2628ecb7a7ac357aa84fd6ed3bce308379f9ec244571168234dfce469b",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "backend/src/test/java/com/jdy/erp/system/security/RegressionOwnedRuntimeContextTest.java": {
+      "path": "backend/src/test/java/com/jdy/erp/system/security/RegressionOwnedRuntimeContextTest.java",
+      "kind": "java",
+      "timeClass": "rule",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned Java runtime context identity, lease, source or process-proof changes",
+      "classificationReason": "Finite owned context rule tests with scoped temporary fixtures; OS process observations doubled, no real application or database",
+      "sourceSha256": "9f5e238a613d273a6d7df3bbc844fa7de859004871a10cebfb90b69fe106f4b2",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/regression-owned-auth-contract.mjs": {
+      "path": "scripts/regression-owned-auth-contract.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned Java authentication guard and related request or fixture-control changes",
+      "classificationReason": "Fixed offline Maven gate with exact rule-method roster, source binding and scoped build/tmp cleanup; no runtime authentication or A86 business claims",
+      "sourceSha256": "ce51e072198cfe9b23f1feddac7a5bb07d2330ded5b22b1864cf7954f952ef67",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-execution-capability.test.mjs": {
+      "path": "scripts/tests/regression-owned-execution-capability.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned private execution capability framing or FD lifetime changes",
+      "classificationReason": "Pure VM contracts for unchanged v1 and strict v2 framing, source baseline shape, stable private FD identity, refusal and single consumption",
+      "sourceSha256": "1bcc53d7ee60b452e3b0207f085d3df954bf1b00bac75c171f6acb3e8fe2508d",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-auth-context.test.mjs": {
+      "path": "scripts/tests/regression-owned-auth-context.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned authentication context, target isolation, parent child authority, control pipe lifetime or live process proof changes",
+      "classificationReason": "Pure VM contracts using actual auth, context and bootstrap with memory OS and HTTP doubles; covers legacy defaults, fixed bindings, standard Readable control lifetime and sticky revocation without real OS lifecycle evidence",
+      "sourceSha256": "9a75092c267a5c94ec1fa490d95d798fdef527502c120688253e44c2e07be94f",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-child-bootstrap.test.mjs": {
+      "path": "scripts/tests/regression-owned-child-bootstrap.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned child bootstrap dispatch, sealed baseline handoff, control revocation or guarded operation changes",
+      "classificationReason": "Pure VM contracts loading the real bootstrap and guard installation functions; covers legacy dispatch, request reuse, process and filesystem refusal, and signed seal after revocation without starting external resources",
+      "sourceSha256": "18ad2e592ac7d95395e05243af1225d7caf5b86093dccb69f723ccd581ce5636",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-docker.test.mjs": {
+      "path": "scripts/tests/regression-owned-docker.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned Docker service proof, exact targets, signed lease lifecycle or watchdog closure changes",
+      "classificationReason": "Pure VM contracts execute the actual Docker lease, ledger and watchdog modules with memory filesystem and process doubles; no external resources",
+      "sourceSha256": "e672f322cc4d8d93ecad2ac909d09a8f627a41dd6d645f9678ebe50deddf416e",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/regression-owned-suite.test.mjs": {
+      "path": "scripts/tests/regression-owned-suite.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Owned A86 parent cancellation, complete closure, private output or retained screenshot changes",
+      "classificationReason": "Pure VM contracts execute actual parent control, A86 output and resource retention functions with memory doubles; complete outer runtime remains pending real validation",
+      "sourceSha256": "c0b025c38cd68bb71cc079767ea19449c68ee5c69dd608731da8c23dec5f117d",
       "timingStatus": "unmeasured",
       "measurement": null
     }

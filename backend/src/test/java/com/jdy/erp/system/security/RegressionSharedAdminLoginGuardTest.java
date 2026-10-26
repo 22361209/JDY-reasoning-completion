@@ -12,6 +12,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.jdy.erp.inventory.config.InventoryTestAdjustmentProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -190,6 +192,126 @@ class RegressionSharedAdminLoginGuardTest {
             authorized, false, username, userId.toString(), 7L
         )).isInstanceOfSatisfying(ResponseStatusException.class, exception ->
             assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+    }
+
+    @Test
+    void ownedPortRejectsAdminAndBindsFixtureCapabilityToItsExactOwnerAndRun() throws Exception {
+        var fixture = new RegressionOwnedRuntimeContextTest.Fixture(tempDirectory);
+        var lockDirectory = fixture.root.resolve("private/suite.lock");
+        fixture.directory(lockDirectory);
+        writeOwnedOwner(fixture, CONTROL_TOKEN);
+        var guard = ownedGuard(fixture);
+        var authorized = request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "127.0.0.1");
+        authorized.addHeader("X-JDY-Regression-Fence-Capability", CONTROL_TOKEN);
+
+        assertThat(guard.isSharedAdminLoginGuardActive(authorized)).isTrue();
+        assertThatThrownBy(() -> guard.rejectSharedAdminCredentialUse(" ADMIN ", authorized))
+            .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.LOCKED));
+        assertThat(guard.requireFixtureControl(authorized, false, "", "", -1))
+            .isEqualTo(RegressionSharedAdminLoginGuard.FixtureControlAuthorization.OWNER);
+        assertThatThrownBy(() -> guard.requireFixtureControl(
+            request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "127.0.0.1"), false))
+            .isInstanceOf(ResponseStatusException.class);
+        var remote = request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "192.0.2.10");
+        remote.addHeader("X-JDY-Regression-Fence-Capability", CONTROL_TOKEN);
+        assertThatThrownBy(() -> guard.requireFixtureControl(remote, false)).isInstanceOf(ResponseStatusException.class);
+
+        for (var field : List.of("pid", "runId")) {
+            var owner = writeOwnedOwner(fixture, CONTROL_TOKEN);
+            if (field.equals("pid")) owner.put("pid", RegressionOwnedRuntimeContextTest.Fixture.OWNER_PID + 1);
+            else owner.put("runId", "d".repeat(32));
+            fixture.write(lockDirectory.resolve("owner.json"), owner.toString());
+            assertThatThrownBy(() -> guard.requireFixtureControl(authorized, false))
+                .as("valid token cannot authorize a different %s", field)
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        }
+    }
+
+    @Test
+    void damagedOwnedCandidateCannotFallBackToAnOrdinaryIsolatedPort() throws Exception {
+        var fixture = new RegressionOwnedRuntimeContextTest.Fixture(tempDirectory);
+        var guard = ownedGuard(fixture);
+        Files.delete(fixture.stateFile);
+        var request = request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "127.0.0.1");
+        request.addHeader("X-JDY-Regression-Fence-Capability", CONTROL_TOKEN);
+
+        assertThatThrownBy(() -> guard.isSharedAdminLoginGuardActive(request))
+            .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> guard.rejectSharedAdminCredentialUse("admin", request))
+            .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> guard.requireFixtureControl(request, false))
+            .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+    }
+
+    @Test
+    void ownedLockKeepsExistingSessionsAndRequestCompletionDrainBoundary() throws Exception {
+        var fixture = new RegressionOwnedRuntimeContextTest.Fixture(tempDirectory);
+        var guard = ownedGuard(fixture);
+        var request = request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "127.0.0.1");
+        var earlierLogin = guard.beginSharedAdminLogin("admin", request);
+        assertThat(earlierLogin).isNotNull();
+        assertThat(guard.activeSharedAdminLoginCount(request)).isEqualTo(1);
+        var session = (MockHttpSession) request.getSession(true);
+        session.setAttribute(CurrentSessionService.SESSION_USERNAME, "admin");
+
+        fixture.directory(fixture.root.resolve("private/suite.lock"));
+        writeOwnedOwner(fixture, CONTROL_TOKEN);
+        assertThatThrownBy(() -> guard.beginSharedAdminLogin("admin", request)).isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> guard.rejectSharedAdminSessionReplacement("r_suite_0123456789ab", request))
+            .isInstanceOf(ResponseStatusException.class);
+        assertThat(session.isInvalid()).isFalse();
+        assertThat(session.getAttribute(CurrentSessionService.SESSION_USERNAME)).isEqualTo("admin");
+        assertThat(guard.activeSharedAdminLoginCount(request)).isEqualTo(1);
+        earlierLogin.close();
+        assertThat(guard.activeSharedAdminLoginCount(request)).isZero();
+        assertThatCode(earlierLogin::close).doesNotThrowAnyException();
+    }
+
+    @Test
+    void ownedContextStillRequiresProfileCapabilityAndDetectsLockDirectoryReplacement() throws Exception {
+        var fixture = new RegressionOwnedRuntimeContextTest.Fixture(tempDirectory);
+        var lockDirectory = fixture.root.resolve("private/suite.lock");
+        fixture.directory(lockDirectory);
+        writeOwnedOwner(fixture, CONTROL_TOKEN);
+        var request = request(RegressionOwnedRuntimeContextTest.Fixture.API_PORT, "127.0.0.1");
+        request.addHeader("X-JDY-Regression-Fence-Capability", CONTROL_TOKEN);
+        var disabled = new RegressionSharedAdminLoginGuard(new InventoryTestAdjustmentProperties(false, List.of("BLD-TEST")),
+            new MockEnvironment().withProperty("spring.profiles.active", "test"),
+            tempDirectory.resolve("legacy.lock"), fixture.context());
+        assertThatThrownBy(() -> disabled.isSharedAdminLoginGuardActive(request)).isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> disabled.requireFixtureControl(request, false)).isInstanceOf(ResponseStatusException.class);
+
+        var guard = ownedGuard(fixture);
+        guard.requireFixtureControl(request, false);
+        Files.move(lockDirectory, lockDirectory.resolveSibling("suite.lock-retained"));
+        fixture.directory(lockDirectory);
+        writeOwnedOwner(fixture, CONTROL_TOKEN);
+        assertThatThrownBy(() -> guard.requireFixtureControl(request, false))
+            .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> guard.rejectSharedAdminCredentialUse("admin", request))
+            .isInstanceOf(ResponseStatusException.class);
+    }
+
+    private ObjectNode writeOwnedOwner(RegressionOwnedRuntimeContextTest.Fixture fixture, String token) throws Exception {
+        var lock = fixture.root.resolve("private/suite.lock");
+        var owner = (ObjectNode) new ObjectMapper().readTree(writeValidOwner(lock, token));
+        owner.put("runId", RegressionOwnedRuntimeContextTest.Fixture.RUN_ID.replace("-", ""));
+        owner.put("pid", RegressionOwnedRuntimeContextTest.Fixture.OWNER_PID);
+        fixture.write(lock.resolve("owner.json"), owner.toString());
+        return owner;
+    }
+
+    private RegressionSharedAdminLoginGuard ownedGuard(RegressionOwnedRuntimeContextTest.Fixture fixture) {
+        var environment = new MockEnvironment();
+        environment.setActiveProfiles("local", "regression");
+        return new RegressionSharedAdminLoginGuard(new InventoryTestAdjustmentProperties(true, List.of("BLD-TEST")),
+            environment, tempDirectory.resolve("jdy-erp-regression-suite.lock"), fixture.context());
     }
 
     private String writeValidOwner(Path lockDirectory, String controlToken) throws Exception {

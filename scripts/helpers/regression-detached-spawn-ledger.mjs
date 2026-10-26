@@ -302,6 +302,8 @@ export function readRegressionDetachedSpawnLedger({
   assertRecordSignature(header, signingPublicKey);
   const intents = new Map();
   const dockerIntents = new Map();
+  let dockerTargetKind = null;
+  const ownedDockerTargets = new Map();
   const completedDockerIntentIds = new Set();
   const abortedDockerIntentIds = new Set();
   const members = [];
@@ -340,7 +342,11 @@ export function readRegressionDetachedSpawnLedger({
       throw new Error("regression detached spawn ledger record id is invalid");
     }
     if (record.type === "docker-intent") {
-      if (Object.keys(record).sort().join(",") !== "applicationName,container,containerId,containerStartedAt,daemonId,endpointFingerprint,id,imageId,previousHash,sequence,signature,tool,type"
+      const owned = record.targetKind === "a227-03";
+      const keys = owned
+        ? "applicationName,container,containerId,containerStartedAt,daemonId,endpointFingerprint,id,imageId,port,previousHash,role,runtimeRunId,sequence,serviceShapeSha256,signature,targetKind,tool,type"
+        : "applicationName,container,containerId,containerStartedAt,daemonId,endpointFingerprint,id,imageId,previousHash,sequence,signature,tool,type";
+      if (Object.keys(record).sort().join(",") !== keys
         || dockerIntents.has(id)) {
         throw new Error("regression detached spawn ledger Docker intent is ambiguous");
       }
@@ -352,16 +358,40 @@ export function readRegressionDetachedSpawnLedger({
       const imageId = String(record.imageId || "");
       const tool = String(record.tool || "");
       const applicationName = String(record.applicationName || "");
+      const kind = owned ? "a227-03" : "compose";
+      if ((dockerTargetKind !== null && dockerTargetKind !== kind)
+        || (owned && (typeof record.runtimeRunId !== "string"
+          || !["id", "container", "containerId", "containerStartedAt", "daemonId", "endpointFingerprint", "imageId", "tool", "applicationName"]
+            .every(key => typeof record[key] === "string" && !/[\x00-\x1f\x7f]/.test(record[key]))
+          || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(record.runtimeRunId)
+          || record.runtimeRunId.replaceAll("-", "") !== header.runId
+          || !["postgres", "redis"].includes(record.role) || record.container !== record.containerId
+          || !Number.isInteger(record.port) || record.port < 1024 || record.port > 65535
+          || [8080, 5173, 5432, 6379].includes(record.port)
+          || typeof record.serviceShapeSha256 !== "string" || !/^[0-9a-f]{64}$/.test(record.serviceShapeSha256)))) {
+        throw new Error("regression detached spawn ledger owned Docker proof is invalid");
+      }
+      dockerTargetKind = kind;
       if (!/^[0-9a-f]{64}$/.test(containerId)
         || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(containerStartedAt)
         || !/^sha256:[0-9a-f]{64}$/.test(imageId)
         || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daemonId)
         || !/^[0-9a-f]{64}$/.test(endpointFingerprint)
-        || !((container === "jdy-erp-postgres"
+        || !(((owned ? record.role === "postgres" : container === "jdy-erp-postgres")
           && ["psql", "pg_dump", "createdb", "dropdb"].includes(tool)
           && /^(?:a172_lock_[0-9]{10}|jdy_regression_[0-9a-f]{32})$/.test(applicationName))
-        || (container === "jdy-erp-redis" && tool === "redis-cli" && applicationName === ""))) {
+        || ((owned ? record.role === "redis" : container === "jdy-erp-redis") && tool === "redis-cli" && applicationName === ""))) {
         throw new Error("regression detached spawn ledger Docker intent target is invalid");
+      }
+      if (owned) {
+        const proof = JSON.stringify({ containerId, containerStartedAt, daemonId, endpointFingerprint, imageId,
+          runtimeRunId: record.runtimeRunId, role: record.role, port: record.port, serviceShapeSha256: record.serviceShapeSha256 });
+        const previous = ownedDockerTargets.get(record.role);
+        const other = [...ownedDockerTargets.entries()].find(([role]) => role !== record.role)?.[1];
+        if ((previous && previous.proof !== proof) || (other && (other.containerId === containerId || other.port === record.port))) {
+          throw new Error("regression detached spawn ledger owned Docker target changed");
+        }
+        ownedDockerTargets.set(record.role, { proof, containerId, port: record.port });
       }
       dockerIntents.set(id, {
         id,
@@ -372,7 +402,9 @@ export function readRegressionDetachedSpawnLedger({
         endpointFingerprint,
         imageId,
         tool,
-        applicationName
+        applicationName,
+        ...(owned ? { targetKind: "a227-03", runtimeRunId: record.runtimeRunId, role: record.role,
+          port: record.port, serviceShapeSha256: record.serviceShapeSha256 } : {})
       });
     } else if (record.type === "docker-completed") {
       if (Object.keys(record).sort().join(",") !== "id,previousHash,sequence,signature,type"

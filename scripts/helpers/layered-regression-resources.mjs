@@ -424,6 +424,38 @@ export class RunResources {
     writeFileSync(this.path(r), content, { flag: "wx", mode: 0o600 });
     r.identity = metadata(this.path(r)); r.status = "SEALED"; this.save(); return r;
   }
+  retainA86Screenshot(relative, bytes) {
+    this.assertRoot();
+    requireThat(runBinding(this).scope === "A227-03" && this.state.tier === "owned-a86"
+      && this.state.business === "PASS" && this.processesClosed(), "A86_EVIDENCE_NOT_CLOSED");
+    requireThat(["a86-audited-form.png", "a86-audited-list.png"].includes(relative), "A86_EVIDENCE_NAME_INVALID");
+    requireThat(Buffer.isBuffer(bytes) && bytes.length >= 8 && bytes.length <= 8 * 1024 * 1024, "A86_EVIDENCE_SIZE_INVALID");
+    const content = Buffer.from(bytes);
+    requireThat(content.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), "A86_EVIDENCE_NOT_PNG");
+    const resource = this.intent("retained-file", relative, "A86 accepted closed-fixture UI evidence");
+    writeFileSync(this.path(resource), content, { flag: "wx", mode: 0o600 });
+    resource.identity = metadata(this.path(resource)); resource.status = "RETAINED";
+    this.save(); return resource;
+  }
+  assertRetainedA86Evidence() {
+    this.assertRoot();
+    const retained = this.state.resources.filter(resource => resource.kind === "retained-file");
+    for (const resource of retained) {
+      requireThat(runBinding(this).scope === "A227-03" && this.state.tier === "owned-a86"
+        && this.state.business === "PASS" && resource.status === "RETAINED"
+        && resource.purpose === "A86 accepted closed-fixture UI evidence"
+        && ["a86-audited-form.png", "a86-audited-list.png"].includes(resource.relative), "A86_EVIDENCE_NOT_CLOSED");
+      const file = this.path(resource), before = metadata(file);
+      requireThat(before.kind === "file" && before.size >= 8 && before.size <= 8 * 1024 * 1024
+        && JSON.stringify(before) === JSON.stringify(resource.identity), "A86_EVIDENCE_CHANGED");
+      const bytes = readFileSync(file);
+      requireThat(bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+        && JSON.stringify(metadata(file)) === JSON.stringify(before), "A86_EVIDENCE_CHANGED");
+    }
+    requireThat(retained.length <= 2 && new Set(retained.map(resource => resource.relative)).size === retained.length,
+      "A86_EVIDENCE_NAME_INVALID");
+    return retained;
+  }
   treeSnapshot(resource) {
     const base = this.path(resource);
     requireThat(sameIdentity(metadata(base), resource.identity), "RESOURCE_IDENTITY_CHANGED");
@@ -478,8 +510,9 @@ export class RunResources {
         requireThat(pathIsAbsent(this.path(r)), "DELETED_RESOURCE_REAPPEARED");
       }
       const files = this.state.resources.filter((r) => ["file", "tree"].includes(r.kind) && r.status !== "DELETED");
+      const retained = this.assertRetainedA86Evidence();
       // Check the whole finite set before deleting any member; unknown top-level files block cleanup.
-      const allowed = new Set(["resources.json", "result.json", ...(this.state.deletionJournal ? ["deletion.ndjson"] : []), ...this.state.resources.filter((r) => ["file", "tree"].includes(r.kind)).map((r) => r.relative.split("/")[0])]);
+      const allowed = new Set(["resources.json", "result.json", ...(this.state.deletionJournal ? ["deletion.ndjson"] : []), ...retained.map(resource => resource.relative), ...this.state.resources.filter((r) => ["file", "tree"].includes(r.kind)).map((r) => r.relative.split("/")[0])]);
       requireThat(readdirSync(this.root).every((x) => allowed.has(x)), "UNKNOWN_RESOURCE");
       const snapshots = new Map();
       for (const r of files) {
@@ -533,9 +566,11 @@ export class RunResources {
       for (const r of this.state.resources.filter((r) => ["file", "tree"].includes(r.kind))) {
         requireThat(pathIsAbsent(this.path(r)), "DELETED_RESOURCE_REAPPEARED");
       }
-      requireThat(readdirSync(this.root).every((name) => ["resources.json", "result.json", "deletion.ndjson"].includes(name)), "UNKNOWN_RESOURCE");
+      this.assertRetainedA86Evidence();
+      requireThat(readdirSync(this.root).every((name) => ["resources.json", "result.json", "deletion.ndjson", ...retained.map(resource => resource.relative)].includes(name)), "UNKNOWN_RESOURCE");
       for (const r of files) r.status = "DELETED";
-      this.state.cleanup = this.state.recoveryErrors.length === 0 && this.state.resources.every((r) => ["DELETED", "RELEASED"].includes(r.status)) ? "PASS" : "CLEANUP_PENDING";
+      this.state.cleanup = this.state.recoveryErrors.length === 0 && this.state.resources.every((r) => ["DELETED", "RELEASED"].includes(r.status)
+        || (r.kind === "retained-file" && r.status === "RETAINED")) ? "PASS" : "CLEANUP_PENDING";
     } catch (error) {
       this.state.cleanup = "CLEANUP_PENDING";
       const helperCode = String(error.stderr || "").match(/RuntimeError: ([A-Z_]+)\s*$/)?.[1];

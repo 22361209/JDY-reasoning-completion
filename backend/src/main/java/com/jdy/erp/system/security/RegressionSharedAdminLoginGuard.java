@@ -117,6 +117,7 @@ public final class RegressionSharedAdminLoginGuard {
     private final InventoryTestAdjustmentProperties properties;
     private final Environment environment;
     private final Path suiteLockDirectory;
+    private final RegressionOwnedRuntimeContext ownedRuntime;
     private final Object sharedAdminLoginMonitor = new Object();
     private int activeSharedAdminLoginCount;
 
@@ -128,7 +129,8 @@ public final class RegressionSharedAdminLoginGuard {
         this(
             properties,
             environment,
-            Path.of(System.getProperty("java.io.tmpdir"), "jdy-erp-regression-suite.lock")
+            Path.of(System.getProperty("java.io.tmpdir"), "jdy-erp-regression-suite.lock"),
+            RegressionOwnedRuntimeContext.capture()
         );
     }
 
@@ -137,9 +139,19 @@ public final class RegressionSharedAdminLoginGuard {
         Environment environment,
         Path suiteLockDirectory
     ) {
+        this(properties, environment, suiteLockDirectory, null);
+    }
+
+    RegressionSharedAdminLoginGuard(
+        InventoryTestAdjustmentProperties properties,
+        Environment environment,
+        Path suiteLockDirectory,
+        RegressionOwnedRuntimeContext ownedRuntime
+    ) {
         this.properties = properties;
         this.environment = environment;
         this.suiteLockDirectory = suiteLockDirectory;
+        this.ownedRuntime = ownedRuntime;
     }
 
     public void rejectSharedAdminCredentialUse(String username, HttpServletRequest request) {
@@ -147,12 +159,12 @@ public final class RegressionSharedAdminLoginGuard {
             return;
         }
         synchronized (sharedAdminLoginMonitor) {
-            rejectIfSuiteLockExists();
+            rejectIfSuiteLockExists(request);
         }
     }
 
     public void rejectSharedAdminSessionReplacement(String targetUsername, HttpServletRequest request) {
-        if (!isRegressionMainBackendRequest(request) || !suiteLockExists()) {
+        if (!isRegressionMainBackendRequest(request) || !suiteLockExists(suiteLockDirectory(request))) {
             return;
         }
         var session = request.getSession(false);
@@ -172,7 +184,7 @@ public final class RegressionSharedAdminLoginGuard {
 
     public boolean isSharedAdminLoginGuardActive(HttpServletRequest request) {
         return isRegressionMainBackendRequest(request)
-            && suiteLockExists();
+            && suiteLockExists(suiteLockDirectory(request));
     }
 
     public boolean shouldTrackPotentialSharedAdminLogin(HttpServletRequest request) {
@@ -195,7 +207,7 @@ public final class RegressionSharedAdminLoginGuard {
             return null;
         }
         synchronized (sharedAdminLoginMonitor) {
-            rejectIfSuiteLockExists();
+            rejectIfSuiteLockExists(request);
             activeSharedAdminLoginCount += 1;
         }
         var closed = new AtomicBoolean();
@@ -236,7 +248,7 @@ public final class RegressionSharedAdminLoginGuard {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "回归测试控制接口不可用");
         }
         try {
-            var ownerSnapshot = readValidatedSuiteOwner();
+            var ownerSnapshot = readValidatedSuiteOwner(request);
             var capability = request.getHeader(FENCE_CAPABILITY_HEADER);
             if (capability == null || !RUN_ID.matcher(capability).matches()) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "回归测试控制能力无效");
@@ -275,6 +287,10 @@ public final class RegressionSharedAdminLoginGuard {
     }
 
     private boolean isRegressionMainBackendRequest(HttpServletRequest request) {
+        if (ownedRuntime != null && ownedRuntime.isCandidate()) {
+            ownedBinding(request);
+            return true;
+        }
         return request != null
             && request.getLocalPort() == MAIN_BACKEND_PORT
             && isRegressionTestCapabilityEnabled();
@@ -284,8 +300,25 @@ public final class RegressionSharedAdminLoginGuard {
         return username != null && SHARED_ADMIN_USERNAME.equalsIgnoreCase(username.trim());
     }
 
-    private void rejectIfSuiteLockExists() {
-        if (suiteLockExists()) {
+    private RegressionOwnedRuntimeContext.Verified ownedBinding(HttpServletRequest request) {
+        try {
+            if (request == null || !isRegressionTestCapabilityEnabled()) {
+                throw new IllegalStateException("OWNED_RUNTIME_CONTEXT_UNPROVEN");
+            }
+            return ownedRuntime.verify(request.getLocalPort());
+        } catch (RuntimeException exception) {
+            // An owned candidate never becomes an unrelated port after its proof is lost.
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "回归独属运行身份不可用");
+        }
+    }
+
+    private Path suiteLockDirectory(HttpServletRequest request) {
+        return ownedRuntime != null && ownedRuntime.isCandidate()
+            ? ownedBinding(request).suiteLockDirectory() : suiteLockDirectory;
+    }
+
+    private void rejectIfSuiteLockExists(HttpServletRequest request) {
+        if (suiteLockExists(suiteLockDirectory(request))) {
             throw new ResponseStatusException(
                 HttpStatus.LOCKED,
                 "回归套件运行期间已禁用共享管理员登录"
@@ -293,10 +326,10 @@ public final class RegressionSharedAdminLoginGuard {
         }
     }
 
-    private boolean suiteLockExists() {
+    private boolean suiteLockExists(Path lockDirectory) {
         try {
             Files.readAttributes(
-                suiteLockDirectory,
+                lockDirectory,
                 BasicFileAttributes.class,
                 LinkOption.NOFOLLOW_LINKS
             );
@@ -310,9 +343,11 @@ public final class RegressionSharedAdminLoginGuard {
         }
     }
 
-    private SuiteOwnerSnapshot readValidatedSuiteOwner() throws IOException {
-        var lock = readPrivateDirectory(suiteLockDirectory, null);
-        var ownerPath = suiteLockDirectory.resolve("owner.json");
+    private SuiteOwnerSnapshot readValidatedSuiteOwner(HttpServletRequest request) throws IOException {
+        var owned = ownedRuntime != null && ownedRuntime.isCandidate() ? ownedBinding(request) : null;
+        var lockDirectory = owned == null ? suiteLockDirectory : owned.suiteLockDirectory();
+        var lock = readPrivateDirectory(lockDirectory, null);
+        var ownerPath = lockDirectory.resolve("owner.json");
         var owner = readPrivateJson(ownerPath, lock.owner());
         var ownerFields = owner.isObject() ? fieldNames(owner) : Set.<String>of();
         if (!owner.isObject()
@@ -342,12 +377,13 @@ public final class RegressionSharedAdminLoginGuard {
             || owner.path("childProcessLedger").size() > 4096) {
             throw new IOException("regression suite owner schema is invalid (fields=" + ownerFields + ")");
         }
-        var expectedSecretDir = suiteLockDirectory.resolve("private").toAbsolutePath().normalize().toString();
+        var expectedSecretDir = lockDirectory.resolve("private").toAbsolutePath().normalize().toString();
         var secretDir = owner.path("secretDir").asText();
         if (!secretDir.isEmpty() && !secretDir.equals(expectedSecretDir)) {
             throw new IOException("regression suite owner private path is invalid");
         }
-        return new SuiteOwnerSnapshot(owner, lock.owner());
+        if (owned != null) ownedRuntime.verifySuiteOwner(owner, owned);
+        return new SuiteOwnerSnapshot(owner, lock.owner(), lockDirectory);
     }
 
     private boolean recoveryClaimAuthorizes(
@@ -362,7 +398,7 @@ public final class RegressionSharedAdminLoginGuard {
             || generation < 0) {
             return false;
         }
-        try (var entries = Files.list(suiteLockDirectory)) {
+        try (var entries = Files.list(ownerSnapshot.lockDirectory())) {
             var latest = entries
                 .map(path -> Map.entry(path, RECOVERY_CLAIM.matcher(path.getFileName().toString())))
                 .filter(entry -> entry.getValue().matches())
@@ -501,7 +537,7 @@ public final class RegressionSharedAdminLoginGuard {
         }
     }
 
-    private record SuiteOwnerSnapshot(JsonNode owner, UserPrincipal ownerPrincipal) {
+    private record SuiteOwnerSnapshot(JsonNode owner, UserPrincipal ownerPrincipal, Path lockDirectory) {
     }
 
     public enum FixtureControlAuthorization {

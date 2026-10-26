@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
+import { types } from "node:util";
 import { RunResources, repoRoot, requireThat } from "./layered-regression-resources.mjs";
 import { resolveCachedMaven, sourceTreeDigest } from "./layered-regression-inputs.mjs";
 import { assertOwnedServiceCaller, startOwnedRuntimeServices, verifyOwnedRuntimeServices, closeOwnedRuntimeServices } from "./layered-regression-postgres.mjs";
@@ -99,8 +100,11 @@ function contextFor(run) {
   return context;
 }
 
-export async function startOwnedRuntime(run, capability, checkCancellation = () => {}) {
+export async function startOwnedRuntime(run, capability, checkCancellation = () => {}, { onFailure } = {}) {
   assertOwnedServiceCaller(run);
+  requireThat(typeof checkCancellation === "function", "OWNED_APPLICATION_INPUT_INVALID");
+  requireThat(onFailure === undefined || typeof onFailure === "function" && !types.isProxy(onFailure)
+    && !types.isAsyncFunction(onFailure) && !types.isGeneratorFunction(onFailure), "OWNED_APPLICATION_FAILURE_NOTIFY_INVALID");
   const inputs = preparedInputs.get(capability);
   requireThat(inputs && !runtimes.has(run), "OWNED_APPLICATION_INPUTS_UNPROVEN");
   requireThat(same(captureOwnedApplicationSources(), inputs.sourceBinding), "OWNED_APPLICATION_SOURCE_CHANGED");
@@ -120,14 +124,25 @@ export async function startOwnedRuntime(run, capability, checkCancellation = () 
   context.targets = deriveOwnedRuntimeTargets(context.descriptor,
     { expectedTaskId: "A227-03", expectedRunId: run.state.runId, workspaceRoot: repoRoot });
   const common = { descriptor: context.descriptor, toolchain: context.toolchain, backendFingerprint: context.backendFingerprint };
+  let firstApplicationFailure = null;
+  const notifyFailure = notification => {
+    if (firstApplicationFailure) return;
+    firstApplicationFailure = notification;
+    // Latch before invoking the owner, including reentrant or throwing callbacks.
+    // The application helper enforces the synchronous result contract.
+    return onFailure?.(notification);
+  };
   const checkLaunch = () => {
+    requireThat(!firstApplicationFailure, firstApplicationFailure?.code || "OWNED_APPLICATION_MONITOR_FAILED");
     checkCancellation();
     requireThat(same(captureOwnedApplicationSources(), context.sourceBinding), "OWNED_APPLICATION_SOURCE_CHANGED");
   };
   checkLaunch();
-  await startOwnedApplication(run, "backend", { ...common, password: services.env.JDY_DB_PASSWORD }, { checkCancellation: checkLaunch });
+  await startOwnedApplication(run, "backend", { ...common, password: services.env.JDY_DB_PASSWORD },
+    { checkCancellation: checkLaunch, onFailure: notifyFailure });
   checkLaunch();
-  await startOwnedApplication(run, "frontend", common, { checkCancellation: checkLaunch });
+  await startOwnedApplication(run, "frontend", common, { checkCancellation: checkLaunch, onFailure: notifyFailure });
+  requireThat(!firstApplicationFailure, firstApplicationFailure?.code || "OWNED_APPLICATION_MONITOR_FAILED");
   return Object.freeze({ apiBase: context.targets.apiBase, frontendBase: context.targets.frontendBase,
     descriptor: context.descriptor, backendFingerprint: context.backendFingerprint });
 }

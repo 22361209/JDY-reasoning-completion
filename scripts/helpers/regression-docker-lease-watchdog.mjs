@@ -70,6 +70,11 @@ async function closeOwnedDockerLeases(trigger) {
       expectedParentPid,
       requireClosed: false
     });
+    // The reader authenticates either the original Compose records or the
+    // exact A227-03 role/run/shape records against this same signed reference.
+    // Cleanup deliberately needs no live auth context: parent loss revokes
+    // execution, while these already signed identities still authorize only
+    // the original bounded per-lease closure inside the recorded containers.
     const cleanup = await cleanupRegressionDockerLeaseIntents({
       // A signed docker-completed record proves the guarded tool already
       // returned; only an uncompleted intent can still own a live Docker-side
