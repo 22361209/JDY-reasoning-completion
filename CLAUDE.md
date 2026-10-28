@@ -32,33 +32,33 @@ JDY 资料是业务术语、信息架构、常用流程、关键交互和视觉�
 - 收尾覆盖更新 `docs/09` 快照。
 - 执行预算、子代理与停止条件以根目录 `AGENTS.md` 和 `docs/guides/codex-execution-policy.md` 为准；不得创建无预算的长目标或携带全部历史的子代理。
 
-## 分层回归门禁（A111 起）
+## 现行验收门禁（2026-10-29 起）
 
-2026-10-25起，全部现有及后续测试适用[全项目测试选择与时间规则](docs/guides/test-execution-policy.md)，授权 `user_authorized_20261025_all_tests_time_governance`。按风险冻结一个去重执行集合，area已含smoke；登记和预算检查用 `node scripts/test-execution-policy.mjs check`，通过不代表性能已测。以下A207—A224授权保留历史适用期，后续新任务以新规则为准；已冻结验收义务和full额度不追溯取消。
+按[测试选择与时间规则](docs/guides/test-execution-policy.md)验证本次变化及直接风险。开发前冻结相关测试和一条真实 API/页面路径；开发中只跑相关测试，完成后执行对应构建、相关测试和真实路径。普通任务验收记录半页，分别记录开发、测试、环境及旧脚本处理、验收四类人时。
 
-A226 新增轻量入口 `node scripts/run-regression-tier.mjs fast|db:pilot|db:core`，选择来自同一 manifest 的 `layers`；详见[分层回归使用说明](docs/guides/layered-regression.md)。它们只覆盖已登记的原 JUnit 规则/代表 DB 主链，不替代下方原 smoke/area/full 或浏览器/迁移/备份合同；是否执行仍按当前任务授权。新层必须同时报告业务和清理结果，`CLEANUP_PENDING` 不得算通过。
+| 类别 | 范围 | 必要验证 |
+| --- | --- | --- |
+| 普通功能 | 不触及下行高风险的局部 UI、查询、接口或行为 | 前端或后端构建、直接相关测试、一条真实 API/页面路径；不默认 area/full，不制作完整证据包 |
+| 高风险功能 | 仅库存、资金、审核生命周期、权限、tenant、迁移和共享核心 | 普通门禁 + 相关 DB 集成、失败零写入、事务及权限/tenant 负例；迁移/备份按实际风险补足 |
+| 发布候选 | 累计变更与未覆盖风险 | 才执行完整 smoke；按累计变更决定 full，事前冻结范围和次数 |
 
-回归入口统一用：
+现有轻量入口可复用，不要求每个普通功能都执行全部入口：
 
 ```bash
-node scripts/run-regression-tier.mjs smoke
-node scripts/run-regression-tier.mjs area:sales
-node scripts/run-regression-tier.mjs full
+npm --prefix frontend run build
+node scripts/run-regression-tier.mjs fast
+node scripts/run-regression-tier.mjs db:core
 ```
 
-结果统一写入 `verification/regression-tier-<tier>-latest.json`。smoke / area / full 清单统一来自受版本控制的 `config/regression-manifest.json`；`area:<module>` 会自动包含 smoke。新增、删除或豁免回归脚本必须在同一提交更新 manifest，不得再从 ignored `verification/` 读取清单。
+A226 层的选择来自 `config/regression-manifest.json` 的 `layers`，详见[分层回归使用说明](docs/guides/layered-regression.md)。按本次风险选择，不能以快测或 mock 冒充真实 API/页面、真实登录/tenant、事务提交/回滚、迁移或备份验证。业务与清理分别报告，`CLEANUP_PENDING` 不算完成。
 
-每批按改动性质选档：
+轻量结果位于终端打印的 `verification/runs/A226/<UUID>/result.json`；原 smoke/area/full 结果仍在 `verification/regression-tier-<tier>-latest.json`。回归归属只认 manifest，不从 ignored `verification/` 推导清单；area 已含 smoke，部分选择不冒称整层。
 
-本轮 A207—A224 从 A213 起按用户授权 `user_authorized_20261004_risk_based_acceptance` 执行：以下分层是风险基线，低风险小包不机械重复整片区域；每包保留针对性验证、直接受影响的必要集成测试、一次独立 review 和本地提交。同区域相邻低风险包可在总表预先冻结的 2—3 包节点统一区域验收，明确各包实现/专项/区域状态，未覆盖不能计为整体验收完成。迁移、权限、tenant、库存/金额过账及共享生命周期仍及时验证必要区域和强不变量；既定 full 额度和历史失败不重跑规则保持。详细规则见 `docs/guides/codex-execution-policy.md`。
+本 diff 引入的问题当前修；旧夹具不适应本次新代码在当前任务直接修，不另起连续依赖包。明确无关既有失败记录后回到当前任务，真实数据、安全、权限、tenant、事务或清理风险仍阻断。`db:transactional` 的 7 个既有失败本轮不处理，不阻断后续普通功能；后续变更直接触及其风险时仍须相关验证。
 
-| 改动分类 | 例子 | 必跑 |
-| --- | --- | --- |
-| 表现改动 | 共享 UI 的 CSS、布局、密度、列宽、图标、文案、品牌 | 变化状态核对与直接验证；共享影响必要 smoke，可按明确低风险节点统一执行 |
-| 行为改动 | 列表交互、导入、业务规则、SQL、状态机 | 针对性后端/前端及直接集成；相关 area 按实际风险当包或明确节点执行 |
-| 高风险及共享核心逻辑 | migration、权限/tenant、`BillLifecycle`、`PostingPipeline`、库存账、税、预留 | 及时验证必要区域与强不变量；共享核心按任务已约定 full 额度执行，不新增或重跑历史失败 full |
+2026-10-25 全量时间治理及 A207—A224/A227 特定授权保留历史记录，不作为后续普通功能的全量治理义务或自动续跑依据。当前不改 CI 和 `config/test-execution-policy.json`，不开展全项目盘点；三个真实功能后再按实测讨论 CI。本地 commit 仅用户明确授权后执行。
 
-后端快测兜底核心行为：生命周期状态转换、库存/财务过账、税额计算、发货通知预留不变式。后续不要把所有行为校验继续压到慢 Playwright。
+后端快测继续验证生命周期、库存/财务过账、税额和预留不变量；不删测试或断言，不降低原数据、安全、tenant、事务及清理标准，不为性能重跑成功命令。
 
 ## 注意（生成产物会回滚，别手改）
 
