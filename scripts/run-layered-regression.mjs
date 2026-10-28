@@ -49,7 +49,7 @@ if (tier === "recover") {
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const ids = [...new Set(intentions.filter((r) => r.event === "intent").map((r) => r.runId))];
   const closedHistory = ids.length ? loadClosedHistoryAdmission({ repoRoot,
-    expectedManifestSha256: "01bb83609e2e9caa08d2ba454e5d34b4b071b9472e4de3087a85352103c6bae2" }) : null;
+    expectedManifestSha256: "1c63de28817e8eb4ad95d6ce118b76d6285bc4cd640b649a2df290282f86f15f" }) : null;
   for (const id of ids) {
     // Frozen terminal receipts are read-only history, never resource capabilities.
     if (closedHistory?.assertClosed(id)) continue;
