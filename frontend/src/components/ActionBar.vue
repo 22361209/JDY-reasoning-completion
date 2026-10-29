@@ -1,30 +1,34 @@
 <template>
   <div class="action-bar" :class="barClass">
-    <button
+    <AppButton
       v-for="action in normalizedActions"
       :key="action.key"
-      type="button"
+      :variant="action.variant"
+      :size="size"
       :class="buttonClass(action)"
       :disabled="!action.enabled"
       :data-testid="action.testId"
       @click="emit('action', action.key)"
     >
       {{ action.label }}
-    </button>
+    </AppButton>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import AppButton from "./ui/AppButton.vue";
 import type { ActionBarItem } from "./actions/actionRegistry";
 import { normalizeActions } from "./actions/actionRegistry";
 
 const props = withDefaults(defineProps<{
   actions: ActionBarItem[];
   barClass?: string;
+  size?: "compact" | "regular";
 }>(), {
-  barClass: ""
+  barClass: "",
+  size: "regular"
 });
 
 const emit = defineEmits<{

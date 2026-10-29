@@ -2,16 +2,17 @@
   <section class="list-filter" :class="{ expanded }">
     <label>
       关键字
-      <input
-        :value="keyword"
+      <AppInput
+        :model-value="keyword"
+        size="compact"
         :placeholder="`${keywordPlaceholder}，空格分隔多条件`"
         data-testid="list-keyword"
-        @input="emit('update:keyword', ($event.target as HTMLInputElement).value)"
+        @update:model-value="emit('update:keyword', $event)"
         @keydown.enter="emit('query')"
       />
     </label>
-    <div v-if="supportsQuickDateFilter" class="date-filter-control">
-      <button ref="quickDateButton" class="list-query-button" type="button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用过滤条件</button>
+    <div v-if="supportsQuickDateFilter" ref="quickDateButton" class="date-filter-control">
+      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用过滤条件</AppButton>
       <div v-if="quickDateMenuOpen" class="column-filter-popover" :style="quickDatePopoverStyle" data-testid="list-quick-date-menu">
         <div class="filter-operator-list">
           <button v-for="option in quickDateOptions" :key="option.key" type="button" @click="selectQuickDate(option.key)">
@@ -20,31 +21,31 @@
         </div>
       </div>
     </div>
-    <div v-if="supportsQuickDateFilter" class="date-filter-control">
-      <button ref="dateRangeButton" class="list-query-button" type="button" data-testid="list-date-range" @click="toggleDateRange">日期范围</button>
+    <div v-if="supportsQuickDateFilter" ref="dateRangeButton" class="date-filter-control">
+      <AppButton size="compact" class="list-query-button" data-testid="list-date-range" @click="toggleDateRange">日期范围</AppButton>
       <div v-if="dateRangeOpen" class="column-filter-popover" :style="dateRangePopoverStyle" data-testid="list-date-range-popover">
         <label class="column-filter-input-row">
           开始日期
-          <input v-model="draftDateFrom" type="date" data-testid="list-date-from" />
+          <AppInput v-model="draftDateFrom" size="compact" type="date" data-testid="list-date-from" />
         </label>
         <label class="column-filter-input-row">
           结束日期
-          <input v-model="draftDateTo" type="date" data-testid="list-date-to" />
+          <AppInput v-model="draftDateTo" size="compact" type="date" data-testid="list-date-to" />
         </label>
         <div class="column-filter-actions">
-          <button type="button" @click="clearDateRange">清除</button>
-          <button class="primary-action" type="button" data-testid="list-date-range-apply" @click="applyDateRange">确定</button>
+          <AppButton size="compact" @click="clearDateRange">清除</AppButton>
+          <AppButton size="compact" variant="primary" class="primary-action" data-testid="list-date-range-apply" @click="applyDateRange">确定</AppButton>
         </div>
       </div>
     </div>
     <span v-if="activeDateRangeLabel" class="active-date-range" data-testid="list-active-date-range">{{ activeDateRangeLabel }}</span>
     <slot name="expanded-fields" :expanded="expanded" />
     <div class="filter-actions">
-      <button class="primary-action" type="button" data-testid="list-query" @click="emit('query')">查询</button>
-      <button type="button" data-testid="list-reset" @click="emit('reset')">重置</button>
-      <button v-if="hasExpandedFilters" type="button" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
+      <AppButton size="compact" variant="primary" class="primary-action" data-testid="list-query" @click="emit('query')">查询</AppButton>
+      <AppButton size="compact" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
+      <AppButton v-if="hasExpandedFilters" size="compact" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
         {{ expanded ? "收起过滤" : "展开过滤" }}
-      </button>
+      </AppButton>
     </div>
     <slot name="preset-row" :expanded="expanded" />
   </section>
@@ -52,6 +53,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import AppButton from "../ui/AppButton.vue";
+import AppInput from "../ui/AppInput.vue";
 
 type QuickDateRangeKey = "currentMonth" | "previousMonth" | "currentQuarter" | "previousQuarter" | "currentYear" | "previousYear";
 

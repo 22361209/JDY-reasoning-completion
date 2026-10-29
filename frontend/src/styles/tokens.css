@@ -1,0 +1,47 @@
+:root {
+  --erp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --erp-font-size-xs: 12px;
+  --erp-font-size-sm: 13px;
+  --erp-font-size-md: 14px;
+  --erp-font-size-lg: 16px;
+  --erp-font-size-xl: 20px;
+
+  --erp-color-primary: #1f72b8;
+  --erp-color-primary-hover: #17639f;
+  --erp-color-primary-active: #125487;
+  --erp-color-danger: #b44b37;
+  --erp-color-danger-hover: #9f3928;
+  --erp-color-success: #16734a;
+  --erp-color-warning: #765516;
+
+  --erp-color-text: #1f2933;
+  --erp-color-text-secondary: #5b6b7a;
+  --erp-color-text-muted: #697887;
+  --erp-color-text-disabled: #697887;
+  --erp-color-border: #c7d2df;
+  --erp-color-border-subtle: #d4dde8;
+  --erp-color-surface: #ffffff;
+  --erp-color-surface-subtle: #f7fbff;
+  --erp-color-workspace: #e8edf3;
+  --erp-color-disabled: #edf1f5;
+  --erp-color-focus-ring: rgba(31, 114, 184, 0.24);
+
+  --erp-space-1: 4px;
+  --erp-space-2: 6px;
+  --erp-space-3: 8px;
+  --erp-space-4: 10px;
+  --erp-space-5: 12px;
+  --erp-space-6: 16px;
+
+  --erp-radius-sm: 4px;
+  --erp-radius-md: 6px;
+  --erp-shadow-popover: 0 8px 20px rgba(24, 40, 56, 0.16);
+
+  --erp-control-height-compact: 28px;
+  --erp-control-height-regular: 32px;
+  --erp-table-row-list: 22px;
+  --erp-table-row-entry: 32px;
+  --erp-table-row-header: 29px;
+
+  --erp-transition-fast: 120ms ease;
+}

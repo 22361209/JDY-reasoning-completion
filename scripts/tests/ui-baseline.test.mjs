@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../../", import.meta.url);
+const read = (path) => readFile(new URL(path, root), "utf8");
+
+const [tokens, main, button, input, actionBar, queryBar, dataList, documentForm, salesOrder, baseCss, guide] = await Promise.all([
+  read("frontend/src/styles/tokens.css"),
+  read("frontend/src/main.ts"),
+  read("frontend/src/components/ui/AppButton.vue"),
+  read("frontend/src/components/ui/AppInput.vue"),
+  read("frontend/src/components/ActionBar.vue"),
+  read("frontend/src/components/list/ListQueryBar.vue"),
+  read("frontend/src/components/DataListPage.vue"),
+  read("frontend/src/components/DocumentForm.vue"),
+  read("frontend/src/modules/sales/sales-order/SalesOrderForm.vue"),
+  read("frontend/src/styles/base.css"),
+  read("docs/10-前端体验与视觉规范.md")
+]);
+
+test("设计变量提供统一色彩、控件和表格密度", () => {
+  for (const token of [
+    "--erp-color-primary",
+    "--erp-color-danger",
+    "--erp-color-focus-ring",
+    "--erp-control-height-compact: 28px",
+    "--erp-control-height-regular: 32px",
+    "--erp-table-row-list: 22px",
+    "--erp-table-row-entry: 32px"
+  ]) assert(tokens.includes(token), `缺少设计变量 ${token}`);
+  assert(main.indexOf('import "./styles/tokens.css"') < main.indexOf('import "./styles/base.css"'));
+});
+
+test("公共按钮覆盖层级、尺寸、焦点和 loading 禁用", () => {
+  for (const variant of ['"default" | "primary" | "danger"', '"compact" | "regular"', ":disabled=\"disabled || loading\"", ":aria-busy=\"loading || undefined\"", ".app-button:focus-visible"]) {
+    assert(button.includes(variant), `按钮合同缺失 ${variant}`);
+  }
+  assert(button.includes("prefers-reduced-motion"));
+});
+
+test("公共输入框保留 v-model 并覆盖两档尺寸和状态", () => {
+  assert(input.includes('emit(\'update:modelValue\''));
+  assert(input.includes('"compact" | "regular"'));
+  assert(input.includes(".app-input:focus-visible"));
+  assert(input.includes(".app-input:disabled"));
+  assert(input.includes(".app-input:readonly"));
+});
+
+test("共享动作栏使用公共按钮且保留动作协议", () => {
+  assert(actionBar.includes('import AppButton from "./ui/AppButton.vue"'));
+  assert(actionBar.includes(":variant=\"action.variant\""));
+  assert(actionBar.includes(":data-testid=\"action.testId\""));
+  assert(actionBar.includes(":disabled=\"!action.enabled\""));
+  assert(actionBar.includes('"primary-action": action.variant === "primary"'));
+  assert(actionBar.includes('"danger-action": action.variant === "danger"'));
+});
+
+test("销售订单列表和单据分别使用紧凑与常规控件", () => {
+  assert((dataList.match(/<ActionBar size="compact"/g) ?? []).length >= 2);
+  assert(dataList.includes("computed<ActionBarItem[]>"));
+  assert(documentForm.includes("<StandardDocument"));
+  assert(salesOrder.includes("<DocumentForm"));
+  assert(!actionBar.includes("size: \"compact\""), "单据动作栏默认应保持 regular");
+});
+
+test("查询栏替换控件但保留查询、重置和键盘行为", () => {
+  assert(queryBar.includes('import AppInput from "../ui/AppInput.vue"'));
+  assert(queryBar.includes('data-testid="list-keyword"'));
+  assert(queryBar.includes('data-testid="list-query"'));
+  assert(queryBar.includes('data-testid="list-reset"'));
+  assert(queryBar.includes(`@keydown.enter="emit('query')"`) || queryBar.includes(`@keydown.enter="emit(\\"query\\")"`));
+  assert(!queryBar.includes(`@input="emit('query')"`) && !queryBar.includes(`@input="emit(\\"query\\")"`));
+  assert(queryBar.includes('ref="quickDateButton" class="date-filter-control"'));
+  assert(queryBar.includes('ref="dateRangeButton" class="date-filter-control"'));
+});
+
+test("旧共享样式和文档采用同一尺寸口径", () => {
+  assert(baseCss.includes("height: var(--erp-control-height-regular)"));
+  assert(baseCss.includes("height: var(--erp-control-height-compact)"));
+  assert(baseCss.includes("button:focus-visible"));
+  assert(!baseCss.includes("color: #9ba8b5"));
+  assert(guide.includes("常规按钮/表单控件 | `32px`"));
+  assert(guide.includes("紧凑按钮/查询控件 | `28px`"));
+  assert(guide.includes("列表/查询表行高 | `20px-22px`"));
+});

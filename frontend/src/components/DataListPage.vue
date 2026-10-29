@@ -115,11 +115,11 @@
     </ListQueryBar>
 
     <div class="list-toolbar">
-      <ActionBar bar-class="list-toolbar-actions" :actions="listToolbarActions" @action="handleListAction" />
+      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="listToolbarActions" @action="handleListAction" />
       <div class="list-more-actions">
         <button type="button" class="list-more-trigger" data-testid="list-more-actions">更多</button>
         <div class="list-more-menu">
-          <ActionBar bar-class="list-more-menu-actions" :actions="listMoreActions" @action="handleListAction" />
+          <ActionBar size="compact" bar-class="list-more-menu-actions" :actions="listMoreActions" @action="handleListAction" />
         </div>
       </div>
       <span class="selected-count">已选中 {{ selectedRows.length }} 条</span>
