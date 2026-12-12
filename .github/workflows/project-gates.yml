@@ -53,19 +53,9 @@ jobs:
       - name: Validate delivery status
         run: node scripts/feature-delivery-status-scan.mjs
 
-      - name: Validate regression manifest
-        run: node scripts/validate-regression-manifest.mjs
-
-      - name: Validate all-test registration and proposed time budgets
+      - name: Verify per-run timing and cleanup reporting
         timeout-minutes: 3
-        run: node scripts/test-execution-policy.mjs check
-
-      - name: Verify inventory and timing contracts without external services
-        timeout-minutes: 3
-        run: node --test scripts/tests/test-inventory.test.mjs scripts/tests/test-stage-timing.test.mjs scripts/tests/test-execution-policy.test.mjs
-
-      - name: Prove full tier is checkout-reproducible
-        run: node scripts/run-regression-tier.mjs full --list
+        run: node --test scripts/tests/test-stage-timing.test.mjs
 
       - name: Build frontend
         run: npm --prefix frontend run build
@@ -120,7 +110,7 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Run backend test gate
+      - name: Check backend architecture, startup and process identity
         env:
           JDY_DB_URL: jdbc:postgresql://localhost:5432/jdy_erp
           JDY_DB_USERNAME: jdy

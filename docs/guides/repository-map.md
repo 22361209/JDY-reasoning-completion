@@ -4,7 +4,7 @@
 
 ## 开工先读
 
-先按 `docs/README.md` 选择现行规范，再读取当前任务涉及的代码、对应模块协议和回归 helper；不要把本文件当作第二份交接清单。
+先按 `docs/README.md` 选择现行规范，再读取当前任务涉及的代码、对应模块协议；不要把本文件当作第二份交接清单。
 
 ## 改动前复用检查
 
@@ -13,18 +13,11 @@
 - 规则口径：`docs/guides/business-rules.md`、`docs/guides/action-button-rules.md`
 - BLD 页面统一协议、动作按钮注册表、表格/表体硬约束：`docs/guides/bld-page-unification-protocol.md`
 - 多账套/初始化边界：`docs/guides/account-set-architecture.md`
-- 回归动作：`scripts/helpers/`
+- 工程工具和资源管理：`scripts/helpers/`
 - 前端产品范式：`frontend/src/components/`、对应 `frontend/src/modules/**/use*.ts`
 - 后端业务规则：对应模块的 `application/`、`domain/`
 
 原则：能复用先复用；复用点不够时先扩共享层，再改具体入口和脚本。不要把同一按钮、同一弹窗、同一保存/审核流程复制到多份脚本里。
-
-回归脚本分层约定：
-
-- `scripts/helpers/document-actions.mjs`：保存、审核、新增、危险动作确认等通用单据动作。
-- `scripts/helpers/entry-table-actions.mjs`：分录表行级操作。
-- `scripts/helpers/sales-pages.mjs`：销售链页面对象，如打开销售订单列表、打开销售出库新单、选择发货通知源单、读取销售出库分录。
-- 新脚本优先表达业务意图；除非脚本本身就在测试某个按钮/弹窗细节，否则不要直接散写 `getByTestId(...).click()`。
 
 共享表格复用点：
 
@@ -57,16 +50,16 @@
 | `frontend/src/modules` | 逐入口业务模块 | 新入口应尽量是“共享范式 + 少量入口配置/逻辑” |
 | `frontend/src/services` | 前端 API 客户端 | 保持接口契约清晰，不写页面状态 |
 | `frontend/src/styles` | 全局样式和共享视觉规范 | 表格密度、按钮、输入框等尽量共享 |
-| `scripts/` | 生成链、开发脚本、回归脚本 | 不重跑 `build-jdy-feature-approval.mjs` |
-| `scripts/helpers/` | 回归脚本共享辅助 | 新交互不要复制粘贴到每个脚本 |
+| `scripts/` | 生成链、开发工具和工程检查 | 不重跑 `build-jdy-feature-approval.mjs` |
+| `scripts/helpers/` | 工程辅助、身份核对与资源管理 | 保留原运行时和清理保护 |
 | `docs/` | 手维护文档和生成文档 | `docs/01/02/03` 是生成物，别手改 |
 | `docs/验收报告/` | 已完成批次报告 | 根目录不要散落验收报告 |
 | `config/approved-feature-scope.json` | 原始审批快照 | 生成物，不应用实施 override，不手改 |
 | `config/implementation-overrides.json` | 人工实施差异 | 唯一人工范围差异入口 |
 | `config/effective-feature-scope.json` | 当前有效范围 | 由 approved + overrides 生成，不手改 |
 | `config/feature-delivery-status.json` | A0-A4 交付状态 | 只引用 effective scope ID；缺证据必须保守标记 |
-| `config/remediation-roadmap.json` | 阻断整改与 P0 收口路线合同 | 只保存 0–6、6A–6E 的顺序、边界和硬退出条件；不保存当前完成度 |
-| `config/regression-manifest.json` | smoke / area / full 清单 | 所有回归脚本必须登记或显式豁免 |
+| `config/remediation-roadmap.json` | 阻断整改与 P0 收口路线合同 | 保存既有顺序、边界和历史依据；不保存当前完成度 |
+| `config/regression-manifest.json` | 旧清单已停用 | 当前没有业务回归归属 |
 | `outputs/` | 用户审批 Excel 输入 | 路径被生成脚本依赖，不改名 |
 | `verification/` | 本地临时验证产物 | 默认不进 Git，长期证据写入验收报告 |
 
@@ -94,7 +87,7 @@
 | 模块边界 | `docs/07-模块契约与边界.md` |
 | 工程规范 | `docs/08-工程规范.md` |
 | 前端视觉/手感 | `docs/10-前端体验与视觉规范.md` |
-| 验收门禁 | `docs/11-验收标准与测试门禁.md` |
+| 业务验收撤销说明 | `docs/11-验收标准与测试门禁.md` |
 | 列表 API | `docs/13-列表API契约.md` |
 | 业务规则 | `docs/guides/business-rules.md` |
 | 动作按钮规则 | `docs/guides/action-button-rules.md` |
@@ -112,21 +105,11 @@ npm --prefix frontend run build
 ./scripts/backend-test.sh
 node scripts/effective-scope-contract-check.mjs
 node scripts/feature-delivery-status-scan.mjs
-node scripts/validate-regression-manifest.mjs
-node scripts/run-regression-tier.mjs full --list
-node scripts/run-regression-tier.mjs smoke
-node scripts/run-regression-tier.mjs area:sales
-node scripts/run-regression-tier.mjs full
 ```
 
-## 测试选择
+## 当前测试状态
 
-- 纯视觉/密度/样式：`smoke` + 浏览器眼验。
-- 单据业务、按钮状态、SQL、状态机：`smoke` + 对应 `area:<module>`。
-- 库存、资金、生命周期、共享核心服务：`full` + 后端测试。
-- 带登录态的 Playwright 脚本不要手工并行跑；正式回归用 `run-regression-tier.mjs` 顺序调度，避免单一会话/跨标签登录策略互相抢状态。
-
-回归结果写入 `verification/`，关键结论写进 `docs/验收报告/`。
+业务回归与验收标准已删除。[现有工程检查](test-execution-policy.md)不代表业务验证。
 
 ## 收尾要求
 

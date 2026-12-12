@@ -160,7 +160,7 @@ actions: ["create", "save", "audit", "reverse", "sourceSelect", "delete", "expor
 
 生命周期相关按钮的新增或调整必须同时检查三处：后端 `BillLifecyclePolicy`、前端 `documentLifecyclePolicy.ts`、列表/详情页动作声明。只改按钮文案或外观属于全局 UI 改动；改某类单据是否允许关闭、冻结、红冲属于生命周期协议改动，必须更新业务规则和验收报告。
 
-新增正式单据时，还必须执行 `docs/guides/bill-lifecycle-unification-protocol.md` 的“新增单据生命周期接入门禁”，并运行 `node scripts/a124-lifecycle-contract-scan.mjs`。页面协议只保证外观和交互一致，生命周期协议负责防止按钮、状态和后端规则分叉。
+新增正式单据时遵守[生命周期协议](bill-lifecycle-unification-protocol.md#新增单据生命周期接入门禁)，保持按钮、状态和后端能力一致。
 
 ## 表格/表体硬约束
 
@@ -298,7 +298,7 @@ A123 已建立 FieldRenderer 第一阶段，让主数据建档/编辑类字段�
 - 新增 `frontend/src/components/actions/actionRegistry.ts`，统一维护动作 key、默认文案、顺序、危险态和 test id。
 - 新增 `frontend/src/components/ActionBar.vue`，统一渲染按钮外观、顺序、禁用态和事件分发。
 - 新增 `frontend/src/components/actions/documentActionRules.ts`，集中 `StandardDocument` 生命周期动作的可见性、禁用态和旧 test id 映射；动作 handler 仍由当前单据业务提供。
-- `StandardDocument` 已改为通过 ActionBar 渲染单据动作条，保留旧 test id 兼容现有回归脚本。
+- `StandardDocument` 已改为通过 ActionBar 渲染单据动作条，保留既有 test id。
 - `DocumentForm` 的客户/供应商编码、名称、业务日期、报价有效期、单据编号、部门、录入人、价格口径、备注等表头字段已改为通过 `FieldRenderer` 渲染。
 - `DataListPage` 的列表动作条和“更多”菜单已改为 ActionBar，避免列表按钮继续散写。
 - A121 已把 `DataListPage` 内部定义、列偏好、选择状态、合计逻辑拆到 `frontend/src/components/list/*`，外部列表协议保持不变。
@@ -320,17 +320,5 @@ A123 已建立 FieldRenderer 第一阶段，让主数据建档/编辑类字段�
 - FieldRenderer 当前覆盖主数据/表单字段第一阶段和 `DocumentForm` 单据表头字段，尚未替换 `EntryTable` 分录单元格渲染。
 
 后续新增页面或改造页面，默认不得再新增正式业务 raw table；如果必须例外，需要在验收报告中说明原因和后续回收条件。
-
-## 验收门禁
-
-新增或改造页面时，至少检查：
-
-1. 是否使用统一动作条或动作注册表。
-2. 是否使用 `StandardDocument` / `DocumentCommandHeader`。
-3. 普通分录是否使用 `EntryTable`。
-4. 专用表体是否接入共享表格合同。
-5. 是否复用已有按钮、字段、选择器、列设置和筛选组件。
-6. 是否没有新增局部表格视觉规则。
-7. 是否在报告中说明业务差异来自配置/handler，而非自建 UI。
 
 这份协议优先于临时页面实现。后续如果协议和现有代码冲突，以协议为目标逐步收口。

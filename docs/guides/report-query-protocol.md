@@ -74,12 +74,12 @@ GET /api/reports/{reportKey}/export.csv
 3. count、rows、totals、export 共用同一个规范化 query object 和 predicate builder。
 4. 明细 definition 的稳定排序必须以真实非空行主键收尾；汇总 definition 必须以能唯一标识结果行的完整 GROUP BY 维度 tuple 收尾，或使用由该 tuple 无碰撞构造的结果键。禁止在汇总行上塞任意 `MIN(id)` 冒充唯一键；未声明唯一稳定尾的 definition 启动即失败。
 5. 日期按业务日期过滤；审计/记账时间仅作为显示或二级排序，不用它偷偷改变业务日期范围。唯一例外是 F042 正式报表可纳入的 `trace_quality=LEGACY AND source_bill_date IS NULL` 历史流水：固定 SQL 显式使用 `(occurred_at AT TIME ZONE 'Asia/Shanghai')::date` 作为“历史记账日期降级”参与筛选和显示，同时响应 `dateBasis=POSTING_FALLBACK`；其他正式行必须返回 `dateBasis=BUSINESS_DATE`。`TEST` 必须在任何日期/fallback 计算前排除，即使既有 TEST 的日期为空也绝不进入 rows/count/totals/export。该降级不得冒充业务日期、不得扩展到新流水、TEST 或其他报表，并以 UTC 跨日边界夹具证明结果不受数据库 session TimeZone 影响。
-6. 默认只统计已审核/已记账事实。某报表确需未审核数据时，必须有显式 `includeDraft` 合同、独立权限和测试；6E 首版不开启。
+6. 默认只统计已审核/已记账事实。某报表确需未审核数据时，必须有显式 `includeDraft` 合同、独立权限；6E 首版不开启。
 7. tenant scope 和权限必须在 SQL 执行前确定；跨 tenant 相同业务编号仍只能返回当前 routed schema 的行。
 8. keyword 多词使用 AND、每个词在 definition 声明字段间使用 OR；`%`、`_` 和转义符必须按 ILIKE 语义转义，不能扩大查询范围。
 9. 报表 API 只接受 current tenant scope，不接收或忽略前端提交的 `scope/schema/accountSetId/tenantId/dataScope` 或任何 server-owned binding 名；出现即 400，不允许回落 platform JDBC，也不得进入 query echo。
 10. F029 汇总、F091 期初/期间/期末等需要日期进入聚合前 source 的报表，只允许把规范化 `dateFrom/dateTo` 作为绑定参数传给固定 source SQL；“必须提供日期范围”与“外层按日期列过滤”是两个独立能力。禁止把日期、过滤值或 SQL 片段字符串拼进 source。
-11. report service 进入 routed 事务前必须同时校验 tenant scope、合法 accountSetId、非空 databaseName 与 schemaName，并通过 platform JDBC 验证三者与 `sys_account_set` 当前登记精确一致；任一缺失、伪造或不匹配都在 tenant JDBC 前 fail closed，绝不把缺失 schema 回落默认 `public`。平台注册为 `public` 的合法老账套必须可用。真实集成测试同时放置合法 public 账套与 public decoy，证明只有平台注册绑定可读。
+11. report service 进入 routed 事务前必须同时校验 tenant scope、合法 accountSetId、非空 databaseName 与 schemaName，并通过 platform JDBC 验证三者与 `sys_account_set` 当前登记精确一致；任一缺失、伪造或不匹配都在 tenant JDBC 前 fail closed，绝不把缺失 schema 回落默认 `public`。平台注册为 `public` 的合法老账套必须可用。
 12. 即使 source SQL 来自后端固定 definition，所有关系引用也必须由保守词法/关系校验 fail closed。`FROM/JOIN`、逗号 join、括号化 JOIN tree、`ONLY (schema.table)`、`TABLE schema.table`、CTE/子查询以及 quoted/whitespace 变体中的 schema-qualified 名称全部拒绝，包括 `public.*`、`pg_catalog.*` 和其他 tenant schema；只允许 routed search path 下的无 schema 关系名。
 13. foundation 必须支持受控 two-stage plan：fixed fact/source SQL → planner 在 fact 层应用 date、AND 多词 keyword 与 filters → optional fixed result/aggregate SQL（只能引用受控 fact CTE）→ result 层 count/rows/totals/export/稳定排序。每个 filter、keyword 和日期定义显式声明 `FACT/RESULT/BOTH/BOUND_ONLY` placement；汇总复用明细 predicate 时必须放 FACT，不能聚合后补滤或重复过滤。`BOUND_ONLY` 只允许把已规范化的值绑定到固定 source/result SQL 参数，或据此选择后端预注册的固定 result branch（如 dimension）；它本身不再生成外层 WHERE，绝不能影响 schema、表名、列名或拼接 SQL 片段。result SQL 与 source SQL 使用同一单语句/schema-safe 校验，任何用户值都只能作为绑定参数。definition 可声明 enum default 或 required：缺省值由服务端规范化、校验并进入 query echo，required 缺失或非法 enum 返回 400；客户端不能通过省略参数改变口径。
 14. definition 可声明服务端拥有的 data-scope 参数绑定。prepare 顺序固定为 registry require → typed raw query parse → permission → platform registered route → `TenantDataScopeService.currentScopeId(namespace)` → plan/execute；任何 tenant JDBC 都只能发生在这些步骤之后。data scope 每请求只解析一次并作为 JDBC 参数传给固定 source/result SQL，同一请求的 count/rows/totals/export 全部复用该不可变快照。public/platform schema 使用该服务返回的 current accountSetId，tenant schema 使用该服务返回的 namespace-derived scope；report foundation 不得自行重算或把 tenant scope 偷换成 accountSetId。客户端不得提交、覆盖或从 query echo 获得该内部 scope。F042 的 `inv_stock_txn.account_set_id` 必须绑定 namespace=`inventory`；public 与 tenant schema 都不得只依赖 schema 隔离。public decoy 夹具必须在同一已注册 public schema 内放入两条除 `account_set_id` 外均命中相同日期与业务筛选的行为事实：一条使用 current accountSetId，一条使用另一 UUID；count/rows/totals/export 必须全部只包含合法行，不能用伪造 route 代替该数据域隔离证明。tenant schema 同样以 namespace-derived scope 与另一 UUID 做同条件正反夹具，并对 count/rows/totals/export 四路证明只包含合法行。
@@ -88,7 +88,7 @@ GET /api/reports/{reportKey}/export.csv
 
 1. CSV 引出使用与页面完全相同的规范化 query、predicate、排序和字段口径，只取消页面 `LIMIT/OFFSET`。
 2. 引出最多 20,000 行；超过上限返回 413 和明确文案，不允许静默截断或耗尽 JVM 内存。
-3. CSV 使用 UTF-8 BOM、definition 固定业务列顺序、RFC 4180 转义；空结果也必须输出表头，编码、账号和单号作为文本输出，不能转科学计数。非数值文本以 `= + - @ tab CR` 等公式触发字符开头时必须中和，数据库数值类型单独按数值输出；含 tab 或其他受控字符的普通文本也必须进入引用/安全处理分支并通过 round-trip 测试。
+3. CSV 使用 UTF-8 BOM、definition 固定业务列顺序、RFC 4180 转义；空结果也必须输出表头，编码、账号和单号作为文本输出，不能转科学计数。非数值文本以 `= + - @ tab CR` 等公式触发字符开头时必须中和，数据库数值类型单独按数值输出；含 tab 或其他受控字符的普通文本也必须进入引用/安全处理分支。
 4. 引出在保留 TenantContext 的请求线程内同步流式写出、有界临时文件或有界分块；禁止无界 `queryForList`/StringBuilder、64 MiB byte array 多次复制，也禁止把流式响应切到会丢 tenant 上下文的异步线程。全部 artifact 只能创建在专用临时目录并由单一 cleanup manager 持有；请求删除、生成阶段失败、队列满、调度拒绝或重试耗尽都不得丢失所有权，必须由受控重试、周期清扫、启动扫描和关闭清理继续接管。目录扫描必须区分本进程 active/pending 与超过受控 stale grace 的遗留文件，不得删除仍在传输的活跃 artifact。不得把带绝对路径的 cleanup exception 作为 raw/suppressed 异常外泄，清扫日志也不得包含绝对路径。
 5. 页面 `total <= 20,000` 时，按相同条件导出的数据行数必须等于 total；合计必须与页面 totals 一致。
 6. 引出失败、无权限、超限和网络写出错误不得生成“成功”日志；传输复制字节数必须等于 artifact 声明的 `contentLength`，不一致时在 flush/成功日志前失败。只有当前请求线程完成响应写出/flush 后才尝试记录 report key、规范化过滤摘要、结果行数和 actor，不记录整份结果。flush 后日志写入失败时，响应已提交，不得抛出或宣称一个客户端不可能收到的 HTTP 500；必须写服务端结构化告警，只含 requestId/reportKey/rowCount/actor/tenant 和安全错误分类等受限摘要，不记录 SQL、schema、绝对路径或原始异常消息，并进入运维补偿。
@@ -154,7 +154,7 @@ GET /api/reports/{reportKey}/export.csv
 
 ### F061 材料报废统计
 
-- 只有正式材料报废业务达到 A4 后才登记 report key 和入口。
+- 报表入口取决于正式材料报废业务的交付与开放状态。
 - 只统计已审核材料报废行；按业务日期、业务类型、生产车间、商品、报废原因过滤并汇总基本数量。
 - 草稿、已反审核/作废单不得进入统计；是否入库分支不能改变报废数量统计方向。
 - 已确认库存语义：报废审核本身不再次扣库存；`isStockIn=false` 零库存流水，`isStockIn=true` 也只进入待入库，必须由独立“报废入库”动作入指定报废仓，撤销入库写精确反向流水。该分支不改变报废数量统计方向。
@@ -171,18 +171,3 @@ GET /api/reports/{reportKey}/export.csv
 | 413 | 引出结果超过 20,000 行 |
 
 响应不得包含 SQL、schema、绝对路径、堆栈或其他 tenant 信息。查询本身不写操作日志；成功引出和报表相关设置变更写受限日志。
-
-## 11. 自动化底线
-
-每个 report key 至少覆盖：
-
-1. 真实业务夹具与预期 rows/totals 精确一致；
-2. 过滤、排序、分页和空态；
-3. 页面 total/totals 与同条件 CSV 一致；
-4. 无权限 403、未知 key 404、非法参数 400、导出超限 413；
-5. 两 tenant 使用相同单号时隔离；
-6. 凡包含金额/币种的 report key 覆盖 CNY/USD 分组且无跨币种合计；F042/F061 等纯数量报表不伪造 currency，必须按商品基本单位/单位快照分组且无跨单位合计；
-7. SQL 门禁证明没有 seed-all、内存分页或 fallback；
-8. fixture、用户、权限、日志和租户残留为 0。
-
-F042 额外覆盖真实来源定位、历史不可定位标记、反审核冲销和区间前余额；F029 覆盖退货负数及跨单位数量不相加；F091 覆盖 A141 收付款核销/反审核、A142 冲应收及待退款状态，并证明未交付资金事实零伪造；F061 覆盖草稿不统计、审核统计、反审核剔除、重复/并发和源单超量。

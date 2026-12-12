@@ -51,7 +51,8 @@ if (actualFrontend !== expectedFrontend) {
   );
 }
 
-const overridden = expectedScope.features.filter((feature) => (
+const additions = expectedScope.features.filter(feature => feature.originalDecision === null);
+const overridden = expectedScope.features.filter((feature) => feature.originalDecision !== null && (
   feature.decision !== feature.originalDecision
   || feature.approval !== feature.originalApproval
   || feature.targetVersion !== feature.originalTargetVersion
@@ -60,6 +61,7 @@ const overridden = expectedScope.features.filter((feature) => (
 console.log(JSON.stringify({
   ok: true,
   total: expectedScope.features.length,
+  additions: additions.map(feature => feature.id),
   overridden: overridden.map((feature) => feature.id),
   effectiveScope: path.relative(rootDir, effectiveScopePath),
   frontendScope: path.relative(rootDir, frontendScopePath),

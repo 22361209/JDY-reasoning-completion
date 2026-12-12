@@ -1,34 +1,32 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import {
   parseRegressionScriptSelection,
   selectRegressionScripts,
   regressionScriptSelectionSuffix
 } from "./helpers/regression-script-selection.mjs";
 
-const manifest = JSON.parse(await readFile(new URL("../config/regression-manifest.json", import.meta.url), "utf8"));
-const available = [...new Set([...manifest.smoke, ...manifest.areas["master-data"]])];
+const available = ["scripts/first.mjs", "scripts/middle.mjs", "scripts/last.mjs"];
 const first = available[0];
 const last = available.at(-1);
 let count = 0;
 function check(name, run) { run(); count += 1; console.log(`PASS ${name}`); }
 
 check("no selector preserves the entire manifest order", () => {
-  assert.deepEqual(selectRegressionScripts(available, [], "area:master-data"), available);
+  assert.deepEqual(selectRegressionScripts(available, [], "area:example"), available);
 });
 check("single selector preserves the established result path", () => {
-  const parsed = parseRegressionScriptSelection(["area:master-data", "--only", first]);
-  assert.deepEqual(parsed, { onlyScripts: [first], remainingArgs: ["area:master-data"] });
+  const parsed = parseRegressionScriptSelection(["area:example", "--only", first]);
+  assert.deepEqual(parsed, { onlyScripts: [first], remainingArgs: ["area:example"] });
   assert.equal(regressionScriptSelectionSuffix([first]), `-only-${first.split("/").at(-1).replace(/\.mjs$/, "")}`);
 });
 check("multiple selectors include every requested item once in manifest order", () => {
-  const parsed = parseRegressionScriptSelection(["area:master-data", "--only", last, "--list", "--only", first]);
-  assert.deepEqual(parsed.remainingArgs, ["area:master-data", "--list"]);
-  assert.deepEqual(selectRegressionScripts(available, parsed.onlyScripts, "area:master-data"), [first, last]);
+  const parsed = parseRegressionScriptSelection(["area:example", "--only", last, "--list", "--only", first]);
+  assert.deepEqual(parsed.remainingArgs, ["area:example", "--list"]);
+  assert.deepEqual(selectRegressionScripts(available, parsed.onlyScripts, "area:example"), [first, last]);
 });
 check("selector value cannot be mistaken for the tier", () => {
-  const parsed = parseRegressionScriptSelection(["--only", first, "area:master-data"]);
-  assert.deepEqual(parsed.remainingArgs, ["area:master-data"]);
+  const parsed = parseRegressionScriptSelection(["--only", first, "area:example"]);
+  assert.deepEqual(parsed.remainingArgs, ["area:example"]);
 });
 for (const [name, args] of [
   ["missing path", ["--only"]], ["empty path", ["--only", ""]],
@@ -37,7 +35,7 @@ for (const [name, args] of [
   ["unsupported equals syntax", [`--only=${first}`]]
 ]) check(`reject ${name}`, () => assert.throws(() => parseRegressionScriptSelection(args)));
 check("reject another tier's or unknown script before executing a subset", () => {
-  assert.throws(() => selectRegressionScripts(available, [first, "scripts/not-in-this-tier.mjs"], "area:master-data"), /not part of tier/);
+  assert.throws(() => selectRegressionScripts(available, [first, "scripts/not-in-this-tier.mjs"], "area:example"), /not part of tier/);
 });
 check("multi-item evidence is distinct from full area and single-item evidence", () => {
   const suffix = regressionScriptSelectionSuffix([first, last]);
@@ -45,4 +43,4 @@ check("multi-item evidence is distinct from full area and single-item evidence",
   assert.notEqual(suffix, regressionScriptSelectionSuffix([first]));
   assert.notEqual(suffix, regressionScriptSelectionSuffix([first, available[1]]));
 });
-console.log(JSON.stringify({ ok: true, assertions: count, manifestScripts: available.length }));
+console.log(JSON.stringify({ ok: true, assertions: count, sampleScripts: available.length }));

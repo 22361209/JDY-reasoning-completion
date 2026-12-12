@@ -25,10 +25,12 @@ const reviewedCurrentMigrations = Object.freeze([
   Object.freeze({ version: "131", script: "V131__document_action_permissions.sql", checksum: -585677237,
     sourceSha256: "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013" })
 ]);
-const fixtureSources = new Map([
-  ["scripts/a141-settlement-migration-regression.mjs", { version: "101", tableCount: 74, prefix: "jdy_a141_mig_" }],
-  ["scripts/a151-material-scrap-migration-regression.mjs", { version: "107", tableCount: 82, prefix: "jdy_a151_mig_" }],
-  ["scripts/legacy-backup-material-return-pg-contract.mjs", { version: "123", tableCount: 90, prefix: "jdy_a209r5_contract_" }]
+// Read-only provenance for existing backups. The three producers were retired on 2026-12-13.
+// Their last reviewed source digests stay pinned even if a file reappears at the old path.
+const historicalSources = new Map([
+  ["scripts/a141-settlement-migration-regression.mjs", { sha256: "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a", version: "101", tableCount: 74, prefix: "jdy_a141_mig_" }],
+  ["scripts/a151-material-scrap-migration-regression.mjs", { sha256: "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253", version: "107", tableCount: 82, prefix: "jdy_a151_mig_" }],
+  ["scripts/legacy-backup-material-return-pg-contract.mjs", { sha256: "b33b8613100f5ddb27da5beaa778bc37601c9b6d501669490cfdf37f4a68e899", version: "123", tableCount: 90, prefix: "jdy_a209r5_contract_" }]
 ]);
 
 export function canonicalLegacyBackupJson(value) {
@@ -221,23 +223,6 @@ function checkSourceCatalog(state, expectedCount) {
     assert.equal(Number(target.backup.table_count), expectedCount, "source backup registration must match its complete catalog");
   }
 }
-export function captureLegacyBackupProof({ sql, database, ownedDatabases, backupIds, expectedVersion, runId, sourceScript, filePath }) {
-  const ids = exactIds(backupIds);
-  const source = fixtureSources.get(sourceScript);
-  assert(source && source.version === String(expectedVersion), "unregistered legacy source phase");
-  assert(/^[0-9a-f]{12}$/.test(runId) && database === `${source.prefix}${runId}`, "source run/database identity mismatch");
-  assert(ownedDatabases instanceof Set && ownedDatabases.has(database), "source database must have been successfully created by this run");
-  const state = inspectLegacyBackups({ sql, backupIds: ids });
-  checkTargets(state, ids);
-  assert.equal(state.database.name, database);
-  assert(state.history.length > 0 && state.history.every((row) => row.success === true), "source migration history is incomplete");
-  assert.equal(state.history.at(-1).version, String(expectedVersion), "source proof must be captured at its actual historical phase");
-  assert(state.history.every((row) => Number(row.version) < 125), "source proof must precede V125");
-  checkSourceCatalog(state, source.tableCount);
-  const proof = { format: "jdy-legacy-backup-origin-v1", origin: { kind: "run-owned-pre-v125", runId, sourceScript,
-    sourceSha256: digest(readFileSync(path.join(workspaceRoot, sourceScript), "utf8")), createdDatabase: database }, capturedAt: new Date().toISOString(), backupIds: ids, state };
-  return { ...durableJson(filePath, proof), proof };
-}
 function validatedProofs(proofs) {
   assert(Array.isArray(proofs) && proofs.length > 0, "independent pre-V125 source proof required");
   return proofs.map((entry) => {
@@ -248,11 +233,11 @@ function validatedProofs(proofs) {
     const proof = sealed.document;
     assert.equal(proof.format, "jdy-legacy-backup-origin-v1");
     const origin = proof.origin;
-    const registered = fixtureSources.get(origin?.sourceScript);
+    const registered = historicalSources.get(origin?.sourceScript);
     assert(registered && origin.kind === "run-owned-pre-v125" && /^[0-9a-f]{12}$/.test(origin.runId), "unknown source provenance; manual review required");
     assert(hashPattern.test(origin.sourceSha256) && origin.createdDatabase === `${registered.prefix}${origin.runId}`, "source creation identity mismatch");
     assert.equal(proof.state.database.name, origin.createdDatabase, "source actual database identity mismatch");
-    assert.equal(origin.sourceSha256, digest(readFileSync(path.join(workspaceRoot, origin.sourceScript), "utf8")), "source script is not the reviewed current content");
+    assert.equal(origin.sourceSha256, registered.sha256, "source script differs from the reviewed historical content");
     assert(proof.state.history.length > 0 && proof.state.history.every((row) => row.success && Number(row.version) < 125), "invalid source history");
     assert.equal(proof.state.history.at(-1).version, registered.version);
     checkTargets(proof.state, proof.backupIds);

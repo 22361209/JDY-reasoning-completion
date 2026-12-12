@@ -16,17 +16,6 @@ export function sourceTreeDigest(root, fixedFiles, directories) {
     sourceFilesSha256: digest(files.join("\n")), sourceFileCount: files.length };
 }
 
-export function captureLayerSourceBinding(root = repoRoot) {
-  return { manifestSha256: digest(readFileSync(path.join(root, "config/regression-manifest.json"))),
-    ...sourceTreeDigest(root, ["backend/pom.xml", "backend/mvnw", "scripts/backend-test.sh", "scripts/java-env.sh",
-      "scripts/run-layered-regression.mjs", "scripts/run-regression-tier.mjs", "scripts/validate-regression-manifest.mjs",
-      "scripts/helpers/regression-process-tree.mjs", "scripts/helpers/regression-safe-unlink.py",
-      "scripts/helpers/layered-regression-resources.mjs", "scripts/helpers/layered-regression-postgres.mjs",
-      "scripts/helpers/layered-regression-inputs.mjs", "scripts/helpers/layered-regression-junit.py", "scripts/helpers/layered-regression-unlink.py",
-      "scripts/helpers/layered-closed-history.mjs", "scripts/helpers/password-hash.mjs", "config/layered-closed-history.json"],
-    ["backend/src", "backend/.mvn"]) };
-}
-
 export function resolveCachedMaven({ root = repoRoot, mavenUserHome = path.join(process.env.HOME, ".m2") } = {}) {
   const properties = readFileSync(path.join(root, "backend/.mvn/wrapper/maven-wrapper.properties"), "utf8");
   const urls = properties.split(/\r?\n/).flatMap((line) => {

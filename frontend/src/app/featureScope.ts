@@ -1057,5 +1057,27 @@ export const featureScope: FeatureScopeItem[] = [
     "priority": "P3",
     "targetVersion": "后续",
     "note": "不建议进入复刻范围"
+  },
+  {
+    "id": "F105",
+    "module": "销售管理",
+    "feature": "发货通知单",
+    "description": "从已审核销售订单通知发货，审核锁库，销售出库按来源消耗预留",
+    "approval": "要",
+    "decision": "build",
+    "priority": "P0",
+    "targetVersion": "第一版",
+    "note": "用户确认独立列项。沿用销售订单 F022 和销售出库 F023 的优先级与目标版本。"
+  },
+  {
+    "id": "F106",
+    "module": "委外管理",
+    "feature": "委外产品报废单",
+    "description": "按已审核委外产品入库行报废母件，审核扣库，与委外退货共用剩余量",
+    "approval": "要",
+    "decision": "build",
+    "priority": "P2",
+    "targetVersion": "第二版",
+    "note": "用户确认独立列项。沿用委外入库 F074 和委外退货 F075 的优先级与目标版本。"
   }
 ] as FeatureScopeItem[];

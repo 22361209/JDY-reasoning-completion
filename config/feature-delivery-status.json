@@ -1,20 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-08T16:41:00Z",
+  "updatedAt": "2026-12-12T15:36:37Z",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
   "catalogExceptions": [
-    {
-      "catalogEntryId": "delivery-notice-form",
-      "disposition": "pending_scope_decision",
-      "reason": "发货通知已有实现但原审批表没有 scope ID；A130 不新增范围，待用户确认 addition 后再由正式 scope 认领。",
-      "runtime": {
-        "access": "legacy_trial",
-        "label": "范围待确认",
-        "notice": "保留已有发货通知链路试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。读取和操作仍按销售出库相关权限控制。"
-      }
-    },
     {
       "catalogEntryId": "opening-stock-settings",
       "disposition": "platform_support_entry",
@@ -23,16 +13,6 @@
         "access": "support",
         "label": "支撑功能",
         "notice": "库存期初用于账套初始化与库存基线维护；它是平台支撑入口，不代表新增独立业务范围。仍执行初始化锁定与原有权限。"
-      }
-    },
-    {
-      "catalogEntryId": "outsourcing-scrap-list",
-      "disposition": "unapproved_implementation_entry",
-      "reason": "原审批委外范围没有委外产品报废独立功能项；现有入口保守登记为未归属实现，后续需单独确认范围。",
-      "runtime": {
-        "access": "legacy_trial",
-        "label": "范围待确认",
-        "notice": "保留已有委外产品报废入口试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。操作仍受原有委外权限和来源规则限制。"
       }
     },
     {
@@ -81,7 +61,7 @@
     },
     "exposure": {
       "published": "已达到当前公开入口最低门槛。",
-      "hold": "不计作可发布；有效首版范围内已存在的入口，仅在runtime明确limited_trial并展示限制时保留本机有限试用。否则隐藏。",
+      "hold": "不计作可发布。有效范围为 build 或 simple 的已有入口，仅在 runtime 显式设置 limited_trial 并展示限制时保留有限试用，否则隐藏。",
       "hidden": "当前不应公开入口。",
       "deferred": "随有效范围后置。"
     }
@@ -164,7 +144,7 @@
       "catalogEntryIds": [],
       "evidence": [],
       "knownGaps": [
-        "全局搜索输入框当前仅有视觉骨架，没有功能入口或业务对象搜索行为。"
+        "F001 首页已有按权限过滤的功能入口搜索。F004 跨业务对象检索未单独验收，不能据首页入口提高等级。"
       ],
       "capabilityChecks": {
         "entry": "unverified",
@@ -1940,7 +1920,7 @@
       "catalogEntryIds": [],
       "evidence": [],
       "knownGaps": [
-        "现有按单立即结算接口不符合保存草稿、审核才核销的统一协议。"
+        "旧立即结算接口已停用（HTTP 410）。正式收付款单的来源核销已有独立流程，F088 手动匹配应收应付与收付款的独立能力未单独验收。"
       ],
       "capabilityChecks": {
         "entry": "not_applicable",
@@ -2271,6 +2251,73 @@
         "auditLog": "unverified",
         "automation": "unverified",
         "browser": "not_applicable"
+      }
+    },
+    {
+      "id": "F105",
+      "state": "verified",
+      "level": "A2",
+      "exposure": "hold",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "delivery-notice-form"
+      ],
+      "evidence": [
+        "docs/验收报告/验收报告-A108-发货通知单-20260626.md",
+        "docs/验收报告/验收报告-A126-销售链路日常可用性-20260701.md",
+        "docs/验收报告/验收报告-A178-采购库存销售退货与收付款核销验收能力-20260809.md",
+        "docs/验收报告/验收报告-A210-物料能力与真实候选阶段检查点-20261003.md",
+        "docs/验收报告/验收报告-A220-岗位权限与页面验收检查点-20261006.md",
+        "docs/验收报告/验收报告-A226六项复核修复-20261023.md"
+      ],
+      "knownGaps": [
+        "A108、A126 已验证通知审核锁库、草稿不占量、分批发货、超量拒绝和列表。A178 有库存不足与删除草稿日志证据，A226 覆盖通知反审核、重审与账套隔离。",
+        "A210-OUT-01 已记录无订单且来源行号为空时的异常，未复测。待验证旧通知引用已重建的订单行、同源并发、红冲重出和跨通知预留错配。A220 的动作映射不替代真实越权请求零写入，审核与反审核日志尚需逐项核对。"
+      ],
+      "capabilityChecks": {
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "unverified",
+        "auditLog": "unverified",
+        "automation": "verified",
+        "browser": "verified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "发货通知审核会锁定库存，销售出库会消耗相应预留。沿用销售出库权限，同源并发和来源变化等边界尚待专项复核。"
+      }
+    },
+    {
+      "id": "F106",
+      "state": "verified",
+      "level": "A2",
+      "exposure": "hold",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "outsourcing-scrap-list"
+      ],
+      "evidence": [
+        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
+        "docs/验收报告/验收报告-A186-A185全量UAT缺陷复现修复与主链重验-20260817.md",
+        "docs/验收报告/验收报告-A220-岗位权限与页面验收检查点-20261006.md"
+      ],
+      "knownGaps": [
+        "A118 已验证报废审核扣母件库存及反审核恢复。A186 已验证委外退货和报废共用来源余量及并发上限。",
+        "仍缺母件库存不足和低权限 HTTP 拒绝时的零写入证据、成败日志核对及报废单页面专项验收。A118 发料选源截图、A220 权限合同不能代替这些验证。"
+      ],
+      "capabilityChecks": {
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "unverified",
+        "auditLog": "unverified",
+        "automation": "verified",
+        "browser": "unverified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "从已审核的委外产品入库单办理报废。审核会扣减母件库存，与委外退货共用可处理数量。沿用委外权限，库存不足及报废页面仍待专项复核。"
       }
     }
   ]

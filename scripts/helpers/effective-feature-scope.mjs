@@ -118,6 +118,35 @@ export function deriveEffectiveFeatureScope({
     return effectiveFeature;
   });
 
+  // 仅显式增补可以新增身份。原表的 override 仍不能指向未知 ID。
+  const { additions = [] } = implementationOverrides;
+  if (!Array.isArray(additions)) throw new Error("实施增补 additions 必须是数组");
+  if (additions.length) {
+    const ids = new Set(approvedIds);
+    const identities = indexFeaturesByIdentity(features, "有效范围");
+    for (const item of additions) {
+      if (!isPlainObject(item) || !/^F\d{3}$/.test(item.id) || ids.has(item.id)) {
+        throw new Error(`实施增补 ID 无效或重复：${item?.id}`);
+      }
+      const key = featureIdentityKey(item, "实施增补");
+      if (identities.has(key)) throw new Error(`实施增补重复 module+feature：${item.id}`);
+      const fields = ["id", "module", "feature", "description", "approval", "approvedOn", "decision", "priority", "targetVersion", "note"];
+      if (Object.keys(item).length !== fields.length ||
+          fields.some(field => typeof item[field] !== "string" || !item[field].trim() || item[field].trim() !== item[field])) {
+        throw new Error(`实施增补字段不完整或含额外字段：${item.id}`);
+      }
+      if (item.approval !== "要" || item.decision !== "build" ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(item.approvedOn) || !Number.isFinite(Date.parse(item.approvedOn)) ||
+          new Date(item.approvedOn).toISOString().slice(0, 10) !== item.approvedOn ||
+          !/^P[012]$/.test(item.priority) || !["第一版", "第二版", "后续"].includes(item.targetVersion)) {
+        throw new Error(`实施增补需要有效的批准日期、实施决定、优先级和版本：${item.id}`);
+      }
+      ids.add(item.id);
+      identities.set(key, item);
+      features.push({ ...item, originalApproval: null, originalDecision: null, originalTargetVersion: null });
+    }
+  }
+
   return {
     schemaVersion: 1,
     sources: {

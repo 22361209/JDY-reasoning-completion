@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "只记录阻断整改与 P0 收口的长期顺序、边界和硬退出条件；不复制有效范围、交付状态或当前批次状态。",
+  "description": "保留整改顺序、功能边界和历史依据。2026-12-13 已移除旧业务验收条件与夹具门禁。",
   "sources": {
     "effectiveScope": "config/effective-feature-scope.json",
     "deliveryStatus": "config/feature-delivery-status.json",
@@ -24,49 +24,17 @@
     "P0-2",
     "P1-3"
   ],
-  "gates": [
-    {
-      "id": "G0-regression-baseline-before-2",
-      "title": "JavaScript 回归夹具基线",
-      "afterItemId": "1",
-      "beforeItemId": "2",
-      "targetAcceptance": "A4",
-      "boundaries": {
-        "inScope": [
-          "修正回归脚本手工单号",
-          "修正回归脚本仓库状态夹具",
-          "诊断并收敛 UI 等待超时",
-          "按既有正式业务规则修正财务红冲断言"
-        ],
-        "outOfScope": [
-          "正式业务规则和生产代码",
-          "权限 fail-open 与库存直调整改",
-          "tenant 外键与主数据稀疏更新整改",
-          "F021、F031、发货通知范围决策"
-        ]
-      },
-      "hardExitConditions": [
-        "A93、A108、A110 分别转绿且不放松自动编号或仓库校验",
-        "A86、A87 的 UI 超时完成夹具或产品缺陷归因，夹具问题在本 gate 内收敛",
-        "A85 按既有红字草稿和审核后过账语义完成断言，若需要改变业务语义则停止并另开业务批次",
-        "A130 full 中属于仓库状态、手工单号、UI 等待和财务旧断言的 63 个目标失败全部转绿",
-        "smoke 10 项全部通过，full 失败集合只允许来自 8 个明确的本 gate 外基线脚本且不得新增",
-        "完成验收报告、独立 review 和独立 commit，工作区干净"
-      ]
-    }
-  ],
+  "gates": [],
   "items": [
     {
       "id": "0",
       "title": "上下文与范围持续漂移",
       "kind": "governance",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "effective scope 生成链",
           "交付状态与能力登记",
-          "受版本控制的回归 manifest",
           "单一交接快照和当前任务包",
           "CI 生成物与治理门禁"
         ],
@@ -75,13 +43,6 @@
           "未确认范围扩张"
         ]
       },
-      "hardExitConditions": [
-        "每个有效 scope ID 只有一条交付状态",
-        "每个公开入口都有唯一归属或明确例外",
-        "回归脚本全部进入 full 或明确豁免",
-        "docs/09 只保存当前快照且 docs/12 只保存一个当前任务",
-        "scope、status、manifest 与 CI 门禁通过"
-      ],
       "predecessorIds": [],
       "historyRefs": [
         "docs/验收报告/验收报告-A130-项目防偏移与可复现治理基线-20260712.md"
@@ -92,12 +53,9 @@
       "title": "后端测试和 Flyway 不可复现",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
-          "后端测试夹具服从正式自动编号、规范车间和生命周期",
-          "Flyway 历史经备份、隔离试验和官方操作收敛",
-          "当前库、已发布 V95 库和全新空库验证"
+          "Flyway 历史经备份、隔离试验和官方操作收敛"
         ],
         "outOfScope": [
           "放松正式业务规则",
@@ -105,12 +63,6 @@
           "手工编辑 flyway_schema_history"
         ]
       },
-      "hardExitConditions": [
-        "三种数据库拓扑的后端测试均为 48/48",
-        "共享 source 为 93 个 migration 且最高版本 V95",
-        "已发布 V95 库和全新空库均无 V90/V91",
-        "A119 隔离回归与治理门禁通过"
-      ],
       "predecessorIds": [
         "0"
       ],
@@ -123,7 +75,6 @@
       "title": "权限 fail-open、生命周期和库存直调接口可绕过",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "员工侧写接口显式权限语义",
@@ -136,12 +87,6 @@
           "顺带重构无关业务模块"
         ]
       },
-      "hardExitConditions": [
-        "写接口权限覆盖率 100%",
-        "未登录返回 401、无权返回 403、有权请求成功",
-        "低权限直接调用生命周期、库存和结算 URL 不产生数据",
-        "共享权限与生命周期改动通过 full 和后端快测"
-      ],
       "predecessorIds": [
         "1"
       ],
@@ -154,7 +99,6 @@
       "title": "操作日志缺操作人并伪装成本地管理员",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "新增日志读取真实会话用户",
@@ -166,12 +110,6 @@
           "继续把未知操作人显示为本地管理员"
         ]
       },
-      "hardExitConditions": [
-        "两个用户、两个账套的新日志准确记录用户、账套、对象、前后状态和失败原因",
-        "新日志 operated_by 不为空",
-        "历史空值显示为历史未知或系统任务",
-        "操作日志筛选与导出结果一致"
-      ],
       "predecessorIds": [
         "2"
       ],
@@ -184,7 +122,6 @@
       "title": "tenant schema 没有外键",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "先审计孤儿数据",
@@ -197,13 +134,6 @@
           "伪造引用以通过约束"
         ]
       },
-      "hardExitConditions": [
-        "tenant 业务表与参考 schema 的约束语义一致",
-        "非法外键、重复键和非法 CHECK 数据被数据库拒绝",
-        "新建账套立即具备完整约束",
-        "两账套同码同号隔离回归通过",
-        "发现孤儿数据时停止并提交处理清单"
-      ],
       "predecessorIds": [
         "3"
       ],
@@ -216,7 +146,6 @@
       "title": "主数据编辑会清空隐藏字段",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "客户、供应商、仓库、物料使用字段白名单 PATCH",
@@ -229,12 +158,6 @@
           "绕过既有生命周期动作"
         ]
       },
-      "hardExitConditions": [
-        "四类主数据只修改一个可见字段时其余列逐列不变",
-        "显式清空有效",
-        "旧版本返回 409、无权限返回 403、引用错误整笔回滚",
-        "四类页面完成浏览器保存、重开和冲突态验证"
-      ],
       "predecessorIds": [
         "4"
       ],
@@ -247,7 +170,6 @@
       "title": "未知列表错误返回销售订单数据",
       "kind": "cross_cutting",
       "scopeIds": [],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "删除前端 fallbackDefinition 和后端未知 listKey 的销售订单 fallback",
@@ -259,12 +181,6 @@
           "在本项夹带新业务报表实现"
         ]
       },
-      "hardExitConditions": [
-        "随机未知 listKey 的查询和导出均返回 404",
-        "当前错误入口只能是真实页面或不可见",
-        "错误入口不得出现销售订单列或销售单号",
-        "A115、A124、A128、前端 build、smoke、full 通过对应门禁"
-      ],
       "predecessorIds": [
         "5"
       ],
@@ -280,7 +196,6 @@
         "F016",
         "F017"
       ],
-      "targetAcceptance": "A3",
       "boundaries": {
         "inScope": [
           "账户资料归 master-data",
@@ -293,11 +208,6 @@
           "多币种核算引擎"
         ]
       },
-      "hardExitConditions": [
-        "账户和员工完成新增、编辑、查看、启停与选择器",
-        "重复编码、并发、权限和跨账套隔离通过",
-        "目标验收等级达到 A3"
-      ],
       "predecessorIds": [
         "6"
       ],
@@ -315,7 +225,6 @@
         "F080",
         "F082"
       ],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "F026、F036、F080、F082 复用同一 finance 能力",
@@ -328,13 +237,6 @@
           "在本项夹带退款单"
         ]
       },
-      "hardExitConditions": [
-        "草稿零影响且重复审核幂等",
-        "部分核销、全额核销、超额和并发阻断可解释",
-        "反审核释放且失败零半截数据",
-        "权限、日志和两账套隔离通过",
-        "目标验收等级达到 A4"
-      ],
       "predecessorIds": [
         "6A"
       ],
@@ -349,7 +251,6 @@
       "scopeIds": [
         "F024"
       ],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "只能选择已审核销售出库行",
@@ -362,13 +263,6 @@
           "绕过 finance application service"
         ]
       },
-      "hardExitConditions": [
-        "草稿零影响且审核回补库存",
-        "超退、重复退货和并发被阻断",
-        "财务关系和反审核下游阻断正确",
-        "权限与跨账套通过",
-        "目标验收等级达到 A4"
-      ],
       "predecessorIds": [
         "6B"
       ],
@@ -383,7 +277,6 @@
       "scopeIds": [
         "F008"
       ],
-      "targetAcceptance": "A4",
       "boundaries": {
         "inScope": [
           "第一阶段覆盖物料、类别、单位、客户、供应商、仓库、员工、账户",
@@ -396,12 +289,6 @@
           "未预览直接写入"
         ]
       },
-      "hardExitConditions": [
-        "合法导入、重复编码、错误引用和非法数值通过",
-        "文件超限、重复提交、无权限和跨账套通过",
-        "任一行错误时整批零写入",
-        "目标验收等级达到 A4"
-      ],
       "predecessorIds": [
         "6C"
       ],
@@ -420,7 +307,6 @@
         "F091",
         "F093"
       ],
-      "targetAcceptance": "A3",
       "boundaries": {
         "inScope": [
           "编码规则入口直达已有设置页",
@@ -434,13 +320,6 @@
           "报表先于底层资金或材料报废业务闭环发布"
         ]
       },
-      "hardExitConditions": [
-        "筛选有效且页面结果与来源单据一致",
-        "页面和导出使用同一查询",
-        "空态明确且大数据量有分页或进度反馈",
-        "不得展示伪造报表数据",
-        "目标验收等级至少达到 A3，涉及资金或库存核心的依赖项先达到对应 A4"
-      ],
       "predecessorIds": [
         "6D"
       ],
@@ -460,12 +339,10 @@
         "F015",
         "F018"
       ],
-      "targetAcceptance": "A3",
       "boundaries": {
         "inScope": [
           "六类已有基础资料入口的新增、编辑、查看、既有状态动作与选择器消费",
-          "字段白名单 PATCH、显式清空、version 冲突、权限与 tenant 零写入边界",
-          "真实操作日志、目标自动化、双视口浏览器验收和交付状态证据"
+          "字段白名单 PATCH、显式清空、version 冲突、权限与 tenant 零写入边界"
         ],
         "outOfScope": [
           "复杂分类、条码、多单位换算、附件服务、客户供应商对账",
@@ -474,14 +351,6 @@
           "无证据的数据库迁移、历史数据回填或范围 ID 调整"
         ]
       },
-      "hardExitConditions": [
-        "六类资料均有真实入口、后端、权限、日志、自动化和浏览器的直接证据",
-        "四类 PATCH 风险资料满足字段缺失保持、显式清空、409、403 与跨 tenant 零写入",
-        "选择器只返回当前 tenant 可用资料，既有业务消费者保存 UUID 与显示快照",
-        "smoke、area:master-data 与必要时一次 full 通过；范围外失败单列并停止",
-        "F010、F012、F013、F014、F015、F018 均至少达到 verified/published/A3，或将未达项如实拆为后续任务",
-        "完成 A160 验收报告、独立 review、独立 commit，工作区干净"
-      ],
       "predecessorIds": [
         "6E"
       ],
@@ -492,31 +361,23 @@
     },
     {
       "id": "P0-2",
-      "title": "采购订单—入库—退货 A3 收口",
+      "title": "采购订单—入库—退货",
       "kind": "feature_delivery",
       "scopeIds": [
         "F033",
         "F034",
         "F035"
       ],
-      "targetAcceptance": "A3",
       "boundaries": {
         "inScope": [
           "采购订单、采购入库、采购退货的保存、审核、选源、反审核与库存/应付事实",
-          "权限、tenant、操作日志、自动化、双视口浏览器与交付状态证据"
+          "权限、tenant、操作日志"
         ],
         "outOfScope": [
           "采购预测、供应商绩效、成本核算、预付款、汇率和跨币种结算",
           "采购申请 F031 的范围决策、报表扩展或无证据的数据迁移"
         ]
       },
-      "hardExitConditions": [
-        "草稿不产生库存或应付事实，审核后库存、应付和源单剩余量一致",
-        "退货与反审核不重复写库存或应付；无权限与跨 tenant 均零写入",
-        "采购 area、相关后端回归、双视口浏览器和必要时一次 full 通过",
-        "F033、F034、F035 均达到 verified/published/A3，或将未达项如实拆分",
-        "完成验收报告、独立 review、独立 commit，工作区干净"
-      ],
       "predecessorIds": [
         "P0-1"
       ],
@@ -532,7 +393,6 @@
       "scopeIds": [
         "F087"
       ],
-      "targetAcceptance": "A3",
       "boundaries": {
         "inScope": [
           "CNY/USD 资金账户主档、启停、权限、审计和同币种转账草稿—审核—反审核闭环"
@@ -541,11 +401,6 @@
           "余额初始化、汇率、跨币种转账、预收预付、退款、自动对账和银行直连"
         ]
       },
-      "hardExitConditions": [
-        "账户只允许 CNY/USD；草稿不改资金事实，审核双边同币种一致，反审核完整回滚",
-        "权限、tenant、并发、审计、自动化和浏览器均有直接证据",
-        "F087 达到 verified/published/A3，完成验收报告、独立 review、独立 commit，工作区干净"
-      ],
       "predecessorIds": [
         "P0-2"
       ],

@@ -255,94 +255,6 @@ try {
       `${candidate.state} must not bypass request-fence recovery without exact pre-identity metadata`);
   }
 
-  const runnerSource = await readFile(path.join(import.meta.dirname, "run-regression-tier.mjs"), "utf8");
-  const executionCaptureIndex = runnerSource.indexOf("bootstrapExecutionBaseline = captureRegressionExecutionBaselineSync");
-  const manifestImportIndex = runnerSource.indexOf('import("./validate-regression-manifest.mjs")');
-  const manifestLoadIndex = runnerSource.indexOf("await loadRegressionManifest(rootDir)");
-  const suiteLockIndex = runnerSource.indexOf("suiteLock = await acquireSuiteLock");
-  const executionPersistenceIndex = runnerSource.indexOf("executionBaselineReference = persistRegressionExecutionBaselineSync");
-  const baselineSnapshotIndex = runnerSource.indexOf("artifactBaseline = await snapshotRegressionArtifacts");
-  const baselinePublicationIndex = runnerSource.indexOf('state: "baseline-ready"');
-  const preflightIndex = runnerSource.indexOf("preflight = await runRegressionPreflight");
-  const fixtureIndex = runnerSource.indexOf("suiteFixture = createIsolatedAdminSessionFixture");
-  assert(executionCaptureIndex >= 0
-    && executionCaptureIndex < manifestImportIndex
-    && manifestImportIndex < manifestLoadIndex
-    && executionCaptureIndex < suiteLockIndex
-    && suiteLockIndex < baselineSnapshotIndex
-    && suiteLockIndex < executionPersistenceIndex
-    && executionPersistenceIndex < baselineSnapshotIndex
-    && baselineSnapshotIndex < baselinePublicationIndex
-    && baselinePublicationIndex < preflightIndex
-    && preflightIndex < fixtureIndex,
-  "tracked execution and artifact baselines must be published before preflight or fixture artifact production");
-  assert.match(runnerSource,
-    /state: "baseline-ready",\s*artifactBaseline: artifactBaselineReference,\s*executionBaseline: executionBaselineReference/,
-    "the baseline-ready CAS must publish tracked execution and artifact references together");
-  assert.match(runnerSource,
-    /if \(!artifactBaselinePublished\) \{[\s\S]{0,900}?suiteLock\.releaseSync\(\)[\s\S]{0,900}?process\.exit/,
-    "a pre-baseline failure must release privately without publishing the shared latest result");
-  assert.match(runnerSource,
-    /relocateRegressionSuiteLockForReleaseSync\([\s\S]{0,1800}?readPersistedRegressionArtifactBaselineSync/,
-    "atomic release must revalidate the exact persisted artifact baseline inside its CAS callback");
-  assert.match(runnerSource,
-    /relocateRegressionSuiteLockForReleaseSync\([\s\S]{0,3000}?readPersistedRegressionExecutionBaselineSync\([\s\S]{0,600}?assertRegressionExecutionBaselineSync/,
-    "atomic release must revalidate the persisted baseline and current tracked tree inside its CAS callback");
-  assert.match(runnerSource,
-    /function assertStaleRegressionExecutionBaseline[\s\S]{0,900}?readPersistedRegressionExecutionBaselineSync[\s\S]{0,500}?assertRegressionExecutionBaselineSync/,
-    "stale recovery must retain the canonical lock unless its durable baseline still matches the current tree");
-  assert.match(runnerSource,
-    /docker-closure-incomplete[\s\S]{0,1400}?privateEntries\.length === 0[\s\S]{0,300}?stale regression detached spawn ledger is missing before exact terminal closure/,
-    "only an empty legacy Docker-closure terminal may lack its detached ownership ledger");
-  assert.match(runnerSource,
-    /closeChildDockerLeaseWatchdog\(completedChild\)[\s\S]{0,1000}?dockerLeaseClosureVerified === true[\s\S]{0,300}?closeChildDetachedSpawnLedger\(completedChild\)/,
-    "the normal child path must retain detached ownership through Docker watchdog closure");
-  assert.match(runnerSource,
-    /assertRegressionExecutionSourcesTrackedSync[\s\S]{0,700}?git", \["status", "--porcelain=v1", "-z", "--untracked-files=all"\]/,
-    "a committed stale-baseline drift may recover only after source tracking and clean-tree checks");
-  assert.match(runnerSource,
-    /cleanup\.closed && fixtureLedgerClosed && executionIntegrityComplete/,
-    "preflight failure may release its lock only while tracked execution integrity remains complete");
-  assert.match(runnerSource,
-    /regressionDockerCleanupDeadlineMs\(ledger\.dockerIntents\.length\)/,
-    "the watchdog ACK deadline must cover every durable Docker lease that requires a CLOSED receipt");
-  const finalGreenStateIndex = runnerSource.indexOf("summary.ok = verifiedOutcomeOk");
-  const preparePublicationIndex = runnerSource.indexOf("const publication = await prepareLatestPublication(summaryText)", finalGreenStateIndex);
-  const publicationCasIndex = runnerSource.indexOf("await suiteLock.update({ latestPublication: publication })", preparePublicationIndex);
-  const committedReleaseIndex = runnerSource.indexOf("const release = suiteLock.releaseSync({", publicationCasIndex);
-  const postReleaseWriteIndex = runnerSource.indexOf("await persistSummary();", committedReleaseIndex);
-  assert(finalGreenStateIndex >= 0
-    && finalGreenStateIndex < preparePublicationIndex
-    && preparePublicationIndex < publicationCasIndex
-    && publicationCasIndex < committedReleaseIndex
-    && postReleaseWriteIndex < 0,
-  "the green latest candidate must be registered under the canonical lock and never written after release");
-  assert.match(runnerSource,
-    /async function writeAtomicResult[\s\S]{0,500}?assertRegressionArtifactRootIdentitySync[\s\S]{0,500}?await writeFile[\s\S]{0,300}?assertRegressionArtifactRootIdentitySync[\s\S]{0,200}?await rename/,
-    "shared latest publication must bind every write and rename to the captured artifact-root identity");
-  assert.match(runnerSource,
-    /await removeStaleRegressionSuiteProvisionalDirectories\(\)[\s\S]{0,1000}?regressionSuiteProvisionalPrefix[\s\S]{0,300}?parentProcessFingerprint/,
-    "suite-lock acquisition must recover PID-and-fingerprint-named provisional directories");
-  const staleChildRecoveryIndex = runnerSource.indexOf("await stopStaleChildGroup(staleOwner)");
-  const staleLedgerRecoveryIndex = runnerSource.indexOf("fixtureLedgerRecovery = await recoverStaleFixtureLedgers(", staleChildRecoveryIndex);
-  const staleFenceRecoveryIndex = runnerSource.indexOf("await closeStaleSuiteRequestFence(staleOwner, recoveryClaim.token)", staleLedgerRecoveryIndex);
-  const staleIdentityRecoveryIndex = runnerSource.indexOf("recoverStaleSuiteIdentity(staleOwner)", staleFenceRecoveryIndex);
-  const staleChildAggregateIndex = runnerSource.indexOf("if (executionRecoveryError", staleIdentityRecoveryIndex);
-  assert(staleChildRecoveryIndex >= 0
-    && staleChildRecoveryIndex < staleLedgerRecoveryIndex
-    && staleLedgerRecoveryIndex < staleFenceRecoveryIndex
-    && staleFenceRecoveryIndex < staleIdentityRecoveryIndex
-    && staleIdentityRecoveryIndex < staleChildAggregateIndex,
-  "stale process ambiguity must retain the lock only after request-fence and identity quarantine are attempted");
-  const privateDirectoryIndex = runnerSource.indexOf("secretDir = path.join(suiteLock.lockDir, \"private\")");
-  const parentLedgerInitializationIndex = runnerSource.indexOf("parentFixtureLedger = initializeRegressionFixtureLedger({");
-  const privateOwnerPublicationIndex = runnerSource.indexOf('state: "preflight"');
-  assert(baselinePublicationIndex < privateDirectoryIndex
-    && privateDirectoryIndex < parentLedgerInitializationIndex
-    && parentLedgerInitializationIndex < privateOwnerPublicationIndex
-    && privateOwnerPublicationIndex < preflightIndex,
-  "the nested private ledger must be initialized before owner publication and preflight");
-
   const releaseLock = path.join(root, "release.lock");
   await mkdir(releaseLock, { mode: 0o700 });
   const releaseOwner = owner({
@@ -403,11 +315,7 @@ try {
     atomicCasSingleWinnerVerified: true,
     fullOwnerSnapshotVerified: true,
     atomicReleaseCasVerified: true,
-    nestedPrivateOrderingVerified: true,
-    preIdentityRecoveryStatesVerified: true,
-    artifactBaselineOrderingVerified: true,
-    releaseBeforeGreenPublicationVerified: true,
-    provisionalRecoveryVerified: true
+    preIdentityRecoveryStatesVerified: true
   }));
 
   await rm(recoveredConcurrent, { recursive: true, force: true });

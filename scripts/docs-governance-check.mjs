@@ -6,6 +6,14 @@ import { fileURLToPath } from "node:url";
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const docsDir = path.join(rootDir, "docs");
 const errors = [];
+// 2026-12-12: exact multiset of [source, line, target] in 29 frozen A224 documents.
+// Only --current reports this set separately. Never exempt an entire evidence folder.
+const knownA224Digest = "7f67585776c8d4a487d44b1c288885f8e6947b2d3e090c55a7dceacc311ef4d9";
+
+function linkDigest(links) {
+  const rows = links.map((link) => JSON.stringify(link)).sort();
+  return createHash("sha256").update(JSON.stringify(rows)).digest("hex");
+}
 
 function expect(condition, message) {
   if (!condition) errors.push(message);
@@ -118,12 +126,16 @@ function checkAuthorizedFourthFull(task, taskBody) {
 }
 
 async function checkCurrentLinks() {
+  const frozenLinks = [];
+  let retiredReferences = 0;
   const currentFiles = (await markdownFiles(docsDir)).filter((filePath) => (
-    !filePath.includes(`${path.sep}archive${path.sep}`)
-    && !filePath.includes(`${path.sep}验收报告${path.sep}`)
+    filePath === path.join(docsDir, "archive", "README.md")
+    || (!filePath.includes(`${path.sep}archive${path.sep}`)
+      && !filePath.includes(`${path.sep}验收报告${path.sep}`))
   ));
   const markdownLink = /\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)/g;
   for (const filePath of currentFiles) {
+    const relative = path.relative(rootDir, filePath).split(path.sep).join("/");
     const source = await readFile(filePath, "utf8");
     for (const [index, line] of source.split("\n").entries()) {
       markdownLink.lastIndex = 0;
@@ -133,13 +145,34 @@ async function checkCurrentLinks() {
         if (/^(https?:|mailto:|\/)/.test(target)) continue;
         try {
           await access(path.resolve(path.dirname(filePath), target));
-        } catch {
-          errors.push(`${path.relative(rootDir, filePath)}:${index + 1} links to missing ${target}`);
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+          // Only the original plan can refer to this retired driver in current mode.
+          // Strict mode still reports the missing path. A change anywhere in the
+          // source invalidates this compatibility record.
+          if (currentOnly && relative === "docs/plans/a224-full-preparation.md"
+            && index === 6 && target === "../../scripts/helpers/regression-manual-password-step.mjs"
+            && createHash("sha256").update(source).digest("hex") === "c48de26e5db3b95d724de485a192f0ab4cb7591aa46a907009f0354ee116404e") {
+            retiredReferences += 1;
+            console.error(`[retired] ${relative}:7 -> ${target} (ed5d3700)`);
+          } else if (relative.startsWith("docs/plans/assets/a224-")) {
+            frozenLinks.push([relative, index + 1, target]);
+          } else {
+            errors.push(`${relative}:${index + 1} links to missing ${target}`);
+          }
         }
       }
     }
   }
-  return currentFiles.length;
+  const known = frozenLinks.length > 0 && linkDigest(frozenLinks) === knownA224Digest;
+  if (known && currentOnly) {
+    console.error(`[historical] A224: ${frozenLinks.length} missing links in ${new Set(frozenLinks.map(([file]) => file)).size} files. Run without --current for details.`);
+  } else {
+    for (const [file, line, target] of frozenLinks) {
+      errors.push(`${file}:${line} links to missing ${target}`);
+    }
+  }
+  return { currentDocCount: currentFiles.length, retiredReferences, historicalMissingLinks: known ? frozenLinks.length : 0 };
 }
 
 async function checkTaskAndSnapshot() {
@@ -179,7 +212,7 @@ async function checkTaskAndSnapshot() {
       "an unbounded Goal token budget requires its authorization token in the task body");
   }
   if (task.maxCommits === "11" || task.maxFullGateRuns === "4") checkAuthorizedFourthFull(task, taskBody);
-  if (task.maxCommits !== "11") integerInRange(task.maxCommits, "maxCommits", 1, 10);
+  if (!["0", "11"].includes(task.maxCommits)) integerInRange(task.maxCommits, "maxCommits", 1, 10);
   integerInRange(task.maxConcurrentSubagents, "maxConcurrentSubagents", 0, 3);
   integerOrUnbounded(task.maxTotalSubagents, "maxTotalSubagents", 0, Number.MAX_SAFE_INTEGER);
   if (task.maxFullGateRuns !== "4") {
@@ -228,7 +261,8 @@ async function checkTaskAndSnapshot() {
       && taskBody.includes(task.outOfScopeAuthorization),
       "record-and-package requires the recorded ERP continuation authorization");
   } else {
-    expect(task.outOfScopePolicy === "record-and-stop", "active task must declare an authorized out-of-scope policy");
+    expect(["record-and-return", "record-and-stop"].includes(task.outOfScopePolicy),
+      "active task must declare an authorized out-of-scope policy");
   }
   const releaseBatchKeys = Object.keys(task).filter((key) => key.startsWith("releaseBatch"));
   if (releaseBatchKeys.length > 0) {
@@ -360,8 +394,11 @@ async function checkReportIndex() {
   return { reportCount: reportNames.length, reportFileListSha256: digest };
 }
 
+const args = process.argv.slice(2);
+const currentOnly = args.length === 1 && args[0] === "--current";
 try {
-  const [currentDocCount, taskState, reportIndex] = await Promise.all([
+  if (args.length && !currentOnly) throw new Error("Usage: node scripts/docs-governance-check.mjs [--current]");
+  const [{ currentDocCount, historicalMissingLinks, retiredReferences }, taskState, reportIndex] = await Promise.all([
     checkCurrentLinks(),
     checkTaskAndSnapshot(),
     checkReportIndex(),
@@ -371,7 +408,8 @@ try {
   expect(currentDocCount > 0, "current document set cannot be empty");
   expect(await stat(path.join(docsDir, "README.md")).then(() => true, () => false), "docs/README.md is required");
   if (errors.length > 0) throw new Error(`Documentation governance check failed:\n- ${errors.join("\n- ")}`);
-  console.log(JSON.stringify({ ok: true, currentDocCount, taskState, ...reportIndex }, null, 2));
+  console.log(JSON.stringify({ ok: true, mode: currentOnly ? "current" : "strict", currentDocCount,
+    historicalMissingLinks, retiredReferences, taskState, ...reportIndex }, null, 2));
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

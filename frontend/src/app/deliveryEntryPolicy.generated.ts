@@ -49,12 +49,12 @@ export const deliveryEntryPolicies = {
     "notice": ""
   },
   "delivery-notice-form": {
-    "featureId": "",
-    "exposure": "exception",
-    "decision": "pending_scope_decision",
+    "featureId": "F105",
+    "exposure": "hold",
+    "decision": "build",
     "accessible": true,
-    "label": "范围待确认",
-    "notice": "保留已有发货通知链路试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。读取和操作仍按销售出库相关权限控制。"
+    "label": "有限试用",
+    "notice": "发货通知审核会锁定库存，销售出库会消耗相应预留。沿用销售出库权限，同源并发和来源变化等边界尚待专项复核。"
   },
   "employee-master-list": {
     "featureId": "F016",
@@ -201,12 +201,12 @@ export const deliveryEntryPolicies = {
     "notice": ""
   },
   "outsourcing-scrap-list": {
-    "featureId": "",
-    "exposure": "exception",
-    "decision": "unapproved_implementation_entry",
+    "featureId": "F106",
+    "exposure": "hold",
+    "decision": "build",
     "accessible": true,
-    "label": "范围待确认",
-    "notice": "保留已有委外产品报废入口试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。操作仍受原有委外权限和来源规则限制。"
+    "label": "有限试用",
+    "notice": "从已审核的委外产品入库单办理报废。审核会扣减母件库存，与委外退货共用可处理数量。沿用委外权限，库存不足及报废页面仍待专项复核。"
   },
   "outsourcing-work-order-list": {
     "featureId": "F071",

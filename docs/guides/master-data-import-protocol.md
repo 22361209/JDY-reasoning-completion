@@ -1,6 +1,6 @@
 # 基础资料 Excel 导入协议
 
-本文固化 roadmap 6D、F008 的共享导入协议。业务范围、字段白名单和验收矩阵以 `docs/12-当前批次验收清单.md` 为准；本协议只定义实现边界、状态机和接入规则，后续入口不得另造第二套导入语义。
+本协议覆盖 F008 导入/导出中的基础资料 Excel 导入。业务范围看[有效范围](../../config/effective-feature-scope.json)，交付结论看[交付登记](../../config/feature-delivery-status.json)。字段和模板以 [MasterDataImportDefinitionRegistry](../../backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java) 为准。当前任务清单只记录本批验证。
 
 ## 适用范围
 
@@ -85,8 +85,6 @@ VALIDATED/INVALID/STALE/FAILED -> timeout       -> EXPIRED
 - 切换类型、关闭页签或切换账套会使当前文件/令牌失效，dirty 状态必须二次确认；`COMMITTING` 期间禁止关闭和切换账套。
 - 异步上传、详情和确认必须使用 abort/serial 防止旧请求覆盖新文件；成功结果保留在最近任务中，不只显示瞬时 toast。
 
-## 变更与验收要求
+## 协议变更
 
-新增资料类型、字段、模板版本、导入模式、权限或状态都属于协议变更，必须先更新受版本控制合同、唯一注册表、模板生成器和测试，再实现页面或接口。任何实现不得以兼容为由放宽为覆盖、部分成功、跨账套读取或未经预检直接写入。
-
-验收按当前任务包和执行指南的风险分层合同冻结。A213新增名称类型复用原事务/权限/tenant/错误语义，执行目标后端（含真实V127升级/拒绝/回滚及新旧tenant）、frontend build、9类A143静态/动态/迁移兼容、批量与名称导入关键页面及一次master-data area（含smoke）；full0，不机械扩大security/system/table整区或重复已适用证据。权限、tenant或共享核心后续若实质改变，须按实际风险补必要覆盖；不能沿用本轮窄范围豁免其影响。验收报告保留原失败并区分专项/区域/整体状态。
+新增资料类型、字段、模板版本、导入模式、权限或状态都属于协议变更，须同步更新注册表与模板生成器。不得放宽为覆盖、部分成功、跨账套读取或未经预检直接写入。

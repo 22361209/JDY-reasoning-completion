@@ -10,15 +10,15 @@
 ## 当前阶段
 
 - 正式工程已经落地为 `Java 21 + Spring Boot 模块化单体 + Vue 3 + PostgreSQL + Redis`，销售、采购、库存、生产、委外、多账套等已有不同程度实现；实际完成度不能再由菜单或历史批次推断。
-- 项目已建立防偏移治理基线：有效范围、A0-A4 交付状态和 smoke/area/full 回归清单均为可机器校验的版本控制产物；具体当前批次不在 README 固化。
-- 阻断整改与 P0 收口的长期顺序、边界和硬退出条件由 `config/remediation-roadmap.json` 保存；它不记录当前完成度，当前位置仍由交接快照和当前任务包表达。
+- 功能规划见 `config/effective-feature-scope.json`，既有交付与入口状态见 `config/feature-delivery-status.json`。2026-12-13 已清除旧业务测试及验收标准，尚未重建。
+- 阻断整改与 P0 收口的长期顺序、边界和历史依据由 `config/remediation-roadmap.json` 保存；它不记录当前完成度，当前位置仍由交接快照和当前任务包表达。
 - 当前实时状态、已知失败和唯一下一步以 `docs/09-交接清单.md` 为准；当前任务允许路径、明确不做事项和验收门禁以 `docs/12-当前批次验收清单.md` 为准。
 
 ## 快速入口
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/00-项目接手指南.md` | 新接手者第一份必读文件 |
+| [项目接手指南](docs/00-项目接手指南.md) | 先看[当前交接](docs/09-交接清单.md)和[当前清单](docs/12-当前批次验收清单.md)，再从[导航](docs/README.md)查资料 |
 | `docs/01-审批结果复刻范围.md` | 用户审批后的范围生成物；不替代当前产品优先级 |
 | `docs/02-第一版模块边界.md` | 范围生成物中的保留/可选/后置/不做；不替代当前产品优先级 |
 | `docs/03-开发执行顺序.md` | 历史生成的开发顺序；当前任务只认交接快照与任务包 |
@@ -26,23 +26,23 @@
 | `docs/05-系统架构说明.md` | 后端、前端、数据库、模块关系 |
 | `docs/06-数据一致性与库存原则.md` | 库存、单据、资金一致性底线 |
 | `docs/07-模块契约与边界.md` | 模块之间如何调用，避免未来拆不动 |
-| `docs/08-工程规范.md` | 命名、代码分层、测试、文档规范 |
+| `docs/08-工程规范.md` | 命名、代码分层、文档规范 |
 | `docs/09-交接清单.md` | 每次交接和阶段收尾必须更新的内容 |
 | `docs/10-前端体验与视觉规范.md` | 金蝶式产品前台的视觉、交互和手感标准 |
-| `docs/11-验收标准与测试门禁.md` | 功能、数据、前端体验和交接验收标准 |
+| `docs/11-验收标准与测试门禁.md` | 旧业务验收标准撤销说明 |
 | `docs/12-当前批次验收清单.md` | 唯一当前任务包，随批次覆盖更新并在换批时归档 |
 | `docs/guides/local-development.md` | 本地启动 PostgreSQL、Redis、后端和前端 |
 | `config/approved-feature-scope.json` | Excel 原始审批快照，生成物，不应用实施 override |
 | `config/implementation-overrides.json` | 唯一人工范围差异入口 |
 | `config/effective-feature-scope.json` | 原始审批与 override 推导出的当前有效范围，生成物 |
 | `config/feature-delivery-status.json` | 按 scope ID 记录 A0-A4、能力、证据和已知缺口 |
-| `config/remediation-roadmap.json` | 0–6、6A–6E 的长期整改顺序、边界和硬退出条件 |
-| `config/regression-manifest.json` | 受版本控制的 smoke / area / full 回归清单 |
+| `config/remediation-roadmap.json` | 0–6、6A–6E 的长期整改顺序、边界和历史依据 |
+| `config/regression-manifest.json` | 已停用，当前没有业务回归归属 |
 | `outputs/jdy-feature-approval/JDY复刻功能审批表.xlsx` | 用户填写过的审批 Excel |
 
 ## 静态范围工作台
 
-当前已有一个静态页面用于查看审批后的功能范围：
+该页面保留早期审批视图。增补后的当前规划请查[有效范围](config/effective-feature-scope.json)。
 
 ```bash
 cd "/Users/linzhenyue/Projects/JDY 推理补完/app"
@@ -64,7 +64,7 @@ http://127.0.0.1:5088/
 - 只缓存登录态，不缓存库存、单据、资金等业务结果。
 - 库存、资金、单据状态以数据库事务为准。
 - UI 不能使用传统后台管理页替代产品前台；正式前端需要做金蝶式多页签、列表、单据、选择器和复杂表格体验。
-- 前端体验必须按 `docs/10-前端体验与视觉规范.md` 验收；页面完成不等于接口可用，必须看截图、点流程、查状态。
+- 前端设计见 `docs/10-前端体验与视觉规范.md`。
 - JDY 是产品参考基线而不是唯一需求来源；安全、数据一致性、tenant 隔离、权限和可维护性可以且应当优先于像素级一致。
 
 ## 正式工程骨架
@@ -98,15 +98,11 @@ http://127.0.0.1:5088/
 
 日志默认写入 `verification/logs/`。
 
-## 项目门禁
-
-治理与清单检查不需要启动浏览器：
+## 工程检查
 
 ```bash
-node scripts/effective-scope-contract-check.mjs
 node scripts/feature-delivery-status-scan.mjs
-node scripts/validate-regression-manifest.mjs
-node scripts/run-regression-tier.mjs full --list
+node scripts/docs-governance-check.mjs --current
 ```
 
-行为回归仍按改动类型执行 `smoke`、`area:<module>` 或 `full`。运行结果写入 ignored `verification/`，验收结论写入 `docs/验收报告/`；不得再用 ignored 文件充当 full 的清单来源。
+[保留的检查](docs/guides/test-execution-policy.md)用于核对工程与记录，不能证明当前业务正确。旧耗时登记工具见[归档索引](docs/archive/README.md#2026-12-12-退出全项目耗时登记)。

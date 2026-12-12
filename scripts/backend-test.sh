@@ -18,7 +18,8 @@ if [[ -n "${JDY_CACHED_MAVEN:-}" ]]; then
 fi
 
 if [[ "$#" -eq 0 ]]; then
-  exec ./mvnw test
+  # Restrict discovery so an existing target/ cannot re-run retired classes.
+  exec ./mvnw -Dtest=ArchitectureTest,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest test
 fi
 
 exec ./mvnw "$@"

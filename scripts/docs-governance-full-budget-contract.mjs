@@ -103,7 +103,11 @@ try {
     await refuse("selected command refused", setField(thirdFixture(), "fullGateCommand", approved.fullGateCommand + " --only scripts/a112-table-core-scroll-regression.mjs"), "third full fullGateCommand");
     await refuse("automatic continue refused", setField(thirdFixture(), "fullGateCommand", approved.fullGateCommand + " --continue-on-failure"), "third full fullGateCommand");
     await refuse("automatic fourth refused", setField(thirdFixture(), "thirdFullGateNonRepeat", "allow-fourth"), "third full thirdFullGateNonRepeat");
-    await refuse("fourth budget remains refused", setField(thirdFixture(), "maxFullGateRuns", "4"), "maxFullGateRuns must be an integer in 0..2");
+    // A220-R15 introduced a paired fourth-run exception. Merely changing 3 to 4 cannot authorize it.
+    const unauthorizedFourth = setField(thirdFixture(), "maxFullGateRuns", "4");
+    await refuse("fourth budget remains refused", unauthorizedFourth, "fourth full body section must exist exactly once");
+    await refuse("third authorization cannot stand in for fourth", unauthorizedFourth, "fourth full fullGateAuthorization must match");
+    await refuse("above recorded exceptions the numeric cap remains", setField(thirdFixture(), "maxFullGateRuns", "5"), "maxFullGateRuns must be an integer in 0..2");
     await refuse("noncanonical third budget refused", setField(thirdFixture(), "maxFullGateRuns", "03"), "maxFullGateRuns must be an integer in 0..2");
     await refuse("body suffix cannot substitute exact command", thirdFixture().replace(`\nfullGateCommand=${approved.fullGateCommand}\n`, `\nfullGateCommand=${approved.fullGateCommand} --only fake\n`), "third full body fullGateCommand");
     await refuse("first full binding still required with third", setField(thirdFixture(), "firstFullGateRunId", "a".repeat(32)), "runId/executed/scope/non-repeat contract");

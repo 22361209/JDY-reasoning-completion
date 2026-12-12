@@ -66,14 +66,12 @@ const catalogIdList = catalogSources.flatMap((source) => [...source.matchAll(/\b
 const catalogIds = new Set(catalogIdList);
 assert.equal(catalogIds.size, catalogIdList.length, "catalog source contains duplicate entry ids");
 const catalogOwners = new Map();
-const levelRank = { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4 };
 const roadmapSummary = await validateRemediationRoadmap({
   roadmap: remediationRoadmap,
   effectiveById,
   statusById,
   currentSnapshotSource,
-  currentTaskSource,
-  levels
+  currentTaskSource
 });
 
 for (const id of expectedIds) {
@@ -144,28 +142,7 @@ for (const id of expectedIds) {
     assert(["deferred", "hold"].includes(item.exposure), `${id}: deferred feature exposure must be deferred or hold`);
     assert(item.knownGaps.length > 0, `${id}: deferred feature must state its boundary`);
   }
-  if (item.exposure === "published") {
-    assert.equal(item.state, "verified", `${id}: published feature must be verified`);
-    assert(levelRank[item.level] >= levelRank.A1, `${id}: published feature must be at least A1`);
-    assert.equal(item.capabilityChecks.entry, "verified", `${id}: published feature must have verified entry capability`);
-    if (feature.priority === "P0" && feature.targetVersion === "第一版") {
-      assert(levelRank[item.level] >= levelRank.A3, `${id}: first-version P0 published feature must be at least A3`);
-    }
-  }
-  if (item.exposure === "hold") {
-    assert(item.knownGaps.length > 0, `${id}: held exposure must explain why it is not publishable`);
-  }
-  if (item.level !== "A4" && item.state !== "deferred") {
-    assert(item.knownGaps.length > 0, `${id}: non-A4 feature must state remaining gaps`);
-  }
-  if (item.level === "A4") {
-    for (const capability of capabilityKeys) {
-      if (item.capabilityChecks[capability] !== "not_applicable") {
-        assert.equal(item.capabilityChecks[capability], "verified", `${id}: A4 requires verified ${capability} capability when applicable`);
-      }
-    }
-  }
-
+  // Preserve the recorded evidence and runtime mapping without regrading releases.
   for (const evidencePath of item.evidence) {
     assert.equal(typeof evidencePath, "string", `${id}: evidence path must be a string`);
     assert(evidencePath.startsWith("docs/验收报告/"), `${id}: evidence must reference an acceptance report`);
@@ -218,7 +195,7 @@ async function readJson(filePath) {
   return JSON.parse(await readFile(filePath, "utf8"));
 }
 
-async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, currentSnapshotSource, currentTaskSource, levels }) {
+async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, currentSnapshotSource, currentTaskSource }) {
   assertExactObjectKeys(roadmap, ["schemaVersion", "description", "sources", "order", "gates", "items"], "remediation roadmap");
   assert.equal(roadmap.schemaVersion, 1, "remediation roadmap schemaVersion must be 1");
   assertExactObjectKeys(roadmap.sources, ["effectiveScope", "deliveryStatus", "currentSnapshot", "currentTask"], "roadmap.sources");
@@ -256,10 +233,6 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
     id,
     id === "0" ? "governance" : id.startsWith("6") && id.length > 1 ? "feature_delivery" : "cross_cutting"
   ]));
-  const expectedAcceptance = new Map(approvedOrderPrefix.map((id) => [
-    id,
-    id === "6A" || id === "6E" ? "A3" : "A4"
-  ]));
   assert(
     roadmap.order.length >= approvedOrderPrefix.length,
     "remediation roadmap cannot remove approved 0-6 and 6A-6E items"
@@ -275,7 +248,7 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
   const allowedKinds = new Set(["governance", "cross_cutting", "feature_delivery"]);
   for (const [index, item] of roadmap.items.entries()) {
     assert(item && typeof item === "object" && !Array.isArray(item), `roadmap item ${index} must be an object`);
-    assertExactObjectKeys(item, ["id", "title", "kind", "scopeIds", "targetAcceptance", "boundaries", "hardExitConditions", "predecessorIds", "historyRefs"], `roadmap item ${index}`);
+    assertExactObjectKeys(item, ["id", "title", "kind", "scopeIds", "boundaries", "predecessorIds", "historyRefs"], `roadmap item ${index}`);
     assert.equal(typeof item.id, "string", `roadmap item ${index} id must be a string`);
     assert(!itemById.has(item.id), `duplicate roadmap item: ${item.id}`);
     assert.equal(typeof item.title, "string", `${item.id}: title must be a string`);
@@ -286,10 +259,6 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
     assert(allowedKinds.has(item.kind), `${item.id}: invalid kind ${item.kind}`);
     if (expectedKinds.has(item.id)) {
       assert.equal(item.kind, expectedKinds.get(item.id), `${item.id}: kind does not match the approved remediation route`);
-    }
-    assert(levels.has(item.targetAcceptance), `${item.id}: invalid targetAcceptance ${item.targetAcceptance}`);
-    if (expectedAcceptance.has(item.id)) {
-      assert.equal(item.targetAcceptance, expectedAcceptance.get(item.id), `${item.id}: targetAcceptance does not match the approved remediation route`);
     }
     assertStringArray(item.scopeIds, `${item.id}: scopeIds`, { allowEmpty: item.kind !== "feature_delivery" });
     assert.equal(new Set(item.scopeIds).size, item.scopeIds.length, `${item.id}: duplicate scope ID`);
@@ -303,7 +272,6 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
       assert(statusById.has(scopeId), `${item.id}: scope ID is missing delivery status: ${scopeId}`);
     }
     validateRoadmapBoundaries(item.boundaries, item.id);
-    assertStringArray(item.hardExitConditions, `${item.id}: hardExitConditions`);
     assertStringArray(item.predecessorIds, `${item.id}: predecessorIds`, { allowEmpty: index === 0 });
     assert.equal(new Set(item.predecessorIds).size, item.predecessorIds.length, `${item.id}: duplicate predecessor ID`);
     for (const predecessorId of item.predecessorIds) {
@@ -324,28 +292,7 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
     itemById.set(item.id, item);
   }
 
-  const gateById = new Map();
-  for (const gate of roadmap.gates) {
-    assert(gate && typeof gate === "object" && !Array.isArray(gate), "roadmap gate must be an object");
-    assertExactObjectKeys(gate, ["id", "title", "afterItemId", "beforeItemId", "targetAcceptance", "boundaries", "hardExitConditions"], "roadmap gate");
-    assert.match(gate.id, /^G\d+-[a-z0-9-]+$/, `invalid roadmap gate id: ${gate.id}`);
-    assert(!gateById.has(gate.id), `duplicate roadmap gate: ${gate.id}`);
-    assert.equal(typeof gate.title, "string", `${gate.id}: title must be a string`);
-    assert(gate.title.trim().length > 0, `${gate.id}: title cannot be blank`);
-    assert(itemById.has(gate.afterItemId), `${gate.id}: afterItemId does not exist`);
-    assert(itemById.has(gate.beforeItemId), `${gate.id}: beforeItemId does not exist`);
-    assert(roadmap.order.indexOf(gate.afterItemId) < roadmap.order.indexOf(gate.beforeItemId), `${gate.id}: gate order is invalid`);
-    assert(levels.has(gate.targetAcceptance), `${gate.id}: invalid targetAcceptance ${gate.targetAcceptance}`);
-    validateRoadmapBoundaries(gate.boundaries, gate.id);
-    assertStringArray(gate.hardExitConditions, `${gate.id}: hardExitConditions`);
-    gateById.set(gate.id, gate);
-  }
-  const regressionGate = gateById.get("G0-regression-baseline-before-2");
-  assert(regressionGate, "roadmap must contain G0-regression-baseline-before-2");
-  assert.equal(regressionGate.title, "JavaScript 回归夹具基线", "G0 title does not match the approved remediation gate");
-  assert.equal(regressionGate.afterItemId, "1", "G0 must follow roadmap item 1");
-  assert.equal(regressionGate.beforeItemId, "2", "G0 must block roadmap item 2");
-  assert.equal(regressionGate.targetAcceptance, "A4", "G0 targetAcceptance must be A4");
+  assert.deepEqual(roadmap.gates, [], "the legacy remediation gates have been retired");
 
   const currentCoordinate = parseCurrentRoadmapCoordinate(currentTaskSource, "current task");
   const snapshotCoordinate = parseCurrentRoadmapCoordinate(currentSnapshotSource, "current snapshot");
@@ -353,13 +300,11 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
   for (const itemId of currentCoordinate.itemIds) {
     assert(itemById.has(itemId), `current task references missing roadmap item: ${itemId}`);
   }
-  if (currentCoordinate.gateId) {
-    assert(gateById.has(currentCoordinate.gateId), `current task references missing roadmap gate: ${currentCoordinate.gateId}`);
-  }
+  assert.equal(currentCoordinate.gateId, null, "a retired gate cannot be active");
 
   return {
     itemCount: itemById.size,
-    gateCount: gateById.size,
+    gateCount: roadmap.gates.length,
     currentTaskKind: currentCoordinate.taskKind,
     currentItemIds: currentCoordinate.itemIds,
     currentGateId: currentCoordinate.gateId

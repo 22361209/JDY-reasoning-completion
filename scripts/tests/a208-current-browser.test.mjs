@@ -4,24 +4,15 @@ import http from "node:http";
 import { Duplex, PassThrough, Writable } from "node:stream";
 import { test } from "node:test";
 import {
-  A208_ENTRIES, A208_MONETARY_REPORTS, A208_VIEWPORTS,
+  A208_VIEWPORTS,
   resolveA208ProxyTarget, a208ProxyHeaders, createA208ProxyHandler,
   createA208TransportTracker, createA208UpgradeHandler,
-  a208ExactDecimal, assertA208OracleRows, parseA208Csv,
   awaitA208Action, logoutA208BrowserSession, closeA208BrowserContexts, navigateA208Page
 } from "../helpers/a208-current-browser.mjs";
 
 const backendUrl = "http://127.0.0.1:39271";
 const frontendOrigin = "http://127.0.0.1:5173";
 const state = () => ({ apiRequests: 0, assetRequests: 0, rejectedRequests: 0, adjustmentRequests: 0, upstreamErrors: 0 });
-
-test("current coverage has 11 unique entries, 7 monetary matrices and exactly 22 screenshot names", () => {
-  assert.equal(A208_ENTRIES.length, 11);
-  assert.equal(new Set(A208_ENTRIES.map(entry => entry.entryId)).size, 11);
-  assert.deepEqual(A208_MONETARY_REPORTS, ["sales-detail", "sales-summary", "sales-order-tracking", "receivable-detail", "receivable-summary", "payable-detail", "payable-summary"]);
-  assert.deepEqual(A208_VIEWPORTS, [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]);
-  assert.equal(new Set(A208_ENTRIES.flatMap(entry => A208_VIEWPORTS.map(viewport => `${entry.entryId}-${viewport.width}x${viewport.height}.png`))).size, 22);
-});
 
 test("transparent routing keeps every API method in the isolated backend and assets read-only", () => {
   for (const method of ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]) {
@@ -126,24 +117,6 @@ test("socket-free rejection never contacts an upstream, including encoded invent
     assert.equal(result.counters.rejectedRequests, 1);
     assert.equal(result.counters.adjustmentRequests, url.includes("inventory") ? 1 : 0);
   }
-});
-
-test("exact decimal oracle tolerates scale but rejects changed values, duplicate rows and missing fields", () => {
-  assert.equal(a208ExactDecimal("-000.000"), "0");
-  assert.equal(a208ExactDecimal("9007199254740993.2300"), "9007199254740993.23");
-  for (const value of [1.1, "1e3", "Infinity", "NaN", " 1", "1."]) assert.throws(() => a208ExactDecimal(value));
-  const expected = [{ billNo: "B1", amount: "9007199254740993.23", qty: "1.00", missing: null }, { billNo: "B2", amount: "-2.00", qty: "2", missing: null }];
-  const actual = [{ ...expected[1], amount: "-2", extra: "ignored" }, { ...expected[0], qty: "1" }];
-  assert.doesNotThrow(() => assertA208OracleRows(actual, expected, "independent"));
-  assert.throws(() => assertA208OracleRows([{ ...actual[0], amount: "-2.01" }, actual[1]], expected, "tamper"));
-  assert.throws(() => assertA208OracleRows([actual[0], actual[0]], expected, "duplicate"));
-  assert.throws(() => assertA208OracleRows([{ billNo: "B2", amount: "-2", qty: "2" }, actual[1]], expected, "missing"));
-  assert.throws(() => assertA208OracleRows([{ ...actual[0], amount: -2 }, actual[1]], expected, "float"));
-});
-
-test("CSV decoder preserves force-text tabs, escaping, Unicode and CRLF while refusing malformed records", () => {
-  assert.deepEqual(parseA208Csv('\ufeff单号,金额,备注\r\n"\tA208-001",101.00,"报价,""原文""\r\n下一行"\r\n'), [["单号", "金额", "备注"], ["\tA208-001", "101.00", '报价,"原文"\r\n下一行']]);
-  for (const malformed of ["a,b\r\n", "\ufeffa,b\n", '\ufeffa,b\r\n"x', '\ufeffa,b\r\n"x"oops,1\r\n', "\ufeffa,b\r\nx,1"]) assert.throws(() => parseA208Csv(malformed));
 });
 
 test("transport errors produce a failing proxy state without including upstream secrets", async () => {

@@ -68,11 +68,7 @@ python3 scripts/erp-backup.py restore \
 
 manifest 记录 snapshotAt、backupSeconds，恢复输出 restoreSeconds。RPO 是快照之后提交的数据：例如快照内库存10，备份期间又入库3，恢复应为10，丢失的3属于快照后的事务。已约定每日24小时策略，但尚未启用调度，也未配置WAL/PITR；即使启用，停机、睡眠、备份失败也可能扩大窗口，不能把计划周期当作无条件RPO保证。备份/恢复实测时间不包含介质传输、主机准备、应用启动和业务切换，不能直接作为生产 RTO。
 
-A199 定向演练以 `python3 scripts/tests/test_erp_backup.py` 执行，需要显式环境变量 `JDY_BACKUP_TEST_CONTAINER`、`JDY_BACKUP_TEST_DATABASE`、`JDY_BACKUP_TEST_USER`。它只读指定源库，在新建的独有克隆库中放入夹具，创建独有 PostgreSQL 容器与新卷演练，结束清理这些夹具并保留私有备份及结果。规定 smoke/area/full 的状态以各任务报告为准，独立定向演练不能代替发布门禁。
-
 PostgreSQL 官方语义依据：[pg_dump 一致性快照](https://www.postgresql.org/docs/16/app-pgdump.html)、[pg_restore 单事务与恢复权限](https://www.postgresql.org/docs/16/app-pgrestore.html)。
-
-框架内 `scripts/a199-backup-restore-regression.mjs` 仅负责真实页面与备份权限回归。现有框架不允许Python子进程，完整恢复演练必须按上述独立命令执行；不得把框架入口通过称为已重新演练恢复。
 
 
 ## A223：匹配应用留存与恢复证据

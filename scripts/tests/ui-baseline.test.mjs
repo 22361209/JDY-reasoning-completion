@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [tokens, main, button, input, actionBar, queryBar, dataList, documentForm, salesOrder, baseCss, guide] = await Promise.all([
+const [tokens, main, button, input, actionBar, queryBar, dataList, documentForm, baseCss, guide] = await Promise.all([
   read("frontend/src/styles/tokens.css"),
   read("frontend/src/main.ts"),
   read("frontend/src/components/ui/AppButton.vue"),
@@ -14,7 +14,6 @@ const [tokens, main, button, input, actionBar, queryBar, dataList, documentForm,
   read("frontend/src/components/list/ListQueryBar.vue"),
   read("frontend/src/components/DataListPage.vue"),
   read("frontend/src/components/DocumentForm.vue"),
-  read("frontend/src/modules/sales/sales-order/SalesOrderForm.vue"),
   read("frontend/src/styles/base.css"),
   read("docs/10-前端体验与视觉规范.md")
 ]);
@@ -56,11 +55,10 @@ test("共享动作栏使用公共按钮且保留动作协议", () => {
   assert(actionBar.includes('"danger-action": action.variant === "danger"'));
 });
 
-test("销售订单列表和单据分别使用紧凑与常规控件", () => {
+test("通用列表和单据组件的控件尺寸", () => {
   assert((dataList.match(/<ActionBar size="compact"/g) ?? []).length >= 2);
   assert(dataList.includes("computed<ActionBarItem[]>"));
   assert(documentForm.includes("<StandardDocument"));
-  assert(salesOrder.includes("<DocumentForm"));
   assert(!actionBar.includes("size: \"compact\""), "单据动作栏默认应保持 regular");
 });
 

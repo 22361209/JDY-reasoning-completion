@@ -36,15 +36,6 @@ const spawnedBackendAdminLiteralScripts = new Set([
   "scripts/a153-6e-closure-regression.mjs"
 ]);
 const regressionAuthModulePath = "./helpers/regression-auth.mjs";
-// This helper exposes only the fixed master-data fixture route family. Its
-// generic pathname argument is deliberately audited by its own route prefix,
-// rather than being mistaken for a raw credential POST sink.
-const approvedDynamicPostTransportModules = new Set([
-  "scripts/helpers/master-data-actions.mjs",
-  // The private A208 transport invokes assertA208FixtureRequest before every
-  // request; only its fixed seed, lifecycle, and logout routes are allowed.
-  "scripts/helpers/a208-current-fixture.mjs"
-]);
 const prohibitedDynamicExecutionModules = new Set([
   "cluster",
   "module",
@@ -57,61 +48,31 @@ const isProhibitedDynamicExecutionModule = (specifier) => (
   prohibitedDynamicExecutionModules.has(String(specifier || "").replace(/^node:/, ""))
 );
 const approvedRegressionLocalModulePaths = new Set([
-  "scripts/helpers/a112-owned-fixture.mjs",
-  "scripts/helpers/a58-owned-user-fixture.mjs",
   "scripts/helpers/regression-artifact-secret-detection.mjs",
-  "scripts/helpers/a119-owned-account-snapshot.mjs",
   "frontend/node_modules/typescript/lib/typescript.js",
   "scripts/helpers/a126-fixture-cleanup.mjs",
-  "scripts/helpers/a208-evidence-bundle.mjs",
-  "scripts/helpers/a208-current-fixture.mjs",
   "scripts/helpers/a208-current-browser.mjs",
   "scripts/helpers/current-migration-head.mjs",
   "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
-  "scripts/helpers/regression-owned-account-set-fixture.mjs",
-  "scripts/helpers/document-actions.mjs",
-  "scripts/helpers/entry-table-actions.mjs",
-  "scripts/helpers/master-data-actions.mjs",
   "scripts/helpers/password-hash.mjs",
   "scripts/helpers/regression-auth.mjs",
   "scripts/helpers/regression-fixture-ledger.mjs",
   "scripts/helpers/regression-health-request.mjs",
   "scripts/helpers/regression-process-tree.mjs",
   "scripts/helpers/regression-redis-lua.mjs",
-  "scripts/helpers/regression-secret-channel.mjs",
-  "scripts/helpers/report-import-graph.mjs",
-  "scripts/helpers/sales-delivery-notice-flow.mjs",
-  "scripts/helpers/sales-pages.mjs",
-  "scripts/validate-regression-manifest.mjs"
+  "scripts/helpers/regression-secret-channel.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
-  ["scripts/helpers/a112-owned-fixture.mjs", new Set(["scripts/a112-table-core-scroll-regression.mjs"])],
-  ["scripts/helpers/a58-owned-user-fixture.mjs", new Set(["scripts/a58-user-management-regression.mjs"])],
   ["scripts/helpers/regression-artifact-secret-detection.mjs", new Set([
     "scripts/a58-user-management-regression.mjs", "scripts/helpers/regression-artifact-safety.mjs"
   ])],
   ["scripts/helpers/regression-health-request.mjs", new Set([
     "scripts/a196-password-migration-regression.mjs"
   ])],
-  ["scripts/helpers/a119-owned-account-snapshot.mjs", new Set([
-    "scripts/a119-account-set-switch-ui-regression.mjs"
-  ])],
-  ["scripts/helpers/regression-owned-account-set-fixture.mjs", new Set([
-    "scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs",
-    "scripts/a163-cash-transfer-regression.mjs", "scripts/a214-opening-activation-regression.mjs",
-    "scripts/a215-stock-count-baseline-regression.mjs",
-    "scripts/a216-selective-issue-task-quantity-regression.mjs",
-    "scripts/a217-partial-completion-material-return-regression.mjs",
-    "scripts/a218-task-net-material-demand-regression.mjs",
-    "scripts/a219-purchase-return-replenishment-regression.mjs",
-    "scripts/a220-document-role-regression.mjs"
-  ])],
   ["scripts/helpers/legacy-backup-material-return-compatibility.mjs", new Set([
     "scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"
   ])],
-  ...["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"].map((name) => [
-    `scripts/helpers/${name}.mjs`, new Set(["scripts/a153-6e-closure-regression.mjs"])
-  ]),
+  ["scripts/helpers/a208-current-browser.mjs", new Set(["scripts/a153-6e-closure-regression.mjs"])],
   ["scripts/helpers/a126-fixture-cleanup.mjs", new Set([
     "scripts/a126-sales-daily-usability-regression.mjs"
   ])]
@@ -292,7 +253,6 @@ const regressionAuthAllowedManifestExports = new Set([
 const regressionAuthRestrictedManifestExports = new Map([
   ["regressionExecutionTargets", new Set(["scripts/a86-other-stock-in-regression.mjs"])],
   ["executeRegressionSql", new Set(["scripts/a86-other-stock-in-regression.mjs"])],
-  ["requestWithRegressionA105UiConfirmation", new Set(["scripts/a105-bill-lifecycle-regression.mjs"])],
   ["captureUserSessionInvariant", new Set([
     "scripts/a58-user-management-regression.mjs",
     "scripts/a62-user-unlock-regression.mjs",
@@ -404,9 +364,7 @@ export function classifyRunScopedAdminUsage(sources) {
       violations.push({ script, reason: "credential-shaped POST uses an unresolved transport target outside the auth helper" });
     }
     if (analysis.unresolvedPostTransportCount > 0) {
-      if (!approvedDynamicPostTransportModules.has(script)) {
       violations.push({ script, reason: "POST transport target must resolve statically outside the auth helper" });
-      }
     }
     if (analysis.dynamicCodeExecutionCount > 0) {
       violations.push({ script, reason: "manifest regression scripts cannot use dynamic code execution or runtime module loaders" });

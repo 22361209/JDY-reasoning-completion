@@ -100,6 +100,8 @@ const effectiveScope = deriveEffectiveFeatureScope({
   implementationOverrides,
 });
 const implementationFeatures = effectiveScope.features;
+const additions = implementationFeatures.filter(item => item.originalDecision === null);
+const implementationChanges = implementationFeatures.filter(item => item.originalDecision && item.originalDecision !== item.decision);
 
 const byDecision = normalized.reduce((acc, item) => {
   acc[item.decision] ||= [];
@@ -123,36 +125,45 @@ const excluded = implementationFeatures.filter((item) => item.decision === "excl
 const overrideLater = implementationFeatures.filter((item) => item.originalDecision !== item.decision && item.decision === "later");
 
 if (!dryRun) {
-  await fs.writeFile(
-    approvedScopePath,
-    `${JSON.stringify(approvedScope, null, 2)}\n`,
-  );
+  if (approvedScopeChanged) {
+    await fs.writeFile(approvedScopePath, `${JSON.stringify(approvedScope, null, 2)}\n`);
+  }
   await writeEffectiveFeatureScope(effectiveScopePath, effectiveScope);
 }
 
+function featureApproval(item) {
+  return item.originalDecision === null
+    ? `${item.approval}（${item.id}，${item.approvedOn} 用户增补）`
+    : item.approval;
+}
+
 function featureList(items) {
-  return items.map((item) => `- ${item.module} / ${item.feature}: ${item.approval} (${item.priority}, ${item.targetVersion})`).join("\n");
+  return items.map((item) => `- ${item.module} / ${item.feature}: ${featureApproval(item)} (${item.priority}, ${item.targetVersion})`).join("\n");
 }
 
 function scopeFeatureList(items) {
   return items
     .map((item) => {
-      const suffix = item.originalDecision !== item.decision
+      const suffix = item.originalDecision && item.originalDecision !== item.decision
         ? `；原始审批：${item.originalApproval}，实施解释：${item.note}`
         : "";
-      return `- ${item.module} / ${item.feature}: ${item.approval} (${item.priority}, ${item.targetVersion}${suffix})`;
+      return `- ${item.module} / ${item.feature}: ${featureApproval(item)} (${item.priority}, ${item.targetVersion}${suffix})`;
     })
     .join("\n");
 }
 
-const scopeMd = `# JDY 推理补完复刻范围
+const scopeMd = `# ERP 功能范围
 
-来源：\`${workbookPath}\`
+原审批表位于 \`outputs/jdy-feature-approval/JDY复刻功能审批表.xlsx\`。实施调整与用户批准的增补由 [implementation-overrides.json](../config/implementation-overrides.json) 记录。
 
-> 本文是审批后的**范围过滤**：决定 \`JDY-复刻-local\` 调研的 277 个入口里实际要建哪些。
-> 功能外观、页面布局、交互行为、文案口径、像素级验收一律以 \`JDY-复刻-local/02_复刻规划\` 为准，本文不复述。
+## 当前有效范围
 
-## 审批结果总览
+原审批 ${normalized.length} 项，后续增补 ${additions.length} 项，合计 ${implementationFeatures.length} 项。确定实施 ${retained.length} 项（其中第一版 ${retained.filter(item => item.targetVersion === "第一版").length} 项），后置或可选 ${later.length} 项，排除 ${excluded.length} 项。范围以[有效清单](../config/effective-feature-scope.json)为准，验收情况见[交付登记](../config/feature-delivery-status.json)。
+
+${implementationChanges.map(item => `- ${item.id} ${item.feature}从“${item.originalApproval}”调整为“${item.approval}”。`).join("\n")}
+${additions.map(item => `- ${item.id} ${item.feature}于 ${item.approvedOn} 增补，${item.targetVersion} ${item.priority}。`).join("\n")}
+
+## 原始 Excel 审批结果
 
 | 决策 | 数量 | 含义 |
 | --- | ---: | --- |
@@ -162,7 +173,7 @@ const scopeMd = `# JDY 推理补完复刻范围
 | 后面再说 | ${byDecision.later?.length ?? 0} | 后置，不作为当前开发阻塞项 |
 | 不要 / 大概率不要 | ${byDecision.exclude?.length ?? 0} | 从当前复刻范围剔除 |
 
-注：上表数量来自用户 Excel 原始审批。后文可能额外列出“审批为要、但因架构依赖实施后置”的例外项，例如 BOM 成本查询。
+上表保留原始选择。下列各节按调整和增补后的范围列出。
 
 ## 审批后保留范围
 
@@ -191,7 +202,7 @@ const moduleMd = `# 审批后模块边界
 
 说明：\`做\` 表示产品路线中保留并计划实现，不代表全部在第一版一次性交付；每项实际版本仍以括号中的 \`第一版/第二版/后续\` 和 \`docs/03-开发执行顺序.md\` 为准。
 
-本表只表达**审批后的范围过滤**（建 / 可选 / 后置 / 不做）。页面布局、组件、交互行为、文案口径、像素级验收以 \`JDY-复刻-local/02_复刻规划\`（组件复用矩阵、交互组件复刻规范、像素级布局复刻规格、字段字典、业务术语与文案口径）为准，本文不复述外观与交互。
+本表按[有效范围](../config/effective-feature-scope.json)生成，包含后续增补。JDY 只作参考。交付情况见[交付登记](../config/feature-delivery-status.json)。
 
 ${Object.entries(byModule)
   .map(([module, items]) => {
@@ -224,12 +235,15 @@ const devPlanMd = `# 开发执行顺序
 
 ## 口径
 
-- 本仓库是 \`JDY-复刻-local\` 的落地实现。开发批次、页面范式、组件、验收**以 \`JDY-复刻-local/02_复刻规划\` 为准**，本文只做实现层补充，不复述规格。
-- 执行批次采用 复刻-local 的 **B0-B6**，详见 \`JDY-复刻-local/02_复刻规划/首版页面实现批次与组件复用矩阵-1880收口版.md\`。
+- 当前批次见[验收清单](12-当前批次验收清单.md)。下文 B0–B6 记录早期骨架的执行顺序，仅供历史参考。
 - 范围过滤（建哪些入口）见 \`docs/01-审批结果复刻范围.md\` + \`config/effective-feature-scope.json\`；原始审批快照仍保留在 \`config/approved-feature-scope.json\`。
 - 架构与数据底线见 \`docs/04\`、\`docs/06\`、\`docs/07\`。
 
-## 批次落地顺序（对齐 复刻-local 实现顺序）
+## 用户增补的功能
+
+${additions.map(item => `- ${item.id} ${item.feature}（${item.targetVersion} ${item.priority}）。${item.note}`).join("\n") || "暂无增补。"}
+
+## 早期批次顺序（历史参考）
 
 1. **B0 页面外壳 / B1 高密度列表 / B3 选择器与分录**：先固化全局范式（外壳、导航、页签、列表、选择器），否则后续单据反复返工。
 2. **B2 单据新增/详情**：用销售订单 → 采购订单 → 生产任务/领料/产品入库 做单据引擎样板。这条同时是第一条纵向库存/资金闭环（采购入库增库存+应付 → 销售出库扣库存+应收 → 收付款核销）。
@@ -237,7 +251,7 @@ const devPlanMd = `# 开发执行顺序
 4. **B5 成本/期间页面族**：前台页面、状态、日志、检查、风险提示照复刻；真实成本写入、关账推进后置（对齐 复刻-local 风险 RA-04/RA-05/RB-07）。
 5. **B6 设置/权限/工作流**：先建模型与入口，落地实效后置。
 
-## 实现层口径
+## 早期实现层口径（历史参考）
 
 - **前台 95% 复刻，后台深水区可先桩**：成本核算、期末关账、网络控制、打印落地等先做界面/交互/状态/扩展点，真实写入按专项或点状补证触发再做。
 - 数据权限、全局搜索入口预留，完整能力按 P2 实施。
@@ -256,6 +270,8 @@ console.log(JSON.stringify({
   dryRun,
   approvedScopeChanged,
   total: normalized.length,
+  effectiveTotal: implementationFeatures.length,
+  additions: additions.map(item => item.id),
   build: byDecision.build?.length ?? 0,
   simple: byDecision.simple?.length ?? 0,
   optional: byDecision.optional?.length ?? 0,

@@ -1,6 +1,6 @@
 # 文档导航
 
-本目录按“现行决策优先、当前任务优先、历史可追溯但不冒充现行”组织。当前完成度只由机器真相源、交接快照和当前任务包共同说明。
+恢复工作时先读[当前交接](09-交接清单.md)和[当前任务](12-当前批次验收清单.md)，再按改动类型查规范。追溯上次决定、失败或验收时，从[历史资料索引](archive/README.md)进入。
 
 ## 开工与当前状态
 
@@ -10,14 +10,16 @@
 | 本任务能改什么、如何验收、何时停止 | [`12-当前批次验收清单.md`](12-当前批次验收清单.md) |
 | 项目定位与接手顺序 | [`00-项目接手指南.md`](00-项目接手指南.md) |
 | 执行预算、最小上下文与提交纪律 | [`../AGENTS.md`](../AGENTS.md)、[`guides/codex-execution-policy.md`](guides/codex-execution-policy.md) |
-| 范围、交付状态、回归归属 | `config/effective-feature-scope.json`、`config/feature-delivery-status.json`、`config/regression-manifest.json` |
+| 功能是否列入范围、目标版本 | [有效范围](../config/effective-feature-scope.json) |
+| 功能已有何交付记录、入口是否可用 | [交付状态与缺口](../config/feature-delivery-status.json) |
+| 业务测试现状和可用工程检查 | [工程检查](guides/test-execution-policy.md)、[业务验收撤销说明](11-验收标准与测试门禁.md) |
 
 ## 现行产品与工程规则
 
 ### 所有实现改动必读
 
 1. [`04-架构决策记录.md`](04-架构决策记录.md)：长期技术与产品决策。
-2. [`08-工程规范.md`](08-工程规范.md)：代码分层、生成物、测试与文档边界。
+2. [`08-工程规范.md`](08-工程规范.md)：代码分层、生成物与文档边界。
 3. [`07-模块契约与边界.md`](07-模块契约与边界.md)：跨模块、tenant、身份、权限和事实域边界。
 
 ### 按改动类型追加阅读
@@ -39,22 +41,35 @@
 | 数据一致性与库存 | [`06-数据一致性与库存原则.md`](06-数据一致性与库存原则.md) |
 | 模块、身份、权限、资金与导入边界 | [`07-模块契约与边界.md`](07-模块契约与边界.md) |
 | 工程规范与生成物边界 | [`08-工程规范.md`](08-工程规范.md)、[`guides/repository-map.md`](guides/repository-map.md) |
-| 前端体验与验收门禁 | [`10-前端体验与视觉规范.md`](10-前端体验与视觉规范.md)、[`11-验收标准与测试门禁.md`](11-验收标准与测试门禁.md) |
+| 前端体验与视觉规范 | [前端规范](10-前端体验与视觉规范.md) |
 | 列表 API 与业务/动作规则 | [`13-列表API契约.md`](13-列表API契约.md)、[`guides/business-rules.md`](guides/business-rules.md)、[`guides/action-button-rules.md`](guides/action-button-rules.md) |
 | 本地开发、启动与故障恢复 | [`guides/local-development.md`](guides/local-development.md) |
 
 ## 历史、证据与生成物
 
 - [`验收报告/`](验收报告/)：已关闭任务的可追溯验收证据；先读其 [`README.md`](验收报告/README.md)，不将报告当作当前任务或当前完成度。
-- [`archive/`](archive/)：历史任务合同、历史队列与已替换文档。
+- [历史资料索引](archive/README.md)指向整理前的交接快照、旧任务合同、历史队列与冻结证据。
 - `archive/2026-06-核心流稳定化追踪.md`：已归档的 2026-06 稳定化队列，不维护当前状态。
 - `01-审批结果复刻范围.md`、`02-第一版模块边界.md`、`03-开发执行顺序.md`：范围生成物，禁止手改；其中保留的复刻/阶段措辞属于审批时期记录，不覆盖 ADR-015、当前交接快照或当前任务包。
 - `archive/2026-06-A119-*`、`archive/2026-06-new-project-migration-blueprint.md` 与 `archive/2026-06-bill-metadata-roadmap.md`：历史迁移过程与路线方案，保留背景但不作为当前默认路线。
 
 JDY 调研资料只在具体任务需要术语、交互或视觉参考时读取；它不替代本目录的现行规则。
 
-## 待启动实施说明
+## 产品审视
 
-- [ERP 五项改进实施说明](plans/erp-five-task-implementation.md)：密码安全、齐套需求合并、数据库分页、备份恢复和生产退料的范围草案、验收案例与执行边界。仅供逐项开工时引用，不替代当前任务包，也不表示业务实现已启动。
+- [2026-12-12 ERP 产品与项目维护审视](plans/erp-product-review-20261212.md)记录业务风险、生产与采购建议、现行规则和回归入口的差异，供后续核对。候选项未启动。
 
-修改现行文档或验收报告目录后，运行 `node scripts/docs-governance-check.mjs`；该门禁不替代业务或浏览器回归。
+## 早期实施建议
+
+- [ERP 五项改进实施说明](plans/erp-five-task-implementation.md)保留提出密码安全、齐套需求合并、数据库分页、备份恢复和生产退料时的范围草案。后续进度查交付状态和对应验收记录。
+
+## 文档检查
+
+| 用途 | 命令 | 判定 |
+| --- | --- | --- |
+| 查现行文档，分开显示历史问题 | `node scripts/docs-governance-check.mjs --current` | 单列 A224 已知的 2,236 处历史缺链及下述 1 处退役引用。其他缺链均报错 |
+| 修改现行文档或验收报告目录后做严格检查 | `node scripts/docs-governance-check.mjs` | 保留全部缺链明细和失败退出码 |
+
+2026-12-13 删除旧人工确认驱动后，原 A224 准备计划第 7 行保留了一处历史引用。现行检查按原文件完整摘要、行号与目标路径识别，单独报告 `retiredReferences`。严格检查继续列出该项。可用 `git show ed5d3700:scripts/helpers/regression-manual-password-step.mjs` 核对旧版。
+
+两种模式均核对任务、预算、文档编号和验收报告索引。现行检查通过不能将严格检查、历史验收或业务回归记为通过。
