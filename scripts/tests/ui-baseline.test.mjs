@@ -25,8 +25,9 @@ test("设计变量提供统一色彩、控件和表格密度", () => {
     "--erp-color-focus-ring",
     "--erp-control-height-compact: 28px",
     "--erp-control-height-regular: 32px",
-    "--erp-table-row-list: 22px",
-    "--erp-table-row-entry: 32px"
+    "--erp-table-row-list: 35px",
+    "--erp-table-row-entry: 37px",
+    "--erp-table-row-header: 36px"
   ]) assert(tokens.includes(token), `缺少设计变量 ${token}`);
   assert(main.indexOf('import "./styles/tokens.css"') < main.indexOf('import "./styles/base.css"'));
 });
@@ -73,12 +74,30 @@ test("查询栏替换控件但保留查询、重置和键盘行为", () => {
   assert(queryBar.includes('ref="dateRangeButton" class="date-filter-control"'));
 });
 
-test("旧共享样式和文档采用同一尺寸口径", () => {
+test("共享样式和文档采用同一尺寸口径", () => {
   assert(baseCss.includes("height: var(--erp-control-height-regular)"));
   assert(baseCss.includes("height: var(--erp-control-height-compact)"));
   assert(baseCss.includes("button:focus-visible"));
   assert(!baseCss.includes("color: #9ba8b5"));
   assert(guide.includes("常规按钮/表单控件 | `32px`"));
   assert(guide.includes("紧凑按钮/查询控件 | `28px`"));
-  assert(guide.includes("列表/查询表行高 | `20px-22px`"));
+  assert(guide.includes("列表/查询表行高 | `35px`"));
+});
+
+test("共享表格集中提供业务列操作及辅助列例外", async () => {
+  const [core, layout, style] = await Promise.all([
+    read("frontend/src/components/table/TableCore.vue"),
+    read("frontend/src/components/table/useTableLayout.ts"),
+    read("frontend/src/styles/workspace.css")
+  ]);
+  for (const part of ["TableCoreHeaderCell", "ColumnFilterPopover", "ColumnSettingsDialog", "useTableLayout", "startColumnResize"]) {
+    assert(core.includes(part), `共享表格缺少 ${part}`);
+  }
+  assert(layout.includes("useColumnReorder"));
+  assert(layout.includes("filterable: !auxiliary"));
+  assert(layout.includes("resizable: !auxiliary"));
+  assert(main.includes('import "./styles/workspace.css"'));
+  for (const density of ["list", "entry", "header"]) {
+    assert(style.includes(`var(--erp-table-row-${density})`));
+  }
 });
