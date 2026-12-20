@@ -263,6 +263,7 @@ public class PurchaseOrderAppService {
     public Map<String, Object> saveDraft(PurchaseOrderDraftRequest request) {
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购订单数量"));
         var billNo = numberingService.assignBillNo("purchaseOrder", request.billNo());
+        lifecycleService.guardHistory("purchase_order", billNo);
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
@@ -352,6 +353,7 @@ public class PurchaseOrderAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("purchase_order", billNo);
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForAudit(normalizedBillNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, normalizedBillNo, Capability.PURCHASE);
@@ -378,6 +380,7 @@ public class PurchaseOrderAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("purchase_order", billNo);
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
         requireNoActivePurchaseIn(normalizedBillNo);

@@ -78,6 +78,7 @@ public class BillLifecycleService {
 
     public void guardPositiveLineQuantities(BillLifecycleTarget target, String billNo, String message) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         var count = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM %s line
@@ -102,6 +103,7 @@ public class BillLifecycleService {
         String notFoundMessage
     ) {
         guardTable(table);
+        guardHistory(table, billNo);
         var before = lifecycleState(table, billNo);
         var returningClause = returning == null || returning.isBlank()
             ? "id::text AS id, bill_no AS \"billNo\", status"
@@ -131,6 +133,7 @@ public class BillLifecycleService {
         String conflictMessage
     ) {
         guardTable(table);
+        guardHistory(table, billNo);
         var timestampAssignment = switch (to) {
             case REVERSED -> ", reversed_at = now()";
             case VOID -> ", voided_at = now()";
@@ -164,6 +167,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> deleteDraft(BillLifecycleTarget target, String billNo, String conflictMessage) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, bill_no AS "billNo"
             FROM %s
@@ -203,6 +207,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> closeBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "关闭");
         var requiredReason = requiredReason(reason, "关闭原因");
         var rows = isSalesOrderTarget(target)
@@ -267,6 +272,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> reopenBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "反关闭");
         var rows = isSalesOrderTarget(target)
             ? jdbcTemplate.queryForList("""
@@ -327,6 +333,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> freezeBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "冻结");
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
@@ -372,6 +379,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> unfreezeBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "解冻");
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
@@ -414,6 +422,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> setLineClosed(BillLifecycleTarget target, String billNo, int lineNo, boolean closed, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         if (isSalesOrderTarget(target)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "销售订单新业务不支持行关闭/反关闭，请使用整单关闭/反关闭。");
         }
@@ -461,6 +470,7 @@ public class BillLifecycleService {
     @Transactional
     public Map<String, Object> setLineFrozen(BillLifecycleTarget target, String billNo, int lineNo, boolean frozen, String reason) {
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         BillLifecyclePolicy.requireLineCloseFreezeAllowed(target, frozen ? "冻结" : "解冻");
         var header = header(target, billNo);
         requireAuditedExecutableHeader(header, frozen ? "行冻结" : "行解冻");
@@ -505,6 +515,7 @@ public class BillLifecycleService {
     public Map<String, Object> voidBill(BillLifecycleTarget target, String billNo, VoidRequest request) {
         BillLifecyclePolicy.requireVoidAllowed(target);
         guardTarget(target);
+        guardHistory(target.headerTable(), billNo);
         var username = request == null ? "" : request.username() == null ? "" : request.username().trim();
         if (username.isBlank()) {
             username = currentSessionService.currentUsername();
@@ -1010,16 +1021,6 @@ public class BillLifecycleService {
         if (hasInventoryTxn(billNo, id)) {
             impacts.add("已动库存");
         }
-        if (hasFinancePosting(billNo)) {
-            impacts.add("已生应收应付");
-        }
-        if (isSalesReturnTarget(target) && count("""
-            SELECT COUNT(*)
-            FROM sales_return_finance_allocation
-            WHERE sales_return_id = ?::uuid
-            """, id) > 0) {
-            impacts.add("已生成退货财务分配");
-        }
         if (RED_REVERSE_SOURCE_TABLES.contains(target.headerTable()) && count("""
             SELECT COUNT(*) FROM %s WHERE red_source_bill_id = ?::uuid AND status <> 'VOID'
             """.formatted(target.headerTable()), id) > 0) {
@@ -1100,9 +1101,45 @@ public class BillLifecycleService {
         return count("SELECT COUNT(*) FROM inv_stock_txn WHERE source_bill_type LIKE ? OR source_bill_id = ?::uuid", "%" + billNo + "%", id) > 0;
     }
 
-    private boolean hasFinancePosting(String billNo) {
-        return count("SELECT COUNT(*) FROM ar_receivable WHERE source_bill_no = ?", billNo) > 0
-            || count("SELECT COUNT(*) FROM ap_payable WHERE source_bill_no = ?", billNo) > 0;
+
+    // Tenant transaction search_path scopes all reads. UNION terminates cycles in red/return links.
+    public void guardHistory(String table, String billNo) {
+        if (!java.util.Set.of("sales_out", "purchase_in", "sales_return", "purchase_return",
+                "sales_order", "purchase_order", "delivery_notice").contains(table)) {
+            return;
+        }
+        boolean sales = table.startsWith("sales_") || table.equals("delivery_notice");
+        String links = sales ? """
+            SELECT r.bill_no AS child, l.source_out_no AS parent FROM sales_return r
+            JOIN sales_return_line l ON l.bill_id = r.id
+            UNION ALL SELECT r.bill_no, b.bill_no FROM sales_out r JOIN sales_out b ON b.id = r.red_source_bill_id
+            """ : """
+            SELECT r.bill_no AS child, l.source_in_no AS parent FROM purchase_return r
+            JOIN purchase_return_line l ON l.bill_id = r.id
+            UNION ALL SELECT r.bill_no, b.bill_no FROM purchase_in r JOIN purchase_in b ON b.id = r.red_source_bill_id
+            """;
+        String seed = switch (table) {
+            case "sales_order" -> "SELECT h.bill_no FROM sales_out h JOIN sales_out_line l ON l.bill_id = h.id WHERE l.source_order_no = ?";
+            case "delivery_notice" -> "SELECT h.bill_no FROM sales_out h JOIN sales_out_line l ON l.bill_id = h.id WHERE l.source_delivery_notice_no = ?";
+            case "purchase_order" -> "SELECT h.bill_no FROM purchase_in h JOIN purchase_in_line l ON l.bill_id = h.id WHERE l.source_order_no = ?";
+            default -> "SELECT ?::varchar";
+        };
+        String history = sales ? """
+            SELECT source_bill_no FROM ar_receivable
+            UNION ALL SELECT source_out_no FROM sales_return_finance_allocation
+            UNION ALL SELECT r.bill_no FROM sales_return_finance_allocation a JOIN sales_return r ON r.id = a.sales_return_id
+            """ : "SELECT source_bill_no FROM ap_payable";
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            WITH RECURSIVE links AS (%s), chain(no) AS (
+                SELECT seed.no::text FROM (%s) seed(no)
+                UNION
+                SELECT CASE WHEN l.child = c.no THEN l.parent ELSE l.child END::text
+                FROM chain c JOIN links l ON c.no = l.child OR c.no = l.parent
+            )
+            SELECT EXISTS (SELECT 1 FROM chain JOIN (%s) history(no) USING (no))
+            """.formatted(links, seed, history), Boolean.class, billNo))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "单据链存在历史应收应付或退货分配，仅允许查看");
+        }
     }
 
     private long count(String sql, Object... args) {
@@ -1166,20 +1203,11 @@ public class BillLifecycleService {
                    header.total_amount AS amount,
                    header.version,
                    COUNT(line.id)::int AS "sourceCount",
-                   COALESCE(SUM(line.qty), 0) AS quantity,
-                   COALESCE(finance.offset_amount, 0) AS "settledAmount",
-                   COALESCE(finance.pending_refund_amount, 0) AS "outstandingAmount"
+                   COALESCE(SUM(line.qty), 0) AS quantity
             FROM sales_return header
             LEFT JOIN sales_return_line line ON line.bill_id = header.id
-            LEFT JOIN (
-                SELECT sales_return_id,
-                       SUM(offset_amount) AS offset_amount,
-                       SUM(pending_refund_amount) AS pending_refund_amount
-                FROM sales_return_finance_allocation
-                GROUP BY sales_return_id
-            ) finance ON finance.sales_return_id = header.id
             WHERE header.bill_no = ?
-            GROUP BY header.id, finance.offset_amount, finance.pending_refund_amount
+            GROUP BY header.id
             """, billNo);
         if (rows.isEmpty()) {
             return Map.of();
@@ -1191,9 +1219,7 @@ public class BillLifecycleService {
             OperationLogCommand.StateField.AMOUNT, row.get("amount"),
             OperationLogCommand.StateField.VERSION, row.get("version"),
             OperationLogCommand.StateField.SOURCE_COUNT, row.get("sourceCount"),
-            OperationLogCommand.StateField.QUANTITY, row.get("quantity"),
-            OperationLogCommand.StateField.SETTLED_AMOUNT, row.get("settledAmount"),
-            OperationLogCommand.StateField.OUTSTANDING_AMOUNT, row.get("outstandingAmount")
+            OperationLogCommand.StateField.QUANTITY, row.get("quantity")
         );
     }
 

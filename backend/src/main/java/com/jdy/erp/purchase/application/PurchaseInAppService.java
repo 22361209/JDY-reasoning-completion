@@ -171,6 +171,7 @@ public class PurchaseInAppService {
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
         var billNo = numberingService.assignBillNo("purchaseIn", request.billNo());
+        lifecycleService.guardHistory("purchase_in", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "采购入库单");
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
@@ -219,6 +220,7 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
         var deltas = receiptQuantities.receiptDeltas(context, false);
@@ -251,12 +253,12 @@ public class PurchaseInAppService {
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_IN", PostingAction.AUDIT));
         }
-        postingPipeline.post(financeContext(row, "PURCHASE_IN"));
         return row;
     }
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或不能反审核");
         var deltas = receiptQuantities.receiptDeltas(context, true);
@@ -282,7 +284,6 @@ public class PurchaseInAppService {
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_IN_REVERSE", PostingAction.REVERSE));
         }
-        postingPipeline.post(financeContext(row, "PURCHASE_IN_REVERSE"));
         return row;
     }
 
@@ -297,6 +298,7 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (isRedBill(context.header())) throw new ResponseStatusException(HttpStatus.CONFLICT, "红字采购入库单不能再次红冲");
         receiptQuantities.assertReceiptHasNoReturns(billNo);
@@ -401,7 +403,6 @@ public class PurchaseInAppService {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty.negate(), "PURCHASE_IN_RED", PostingAction.RED_AUDIT));
 	        }
-	        postingPipeline.post(financeContext(row, "PURCHASE_IN_RED"));
 	        operationLogService.logCurrent(OperationLogCommand.success(
 	            "PURCHASE", "RED_REVERSE", "purchase_in",
 	            UUID.fromString(String.valueOf(row.get("id"))), billNo,
@@ -417,7 +418,6 @@ public class PurchaseInAppService {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty, "PURCHASE_IN_RED_REVERSE", PostingAction.RED_REVERSE));
 	        }
-	        postingPipeline.post(financeContext(row, "PURCHASE_IN_RED_REVERSE"));
 	        return row;
 	    }
 
@@ -490,16 +490,6 @@ public class PurchaseInAppService {
         ));
     }
 
-    private PostingContext financeContext(Map<String, Object> row, String txnType) {
-        return PostingContext.finance(
-            txnType,
-            String.valueOf(row.get("billNo")),
-            String.valueOf(row.get("supplierId")),
-            toLocalDate(row.get("billDate")),
-            (BigDecimal) row.get("totalAmount"),
-            String.valueOf(row.get("currency"))
-        );
-    }
 
 	    private LocalDate toLocalDate(Object value) {
 	        if (value instanceof LocalDate localDate) {

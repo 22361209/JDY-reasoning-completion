@@ -198,6 +198,7 @@ public class SalesOutAppService {
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
         var billNo = numberingService.assignBillNo("salesOut", request.billNo());
+        lifecycleService.guardHistory("sales_out", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "销售出库单");
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
@@ -252,6 +253,7 @@ public class SalesOutAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("sales_out", billNo);
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -295,12 +297,12 @@ public class SalesOutAppService {
                 PostingAction.AUDIT
             ));
         }
-        postingPipeline.post(financeContext(row, "SALES_OUT"));
         return row;
     }
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("sales_out", billNo);
         var lockedSource = lockSourceHeader(billNo, "销售出库单不存在或不能反审核");
         if (!BillStatus.AUDITED.name().equals(String.valueOf(lockedSource.get("status")))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库单不存在或不能反审核");
@@ -348,7 +350,6 @@ public class SalesOutAppService {
             }
         }
         refreshSalesSourceStatuses(lines);
-        postingPipeline.post(financeContext(row, "SALES_OUT_REVERSE"));
         return row;
     }
 
@@ -363,6 +364,7 @@ public class SalesOutAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        lifecycleService.guardHistory("sales_out", billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    source_order_id::text AS "sourceOrderId",
@@ -466,7 +468,6 @@ public class SalesOutAppService {
 	            }
 	        }
 	        refreshSalesSourceStatuses(lines);
-	        postingPipeline.post(financeContext(row, "SALES_OUT_RED"));
 	        operationLogService.logCurrent(OperationLogCommand.success(
 	            "SALES", "RED_REVERSE", "sales_out",
 	            UUID.fromString(String.valueOf(row.get("id"))), billNo,
@@ -503,7 +504,6 @@ public class SalesOutAppService {
 	            }
 	        }
 	        refreshSalesSourceStatuses(lines);
-	        postingPipeline.post(financeContext(row, "SALES_OUT_RED_REVERSE"));
 	        return row;
 	    }
 
@@ -622,16 +622,6 @@ public class SalesOutAppService {
         }
     }
 
-    private PostingContext financeContext(Map<String, Object> row, String txnType) {
-        return PostingContext.finance(
-            txnType,
-            String.valueOf(row.get("billNo")),
-            String.valueOf(row.get("customerId")),
-            toLocalDate(row.get("billDate")),
-            (BigDecimal) row.get("totalAmount"),
-            String.valueOf(row.get("currency"))
-        );
-    }
 
 	    private LocalDate toLocalDate(Object value) {
 	        if (value instanceof LocalDate localDate) {

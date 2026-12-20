@@ -15,8 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.jdy.erp.finance.application.SalesReturnFinanceAppService;
-import com.jdy.erp.finance.application.SalesReturnFinanceAppService.FinanceResult;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryPostingService;
@@ -50,7 +48,6 @@ public class SalesReturnAppService {
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final InventoryPostingService inventoryPostingService;
-    private final SalesReturnFinanceAppService financeAppService;
     private final BillLifecycleService lifecycleService;
     private final OperationLogService operationLogService;
     private final CurrentSessionService currentSessionService;
@@ -61,7 +58,6 @@ public class SalesReturnAppService {
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
-        SalesReturnFinanceAppService financeAppService,
         BillLifecycleService lifecycleService,
         OperationLogService operationLogService,
         CurrentSessionService currentSessionService,
@@ -71,7 +67,6 @@ public class SalesReturnAppService {
         this.numberingService = numberingService;
         this.taxAmountCalculator = taxAmountCalculator;
         this.inventoryPostingService = inventoryPostingService;
-        this.financeAppService = financeAppService;
         this.lifecycleService = lifecycleService;
         this.operationLogService = operationLogService;
         this.currentSessionService = currentSessionService;
@@ -94,18 +89,9 @@ public class SalesReturnAppService {
                    COALESCE(sr.remark, '') AS remark,
                    sr.version::text AS version,
                    sr.close_status AS "closeStatus",
-                   sr.frozen_status AS "frozenStatus",
-                   COALESCE(finance.offset_amount, 0) AS "receivableOffsetAmount",
-                   COALESCE(finance.pending_refund_amount, 0) AS "pendingRefundAmount"
+                   sr.frozen_status AS "frozenStatus"
             FROM sales_return sr
             JOIN md_customer c ON c.id = sr.customer_id
-            LEFT JOIN (
-                SELECT sales_return_id,
-                       SUM(offset_amount) AS offset_amount,
-                       SUM(pending_refund_amount) AS pending_refund_amount
-                FROM sales_return_finance_allocation
-                GROUP BY sales_return_id
-            ) finance ON finance.sales_return_id = sr.id
             WHERE sr.bill_no = ?
             """, normalizedBillNo);
         if (headers.isEmpty()) {
@@ -161,6 +147,12 @@ public class SalesReturnAppService {
             throw badRequest("请求不能为空");
         }
         var normalized = normalizeDraft(request);
+        for (var line : normalized.lines()) {
+            lifecycleService.guardHistory("sales_out", line.sourceOutNo());
+        }
+        if (hasText(request.billNo())) {
+            lifecycleService.guardHistory("sales_return", request.billNo().trim());
+        }
         if (hasText(request.billNo())) {
             return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized);
         }
@@ -173,6 +165,7 @@ public class SalesReturnAppService {
     @Transactional
     public Map<String, Object> audit(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
+        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if ("AUDITED".equals(header.get("status"))) {
             return detail(normalizedBillNo);
@@ -196,7 +189,6 @@ public class SalesReturnAppService {
                 PostingAction.AUDIT
             ));
         }
-        var finance = financeAppService.applyAudit(normalizedBillNo);
         var updated = jdbcTemplate.queryForList("""
             UPDATE sales_return
             SET status = 'AUDITED',
@@ -214,8 +206,8 @@ public class SalesReturnAppService {
         logSuccess(
             "AUDIT",
             result,
-            documentState(header, lines.size(), totalQuantity(lines), BigDecimal.ZERO, BigDecimal.ZERO),
-            resultState(result, finance)
+            documentState(header, lines.size(), totalQuantity(lines)),
+            resultState(result)
         );
         return result;
     }
@@ -223,13 +215,13 @@ public class SalesReturnAppService {
     @Transactional
     public Map<String, Object> reverse(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
+        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if (!"AUDITED".equals(header.get("status"))) {
             throw conflict("只有已审核销售退货单可以反审核");
         }
 
         var lines = lockAndValidateStoredSources(header);
-        var finance = financeAppService.reverseAudit(normalizedBillNo);
         for (var line : lines) {
             inventoryPostingService.post(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
@@ -262,29 +254,25 @@ public class SalesReturnAppService {
         logSuccess("REVERSE", result, documentState(
             header,
             lines.size(),
-            totalQuantity(lines),
-            finance.offsetAmount(),
-            finance.pendingRefundAmount()
-        ), resultState(result, null));
+            totalQuantity(lines)
+        ), resultState(result));
         return result;
     }
 
     @Transactional
     public Map<String, Object> deleteDraft(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
+        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if (!"DRAFT".equals(header.get("status"))) {
             throw conflict("只有草稿销售退货单可以删除");
         }
         inventoryTraceLifecycleService.assertNoPostingHistory(header.get("id"));
-        assertNoFinanceAllocations(header.get("id"));
         var summary = lineSummary(header.get("id"));
         var before = documentState(
             header,
             summary.sourceCount(),
-            summary.quantity(),
-            BigDecimal.ZERO,
-            BigDecimal.ZERO
+            summary.quantity()
         );
         var deleted = jdbcTemplate.update(
             "DELETE FROM sales_return WHERE id = ?::uuid AND status = 'DRAFT'",
@@ -344,7 +332,7 @@ public class SalesReturnAppService {
         );
         insertLines(header.get("id"), draft.lines(), sources);
         var result = detail(billNo);
-        logSuccess("CREATE_DRAFT", result, Map.of(), resultState(result, null));
+        logSuccess("CREATE_DRAFT", result, Map.of(), resultState(result));
         return result;
     }
 
@@ -357,14 +345,11 @@ public class SalesReturnAppService {
         if (number(header.get("version")).longValue() != expectedVersion) {
             throw conflict("销售退货单版本已变化，请刷新后重试");
         }
-        assertNoFinanceAllocations(header.get("id"));
         var beforeSummary = lineSummary(header.get("id"));
         var before = documentState(
             header,
             beforeSummary.sourceCount(),
-            beforeSummary.quantity(),
-            BigDecimal.ZERO,
-            BigDecimal.ZERO
+            beforeSummary.quantity()
         );
 
         var sources = lockAndValidateRequestedSources(
@@ -405,7 +390,7 @@ public class SalesReturnAppService {
         jdbcTemplate.update("DELETE FROM sales_return_line WHERE bill_id = ?::uuid", header.get("id"));
         insertLines(header.get("id"), draft.lines(), sources);
         var result = detail(billNo);
-        logSuccess("UPDATE_DRAFT", result, before, resultState(result, null));
+        logSuccess("UPDATE_DRAFT", result, before, resultState(result));
         return result;
     }
 
@@ -529,10 +514,12 @@ public class SalesReturnAppService {
             }
             totalAmount = totalAmount.add(decimal(row.get("storedPriceTaxTotal")));
         }
+        if (totalAmount.signum() <= 0 || decimal(header.get("totalAmount")).compareTo(totalAmount) != 0) {
+            throw conflict("销售退货单审核金额必须大于 0 且与明细含税金额一致");
+        }
         var identity = sourceIdentity(rows);
         if (!String.valueOf(header.get("customerId")).equals(identity.customerId())
-            || !String.valueOf(header.get("currency")).equals(identity.currency())
-            || decimal(header.get("totalAmount")).compareTo(totalAmount) != 0) {
+            || !String.valueOf(header.get("currency")).equals(identity.currency())) {
             throw conflict("销售退货单头与来源事实不一致，不能继续生命周期操作");
         }
         return rows;
@@ -705,12 +692,6 @@ public class SalesReturnAppService {
         return rows.getFirst();
     }
 
-    private void assertNoFinanceAllocations(Object headerId) {
-        if (count("SELECT COUNT(*) FROM sales_return_finance_allocation WHERE sales_return_id = ?::uuid", headerId) > 0) {
-            throw conflict("草稿销售退货单存在异常财务事实，不能保存或删除");
-        }
-    }
-
     private NormalizedDraft normalizeDraft(SalesReturnDraftRequest request) {
         var billDate = date(request.billDate());
         var remark = optionalText(request.remark(), "备注", 2_000);
@@ -741,9 +722,7 @@ public class SalesReturnAppService {
     private Map<OperationLogCommand.StateField, Object> documentState(
         Map<String, Object> header,
         int sourceCount,
-        BigDecimal quantity,
-        BigDecimal offsetAmount,
-        BigDecimal pendingRefundAmount
+        BigDecimal quantity
     ) {
         return OperationLogCommand.state(
             OperationLogCommand.StateField.STATUS, header.get("status"),
@@ -751,13 +730,11 @@ public class SalesReturnAppService {
             OperationLogCommand.StateField.AMOUNT, header.get("totalAmount"),
             OperationLogCommand.StateField.VERSION, header.get("version"),
             OperationLogCommand.StateField.SOURCE_COUNT, sourceCount,
-            OperationLogCommand.StateField.QUANTITY, quantity,
-            OperationLogCommand.StateField.SETTLED_AMOUNT, offsetAmount,
-            OperationLogCommand.StateField.OUTSTANDING_AMOUNT, pendingRefundAmount
+            OperationLogCommand.StateField.QUANTITY, quantity
         );
     }
 
-    private Map<OperationLogCommand.StateField, Object> resultState(Map<String, Object> result, FinanceResult finance) {
+    private Map<OperationLogCommand.StateField, Object> resultState(Map<String, Object> result) {
         var document = document(result);
         var resultLines = result.get("lines") instanceof List<?> values ? values : List.of();
         return OperationLogCommand.state(
@@ -766,9 +743,7 @@ public class SalesReturnAppService {
             OperationLogCommand.StateField.AMOUNT, document.get("totalAmount"),
             OperationLogCommand.StateField.VERSION, document.get("version"),
             OperationLogCommand.StateField.SOURCE_COUNT, resultLines.size(),
-            OperationLogCommand.StateField.QUANTITY, totalQuantity(resultLines),
-            OperationLogCommand.StateField.SETTLED_AMOUNT, finance == null ? document.get("receivableOffsetAmount") : finance.offsetAmount(),
-            OperationLogCommand.StateField.OUTSTANDING_AMOUNT, finance == null ? document.get("pendingRefundAmount") : finance.pendingRefundAmount()
+            OperationLogCommand.StateField.QUANTITY, totalQuantity(resultLines)
         );
     }
 

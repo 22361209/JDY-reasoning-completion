@@ -557,21 +557,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
                        l.source_out_no AS "sourceBillNo",
                        l.source_line_no AS "sourceLineNo",
-                       COALESCE(l.line_remark, '') AS "lineRemark",
-                       trim(to_char(COALESCE(finance.offset_amount, 0), 'FM9999999990.00')) AS "receivableOffsetAmount",
-                       trim(to_char(COALESCE(finance.pending_refund_amount, 0), 'FM9999999990.00')) AS "pendingRefundAmount"
+                       COALESCE(l.line_remark, '') AS "lineRemark"
                 FROM sales_return sr
                 JOIN sales_return_line l ON l.bill_id = sr.id
                 JOIN md_customer c ON c.id = sr.customer_id
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
-                LEFT JOIN (
-                    SELECT sales_return_id,
-                           SUM(offset_amount) AS offset_amount,
-                           SUM(pending_refund_amount) AS pending_refund_amount
-                    FROM sales_return_finance_allocation
-                    GROUP BY sales_return_id
-                ) finance ON finance.sales_return_id = sr.id
                 ORDER BY sr.updated_at DESC, l.line_no
                 """);
             case "material-issue-list", "material-issue-form-list" -> queryDetailRows("""
@@ -1444,8 +1435,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(lines.qty, 0), 'FM9999999990.9999')) AS qty,
                    trim(to_char(COALESCE(lines.amount, 0), 'FM9999999990.00')) AS amount,
                    trim(to_char(sr.total_amount, 'FM9999999990.00')) AS "priceTaxTotal",
-                   trim(to_char(COALESCE(finance.offset_amount, 0), 'FM9999999990.00')) AS "receivableOffsetAmount",
-                   trim(to_char(COALESCE(finance.pending_refund_amount, 0), 'FM9999999990.00')) AS "pendingRefundAmount",
                    COALESCE(sources.source_bill_no, '') AS "sourceBillNo",
                    COALESCE(w.name, '') AS warehouse,
                    COALESCE(sr.remark, '') AS remark,
@@ -1467,13 +1456,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 FROM sales_return_line
                 GROUP BY bill_id
             ) sources ON sources.bill_id = sr.id
-            LEFT JOIN (
-                SELECT sales_return_id,
-                       SUM(offset_amount) AS offset_amount,
-                       SUM(pending_refund_amount) AS pending_refund_amount
-                FROM sales_return_finance_allocation
-                GROUP BY sales_return_id
-            ) finance ON finance.sales_return_id = sr.id
             ORDER BY sr.updated_at DESC
             """);
     }

@@ -126,6 +126,7 @@ public class DeliveryNoticeAppService {
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
         var billNo = numberingService.assignBillNo("deliveryNotice", request.billNo());
+        lifecycleService.guardHistory("delivery_notice", billNo);
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
@@ -172,6 +173,7 @@ public class DeliveryNoticeAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("delivery_notice", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
         var row = lifecycleService.transition(
@@ -206,6 +208,7 @@ public class DeliveryNoticeAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("delivery_notice", billNo);
         if (downstreamSalesOutCount(billNo) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知单已有下游销售出库，不能反审核");
         }

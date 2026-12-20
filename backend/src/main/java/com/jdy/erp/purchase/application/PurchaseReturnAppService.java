@@ -204,6 +204,10 @@ public class PurchaseReturnAppService {
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
         var billNo = numberingService.assignBillNo("purchaseReturn", request.billNo());
+        lifecycleService.guardHistory("purchase_return", billNo);
+        for (var line : request.lines()) {
+            lifecycleService.guardHistory("purchase_in", requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"));
+        }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         validateSourceCurrencies(request.lines(), supplierId);
         var totalAmount = request.lines().stream()
@@ -250,6 +254,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("purchase_return", billNo);
         var context = receiptQuantities.lockReturn(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或已审核");
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "采购退货数量必须大于 0");
@@ -276,12 +281,12 @@ public class PurchaseReturnAppService {
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_RETURN", PostingAction.AUDIT));
         }
-        postingPipeline.post(financeContext(row, "PURCHASE_RETURN", ((BigDecimal) row.get("totalAmount")).negate()));
         return row;
     }
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("purchase_return", billNo);
         var context = receiptQuantities.lockReturn(billNo);
         if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或不能反审核");
         var deltas = receiptQuantities.returnDeltas(billNo, true, true);
@@ -302,7 +307,6 @@ public class PurchaseReturnAppService {
         for (var line : postingLines(billNo)) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_RETURN_REVERSE", PostingAction.REVERSE));
         }
-        postingPipeline.post(financeContext(row, "PURCHASE_RETURN_REVERSE", (BigDecimal) row.get("totalAmount")));
         return row;
     }
 
@@ -397,16 +401,6 @@ public class PurchaseReturnAppService {
             .toList();
     }
 
-    private PostingContext financeContext(Map<String, Object> row, String txnType, BigDecimal amount) {
-        return PostingContext.finance(
-            txnType,
-            String.valueOf(row.get("billNo")),
-            String.valueOf(row.get("supplierId")),
-            toLocalDate(row.get("billDate")),
-            amount,
-            purchaseReturnCurrency(String.valueOf(row.get("billNo")))
-        );
-    }
 
     private void validateSourceCurrencies(List<PurchaseReturnLineRequest> lines, String supplierId) {
         receiptQuantities.lockReturnSources(lines.stream()
@@ -531,6 +525,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> reviewReplenishment(String billNo, ReplenishmentReviewRequest request) {
+        lifecycleService.guardHistory("purchase_return", billNo);
         if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少复核内容");
         return receiptQuantities.review(billNo, request.expectedVersion(), request.snapshotToken(), request.reason());
     }

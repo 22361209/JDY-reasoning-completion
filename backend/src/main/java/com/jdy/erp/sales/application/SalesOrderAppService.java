@@ -66,6 +66,7 @@ public class SalesOrderAppService {
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
         request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
+        lifecycleService.guardHistory("sales_order", billNo);
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
@@ -148,6 +149,7 @@ public class SalesOrderAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        lifecycleService.guardHistory("sales_order", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
         return lifecycleService.transition(
@@ -165,6 +167,7 @@ public class SalesOrderAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        lifecycleService.guardHistory("sales_order", billNo);
         var downstreamCount = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM sales_order so
