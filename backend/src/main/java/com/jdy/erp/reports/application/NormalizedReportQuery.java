@@ -17,6 +17,7 @@ public record NormalizedReportQuery(
     String sortField,
     SortDirection sortDirection,
     Map<String, Object> filters,
+    ReportColumnFilters columnFilters,
     Map<String, Object> echo
 ) {
     public NormalizedReportQuery {

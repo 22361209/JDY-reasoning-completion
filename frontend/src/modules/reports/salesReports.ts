@@ -38,6 +38,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
   {
     entryId: "sales-detail",
     reportKey: "sales-detail",
+    serverColumnFilters: true,
     title: "销售明细",
     module: "销售管理",
     permission: "sales.order.read",
@@ -66,7 +67,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "sourceBillNo", title: "单号", width: 168, minWidth: 132, fixed: "left", sortField: "billNo", format: "source-link" },
       { key: "documentType", title: "类型", width: 112, minWidth: 96 },
       { key: "customerName", title: "客户", width: 170, minWidth: 130, sortField: "customerName" },
-      { key: "productCode", title: "商品编码", width: 132, minWidth: 108 },
+      { key: "productCode", sortField: "productCode", title: "商品编码", width: 132, minWidth: 108 },
       { key: "productName", title: "商品名称", width: 170, minWidth: 130, sortField: "productName" },
       { key: "specification", title: "规格型号", width: 140, minWidth: 108 },
       { key: "warehouseName", title: "仓库", width: 150, minWidth: 112, sortField: "warehouseName" },
@@ -82,6 +83,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
   {
     entryId: "sales-summary",
     reportKey: "sales-summary",
+    serverColumnFilters: true,
     title: "销售汇总",
     module: "销售管理",
     permission: "sales.order.read",
@@ -117,7 +119,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     columns: [
       { key: "dimension", title: "汇总维度", width: 112, minWidth: 96, fixed: "left", configurable: false, sortField: "dimension" },
       { key: "customerName", title: "客户", width: 180, minWidth: 132, sortField: "customerName" },
-      { key: "productCode", title: "商品编码", width: 132, minWidth: 108 },
+      { key: "productCode", sortField: "productCode", title: "商品编码", width: 132, minWidth: 108 },
       { key: "productName", title: "商品名称", width: 180, minWidth: 132, sortField: "productName" },
       { key: "specification", title: "规格型号", width: 150, minWidth: 112 },
       { key: "unit", title: "单位", width: 82, minWidth: 68, align: "center", sortField: "unit" },
@@ -131,6 +133,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
   {
     entryId: "sales-order-tracking",
     reportKey: "sales-order-tracking",
+    serverColumnFilters: true,
     title: "销售订单跟踪",
     module: "销售管理",
     permission: "sales.order.read",
@@ -180,7 +183,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "sourceBillNo", title: "订单号", width: 168, minWidth: 132, fixed: "left", sortField: "billNo", format: "source-link" },
       { key: "lineNo", title: "行号", width: 72, minWidth: 64, align: "right", sortField: "lineNo", format: "integer" },
       { key: "customerName", title: "客户", width: 170, minWidth: 130, sortField: "customerName" },
-      { key: "productCode", title: "商品编码", width: 132, minWidth: 108 },
+      { key: "productCode", sortField: "productCode", title: "商品编码", width: 132, minWidth: 108 },
       { key: "productName", title: "商品名称", width: 170, minWidth: 130, sortField: "productName" },
       { key: "specification", title: "规格型号", width: 140, minWidth: 108 },
       { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center" },

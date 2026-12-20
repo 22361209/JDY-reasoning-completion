@@ -2,7 +2,7 @@
   <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId">
     <div v-if="managed && (showTools || activeCount)" class="grid-tools">
       <slot name="tools" />
-      <span v-if="activeCount" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
+      <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
       <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
       <button v-if="showTools" type="button" :data-testid="`${testId}-settings`" @click="openSettings">列设置</button>
     </div>
@@ -166,6 +166,8 @@ const props = withDefaults(defineProps<{
   showTools?: boolean;
   layoutKey?: string;
   filterScope?: string;
+  serverFilters?: boolean;
+  filterSnapshot?: string;
   filterValue?: (row: Row, column: TableCoreColumn, index: number) => unknown;
   frameClass?: string;
   innerClass?: string;
@@ -193,6 +195,7 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
+  filtersChanged: [snapshot: string];
   columnDragStart: [column: TableCoreColumn, event: MouseEvent];
   columnFilter: [column: TableCoreColumn, event: MouseEvent];
   columnBulkFill: [column: TableCoreColumn, event: MouseEvent];
@@ -228,6 +231,17 @@ const {
     : props.cellTitle?.(data, column, index) ?? data[key];
   return value === "-" || value === "—" ? "" : String(value ?? "");
 });
+watch(() => props.filterSnapshot, snapshot => {
+  if (!props.serverFilters) return;
+  const next = JSON.parse(snapshot || "{}");
+  for (const key of Object.keys(columnFilters)) delete columnFilters[key];
+  Object.assign(columnFilters, next);
+}, { immediate: true });
+watch(columnFilters, () => {
+  if (!props.serverFilters) return;
+  const snapshot = JSON.stringify(columnFilters);
+  if (snapshot !== (props.filterSnapshot || "{}")) emit("filtersChanged", snapshot);
+}, { deep: true });
 const activeCount = computed(() => Object.keys(columnFilters).length);
 // A live filter must allow finishing a value, including Chinese IME composition.
 const editingRow = shallowRef<Row>(null);
@@ -368,7 +382,7 @@ function rowKey(row: Row, rowIndex: number) {
 }
 
 function rowVisible(row: Row, rowIndex: number) {
-  return (props.rowVisible?.(row, rowIndex) ?? true) && (!managed || !activeCount.value || rowMatchesFilters(row, rowIndex));
+  return (props.rowVisible?.(row, rowIndex) ?? true) && (props.serverFilters || !managed || !activeCount.value || rowMatchesFilters(row, rowIndex));
 }
 
 function rowAttrs(row: Row, rowIndex: number) {

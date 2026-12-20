@@ -96,6 +96,7 @@ public final class ReportQueryPlanner {
             );
         });
 
+        query.columnFilters().append(resultPredicates, resultParameters);
         var orderTerms = new ArrayList<String>();
         var usedFields = new LinkedHashSet<String>();
         addSort(spec, query.sortField(), query.sortDirection(), usedFields, orderTerms);

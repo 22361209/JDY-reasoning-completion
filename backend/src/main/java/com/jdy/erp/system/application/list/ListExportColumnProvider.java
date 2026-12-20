@@ -7,11 +7,63 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ListExportColumnProvider {
+    public static List<ListExportColumn> reportColumns(String key) {
+        return switch (key) {
+            case "purchase-summary-report" -> List.of(
+                new ListExportColumn("supplierCode", "供应商编码"),
+                new ListExportColumn("supplier", "供应商名称"),
+                new ListExportColumn("productCode", "物料编码"),
+                new ListExportColumn("productName", "物料名称"),
+                new ListExportColumn("spec", "规格型号"),
+                new ListExportColumn("currency", "币种"),
+                new ListExportColumn("unit", "单位"),
+                new ListExportColumn("netWeight", "净重"),
+                new ListExportColumn("grossWeight", "毛重"),
+                new ListExportColumn("orderQty", "订单数量"),
+                new ListExportColumn("inQty", "入库数量"),
+                new ListExportColumn("returnQty", "退货数量"),
+                new ListExportColumn("remainingQty", "可继续入库"),
+                new ListExportColumn("pendingReviewQty", "历史待复核退货"),
+                new ListExportColumn("orderAmount", "订单金额"),
+                new ListExportColumn("inAmount", "入库金额"),
+                new ListExportColumn("returnAmount", "退货金额"),
+                new ListExportColumn("netPurchaseAmount", "净采购含税金额"));
+            case "inventory-query-list" -> List.of(
+                new ListExportColumn("code", "物料编码"),
+                new ListExportColumn("name", "物料名称"),
+                new ListExportColumn("spec", "规格型号"),
+                new ListExportColumn("unit", "单位"),
+                new ListExportColumn("netWeight", "净重"),
+                new ListExportColumn("grossWeight", "毛重"),
+                new ListExportColumn("warehouse", "仓库"),
+                new ListExportColumn("onHand", "现存量"),
+                new ListExportColumn("available", "可用量"),
+                new ListExportColumn("status", "状态"));
+            case "stock-alert-list" -> List.of(
+                new ListExportColumn("productCode", "物料编码"),
+                new ListExportColumn("productName", "物料名称"),
+                new ListExportColumn("spec", "规格型号"),
+                new ListExportColumn("productCategory", "物料分类"),
+                new ListExportColumn("warehouseName", "仓库名称"),
+                new ListExportColumn("unit", "基本单位"),
+                new ListExportColumn("netWeight", "净重"),
+                new ListExportColumn("grossWeight", "毛重"),
+                new ListExportColumn("available", "可用量"),
+                new ListExportColumn("safetyQty", "最低安全量"),
+                new ListExportColumn("maxQty", "库存上限"),
+                new ListExportColumn("diffQty", "预警差量"),
+                new ListExportColumn("status", "安全库存状况"));
+            default -> List.of();
+        };
+    }
+
     public List<ListExportColumn> columnsFor(String listKey, List<Map<String, ?>> rows) {
         return columnsFor(listKey, rows, null);
     }
 
     public List<ListExportColumn> columnsFor(String listKey, List<Map<String, ?>> rows, ListQueryRequest request) {
+        var fixed = reportColumns(listKey);
+        if (!fixed.isEmpty()) return fixed;
         if ("kit-analysis-list".equals(listKey)) {
             boolean task = request != null && "TASK".equalsIgnoreCase(request.analysisMode());
             var columns = new java.util.ArrayList<ListExportColumn>();

@@ -11,8 +11,14 @@ public record ListQueryResult(
     String sortOrder,
     long total,
     String snapshotToken,
-    List<Map<String, ?>> rows
+    List<Map<String, ?>> rows,
+    List<Map<String, ?>> totals
 ) {
+    public ListQueryResult(int page, int pageSize, String view, String sortField, String sortOrder,
+                           long total, String snapshotToken, List<Map<String, ?>> rows) {
+        this(page, pageSize, view, sortField, sortOrder, total, snapshotToken, rows, List.of());
+    }
+
     public ListQueryResult(
         int page,
         int pageSize,

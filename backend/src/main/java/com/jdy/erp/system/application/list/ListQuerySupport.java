@@ -19,6 +19,23 @@ public class ListQuerySupport {
         this.objectMapper = objectMapper;
     }
 
+    public static void validateReportParameters(String key, Map<String, String[]> params) {
+        if (ListExportColumnProvider.reportColumns(key).isEmpty()) return;
+        var allowed = java.util.Set.of("keyword", "page", "pageSize", "status", "view", "sortField",
+            "sortOrder", "columnFilters", "scope");
+        params.forEach((name, values) -> {
+            if (!allowed.contains(name) || values.length != 1
+                || ("view".equals(name) && !java.util.Set.of("header", "detail").contains(values[0]))
+                || ("scope".equals(name) && !"current".equals(values[0]))
+                || ("sortOrder".equals(name) && !params.containsKey("sortField"))
+                || (java.util.Set.of("columnFilters", "sortField", "sortOrder").contains(name) && values[0].isBlank())
+                || ("page".equals(name) && !values[0].matches("[1-9][0-9]{0,8}"))) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "非法报表参数");
+            }
+        });
+    }
+
     public List<String> keywordTokens(String keyword) {
         if (keyword == null || keyword.isBlank()) {
             return List.of();

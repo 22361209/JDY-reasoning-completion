@@ -73,6 +73,7 @@ function reportUrl(
 ) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
+    if (exporting && (key === "page" || key === "pageSize")) continue;
     if (value !== undefined && value !== null && String(value).trim() !== "") {
       search.set(key, String(value));
     }

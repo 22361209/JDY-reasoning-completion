@@ -77,7 +77,7 @@
       <div class="report-result-meta">
         <span>查询结果 <strong>{{ total }}</strong> 行</span>
         <span v-if="generatedAt">生成于 {{ formatTimestamp(generatedAt) }}</span>
-        <span>列筛选仅限本页，合计和引出仍按查询条件计算</span>
+        <span v-if="!definition.serverColumnFilters">列筛选仅限本页，合计和引出仍按查询条件计算</span>
       </div>
 
       <div v-if="loading && !hasLoaded" class="report-state-card" data-testid="report-loading">正在按当前账套查询…</div>
@@ -91,6 +91,9 @@
           ref="reportGrid"
           :columns="tableColumns"
           :layout-key="'report-'+definition.entryId"
+          :server-filters="definition.serverColumnFilters"
+          :filter-snapshot="appliedQuery.columnFilters"
+          @filters-changed="reportQueryColumns"
           filter-scope="本页 · "
           :show-tools="false"
           :rows="rows"
@@ -214,6 +217,7 @@ const {
   errorMessage,
   exportMessage,
   appliedQuery,
+  reportQueryColumns,
   loadInitial,
   query,
   reset,
@@ -309,7 +313,10 @@ function formatCell(row: ReportRow, key: string) {
   if (key === "qtyOnHandAfter" && (value === null || value === "")) return "历史结存不可精确还原";
   if (key === "postingAction") return postingActionLabel(value);
   if (key === "traceQuality") return traceQualityLabel(value);
-  if (key === "eventType") return filterSummaryValue(key, value ?? null);
+  if (key === "eventType" || (props.definition.serverColumnFilters && value != null
+    && props.definition.filters.some(filter => filter.parameter === key && filter.kind === "select"))) {
+    return filterSummaryValue(key, value ?? null);
+  }
   return displayText(value);
 }
 
@@ -390,7 +397,7 @@ function totalRowKey(row: ReportRow, index: number) {
 
 function totalCell(row: ReportRow, key: string, columnIndex: number) {
   if (props.definition.totals.valueKeys.includes(key)) return displayText(row[key]);
-  if (props.definition.totals.groupKeys.includes(key)) return displayText(row[key]);
+  if (props.definition.totals.groupKeys.includes(key)) return formatCell(row, key);
   return columnIndex === 0 ? "服务端合计" : "";
 }
 

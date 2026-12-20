@@ -3,6 +3,7 @@ import type { ReportDefinition } from "./reportTypes";
 export const inventoryMovementReport: ReportDefinition = {
   entryId: "inventory-movement-detail",
   reportKey: "inventory-movement-detail",
+  serverColumnFilters: true,
   title: "商品收发明细",
   module: "库存管理",
   permission: "inventory.stock.view",

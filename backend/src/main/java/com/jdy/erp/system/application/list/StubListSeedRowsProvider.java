@@ -33,6 +33,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         var source = sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(jdbcTemplate, source, request, contract, support);
+        if (!ListExportColumnProvider.reportColumns(request.listKey()).isEmpty()) return result;
         return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
             result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows());
     }
@@ -1020,11 +1021,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    p.name,
                    COALESCE(p.spec, '') AS spec,
                    COALESCE(p.unit, '') AS unit,
-                   trim(to_char(p.net_weight, 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(p.gross_weight, 'FM9999999990.00')) AS "grossWeight",
+                   p.net_weight AS "netWeight",
+                   p.gross_weight AS "grossWeight",
                    w.name AS warehouse,
-                   trim(to_char(b.qty_on_hand, 'FM9999999990.####')) AS "onHand",
-                   trim(to_char(b.qty_available, 'FM9999999990.####')) AS available,
+                   b.qty_on_hand AS "onHand",
+                   b.qty_available AS available,
                    CASE
                        WHEN b.qty_available < s.safety_qty THEN '低库存'
                        WHEN s.max_qty IS NOT NULL AND b.qty_available > s.max_qty THEN '高库存'
@@ -1047,23 +1048,23 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(p.category, '') AS "productCategory",
                    COALESCE(p.spec, '') AS spec,
                    p.unit,
-                   trim(to_char(p.net_weight, 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(p.gross_weight, 'FM9999999990.00')) AS "grossWeight",
+                   p.net_weight AS "netWeight",
+                   p.gross_weight AS "grossWeight",
                    w.code AS "warehouseCode",
                    w.name AS "warehouseName",
-                   trim(to_char(b.qty_on_hand, 'FM9999999990.####')) AS "onHand",
-                   trim(to_char(b.qty_available, 'FM9999999990.####')) AS available,
-                   trim(to_char(s.safety_qty, 'FM9999999990.####')) AS "safetyQty",
-                   trim(to_char(s.max_qty, 'FM9999999990.####')) AS "maxQty",
+                   b.qty_on_hand AS "onHand",
+                   b.qty_available AS available,
+                   s.safety_qty AS "safetyQty",
+                   s.max_qty AS "maxQty",
                    CASE
                        WHEN b.qty_available < s.safety_qty THEN '低于安全库存'
                        WHEN s.max_qty IS NOT NULL AND b.qty_available > s.max_qty THEN '高于库存上限'
                        ELSE '正常'
                    END AS status,
                    CASE
-                       WHEN b.qty_available < s.safety_qty THEN trim(to_char(s.safety_qty - b.qty_available, 'FM9999999990.####'))
-                       WHEN s.max_qty IS NOT NULL AND b.qty_available > s.max_qty THEN trim(to_char(b.qty_available - s.max_qty, 'FM9999999990.####'))
-                       ELSE '0'
+                       WHEN b.qty_available < s.safety_qty THEN s.safety_qty - b.qty_available
+                       WHEN s.max_qty IS NOT NULL AND b.qty_available > s.max_qty THEN b.qty_available - s.max_qty
+                       ELSE 0
                    END AS "diffQty"
             FROM inv_safety_stock_setting s
             JOIN inv_stock_balance b ON b.product_id = s.product_id AND b.warehouse_id = s.warehouse_id AND b.account_set_id = ?::uuid
@@ -1299,73 +1300,43 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source purchaseSummaryRows() {
         return source("""
-            WITH order_lines AS (
-                SELECT s.code AS supplier_code,
-                       s.name AS supplier,
-                       p.code AS product_code,
-                       p.name AS product_name,
-                       SUM(l.qty) AS order_qty,
-                       SUM(q.remaining_qty) AS remaining_qty,
-                       SUM(q.pending_review_qty) AS pending_review_qty,
-                       SUM(l.amount) AS order_amount,
-                       SUM(l.price_tax_total) AS order_tax_amount
+            WITH facts AS (
+                SELECT po.supplier_id, l.product_id, po.currency, l.product_unit_snapshot AS source_unit,
+                       l.qty AS ordered, q.remaining_qty,
+                       q.pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
+                       0 AS returned, 0 AS returned_amount, 0 AS net
                 FROM purchase_order po
-                JOIN md_supplier s ON s.id = po.supplier_id
                 JOIN purchase_order_line l ON l.order_id = po.id
                 JOIN (%s) q ON q.order_line_id = l.id
-                JOIN md_product p ON p.id = l.product_id
                 WHERE po.status = 'AUDITED'
-                GROUP BY s.code, s.name, p.code, p.name
-            ),
-            in_lines AS (
-                SELECT s.code AS supplier_code,
-                       p.code AS product_code,
-                       SUM(l.qty) AS in_qty,
-                       SUM(l.amount) AS in_amount,
-                       SUM(l.price_tax_total) AS in_tax_amount
+                UNION ALL
+                SELECT pi.supplier_id, l.product_id, pi.currency, l.product_unit_snapshot,
+                       0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total
                 FROM purchase_in pi
-                JOIN md_supplier s ON s.id = pi.supplier_id
                 JOIN purchase_in_line l ON l.bill_id = pi.id
-                JOIN md_product p ON p.id = l.product_id
                 WHERE pi.status = 'AUDITED'
-                GROUP BY s.code, p.code
-            ),
-            return_lines AS (
-                SELECT s.code AS supplier_code,
-                       p.code AS product_code,
-                       SUM(l.qty) AS return_qty,
-                       SUM(l.amount) AS return_amount,
-                       SUM(l.price_tax_total) AS return_tax_amount
+                UNION ALL
+                SELECT pr.supplier_id, l.product_id, COALESCE(pi.currency, '来源币种缺失'), l.product_unit_snapshot,
+                       0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total
                 FROM purchase_return pr
-                JOIN md_supplier s ON s.id = pr.supplier_id
                 JOIN purchase_return_line l ON l.bill_id = pr.id
-                JOIN md_product p ON p.id = l.product_id
+                LEFT JOIN purchase_in pi ON pi.bill_no = l.source_in_no
                 WHERE pr.status = 'AUDITED'
-                GROUP BY s.code, p.code
             )
-            SELECT concat(COALESCE(o.supplier_code, i.supplier_code, r.supplier_code), '-', COALESCE(o.product_code, i.product_code, r.product_code)) AS id,
-                   COALESCE(o.supplier_code, i.supplier_code, r.supplier_code) AS "supplierCode",
-                   COALESCE(o.supplier, s.name, '') AS supplier,
-                   COALESCE(o.product_code, i.product_code, r.product_code) AS "productCode",
-                   COALESCE(o.product_name, p.name, '') AS "productName",
-                   COALESCE(p.unit, '') AS unit,
-                   trim(to_char(p.net_weight, 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(p.gross_weight, 'FM9999999990.00')) AS "grossWeight",
-                   trim(to_char(COALESCE(o.order_qty, 0), 'FM9999999990.####')) AS "orderQty",
-                   trim(to_char(COALESCE(i.in_qty, 0), 'FM9999999990.####')) AS "inQty",
-                   trim(to_char(COALESCE(r.return_qty, 0), 'FM9999999990.####')) AS "returnQty",
-                   trim_scale(COALESCE(o.remaining_qty, 0))::text AS "remainingQty",
-                   trim_scale(COALESCE(o.pending_review_qty, 0))::text AS "pendingReviewQty",
-                   trim(to_char(COALESCE(o.order_amount, 0), 'FM9999999990.00')) AS "orderAmount",
-                   trim(to_char(COALESCE(i.in_amount, 0), 'FM9999999990.00')) AS "inAmount",
-                   trim(to_char(COALESCE(r.return_amount, 0), 'FM9999999990.00')) AS "returnAmount",
-                   trim(to_char(COALESCE(i.in_tax_amount, 0) - COALESCE(r.return_tax_amount, 0), 'FM9999999990.00')) AS "netPurchaseAmount"
-            FROM order_lines o
-            FULL JOIN in_lines i ON i.supplier_code = o.supplier_code AND i.product_code = o.product_code
-            FULL JOIN return_lines r ON r.supplier_code = COALESCE(o.supplier_code, i.supplier_code) AND r.product_code = COALESCE(o.product_code, i.product_code)
-            LEFT JOIN md_supplier s ON s.code = COALESCE(o.supplier_code, i.supplier_code, r.supplier_code)
-            LEFT JOIN md_product p ON p.code = COALESCE(o.product_code, i.product_code, r.product_code)
-            ORDER BY COALESCE(o.supplier_code, i.supplier_code, r.supplier_code), COALESCE(o.product_code, i.product_code, r.product_code)
+            SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, ''))::text AS id,
+                   s.code AS "supplierCode", s.name AS supplier,
+                   p.code AS "productCode", p.name AS "productName", COALESCE(p.spec, '') AS spec,
+                   COALESCE(f.source_unit, p.unit, '') AS unit, f.currency,
+                   p.net_weight AS "netWeight", p.gross_weight AS "grossWeight",
+                   SUM(ordered) AS "orderQty", SUM(received) AS "inQty", SUM(returned) AS "returnQty",
+                   SUM(remaining_qty) AS "remainingQty", SUM(pending_review_qty) AS "pendingReviewQty",
+                   SUM(ordered_amount) AS "orderAmount", SUM(received_amount) AS "inAmount",
+                   SUM(returned_amount) AS "returnAmount", SUM(net) AS "netPurchaseAmount"
+            FROM facts f
+            JOIN md_supplier s ON s.id = f.supplier_id
+            JOIN md_product p ON p.id = f.product_id
+            GROUP BY s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, '')
+            ORDER BY s.code, p.code, f.currency
             """.formatted(PurchaseReceiptQuantityQuery.sql()));
     }
 

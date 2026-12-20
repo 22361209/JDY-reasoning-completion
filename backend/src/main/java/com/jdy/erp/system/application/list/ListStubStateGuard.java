@@ -58,6 +58,8 @@ public class ListStubStateGuard {
         "outsourcing-receipt-return-source-selector", "outsourcing-receipt-scrap-source-selector"
     );
     private static final Map<String, String> READ_PERMISSIONS = Map.ofEntries(
+        Map.entry("inventory-query-list", "inventory.stock.view"),
+        Map.entry("stock-alert-list", "inventory.stock.view"),
         Map.entry("purchase-summary-report", "purchase.order.read"),
         Map.entry("task-track-report", "production.task.read"),
         Map.entry("kit-analysis-list", "production.task.read"),

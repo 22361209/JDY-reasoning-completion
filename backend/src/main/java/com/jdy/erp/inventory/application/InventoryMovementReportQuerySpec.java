@@ -228,6 +228,9 @@ public class InventoryMovementReportQuerySpec {
                 """
         )
             .bindSourceDataScope("inventory")
+            .columnFilters("businessDate", "productCode", "productName", "productSpec", "unit",
+                "warehouseCode", "warehouseName", "inboundQty", "outboundQty", "qtyOnHandAfter",
+                "sourceTypeLabel", "sourceBillNo", "postingAction", "traceQuality", "occurredAt")
             .resultSql("""
                 SELECT "id", "businessDate", "dateBasis", "dateBasisLabel", "occurredAt",
                        "productId", "productCode", "productName", "productSpec", "unit",

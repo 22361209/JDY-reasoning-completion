@@ -48,6 +48,8 @@ public final class ReportQuerySpec {
     private final boolean dateRangeRequired;
     private final String dateColumn;
     private final PredicatePlacement datePredicatePlacement;
+    private final List<String> columnFilters;
+    public List<String> columnFilters() { return columnFilters; }
     private final List<String> keywordColumns;
     private final PredicatePlacement keywordPredicatePlacement;
     private final Map<String, FilterDefinition> filters;
@@ -79,6 +81,7 @@ public final class ReportQuerySpec {
         if (dateColumn != null && !dateRangeRequired) {
             throw new IllegalArgumentException("report outer date predicate requires a date range");
         }
+        this.columnFilters = validatedColumns(builder.columnFilters, "column filter", false);
         this.keywordColumns = validatedColumns(builder.keywordColumns, "keyword column", false);
         this.keywordPredicatePlacement = Objects.requireNonNull(
             builder.keywordPredicatePlacement,
@@ -524,6 +527,11 @@ public final class ReportQuerySpec {
         private boolean dateRangeRequired;
         private String dateColumn;
         private PredicatePlacement datePredicatePlacement = PredicatePlacement.RESULT;
+        private List<String> columnFilters = List.of();
+        public Builder columnFilters(String... names) {
+            columnFilters = List.of(names);
+            return this;
+        }
         private final List<String> keywordColumns = new ArrayList<>();
         private PredicatePlacement keywordPredicatePlacement = PredicatePlacement.RESULT;
         private final Map<String, FilterDefinition> filters = new LinkedHashMap<>();

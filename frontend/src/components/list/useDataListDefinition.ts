@@ -235,6 +235,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "supplier", title: "供应商名称", width: 200, visible: true },
       { field: "productCode", title: "物料编码", width: 140, visible: true },
       { field: "productName", title: "物料名称", width: 200, visible: true },
+      { field: "spec", title: "规格型号", width: 150, visible: true },
+      { field: "currency", title: "币种", width: 80, visible: true },
       { field: "unit", title: "单位", width: 80, visible: true },
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: false },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: false },

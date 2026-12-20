@@ -217,7 +217,14 @@
               @drag-start="startListColumnMouseDrag(column, $event)"
               @filter="openListColumnFilter(column, $event)"
               @resize-start="startResize(column, $event)"
-            />
+            >
+              <template v-if="isStockReport" #extra>
+                <button type="button" class="report-sort-button" :title="column.title + '排序'"
+                  @mousedown.stop @click.stop="sortReport(column.key)">
+                  {{ reportSort.sortField !== column.key ? "↕" : reportSort.sortOrder === "asc" ? "↑" : "↓" }}
+                </button>
+              </template>
+            </TableCoreHeaderCell>
           </template>
           <template #cell="{ row, column }">
             <template v-if="column.key === '__selection'">
@@ -305,7 +312,15 @@
             <button type="button" @click="reload">重试</button>
           </div>
           </template>
-          <template v-if="!isKitAnalysisList && hasListSummary" #footer="{ cellStyle }">
+          <template v-if="isStockReport && reportTotals.length" #footer="{ cellStyle }">
+            <tr v-for="(group, index) in reportTotals" :key="index" class="vxe-footer--row list-total-row">
+              <td v-for="column in listCoreColumns" :key="column.key" :style="cellStyle(column)"
+                class="vxe-footer--column" :class="`col--align-${column.align || 'left'}`">
+                <div class="vxe-cell">{{ reportTotalValue(group, column.key, visibleColumns[0]?.field) }}</div>
+              </td>
+            </tr>
+          </template>
+          <template v-else-if="!isKitAnalysisList && !isStockReport && hasListSummary" #footer="{ cellStyle }">
             <tr class="vxe-footer--row list-total-row" :data-testid="listSummaryRowTestId">
               <td
                 v-for="column in listCoreColumns"
@@ -325,8 +340,9 @@
           <span v-if="loading" data-testid="list-total-loading">正在加载列表…</span>
           <span v-else-if="pageFilterLabels" data-testid="list-result-count">服务端共 {{ total }} 条，本页显示 {{ displayedRows.length }} / {{ rows.length }} 条</span>
           <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
-          <span v-if="!loading && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
-          <select v-model.number="query.pageSize" @change="submitQuery">
+          <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
+          <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
+          <select v-model.number="query.pageSize" @change="isStockReport ? reloadFromFirstPage() : submitQuery()">
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>
             <option :value="1000">1000条/页</option>
@@ -512,7 +528,7 @@ import {
   saveColumnPreferences as saveStoredColumnPreferences
 } from "./list/useDataListColumnPreferences";
 import { useDataListSelection } from "./list/useDataListSelection";
-import { cellValue, useDataListSummary } from "./list/useDataListSummary";
+import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -603,6 +619,25 @@ const stockAlertSettingForm = reactive({
 });
 const columnFilterSnapshots = reactive<Record<string, Record<string, TableColumnFilter>>>({});
 const columnPreferenceVersion = "v3";
+const isStockReport = computed(() => ["purchase-summary-report", "inventory-query-list", "stock-alert-list"].includes(props.listKey));
+const reportTotals = ref<Record<string, string | number>[]>([]);
+const appliedReport = ref<import("../services/listApi").ListQuery | null>(null);
+const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
+let committedKeyword = "";
+
+function sortReport(field: string) {
+  reportSort.value = {
+    sortField: field,
+    sortOrder: reportSort.value.sortField === field && reportSort.value.sortOrder === "asc" ? "desc" : "asc"
+  };
+  reloadFromFirstPage();
+}
+
+function reloadFromFirstPage() {
+  query.page = 1;
+  void reload();
+}
+
 const query = reactive({
   keyword: "",
   status: defaultListStatus(),
@@ -1106,7 +1141,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     testId: "list-import"
   }),
   defineAction("export", {
-    enabled: canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict,
+    enabled: canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict && (!isStockReport.value || Boolean(appliedReport.value)),
     testId: "list-export"
   }),
   defineAction("delete", {
@@ -1222,6 +1257,8 @@ function closeColumnControls() {
 }
 
 function invalidateListState() {
+  appliedReport.value = null;
+  reportTotals.value = [];
   documentContextRevision += 1;
   reloadSerial += 1;
   exportSerial += 1;
@@ -1352,6 +1389,8 @@ function openColumnSettings() {
 }
 
 async function reload() {
+  appliedReport.value = null;
+  reportTotals.value = [];
   if (listUnmounted) return;
   exportSerial += 1;
   if (!canReadCurrentList.value) {
@@ -1384,12 +1423,20 @@ async function reload() {
     loading.value = false;
     return;
   }
-  const response = await fetchListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters.request });
+  const request: import("../services/listApi").ListQuery = {
+    ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters.request,
+    ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
+  };
+  const response = await fetchListRows(listKey, request);
   if (listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
     || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;
   }
   if (response.ok && response.data) {
+    if (isStockReport.value) {
+      appliedReport.value = request;
+      reportTotals.value = response.data.totals ?? [];
+    }
     rows.value = response.data.rows.map(normalizeListRow);
     if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
@@ -1432,6 +1479,7 @@ function toggleAllDisplayedRows(checked: boolean) {
 }
 
 async function exportCurrentList() {
+  if (isStockReport.value && !appliedReport.value) return;
   if (listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || listFilters.value.conflict) return;
   const localFilters = pageFilterLabels.value;
   if (localFilters && !window.confirm(`“${localFilters}”仅筛选本页。引出文件会包含服务端查询条件下的所有页，包括被这些列筛选隐藏的行。是否继续引出？`)) return;
@@ -1442,7 +1490,7 @@ async function exportCurrentList() {
   const scope = isOperationLogList.value ? query.scope : null;
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: listFilters.value.request });
+  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: listFilters.value.request });
   if (
     listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
     || serial !== exportSerial
@@ -1663,6 +1711,7 @@ function closeKitDemandSources() {
 }
 
 function submitQuery() {
+  if (isStockReport.value) committedKeyword = query.keyword;
   if (isOperationLogList.value) operationLogQueryRevision += 1;
   query.page = 1;
   reload();
@@ -1756,6 +1805,8 @@ function operationLogPresetKey() {
 }
 
 function resetQuery(shouldReload = true) {
+  committedKeyword = "";
+  reportSort.value = {};
   if (isOperationLogList.value) operationLogQueryRevision += 1;
   const previousScope = query.scope;
   query.keyword = "";
@@ -2417,6 +2468,7 @@ function finishListColumnResize({ column, width }: { column: TableCoreColumn; wi
 }
 
 function afterColumnFilterChange(fields: string[] = [activeFilterColumn.value?.field ?? ""]) {
+  if (isStockReport.value) return reloadFromFirstPage();
   if (fields.some(field => !isPageFilterField(field))) {
     submitQuery();
     return;

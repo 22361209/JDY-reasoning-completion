@@ -22,6 +22,7 @@ export interface ListQuery {
 }
 
 export interface ListResponse {
+  totals?: Record<string, string | number>[];
   page: number;
   pageSize: number;
   view?: "header" | "detail";
@@ -263,7 +264,8 @@ export async function exportListRows(listKey: string, query: ListQuery): Promise
       return {
         ok: false,
         status: response.status,
-        message: response.status === 403
+        message: response.status === 413 ? "报表引出最多允许 20000 行，请缩小筛选范围。"
+          : response.status === 403
           ? "当前账号无权引出该列表。"
           : response.status === 404
             ? "该列表未定义或尚未开放，无法引出。"

@@ -42,6 +42,7 @@ export interface ReportTotalDefinition {
 export interface ReportDefinition {
   entryId: string;
   reportKey: string;
+  serverColumnFilters?: boolean;
   title: string;
   module: string;
   permission: string;
@@ -58,6 +59,7 @@ export interface ReportQueryParameters {
   dateFrom: string;
   dateTo: string;
   keyword?: string;
+  columnFilters?: string;
   page: number;
   pageSize: number;
   sortField: string;

@@ -106,3 +106,10 @@ function formatListSummaryNumber(value: number, maxDecimals: number) {
   }
   return Number.isInteger(value) ? String(value) : value.toFixed(maxDecimals).replace(/0+$/, "").replace(/\.$/, "");
 }
+
+export function reportTotalValue(group: Record<string, string | number>, key: string, first?: string) {
+  const value = group[key] ?? "";
+  if (key !== first) return value;
+  const label = "currency" in group ? "金额合计 " + group.currency : "数量合计 " + (group.unit || "未设单位");
+  return value !== "" && key !== "currency" && key !== "unit" ? label + " · " + value : label;
+}

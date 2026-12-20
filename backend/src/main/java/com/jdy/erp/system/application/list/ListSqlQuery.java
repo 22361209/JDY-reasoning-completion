@@ -25,6 +25,8 @@ public final class ListSqlQuery {
 
     public static ListQueryResult query(JdbcTemplate jdbc, Source source, ListQueryRequest request,
                                         ListQueryContract contract, ListQuerySupport support) {
+        var columns = ListExportColumnProvider.reportColumns(request.listKey());
+        if (!columns.isEmpty()) return ReportListSql.query(jdbc, source, request, contract, support, columns);
         var args = new ArrayList<Object>(source.params());
         var clauses = new ArrayList<String>();
         for (var token : support.keywordTokens(request.keyword())) {

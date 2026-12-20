@@ -49,6 +49,13 @@ public class ListStubController {
         this.operationLogListQueryAdapter = operationLogListQueryAdapter;
     }
 
+    private void validateReport(String key) {
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes attrs) {
+            com.jdy.erp.system.application.list.ListQuerySupport.validateReportParameters(key, attrs.getRequest().getParameterMap());
+        }
+    }
+
     @GetMapping("/{listKey}")
     public Map<String, Object> rows(
         @PathVariable String listKey,
@@ -72,6 +79,7 @@ public class ListStubController {
         @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
         stateGuard.assertReadable(listKey, scope);
+        validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, page, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, snapshotToken, false, analysisMode);
         var result = listQueryService.query(request, seedRowsProvider);
@@ -84,6 +92,7 @@ public class ListStubController {
         response.put("scope", scope == null || scope.isBlank() ? "current" : scope.trim().toLowerCase(java.util.Locale.ROOT));
         response.put("total", result.total());
         response.put("rows", result.rows());
+        if (!ListExportColumnProvider.reportColumns(listKey).isEmpty()) response.put("totals", result.totals());
         if (result.snapshotToken() != null && !result.snapshotToken().isBlank()) {
             response.put("snapshotToken", result.snapshotToken());
         }
@@ -182,10 +191,12 @@ public class ListStubController {
         @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
         stateGuard.assertExportable(listKey, scope);
+        validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
         var rows = listQueryService.query(request, seedRowsProvider).rows();
         var columns = exportColumnProvider.columnsFor(listKey, rows, request);
+        boolean report = !ListExportColumnProvider.reportColumns(listKey).isEmpty();
         var csv = new StringBuilder();
         csv.append('\ufeff');
         csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
@@ -193,7 +204,7 @@ public class ListStubController {
             csv.append(columns.stream()
                 .map(column -> "product-master-list".equals(listKey)
                     ? escapeProductCsv(column.field(), row.get(column.field()))
-                    : escapeCsv(String.valueOf(row.get(column.field()) == null ? "" : row.get(column.field()))))
+                    : escapeCell(row.get(column.field()), report))
                 .collect(java.util.stream.Collectors.joining(",")))
                 .append('\n');
         }
@@ -304,6 +315,12 @@ public class ListStubController {
 
     private String normalizedView(String view) {
         return "detail".equalsIgnoreCase(view) ? "detail" : "header";
+    }
+
+    private String escapeCell(Object raw, boolean report) {
+        var value = raw == null ? "" : String.valueOf(raw);
+        if (report && !(raw instanceof Number) && startsProductFormula(value)) value = "'" + value;
+        return escapeCsv(value);
     }
 
     private String escapeCsv(String value) {

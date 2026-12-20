@@ -96,6 +96,8 @@ public final class ReportQueryParser {
             echo.put("keyword", keyword);
         }
         filters.forEach((key, value) -> echo.put(key, echoValue(value)));
+        var columns = ReportColumnFilters.parse(values.get("columnFilters"), spec.columnFilters());
+        if (values.containsKey("columnFilters")) echo.put("columnFilters", columns.json());
         echo.put("page", page);
         echo.put("pageSize", pageSize);
         echo.put("sortField", selectedSort.field());
@@ -111,6 +113,7 @@ public final class ReportQueryParser {
             selectedSort.field(),
             selectedSort.direction(),
             filters,
+            columns,
             echo
         );
     }
@@ -121,6 +124,7 @@ public final class ReportQueryParser {
             allowed.add("dateFrom");
             allowed.add("dateTo");
         }
+        if (!spec.columnFilters().isEmpty()) allowed.add("columnFilters");
         allowed.addAll(spec.filters().keySet());
         for (var name : names) {
             if (FORBIDDEN_SCOPE_PARAMETERS.contains(name) || spec.dataScopeNamespaces().contains(name)) {
@@ -150,6 +154,10 @@ public final class ReportQueryParser {
     private ReportQuerySpec.SortTerm selectedSort(ReportQuerySpec spec, Map<String, String> values) {
         var requestedField = normalizedOptional(values.get("sortField"));
         var requestedDirection = normalizedOptional(values.get("sortOrder"));
+        if (!spec.columnFilters().isEmpty() && ((values.containsKey("sortField") && requestedField == null)
+            || (values.containsKey("sortOrder") && requestedDirection == null))) {
+            throw badRequest("排序参数不能为空");
+        }
         if (requestedField == null && requestedDirection != null) {
             throw badRequest("sortOrder 必须与 sortField 同时提交");
         }

@@ -64,8 +64,14 @@ export function useReportQuery(definition: ReportDefinition) {
     await loadAppliedQuery();
   }
 
+  async function reportQueryColumns(snapshot: string) {
+    if (!definition.serverColumnFilters || snapshot === (appliedQuery.value.columnFilters || "{}")) return;
+    appliedQuery.value = { ...appliedQuery.value, page: 1, columnFilters: snapshot };
+    await loadAppliedQuery();
+  }
+
   async function query() {
-    appliedQuery.value = queryFromDraft(1, pageSize.value);
+    appliedQuery.value = queryFromDraft(1, pageSize.value, appliedQuery.value.columnFilters);
     await loadAppliedQuery();
   }
 
@@ -111,13 +117,13 @@ export function useReportQuery(definition: ReportDefinition) {
   }
 
   async function exportCsv() {
-    if (!canRead()) return;
+    if (!canRead() || loading.value || !response.value) return;
     exportController?.abort();
     exportController = new AbortController();
     const serial = ++exportSerial;
     exporting.value = true;
     exportMessage.value = "";
-    const exportQuery = response.value?.query ?? appliedQuery.value;
+    const exportQuery = response.value.query;
     try {
       const result = await exportReportRows(definition.reportKey, exportQuery, exportController.signal);
       if (!canRead() || serial !== exportSerial) return;
@@ -134,7 +140,7 @@ export function useReportQuery(definition: ReportDefinition) {
       } finally {
         URL.revokeObjectURL(objectUrl);
       }
-      exportMessage.value = `已引出 ${total.value} 行，与当前服务端筛选一致。`;
+      exportMessage.value = "已按生效筛选条件引出 CSV。";
     } catch (error) {
       if (canRead() && serial === exportSerial && !isAbort(error)) {
         exportMessage.value = "网络异常，报表引出失败。请检查连接后重试。";
@@ -155,7 +161,11 @@ export function useReportQuery(definition: ReportDefinition) {
     dateTo.value = dates.dateTo;
     keyword.value = "";
     for (const filter of definition.filters) filters[filter.parameter] = filter.defaultValue ?? "";
-    appliedQuery.value = queryFromDraft(1, 100);
+    appliedQuery.value = {
+      ...queryFromDraft(1, 100),
+      sortField: definition.defaultSortField,
+      sortOrder: definition.defaultSortOrder
+    };
     await loadAppliedQuery();
   }
 
@@ -195,7 +205,7 @@ export function useReportQuery(definition: ReportDefinition) {
     }
   }
 
-  function queryFromDraft(nextPage: number, nextPageSize: number): ReportQueryParameters {
+  function queryFromDraft(nextPage: number, nextPageSize: number, columnFilters?: string): ReportQueryParameters {
     const query: ReportQueryParameters = {
       dateFrom: dateFrom.value,
       dateTo: dateTo.value,
@@ -204,6 +214,7 @@ export function useReportQuery(definition: ReportDefinition) {
       sortField: appliedQuery.value?.sortField ?? definition.defaultSortField,
       sortOrder: appliedQuery.value?.sortOrder ?? definition.defaultSortOrder
     };
+    if (columnFilters) query.columnFilters = columnFilters;
     const normalizedKeyword = keyword.value.trim();
     if (normalizedKeyword) query.keyword = normalizedKeyword;
     for (const filter of definition.filters) {
@@ -270,6 +281,7 @@ export function useReportQuery(definition: ReportDefinition) {
     exportMessage,
     appliedQuery,
     loadInitial,
+    reportQueryColumns,
     query,
     reset,
     refresh,

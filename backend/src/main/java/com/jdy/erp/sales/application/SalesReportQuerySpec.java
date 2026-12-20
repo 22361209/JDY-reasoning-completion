@@ -112,7 +112,8 @@ public class SalesReportQuerySpec {
                "productId",
                MAX("productCode") AS "productCode",
                MAX("productName") AS "productName",
-               MAX("specification") AS "specification",
+               CASE WHEN COUNT(DISTINCT NULLIF("specification", '')) > 1 THEN '多规格'
+                    ELSE MAX("specification") END AS "specification",
                "unit",
                "currency",
                SUM("qty") AS "qty",
@@ -256,10 +257,14 @@ public class SalesReportQuerySpec {
     @Bean
     public ReportQuerySpec salesDetailReportQuerySpec() {
         return salesFactBuilder("sales-detail", SIGNED_SALES_FACT_SQL)
+            .columnFilters("billDate", "sourceBillNo", "documentType", "customerName", "productCode",
+                "productName", "specification", "warehouseName", "unit", "qty",
+                "unitPrice", "amount", "taxAmount", "priceTaxTotal", "currency")
             .sortField("billDate", "billDate")
             .sortField("billNo", "billNo")
             .sortField("lineNo", "lineNo")
             .sortField("customerName", "customerName")
+            .sortField("productCode", "productCode")
             .sortField("productName", "productName")
             .sortField("warehouseName", "warehouseName")
             .sortField("qty", "qty")
@@ -299,6 +304,9 @@ public class SalesReportQuerySpec {
     @Bean
     public ReportQuerySpec salesSummaryReportQuerySpec() {
         return salesFactBuilder("sales-summary", SIGNED_SALES_FACT_SQL)
+            .columnFilters("dimension", "customerName", "productCode", "productName", "specification",
+                "unit", "qty", "amount", "taxAmount", "priceTaxTotal",
+                "currency")
             .filter(FilterDefinition.enumEqualsDefault(
                 "dimension",
                 "dimension",
@@ -311,6 +319,7 @@ public class SalesReportQuerySpec {
             .bindResultFilter("dimension")
             .bindResultFilter("dimension")
             .sortField("customerName", "customerName")
+            .sortField("productCode", "productCode")
             .sortField("productName", "productName")
             .sortField("unit", "unit")
             .sortField("currency", "currency")
@@ -345,6 +354,11 @@ public class SalesReportQuerySpec {
     @Bean
     public ReportQuerySpec salesOrderTrackingReportQuerySpec() {
         return ReportQuerySpec.builder("sales-order-tracking", PERMISSION, SALES_ORDER_TRACKING_SQL)
+            .columnFilters("billDate", "sourceBillNo", "lineNo", "customerName", "productCode",
+                "productName", "specification", "unit", "orderQty", "noticeQty",
+                "directOutQty", "executedQty", "shippedQty", "returnedQty", "netDeliveredQty",
+                "unexecutedQty", "executedUnshippedQty", "planDeliveryDate", "remainingDeliveryDays", "executionStatus",
+                "shipmentStatus", "consistencyStatus", "counterReconciliation", "currency")
             .requiredDateRange("billDate", PredicatePlacement.FACT)
             .keywordColumns(
                 PredicatePlacement.FACT,
@@ -352,7 +366,8 @@ public class SalesReportQuerySpec {
                 "customerCode",
                 "customerName",
                 "productCode",
-                "productName"
+                "productName",
+                "specification"
             )
             .filter(FilterDefinition.equals("customerId", "customerId", ValueType.UUID, PredicatePlacement.FACT))
             .filter(FilterDefinition.equals("productId", "productId", ValueType.UUID, PredicatePlacement.FACT))
@@ -392,6 +407,7 @@ public class SalesReportQuerySpec {
             .sortField("billNo", "billNo")
             .sortField("lineNo", "lineNo")
             .sortField("customerName", "customerName")
+            .sortField("productCode", "productCode")
             .sortField("productName", "productName")
             .sortField("planDeliveryDate", "planDeliveryDate")
             .sortField("orderQty", "orderQty")
@@ -443,6 +459,7 @@ public class SalesReportQuerySpec {
                 "customerName",
                 "productCode",
                 "productName",
+                "specification",
                 "warehouseCode",
                 "warehouseName"
             )
