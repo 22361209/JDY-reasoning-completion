@@ -7,6 +7,7 @@ export interface OutsourcingWriteResult {
 
 export interface OutsourcingWorkOrderPayload {
   billNo?: string;
+  expectedVersion?: number;
   sourceBillNo?: string;
   supplierCode?: string;
   productCode?: string;
@@ -27,7 +28,7 @@ async function postJson(path: string, payload: Record<string, unknown>): Promise
       return {
         ok: false,
         status: response.status,
-        message: errorMessage(data) || "委外单据提交失败。",
+        message: response.status === 409 ? "单据版本、状态、库存或余量已变化，请重新打开核对后再操作。" : errorMessage(data) || "委外单据提交失败。",
         data
       };
     }
@@ -112,12 +113,42 @@ export function fetchOutsourcingWorkOrderSources(target: "issue" | "receipt") {
   return getJson(`/api/outsourcing/work-orders/sources?target=${encodeURIComponent(target)}`);
 }
 
-export function pushOutsourcingIssue(billNo: string) {
-  return postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {});
+export function validQuantity(value: unknown) {
+  if (typeof value !== "string" && typeof value !== "number") return false;
+  const qty = Number(value);
+  return Number.isFinite(qty) && qty > 0 && Number(qty.toFixed(4)) === qty;
 }
 
-export function pushOutsourcingReceipt(billNo: string, qty?: number) {
-  return postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, qty == null ? {} : { qty });
+export function canVoidDraft(permitted: boolean, status: string, billNo: string, dirty: boolean, version?: number) {
+  return permitted && status === "草稿" && !!billNo && !dirty && Number.isSafeInteger(version);
+}
+
+export function voidOutsourcingDraft(kind: string, billNo: string, expectedVersion: number) {
+  return postJson(`/api/outsourcing/${kind}/${encodeURIComponent(billNo)}/void`, { expectedVersion });
+}
+
+async function pushDetail(path: string, payload: Record<string, unknown>,
+                          fetchDetail: (no: string) => Promise<OutsourcingWriteResult>): Promise<OutsourcingWriteResult> {
+  if ("qty" in payload && !validQuantity(payload.qty)) {
+    return { ok: false, status: 400, message: "数量必须大于 0 且最多四位小数。" };
+  }
+  const pushed = await postJson(path, payload);
+  if (!pushed.ok) return pushed;
+  const no = String(pushed.data?.billNo || "");
+  if (!no) return { ok: false, status: 0, message: "下推未返回单号，请查列表核对。" };
+  const detail = await fetchDetail(no);
+  if (!detail.ok || !detail.data || detail.data.billNo !== no || !Array.isArray(detail.data.lines) || !detail.data.lines.length) {
+    return { ok: false, status: detail.status, message: `单据 ${no} 已存在，详情读取失败，请从列表重新打开。` };
+  }
+  return { ...detail, message: pushed.data?.reused ? `已复用同一来源的有效单据 ${no}，未重复生成。` : "" };
+}
+
+export function pushOutsourcingIssue(billNo: string) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue);
+}
+
+export function pushOutsourcingReceipt(billNo: string, qty: number) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt);
 }
 
 export function auditOutsourcingIssue(billNo: string) {
@@ -148,12 +179,12 @@ export function fetchOutsourcingReceiptSources(target: "return" | "scrap") {
   return getJson(`/api/outsourcing/receipts/sources?target=${encodeURIComponent(target)}`);
 }
 
-export function pushOutsourcingReturn(billNo: string, qty?: number) {
-  return postJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-return`, qty == null ? {} : { qty });
+export function pushOutsourcingReturn(billNo: string, qty: number) {
+  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-return`, { qty }, fetchOutsourcingReturn);
 }
 
-export function pushOutsourcingScrap(billNo: string, qty?: number) {
-  return postJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, qty == null ? {} : { qty });
+export function pushOutsourcingScrap(billNo: string, qty: number) {
+  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, { qty }, fetchOutsourcingScrap);
 }
 
 export function auditOutsourcingReturn(billNo: string) {

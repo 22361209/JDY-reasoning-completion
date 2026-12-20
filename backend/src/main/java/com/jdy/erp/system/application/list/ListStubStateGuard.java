@@ -92,6 +92,7 @@ public class ListStubStateGuard {
     }
 
     public void assertReadable(String listKey, String scope) {
+        if ("outsourcing-surface-list".equals(listKey)) throw new ResponseStatusException(HttpStatus.GONE, "旧委外表面处理列表已退役");
         contractRegistry.contractFor(listKey, "header");
 
         var documentType = DOCUMENT_LISTS.get(listKey);

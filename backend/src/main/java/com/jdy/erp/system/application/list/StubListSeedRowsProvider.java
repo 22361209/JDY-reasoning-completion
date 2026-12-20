@@ -95,7 +95,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "production-task-list", "production-task-form-list", "task-track-report" -> productionTaskRows();
             case "material-issue-list", "material-issue-form-list" -> materialIssueRows();
             case "product-in-list", "product-in-form-list" -> productInRows();
-            case "outsourcing-surface-list" -> outsourcingSurfaceRows();
             case "outsourcing-work-order-list" -> outsourcingWorkOrderRows();
             case "outsourcing-issue-list" -> outsourcingIssueRows();
             case "outsourcing-receipt-list" -> outsourcingReceiptRows();
@@ -1755,30 +1754,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private ListSqlQuery.Source outsourcingSurfaceRows() {
-        return source("""
-            SELECT o.id::text AS id,
-                   o.bill_no AS "billNo",
-                   COALESCE(o.source_bill_no, '') AS "sourceOrderNo",
-                   COALESCE(o.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(o.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(o.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(o.qty, 'FM9999999990.####')) AS qty,
-                   COALESCE(o.surface_treatment, '') AS "surfaceTreatment",
-                   COALESCE(o.processor_supplier_name_snapshot, s.name, '') AS "supplier",
-                   CASE
-                       WHEN o.status = 'COMPLETED' THEN '已完成'
-                       WHEN o.status = 'AUDITED' THEN '已发出'
-                       ELSE '草稿'
-                   END AS status,
-                   to_char(o.created_at, 'YYYY-MM-DD') AS "billDate"
-            FROM outsourcing_surface_process o
-            JOIN md_product p ON p.id = o.product_id
-            LEFT JOIN md_supplier s ON s.id = o.processor_supplier_id
-            ORDER BY o.updated_at DESC
-            """);
-    }
-
     private ListSqlQuery.Source outsourcingWorkOrderRows() {
         return source("""
             SELECT h.id::text AS id,
@@ -1792,9 +1767,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    l.bom_code_snapshot AS "bomCode",
                    l.bom_version_no AS "bomVersion",
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(l.issued_qty, 'FM9999999990.####')) AS "issuedQty",
-                   trim(to_char(l.received_qty, 'FM9999999990.####')) AS "receivedQty",
+                   trim_scale(l.qty)::text AS qty,
+                   trim_scale(l.issued_qty)::text AS "issuedQty",
+                   trim_scale(l.received_qty)::text AS "receivedQty",
                    COALESCE(to_char(l.plan_delivery_date, 'YYYY-MM-DD'), '') AS "planDeliveryDate",
                    CASE
                        WHEN h.status = 'AUDITED' THEN '已审核'
@@ -1820,7 +1795,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
+                   trim_scale(l.qty)::text AS qty,
                    CASE
                        WHEN h.status = 'AUDITED' THEN '已审核'
                        WHEN h.status = 'REVERSED' THEN '已反审核'
@@ -1845,7 +1820,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
+                   trim_scale(l.qty)::text AS qty,
                    CASE
                        WHEN h.status = 'AUDITED' THEN '已审核'
                        WHEN h.status = 'REVERSED' THEN '已反审核'
@@ -1870,7 +1845,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
+                   trim_scale(l.qty)::text AS qty,
                    CASE
                        WHEN h.status = 'AUDITED' THEN '已审核'
                        WHEN h.status = 'REVERSED' THEN '已反审核'
@@ -1895,7 +1870,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
+                   trim_scale(l.qty)::text AS qty,
                    CASE
                        WHEN h.status = 'AUDITED' THEN '已审核'
                        WHEN h.status = 'REVERSED' THEN '已反审核'

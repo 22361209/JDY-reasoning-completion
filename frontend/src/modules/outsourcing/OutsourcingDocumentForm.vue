@@ -56,7 +56,7 @@
         </label>
         <label>
           {{ sourceLabel }}
-          <input :disabled="!canEdit" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
+          <input :disabled="!canEdit || kind !== 'workOrder'" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
         </label>
         <label>
           供应商编码
@@ -64,7 +64,7 @@
         </label>
         <label>
           业务日期
-          <input :disabled="!canEdit" v-model.trim="form.billDate" :data-testid="`${testPrefix}-bill-date`" @input="markDirty" />
+          <input readonly :value="form.billDate" :data-testid="`${testPrefix}-bill-date`" />
         </label>
         <label class="form-head-field-wide">
           单据备注
@@ -72,55 +72,29 @@
         </label>
       </section>
 
-      <EntryTable
-        :lines="lines"
-        :test-prefix="testPrefix"
-        :is-draft="canEdit"
-        batch-warehouse-code=""
-        :active-selector="activeSelector"
-        :selector-options="selectorOptions"
-        :selector-cursor-index="selectorCursorIndex"
-        :known-product-options="knownProductOptions"
-        :dragging-line-index="null"
-        highlighted-source-bill-no=""
-        :highlighted-source-line-no="null"
-        :current-bill-no="form.billNo"
-        :show-party-code-column="false"
-        :show-customer-material-code-column="false"
-        :show-supplier-material-code-column="false"
-        :show-customer-order-no-column="false"
-        :show-source-line-column="kind !== 'workOrder'"
-        :show-execution-columns="false"
-        :show-target-warehouse-column="false"
-        :show-plan-delivery-date-column="kind === 'workOrder'"
-        :show-stock-columns="false"
-        :show-price-amount-columns="false"
-        :entry-table-colspan="entryTableColspan"
-        :entry-total-colspan="entryTotalColspan"
-        total-amount="0.00"
-        :show-tax-columns="false"
-        @mark-dirty="markDirty"
-        @search-master-options="searchMasterOptions"
-        @handle-master-input="handleMasterInput"
-        @handle-selector-keydown="handleSelectorKeydown"
-        @open-master-selector-dialog="noop"
-        @select-line-product="selectLineProduct"
-        @select-warehouse-option="selectWarehouseOption"
-        @select-target-warehouse-option="noop"
-        @entry-paste="noop"
-        @trace-source-order="noop"
-        @open-downstream-trace="noop"
-        @line-drag-start="noop"
-        @line-drag-over="noop"
-        @line-drop="noop"
-        @line-drag-end="noop"
-        @insert-line-after="insertLineAfter"
-        @remove-line="removeLine"
-        @copy-line="copyLine"
-        @line-lifecycle="noop"
-        @add-line="addLine"
-        @refresh-stock="noop"
-      />
+      <button v-if="canVoid" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
+      <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+        table-class="entry-native-table" :columns="lineColumns" :rows="lines">
+        <template #cell="{ row: line, column }">
+          <span v-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
+            <input v-model.trim="line.productCode" aria-label="母件物料编码"
+              @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
+              @input="handleMasterInput('product', line.productCode, 'parent-product')"
+              @blur="invalidateLineTargets" @keydown="handleSelectorKeydown($event, 'parent-product')" />
+            <span v-if="activeSelector && selectorOptions.length" class="master-selector__menu master-selector__menu--product">
+              <button v-for="(option, index) in selectorOptions" :key="option.code" type="button"
+                :class="{ active: index === selectorCursorIndex }" @mousedown.prevent="selectLineProduct(option)">
+                {{ option.code }} {{ option.name }} {{ option.spec }}
+              </button>
+            </span>
+          </span>
+          <input v-else-if="column.key === 'qty' && canEdit && kind !== 'issue'" v-model.number="line.qty"
+            type="number" min="0.0001" step="0.0001" aria-label="数量" @input="markDirty" />
+          <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
+            type="date" aria-label="计划交货日期" @input="markDirty" />
+          <span v-else class="entry-cell-value">{{ line[column.key as keyof EntryLine] }}</span>
+        </template>
+      </TableCore>
 
       <section v-if="kind === 'workOrder' && componentLines.length" class="component-demand-panel" data-testid="outsourcing-component-demand">
         <div class="component-demand-title">
@@ -176,7 +150,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { EntryLine, MasterOption } from "../../components/EntryTable.vue";
-import EntryTable from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
 import StandardDocument from "../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
@@ -202,6 +175,7 @@ import {
   reverseOutsourcingReturn,
   reverseOutsourcingScrap,
   reverseOutsourcingWorkOrder,
+  canVoidDraft, validQuantity, voidOutsourcingDraft,
   saveOutsourcingWorkOrder
 } from "../../services/outsourcingApi";
 import { fetchSourceSelectorRows } from "../../services/sourceSelectorListApi";
@@ -290,7 +264,9 @@ const activeSelector = ref("");
 const selectorOptions = ref<MasterOption[]>([]);
 const selectorCursorIndex = ref(0);
 let selectorRequestSeq = 0;
-const knownProductOptions = ref<MasterOption[]>([]);
+const version = ref<number>();
+const remainingQty = ref(0);
+const canVoid = computed(() => canVoidDraft(hasAction("delete"), statusLabel.value, form.billNo, props.dirty, version.value));
 const componentLines = reactive<ComponentDemandLine[]>([]);
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const canEdit = computed(() => canCreate.value && statusLabel.value === "草稿" && (props.kind === "workOrder" || !form.billNo));
@@ -316,8 +292,15 @@ const sourcePlaceholder = computed(() => {
   }
   return props.kind === "return" || props.kind === "scrap" ? "如 WWRK000001" : "如 WWJG000001";
 });
-const entryTableColspan = computed(() => props.kind === "workOrder" ? 8 : 9);
-const entryTotalColspan = computed(() => props.kind === "workOrder" ? 7 : 8);
+const lineColumns = computed<TableCoreColumn[]>(() => [
+  { key: "productCode", title: "物料编码", width: 155 },
+  { key: "productName", title: "物料名称", width: 165 },
+  { key: "spec", title: "规格型号", width: 135 },
+  { key: "unit", title: "单位", width: 80 },
+  { key: "warehouseCode", title: "仓库", width: 108 },
+  { key: "qty", title: "数量", width: 116 },
+  ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
+]);
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "", width: 48, visible: true, align: "center", configurable: false },
   { key: "billNo", title: "源单编号", width: 150, visible: true },
@@ -398,6 +381,8 @@ function startNew() {
   if (!canCreate.value) return;
   accessEpoch += 1;
   invalidateLineTargets();
+  version.value = undefined;
+  remainingQty.value = 0;
   form.billNo = "";
   form.sourceBillNo = "";
   form.supplierCode = "";
@@ -417,7 +402,7 @@ async function loadDocument(billNo: string) {
   invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
   if (!accessStillCurrent(requestEpoch)) return;
-  if (!result.ok || !result.data) {
+  if (!result.ok || !result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
     message.value = result.message || "委外单据详情加载失败。";
     return;
   }
@@ -428,6 +413,7 @@ async function loadDocument(billNo: string) {
 
 function applyDetail(data: Record<string, unknown>) {
   invalidateLineTargets();
+  version.value = Number(data.version);
   form.billNo = textValue(data.billNo);
   form.sourceBillNo = textValue(data.sourceBillNo);
   form.supplierCode = textValue(data.supplierCode);
@@ -435,10 +421,8 @@ function applyDetail(data: Record<string, unknown>) {
   form.remark = textValue(data.remark);
   statusLabel.value = backendStatusLabel(textValue(data.status) || "DRAFT");
   const detailLines = Array.isArray(data.lines) ? data.lines : [];
+  remainingQty.value = Number(detailLines[0]?.remainingQty ?? 0);
   lines.splice(0, lines.length, ...detailLines.map(lineFromDetail));
-  if (!lines.length) {
-    lines.push(emptyLine());
-  }
   const detailComponents = Array.isArray(data.components) ? data.components : [];
   componentLines.splice(0, componentLines.length, ...detailComponents.map(componentFromDetail));
 }
@@ -446,9 +430,14 @@ function applyDetail(data: Record<string, unknown>) {
 async function save() {
   if (!canSave.value) return;
   const requestEpoch = accessEpoch;
+  if (props.kind !== "issue" && !validQuantity(lines[0]?.qty)) {
+    message.value = "数量必须大于 0 且最多四位小数。";
+    return;
+  }
   const result = props.kind === "workOrder"
     ? await saveOutsourcingWorkOrder({
       billNo: form.billNo.trim(),
+      expectedVersion: version.value,
       sourceBillNo: form.sourceBillNo.trim(),
       supplierCode: form.supplierCode.trim(),
       productCode: lines[0]?.productCode.trim(),
@@ -462,13 +451,23 @@ async function save() {
     message.value = result.message;
     return;
   }
-  form.billNo = String(result.data?.billNo ?? form.billNo);
-  statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
-  if (result.data) {
-    applyDetail({ ...result.data, billNo: form.billNo, status: result.data.status ?? "DRAFT" });
+  if (!result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
+    message.value = "未取得完整明细，请从列表重新打开核对。";
+    return;
   }
-  message.value = `${props.title}已${props.kind === "workOrder" ? "保存" : "生成"}：${form.billNo}`;
+  applyDetail(result.data);
+  message.value = result.message || `${props.title}已${props.kind === "workOrder" ? "保存" : "生成"}：${form.billNo}`;
   emit("clearDirty");
+}
+
+async function voidDraft() {
+  if (!canVoid.value || version.value == null || !window.confirm(`确认作废草稿 ${form.billNo}？作废后保留单号且无法恢复。`)) return;
+  const epoch = accessEpoch;
+  const path = { workOrder: "work-orders", issue: "issues", receipt: "receipts", return: "returns", scrap: "scraps" }[props.kind];
+  const result = await voidOutsourcingDraft(path, form.billNo, version.value);
+  if (!accessStillCurrent(epoch, "delete")) return;
+  if (result.ok) statusLabel.value = "已作废";
+  message.value = result.ok ? `草稿 ${form.billNo} 已作废。` : result.message;
 }
 
 async function audit() {
@@ -480,6 +479,7 @@ async function audit() {
     message.value = result.message;
     return;
   }
+  version.value = Number(result.data?.version);
   statusLabel.value = "已审核";
   message.value = `${props.title}已审核：${form.billNo}`;
   emit("clearDirty");
@@ -498,6 +498,7 @@ async function reverse() {
     return;
   }
   statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
+  version.value = Number(result.data?.version);
   message.value = `${props.title}已反审核，状态回到草稿：${form.billNo}`;
   emit("clearDirty");
 }
@@ -543,7 +544,12 @@ async function selectSource(source: SourceOption) {
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
       ? detail.data.components
       : [];
-    componentSourceLines = components.map((component) => lineFromComponentSource(source.billNo, component));
+    componentSourceLines = components.map((component) => lineFromComponentSource(source.billNo, component))
+      .filter(line => line.qty > 0);
+    if (!componentSourceLines.length) {
+      sourceSelectorMessage.value = detail.message || "未取得可发料的子件明细，请刷新后重选。";
+      return;
+    }
   }
   if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== selectorRequestSeq) {
     return;
@@ -584,7 +590,7 @@ async function primaryPush() {
     return;
   }
   if (props.kind === "receipt") {
-    const result = await pushOutsourcingReturn(form.billNo);
+    const result = await pushOutsourcingReturn(form.billNo, remainingQty.value);
     if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品退货单");
   }
@@ -594,13 +600,13 @@ async function secondaryPush() {
   if (!canSecondaryPush.value) return;
   const requestEpoch = accessEpoch;
   if (props.kind === "workOrder") {
-    const result = await pushOutsourcingReceipt(form.billNo);
+    const result = await pushOutsourcingReceipt(form.billNo, remainingQty.value);
     if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品入库单");
     return;
   }
   if (props.kind === "receipt") {
-    const result = await pushOutsourcingScrap(form.billNo);
+    const result = await pushOutsourcingScrap(form.billNo, remainingQty.value);
     if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品报废单");
   }
@@ -612,12 +618,12 @@ async function generateFromSource() {
     return pushOutsourcingIssue(form.sourceBillNo.trim());
   }
   if (props.kind === "receipt") {
-    return pushOutsourcingReceipt(form.sourceBillNo.trim(), Number(lines[0]?.qty || 0) || undefined);
+    return pushOutsourcingReceipt(form.sourceBillNo.trim(), Number(lines[0]?.qty));
   }
   if (props.kind === "return") {
-    return pushOutsourcingReturn(form.sourceBillNo.trim(), Number(lines[0]?.qty || 0) || undefined);
+    return pushOutsourcingReturn(form.sourceBillNo.trim(), Number(lines[0]?.qty));
   }
-  return pushOutsourcingScrap(form.sourceBillNo.trim(), Number(lines[0]?.qty || 0) || undefined);
+  return pushOutsourcingScrap(form.sourceBillNo.trim(), Number(lines[0]?.qty));
 }
 
 async function auditByKind() {
@@ -686,42 +692,7 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
     message.value = result.message;
     return;
   }
-  message.value = `${prefix} ${String(result.data?.billNo ?? "")}`;
-}
-
-function insertLineAfter(index: number) {
-  if (!canEdit.value) return;
-  invalidateLineTargets();
-  lines.splice(index + 1, 0, emptyLine());
-  markDirty();
-}
-
-function removeLine(index: number) {
-  if (!canEdit.value) return;
-  if (lines.length <= 1) {
-    return;
-  }
-  invalidateLineTargets();
-  lines.splice(index, 1);
-  markDirty();
-}
-
-function copyLine(index: number) {
-  if (!canEdit.value) return;
-  const line = lines[index];
-  if (!line) {
-    return;
-  }
-  invalidateLineTargets();
-  lines.splice(index + 1, 0, { ...line });
-  markDirty();
-}
-
-function addLine() {
-  if (!canEdit.value) return;
-  invalidateLineTargets();
-  lines.push(emptyLine());
-  markDirty();
+  message.value = result.message || `${prefix} ${String(result.data?.billNo ?? "")}`;
 }
 
 function invalidateLineTargets() {
@@ -733,6 +704,8 @@ function invalidateLineTargets() {
 
 function handleMasterInput(type: string, keyword: string, selectorId: string) {
   if (!canEdit.value) return;
+  Object.assign(lines[0], { productName: "", spec: "", unit: "", warehouseCode: "" });
+  componentLines.splice(0);
   markDirty();
   void searchMasterOptions(type, keyword, selectorId);
 }
@@ -776,9 +749,7 @@ function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
     event.preventDefault();
     const option = selectorOptions.value[selectorCursorIndex.value] ?? selectorOptions.value[0];
     if (option && selectorId.includes("-product")) {
-      selectLineProduct(option, lineIndexFromSelector(selectorId));
-    } else if (option && selectorId.includes("-warehouse")) {
-      selectWarehouseOption(option, lineIndexFromSelector(selectorId));
+      selectLineProduct(option);
     }
   }
 }
@@ -789,23 +760,14 @@ function selectLineProduct(option: MasterOption, lineIndex = 0) {
   if (!line) {
     return;
   }
+  componentLines.splice(0);
+  line.warehouseCode = "";
   line.productCode = option.code;
   line.productName = option.name;
   line.spec = option.spec ?? "";
   line.unit = option.unit ?? "";
   line.netWeight = option.netWeight ?? "";
   line.grossWeight = option.grossWeight ?? "";
-  activeSelector.value = "";
-  markDirty();
-}
-
-function selectWarehouseOption(option: MasterOption, lineIndex = 0) {
-  if (!canEdit.value) return;
-  const line = lines[lineIndex];
-  if (!line) {
-    return;
-  }
-  line.warehouseCode = option.code;
   activeSelector.value = "";
   markDirty();
 }
@@ -819,11 +781,6 @@ function masterRowToOption(row: Record<string, unknown>): MasterOption {
     netWeight: row.netWeight == null ? "" : String(row.netWeight),
     grossWeight: row.grossWeight == null ? "" : String(row.grossWeight)
   };
-}
-
-function lineIndexFromSelector(selectorId: string) {
-  const match = selectorId.match(/-line-(\d+)-/);
-  return match ? Number(match[1]) : 0;
 }
 
 function emptyLine(): EntryLine {
@@ -851,7 +808,7 @@ function lineFromDetail(raw: unknown): EntryLine {
     unit: textValue(row.unit),
     warehouseCode: textValue(row.warehouseCode),
     qty: numberValue(row.qty),
-    planDeliveryDate: textValue(row.planDeliveryDate) || todayText()
+    planDeliveryDate: textValue(row.planDeliveryDate)
   };
 }
 
@@ -956,6 +913,7 @@ function todayText() {
 }
 
 function backendStatusLabel(status: string) {
+  if (status === "VOID") return "已作废";
   if (status === "AUDITED") {
     return "已审核";
   }
@@ -965,7 +923,6 @@ function backendStatusLabel(status: string) {
   return "草稿";
 }
 
-function noop() {}
 
 defineExpose({ startNew, loadDocument });
 </script>

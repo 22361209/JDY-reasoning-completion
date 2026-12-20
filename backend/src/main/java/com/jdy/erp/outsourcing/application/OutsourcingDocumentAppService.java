@@ -55,7 +55,13 @@ public class OutsourcingDocumentAppService {
         var bom = currentBomForProduct(request.productCode());
         var qty = positive(request.qty(), "委外数量");
         var planDeliveryDate = parseOptionalDate(request.planDeliveryDate());
-        var sourceCompletion = sourceCompletion(request.sourceCompletionId(), request.sourceBillNo());
+        var sourceCompletion = sourceCompletion(request.sourceCompletionId(), request.sourceBillNo(),
+            String.valueOf(bom.get("productId")), qty, billNo);
+        if (request.billNo() != null && !request.billNo().isBlank()) {
+            checkVersion(lockOrder("outsourcing_work_order", billNo), request.expectedVersion());
+        } else if (request.expectedVersion() != null) {
+            throw conflict();
+        }
         var headerRows = jdbcTemplate.queryForList("""
             INSERT INTO outsourcing_work_order (
                 bill_no, source_completion_id, source_bill_no,
@@ -71,7 +77,7 @@ public class OutsourcingDocumentAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = outsourcing_work_order.version + 1
-            WHERE outsourcing_work_order.status = 'DRAFT'
+            WHERE outsourcing_work_order.status = 'DRAFT' AND outsourcing_work_order.version = ?
             RETURNING id::text AS id, bill_no AS "billNo", status
             """,
             billNo,
@@ -81,7 +87,7 @@ public class OutsourcingDocumentAppService {
             supplier.code(),
             supplier.name(),
             BillStatus.DRAFT.name(),
-            validationService.optionalText(request.remark())
+            validationService.optionalText(request.remark()), request.expectedVersion()
         );
         if (headerRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿委外加工单可以覆盖保存");
@@ -102,6 +108,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditWorkOrder(String billNo) {
+        lockOrder("outsourcing_work_order", billNo);
         return transition("outsourcing_work_order", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_WORK_ORDER");
     }
 
@@ -165,6 +172,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> reverseWorkOrder(String billNo) {
+        lockOrder("outsourcing_work_order", billNo);
         var workOrder = single("""
             SELECT id::text AS id
             FROM outsourcing_work_order
@@ -174,17 +182,17 @@ public class OutsourcingDocumentAppService {
             SELECT COUNT(*)
             FROM outsourcing_material_issue
             WHERE source_work_order_id = ?::uuid
-              AND status NOT IN ('VOID', 'REVERSED')
+              AND status <> 'VOID'
             """, workOrder.get("id")) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未反审核委外发料单，不能反审核");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未作废委外发料单，不能反审核");
         }
         if (activeCount("""
             SELECT COUNT(*)
             FROM outsourcing_receipt
             WHERE source_work_order_id = ?::uuid
-              AND status NOT IN ('VOID', 'REVERSED')
+              AND status <> 'VOID'
             """, workOrder.get("id")) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未反审核委外产品入库单，不能反审核");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未作废委外产品入库单，不能反审核");
         }
         return transition("outsourcing_work_order", billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), "REVERSE_WORK_ORDER");
     }
@@ -200,6 +208,7 @@ public class OutsourcingDocumentAppService {
             LIMIT 1
             """, workOrder.get("id"));
         if (!existing.isEmpty()) {
+            existing.get(0).put("reused", true);
             return existing.get(0);
         }
         var billNo = numberingService.nextBillNo("outsourcingIssue");
@@ -219,7 +228,7 @@ public class OutsourcingDocumentAppService {
             workOrder.get("supplierName"),
             BillStatus.DRAFT.name()
         );
-        jdbcTemplate.update("""
+        int inserted = jdbcTemplate.update("""
             INSERT INTO outsourcing_material_issue_line (
                 issue_id, line_no, source_component_id, product_id,
                 product_code_snapshot, product_name_snapshot, product_spec_snapshot, product_unit_snapshot,
@@ -234,6 +243,7 @@ public class OutsourcingDocumentAppService {
               AND required_qty > issued_qty
             ORDER BY line_no
             """, issue.get("id"), workOrder.get("id"));
+        if (inserted == 0) throw conflict();
         operationLogService.logCurrent(OperationLogCommand.success(
             "OUTSOURCING", "PUSH_ISSUE", "outsourcing_material_issue",
             UUID.fromString(String.valueOf(issue.get("id"))), String.valueOf(issue.get("billNo")), Map.of(),
@@ -244,6 +254,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditIssue(String billNo) {
+        var order = lockOrder("outsourcing_material_issue", billNo);
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_ISSUE");
         var lines = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
@@ -255,19 +266,23 @@ public class OutsourcingDocumentAppService {
             WHERE issue_id = ?::uuid
             ORDER BY line_no
             """, issue.get("id"));
+        if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
+            positive((BigDecimal) line.get("qty"), "发料数量");
             postInventory(issue, line, ((BigDecimal) line.get("qty")).negate(), "OUTSOURCING_ISSUE", "OUTSOURCING_MATERIAL_ISSUE", PostingAction.AUDIT);
-            jdbcTemplate.update("""
+            int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_component
                 SET issued_qty = issued_qty + ?
-                WHERE id = ?::uuid
-                """, line.get("qty"), line.get("sourceComponentId"));
+                WHERE id = ?::uuid AND work_order_id = ?::uuid AND issued_qty + ? <= required_qty
+                """, line.get("qty"), line.get("sourceComponentId"), order.get("id"), line.get("qty"));
+            if (changed != 1) throw conflict();
         }
         return issue;
     }
 
     @Transactional
     public Map<String, Object> reverseIssue(String billNo) {
+        var order = lockOrder("outsourcing_material_issue", billNo);
         var source = single("""
             SELECT id::text AS id, source_work_order_id::text AS "workOrderId"
             FROM outsourcing_material_issue
@@ -277,9 +292,9 @@ public class OutsourcingDocumentAppService {
             SELECT COUNT(*)
             FROM outsourcing_receipt
             WHERE source_work_order_id = ?::uuid
-              AND status NOT IN ('VOID', 'REVERSED')
+              AND status <> 'VOID'
             """, source.get("workOrderId")) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未反审核委外产品入库单，不能反审核发料");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外加工单已有未作废委外产品入库单，不能反审核发料");
         }
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), "REVERSE_ISSUE");
         var lines = jdbcTemplate.queryForList("""
@@ -292,19 +307,23 @@ public class OutsourcingDocumentAppService {
             WHERE issue_id = ?::uuid
             ORDER BY line_no
             """, issue.get("id"));
+        if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
+            positive((BigDecimal) line.get("qty"), "发料数量");
             postInventory(issue, line, (BigDecimal) line.get("qty"), "OUTSOURCING_ISSUE_REVERSE", "OUTSOURCING_MATERIAL_ISSUE", PostingAction.REVERSE);
-            jdbcTemplate.update("""
+            int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_component
-                SET issued_qty = GREATEST(0, issued_qty - ?)
-                WHERE id = ?::uuid
-                """, line.get("qty"), line.get("sourceComponentId"));
+                SET issued_qty = issued_qty - ?
+                WHERE id = ?::uuid AND work_order_id = ?::uuid AND issued_qty >= ?
+                """, line.get("qty"), line.get("sourceComponentId"), order.get("id"), line.get("qty"));
+            if (changed != 1) throw conflict();
         }
         return issue;
     }
 
     @Transactional
     public Map<String, Object> pushReceipt(String workOrderBillNo, QtyRequest request) {
+        var receiptQty = positive(request == null ? null : request.qty(), "数量");
         var workOrder = auditedWorkOrder(workOrderBillNo);
         var existing = jdbcTemplate.queryForList("""
             SELECT id::text AS id, bill_no AS "billNo", status
@@ -314,6 +333,7 @@ public class OutsourcingDocumentAppService {
             LIMIT 1
             """, workOrder.get("id"));
         if (!existing.isEmpty()) {
+            existing.get(0).put("reused", true);
             return existing.get(0);
         }
         var billNo = numberingService.nextBillNo("outsourcingReceipt");
@@ -335,7 +355,6 @@ public class OutsourcingDocumentAppService {
         );
         var line = workOrderLine(String.valueOf(workOrder.get("id")));
         var remaining = ((BigDecimal) line.get("qty")).subtract((BigDecimal) line.get("receivedQty"));
-        var receiptQty = request == null || request.qty() == null ? remaining : positive(request.qty(), "入库数量");
         if (receiptQty.compareTo(remaining) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "入库数量不能超过委外加工单未入库数量");
         }
@@ -350,6 +369,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditReceipt(String billNo) {
+        var order = lockOrder("outsourcing_receipt", billNo);
         var receipt = transition("outsourcing_receipt", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_RECEIPT");
         var lines = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
@@ -361,19 +381,23 @@ public class OutsourcingDocumentAppService {
             WHERE receipt_id = ?::uuid
             ORDER BY line_no
             """, receipt.get("id"));
+        if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
+            positive((BigDecimal) line.get("qty"), "入库数量");
             postInventory(receipt, line, (BigDecimal) line.get("qty"), "OUTSOURCING_RECEIPT", "OUTSOURCING_RECEIPT", PostingAction.AUDIT);
-            jdbcTemplate.update("""
+            int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_line
                 SET received_qty = received_qty + ?
-                WHERE id = ?::uuid
-                """, line.get("qty"), line.get("sourceLineId"));
+                WHERE id = ?::uuid AND work_order_id = ?::uuid AND received_qty + ? <= qty
+                """, line.get("qty"), line.get("sourceLineId"), order.get("id"), line.get("qty"));
+            if (changed != 1) throw conflict();
         }
         return receipt;
     }
 
     @Transactional
     public Map<String, Object> reverseReceipt(String billNo) {
+        var order = lockOrder("outsourcing_receipt", billNo);
         var receiptSource = single("""
             SELECT id::text AS id
             FROM outsourcing_receipt
@@ -384,17 +408,17 @@ public class OutsourcingDocumentAppService {
             SELECT COUNT(*)
             FROM outsourcing_return
             WHERE source_receipt_id = ?::uuid
-              AND status NOT IN ('VOID', 'REVERSED')
+              AND status <> 'VOID'
             """, receiptSource.get("id")) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外产品入库单已有未反审核退货单，不能反审核");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外产品入库单已有未作废退货单，不能反审核");
         }
         if (activeCount("""
             SELECT COUNT(*)
             FROM outsourcing_scrap
             WHERE source_receipt_id = ?::uuid
-              AND status NOT IN ('VOID', 'REVERSED')
+              AND status <> 'VOID'
             """, receiptSource.get("id")) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外产品入库单已有未反审核报废单，不能反审核");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "委外产品入库单已有未作废报废单，不能反审核");
         }
         var receipt = transition("outsourcing_receipt", billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), "REVERSE_RECEIPT");
         var lines = jdbcTemplate.queryForList("""
@@ -407,13 +431,16 @@ public class OutsourcingDocumentAppService {
             WHERE receipt_id = ?::uuid
             ORDER BY line_no
             """, receipt.get("id"));
+        if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
+            positive((BigDecimal) line.get("qty"), "入库数量");
             postInventory(receipt, line, ((BigDecimal) line.get("qty")).negate(), "OUTSOURCING_RECEIPT_REVERSE", "OUTSOURCING_RECEIPT", PostingAction.REVERSE);
-            jdbcTemplate.update("""
+            int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_line
-                SET received_qty = GREATEST(0, received_qty - ?)
-                WHERE id = ?::uuid
-                """, line.get("qty"), line.get("sourceLineId"));
+                SET received_qty = received_qty - ?
+                WHERE id = ?::uuid AND work_order_id = ?::uuid AND received_qty >= ?
+                """, line.get("qty"), line.get("sourceLineId"), order.get("id"), line.get("qty"));
+            if (changed != 1) throw conflict();
         }
         return receipt;
     }
@@ -464,7 +491,7 @@ public class OutsourcingDocumentAppService {
                        l.product_spec_snapshot AS spec,
                        COALESCE(l.product_unit_snapshot, '') AS unit,
                        l.warehouse_code_snapshot AS "warehouseCode",
-                       trim(to_char(l.qty - l.received_qty, 'FM9999999990.####')) AS "remainingQty"
+                       trim_scale(l.qty - l.received_qty)::text AS "remainingQty"
                 FROM outsourcing_work_order h
                 JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
                 WHERE h.status = 'AUDITED'
@@ -481,7 +508,7 @@ public class OutsourcingDocumentAppService {
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim(to_char(SUM(c.required_qty - c.issued_qty), 'FM9999999990.####')) AS "remainingQty"
+                   trim_scale(SUM(c.required_qty - c.issued_qty))::text AS "remainingQty"
             FROM outsourcing_work_order h
             JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
             JOIN outsourcing_work_order_component c ON c.work_order_id = h.id
@@ -512,7 +539,7 @@ public class OutsourcingDocumentAppService {
                    l.product_spec_snapshot AS spec,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    l.warehouse_code_snapshot AS "warehouseCode",
-                   trim(to_char(l.qty - l.returned_qty - l.scrapped_qty, 'FM9999999990.####')) AS "remainingQty",
+                   trim_scale(l.qty - l.returned_qty - l.scrapped_qty)::text AS "remainingQty",
                    ? AS target
             FROM outsourcing_receipt h
             JOIN outsourcing_receipt_line l ON l.receipt_id = h.id
@@ -524,6 +551,7 @@ public class OutsourcingDocumentAppService {
     }
 
     private Map<String, Object> pushReceiptAdjustment(String kind, String receiptBillNo, QtyRequest request) {
+        var qty = positive(request == null ? null : request.qty(), "数量");
         var receipt = auditedReceipt(receiptBillNo);
         var table = "return".equals(kind) ? "outsourcing_return" : "outsourcing_scrap";
         var lineTable = "return".equals(kind) ? "outsourcing_return_line" : "outsourcing_scrap_line";
@@ -536,6 +564,7 @@ public class OutsourcingDocumentAppService {
             LIMIT 1
             """.formatted(table), receipt.get("id"));
         if (!existing.isEmpty()) {
+            existing.get(0).put("reused", true);
             return existing.get(0);
         }
         var billNo = numberingService.nextBillNo(sequenceType);
@@ -559,7 +588,6 @@ public class OutsourcingDocumentAppService {
         var remaining = ((BigDecimal) line.get("qty"))
             .subtract((BigDecimal) line.get("returnedQty"))
             .subtract((BigDecimal) line.get("scrappedQty"));
-        var qty = positive(request == null || request.qty() == null ? remaining : request.qty(), "处理数量");
         if (qty.compareTo(remaining) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "处理数量不能超过委外入库单剩余数量");
         }
@@ -657,6 +685,8 @@ public class OutsourcingDocumentAppService {
     }
 
     private void lockAuditedReceiptById(String receiptId) {
+        lockOrder("outsourcing_receipt", String.valueOf(single(
+            "SELECT bill_no FROM outsourcing_receipt WHERE id = ?::uuid", receiptId, "来源入库单不存在").get("bill_no")));
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id
             FROM outsourcing_receipt
@@ -730,12 +760,68 @@ public class OutsourcingDocumentAppService {
         }
     }
 
+    private ResponseStatusException conflict() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "单据版本、来源状态或剩余数量已变化，请重新打开单据");
+    }
+
+    private void checkVersion(Map<String, Object> row, Long expectedVersion) {
+        if (expectedVersion == null || !expectedVersion.equals(row.get("version"))) throw conflict();
+    }
+
+    // 所有写入按加工单、入库单、处置单顺序加锁。表名只取自内部常量。
+    private Map<String, Object> lockOrder(String table, String billNo) {
+        boolean root = table.equals("outsourcing_work_order");
+        var rows = jdbcTemplate.queryForList("""
+            SELECT w.id::text AS id, w.status, w.version FROM outsourcing_work_order w
+            WHERE w.id = (SELECT %s FROM %s WHERE bill_no = ?) FOR UPDATE
+            """.formatted(root ? "id" : "source_work_order_id", table), billNo);
+        if (rows.isEmpty() || (!root && !"AUDITED".equals(rows.get(0).get("status")))) throw conflict();
+        return rows.get(0);
+    }
+
+    @Transactional
+    public Map<String, Object> voidDraft(String kind, String billNo, Long expectedVersion) {
+        var table = switch (kind) {
+            case "work-orders" -> "outsourcing_work_order";
+            case "issues" -> "outsourcing_material_issue";
+            case "receipts" -> "outsourcing_receipt";
+            case "returns" -> "outsourcing_return";
+            case "scraps" -> "outsourcing_scrap";
+            default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        };
+        Map<String, Object> order = null;
+        if (kind.equals("returns") || kind.equals("scraps")) {
+            var source = adjustmentContextForSourceLock(table, billNo, "DRAFT");
+            lockAuditedReceiptById(String.valueOf(source.get("sourceReceiptId")));
+        } else {
+            order = lockOrder(table, billNo);
+        }
+        var rows = jdbcTemplate.queryForList("SELECT id::text AS id, version FROM " + table
+            + " WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE", billNo);
+        if (rows.isEmpty()) throw conflict();
+        checkVersion(rows.get(0), expectedVersion);
+        if (kind.equals("work-orders") || kind.equals("issues")) {
+            if (activeCount("SELECT count(*) FROM outsourcing_receipt WHERE source_work_order_id = ?::uuid AND status <> 'VOID'", order.get("id")) > 0
+                || (kind.equals("work-orders") && activeCount("SELECT count(*) FROM outsourcing_material_issue WHERE source_work_order_id = ?::uuid AND status <> 'VOID'", order.get("id")) > 0)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "存在未作废的下游单据");
+            }
+        } else if (kind.equals("receipts") && activeCount("""
+            SELECT count(*) FROM (
+                SELECT source_receipt_id FROM outsourcing_return WHERE status <> 'VOID'
+                UNION ALL SELECT source_receipt_id FROM outsourcing_scrap WHERE status <> 'VOID'
+            ) a WHERE source_receipt_id = ?::uuid
+            """, rows.get(0).get("id")) > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "存在未作废的退货或报废单");
+        }
+        return transition(table, billNo, "DRAFT", "VOID", "VOID_DRAFT");
+    }
+
     private Map<String, Object> transition(String table, String billNo, String from, String to, String action) {
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
             SET status = ?, updated_at = now(), version = version + 1
             WHERE bill_no = ? AND status = ?
-            RETURNING id::text AS id, bill_no AS "billNo", bill_date AS "billDate", status
+            RETURNING id::text AS id, bill_no AS "billNo", bill_date AS "billDate", status, version
             """.formatted(table), to, billNo, from);
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "单据不存在或状态不允许当前操作");
@@ -840,7 +926,7 @@ public class OutsourcingDocumentAppService {
 
     private Map<String, Object> detailForWorkOrder(String workOrderId) {
         var row = jdbcTemplate.queryForMap("""
-            SELECT h.id::text AS id, h.bill_no AS "billNo", h.status,
+            SELECT h.id::text AS id, h.bill_no AS "billNo", h.status, h.version,
                    COALESCE(h.source_bill_no, '') AS "sourceBillNo",
                    COALESCE(h.source_completion_id::text, '') AS "sourceCompletionId",
                    h.supplier_code_snapshot AS "supplierCode",
@@ -859,9 +945,10 @@ public class OutsourcingDocumentAppService {
                    warehouse_code_snapshot AS "warehouseCode",
                    bom_code_snapshot AS "bomCode",
                    bom_version_no AS "bomVersion",
-                   trim(to_char(qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(issued_qty, 'FM9999999990.####')) AS "issuedQty",
-                   trim(to_char(received_qty, 'FM9999999990.####')) AS "receivedQty",
+                   trim_scale(qty)::text AS qty,
+                   trim_scale(issued_qty)::text AS "issuedQty",
+                   trim_scale(received_qty)::text AS "receivedQty",
+                   qty - received_qty AS "remainingQty",
                    COALESCE(to_char(plan_delivery_date, 'YYYY-MM-DD'), '') AS "planDeliveryDate"
             FROM outsourcing_work_order_line
             WHERE work_order_id = ?::uuid
@@ -874,9 +961,9 @@ public class OutsourcingDocumentAppService {
                    product_spec_snapshot AS spec,
                    product_unit_snapshot AS unit,
                    warehouse_code_snapshot AS "warehouseCode",
-                   trim(to_char(unit_qty, 'FM9999999990.######')) AS "unitQty",
-                   trim(to_char(required_qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(issued_qty, 'FM9999999990.####')) AS "issuedQty"
+                   trim_scale(unit_qty)::text AS "unitQty",
+                   trim_scale(required_qty)::text AS qty,
+                   trim_scale(issued_qty)::text AS "issuedQty"
             FROM outsourcing_work_order_component
             WHERE work_order_id = ?::uuid
             ORDER BY line_no
@@ -884,29 +971,33 @@ public class OutsourcingDocumentAppService {
         return row;
     }
 
-    private SourceCompletion sourceCompletion(String sourceCompletionId, String sourceBillNo) {
+    private SourceCompletion sourceCompletion(String sourceCompletionId, String sourceBillNo,
+                                              String productId, BigDecimal qty, String billNo) {
         var idText = validationService.optionalText(sourceCompletionId);
         var billNoText = validationService.optionalText(sourceBillNo);
         if (idText == null && billNoText == null) {
             return null;
         }
-        var rows = idText != null
-            ? jdbcTemplate.queryForList("""
-                SELECT id::text AS id, bill_no AS "billNo"
-                FROM production_completion
-                WHERE id = ?::uuid
-                  AND status = 'AUDITED'
-                """, idText)
-            : jdbcTemplate.queryForList("""
-                SELECT id::text AS id, bill_no AS "billNo"
-                FROM production_completion
-                WHERE bill_no = ?
-                  AND status = 'AUDITED'
-                """, billNoText);
-        if (rows.isEmpty()) {
+        var rows = jdbcTemplate.queryForList("""
+            SELECT id::text AS id, bill_no AS "billNo" FROM production_completion
+            WHERE status = 'AUDITED' AND (?::text IS NULL OR id::text = ?)
+              AND (?::text IS NULL OR bill_no = ?) FOR UPDATE
+            """, idText, idText, billNoText, billNoText);
+        if (rows.size() != 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源产品入库单不存在或不可下推委外加工");
         }
         var row = rows.get(0);
+        var available = jdbcTemplate.queryForObject("""
+            SELECT COALESCE((SELECT SUM(qty) FROM production_completion_line
+                WHERE completion_id = ?::uuid AND product_id = ?::uuid), 0)
+              - COALESCE((SELECT SUM(l.qty) FROM outsourcing_work_order h
+                JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
+                WHERE h.source_completion_id = ?::uuid AND h.status <> 'VOID'
+                  AND h.bill_no <> ? AND l.product_id = ?::uuid), 0)
+            """, BigDecimal.class, row.get("id"), productId, row.get("id"), billNo, productId);
+        if (available == null || available.compareTo(qty) < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源产品不匹配或可委外数量不足");
+        }
         return new SourceCompletion(String.valueOf(row.get("id")), String.valueOf(row.get("billNo")));
     }
 
@@ -925,7 +1016,7 @@ public class OutsourcingDocumentAppService {
                    supplier_code_snapshot AS "supplierCode",
                    supplier_name_snapshot AS "supplierName",
                    to_char(bill_date, 'YYYY-MM-DD') AS "billDate",
-                   status
+                   status, version
             FROM %s
             WHERE bill_no = ?
             """.formatted(sourceBillColumn, table), billNo, missingMessage);
@@ -936,11 +1027,13 @@ public class OutsourcingDocumentAppService {
                    product_spec_snapshot AS spec,
                    product_unit_snapshot AS unit,
                    warehouse_code_snapshot AS "warehouseCode",
-                   trim(to_char(qty, 'FM9999999990.####')) AS qty
+                   %s AS "remainingQty",
+                   trim_scale(qty)::text AS qty
             FROM %s
             WHERE %s = ?::uuid
             ORDER BY line_no
-            """.formatted(lineTable, fkColumn), row.get("id")));
+            """.formatted(table.equals("outsourcing_receipt") ? "qty - returned_qty - scrapped_qty" : "qty",
+                lineTable, fkColumn), row.get("id")));
         return row;
     }
 
@@ -951,11 +1044,12 @@ public class OutsourcingDocumentAppService {
                    supplier_code_snapshot AS "supplierCode",
                    supplier_name_snapshot AS "supplierName"
             FROM outsourcing_work_order
-            WHERE bill_no = ? AND status = 'AUDITED'
+            WHERE bill_no = ? AND status = 'AUDITED' FOR UPDATE
             """, billNo, "委外加工单不存在或未审核");
     }
 
     private Map<String, Object> auditedReceipt(String billNo) {
+        lockOrder("outsourcing_receipt", billNo);
         return single("""
             SELECT id::text AS id, bill_no AS "billNo",
                    supplier_id::text AS "supplierId",
@@ -1089,8 +1183,8 @@ public class OutsourcingDocumentAppService {
     }
 
     private BigDecimal positive(BigDecimal value, String label) {
-        if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0");
+        if (value == null || value.signum() <= 0 || value.stripTrailingZeros().scale() > 4) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0 且最多四位小数");
         }
         return value;
     }
@@ -1131,7 +1225,8 @@ public class OutsourcingDocumentAppService {
         String planDeliveryDate,
         String remark,
         String sourceBillNo,
-        String sourceCompletionId
+        String sourceCompletionId,
+        Long expectedVersion
     ) {
     }
 

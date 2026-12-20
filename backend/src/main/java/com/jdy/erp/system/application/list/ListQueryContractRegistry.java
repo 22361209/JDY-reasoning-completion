@@ -62,7 +62,6 @@ public class ListQueryContractRegistry {
         "material-issue-form-list",
         "product-in-list",
         "product-in-form-list",
-        "outsourcing-surface-list",
         "outsourcing-work-order-list",
         "outsourcing-issue-list",
         "outsourcing-receipt-list",

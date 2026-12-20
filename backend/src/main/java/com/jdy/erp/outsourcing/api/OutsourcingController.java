@@ -27,6 +27,15 @@ public class OutsourcingController {
         this.documentAppService = documentAppService;
     }
 
+    public record VoidRequest(Long expectedVersion) {}
+
+    @PostMapping("/{kind}/{billNo}/void")
+    @RequirePermission({"production.document.read", "production.document.delete"})
+    public Map<String, Object> voidDraft(@PathVariable String kind, @PathVariable String billNo,
+                                         @RequestBody VoidRequest request) {
+        return documentAppService.voidDraft(kind, billNo, request.expectedVersion());
+    }
+
     @PostMapping("/work-orders/draft")
     @RequirePermission({"production.document.read", "production.document.create"})
     @ResponseStatus(HttpStatus.CREATED)
