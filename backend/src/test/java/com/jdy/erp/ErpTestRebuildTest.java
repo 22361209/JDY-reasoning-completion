@@ -461,6 +461,49 @@ class ErpTestRebuildTest {
         balance(10, 10);
     }
 
+    @Autowired @Qualifier("transactionManager")
+    PlatformTransactionManager tenantTransactions;
+
+    @Test
+    void deepHistoricalChainTerminatesAndRollsBack() {
+        var root = sale();
+        var order = str("select bill_no from sales_order");
+        var parent = root;
+        for (int i = 1; i <= 24; i++) {
+            var child = "HISTORY-" + i;
+            assertThat(db.update("""
+                insert into sales_out(bill_no, red_source_bill_id, customer_id, bill_date, status, currency)
+                select ?, id, customer_id, bill_date, 'AUDITED', currency from sales_out where bill_no=?
+                """, child, parent)).isOne();
+            parent = child;
+        }
+        // Close a malformed historical loop. With no AR, traversal must exhaust the graph.
+        db.update("update sales_out set red_source_bill_id=(select id from sales_out where bill_no=?) where bill_no=?",
+            parent, root);
+        var tx = new TransactionTemplate(tenantTransactions);
+        tx.executeWithoutResult(status -> {
+            db.execute("set local statement_timeout = '2s'");
+            lifecycle.guardHistory("sales_order", order);
+        });
+        allowFixture("ar_receivable");
+        assertThat(db.update("""
+            insert into ar_receivable(bill_no, source_bill_no, customer_id, bill_date, amount)
+            select 'AR-DEEP', bill_no, customer_id, bill_date, 1 from sales_out where bill_no='HISTORY-12'
+            """)).isOne();
+        protect("ar_receivable");
+        long start = System.nanoTime();
+        for (int i = 0; i < 10; i++) conflict(() -> lifecycle.guardHistory("sales_order", order));
+        long elapsed = (System.nanoTime() - start) / 1_000_000;
+        System.out.println("Deep cyclic history 10 checks ms: " + elapsed);
+        assertThat(elapsed).isLessThan(2000);
+        var before = snapshot();
+        assertThatThrownBy(() -> outs.reverse(root)).isInstanceOfSatisfying(ResponseStatusException.class, e -> {
+            assertThat(e.getStatusCode().value()).isEqualTo(409);
+            assertThat(e.getReason()).contains("历史应收应付");
+        });
+        assertThat(snapshot()).isEqualTo(before);
+    }
+
     @Autowired CashTransferAppService transfers;
     @Autowired StubListSeedRowsProvider provider;
     @Autowired ListQueryService lists;
@@ -495,8 +538,29 @@ class ErpTestRebuildTest {
         assertThat(accounts).hasSize(2);
         var bill = no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
             null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null)));
+        assertThat(num("select count(*) from cash_transfer_fact")).isZero();
         transfers.audit(bill);
+        assertTransfer("AUDITED", "AUDIT", -1, 2);
         transfers.reverse(bill);
+        assertTransfer("DRAFT", "REVERSE", 1, 4);
+        assertThat(num("""
+            select count(*) from (select account_id from cash_transfer_fact
+            group by account_id having sum(amount_delta)=0 and count(*)=2) settled
+            """)).isEqualTo(2);
         conflict(() -> masters.reverseAudit("product", "P"));
+    }
+
+    void assertTransfer(String status, String action, int sourceDelta, int factCount) {
+        assertThat(str("select status from cash_transfer")).isEqualTo(status);
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(factCount);
+        assertThat(db.queryForList("""
+            select a.code from cash_transfer_fact f
+            join cash_transfer t on t.id=f.cash_transfer_id and t.version=f.posting_version
+            join md_financial_account a on a.id=f.account_id
+            where f.posting_action=? and f.currency=t.currency and t.amount=1
+              and ((a.id=t.source_account_id and f.amount_delta=?) or
+                   (a.id=t.target_account_id and f.amount_delta=?))
+            order by a.code
+            """, String.class, action, sourceDelta, -sourceDelta)).containsExactly("A", "B");
     }
 }

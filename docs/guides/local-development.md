@@ -80,13 +80,14 @@ A207—A224使用`./scripts/dev-up.sh --isolated`，由`python3 scripts/erp-isol
 
 ```bash
 cd "/Users/linzhenyue/Projects/JDY 推理补完/infra"
+# 启动前在当前终端导出 JDY_DB_PASSWORD。若使用私有 .env，请存放在仓库外并先导出变量。
 docker compose up -d
 ```
 
 默认连接：
 
 ```text
-PostgreSQL: localhost:5432 / jdy_erp / jdy / jdy_dev
+PostgreSQL: 127.0.0.1:5432 / jdy_erp / jdy / JDY_DB_PASSWORD
 Redis: localhost:6379
 ```
 

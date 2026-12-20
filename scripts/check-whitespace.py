@@ -5,18 +5,43 @@ from pathlib import Path
 import subprocess
 import sys
 
+BASELINE = "9c135b45b4b8fd24f5331f04347e3518911862de"
+
 
 def git(*args):
     return subprocess.check_output(["git", *args])
 
 
+def baseline_blobs(approved):
+    # Batch the equivalent of rev-parse BASELINE:path, with literal filenames.
+    entries = git("--literal-pathspecs", "ls-tree", "-rz", BASELINE, "--", *approved)
+    blobs = {}
+    for entry in entries.split(b"\0"):
+        if entry:
+            metadata, path = entry.decode().split("\t", 1)
+            _, kind, oid = metadata.split()
+            if kind == "blob":
+                blobs[path] = oid
+    return blobs
+
+
 def check(base, head):
     approved = json.loads(Path(__file__).with_name("a224-whitespace.json").read_text())
+    if not isinstance(approved, dict) or not approved or not all(
+        path and "\0" not in path and isinstance(oid, str) for path, oid in approved.items()
+    ):
+        print("whitespace FAIL: invalid exemption list")
+        return 2
+    baseline = baseline_blobs(approved)
+    for path, oid in approved.items():
+        if baseline.get(path) != oid:
+            print(f"whitespace FAIL: not an exact baseline blob: {path}")
+            return 2
     paths = [":(literal)" + name for name in approved]
     changed = git("diff", "--no-renames", "--name-only", "-z", base, head, "--", *paths)
     touched = set(changed.decode().split("\0"))
     exempt, revised = [], []
-    for entry in git("ls-tree", "-rz", head, "--", *approved).split(b"\0"):
+    for entry in git("--literal-pathspecs", "ls-tree", "-rz", head, "--", *approved).split(b"\0"):
         if not entry:
             continue
         metadata, name = entry.decode().split("\t", 1)
