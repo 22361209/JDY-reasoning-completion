@@ -295,6 +295,8 @@ class Runtime:
         self.save()
 
     def prepare(self):
+        password = os.environ.get("JDY_DB_PASSWORD", "")
+        require(password.strip(), "Set JDY_DB_PASSWORD before prepare (see README.md)")
         if self.load():
             require(self.state["phase"] == "ready" and self.state["pending"] is None,
                     "Existing run is not ready; use restore (with --recover-pending after interruption)")
@@ -350,7 +352,7 @@ class Runtime:
             if service == "postgres":
                 arguments += ["--env", "POSTGRES_USER=jdy", "--env", "POSTGRES_DB=jdy_erp", "--env", "POSTGRES_PASSWORD",
                               "--health-cmd", "pg_isready -U jdy -d jdy_erp", spec["image"]]
-                env_extra = {"POSTGRES_PASSWORD": "jdy_dev"}  # Existing repository's local-only seed; never printed.
+                env_extra = {"POSTGRES_PASSWORD": password}
             else:
                 arguments += ["--health-cmd", "redis-cli ping", spec["image"], "redis-server", "--save", "", "--appendonly", "no"]
             def capture(r=record):

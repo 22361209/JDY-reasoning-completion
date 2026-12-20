@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "erp-isolated-runtime.py"
 SPEC = importlib.util.spec_from_file_location("isolated_runtime", SCRIPT)
@@ -128,6 +129,9 @@ class FakeDocker:
 
 class RuntimeSafetyTests(unittest.TestCase):
     def setUp(self):
+        credentials = patch.dict("os.environ", JDY_DB_PASSWORD="memory-only-test")
+        credentials.start()
+        self.addCleanup(credentials.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -158,7 +162,7 @@ class RuntimeSafetyTests(unittest.TestCase):
             current = self.docker.inspect("container", state["containers"][service]["id"])
             self.assertNotIn(current["mounts"][0]["Name"], self.originals["volume"])
         self.assertFalse(any("compose" in args for args in self.docker.calls))
-        self.assertNotIn("jdy_dev", json.dumps(self.docker.calls))
+        self.assertNotIn("memory-only-test", json.dumps(self.docker.calls))
         self.assertNotIn("Env", self.runtime.path.read_text())
         self.assertEqual(self.runtime.path.stat().st_mode & 0o777, 0o600)
 

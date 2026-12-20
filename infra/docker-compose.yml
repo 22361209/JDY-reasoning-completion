@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: jdy_erp
       POSTGRES_USER: jdy
-      POSTGRES_PASSWORD: jdy_dev
+      POSTGRES_PASSWORD: ${JDY_DB_PASSWORD:?Set JDY_DB_PASSWORD in your local environment}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - jdy_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +20,7 @@ services:
     image: redis:7
     container_name: jdy-erp-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]

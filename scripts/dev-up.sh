@@ -24,12 +24,17 @@ if [[ "$#" -gt 1 ]] || { [[ "$#" -eq 1 ]] && [[ "$1" != "--isolated" ]]; }; then
   printf 'Usage: %s [--isolated]\n' "$0" >&2
   exit 64
 fi
+JDY_DB_PASSWORD="${JDY_DB_PASSWORD:-}"
+if [[ -z "${JDY_DB_PASSWORD//[[:space:]]/}" ]]; then
+  printf 'Set JDY_DB_PASSWORD in your private environment (see README.md).\n' >&2
+  exit 64
+fi
 if [[ "${1:-}" == "--isolated" ]]; then
   ISOLATED_RUNTIME=true
   # The isolated containers use the canonical regression ports with fresh volumes.
   # Do not inherit a developer shell's connection to another database.
   export JDY_DB_URL="jdbc:postgresql://127.0.0.1:5432/jdy_erp"
-  export JDY_DB_USERNAME="jdy" JDY_DB_PASSWORD="jdy_dev"
+  export JDY_DB_USERNAME="jdy"
   export JDY_REDIS_HOST="127.0.0.1" JDY_REDIS_PORT="6379"
   export JDY_SERVER_PORT="8080" JDY_WEB_PORT="5173"
   export JDY_API_BASE="http://127.0.0.1:8080"
@@ -273,7 +278,6 @@ print_summary() {
   log "ready"
   printf 'Frontend: %s\n' "$FRONTEND_URL"
   printf 'Backend:  http://127.0.0.1:8080/\n'
-  printf 'Login:    admin / admin123\n'
   printf 'Logs:     %s\n' "$LOG_DIR"
   printf 'Status:   ./scripts/dev-status.sh\n'
   if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
@@ -291,5 +295,6 @@ BACKEND_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$BACKEND
 
 ensure_docker_deps
 start_backend
+unset JDY_DB_PASSWORD JDY_REGRESSION_ADMIN_PASSWORD
 start_frontend
 print_summary

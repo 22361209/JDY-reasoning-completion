@@ -422,9 +422,10 @@ readRuntimeCredentials();
 export function regressionAdminCredentials() {
   if (ownedRuntimeTargets) assertOwnedAuthBinding();
   const runtime = readRuntimeCredentials();
-  return runtime
-    ? { username: runtime.username, password: runtime.password }
-    : { username: "admin", password: "admin123" };
+  if (runtime) return { username: runtime.username, password: runtime.password };
+  const password = process.env.JDY_REGRESSION_ADMIN_PASSWORD;
+  assert(password?.trim(), "Set JDY_REGRESSION_ADMIN_PASSWORD for standalone login");
+  return { username: "admin", password };
 }
 
 export function regressionAdminIdentity() {
@@ -612,6 +613,11 @@ function effectiveLoginCredentials(targetKind, target, username, password) {
   const runtime = readRuntimeCredentials();
   const normalizedUsername = String(username ?? "").trim();
   const isSharedAdmin = normalizedUsername.toLowerCase() === "admin";
+  if (password === undefined && isSharedAdmin) {
+    canonicalOrigin(target, "regression default login target", { allowPath: targetKind === "frontend" });
+    password = regressionAdminCredentials().password;
+  }
+  assert(typeof password === "string" && password.length, "Explicit login password required");
   if (!runtime || (!isSharedAdmin && normalizedUsername !== runtime.username)) return { username, password };
   const expectedOrigin = targetKind === "frontend" ? mainFrontendBase : mainApiBase;
   const actualOrigin = canonicalOrigin(target, `regression ${targetKind} login target`, {
@@ -622,7 +628,7 @@ function effectiveLoginCredentials(targetKind, target, username, password) {
   }
   return {
     username: runtime.username,
-    password: isSharedAdmin && password === "admin123" ? runtime.password : password
+    password
   };
 }
 
@@ -1244,7 +1250,7 @@ function sessionMatches(session, { username, expectedRole, accountSetCode, roleC
 export async function loginAs(
   page,
   username = "admin",
-  password = "admin123",
+  password,
   expectedRole = "",
   accountSetCode = "BLD-TEST",
   expectations = {}
@@ -1320,7 +1326,7 @@ export async function loginAs(
   await reportPlaywrightSessionCookies(page);
 }
 
-export async function loginAsAdmin(page, password = "admin123", accountSetCode = "BLD-TEST", username = "admin") {
+export async function loginAsAdmin(page, password, accountSetCode = "BLD-TEST", username = "admin") {
   await loginAs(page, username, password, "系统管理员", accountSetCode, {
     expectedRoleCode: "ADMIN",
     expectedSchemaName: accountSetCode === "BLD-TEST" ? "public" : ""
@@ -1376,7 +1382,7 @@ export async function openPasswordChange(page) {
   await page.getByTestId("session-password-change").click();
 }
 
-export async function loginApi(apiBase, username = "admin", password = "admin123", accountSetCode = "BLD-TEST") {
+export async function loginApi(apiBase, username = "admin", password, accountSetCode = "BLD-TEST") {
   const origin = canonicalOrigin(apiBase, "regression API login target");
   if (isolatedBackendOnly) {
     const target = new URL(origin);
@@ -1565,7 +1571,7 @@ export async function installApiSessionInBrowser(
   context,
   apiBase,
   username = "admin",
-  password = "admin123",
+  password,
   accountSetCode = "BLD-TEST",
   options = {}
 ) {
@@ -1584,7 +1590,7 @@ export async function installApiSessionInBrowser(
 export async function installApiSession(
   apiBase,
   username = "admin",
-  password = "admin123",
+  password,
   accountSetCode = "BLD-TEST",
   options = {}
 ) {
