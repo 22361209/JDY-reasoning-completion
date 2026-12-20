@@ -85,7 +85,7 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Check backend architecture, startup and process identity
+      - name: Check backend architecture, startup, identity, AR/AP and ERP-TEST-REBUILD
         env:
           JDY_DB_URL: jdbc:postgresql://localhost:5432/jdy_erp
           JDY_DB_USERNAME: jdy
@@ -99,3 +99,18 @@ jobs:
           trap '"${compose[@]}" down -v' EXIT
           "${compose[@]}" up -d --wait --wait-timeout 120
           ./scripts/backend-test.sh
+
+      - name: Require executed transaction and AR/AP suites
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          for suite, minimum in (("ErpTestRebuildTest", 10), ("ArapCutTest", 4)):
+              report = Path("backend/target/surefire-reports") / f"TEST-com.jdy.erp.{suite}.xml"
+              result = ET.parse(report).getroot()
+              if int(result.attrib["tests"]) < minimum or any(
+                  int(result.attrib[key]) for key in ("skipped", "errors", "failures")
+              ):
+                  raise SystemExit(f"{suite} did not complete successfully")
+          PY

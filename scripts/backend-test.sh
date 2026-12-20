@@ -10,6 +10,12 @@ ensure_project_java
 cd "$ROOT_DIR/backend"
 printf '[backend-test] JAVA_HOME=%s\n' "$JAVA_HOME"
 
+if [[ "$#" -eq 0 ]]; then
+  # Restrict discovery so an existing target/ cannot re-run retired classes.
+  : "${JDY_DB_URL:?Set JDY_DB_URL to an isolated PostgreSQL test instance}"
+  set -- -Dtest=ArchitectureTest,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest,ArapCutTest,ErpTestRebuildTest test
+fi
+
 # A226 resolves the exact cached distribution before resource setup. Executing
 # that binary directly makes wrapper bootstrap/download impossible in this mode.
 if [[ -n "${JDY_CACHED_MAVEN:-}" ]]; then
@@ -17,10 +23,4 @@ if [[ -n "${JDY_CACHED_MAVEN:-}" ]]; then
   exec "$JDY_CACHED_MAVEN" "$@"
 fi
 
-if [[ "$#" -eq 0 ]]; then
-  # Restrict discovery so an existing target/ cannot re-run retired classes.
-  exec ./mvnw -Dtest=ArchitectureTest,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest test
-fi
-
 exec ./mvnw "$@"
-
