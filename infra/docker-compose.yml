@@ -37,6 +37,7 @@ services:
     init: true
     environment:
       SPRING_PROFILES_ACTIVE: local
+      SERVER_ADDRESS: "0.0.0.0"
       JDY_DB_URL: jdbc:postgresql://postgres:5432/jdy_erp
       JDY_DB_USERNAME: jdy
       JDY_DB_PASSWORD: ${JDY_DB_PASSWORD:?Set JDY_DB_PASSWORD in your local environment}

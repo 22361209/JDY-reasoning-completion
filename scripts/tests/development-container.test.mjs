@@ -5,8 +5,9 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
-const [compose, frontendDockerfile, backendDockerfile, backendEntrypoint, pom, up, down, localUp, identity] = await Promise.all([
+const [compose, localConfig, frontendDockerfile, backendDockerfile, backendEntrypoint, pom, up, down, localUp, identity] = await Promise.all([
   read("infra/docker-compose.yml"),
+  read("backend/src/main/resources/application-local.yml"),
   read("frontend/Dockerfile"),
   read("backend/Dockerfile"),
   read("backend/container-dev.sh"),
@@ -19,10 +20,20 @@ const [compose, frontendDockerfile, backendDockerfile, backendEntrypoint, pom, u
 
 test("Compose exposes only the four development services and their health checks", () => {
   for (const service of ["postgres:", "redis:", "backend:", "frontend:"]) assert(compose.includes(`  ${service}`));
-  for (const port of ['"127.0.0.1:5432:5432"', '"127.0.0.1:6379:6379"', '"127.0.0.1:8080:8080"', '"127.0.0.1:5173:5173"']) assert(compose.includes(port));
   assert.equal((compose.match(/healthcheck:/g) ?? []).length, 4);
   assert(compose.includes("condition: service_healthy"));
   assert(!compose.includes("kubernetes", "production deploy is out of scope"));
+});
+
+test("only the container backend listens on all interfaces and host ports stay local", () => {
+  const backend = compose.match(/^  backend:\n(?:^    .*\n)+/m)?.[0] ?? "";
+  const environment = backend.match(/^    environment:\n(?:^      .*\n)+/m)?.[0] ?? "";
+  assert.match(environment, /^      SERVER_ADDRESS: "0\.0\.0\.0"$/m);
+  assert.match(localConfig, /^server:\n  address: 127\.0\.0\.1$/m);
+
+  const ports = [...compose.matchAll(/^    ports:\n((?:^      .*\n)+)/gm)];
+  assert.deepEqual(ports.map(([, entries]) => entries.trim()).sort(),
+    [5173, 5432, 6379, 8080].map((port) => `- "127.0.0.1:${port}:${port}"`));
 });
 
 test("container development preserves source mounts and dependency caches", () => {
