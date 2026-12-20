@@ -26,11 +26,6 @@ public class AccountSetInitializationService {
     }
 
     @Transactional
-    public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData) {
-        return initializeCurrentAccountSet(clearBusinessData, null);
-    }
-
-    @Transactional
     public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData, String expectedAccountSetId) {
         var accountSet = activationService.lockForInitialization(expectedAccountSetId);
         var accountSetId = String.valueOf(accountSet.get("id"));
@@ -70,7 +65,7 @@ public class AccountSetInitializationService {
                        accounting_period AS "accountingPeriod", business_period AS "businessPeriod", enabled, initialized
                 FROM public.sys_account_set WHERE id = ?::uuid
                 """, accountSetId),
-            "message", clearBusinessData ? "本账套已初始化，开发期业务数据已清空。" : "本账套已初始化。"
+            "message", clearBusinessData ? "账套已重置，业务数据已清空。" : "单据编号流水已重置。"
         );
     }
 

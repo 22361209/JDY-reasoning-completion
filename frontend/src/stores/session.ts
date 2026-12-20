@@ -13,11 +13,8 @@ const masterDataSessionKey = computed(() => authenticatedUsername.value
 const userRole = ref("系统管理员");
 const userRoleCode = ref("ADMIN");
 const permissionCodes = ref<string[]>([]);
-const accountingPeriod = ref("2026-06");
-const businessPeriod = ref("2026-06");
 
 export function useSessionStore() {
-  const periodLabel = computed(() => `会计期间 ${accountingPeriod.value} / 业务期间 ${businessPeriod.value}`);
   const permissionSet = computed(() => new Set(permissionCodes.value));
   const hasPermission = (permissionCode?: string) => !permissionCode || permissionSet.value.has(permissionCode);
 
@@ -35,8 +32,5 @@ export function useSessionStore() {
     userRoleCode,
     permissionCodes,
     hasPermission,
-    accountingPeriod,
-    businessPeriod,
-    periodLabel
   };
 }

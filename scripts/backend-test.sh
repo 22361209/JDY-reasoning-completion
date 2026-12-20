@@ -13,7 +13,7 @@ printf '[backend-test] JAVA_HOME=%s\n' "$JAVA_HOME"
 if [[ "$#" -eq 0 ]]; then
   # Restrict discovery so an existing target/ cannot re-run retired classes.
   : "${JDY_DB_URL:?Set JDY_DB_URL to an isolated PostgreSQL test instance}"
-  set -- -Dtest=ArchitectureTest,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest,ArapCutTest,ErpTestRebuildTest test
+  set -- -Dtest=ArchitectureTest,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest,ArapCutTest,ErpTestRebuildTest,AccountSetModernizationTest,AccountTargetTest test
 fi
 
 # A226 resolves the exact cached distribution before resource setup. Executing

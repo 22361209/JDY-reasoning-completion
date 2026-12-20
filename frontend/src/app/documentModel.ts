@@ -202,7 +202,7 @@ export const defaultPrintTemplateForm: PrintTemplateConfig = {
   templateName: "标准套打模板",
   roleCode: "",
   companyName: "博莱德机械测试账套",
-  headerNote: "会计期间 2026-06 / 业务期间 2026-06",
+  headerNote: "",
   footerNote: "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
   showSignature: true,
   showSeal: true,

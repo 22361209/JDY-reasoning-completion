@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import com.jdy.erp.system.tenant.AccountSetView;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogFailureService;
 import com.jdy.erp.shared.application.OperationLogService;
@@ -189,23 +190,13 @@ public class CurrentSessionService {
     }
 
     private List<Map<String, Object>> enabledAccountSets() {
-        return jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   code,
-                   name,
-                   environment,
-                   COALESCE(database_name, '') AS "databaseName",
-                   COALESCE(schema_name, '') AS "schemaName",
-                   COALESCE(attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                   accounting_period AS "accountingPeriod",
-                   business_period AS "businessPeriod",
-                   enabled,
-                   initialized
-            FROM sys_account_set
+        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
+            FROM sys_account_set a
             WHERE enabled = TRUE
             ORDER BY created_at, code
             """);
+        rows.forEach(AccountSetView::describe);
+        return rows;
     }
 
     public Map<String, Object> currentAccountSet() {
@@ -836,20 +827,8 @@ public class CurrentSessionService {
         if (normalizedCode.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择账套");
         }
-        var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   code,
-                   name,
-                   environment,
-                   COALESCE(database_name, '') AS "databaseName",
-                   COALESCE(schema_name, '') AS "schemaName",
-                   COALESCE(attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                   accounting_period AS "accountingPeriod",
-                   business_period AS "businessPeriod",
-                   enabled,
-                   initialized
-            FROM sys_account_set
+        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
+            FROM sys_account_set a
             WHERE code = ?
               AND enabled = TRUE
             LIMIT 1
@@ -857,24 +836,12 @@ public class CurrentSessionService {
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套不存在或已停用");
         }
-        return rows.get(0);
+        return AccountSetView.describe(rows.get(0));
     }
 
     private Map<String, Object> accountSetById(String accountSetId) {
-        var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   code,
-                   name,
-                   environment,
-                   COALESCE(database_name, '') AS "databaseName",
-                   COALESCE(schema_name, '') AS "schemaName",
-                   COALESCE(attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                   accounting_period AS "accountingPeriod",
-                   business_period AS "businessPeriod",
-                   enabled,
-                   initialized
-            FROM sys_account_set
+        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
+            FROM sys_account_set a
             WHERE id = ?::uuid
               AND enabled = TRUE
             LIMIT 1
@@ -882,7 +849,7 @@ public class CurrentSessionService {
         if (rows.isEmpty()) {
             return accountSetById(defaultAccountSetId());
         }
-        return rows.get(0);
+        return AccountSetView.describe(rows.get(0));
     }
 
     private String userIdByUsername(String username) {
@@ -913,41 +880,19 @@ public class CurrentSessionService {
     }
 
     private List<Map<String, Object>> defaultAccountSetRows(String userId) {
-        return jdbcTemplate.queryForList("""
-            SELECT a.id::text AS id,
-                   a.code,
-                   a.name,
-                   a.environment,
-                   COALESCE(a.database_name, '') AS "databaseName",
-                   COALESCE(a.schema_name, '') AS "schemaName",
-                   COALESCE(a.attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(a.redis_key_prefix, '') AS "redisKeyPrefix",
-                   a.accounting_period AS "accountingPeriod",
-                   a.business_period AS "businessPeriod",
-                   a.enabled,
-                   a.initialized
+        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_account_set a
             LEFT JOIN sys_user u ON u.default_account_set_id = a.id AND u.id = ?::uuid
             WHERE a.enabled = TRUE
             ORDER BY CASE WHEN u.id IS NULL THEN 1 ELSE 0 END, a.created_at, a.code
             LIMIT 1
             """, userId);
+        rows.forEach(AccountSetView::describe);
+        return rows;
     }
 
     private List<Map<String, Object>> authorizedAccountSets(String userId) {
-        return jdbcTemplate.queryForList("""
-            SELECT a.id::text AS id,
-                   a.code,
-                   a.name,
-                   a.environment,
-                   COALESCE(a.database_name, '') AS "databaseName",
-                   COALESCE(a.schema_name, '') AS "schemaName",
-                   COALESCE(a.attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(a.redis_key_prefix, '') AS "redisKeyPrefix",
-                   a.accounting_period AS "accountingPeriod",
-                   a.business_period AS "businessPeriod",
-                   a.enabled,
-                   a.initialized
+        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_user_account_set uas
             JOIN sys_account_set a ON a.id = uas.account_set_id
             LEFT JOIN sys_user u ON u.id = uas.user_id
@@ -959,6 +904,8 @@ public class CurrentSessionService {
                      a.created_at,
                      a.code
             """, userId);
+        rows.forEach(AccountSetView::describe);
+        return rows;
     }
 
     private void assertCanAccessAccountSet(String userId, String accountSetId) {

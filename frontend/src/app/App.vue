@@ -78,7 +78,7 @@
                 <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">{{ accountSet.name }}</option>
               </select>
               <button type="button" data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
-              <button type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
+              <button type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
               <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
             </div>
             <button type="button" data-testid="session-password-change" @click="closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()"><ShellIcon name="密码" :size="16" />修改密码</button>
@@ -150,7 +150,7 @@
         </div>
         <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
         <details ref="tenantMenu" class="tenant-switcher">
-          <summary :title="`${session.tenantName.value} · ${session.periodLabel.value}`" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
+          <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
             <ShellIcon name="账套" :size="16" />
             <strong>{{ session.tenantName.value }}</strong>
             <ShellIcon name="展开" :size="14" />
@@ -159,7 +159,6 @@
             <strong>当前账套</strong>
             <span>{{ currentAccountSet?.name || session.tenantName.value }}</span>
             <em>{{ session.accountSetCode.value }} / {{ currentAccountSetStatus }}</em>
-            <span class="tenant-period">{{ session.periodLabel.value }}</span>
             <div class="tenant-menu__list" data-testid="tenant-switch-list">
               <button
                 v-for="accountSet in accountSets"
@@ -175,7 +174,7 @@
                 <span>{{ accountSet.code }} / {{ accountSet.initialized ? "已初始化" : "未初始化" }}</span>
               </button>
             </div>
-            <button v-if="isAdminUser" type="button" data-testid="tenant-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
+            <button v-if="isAdminUser" type="button" data-testid="tenant-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
             <small v-if="accountSetSwitchMessage" role="status">{{ accountSetSwitchMessage }}</small>
           </div>
         </details>
@@ -1374,7 +1373,7 @@ const printDocumentOptions = computed(() => printTemplateDocumentTypes.map((docu
     templateName: "标准套打模板",
     roleCode: "",
     companyName: "博莱德机械测试账套",
-    headerNote: "会计期间 2026-06 / 业务期间 2026-06",
+    headerNote: "",
     footerNote: "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
     showSignature: true,
     showSeal: true,
@@ -1887,8 +1886,6 @@ function applyAccountSetSummary(accountSet: SystemAccountSet) {
   session.accountSetId.value = accountSet.id || "";
   session.accountSetEnvironment.value = accountSet.environment || "";
   session.accountSetInitialized.value = Boolean(accountSet.initialized);
-  session.accountingPeriod.value = accountSet.accountingPeriod || session.accountingPeriod.value;
-  session.businessPeriod.value = accountSet.businessPeriod || session.businessPeriod.value;
 }
 
 function reloadAfterAccountSetSwitch() {

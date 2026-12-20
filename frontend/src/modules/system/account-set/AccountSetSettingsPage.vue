@@ -1,567 +1,322 @@
 <template>
-  <section class="role-permission-page account-set-page" data-testid="account-set-settings-page">
-    <DocumentCommandHeader
-      title="账套管理"
-      subtitle="当前采用共用应用容器，切换账套会刷新业务页签并绑定新的账套上下文；正式多库隔离会在后续迁移。"
-      show-subtitle
-    >
+  <section class="accounts" data-testid="account-set-settings-page">
+    <DocumentCommandHeader title="账套管理" subtitle="切换账套会刷新业务页签。备份、正式启用与重置仅针对当前登录账套。" show-subtitle>
       <template #actions>
-        <ActionBar :actions="accountSetActions" @action="handleAction" />
+        <select aria-label="快捷切换账套" :disabled="busy || !canManage" @change="quickSwitch">
+          <option value="">快捷切换</option>
+          <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ row.environment }}</option>
+        </select>
+        <AppButton variant="primary" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">新建账套</AppButton>
       </template>
     </DocumentCommandHeader>
-    <div class="settings-grid">
-      <section class="settings-card">
-        <h3>账套列表</h3>
-        <div class="account-set-list">
-          <label v-for="accountSet in visibleAccountSets" :key="accountSet.code" class="account-set-row" :class="{ active: accountSet.code === currentAccountSetCode, disabled: accountSet.enabled === false }">
-            <input v-model="selectedCode" type="radio" :value="accountSet.code" :disabled="currentOperationBusy" />
-            <span>
-              <strong>{{ accountSet.name }}</strong>
-              <em>{{ accountSet.code }} / {{ accountSet.environment }} / {{ accountSet.schemaName || "public" }}</em>
-            </span>
-            <b>{{ accountSet.enabled === false ? "已禁用" : accountSet.initialized ? "已初始化" : "未初始化" }}</b>
-          </label>
-        </div>
-      </section>
-      <section class="settings-card" data-testid="account-set-inventory-activation" :data-state="inventoryActivation?.state || 'UNKNOWN'">
-        <h3>当前账套正式启用</h3>
-        <p>当前账套：{{ currentAccountSet?.name || currentAccountSetCode }}（{{ currentAccountSetCode }}）</p>
-        <p><strong data-testid="account-set-inventory-activation-state">{{ inventoryActivationStatus }}</strong></p>
-        <template v-if="inventoryActivation?.state === 'LOCKED'">
-          <p data-testid="account-set-inventory-lock-reason">{{ inventoryLockReason }}</p>
-          <p v-if="inventoryActivation.lockedAt">锁定时间：{{ inventoryActivation.lockedAt }}</p>
-          <p>期初库存已永久锁定，不能再保存任何期初修改（包括备注）或初始化本账套。后续请通过正常库存单据调整库存。</p>
-        </template>
-        <p v-else>请先核对并保存期初库存。正式启用后将永久锁定期初，不能撤销，也不能再初始化本账套。首次成功发生正式库存操作时，也会自动锁定期初。</p>
-        <ActionBar bar-class="settings-inline-actions" :actions="inventoryActivationActions" @action="handleInventoryActivationAction" />
-        <p v-if="inventoryActivationMessage" class="form-message" role="status" data-testid="account-set-inventory-activation-message">{{ inventoryActivationMessage }}</p>
-      </section>
-      <section class="settings-card">
-        <h3>状态与资源</h3>
-        <p>共用应用容器，数据按账套 schema 隔离；附件和 Redis 使用账套前缀。</p>
-        <dl v-if="selectedAccountSet" class="account-set-status">
-          <dt>账套</dt>
-          <dd>{{ selectedAccountSet.name }}（{{ selectedAccountSet.code }}）</dd>
-          <dt>状态</dt>
-          <dd>{{ selectedAccountSet.enabled === false ? "禁用" : "启用" }} / {{ selectedAccountSet.initialized ? "已初始化" : "未初始化" }}</dd>
-          <dt>数据 schema</dt>
-          <dd>{{ selectedAccountSet.schemaName || "public" }}</dd>
-          <dt>附件目录</dt>
-          <dd>{{ selectedAccountSet.attachmentPrefix || "account-sets/" + selectedAccountSet.code }}</dd>
-          <dt>Redis 前缀</dt>
-          <dd>{{ selectedAccountSet.redisKeyPrefix || selectedAccountSet.code }}</dd>
-        </dl>
-        <ActionBar bar-class="settings-inline-actions" :actions="statusActions" @action="handleAction" />
-        <input v-model.trim="statusReason" :disabled="!canManage" data-testid="account-set-status-reason" placeholder="状态变更原因，可空" />
-      </section>
-      <section class="settings-card">
-        <h3>备份与恢复</h3>
-        <p>这里的备份保存在当前数据库，用于当前账套回退。防范数据库或主机故障，还需由运维人员另存完整备份。</p>
-        <ActionBar bar-class="settings-inline-actions" :actions="backupActions" @action="handleAction" />
-        <select v-model="selectedBackupName" :disabled="backups.length === 0" data-testid="account-set-backup-select">
-          <option value="">选择备份</option>
-          <option v-for="backup in backups" :key="backup.id" :value="backup.backupName">
-            {{ backup.backupName }} / {{ backup.tableCount }} 表 / {{ backup.rowCount }} 行
-          </option>
-        </select>
-        <ul class="account-set-backup-list">
-          <li v-for="backup in backups.slice(0, 5)" :key="backup.id">
-            <strong>{{ backup.backupName }}</strong>
-            <span>{{ backup.createdAt }} / {{ backup.backupSchemaName }}</span>
-          </li>
-        </ul>
-      </section>
-      <section class="settings-card">
-        <h3>完整备份文件</h3>
-        <p>设置完整备份文件在服务器上的默认保存位置，适用于全部账套。运维工具未指定目录时使用此位置。</p>
-        <label class="backup-location-field">
-          <span>默认保存位置</span>
-          <input v-model.trim="backupDirectory" :disabled="!canManage || backupLocationBusy || !backupLocationLoaded" data-testid="backup-default-directory" placeholder="服务器上已创建的目录绝对路径" />
-        </label>
-        <p>目录须由服务用户所有、权限为0700。这是服务器目录；与项目同盘保存无法防范整台主机故障。</p>
-        <ActionBar bar-class="settings-inline-actions" :actions="backupLocationActions" @action="handleBackupLocationAction" />
-        <p v-if="backupLocationMessage" class="form-message" role="status" data-testid="backup-location-message">{{ backupLocationMessage }}</p>
-      </section>
-      <section class="settings-card">
-        <h3>新建账套</h3>
-        <p>新账套会创建独立 tenant schema；用户和权限仍由平台统一管理。</p>
-        <label>
-          <span>账套编码</span>
-          <input v-model.trim="createForm.code" :disabled="!canManage" data-testid="account-set-create-code" placeholder="如 TEST2026" />
-        </label>
-        <label>
-          <span>账套名称</span>
-          <input v-model.trim="createForm.name" :disabled="!canManage" data-testid="account-set-create-name" placeholder="如 测试账套" />
-        </label>
-        <label>
-          <span>环境说明</span>
-          <input v-model.trim="createForm.environment" :disabled="!canManage" data-testid="account-set-create-environment" />
-        </label>
-        <div class="settings-inline-fields">
-          <label>
-            <span>会计期间</span>
-            <input v-model.trim="createForm.accountingPeriod" :disabled="!canManage" data-testid="account-set-create-accounting-period" />
-          </label>
-          <label>
-            <span>业务期间</span>
-            <input v-model.trim="createForm.businessPeriod" :disabled="!canManage" data-testid="account-set-create-business-period" />
-          </label>
-        </div>
-        <ActionBar :actions="createActions" @action="handleAction" />
-      </section>
-      <section class="settings-card">
-        <h3>本账套初始化</h3>
-        <p>当前账套：{{ currentAccountSet?.name || currentAccountSetCode }}（{{ currentAccountSetCode }}）</p>
-        <p>仅未正式启用、没有正式库存记录的独立账套可初始化。勾选清空业务数据后，会清空当前账套的业务单据、库存余额、库存期初和编号流水，保留主数据、用户、权限、账套配置和 BOM。</p>
-        <p>共享 public 或未配置独立数据空间的账套不支持初始化，取消勾选清空业务数据也不能绕过此限制。</p>
-        <p v-if="initializationBlockReason" role="status" data-testid="account-set-initialization-limit">{{ initializationBlockReason }}</p>
-        <label class="settings-check">
-          <input v-model="clearBusinessData" type="checkbox" :disabled="!canInitialize" data-testid="account-set-clear-business-data" />
-          <span>清空开发期业务数据</span>
-        </label>
-        <input v-model.trim="confirmText" :disabled="!canInitialize" data-testid="account-set-confirm-text" placeholder="输入 初始化 确认执行" />
-        <p v-if="message" class="form-message" data-testid="account-set-message">{{ message }}</p>
-      </section>
+    <div v-if="current" class="line identity">
+      当前登录 <strong>{{ current.name }}</strong><span>{{ current.environment }}</span> · {{ state(current) }}
     </div>
+    <p v-if="message && !dialog?.open" class="notice" role="status">{{ message }}</p>
+    <article>
+      <div class="line"><h3>账套列表</h3><AppButton size="compact" :disabled="busy || !canManage" @click="reload">刷新</AppButton></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>账套名称</th><th>用途</th><th>访问状态</th><th>期初状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.code" :class="{ active: row === current }">
+              <td><strong>{{ row.name }}</strong> <small v-if="row === current">当前</small></td>
+              <td>{{ row.environment }}</td>
+              <td>{{ row.enabled === false ? "已停用" : "已启用" }}</td>
+              <td>{{ state(row) }}</td>
+              <td><div class="line">
+                <AppButton size="compact" :disabled="busy || !canManage || row === current || row.enabled === false"
+                  @click="switchTo(row.code)">切换进入</AppButton>
+                <AppButton size="compact" :disabled="busy || !canManage || row === current"
+                  @click="toggle(row)">{{ row.enabled === false ? "启用" : "停用" }}</AppButton>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <template v-if="canManage && current">
+      <details class="panel">
+        <summary>运维与备份</summary>
+        <h4>当前账套 · {{ target }}</h4>
+        <div class="line">
+          <AppButton :disabled="busy || !confirmed" @click="backup">备份当前账套</AppButton>
+          <select v-model="backupName" aria-label="选择备份" :disabled="busy">
+            <option value="">选择备份</option>
+            <option v-for="item in backups" :key="item.id" :value="item.backupName">
+              {{ item.backupName }} · {{ item.createdAt }} · {{ item.rowCount }} 行
+            </option>
+          </select>
+          <AppButton :disabled="busy || !backupName || !open || !current.canInitialize" @click="restore">恢复所选备份</AppButton>
+        </div>
+        <p v-if="!open || !current.canInitialize">仅期初开放且有独立数据空间的账套可覆盖恢复。</p>
+        <h4>全平台备份默认目录</h4>
+        <div class="line">
+          <input v-model.trim="directory" aria-label="全平台备份默认目录" :disabled="busy || !directoryLoaded" />
+          <AppButton :disabled="busy || !directory || !directoryLoaded" @click="locationAction(true)">保存默认位置</AppButton>
+          <AppButton :disabled="busy" @click="locationAction(false)">重新加载</AppButton>
+        </div>
+        <details>
+          <summary>技术与资源信息</summary>
+          <div v-for="row in rows" :key="row.code" class="resource">
+            <strong>{{ row.name }} / {{ row.code }}</strong>
+            <p>tenant_schema　{{ row.schemaName || "—" }}　附件目录　{{ row.attachmentPrefix || "—" }}　Redis 前缀　{{ row.redisKeyPrefix || "—" }}</p>
+            <p v-if="!row.initialized && row.openingState === 'LOCKED'" class="warning">{{ row.cannotInitializeReason }}</p>
+          </div>
+        </details>
+      </details>
+
+      <article class="danger">
+        <h3>危险操作区</h3>
+        <p>操作目标　<strong>{{ target }}</strong></p>
+        <div class="line">
+          <AppButton variant="danger" :disabled="busy || !open || !current.initialized" data-testid="account-set-inventory-activate"
+            @click="activate">正式启用当前账套</AppButton>
+          <span>永久锁定库存期初，无法撤销。请先核对期初数量和成本。</span>
+        </div>
+        <p v-if="!current.initialized && open">账套尚未初始化，请先重置后再正式启用。</p>
+        <hr />
+        <h4>重置当前账套 · {{ target }}</h4>
+        <p class="warning">即使不勾选清空业务数据，也会重置单据编号流水。请先备份。</p>
+        <p v-if="!canReset">{{ current.cannotInitializeReason || "期初已锁定或状态未确认，无法重置。" }}</p>
+        <div class="line">
+          <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
+          <input v-model.trim="word" aria-label="重置确认词" placeholder="输入“重置”确认" :disabled="!canReset || busy" />
+          <AppButton variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
+        </div>
+      </article>
+    </template>
+
+    <dialog ref="dialog" aria-labelledby="create-title" @cancel="cancelDialog">
+      <h3 id="create-title">{{ created ? "账套已创建" : "新建账套" }}</h3>
+      <template v-if="created">
+        <p><strong>{{ created.name }}</strong> / {{ created.code }}</p>
+        <p>留在当前账套不会撤销建账，稍后可从列表切换。</p>
+        <div class="line">
+          <AppButton :disabled="busy" @click="dialog?.close()">留在当前账套</AppButton>
+          <AppButton variant="primary" :disabled="busy" @click="switchTo(created.code)">立即切换进入</AppButton>
+        </div>
+      </template>
+      <form v-else @submit.prevent="create">
+        <label>账套名称<input v-model.trim="name" autofocus required maxlength="200" :disabled="busy" /></label>
+        <fieldset :disabled="busy">
+          <legend>账套用途</legend>
+          <label v-for="purpose in ['正式账套', '测试账套']" :key="purpose">
+            <input v-model="environment" type="radio" name="environment" :value="purpose" /> {{ purpose }}
+          </label>
+        </fieldset>
+        <div class="line">
+          <AppButton :disabled="busy" @click="dialog?.close()">取消</AppButton>
+          <AppButton type="submit" variant="primary" :loading="busy" :disabled="!name">创建账套</AppButton>
+        </div>
+      </form>
+      <p v-if="message" role="status">{{ message }}</p>
+    </dialog>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import ActionBar from "../../../components/ActionBar.vue";
-import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import AppButton from "../../../components/ui/AppButton.vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import {
-  activateCurrentInventory,
-  backupCurrentAccountSet,
-  backupLocationSettings,
-  createAccountSet,
-  fetchCurrentAccountSetBackups,
-  fetchCurrentInventoryActivation,
-  fetchManagedAccountSets,
-  initializeCurrentAccountSet,
-  inventoryActivationReasonLabels,
-  restoreCurrentAccountSetBackup,
-  setAccountSetEnabled,
-  type AccountSetBackup,
-  type SystemAccountSet,
-  type SystemInventoryActivation
+  activateCurrentInventory, backupCurrentAccountSet, backupLocationSettings, createAccountSet,
+  fetchCurrentAccountSetBackups, fetchCurrentInventoryActivation, fetchManagedAccountSets,
+  initializeCurrentAccountSet, restoreCurrentAccountSetBackup, setAccountSetEnabled,
+  type AccountSetBackup, type SystemAccountSet, type SystemInventoryActivation
 } from "../../../services/systemApi";
 
-const props = defineProps<{
-  accountSets: SystemAccountSet[];
-  currentAccountSetCode: string;
-  canManage: boolean;
-}>();
-
+const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean }>();
 const emit = defineEmits<{
   accountSetsChanged: [accountSets: SystemAccountSet[]];
   accountSetSwitchRequested: [accountSetCode: string];
 }>();
-
-const selectedCode = ref(props.currentAccountSetCode);
-const clearBusinessData = ref(true);
-const confirmText = ref("");
+const managed = ref<SystemAccountSet[]>([]);
+const rows = computed(() => managed.value.length ? managed.value : props.accountSets);
+const current = computed(() => rows.value.find(row => row.code === props.currentAccountSetCode));
+const choices = computed(() => rows.value.filter(row => row !== current.value && row.enabled !== false));
+const target = computed(() => current.value?.name + " / " + props.currentAccountSetCode);
+const activation = ref<SystemInventoryActivation | null>(null);
+const confirmed = computed(() => !!current.value?.id && current.value.id === activation.value?.accountSetId
+  && activation.value.accountSetCode === props.currentAccountSetCode);
+const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
+const canReset = computed(() => open.value && current.value?.canInitialize === true);
+const busy = ref(false);
 const message = ref("");
-const managedAccountSets = ref<SystemAccountSet[]>([]);
+const word = ref("");
+const clearBusinessData = ref(false);
 const backups = ref<AccountSetBackup[]>([]);
-const selectedBackupName = ref("");
-const statusReason = ref("");
-const backingUp = ref(false);
-const restoring = ref(false);
-const initializing = ref(false);
-const creatingAccountSet = ref(false);
-const inventoryActivation = ref<SystemInventoryActivation | null>(null);
-const inventoryActivationLoading = ref(false);
-const inventoryActivating = ref(false);
-const inventoryActivationMessage = ref("");
-let inventoryActivationRequestVersion = 0;
-let accountContextVersion = 0;
-const backupDirectory = ref("");
-const backupLocationBusy = ref(false);
-const backupLocationLoaded = ref(false);
-const backupLocationMessage = ref("");
-const createForm = reactive({
-  code: "",
-  name: "",
-  environment: "本地开发",
-  accountingPeriod: "2026-06",
-  businessPeriod: "2026-06"
-});
+const backupName = ref("");
+const directory = ref("");
+const directoryLoaded = ref(false);
+const dialog = ref<HTMLDialogElement>();
+const created = ref<SystemAccountSet>();
+const name = ref("");
+const environment = ref("正式账套");
+let version = 0;
 
-const visibleAccountSets = computed(() => managedAccountSets.value.length > 0 ? managedAccountSets.value : props.accountSets);
-const selectedAccountSet = computed(() => visibleAccountSets.value.find((accountSet) => accountSet.code === selectedCode.value) ?? null);
-const currentAccountSet = computed(() => visibleAccountSets.value.find((accountSet) => accountSet.code === props.currentAccountSetCode) ?? null);
-const currentOperationBusy = computed(() => inventoryActivating.value || initializing.value || creatingAccountSet.value || backingUp.value || restoring.value);
-const inventoryActivationStatus = computed(() => inventoryActivationLoading.value ? "正在加载期初状态…" : inventoryActivating.value ? "正在正式启用…" : inventoryActivation.value?.state === "LOCKED" ? "已正式启用 · 期初已锁定" : inventoryActivation.value?.state === "OPEN" ? "期初开放" : "期初状态未确认");
-const inventoryLockReason = computed(() => inventoryActivation.value?.lockReason ? inventoryActivationReasonLabels[inventoryActivation.value.lockReason] : "当前账套已正式启用，期初已锁定。");
-const initializationBlockReason = computed(() => {
-  if (!props.canManage) return "当前账号无账套管理权限。";
-  const schema = currentAccountSet.value?.schemaName?.trim().toLowerCase();
-  if (!schema || schema === "public") return "当前账套使用共享 public 或未配置独立数据空间，禁止初始化。";
-  if (inventoryActivationLoading.value) return "正在确认当前账套的期初状态，暂不能初始化。";
-  if (!isCurrentInventoryActivation(inventoryActivation.value)) return "期初状态或当前账套未确认，请先重新加载状态。";
-  if (inventoryActivation.value.state === "LOCKED") return "当前账套已正式启用或已有正式库存记录，禁止初始化。";
-  return "";
-});
-const canInitialize = computed(() => !initializationBlockReason.value && !currentOperationBusy.value);
-const inventoryActivationActions = computed<ActionBarItem[]>(() => [
-  defineAction("activateInventory", {
-    label: inventoryActivating.value ? "正式启用中…" : "正式启用当前账套",
-    order: 20,
-    variant: "primary",
-    enabled: props.canManage && isCurrentInventoryActivation(inventoryActivation.value) && inventoryActivation.value?.state === "OPEN" && !inventoryActivationLoading.value && !currentOperationBusy.value,
-    testId: "account-set-inventory-activate"
-  }),
-  defineAction("refresh", {
-    label: "重新加载状态",
-    enabled: props.canManage && !inventoryActivationLoading.value && !currentOperationBusy.value,
-    testId: "account-set-inventory-activation-refresh"
-  })
-]);
-const accountSetActions = computed<ActionBarItem[]>(() => [
-  defineAction("switchAccountSet", {
-    label: "切换账套",
-    order: 35,
-    enabled: props.canManage && !currentOperationBusy.value && Boolean(selectedCode.value) && selectedCode.value !== props.currentAccountSetCode && selectedAccountSet.value?.enabled !== false,
-    testId: "account-set-switch"
-  }),
-  defineAction("initializeAccountSet", {
-    label: initializing.value ? "初始化中…" : "初始化本账套",
-    order: 55,
-    variant: "primary",
-    enabled: canInitialize.value,
-    testId: "account-set-initialize"
-  })
-]);
-const statusActions = computed<ActionBarItem[]>(() => [
-  defineAction("enable", {
-    enabled: props.canManage && Boolean(selectedAccountSet.value) && selectedAccountSet.value?.enabled !== true,
-    testId: "account-set-enable"
-  }),
-  defineAction("disable", {
-    enabled: props.canManage && Boolean(selectedAccountSet.value) && selectedAccountSet.value?.enabled !== false && selectedCode.value !== props.currentAccountSetCode,
-    testId: "account-set-disable"
-  })
-]);
-const backupActions = computed<ActionBarItem[]>(() => [
-  defineAction("backupAccountSet", {
-    label: "备份当前账套",
-    order: 40,
-    enabled: props.canManage && !currentOperationBusy.value,
-    testId: "account-set-backup"
-  }),
-  defineAction("restoreAccountSet", {
-    label: "恢复所选备份",
-    order: 45,
-    enabled: props.canManage && Boolean(selectedBackupName.value) && !currentOperationBusy.value,
-    testId: "account-set-restore"
-  })
-]);
-const createActions = computed<ActionBarItem[]>(() => [
-  defineAction("create", {
-    label: "新建账套",
-    enabled: props.canManage && !currentOperationBusy.value,
-    testId: "account-set-create"
-  })
-]);
-const backupLocationActions = computed<ActionBarItem[]>(() => [
-  defineAction("save", { label: "保存默认位置", enabled: props.canManage && backupLocationLoaded.value && !backupLocationBusy.value && Boolean(backupDirectory.value), testId: "backup-location-save" }),
-  defineAction("refresh", { label: "重新加载", enabled: props.canManage && !backupLocationBusy.value, testId: "backup-location-reload" })
-]);
+function state(row: SystemAccountSet) {
+  const value = row === current.value && confirmed.value ? activation.value?.state : row.openingState;
+  return value === "LOCKED" ? "已正式启用" : value === "OPEN" ? "期初开放" : "待确认";
+}
 
-async function handleBackupLocationAction(action: string) {
-  if (!props.canManage || backupLocationBusy.value) return;
-  backupLocationBusy.value = true;
-  backupLocationMessage.value = "";
-  try {
-    const result = await backupLocationSettings(action === "save" ? backupDirectory.value : undefined);
-    backupLocationMessage.value = result.message;
-    if (result.ok) {
-      backupDirectory.value = result.directory;
-      backupLocationLoaded.value = true;
-    }
-  } finally {
-    backupLocationBusy.value = false;
+async function refresh(context: number) {
+  const [list, status, copies] = await Promise.all([
+    fetchManagedAccountSets(), fetchCurrentInventoryActivation(), fetchCurrentAccountSetBackups()
+  ]);
+  if (context !== version) return;
+  managed.value = list.accountSets;
+  activation.value = status.activation;
+  backups.value = copies.backups;
+  if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
+  if (list.accountSets.length) emit("accountSetsChanged", list.accountSets.filter(row => row.enabled !== false));
+  if (!list.accountSets.length || !confirmed.value) {
+    message.value += " 无法确认当前账套，请刷新。";
   }
 }
 
-watch(() => [props.currentAccountSetCode, props.canManage] as const, ([code]) => {
-  accountContextVersion += 1;
-  selectedCode.value = code;
-  confirmText.value = "";
-  clearBusinessData.value = true;
+async function run(action: () => Promise<{ ok: boolean; message: string }>, refreshAfter = true) {
+  if (busy.value || !props.canManage) return;
+  const context = version;
+  busy.value = true;
   message.value = "";
+  try {
+    const result = await action();
+    if (context !== version) return;
+    message.value = result.message;
+    if (refreshAfter) await refresh(context);
+  } finally {
+    if (context === version) busy.value = false;
+  }
+}
+
+function reload() {
+  return run(async () => ({ ok: true, message: "" }));
+}
+
+function locationAction(save: boolean) {
+  const context = version;
+  return run(async () => {
+    const result = await backupLocationSettings(save ? directory.value : undefined);
+    if (context === version && result.ok) {
+      directory.value = result.directory;
+      directoryLoaded.value = true;
+    }
+    return result;
+  }, false);
+}
+
+watch(() => [props.currentAccountSetCode, props.canManage], async () => {
+  const context = ++version;
+  dialog.value?.close();
+  managed.value = [];
+  activation.value = null;
+  backupName.value = word.value = directory.value = message.value = "";
   backups.value = [];
-  selectedBackupName.value = "";
-  backingUp.value = false;
-  restoring.value = false;
-  initializing.value = false;
-  creatingAccountSet.value = false;
-  inventoryActivating.value = false;
-  void loadInventoryActivation();
-  void loadBackups();
+  busy.value = clearBusinessData.value = directoryLoaded.value = false;
+  if (!props.canManage) return;
+  await reload();
+  if (context === version && confirmed.value) await locationAction(false);
 }, { immediate: true });
 
-onMounted(async () => {
-  await handleBackupLocationAction("refresh");
-  await loadManagedAccountSets();
-});
+onBeforeUnmount(() => { version++; });
 
-onBeforeUnmount(() => {
-  accountContextVersion += 1;
-  inventoryActivationRequestVersion += 1;
-});
-
-async function switchSelected() {
-  message.value = "";
-  if (!props.canManage || currentOperationBusy.value || !selectedCode.value || selectedCode.value === props.currentAccountSetCode) {
-    return;
-  }
-  emit("accountSetSwitchRequested", selectedCode.value);
+function switchTo(code: string) {
+  if (!code || busy.value || !props.canManage || code === props.currentAccountSetCode) return;
+  dialog.value?.close();
+  emit("accountSetSwitchRequested", code);
 }
 
-function handleAction(actionKey: string) {
-  if (actionKey === "switchAccountSet") {
-    void switchSelected();
-    return;
-  }
-  if (actionKey === "initializeAccountSet") {
-    void initializeCurrent();
-    return;
-  }
-  if (actionKey === "enable") {
-    void updateSelectedEnabled(true);
-    return;
-  }
-  if (actionKey === "disable") {
-    void updateSelectedEnabled(false);
-    return;
-  }
-  if (actionKey === "backupAccountSet") {
-    void backupCurrent();
-    return;
-  }
-  if (actionKey === "restoreAccountSet") {
-    void restoreSelectedBackup();
-    return;
-  }
-  if (actionKey === "create") {
-    void createNewAccountSet();
+function quickSwitch(event: Event) {
+  const input = event.target as HTMLSelectElement;
+  switchTo(input.value);
+  input.value = "";
+}
+
+function toggle(row: SystemAccountSet) {
+  const enable = row.enabled === false;
+  if (row !== current.value && window.confirm("确定" + (enable ? "启用" : "停用") + "账套「" + row.name + " / " + row.code + "」？")) {
+    void run(() => setAccountSetEnabled(row.code, enable));
   }
 }
 
-function isCurrentInventoryActivation(activation: SystemInventoryActivation | null): activation is SystemInventoryActivation {
-  return Boolean(activation?.accountSetId?.trim())
-    && activation?.accountSetCode === props.currentAccountSetCode
-    && (!currentAccountSet.value?.id || activation.accountSetId === currentAccountSet.value.id)
-    && (activation.state === "OPEN" || activation.state === "LOCKED");
+function backup() {
+  if (confirmed.value) void run(backupCurrentAccountSet);
 }
 
-async function loadInventoryActivation(preserveMessage = false) {
-  const version = ++inventoryActivationRequestVersion;
-  const context = accountContextVersion;
-  inventoryActivation.value = null;
-  if (!preserveMessage) inventoryActivationMessage.value = "";
-  if (!props.canManage) {
-    inventoryActivationLoading.value = false;
-    inventoryActivationMessage.value = "当前账号无账套管理权限。";
-    return;
-  }
-  inventoryActivationLoading.value = true;
-  try {
-    const result = await fetchCurrentInventoryActivation();
-    if (version !== inventoryActivationRequestVersion || context !== accountContextVersion) return;
-    if (result.ok && isCurrentInventoryActivation(result.activation)) {
-      inventoryActivation.value = result.activation;
-    } else if (!preserveMessage || !inventoryActivationMessage.value) {
-      inventoryActivationMessage.value = result.message || "无法确认当前账套的期初状态，请重新加载。";
-    }
-  } finally {
-    if (version === inventoryActivationRequestVersion && context === accountContextVersion) inventoryActivationLoading.value = false;
+function restore() {
+  const id = current.value?.id;
+  if (id && open.value && backupName.value && window.confirm("将覆盖 " + target.value + " 的现有数据。确定恢复备份「" + backupName.value + "」？")) {
+    void run(() => restoreCurrentAccountSetBackup(backupName.value, id));
   }
 }
 
-function handleInventoryActivationAction(actionKey: string) {
-  if (!props.canManage || currentOperationBusy.value || inventoryActivationLoading.value) return;
-  if (actionKey === "refresh") {
-    void loadInventoryActivation();
-  } else if (actionKey === "activateInventory") {
-    void activateInventory();
+function activate() {
+  const id = current.value?.id;
+  if (id && open.value && current.value?.initialized && window.confirm("正式启用 " + target.value + " 将永久锁定库存期初，无法撤销。确定继续？")) {
+    void run(() => activateCurrentInventory(id));
   }
 }
 
-async function activateInventory() {
-  if (!props.canManage || currentOperationBusy.value || inventoryActivationLoading.value || !isCurrentInventoryActivation(inventoryActivation.value) || inventoryActivation.value?.state !== "OPEN") return;
-  const expectedAccountSetId = inventoryActivation.value.accountSetId;
-  const context = accountContextVersion;
-  const name = currentAccountSet.value?.name || props.currentAccountSetCode;
-  if (!window.confirm(`确定正式启用当前账套「${name}（${props.currentAccountSetCode}）」吗？\n\n请确认期初库存已核对并保存。正式启用不可撤销，期初库存将永久锁定，不能再修改数量、成本或备注，也不能再初始化本账套。后续请通过正常库存单据调整库存。`)) return;
-  inventoryActivating.value = true;
-  inventoryActivationMessage.value = "";
-  try {
-    const result = await activateCurrentInventory(expectedAccountSetId);
-    if (context !== accountContextVersion) return;
-    inventoryActivationMessage.value = result.message;
-    if (result.ok && isCurrentInventoryActivation(result.activation)) {
-      inventoryActivation.value = result.activation;
-      confirmText.value = "";
-    } else {
-      if (!inventoryActivationMessage.value) inventoryActivationMessage.value = "无法确认正式启用结果，请重新加载状态。";
-      await loadInventoryActivation(true);
-    }
-  } finally {
-    if (context === accountContextVersion) inventoryActivating.value = false;
-  }
+function reset() {
+  const expectedAccountSetId = current.value?.id;
+  if (!expectedAccountSetId || !canReset.value || word.value !== "重置") return;
+  const clear = clearBusinessData.value;
+  if (!window.confirm("确定重置 " + target.value + " 的单据编号流水" + (clear ? "并清空业务数据" : "") + "？")) return;
+  word.value = "";
+  clearBusinessData.value = false;
+  void run(() => initializeCurrentAccountSet({ expectedAccountSetId, clearBusinessData: clear }));
 }
 
-async function loadManagedAccountSets() {
-  if (!props.canManage) {
-    managedAccountSets.value = props.accountSets;
-    return;
-  }
-  const result = await fetchManagedAccountSets();
-  managedAccountSets.value = result.accountSets.length > 0 ? result.accountSets : props.accountSets;
-  if (result.accountSets.length > 0) {
-    emit("accountSetsChanged", result.accountSets.filter((accountSet) => accountSet.enabled !== false));
-  }
+function cancelDialog(event: Event) {
+  if (busy.value) event.preventDefault();
 }
 
-async function loadBackups() {
-  const context = accountContextVersion;
-  if (!props.canManage) {
-    backups.value = [];
-    return;
-  }
-  const result = await fetchCurrentAccountSetBackups();
-  if (context !== accountContextVersion) return;
-  backups.value = result.backups;
-  if (!backups.value.some((backup) => backup.backupName === selectedBackupName.value)) {
-    selectedBackupName.value = backups.value[0]?.backupName ?? "";
-  }
+function openCreate() {
+  name.value = message.value = "";
+  environment.value = "正式账套";
+  created.value = undefined;
+  dialog.value?.showModal();
 }
 
-async function updateSelectedEnabled(enabled: boolean) {
-  message.value = "";
-  if (!selectedCode.value) {
-    return;
-  }
-  const action = enabled ? "启用" : "禁用";
-  if (!window.confirm(`确定${action}账套「${selectedAccountSet.value?.name || selectedCode.value}」吗？`)) {
-    return;
-  }
-  const result = await setAccountSetEnabled(selectedCode.value, enabled, statusReason.value);
-  message.value = result.message;
-  if (result.ok) {
-    managedAccountSets.value = result.accountSets;
-    emit("accountSetsChanged", result.accountSets.filter((accountSet) => accountSet.enabled !== false));
-    statusReason.value = "";
-  }
-}
-
-async function backupCurrent() {
-  if (!props.canManage || currentOperationBusy.value) return;
-  const context = accountContextVersion;
-  message.value = "";
-  backingUp.value = true;
-  const result = await backupCurrentAccountSet();
-  if (context !== accountContextVersion) return;
-  backingUp.value = false;
-  message.value = result.message;
-  if (result.ok) {
-    backups.value = result.backups;
-    selectedBackupName.value = result.backup?.backupName ?? backups.value[0]?.backupName ?? "";
-  }
-}
-
-async function restoreSelectedBackup() {
-  if (!props.canManage || currentOperationBusy.value) return;
-  const context = accountContextVersion;
-  message.value = "";
-  if (!selectedBackupName.value) {
-    message.value = "请选择备份。";
-    return;
-  }
-  if (!window.confirm(`确定将当前账套恢复到备份「${selectedBackupName.value}」吗？当前账套数据会被覆盖。`)) {
-    return;
-  }
-  restoring.value = true;
-  const result = await restoreCurrentAccountSetBackup(selectedBackupName.value);
-  if (context !== accountContextVersion) return;
-  restoring.value = false;
-  message.value = result.message;
-  if (result.ok) {
-    backups.value = result.backups;
-  }
-  await loadInventoryActivation();
-}
-
-async function initializeCurrent() {
-  if (!canInitialize.value || !inventoryActivation.value?.accountSetId) return;
-  const expectedAccountSetId = inventoryActivation.value.accountSetId;
-  const context = accountContextVersion;
-  message.value = "";
-  if (confirmText.value !== "初始化") {
-    message.value = "请输入“初始化”后再执行。";
-    return;
-  }
-  initializing.value = true;
-  try {
-    const result = await initializeCurrentAccountSet({ clearBusinessData: clearBusinessData.value, expectedAccountSetId });
-    if (context !== accountContextVersion) return;
-    message.value = result.message || (result.ok ? "本账套已初始化。" : "本账套初始化失败。");
-    if (result.ok) {
-      confirmText.value = "";
-      const updatedAccountSet = result.accountSet;
-      if (updatedAccountSet) {
-        managedAccountSets.value = visibleAccountSets.value.map((accountSet) => accountSet.code === updatedAccountSet.code ? updatedAccountSet : accountSet);
-        emit("accountSetsChanged", managedAccountSets.value.filter((accountSet) => accountSet.enabled !== false));
-      }
-    }
-    await loadInventoryActivation();
-  } finally {
-    if (context === accountContextVersion) initializing.value = false;
-  }
-}
-
-async function createNewAccountSet() {
-  if (!props.canManage || currentOperationBusy.value) return;
-  const context = accountContextVersion;
-  message.value = "";
-  if (!createForm.code || !createForm.name) {
-    message.value = "请填写账套编码和账套名称。";
-    return;
-  }
-  creatingAccountSet.value = true;
-  try {
-    const result = await createAccountSet({ ...createForm });
-    if (context !== accountContextVersion) return;
-    message.value = result.message || (result.ok ? "账套已创建。" : "账套创建失败。");
-    if (!result.ok) return;
-    selectedCode.value = result.accountSet?.code || createForm.code.toUpperCase();
-    if (result.accountSets.length > 0) {
-      managedAccountSets.value = result.accountSets;
-      emit("accountSetsChanged", result.accountSets.filter((accountSet) => accountSet.enabled !== false));
-    }
-    createForm.code = "";
-    createForm.name = "";
-    await loadManagedAccountSets();
-    if (context === accountContextVersion) emit("accountSetSwitchRequested", selectedCode.value);
-  } finally {
-    if (context === accountContextVersion) creatingAccountSet.value = false;
-  }
+function create() {
+  if (!name.value || created.value) return;
+  const context = version;
+  void run(async () => {
+    const result = await createAccountSet({ name: name.value, environment: environment.value });
+    if (context === version && result.ok && result.accountSet) created.value = result.accountSet;
+    return result;
+  });
 }
 </script>
 
 <style scoped>
-.backup-location-field {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
-}
-.backup-location-field input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-}
+.accounts { display: grid; gap: 14px; padding: 16px; color: var(--erp-color-text); font-size: var(--erp-font-size-md); grid-template-columns: minmax(0, 1fr); }
+.line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+article, .panel, dialog { border: 1px solid var(--erp-color-border); border-radius: var(--erp-radius-md); padding: 18px; background: var(--erp-color-surface); }
+.identity, small { color: var(--erp-color-primary); background: var(--erp-color-surface-subtle); padding: 8px 12px; border-radius: 6px; width: fit-content; }
+small { padding: 3px 6px; border: 1px solid currentColor; white-space: nowrap; }
+h3, summary { font-weight: 600; font-size: var(--erp-font-size-lg); margin: 0 auto 0 0; }
+summary { cursor: pointer; }
+details details { margin-top: 20px; }
+details details summary { font-size: inherit; }
+.scroll { overflow: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td, .resource { text-align: left; border-bottom: 1px solid var(--erp-color-border-subtle); padding: 12px; overflow-wrap: anywhere; }
+th, .active { background: var(--erp-color-surface-subtle); }
+th, p { color: var(--erp-color-text-secondary); }
+td:last-child { min-width: 180px; }
+select, input:not([type]) { min-height: 34px; border: 1px solid var(--erp-color-border); padding: 0 10px; border-radius: 6px; max-width: 100%; }
+.panel input { flex: 1; }
+.danger { border-left: 4px solid var(--erp-color-danger); }
+.danger h3, .warning { color: var(--erp-color-danger); }
+hr { border: 0; border-top: 1px solid var(--erp-color-border-subtle); margin: 18px 0; }
+.notice { position: sticky; top: 8px; z-index: 2; background: var(--erp-color-surface); padding: 12px; margin: 0; box-shadow: var(--erp-shadow-popover); }
+dialog { width: min(420px, 90vw); color: inherit; box-shadow: var(--erp-shadow-popover); overflow-wrap: anywhere; }
+dialog::backdrop { background: rgb(24 42 60 / 36%); }
+dialog .line { justify-content: flex-end; }
+form > label { display: grid; gap: 8px; margin-top: 20px; }
+fieldset { border: 0; padding: 8px 0; margin: 16px 0; }
+fieldset label { margin-right: 18px; }
 </style>

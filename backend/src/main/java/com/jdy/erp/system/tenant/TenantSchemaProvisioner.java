@@ -51,7 +51,7 @@ public class TenantSchemaProvisioner {
     }
 
     public String defaultSchemaName(String accountSetCode) {
-        var normalized = accountSetCode == null ? "" : accountSetCode.trim().toLowerCase();
+        var normalized = accountSetCode == null ? "" : accountSetCode.trim().toLowerCase(java.util.Locale.ROOT);
         normalized = normalized.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
         if (normalized.isBlank()) {
             normalized = "tenant";

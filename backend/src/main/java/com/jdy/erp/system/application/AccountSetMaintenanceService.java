@@ -133,10 +133,11 @@ public class AccountSetMaintenanceService {
         );
     }
 
-    public Map<String, Object> restoreCurrentAccountSet(String backupName) {
+    public Map<String, Object> restoreCurrentAccountSet(String backupName, String expectedAccountSetId) {
         var accountSet = currentSessionService.currentAccountSet();
         var schema = schemaName(accountSet);
         try {
+            AccountSetInventoryActivationService.requireTarget(accountSet, expectedAccountSetId);
             return platformTransactions.execute(status -> restoreWithinTransaction(accountSet, schema, backupName));
         } catch (RuntimeException exception) {
             logRestoreFailure(accountSet, schema, backupName, exception);
@@ -151,6 +152,22 @@ public class AccountSetMaintenanceService {
     ) {
         if (tenantSchemaProvisioner.isPlatformSchema(schema)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "public 过渡账套暂不支持恢复，请在 tenant schema 测试账套执行。");
+        }
+        var locked = platformJdbcTemplate.queryForList("""
+            SELECT inventory_opening_locked FROM public.sys_account_set
+            WHERE id = ?::uuid AND schema_name = ? AND enabled
+              AND (SELECT count(*) FROM public.sys_account_set other
+                   WHERE lower(trim(other.schema_name)) = ?) = 1
+            FOR UPDATE
+            """, Boolean.class, accountSet.get("id"), schema, schema);
+        if (locked.size() != 1 || locked.getFirst()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套已变化或期初已锁定，禁止覆盖恢复");
+        }
+        if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM %s.inv_stock_txn WHERE trace_quality IS DISTINCT FROM 'TEST'
+              AND (txn_type IS DISTINCT FROM 'OPENING_STOCK' OR source_bill_type IS DISTINCT FROM 'OPENING_STOCK'))
+            """.formatted(quoteIdentifier(schema)), Boolean.class))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "已有正式库存记录，禁止覆盖恢复");
         }
         var backup = backupByName(String.valueOf(accountSet.get("id")), backupName);
         var backupSchema = String.valueOf(backup.get("backupSchemaName"));

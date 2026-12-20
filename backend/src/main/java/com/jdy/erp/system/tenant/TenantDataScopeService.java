@@ -23,8 +23,12 @@ public class TenantDataScopeService {
         if (context == null || !context.isTenant() || isPlatformSchema(context.schemaName())) {
             return currentSessionService.currentAccountSetId();
         }
+        return schemaScopeId(normalizedNamespace, context.databaseName(), context.schemaName());
+    }
+
+    public static String schemaScopeId(String normalizedNamespace, String database, String schema) {
         return UUID.nameUUIDFromBytes((
-            normalizedNamespace + ":" + context.databaseName() + ":" + context.schemaName()
+            normalizedNamespace + ":" + database + ":" + schema
         ).getBytes(StandardCharsets.UTF_8)).toString();
     }
 

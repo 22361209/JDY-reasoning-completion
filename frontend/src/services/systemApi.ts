@@ -6,7 +6,6 @@ export interface AuthenticatedSystemSession {
   authenticated: true;
   user: { name: string; username?: string; role: string; roleCode?: string; permissionCodes?: string[] };
   tenant: SystemAccountSet;
-  period: { accounting: string; business: string };
   security?: { sessionTimeoutMinutes: number; sessionMaxInactiveSeconds: number; passwordPolicy?: PasswordPolicySettings };
 }
 
@@ -24,10 +23,11 @@ export interface SystemAccountSet extends PublicAccountSetChoice {
   schemaName?: string;
   attachmentPrefix?: string;
   redisKeyPrefix?: string;
-  accountingPeriod?: string;
-  businessPeriod?: string;
   enabled?: boolean;
   initialized?: boolean;
+  openingState?: "OPEN" | "LOCKED";
+  canInitialize?: boolean;
+  cannotInitializeReason?: string;
   disabledReason?: string;
 }
 
@@ -343,11 +343,8 @@ export async function switchCurrentAccountSet(accountSetCode: string): Promise<{
 }
 
 export async function createAccountSet(payload: {
-  code: string;
   name: string;
   environment: string;
-  accountingPeriod: string;
-  businessPeriod: string;
 }): Promise<{ ok: boolean; status: number; message: string; accountSet: SystemAccountSet | null; accountSets: SystemAccountSet[] }> {
   try {
     const response = await fetch("/api/system/account-sets", {
@@ -418,12 +415,12 @@ export async function initializeCurrentAccountSet(payload: { clearBusinessData: 
     });
     if (!response.ok) {
       const text = await response.text();
-      return { ok: false, status: response.status, message: parseErrorMessage(text) || "本账套初始化失败。", accountSet: null };
+      return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套重置失败。", accountSet: null };
     }
     const result = await response.json() as { message?: string; accountSet?: SystemAccountSet };
-    return { ok: true, status: response.status, message: result.message || "本账套已初始化。", accountSet: result.accountSet ?? null };
+    return { ok: true, status: response.status, message: result.message || "账套已重置。", accountSet: result.accountSet ?? null };
   } catch {
-    return { ok: false, status: 0, message: "本账套初始化失败。", accountSet: null };
+    return { ok: false, status: 0, message: "账套重置失败。", accountSet: null };
   }
 }
 
@@ -502,9 +499,11 @@ export async function backupCurrentAccountSet(): Promise<{ ok: boolean; status: 
   }
 }
 
-export async function restoreCurrentAccountSetBackup(backupName: string): Promise<{ ok: boolean; status: number; message: string; backup: AccountSetBackup | null; backups: AccountSetBackup[] }> {
+export async function restoreCurrentAccountSetBackup(backupName: string, expectedAccountSetId: string): Promise<{ ok: boolean; status: number; message: string; backup: AccountSetBackup | null; backups: AccountSetBackup[] }> {
   try {
-    const response = await fetch(`/api/system/account-sets/current/backups/${encodeURIComponent(backupName)}/restore`, { method: "POST" });
+    const response = await fetch(`/api/system/account-sets/current/backups/${encodeURIComponent(backupName)}/restore`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expectedAccountSetId })
+    });
     if (!response.ok) {
       const text = await response.text();
       return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套恢复失败。", backup: null, backups: [] };
@@ -748,8 +747,6 @@ function defaultAccountSet(): SystemAccountSet {
     code: "BLD-TEST",
     name: "博莱德机械测试账套",
     environment: "本地开发",
-    accountingPeriod: "2026-06",
-    businessPeriod: "2026-06",
     initialized: true
   };
 }

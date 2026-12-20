@@ -48,11 +48,9 @@ public class AccountSetInventoryActivationService {
 
     @Transactional
     public Activation activateCurrent(String expectedAccountSetId) {
-        if (expectedAccountSetId == null || expectedAccountSetId.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请刷新当前账套状态后再正式启用");
-        }
         var account = currentAccount(true, false);
-        assertExpectedAccount(account, expectedAccountSetId);
+        requireTarget(account, expectedAccountSetId);
+        requireInitialized(account);
         if (!isLocked(account)) {
             seal(account, firstFormalFact() == null ? "MANUAL" : "EXISTING_FORMAL_STOCK", true);
         }
@@ -70,6 +68,7 @@ public class AccountSetInventoryActivationService {
     public void beforeStockPosting(boolean formal) {
         // TEST facts must not activate a real account, but still coordinate with reset/opening.
         var account = currentAccount(true, false);
+        if (formal) requireInitialized(account);
         if (formal && !isLocked(account)) {
             seal(account, firstFormalFact() == null ? "FIRST_FORMAL_STOCK" : "EXISTING_FORMAL_STOCK", false);
         }
@@ -78,7 +77,7 @@ public class AccountSetInventoryActivationService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Map<String, Object> lockForInitialization(String expectedAccountSetId) {
         var account = currentAccount(true, true);
-        assertExpectedAccount(account, expectedAccountSetId);
+        requireTarget(account, expectedAccountSetId);
         var context = TenantContext.requireTenant();
         var schema = String.valueOf(account.get("schemaName"));
         if (schema.isBlank() || "public".equalsIgnoreCase(schema) || !schema.matches("[a-z][a-z0-9_]{0,62}")) {
@@ -160,7 +159,14 @@ public class AccountSetInventoryActivationService {
         return account;
     }
 
-    private void assertExpectedAccount(Map<String, Object> account, String expectedAccountSetId) {
+    static void requireTarget(Map<String, Object> account, String expectedAccountSetId) {
+        if (expectedAccountSetId == null || expectedAccountSetId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请确认目标账套后重试");
+        }
+        assertExpectedAccount(account, expectedAccountSetId);
+    }
+
+    private static void assertExpectedAccount(Map<String, Object> account, String expectedAccountSetId) {
         if (expectedAccountSetId != null && !expectedAccountSetId.equals(account.get("id"))) {
             throw conflict("当前账套已切换，请刷新页面后重试");
         }
@@ -193,6 +199,12 @@ public class AccountSetInventoryActivationService {
             }
         }
         return persistedActivation(account);
+    }
+
+    private void requireInitialized(Map<String, Object> account) {
+        if (!Boolean.TRUE.equals(account.get("initialized"))) {
+            throw conflict("账套尚未初始化，不能正式启用或进行正式库存过账");
+        }
     }
 
     private void seal(Map<String, Object> account, String reason, boolean manual) {
@@ -237,7 +249,7 @@ public class AccountSetInventoryActivationService {
         return exception;
     }
 
-    private ResponseStatusException conflict(String message) {
+    private static ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
     }
 

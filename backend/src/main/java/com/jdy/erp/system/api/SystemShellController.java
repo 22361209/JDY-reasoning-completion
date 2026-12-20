@@ -117,9 +117,10 @@ public class SystemShellController {
 
     @GetMapping("/period")
     public Map<String, Object> period() {
+        var account = currentSessionService.currentAccountSet();
         return Map.of(
-            "accountingPeriod", "2026-06",
-            "businessPeriod", "2026-06",
+            "accountingPeriod", account.get("accountingPeriod"),
+            "businessPeriod", account.get("businessPeriod"),
             "locked", false
         );
     }

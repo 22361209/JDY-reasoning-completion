@@ -76,8 +76,9 @@ public class AccountSetController {
 
     @PostMapping("/current/initialize")
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> initializeCurrent(@RequestBody InitializeAccountSetRequest request) {
-        return initializationService.initializeCurrentAccountSet(Boolean.TRUE.equals(request.clearBusinessData()), request.expectedAccountSetId());
+    public Map<String, Object> initializeCurrent(@RequestBody(required = false) InitializeAccountSetRequest request) {
+        return initializationService.initializeCurrentAccountSet(request != null && Boolean.TRUE.equals(request.clearBusinessData()),
+            request == null ? null : request.expectedAccountSetId());
     }
 
     @GetMapping("/current/inventory-activation")
@@ -88,8 +89,8 @@ public class AccountSetController {
 
     @PostMapping("/current/inventory-activation")
     @RequirePermission("system.account_set.manage")
-    public AccountSetInventoryActivationService.Activation activateInventory(@RequestBody ActivateInventoryRequest request) {
-        return activationService.activateCurrent(request.expectedAccountSetId());
+    public AccountSetInventoryActivationService.Activation activateInventory(@RequestBody(required = false) AccountTarget request) {
+        return activationService.activateCurrent(request == null ? null : request.expectedAccountSetId());
     }
 
     @GetMapping("/current/backups")
@@ -106,8 +107,8 @@ public class AccountSetController {
 
     @PostMapping("/current/backups/{backupName}/restore")
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> restoreCurrent(@PathVariable String backupName) {
-        return accountSetMaintenanceService.restoreCurrentAccountSet(backupName);
+    public Map<String, Object> restoreCurrent(@PathVariable String backupName, @RequestBody(required = false) AccountTarget request) {
+        return accountSetMaintenanceService.restoreCurrentAccountSet(backupName, request == null ? null : request.expectedAccountSetId());
     }
 
     public record SwitchAccountSetRequest(String accountSetCode) {
@@ -116,7 +117,7 @@ public class AccountSetController {
     public record AccountSetEnabledRequest(Boolean enabled, String reason) {
     }
 
-    public record ActivateInventoryRequest(String expectedAccountSetId) {
+    public record AccountTarget(String expectedAccountSetId) {
     }
 
     public record InitializeAccountSetRequest(Boolean clearBusinessData, String expectedAccountSetId) {

@@ -261,6 +261,17 @@ public class NumberingService {
         );
     }
 
+    public static void seedNewSchema(JdbcTemplate platform, String schema, String database) {
+        if (!schema.matches("[a-z][a-z0-9_]{0,62}")) throw new IllegalArgumentException("账套数据空间无效");
+        var scope = TenantDataScopeService.schemaScopeId("numbering", database, schema);
+        platform.batchUpdate("""
+            INSERT INTO "%s".document_number_sequence
+                (account_set_id, document_type, prefix, last_number, width, description, enabled, version)
+            VALUES (?::uuid, ?, ?, 0, ?, ?, TRUE, 0)
+            """.formatted(schema), RULE_REGISTRY.stream().map(rule ->
+                new Object[]{scope, rule.documentType(), rule.prefix(), DEFAULT_SEQUENCE_WIDTH, rule.label()}).toList());
+    }
+
     private void ensureRuleRow(String accountSetId, NumberingRule rule) {
         var currentMax = currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
         jdbcTemplate.update("""

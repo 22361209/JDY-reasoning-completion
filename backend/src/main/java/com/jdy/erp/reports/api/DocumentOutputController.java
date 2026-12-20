@@ -693,7 +693,7 @@ public class DocumentOutputController {
                 "标准套打模板",
                 null,
                 "博莱德机械测试账套",
-                "会计期间 2026-06 / 业务期间 2026-06",
+                "",
                 "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
                 true,
                 true,
@@ -743,12 +743,17 @@ public class DocumentOutputController {
     }
 
     private PrintTemplate templateFromRow(Map<String, Object> row) {
+        // Older standard templates carry a fixed period banner seeded by V12.
+        var header = String.valueOf(row.get("headerNote"));
+        if ("STANDARD".equals(row.get("templateCode")) && header.matches("会计期间 [0-9]{4}-[0-9]{2} / 业务期间 [0-9]{4}-[0-9]{2}")) {
+            header = "";
+        }
         return new PrintTemplate(
             String.valueOf(row.get("templateCode")),
             String.valueOf(row.get("templateName")),
             row.get("roleCode") == null ? null : String.valueOf(row.get("roleCode")),
             String.valueOf(row.get("companyName")),
-            String.valueOf(row.get("headerNote")),
+            header,
             String.valueOf(row.get("footerNote")),
             Boolean.TRUE.equals(row.get("showSignature")),
             Boolean.TRUE.equals(row.get("showSeal")),

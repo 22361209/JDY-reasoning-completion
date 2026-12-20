@@ -1,19 +1,27 @@
 package com.jdy.erp.system.application;
 
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
+import com.jdy.erp.system.tenant.AccountSetView;
 import com.jdy.erp.system.tenant.TenantSchemaProvisioner;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -22,40 +30,55 @@ public class AccountSetManagementService {
     private final CurrentSessionService currentSessionService;
     private final TenantSchemaProvisioner tenantSchemaProvisioner;
     private final OperationLogService operationLogService;
+    private final TransactionTemplate creation;
 
     public AccountSetManagementService(
+        @Qualifier("platformTransactionManager") PlatformTransactionManager transactions,
         @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate,
         CurrentSessionService currentSessionService,
         TenantSchemaProvisioner tenantSchemaProvisioner,
         OperationLogService operationLogService
     ) {
+        creation = new TransactionTemplate(transactions);
+        creation.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.platformJdbcTemplate = platformJdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.tenantSchemaProvisioner = tenantSchemaProvisioner;
         this.operationLogService = operationLogService;
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
     public Map<String, Object> createAccountSet(AccountSetCreateRequest request) {
-        var code = normalizeCode(required(request.code(), "账套编码"));
-        var name = required(request.name(), "账套名称");
-        var environment = optionalText(request.environment(), "本地开发");
-        var accountingPeriod = periodOrDefault(request.accountingPeriod());
-        var businessPeriod = periodOrDefault(request.businessPeriod());
-        var databaseName = currentDatabaseName();
-        var schemaName = tenantSchemaProvisioner.normalizeSchemaName(
-            optionalText(request.schemaName(), tenantSchemaProvisioner.defaultSchemaName(code))
-        );
-        var attachmentPrefix = optionalText(request.attachmentPrefix(), "account-sets/" + code);
-        var redisKeyPrefix = optionalText(request.redisKeyPrefix(), code);
-
-        if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject(
-            "SELECT EXISTS (SELECT 1 FROM sys_account_set WHERE code = ?)",
-            Boolean.class,
-            code
-        ))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套编码已存在");
+        boolean automatic = request.code() == null || request.code().isBlank();
+        for (int attempt = 0; attempt < 5; attempt++) {
+            var code = automatic ? "AS" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT)
+                : normalizeCode(request.code().trim());
+            try {
+                return creation.execute(status -> create(request, code));
+            } catch (DuplicateKeyException collision) {
+                if (!automatic) break;
+            }
         }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "账套编码或数据空间已存在，请重试");
+    }
+
+    private Map<String, Object> create(AccountSetCreateRequest request, String code) {
+        var name = required(request.name(), "账套名称");
+        var environment = optionalText(request.environment(), "正式账套");
+        if (name.length() > 200 || environment.length() > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套名称或用途过长");
+        }
+        var month = YearMonth.now(ZoneId.of("Asia/Shanghai")).toString();
+        var accountingPeriod = periodOrDefault(request.accountingPeriod(), month);
+        var businessPeriod = periodOrDefault(request.businessPeriod(), month);
+        var databaseName = currentDatabaseName();
+        var schemaName = tenantSchemaProvisioner.defaultSchemaName(code);
+        var attachmentPrefix = "account-sets/" + code;
+        var redisKeyPrefix = code;
+        if (request.schemaName() != null || request.attachmentPrefix() != null || request.redisKeyPrefix() != null
+            || request.attachmentDir() != null || request.redisPrefix() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套资源由系统分配");
+        }
+
         if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject("""
             SELECT EXISTS (
                 SELECT 1
@@ -64,24 +87,22 @@ public class AccountSetManagementService {
                   AND lower(btrim(schema_name)) <> 'public'
             )
             """, Boolean.class, schemaName))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套 schema 已被其他账套使用");
+            throw new DuplicateKeyException("账套数据空间已注册");
         }
         if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject(
             "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = ?)",
             Boolean.class,
             schemaName
         ))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套 schema 已存在，不允许收编现有 schema");
+            throw new DuplicateKeyException("账套数据空间已存在");
         }
 
-        Map<String, Object> accountSet;
-        try {
-            accountSet = platformJdbcTemplate.queryForMap("""
+        var accountSet = platformJdbcTemplate.queryForMap("""
                 INSERT INTO sys_account_set (
                     code, name, environment, database_name, schema_name, attachment_prefix, redis_key_prefix,
-                    accounting_period, business_period, enabled, initialized
+                    accounting_period, business_period, enabled, initialized, initialized_at, inventory_opening_locked
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, FALSE)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, TRUE, now(), FALSE)
                 RETURNING id::text AS id,
                           code,
                           name,
@@ -95,11 +116,9 @@ public class AccountSetManagementService {
                           enabled,
                           initialized
                 """, code, name, environment, databaseName, schemaName, attachmentPrefix, redisKeyPrefix, accountingPeriod, businessPeriod);
-        } catch (DuplicateKeyException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套编码或 schema 已存在，请刷新后重试");
-        }
 
         tenantSchemaProvisioner.provisionNewSchema(schemaName);
+        NumberingService.seedNewSchema(platformJdbcTemplate, schemaName, databaseName);
         grantCurrentUserAndAdmins(String.valueOf(accountSet.get("id")));
         logAccountSetOperation(
             "CREATE_ACCOUNT_SET",
@@ -108,15 +127,16 @@ public class AccountSetManagementService {
             Map.of(),
             OperationLogCommand.state(
                 OperationLogCommand.StateField.ENABLED, true,
-                OperationLogCommand.StateField.INITIALIZED, false
+                OperationLogCommand.StateField.INITIALIZED, true
             ),
             "account_set=" + code
         );
+        AccountSetView.describe(accountSet);
         return Map.of(
             "ok", true,
             "accountSet", accountSet,
             "accountSets", currentSessionService.availableAccountSets(),
-            "message", "账套已创建，tenant schema 已初始化。切换到账套后可执行本账套初始化。"
+            "message", "账套已创建，可直接切换进入。"
         );
     }
 
@@ -125,23 +145,12 @@ public class AccountSetManagementService {
     }
 
     public List<Map<String, Object>> managedAccountSets() {
-        return platformJdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   code,
-                   name,
-                   environment,
-                   COALESCE(database_name, '') AS "databaseName",
-                   COALESCE(schema_name, '') AS "schemaName",
-                   COALESCE(attachment_prefix, '') AS "attachmentPrefix",
-                   COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                   accounting_period AS "accountingPeriod",
-                   business_period AS "businessPeriod",
-                   enabled,
-                   initialized,
-                   COALESCE(disabled_reason, '') AS "disabledReason"
-            FROM sys_account_set
-            ORDER BY created_at, code
+        var rows = platformJdbcTemplate.queryForList(AccountSetView.SELECT + """
+            , COALESCE(a.disabled_reason, '') AS "disabledReason"
+            FROM sys_account_set a ORDER BY a.created_at, a.code
             """);
+        rows.forEach(AccountSetView::describe);
+        return rows;
     }
 
     @Transactional(transactionManager = "platformTransactionManager")
@@ -264,19 +273,19 @@ public class AccountSetManagementService {
     }
 
     private String normalizeCode(String code) {
-        var normalized = code.toUpperCase();
+        var normalized = code.toUpperCase(Locale.ROOT);
         if (!normalized.matches("[A-Z0-9_-]{2,40}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套编码只能使用 2-40 位字母、数字、下划线或短横线");
         }
         return normalized;
     }
 
-    private String periodOrDefault(String value) {
+    private String periodOrDefault(String value, String month) {
         var normalized = value == null ? "" : value.trim();
         if (normalized.isBlank()) {
-            return "2026-06";
+            return month;
         }
-        if (!normalized.matches("\\d{4}-\\d{2}")) {
+        if (!normalized.matches("\\d{4}-(0[1-9]|1[0-2])")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "期间格式必须为 YYYY-MM");
         }
         return normalized;
@@ -291,7 +300,14 @@ public class AccountSetManagementService {
         String attachmentPrefix,
         String redisKeyPrefix,
         String accountingPeriod,
-        String businessPeriod
+        String businessPeriod,
+        String attachmentDir,
+        String redisPrefix
     ) {
+        public AccountSetCreateRequest(String code, String name, String environment, String databaseName,
+            String schemaName, String attachmentPrefix, String redisKeyPrefix, String accountingPeriod, String businessPeriod) {
+            this(code, name, environment, databaseName, schemaName, attachmentPrefix, redisKeyPrefix,
+                accountingPeriod, businessPeriod, null, null);
+        }
     }
 }

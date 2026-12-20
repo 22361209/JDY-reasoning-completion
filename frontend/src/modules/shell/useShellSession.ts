@@ -114,8 +114,6 @@ export function useShellSession(handles: {
     session.accountSetId.value = remoteSession.tenant.id || "";
     session.accountSetEnvironment.value = remoteSession.tenant.environment || "";
     session.accountSetInitialized.value = Boolean(remoteSession.tenant.initialized);
-    session.accountingPeriod.value = remoteSession.period.accounting;
-    session.businessPeriod.value = remoteSession.period.business;
     if (remoteSession.security?.passwordPolicy) {
       activePasswordPolicy.value = remoteSession.security.passwordPolicy;
     }
