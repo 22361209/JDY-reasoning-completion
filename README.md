@@ -125,6 +125,10 @@ psql -X -d 'service=erp_target' -v ON_ERROR_STOP=1 -f scripts/check-default-acco
 
 日志默认写入 `verification/logs/`。
 
+## 可选开发容器
+
+按上文安全导出 `JDY_DB_PASSWORD` 后，在仓库根目录运行 `./scripts/dev-container-up.sh`，停止用 `./scripts/dev-container-down.sh`。两种模式共用开发数据库卷和回环端口，切换前先停止原模式。启动会执行 Flyway，仅可使用允许迁移的开发库。详见[容器开发](docs/guides/local-development.md#容器开发)。
+
 ## 工程检查
 
 ```bash

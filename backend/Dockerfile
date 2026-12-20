@@ -1,0 +1,21 @@
+FROM eclipse-temurin:21-jdk-jammy
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw \
+    && ./mvnw -Pcontainer-dev dependency:go-offline \
+    && ./mvnw -Pcontainer-dev -DskipTests test-compile \
+    && mkdir /opt/jdy-maven && cp -a /root/.m2/repository /root/.m2/wrapper /opt/jdy-maven/
+
+COPY src src
+COPY container-dev.sh ./
+RUN chmod +x container-dev.sh
+
+EXPOSE 8080
+CMD ["./container-dev.sh"]

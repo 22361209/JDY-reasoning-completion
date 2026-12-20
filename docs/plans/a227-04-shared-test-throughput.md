@@ -11,7 +11,14 @@ maxConcurrentSubagents: 2
 maxTotalSubagents: unbounded
 maxFullGateRuns: 0
 outOfScopePolicy: record-and-stop
+status: closed
+closureReason: user_stopped
+completion: incomplete
+closedAt: 2026-10-29
+automaticContinuation: false
 ---
+
+> 2026-10-29 用户终止 A227。总目标及 03、04 均关闭且未完成，以下活动和续行安排仅作历史记录。保留原失败、未测项与资源边界，不自动续跑。见[交接清单](../09-交接清单.md#历史边界)。
 # A227-04 公共执行路径批量提速与实测
 
 当前活动但停止继续实现、等待范围决定。已提交父包第2/10检查点`564ee0d6`；第二批39类297例14.182秒全绿。第三批10类74例18.729秒，67通过、7失败，清理独审PASS；4类既有原因触发范围外停止规则。本次仅保留失败检查点，以本地提交成功计父包第3/10，不称数据库批次验收通过。全范围治理仍未完成。
