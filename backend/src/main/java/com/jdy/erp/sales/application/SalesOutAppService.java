@@ -121,7 +121,7 @@ public class SalesOutAppService {
 
     public Map<String, Object> detail(String billNo) {
         var billRows = jdbcTemplate.queryForList("""
-            SELECT so.id::text AS id,
+            SELECT so.id::text AS id, so.version,
                    so.bill_no AS "billNo",
                    NULL AS "sourceOrderNo",
                    c.code AS "customerCode",
@@ -197,9 +197,17 @@ public class SalesOutAppService {
     @Transactional
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
+        if (request.billNo() != null && !request.billNo().isBlank() && request.expectedVersion() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "缺少销售出库草稿版本，请刷新后重试");
+        }
         var billNo = numberingService.assignBillNo("salesOut", request.billNo());
         lifecycleService.guardHistory("sales_out", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "销售出库单");
+        if (request.expectedVersion() != null && jdbcTemplate.queryForList(
+            "SELECT id FROM sales_out WHERE bill_no = ? AND version = ? FOR UPDATE",
+            billNo, request.expectedVersion()).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库草稿已变化或删除，请刷新");
+        }
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
@@ -224,8 +232,8 @@ public class SalesOutAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = sales_out.version + 1
-            WHERE sales_out.status = 'DRAFT'
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency
+            WHERE sales_out.status = 'DRAFT' AND sales_out.version = ?
+            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, version
             """,
             billNo,
             null,
@@ -238,10 +246,10 @@ public class SalesOutAppService {
             currency,
             ownerName,
             validationService.optionalText(request.remark()),
-            createdBy
+            createdBy, request.expectedVersion()
         );
         if (bills.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿销售出库单可以覆盖保存");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库草稿版本或状态已变化，请刷新后重试");
         }
         var bill = bills.getFirst();
         var billId = bill.get("id");
@@ -758,9 +766,9 @@ public class SalesOutAppService {
             """, billNo);
     }
 
-    public record SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<SalesOutLineRequest> lines) {
+    public record SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<SalesOutLineRequest> lines, Long expectedVersion) {
         public SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, List<SalesOutLineRequest> lines) {
-            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, null, lines);
+            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, null, lines, null);
         }
 
         public SalesOutDraftRequest {

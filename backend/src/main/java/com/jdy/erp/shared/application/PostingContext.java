@@ -20,7 +20,8 @@ public record PostingContext(
     UUID sourceBillId,
     UUID sourceBillLineId,
     PostingAction postingAction,
-    TraceQuality traceQuality
+    TraceQuality traceQuality,
+    Long expectedVersion
 ) {
     public static PostingContext inventory(InventoryPostingCommand command) {
         return new PostingContext(
@@ -35,7 +36,8 @@ public record PostingContext(
             command.sourceBillId(),
             command.sourceBillLineId(),
             command.postingAction(),
-            command.traceQuality()
+            command.traceQuality(),
+            command.expectedVersion()
         );
     }
 }

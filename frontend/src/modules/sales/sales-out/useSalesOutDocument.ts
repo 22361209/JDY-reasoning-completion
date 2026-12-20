@@ -159,6 +159,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     clearPendingDocumentActions();
   }, { flush: "sync" });
 
+  let expectedVersion: string | undefined;
   const isDraft = computed(() => form.status === "DRAFT");
   const canEdit = computed(() => isDraft.value && canCreate.value);
   const canSave = computed(() => canEdit.value);
@@ -205,6 +206,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       String(today.getMonth() + 1).padStart(2, "0"),
       String(today.getDate()).padStart(2, "0")
     ].join("-");
+    expectedVersion = undefined;
     form.billNo = "";
     form.sourceOrderNo = "";
     form.currency = "CNY";
@@ -227,6 +229,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   function fillFromDetail(detail: DocumentDetail) {
     invalidateLineTargets();
     const document = detail.document;
+    expectedVersion = document.version == null ? undefined : String(document.version);
     form.billNo = document.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = document.redReverseBillNo || undefined;
@@ -311,6 +314,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     accessEpoch += 1;
     clearPendingDocumentActions();
     invalidateLineTargets();
+    expectedVersion = undefined;
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = undefined;
@@ -509,6 +513,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
     const result = await saveDocumentDraft("salesOut", {
+      version: expectedVersion,
       billNo: form.billNo,
       sourceOrderNo: form.sourceOrderNo,
       partyCode: form.partyCode,
@@ -626,8 +631,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!accessStillCurrent(requestEpoch, "reverse")) return;
     message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
     if (result.ok) {
-      const reversed = result.data as { status?: unknown } | undefined;
-      form.status = typeof reversed?.status === "string" ? formStatusByBackendStatus[reversed.status] ?? "DRAFT" : "DRAFT";
+      await loadByBillNo(form.billNo, message.value);
     }
   }
 

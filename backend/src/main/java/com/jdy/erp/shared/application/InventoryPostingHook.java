@@ -32,7 +32,8 @@ public class InventoryPostingHook implements PostingHook {
             context.sourceBillNo(),
             context.billDate(),
             context.postingAction(),
-            context.traceQuality()
+            context.traceQuality(),
+            context.expectedVersion()
         ));
     }
 }

@@ -8,6 +8,8 @@ import java.util.UUID;
  * Exact source identity for one inventory posting fact. Formal document
  * callers must provide the real header and line ids; the posting service never
  * invents ids or derives source identity from product/quantity.
+ * expectedVersion binds a caller's balance snapshot. Without one, the service
+ * reads the current version for this line inside the posting transaction.
  */
 public record InventoryPostingCommand(
     String productCode,
@@ -20,7 +22,8 @@ public record InventoryPostingCommand(
     String sourceBillNo,
     LocalDate sourceBillDate,
     PostingAction postingAction,
-    TraceQuality traceQuality
+    TraceQuality traceQuality,
+    Long expectedVersion
 ) {
     public enum PostingAction {
         AUDIT,
@@ -59,7 +62,7 @@ public record InventoryPostingCommand(
             sourceBillNo,
             parseDate(sourceBillDate),
             postingAction,
-            TraceQuality.EXACT
+            TraceQuality.EXACT, null
         );
     }
 
@@ -103,7 +106,7 @@ public record InventoryPostingCommand(
             sourceBillNo,
             sourceBillDate,
             postingAction,
-            TraceQuality.TEST
+            TraceQuality.TEST, null
         );
     }
 

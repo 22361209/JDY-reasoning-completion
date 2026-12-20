@@ -416,8 +416,8 @@ public class NumberingService {
                 throw new IllegalStateException("编号规则注册表存在重复类型：" + rule.documentType());
             }
         });
-        if (registry.size() != 30) {
-            throw new IllegalStateException("编号规则注册表必须精确包含 30 个正式单据类型");
+        if (registry.size() != 28) {
+            throw new IllegalStateException("编号规则注册表必须精确包含 28 个正式单据类型");
         }
         return Collections.unmodifiableMap(registry);
     }

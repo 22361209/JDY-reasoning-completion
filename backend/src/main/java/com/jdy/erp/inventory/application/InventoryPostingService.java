@@ -50,7 +50,7 @@ public class InventoryPostingService {
         }
 
         var source = resolveSource(command);
-        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        long version = postingVersion(command, source);
         Map<String, Object> updated;
         try {
             updated = jdbcTemplate.queryForMap("""
@@ -62,6 +62,7 @@ public class InventoryPostingService {
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
                   AND account_set_id = ?::uuid
+                  AND version = ?
                   AND qty_on_hand + ? >= 0
                   AND qty_available + ? >= 0
                 RETURNING id::text AS id,
@@ -70,10 +71,10 @@ public class InventoryPostingService {
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
                 command.quantity(), command.quantity(), source.productId(), source.warehouseId(),
-                source.accountSetId(), command.quantity(), command.quantity()
+                source.accountSetId(), version, command.quantity(), command.quantity()
             );
         } catch (EmptyResultDataAccessException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "库存不足，不能调整为负数");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "库存版本已变化或库存不足");
         }
         insertTxn(command, source, command.quantity(), quantityAfter(updated));
         return updated;
@@ -98,7 +99,7 @@ public class InventoryPostingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "预留出库动作必须为 AUDIT 或 RED_REVERSE");
         }
         var source = resolveSource(command);
-        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        long version = postingVersion(command, source);
         Map<String, Object> updated;
         try {
             updated = jdbcTemplate.queryForMap("""
@@ -111,6 +112,7 @@ public class InventoryPostingService {
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
                   AND account_set_id = ?::uuid
+                  AND version = ?
                   AND qty_on_hand >= ?
                   AND qty_reserved >= ?
                   AND qty_on_hand - qty_reserved >= 0
@@ -121,7 +123,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
                 command.quantity(), command.quantity(), source.productId(), source.warehouseId(),
-                source.accountSetId(), command.quantity(), command.quantity()
+                source.accountSetId(), version, command.quantity(), command.quantity()
             );
         } catch (EmptyResultDataAccessException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "预留库存不足，不能销售出库");
@@ -137,7 +139,7 @@ public class InventoryPostingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "预留出库回滚动作必须为 REVERSE 或 RED_AUDIT");
         }
         var source = resolveSource(command);
-        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        long version = postingVersion(command, source);
         Map<String, Object> updated;
         try {
             updated = jdbcTemplate.queryForMap("""
@@ -150,6 +152,7 @@ public class InventoryPostingService {
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
                   AND account_set_id = ?::uuid
+                  AND version = ?
                   AND qty_on_hand - qty_reserved >= 0
                 RETURNING id::text AS id,
                           qty_on_hand AS "qtyOnHandAfter",
@@ -157,7 +160,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_reserved, 'FM9999999990.####')) AS reserved,
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
-                command.quantity(), command.quantity(), source.productId(), source.warehouseId(), source.accountSetId()
+                command.quantity(), command.quantity(), source.productId(), source.warehouseId(), source.accountSetId(), version
             );
         } catch (EmptyResultDataAccessException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "库存回滚失败，三量约束不满足");
@@ -168,7 +171,7 @@ public class InventoryPostingService {
 
     private Map<String, Object> changeReservation(InventoryPostingCommand command, BigDecimal reservedDelta) {
         var source = resolveSource(command);
-        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        long version = postingVersion(command, source);
         Map<String, Object> updated;
         try {
             updated = jdbcTemplate.queryForMap("""
@@ -180,6 +183,7 @@ public class InventoryPostingService {
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
                   AND account_set_id = ?::uuid
+                  AND version = ?
                   AND qty_reserved + ? >= 0
                   AND qty_on_hand - (qty_reserved + ?) >= 0
                 RETURNING id::text AS id,
@@ -188,7 +192,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_reserved, 'FM9999999990.####')) AS reserved,
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
-                reservedDelta, reservedDelta, source.productId(), source.warehouseId(), source.accountSetId(),
+                reservedDelta, reservedDelta, source.productId(), source.warehouseId(), source.accountSetId(), version,
                 reservedDelta, reservedDelta
             );
         } catch (EmptyResultDataAccessException exception) {
@@ -226,6 +230,18 @@ public class InventoryPostingService {
                  "STOCK_COUNT_GAIN", "STOCK_COUNT_LOSS" -> new Capability[] { Capability.INVENTORY };
             default -> new Capability[0];
         };
+    }
+
+    private long postingVersion(InventoryPostingCommand command, PostingSource source) {
+        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        if (command.expectedVersion() != null) {
+            return command.expectedVersion();
+        }
+        // Each document line sees previous writes in this transaction, including repeated SKUs.
+        return jdbcTemplate.queryForObject("""
+            SELECT version FROM inv_stock_balance
+            WHERE account_set_id = ?::uuid AND product_id = ?::uuid AND warehouse_id = ?::uuid
+            """, Long.class, source.accountSetId(), source.productId(), source.warehouseId());
     }
 
     private void ensureBalance(String accountSetId, String productId, String warehouseId) {

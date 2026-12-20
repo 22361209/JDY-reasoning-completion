@@ -517,6 +517,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   }
   const base = {
     billNo: payload.billNo,
+    ...(type === "salesOut" ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {
       documentId: payload.documentId,
       version: payload.version,
