@@ -116,8 +116,11 @@ class ReportConsistencyTest {
         boolean list = key.endsWith("-list") || key.endsWith("-report");
         var request = get((list ? "/api/lists/" : "/api/reports/") + key + (csv ? "/export.csv" : ""));
         request.sessionAttr(CurrentSessionService.SESSION_USERNAME, user);
-        if (!list) request.param("dateFrom", "2001-01-01").param("dateTo", "2099-12-31");
-        if (key.equals("sales-summary")) request.param("dimension", "PRODUCT_UNIT");
+        var supplied = new HashSet<String>();
+        for (int i = 0; i < params.length; i += 2) supplied.add(params[i]);
+        if (!list && !supplied.contains("dateFrom")) request.param("dateFrom", "2001-01-01");
+        if (!list && !supplied.contains("dateTo")) request.param("dateTo", "2099-12-31");
+        if (key.equals("sales-summary") && !supplied.contains("dimension")) request.param("dimension", "PRODUCT_UNIT");
         for (int i = 0; i < params.length; i += 2) request.param(params[i], params[i+1]);
         var result = mvc.perform(request).andReturn();
         assertThat(result.getResponse().getStatus()).as("%s %s %s", key, Arrays.toString(params),
@@ -131,6 +134,61 @@ class ReportConsistencyTest {
 
     String filter(String key, String value) throws Exception {
         return json.writeValueAsString(Map.of(key, Map.of("operator","等于","value",value)));
+    }
+
+    String condition(String key, String operator, String value) throws Exception {
+        return json.writeValueAsString(Map.of(key, Map.of("operator", operator, "value", value)));
+    }
+
+    @Test
+    void typedComparisonsAndAliases() throws Exception {
+        facts();
+        for (var key : List.of("sales-detail", "purchase-summary-report")) {
+            var field = key.equals("sales-detail") ? "qty" : "orderQty";
+            var equal = condition(field, "equals", "2.00");
+            assertThat(page(key,"columnFilters", equal).path("total").asInt()).isEqualTo(key.equals("sales-detail") ? 55 : 56);
+            assertThat(page(key,"columnFilters", condition(field,"not_equals","2.00")).path("total").asInt()).isZero();
+            for (boolean csv : List.of(false, true)) {
+                call(key,csv,400,"columnFilters",filter(field,"2x"));
+                call(key,csv,400,"columnFilters",condition(field,"not_equals","NaN"));
+            }
+        }
+        for (var key : KEYS) {
+            var filled = page(key,"columnFilters",condition("unit","is_not_empty",""));
+            assertThat(filled.path("total").asInt()).as(key).isPositive();
+            assertThat(page(key,"columnFilters",condition("unit","is_empty","")).path("total").asInt()).isZero();
+        }
+        call("sales-detail",false,400,"dateFrom","2026-02-29");
+        call("sales-detail",false,400,"columnFilters",filter("billDate","2026-02-29"));
+        call("sales-order-tracking",true,400,"columnFilters",condition("planDeliveryDate","not_equals","2026-04-31"));
+        assertThat(page("sales-detail","columnFilters",filter("billDate",str("select current_date::text")))
+            .path("total").asInt()).isEqualTo(55);
+        assertThat(page("sales-detail","columnFilters",condition("qty","contains","x")).path("total").asInt()).isZero();
+        var customer = page("sales-summary","dimension","CUSTOMER");
+        assertThat(customer.path("total").asInt()).isOne();
+        assertThat(customer.path("rows").get(0).get("specification").isNull()).isTrue();
+        assertThat(page("sales-summary","dimension","PRODUCT_UNIT").path("total").asInt()).isEqualTo(55);
+    }
+
+    @Test
+    void postingTimeRoundTrip() throws Exception {
+        facts();
+        String key = "inventory-movement-detail";
+        db.update("UPDATE inv_stock_txn SET occurred_at='2024-01-01 16:23:45.987654+00' WHERE source_bill_no='Z00001'");
+        var row = page(key,"sourceBillNo","Z00001").path("rows").get(0);
+        var display = row.path("occurredAt").asText();
+        assertThat(display).isEqualTo("2024-01-02 00:23:45");
+        for (var input : List.of(display, "2024-01-01T16:23:45.987654Z","2024-01-02T00:23:45+08:00",
+                "2024-01-02T00:23:45.001")) {
+            var result = page(key,"columnFilters",filter("occurredAt",input));
+            assertThat(result.path("total").asInt()).as(input).isOne();
+            assertThat(result.path("rows").get(0).path("id")).isEqualTo(row.path("id"));
+        }
+        var csv = call(key,true,200,"columnFilters",filter("occurredAt",display));
+        assertThat(csv).contains("记账时间",display);
+        assertThat(csv.lines().count()).isEqualTo(2);
+        call(key,false,400,"columnFilters",filter("occurredAt","2024-02-30 01:02:03"));
+        call(key,true,400,"columnFilters",filter("occurredAt","2024-01-02 28:00:00"));
     }
 
     void products(int count) {
@@ -320,6 +378,11 @@ class ReportConsistencyTest {
         var selected = page("purchase-summary-report","columnFilters",filter("currency","USD"));
         assertThat(selected.path("totals").size()).isEqualTo(2);
         assertThat(total(selected,"unit","PCS","pendingReviewQty")).isEqualByComparingTo("1");
+        db.update("UPDATE purchase_return_line SET source_in_no='MISSING' WHERE source_in_no='IN'");
+        var missing = page("purchase-summary-report");
+        assertThat(total(missing,"currency","来源币种缺失","netPurchaseAmount")).isEqualByComparingTo("-5.5");
+        assertThat(total(missing,"currency","USD","netPurchaseAmount")).isEqualByComparingTo("11");
+        assertThat(total(missing,"currency","CNY","netPurchaseAmount")).isEqualByComparingTo("0");
     }
 
     @Test

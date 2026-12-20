@@ -9,6 +9,16 @@ import type {
   ReportScalar
 } from "../../modules/reports/reportTypes";
 
+export function summaryColumnFilters(snapshot: string | undefined, dimension: string) {
+  const filters = JSON.parse(snapshot || "{}");
+  const invalid = dimension === "PRODUCT_UNIT"
+    ? ["dimension", "customerName"]
+    : ["dimension", "productCode", "productName", "specification", "unit", "qty"];
+  const removed = invalid.filter(key => Object.hasOwn(filters, key));
+  for (const key of removed) delete filters[key];
+  return { snapshot: Object.keys(filters).length ? JSON.stringify(filters) : undefined, removed };
+}
+
 export function useReportQuery(definition: ReportDefinition) {
   const session = useSessionStore();
   let unmounted = false;
@@ -23,6 +33,7 @@ export function useReportQuery(definition: ReportDefinition) {
   const exporting = ref(false);
   const errorKind = ref<ReportErrorKind | "">("");
   const errorMessage = ref("");
+  const dimensionNotice = ref("");
   const exportMessage = ref("");
   const appliedQuery = ref<ReportQueryParameters>({
     dateFrom: initialDates.dateFrom,
@@ -71,11 +82,23 @@ export function useReportQuery(definition: ReportDefinition) {
   }
 
   async function query() {
-    appliedQuery.value = queryFromDraft(1, pageSize.value, appliedQuery.value.columnFilters);
+    const next = queryFromDraft(1, pageSize.value, appliedQuery.value.columnFilters);
+    dimensionNotice.value = "";
+    const dimension = String(next.dimension || "CUSTOMER");
+    if (definition.reportKey === "sales-summary" && dimension !== (appliedQuery.value.dimension || "CUSTOMER")) {
+      const { snapshot, removed } = summaryColumnFilters(next.columnFilters, dimension);
+      next.columnFilters = snapshot;
+      if (removed.length) {
+        const titles = removed.map(key => definition.columns.find(column => column.key === key)?.title ?? key);
+        dimensionNotice.value = "汇总维度已切换，已清除不适用的列筛选（" + titles.join("、") + "）。";
+      }
+    }
+    appliedQuery.value = next;
     await loadAppliedQuery();
   }
 
   async function reset() {
+    dimensionNotice.value = "";
     const dates = currentMonthDates();
     dateFrom.value = dates.dateFrom;
     dateTo.value = dates.dateTo;
@@ -242,6 +265,7 @@ export function useReportQuery(definition: ReportDefinition) {
   }
 
   function invalidateRequests() {
+    dimensionNotice.value = "";
     querySerial += 1;
     exportSerial += 1;
     queryController?.abort();
@@ -279,6 +303,7 @@ export function useReportQuery(definition: ReportDefinition) {
     errorKind,
     errorMessage,
     exportMessage,
+    dimensionNotice,
     appliedQuery,
     loadInitial,
     reportQueryColumns,

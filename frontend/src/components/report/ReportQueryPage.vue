@@ -65,6 +65,7 @@
       </div>
     </form>
 
+    <p v-if="dimensionNotice" role="status" class="report-export-message">{{ dimensionNotice }}</p>
     <p v-if="exportMessage" class="report-export-message" data-testid="report-export-message">{{ exportMessage }}</p>
 
     <section v-if="errorMessage" class="report-state-card report-state-card--error" :data-kind="errorKind" data-testid="report-error">
@@ -216,6 +217,7 @@ const {
   errorKind,
   errorMessage,
   exportMessage,
+  dimensionNotice,
   appliedQuery,
   reportQueryColumns,
   loadInitial,
@@ -310,6 +312,8 @@ function cellTitle(row: ReportRow, column: TableCoreColumn) {
 
 function formatCell(row: ReportRow, key: string) {
   const value = row[key];
+  // 记账时间由服务端按上海时区统一到秒，保留原串供复制筛选。
+  if (key === "occurredAt") return displayText(value);
   if (key === "qtyOnHandAfter" && (value === null || value === "")) return "历史结存不可精确还原";
   if (key === "postingAction") return postingActionLabel(value);
   if (key === "traceQuality") return traceQualityLabel(value);

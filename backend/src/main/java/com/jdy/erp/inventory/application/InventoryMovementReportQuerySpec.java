@@ -40,7 +40,7 @@ public class InventoryMovementReportQuerySpec {
                                THEN '历史记账日期（业务日期缺失）'
                            ELSE '源单业务日期'
                        END AS "dateBasisLabel",
-                       txn.occurred_at AS "occurredAt",
+                       to_char(txn.occurred_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS') AS "occurredAt",
                        product.id AS "productId",
                        product.code AS "productCode",
                        product.name AS "productName",
@@ -287,6 +287,7 @@ public class InventoryMovementReportQuerySpec {
             .totalSum("inboundQty", "inboundQty")
             .totalSum("outboundQty", "outboundQty")
             .csvColumn("业务日期", "businessDate", true)
+            .csvColumn("记账时间", "occurredAt", true)
             .csvColumn("日期依据", "dateBasis", true)
             .csvColumn("日期说明", "dateBasisLabel", false)
             .csvColumn("商品编码", "productCode", true)

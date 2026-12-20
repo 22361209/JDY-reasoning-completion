@@ -9,7 +9,7 @@ const vue = requireFrontend("vue");
 const read = path => readFileSync(new URL("../../frontend/src/components/" + path, import.meta.url), "utf8");
 
 // Run the actual composable with deterministic API responses and no browser/network.
-function compile(file, api = {}) {
+function compile(file, api = {}, transport = () => { throw new Error("unexpected fetch"); }) {
   const exports = {};
   const dependencies = {
     vue: { ...vue, onBeforeUnmount() {} },
@@ -22,12 +22,12 @@ function compile(file, api = {}) {
   const { outputText } = ts.transpileModule(read(file), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
   });
-  Function("exports", "require", "document", outputText)(exports, key => dependencies[key],
-    { createElement: () => ({ click() {} }) });
+  Function("exports", "require", "document", "fetch", outputText)(exports, key => dependencies[key],
+    { createElement: () => ({ click() {} }) }, transport);
   return exports;
 }
 
-function setup() {
+function setup(overrides = {}) {
   const requests = [], exported = [];
   const { useReportQuery } = compile("report/useReportQuery.ts", {
     fetchReportRows: (_, query) => new Promise(resolve => requests.push({
@@ -42,7 +42,7 @@ function setup() {
     }
   });
   const state = useReportQuery({ serverColumnFilters: true, filters: [], columns: [{ sortField: "amount" }],
-    defaultSortField: "amount", defaultSortOrder: "asc" });
+    defaultSortField: "amount", defaultSortOrder: "asc", ...overrides });
   const complete = async action => {
     requests.at(-1).finish();
     await action;
@@ -113,4 +113,58 @@ test("列表导出与合计使用已成功的查询和服务端分组", () => {
   const { reportTotalValue } = compile("list/useDataListSummary.ts");
   assert.equal(reportTotalValue({ unit: "件", pendingReviewQty: "3" }, "pendingReviewQty", "supplier"), "3");
   assert.equal(reportTotalValue({ currency: "USD" }, "supplier", "supplier"), "金额合计 USD");
+});
+
+test("切换销售汇总维度只在提交时清除不适用列，并同步导出", async () => {
+  const { state, complete, exported } = setup({
+    reportKey: "sales-summary",
+    filters: [{ parameter: "dimension", defaultValue: "CUSTOMER" }],
+    columns: [{ key: "customerName", title: "客户" }, { key: "qty", title: "数量" }]
+  });
+  const equals = value => ({ operator: "等于", value });
+  const shared = { currency: equals("CNY"), amount: equals("2.00") };
+  await complete(state.loadInitial());
+  await complete(state.reportQueryColumns(JSON.stringify({ ...shared, customerName: equals("张三") })));
+  state.filters.dimension = "PRODUCT_UNIT";
+  await complete(state.goToPage(3));
+  assert.equal(state.appliedQuery.value.dimension, "CUSTOMER");
+  await complete(state.query());
+  assert.equal(state.page.value, 1);
+  assert.match(state.dimensionNotice.value, /客户/);
+  assert.deepEqual(JSON.parse(state.appliedQuery.value.columnFilters), shared);
+  await complete(state.reportQueryColumns(JSON.stringify({
+    ...shared, dimension: equals("商品 + 单位"), productCode: equals("P"), productName: equals("产品"),
+    specification: equals("S"), unit: equals("件"), qty: equals("2")
+  })));
+  state.filters.dimension = "CUSTOMER";
+  await complete(state.query());
+  assert.match(state.dimensionNotice.value, /数量/);
+  await state.exportCsv();
+  assert.equal(exported[0].dimension, "CUSTOMER");
+  assert.deepEqual(JSON.parse(exported[0].columnFilters), shared);
+  await complete(state.reset());
+  assert.equal(state.dimensionNotice.value, "");
+});
+
+test("两种导出接口遇到 413 都返回中文行数提示且无下载", async () => {
+  const tooLarge = async () => new Response("", { status: 413 });
+  const report = compile("../services/reportApi.ts", {}, tooLarge);
+  const list = compile("../services/listApi.ts", {}, tooLarge);
+  const query = { keyword: "商品", page: 2, pageSize: 200 };
+  for (const result of [await report.exportReportRows("sales-detail", query),
+    await list.exportListRows("purchase-summary-report", query)]) {
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 413);
+    assert.match(result.message, /20,?000.*缩小筛选范围/);
+    assert.equal(result.blob, null);
+  }
+});
+
+test("采购合计按单位或币种展示服务端精确值，首列为数值时也保留该值", () => {
+  const { reportTotalValue } = compile("list/useDataListSummary.ts");
+  const row = { unit: "箱", orderQty: "1234567890123456.125", pendingReviewQty: "0" };
+  assert.equal(reportTotalValue(row, "orderQty", "orderQty"), "数量合计 箱 · 1234567890123456.125");
+  assert.equal(reportTotalValue(row, "pendingReviewQty", "orderQty"), "0");
+  assert.equal(reportTotalValue(row, "orderAmount", "orderQty"), "");
+  assert.equal(reportTotalValue({ currency: "CNY", orderAmount: "2.00" }, "orderAmount", "supplier"), "2.00");
 });

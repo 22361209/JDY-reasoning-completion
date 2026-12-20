@@ -249,6 +249,11 @@
 }
 .table-core-frame .table-core-header-wrapper { top: 0; }
 .table-core-frame .table-core-footer-wrapper { bottom: 0; }
+.table-core-frame .table-core-native-table .table-core-footer-wrapper.purchase-summary-footer {
+  max-height: min(25vh, 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .table-core-frame .report-result-table .table-core-footer-wrapper { overflow-y: auto; }
 .table-core-frame .table-core-native-table .table-core-body-wrapper {
   background: white;

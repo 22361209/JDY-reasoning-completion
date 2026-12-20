@@ -164,6 +164,9 @@
           frame-class="vxe-wrap"
           inner-class="table-core-vxe-inner"
           table-class="vxe-table data-list-native-table"
+          :footer-wrapper-attrs="listKey === 'purchase-summary-report' ? {
+            class: 'purchase-summary-footer', tabindex: 0, role: 'region', 'aria-label': '采购汇总合计'
+          } : undefined"
           header-wrapper-class="vxe-table--header-wrapper body--wrapper"
           body-wrapper-class="vxe-table--body-wrapper body--wrapper"
           header-row-class="vxe-header--row"
