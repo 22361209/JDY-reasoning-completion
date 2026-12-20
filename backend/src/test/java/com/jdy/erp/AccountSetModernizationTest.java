@@ -1,6 +1,9 @@
 package com.jdy.erp;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jdy.erp.purchase.application.PurchaseInAppService;
+import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.system.tenant.TenantSchemaProvisioner;
 import com.jdy.erp.inventory.application.OpeningStockService;
 import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.reports.api.DocumentOutputController;
@@ -37,6 +40,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
 class AccountSetModernizationTest {
     @Autowired CurrentSessionService session;
+    @Autowired PurchaseInAppService receipts;
+    @Autowired OperationLogService logs;
+    @Autowired @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactions;
     @Autowired AccountSetController api;
     @Autowired ReportQueryController reports;
     @Autowired DocumentOutputController output;
@@ -204,6 +210,96 @@ class AccountSetModernizationTest {
             .content(json.writeValueAsBytes(Map.of("expectedAccountSetId", row.get("id")))))
             .andExpect(status().isOk());
         assertThat(numbers.nextBillNo("salesOrder")).endsWith("000001");
+    }
+
+    @Test void repairPreservesLockDataAndRulesAndAllowsFormalPosting() throws Exception {
+        var row = create("{\"name\":\"历史锁定账套\"}");
+        enter(row.get("code").toString());
+        var id = row.get("id");
+        var path = ROOT + "/current/repair-locked-initialization";
+        var body = json.writeValueAsBytes(Map.of("expectedAccountSetId", id));
+        mvc.perform(post(path).session(login).contentType("application/json").content(body)).andExpect(status().isConflict());
+
+        db.update("insert into md_supplier(code, name, audit_status) values ('S', '历史供应商', 'AUDITED')");
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_purchase,is_sale,audit_status)
+            select 'P', '历史物料', 'PCS', u.id, c.id, true, true, 'AUDITED'
+            from md_unit u, md_product_category c where u.code='PCS' and c.code='RAW'
+            """);
+        var line = new PurchaseInAppService.PurchaseInLineRequest(null, "P", "CK-001", null, null, ONE, ONE, ZERO, null);
+        var bill = receipts.saveDraft(new PurchaseInAppService.PurchaseInDraftRequest(
+            null, null, "S", java.time.LocalDate.now().toString(), null, null, "CNY", null, List.of(line))).get("billNo").toString();
+        db.update("update document_number_sequence set prefix='LEG', width=8, last_number=35, enabled=false where document_type='salesOrder'");
+        var rules = db.queryForList("select * from document_number_sequence order by document_type");
+        var lock = platform.queryForMap("""
+            update sys_account_set set initialized=false, initialized_at=null, inventory_opening_locked=true,
+                inventory_opening_locked_at=now(), inventory_opening_lock_reason='EXISTING_FORMAL_STOCK'
+            where id=?::uuid returning inventory_opening_locked_at,inventory_opening_lock_reason
+            """, id);
+        assertThatThrownBy(() -> receipts.audit(bill)).hasMessageContaining("尚未初始化");
+        String changeRole = """
+            update sys_user_role set role_id=(select id from sys_role where code=?)
+            where user_id=(select id from sys_user where username=?)
+            """;
+        assertThat(platform.update(changeRole, "WAREHOUSE", user)).isOne();
+        mvc.perform(post(path).session(login).contentType("application/json").content(body)).andExpect(status().isForbidden());
+        assertThat(platform.update(changeRole, "ADMIN", user)).isOne();
+        mvc.perform(post(path).session(login)).andExpect(status().isBadRequest());
+        mvc.perform(post(path).session(login).contentType("application/json")
+            .content("{\"expectedAccountSetId\":\"stale\"}")).andExpect(status().isConflict());
+        mvc.perform(post(path).session(login).contentType("application/json").content(body)).andExpect(status().isOk());
+        mvc.perform(post(path).session(login).contentType("application/json").content(body)).andExpect(status().isConflict());
+        assertThat(db.queryForList("select * from document_number_sequence order by document_type")).isEqualTo(rules);
+        assertThat(db.queryForObject("""
+            select count(*) from sys_operation_log where action_code='REPAIR_LOCKED_INITIALIZATION'
+                and success and target_id=?::uuid
+            """, Integer.class, id)).isOne();
+        receipts.audit(bill);
+        assertThat(db.queryForObject("select count(*) from inv_stock_txn where trace_quality='EXACT'", Integer.class)).isOne();
+        mvc.perform(get("/api/reports/sales-summary").session(login)
+            .param("dateFrom", "2026-01-01").param("dateTo", "2026-01-31")).andExpect(status().isOk());
+        assertThat(platform.queryForMap("""
+            select inventory_opening_locked_at,inventory_opening_lock_reason from sys_account_set
+            where id=?::uuid and initialized and initialized_at is not null and inventory_opening_locked
+            """, id)).isEqualTo(lock);
+        assertThat(session.currentAccountSet()).containsEntry("canInitialize", false);
+    }
+
+    @Test void duplicateExplicitCodeIsStillAConflict() throws Exception {
+        mvc.perform(post(ROOT).session(login).contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("name", user, "code", "BLD-TEST"))))
+            .andExpect(status().isConflict());
+        assertThat(session.currentAccountSetCode()).isEqualTo("BLD-TEST");
+    }
+
+    @Test void unrelatedUniqueFailureRollsBackWithoutRetry() throws Exception {
+        var attempts = new java.util.concurrent.atomic.AtomicInteger();
+        var failure = new org.springframework.dao.DuplicateKeyException("unrelated seed constraint");
+        var failingProvisioner = new TenantSchemaProvisioner(platform) {
+            @Override public void provisionNewSchema(String schema) {
+                attempts.incrementAndGet();
+                throw failure;
+            }
+        };
+        var service = new AccountSetManagementService(platformTransactions, platform, session, failingProvisioner, logs);
+        var request = json.readValue(json.writeValueAsBytes(Map.of("name", user)), AccountSetCreateRequest.class);
+        assertThatThrownBy(() -> service.createAccountSet(request)).isSameAs(failure);
+        assertThat(attempts.get()).isOne();
+        assertThat(platform.queryForObject("select count(*) from sys_account_set where name=?", Integer.class, user)).isZero();
+    }
+
+    @Test void onlyLegacyStandardBannerIsHidden() {
+        new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+            tx.setRollbackOnly();
+            for (var header : List.of("会计期间 2026-06 / 业务期间 2026-06", "会计期间 2026-07 / 业务期间 2026-08", "自定义抬头")) {
+                assertThat(db.update("""
+                    update sys_print_template set header_note=? where document_type='sales-order' and template_code='STANDARD'
+                    """, header)).isOne();
+                assertThat(output.printTemplates()).anySatisfy(template -> assertThat(template)
+                    .containsEntry("documentType", "sales-order").containsEntry("templateCode", "STANDARD")
+                    .containsEntry("headerNote", header.startsWith("会计期间 2026-06") ? "" : header));
+            }
+        });
     }
 
     @Test void dangerousActions() throws Exception {

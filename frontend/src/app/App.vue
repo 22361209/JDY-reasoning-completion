@@ -303,6 +303,7 @@
           v-else-if="tabs.activeTab.value.id === 'account-set-settings'"
           :account-sets="accountSets"
           :current-account-set-code="session.accountSetCode.value"
+          :is-admin="session.userRoleCode.value === 'ADMIN'"
           :can-manage="isAdminUser"
           @account-sets-changed="replaceAccountSets"
           @account-set-switch-requested="requestAccountSetSwitch"

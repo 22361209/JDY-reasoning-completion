@@ -47,6 +47,35 @@ public class AccountSetInventoryActivationService {
     }
 
     @Transactional
+    public Map<String, Object> repairLockedInitialization(String expectedAccountSetId) {
+        if (!"ADMIN".equals(currentSessionService.currentRoleCode())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "仅管理员可补齐初始化状态");
+        }
+        var account = currentAccount(true, false);
+        requireTarget(account, expectedAccountSetId);
+        if (!isLocked(account) || !Boolean.FALSE.equals(account.get("initialized"))) {
+            throw conflict("仅可补齐未初始化且期初已锁定的历史账套");
+        }
+        var id = account.get("id").toString();
+        int updated = jdbcTemplate.update("""
+            UPDATE public.sys_account_set
+            SET initialized = TRUE, initialized_at = now(), updated_at = now(), version = version + 1
+            WHERE id = ?::uuid AND enabled AND NOT initialized AND inventory_opening_locked
+            """, id);
+        if (updated != 1) throw conflict("账套状态已变化，请刷新");
+        operationLogService.logCurrent(OperationLogCommand.success(
+            "SYSTEM", "REPAIR_LOCKED_INITIALIZATION", "sys_account_set", UUID.fromString(id),
+            account.get("code").toString(), OperationLogCommand.ActorMode.CURRENT_USER, null,
+            OperationLogCommand.state(OperationLogCommand.StateField.INITIALIZED, false,
+                OperationLogCommand.StateField.LOCKED, true),
+            OperationLogCommand.state(OperationLogCommand.StateField.INITIALIZED, true,
+                OperationLogCommand.StateField.LOCKED, true),
+            "补齐历史账套初始化状态，保留期初锁"
+        ));
+        return Map.of("ok", true, "message", "初始化状态已补齐，业务数据、编号规则与期初锁均已保留。");
+    }
+
+    @Transactional
     public Activation activateCurrent(String expectedAccountSetId) {
         var account = currentAccount(true, false);
         requireTarget(account, expectedAccountSetId);

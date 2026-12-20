@@ -745,7 +745,7 @@ public class DocumentOutputController {
     private PrintTemplate templateFromRow(Map<String, Object> row) {
         // Older standard templates carry a fixed period banner seeded by V12.
         var header = String.valueOf(row.get("headerNote"));
-        if ("STANDARD".equals(row.get("templateCode")) && header.matches("会计期间 [0-9]{4}-[0-9]{2} / 业务期间 [0-9]{4}-[0-9]{2}")) {
+        if ("STANDARD".equals(row.get("templateCode")) && header.equals("会计期间 2026-06 / 业务期间 2026-06")) {
             header = "";
         }
         return new PrintTemplate(

@@ -65,7 +65,7 @@ public class AccountSetInitializationService {
                        accounting_period AS "accountingPeriod", business_period AS "businessPeriod", enabled, initialized
                 FROM public.sys_account_set WHERE id = ?::uuid
                 """, accountSetId),
-            "message", clearBusinessData ? "账套已重置，业务数据已清空。" : "单据编号流水已重置。"
+            "message", clearBusinessData ? "账套已重置，业务数据已清空。" : "所有单据编号规则与流水已重置为系统默认。"
         );
     }
 

@@ -403,6 +403,21 @@ export async function setAccountSetEnabled(accountSetCode: string, enabled: bool
   }
 }
 
+export async function repairLockedInitialization(expectedAccountSetId: string) {
+  const fallback = "补齐初始化状态失败，请刷新核对。";
+  try {
+    const response = await fetch("/api/system/account-sets/current/repair-locked-initialization", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedAccountSetId })
+    });
+    if (!response.ok) return { ok: false, message: parseErrorMessage(await response.text()) || fallback };
+    return await response.json() as { ok: boolean; message: string };
+  } catch {
+    return { ok: false, message: fallback };
+  }
+}
+
 export async function initializeCurrentAccountSet(payload: { clearBusinessData: boolean; expectedAccountSetId: string }): Promise<{ ok: boolean; status: number; message: string; accountSet: SystemAccountSet | null }> {
   if (!payload.expectedAccountSetId.trim()) {
     return { ok: false, status: 0, message: "无法确认当前账套，请刷新页面后重试。", accountSet: null };

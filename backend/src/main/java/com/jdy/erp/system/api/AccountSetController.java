@@ -74,6 +74,12 @@ public class AccountSetController {
         return accountSetManagementService.setEnabled(accountSetCode, Boolean.TRUE.equals(request.enabled()), request.reason());
     }
 
+    @PostMapping("/current/repair-locked-initialization")
+    @RequirePermission("system.account_set.manage")
+    public Map<String, Object> repairLockedInitialization(@RequestBody(required = false) AccountTarget request) {
+        return activationService.repairLockedInitialization(request == null ? null : request.expectedAccountSetId());
+    }
+
     @PostMapping("/current/initialize")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> initializeCurrent(@RequestBody(required = false) InitializeAccountSetRequest request) {

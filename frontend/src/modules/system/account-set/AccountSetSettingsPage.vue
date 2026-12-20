@@ -40,6 +40,10 @@
       <details class="panel">
         <summary>运维与备份</summary>
         <h4>当前账套 · {{ target }}</h4>
+        <div v-if="canRepair" class="line">
+          <p class="warning">历史异常：未初始化但期初已锁定。补齐后可恢复正式过账。</p>
+          <AppButton :disabled="busy" @click="repair">补齐初始化状态（保留全部业务数据与期初锁）</AppButton>
+        </div>
         <div class="line">
           <AppButton :disabled="busy || !confirmed" @click="backup">备份当前账套</AppButton>
           <select v-model="backupName" aria-label="选择备份" :disabled="busy">
@@ -78,7 +82,7 @@
         <p v-if="!current.initialized && open">账套尚未初始化，请先重置后再正式启用。</p>
         <hr />
         <h4>重置当前账套 · {{ target }}</h4>
-        <p class="warning">即使不勾选清空业务数据，也会重置单据编号流水。请先备份。</p>
+        <p class="warning">{{ resetWarning }}。请先备份。</p>
         <p v-if="!canReset">{{ current.cannotInitializeReason || "期初已锁定或状态未确认，无法重置。" }}</p>
         <div class="line">
           <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
@@ -123,11 +127,11 @@ import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue
 import {
   activateCurrentInventory, backupCurrentAccountSet, backupLocationSettings, createAccountSet,
   fetchCurrentAccountSetBackups, fetchCurrentInventoryActivation, fetchManagedAccountSets,
-  initializeCurrentAccountSet, restoreCurrentAccountSetBackup, setAccountSetEnabled,
+  initializeCurrentAccountSet, repairLockedInitialization, restoreCurrentAccountSetBackup, setAccountSetEnabled,
   type AccountSetBackup, type SystemAccountSet, type SystemInventoryActivation
 } from "../../../services/systemApi";
 
-const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean }>();
+const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; isAdmin: boolean }>();
 const emit = defineEmits<{
   accountSetsChanged: [accountSets: SystemAccountSet[]];
   accountSetSwitchRequested: [accountSetCode: string];
@@ -141,6 +145,9 @@ const activation = ref<SystemInventoryActivation | null>(null);
 const confirmed = computed(() => !!current.value?.id && current.value.id === activation.value?.accountSetId
   && activation.value.accountSetCode === props.currentAccountSetCode);
 const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
+const resetWarning = "即使不勾选清空业务数据，也会将所有单据编号规则与流水重置为系统默认（自定义前缀、位宽及启停配置将被清除）";
+const canRepair = computed(() => props.isAdmin && confirmed.value && activation.value?.state === "LOCKED"
+  && current.value?.openingState === "LOCKED" && current.value.initialized === false);
 const canReset = computed(() => open.value && current.value?.canInitialize === true);
 const busy = ref(false);
 const message = ref("");
@@ -259,11 +266,18 @@ function activate() {
   }
 }
 
+function repair() {
+  const id = current.value?.id;
+  if (!id || !canRepair.value) return;
+  if (!window.confirm("确定为 " + target.value + " 补齐初始化状态？保留全部业务数据、编号规则与流水，期初仍锁定。")) return;
+  void run(() => repairLockedInitialization(id));
+}
+
 function reset() {
   const expectedAccountSetId = current.value?.id;
   if (!expectedAccountSetId || !canReset.value || word.value !== "重置") return;
   const clear = clearBusinessData.value;
-  if (!window.confirm("确定重置 " + target.value + " 的单据编号流水" + (clear ? "并清空业务数据" : "") + "？")) return;
+  if (!window.confirm(resetWarning + "。\n确定重置 " + target.value + (clear ? " 并清空业务数据" : "（保留业务数据）") + "？")) return;
   word.value = "";
   clearBusinessData.value = false;
   void run(() => initializeCurrentAccountSet({ expectedAccountSetId, clearBusinessData: clear }));

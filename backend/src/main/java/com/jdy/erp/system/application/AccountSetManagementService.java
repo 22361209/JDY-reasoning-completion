@@ -54,12 +54,14 @@ public class AccountSetManagementService {
                 : normalizeCode(request.code().trim());
             try {
                 return creation.execute(status -> create(request, code));
-            } catch (DuplicateKeyException collision) {
+            } catch (AccountIdentityConflict collision) {
                 if (!automatic) break;
             }
         }
         throw new ResponseStatusException(HttpStatus.CONFLICT, "账套编码或数据空间已存在，请重试");
     }
+
+    private static final class AccountIdentityConflict extends RuntimeException {}
 
     private Map<String, Object> create(AccountSetCreateRequest request, String code) {
         var name = required(request.name(), "账套名称");
@@ -79,30 +81,21 @@ public class AccountSetManagementService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套资源由系统分配");
         }
 
-        if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject("""
-            SELECT EXISTS (
-                SELECT 1
-                FROM sys_account_set
-                WHERE lower(btrim(schema_name)) = lower(btrim(?))
-                  AND lower(btrim(schema_name)) <> 'public'
-            )
-            """, Boolean.class, schemaName))) {
-            throw new DuplicateKeyException("账套数据空间已注册");
-        }
         if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject(
             "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = ?)",
             Boolean.class,
             schemaName
         ))) {
-            throw new DuplicateKeyException("账套数据空间已存在");
+            throw new AccountIdentityConflict();
         }
 
-        var accountSet = platformJdbcTemplate.queryForMap("""
+        var candidates = platformJdbcTemplate.queryForList("""
                 INSERT INTO sys_account_set (
                     code, name, environment, database_name, schema_name, attachment_prefix, redis_key_prefix,
                     accounting_period, business_period, enabled, initialized, initialized_at, inventory_opening_locked
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, TRUE, now(), FALSE)
+                ON CONFLICT DO NOTHING
                 RETURNING id::text AS id,
                           code,
                           name,
@@ -117,6 +110,17 @@ public class AccountSetManagementService {
                           initialized
                 """, code, name, environment, databaseName, schemaName, attachmentPrefix, redisKeyPrefix, accountingPeriod, businessPeriod);
 
+        if (candidates.isEmpty()) {
+            // Only retry conflicts on the two account identities. Other unique keys are unrelated.
+            if (Boolean.TRUE.equals(platformJdbcTemplate.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM sys_account_set
+                    WHERE code = ? OR lower(btrim(schema_name)) = ?)
+                """, Boolean.class, code, schemaName))) {
+                throw new AccountIdentityConflict();
+            }
+            throw new DuplicateKeyException("账套注册发生非编码、非数据空间的唯一键冲突");
+        }
+        var accountSet = candidates.getFirst();
         tenantSchemaProvisioner.provisionNewSchema(schemaName);
         NumberingService.seedNewSchema(platformJdbcTemplate, schemaName, databaseName);
         grantCurrentUserAndAdmins(String.valueOf(accountSet.get("id")));
