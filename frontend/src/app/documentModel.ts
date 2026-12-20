@@ -143,8 +143,6 @@ export interface OrderForm {
   closeMode?: "AUTO" | "MANUAL" | string | null;
   frozenStatus?: "NORMAL" | "FROZEN" | string;
   totalAmount?: number | string;
-  receivableOffsetAmount?: number | string;
-  pendingRefundAmount?: number | string;
   productInfo?: {
     productCode?: string;
     productName?: string;

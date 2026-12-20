@@ -303,7 +303,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "sales-return-form-list": {
     title: "销售退货单",
-    subtitle: "销售退货单从已审核销售出库单选源，审核后回补原出库仓并形成冲应收与待退款事实。",
+    subtitle: "销售退货单从已审核销售出库单选源，审核后回补原出库仓。",
     keywordPlaceholder: "单据编号、客户、销售出库单、物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -316,8 +316,6 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "qty", title: "退货数量", width: 110, align: "right", visible: true },
       { field: "amount", title: "金额", width: 120, align: "right", visible: true },
       { field: "priceTaxTotal", title: "含税金额", width: 120, align: "right", visible: true },
-      { field: "receivableOffsetAmount", title: "冲应收金额", width: 130, align: "right", visible: true },
-      { field: "pendingRefundAmount", title: "待退款金额", width: 130, align: "right", visible: true },
       { field: "sourceBillNo", title: "源销售出库单", width: 170, visible: true },
       { field: "remark", title: "整单备注", width: 180, visible: true },
       { field: "owner", title: "经办人", width: 120, visible: true }
@@ -360,76 +358,6 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "maxQty", title: "库存上限", width: 110, align: "right", visible: true },
       { field: "diffQty", title: "预警差量", width: 110, align: "right", visible: true },
       { field: "status", title: "安全库存状况", width: 140, visible: true }
-    ]
-  },
-  "receivable-list": {
-    title: "应收单",
-    subtitle: "销售出库审核自动生成应收，收款后按未核销、部分核销、已核销展示。",
-    keywordPlaceholder: "应收单号、源单号、客户",
-    statuses: ["未核销", "部分核销", "已核销"],
-    columns: [
-      { field: "billNo", title: "应收单号", width: 160, fixed: "left", visible: true },
-      { field: "sourceBillNo", title: "源单号", width: 150, visible: true },
-      { field: "customer", title: "客户名称", width: 220, visible: true },
-      { field: "billDate", title: "日期", width: 120, visible: true },
-      { field: "amount", title: "应收金额", width: 120, align: "right", visible: true },
-      { field: "receivedAmount", title: "已收金额", width: 120, align: "right", visible: true },
-      { field: "status", title: "状态", width: 110, visible: true }
-    ]
-  },
-  "payable-list": {
-    title: "应付单",
-    subtitle: "采购入库审核自动生成应付，付款后按未核销、部分核销、已核销展示。",
-    keywordPlaceholder: "应付单号、源单号、供应商",
-    statuses: ["未核销", "部分核销", "已核销"],
-    columns: [
-      { field: "billNo", title: "应付单号", width: 160, fixed: "left", visible: true },
-      { field: "sourceBillNo", title: "源单号", width: 150, visible: true },
-      { field: "supplier", title: "供应商名称", width: 220, visible: true },
-      { field: "billDate", title: "日期", width: 120, visible: true },
-      { field: "amount", title: "应付金额", width: 120, align: "right", visible: true },
-      { field: "paidAmount", title: "已付金额", width: 120, align: "right", visible: true },
-      { field: "status", title: "状态", width: 110, visible: true }
-    ]
-  },
-  "ar-receipt-form-list": {
-    title: "收款单列表",
-    subtitle: "正式收款单按草稿保存、审核核销、反审核释放的统一生命周期管理。",
-    keywordPlaceholder: "收款单号、客户、来源应收单",
-    statuses: ["草稿", "已审核"],
-    columns: [
-      { field: "billNo", title: "收款单号", width: 160, fixed: "left", visible: true },
-      { field: "partyCode", title: "客户编码", width: 130, visible: true },
-      { field: "partyName", title: "客户名称", width: 210, visible: true },
-      { field: "billDate", title: "日期", width: 120, visible: true },
-      { field: "currency", title: "币种", width: 80, visible: true },
-      { field: "amount", title: "收款金额", width: 130, align: "right", visible: true },
-      { field: "status", title: "状态", width: 100, visible: true },
-      { field: "version", title: "版本", width: 80, align: "right", visible: true },
-      { field: "sourceCount", title: "来源数", width: 90, align: "right", visible: true },
-      { field: "accountCount", title: "账户数", width: 90, align: "right", visible: true },
-      { field: "legacyLabel", title: "数据来源", width: 130, visible: true },
-      { field: "remark", title: "备注", width: 180, visible: true }
-    ]
-  },
-  "ap-payment-form-list": {
-    title: "付款单列表",
-    subtitle: "正式付款单按草稿保存、审核核销、反审核释放的统一生命周期管理。",
-    keywordPlaceholder: "付款单号、供应商、来源应付单",
-    statuses: ["草稿", "已审核"],
-    columns: [
-      { field: "billNo", title: "付款单号", width: 160, fixed: "left", visible: true },
-      { field: "partyCode", title: "供应商编码", width: 130, visible: true },
-      { field: "partyName", title: "供应商名称", width: 210, visible: true },
-      { field: "billDate", title: "日期", width: 120, visible: true },
-      { field: "currency", title: "币种", width: 80, visible: true },
-      { field: "amount", title: "付款金额", width: 130, align: "right", visible: true },
-      { field: "status", title: "状态", width: 100, visible: true },
-      { field: "version", title: "版本", width: 80, align: "right", visible: true },
-      { field: "sourceCount", title: "来源数", width: 90, align: "right", visible: true },
-      { field: "accountCount", title: "账户数", width: 90, align: "right", visible: true },
-      { field: "legacyLabel", title: "数据来源", width: 130, visible: true },
-      { field: "remark", title: "备注", width: 180, visible: true }
     ]
   },
   "production-plan-list": {
@@ -1044,8 +972,6 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "billDate", title: "单据日期", width: 120, visible: true },
         { field: "status", title: "审核状态", width: 100, visible: true },
         { field: "currency", title: "币种", width: 80, visible: true },
-        { field: "receivableOffsetAmount", title: "冲应收金额", width: 130, align: "right", visible: true },
-        { field: "pendingRefundAmount", title: "待退款金额", width: 130, align: "right", visible: true },
         { field: "lineNo", title: "行号", width: 80, align: "right", visible: true },
         { field: "sourceBillNo", title: "源销售出库单", width: 170, visible: true },
         { field: "sourceLineNo", title: "源行号", width: 90, align: "right", visible: true },

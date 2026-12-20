@@ -61,8 +61,6 @@ const endpointByType = {
   stockCount: "/api/stock-counts",
   stockCountGain: "/api/stock-count-gains",
   stockCountLoss: "/api/stock-count-losses",
-  receipt: "/api/finance/receipts",
-  payment: "/api/finance/payments"
 } as const;
 
 const detailEndpointByType = {
@@ -193,8 +191,6 @@ export interface DocumentDetail {
     enabled?: boolean;
     validUntil?: string;
     totalAmount?: number | string;
-    receivableOffsetAmount?: number | string;
-    pendingRefundAmount?: number | string;
   };
   productInfo?: {
     productCode?: string;

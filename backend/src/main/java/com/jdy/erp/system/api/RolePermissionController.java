@@ -50,7 +50,7 @@ public class RolePermissionController {
                    permission_name AS "permissionName",
                    sort_no AS "sortNo"
             FROM sys_permission_catalog
-            WHERE enabled = TRUE
+            WHERE enabled = TRUE AND permission_code NOT IN ('finance.settle', 'finance.report.view')
             ORDER BY sort_no, permission_code
             """);
         var roleRows = jdbcTemplate.queryForList("""
@@ -77,7 +77,7 @@ public class RolePermissionController {
             FROM sys_permission p
             JOIN sys_role r ON r.id = p.role_id
             LEFT JOIN sys_permission_catalog c ON c.permission_code = p.permission_code
-            WHERE p.enabled = TRUE
+            WHERE p.enabled = TRUE AND p.permission_code NOT IN ('finance.settle', 'finance.report.view')
             ORDER BY r.code, c.sort_no, p.permission_code
             """, rs -> {
                 var role = roleByCode.get(rs.getString("role_code"));
@@ -198,7 +198,7 @@ public class RolePermissionController {
         var knownCount = jdbcTemplate.queryForObject("""
             SELECT count(*)
             FROM sys_permission_catalog
-            WHERE enabled = TRUE
+            WHERE enabled = TRUE AND permission_code NOT IN ('finance.settle', 'finance.report.view')
               AND permission_code IN (%s)
             """.formatted(placeholders), Integer.class, permissionCodes.toArray());
         if (knownCount == null || knownCount != permissionCodes.size()) {

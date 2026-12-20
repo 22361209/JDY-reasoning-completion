@@ -87,14 +87,6 @@
           <option value="USD">美元 / USD</option>
         </select>
       </label>
-      <label class="currency-field">
-        <span>冲应收金额</span>
-        <input :value="formatAmount(document.form.receivableOffsetAmount)" disabled data-testid="sales-return-receivable-offset" />
-      </label>
-      <label class="currency-field">
-        <span>待退款金额</span>
-        <input :value="formatAmount(document.form.pendingRefundAmount)" disabled data-testid="sales-return-pending-refund" />
-      </label>
     </template>
   </DocumentForm>
 
@@ -410,9 +402,6 @@ function normalizedOptionalInt(value: number | string | undefined) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-function formatAmount(value: number | string | undefined) {
-  return document.formatAmount(value ?? 0);
-}
 
 async function loadByBillNo(billNo: string) {
   await document.loadByBillNo(billNo);

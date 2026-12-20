@@ -86,8 +86,6 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             case "purchase-requisition-source-selector" -> purchaseRequisitionSpec();
             case "purchase-order-source-selector" -> purchaseOrderSpec();
             case "purchase-in-source-selector" -> purchaseInSpec();
-            case "ar-receivable-settlement-source-selector" -> receivableSettlementSpec();
-            case "ap-payable-settlement-source-selector" -> payableSettlementSpec();
             case "production-task-source-selector" -> productionTaskSpec();
             case "product-in-task-source-selector" -> productInTaskSpec();
             case "outsourcing-work-order-issue-source-selector" -> outsourcingWorkOrderIssueSpec();
@@ -636,67 +634,6 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "returnedQty", "remainingQty", "unitPrice", "taxInclusiveUnitPrice", "taxRate",
                 "taxAmount", "priceTaxTotal", "lineRemark"
-            ));
-    }
-
-    private SourceQuerySpec receivableSettlementSpec() {
-        return new SourceQuerySpec("""
-            SELECT ar.id::text AS id,
-                   ar.id::text AS "sourceId",
-                   ar.bill_no AS "billNo",
-                   COALESCE(ar.source_bill_no, '') AS "sourceBillNo",
-                   ar.customer_id::text AS "partyId",
-                   c.code AS "partyCode",
-                   c.name AS "partyName",
-                   c.code AS "customerCode",
-                   c.name AS customer,
-                   to_char(ar.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   ar.currency,
-                   ar.amount::text AS amount,
-                   (ar.received_amount + ar.return_offset_amount)::text AS "settledAmount",
-                   ar.received_amount::text AS "receivedAmount",
-                   ar.return_offset_amount::text AS "returnOffsetAmount",
-                   (ar.amount - ar.received_amount - ar.return_offset_amount)::text AS "unsettledAmount",
-                   ar.status
-            FROM ar_receivable ar
-            JOIN md_customer c ON c.id = ar.customer_id
-            WHERE ar.amount > 0
-              AND ar.amount - ar.received_amount - ar.return_offset_amount > 0
-              AND ar.status IN ('OPEN', 'PART_SETTLED')
-            """, List.of(), sourceFields(
-                "id", "sourceId", "billNo", "sourceBillNo", "partyId", "partyCode", "partyName",
-                "customerCode", "customer", "billDate", "currency", "amount", "settledAmount",
-                "receivedAmount", "returnOffsetAmount", "unsettledAmount", "status"
-            ));
-    }
-
-    private SourceQuerySpec payableSettlementSpec() {
-        return new SourceQuerySpec("""
-            SELECT ap.id::text AS id,
-                   ap.id::text AS "sourceId",
-                   ap.bill_no AS "billNo",
-                   COALESCE(ap.source_bill_no, '') AS "sourceBillNo",
-                   ap.supplier_id::text AS "partyId",
-                   s.code AS "partyCode",
-                   s.name AS "partyName",
-                   s.code AS "supplierCode",
-                   s.name AS supplier,
-                   to_char(ap.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   ap.currency,
-                   ap.amount::text AS amount,
-                   ap.paid_amount::text AS "settledAmount",
-                   ap.paid_amount::text AS "paidAmount",
-                   (ap.amount - ap.paid_amount)::text AS "unsettledAmount",
-                   ap.status
-            FROM ap_payable ap
-            JOIN md_supplier s ON s.id = ap.supplier_id
-            WHERE ap.amount > 0
-              AND ap.amount - ap.paid_amount > 0
-              AND ap.status IN ('OPEN', 'PART_SETTLED')
-            """, List.of(), sourceFields(
-                "id", "sourceId", "billNo", "sourceBillNo", "partyId", "partyCode", "partyName",
-                "supplierCode", "supplier", "billDate", "currency", "amount", "settledAmount",
-                "paidAmount", "unsettledAmount", "status"
             ));
     }
 

@@ -41,11 +41,18 @@ public class ReportQueryController {
         this.fileTransfer = fileTransfer;
     }
 
+    private static void requireAvailable(String key) {
+        if (java.util.Set.of("receivable-detail", "receivable-summary", "payable-detail", "payable-summary").contains(key)) {
+            throw new ResponseStatusException(HttpStatus.GONE, "应收应付报表已下线");
+        }
+    }
+
     @GetMapping("/{reportKey}")
     public ReportQueryResponse query(
         @PathVariable String reportKey,
         @RequestParam MultiValueMap<String, String> parameters
     ) {
+        requireAvailable(reportKey);
         return reportQueryService.query(reportKey, parameters);
     }
 
@@ -56,6 +63,7 @@ public class ReportQueryController {
         HttpServletRequest request,
         HttpServletResponse response
     ) {
+        requireAvailable(reportKey);
         var artifact = reportQueryService.prepareExport(reportKey, parameters);
         transferAndAudit(artifact, request, response);
     }

@@ -21,6 +21,9 @@ public class CurrentPermissionService {
     }
 
     public boolean hasPermission(String permissionCode) {
+        if ("finance.settle".equals(permissionCode) || "finance.report.view".equals(permissionCode)) {
+            return false;
+        }
         var count = jdbcTemplate.queryForObject("""
             SELECT count(*)
             FROM sys_permission p

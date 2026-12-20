@@ -30,8 +30,6 @@ public class BillLifecycleService {
         "purchase_order",
         "purchase_in",
         "purchase_return",
-        "ar_receipt",
-        "ap_payment",
         "cash_transfer",
         "production_task",
         "production_material_issue",
@@ -78,7 +76,6 @@ public class BillLifecycleService {
 
     public void guardPositiveLineQuantities(BillLifecycleTarget target, String billNo, String message) {
         guardTarget(target);
-        guardHistory(target.headerTable(), billNo);
         var count = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM %s line
@@ -1119,9 +1116,24 @@ public class BillLifecycleService {
             UNION ALL SELECT r.bill_no, b.bill_no FROM purchase_in r JOIN purchase_in b ON b.id = r.red_source_bill_id
             """;
         String seed = switch (table) {
-            case "sales_order" -> "SELECT h.bill_no FROM sales_out h JOIN sales_out_line l ON l.bill_id = h.id WHERE l.source_order_no = ?";
-            case "delivery_notice" -> "SELECT h.bill_no FROM sales_out h JOIN sales_out_line l ON l.bill_id = h.id WHERE l.source_delivery_notice_no = ?";
-            case "purchase_order" -> "SELECT h.bill_no FROM purchase_in h JOIN purchase_in_line l ON l.bill_id = h.id WHERE l.source_order_no = ?";
+            case "sales_order" -> """
+                SELECT h.bill_no FROM sales_out h
+                LEFT JOIN sales_out_line l ON l.bill_id = h.id
+                LEFT JOIN sales_order source ON source.id = h.source_order_id
+                WHERE ? IN (source.bill_no, l.source_order_no)
+                """;
+            case "delivery_notice" -> """
+                SELECT h.bill_no FROM sales_out h
+                LEFT JOIN sales_out_line l ON l.bill_id = h.id
+                LEFT JOIN delivery_notice source ON source.id = h.source_delivery_notice_id
+                WHERE ? IN (source.bill_no, l.source_delivery_notice_no)
+                """;
+            case "purchase_order" -> """
+                SELECT h.bill_no FROM purchase_in h
+                LEFT JOIN purchase_in_line l ON l.bill_id = h.id
+                LEFT JOIN purchase_order source ON source.id = h.source_order_id
+                WHERE ? IN (source.bill_no, l.source_order_no)
+                """;
             default -> "SELECT ?::varchar";
         };
         String history = sales ? """

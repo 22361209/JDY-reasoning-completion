@@ -67,13 +67,9 @@ public class ListStubStateGuard {
     private static final Map<String, List<String>> READ_PERMISSION_ALTERNATIVES = Map.of(
         "employee-master-list", List.of("master.data.manage", "system.role_permission.manage"),
         "employee-master-selector", List.of("master.data.manage", "system.role_permission.manage"),
-        "financial-account-master-list", List.of("master.data.manage", "finance.settle"),
-        "financial-account-master-selector", List.of("master.data.manage", "finance.settle"),
-        "financial-account-settlement-selector", List.of("finance.settle", "finance.cash_transfer.audit"),
-        "ar-receipt-form-list", List.of("finance.report.view", "finance.settle"),
-        "ap-payment-form-list", List.of("finance.report.view", "finance.settle"),
-        "ar-receivable-settlement-source-selector", List.of("finance.settle"),
-        "ap-payable-settlement-source-selector", List.of("finance.settle")
+        "financial-account-master-list", List.of("master.data.manage"),
+        "financial-account-master-selector", List.of("master.data.manage"),
+        "financial-account-settlement-selector", List.of("finance.cash_transfer.audit")
     );
 
     private final ListQueryContractRegistry contractRegistry;

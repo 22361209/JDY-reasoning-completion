@@ -797,6 +797,11 @@ public class SalesOutAppService {
 
     private void refreshSalesSourceStatuses(List<Map<String, Object>> lines) {
         lines.stream()
+            .map(line -> line.get("sourceOrderNo"))
+            .filter(java.util.Objects::nonNull)
+            .distinct()
+            .forEach(no -> lifecycleService.guardHistory("sales_order", no.toString()));
+        lines.stream()
             .map(this::sourceOrderIdFromLine)
             .filter(id -> id != null && !id.isBlank())
             .distinct()

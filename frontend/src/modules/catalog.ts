@@ -56,20 +56,12 @@ export const moduleCatalog = [
     ]
   },
   {
-    name: "应收应付",
+    name: "资金管理",
     short: "款",
     groups: [
-      { title: "往来单据", entries: [
-        { id: "ar-receipt-form", label: "收款单", module: "应收应付", mode: "form", queryable: true, dirty: true, permissions: ["finance.report.view", "finance.settle"] },
-        { id: "ap-payment-form", label: "付款单", module: "应收应付", mode: "form", queryable: true, dirty: true, permissions: ["finance.report.view", "finance.settle"] },
-        { id: "cash-transfer-form", label: "资金转账单", module: "应收应付", mode: "form", dirty: true, permission: "finance.cash_transfer.audit" }
+      { title: "资金单据", entries: [
+        { id: "cash-transfer-form", label: "资金转账单", module: "资金管理", mode: "form", dirty: true, permission: "finance.cash_transfer.audit" }
       ] },
-      { title: "报表查询", entries: [
-        { id: "receivable-detail", label: "应收明细", module: "应收应付", mode: "report", queryable: true, permission: "finance.report.view" },
-        { id: "receivable-summary", label: "应收汇总", module: "应收应付", mode: "report", queryable: true, permission: "finance.report.view" },
-        { id: "payable-detail", label: "应付明细", module: "应收应付", mode: "report", queryable: true, permission: "finance.report.view" },
-        { id: "payable-summary", label: "应付汇总", module: "应收应付", mode: "report", queryable: true, permission: "finance.report.view" }
-      ] }
     ]
   },
   {
@@ -119,7 +111,7 @@ export const moduleCatalog = [
         { id: "warehouse-master-list", label: "仓库", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "production-department-list", label: "生产部门", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "employee-master-list", label: "员工", module: "基础资料", mode: "list", queryable: true, permissions: ["master.data.manage", "system.role_permission.manage"] },
-        { id: "financial-account-master-list", label: "账户资料", module: "基础资料", mode: "list", queryable: true, permissions: ["master.data.manage", "finance.settle"] }
+        { id: "financial-account-master-list", label: "账户资料", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" }
       ] }
     ]
   },

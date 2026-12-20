@@ -389,8 +389,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.frozenStatus = "NORMAL";
     form.productInfo = undefined;
     form.totalAmount = undefined;
-    form.receivableOffsetAmount = undefined;
-    form.pendingRefundAmount = undefined;
     form.lines = config.sourceLockedLines ? [] : [blankLine()];
     hasPersistedDraft.value = false;
     message.value = "新单据将在首次保存时生成编号";
@@ -435,8 +433,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.enabled = document.enabled ?? true;
     form.validUntil = document.validUntil || (config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined);
     form.totalAmount = document.totalAmount;
-    form.receivableOffsetAmount = document.receivableOffsetAmount;
-    form.pendingRefundAmount = document.pendingRefundAmount;
     form.status = formStatusByBackendStatus[document.status] ?? "DRAFT";
     form.closeStatus = document.closeStatus ?? "OPEN";
     form.closeMode = document.closeMode ?? null;

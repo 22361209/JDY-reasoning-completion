@@ -29,7 +29,7 @@ export const implementedShellEntryIds = new Set([
 const implementedFormEntryIds = new Set([
   "sales-quote-form", "sales-order-form", "delivery-notice-form", "sales-out-form", "sales-return-form",
   "purchase-requisition-form", "purchase-plan-form", "purchase-order-form", "purchase-in-form", "purchase-return-form",
-  "ar-receipt-form", "ap-payment-form", "cash-transfer-form", "bom-form", "production-plan-form", "production-task-form",
+  "cash-transfer-form", "bom-form", "production-plan-form", "production-task-form",
   "material-issue-form", "material-return-form", "material-scrap-form", "product-in-form",
   "outsourcing-work-order-form", "outsourcing-issue-form", "outsourcing-receipt-form", "outsourcing-return-form", "outsourcing-scrap-form",
   "other-in-form", "other-out-form", "stock-transfer-form", "stock-count-form", "stock-count-gain-form", "stock-count-loss-form"

@@ -18,8 +18,6 @@ public final class BillLifecyclePolicy {
         Map.entry("sales_return", FACT_DOCUMENT),
         Map.entry("purchase_in", new LifecycleCapabilities(false, false, true, true)),
         Map.entry("purchase_return", FACT_DOCUMENT),
-        Map.entry("ar_receipt", new LifecycleCapabilities(false, false, false, false)),
-        Map.entry("ap_payment", new LifecycleCapabilities(false, false, false, false)),
         Map.entry("production_material_issue", new LifecycleCapabilities(false, false, true, true)),
         Map.entry("production_material_return", FACT_DOCUMENT),
         Map.entry("production_material_scrap", FACT_DOCUMENT),

@@ -34,12 +34,12 @@ implementationAuthorization: pending
 
 无收款、无退货的同一张 100 元出库单，依次审核、反审核、再次审核。期末余额应为 **100 → 0 → 100 元**。当前正向应收按单号覆盖，反审另写 −100 元，重审时旧负数可能仍然有效，报表净额因此为 0 元。采购侧已有停用旧冲回记录的处理。
 
-核对[应收和应付过账](../../backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java#L37)与[应收报表取数](../../backend/src/main/java/com/jdy/erp/finance/application/FinanceReportQuerySpec.java#L19)。原销售链测试 `TenantSalesChainIsolationTest.java:181` 已走过这三步，相关断言关注库存和通知余量。优先在这条路径补查应收明细、汇总、可核销余额，再测改额重审、红字单及重复操作。历史异常金额须另行核实，不能据此直接修数据。
+核对[应收和应付过账](https://github.com/22361209/JDY-reasoning-completion/blob/9c135b45b4b8fd24f5331f04347e3518911862de/backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java#L37)与[应收报表取数](https://github.com/22361209/JDY-reasoning-completion/blob/9c135b45b4b8fd24f5331f04347e3518911862de/backend/src/main/java/com/jdy/erp/finance/application/FinanceReportQuerySpec.java#L19)。原销售链测试 `TenantSalesChainIsolationTest.java:181` 已走过这三步，相关断言关注库存和通知余量。优先在这条路径补查应收明细、汇总、可核销余额，再测改额重审、红字单及重复操作。历史异常金额须另行核实，不能据此直接修数据。
 
 ### 2. 反审核与资金核销须双向约束
 
 - **先核销后反审。** [销售出库](../../backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java#L303)和[采购入库](../../backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java#L259)已部分或全部收付款时，原单反审路径未见对原账款已核销金额的完整校验。预期拒绝反审，并保留原库存、资金和来源数量。
-- **先反审后核销。** [收付款选源](../../backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java#L661)与[审核时的复核](../../backend/src/main/java/com/jdy/erp/finance/application/FinanceSettlementAppService.java#L591)主要依赖正向账款余额及状态。须验证反审后原正向账款不能再被选择，之前创建的收付款草稿也不能绕过检查。覆盖并发操作，区分允许核销的其他业务冲回。
+- **先反审后核销。** [收付款选源](../../backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java#L661)与[审核时的复核](https://github.com/22361209/JDY-reasoning-completion/blob/9c135b45b4b8fd24f5331f04347e3518911862de/backend/src/main/java/com/jdy/erp/finance/application/FinanceSettlementAppService.java#L591)主要依赖正向账款余额及状态。须验证反审后原正向账款不能再被选择，之前创建的收付款草稿也不能绕过检查。覆盖并发操作，区分允许核销的其他业务冲回。
 - **账户改币后反审转账。** [账户编辑](../../backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java#L137)允许维护币种，[转账反审](../../backend/src/main/java/com/jdy/erp/finance/application/CashTransferAppService.java#L122)取账户当前币种。复现转账后单边或双边改币。反向流水应逐笔对应原审核的账户、币种和金额，不能用美元抵销人民币。
 
 ### 3. 发货通知、销售订单和预留可能错配
@@ -79,7 +79,7 @@ implementationAuthorization: pending
 | [交接清单](../09-交接清单.md)与[当前验收清单](../12-当前批次验收清单.md) | 记录前分别为 1,040 和 547 行。旧验收清单状态已空闲，标题仍指设备号修复，正文却是 UI 基线。交接中多次出现历史“唯一活动包” | 只看顶部现行状态。建议以后另存历史、保留索引，旧授权和失败保持原结论 |
 | 反审核的结果 | [项目铁律](../../CLAUDE.md#L11)和[数据一致性说明](../06-数据一致性与库存原则.md#L96)写“已反审核”，[生命周期协议](../guides/bill-lifecycle-unification-protocol.md#L18)明确新逻辑回草稿 | 区分操作历史和当前状态。新反审回 DRAFT，REVERSED 仅作历史兼容 |
 | 生产计划取号 | [业务规则](../guides/business-rules.md#L60)写新增即取号，[页面](../../frontend/src/modules/production/production-plan/ProductionPlanForm.vue#L208)和[后端](../../backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java#L1462)在首次保存时取号 | 先确认应采用的时点，再同步规范和断言。这里没有证明编号发生故障 |
-| 交付缺口 | [F004](../../config/feature-delivery-status.json#L159)仍写搜索框只有外观，实际[首页已有权限过滤的功能搜索](../../frontend/src/app/App.vue#L1250)。[F088](../../config/feature-delivery-status.json#L1935)仍提立即结算接口，[代码已返回 410](../../backend/src/main/java/com/jdy/erp/finance/api/FinanceSettlementController.java#L119) | 后续更新缺口说明，分别验证业务对象搜索与独立手动核销。保留未验证状态 |
+| 交付缺口 | [F004](../../config/feature-delivery-status.json#L159)仍写搜索框只有外观，实际[首页已有权限过滤的功能搜索](../../frontend/src/app/App.vue#L1250)。[F088](../../config/feature-delivery-status.json#L1935)仍提立即结算接口，[代码已返回 410](https://github.com/22361209/JDY-reasoning-completion/blob/9c135b45b4b8fd24f5331f04347e3518911862de/backend/src/main/java/com/jdy/erp/finance/api/FinanceSettlementController.java#L119) | 后续更新缺口说明，分别验证业务对象搜索与独立手动核销。保留未验证状态 |
 | 日常选测 | [根目录说明](../../README.md#L126)仍指向 smoke、area、full。[现行规则](../guides/test-execution-policy.md#L13)按风险选择 | 普通功能做相关构建、直接测试和真实路径。高风险补数据库、零写入、事务、权限与账套负例。完整 smoke 留给发布候选 |
 | 轻量层入口 | 原清单登记 5 层，当时的指南列 4 层，缺 db:a86。原命令帮助 `scripts/run-layered-regression.mjs:17` 列 3 层，另缺 db:transactional | 执行器从清单读取。建议帮助与指南的层名称从同一来源核对，列举成功只证明可列举 |
 

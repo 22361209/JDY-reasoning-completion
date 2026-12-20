@@ -20,7 +20,7 @@ public class DocumentLockService {
     // Authorization-only registrations must not silently create lock capabilities.
     private static final Set<String> LOCK_TYPES = Set.of(
         "salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn",
-        "purchaseOrder", "purchaseIn", "purchaseReturn", "receipt", "payment",
+        "purchaseOrder", "purchaseIn", "purchaseReturn",
         "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
         "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
     );

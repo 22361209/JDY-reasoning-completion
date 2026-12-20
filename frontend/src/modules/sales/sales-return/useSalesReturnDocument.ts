@@ -23,7 +23,7 @@ export function useSalesReturnDocument(options: Parameters<typeof useDocumentMod
     skipZeroEntryWarnings: true,
     initialForm: initialSalesReturnForm,
     riskySummaryTitle: "销售退货单",
-    reverseImpact: "反审核将扣回本单回补库存，并恢复对应应收冲销与待退款事实。",
+    reverseImpact: "反审核将扣回本单回补库存。",
     redReverseImpact: "销售退货单不启用红冲。",
     sourceLockedLines: true,
     reloadAfterLifecycle: true,

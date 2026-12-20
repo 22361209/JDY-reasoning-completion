@@ -35,8 +35,6 @@ public class ListQueryContractRegistry {
         "purchase-requisition-source-selector",
         "purchase-order-source-selector",
         "purchase-in-source-selector",
-        "ar-receivable-settlement-source-selector",
-        "ap-payable-settlement-source-selector",
         "production-task-source-selector",
         "product-in-task-source-selector",
         "outsourcing-work-order-issue-source-selector",
@@ -57,12 +55,6 @@ public class ListQueryContractRegistry {
         "other-out-form-list",
         "stock-transfer-list",
         "stock-transfer-form-list",
-        "receivable-list",
-        "ar-receivable-list",
-        "ar-receipt-form-list",
-        "payable-list",
-        "ap-payable-list",
-        "ap-payment-form-list",
         "bom-list",
         "production-plan-list",
         "kit-analysis-list",
@@ -196,8 +188,6 @@ public class ListQueryContractRegistry {
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourcePlanNo", "suppliers"), "billDate", "row", normalizedView, "default", true);
             case "purchase-plan-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceRequisitionNo", "supplierCode", "supplier"), "billDate", "row", normalizedView, "default", true);
-            case "ar-receipt-form-list", "ap-payment-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "partyCode", "partyName", "currency", "remark"), "billDate", "row", normalizedView, "default", true);
             case "inventory-query-list", "stock-alert-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("code", "name", "productCode", "productName", "spec", "warehouse", "warehouseCode", "warehouseName", "status"), "", "row", normalizedView, "default", true);
             case "purchase-summary-report" ->

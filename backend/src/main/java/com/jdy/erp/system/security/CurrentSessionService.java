@@ -163,6 +163,7 @@ public class CurrentSessionService {
               AND r.enabled = TRUE
               AND p.enabled = TRUE
               AND COALESCE(c.enabled, TRUE) = TRUE
+              AND p.permission_code NOT IN ('finance.settle', 'finance.report.view')
             ORDER BY c.sort_no, p.permission_code
             """, String.class, roleCode);
     }

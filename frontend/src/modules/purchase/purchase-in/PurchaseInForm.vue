@@ -37,9 +37,6 @@
     :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="purchase-in-open-source-selector"
-    :show-extra-action="canRequestSettlement"
-    :can-extra-action="canRequestSettlement && hasPermission('finance.settle')"
-    extra-action-label="付款"
     extra-action-test-id="purchase-in-open-payment"
     :can-trace-source-order="document.canTraceSourceOrder.value"
     :show-source-line-column="document.showSourceLineColumn.value"
@@ -74,7 +71,6 @@
     @freeze-document="document.openLifecycleAction('freeze')"
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
     @source-select="openSourceSelector"
-    @extra-action="emit('requestSettlement', { sourceBillNo: document.form.billNo, currency: document.form.currency || 'CNY' })"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
     @print-document="document.printCurrent"
@@ -178,7 +174,6 @@ const emit = defineEmits<{
   showExisting: [];
   overrideLock: [];
   requestOpenDocument: [payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null }];
-  requestSettlement: [payload: { sourceBillNo: string; currency: "CNY" | "USD" }];
 }>();
 
 const document = usePurchaseInDocument({
@@ -190,11 +185,6 @@ const document = usePurchaseInDocument({
 });
 
 const hasUpstreamSource = computed(() => document.form.lines.some((line) => Boolean(line.sourceOrderNo?.trim())));
-const canRequestSettlement = computed(() => (
-  document.form.status === "AUDITED"
-  && !document.form.redSourceBillNo
-  && Number(document.totalAmount.value) > 0
-));
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },

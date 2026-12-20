@@ -267,28 +267,6 @@ export const featureScope: FeatureScopeItem[] = [
     "note": "逆向链路"
   },
   {
-    "id": "F026",
-    "module": "销售管理",
-    "feature": "销售收款",
-    "description": "出库后收款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P0",
-    "targetVersion": "第一版",
-    "note": "应收闭环"
-  },
-  {
-    "id": "F027",
-    "module": "销售管理",
-    "feature": "销售退款",
-    "description": "退货后退款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "逆向资金"
-  },
-  {
     "id": "F028",
     "module": "销售管理",
     "feature": "销售税票",
@@ -364,28 +342,6 @@ export const featureScope: FeatureScopeItem[] = [
     "priority": "P1",
     "targetVersion": "第一版",
     "note": "逆向链路"
-  },
-  {
-    "id": "F036",
-    "module": "采购管理",
-    "feature": "采购付款",
-    "description": "入库后付款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P0",
-    "targetVersion": "第一版",
-    "note": "应付闭环"
-  },
-  {
-    "id": "F037",
-    "module": "采购管理",
-    "feature": "采购退款",
-    "description": "退货后退款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "逆向资金"
   },
   {
     "id": "F038",
@@ -806,72 +762,6 @@ export const featureScope: FeatureScopeItem[] = [
     "note": "有外协才做"
   },
   {
-    "id": "F080",
-    "module": "应收应付/资金",
-    "feature": "收款单",
-    "description": "客户收款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P0",
-    "targetVersion": "第一版",
-    "note": "销售资金闭环"
-  },
-  {
-    "id": "F081",
-    "module": "应收应付/资金",
-    "feature": "收款退款单",
-    "description": "客户退款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "销售逆向资金"
-  },
-  {
-    "id": "F082",
-    "module": "应收应付/资金",
-    "feature": "付款单",
-    "description": "供应商付款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P0",
-    "targetVersion": "第一版",
-    "note": "采购资金闭环"
-  },
-  {
-    "id": "F083",
-    "module": "应收应付/资金",
-    "feature": "付款退款单",
-    "description": "供应商退款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "采购逆向资金"
-  },
-  {
-    "id": "F084",
-    "module": "应收应付/资金",
-    "feature": "预收款",
-    "description": "客户提前付款",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P2",
-    "targetVersion": "第二版",
-    "note": "按现场结算习惯决定"
-  },
-  {
-    "id": "F085",
-    "module": "应收应付/资金",
-    "feature": "预付款",
-    "description": "给供应商预付",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P2",
-    "targetVersion": "第二版",
-    "note": "按现场结算习惯决定"
-  },
-  {
     "id": "F086",
     "module": "应收应付/资金",
     "feature": "其他收入/支出",
@@ -892,50 +782,6 @@ export const featureScope: FeatureScopeItem[] = [
     "priority": "P1",
     "targetVersion": "第一版",
     "note": "账户管理基础"
-  },
-  {
-    "id": "F088",
-    "module": "应收应付/资金",
-    "feature": "手动核销",
-    "description": "应收应付和收付款匹配",
-    "approval": "简单版",
-    "decision": "simple",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "先做按单核销"
-  },
-  {
-    "id": "F089",
-    "module": "应收应付/资金",
-    "feature": "自动核销",
-    "description": "自动匹配收付款",
-    "approval": "后面再说",
-    "decision": "later",
-    "priority": "P2",
-    "targetVersion": "第二版",
-    "note": "算法和规则后置"
-  },
-  {
-    "id": "F090",
-    "module": "应收应付/资金",
-    "feature": "客户/供应商对账",
-    "description": "对账单",
-    "approval": "要",
-    "decision": "build",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "日常财务对账"
-  },
-  {
-    "id": "F091",
-    "module": "应收应付/资金",
-    "feature": "应收应付报表",
-    "description": "汇总、明细、预警",
-    "approval": "简单版",
-    "decision": "simple",
-    "priority": "P1",
-    "targetVersion": "第一版",
-    "note": "先做汇总和明细"
   },
   {
     "id": "F093",

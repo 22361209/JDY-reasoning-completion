@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
@@ -34,11 +35,13 @@ public class PurchaseReceiptQuantityService {
     private final ObjectMapper json;
     private final CurrentSessionService session;
     private final OperationLogService logs;
+    private final BillLifecycleService lifecycle;
     private final DocumentPermissionPolicy permissions;
 
     public PurchaseReceiptQuantityService(JdbcTemplate jdbc, ObjectMapper json,
                                          CurrentSessionService session, OperationLogService logs,
-                                         DocumentPermissionPolicy permissions) {
+                                         DocumentPermissionPolicy permissions, BillLifecycleService lifecycle) {
+        this.lifecycle = lifecycle;
         this.jdbc = jdbc; this.json = json; this.session = session; this.logs = logs;
         this.permissions = permissions;
     }
@@ -179,13 +182,19 @@ public class PurchaseReceiptQuantityService {
     public void applyDeltas(LockedContext context, Map<String, BigDecimal> deltas) {
         guardDeltas(context, deltas);
         var orders = new TreeSet<String>();
+        for (var lineId : deltas.keySet()) {
+            orders.add(text(context.orderLines().get(lineId).get("orderId")));
+        }
+        for (var order : orders) {
+            lifecycle.guardHistory("purchase_order", jdbc.queryForObject(
+                "SELECT bill_no FROM purchase_order WHERE id=?::uuid", String.class, order));
+        }
         for (var entry : deltas.entrySet()) {
             var source = context.orderLines().get(entry.getKey());
             var next = decimal(source.get("effectiveQty")).add(entry.getValue());
             var changed = jdbc.update("UPDATE purchase_order_line SET received_qty=? WHERE id=?::uuid AND received_qty=?",
                 next, entry.getKey(), source.get("storedQty"));
             if (changed != 1) throw conflict("采购订单累计数量已变化，请重试");
-            orders.add(text(source.get("orderId")));
         }
         for (var order : orders) {
             jdbc.update("""

@@ -21,8 +21,6 @@ public class DocumentPermissionPolicy {
         Map.entry("purchaseOrder", "purchase.order"),
         Map.entry("purchaseIn", "purchase.in"),
         Map.entry("purchaseReturn", "purchase.return"),
-        Map.entry("receipt", "finance.settle"),
-        Map.entry("payment", "finance.settle"),
         Map.entry("productionPlan", "production.task"),
         Map.entry("productionTask", "production.task"),
         Map.entry("materialIssue", "production.document"),
@@ -83,10 +81,6 @@ public class DocumentPermissionPolicy {
         requireAction(action);
         if (action == DocumentAction.LOCK) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "编辑锁需要读取及至少一个写动作权限");
-        }
-        // Financial settlement keeps its existing dedicated permission contract.
-        if (permission.equals("finance.settle")) {
-            return permission;
         }
         return permission + switch (action) {
             case READ -> ".read";

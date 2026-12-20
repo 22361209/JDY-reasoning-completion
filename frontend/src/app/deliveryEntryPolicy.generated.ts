@@ -8,22 +8,6 @@ export const deliveryEntryPolicies = {
     "label": "支撑功能",
     "notice": "账套管理与初始化是平台支撑入口，不代表系统参数能力整体交付。仅按原有管理权限操作。"
   },
-  "ap-payment-form": {
-    "featureId": "F082",
-    "exposure": "published",
-    "decision": "build",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
-  "ar-receipt-form": {
-    "featureId": "F080",
-    "exposure": "published",
-    "decision": "build",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
   "bom-list": {
     "featureId": "F011",
     "exposure": "hold",
@@ -216,22 +200,6 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
-  "payable-detail": {
-    "featureId": "F091",
-    "exposure": "published",
-    "decision": "simple",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
-  "payable-summary": {
-    "featureId": "F091",
-    "exposure": "published",
-    "decision": "simple",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
   "print-template-settings": {
     "featureId": "F009",
     "exposure": "published",
@@ -357,22 +325,6 @@ export const deliveryEntryPolicies = {
     "exposure": "exception",
     "decision": "workbench_shell_entry",
     "accessible": false,
-    "label": "",
-    "notice": ""
-  },
-  "receivable-detail": {
-    "featureId": "F091",
-    "exposure": "published",
-    "decision": "simple",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
-  "receivable-summary": {
-    "featureId": "F091",
-    "exposure": "published",
-    "decision": "simple",
-    "accessible": true,
     "label": "",
     "notice": ""
   },

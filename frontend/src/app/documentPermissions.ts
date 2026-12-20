@@ -23,8 +23,6 @@ const permissionGroups: Readonly<Record<string, string>> = Object.freeze({
   stockCount: "inventory.stock_count",
   stockCountGain: "inventory.stock_count_gain",
   stockCountLoss: "inventory.stock_count_loss",
-  receipt: "finance.settle",
-  payment: "finance.settle",
   outsourcingWorkOrder: "production.document",
   outsourcingIssue: "production.document",
   outsourcingReturn: "production.document",
@@ -42,7 +40,6 @@ export function hasDocumentPermission(
 ): boolean {
   const group = Object.prototype.hasOwnProperty.call(permissionGroups, type) ? permissionGroups[type] : undefined;
   if (!group || !["read", ...writeActions, "lock"].includes(action)) return false;
-  if (group === "finance.settle") return hasPermission(group);
   if (!hasPermission(`${group}.read`)) return false;
   if (action === "read") return true;
   if (action === "lock") return writeActions.some(write => hasPermission(`${group}.${write}`));

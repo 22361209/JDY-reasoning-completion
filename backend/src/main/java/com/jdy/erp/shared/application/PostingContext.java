@@ -16,10 +16,7 @@ public record PostingContext(
     String txnType,
     String sourceBillType,
     String sourceBillNo,
-    String partyId,
     LocalDate billDate,
-    BigDecimal amount,
-    String currency,
     UUID sourceBillId,
     UUID sourceBillLineId,
     PostingAction postingAction,
@@ -34,42 +31,11 @@ public record PostingContext(
             command.txnType(),
             command.sourceBillType(),
             command.sourceBillNo(),
-            null,
             command.sourceBillDate(),
-            null,
-            "CNY",
             command.sourceBillId(),
             command.sourceBillLineId(),
             command.postingAction(),
             command.traceQuality()
         );
     }
-
-    public static PostingContext finance(
-        String txnType,
-        String sourceBillNo,
-        String partyId,
-        LocalDate billDate,
-        BigDecimal amount,
-        String currency
-    ) {
-        return new PostingContext(
-            FinancePosting.CHANNEL,
-            null,
-            null,
-            null,
-            txnType,
-            txnType + ":" + sourceBillNo,
-            sourceBillNo,
-            partyId,
-            billDate,
-            amount,
-            currency,
-            null,
-            null,
-            null,
-            null
-        );
-    }
-
 }

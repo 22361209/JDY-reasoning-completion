@@ -495,7 +495,6 @@
           @show-existing="tabs.activeTabId.value = outboundTabId"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
-          @request-settlement="openSettlementFromSource('receipt', $event)"
         />
         <SalesReturnForm
           v-else-if="tabs.activeTab.value.id === salesReturnTabId"
@@ -570,7 +569,6 @@
           @show-existing="tabs.activeTabId.value = purchaseInTabId"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
-          @request-settlement="openSettlementFromSource('payment', $event)"
         />
         <PurchaseRequisitionForm
           v-else-if="tabs.activeTab.value.id === purchaseRequisitionTabId"
@@ -590,30 +588,6 @@
           @clear-dirty="clearActiveDirty"
           @show-existing="tabs.activeTabId.value = 'purchase-plan-list'"
           @push-down-purchase-order="openPurchaseOrderFromPurchasePlan"
-        />
-        <SettlementDocumentForm
-          v-else-if="tabs.activeTab.value.id === receiptTabId"
-          ref="receiptFormRef"
-          kind="receipt"
-          :title="tabs.activeTab.value.title"
-          :subtitle="pageSubtitle"
-          :status-class="tabs.activeTab.value.kind"
-          :dirty="Boolean(tabs.activeTab.value.dirty)"
-          :has-permission="session.hasPermission"
-          @mark-dirty="markActiveDirty"
-          @clear-dirty="clearActiveDirty"
-        />
-        <SettlementDocumentForm
-          v-else-if="tabs.activeTab.value.id === paymentTabId"
-          ref="paymentFormRef"
-          kind="payment"
-          :title="tabs.activeTab.value.title"
-          :subtitle="pageSubtitle"
-          :status-class="tabs.activeTab.value.kind"
-          :dirty="Boolean(tabs.activeTab.value.dirty)"
-          :has-permission="session.hasPermission"
-          @mark-dirty="markActiveDirty"
-          @clear-dirty="clearActiveDirty"
         />
         <CashTransferForm
           v-else-if="tabs.activeTab.value.id === cashTransferTabId"
@@ -976,9 +950,7 @@ import SalesOrderForm from "../modules/sales/sales-order/SalesOrderForm.vue";
 import DeliveryNoticeForm from "../modules/sales/delivery-notice/DeliveryNoticeForm.vue";
 import SalesOutForm from "../modules/sales/sales-out/SalesOutForm.vue";
 import SalesReturnForm from "../modules/sales/sales-return/SalesReturnForm.vue";
-import SettlementDocumentForm from "../modules/finance/SettlementDocumentForm.vue";
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
-import type { SettlementCurrency, SettlementKind } from "../services/financeApi";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
@@ -1105,8 +1077,6 @@ const purchaseOrderTabId = "purchase-order-form";
 const purchaseInTabId = "purchase-in-form";
 const purchaseRequisitionTabId = "purchase-requisition-form";
 const purchasePlanTabId = "purchase-plan-form";
-const receiptTabId = "ar-receipt-form";
-const paymentTabId = "ap-payment-form";
 const cashTransferTabId = "cash-transfer-form";
 const purchaseReturnTabId = "purchase-return-form";
 const materialIssueTabId = "material-issue-form";
@@ -1164,8 +1134,6 @@ const purchaseOrderFormRef = ref<InstanceType<typeof PurchaseOrderForm> | null>(
 const purchaseInFormRef = ref<InstanceType<typeof PurchaseInForm> | null>(null);
 const purchaseRequisitionFormRef = ref<InstanceType<typeof PurchaseRequisitionForm> | null>(null);
 const purchasePlanFormRef = ref<InstanceType<typeof PurchasePlanForm> | null>(null);
-const receiptFormRef = ref<InstanceType<typeof SettlementDocumentForm> | null>(null);
-const paymentFormRef = ref<InstanceType<typeof SettlementDocumentForm> | null>(null);
 const cashTransferFormRef = ref<InstanceType<typeof CashTransferForm> | null>(null);
 const purchaseReturnFormRef = ref<InstanceType<typeof PurchaseReturnForm> | null>(null);
 const materialIssueFormRef = ref<InstanceType<typeof MaterialIssueForm> | null>(null);
@@ -1463,10 +1431,9 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (entry.id === stockAlertListEntry.id) {
     stockAlertProductContext.value = stockAlertProduct;
   }
-  const settlementReadOnlyEntry = [receiptTabId, paymentTabId].includes(entry.id) && !session.hasPermission("finance.settle");
   const documentType = documentPermissionTypeByTabId(entry.id);
   const documentReadOnlyEntry = entry.mode === "form" && documentType && !hasDocumentPermission(session.hasPermission, documentType, "create");
-  const effectiveEntry = settlementReadOnlyEntry || documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
+  const effectiveEntry = documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
   activeModuleName.value = effectiveEntry.module;
   const isQuery = effectiveEntry.mode === "list" || effectiveEntry.mode === "report";
   const id = effectiveEntry.mode === "list" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
@@ -1480,13 +1447,6 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
       modulePanelOpen.value = false;
       suppressNavigationUntil.value = Date.now() + 250;
     }
-    return;
-  }
-  if (
-    effectiveEntry.mode === "form"
-    && isSettlementFormTabId(id)
-    && !confirmDirtyTabReplacement(id, "继续会新建空白收付款单")
-  ) {
     return;
   }
   const previousPendingTodo = pendingTodosByList[id];
@@ -1825,10 +1785,6 @@ function startNewModuleDocument(entryId: string) {
     purchaseOrderFormRef.value?.startNew();
   } else if (entryId === purchaseInTabId) {
     purchaseInFormRef.value?.startNew();
-  } else if (entryId === receiptTabId) {
-    void receiptFormRef.value?.startNew();
-  } else if (entryId === paymentTabId) {
-    void paymentFormRef.value?.startNew();
   } else if (entryId === cashTransferTabId) {
     cashTransferFormRef.value?.startNew();
   } else if (entryId === purchaseReturnTabId) {
@@ -1914,15 +1870,6 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
     return;
   }
   if (
-    isSettlementFormTabId(target.tabId)
-    && !confirmDirtyTabReplacement(
-      target.tabId,
-      payload.row ? "继续会打开列表中的收付款单" : "继续会新建空白收付款单"
-    )
-  ) {
-    return;
-  }
-  if (
     target.tabId === purchaseRequisitionTabId
     && !confirmDirtyTabReplacement(target.tabId, "继续会打开列表中的采购申请单")
   ) {
@@ -1947,12 +1894,6 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
 }
 
 function createListRecordTarget(listKey: string) {
-  if (listKey === "ar-receipt-form-list") {
-    return settlementListRecordTarget("receipt");
-  }
-  if (listKey === "ap-payment-form-list") {
-    return settlementListRecordTarget("payment");
-  }
   if (listKey === "purchase-requisition-list") {
     return {
       tabId: purchaseRequisitionTabId,
@@ -2069,57 +2010,6 @@ function createListRecordTarget(listKey: string) {
     };
   }
   return null;
-}
-
-function settlementListRecordTarget(kind: SettlementKind) {
-  const receipt = kind === "receipt";
-  const targetRef = receipt ? receiptFormRef : paymentFormRef;
-  return {
-    tabId: receipt ? receiptTabId : paymentTabId,
-    title: receipt ? "收款单" : "付款单",
-    module: "应收应付",
-    open: (row?: Record<string, unknown>) => {
-      const billNo = String(row?.billNo ?? "").trim();
-      if (billNo) {
-        void targetRef.value?.loadByBillNo(billNo);
-        return;
-      }
-      void targetRef.value?.startNew();
-    }
-  };
-}
-
-async function openSettlementFromSource(
-  kind: SettlementKind,
-  payload: { sourceBillNo: string; currency: SettlementCurrency }
-) {
-  const receipt = kind === "receipt";
-  const tabId = receipt ? receiptTabId : paymentTabId;
-  if (!confirmDirtyTabReplacement(tabId, `继续会以 ${payload.sourceBillNo} 重新预填`)) {
-    return;
-  }
-  const opened = tabs.openTab({
-    id: tabId,
-    title: receipt ? "收款单" : "付款单",
-    module: "应收应付",
-    kind: "form",
-    dirty: true
-  });
-  if (!opened) {
-    return;
-  }
-  activeModuleName.value = "应收应付";
-  const tab = tabs.tabs.value.find((item) => item.id === tabId);
-  if (tab) {
-    tab.dirty = true;
-  }
-  await nextTick();
-  const targetRef = receipt ? receiptFormRef : paymentFormRef;
-  await targetRef.value?.startNew({ sourceBillNo: payload.sourceBillNo, currency: payload.currency });
-}
-
-function isSettlementFormTabId(tabId: string) {
-  return tabId === receiptTabId || tabId === paymentTabId;
 }
 
 function confirmDirtyTabReplacement(tabId: string, nextAction: string) {

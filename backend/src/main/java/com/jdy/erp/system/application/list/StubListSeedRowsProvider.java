@@ -88,10 +88,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "stock-count-loss-list", "stock-count-loss-form-list" -> stockCountDiffRows("stock_count_loss", "stock_count_loss_line");
             case "inventory-query-list" -> realInventoryRows();
             case "stock-alert-list" -> stockAlertRows();
-            case "receivable-list", "ar-receivable-list" -> receivableRows();
-            case "ar-receipt-form-list" -> settlementDocumentRows(true);
-            case "payable-list", "ap-payable-list" -> payableRows();
-            case "ap-payment-form-list" -> settlementDocumentRows(false);
             case "bom-list" -> bomRows();
             case "production-plan-list" -> productionPlanRows();
             case "kit-analysis-list" -> kitAnalysisRows();
@@ -1593,95 +1589,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private ListSqlQuery.Source receivableRows() {
-        return source("""
-            SELECT ar.id::text AS id,
-                   ar.bill_no AS "billNo",
-                   COALESCE(ar.source_bill_no, '') AS "sourceBillNo",
-                   c.name AS customer,
-                   to_char(ar.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   ar.currency,
-                   trim(to_char(ar.amount, 'FM9999999990.00')) AS amount,
-                   trim(to_char(ar.received_amount, 'FM9999999990.00')) AS "receivedAmount",
-                   CASE
-                       WHEN ar.status = 'SETTLED' THEN '已核销'
-                       WHEN ar.status = 'PART_SETTLED' THEN '部分核销'
-                       ELSE '未核销'
-                   END AS status
-            FROM ar_receivable ar
-            JOIN md_customer c ON c.id = ar.customer_id
-            ORDER BY ar.updated_at DESC
-            """);
-    }
-
-    private ListSqlQuery.Source payableRows() {
-        return source("""
-            SELECT ap.id::text AS id,
-                   ap.bill_no AS "billNo",
-                   COALESCE(ap.source_bill_no, '') AS "sourceBillNo",
-                   s.name AS supplier,
-                   to_char(ap.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   ap.currency,
-                   trim(to_char(ap.amount, 'FM9999999990.00')) AS amount,
-                   trim(to_char(ap.paid_amount, 'FM9999999990.00')) AS "paidAmount",
-                   CASE
-                       WHEN ap.status = 'SETTLED' THEN '已核销'
-                       WHEN ap.status = 'PART_SETTLED' THEN '部分核销'
-                       ELSE '未核销'
-                   END AS status
-            FROM ap_payable ap
-            JOIN md_supplier s ON s.id = ap.supplier_id
-            WHERE ap.status IN ('OPEN', 'PART_SETTLED', 'SETTLED')
-            ORDER BY ap.updated_at DESC
-            """);
-    }
-
-    private ListSqlQuery.Source settlementDocumentRows(boolean receipt) {
-        var headerTable = receipt ? "ar_receipt" : "ap_payment";
-        var partyTable = receipt ? "md_customer" : "md_supplier";
-        var fundTable = receipt ? "ar_receipt_fund_line" : "ap_payment_fund_line";
-        var allocationTable = receipt ? "ar_receipt_allocation" : "ap_payment_allocation";
-        var sourceTable = receipt ? "ar_receivable" : "ap_payable";
-        var ownerColumn = receipt ? "receipt_id" : "payment_id";
-        var sourceIdColumn = receipt ? "receivable_id" : "payable_id";
-        return source("""
-            SELECT h.id::text AS id,
-                   h.bill_no AS "billNo",
-                   p.id::text AS "partyId",
-                   p.code AS "partyCode",
-                   p.name AS "partyName",
-                   to_char(h.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   h.currency,
-                   h.amount::text AS amount,
-                   h.status AS "statusCode",
-                   CASE WHEN h.status = 'DRAFT' THEN '草稿' ELSE '已审核' END AS status,
-                   h.version::text AS version,
-                   h.legacy_imported AS legacy,
-                   CASE WHEN h.legacy_imported THEN '历史直接结算记录' ELSE '正式单据' END AS "legacyLabel",
-                   (SELECT COUNT(*) FROM %3$s fund WHERE fund.%6$s = h.id) AS "accountCount",
-                   (SELECT COUNT(*) FROM %4$s allocation WHERE allocation.%6$s = h.id) AS "sourceCount",
-                   COALESCE((
-                       SELECT string_agg(source.bill_no, '、' ORDER BY allocation.line_no)
-                       FROM %4$s allocation
-                       JOIN %5$s source ON source.id = allocation.%7$s
-                       WHERE allocation.%6$s = h.id
-                   ), '') AS "sourceBillNo",
-                   COALESCE(h.remark, '') AS remark,
-                   to_char(h.updated_at, 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
-            FROM %1$s h
-            JOIN %2$s p ON p.id = h.party_id
-            ORDER BY h.updated_at DESC, h.bill_no DESC
-            """.formatted(
-                headerTable,
-                partyTable,
-                fundTable,
-                allocationTable,
-                sourceTable,
-                ownerColumn,
-                sourceIdColumn
-            ));
-    }
-
     private ListSqlQuery.Source productionTaskRows() {
         return source("""
             SELECT t.id::text AS id,
@@ -2038,6 +1945,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(string_agg(p.permission_code, ', ' ORDER BY p.permission_code) FILTER (WHERE p.enabled), '') AS permissions
             FROM sys_role r
             LEFT JOIN sys_permission p ON p.role_id = r.id
+              AND p.permission_code NOT IN ('finance.settle', 'finance.report.view')
             GROUP BY r.id, r.code, r.name, r.enabled
             ORDER BY r.code
             """);

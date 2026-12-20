@@ -267,7 +267,14 @@ async function validateRemediationRoadmap({ roadmap, effectiveById, statusById, 
     } else if (expectedTitles.has(item.id)) {
       assert.equal(item.scopeIds.length, 0, `${item.id}: cross-cutting route item cannot claim feature scope IDs`);
     }
+    // Keep approved historical route IDs immutable while enforcing the M1 retirement.
+    const retiredIds = { "6B": ["F026", "F036", "F080", "F082"], "6E": ["F091"] };
     for (const scopeId of item.scopeIds) {
+      if (retiredIds[item.id]?.includes(scopeId)) {
+        assert.equal(effectiveScope.features.find(feature => feature.id === scopeId)?.decision, "exclude", scopeId);
+        assert(!statusById.has(scopeId), scopeId + " must not remain in delivery status");
+        continue;
+      }
       assert(effectiveById.has(scopeId), `${item.id}: scope ID is not in effective non-excluded scope: ${scopeId}`);
       assert(statusById.has(scopeId), `${item.id}: scope ID is missing delivery status: ${scopeId}`);
     }

@@ -29,8 +29,6 @@ public class BillLifecycleController {
         Map.entry("salesReturn", new BillLifecycleTarget("sales_return", "sales_return_line", "bill_id", "SALES", "sales_return")),
         Map.entry("purchaseIn", new BillLifecycleTarget("purchase_in", "purchase_in_line", "bill_id", "PURCHASE", "purchase_in")),
         Map.entry("purchaseReturn", new BillLifecycleTarget("purchase_return", "purchase_return_line", "bill_id", "PURCHASE", "purchase_return")),
-        Map.entry("receipt", new BillLifecycleTarget("ar_receipt", "ar_receipt_fund_line", "receipt_id", "FINANCE", "ar_receipt")),
-        Map.entry("payment", new BillLifecycleTarget("ap_payment", "ap_payment_fund_line", "payment_id", "FINANCE", "ap_payment")),
         Map.entry("materialIssue", new BillLifecycleTarget("production_material_issue", "production_material_issue_line", "issue_id", "PRODUCTION", "production_material_issue")),
         Map.entry("materialReturn", new BillLifecycleTarget("production_material_return", "production_material_return_line", "return_id", "PRODUCTION", "production_material_return")),
         Map.entry("materialScrap", new BillLifecycleTarget("production_material_scrap", "production_material_scrap_line", "scrap_id", "PRODUCTION", "production_material_scrap")),

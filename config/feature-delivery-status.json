@@ -623,46 +623,6 @@
       }
     },
     {
-      "id": "F026",
-      "state": "verified",
-      "level": "A4",
-      "exposure": "published",
-      "surface": "shared",
-      "catalogEntryIds": [],
-      "evidence": [
-        "docs/验收报告/验收报告-A141-正式收款单与付款单-20260714.md"
-      ],
-      "knownGaps": [],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "verified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
-      "id": "F027",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "代码或入口可能存在，但缺少能按当前 A0-A4 标准确认的对应验收证据；复核前不得视为已交付。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
       "id": "F028",
       "state": "deferred",
       "level": null,
@@ -800,7 +760,7 @@
         "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md"
       ],
       "knownGaps": [
-        "本批验证采购入库审核、源单数量、库存和应付事实；成本核算、预付款、汇率和跨币种结算不在范围内。"
+        "历史证据中的应付过账已退出，M1 保留数量、库存与单据生命周期，待隔离环境复验。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -826,7 +786,7 @@
         "docs/验收报告/验收报告-A162-P0-2采购订单入库退货发布闭环-20260716.md"
       ],
       "knownGaps": [
-        "本批验证采购退货审核、反审核与库存/应付生命周期边界；采购报表、成本核算、汇率和跨币种结算不在范围内。"
+        "历史证据中的应付过账已退出，M1 保留数量、库存与单据生命周期，待隔离环境复验。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -835,46 +795,6 @@
         "auditLog": "verified",
         "automation": "verified",
         "browser": "verified"
-      }
-    },
-    {
-      "id": "F036",
-      "state": "verified",
-      "level": "A4",
-      "exposure": "published",
-      "surface": "shared",
-      "catalogEntryIds": [],
-      "evidence": [
-        "docs/验收报告/验收报告-A141-正式收款单与付款单-20260714.md"
-      ],
-      "knownGaps": [],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "verified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
-      "id": "F037",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "代码或入口可能存在，但缺少能按当前 A0-A4 标准确认的对应验收证据；复核前不得视为已交付。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
       }
     },
     {
@@ -1744,130 +1664,6 @@
       }
     },
     {
-      "id": "F080",
-      "state": "verified",
-      "level": "A4",
-      "exposure": "published",
-      "surface": "catalog",
-      "catalogEntryIds": [
-        "ar-receipt-form"
-      ],
-      "evidence": [
-        "docs/验收报告/验收报告-A141-正式收款单与付款单-20260714.md"
-      ],
-      "knownGaps": [],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "verified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
-      "id": "F081",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "缺少正式收款退款单及退款下游约束验收。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F082",
-      "state": "verified",
-      "level": "A4",
-      "exposure": "published",
-      "surface": "catalog",
-      "catalogEntryIds": [
-        "ap-payment-form"
-      ],
-      "evidence": [
-        "docs/验收报告/验收报告-A141-正式收款单与付款单-20260714.md"
-      ],
-      "knownGaps": [],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "verified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
-      "id": "F083",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "缺少正式付款退款单及退款下游约束验收。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F084",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "代码或入口可能存在，但缺少能按当前 A0-A4 标准确认的对应验收证据；复核前不得视为已交付。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F085",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "代码或入口可能存在，但缺少能按当前 A0-A4 标准确认的对应验收证据；复核前不得视为已交付。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
       "id": "F086",
       "state": "unverified",
       "level": null,
@@ -1901,95 +1697,6 @@
       ],
       "knownGaps": [
         "A3 仅覆盖 CNY/USD 同币种转账；余额初始化、汇率、跨币种转账、预收预付、退款、对账、银行直连和资金报表均未纳入。"
-      ],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "verified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
-      "id": "F088",
-      "state": "unverified",
-      "level": "A1",
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "旧立即结算接口已停用（HTTP 410）。正式收付款单的来源核销已有独立流程，F088 手动匹配应收应付与收付款的独立能力未单独验收。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F089",
-      "state": "deferred",
-      "level": null,
-      "exposure": "deferred",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "有效范围为 后置，当前批次不计入交付。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F090",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "未找到客户/供应商对账的独立真实页面和当前验收报告。"
-      ],
-      "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
-      }
-    },
-    {
-      "id": "F091",
-      "state": "verified",
-      "level": "A3",
-      "exposure": "published",
-      "surface": "catalog",
-      "catalogEntryIds": [
-        "receivable-detail",
-        "receivable-summary",
-        "payable-detail",
-        "payable-summary"
-      ],
-      "evidence": [
-        "docs/验收报告/验收报告-A85-财务过账接审核-20260625.md",
-        "docs/验收报告/验收报告-A119-完整多账套架构迁移-20260630.md",
-        "docs/验收报告/验收报告-A144-6E报表与当前错误入口-20260714.md"
-      ],
-      "knownGaps": [
-        "首版不包含往来预警、实际退款单、预收/预付、其他应收/其他应付或汇率/折算能力。"
       ],
       "capabilityChecks": {
         "entry": "verified",

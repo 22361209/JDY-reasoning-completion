@@ -650,8 +650,6 @@ const operationLogTargetTypes = [
   "production_material_issue",
   "production_material_scrap",
   "production_completion",
-  "ar_receivable",
-  "ap_payable",
   "prod_bom"
 ];
 const isKitAnalysisList = computed(() => props.listKey === "kit-analysis-list");
@@ -713,8 +711,6 @@ const auditPermissionByListKey: Partial<Record<string, string>> = {
   "stock-count-form-list": "inventory.stock_count.audit",
   "stock-count-gain-form-list": "inventory.stock_count_gain.audit",
   "stock-count-loss-form-list": "inventory.stock_count_loss.audit",
-  "ar-receipt-form-list": "finance.settle",
-  "ap-payment-form-list": "finance.settle"
 };
 const documentPermissionTypeByListKey: Readonly<Record<string, string>> = {
   "sales-quote-form-list": "salesQuote",
@@ -742,8 +738,6 @@ const documentPermissionTypeByListKey: Readonly<Record<string, string>> = {
   "stock-count-form-list": "stockCount",
   "stock-count-gain-form-list": "stockCountGain",
   "stock-count-loss-form-list": "stockCountLoss",
-  "ar-receipt-form-list": "receipt",
-  "ap-payment-form-list": "payment",
   "outsourcing-work-order-list": "outsourcingWorkOrder",
   "outsourcing-issue-list": "outsourcingIssue",
   "outsourcing-receipt-list": "outsourcingIn",
@@ -763,9 +757,6 @@ const canReadCurrentList = computed(() => {
   if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
   const reportType = readOnlyDocumentListTypes[props.listKey];
   if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
-  if (["ar-receipt-form-list", "ap-payment-form-list"].includes(props.listKey)) {
-    return session.hasPermission("finance.report.view") || session.hasPermission("finance.settle");
-  }
   return !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("read");
 });
 const maintainPermissionByListKey: Partial<Record<string, string>> = {
@@ -807,8 +798,6 @@ const maintainPermissionByListKey: Partial<Record<string, string>> = {
   "stock-count-form-list": "inventory.stock_count.audit",
   "stock-count-gain-form-list": "inventory.stock_count_gain.audit",
   "stock-count-loss-form-list": "inventory.stock_count_loss.audit",
-  "ar-receipt-form-list": "finance.settle",
-  "ap-payment-form-list": "finance.settle",
   "stock-alert-list": "inventory.stock_alert.manage"
 };
 const canAuditCurrentList = computed(() => {
@@ -1167,8 +1156,6 @@ const documentActionTypeByListKey: Partial<Record<string, DocumentType>> = {
   "stock-count-form-list": "stockCount",
   "stock-count-gain-form-list": "stockCountGain",
   "stock-count-loss-form-list": "stockCountLoss",
-  "ar-receipt-form-list": "receipt",
-  "ap-payment-form-list": "payment"
 };
 const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "salesQuote",
@@ -1179,8 +1166,6 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "purchaseIn",
   "purchaseReturn",
   "materialScrap",
-  "receipt",
-  "payment"
 ]);
 
 watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName, activePendingTodo.value?.revision], () => {
@@ -2269,8 +2254,6 @@ function canCreateListRecord(listKey: string) {
     "outsourcing-receipt-list",
     "outsourcing-return-list",
     "outsourcing-scrap-list",
-    "ar-receipt-form-list",
-    "ap-payment-form-list"
   ].includes(listKey);
 }
 
@@ -2285,8 +2268,6 @@ function canOpenListRecord(listKey: string) {
     "outsourcing-receipt-list",
     "outsourcing-return-list",
     "outsourcing-scrap-list",
-    "ar-receipt-form-list",
-    "ap-payment-form-list"
   ].includes(listKey);
 }
 

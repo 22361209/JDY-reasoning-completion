@@ -18,6 +18,90 @@
       "targetVersion": "第二版",
       "approval": "要（实施后置）",
       "note": "用户审批为要；但第一版不做出库成本核算、生产成本核算，库存流水金额字段留空，无可信成本口径，先不做可计算版本。"
+    },
+    "F026": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F027": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F036": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F037": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F080": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F081": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F082": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F083": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F084": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F085": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F088": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F089": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F090": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F091": {
+      "decision": "exclude",
+      "targetVersion": "不实施",
+      "approval": "不做（M1 方案 A）",
+      "note": "M1 独立资金保留，进销存退出应收应付。"
     }
   },
   "additions": [
