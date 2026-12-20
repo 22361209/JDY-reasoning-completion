@@ -214,6 +214,7 @@ function dockerGuardFixture(owned = true) {
     containers: Object.fromEntries([[pg, "postgres", 15432], [redis, "redis", 16379]].map(([id, role, port]) => [id,
       { id, role, port, imageId: `sha256:${"e".repeat(64)}`, startedAt: "2026-10-26T00:00:00Z", serviceShapeSha256: "f".repeat(64) }])) };
   const f = guardFixture({ regressionDockerOwnership: owned ? ownership : null,
+    trustedStringTrim: Function.call.bind(String.prototype.trim),
     regressionDockerExecutable: "/Applications/Docker.app/Contents/Resources/bin/docker", regressionDockerHostArgument: "unix:///memory/docker.sock",
     regressionDockerPostgresContainer: "jdy-erp-postgres", regressionDockerRedisContainer: "jdy-erp-redis",
     regressionDockerToolPaths: { psql: "/usr/bin/psql", pg_dump: "/usr/bin/pg_dump", createdb: "/usr/bin/createdb", dropdb: "/usr/bin/dropdb", "redis-cli": "/usr/local/bin/redis-cli" },
@@ -256,7 +257,7 @@ test("owned integration guard overwrites inherited service targets and removes o
   assert.equal(env.JDY_DB_URL, "jdbc:postgresql://127.0.0.1:15432/jdy_erp"); assert.equal(env.JDY_REDIS_PORT, "16379");
   assert.equal(env.JDY_POSTGRES_USER, "jdy"); assert.equal(env.JDY_POSTGRES_DATABASE, "jdy_erp"); assert.equal(env.JDY_REDIS_DB, "0");
   for (const key of ["JDY_DATABASE_PASSWORD", "JDY_DB_PASSWORD", "DOCKER_HOST", "DOCKER_CONTEXT"]) assert(!Object.hasOwn(env, key));
-  assert.equal(dockerGuardFixture(false).context.guardedEnvironment({}).JDY_DATABASE_PASSWORD, "jdy_dev");
+  assert.equal(dockerGuardFixture(false).context.guardedEnvironment({}).JDY_DATABASE_PASSWORD, "OTHER_PRIVATE_PASSWORD");
 });
 
 test("owned integration guard blocks direct dynamic database TCP ports while allowing owned HTTP", () => {

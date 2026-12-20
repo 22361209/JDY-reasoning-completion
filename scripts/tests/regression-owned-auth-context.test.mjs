@@ -97,10 +97,12 @@ async function authFixture({ owned = false, credentials = false, environment = {
     fetch: (...args) => context.fetch(...args), evaluate: code => runInContext(code, context) };
 }
 
-test("real auth keeps standalone defaults and consumes the unchanged legacy private credential schema", async () => {
+test("real auth requires standalone credentials and consumes the unchanged legacy private credential schema", async () => {
   const ordinary = await authFixture();
   assert.equal(ordinary.calls.length, 0, "standalone import performs no credential, process or HTTP operation");
-  assert.deepEqual(copy(ordinary.api.regressionAdminCredentials()), { username: "admin", password: "admin123" });
+  assert.throws(() => ordinary.api.regressionAdminCredentials(), /JDY_REGRESSION_ADMIN_PASSWORD/);
+  ordinary.env.JDY_REGRESSION_ADMIN_PASSWORD = "memory-only-test";
+  assert.deepEqual(copy(ordinary.api.regressionAdminCredentials()), { username: "admin", password: "memory-only-test" });
   assert.deepEqual(copy(ordinary.api.resolveRegressionRedisTarget()), { container: "jdy-erp-redis", database: 0 });
   await ordinary.api.loginApi("http://127.0.0.1:8080");
   assert.equal(ordinary.calls.at(-1).url, "http://127.0.0.1:8080/api/system/login");

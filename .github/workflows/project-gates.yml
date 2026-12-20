@@ -65,40 +65,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            git diff --check "$BASE_SHA"...HEAD
-          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
-            git diff --check HEAD^ HEAD
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA=$(git rev-parse --verify HEAD^ 2>/dev/null || git hash-object -t tree /dev/null)
           else
-            git diff --check
+            BASE_SHA=$(git merge-base "$BASE_SHA" HEAD)
           fi
+          python3 scripts/check-whitespace.py "$BASE_SHA" HEAD
 
   backend-tests:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: jdy_erp
-          POSTGRES_USER: jdy
-          POSTGRES_PASSWORD: jdy_dev
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U jdy -d jdy_erp"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-      redis:
-        image: redis:7
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -114,7 +89,13 @@ jobs:
         env:
           JDY_DB_URL: jdbc:postgresql://localhost:5432/jdy_erp
           JDY_DB_USERNAME: jdy
-          JDY_DB_PASSWORD: jdy_dev
           JDY_REDIS_HOST: localhost
           JDY_REDIS_PORT: 6379
-        run: ./scripts/backend-test.sh
+        shell: bash
+        run: |
+          export JDY_DB_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$JDY_DB_PASSWORD"
+          compose=(docker compose -p "ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f infra/docker-compose.yml)
+          trap '"${compose[@]}" down -v' EXIT
+          "${compose[@]}" up -d --wait --wait-timeout 120
+          ./scripts/backend-test.sh

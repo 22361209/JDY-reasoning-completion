@@ -1301,7 +1301,11 @@ function guardedEnvironment(environment) {
     guarded.JDY_DB_USERNAME = "jdy";
     guarded.JDY_REDIS_HOST = "127.0.0.1";
     guarded.JDY_REDIS_PORT = trustedString(redis.port);
-  } else guarded.JDY_DATABASE_PASSWORD = "jdy_dev";
+  } else {
+    const password = process.env.JDY_DB_PASSWORD;
+    if (!password || !trustedStringTrim(password)) fail("Set JDY_DB_PASSWORD (see README.md)");
+    guarded.JDY_DB_PASSWORD = guarded.JDY_DATABASE_PASSWORD = password;
+  }
   guarded.JDY_REDIS_CONTAINER = redis?.id ?? regressionDockerRedisContainer;
   guarded.JDY_REDIS_DB = "0";
   guarded.PATH = trustedPath;

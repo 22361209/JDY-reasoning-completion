@@ -83,13 +83,40 @@ http://127.0.0.1:5088/
 
 ## 本地一键启动
 
+在仓库根目录用 Bash 启动。首次创建数据卷前，在密码管理器生成并保存独立随机口令。已有卷须输入当前 jdy 数据库角色口令；环境变量只用于初始化新卷，换密请先在受信 psql 会话执行 `\password jdy`，不要删除旧卷。
+
 ```bash
+read -rs -p 'JDY_DB_PASSWORD: ' JDY_DB_PASSWORD
+echo
+export JDY_DB_PASSWORD
 ./scripts/dev-up.sh
+unset JDY_DB_PASSWORD
 ```
 
-脚本会自动启动 PostgreSQL/Redis、本地后端和前端；已在运行时不会重复启动。访问 `http://127.0.0.1:5173/`，账号 `admin`，密码 `admin123`。
+普通启动、隔离启动和直接运行 Compose 或后端均需提前导出 `JDY_DB_PASSWORD`。不要提交口令。脚本启动本机 PostgreSQL、Redis、后端及前端，访问 `http://127.0.0.1:5173/`。本地初始账号见 V20，首次登录后换密。独立测试登录请单独提供 `JDY_REGRESSION_ADMIN_PASSWORD` 或显式传入测试口令，勿复用数据库口令。受管测试继续使用运行时凭据。
 
-常用配套命令：
+### 非本地上线前检查
+
+禁止使用 local profile、开发 Compose 或 dev-up 对外提供服务。V124 只转换 V20 口令的存储格式。首次迁移或恢复备份后，保持外部入口关闭，先在隔离环境创建并验证独立具名管理员，迁移必要权限并撤销旧会话。以下检查采取严格禁用策略，即使已换密也不放行这三个启用中的账号。
+
+用有完整可见性的运维角色核对目标库并备份，按变更流程执行以下 SQL，记录操作人和影响行数。请勿重命名账号来绕过检查。
+
+```sql
+BEGIN;
+UPDATE public.sys_user
+SET enabled = FALSE, updated_at = now(), version = version + 1
+WHERE enabled AND lower(username) IN ('admin', 'warehouse', 'finance')
+RETURNING username;
+COMMIT;
+```
+
+部署流程在开放流量前执行下列只读检查。使用预先配置的目标库服务和私有凭据，替换服务名。核对输出库名和角色，须无启用账号且退出码为 0，任何错误均停止发布。
+
+```bash
+psql -X -d 'service=erp_target' -v ON_ERROR_STOP=1 -f scripts/check-default-accounts.sql || exit 1
+```
+
+### 本地辅助命令
 
 ```bash
 ./scripts/dev-status.sh

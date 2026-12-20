@@ -36,17 +36,23 @@ def digest(state):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def clean_environment(source):
+def clean_environment(source, role="backend"):
     """No caller Spring/JVM/Node/shell injection reaches the applications."""
     require(source.get("HOME") and source.get("PATH") and source.get("JAVA_HOME"), "HOME/PATH/JAVA_HOME are required")
     fingerprint = source.get("JDY_DEV_BUILD_FINGERPRINT", "")
     require(re.fullmatch(r"[0-9a-f]{64}", fingerprint), "Missing build identity")
+    secrets = {}
+    if role == "backend":
+        password = source.get("JDY_DB_PASSWORD", "")
+        require(password.strip(), "Set JDY_DB_PASSWORD before backend startup (see README.md)")
+        secrets = {"JDY_DB_PASSWORD": password, "SPRING_DATASOURCE_PASSWORD": password}
     return {
+        **secrets,
         "HOME": source["HOME"], "PATH": source["PATH"], "JAVA_HOME": source["JAVA_HOME"],
         "LANG": "C", "LC_ALL": "C", "MAVEN_SKIP_RC": "true",
-        "JDY_DB_URL": "jdbc:postgresql://127.0.0.1:5432/jdy_erp", "JDY_DB_USERNAME": "jdy", "JDY_DB_PASSWORD": "jdy_dev",
+        "JDY_DB_URL": "jdbc:postgresql://127.0.0.1:5432/jdy_erp", "JDY_DB_USERNAME": "jdy",
         "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5432/jdy_erp", "SPRING_DATASOURCE_USERNAME": "jdy",
-        "SPRING_DATASOURCE_PASSWORD": "jdy_dev", "JDY_REDIS_HOST": "127.0.0.1", "JDY_REDIS_PORT": "6379",
+        "JDY_REDIS_HOST": "127.0.0.1", "JDY_REDIS_PORT": "6379",
         "SPRING_DATA_REDIS_HOST": "127.0.0.1", "SPRING_DATA_REDIS_PORT": "6379", "SERVER_PORT": "8080",
         "JDY_SERVER_PORT": "8080", "JDY_WEB_PORT": "5173", "JDY_API_BASE": "http://127.0.0.1:8080",
         "SPRING_PROFILES_ACTIVE": "local", "JDY_DEV_BUILD_FINGERPRINT": fingerprint,
@@ -690,7 +696,7 @@ def main():
         require(runtime_path.read_bytes() == before, "Runtime changed after verification")
         with lock_file(applications.directory / "application-state.lock"):
             if arguments.action == "start":
-                result = applications.start(arguments.role, runtime_state["runId"], clean_environment(os.environ))
+                result = applications.start(arguments.role, runtime_state["runId"], clean_environment(os.environ, arguments.role))
             elif arguments.action == "verify":
                 result = applications.verify(arguments.role, runtime_state["runId"])
             print(json.dumps(result))

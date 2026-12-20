@@ -272,7 +272,12 @@ class ApplicationProcessTests(unittest.TestCase):
                   "SPRING_DATASOURCE_URL": "poison", "SPRING_APPLICATION_JSON": "poison",
                   "JAVA_TOOL_OPTIONS": "poison", "JDK_JAVA_OPTIONS": "poison", "MAVEN_OPTS": "poison",
                   "NODE_OPTIONS": "poison", "BASH_ENV": "poison", "SPRING_DATA_REDIS_URL": "poison"}
+        with self.assertRaises(module.Refused):
+            module.clean_environment(source)
+        source["JDY_DB_PASSWORD"] = "memory-only-test"
+        self.assertNotIn("JDY_DB_PASSWORD", module.clean_environment(source, "frontend"))
         environment = module.clean_environment(source)
+        self.assertEqual(environment["SPRING_DATASOURCE_PASSWORD"], source["JDY_DB_PASSWORD"])
         self.assertNotIn("poison", environment.values())
         self.assertEqual(environment["SPRING_DATASOURCE_URL"], "jdbc:postgresql://127.0.0.1:5432/jdy_erp")
         self.assertEqual(environment["SPRING_DATA_REDIS_HOST"], "127.0.0.1")
