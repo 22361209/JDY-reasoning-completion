@@ -47,7 +47,8 @@ public class MaterialScrapReportQuerySpec {
                        "productId",
                        MIN("productCode") AS "productCode",
                        MIN("productName") AS "productName",
-                       MIN("productSpec") AS "productSpec",
+                       CASE WHEN COUNT(DISTINCT NULLIF("productSpec", '')) > 1 THEN '多规格'
+                            ELSE MIN("productSpec") END AS "productSpec",
                        "unit",
                        SUM("scrapQty") AS "scrapQty"
                 FROM report_fact

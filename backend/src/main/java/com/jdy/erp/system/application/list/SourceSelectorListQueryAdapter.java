@@ -768,7 +768,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    MIN(c.line_no) AS "lineNo",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
-                   '' AS spec,
+                   COALESCE(l.product_spec_snapshot, '') AS spec,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    '' AS "warehouseCode",
                    SUM(c.required_qty) AS "sourceQty",
@@ -776,12 +776,26 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    SUM(c.required_qty - c.issued_qty) AS "remainingQty",
                    '' AS "lineRemark"
             FROM outsourcing_work_order h
-            JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
+            -- Components belong to the order, not to a particular parent line.
+            -- Collapse duplicate parents and leave ambiguous parent fields blank.
+            JOIN LATERAL (
+                SELECT CASE WHEN count(*) = 1 THEN min(product_code_snapshot) END AS product_code_snapshot,
+                       CASE WHEN count(*) = 1 THEN min(product_name_snapshot) END AS product_name_snapshot,
+                       CASE WHEN count(*) = 1 THEN min(product_spec_snapshot) END AS product_spec_snapshot,
+                       CASE WHEN count(*) = 1 THEN min(product_unit_snapshot) END AS product_unit_snapshot
+                FROM (
+                    SELECT DISTINCT product_id, product_code_snapshot, product_name_snapshot,
+                                    product_spec_snapshot, product_unit_snapshot
+                    FROM outsourcing_work_order_line
+                    WHERE work_order_id = h.id
+                ) parents
+                HAVING count(*) > 0
+            ) l ON TRUE
             JOIN outsourcing_work_order_component c ON c.work_order_id = h.id
             WHERE h.status = 'AUDITED'
               AND c.required_qty > c.issued_qty
             GROUP BY h.bill_no, h.supplier_code_snapshot, h.supplier_name_snapshot,
-                     l.product_code_snapshot, l.product_name_snapshot, l.product_unit_snapshot, h.created_at
+                     l.product_code_snapshot, l.product_name_snapshot, l.product_spec_snapshot, l.product_unit_snapshot, h.created_at
             """, List.of(), sourceFields(
                 "billNo", "supplierCode", "supplierName", "supplier", "billDate", "sourceLineNo", "lineNo",
                 "productCode", "productName", "spec", "unit", "warehouseCode", "sourceQty", "issuedQty",

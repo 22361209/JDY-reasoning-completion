@@ -147,9 +147,17 @@ public class ListExportColumnProvider {
         if (rows.isEmpty()) {
             return List.of();
         }
+        boolean hasSpecColumn = switch (listKey) {
+            case "production-task-list", "production-task-form-list", "task-track-report",
+                 "other-in-list", "other-in-form-list", "other-out-list", "other-out-form-list",
+                 "stock-transfer-list", "stock-transfer-form-list", "outsourcing-work-order-list",
+                 "outsourcing-issue-list", "outsourcing-receipt-list", "outsourcing-return-list",
+                 "outsourcing-scrap-list" -> true;
+            default -> false;
+        };
         return rows.get(0).keySet().stream()
             .filter(field -> !"id".equals(field))
-            .map(field -> new ListExportColumn(field, field))
+            .map(field -> new ListExportColumn(field, hasSpecColumn && "spec".equals(field) ? "规格型号" : field))
             .toList();
     }
 }

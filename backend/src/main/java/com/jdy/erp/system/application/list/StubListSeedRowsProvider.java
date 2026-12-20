@@ -1485,6 +1485,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(b.department, '') AS department,
                    COALESCE(l.product_code_snapshot, p.code, '') AS "productCode",
                    COALESCE(l.product_name_snapshot, p.name, '') AS "productName",
+                   CASE WHEN NOT EXISTS (
+                       SELECT 1 FROM other_stock_in_line sibling
+                       WHERE sibling.bill_id = b.id
+                         AND (sibling.product_id <> l.product_id OR
+                              COALESCE(sibling.product_spec_snapshot, p.spec, '') <> COALESCE(l.product_spec_snapshot, p.spec, ''))
+                   ) THEN COALESCE(l.product_spec_snapshot, p.spec, '') ELSE '' END AS spec,
                    COALESCE(w.name, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
@@ -1515,6 +1521,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(b.department, '') AS department,
                    COALESCE(l.product_code_snapshot, p.code, '') AS "productCode",
                    COALESCE(l.product_name_snapshot, p.name, '') AS "productName",
+                   CASE WHEN NOT EXISTS (
+                       SELECT 1 FROM other_stock_out_line sibling
+                       WHERE sibling.bill_id = b.id
+                         AND (sibling.product_id <> l.product_id OR
+                              COALESCE(sibling.product_spec_snapshot, p.spec, '') <> COALESCE(l.product_spec_snapshot, p.spec, ''))
+                   ) THEN COALESCE(l.product_spec_snapshot, p.spec, '') ELSE '' END AS spec,
                    COALESCE(w.name, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
@@ -1545,6 +1557,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(b.department, '') AS department,
                    COALESCE(l.product_code_snapshot, p.code, '') AS "productCode",
                    COALESCE(l.product_name_snapshot, p.name, '') AS "productName",
+                   CASE WHEN NOT EXISTS (
+                       SELECT 1 FROM stock_transfer_line sibling
+                       WHERE sibling.bill_id = b.id
+                         AND (sibling.product_id <> l.product_id OR
+                              COALESCE(sibling.product_spec_snapshot, p.spec, '') <> COALESCE(l.product_spec_snapshot, p.spec, ''))
+                   ) THEN COALESCE(l.product_spec_snapshot, p.spec, '') ELSE '' END AS spec,
                    COALESCE(sw.name, '') AS "sourceWarehouse",
                    COALESCE(tw.name, '') AS "targetWarehouse",
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
@@ -1575,6 +1593,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(t.bom_version_no, b.version_no) AS "bomVersionNo",
                    COALESCE(t.product_code_snapshot, p.code) AS "productCode",
                    COALESCE(t.product_name_snapshot, p.name) AS "productName",
+                   COALESCE(t.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(t.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(t.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(t.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
@@ -1769,6 +1788,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
+                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    l.bom_code_snapshot AS "bomCode",
                    l.bom_version_no AS "bomVersion",
                    COALESCE(l.product_unit_snapshot, '') AS unit,
@@ -1784,6 +1804,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_work_order h
             JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
+            LEFT JOIN md_product p ON p.id = l.product_id
             ORDER BY h.updated_at DESC, h.id, l.line_no
             """);
     }
@@ -1796,6 +1817,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
+                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
@@ -1807,6 +1829,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_material_issue h
             JOIN outsourcing_material_issue_line l ON l.issue_id = h.id
+            LEFT JOIN md_product p ON p.id = l.product_id
             ORDER BY h.updated_at DESC, l.line_no
             """);
     }
@@ -1819,6 +1842,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
+                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
@@ -1830,6 +1854,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_receipt h
             JOIN outsourcing_receipt_line l ON l.receipt_id = h.id
+            LEFT JOIN md_product p ON p.id = l.product_id
             ORDER BY h.updated_at DESC, l.line_no
             """);
     }
@@ -1842,6 +1867,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
+                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
@@ -1853,6 +1879,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_return h
             JOIN outsourcing_return_line l ON l.return_id = h.id
+            LEFT JOIN md_product p ON p.id = l.product_id
             ORDER BY h.updated_at DESC, l.line_no
             """);
     }
@@ -1865,6 +1892,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
+                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.warehouse_code_snapshot, '') AS warehouse,
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
@@ -1876,6 +1904,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_scrap h
             JOIN outsourcing_scrap_line l ON l.scrap_id = h.id
+            LEFT JOIN md_product p ON p.id = l.product_id
             ORDER BY h.updated_at DESC, l.line_no
             """);
     }

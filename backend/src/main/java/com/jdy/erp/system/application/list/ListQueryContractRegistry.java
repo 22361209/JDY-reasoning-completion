@@ -197,7 +197,7 @@ public class ListQueryContractRegistry {
             case "stock-count-gain-list", "stock-count-gain-form-list", "stock-count-loss-list", "stock-count-loss-form-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", true);
             case "production-task-list", "production-task-form-list", "task-track-report" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "warehouse"), "", "row", normalizedView, "default", true);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "spec", "warehouse"), "", "row", normalizedView, "default", true);
             default -> genericContractOrThrow(listKey, normalizedView);
         };
     }
@@ -206,6 +206,7 @@ public class ListQueryContractRegistry {
         if (!GENERIC_LIST_KEYS.contains(listKey)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown list key: " + listKey);
         }
+        // Generic lists search all projected fields (including spec) in ListSqlQuery.
         return new ListQueryContract(listKey, view, List.of(), "", "row", view, "default", true);
     }
 
