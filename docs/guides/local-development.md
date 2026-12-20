@@ -81,7 +81,7 @@ A207—A224使用`./scripts/dev-up.sh --isolated`，由`python3 scripts/erp-isol
 ```bash
 cd "/Users/linzhenyue/Projects/JDY 推理补完/infra"
 # 启动前在当前终端导出 JDY_DB_PASSWORD。若使用私有 .env，请存放在仓库外并先导出变量。
-docker compose up -d
+docker compose up -d postgres redis
 ```
 
 默认连接：
@@ -90,6 +90,22 @@ docker compose up -d
 PostgreSQL: 127.0.0.1:5432 / jdy_erp / jdy / JDY_DB_PASSWORD
 Redis: localhost:6379
 ```
+
+## 容器开发
+
+需要 Docker Compose v2、BuildKit、Git 和 curl。先按 README 在私有环境导出 `JDY_DB_PASSWORD`，已有开发卷需与原口令一致。以下命令在仓库根目录执行，停止前保留环境变量。查看配置只用 `config --quiet`，完整配置会展开口令。
+
+```bash
+./scripts/dev-container-up.sh
+docker compose -f infra/docker-compose.yml --profile apps ps
+./scripts/dev-container-down.sh
+unset JDY_DB_PASSWORD
+```
+
+- 默认 Compose 只启动 PostgreSQL 和 Redis。应用脚本启用 `apps`，四个端口 5432、6379、8080、5173 均仅发布至 127.0.0.1。访问 http://127.0.0.1:5173/ 。默认账号检查和换密要求见 README。
+- 与本机模式共用开发数据库，启动时 Flyway 会迁移。禁止用于正式库。切换前先停止原模式，隔离环境未恢复时不得操作。停止会移除四个容器及项目网络，保留数据库卷。
+- 仅挂载前后端 src 目录（只读）。Vite 支持热更新，后端容器用 Java 21 和 Maven 的 `container-dev` 配置启用 DevTools，轮询修改并编译。依赖由镜像和 BuildKit 缓存。删除源码、修改依赖或配置后请停止并重新构建启动。
+- 脚本核对启动时的后端构建指纹、仅限 BLD-TEST 的造数能力和前端就绪状态。热更新后指纹仍代表启动时的输入。失败后检查服务状态并用专用停止脚本清理。
 
 ## 后端
 

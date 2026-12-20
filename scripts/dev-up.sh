@@ -179,8 +179,14 @@ ensure_docker_deps() {
     fi
   fi
 
+  local app_ids
+  app_ids="$(docker compose -f "$ROOT_DIR/infra/docker-compose.yml" --profile apps ps -q backend frontend)" || return 1
+  if [[ -n "$app_ids" ]]; then
+    log "stop container applications with ./scripts/dev-container-down.sh before local startup"
+    return 1
+  fi
   log "starting postgres/redis if needed"
-  docker compose -f "$ROOT_DIR/infra/docker-compose.yml" up -d
+  docker compose -f "$ROOT_DIR/infra/docker-compose.yml" up -d postgres redis
 }
 
 start_backend() {

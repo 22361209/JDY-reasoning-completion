@@ -37,6 +37,8 @@ jdy_backend_build_fingerprint() {
       backend/mvnw \
       backend/mvnw.cmd \
       backend/.mvn \
+      backend/Dockerfile \
+      backend/container-dev.sh \
       backend/src
   } | LC_ALL=C sort)" || return 1
 

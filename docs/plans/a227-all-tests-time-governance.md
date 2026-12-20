@@ -2,7 +2,14 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
+status: closed
+closureReason: user_stopped
+completion: incomplete
+closedAt: 2026-10-29
+automaticContinuation: false
 ---
+
+> 2026-10-29 用户终止 A227。总目标及 03、04 均关闭且未完成，以下活动和续行安排仅作历史记录。保留原失败、未测项与资源边界，不自动续跑。见[交接清单](../09-交接清单.md#历史边界)。
 
 **2026-10-26 A227-04数据库批次停在失败检查点。** 10类74例18.729秒、67通过/7失败，资源清理独审PASS；4类既有问题触发范围外停等，等待用户决定后续处理范围。前批39类297例14.182秒已通过，但尚不能据此证明全项目提速比例或投入回报。父包提交成功计3/10、full0；全部现有及未来测试目标保持，见[失败证据和待处理项](a227-04-shared-test-throughput.md#第三批失败检查点与范围停止)。
 
