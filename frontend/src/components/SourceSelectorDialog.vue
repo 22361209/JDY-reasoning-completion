@@ -2,7 +2,7 @@
   <div v-if="open" class="modal-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
     <div class="dialog source-selector-dialog">
       <h3>{{ title }}</h3>
-      <p>{{ description }}</p>
+      <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
       <div class="source-selector-toolbar">
         <input
           v-model="draftKeyword"
@@ -13,7 +13,8 @@
           @keydown.enter="handleKeywordEnter"
         />
         <button type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</button>
-        <button v-if="showColumnSettings" type="button" :data-testid="`${testPrefix}-source-selector-column-settings`" @click="columnDialogOpen = true">列设置</button>
+        <button v-if="showColumnSettings" type="button" :data-testid="`${testPrefix}-source-selector-column-settings`" @click="openSettings">列设置</button>
+        <button v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</button>
         <strong :data-testid="`${testPrefix}-source-selector-count`">{{ loading ? "数量加载中..." : countLabel }}</strong>
       </div>
       <div class="source-selector-content" :class="{ 'has-sidebar': Boolean($slots.sidebar) }">
@@ -38,7 +39,7 @@
             :row-attrs="sourceRowAttrs"
             :cell-title="sourceSelectorCellTitle"
             @column-resize="resizeSourceColumn"
-            @column-resize-end="resizeSourceColumn"
+            @column-resize-end="finishResize"
           >
             <template #header-cell="{ column, startResize }">
               <label v-if="column.key === selectionKey && showSelectAll" class="source-selector-select-all">
@@ -59,6 +60,9 @@
                 :filterable="column.filterable !== false"
                 :resizable="column.resizable !== false"
                 :filter-active="Boolean(column.filterActive)"
+                :dragging="reorder.draggingKey.value === column.key"
+                :drag-over="reorder.dragOverKey.value === column.key"
+                @drag-start="startDrag(column, $event)"
                 @filter="openColumnFilter(column, $event)"
                 @resize-start="startResize(column, $event)"
               />
@@ -114,39 +118,47 @@
     </div>
   </div>
 
-  <ColumnSettingsDialog
-    v-if="showColumnSettings"
-    :open="columnDialogOpen"
-    title="列设置"
-    :columns="localColumns"
-    :dialog-test-id="`${testPrefix}-source-selector-column-settings-dialog`"
-    :ok-test-id="`${testPrefix}-source-selector-column-settings-ok`"
-    @reset="resetColumns"
-    @confirm="columnDialogOpen = false"
-  />
+  <Teleport to="body">
+    <div v-if="reorder.draggingKey.value" class="column-drag-ghost"
+      :style="{left: reorder.dragGhostLeft.value+'px', top: reorder.dragGhostTop.value+'px'}">{{ reorder.draggingTitle.value }}</div>
+    <ColumnSettingsDialog
+      v-if="showColumnSettings"
+      :open="columnDialogOpen"
+      title="列设置"
+      :columns="columnDraft"
+      :dialog-test-id="`${testPrefix}-source-selector-column-settings-dialog`"
+      :ok-test-id="`${testPrefix}-source-selector-column-settings-ok`"
+      @reset="resetColumns"
+      @confirm="confirmColumns"
+      @cancel="columnDialogOpen = false"
+    />
 
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    :test-id="`${testPrefix}-source-selector-column-filter-dialog`"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applySourceColumnFilter"
-    @clear="clearSourceColumnFilter"
-  />
+    <ColumnFilterPopover
+      :open="filterDialogOpen && Boolean(activeFilterColumn)"
+      :operators="tableFilterOperators"
+      :operator="activeFilterOperator"
+      :value="activeFilterValue"
+      :left="filterPopoverLeft"
+      :top="filterPopoverTop"
+      :test-id="`${testPrefix}-source-selector-column-filter-dialog`"
+      @update:operator="activeFilterOperator = $event"
+      @update:value="activeFilterValue = $event"
+      :title="activeFilterColumn?.title"
+      @close="filterDialogOpen = false"
+      @apply="applySourceColumnFilter"
+      @clear="clearSourceColumnFilter"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, inject, ref, watch, type Ref } from "vue";
+import { useTableLayout, type LayoutColumn } from "./table/useTableLayout";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
+import { matchesColumnFilter, tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
 
 export interface SourceSelectorColumn {
   key: string;
@@ -175,6 +187,9 @@ export interface SourceSelectorPagination {
 
 export interface SourceSelectorQueryChange {
   keyword: string;
+  // Local source lists expose calculated values (e.g. remaining after allocations).
+  displayedRowFilter?: (row: unknown, index: number) => boolean;
+  filterOnly?: boolean;
   columnFilters: Record<string, { operator: string; value: string }>;
 }
 
@@ -201,6 +216,7 @@ const props = withDefaults(defineProps<{
   showColumnSettings?: boolean;
   showSelectAll?: boolean;
   rowClickable?: boolean;
+  layoutKey?: string;
 }>(), {
   emptyText: "暂无可选明细",
   selectionKey: "selection",
@@ -231,8 +247,15 @@ const draftKeyword = ref(props.keyword);
 const keywordComposing = ref(false);
 const localPage = ref(1);
 const localPageSize = ref(props.pagination?.pageSize ?? props.pageSizeOptions[0] ?? 200);
-const localColumns = ref<SourceSelectorColumn[]>([]);
-const visibleColumns = computed(() => localColumns.value.filter((column) => column.visible !== false));
+const moduleKey = inject<Ref<string> | null>("erp-table-layout-page", null);
+const layout = useTableLayout(
+  () => [moduleKey?.value, "picker", props.testPrefix, props.layoutKey || props.columns.map(c => c.key).join(",")].join("/"),
+  () => props.columns.map(c => ({ ...c, auxiliary: c.key === props.selectionKey }))
+);
+const { reorder } = layout;
+const columnDraft = ref<LayoutColumn[]>([]);
+const visibleColumns = computed(() => layout.columns.value.filter(c => c.visible));
+const resizing = ref<{ key: string; width: number }>();
 const selectedCount = computed(() => Object.values(props.selected).filter(Boolean).length);
 const {
   columnFilters,
@@ -246,7 +269,7 @@ const {
   applyColumnFilter,
   clearColumnFilter,
   isFilterActive
-} = useColumnFilters<TableCoreColumn>((row, _rowIndex, columnKey) => String(props.formatCell(row, columnKey) ?? ""));
+} = useColumnFilters<TableCoreColumn>(() => "");
 const internalPageCount = computed(() => Math.max(1, Math.ceil(props.rows.length / Math.max(localPageSize.value, 1))));
 const effectivePagination = computed<SourceSelectorPagination>(() => props.pagination ?? {
   total: props.rows.length,
@@ -255,15 +278,13 @@ const effectivePagination = computed<SourceSelectorPagination>(() => props.pagin
 });
 const effectivePageCount = computed(() => Math.max(1, Math.ceil(effectivePagination.value.total / Math.max(effectivePagination.value.pageSize, 1))));
 const displayedRows = computed(() => {
-  if (props.pagination) {
-    return props.rows;
-  }
+  if (props.pagination) return props.rows;
   const start = (effectivePagination.value.page - 1) * effectivePagination.value.pageSize;
   return props.rows.slice(start, start + effectivePagination.value.pageSize);
 });
-const filteredSelectedCount = computed(() => props.rows.filter((row) => Boolean(props.selected[props.rowKey(row)])).length);
+const filteredSelectedCount = computed(() => props.rows.filter(row => Boolean(props.selected[props.rowKey(row)])).length);
 const visibleSelectionChecked = computed(() => props.rows.length > 0 && filteredSelectedCount.value === props.rows.length);
-const visibleSelectionIndeterminate = computed(() => selectedCount.value > 0 && !visibleSelectionChecked.value);
+const visibleSelectionIndeterminate = computed(() => filteredSelectedCount.value > 0 && !visibleSelectionChecked.value);
 const canPagePrev = computed(() => effectivePagination.value.page > 1);
 const canPageNext = computed(() => effectivePagination.value.page < effectivePageCount.value);
 const effectiveSummaryItems = computed<SourceSelectorSummaryItem[]>(() => {
@@ -278,7 +299,7 @@ const effectiveSummaryItems = computed<SourceSelectorSummaryItem[]>(() => {
 const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map((column) => ({
   key: column.key,
   title: column.title,
-  width: column.width,
+  width: resizing.value?.key === column.key ? resizing.value.width : column.width,
   minWidth: column.key === props.selectionKey ? 48 : 84,
   align: column.align,
   fixed: column.fixed,
@@ -290,7 +311,7 @@ const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map(
   headerClass: ["vxe-header--column", column.align === "right" ? "entry-number-cell" : ""],
   cellClass: ["vxe-body--column", column.align === "right" ? "entry-number-cell" : ""]
 })));
-const sourceSelectorMinWidth = computed(() => Math.max(1320, tableColumns.value.reduce((sum, column) => sum + Number(column.width ?? column.minWidth ?? 100), 0)));
+const sourceSelectorMinWidth = computed(() => tableColumns.value.reduce((sum, column) => sum + Number(column.width ?? column.minWidth ?? 100), 0));
 
 function sourceSelectorCellTitle(row: unknown, column: TableCoreColumn) {
   if (column.key === props.selectionKey) {
@@ -315,12 +336,28 @@ function sourceRowAttrs(row: unknown) {
   };
 }
 
+function openSettings() {
+  columnDraft.value = layout.columns.value.map(c => ({ ...c }));
+  columnDialogOpen.value = true;
+}
+function confirmColumns() {
+  layout.persist(columnDraft.value);
+  columnDialogOpen.value = false;
+  const hidden = columnDraft.value.filter(c => !c.visible && isFilterActive(c.key));
+  if (hidden.length) {
+    for (const c of hidden) delete columnFilters[c.key];
+    emitQueryChange(draftKeyword.value.trim(), true);
+  }
+}
 function resetColumns() {
-  localColumns.value.forEach((column) => {
-    column.visible = true;
-    column.fixed = "";
-  });
+  layout.reset();
+  columnDialogOpen.value = false;
   emit("resetColumns");
+}
+function resetFilters() {
+  clearAllColumnFilters();
+  localPage.value = 1;
+  emitQueryChange(draftKeyword.value.trim(), true);
 }
 
 function applyKeyword() {
@@ -334,13 +371,13 @@ function applyKeyword() {
 function applySourceColumnFilter() {
   applyColumnFilter();
   localPage.value = 1;
-  emitQueryChange(draftKeyword.value.trim());
+  emitQueryChange(draftKeyword.value.trim(), true);
 }
 
 function clearSourceColumnFilter() {
   clearColumnFilter();
   localPage.value = 1;
-  emitQueryChange(draftKeyword.value.trim());
+  emitQueryChange(draftKeyword.value.trim(), true);
 }
 
 function handleKeywordEnter(event: KeyboardEvent) {
@@ -374,10 +411,11 @@ watch(() => props.keyword, (value) => {
 });
 
 watch(() => props.open, (open) => {
+  columnDialogOpen.value = false;
+  clearAllColumnFilters();
   if (open) {
     draftKeyword.value = props.keyword;
     localPage.value = 1;
-    clearAllColumnFilters();
   }
 });
 
@@ -395,15 +433,19 @@ watch(() => Object.keys(columnFilters).join("|"), () => {
   localPage.value = 1;
 });
 
-watch(() => props.columns, (columns) => {
-  localColumns.value = columns.map((column) => ({ ...column, fixed: column.fixed ?? "" }));
-}, { deep: true, immediate: true });
+watch(layout.storageKey, () => {
+  columnDialogOpen.value = false;
+  reorder.reset();
+  resizing.value = undefined;
+  clearAllColumnFilters();
+});
 
-function resizeSourceColumn(payload: { column: TableCoreColumn; width: number }) {
-  const target = localColumns.value.find((column) => column.key === payload.column.key);
-  if (target) {
-    target.width = payload.width;
-  }
+function resizeSourceColumn({ column, width }: { column: TableCoreColumn; width: number }) {
+  resizing.value = { key: column.key, width };
+}
+function finishResize({ column, width }: { column: TableCoreColumn; width: number }) {
+  layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width } : c));
+  resizing.value = undefined;
 }
 
 function clearAllColumnFilters() {
@@ -414,10 +456,21 @@ function clearAllColumnFilters() {
   activeFilterValue.value = "";
 }
 
-function emitQueryChange(keyword: string) {
-  emit("queryChange", {
-    keyword,
-    columnFilters: Object.fromEntries(Object.entries(columnFilters).map(([key, filter]) => [key, { ...filter }]))
-  });
+function startDrag(column: TableCoreColumn, event: MouseEvent) {
+  const item = visibleColumns.value.find(c => c.key === column.key);
+  if (item) reorder.start(item, event);
+}
+
+function emitQueryChange(keyword: string, filterOnly = false) {
+  // Snapshot the requested conditions. The parent must not depend on reactive child props.
+  const filters = Object.entries(columnFilters).map(([key, filter]) => [key, { ...filter }] as const);
+  if (props.pagination) {
+    emit("queryChange", { keyword, columnFilters: Object.fromEntries(filters) });
+    return;
+  }
+  const format = props.formatCell;
+  const displayedRowFilter = filters.length ? (row: unknown) => filters.every(([key, filter]) =>
+    matchesColumnFilter(String(format(row, key) ?? "").replace(/^[-—]$/, ""), filter)) : undefined;
+  emit("queryChange", { keyword, columnFilters: {}, displayedRowFilter, filterOnly });
 }
 </script>

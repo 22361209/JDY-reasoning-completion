@@ -159,45 +159,34 @@
         </div>
       </section>
 
-      <section class="master-record-section">
-        <h3>子件/材料信息</h3>
-      </section>
       <TableCore
+        :key="form.billNo"
         kind="entry"
         test-id="production-task-material-table-core"
         frame-class="entry-table production-task-material-table"
         table-class="entry-native-table"
         :columns="materialColumns"
         :rows="materialLines"
-        :min-width="1180"
+        :filter-value="materialCellText"
         :row-attrs="materialRowAttrs"
-        :cell-attrs="materialCellAttrs"
-        :row-draggable="false"
       >
-        <template #header-cell="{ column }">
-          <TableCoreHeaderCell
-            :title="column.title"
-            :column-key="column.key"
-            :filterable="false"
-            :resizable="false"
-          />
+        <template #tools>
+          <h3 class="production-task-material-heading">子件/材料信息</h3>
         </template>
         <template #cell="{ row: line, column, rowIndex }">
-          <span v-if="column.key === 'rowNo'" class="entry-row-no">
-            <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
-          </span>
+          <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
           <span
             v-else
             class="entry-cell-value"
             :class="{ 'number-text': isNumberColumn(column.key) }"
             :data-testid="column.key === 'lineRemark' ? `production-task-material-line-remark-${rowIndex + 1}` : undefined"
           >
-            {{ materialCellText(line, column.key) }}
+            {{ materialCellText(line, column) }}
           </span>
         </template>
-        <template v-if="materialLines.length === 0" #body-extra>
+        <template v-if="materialLines.length === 0" #body-extra="{ columns }">
           <tr>
-            <td class="production-task-empty" :colspan="materialColumns.length">保存生产任务单后显示 BOM 子件/材料快照。</td>
+            <td class="production-task-empty" :colspan="columns.length">保存生产任务单后显示 BOM 子件/材料快照。</td>
           </tr>
         </template>
       </TableCore>
@@ -257,7 +246,6 @@ import type { EntryPasteConflict, LifecycleDocumentAction } from "../../../app/d
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import TableCoreHeaderCell from "../../../components/table/TableCoreHeaderCell.vue";
 import {
   auditProductionTask,
   createProductionTask,
@@ -358,7 +346,7 @@ const form = reactive({
   frozenStatus: "NORMAL"
 });
 const materialColumns: TableCoreColumn[] = [
-  { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
+  { key: "rowNo", title: "序号", width: 48, minWidth: 48, auxiliary: true, align: "center", headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "子件编码", width: 140, minWidth: 96 },
   { key: "productName", title: "子件名称", width: 180, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96 },
@@ -663,7 +651,7 @@ function applyError(text: string) {
   message.value = text;
 }
 
-function materialCellText(line: MaterialIssuePreviewLine, key: string) {
+function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColumn) {
   const value = (line as Record<string, unknown>)[key];
   if (isNumberColumn(key)) {
     return formatQty(value);
@@ -755,21 +743,22 @@ function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
   return { "data-testid": `production-task-material-row-${index + 1}` };
 }
 
-function materialCellAttrs(_line: MaterialIssuePreviewLine, column: TableCoreColumn) {
-  return {
-    class: {
-      "entry-row-no-cell": column.key === "rowNo",
-      "entry-frozen-cell": column.key === "rowNo"
-    }
-  };
-}
-
 defineExpose({ startNew, loadByBillNo });
 </script>
 
 <style scoped>
 .production-task-form {
-  min-width: 1180px;
+  min-width: 0;
+  overflow: auto;
+}
+
+.production-task-material-heading {
+  margin: 0 auto 0 0;
+  font-size: var(--erp-font-size-md);
+}
+
+:deep(.production-task-material-table) {
+  min-height: 156px;
 }
 
 .production-task-head-fields,

@@ -61,12 +61,13 @@
     @override-lock="emit('overrideLock')"
   >
     <div v-if="isDocumentForm" class="form-layout">
-      <section v-if="showSectionTitles" class="master-record-section">
-        <h3>表头</h3>
-      </section>
-      <section class="form-head-fields">
+      <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
+          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
+        </button>
         <div
           v-if="$slots.sourceActions || form.redReverseBillNo || form.redSourceBillNo"
+          v-show="!fieldsCollapsed"
           class="source-order-field"
           :style="sourceActionsWide ? { gridColumn: 'span 3' } : undefined"
         >
@@ -77,6 +78,7 @@
         <FieldRenderer
           v-for="field in documentHeadFields"
           :key="field.name"
+          v-show="!fieldsCollapsed || ['billNo', 'partyName', 'billDate'].includes(field.name)"
           :field="field"
           :value="documentHeadFieldValue(field.name)"
           :disabled="locked || !canEdit || (headerDraftOnly && !isDraft)"
@@ -186,7 +188,7 @@
         :source-fixed-quantities="sourceFixedQuantities"
         @update:batch-warehouse-code="emit('update:batchWarehouseCode', $event)"
         @update:batch-plan-delivery-date="emit('update:batchPlanDeliveryDate', $event)"
-        @apply-batch-warehouse="emit('applyBatchWarehouse')"
+        @apply-batch-warehouse="emit('applyBatchWarehouse', $event)"
         @apply-batch-plan-delivery-date="emit('applyBatchPlanDeliveryDate', $event)"
         @mark-dirty="emit('markDirty')"
         @invalidate-entry-paste="emit('invalidateEntryPaste')"
@@ -199,7 +201,7 @@
         @select-line-product="(option, lineIndex, selectorId) => emit('selectLineProduct', option, lineIndex, selectorId)"
         @select-warehouse-option="(option, lineIndex, selectorId) => emit('selectWarehouseOption', option, lineIndex, selectorId)"
         @select-target-warehouse-option="(option, lineIndex, selectorId) => emit('selectTargetWarehouseOption', option, lineIndex, selectorId)"
-        @entry-paste="(event, lineIndex) => emit('entryPaste', event, lineIndex)"
+        @entry-paste="(event, lineIndex, targets) => emit('entryPaste', event, lineIndex, targets)"
         @trace-source-order="(sourceLineNo, sourceOrderNo) => emit('traceSourceOrder', sourceLineNo, sourceOrderNo)"
         @trace-source-delivery-notice="(sourceLineNo, sourceNoticeNo) => emit('traceSourceDeliveryNotice', sourceLineNo, sourceNoticeNo)"
         @open-downstream-trace="(line, lineIndex) => emit('openDownstreamTrace', line, lineIndex)"
@@ -231,7 +233,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import type { EntryPasteTargets } from "./entry-table/entryPasteTargets";
+import { computed, ref } from "vue";
 import EntryTable, { type EntryLine, type MasterOption } from "./EntryTable.vue";
 import type { EntryColumnKey } from "./entry-table/types";
 import FieldRenderer from "./fields/FieldRenderer.vue";
@@ -452,7 +455,7 @@ const emit = defineEmits<{
   openRedSourceBill: [];
   "update:batchWarehouseCode": [value: string];
   "update:batchPlanDeliveryDate": [value: string];
-  applyBatchWarehouse: [];
+  applyBatchWarehouse: [lineIndexes: number[]];
   applyBatchPlanDeliveryDate: [lineIndexes: number[]];
   markDirty: [];
   invalidateEntryPaste: [];
@@ -468,7 +471,7 @@ const emit = defineEmits<{
   selectLineProduct: [option: MasterOption, lineIndex: number, selectorId: string];
   selectWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
   selectTargetWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
-  entryPaste: [event: ClipboardEvent, lineIndex: number];
+  entryPaste: [event: ClipboardEvent, lineIndex: number, targets: EntryPasteTargets];
   traceSourceOrder: [sourceLineNo?: number, sourceOrderNo?: string];
   traceSourceDeliveryNotice: [sourceLineNo?: number, sourceNoticeNo?: string];
   openDownstreamTrace: [line: EntryLine, lineIndex: number];
@@ -493,6 +496,7 @@ const partyLookupOptions = computed<FieldLookupOption[]>(() => props.selectorOpt
   searchText: `${option.code} ${option.name} ${option.spec ?? ""} ${option.unit ?? ""}`.toLowerCase()
 })));
 
+const fieldsCollapsed = ref(false);
 const documentHeadFields = computed<FieldDefinition[]>(() => {
   if (!props.showPartyHeadFields) {
     const sourceFields: FieldDefinition[] = [
@@ -535,7 +539,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
       label: "单据备注",
       type: "textarea",
       testId: `${props.testPrefix}-remark`,
-      span: 3
+      span: 2
     });
     return sourceFields;
   }
@@ -593,7 +597,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
     label: "单据备注",
     type: "textarea",
     testId: `${props.testPrefix}-remark`,
-    span: 3
+    span: 2
   });
   return fields;
 });

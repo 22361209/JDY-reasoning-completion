@@ -42,6 +42,11 @@ export function useColumnReorder<TColumn extends ColumnReorderMeta>(options: Col
     return column ? options.getTitle?.(column) ?? column.title ?? "" : "";
   });
 
+  let hostWindow = window;
+  let origin: Element | null = null;
+  let startX = 0;
+  let startY = 0;
+
   onBeforeUnmount(() => {
     cleanupListeners();
   });
@@ -56,12 +61,22 @@ export function useColumnReorder<TColumn extends ColumnReorderMeta>(options: Col
       return;
     }
     event.preventDefault();
+    hostWindow = target.ownerDocument.defaultView ?? window;
+    origin = target.closest("thead") ?? target.closest("table");
+    startX = event.clientX;
+    startY = event.clientY;
     draggingKey.value = options.getKey(column);
     dragOverKey.value = draggingKey.value;
     dragGhostLeft.value = event.clientX + 10;
     dragGhostTop.value = event.clientY + 10;
-    window.addEventListener("mousemove", track);
-    window.addEventListener("mouseup", finish, { once: true });
+    hostWindow.addEventListener("mousemove", track);
+    hostWindow.addEventListener("blur", reset);
+    hostWindow.addEventListener("keydown", cancel);
+    hostWindow.addEventListener("mouseup", finish, { once: true });
+  }
+
+  function cancel(event: KeyboardEvent) {
+    if (event.key === "Escape") reset();
   }
 
   function track(event: MouseEvent) {
@@ -70,16 +85,19 @@ export function useColumnReorder<TColumn extends ColumnReorderMeta>(options: Col
     }
     dragGhostLeft.value = event.clientX + 10;
     dragGhostTop.value = event.clientY + 10;
-    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const element = hostWindow.document.elementFromPoint(event.clientX, event.clientY);
     const header = element?.closest<HTMLElement>(headerSelector);
-    const key = header?.dataset.columnField;
-    const targetColumn = key ? options.getColumns().find((column) => options.getKey(column) === key) : undefined;
-    if (targetColumn && isReorderable(targetColumn)) {
-      dragOverKey.value = key ?? "";
+    if (Math.abs(event.clientX - startX) + Math.abs(event.clientY - startY) < 4 || !header || (origin && !origin.contains(header))) {
+      dragOverKey.value = "";
+      return;
     }
+    const key = header.dataset.columnField;
+    const targetColumn = key ? options.getColumns().find((column) => options.getKey(column) === key) : undefined;
+    dragOverKey.value = targetColumn && isReorderable(targetColumn) ? key ?? "" : "";
   }
 
-  function finish() {
+  function finish(event: MouseEvent) {
+    track(event);
     const sourceKey = draggingKey.value;
     const targetKey = dragOverKey.value;
     if (!sourceKey || !targetKey || sourceKey === targetKey) {
@@ -114,8 +132,11 @@ export function useColumnReorder<TColumn extends ColumnReorderMeta>(options: Col
   }
 
   function cleanupListeners() {
-    window.removeEventListener("mousemove", track);
-    window.removeEventListener("mouseup", finish);
+    origin = null;
+    hostWindow.removeEventListener("mousemove", track);
+    hostWindow.removeEventListener("blur", reset);
+    hostWindow.removeEventListener("keydown", cancel);
+    hostWindow.removeEventListener("mouseup", finish);
   }
 
   return {

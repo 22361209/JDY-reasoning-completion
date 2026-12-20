@@ -2,35 +2,28 @@
   <div v-if="pendingZeroEntrySave" class="modal-mask" data-testid="entry-zero-confirm-dialog">
     <div class="dialog entry-zero-confirm-dialog">
       <h3>零值分录确认</h3>
-      <p>以下分录数量或单价为 0。若用于赠品、样品、补录等真实业务，可以确认后继续保存。</p>
-      <table class="entry-zero-warning-table">
-        <thead>
-          <tr>
-            <th>行号</th>
-            <th>商品</th>
-            <th>仓库</th>
-            <th>数量</th>
-            <th>单价</th>
-            <th>原因</th>
-            <th>业务说明</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="warning in pendingZeroEntrySave.warnings" :key="warning.lineNo">
-            <td>第 {{ warning.lineNo }} 行</td>
-            <td>{{ warning.productCode }}</td>
-            <td>{{ warning.warehouseCode }}</td>
-            <td>{{ formatQty(warning.qty) }}</td>
-            <td>{{ formatAmount(warning.unitPrice) }}</td>
-            <td>{{ warning.reasons.join("、") }}</td>
-            <td>
-              <select v-model="warning.reason" :data-testid="zeroReasonTestId(warning.lineNo)">
-                <option v-for="option in zeroReasonOptions" :key="option" :value="option">{{ option }}</option>
-              </select>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <p>以下分录数量或单价为 0。若用于赠品、样品、补录等真实业务，可以确认后继续保存。确认将保存整单，包含筛选隐藏的分录。</p>
+      <TableCore
+        test-id="entry-zero-warning-table"
+        class="document-dialog-grid"
+        :columns="zeroWarningColumns"
+        :rows="pendingZeroEntrySave.warnings"
+        :row-key="warning => warning.lineNo"
+        :filter-value="zeroWarningText"
+        :cell-title="zeroWarningText"
+      >
+        <template #cell="{ row: warning, column }">
+          <select
+            v-if="column.key === 'reason'"
+            v-model="warning.reason"
+            :aria-label="`第 ${warning.lineNo} 行业务说明`"
+            :data-testid="zeroReasonTestId(warning.lineNo)"
+          >
+            <option v-for="option in zeroReasonOptions" :key="option" :value="option">{{ option }}</option>
+          </select>
+          <template v-else>{{ zeroWarningText(warning, column) }}</template>
+        </template>
+      </TableCore>
       <div class="dialog-actions">
         <button type="button" data-testid="entry-zero-cancel" @click="emit('cancelZeroEntrySave')">取消</button>
         <button class="primary-action" type="button" data-testid="entry-zero-confirm" @click="emit('confirmZeroEntrySave')">确认保存</button>
@@ -46,45 +39,28 @@
         <strong>影响提示</strong>
         <span>反审核或红冲下游执行单据会回退源单行已执行数量，并重新计算源单执行状态；操作前请确认库存与后续单据链。</span>
       </div>
-      <table class="downstream-trace-table">
-        <thead>
-          <tr>
-            <th>单据类型</th>
-            <th>单据编号</th>
-            <th>日期</th>
-            <th>状态</th>
-            <th>源行</th>
-            <th>下游行</th>
-            <th>数量</th>
-            <th>金额</th>
-            <th>反审核影响</th>
-            <th>红冲影响</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(doc, docIndex) in downstreamTrace.docs" :key="`${doc.type}-${doc.billNo}-${docIndex}`">
-            <td>{{ doc.typeLabel || downstreamTypeLabel(doc.type) }}</td>
-            <td>
-              <button
-                class="downstream-doc-link"
-                type="button"
-                :data-testid="downstreamDocTestId(docIndex)"
-                @click="emit('openDownstreamDocument', doc)"
-              >
-                {{ doc.billNo }}
-              </button>
-            </td>
-            <td>{{ doc.billDate || "-" }}</td>
-            <td>{{ backendStatusLabel(doc.status) }}</td>
-            <td>#{{ doc.sourceLineNo }}</td>
-            <td>#{{ doc.downstreamLineNo }}</td>
-            <td>{{ formatQty(doc.qty) }}</td>
-            <td>{{ formatAmount(doc.amount) }}</td>
-            <td class="impact-cell">{{ doc.reverseImpact || downstreamReverseImpact(doc) }}</td>
-            <td class="impact-cell">{{ doc.redReverseImpact || downstreamRedReverseImpact(doc) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <TableCore
+        test-id="downstream-trace-table"
+        class="document-dialog-grid"
+        :columns="downstreamColumns"
+        :rows="downstreamTrace.docs"
+        :row-key="(doc, index) => `${doc.type}-${doc.billNo}-${index}`"
+        :filter-value="downstreamText"
+        :cell-title="downstreamText"
+      >
+        <template #cell="{ row: doc, column, rowIndex }">
+          <button
+            v-if="column.key === 'billNo'"
+            class="downstream-doc-link"
+            type="button"
+            :data-testid="downstreamDocTestId(rowIndex)"
+            @click="emit('openDownstreamDocument', doc)"
+          >
+            {{ doc.billNo }}
+          </button>
+          <template v-else>{{ downstreamText(doc, column) }}</template>
+        </template>
+      </TableCore>
       <div class="dialog-actions">
         <button type="button" data-testid="downstream-trace-close" @click="emit('closeDownstreamTrace')">关闭</button>
       </div>
@@ -165,27 +141,23 @@
   </div>
 
   <div v-if="pendingEntryPaste" class="modal-mask" data-testid="entry-paste-conflict-dialog">
-    <div ref="entryPasteDialogRef" class="dialog entry-paste-conflict-dialog" tabindex="-1" @keydown="emit('handleEntryPasteConflictKeydown', $event)">
+    <div ref="entryPasteDialogRef" class="dialog entry-paste-conflict-dialog" tabindex="-1" @keydown="handleCandidateKey">
       <h3>选择商品</h3>
       <p>粘贴内容里有物料名称对应多个资料，请选定后再写入分录。</p>
       <div v-for="conflict in pendingEntryPaste.conflicts" :key="conflict.lineIndex" class="entry-paste-conflict">
-        <div class="entry-paste-conflict-title">第 {{ conflict.lineIndex + 1 }} 行：{{ conflict.productText }}</div>
-        <div class="entry-paste-candidates">
-          <button
-            v-for="(candidate, candidateIndex) in conflict.candidates"
-            :key="candidate.code"
-            type="button"
-            class="entry-paste-candidate"
-            :class="{ selected: conflict.selectedCode === candidate.code, active: isEntryPasteCandidateActive(conflict, candidateIndex) }"
-            :data-testid="entryPasteCandidateTestId(conflict.lineIndex, candidate.code)"
-            @click="emit('selectEntryPasteCandidate', conflict.lineIndex, candidate.code)"
-          >
-            <strong>{{ candidate.code }}</strong>
-            <span>{{ candidate.name }}</span>
-            <span>{{ candidate.spec || "-" }}</span>
-            <small>{{ candidate.unit || "" }}</small>
-          </button>
-        </div>
+        <div class="entry-paste-conflict-title">粘贴内容第 {{ conflict.lineIndex + 1 }} 行 · {{ conflict.productText }}</div>
+        <TableCore
+          :ref="el => setCandidateGrid(conflict.lineIndex, el)"
+          :test-id="`paste-candidates-${conflict.lineIndex}`" layout-key="paste-candidates"
+          frame-class="entry-paste-candidates" :columns="candidateColumns" :rows="conflict.candidates"
+          :row-key="row => row.code"
+          :row-class="(row, index) => ({ selected: conflict.selectedCode === row.code, active: isEntryPasteCandidateActive(conflict, index) })"
+          :row-attrs="candidate => ({
+            'data-testid': entryPasteCandidateTestId(conflict.lineIndex, candidate.code),
+            tabindex: 0, onClick: () => emit('selectEntryPasteCandidate', conflict.lineIndex, candidate.code)
+          })">
+          <template #cell="{ row, column }">{{ row[column.key] || "—" }}</template>
+        </TableCore>
       </div>
       <div class="dialog-actions">
         <button type="button" data-testid="entry-paste-cancel" @click="emit('cancelPendingEntryPaste')">取消</button>
@@ -199,7 +171,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../services/documentApi";
-import type { DownstreamTraceState, EntryPasteConflict, LifecycleDocumentAction, PendingEntryPaste, PendingZeroEntrySave, RiskyDocumentAction } from "../app/documentModel";
+import type { DownstreamTraceState, EntryPasteConflict, LifecycleDocumentAction, PendingEntryPaste, PendingZeroEntrySave, RiskyDocumentAction, ZeroEntryWarning } from "../app/documentModel";
+import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 
 const props = defineProps<{
   pendingZeroEntrySave: PendingZeroEntrySave | null;
@@ -256,6 +229,89 @@ const emit = defineEmits<{
 
 const entryPasteDialogRef = ref<HTMLElement | null>(null);
 
+const candidateColumns: TableCoreColumn[] = [
+  { key: "code", title: "物料编码", width: 138 },
+  { key: "name", title: "物料名称", width: 190 },
+  { key: "spec", title: "规格型号", width: 172 },
+  { key: "unit", title: "单位", width: 88 }
+];
+const candidateGrids = new Map<number, InstanceType<typeof TableCore>>();
+function setCandidateGrid(index: number, element: unknown) {
+  if (element) candidateGrids.set(index, element as InstanceType<typeof TableCore>);
+  else candidateGrids.delete(index);
+}
+
+function handleCandidateKey(event: KeyboardEvent) {
+  if (event.isComposing || (event.target as Element).closest("button, input, select")) return;
+  const conflicts = props.pendingEntryPaste?.conflicts;
+  const conflict = conflicts?.find(c => !c.selectedCode) ?? conflicts?.[0];
+  if (conflict && ["ArrowUp", "ArrowDown", "Enter"].includes(event.key)) {
+    const grid = candidateGrids.get(conflict.lineIndex);
+    const indexes = conflict.candidates.flatMap((row, index) => grid?.rowVisible(row, index) ? [index] : []);
+    event.preventDefault();
+    if (!indexes.length) return;
+    const current = indexes.indexOf(conflict.activeIndex ?? 0);
+    if (event.key !== "Enter") {
+      const delta = event.key === "ArrowUp" ? -1 : 1;
+      const index = indexes[Math.max(0, Math.min(indexes.length - 1, current + delta))];
+      conflict.activeIndex = index;
+      grid?.$el.querySelectorAll("tbody tr")[index]?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (current < 0) conflict.activeIndex = indexes[0];
+  }
+  emit("handleEntryPasteConflictKeydown", event);
+}
+
+const zeroWarningColumns: TableCoreColumn[] = [
+  { key: "lineNo", title: "行号", width: 72, fixed: "left", align: "center", auxiliary: true },
+  { key: "productCode", title: "物料编码", width: 128 },
+  { key: "warehouseCode", title: "仓库编码", width: 112 },
+  { key: "qty", title: "数量", width: 96, align: "right" },
+  { key: "unitPrice", title: "单价", width: 96, align: "right" },
+  { key: "reasons", title: "原因", width: 160 },
+  { key: "reason", title: "业务说明", width: 144, minWidth: 112, visibilityLocked: true }
+];
+
+function zeroWarningText(warning: ZeroEntryWarning, column: TableCoreColumn) {
+  switch (column.key) {
+    case "lineNo": return `第 ${warning.lineNo} 行`;
+    case "qty": return props.formatQty(warning.qty);
+    case "unitPrice": return props.formatAmount(warning.unitPrice);
+    case "reasons": return warning.reasons.join("、");
+    default: return String(warning[column.key as keyof ZeroEntryWarning] ?? "");
+  }
+}
+
+const downstreamColumns: TableCoreColumn[] = [
+  { key: "type", title: "单据类型", width: 128 },
+  { key: "billNo", title: "单据编号", width: 188 },
+  { key: "billDate", title: "日期", width: 118 },
+  { key: "status", title: "状态", width: 106 },
+  { key: "sourceLineNo", title: "源行", width: 84 },
+  { key: "downstreamLineNo", title: "下游行", width: 92 },
+  { key: "qty", title: "数量", width: 112, align: "right" },
+  { key: "amount", title: "金额", width: 128, align: "right" },
+  { key: "reverseImpact", title: "反审核影响", width: 238, cellClass: "impact-cell" },
+  { key: "redReverseImpact", title: "红冲影响", width: 238, cellClass: "impact-cell" }
+];
+
+function downstreamText(doc: DownstreamDocumentRef, column: TableCoreColumn) {
+  switch (column.key) {
+    case "type": return doc.typeLabel || props.downstreamTypeLabel(doc.type);
+    case "billNo": return doc.billNo;
+    case "billDate": return doc.billDate || "-";
+    case "status": return props.backendStatusLabel(doc.status);
+    case "sourceLineNo":
+    case "downstreamLineNo": return doc[column.key] == null ? "—" : `#${doc[column.key]}`;
+    case "qty": return props.formatQty(doc.qty);
+    case "amount": return props.formatAmount(doc.amount);
+    case "reverseImpact": return doc.reverseImpact || props.downstreamReverseImpact(doc);
+    case "redReverseImpact": return doc.redReverseImpact || props.downstreamRedReverseImpact(doc);
+    default: return "";
+  }
+}
+
 const lifecycleActionVerb = computed(() => {
   const labels: Record<LifecycleDocumentAction, string> = {
     close: "关闭",
@@ -284,3 +340,11 @@ watch(
   }
 );
 </script>
+
+<style scoped>
+.entry-zero-confirm-dialog { width: min(864px, calc(100vw - 48px)); }
+.downstream-trace-dialog { width: min(1480px, calc(100vw - 48px)); }
+.document-dialog-grid { max-height: 46vh; margin: 8px 0 10px; }
+.document-dialog-grid :deep(.impact-cell) { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.document-dialog-grid select { width: 100%; min-width: 0; height: 28px; }
+</style>

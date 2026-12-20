@@ -1,41 +1,21 @@
 <template>
-  <div class="entry-tools">
-    <button type="button" data-testid="bom-entry-column-settings" @click="columnDialogOpen = true">列设置</button>
-  </div>
   <TableCore
+    ref="table"
     kind="entry"
     test-id="bom-entry-table-core"
     frame-class="entry-table bom-entry-table"
     table-class="entry-native-table"
+    layout-key="jdy:bom-entry-columns:v1"
     :columns="bomEntryCoreColumns"
+    :filter-value="bomEntryColumnValue"
     :rows="lines"
     :min-width="1280"
     :max-resize-width="420"
-    :row-visible="rowMatchesFilters"
+    :row-key="line => line.localId"
     :row-attrs="bomRowAttrs"
     :cell-attrs="bomCellAttrs"
     :row-draggable="false"
-    @column-drag-start="startBomColumnMouseDrag"
-    @column-resize="resizeBomColumn"
-    @column-resize-end="finishBomColumnResize"
   >
-    <template #header-cell="{ column, startResize }">
-      <TableCoreHeaderCell
-        :title="column.title"
-        :column-key="column.key"
-        :test-id="`bom-column-drag-${column.key}`"
-        :filter-test-id="`bom-column-filter-${column.key}`"
-        :resize-test-id="`bom-column-resize-${column.key}`"
-        :filterable="column.key !== 'rowNo'"
-        :filter-active="isFilterActive(column.key)"
-        :resizable="column.resizable !== false"
-        :dragging="Boolean(column.dragging)"
-        :drag-over="Boolean(column.dragOver)"
-        @drag-start="startBomColumnMouseDrag(column, $event)"
-        @filter="openBomColumnFilter(column, $event)"
-        @resize-start="startResize(column, $event)"
-      />
-    </template>
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">
         <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
@@ -45,7 +25,7 @@
             :disabled="!isDraft"
             :data-testid="`bom-line-insert-${rowIndex + 1}`"
             title="在下方新增子件"
-            @click.stop="emit('insertLineAfter', rowIndex)"
+            @click.stop="insertLineAfter(rowIndex)"
           >+</button>
           <button
             type="button"
@@ -78,7 +58,7 @@
           @mousedown.prevent
           @click="emit('openMaterialSelector', rowIndex, line.materialCode)"
         >...</button>
-        <span v-if="activeMaterialLookupIndex === rowIndex" class="master-selector__menu">
+        <span v-if="activeMaterialLookupIndex === rowIndex" class="master-selector__menu master-selector__menu--product">
           <button
             v-for="(option, optionIndex) in filteredMaterialOptions(line.materialCode)"
             :key="option.code"
@@ -86,8 +66,9 @@
             :class="{ selected: optionIndex === materialLookupCursor }"
             @mousedown.prevent="selectLineMaterial(line, option)"
           >
-            <strong>{{ option.code }}</strong>
-            <span>{{ option.name }}</span>
+            <strong :title="option.code">{{ option.code }}</strong>
+            <span :title="option.name">{{ option.name }}</span>
+            <span :title="option.spec">{{ option.spec || "—" }}</span>
           </button>
           <em v-if="materialLookupMessage">{{ materialLookupMessage }}</em>
           <em v-if="filteredMaterialOptions(line.materialCode).length === 0">没有匹配物料</em>
@@ -117,50 +98,15 @@
       />
     </template>
   </TableCore>
-
-  <ColumnSettingsDialog
-    :open="columnDialogOpen"
-    title="列设置"
-    :columns="configurableBomEntryColumns"
-    dialog-test-id="bom-entry-column-settings-dialog"
-    ok-test-id="bom-entry-column-settings-ok"
-    @reset="resetBomColumns"
-    @confirm="closeColumnSettings"
-  />
-
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    test-id="bom-entry-column-filter-dialog"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applyColumnFilter"
-    @clear="clearColumnFilter"
-  />
-
-  <div
-    v-if="columnReorder.draggingKey.value"
-    class="column-drag-ghost"
-    :style="{ left: `${columnReorder.dragGhostLeft.value}px`, top: `${columnReorder.dragGhostTop.value}px` }"
-    data-testid="bom-entry-column-drag-ghost"
-  >
-    {{ draggingColumnTitle }}
-  </div>
 </template>
 
 <script setup lang="ts">
 import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
 import { computed, ref } from "vue";
-import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
-import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
+import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
+import { useEntryGrid } from "./entry-table/useEntryTableColumns";
+import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
-import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
-import { canReorderColumn, useColumnReorder } from "./table/useColumnReorder";
 
 export interface BomEntryLine {
   localId: string;
@@ -190,11 +136,6 @@ export interface BomMaterialOption {
   searchText: string;
 }
 
-interface BomEntryColumn extends TableCoreColumn {
-  visible: boolean;
-  configurable?: boolean;
-}
-
 const props = defineProps<{
   lines: BomEntryLine[];
   isDraft: boolean;
@@ -212,11 +153,15 @@ const materialLookupCursor = ref(0);
 const materialLookupOptions = ref<BomMaterialOption[]>([]);
 const materialLookupMessage = ref("");
 let materialLookupSeq = 0;
-const columnDialogOpen = ref(false);
+const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
-const bomEntryColumnPreferenceKey = "jdy:bom-entry-columns:v1";
-const defaultBomEntryColumns: BomEntryColumn[] = [
+
+function insertLineAfter(index: number) {
+  void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));
+}
+
+const defaultBomEntryColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "materialCode", title: "子件物料编码", width: 150, minWidth: 96, visible: true },
   { key: "materialName", title: "物料名称", width: 170, minWidth: 96, visible: true },
@@ -232,88 +177,9 @@ const defaultBomEntryColumns: BomEntryColumn[] = [
   { key: "childBomCode", title: "子件BOM", width: 136, minWidth: 96, visible: true },
   { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true }
 ];
-const bomEntryColumns = ref<BomEntryColumn[]>(loadBomColumnPreferences());
-const visibleBomEntryColumns = computed(() => bomEntryColumns.value.filter((column) => column.visible));
-const configurableBomEntryColumns = computed(() => bomEntryColumns.value.filter((column) => column.configurable !== false));
-const columnReorder = useColumnReorder<BomEntryColumn>({
-  getColumns: () => bomEntryColumns.value,
-  setColumns: (nextColumns) => { bomEntryColumns.value = nextColumns; },
-  getKey: (column) => column.key,
-  getTitle: (column) => column.title,
-  normalize: normalizeBomEntryColumns,
-  canReorder: (column) => column.configurable !== false && canReorderColumn(column),
-  onReorder: persistBomColumnPreferences
-});
-const bomEntryCoreColumns = computed<TableCoreColumn[]>(() => visibleBomEntryColumns.value.map((column) => ({
-  key: column.key,
-  title: column.title,
-  width: column.width,
-  minWidth: column.minWidth,
-  align: column.align,
-  fixed: column.fixed,
-  filterable: column.key !== "rowNo",
-  resizable: column.resizable !== false,
-  filterActive: isFilterActive(column.key),
-  dragging: columnReorder.draggingKey.value === column.key,
-  dragOver: columnReorder.dragOverKey.value === column.key,
-  dragTestId: `bom-column-drag-${column.key}`,
-  filterTestId: `bom-column-filter-${column.key}`,
-  resizeTestId: `bom-column-resize-${column.key}`,
-  headerClass: column.headerClass,
-  cellClass: column.cellClass
-})));
-const draggingColumnTitle = columnReorder.draggingTitle;
-const {
-  activeFilterColumn,
-  filterDialogOpen,
-  activeFilterOperator,
-  activeFilterValue,
-  filterPopoverLeft,
-  filterPopoverTop,
-  openColumnFilter,
-  applyColumnFilter,
-  clearColumnFilter,
-  rowMatchesFilters,
-  isFilterActive
-} = useColumnFilters<BomEntryColumn>(bomEntryColumnValue);
-
-function resizeBomColumn(payload: { column: TableCoreColumn; width: number }) {
-  const target = bomEntryColumnByKey(payload.column.key);
-  if (target) {
-    target.width = Math.max(target.minWidth ?? 64, Math.min(420, payload.width));
-  }
-}
-
-function finishBomColumnResize(payload: { column: TableCoreColumn; width: number }) {
-  resizeBomColumn(payload);
-  if (bomEntryColumnByKey(payload.column.key)) {
-    persistBomColumnPreferences();
-  }
-}
-
-function resetBomColumns() {
-  localStorage.removeItem(bomEntryColumnPreferenceKey);
-  bomEntryColumns.value = normalizeBomEntryColumns(defaultBomEntryColumns.map((column) => ({ ...column })));
-}
-
-function closeColumnSettings() {
-  persistBomColumnPreferences();
-  columnDialogOpen.value = false;
-}
-
-function startBomColumnMouseDrag(column: TableCoreColumn, event: MouseEvent) {
-  const target = bomEntryColumnByKey(column.key);
-  if (target) {
-    columnReorder.start(target, event);
-  }
-}
-
-function openBomColumnFilter(column: TableCoreColumn, event: MouseEvent) {
-  const targetColumn = bomEntryColumns.value.find((item) => item.key === column.key);
-  if (targetColumn && targetColumn.key !== "rowNo") {
-    openColumnFilter(targetColumn, event);
-  }
-}
+const bomEntryCoreColumns = defaultBomEntryColumns.map(column => ({
+  ...column, ...entryColumnTestIds("bom", column.key)
+}));
 
 function bomRowAttrs(_line: BomEntryLine, index: number) {
   return {
@@ -331,8 +197,7 @@ function bomCellAttrs(_line: BomEntryLine, column: TableCoreColumn) {
   };
 }
 
-function bomEntryColumnValue(row: unknown, rowIndex: number, key: string) {
-  const line = row as BomEntryLine;
+function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
     materialCode: line.materialCode,
@@ -341,7 +206,7 @@ function bomEntryColumnValue(row: unknown, rowIndex: number, key: string) {
     unit: line.unit,
     productQty: String(line.productQty ?? ""),
     materialQty: String(line.materialQty ?? ""),
-    unitQty: String(line.unitQty ?? ""),
+    unitQty: formatUnitQty(line.unitQty),
     issueMethod: line.issueMethod,
     issueWarehouseCode: line.issueWarehouseCode,
     fixedLossQty: String(line.fixedLossQty ?? ""),
@@ -350,59 +215,6 @@ function bomEntryColumnValue(row: unknown, rowIndex: number, key: string) {
     lineRemark: line.lineRemark
   };
   return values[key] ?? "";
-}
-
-function bomEntryColumnByKey(key: string) {
-  return bomEntryColumns.value.find((column) => column.key === key);
-}
-
-function normalizeBomEntryColumns(nextColumns: BomEntryColumn[]) {
-  const frozen = nextColumns
-    .filter((column) => column.key === "rowNo")
-    .map((column) => ({ ...column, fixed: "left" as const, visible: true, configurable: false }));
-  const regular = nextColumns
-    .filter((column) => column.key !== "rowNo")
-    .map((column) => ({ ...column, fixed: "" as const }));
-  return [...frozen, ...regular];
-}
-
-function loadBomColumnPreferences() {
-  const defaults = defaultBomEntryColumns.map((column) => ({ ...column }));
-  try {
-    const saved = JSON.parse(localStorage.getItem(bomEntryColumnPreferenceKey) || "[]") as Partial<BomEntryColumn>[];
-    if (!Array.isArray(saved) || !saved.length) {
-      return normalizeBomEntryColumns(defaults);
-    }
-    const defaultsByKey = new Map(defaults.map((column) => [column.key, column]));
-    const restored: BomEntryColumn[] = [];
-    saved.forEach((savedColumn) => {
-      const key = typeof savedColumn.key === "string" ? savedColumn.key : "";
-      const current = defaultsByKey.get(key);
-      if (!current || restored.some((column) => column.key === key)) {
-        return;
-      }
-      restored.push({
-        ...current,
-        width: Number.isFinite(savedColumn.width) ? Number(savedColumn.width) : current.width,
-        visible: current.configurable === false ? true : savedColumn.visible !== false
-      });
-    });
-    const restoredKeys = new Set(restored.map((column) => column.key));
-    return normalizeBomEntryColumns([
-      ...restored,
-      ...defaults.filter((column) => !restoredKeys.has(column.key))
-    ]);
-  } catch {
-    return normalizeBomEntryColumns(defaults);
-  }
-}
-
-function persistBomColumnPreferences() {
-  localStorage.setItem(bomEntryColumnPreferenceKey, JSON.stringify(bomEntryColumns.value.map((column) => ({
-    key: column.key,
-    width: column.width,
-    visible: column.configurable === false ? true : column.visible
-  }))));
 }
 
 function openMaterialLookup(index: number) {

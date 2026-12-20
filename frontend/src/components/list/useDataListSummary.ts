@@ -31,14 +31,12 @@ export function useDataListSummary(
   const listSummaryRowTestId = computed(() => isSalesOrderList.value ? "sales-order-list-summary-row" : "list-summary-row");
 
   const summaryLabelField = computed(() => (
-    visibleColumns.value.find((column) => !listSummaryFields.has(column.field))?.field ??
-    visibleColumns.value[0]?.field ??
-    ""
+    visibleColumns.value.find((column) => !listSummaryFields.has(column.field))?.field
   ));
 
   function listSummaryFooterValue(columnKey: string) {
     if (columnKey === "__selection") {
-      return "";
+      return summaryLabelField.value ? "" : "合计";
     }
     if (columnKey === summaryLabelField.value) {
       return "本页合计";

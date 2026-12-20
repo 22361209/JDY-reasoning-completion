@@ -1,11 +1,12 @@
 <template>
-  <div v-if="open" class="modal-mask" :data-testid="dialogTestId">
-    <div class="dialog column-dialog">
+  <div v-if="open" class="modal-mask column-settings-mask" @click.self="emit('cancel')" :data-testid="dialogTestId">
+    <div ref="panel" tabindex="-1" class="dialog column-dialog" role="dialog" aria-modal="true" :aria-label="title || '列设置'" @keydown.esc.stop="emit('cancel')">
       <h3>{{ title }}</h3>
+      <p class="column-help">勾选显示的列。按住表头文字拖动换序，拖动列边缘调宽。</p>
       <div class="column-setting-list">
         <div v-for="column in columns" :key="column.key || column.field" class="column-setting-row">
-          <label><input v-model="column.visible" type="checkbox" :disabled="column.configurable === false || column.visibilityLocked === true" /> {{ column.title }}</label>
-          <select v-model="column.fixed" :disabled="column.configurable === false">
+          <label><input v-model="column.visible" type="checkbox" :disabled="column.configurable === false || column.visibilityLocked === true" /> {{ column.title || "勾选" }}</label>
+          <select v-if="allowFixed !== false" v-model="column.fixed" :aria-label="column.title+'固定位置'" :disabled="column.configurable === false">
             <option value="">不固定</option>
             <option value="left">固定左侧</option>
             <option value="right">固定右侧</option>
@@ -14,13 +15,23 @@
       </div>
       <div class="dialog-actions">
         <button type="button" @click="emit('reset')">恢复默认</button>
-        <button class="primary-action" type="button" :data-testid="okTestId" @click="emit('confirm')">确定</button>
+        <button type="button" @click="emit('cancel')">取消</button>
+        <button :disabled="!columns.some(c => c.configurable !== false && c.visible)" class="primary-action" type="button" :data-testid="okTestId" @click="emit('confirm')">确定</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from "vue";
+const panel = ref<HTMLElement>();
+watch(panel, (element, _, cleanup) => {
+  if (!element) return;
+  const prior = element.ownerDocument.activeElement as HTMLElement | null;
+  element.focus();
+  cleanup(() => prior?.focus?.({ preventScroll: true }));
+}, { flush: "post" });
+
 export interface ColumnSettingItem {
   key?: string;
   field?: string;
@@ -31,15 +42,17 @@ export interface ColumnSettingItem {
   visibilityLocked?: boolean;
 }
 
-defineProps<{
+withDefaults(defineProps<{
   open: boolean;
+  allowFixed?: boolean;
   title?: string;
   columns: ColumnSettingItem[];
   dialogTestId: string;
   okTestId: string;
-}>();
+}>(), { allowFixed: true });
 
 const emit = defineEmits<{
+  cancel: [];
   reset: [];
   confirm: [];
 }>();

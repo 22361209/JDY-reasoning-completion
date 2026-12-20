@@ -1,5 +1,14 @@
 import type { EntryColumnKey } from "./types";
 
+export function entryColumnTestIds(prefix: string, key: string) {
+  return {
+    dragTestId: `${prefix}-column-drag-${key}`,
+    filterTestId: `${prefix}-column-filter-${key}`,
+    bulkFillTestId: `${prefix}-column-bulk-${key}`,
+    resizeTestId: `${prefix}-column-resize-${key}`
+  };
+}
+
 export function createEntryTableTestIds(testPrefix: () => string) {
   function indexed(base: string, index: number) {
     return index === 0 ? `${testPrefix()}-${base}` : `${testPrefix()}-${base}-${index + 1}`;

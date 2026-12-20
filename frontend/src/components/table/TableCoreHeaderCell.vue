@@ -6,7 +6,8 @@
     :data-column-field="columnKey"
     @mousedown.left.stop="emit('dragStart', $event)"
   >
-    <span class="column-header-title">{{ title }}</span>
+    <span class="column-header-title" :title="title">{{ title }}</span>
+    <slot name="extra" />
     <span class="column-header-actions">
       <button
         v-if="bulkFillable"
@@ -25,17 +26,20 @@
         class="column-filter-button"
         type="button"
         :class="{ active: filterActive }"
-        :title="filterTitle || `${title}过滤`"
+        :aria-pressed="filterActive"
+        aria-haspopup="dialog"
+        :title="filterTitle || `${title}筛选`"
         :data-testid="filterTestId"
         @mousedown.stop
         @click.stop="emit('filter', $event)"
       >
-        <span class="sr-only">{{ filterTitle || `${title}过滤` }}</span>
+        <span class="sr-only">{{ filterTitle || `${title}筛选` }}</span>
       </button>
     </span>
     <span
       v-if="resizable"
       class="table-core-column-resizer"
+      :title="`拖动调整${title}列宽`"
       :data-testid="resizeTestId"
       @mousedown.stop.prevent="emit('resizeStart', $event)"
     />

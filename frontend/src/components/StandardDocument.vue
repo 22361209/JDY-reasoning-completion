@@ -8,13 +8,12 @@
       :status-class="statusClass"
     >
       <template #actions>
-        <ActionBar :actions="documentActions" @action="handleAction">
-          <span v-if="dirty" class="dirty-tip">有未保存改动</span>
-          <span v-if="message" class="form-message" data-testid="form-message">{{ message }}</span>
-        </ActionBar>
+        <span v-if="dirty" class="dirty-tip">未保存</span>
+        <ActionBar document-mode :actions="documentActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
 
+    <div v-if="message" class="form-message document-message" data-testid="form-message" role="status">{{ message }}</div>
     <div v-if="locked" class="lock-banner" data-testid="lock-banner">
       {{ lockMessage || "单据已被他人打开，只读" }}
       <button v-if="canOverrideLock" type="button" data-testid="override-document-lock" @click="$emit('overrideLock')">踢走并编辑</button>

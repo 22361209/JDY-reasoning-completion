@@ -2,7 +2,7 @@
   <section class="report-query-page" :data-testid="`report-page-${definition.entryId}`">
     <header class="report-query-header">
       <div>
-        <span class="panel-kicker">{{ definition.module }} / 真实业务报表</span>
+        <span class="panel-kicker">{{ definition.module }} / 报表</span>
         <h2>{{ definition.title }}</h2>
         <p>{{ definition.description }}</p>
       </div>
@@ -11,7 +11,7 @@
         <button type="button" :disabled="loading || exporting || !hasLoaded" data-testid="report-export" @click="exportCsv">
           {{ exporting ? "正在引出…" : "引出 CSV" }}
         </button>
-        <button type="button" data-testid="report-column-settings" @click="openColumnSettings">列设置</button>
+        <button type="button" data-testid="report-column-settings" :disabled="!reportGrid" @click="reportGrid?.openSettings()">列设置</button>
       </div>
     </header>
 
@@ -53,7 +53,7 @@
           />
         </label>
         <div class="report-filter-actions">
-          <button type="button" :disabled="loading" data-testid="report-reset" @click="reset">重置</button>
+          <button type="button" :disabled="loading" data-testid="report-reset" @click="reportGrid?.clearFilters(); reset()">重置</button>
           <button class="primary-action" type="submit" :disabled="loading" data-testid="report-query">
             {{ loading ? "查询中…" : "查询" }}
           </button>
@@ -75,50 +75,40 @@
 
     <section v-else class="report-result-card">
       <div class="report-result-meta">
-        <span>服务端结果 <strong>{{ total }}</strong> 行</span>
+        <span>查询结果 <strong>{{ total }}</strong> 行</span>
         <span v-if="generatedAt">生成于 {{ formatTimestamp(generatedAt) }}</span>
-        <span>数量保持服务端精确十进制，不在浏览器重算</span>
+        <span>列筛选仅限本页，合计和引出仍按查询条件计算</span>
       </div>
 
       <div v-if="loading && !hasLoaded" class="report-state-card" data-testid="report-loading">正在按当前账套查询…</div>
-      <div v-else-if="hasLoaded && rows.length === 0" class="report-state-card" data-testid="report-empty">
-        <strong>当前条件下没有业务事实</strong>
-        <p>可调整日期或筛选条件后重新查询；空结果不会回退到演示数据。</p>
-      </div>
-      <div v-else-if="rows.length > 0" ref="reportTableWrap" class="report-table-wrap">
+      <div v-else-if="hasLoaded" ref="reportTableWrap" class="report-table-wrap">
         <TableCore
           kind="list"
           test-id="report-result-table"
           table-class="report-result-table"
           body-wrapper-class="report-result-table__body"
           :footer-wrapper-attrs="totalFooterAttrs"
+          ref="reportGrid"
           :columns="tableColumns"
+          :layout-key="'report-'+definition.entryId"
+          filter-scope="本页 · "
+          :show-tools="false"
           :rows="rows"
           :row-key="reportRowKey"
           :cell-title="cellTitle"
-          :min-width="tableMinWidth"
-          @column-resize="resizeColumn"
-          @column-resize-end="resizeColumn"
         >
-          <template #header-cell="{ column, startResize }">
-            <div class="table-core-header-cell column-header-cell report-header-cell">
-              <button
-                v-if="columnSortField(column.key)"
-                type="button"
-                class="report-sort-button"
-                :data-testid="`report-sort-${column.key}`"
-                @click.stop="changeSort(columnSortField(column.key))"
-              >
-                <span>{{ column.title }}</span>
-                <span aria-hidden="true">{{ sortIndicator(columnSortField(column.key)) }}</span>
-              </button>
-              <span v-else>{{ column.title }}</span>
-              <span
-                class="table-core-column-resizer"
-                :data-testid="`report-resize-${column.key}`"
-                @mousedown.stop.prevent="startResize(column, $event)"
-              />
+          <template #overlay>
+            <div v-if="!rows.length" class="list-state-panel" data-testid="report-empty">
+              <strong>暂无匹配记录</strong>
+              <span>调整日期或筛选条件后重新查询。</span>
             </div>
+          </template>
+          <template #header-extra="{ column }">
+            <button v-if="columnSortField(column.key)" class="report-sort-button" type="button"
+              :title="column.title + '排序'" :data-testid="`report-sort-${column.key}`"
+              @mousedown.stop @click.stop="changeSort(columnSortField(column.key))">
+              {{ sortIndicator(columnSortField(column.key)) }}
+            </button>
           </template>
           <template #cell="{ row, column }">
             <button
@@ -140,10 +130,11 @@
             </span>
             <span v-else :class="cellValueClass(column.key, row[column.key])">{{ formatCell(row, column.key) }}</span>
           </template>
-          <template #footer>
+          <template #footer="{ columns: displayed, cellStyle }">
             <tr v-for="(totalRow, index) in visibleTotals" :key="totalRowKey(totalRow, totalsOffset + index)" class="report-total-row">
               <td
-                v-for="(column, columnIndex) in tableColumns"
+                v-for="(column, columnIndex) in displayed"
+                :style="cellStyle(column)"
                 :key="column.key"
                 :class="`col--align-${column.align || 'left'}`"
                 :title="totalCell(totalRow, column.key, columnIndex)"
@@ -179,25 +170,14 @@
       </footer>
     </section>
 
-    <ColumnSettingsDialog
-      :open="columnSettingsOpen"
-      title="报表列设置"
-      :columns="columnSettingsDraft"
-      dialog-test-id="report-column-dialog"
-      ok-test-id="report-column-dialog-ok"
-      @reset="resetColumnSettings"
-      @confirm="confirmColumnSettings"
-    />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../table/TableCore.vue";
-import ColumnSettingsDialog, { type ColumnSettingItem } from "../table/ColumnSettingsDialog.vue";
 import { useReportQuery } from "./useReportQuery";
 import type {
-  ReportColumnDefinition,
   ReportDefinition,
   ReportRow,
   ReportScalar,
@@ -250,23 +230,14 @@ const TOTALS_PAGE_SIZE = 20;
 const TOTALS_SCROLL_ROWS = 3;
 const totalFooterId = `report-total-footer-${props.definition.entryId}`;
 const filtersExpanded = ref(true);
-const columnSettingsOpen = ref(false);
+const reportGrid = ref<InstanceType<typeof TableCore>>();
 const totalsPage = ref(1);
 const reportTableWrap = ref<HTMLElement | null>(null);
-const columns = ref(props.definition.columns.map(copyColumn));
-const columnSettingsDraft = ref<Array<ColumnSettingItem & { key: string }>>([]);
-const visibleColumns = computed(() => columns.value.filter((column) => column.visible !== false));
-const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map((column) => ({
-  key: column.key,
-  title: column.title,
-  width: column.width,
-  minWidth: column.minWidth,
-  align: column.align,
-  fixed: column.fixed,
-  filterable: false,
-  resizable: true
+const tableColumns = computed<TableCoreColumn[]>(() => props.definition.columns.map(column => ({
+  ...column,
+  visibilityLocked: column.configurable === false || props.definition.totals.groupKeys.includes(column.key),
+  resizeTestId: `report-resize-${column.key}`
 })));
-const tableMinWidth = computed(() => Math.max(960, visibleColumns.value.reduce((sum, column) => sum + column.width, 0)));
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)));
 const totalGroupPages = computed(() => Math.max(1, Math.ceil(totals.value.length / TOTALS_PAGE_SIZE)));
 const totalsOffset = computed(() => (totalsPage.value - 1) * TOTALS_PAGE_SIZE);
@@ -311,47 +282,8 @@ watch(() => props.accountSetKey, (next, previous) => {
   if (previous !== undefined && next !== previous) void resetForAccountSet();
 });
 
-function copyColumn(column: ReportColumnDefinition): ReportColumnDefinition {
-  return { ...column, visible: column.visible !== false, fixed: column.fixed ?? "" };
-}
-
-function openColumnSettings() {
-  columnSettingsDraft.value = columns.value.map((column) => ({
-    key: column.key,
-    title: column.title,
-    visible: column.visible !== false,
-    fixed: column.fixed ?? "",
-    configurable: column.configurable
-  }));
-  columnSettingsOpen.value = true;
-}
-
-function resetColumnSettings() {
-  columnSettingsDraft.value = props.definition.columns.map((column) => ({
-    key: column.key,
-    title: column.title,
-    visible: column.visible !== false,
-    fixed: column.fixed ?? "",
-    configurable: column.configurable
-  }));
-}
-
-function confirmColumnSettings() {
-  const settings = new Map(columnSettingsDraft.value.map((column) => [column.key, column]));
-  columns.value = columns.value.map((column) => {
-    const setting = settings.get(column.key);
-    return setting ? { ...column, visible: setting.visible, fixed: setting.fixed ?? "" } : column;
-  });
-  columnSettingsOpen.value = false;
-}
-
-function resizeColumn(payload: { column: TableCoreColumn; width: number }) {
-  const target = columns.value.find((column) => column.key === payload.column.key);
-  if (target) target.width = payload.width;
-}
-
 function columnSortField(key: string) {
-  return columns.value.find((column) => column.key === key)?.sortField ?? "";
+  return props.definition.columns.find((column) => column.key === key)?.sortField ?? "";
 }
 
 function sortIndicator(field: string) {

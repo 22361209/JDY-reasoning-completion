@@ -134,10 +134,8 @@
           table-class="entry-native-table"
           :columns="componentDemandColumns"
           :rows="componentLines"
-          :min-width="960"
-          :row-visible="() => true"
           :cell-title="componentDemandCellTitle"
-          @column-resize="resizeComponentDemandColumn"
+          :filter-value="componentDemandCellTitle"
         >
           <template #cell="{ row: component, column }">
             <span class="entry-cell-value" :class="{ 'entry-cell-value--number': isComponentDemandNumberColumn(column.key) }">
@@ -326,6 +324,7 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "supplierName", title: "供应商", width: 150, visible: true },
   { key: "productCode", title: "物料编码", width: 140, visible: true },
   { key: "productName", title: "物料名称", width: 160, visible: true },
+  { key: "spec", title: "规格型号", width: 148, visible: true },
   { key: "remainingQty", title: "剩余数量", width: 100, visible: true, align: "right" },
   { key: "unit", title: "单位", width: 70, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
@@ -365,21 +364,17 @@ const sourceSelectorRows = sourceSelector.rows;
 const sourceSelectorSelected = sourceSelector.selected;
 const selectedSourceCountLabel = sourceSelector.countLabel;
 const sourceSelectorSummaryItems = sourceSelector.summaryItems;
-const componentDemandColumns = ref<TableCoreColumn[]>([
-  { key: "lineNo", title: "序号", width: 48, minWidth: 48, align: "center", resizable: false, filterable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
-  { key: "productCode", title: "子件物料编码", width: 150, minWidth: 96, filterable: false },
-  { key: "productName", title: "子件物料名称", width: 160, minWidth: 96, filterable: false },
-  { key: "spec", title: "规格型号", width: 140, minWidth: 96, filterable: false },
-  { key: "warehouseCode", title: "发料仓库", width: 112, minWidth: 84, filterable: false },
-  { key: "unit", title: "单位", width: 72, minWidth: 64, filterable: false },
-  { key: "unitQty", title: "单位用量", width: 104, minWidth: 84, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "qty", title: "需求数量", width: 104, minWidth: 84, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "issuedQty", title: "已发料数量", width: 112, minWidth: 84, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" }
-]);
-
-function resizeComponentDemandColumn(payload: { column: TableCoreColumn; width: number }) {
-  payload.column.width = payload.width;
-}
+const componentDemandColumns: TableCoreColumn[] = [
+  { key: "lineNo", title: "序号", width: 48, minWidth: 48, align: "center", fixed: "left", auxiliary: true, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
+  { key: "productCode", title: "子件物料编码", width: 150, minWidth: 96 },
+  { key: "productName", title: "子件物料名称", width: 160, minWidth: 96 },
+  { key: "spec", title: "规格型号", width: 140, minWidth: 96 },
+  { key: "warehouseCode", title: "发料仓库", width: 112, minWidth: 84 },
+  { key: "unit", title: "单位", width: 80, minWidth: 64 },
+  { key: "unitQty", title: "单位用量", width: 112, minWidth: 84, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "qty", title: "需求数量", width: 112, minWidth: 84, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "issuedQty", title: "已发料数量", width: 124, minWidth: 84, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" }
+];
 
 function componentDemandCellTitle(component: ComponentDemandLine, column: TableCoreColumn) {
   return componentDemandValue(component, column.key);
@@ -923,6 +918,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     supplierName: source.supplierName,
     productCode: source.productCode,
     productName: source.productName,
+    spec: source.spec,
     remainingQty: source.remainingQty,
     unit: source.unit,
     lineRemark: source.lineRemark

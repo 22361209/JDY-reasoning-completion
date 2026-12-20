@@ -29,29 +29,22 @@
           <strong>当前无符合条件的来源用料</strong>
           <span>任务或用料状态可能已变化，请关闭后刷新列表。</span>
         </div>
-        <div v-else class="kit-source-table-scroll">
-          <TableCore
-            kind="list"
-            test-id="kit-demand-sources-table"
-            :columns="sourceColumns"
-            :rows="rows"
-            :min-width="830"
-            :row-key="sourceRowKey"
-            :row-attrs="sourceRowAttrs"
-            :cell-title="sourceCellTitle"
-          >
-            <template #cell="{ row, column }">
-              <div v-if="column.key === 'taskNo'" class="kit-source-task">
-                <span>{{ displayValue(row, 'taskNo') }}</span>
-                <small v-if="row.productCode || row.productName">{{ [row.productCode, row.productName].filter(Boolean).join(' · ') }}</small>
-                <small v-if="row.bomCode">BOM：{{ row.bomCode }}<template v-if="row.bomVersionNo != null"> · 版本 {{ row.bomVersionNo }}</template></small>
-              </div>
-              <span v-else-if="column.key === 'planNo'">{{ row.planNo || '独立任务' }}</span>
-              <span v-else-if="isQuantityColumn(column.key)" class="kit-source-number" :data-testid="`kit-source-quantity-${column.key}`">{{ displayValue(row, column.key) }}</span>
-              <span v-else>{{ displayValue(row, column.key) }}</span>
-            </template>
-          </TableCore>
-        </div>
+        <TableCore
+          v-else
+          test-id="kit-demand-sources-table"
+          filter-scope="本页 · "
+          :columns="sourceColumns"
+          :rows="rows"
+          :row-key="sourceRowKey"
+          :row-attrs="sourceRowAttrs"
+          :cell-title="sourceCellTitle"
+          :filter-value="sourceCellTitle"
+        >
+          <template #cell="{ row, column }">
+            <span v-if="isQuantityColumn(column.key)" class="kit-source-number" :data-testid="`kit-source-quantity-${column.key}`">{{ sourceCellTitle(row, column) }}</span>
+            <span v-else>{{ sourceCellTitle(row, column) }}</span>
+          </template>
+        </TableCore>
         <footer>
           <span v-if="!loading && !message">共 {{ total }} 条用料分录</span>
           <label>
@@ -92,12 +85,18 @@ let requestSerial = 0;
 let returnFocus: HTMLElement | null = null;
 
 const sourceColumns: TableCoreColumn[] = [
-  { key: "taskNo", title: "任务单号 / BOM", width: 240, filterable: false, resizable: false },
-  { key: "planNo", title: "来源计划", width: 185, filterable: false, resizable: false },
-  { key: "sourceLineNo", title: "用料行号", width: 90, align: "right", filterable: false, resizable: false },
-  { key: "requiredQty", title: "任务总需", width: 105, align: "right", filterable: false, resizable: false },
-  { key: "netIssuedQty", title: "净已领", width: 105, align: "right", filterable: false, resizable: false },
-  { key: "unissuedQty", title: "净未领", width: 105, align: "right", filterable: false, resizable: false }
+  { key: "taskNo", title: "任务单号", width: 172 },
+  { key: "planNo", title: "来源计划", width: 172 },
+  { key: "productCode", title: "成品编码", width: 136 },
+  { key: "productName", title: "成品名称", width: 168 },
+  { key: "bomCode", title: "BOM 编码", width: 132 },
+  { key: "bomVersionNo", title: "BOM 版本", width: 104 },
+  { key: "sourceLineNo", title: "用料行号", width: 104, align: "right" },
+  { key: "materialName", title: "子件名称", width: 168 },
+  { key: "spec", title: "子件规格型号", width: 150 },
+  { key: "requiredQty", title: "任务总需", width: 112, align: "right" },
+  { key: "netIssuedQty", title: "净已领", width: 104, align: "right" },
+  { key: "unissuedQty", title: "净未领", width: 104, align: "right" }
 ];
 
 function displayValue(row: Record<string, unknown>, field: string): string {
@@ -112,7 +111,9 @@ function isQuantityColumn(field: string) {
 
 function sourceRowKey(row: Record<string, unknown>) { return String(row.id); }
 function sourceRowAttrs(row: Record<string, unknown>) { return { "data-source-id": String(row.id) }; }
-function sourceCellTitle(row: Record<string, unknown>, column: TableCoreColumn) { return displayValue(row, column.key); }
+function sourceCellTitle(row: Record<string, unknown>, column: TableCoreColumn) {
+  return column.key === "planNo" && !row.planNo ? "独立任务" : displayValue(row, column.key);
+}
 
 async function loadSources() {
   const serial = ++requestSerial;
@@ -188,15 +189,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .kit-source-mask { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: center; align-items: center; padding: 24px; background: rgb(15 23 42 / 28%); }
-.kit-source-dialog { display: flex; flex-direction: column; width: min(1040px, 100%); max-height: min(820px, calc(100vh - 48px)); overflow: hidden; box-sizing: border-box; padding: 22px; border: 1px solid #d8e1eb; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgb(15 23 42 / 20%); color: #24364c; }
+.kit-source-dialog { display: flex; flex-direction: column; width: min(1696px, 100%); max-height: min(820px, calc(100vh - 48px)); overflow: hidden; box-sizing: border-box; padding: 22px; border: 1px solid #d8e1eb; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgb(15 23 42 / 20%); color: #24364c; }
 .kit-source-dialog header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .kit-source-dialog header > div { min-width: 0; }
 .kit-source-dialog h3 { margin: 0 0 7px; font-size: 18px; }
 .kit-source-context { margin: 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .kit-source-note { margin: 14px 0; color: #64748b; font-size: 12px; line-height: 1.65; }
-.kit-source-table-scroll { min-height: 0; overflow: auto; border: 1px solid #e2e8f0; }
-.kit-source-task { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; white-space: normal; overflow-wrap: anywhere; }
-.kit-source-task small { color: #64748b; line-height: 1.5; font-size: 11px; }
 .kit-source-number { display: block; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .kit-source-state { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 30px 10px; font-size: 13px; }
 .kit-source-error { color: #b42318; }
@@ -206,9 +204,5 @@ onBeforeUnmount(() => {
 .kit-source-dialog button, .kit-source-dialog select { min-height: 30px; flex-shrink: 0; padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; color: #334155; font: inherit; cursor: pointer; }
 .kit-source-dialog button:disabled, .kit-source-dialog select:disabled { cursor: default; color: #94a3b8; background: #f8fafc; }
 .kit-source-dialog button:focus-visible, .kit-source-dialog select:focus-visible { outline: 2px solid #1767b6; outline-offset: 2px; }
-.kit-source-dialog :deep(.table-core-header-wrapper th) { background: #f6f8fb; color: #53657b; font-size: 12px; }
-.kit-source-dialog :deep(.table-core-body-wrapper td) { padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; border-bottom: 1px solid #edf1f5; }
-.kit-source-dialog :deep(.col--align-right), .kit-source-dialog :deep(.col--align-right .column-header-title) { text-align: right; }
-.kit-source-dialog :deep(.table-core-header-cell) { cursor: default; }
 @media (max-width: 640px) { .kit-source-mask { padding: 12px; } .kit-source-dialog { max-height: calc(100vh - 24px); padding: 14px; } .kit-source-dialog footer { gap: 8px; } }
 </style>

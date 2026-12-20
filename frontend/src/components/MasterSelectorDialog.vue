@@ -2,6 +2,7 @@
   <SourceSelectorDialog
     :open="open"
     test-prefix="master-selector"
+    :layout-key="type"
     :title="title"
     description="点击行即回填当前字段。"
     :keyword="keyword"
@@ -53,13 +54,14 @@
 </template>
 
 <script setup lang="ts">
+import { matchesColumnFilter } from "./table/useColumnFilters";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MasterOption } from "./EntryTable.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn, type SourceSelectorQueryChange } from "./SourceSelectorDialog.vue";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import { masterSelectorDefinition } from "../modules/master-data/registry";
-import { fetchMasterCandidates, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
+import { buildApprovedEnabledFilters, buildProductCandidateFilters, fetchMasterCandidates, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
 
 type SelectorRow = MasterOption;
 
@@ -186,8 +188,10 @@ async function loadRows() {
     loading.value = false;
     message.value = "";
     const keyword = draftKeyword.value.trim().toLowerCase();
-    const matchedRows = (props.options ?? []).filter((option) => !keyword
-      || Object.values(option).some((value) => String(value ?? "").toLowerCase().includes(keyword)));
+    const matchedRows = (props.options ?? []).filter(option =>
+      (!keyword || Object.values(option).some(value => String(value ?? "").toLowerCase().includes(keyword)))
+      && Object.entries(columnFilters.value).every(([key, filter]) =>
+        matchesColumnFilter(String((option as Record<string, unknown>)[key] ?? ""), filter)));
     total.value = matchedRows.length;
     const start = (page.value - 1) * pageSize.value;
     rows.value = matchedRows.slice(start, start + pageSize.value).map((option) => ({ ...option }));
@@ -208,9 +212,20 @@ async function loadRows() {
   selectedCode.value = "";
   message.value = "";
   const filters = { ...columnFilters.value };
+  // A user filter may narrow mandatory eligibility, but cannot remove it.
+  const required = props.type === "product"
+    ? buildProductCandidateFilters(props.productSelection ?? "all") : buildApprovedEnabledFilters();
   if (props.type === "product" && selectedCategory.value) {
-    filters.category = { operator: "等于", value: selectedCategory.value };
+    required.category = { operator: "等于", value: selectedCategory.value };
   }
+  if (Object.entries(required).some(([key, condition]) =>
+    filters[key] && !matchesColumnFilter(condition.value, filters[key]))) {
+    loading.value = false;
+    total.value = 0;
+    message.value = "当前列筛选与可选资料范围没有交集。";
+    return;
+  }
+  Object.assign(filters, required);
   const query = {
     keyword: draftKeyword.value,
     page: page.value,

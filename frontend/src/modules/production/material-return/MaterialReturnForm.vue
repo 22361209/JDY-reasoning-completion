@@ -176,7 +176,11 @@
           class="material-return-basis-line"
           :data-testid="`material-return-availability-basis-row-${index + 1}`"
         >
-          <h4>{{ line.productCode }} · {{ line.productName || '材料' }}</h4>
+          <h4>
+            <span>{{ line.productCode }}</span>
+            <span>{{ line.productName || '材料' }}</span>
+            <span>规格型号 {{ line.spec || '—' }}</span>
+          </h4>
           <p class="material-return-basis-source">来源：{{ line.sourceOrderNo || document.form.sourceOrderNo }} 第 {{ line.sourceLineNo ?? '—' }} 行 · 原仓 {{ line.warehouseCode }}</p>
           <div class="material-return-basis-group">
             <h5>成品数量（按任务成品单位）</h5>
@@ -268,13 +272,12 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...[
     ["billNo", "领料单号", 170], ["taskNo", "任务单号", 170], ["lineNo", "来源行", 80],
-    ["productCode", "物料编码", 140], ["productName", "物料名称", 180],
+    ["productCode", "物料编码", 140], ["productName", "物料名称", 180], ["spec", "规格型号", 130],
     ["taskQty", "成品任务数量", 125], ["completedQty", "成品已审核完工", 145],
     ["taskNetIssuedQty", "任务材料净已领", 145], ["minimumRetainedQty", "材料最低保留", 135],
     ["remainingQty", "当前材料可退", 135], ["unit", "材料单位", 90], ["warehouseCode", "原仓库", 110],
     ["issueQty", "来源领料数量", 125], ["returnedQty", "来源已退数量", 125],
-    ["sourceRemainingQty", "来源材料未退", 130], ["taskReturnableQty", "任务材料可退额度", 155],
-    ["spec", "规格", 130]
+    ["sourceRemainingQty", "来源材料未退", 130], ["taskReturnableQty", "任务材料可退额度", 155]
   ].map(([key, title, width]) => ({ key: String(key), title: String(title), width: Number(width), visible: true }))
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialReturnLine>({
@@ -517,6 +520,9 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 }
 
 .material-return-basis-line h4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 4px 12px;
   font-size: 14px;
 }
 

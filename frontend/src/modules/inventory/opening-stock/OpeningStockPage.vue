@@ -2,7 +2,7 @@
   <section class="role-permission-page settings-page opening-stock-page" data-testid="opening-stock-page">
     <DocumentCommandHeader title="库存期初数" subtitle="按当前账套录入期初库存。保存后同步库存余额，并记录一条期初库存流水。" show-subtitle>
       <template #actions>
-        <ActionBar :actions="openingStockActions" @action="handleAction" />
+        <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
     <div class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
@@ -17,17 +17,19 @@
     </div>
     <div class="settings-table opening-stock-table">
       <TableCore
+        ref="table"
         kind="entry"
         test-id="opening-stock-table-core"
         frame-class="entry-table opening-stock-entry-table"
         table-class="entry-native-table"
         :columns="openingStockColumns"
         :rows="rows"
-        :min-width="1280"
         :row-key="openingStockRowKey"
         :cell-title="openingStockCellTitle"
-        @column-resize="resizeOpeningStockColumn"
       >
+        <template #tools>
+          <span v-if="canEdit && table?.activeCount">保存时包含筛选隐藏的行</span>
+        </template>
         <template #cell="{ row, column, rowIndex }">
           <input
             v-if="column.key === 'productCode'"
@@ -96,6 +98,7 @@ import TableCore, { type TableCoreColumn } from "../../../components/table/Table
 import { fetchOpeningStockRows, saveOpeningStockRows, type OpeningStockRow } from "../../../services/openingStockApi";
 import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
 
+const table = ref<InstanceType<typeof TableCore> | null>(null);
 const rows = ref<OpeningStockRow[]>([]);
 const message = ref("");
 const activation = ref<SystemInventoryActivation | null>(null);
@@ -109,19 +112,19 @@ const lockReason = computed(() => activation.value?.lockReason ? inventoryActiva
 const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
 const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
-const openingStockColumns = ref<TableCoreColumn[]>([
-  { key: "productCode", title: "物料编码", width: 150, minWidth: 96, filterable: false },
-  { key: "productName", title: "物料名称", width: 150, minWidth: 96, filterable: false },
-  { key: "spec", title: "规格型号", width: 130, minWidth: 96, filterable: false },
-  { key: "unit", title: "单位", width: 72, minWidth: 64, filterable: false },
-  { key: "warehouseCode", title: "仓库编码", width: 120, minWidth: 96, filterable: false },
-  { key: "warehouseName", title: "仓库名称", width: 130, minWidth: 96, filterable: false },
-  { key: "qty", title: "期初数量", width: 112, minWidth: 90, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "unitCost", title: "单位成本", width: 112, minWidth: 90, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "amount", title: "期初金额", width: 112, minWidth: 90, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "remark", title: "备注", width: 180, minWidth: 120, filterable: false },
-  { key: "operation", title: "操作", width: 80, minWidth: 72, align: "center", fixed: "right", filterable: false, resizable: false }
-]);
+const openingStockColumns: TableCoreColumn[] = [
+  { key: "productCode", title: "物料编码", width: 150, minWidth: 96 },
+  { key: "productName", title: "物料名称", width: 150, minWidth: 96 },
+  { key: "spec", title: "规格型号", width: 130, minWidth: 96 },
+  { key: "unit", title: "单位", width: 80, minWidth: 64 },
+  { key: "warehouseCode", title: "仓库编码", width: 120, minWidth: 96 },
+  { key: "warehouseName", title: "仓库名称", width: 130, minWidth: 96 },
+  { key: "qty", title: "期初数量", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "unitCost", title: "单位成本", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "amount", title: "期初金额", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "remark", title: "备注", width: 180, minWidth: 120 },
+  { key: "operation", title: "操作", width: 80, minWidth: 72, align: "center", auxiliary: true }
+];
 const openingStockActions = computed<ActionBarItem[]>(() => [
   defineAction("addOpeningStockRow", {
     label: "新增行",
@@ -179,10 +182,6 @@ function handleAction(actionKey: string) {
   }
 }
 
-function resizeOpeningStockColumn(payload: { column: TableCoreColumn; width: number }) {
-  payload.column.width = payload.width;
-}
-
 function openingStockRowKey(row: OpeningStockRow, index: number) {
   if (row.id) {
     return row.id;
@@ -207,14 +206,16 @@ function openingStockCellValue(row: OpeningStockRow, key: string) {
 
 function addRow() {
   if (!canEdit.value) return;
-  rows.value.push({
+  const row: OpeningStockRow = {
     productCode: "",
     warehouseCode: "",
     qty: 0,
     unitCost: "",
     amount: "",
     remark: ""
-  });
+  };
+  if (table.value && !table.value.rowVisible(row, rows.value.length)) table.value.clearFilters();
+  rows.value.push(row);
 }
 
 function removeRow(index: number) {

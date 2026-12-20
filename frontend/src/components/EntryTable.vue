@@ -1,52 +1,35 @@
 <template>
-  <div class="entry-tools">
-    <button type="button" data-testid="entry-column-settings" @click="columnDialogOpen = true">列设置</button>
-    <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新</button>
-  </div>
   <TableCore
+    ref="table"
     kind="entry"
     test-id="entry-table-core"
     frame-class="entry-table"
     table-class="entry-native-table"
+    :layout-key="`jdy:entry-columns:${testPrefix}`"
     :columns="entryCoreColumns"
+    :filter-value="entryColumnValue"
     :rows="lines"
     :row-key="entryRowKey"
-    :min-width="1180"
     :max-resize-width="420"
-    :row-visible="rowMatchesFilters"
     :row-class="entryRowClass"
     :row-attrs="entryRowAttrs"
     :row-draggable="false"
     :cell-attrs="entryCellAttrs"
-    @column-drag-start="startEntryColumnMouseDrag"
-    @column-filter="openEntryColumnFilter"
-    @column-resize="resizeEntryColumn"
-    @column-resize-end="finishEntryColumnResize"
+    @column-bulk-fill="openEntryBulkFill"
     @row-dragstart="handleEntryRowDragstart"
     @row-dragover="handleEntryRowDragover"
     @row-drop="handleEntryRowDrop"
     @row-dragend="handleEntryRowDragend"
   >
-    <template #header-cell="{ column, startResize }">
-      <TableCoreHeaderCell
-        :title="column.title"
-        :column-key="column.key"
-        :test-id="column.dragTestId"
-        :filter-test-id="column.filterTestId"
-        :resize-test-id="column.resizeTestId"
-        :filterable="column.filterable !== false"
-        :resizable="column.resizable !== false"
-        :filter-active="Boolean(column.filterActive)"
-        :bulk-fillable="Boolean(column.bulkFillable)"
-        :bulk-fill-active="bulkFillColumnKey === column.key"
-        :bulk-fill-test-id="column.bulkFillTestId"
-        :dragging="Boolean(column.dragging)"
-        :drag-over="Boolean(column.dragOver)"
-        @drag-start="startEntryColumnMouseDrag(column, $event)"
-        @filter="openEntryColumnFilter(column, $event)"
-        @bulk-fill="openEntryBulkFill(column, $event)"
-        @resize-start="startResize(column, $event)"
-      />
+    <template #tools>
+      <strong>物料明细</strong>
+      <button
+        v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities"
+        type="button"
+        data-testid="entry-add-line"
+        @click="appendLine"
+      >新增行</button>
+      <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
             <template v-if="column.key === 'productCode'">
@@ -55,10 +38,11 @@
                   v-model="line.productCode"
                   :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineProductTestId(lineIndex)"
+                  :data-entry-selector="selectorIdForLine(lineIndex, 'product')"
                   @focus="emit('searchMasterOptions', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
                   @input="emit('handleMasterInput', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, 'product', selectorIdForLine(lineIndex, 'product'))"
-                  @paste="!sourceFixedQuantities && emit('entryPaste', $event, lineIndex)"
+                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'product'))"
+                  @paste="handleEntryPaste($event, lineIndex)"
                 />
                 <button
                   class="master-selector__open"
@@ -70,7 +54,7 @@
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'product', selectorIdForLine(lineIndex, 'product'), line.productCode)"
                 >...</button>
-                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu">
+                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu master-selector__menu--product">
                   <em v-if="selectorMessage" :data-testid="`${lineProductTestId(lineIndex)}-candidate-message`">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
@@ -79,8 +63,9 @@
                     :class="{ selected: selectorCursorIndex === optionIndex }"
                     @mousedown.prevent="emit('selectLineProduct', option, lineIndex, selectorIdForLine(lineIndex, 'product'))"
                   >
-                    <strong>{{ option.code }}</strong>
-                    <span>{{ option.name }}</span>
+                    <strong :title="option.code">{{ option.code }}</strong>
+                    <span :title="option.name">{{ option.name }}</span>
+                    <span :title="option.spec">{{ option.spec || "—" }}</span>
                   </button>
                 </span>
               </span>
@@ -94,14 +79,14 @@
                   :disabled="!isDraft"
                   :data-testid="lineInsertTestId(lineIndex)"
                   title="在下方新增行"
-                  @click.stop="emit('insertLineAfter', lineIndex)"
+                  @click.stop="insertLineAfter(lineIndex)"
                 >+</button>
                 <button
                   type="button"
                   :disabled="!isDraft || sourceFixedQuantities || (!sourceLockedLines && lines.length <= 1)"
                   :data-testid="lineDeleteTestId(lineIndex)"
                   title="删除本行"
-                  @click.stop="emit('removeLine', lineIndex)"
+                  @click.stop="closeFloatingPanels(); emit('removeLine', lineIndex)"
                 >-</button>
               </span>
             </span>
@@ -112,7 +97,7 @@
               :disabled="!isDraft || sourceLockedLines"
               :data-testid="lineCustomerMaterialCodeTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'customerMaterialCode')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <input
               v-else-if="column.key === 'supplierMaterialCode'"
@@ -120,7 +105,7 @@
               :disabled="!isDraft || sourceLockedLines"
               :data-testid="lineSupplierMaterialCodeTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'supplierMaterialCode')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <input
               v-else-if="column.key === 'customerOrderNo'"
@@ -128,7 +113,7 @@
               :disabled="!isDraft || sourceLockedLines"
               :data-testid="lineCustomerOrderNoTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'customerOrderNo')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ productInfo(line).name }}</span>
             <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ productInfo(line).spec }}</span>
@@ -141,9 +126,10 @@
                   v-model="line.warehouseCode"
                   :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineWarehouseTestId(lineIndex)"
+                  :data-entry-selector="selectorIdForLine(lineIndex, 'warehouse')"
                   @focus="emit('searchMasterOptions', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
                   @input="emit('handleMasterInput', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, 'warehouse', selectorIdForLine(lineIndex, 'warehouse'))"
+                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'warehouse'))"
                 />
                 <button
                   class="master-selector__open"
@@ -176,9 +162,10 @@
                   v-model="line.targetWarehouseCode"
                   :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineTargetWarehouseTestId(lineIndex)"
+                  :data-entry-selector="selectorIdForLine(lineIndex, 'target-warehouse')"
                   @focus="emit('searchMasterOptions', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
                   @input="emit('handleMasterInput', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, 'target-warehouse', selectorIdForLine(lineIndex, 'target-warehouse'))"
+                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'target-warehouse'))"
                 />
                 <button
                   class="master-selector__open"
@@ -249,7 +236,7 @@
               :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'qty')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <template v-else-if="column.key === 'executedQty'">
               <button
@@ -279,7 +266,7 @@
               :disabled="!isDraft || sourceLockedLines"
               :data-testid="linePriceTestId(lineIndex)"
               @input="handleManualUnitPriceInput(lineIndex)"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'price')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <span v-else-if="column.key === 'taxInclusiveUnitPrice'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxInclusiveUnitPriceTestId(lineIndex)">{{ lineTaxInclusiveUnitPrice(line) }}</span>
             <input
@@ -289,7 +276,7 @@
               :disabled="!isDraft || sourceLockedLines"
               :data-testid="lineTaxRateTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'taxRate')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <span v-else-if="column.key === 'amount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineAmountTestId(lineIndex)">{{ lineAmount(line) }}</span>
             <span v-else-if="column.key === 'taxAmount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxAmountTestId(lineIndex)">{{ lineTaxAmount(line) }}</span>
@@ -305,8 +292,8 @@
                 :data-testid="linePlanDeliveryDateTestId(lineIndex)"
                 placeholder="2026-05-01"
                 @input="line.planDeliveryDate = ($event.target as HTMLInputElement).value; emit('markDirty')"
-                @keydown="handleLineDateKeydown($event, lineIndex)"
-                @blur="commitLineDate(lineIndex)"
+                @keydown="handleLineDateKeydown($event, line, lineIndex)"
+                @blur="commitLineDate(line)"
               />
               <button
                 type="button"
@@ -315,7 +302,7 @@
                 :data-testid="`${linePlanDeliveryDateTestId(lineIndex)}-calendar`"
                 title="选择日期"
                 @mousedown.prevent
-                @click="openLineDatePicker(lineIndex, $event)"
+                @click.stop="openLineDatePicker(line, $event)"
               />
             </span>
             <input
@@ -324,45 +311,27 @@
               :disabled="!isDraft"
               :data-testid="lineRemarkTestId(lineIndex)"
               @input="emit('markDirty')"
-              @keydown="handleLineCellKeydown($event, lineIndex, 'remark')"
+              @keydown="handleLineCellKeydown($event, lineIndex)"
             />
     </template>
-    <template #footer>
-        <tr class="entry-total-row">
-          <td v-for="column in visibleColumns" :key="column.key" :class="columnClass(column)" :data-testid="column.key === totalAmountColumnKey ? 'document-total-amount' : undefined">
-            <template v-if="column.key === firstVisibleColumnKey">合计</template>
-            <template v-else-if="column.key === 'qty'">{{ totalQty }}</template>
-            <template v-else-if="column.key === 'amount'">{{ totalNetAmount }}</template>
-            <template v-else-if="column.key === 'taxAmount'">{{ totalTaxAmount }}</template>
-            <template v-else-if="column.key === 'priceTaxTotal'">{{ totalPriceTaxAmount }}</template>
-          </td>
-        </tr>
+    <template #footer="{ columns, cellStyle }">
+      <tr class="entry-total-row">
+        <td
+          v-for="column in columns"
+          :key="column.key"
+          :class="column.cellClass"
+          :style="cellStyle(column)"
+          :data-testid="column.key === totalAmountColumnKey ? 'document-total-amount' : undefined"
+        >
+          <template v-if="column.key === 'rowNo'">全单合计</template>
+          <template v-else-if="column.key === 'qty'">{{ totalQty }}</template>
+          <template v-else-if="column.key === 'amount'">{{ totalNetAmount }}</template>
+          <template v-else-if="column.key === 'taxAmount'">{{ totalTaxAmount }}</template>
+          <template v-else-if="column.key === 'priceTaxTotal'">{{ totalPriceTaxAmount }}</template>
+        </td>
+      </tr>
     </template>
   </TableCore>
-
-  <ColumnSettingsDialog
-    :open="columnDialogOpen"
-    title="列设置"
-    :columns="configurableColumns"
-    dialog-test-id="entry-column-settings-dialog"
-    ok-test-id="entry-column-settings-ok"
-    @reset="resetColumnsToDefault"
-    @confirm="closeColumnSettings"
-  />
-
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    test-id="entry-column-filter-dialog"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applyColumnFilter"
-    @clear="clearColumnFilter"
-  />
 
   <div
     v-if="bulkFillColumnKey"
@@ -389,7 +358,7 @@
           @click="openBulkDatePicker"
         />
       </span>
-      <button type="button" class="primary-action" data-testid="entry-bulk-date-ok" @click="applyBulkDate">确定</button>
+      <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-date-ok" @click="applyBulkDate">确定</button>
     </template>
     <template v-else-if="bulkFillColumnKey === 'warehouse'">
       <strong>批量填充仓库</strong>
@@ -399,7 +368,7 @@
         placeholder="仓库编码"
         @keydown.enter.prevent="applyBulkWarehouse"
       />
-      <button type="button" class="primary-action" data-testid="entry-bulk-warehouse-ok" @click="applyBulkWarehouse">确定</button>
+      <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-warehouse-ok" @click="applyBulkWarehouse">确定</button>
     </template>
     <template v-else-if="bulkFillColumnKey === 'qty'">
       <strong>批量填充数量</strong>
@@ -410,7 +379,7 @@
         placeholder="数量"
         @keydown.enter.prevent="applyBulkQty"
       />
-      <button type="button" class="primary-action" data-testid="entry-bulk-qty-ok" @click="applyBulkQty">确定</button>
+      <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length || !bulkQtyValue.trim()" data-testid="entry-bulk-qty-ok" @click="applyBulkQty">确定</button>
     </template>
     <template v-else-if="bulkFillColumnKey === 'unitPrice'">
       <strong>单价</strong>
@@ -436,9 +405,12 @@
         placeholder="系数"
         @keydown.enter.prevent="applyBulkPrice"
       />
-      <button type="button" class="primary-action" data-testid="entry-bulk-price-ok" @click="applyBulkPrice">确定</button>
+      <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-price-ok" @click="applyBulkPrice">确定</button>
       <small v-if="bulkPriceMessage" class="column-bulk-message" data-testid="entry-bulk-price-message">{{ bulkPriceMessage }}</small>
     </template>
+    <small class="column-bulk-message" role="status" data-testid="entry-bulk-scope">
+      {{ bulkTargetIndexes.length ? `仅填充 ${bulkTargetIndexes.length} 条符合条件的可见分录` : "没有符合条件的可见分录" }}
+    </small>
   </div>
 
   <div
@@ -469,38 +441,22 @@
       </button>
     </div>
   </div>
-
-  <div
-    v-if="columnReorder.draggingKey.value"
-    class="column-drag-ghost"
-    :style="{ left: `${columnReorder.dragGhostLeft.value}px`, top: `${columnReorder.dragGhostTop.value}px` }"
-    data-testid="entry-column-drag-ghost"
-  >
-    {{ draggingColumnTitle }}
-  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { fetchSalesUnitPriceSources, type SalesUnitPriceSource, type SalesUnitPriceSourcesByProduct } from "../services/documentApi";
-import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
-import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
-import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
-import { canReorderColumn, useColumnReorder } from "./table/useColumnReorder";
 import {
   buildDefaultEntryColumns,
   bulkPriceSourceOptions,
-  entryColumnClass as columnClass,
-  isColumnAvailable as isEntryColumnAvailable,
-  isFrozenEntryColumn,
-  loadEntryColumnPreferences,
-  normalizeEntryColumns,
-  numericColumns,
-  saveEntryColumnPreferences
+  entryColumnClass,
+  isColumnAvailable,
+  numericColumns
 } from "./entry-table/useEntryTableColumns";
-import type { EditableLineCell, EntryColumn, EntryColumnKey, EntryLine, MasterOption } from "./entry-table/types";
+import { captureEntryPasteTargets, type EntryPasteTargets } from "./entry-table/entryPasteTargets";
+import { focusAdjacentEntryRow, focusNextEntryCell, insertAndFocusEntryRow } from "./entry-table/entryFocus";
+import type { EntryColumn, EntryColumnKey, EntryLine, MasterOption } from "./entry-table/types";
 import {
   entryLineAmount,
   entryLineAmountValue,
@@ -514,12 +470,10 @@ import {
   entryLineTaxInclusiveUnitPrice,
   entryProductInfo,
   entrySourceLineNo,
-  formatEntryPrice,
   formatEntryQty,
-  formatOptionalWeight,
-  taxForEntryLine
+  formatOptionalWeight
 } from "./entry-table/useEntryTableCalculations";
-import { createEntryTableTestIds } from "./entry-table/useEntryTableTestIds";
+import { createEntryTableTestIds, entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 
 export type { EntryLine, MasterOption } from "./entry-table/types";
 
@@ -578,7 +532,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   "update:batchWarehouseCode": [value: string];
   "update:batchPlanDeliveryDate": [value: string];
-  applyBatchWarehouse: [];
+  applyBatchWarehouse: [lineIndexes: number[]];
   applyBatchPlanDeliveryDate: [lineIndexes: number[]];
   markDirty: [];
   invalidateEntryPaste: [];
@@ -591,7 +545,7 @@ const emit = defineEmits<{
   selectLineProduct: [option: MasterOption, lineIndex: number, selectorId: string];
   selectWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
   selectTargetWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
-  entryPaste: [event: ClipboardEvent, lineIndex: number];
+  entryPaste: [event: ClipboardEvent, lineIndex: number, targets: EntryPasteTargets];
   traceSourceOrder: [sourceLineNo?: number, sourceOrderNo?: string];
   traceSourceDeliveryNotice: [sourceLineNo?: number, sourceNoticeNo?: string];
   openDownstreamTrace: [line: EntryLine, lineIndex: number];
@@ -640,8 +594,7 @@ const {
   columnCellTestId
 } = createEntryTableTestIds(() => props.testPrefix);
 
-const columnDialogOpen = ref(false);
-const columns = ref<EntryColumn[]>([]);
+const table = ref<InstanceType<typeof TableCore> | null>(null);
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
 const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);
@@ -653,7 +606,8 @@ const bulkPriceOperator = ref("+");
 const bulkPriceFactor = ref("0");
 const bulkPriceMessage = ref("");
 const datePickerOpen = ref(false);
-const datePickerTarget = ref<{ type: "line"; lineIndex: number } | { type: "bulk" } | null>(null);
+type DatePickerTarget = { type: "line"; line: EntryLine } | { type: "bulk" };
+const datePickerTarget = shallowRef<DatePickerTarget | null>(null);
 const datePickerLeft = ref(0);
 const datePickerTop = ref(0);
 const datePickerYear = ref(new Date().getFullYear());
@@ -661,56 +615,38 @@ const datePickerMonth = ref(new Date().getMonth());
 const weekDays = ["一", "二", "三", "四", "五", "六", "日"];
 const displayLineCloseStatus = computed(() => props.showLineCloseStatus !== false);
 
-const columnReorder = useColumnReorder<EntryColumn>({
-  getColumns: () => columns.value,
-  setColumns: (nextColumns) => { columns.value = nextColumns; },
-  getKey: (column) => column.key,
-  getTitle: (column) => column.title,
-  normalize: normalizeEntryColumns,
-  canReorder: (column) => column.configurable !== false && canReorderColumn(column),
-  onReorder: persistColumnPreferences
+const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props)
+  .filter(column => isColumnAvailable(column, props))
+  .map(column => ({
+    ...column,
+    ...entryColumnTestIds("entry", column.key),
+    minWidth: column.key === "rowNo" ? column.width : 64,
+    align: numericColumns.has(column.key) ? "right" : "left",
+    bulkFillable: canBulkFill(column),
+    bulkFillActive: bulkFillColumnKey.value === column.key,
+    headerClass: entryColumnClass(column),
+    cellClass: entryColumnClass(column)
+  })));
+
+function canBulkFill(column: EntryColumn) {
+  return Boolean(column.bulkFillable) && props.isDraft
+    && (!props.sourceLockedLines || column.key === "qty")
+    && (!props.sourceFixedQuantities || !["warehouse", "qty"].includes(column.key));
+}
+
+// Match the grid's live filter while keeping original document indexes for parent events.
+const bulkTargetIndexes = computed(() => {
+  const grid = table.value;
+  const key = bulkFillColumnKey.value;
+  if (!grid || !key || !grid.rendered.some(column => column.key === key && column.bulkFillable)) return [];
+  const indexes: number[] = [];
+  props.lines.forEach((line, index) => {
+    const eligible = line.productCode?.trim() || (key !== "unitPrice" && line.productName?.trim());
+    if (eligible && grid.rowVisible(line, index)) indexes.push(index);
+  });
+  return indexes;
 });
-const {
-  columnFilters,
-  activeFilterColumn,
-  filterDialogOpen,
-  activeFilterOperator,
-  activeFilterValue,
-  filterPopoverLeft,
-  filterPopoverTop,
-  openColumnFilter,
-  applyColumnFilter,
-  clearColumnFilter,
-  rowMatchesFilters,
-  isFilterActive
-} = useColumnFilters<EntryColumn>(entryColumnValue);
 
-const defaultColumns = computed<EntryColumn[]>(() => buildDefaultEntryColumns(props));
-
-const visibleColumns = computed(() => columns.value.filter((column) => isColumnAvailable(column) && column.visible));
-const configurableColumns = computed(() => columns.value.filter((column) => column.configurable !== false && isColumnAvailable(column)));
-const entryCoreColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map((column) => ({
-  key: column.key,
-  title: column.title,
-  width: column.width,
-  minWidth: column.configurable === false ? Math.min(column.width, 48) : 64,
-  align: numericColumns.has(column.key) ? "right" : "left",
-  fixed: column.fixed,
-  filterable: column.configurable !== false,
-  resizable: column.configurable !== false,
-  filterActive: isFilterActive(column.key),
-  bulkFillable: Boolean(column.bulkFillable) && props.isDraft && (!props.sourceLockedLines || column.key === "qty")
-    && (!props.sourceFixedQuantities || !["productCode", "warehouse", "targetWarehouse", "qty"].includes(column.key)),
-  dragging: columnReorder.draggingKey.value === column.key,
-  dragOver: columnReorder.dragOverKey.value === column.key,
-  dragTestId: `entry-column-drag-${column.key}`,
-  filterTestId: `entry-column-filter-${column.key}`,
-  bulkFillTestId: `entry-column-bulk-${column.key}`,
-  resizeTestId: `entry-column-resize-${column.key}`,
-  headerClass: columnClass(column),
-  cellClass: columnClass(column)
-})));
-const firstVisibleColumnKey = computed(() => visibleColumns.value.find((column) => !isFrozenEntryColumn(column.key))?.key ?? "productCode");
 const totalQty = computed(() => formatQty(props.lines.reduce((sum, line) => sum + Number(line.qty || 0), 0)));
 const previewPriceAmounts = computed(() => Boolean(props.dirty));
 const totalNetAmount = computed(() => props.lines.reduce((sum, line) => sum + entryLineAmountValue(line, previewPriceAmounts.value), 0).toFixed(2));
@@ -718,10 +654,9 @@ const totalTaxAmount = computed(() => props.lines.reduce((sum, line) => sum + en
 const totalPriceTaxAmount = computed(() => props.lines.reduce((sum, line) => sum + entryLinePriceTaxTotalValue(line, previewPriceAmounts.value), 0).toFixed(2));
 const totalAmountColumnKey = computed<EntryColumnKey>(() => props.showTaxColumns ? "priceTaxTotal" : "amount");
 const partyCodeForLine = computed(() => props.partyCode ?? "");
-const draggingColumnTitle = columnReorder.draggingTitle;
 const activeDatePickerValue = computed(() => {
   if (datePickerTarget.value?.type === "line") {
-    return normalizeDateInput(props.lines[datePickerTarget.value.lineIndex]?.planDeliveryDate || "");
+    return normalizeDateInput(datePickerTarget.value.line.planDeliveryDate || "");
   }
   return normalizeDateInput(bulkDateValue.value);
 });
@@ -742,113 +677,23 @@ const datePickerDays = computed(() => {
   });
 });
 
-watch(() => [
-  props.testPrefix,
-  props.showSourceLineColumn,
-  props.showDeliveryNoticeSource,
-  props.showExecutionColumns,
-  props.showTargetWarehouseColumn,
-  props.partyCodeLabel,
-  props.showPartyCodeColumn,
-  props.showCustomerMaterialCodeColumn,
-  props.showSupplierMaterialCodeColumn,
-  props.showCustomerOrderNoColumn,
-  props.showPlanDeliveryDateColumn,
-  props.showTaxColumns,
-  props.showStockColumns,
-  props.stockColumnMode,
-  props.executionQtyLabel,
-  props.remainingQtyLabel,
-  props.qtyLabel,
-  props.stockAvailableLabel,
-  props.showExecutedQtyColumn,
-  props.requiredVisibleColumnKeys?.join("|"),
-  props.showPriceAmountColumns
-], resetColumns, { immediate: true });
+watch([
+  () => table.value?.storageKey,
+  () => props.currentBillNo,
+  () => props.lines.slice(),
+  () => props.isDraft,
+  () => props.sourceLockedLines,
+  () => props.sourceFixedQuantities
+], closeFloatingPanels);
+watch([() => props.currentBillNo, () => props.lines], () => table.value?.clearFilters());
+onBeforeUnmount(closeFloatingPanels);
 
-onBeforeUnmount(() => {
-  document.removeEventListener("click", closeFloatingPanels);
-});
-
-function resetColumns() {
-  const defaults = defaultColumns.value;
-  const saved = loadColumnPreferences();
-  const defaultByKey = new Map(defaults.map((column) => [column.key, column]));
-  if (!saved.length) {
-    columns.value = normalizeEntryColumns(defaults.map((column) => ({ ...column })));
-    return;
-  }
-  const restored: EntryColumn[] = [];
-  const restoredKeys = new Set<EntryColumnKey>();
-  saved.forEach((savedColumn) => {
-    const current = defaultByKey.get(savedColumn.key);
-    if (!current || restoredKeys.has(current.key)) {
-      return;
-    }
-    restoredKeys.add(current.key);
-    restored.push({
-      ...current,
-      width: Number.isFinite(savedColumn.width) ? savedColumn.width : current.width,
-      visible: isFrozenEntryColumn(current.key) || current.visibilityLocked
-        ? true
-        : typeof savedColumn.visible === "boolean"
-          ? savedColumn.visible
-          : current.visible,
-      fixed: isFrozenEntryColumn(current.key) ? "left" : ""
-    });
-  });
-  columns.value = normalizeEntryColumns([
-    ...restored,
-    ...defaults.filter((column) => !restoredKeys.has(column.key)).map((column) => ({ ...column }))
-  ]);
-}
-
-function isColumnAvailable(column: EntryColumn) {
-  return isEntryColumnAvailable(column, props);
-}
-
-function closeColumnSettings() {
-  persistColumnPreferences();
-  columnDialogOpen.value = false;
-}
-
-function resetColumnsToDefault() {
-  localStorage.removeItem(columnPreferenceKey());
-  columns.value = normalizeEntryColumns(defaultColumns.value.map((column) => ({ ...column })));
-}
-
-function moveColumn(key: EntryColumnKey, direction: -1 | 1) {
-  if (isFrozenEntryColumn(key)) {
-    return;
-  }
-  const index = columns.value.findIndex((column) => column.key === key);
-  const targetIndex = index + direction;
-  if (index < 0 || targetIndex < 0 || targetIndex >= columns.value.length || isFrozenEntryColumn(columns.value[targetIndex].key)) {
-    return;
-  }
-  const next = [...columns.value];
-  const [column] = next.splice(index, 1);
-  next.splice(targetIndex, 0, column);
-  columns.value = normalizeEntryColumns(next);
-}
-
-function loadColumnPreferences(): EntryColumn[] {
-  return loadEntryColumnPreferences(columnPreferenceKey());
-}
-
-function persistColumnPreferences() {
-  saveEntryColumnPreferences(columnPreferenceKey(), columns.value);
-}
-
-function columnPreferenceKey() {
-  return `jdy:entry-columns:${props.testPrefix}`;
-}
-
-function entryColumnValue(row: unknown, index: number, key: string) {
-  const line = row as EntryLine;
+function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: number) {
   switch (key) {
     case "rowNo":
       return String(lineLineNo(line, index));
+    case "partyCode":
+      return partyCodeForLine.value;
     case "productCode":
       return line.productCode;
     case "productName":
@@ -878,7 +723,7 @@ function entryColumnValue(row: unknown, index: number, key: string) {
     case "customerOrderNo":
       return line.customerOrderNo ?? "";
     case "qty":
-      return formatQty(line.qty);
+      return String(line.qty ?? "");
     case "executedQty":
       return lineExecutedQty(line);
     case "remainingQty":
@@ -892,11 +737,11 @@ function entryColumnValue(row: unknown, index: number, key: string) {
     case "stockInTransit":
       return formatQty(line.stockInTransit);
     case "unitPrice":
-      return formatQty(line.unitPrice);
+      return String(line.unitPrice ?? "");
     case "taxInclusiveUnitPrice":
       return lineTaxInclusiveUnitPrice(line);
     case "taxRate":
-      return formatQty(line.taxRate ?? 0);
+      return String(line.taxRate ?? "");
     case "amount":
       return lineAmount(line);
     case "taxAmount":
@@ -910,10 +755,6 @@ function entryColumnValue(row: unknown, index: number, key: string) {
     default:
       return "";
   }
-}
-
-function entryColumnByKey(key: string) {
-  return columns.value.find((column) => column.key === key);
 }
 
 function entryRowClass(line: EntryLine, lineIndex: number) {
@@ -947,61 +788,29 @@ function entryCellAttrs(_line: EntryLine, column: TableCoreColumn, lineIndex: nu
   };
 }
 
-function startEntryColumnMouseDrag(column: TableCoreColumn, event: MouseEvent) {
-  const entryColumn = entryColumnByKey(column.key);
-  if (entryColumn) {
-    columnReorder.start(entryColumn, event);
-  }
-}
-
-function openEntryColumnFilter(column: TableCoreColumn, event: MouseEvent) {
-  const entryColumn = entryColumnByKey(column.key);
-  if (entryColumn) {
-    openColumnFilter(entryColumn, event);
-  }
-}
-
 function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
-  const entryColumn = entryColumnByKey(column.key);
-  if (!entryColumn?.bulkFillable || !props.isDraft
-    || (props.sourceFixedQuantities && ["productCode", "warehouse", "targetWarehouse", "qty"].includes(column.key))) {
-    return;
-  }
+  if (!column.bulkFillable || !props.isDraft) return;
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   closeFloatingPanels();
-  bulkFillColumnKey.value = entryColumn.key;
-  bulkFillLeft.value = Math.min(rect.left, window.innerWidth - 470);
-  bulkFillTop.value = Math.min(rect.bottom + 4, window.innerHeight - 290);
-  if (entryColumn.key === "planDeliveryDate") {
+  bulkFillColumnKey.value = column.key as EntryColumnKey;
+  bulkFillLeft.value = Math.max(8, Math.min(rect.left, window.innerWidth - (column.key === "unitPrice" ? 610 : 470)));
+  bulkFillTop.value = Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 160));
+  if (column.key === "planDeliveryDate") {
     bulkDateValue.value = normalizeDateInput(props.batchPlanDeliveryDate || bulkDateValue.value) || "";
   }
-  if (entryColumn.key === "warehouse") {
+  if (column.key === "warehouse") {
     bulkWarehouseValue.value = props.batchWarehouseCode || bulkWarehouseValue.value;
   }
-  if (entryColumn.key === "qty") {
+  if (column.key === "qty") {
     bulkQtyValue.value = bulkQtyValue.value || "";
   }
-  if (entryColumn.key === "unitPrice") {
+  if (column.key === "unitPrice") {
     bulkPriceMessage.value = "";
     bulkPriceSourceKey.value = bulkPriceSourceKey.value || "defaultPrice";
     bulkPriceOperator.value = bulkPriceOperator.value || "+";
     bulkPriceFactor.value = bulkPriceFactor.value || "0";
   }
-  setTimeout(() => document.addEventListener("click", closeFloatingPanels, { once: true }));
-}
-
-function resizeEntryColumn({ column, width }: { column: TableCoreColumn; width: number }) {
-  const target = entryColumnByKey(column.key);
-  if (target) {
-    target.width = Math.max(64, Math.min(420, width));
-  }
-}
-
-function finishEntryColumnResize({ column, width }: { column: TableCoreColumn; width: number }) {
-  resizeEntryColumn({ column, width });
-  if (entryColumnByKey(column.key)) {
-    persistColumnPreferences();
-  }
+  document.addEventListener("click", closeFloatingPanels, { once: true });
 }
 
 function handleEntryRowDragstart(_line: EntryLine, lineIndex: number, event: DragEvent) {
@@ -1025,21 +834,11 @@ function handleEntryRowDragend() {
 }
 
 function closeFloatingPanels() {
+  bulkPriceRequestSeq += 1;
   bulkFillColumnKey.value = "";
   datePickerOpen.value = false;
   datePickerTarget.value = null;
   document.removeEventListener("click", closeFloatingPanels);
-}
-
-function stopFloatingClose(event: MouseEvent) {
-  event.stopPropagation();
-}
-
-function targetLineIndexes() {
-  return props.lines
-    .map((line, index) => ({ line, index }))
-    .filter(({ line }) => Boolean(String(line.productCode || "").trim() || String(line.productName || "").trim()))
-    .map(({ index }) => index);
 }
 
 function applyBulkWarehouse() {
@@ -1048,7 +847,7 @@ function applyBulkWarehouse() {
   if (!value) {
     return;
   }
-  const indexes = targetLineIndexes();
+  const indexes = bulkTargetIndexes.value;
   if (!indexes.length) {
     return;
   }
@@ -1057,7 +856,7 @@ function applyBulkWarehouse() {
     props.lines[index].warehouseCode = value;
   });
   emit("markDirty");
-  emit("applyBatchWarehouse");
+  emit("applyBatchWarehouse", indexes);
   closeFloatingPanels();
 }
 
@@ -1066,7 +865,7 @@ function applyBulkDate() {
   if (!normalized) {
     return;
   }
-  const indexes = targetLineIndexes();
+  const indexes = bulkTargetIndexes.value;
   if (!indexes.length) {
     return;
   }
@@ -1081,12 +880,12 @@ function applyBulkDate() {
 }
 
 function applyBulkQty() {
-  if (props.sourceFixedQuantities) return;
+  if (props.sourceFixedQuantities || !bulkQtyValue.value.trim()) return;
   const value = Number(bulkQtyValue.value);
   if (!Number.isFinite(value) || value < 0) {
     return;
   }
-  const indexes = targetLineIndexes();
+  const indexes = bulkTargetIndexes.value;
   if (!indexes.length) {
     return;
   }
@@ -1098,16 +897,17 @@ function applyBulkQty() {
 }
 
 async function applyBulkPrice() {
-  const targets = targetLineIndexes()
-    .map((index) => props.lines[index])
-    .filter((line): line is EntryLine => Boolean(line?.productCode?.trim()))
-    .map((line) => ({
+  const targets = bulkTargetIndexes.value.map((index) => {
+    const line = props.lines[index];
+    return {
       line,
+      index,
       productId: String(line.productId ?? ""),
       productCode: line.productCode.trim(),
       unitPrice: Number(line.unitPrice ?? 0),
       manualEditSeq: bulkPriceManualEditSeq.get(line) ?? 0
-    }));
+    };
+  });
   if (!targets.length) {
     bulkPriceMessage.value = "没有可填充的商品行";
     return;
@@ -1127,15 +927,12 @@ async function applyBulkPrice() {
   const requestSeq = bulkPriceRequestSeq + 1;
   bulkPriceRequestSeq = requestSeq;
   emit("invalidateEntryPaste");
-  targets.forEach(({ line }) => {
-    const currentIndex = props.lines.indexOf(line);
-    if (currentIndex >= 0) {
-      emit("manualUnitPriceInput", currentIndex);
-    }
-  });
+  targets.forEach(({ index }) => emit("manualUnitPriceInput", index));
   const productCodes = [...new Set(targets.map((target) => target.productCode))];
   const result = await fetchSalesUnitPriceSources(customerCode, productCodes);
-  if (requestSeq !== bulkPriceRequestSeq || (props.salesPriceCustomerCode || "").trim() !== customerCode) {
+  if (requestSeq !== bulkPriceRequestSeq) return;
+  if ((props.salesPriceCustomerCode || "").trim() !== customerCode
+    || sourceKey !== bulkPriceSourceKey.value || operator !== bulkPriceOperator.value || factor !== Number(bulkPriceFactor.value)) {
     bulkPriceMessage.value = "客户或批量取价条件已变化，本次结果已忽略";
     return;
   }
@@ -1145,10 +942,12 @@ async function applyBulkPrice() {
   }
   let applied = 0;
   let stale = 0;
+  // Only the intersection of original and still-visible rows can receive an async result.
+  const currentIndexes = new Map(bulkTargetIndexes.value.map(index => [props.lines[index], index]));
   targets.forEach((target) => {
-    const currentIndex = props.lines.indexOf(target.line);
+    const currentIndex = currentIndexes.get(target.line);
     if (
-      currentIndex < 0
+      currentIndex === undefined
       || String(target.line.productId ?? "") !== target.productId
       || target.line.productCode.trim() !== target.productCode
       || Number(target.line.unitPrice ?? 0) !== target.unitPrice
@@ -1217,9 +1016,8 @@ function calculateBulkPrice(sourceValue: number, factor: number, operator: strin
   return Number(Math.max(0, value).toFixed(6));
 }
 
-function commitLineDate(lineIndex: number) {
-  const line = props.lines[lineIndex];
-  if (!line?.planDeliveryDate) {
+function commitLineDate(line: EntryLine) {
+  if (!line.planDeliveryDate || !props.isDraft || props.sourceLockedLines || !props.lines.includes(line)) {
     return;
   }
   const normalized = normalizeDateInput(line.planDeliveryDate);
@@ -1229,13 +1027,13 @@ function commitLineDate(lineIndex: number) {
   }
 }
 
-function openLineDatePicker(lineIndex: number, event: MouseEvent) {
-  const line = props.lines[lineIndex];
-  if (!line || !props.isDraft) {
+function openLineDatePicker(line: EntryLine, event: MouseEvent) {
+  if (!props.isDraft || props.sourceLockedLines) {
     return;
   }
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  openDatePicker({ type: "line", lineIndex }, line.planDeliveryDate, rect.left, rect.bottom + 4);
+  closeFloatingPanels();
+  openDatePicker({ type: "line", line }, line.planDeliveryDate, rect.left, rect.bottom + 4);
 }
 
 function openBulkDatePicker(event: MouseEvent) {
@@ -1243,15 +1041,15 @@ function openBulkDatePicker(event: MouseEvent) {
   openDatePicker({ type: "bulk" }, bulkDateValue.value, rect.left, rect.bottom + 4);
 }
 
-function openDatePicker(target: { type: "line"; lineIndex: number } | { type: "bulk" }, value: string | undefined, left: number, top: number) {
+function openDatePicker(target: DatePickerTarget, value: string | undefined, left: number, top: number) {
   const parsed = parseDateInput(value || "") ?? new Date();
   datePickerTarget.value = target;
   datePickerYear.value = parsed.getFullYear();
   datePickerMonth.value = parsed.getMonth();
-  datePickerLeft.value = Math.min(left, window.innerWidth - 290);
-  datePickerTop.value = Math.min(top, window.innerHeight - 270);
+  datePickerLeft.value = Math.max(8, Math.min(left, window.innerWidth - 290));
+  datePickerTop.value = Math.max(8, Math.min(top, window.innerHeight - 300));
   datePickerOpen.value = true;
-  setTimeout(() => document.addEventListener("click", closeFloatingPanels, { once: true }));
+  document.addEventListener("click", closeFloatingPanels, { once: true });
 }
 
 function shiftDatePickerMonth(delta: number) {
@@ -1266,11 +1064,16 @@ function selectDatePickerDay(value: string) {
     return;
   }
   if (target.type === "line") {
-    props.lines[target.lineIndex].planDeliveryDate = value;
+    const index = props.lines.indexOf(target.line);
+    if (index < 0 || !props.isDraft || props.sourceLockedLines || !table.value?.rowVisible(target.line, index)) {
+      closeFloatingPanels();
+      return;
+    }
+    target.line.planDeliveryDate = value;
+    emit("markDirty");
   } else {
     bulkDateValue.value = value;
   }
-  emit("markDirty");
   datePickerOpen.value = false;
   datePickerTarget.value = null;
 }
@@ -1318,10 +1121,6 @@ function lineTaxInclusiveUnitPrice(line: EntryLine) {
   return entryLineTaxInclusiveUnitPrice(line, previewPriceAmounts.value);
 }
 
-function taxForLine(line: EntryLine) {
-  return taxForEntryLine(line);
-}
-
 function lineExecutedQty(line: EntryLine) {
   return entryLineExecutedQty(line);
 }
@@ -1350,127 +1149,66 @@ function formatQty(value: number | string | undefined) {
   return formatEntryQty(value);
 }
 
-function formatPrice(value: number | string | undefined) {
-  return formatEntryPrice(value);
-}
-
 function productInfo(line: EntryLine) {
   return entryProductInfo(line, props.selectorOptions);
 }
 
-function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, cell: EditableLineCell, selectorId = "") {
+function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
+  if (!props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities) return;
+  const targets = captureEntryPasteTargets(startIndex, () => {
+    const grid = table.value;
+    if (!grid || !props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities
+      || !grid.rendered.some(column => column.key === "productCode")) return null;
+    return {
+      lines: props.lines,
+      billNo: props.currentBillNo,
+      storageKey: grid.storageKey,
+      filtered: grid.activeCount > 0,
+      rowVisible: grid.rowVisible
+    };
+  });
+  emit("entryPaste", event, startIndex, targets);
+}
+
+function appendLine() {
+  closeFloatingPanels();
+  void insertAndFocusEntryRow(table.value, props.lines, props.lines.length, () => emit("addLine"));
+}
+
+function insertLineAfter(index: number) {
+  closeFloatingPanels();
+  void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));
+}
+
+function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, selectorId = "") {
+  if (event.isComposing) return;
   const selectorWasOpen = Boolean(selectorId && props.activeSelector === selectorId && props.selectorOptions.length > 0);
-  if (selectorId) {
-    emit("handleSelectorKeydown", event, selectorId);
-  }
-  if (!props.isDraft || selectorWasOpen || event.defaultPrevented) {
+  if (selectorId) emit("handleSelectorKeydown", event, selectorId);
+  if (!props.isDraft || selectorWasOpen || event.defaultPrevented) return;
+  const input = event.currentTarget as HTMLInputElement;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    focusAdjacentEntryRow(input, event.key === "ArrowDown" ? 1 : -1);
     return;
   }
-  if (!props.sourceLockedLines && !props.sourceFixedQuantities && event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault();
-    emit("insertLineAfter", lineIndex);
-    return;
-  }
-  if (event.key === "Enter") {
-    event.preventDefault();
-    advanceLineCellOnEnter(lineIndex, cell);
-    return;
-  }
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    void focusLineCell(Math.min(lineIndex + 1, props.lines.length - 1), cell);
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    event.preventDefault();
-    void focusLineCell(Math.max(lineIndex - 1, 0), cell);
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  const mayInsert = !props.sourceLockedLines && !props.sourceFixedQuantities;
+  const insertShortcut = mayInsert && (event.ctrlKey || event.metaKey);
+  if (!insertShortcut && focusNextEntryCell(input)) return;
+  // An automatic blank row at the end of a filtered sequence could be invisible.
+  if (mayInsert && (insertShortcut || !table.value?.activeCount)) {
+    insertLineAfter(lineIndex);
+  } else {
+    focusAdjacentEntryRow(input, 1, true);
   }
 }
 
-function advanceLineCellOnEnter(lineIndex: number, cell: EditableLineCell) {
-  const order = editableCellOrder();
-  const currentIndex = order.indexOf(cell);
-  const nextCell = currentIndex >= 0 ? order[currentIndex + 1] : undefined;
-  if (nextCell) {
-    void focusLineCell(lineIndex, nextCell);
-    return;
-  }
-  if (props.sourceLockedLines || props.sourceFixedQuantities) {
-    const nextLineIndex = Math.min(lineIndex + 1, props.lines.length - 1);
-    if (nextLineIndex !== lineIndex) {
-      void focusLineCell(nextLineIndex, order[0] ?? "qty");
-    }
-    return;
-  }
-  emit("insertLineAfter", lineIndex);
-  void focusLineCell(Math.min(lineIndex + 1, props.lines.length), order[0] ?? "product");
-}
-
-function editableCellOrder(): EditableLineCell[] {
-  if (props.sourceFixedQuantities) {
-    return props.sourceLockedLines ? ["remark"] : [
-      ...(props.showPriceAmountColumns !== false ? ["price" as const] : []),
-      ...(props.showTaxColumns && props.showPriceAmountColumns !== false ? ["taxRate" as const] : []),
-      "remark"
-    ];
-  }
-  if (props.sourceLockedLines) {
-    return ["qty", "remark"];
-  }
-  return [
-    "product",
-    props.showCustomerMaterialCodeColumn ? "customerMaterialCode" : "",
-    props.showSupplierMaterialCodeColumn ? "supplierMaterialCode" : "",
-    props.showCustomerOrderNoColumn ? "customerOrderNo" : "",
-    "warehouse",
-    props.showTargetWarehouseColumn ? "target-warehouse" : "",
-    "qty",
-    props.showPriceAmountColumns !== false ? "price" : "",
-    props.showTaxColumns && props.showPriceAmountColumns !== false ? "taxRate" : "",
-    props.showPlanDeliveryDateColumn ? "planDeliveryDate" : "",
-    "remark"
-  ].filter(Boolean) as EditableLineCell[];
-}
-
-function handleLineDateKeydown(event: KeyboardEvent, lineIndex: number) {
+function handleLineDateKeydown(event: KeyboardEvent, line: EntryLine, lineIndex: number) {
+  if (event.isComposing) return;
   if (event.key === "Enter" || event.key === "ArrowDown" || event.key === "ArrowUp") {
-    commitLineDate(lineIndex);
+    commitLineDate(line);
   }
-  handleLineCellKeydown(event, lineIndex, "planDeliveryDate");
-}
-
-async function focusLineCell(lineIndex: number, cell: EditableLineCell) {
-  await nextTick();
-  const input = document.querySelector<HTMLInputElement>(`[data-testid="${lineCellTestId(lineIndex, cell)}"]`);
-  input?.focus();
-  input?.select();
-}
-
-function lineCellTestId(lineIndex: number, cell: EditableLineCell) {
-  switch (cell) {
-    case "target-warehouse":
-      return lineTargetWarehouseTestId(lineIndex);
-    case "warehouse":
-      return lineWarehouseTestId(lineIndex);
-    case "qty":
-      return lineQtyTestId(lineIndex);
-    case "price":
-      return linePriceTestId(lineIndex);
-    case "taxRate":
-      return lineTaxRateTestId(lineIndex);
-    case "planDeliveryDate":
-      return linePlanDeliveryDateTestId(lineIndex);
-    case "customerMaterialCode":
-      return lineCustomerMaterialCodeTestId(lineIndex);
-    case "supplierMaterialCode":
-      return lineSupplierMaterialCodeTestId(lineIndex);
-    case "customerOrderNo":
-      return lineCustomerOrderNoTestId(lineIndex);
-    case "remark":
-      return lineRemarkTestId(lineIndex);
-    case "product":
-    default:
-      return lineProductTestId(lineIndex);
-  }
+  handleLineCellKeydown(event, lineIndex);
 }
 </script>

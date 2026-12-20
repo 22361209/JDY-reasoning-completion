@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>博莱德 ERP · 订单工作区</title>
+<style>
+:root{--ink:#182a3c;--sub:#50657a;--muted:#677b90;--line:#dfe6ed;--fine:#e8edf2;--teal:#007970;--deep:#00665f;--blue:#2763ae;--orange:#9c5906;--red:#bd3f3d;--sbar:184px;--pad:22px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f5f8;font:14px/1.46 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3,strong,b{font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit;font-variant-numeric:tabular-nums;outline:none}
+button{border:0;background:transparent;cursor:pointer;padding:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25;border-radius:6px}
+button:disabled,input:disabled,select:disabled{cursor:not-allowed}
+button:disabled{color:#8292a3;background:#f4f6f8;border-color:#e4e9ee;box-shadow:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #4eafa99c;outline-offset:2px}
+button,select,input{transition:background-color .14s,border-color .14s,box-shadow .14s}
+i{font-style:normal}
+.ic{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.ic.s{width:14px;height:14px}.ic.l{width:20px;height:20px}
+.row,.between,.tools,.bar,.heading{display:flex;align-items:center;min-width:0}
+.between{justify-content:space-between;gap:12px}.row{gap:9px}.tools{gap:8px}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.rule{width:1px;background:var(--line);height:19px;margin:0 4px;flex-shrink:0}
+.btn,.icon{font-weight:500;height:34px;border:1px solid #d4dee6;background:#fff;color:#31455a;padding:0 13px;font-size:13px;box-shadow:0 1px 2px #15294206}
+.btn:not(:disabled):hover,.icon:not(:disabled):hover{background:#f2faf9;color:var(--teal);border-color:#8cbeb8}
+.btn.solid,.btn.solid:not(:disabled):hover{background:var(--teal);color:white;border-color:var(--teal);box-shadow:0 2px 3px #00797022;font-weight:600}
+.btn.solid:not(:disabled):hover{background:var(--deep)}
+.btn.soft{color:var(--deep);background:#eef9f6;border-color:#beded7}
+.btn.danger,.btn.danger:not(:disabled):hover{background:var(--red);color:white;border-color:var(--red)}
+.icon{width:32px;padding:0;flex-shrink:0;height:32px}.icon.quiet,.btn.quiet{border-color:transparent;background:transparent;box-shadow:none;color:var(--sub)}
+.icon.quiet:hover:not(:disabled),.btn.quiet:hover:not(:disabled){background:#eaf0f4;border-color:transparent;color:var(--ink)}
+.textbtn{color:var(--teal);font-size:13px;min-height:25px}.textbtn:hover{text-decoration:underline}.btn.sm{height:30px;font-size:13px;padding:0 10px;gap:5px}
+.muted{color:var(--muted)}.small{font-size:12px}.mid{font-size:13px}.num{text-align:right!important}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;letter-spacing:.1px}
+.hide{display:none!important}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+kbd{display:inline-flex;align-items:center;color:#66798b;border:1px solid #dce4eb;font-family:inherit;padding:1px 5px;font-size:11px;border-radius:4px;white-space:nowrap;background:#fff}
+#app{display:grid;grid-template-columns:var(--sbar) minmax(0,1fr);min-height:100vh}
+aside.nav{background:#14283b;color:white;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:0 12px 14px;overflow:auto;scrollbar-width:thin}
+.brand{height:70px;flex:none;padding:0 10px;display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.8px;font-weight:650}
+.brand small{font-size:12px;letter-spacing:.6px;color:#93e5d8;font-weight:650;margin-left:6px}
+.brand svg{width:30px;height:32px;flex-shrink:0}
+.navlabel{color:#8fa8bb;font-size:12px;letter-spacing:1px;margin:24px 12px 8px;white-space:nowrap}
+.navbutton{width:100%;height:40px;gap:11px;font-size:14px;color:#d5e0eb;border-radius:7px;justify-content:flex-start;position:relative;padding:0 12px;margin:2px 0;font-weight:450}
+.navbutton .ic{color:#a4bdce;width:18px;height:18px}
+.navbutton:hover{background:#203a50;color:white}.navbutton.current{background:#0e575b;color:#fff;font-weight:550}.navbutton.current .ic{color:#68e0ca}
+.navbutton.current:before{content:"";background:#55d5bd;width:3px;height:17px;border-radius:1px;position:absolute;left:0}
+.navbutton.recent{font-size:12px;height:32px;color:#acbed0;gap:10px}
+.navbutton.recent .ic{width:15px;height:15px}
+.navfooter{margin-top:auto;padding-top:22px}.navfooter .navbutton{color:#b6c8d8;font-size:13px}
+.idbox{display:flex;align-items:center;gap:10px;padding:15px 8px 2px;border-top:1px solid #ffffff20;margin-top:10px;white-space:nowrap}
+.avatar{display:grid;place-items:center;background:#d0eee6;color:#226757;width:31px;height:31px;flex:none;font-weight:600;border-radius:50%}
+.idbox .small{color:#a6bdcd;font-size:11px}
+main{min-width:0}
+.top{height:52px;border-bottom:1px solid var(--line);background:white;justify-content:space-between;padding:0 var(--pad);gap:10px}
+.crumb{font-size:13px;color:var(--sub);white-space:nowrap}.crumb .ic.s{color:#97a7b5}.crumb strong{color:var(--ink);font-weight:550}
+.quick{width:224px;justify-content:flex-start;padding:0 8px 0 10px;gap:8px;background:#f6f8fa;border:1px solid #e5eaf0;height:31px;border-radius:6px;font-size:12px;color:#6c7f92}
+.quick:hover{border-color:#9dbfbe}.quick kbd{margin-left:auto}.environment{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}
+.dot{width:6px;height:6px;background:currentColor;border-radius:50%;display:inline-block;flex:none}
+.scene{max-width:1816px;margin:auto;padding:0 var(--pad) 18px}
+.heading{justify-content:space-between;gap:14px;min-height:74px;padding:14px 0}
+h1{font-size:23px;line-height:32px;white-space:nowrap;letter-spacing:.2px}
+h2{font-size:16px}h3{font-size:14px}
+.heading .code{font-size:14px;color:#586d80}.heading .btn{height:35px;padding:0 15px;font-size:14px}
+.heading .back{margin-left:-4px}.heading .back .ic{width:20px;height:20px}
+.tag{font-size:12px;font-weight:550;line-height:22px;display:inline-flex;gap:6px;align-items:center;padding:0 9px;border-radius:5px;background:#eef2f5;color:#536679;white-space:nowrap}
+.tag.draft{color:#965708;background:#fff1d8}.tag.approved{color:#007061;background:#dff5ed}.tag.void{background:#fce8e8;color:#b43636}
+.tag.info{color:var(--blue);background:#eaf2fe}.tag .dot{width:5px;height:5px}
+.panel{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #14283b09;min-width:0}
+.formhead{padding:16px 20px 17px;margin-bottom:14px}
+.fields{display:grid;grid-template-columns:minmax(240px,1.6fr) repeat(3,minmax(132px,1fr));gap:13px 22px}
+.field{min-width:0;display:flex;flex-direction:column;gap:6px}
+.field>span:first-child,.label{font-size:12px;color:#516479;font-weight:500}.req{color:#c84338;margin-left:3px}
+input:not([type=checkbox]),select,textarea,.pick{height:34px;border:1px solid #d6e0e7;background:#fff;border-radius:6px;padding:0 10px;min-width:0;width:100%;font-size:14px;line-height:1.3}
+select{cursor:pointer;appearance:none;padding-right:29px}input[type=date]{font-family:inherit;display:block}
+.hasselect{display:block;position:relative}.hasselect>.ic{position:absolute;top:50%;right:10px;transform:translateY(-50%);pointer-events:none;color:#61768a}
+input::placeholder,textarea::placeholder{color:#8495a4}
+input:not([type=checkbox]):hover:not(:read-only),select:hover,.pick:hover{border-color:#90b5b6}
+input:not([type=checkbox]):focus,select:focus,textarea:focus,.pick:focus-visible{border-color:#008d82;box-shadow:0 0 0 3px #008d821a;outline:none}
+.pick{justify-content:space-between;color:var(--ink)}.pick .ic{color:#648090}
+.field .readonly{display:flex;align-items:center;height:34px;font-weight:500}
+.field.wide{grid-column:1/-1}textarea{height:auto;min-height:70px;padding:8px 10px;resize:vertical}
+.note{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.note.warn,.warn{color:var(--orange)}.note.error,.error{color:var(--red)}
+.tablebar{padding:0 16px 0 19px;min-height:56px;gap:10px;flex-wrap:wrap}
+.tablebar h2{white-space:nowrap}.count{min-width:22px;height:22px;display:inline-flex;justify-content:center;align-items:center;background:#eef2f6;color:#567088;font-size:12px;padding:0 7px;border-radius:6px;font-weight:600}
+.segment{display:inline-flex;align-items:center;gap:2px;background:#edf2f5;padding:3px;border-radius:7px}
+.segment button{height:25px;color:var(--sub);padding:0 11px;font-size:12px;border:1px solid transparent;font-weight:500;border-radius:5px}
+.segment button.on{color:var(--teal);font-weight:600;background:white;border-color:#dce6e9;box-shadow:0 1px 2px #23466112}
+.sheet{overflow:auto;scrollbar-color:#bdcbd6 transparent;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;text-align:left;white-space:nowrap}
+th,td{height:44px;padding:0 12px;border-bottom:1px solid var(--fine);line-height:1.4}
+th{position:sticky;top:0;background:#f2f6f9;color:#506477;font-size:12px;font-weight:550;height:36px;border-block:1px solid var(--line);z-index:2;text-align:left}
+td{background:white}td.check,th.check{width:42px;text-align:center;padding:0 5px 0 12px}
+.rowno{width:33px;padding:0 4px;text-align:center;color:#7c8da0}
+input[type=checkbox]{appearance:none;border:1px solid #b9c8d6;height:15px;width:15px;vertical-align:middle;margin:0;padding:0;border-radius:4px;background:white;cursor:pointer;display:inline-grid;place-content:center}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--teal);border-color:var(--teal)}
+input[type=checkbox]:checked:after{content:"";width:7px;height:4px;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+input[type=checkbox]:indeterminate:after{content:"";background:white;width:8px;height:2px}
+input[type=checkbox]:focus-visible{outline:2px solid #24aba2;outline-offset:2px}
+tr:hover td{background:#f7fafc}tr:focus-within td{background:#f2fbfa}tr.marked td,tr.marked:hover td{background:#eaf8f5}
+tr.marked td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.lines td{height:52px}.lines.compact td{height:37px}
+.lines td.sum{font-weight:600;color:#1b3043}
+td.edit{padding:0 5px;border-left:1px solid #edf1f5;border-right:1px solid #edf1f5}td.edit+td.edit{border-left:none}
+td.edit input:not([type=checkbox]),td.edit select{background:#fbfcfe;width:100%;border:1px solid transparent;border-radius:4px;height:30px;font-size:13px;padding:0 6px;color:#132c42}
+td.edit input:not([type=checkbox]){text-align:right}
+td.edit input:not([type=checkbox]):hover,td.edit select:hover{border-color:#b0c6d0;background:white}
+td.edit input:not([type=checkbox]):focus,td.edit select:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 2px #95d4cd80}
+td.edit select{font-size:13px;padding:0 20px 0 6px}.edit .hasselect .ic{right:4px}
+th .ic.s{width:12px;height:12px;margin-right:4px;color:#6b8798}
+th.tax,td.tax{width:70px}td.amt{width:130px}td.qty{width:94px}td.store{width:117px}
+td.end,th.end{width:49px;text-align:center;padding:0 9px;color:var(--muted)}
+.lines td.end .icon{width:28px;height:28px}
+.link{color:#00786e;font-size:13px;font-weight:550}.link:hover{color:#005b54;text-decoration:underline}
+.selection{background:#e8f6f3;color:var(--deep);min-height:42px;font-size:13px;padding:5px 16px;border-top:1px solid #d1eae5}
+.total{min-height:66px;background:#f9fbfc;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding:12px 20px;gap:12px;flex-wrap:wrap}
+.total .tools{gap:24px}.total .label{margin-right:9px}.total strong{font-size:21px;font-weight:650;color:#006c64}.total b{font-size:15px}.total .sumline{font-size:13px;color:var(--sub)}
+.footnote{font-size:12px;padding:12px 4px 0;color:var(--muted)}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.empty{padding:42px 14px;text-align:center;color:var(--muted);background:#fff}
+.empty h2{color:#43566a;margin:9px 0 5px}
+.listtools{padding:14px 18px}.tabs{display:flex;align-items:stretch;gap:22px;height:48px;border-bottom:1px solid var(--line);padding:0 20px}
+.tabs button{color:var(--sub);height:100%;font-size:14px;position:relative;gap:7px}.tabs button.on{color:var(--teal);font-weight:600}
+.tabs .on:after{content:"";position:absolute;bottom:-1px;height:3px;background:var(--teal);width:100%;border-radius:2px}
+.tabs small{font-size:12px;color:var(--muted);font-weight:500}
+.search{position:relative;min-width:120px;width:305px;display:block}
+.search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#7b8ea2}
+.search input:not([type=checkbox]){padding-left:34px;font-size:13px}
+.data td{height:49px}.data.compact td{height:36px}
+.clickable{cursor:pointer}.listfoot{padding:14px 18px;font-size:13px;color:var(--sub)}
+.stock{color:#096d61}.attention{color:#995207;display:inline-flex;gap:5px;align-items:center}
+
+/* Tighten vertically for laptop displays without removing product specs */
+.btn.solid:disabled,.btn:disabled{background:#edf1f4;color:#77899c;border:1px solid #dfe6ed;box-shadow:none;cursor:not-allowed}
+#docactions .btn[data-do=save]{min-width:96px}
+.dbody dl dd:last-child{font-weight:650}.dbody dl dd{font-size:14px}
+.sheet td.edit input[aria-invalid=true]{border:1px solid #cb4646!important;background:#fff5f4!important}
+#issue:empty{display:none}#issue{font-size:13px;padding:8px 16px;color:#a22e2e;background:#fff1f0;border-top:1px solid #f4cac6}
+.crumb>span.desk{display:flex}
+[data-do=mode\:库存] .dot{color:#db8a1b}
+.focus-count{color:var(--muted);font-size:12px;margin-left:6px}
+@media(min-width:1150px) and (max-height:820px){
+.top{height:44px}.heading{min-height:60px;padding:10px 0}.heading h1{font-size:21px}
+.formhead{padding:10px 16px 12px;margin-bottom:11px}.formhead .fields{row-gap:9px;column-gap:17px}.formhead .field{gap:4px}
+.formhead .field input:not([type=checkbox]),.formhead .field select,.formhead .field .pick,.formhead .field .readonly{height:31px;font-size:13px}
+.tablebar{min-height:47px}.total{min-height:54px;padding:8px 16px}.total strong{font-size:19px}.footnote{padding-top:9px}
+.lines:not(.compact) td{height:43px}.lines td .product{font-size:13px;line-height:17px}.lines td .detail{line-height:15px;margin-top:1px}
+.lines th{height:32px}.tabs{height:44px}.listtools{padding:10px 16px}.listfoot{padding:10px 16px}.list .data:not(.compact) td{height:42px}
+}
+@media(max-width:930px){body .sheet tr>.check{position:static}}
+@media(max-width:600px){.top .crumb .desk{display:none}.tablebar .segment button{padding:0 8px!important}.navbutton span{display:inline!important}.panel .sheet{max-height:58vh}.formhead input[type=date]{font-size:12px}.segment{flex-shrink:0}.total .rule{display:none}.total .tools{gap:4px}.selection .bulk{gap:5px}.tablebar .tools .count{font-size:11px}}
+
+.saved{font-size:13px;color:#607689;display:flex;align-items:center;justify-content:center;gap:5px;min-width:81px;height:35px}
+.saved .ic{color:var(--teal)}
+.short{display:inline-block;min-width:16px;height:16px;line-height:16px;background:#ffebcb;color:#904906;font-size:11px;font-weight:650;border-radius:9px;padding:0 4px}
+#shortages:empty{display:none}
+@media(min-width:1150px) and (max-height:820px){.lines:not(.compact) td{height:42px!important}}
+.prodName{font-size:14px;font-weight:500}.spec{color:#4c6175}.lines.compact .prodName{font-size:13px}.lines th{text-overflow:ellipsis;overflow:hidden}.lines td.spec,.lines td.prodName{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.lines th,.lines td{padding-inline:9px}.lines .rowno{width:38px;padding-inline:3px}
+.lines td.edit{padding-inline:6px}.lines tr .check{width:40px}.lines .end{width:46px;padding:0 5px;overflow:visible;text-overflow:clip}
+.lines{min-width:958px;table-layout:fixed}
+.lines th.wid{width:10.5%}.lines th.wspec{width:13.5%}.lines th.wunit{width:54px}.lines th.wh{width:11%}
+.lines th.wprice{width:10.5%}.lines th.wtax{width:76px}.lines th.wmoney{width:11.5%}.lines th.wqty{width:8.6%}
+.lines td{overflow:hidden;text-overflow:ellipsis}.lines td.edit{overflow:visible}
+@media(min-width:931px) and (max-width:1299px){.lines th,.lines td{padding-inline:6px}.lines th.wunit{width:43px}.lines th.wtax{width:66px}.lines .prodName,.lines .spec{font-size:13px}.lines th.wspec{width:14%}.lines th.wh{width:11%}.lines th.wid{width:10%}}
+@media(max-width:930px){.lines{min-width:1090px}.lines .prodName{font-size:13px}.lines .spec{font-size:12px}.lines th.wunit{width:45px}.lines th.wtax{width:70px}.lines th.wspec{width:14%}}
+/* Floating surfaces */
+#float:empty{display:none}#float{position:fixed;z-index:20;background:white;padding:5px;min-width:158px;border-radius:9px;border:1px solid var(--line);box-shadow:0 7px 26px #15283b22;max-height:75vh;overflow:auto}
+.menuitem{display:flex;width:100%;height:35px;justify-content:flex-start;gap:10px;padding:0 11px;font-size:13px;border-radius:5px}
+.menuitem:hover{background:#f1f6f8}.menuitem.red{color:var(--red)}.menuitem.red:hover{background:#fff0ee}
+.sepline{border-top:1px solid var(--line);margin:5px}
+dialog{width:min(460px,94vw);border:0;padding:0;border-radius:13px;color:var(--ink);box-shadow:0 20px 76px #05142938;max-height:92dvh;background:white;overflow:hidden}
+dialog::backdrop{background:#0d223b60;backdrop-filter:blur(1.2px)}
+dialog[open]{display:flex;flex-direction:column}
+dialog.big{width:min(928px,95vw)}dialog.drawer{margin:0 0 0 auto;border-radius:0;width:min(420px,96vw);height:100dvh;max-height:100dvh}
+.dhead{padding:16px 20px;border-bottom:1px solid var(--fine)}.dhead h2{font-size:18px}
+.dbody{overflow:auto;min-height:0;padding:20px 22px;line-height:1.6}.dbody .fields{grid-template-columns:1fr 1fr}.dbody .field+.field{margin-top:12px}
+.dfoot{border-top:1px solid var(--line);padding:14px 20px;background:#fafbfc;flex-wrap:wrap}.dfoot .tools{margin-left:auto}
+.big .dbody{padding:0}.big .sheet{height:min(405px,50vh)}
+.big .sheet td{height:45px}.dbody .notice,.notice{padding:11px 13px;display:flex;gap:9px;align-items:flex-start;border-radius:6px;margin-bottom:14px;color:var(--sub);background:#eef5fc;font-size:13px}
+.notice.warn{background:#fff6e5;color:#945706}.notice.error{background:#fff0ed;color:#a23232}
+.notice .ic{margin-top:2px}
+dl{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;font-size:13px}dt{color:var(--muted)}dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:500}
+.timeline{padding-left:16px;list-style:none}.timeline li{border-left:1px solid #d8e5e8;padding:0 0 25px 23px;position:relative}
+.timeline li:before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:#66968f;box-shadow:0 0 0 4px #e3f2ef}
+.timeline li:last-child{border:0}.timeline p,.help p{font-size:13px;color:var(--sub);margin-top:5px}.help h3:not(:first-child){margin-top:25px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#122d3d;border-radius:8px;color:#fff;padding:10px 18px;font-size:14px;z-index:30;box-shadow:0 5px 20px #08162f25;pointer-events:none;text-align:center}
+#toast:empty{display:none}
+.sheet .empty{white-space:normal}.stat{min-width:0;font-size:13px;padding:14px 18px;border:1px solid var(--line);border-radius:9px;background:white}.stat b{display:block;font-size:24px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.gridmode .top,.gridmode .formhead,.gridmode aside.nav,.gridmode .footnote{display:none}
+.gridmode #app{display:block}.gridmode .scene{max-width:none}.gridmode .sheet{max-height:calc(100dvh - 254px)}
+@media(min-width:1150px) and (min-height:700px){.doc .sheet{max-height:max(213px,calc(100dvh - 461px))}.doc.only .sheet{max-height:max(213px,calc(100dvh - 329px))}.doc .selection+.sheet{max-height:max(178px,calc(100dvh - 503px))}.list .sheet{max-height:calc(100dvh - 297px)}.gridmode .doc .sheet{max-height:calc(100dvh - 254px)}}
+body.slim{--sbar:68px}.slim .nav{padding:0 8px 12px}.slim .nav span,.slim .navlabel,.slim .idbox div,.slim .recent,.slim .recents{display:none}.slim .navbutton,.slim .brand,.slim .idbox{justify-content:center;padding-inline:0}
+@media(max-width:1270px){:root{--sbar:158px;--pad:15px}th,td{padding:0 8px}.nav .brand{padding:0 4px;gap:6px;font-size:16px}.brand svg{width:26px}.fields{gap:12px 14px}.total .tools{gap:14px}.navbutton{padding:0 9px}}
+@media(max-width:1120px){:root{--sbar:66px}.nav{padding:0 7px 12px!important}.nav span,.navlabel,.idbox div,.recent,.recents,.desk{display:none}.navbutton,.nav .brand,.idbox{justify-content:center;padding-inline:0}.total .tools{gap:12px}.lines td.amt{width:105px}.heading,.tablebar,.listtools{flex-wrap:wrap}.tablebar{padding:10px 14px}.heading .btn{padding:0 10px}.fields{gap:12px}.tablebar .tools{gap:6px}.wide-hide{display:none}}
+@media(max-width:930px){.quick{width:34px;padding:0;justify-content:center}.quick kbd,.quick span,.heading .code{display:none}.fields{grid-template-columns:1.4fr 1fr}.formhead{padding:14px}.tablebar .tools{flex-wrap:wrap}.total{padding:10px 13px}.total .tools{gap:12px;flex-wrap:wrap}.data th,.data td{padding:0 10px}.sheet{max-height:63dvh}.lines td.qty input{min-width:70px}.lines td.amt input{min-width:90px}.lines td.store select{min-width:100px}.sheet .lines td.prodName{position:sticky;left:0;box-shadow:1px 0 var(--line);z-index:1}.sheet .lines th.wname{z-index:3!important}.listtools>.row{flex-wrap:wrap}.tabbed{overflow:auto}.heading h1{font-size:20px}.data td{height:44px}}
+@media(max-width:700px){:root{--pad:10px}#app{display:block}aside.nav{position:static;height:44px;padding:0 6px!important;align-items:center;overflow-x:auto;flex-direction:row}.navbutton{width:auto;font-size:13px;padding:0 10px;height:32px}.nav .navbutton span{display:inline}.nav .brand{height:auto;margin:0 6px}.navbutton .ic{display:none}.nav .navfooter,.top .rule,.top .environment,.optional,.hide-small,.nav .recent{display:none}.top{height:42px}.heading{min-height:56px;padding:10px 0;gap:8px}.heading .tools{gap:5px}.heading .btn{font-size:13px;padding:0 9px;height:32px}.heading .tools .btn .ic{width:14px;height:14px}.fields{grid-template-columns:1fr 1fr;gap:9px}.formhead .field:first-child,.formhead .field:last-child{grid-column:1/-1}.formhead{padding:11px;margin-bottom:10px}.tablebar{gap:8px;padding:9px}.tablebar .rule{display:none}.tablebar .tools{gap:6px}.total .tools{display:flex;flex-wrap:wrap;gap:4px 12px}.total strong{font-size:18px}.total .tools>span:last-child{flex-basis:100%}.btn{padding:0 9px}.listtools{padding:10px;flex-wrap:wrap;gap:8px}.listtools .search{width:100%}.tabs{padding:0 12px;gap:15px;overflow-x:auto}.listfoot{flex-wrap:wrap}.cards{gap:6px}.stat{padding:9px}.selection{flex-wrap:wrap}.dhead,.dbody,.dfoot{padding:13px}.big .sheet{height:48dvh}.crumb{font-size:12px;gap:5px}.big .listtools .search{flex:1}.gridmode .doc .sheet{max-height:54dvh}}
+@media print{.nav,.top,.footnote,.heading .tools,.tablebar .tools,.tablebar .segment,.icon,dialog,#float,.selection,.end,.btn{display:none!important}#app{display:block}.sheet,.doc .sheet,.list .sheet{overflow:visible;max-height:none}.panel{box-shadow:none}.scene{padding:0}body{background:white;zoom:.75}}
+@media(min-width:1150px) and (max-height:820px){
+.doc .sheet{max-height:max(208px,calc(100dvh - 396px))}.doc .selection+.sheet{max-height:max(176px,calc(100dvh - 438px))}
+.doc.only .sheet{max-height:calc(100dvh - 274px)}.gridmode .doc .sheet{max-height:calc(100dvh - 234px)}.list .sheet{max-height:calc(100dvh - 261px)}
+}
+@media(min-width:1150px) and (min-height:900px){.lines:not(.compact) td{height:48px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="float" hidden></div>
+<dialog aria-labelledby="dtitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-LayoutDashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-ClipboardList" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="i-ShoppingCart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-Package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="i-Building2" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol>
+<symbol id="i-FileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-CircleHelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-PanelLeft" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+<symbol id="i-ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-Search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-Database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-Keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></symbol>
+<symbol id="i-History" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-Ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-BadgeCheck" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-Save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+<symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-ArrowLeft" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-ChevronUp" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-Plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-Columns3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-Minimize2" viewBox="0 0 24 24"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></symbol>
+<symbol id="i-Maximize2" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></symbol>
+<symbol id="i-ListChecks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
+<symbol id="i-Trash2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-Pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-TriangleAlert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-Info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-PackageOpen" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z"/></symbol>
+<symbol id="i-Rows3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M21 9H3"/><path d="M21 15H3"/></symbol>
+<symbol id="i-Download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-ArrowDown" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+<symbol id="i-ArrowUp" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-Copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-FilePlus2" viewBox="0 0 24 24"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/></symbol>
+<symbol id="i-Printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+<symbol id="i-Ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></symbol>
+</svg>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<script>
+"use strict";
+
+
+/* Everything in this file lives in this tab. No ERP requests or local storage. */
+const $ = (s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const app=$('#app'), dlg=$('dialog'),float=$('#float');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=(name,size='')=>name?`<svg aria-hidden="true" class="ic ${size}"><use href="#i-${name}"/></svg>`:'';
+const btn=(id,txt,ico='',style='',title='')=>`<button type="button" class="btn ${style}" data-do="${id}" ${title?`title="${esc(title)}"`:''}>${icon(ico)}${txt}</button>`;
+const ib=(id,ico,label,style='quiet')=>`<button type="button" class="icon ${style}" aria-label="${esc(label)}" title="${esc(label)}" data-do="${id}">${icon(ico)}</button>`;
+const money=v=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const number=v=>Number(v).toLocaleString('zh-CN',{maximumFractionDigits:3});
+const check=(id,on,label)=>`<input type="checkbox" data-check="${id}" aria-label="${esc(label)}" ${on?'checked':''}>`;
+const tag=s=>`<span class="tag ${{'草稿':'draft','已审核':'approved','已作废':'void'}[s]||''}"><i class="dot"></i>${s}</span>`;
+const opt=(opts,sel,attr)=>`<span class="hasselect"><select ${attr}>${opts.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}</select>${icon('ChevronDown','s')}</span>`;
+const divider='<i class="rule"></i>', dash='<span class="muted">—</span>';
+const goods=[
+ ['BJ-1042','前下控制臂总成','左侧 · 铝合金','件',168,126.8,'悬挂系统'],
+ ['BJ-1043','前下控制臂总成','右侧 · 铝合金','件',126,126.8,'悬挂系统'],
+ ['QJ-2036','外球头拉杆','M14 × 1.5','件',460,32.5,'转向系统'],
+ ['CJ-3072','稳定杆连接杆','L 285 mm','件',72,28.4,'悬挂系统'],
+ ['CT-0816','控制臂衬套','Ø 42 × 36 mm','套',560,12.6,'橡胶件'],
+ ['BJ-1071','后悬挂摆臂','右后 · 冲压钢','件',96,87.5,'悬挂系统'],
+ ['QJ-2150','转向内拉杆','M16 × 1.5','件',290,45.6,'转向系统'],
+ ['FJ-6018','球头防尘套','耐油橡胶 · 黑色','套',1200,3.8,'橡胶件'],
+ ['QJ-2214','转向节球头','锥度 1:8','件',68,48.9,'转向系统'],
+ ['CJ-3171','后桥支架','镀锌钢板','件',214,21.35,'悬挂系统'],
+ ['CT-0913','减震器衬套','Ø 32 × 46 mm','套',160,15.7,'橡胶件'],
+ ['FJ-6020','防尘套修理包','含卡箍','套',490,5.4,'橡胶件']
+].map(([code,name,spec,unit,stock,price,category],i)=>({code,name,spec,unit,stock,price,category,i}));
+const partners=['宁波澄远汽车配件有限公司','杭州衡川机械有限公司','温州铠辰汽配有限公司','青岛海桐供应链有限公司','台州沐川汽车零部件有限公司','苏州盛岳精工有限公司','绍兴联泰橡塑有限公司','嘉兴昱森机械制造有限公司','金华麦诚汽配有限公司','合肥宜汇金属制品有限公司'];
+const stores=['成品一仓','成品二仓','外协仓'],staff=['林悦','陈航','周宁'],terms=['月结 30 天','月结 60 天','款到发货','现结'];
+const dim=t=>t==='SO'?['销售订单','客户','销售员','客户订单号']:['采购订单','供应商','采购员','供应商单号'];
+const partnerCode=i=>(i<5?'KH':'GY')+'-'+String(i%5+1).padStart(4,'0');
+const today='2026-12-13',pad=n=>String(n).padStart(2,'0');
+const amount=l=>Math.round(l.q*l.price*100),tax=l=>Math.round(amount(l)*l.tax/100);
+const total=d=>d.lines.reduce((a,l)=>a+amount(l)+tax(l),0);
+let idx=0;
+const makeLine=(prod,q=1,t='SO',store=0)=>({uid:++idx,prod,q,store:stores[store],price:+(goods[prod].price*(t==='SO'?1:.68)).toFixed(2),tax:13});
+function fixture(t,i){
+ const day=13-Math.floor(i/2),id=`${t}-2612${pad(day)}-${String(18-i).padStart(3,'0')}`,date=`2026-12-${pad(day)}`,status=['草稿','已审核','草稿','已审核','已审核','草稿','已作废','已审核','已审核','草稿','已审核','已审核'][i];
+ const lines=(i?[20,50,120,60,80,40].slice(0,2+i%5):[60,60,120,100,240,40,80,120]).map((q,j)=>makeLine((i+j)%goods.length,q,t,j===4?1:0));
+ return {id,t,status,date,delivery:`2026-12-${pad(day+13)}`,party:(t==='SO'?0:5)+i%5,owner:staff[i%3],terms:terms[i%4],ref:`${t==='SO'?'CY':'SY'}-2612-${pad(38-i)}`,remark:i?'':t==='SO'?'分批交付，按左右件配套装箱':'到货后通知质检',lines,history:[...(status==='草稿'?[]:[status+' · 林悦']),`创建草稿 · ${staff[i%3]}`]};
+}
+const orders=['SO','PO'].flatMap(t=>Array.from({length:12},(_,i)=>fixture(t,i)));
+const copy=o=>JSON.parse(JSON.stringify(o));
+let doc=copy(orders[0]),kind='SO',page='doc',recent=[doc.id,orders[12].id],dirty=false,fold=false,mode='录入',dense=false,filter='全部',search='',selected=new Set(),modalPick=new Set(),category='全部',dialogMode='',nextId=19,callback=null,sortDesc=true;
+const columns={code:true,unit:true,store:true,tax:true};
+const editable=()=>doc.status==='草稿';
+const focusable='input:not(:disabled),button:not(:disabled),select:not(:disabled)';
+const navItem=(key,ico,label,current=false,extra='')=>`<button class="navbutton ${current?'current':''} ${extra}" data-do="${key}" title="${esc(label)}" ${current?'aria-current="page"':''}>${icon(ico)}<span>${esc(label)}</span></button>`;
+function shell(){
+ const path=(page==='doc'||page==='list')?dim(kind)[0]:({home:'工作台',goods:'物料档案',partners:'往来单位'})[page];
+ const selectedKind=page==='doc'||page==='list';
+ return `<aside class="nav"><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#5dd4bd" d="M2 7 16 0l15 7-14 7z"/><path fill="#fff" d="M2 10 15 17v15L2 25z"/><path fill="#40b3a2" d="m18 17 13-7v7l-13 7z"/><path fill="#8ce5d2" d="m18 27 13-7v5l-13 7z"/></svg><span>博莱德<small>ERP</small></span></div>
+ ${navItem('home','LayoutDashboard','工作台',page==='home')}
+ <div class="navlabel">订单管理</div>${navItem('list:SO','ClipboardList','销售订单',selectedKind&&kind==='SO')}${navItem('list:PO','ShoppingCart','采购订单',selectedKind&&kind==='PO')}
+ <div class="navlabel">基础资料</div>${navItem('goods','Package','物料档案',page==='goods')}${navItem('partners','Building2','往来单位',page==='partners')}
+ <div class="recents"><div class="navlabel">最近打开</div>${recent.map(id=>navItem('open:'+id,'FileText',id,false,'recent')).join('')}</div>
+ <div class="navfooter">${navItem('help','CircleHelp','操作指南')}<div class="idbox"><b class="avatar">林</b><div><b class="mid">林悦</b><p class="small">业务部</p></div></div></aside>
+ <main><div class="top bar"><div class="row crumb">${ib('collapse','PanelLeft','收起或展开导航','quiet desk')}<span class="desk">${divider}</span>${selectedKind?`<button data-do="list:${kind}">${path}</button>${icon('ChevronRight','s')}<strong>${page==='doc'?(doc.id?'订单详情':'新增订单'):'订单列表'}</strong>`:`<strong>${path}</strong>`}</div>
+ <div class="tools"><button class="quick" data-do="find" aria-label="搜索单据、物料和单位">${icon('Search')}<span>搜索单据、物料…</span><kbd>⌘ K</kbd></button>${divider}<span class="environment">${icon('Database','s')}演示账套</span>${ib('help','Keyboard','键盘快捷键')}</div></div>
+ <div class="scene">${page==='doc'?documentView():page==='list'?listView():page==='home'?homeView():archiveView()}</div></main>`;
+}
+function paint(){hideFloat();document.body.classList.toggle('gridmode',page==='doc'&&full); app.innerHTML=shell();updateChecks()}
+let full=false;
+const listMemory={};
+const invalid=new Map();
+const errKey=(id,k)=>id+':'+k;
+function availability(l){
+ const relevant=doc.lines.filter(t=>l.prod===t.prod&&l.store===t.store);
+ const demand=relevant.reduce((n,t)=>n+Math.round(t.q*1000),0)/1000;
+ const deficit=demand-stock(goods[l.prod],l.store);
+ return {missing:kind==='SO'&&deficit>0?deficit:0,shared:relevant.length>1};
+}
+function shortage(){
+ const n=new Set(doc.lines.filter(l=>availability(l).missing>0).map(l=>l.prod+'@'+l.store)).size;
+ return n?'<i class="short" title="按物料与仓库合并核对，有 '+n+' 项可用库存不足">'+n+'</i>':''
+}
+function updateTotals(){
+ const bad=invalid.size>0;
+ const m=$('#issue');
+ m.textContent=bad?'请修正标红的数值。数量须大于 0，最多三位小数。单价须为非负数，最多两位小数。':'';
+ $('#footer').innerHTML=bad?'<div class="total">含有无效输入，修正后显示全单合计</div>':summary();
+ const mark=$('#shortages'); if(mark)mark.innerHTML=bad?'':shortage();
+}
+function focusError(){
+ if(!invalid.size)return false;
+ const x=$('[aria-invalid="true"]',app);x?.focus();x?.scrollIntoView({block:'nearest'});return true
+}
+const field=(label,body,required=false)=>`<label class="field"><span>${label}${required?'<i class="req">*</i>':''}</span>${body}</label>`;
+function headForm(){
+ const [_,partner,person,ref]=dim(kind);
+ const input=(key,label,type='text',required=false)=>field(label,editable()?`<input type="${type}" data-field="${key}" value="${esc(doc[key])}" placeholder="选填" ${required?'required':''}>`:`<span class="readonly clip">${esc(doc[key])||dash}</span>`,required&&editable());
+ const sel=(key,label,options)=>field(label,editable()?opt(options,doc[key],`data-field="${key}"`):`<span class="readonly">${esc(doc[key])}</span>`);
+ const party=partners[doc.party]||'';
+ return `<div class="panel formhead"><div class="fields">
+ ${field(partner,editable()?`<button type="button" class="pick" data-do="party"><span class="clip ${party?'':'muted'}">${party||'选择'+partner}</span>${icon('Search')}</button>`:`<span class="readonly">${party}</span>`,editable())}
+ ${input('date','单据日期','date',true)}${input('delivery','约定交期','date',true)}${sel('owner',person,staff)}
+ ${input('ref',ref)}${sel('terms','结算方式',terms)}
+ ${field('币种','<span class="readonly">人民币 <span class="muted small" style="margin-left:7px">CNY</span></span>')}
+ ${input('remark','单据备注')}
+ </div></div>`;
+}
+function docActions(){
+ const edit=editable(),saveFirst=dirty||!doc.id;
+ return `${ib('history','History','查看操作记录')}${btn('more','更多','Ellipsis','quiet')}${edit?divider:''}${edit?`<button class="btn ${!saveFirst?'solid':''}" data-do="approve" ${saveFirst?'disabled title="请先保存草稿"':''}>${icon('BadgeCheck')}审核</button>`:''}${edit?saveFirst?btn('save',doc.id?'保存修改':'保存草稿','Save','solid','保存当前草稿 ⌘ S'):'<span class="saved">'+icon('Check','s')+'已保存</span>':''}`;
+}
+function documentView(){
+ return `<div class="doc ${fold?'only':''}">
+ <div class="heading"><div class="row wrap">${ib(`list:${kind}`,'ArrowLeft','返回订单列表','quiet back')}<h1>${dim(kind)[0]}</h1>${tag(doc.status)}
+ <span class="code">${doc.id||'保存后生成单号'}</span>
+ <span class="small muted" id="unsaved">${dirty?'· 未保存':''}</span>${ib('fold',fold?'ChevronDown':'ChevronUp',fold?'展开订单信息':'收起订单信息','quiet hide-small')}</div>
+ <div class="tools" id="docactions">${docActions()}</div></div>
+ ${fold?'':headForm()}
+ <div class="panel" id="grid">${grid()}</div>
+ <div class="between footnote"><span>${doc.id?'制单人 '+doc.history.at(-1).split(' · ').at(-1)+'　·　'+esc(doc.date):'新增单据'}　<span class="hide-small">仅在本页模拟，刷新后复原</span></span><span class="hide-small">${editable()?'<kbd>Enter</kbd> 下一格　 <kbd>⌘ S</kbd> 保存':'只读单据'}</span></div></div>`;
+}
+function grid(){
+ const edit=editable(),lines=doc.lines;
+ return `<div class="tablebar between"><div class="tools"><h2>物料明细</h2><span class="count">${lines.length}</span>${divider}
+ <div class="segment">${['录入','库存'].map(v=>`<button class="${mode===v?'on':''}" data-do="mode:${v}" aria-pressed="${mode===v}">${v==='录入'&&!edit?'明细':v==='库存'?`库存核对<span id="shortages">${shortage()}</span>`:'订单录入'}</button>`).join('')}</div></div>
+ <div class="tools">${edit?btn('add','添加物料','Plus','soft sm'):''}${divider}${ib('columns','Columns3','显示列与行高')}${ib('expand',full?'Minimize2':'Maximize2',full?'退出专注模式':'专注录入')}</div></div>
+ ${selected.size?`<div class="selection between"><div class="bulk"><b>已选 ${selected.size} 行</b>${btn('batch','批量填写','ListChecks','sm')}${btn('remove','移除所选','Trash2','sm')}</div>${ib('clear','X','取消选择')}</div>`:''}
+ <div class="sheet"><table class="lines ${dense?'compact':''}"><thead><tr>${edit?`<th class="check">${lines.length?check('all',false,'选择全部明细'):''}</th>`:''}<th class="rowno">序号</th>
+ ${columns.code?'<th class="wid">物料编码</th>':''}<th class="wname">物料名称</th><th class="wspec">规格型号</th>${columns.unit?'<th class="wunit">单位</th>':''}${columns.store||mode==='库存'?'<th class="wh">仓库</th>':''}
+ ${mode==='录入'?`<th class="num wqty">${edit?icon('Pencil','s'):''}数量</th><th class="num wprice">${edit?icon('Pencil','s'):''}未税单价</th>${columns.tax?'<th class="num wtax">税率</th>':''}<th class="num wmoney">含税金额</th>`:'<th class="num wqty">订单数量</th><th class="num wprice">可用库存</th><th class="num wtax">在途数量</th><th class="num wmoney">库存提示</th>'}
+ <th class="end">操作</th></tr></thead><tbody>${lines.map(lineView).join('')}</tbody></table>
+ ${!lines.length?empty('还没有物料','可一次选择多个物料，随后填写数量与单价。',btn('add','添加物料','Plus','soft')):''}</div>
+ <div id="issue" role="alert"></div><div id="footer">${summary()}</div>`;
+}
+function lineView(l,n){
+ const g=goods[l.prod],edit=editable(),on=selected.has(String(l.uid)),id=l.uid;
+ const x=(key,label,width,txt)=>`<td class="${width} num ${edit?'edit':''}">${edit?`<input aria-label="第 ${n+1} 行${label}" inputmode="decimal" data-line="${id}" data-key="${key}" value="${txt}">`:txt}</td>`;
+ const available=stock(g,l.store),{missing,shared}=availability(l);
+ return `<tr class="${on?'marked':''}" data-row="${id}">${edit?`<td class="check">${check(id,on,'选择第 '+(n+1)+' 行')}</td>`:''}<td class="rowno">${n+1}</td>
+ ${columns.code?`<td><button class="link code" data-do="product:${g.i}">${g.code}</button></td>`:''}
+ <td class="prodName" title="${g.name}">${g.name}</td><td class="spec" title="${g.spec}">${g.spec}</td>${columns.unit?`<td class="muted">${g.unit}</td>`:''}
+ ${columns.store||mode==='库存'?`<td class="store ${edit?'edit':''}">${edit?opt(stores,l.store,`data-line="${id}" data-key="store" aria-label="第 ${n+1} 行仓库"`):l.store}</td>`:''}
+ ${mode==='录入'?`${x('q','数量','qty',number(l.q))}${x('price','未税单价','amt',money(l.price))}${columns.tax?`<td class="num tax">${l.tax}%</td>`:''}<td class="num amt sum" data-sum="${id}">${money((amount(l)+tax(l))/100)}</td>`:
+ `<td class="num">${number(l.q)}</td><td class="num">${available}</td><td class="num">${g.i%3?40:0}</td><td class="num">${missing?`<span class="attention">${icon('TriangleAlert','s')}${shared?'同仓共缺':'缺'} ${number(missing)}</span>`:`<span class="stock">${kind==='SO'?(shared?'同仓充足':'充足'):'待入 '+number(l.q)}</span>`}</td>`}
+ <td class="end">${edit?ib('row:'+id,'Ellipsis','第 '+(n+1)+' 行操作'):ib('product:'+g.i,'Info','查看物料')}</td></tr>`;
+}
+function stock(g,s){return Math.floor(g.stock*[1,.55,.15][stores.indexOf(s)])}
+function summary(){
+ const sum=doc.lines.reduce((a,l)=>a+amount(l),0),units={};
+ for(const l of doc.lines){const u=goods[l.prod].unit;units[u]=(units[u]||0)+l.q}
+ return `<div class="total between"><div class="sumline"><b>全单合计</b>　${doc.lines.length} 行　${Object.entries(units).map(([u,q])=>`${number(q)} ${u}`).join(' · ')}</div>
+ <div class="tools"><span><span class="label">未税金额</span><b>${money(sum/100)}</b></span><span><span class="label">税额</span><b>${money((total(doc)-sum)/100)}</b></span>${divider}<span class="row"><span class="label">价税合计</span><strong>¥ ${money(total(doc)/100)}</strong></span></div></div>`;
+}
+function empty(title,reason,act=''){return `<div class="empty">${icon('PackageOpen','l')}<h2>${title}</h2><p style="margin-bottom:12px">${reason}</p>${act}</div>`}
+
+
+/* Queues, order book and reference data */
+function box(id,placeholder,v=''){return `<label class="search">${icon('Search')}<input type="search" id="${id}" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off" value="${esc(v)}"></label>`}
+const match=(s,k)=>k.toLowerCase().trim().split(/\s+/).every(a=>s.toLowerCase().includes(a));
+const byOrder=(o,q)=>match([o.id,partners[o.party],o.owner,o.ref,...o.lines.map(l=>goods[l.prod].name+' '+goods[l.prod].code+' '+goods[l.prod].spec)].join(' '),q);
+function subset(){
+ const items=orders.filter(o=>o.t===kind&&(filter==='全部'||o.status===filter)&&byOrder(o,search));
+ return items.sort((a,b)=>(sortDesc?1:-1)*b.date.localeCompare(a.date))
+}
+function listView(){
+ const all=orders.filter(o=>o.t===kind);
+ return `<div class="heading"><div class="row"><h1>${dim(kind)[0]}</h1><span class="count">${all.length}</span></div>${btn('new:'+kind,'新增'+dim(kind)[0],'Plus','solid')}</div>
+ <div class="panel list"><div class="tabs">${['全部','草稿','已审核','已作废'].map(t=>`<button data-do="filter:${t}" aria-pressed="${filter===t}" class="${filter===t?'on':''}">${t}<small>${t==='全部'?all.length:all.filter(o=>o.status===t).length}</small></button>`).join('')}</div>
+ <div class="between listtools"><div class="row">${box('search','单号、'+dim(kind)[1]+'、物料、经办人',search)}${btn('reset','重置','','quiet')}</div>
+ <div class="tools">${ib('density','Rows3',dense?'标准行高':'紧凑行高')}${ib('export','Download','导出当前结果')}</div></div><div id="results">${listRows()}</div></div>`;
+}
+function listRows(){
+ const data=subset();
+ if(!data.length)return empty('没有符合条件的订单','请调整关键字或清除筛选条件。',btn('reset','清除筛选','RotateCcw'));
+ const group=data.filter(o=>selected.has(o.id)),ok=group.every(o=>o.status==='草稿');
+ return `${group.length?`<div class="selection between"><div class="bulk"><b>已选 ${group.length} 张订单</b>${ok?btn('reviewMany','批量审核','BadgeCheck','sm'):'<span class="warn">仅选择草稿时可批量审核</span>'}${btn('exportSelected','导出所选','Download','sm')}</div>${ib('clear','X','取消选择')}</div>`:''}
+ <div class="sheet"><table class="data ${dense?'compact':''}"><thead><tr><th class="check">${check('all',false,'选择全部筛选结果')}</th><th>订单编号</th><th>${dim(kind)[1]}</th><th>状态</th><th><button data-do="sort" title="切换单据日期排序">单据日期 ${icon(sortDesc?'ArrowDown':'ArrowUp','s')}</button></th><th>约定交期</th><th>${dim(kind)[2]}</th><th class="num">含税金额（元）</th><th class="end">操作</th></tr></thead><tbody>
+ ${data.map(o=>`<tr class="clickable ${selected.has(o.id)?'marked':''}" data-open="${o.id}"><td class="check">${check(o.id,selected.has(o.id),'选择 '+o.id)}</td><td><button class="link code" data-do="open:${o.id}">${o.id}</button></td><td>${partners[o.party]}</td><td>${tag(o.status)}</td><td>${o.date}</td><td>${o.delivery}</td><td>${o.owner}</td><td class="num"><b>${money(total(o)/100)}</b></td><td class="end">${ib('listmenu:'+o.id,'Ellipsis',o.id+' 操作')}</td></tr>`).join('')}
+ </tbody></table></div><div class="between listfoot"><span>共 ${data.length} 张订单</span><span>${group.length?'所选':'筛选结果'}合计（不含作废）　<b>¥ ${money((group.length?group:data).reduce((a,d)=>a+(d.status==='已作废'?0:total(d)),0)/100)}</b></span></div>`;
+}
+function homeView(){
+ const drafts=orders.filter(o=>o.status==='草稿');
+ return `<div class="heading"><h1>工作台</h1><div class="tools">${btn('new:PO','新增采购订单','Plus')}${btn('new:SO','新增销售订单','Plus','solid')}</div></div>
+ <div class="cards">${[['销售草稿',drafts.filter(d=>d.t==='SO').length+' 张'],['采购草稿',drafts.filter(d=>d.t==='PO').length+' 张'],['已审核订单',orders.filter(d=>d.status==='已审核').length+' 张']].map(([k,v])=>`<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join('')}</div>
+ <div class="panel"><div class="tablebar row"><h2>待处理草稿</h2><span class="count">${drafts.length}</span></div>
+ <div class="sheet"><table class="data"><thead><tr><th>单据类型</th><th>订单编号</th><th>往来单位</th><th>约定交期</th><th>经办人</th><th class="num">含税金额（元）</th></tr></thead><tbody>
+ ${drafts.map(o=>`<tr class="clickable" data-open="${o.id}"><td>${dim(o.t)[0]}</td><td><button data-do="open:${o.id}" class="link code">${o.id}</button></td><td>${partners[o.party]}</td><td>${o.delivery}</td><td>${o.owner}</td><td class="num">${money(total(o)/100)}</td></tr>`).join('')}</tbody></table></div>${drafts.length?'':empty('没有待处理草稿','')}</div>`;
+}
+function archiveView(){
+ return `<div class="heading"><h1>${page==='goods'?'物料档案':'往来单位'}</h1>${box('search','搜索编码、名称',search)}</div><div class="panel"><div id="results">${archiveRows()}</div></div>`;
+}
+function archiveRows(){
+ const isGoods=page==='goods';
+ const items=isGoods?goods.filter(g=>match([g.name,g.code,g.spec,g.category].join(' '),search)).map(g=>`<tr><td><button class="link code" data-do="product:${g.i}">${g.code}</button></td><td class="prodName">${g.name}</td><td class="spec">${g.spec}</td><td>${g.category}</td><td>${g.unit}</td><td class="num">${g.stock}</td></tr>`):partners.map((p,i)=>({p,i})).filter(({p,i})=>match(p+' '+partnerCode(i),search)).map(({p,i})=>`<tr><td class="code">${partnerCode(i)}</td><td>${p}</td><td>${i<5?'客户':'供应商'}</td><td>${btn('related:'+i,'查看订单','ArrowRight','quiet sm')}</td></tr>`);
+ return items.length?`<div class="sheet"><table class="data"><thead><tr>${isGoods?'<th>物料编码</th><th>物料名称</th><th>规格型号</th><th>分类</th><th>单位</th><th class="num">成品一仓可用</th>':'<th>单位编码</th><th>单位名称</th><th>类别</th><th>关联单据</th>'}</tr></thead><tbody>${items.join('')}</tbody></table></div><div class="listfoot">共 ${items.length} 条</div>`:empty('没有匹配的资料','请尝试其他名称或编码。');
+}
+function results(){ $('#results').innerHTML=page==='list'?listRows():archiveRows();updateChecks() }
+function updateChecks(){const a=$('[data-check="all"]');if(a){const all=$$('[data-check]',app).length-1;a.checked=!!all&&selected.size===all;a.indeterminate=!!selected.size&&selected.size<all}}
+function redrawGrid(){const sc=$('.sheet',app),{scrollTop:y,scrollLeft:x}=sc;$('#grid').innerHTML=grid();$('.sheet',app).scrollTo(x,y);updateChecks()}
+function redrawSelection(){if(page==='doc')redrawGrid();else{const y=$('.sheet',app)?.scrollTop;results();$('.sheet',app)?.scrollTo(0,y||0)}}
+function changed(){if(!dirty){dirty=true;$('#docactions').innerHTML=docActions();$('#unsaved').textContent='· 未保存'}}
+function navigate(fn){
+ const go=()=>{
+  if(page==='list')listMemory[kind]={filter,search,y:$('.sheet',app)?.scrollTop||0,sortDesc};
+  dirty=false;invalid.clear();filter='全部';search='';selected.clear();fold=full=false;mode='录入';fn();
+  const old=page==='list'&&!search&&listMemory[kind];
+  if(old)({filter,search,sortDesc}=old);
+  paint();window.scrollTo(0,0);
+  if(old&&$('.sheet',app))$('.sheet',app).scrollTop=old.y;
+ };
+ if(page==='doc'&&dirty)confirmBox('离开当前订单？','本页修改尚未保存，离开后将丢失这些修改。','放弃修改并离开',go,true);
+ else go()
+}
+function openDoc(id){
+ if(doc.id===id&&page==='doc')return;
+ const o=orders.find(d=>d.id===id);
+ if(o)navigate(()=>{page='doc';kind=o.t;doc=copy(o);recent=[id,...recent.filter(r=>r!==id)].slice(0,4)})
+}
+function newDoc(t,source){
+ const d=source?copy(source):fixture(t,0);
+ navigate(()=>{page='doc';kind=t;doc={...d,id:'',date:today,delivery:'2026-12-26',party:source?d.party:null,status:'草稿',ref:'',remark:source?d.remark:'',history:[],lines:source?d.lines.map(l=>({...l,uid:++idx})):[]};dirty=!!source})
+}
+
+
+/* Dialogs, side panels and contextual menus */
+let timer,previousFocus;
+function notify(msg){clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',2600)}
+function hideFloat(){float.hidden=true;float.innerHTML=''}
+const mi=(id,title,ico,danger=false)=>`<button class="menuitem ${danger?'red':''}" data-do="${id}">${icon(ico)}${title}</button>`;
+function menu(el,body){
+ hideFloat();float.innerHTML=body;float.hidden=false;
+ const r=el.getBoundingClientRect(),w=float.offsetWidth,h=float.offsetHeight;
+ float.style.left=Math.min(innerWidth-w-10,Math.max(10,r.right-w))+'px';
+ float.style.top=(r.bottom+6+h>innerHeight?Math.max(5,r.top-h-6):r.bottom+6)+'px';
+ previousFocus=el;float.querySelector('button')?.focus({preventScroll:true});
+}
+function popup(title,body,footer='',style='',type=''){
+ hideFloat();callback=null;dialogMode=type;
+ dlg.className=style;
+ dlg.innerHTML=`<div class="between dhead"><h2 id="dtitle">${title}</h2>${ib('close','X','关闭弹窗')}</div><div class="dbody">${body}</div>${footer?`<div class="between dfoot">${footer}</div>`:''}`;
+ if(!dlg.open)dlg.showModal();
+ const field=$('input[type=search]',dlg); if(field)field.focus()
+}
+function close(){if(dlg.open)dlg.close(); dialogMode='';callback=null}
+function foot(action,label,left='',red=false,cancel='取消'){return `<span class="muted mid" id="context">${left}</span><div class="tools">${btn('close',cancel)}${btn(action,label,'',red?'danger':'solid')}</div>`}
+function notice(text,cls=''){return `<div class="notice ${cls}">${icon(cls?'TriangleAlert':'Info')}<div>${text}</div></div>`}
+function details(pairs){return `<dl>${pairs.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`}
+function confirmBox(title,text,label,fn,red=false,more=''){
+ popup(title,notice(esc(text),red?'error':'')+more,foot('confirm',label,'',red)); callback=fn
+}
+function productInfo(id){
+ const g=goods[id];
+ popup('物料资料',`<h2>${g.name}</h2><p class="muted code">${g.code}</p>${details([['物料名称',g.name],['规格型号',g.spec],['分类',g.category],['基本单位',g.unit],['参考未税售价','¥ '+money(g.price)]])}<div class="sepline" style="margin:24px 0"></div><h3>各仓可用库存</h3>${details(stores.map(s=>[s,stock(g,s)+' '+g.unit]))}`,'','drawer')
+}
+function showHistory(){
+ popup('单据记录',`<div class="between"><b class="code">${doc.id||'未编号'}</b>${tag(doc.status)}</div><div class="sepline" style="margin:20px 0"></div><ul class="timeline">${[...(dirty?['本次修改未保存']:[]),...doc.history].map((s,i)=>`<li><b>${s}</b><p>${i===0?'最近操作':'此前操作'}</p></li>`).join('')||'<li>保存后生成记录</li>'}</ul>`,'','drawer')
+}
+function showHelp(){
+ popup('操作指南',`<div class="help">${notice('独立设计原型。所有公司、单据、库存和金额均为示例，刷新即复原。')}
+ <h3>从订单开始</h3><p>左侧切换销售、采购与基础资料。点击订单号返回单据，顶部可收起单头或查看记录。</p>
+ <h3>按对象安排操作</h3><p>右上角处理整单，明细栏添加物料，行尾只处理当前行。勾选后可批量填写，作废单独放在“更多”底部。</p>
+ <h3>输入与核对</h3><p>带笔形标记的数值可以直接改。含税金额根据未税单价和数量重算。切换“库存核对”可查看选中仓库的余量。</p>
+ <h3>状态与颜色</h3><p>草稿可编辑。青绿色按钮表示下一步，橙色提醒需要核对，红色用于异常及破坏性操作。已审核和已作废的单据只读。</p>
+ <h3>键盘操作</h3>${details([['搜索','⌘ / Ctrl + K'],['保存草稿','⌘ / Ctrl + S'],['移动到下个数值','Enter'],['返回上个数值','Shift + Enter'],['关闭弹窗或退出专注','Esc']])}</div>`,'','drawer')
+}
+function pick(type){
+ modalPick.clear();category='全部';
+ const material=type==='add',global=type==='find',party=dim(kind)[1];
+ const title=material?'选择物料':global?'快速查找':'选择'+party;
+ const bar=`<div class="between listtools">${box('picksearch',material?'物料编码、名称或规格':global?'订单编号、往来单位或物料':'输入'+party+'名称或编码')}${material?`<div style="width:132px">${opt(['全部','悬挂系统','转向系统','橡胶件'],'全部','id="category" aria-label="物料分类"')}</div>`:''}</div>`;
+ popup(title,bar+'<div class="sheet" id="choice"></div>',material?foot('addPicked','加入明细','已选 0 项'):'','big',type);renderChoices()
+}
+function renderChoices(){
+ const v=$('#picksearch').value.trim(),t=dialogMode,rows=[];
+ let h='';
+ if(t==='add'){
+  h='<th class="check"></th><th>物料编码</th><th>物料名称</th><th>规格型号</th><th>单位</th><th class="num">一仓可用</th><th class="num">参考单价（元）</th>';
+  for(const g of goods.filter(g=>match(g.name+' '+g.code+' '+g.spec,v)&&(category==='全部'||category===g.category))){
+   rows.push(`<tr class="clickable ${modalPick.has(g.i)?'marked':''}" data-pick="${g.i}"><td class="check">${check('pick-'+g.i,modalPick.has(g.i),'选择 '+g.code)}</td><td class="code">${g.code}</td><td class="prodName">${g.name}</td><td class="spec">${g.spec}</td><td>${g.unit}</td><td class="num">${g.stock}</td><td class="num">${money(g.price*(kind==='SO'?1:.68))}</td></tr>`)
+  }
+ }else if(t==='party'){
+  h='<th>单位编码</th><th>单位名称</th><th>类型</th><th class="num">操作</th>';
+  partners.forEach((p,i)=>{if((i<5)===(kind==='SO')&&match(p+' '+partnerCode(i),v))rows.push(`<tr class="clickable" data-choice="choose:${i}"><td class="code">${partnerCode(i)}</td><td>${p}</td><td>${dim(kind)[1]}</td><td class="num"><button class="link" data-do="choose:${i}">选择</button></td></tr>`)})
+ }else{
+  const found=goods.filter(g=>v&&match(g.name+' '+g.code+' '+g.spec,v));
+  h=found.length?'<th>类别</th><th>编码 / 单号</th><th>物料名称</th><th>规格型号</th><th></th>':'<th>类别</th><th>名称 / 编号</th><th>信息</th><th></th>';
+  function result(id,type,title,sub,spec){rows.push(`<tr class="clickable" data-choice="${id}"><td>${type}</td><td><button class="link" data-do="${id}">${title}</button></td>${spec?`<td class="prodName">${sub}</td><td class="spec">${spec}</td>`:`<td colspan="${found.length?2:1}">${sub}</td>`}<td>${icon('ChevronRight','s')}</td></tr>`)}
+  found.forEach(g=>result('product:'+g.i,'物料',g.code,g.name,g.spec));
+  partners.forEach((p,i)=>{if(v&&match(p+' '+partnerCode(i),v))result('related:'+i,i<5?'客户':'供应商',p,'查看关联订单')});
+  orders.filter(o=>byOrder(o,v)).forEach(o=>result('open:'+o.id,dim(o.t)[0],o.id,partners[o.party]));
+ }
+ $('#choice').innerHTML=rows.length?`<table><thead><tr>${h}</tr></thead><tbody>${rows.join('')}</tbody></table>`:empty('没有匹配项','换一个词试试。');
+ if(t==='add')pickedCount()
+}
+function pickedCount(){
+ const count=modalPick.size,visible=$$('[data-pick]',dlg).filter(r=>modalPick.has(+r.dataset.pick)).length;
+ $('#context').textContent=`已选 ${count} 项${visible<count?'，含其他筛选结果 '+(count-visible)+' 项':''}`;
+ const b=$('[data-do="addPicked"]');b.disabled=!count;b.textContent=count?'加入明细（'+count+'）':'加入明细';
+}
+function togglePick(i){modalPick.has(i)?modalPick.delete(i):modalPick.add(i);const tr=$(`[data-pick="${i}"]`);tr.classList.toggle('marked',modalPick.has(i));$('input',tr).checked=modalPick.has(i);pickedCount()}
+function batchDialog(){
+ const targets=doc.lines.filter(l=>selected.has(String(l.uid)));
+ popup('批量填写',`${notice('仅修改选中的 '+targets.length+' 行明细。留空的字段保持原值。')}${field('仓库',opt(['保持原值',...stores],'保持原值','id="bstore"'))}${field('每行数量','<input id="bqty" inputmode="decimal" placeholder="保持原值">')}<p id="berr" role="alert" class="error mid"></p>`,foot('applyBatch','应用到 '+targets.length+' 行'));
+ callback=()=>{
+  const s=$('#bstore').value,q=$('#bqty').value.trim();
+  if(q&&!validNumber(q,'q'))return $('#berr').textContent='请输入大于 0 的数量，最多保留三位小数。';
+  if(!q&&s==='保持原值')return $('#berr').textContent='请填写数量或选择仓库。';
+  targets.forEach(l=>{if(q)l.q=+q;if(s!=='保持原值')l.store=s});close();selected.clear();changed();redrawGrid();notify(`已更新 ${targets.length} 行，请保存修改`)
+ }
+}
+function showColumns(){
+ popup('明细显示设置',`<h3>可选列</h3><p class="muted mid">仅调整本页显示，隐藏列不改变金额。</p>${Object.entries({code:'物料编码',unit:'单位',store:'仓库（库存核对时始终显示）',tax:'税率'}).map(([k,v])=>`<label class="opt">${check('col-'+k,columns[k],v)}${v}</label>`).join('')}<div class="sepline"></div><label class="opt">${check('dense',dense,'紧凑行高')}紧凑行高</label>`,foot('applyCols','应用设置'),'drawer')
+}
+function checkAndSave(){
+ if(!editable()||focusError())return;
+ const reason=doc.party===null?'请选择'+dim(kind)[1]:!doc.date?'请选择单据日期':!doc.delivery||doc.delivery<doc.date?'约定交期不能早于单据日期':!doc.lines.length?'请至少添加一项物料':'';
+ if(reason){
+  const field=doc.party===null?'[data-do="party"]':!doc.date?'[data-field="date"]':!doc.delivery||doc.delivery<doc.date?'[data-field="delivery"]':'[data-do="add"]';
+  if(fold||full){fold=full=false;paint()}
+  $(field,app)?.focus(); notify(reason);return
+ }
+ if(!dirty&&doc.id)return notify('当前内容已保存');
+ const isNew=!doc.id;
+ if(isNew)doc.id=kind+'-'+doc.date.slice(2).replaceAll('-','')+'-'+String(nextId++).padStart(3,'0');
+ doc.history.unshift((isNew?'创建草稿':'保存修改')+' · 林悦');
+ if(isNew)orders.unshift(copy(doc));else orders[orders.findIndex(o=>o.id===doc.id)]=copy(doc);
+ recent=[doc.id,...recent.filter(id=>id!==doc.id)].slice(0,4);dirty=false;selected.clear();paint();notify('草稿已保存在演示页')
+}
+function review(group,voiding=false){
+ if(!group.length||!group.every(o=>o.status==='草稿')||dirty)return;
+ const name=voiding?'作废':'审核',single=group.length===1;
+ const intro=voiding?'作废后将保留单号和记录，不能再编辑或审核。':'审核后将转为只读。本次演示不生成出入库或收付款记录。';
+ let detail=single?details([['订单编号',group[0].id],[dim(kind)[1],partners[group[0].party]],['明细行数',group[0].lines.length+' 行'],['价税合计','¥ '+money(total(group[0])/100)]]):details(group.map(o=>[o.id,'¥ '+money(total(o)/100)]).concat([['合计','¥ '+money(group.reduce((s,o)=>s+total(o),0)/100)]]));
+ confirmBox(`${name}${single?dim(kind)[0]:' '+group.length+' 张订单'}`,intro,`确认${name}${single?'':' '+group.length+' 张'}`,()=>{
+  for(const d of group){d.status=voiding?'已作废':'已审核';d.history.unshift(name+' · 林悦')}
+  if(page==='doc')doc=copy(group[0]);
+  selected.clear();paint();notify(`${group.length} 张订单已${name} · 演示`)
+ },voiding,detail)
+}
+
+
+/* Page actions */
+function exportRows(rows){
+ const data=[['订单编号',dim(kind)[1],'状态','单据日期','约定交期','经办人','含税金额'],...rows.map(d=>[d.id,partners[d.party],d.status,d.date,d.delivery,d.owner,(total(d)/100).toFixed(2)])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.map(c=>`"${String(c).replaceAll('"','""')}"`).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));a.download='示例-'+dim(kind)[0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+function removeRows(ids){
+ const rows=doc.lines.filter(l=>ids.has(String(l.uid)));
+ confirmBox('移除明细？','本次将从订单中移除 '+rows.length+' 行。保存前可以放弃本次修改。','移除 '+rows.length+' 行',()=>{
+  doc.lines=doc.lines.filter(l=>!ids.has(String(l.uid)));selected.clear();changed();redrawGrid()
+ },true,details(rows.map(l=>[goods[l.prod].code+'　'+goods[l.prod].name,goods[l.prod].spec+' × '+l.q])))
+}
+function dispatch(code,el){
+ const [k,id]=code.split(':'),order=s=>orders.find(o=>o.id===s);
+ if(invalid.size&&['save','approve','add','fold','expand','columns','mode','row','party','more','batch','remove'].includes(k))return focusError();
+ if(dialogMode==='find'&&['related','product','open'].includes(k))close();
+ switch(k){
+  case 'home':case 'goods':case 'partners':return navigate(()=>page=k);
+  case 'list':return navigate(()=>{page='list';kind=id});
+  case 'related':return navigate(()=>{page='list';kind=+id<5?'SO':'PO';search=partners[id]});
+  case 'collapse':document.body.classList.toggle('slim');return;
+  case 'new':return newDoc(id);
+  case 'open':return openDoc(id);
+  case 'copy':return newDoc(kind,order(id)||doc);
+  case 'fold':fold=!fold;return paint();
+  case 'expand':full=!full;return paint();
+  case 'mode':mode=id;return redrawGrid();
+  case 'save':return checkAndSave();
+  case 'approve':return review([order(doc.id)]);
+  case 'reviewMany':return review(subset().filter(d=>selected.has(d.id)));
+  case 'void':return review([order(doc.id)],true);
+  case 'batch':return batchDialog();
+  case 'applyBatch':return callback?.();
+  case 'more':return menu(el,mi('copy','复制为新单','Copy')+mi('new:'+kind,'新建空白单','FilePlus2')+mi('print','打印预览','Printer')+(editable()&&doc.id&&!dirty?'<div class="sepline"></div>'+mi('void','作废订单','Ban',true):''));
+  case 'row':return menu(el,mi('duplicate:'+id,'复制此行','Copy')+mi('del:'+id,'移除此行','Trash2',true));
+  case 'listmenu':return menu(el,mi('open:'+id,'查看详情','FileText')+mi('copy:'+id,'复制为新单','Copy'));
+  case 'print':return window.print();
+  case 'duplicate':{
+   const j=doc.lines.findIndex(l=>l.uid===+id);
+   doc.lines.splice(j+1,0,{...doc.lines[j],uid:++idx});changed();redrawGrid();return notify('已在下方复制一行')
+  }
+  case 'del':return removeRows(new Set([id]));
+  case 'remove':return removeRows(new Set(selected));
+  case 'clear':if(invalid.size)return focusError();selected.clear();return redrawSelection();
+  case 'history':return showHistory();
+  case 'help':return showHelp();
+  case 'product':return productInfo(+id);
+  case 'party':case 'find':case 'add':return pick(k);
+  case 'choose':doc.party=+id;close();changed();return paint();
+  case 'addPicked':{
+   const start=doc.lines.length;
+   for(const i of modalPick)doc.lines.push(makeLine(i,1,doc.t));
+   close();changed();selected.clear();mode='录入';redrawGrid();
+   const target=$$('.lines [data-key=q]',app)[start];target?.focus();target?.select();
+   return notify('已加入 '+modalPick.size+' 行，输入数量后按 Enter')
+  }
+  case 'filter':filter=id;selected.clear();return paint();
+  case 'reset':filter='全部';search='';selected.clear();return paint();
+  case 'sort':sortDesc=!sortDesc;return results();
+  case 'density':dense=!dense;return results();
+  case 'columns':return showColumns();
+  case 'applyCols':
+   for(const name in columns)columns[name]=$(`[data-check="col-${name}"]`,dlg).checked;
+   dense=$('[data-check="dense"]',dlg).checked;close();return redrawGrid();
+  case 'export':return exportRows(subset());
+  case 'exportSelected':return exportRows(subset().filter(o=>selected.has(o.id)));
+  case 'confirm':{const run=callback;close();return run?.()}
+  case 'close':return close()
+ }
+}
+document.addEventListener('click',e=>{
+ const target=e.target,button=target.closest('[data-do]'),same=button&&button===previousFocus&&!float.hidden;
+ hideFloat();
+ if(same)return;
+ if(button&&!button.disabled)return dispatch(button.dataset.do,button);
+ if(target.matches('input,select,option,label'))return;
+ const tr=target.closest('tr');
+ if(tr?.hasAttribute('data-pick'))return togglePick(+tr.dataset.pick);
+ if(tr?.dataset.choice)return dispatch(tr.dataset.choice,tr);
+ if(tr?.dataset.open&&!target.closest('.check'))return openDoc(tr.dataset.open)
+});
+function validNumber(s,k){
+ return (k==='q'?/^\d{1,7}(\.\d{1,3})?$/:/^\d{1,7}(\.\d{1,2})?$/).test(s)&&(+s>0||k==='price'&&+s===0)
+}
+function readNumber(el,final=false){
+ const l=doc.lines.find(v=>v.uid===+el.dataset.line),k=el.dataset.key;
+ if(!l)return;
+ const raw=el.value.trim(),key=errKey(l.uid,k);
+ const plain=/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw)?raw.replaceAll(',',''):raw;
+ if(!validNumber(plain,k)){
+  invalid.set(key,raw);el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','issue');changed()
+ }else{
+  invalid.delete(key);el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
+  if(final){
+   if(+plain!==l[k]){l[k]=+plain;changed()}
+   el.value=k==='q'?number(l.q):money(l.price)
+  }else if(+plain!==l[k]){l[k]=+plain;changed()}
+ }
+ const bad=invalid.has(errKey(l.uid,'q'))||invalid.has(errKey(l.uid,'price'));
+ $(`[data-sum="${l.uid}"]`).textContent=bad?'—':money((amount(l)+tax(l))/100);updateTotals()
+}
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id==='search'){search=el.value;selected.clear();return results()}
+ if(el.id==='picksearch')return renderChoices();
+ if(el.dataset.field){doc[el.dataset.field]=el.value;changed()}
+ if(el.matches('input[data-line]'))readNumber(el)
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('input[data-line]'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.matches('input[data-line]'))readNumber(e.target,true)});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='category'){category=el.value;return renderChoices()}
+ if(el.matches('select[data-line]')){
+  doc.lines.find(l=>l.uid===+el.dataset.line).store=el.value;changed();if(mode==='库存')redrawGrid();return
+ }
+ const c=el.dataset.check;
+ if(!c)return;
+ if(invalid.size&&el.closest('#app')){el.checked=!el.checked;focusError();return}
+ if(c.startsWith('pick-'))return togglePick(+c.slice(5));
+ if(el.closest('dialog'))return;
+ if(c==='all'){
+  selected=el.checked?new Set(page==='doc'?doc.lines.map(l=>String(l.uid)):subset().map(o=>o.id)):new Set()
+ }else if(el.checked)selected.add(c);else selected.delete(c);
+ redrawSelection()
+});
+dlg.addEventListener('cancel',()=>{dialogMode='';callback=null});
+document.addEventListener('keydown',e=>{
+ const el=e.target,k=e.key,cmd=e.ctrlKey||e.metaKey;
+ if(e.isComposing)return;
+ if(cmd&&['k','s'].includes(k.toLowerCase())){
+  e.preventDefault(); if(dlg.open)return;
+  if(k.toLowerCase()==='k')return pick('find');
+  if(page==='doc'&&editable()){el.blur();checkAndSave()}return
+ }
+ if(dlg.open){
+  if(k==='Enter'&&el.id==='picksearch'){$('#choice button,#choice input')?.click();e.preventDefault()}
+  return
+ }
+ if(k==='Escape'){
+  if(!float.hidden){hideFloat();previousFocus?.focus()}
+  else if(invalid.size){focusError()}else if(full){full=false;paint()}else if(selected.size){selected.clear();redrawSelection()}
+ }
+ if(k==='Enter'&&el.matches('input[data-line]')){
+  e.preventDefault();const a=$$('input[data-line]',app);const next=a[a.indexOf(el)+(e.shiftKey?-1:1)];if(next){next.focus();next.select()}else el.blur()
+ }
+});
+window.addEventListener('resize',hideFloat);
+document.addEventListener('scroll',e=>{if(e.target!==float)hideFloat()},true);
+paint()
+
+
+</script>
+</body>
+</html>

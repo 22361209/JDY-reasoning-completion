@@ -347,9 +347,9 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     columns: [
       { field: "productCode", title: "物料编码", width: 140, fixed: "left", visible: true },
       { field: "productName", title: "物料名称", width: 180, visible: true },
+      { field: "spec", title: "规格型号", width: 160, visible: true },
       { field: "productCategory", title: "物料分类", width: 130, visible: true },
       { field: "warehouseName", title: "仓库名称", width: 140, visible: true },
-      { field: "spec", title: "规格型号", width: 160, visible: true },
       { field: "unit", title: "基本单位", width: 90, visible: true },
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: false },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: false },
@@ -398,6 +398,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "productName", title: "成品名称", width: 180, visible: true },
       { field: "materialCode", title: "子件编码", width: 140, visible: true },
       { field: "materialName", title: "子件名称", width: 180, visible: true },
+      { field: "spec", title: "子件规格型号", width: 150, visible: true },
       { field: "unit", title: "单位", width: 80, visible: true },
       { field: "issueWarehouse", title: "发料仓库", width: 140, visible: true },
       { field: "requiredQty", title: "需求数量", width: 110, align: "right", visible: true },
@@ -456,6 +457,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "taskNo", title: "生产任务单", width: 170, visible: true },
       { field: "productCode", title: "物料编码", width: 140, visible: true },
       { field: "productName", title: "物料名称", width: 180, visible: true },
+      { field: "spec", title: "规格型号", width: 150, visible: true },
       { field: "warehouse", title: "原领料仓库", width: 150, visible: true },
       { field: "qty", title: "退料数量", width: 110, align: "right", visible: true },
       { field: "status", title: "状态", width: 100, visible: true }
@@ -474,6 +476,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "workshopName", title: "生产车间", width: 150, visible: true },
       { field: "productCode", title: "商品编码", width: 144, visible: true },
       { field: "productName", title: "商品名称", width: 180, visible: true },
+      { field: "spec", title: "规格型号", width: 150, visible: true },
       { field: "scrapQty", title: "报废数量", width: 116, align: "right", visible: true },
       { field: "reissueQty", title: "报废重发数量", width: 132, align: "right", visible: true },
       { field: "stockInStatus", title: "报废入库状态", width: 132, visible: true },
@@ -821,7 +824,7 @@ const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
   columns: [
     { field: "materialCode", title: "子件编码", width: 140, fixed: "left", visible: true },
     { field: "materialName", title: "子件名称", width: 180, visible: true },
-    { field: "spec", title: "规格型号", width: 140, visible: false },
+    { field: "spec", title: "子件规格型号", width: 150, visible: true },
     { field: "unit", title: "单位", width: 70, visible: true },
     { field: "issueWarehouse", title: "发料仓库", width: 140, visible: true },
     { field: "requiredQty", title: "任务总需", width: 110, align: "right", visible: true },

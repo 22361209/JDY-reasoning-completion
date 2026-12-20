@@ -31,6 +31,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   const loading = ref(false);
   const message = ref("");
   const keyword = ref("");
+  const displayedRowFilter = shallowRef<SourceSelectorQueryChange["displayedRowFilter"]>();
   const rawRows = shallowRef<T[]>([]);
   const selected = reactive<Record<string, boolean>>({});
   const selectedRows = reactive<Record<string, T>>({});
@@ -58,7 +59,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     }
     const key = options.rowKey(row);
     return Boolean(selected[key]) || numberValue(fieldValue(row, options.quantityField)) > 0;
-  }));
+  }).filter((row, i) => displayedRowFilter.value?.(row, i) ?? true));
 
   const selectedRowList = computed<T[]>(() => Object.values(selectedRows));
   const countLabel = computed(() => {
@@ -92,11 +93,13 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
 
   async function load(query: SourceSelectorQueryChange) {
     if (!allowed() || !open.value) return false;
+    displayedRowFilter.value = query.displayedRowFilter;
+    if (query.filterOnly && query.keyword === keyword.value) return true;
     const currentRequestSeq = requestSeq + 1;
     requestSeq = currentRequestSeq;
     keyword.value = query.keyword;
     loading.value = true;
-    const result = await options.fetchRows(query);
+    const result = await options.fetchRows({ keyword: query.keyword, columnFilters: query.columnFilters });
     if (!allowed() || !open.value || currentRequestSeq !== requestSeq) {
       return false;
     }
@@ -107,13 +110,14 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
       return false;
     }
     rawRows.value = result.data;
-    message.value = rows.value.length ? "" : options.emptyMessage;
+    message.value = rows.value.length || (result.data.length && displayedRowFilter.value) ? "" : options.emptyMessage;
     return true;
   }
 
   function close() {
     requestSeq += 1;
     loading.value = false;
+    displayedRowFilter.value = undefined;
     open.value = false;
     message.value = "";
   }

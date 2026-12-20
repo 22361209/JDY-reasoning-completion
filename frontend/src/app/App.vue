@@ -1,39 +1,104 @@
 <template>
   <LoginPage v-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
-  <div v-else class="erp-shell" :class="{ compact: preferences.compactDensity.value, 'module-panel-open': modulePanelOpen }">
+  <div
+    v-else
+    class="erp-shell"
+    :class="{ compact: preferences.compactDensity.value, 'nav-collapsed': navCollapsed }"
+    @pointerdown.capture="dismissOutsideMenus"
+    @focusin.capture="dismissOutsideMenus"
+    @keydown.esc="closeShellMenus"
+  >
     <div class="navigation-zone" @mouseleave="closeNavigation">
       <aside class="primary-nav" aria-label="主模块导航">
-        <div class="product-mark" aria-label="BLD">BLD</div>
-        <button
-          v-for="module in visibleModules"
-          :key="module.name"
-          class="primary-nav__item"
-          :class="{ active: activeModuleName === module.name }"
-          type="button"
-          :title="module.name"
-          :data-testid="`module-${module.name}`"
-          @mouseenter="selectModule(module.name)"
-          @focus="selectModule(module.name)"
-          @click="selectModule(module.name)"
-        >
-          <span>{{ module.name }}</span>
-        </button>
+        <ShellBrand />
+        <nav id="primary-modules" aria-label="业务模块">
+          <button
+            class="primary-nav__item"
+            :class="{ active: !modulePanelOpen && tabs.activeTab.value.kind === 'home' }"
+            type="button"
+            title="首页工作台"
+            aria-label="首页工作台"
+            @mouseenter="closeNavigation"
+            @focus="closeNavigation"
+            @click="tabs.activeTabId.value = 'home'"
+          >
+            <ShellIcon name="工作台" /><span>工作台</span>
+          </button>
+          <template v-for="module in visibleModules" :key="module.name">
+            <div v-if="module.name === '销售管理' || module.name === '基础资料'" class="nav-label">
+              {{ module.name === '销售管理' ? '业务管理' : '资料与设置' }}
+            </div>
+            <button
+              class="primary-nav__item"
+              :class="{ active: (modulePanelOpen ? activeModuleName : tabs.activeTab.value.module) === module.name }"
+              type="button"
+              :title="module.name"
+              :aria-label="module.name"
+              aria-controls="module-panel"
+              :aria-expanded="modulePanelOpen && activeModuleName === module.name"
+              :data-testid="`module-${module.name}`"
+              @mouseenter="selectModule(module.name)"
+              @focus="selectModule(module.name)"
+              @click="selectModule(module.name)"
+              @keydown.right.prevent="focusModulePanel(module.name)"
+              @keydown.enter.prevent="focusModulePanel(module.name)"
+            >
+              <ShellIcon :name="module.name" /><span>{{ module.name }}</span><ShellIcon class="nav-chevron" name="右侧" :size="14" />
+            </button>
+          </template>
+          <template v-if="recentTabs.length && !navCollapsed">
+            <div class="nav-label">最近打开</div>
+            <button
+              v-for="tab in recentTabs"
+              :key="tab.id"
+              class="primary-nav__item nav-recent"
+              type="button"
+              :title="tab.title"
+              @mouseenter="closeNavigation"
+              @focus="closeNavigation"
+              @click="tabs.activeTabId.value = tab.id"
+            >
+              <ShellIcon name="单据" :size="15" /><span>{{ tab.title }}</span>
+            </button>
+          </template>
+        </nav>
+        <details ref="userMenu" class="user-menu" @mouseenter="closeNavigation">
+          <summary class="user-chip" data-testid="session-account-menu" :aria-label="`账号菜单，${session.userName.value}，${session.userRole.value}`">
+            <b class="user-avatar">{{ session.userName.value.slice(0, 1) }}</b>
+            <span>
+              <strong data-testid="session-user-name">{{ session.userName.value }}</strong>
+              <small data-testid="session-user-role">{{ session.userRole.value }}</small>
+            </span>
+            <ShellIcon name="展开" :size="15" />
+          </summary>
+          <div class="global-menu account-menu">
+            <div v-if="isAdminUser" class="account-menu__section">
+              <strong>账套</strong>
+              <select v-model="selectedAccountSetCode" data-testid="account-menu-account-set" aria-label="选择账套">
+                <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">{{ accountSet.name }}</option>
+              </select>
+              <button type="button" data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
+              <button type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
+              <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
+            </div>
+            <button type="button" data-testid="session-password-change" @click="closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()"><ShellIcon name="密码" :size="16" />修改密码</button>
+            <button type="button" data-testid="session-logout" @click="logoutCurrentUser"><ShellIcon name="退出" :size="16" />退出登录</button>
+          </div>
+        </details>
       </aside>
-      <section v-show="modulePanelOpen" class="module-panel" data-testid="module-panel" :aria-hidden="!modulePanelOpen">
+      <section v-show="modulePanelOpen" id="module-panel" ref="modulePanel" class="module-panel" data-testid="module-panel" :aria-hidden="!modulePanelOpen">
         <div class="module-panel__header">
-          <div>
-            <div class="panel-kicker">功能导航</div>
-            <h1>{{ activeModuleName }}</h1>
-          </div>
-          <div class="panel-tools">
-            <button class="panel-close" type="button" title="收起功能导航" @click="modulePanelOpen = false">x</button>
-          </div>
+          <ShellIcon :name="activeModuleName" :size="20" />
+          <h1>{{ activeModuleName }}</h1>
+          <button class="shell-icon-button" type="button" title="收起功能导航" aria-label="收起功能导航" @click="closeNavigation">
+            <ShellIcon name="关闭" />
+          </button>
         </div>
         <div v-if="activeModule.excluded" class="module-shell">
           <strong>{{ activeModuleName }}</strong>
           <span>该模块不进入首版深层业务，只保留可见壳层。</span>
         </div>
-        <div v-else class="entry-groups">
+        <div v-else-if="activeEntryGroups.length" class="entry-groups">
           <section v-for="group in activeEntryGroups" :key="group.title" class="entry-group">
             <div class="entry-group__title">{{ group.title }}</div>
             <div class="entry-list">
@@ -50,6 +115,7 @@
                   v-if="entry.queryable"
                   class="entry-query"
                   type="button"
+                  :aria-label="`查询${entry.label}`"
                   :data-testid="`query-${entry.id}`"
                   @click="openQueryEntry(entry)"
                 >
@@ -59,24 +125,41 @@
             </div>
           </section>
         </div>
-        <div class="scope-strip">
-          <span>审批范围</span>
-          <strong>{{ approvedCount }}</strong>
-          <span>项首版/简版入口</span>
-        </div>
+        <p v-if="!activeModule.excluded && !activeEntryGroups.length" class="module-empty">该模块暂无可用功能</p>
       </section>
     </div>
     <main class="workbench">
       <header class="global-bar">
-        <details class="tenant-switcher">
-          <summary>
+        <button
+          class="shell-icon-button"
+          type="button"
+          :aria-label="navCollapsed ? '展开导航' : '收起导航'"
+          :title="navCollapsed ? '展开导航' : '收起导航'"
+          aria-controls="primary-modules"
+          :aria-expanded="!navCollapsed"
+          @click="navCollapsed = !navCollapsed"
+        >
+          <ShellIcon name="导航" :size="19" />
+        </button>
+        <div class="shell-breadcrumb">
+          <template v-if="tabs.activeTab.value.kind !== 'home'">
+            <span>{{ tabs.activeTab.value.module }}</span>
+            <ShellIcon name="右侧" :size="14" />
+          </template>
+          <strong>{{ tabs.activeTab.value.title }}</strong>
+        </div>
+        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
+        <details ref="tenantMenu" class="tenant-switcher">
+          <summary :title="`${session.tenantName.value} · ${session.periodLabel.value}`" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
+            <ShellIcon name="账套" :size="16" />
             <strong>{{ session.tenantName.value }}</strong>
-            <span>{{ session.periodLabel.value }}</span>
+            <ShellIcon name="展开" :size="14" />
           </summary>
           <div class="global-menu tenant-menu" data-testid="tenant-switch-menu">
             <strong>当前账套</strong>
             <span>{{ currentAccountSet?.name || session.tenantName.value }}</span>
             <em>{{ session.accountSetCode.value }} / {{ currentAccountSetStatus }}</em>
+            <span class="tenant-period">{{ session.periodLabel.value }}</span>
             <div class="tenant-menu__list" data-testid="tenant-switch-list">
               <button
                 v-for="accountSet in accountSets"
@@ -93,56 +176,40 @@
               </button>
             </div>
             <button v-if="isAdminUser" type="button" data-testid="tenant-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
+            <small v-if="accountSetSwitchMessage" role="status">{{ accountSetSwitchMessage }}</small>
           </div>
         </details>
-        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
-        <div class="global-actions">
-          <details class="user-menu">
-            <summary class="user-chip" data-testid="session-account-menu">
-              <strong data-testid="session-user-name">{{ session.userName.value }}</strong>
-              <span data-testid="session-user-role">{{ session.userRole.value }}</span>
-            </summary>
-            <div class="global-menu account-menu">
-              <div v-if="isAdminUser" class="account-menu__section">
-                <strong>账套</strong>
-                <select v-model="selectedAccountSetCode" data-testid="account-menu-account-set">
-                  <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">{{ accountSet.name }}</option>
-                </select>
-                <button type="button" data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
-                <button type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
-                <small v-if="accountSetSwitchMessage" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
-              </div>
-              <button type="button" data-testid="session-password-change" @click="passwordChangeDialogRef?.openPasswordDialog()">修改密码</button>
-              <button type="button" data-testid="session-logout" @click="logoutCurrentUser">退出登录</button>
-            </div>
-          </details>
-        </div>
       </header>
-      <nav class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
+      <nav v-show="tabs.tabs.value.length > 1" ref="workTabs" class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
         <div
           v-for="tab in tabs.tabs.value"
           :key="tab.id"
           class="work-tab"
           :class="{ active: tabs.activeTabId.value === tab.id, dirty: tab.dirty }"
-          role="button"
-          tabindex="0"
-          :data-testid="`tab-${tab.id}`"
-          @click="tabs.activeTabId.value = tab.id"
-          @keydown.enter="tabs.activeTabId.value = tab.id"
-          @keydown.space.prevent="tabs.activeTabId.value = tab.id"
         >
-          <span>{{ tab.title }}</span>
+          <button
+            class="tab-open"
+            type="button"
+            :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
+            :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
+            :data-testid="`tab-${tab.id}`"
+            @click="tabs.activeTabId.value = tab.id"
+          >
+            <ShellIcon v-if="tab.kind === 'home'" name="工作台" :size="14" />
+            <span>{{ tab.title }}</span>
+            <b v-if="tab.dirty" aria-label="未保存">*</b>
+          </button>
           <button
             v-if="tab.id !== 'home'"
             class="tab-close"
             type="button"
             :aria-label="`关闭${tab.title}`"
             :aria-disabled="tab.id === masterDataImportTabId && masterDataImportCommitting"
-            :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : ''"
+            :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : `关闭${tab.title}`"
             :data-testid="`close-${tab.id}`"
             @click.stop="requestTabClose(tab.id)"
           >
-            x
+            <ShellIcon name="关闭" :size="14" />
           </button>
         </div>
       </nav>
@@ -170,31 +237,42 @@
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
           <section class="home-head">
             <div>
-              <h2>首页工作台</h2>
-              <p data-testid="home-account-set-summary">当前账套：{{ session.tenantName.value }}（{{ session.accountSetCode.value }} / {{ currentAccountSetStatus }}）</p>
+              <h2>工作台</h2>
+              <p data-testid="home-account-set-summary">{{ session.tenantName.value }} · {{ session.accountSetCode.value }} · {{ currentAccountSetStatus }}</p>
+            </div>
+            <div v-if="homeCreateEntries.length" class="home-create">
+              <button
+                v-for="entry in homeCreateEntries"
+                :key="entry.id"
+                type="button"
+                :class="{ 'primary-action': entry === homeCreateEntries.at(-1) }"
+                :disabled="accountSetSwitching"
+                @click="openEntry(entry)"
+              >
+                <ShellIcon name="新增" :size="16" />新增{{ entry.label }}
+              </button>
             </div>
           </section>
-          <div v-if="authorizedHomePendingTodos.length" class="quick-grid" aria-label="业务待办" data-testid="home-pending-todos">
-            <section v-for="todo in authorizedHomePendingTodos" :key="todo.listKey" class="quick-card" :data-testid="`home-todo-${todo.listKey}`">
-              <div class="quick-card__head">
-                <strong>{{ todo.label }}</strong>
-                <span :data-testid="`home-todo-count-${todo.listKey}`" :aria-label="`${todo.label}单据数量`">{{ homePendingTodoStates[todo.listKey]?.loading ? "…" : homePendingTodoStates[todo.listKey]?.total ?? "—" }}</span>
-              </div>
-              <div class="quick-card__body">
-                <button
-                  type="button"
-                  class="quick-entry"
-                  :disabled="accountSetSwitching || homePendingTodoStates[todo.listKey]?.forbidden"
-                  :data-testid="`home-todo-open-${todo.listKey}`"
-                  @click="openHomePendingTodo(todo)"
-                >查看{{ todo.label }}单据</button>
-                <p v-if="homePendingTodoStates[todo.listKey]?.message" class="form-message">{{ homePendingTodoStates[todo.listKey]?.message }}</p>
-              </div>
-            </section>
-          </div>
-          <div class="quick-grid">
+          <section v-if="authorizedHomePendingTodos.length" class="home-todos" aria-label="业务待办" data-testid="home-pending-todos">
+            <div v-for="todo in authorizedHomePendingTodos" :key="todo.listKey" class="home-todo" :data-testid="`home-todo-${todo.listKey}`">
+              <button
+                type="button"
+                :disabled="accountSetSwitching || homePendingTodoStates[todo.listKey]?.forbidden"
+                :data-testid="`home-todo-open-${todo.listKey}`"
+                @click="openHomePendingTodo(todo)"
+              >
+                <span>{{ todo.label }}</span>
+                <strong :data-testid="`home-todo-count-${todo.listKey}`" :aria-label="`${todo.label}单据数量`">{{ homePendingTodoStates[todo.listKey]?.loading ? "…" : homePendingTodoStates[todo.listKey]?.total ?? "—" }}</strong>
+                <span class="home-todo__link">查看单据<ShellIcon name="查看" :size="15" /></span>
+              </button>
+              <p v-if="homePendingTodoStates[todo.listKey]?.message" class="form-message">{{ homePendingTodoStates[todo.listKey]?.message }}</p>
+            </div>
+          </section>
+          <h3 v-if="homeQuickGroups.length">常用功能</h3>
+          <div v-if="homeQuickGroups.length" class="quick-grid">
             <section v-for="group in homeQuickGroups" :key="group.module" class="quick-card">
               <div class="quick-card__head">
+                <ShellIcon :name="group.module" />
                 <strong>{{ group.module }}</strong>
                 <span>{{ group.entries.length }}</span>
               </div>
@@ -211,6 +289,7 @@
               </div>
             </section>
           </div>
+          <p v-else class="home-empty">当前账号暂无可用功能，请联系管理员。</p>
         </div>
         <div v-else-if="tabs.activeTab.value.kind === 'panel'" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
@@ -905,8 +984,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import { featureScope } from "./featureScope";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
+import "../styles/shell.css";
+import ShellBrand from "../modules/shell/ShellBrand.vue";
+import ShellIcon from "../modules/shell/ShellIcon.vue";
 import {
   defaultPrintTemplateForm,
   normalizeDocumentCurrency,
@@ -966,6 +1047,7 @@ import LoginPage from "../modules/system/auth/LoginPage.vue";
 import PasswordChangeDialog from "../modules/system/auth/PasswordChangeDialog.vue";
 import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/formatters";
 import { useShellSession } from "../modules/shell/useShellSession";
+import { useSourceTraceWindows } from "../modules/shell/useSourceTraceWindows";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -1067,6 +1149,8 @@ interface MasterRecordState {
 }
 const session = useSessionStore();
 const tabs = useTabStore();
+// Master record tabs append a record code or timestamp after a colon. Layouts belong to the page.
+provide("erp-table-layout-page", computed(() => `${tabs.activeTab.value.kind}:${tabs.activeTab.value.id.split(":", 1)[0]}`));
 const preferences = usePreferenceStore();
 const outboundTabId = "sales-out-form";
 const outboundDocumentType = ("sales" + "Out") as OpenableDocumentType;
@@ -1197,6 +1281,19 @@ watch(materialScrapSharedDirty, (dirty) => {
 }, { flush: "sync" });
 const activeModuleName = ref("销售管理");
 const modulePanelOpen = ref(false);
+const navCollapsed = ref(window.matchMedia("(max-width: 1060px)").matches);
+const modulePanel = ref<HTMLElement | null>(null);
+const userMenu = ref<HTMLDetailsElement | null>(null);
+const tenantMenu = ref<HTMLDetailsElement | null>(null);
+const workTabs = ref<HTMLElement | null>(null);
+const recentIds = ref<string[]>([]);
+const recentTabs = computed(() => recentIds.value.flatMap(id => tabs.tabs.value.filter(tab => tab.id === id)));
+watch(tabs.activeTabId, id => {
+  if (id !== "home" && isAuthenticated.value) {
+    recentIds.value = [id, ...recentIds.value.filter(other => other !== id)].slice(0, 3);
+  }
+  workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}, { flush: "post" });
 const suppressNavigationUntil = ref(0);
 const formMessage = ref("");
 const highlightedSourceBillNo = ref("");
@@ -1214,7 +1311,6 @@ const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) =>
 const activeEntryGroups = computed(() => activeModule.value.groups
   .map((group) => ({ ...group, entries: group.entries.filter((entry) => canOpenEntry(entry)) }))
   .filter((group) => group.entries.length > 0));
-const approvedCount = computed(() => featureScope.filter((feature) => feature.decision === "build" || feature.decision === "simple").length);
 const homeSearchGroups = computed(() => isAuthenticated.value && session.masterDataSessionKey.value && !accountSetSwitching.value
   ? searchHomeNavigation(typedModuleCatalog, keyword.value, canOpenEntry) : []);
 const authorizedHomePendingTodos = computed(() => {
@@ -1229,6 +1325,7 @@ const homeSessionContext = computed(() => JSON.stringify([
   isAuthenticated.value, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
   session.permissionCodes.value, accountSetSwitching.value
 ]));
+const openSourceTraceWindow = useSourceTraceWindows(() => homeSessionContext.value);
 const { states: homePendingTodoStates } = useHomePendingTodos({
   isActive: () => isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
   contextKey: () => homeSessionContext.value,
@@ -1236,9 +1333,19 @@ const { states: homePendingTodoStates } = useHomePendingTodos({
 });
 watch(homeSessionContext, () => {
   keyword.value = "";
+  recentIds.value = [];
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
+watch(session.masterDataSessionKey, closeShellMenus);
 tabs.onBeforeClose((tab) => { delete pendingTodosByList[tab.id]; });
+const homeCreateEntries = computed(() => {
+  const entries = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries));
+  return [purchaseOrderTabId, "sales-order-form"].flatMap(id => {
+    const entry = entries.find(candidate => candidate.id === id);
+    if (!entry || !canOpenEntry(entry) || tabs.tabs.value.some(tab => tab.id === id)) return [];
+    return hasDocumentPermission(session.hasPermission, documentPermissionTypeByTabId(id), "create") ? [entry] : [];
+  });
+});
 const homeQuickGroups = computed(() => typedModuleCatalog
   .map((module) => ({
     module: module.name,
@@ -1401,10 +1508,31 @@ function downstreamDocTestId(index: number) {
 function entryPasteCandidateTestId(lineIndex: number, code: string) {
   return `entry-paste-candidate-${lineIndex + 1}-${code}`;
 }
+function dismissOutsideMenus(event: Event) {
+  const target = event.target as Element;
+  if (!target.closest(".navigation-zone")) closeNavigation();
+  for (const menu of [tenantMenu.value, userMenu.value]) {
+    if (menu?.open && !menu.contains(target)) menu.open = false;
+  }
+}
+function closeShellMenus() {
+  closeNavigation();
+  if (tenantMenu.value) tenantMenu.value.open = false;
+  if (userMenu.value) userMenu.value.open = false;
+}
+function focusModulePanel(name: string) {
+  selectModule(name);
+  void nextTick(() => {
+    const panel = modulePanel.value;
+    (panel?.querySelector<HTMLButtonElement>(".entry-name") ?? panel?.querySelector<HTMLButtonElement>(".shell-icon-button"))?.focus();
+  });
+}
 function selectModule(name: string) {
   if (Date.now() < suppressNavigationUntil.value) {
     return;
   }
+  if (userMenu.value) userMenu.value.open = false;
+  if (tenantMenu.value) tenantMenu.value.open = false;
   activeModuleName.value = name;
   modulePanelOpen.value = true;
 }
@@ -1670,6 +1798,7 @@ function openMasterDataImportTargetList(listKey: string) {
 }
 
 function openAccountSetSettings() {
+  closeShellMenus();
   openEntry({
     id: "account-set-settings",
     label: "账套管理",
@@ -2613,13 +2742,18 @@ async function openDocumentFromModule(
     || (tabs.activeTab.value.id === purchaseInTabId && payload.type === "purchaseOrder")
     || (tabs.activeTab.value.id === purchaseReturnTabId && payload.type === "purchaseIn")
   ) {
+    const tracePage = `trace:${tabs.activeTab.value.id}:${payload.type}`;
     const result = await fetchDocumentDetail(payload.type, payload.billNo);
     if (!current()) return;
     if (!result.ok || !result.data) {
       formMessage.value = result.message || "源单详情加载失败。";
       return;
     }
-    openSourceTraceWindow(payload.type, result.data, payload.sourceLineNo ?? null);
+    const opened = openSourceTraceWindow(tracePage, sourceTraceTitle(payload.type), result.data, payload.sourceLineNo ?? null, documentDeliveryPolicy(payload.type));
+    if (!opened) {
+      window.alert("无法打开源单，请允许此站点打开新窗口后重试。");
+      return;
+    }
     formMessage.value = payload.sourceLineNo ? `已在新页签打开源单 ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已在新页签打开源单 ${payload.billNo}`;
     return;
   }
@@ -2685,26 +2819,6 @@ function createdDraftTabOverflowMessage(title: string, billNo: string) {
   return `已生成${title}草稿 ${billNo}，但当前页签已满，未自动打开。请关闭非必要页签后，从${title}列表查询该单据。`;
 }
 
-function openSourceTraceWindow(type: OpenableDocumentType, detail: DocumentDetail, sourceLineNo: number | null) {
-  const policy = documentDeliveryPolicy(type);
-  if (policy?.accessible === false) return;
-  const boundary = policy?.notice ? `<p role="note">${escapeTraceHtml(policy.label)}：${escapeTraceHtml(policy.notice)}</p>` : "";
-  const title = sourceTraceTitle(type);
-  const document = detail.document;
-  const source = detail.lines.map((line) => {
-    const lineNo = Number(line.lineNo ?? 0);
-    const active = sourceLineNo && lineNo === sourceLineNo;
-    return `<tr${active ? " class=\"active\"" : ""}><td>${escapeTraceHtml(String(line.lineNo ?? ""))}</td><td>${escapeTraceHtml(String(line.productCode ?? ""))}</td><td>${escapeTraceHtml(String(line.productName ?? ""))}</td><td>${escapeTraceHtml(String(line.qty ?? ""))}</td><td>${escapeTraceHtml(String(line.remainingQty ?? ""))}</td><td>${escapeTraceHtml(String(line.lineRemark ?? ""))}</td></tr>`;
-  }).join("");
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:24px;color:#1f2937}h1{font-size:20px;margin:0 0 12px}.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:16px;color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d8e0eb;padding:8px;text-align:left}th{background:#f3f7fb}.active{background:#fff7ed;outline:2px solid #f97316}</style></head><body><h1>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</h1>${boundary}<section class="meta"><div>日期：${escapeTraceHtml(document.billDate)}</div><div>状态：${escapeTraceHtml(document.status)}</div><div>部门：${escapeTraceHtml(document.department ?? "")}</div><div>往来：${escapeTraceHtml(document.customer ?? document.supplier ?? "")}</div></section><table><thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>数量</th><th>剩余</th><th>备注</th></tr></thead><tbody>${source}</tbody></table></body></html>`;
-  const opened = window.open("", "_blank");
-  if (opened) {
-    opened.document.open();
-    opened.document.write(html);
-    opened.document.close();
-  }
-}
-
 function sourceTraceTitle(type: OpenableDocumentType) {
   if (type === "salesQuote") {
     return "销售报价单";
@@ -2721,14 +2835,6 @@ function sourceTraceTitle(type: OpenableDocumentType) {
   return "销售订单";
 }
 
-function escapeTraceHtml(value: string | undefined) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; title: string; module: string; ref: { value: { applyDetail: (detail: DocumentDetail, message?: string, sourceLineNo?: number | null) => void; startNew: () => void } | null } } {
   switch (type) {
     case "salesQuote":

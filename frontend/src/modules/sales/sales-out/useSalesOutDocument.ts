@@ -48,6 +48,8 @@ import {
 } from "../../../services/salesOrderApi";
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import type { EntryPasteTargets } from "../../../components/entry-table/entryPasteTargets";
+import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
 import { useSessionStore } from "../../../stores/session";
 
 interface SalesOutDocumentOptions {
@@ -137,7 +139,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const pendingZeroEntrySave = ref<PendingZeroEntrySave | null>(null);
   const downstreamTrace = ref<DownstreamTraceState | null>(null);
   const pendingRiskyDocumentAction = ref<RiskyDocumentAction | null>(null);
-  const pendingEntryPaste = ref<PendingEntryPaste | null>(null);
+  const pendingEntryPaste = ref<(PendingEntryPaste & { resolveTargets: EntryPasteTargets }) | null>(null);
   const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
   const pendingLifecycleLineNo = ref<number | null>(null);
   const pendingDeleteDocument = ref(false);
@@ -827,7 +829,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     invalidateLineTargets();
     form.lines.splice(index + 1, 0, blankLine());
     markDocumentDirty();
-    void focusLineCell(index + 1, "product");
   }
 
   function copyLine(index: number) {
@@ -885,23 +886,24 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     markDocumentDirty();
   }
 
-  function applyBatchWarehouse() {
-    if (!canEdit.value) {
+  function applyBatchWarehouse(lineIndexes: number[]) {
+    if (!canEdit.value || !lineIndexes.length) {
       return;
     }
     const warehouseCode = batchWarehouseCode.value.trim();
     if (!warehouseCode) {
       return;
     }
-    form.lines.forEach((line) => {
-      line.warehouseCode = warehouseCode;
+    lineIndexes.forEach((index) => {
+      const line = form.lines[index];
+      if (line) line.warehouseCode = warehouseCode;
     });
     activeSelector.value = "";
     markDocumentDirty();
   }
 
   function applyBatchPlanDeliveryDate(lineIndexes: number[]) {
-    if (!canEdit.value) {
+    if (!canEdit.value || !lineIndexes.length) {
       return;
     }
     const planDate = batchPlanDeliveryDate.value.trim();
@@ -917,7 +919,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     markDocumentDirty();
   }
 
-  async function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
+  async function handleEntryPaste(event: ClipboardEvent, startIndex: number, resolveTargets: EntryPasteTargets) {
     if (!canEdit.value) {
       return;
     }
@@ -933,11 +935,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!targetLine) {
       return;
     }
+    pendingEntryPaste.value = null;
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
     const candidates = await loadEntryPasteCandidates(text, productSelection);
-    const resolvedStartIndex = form.lines.indexOf(targetLine);
-    if (requestSeq !== entryPasteRequestSeq || resolvedStartIndex < 0) {
+    if (requestSeq !== entryPasteRequestSeq || !canEdit.value) {
       return;
     }
     if (!candidates.ok) {
@@ -949,20 +951,25 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       message.value = "未识别到可粘贴的分录。";
       return;
     }
+    const targets = resolveTargets(form.lines, pasteResult.lines.length);
+    if (!targets.ok) {
+      message.value = targets.message;
+      return;
+    }
     if (pasteResult.conflicts.length > 0) {
       activeSelector.value = "";
-      pendingEntryPaste.value = { startIndex: resolvedStartIndex, targetLine, lines: pasteResult.lines, conflicts: pasteResult.conflicts };
+      pendingEntryPaste.value = { startIndex, targetLine, lines: pasteResult.lines, conflicts: pasteResult.conflicts, resolveTargets };
       message.value = `有 ${pasteResult.conflicts.length} 行商品需要选择。`;
       return;
     }
-    applyPastedEntryLines(resolvedStartIndex, pasteResult.lines);
+    applyPastedEntryLines(targets.indexes, pasteResult.lines);
   }
 
-  function applyPastedEntryLines(startIndex: number, pastedLines: OrderLineForm[]) {
+  function applyPastedEntryLines(indexes: number[], pastedLines: OrderLineForm[]) {
     if (!canEdit.value) return;
     invalidateLineTargets();
     pastedLines.forEach((line, offset) => {
-      const targetIndex = startIndex + offset;
+      const targetIndex = indexes[offset];
       if (targetIndex < form.lines.length) {
         form.lines.splice(targetIndex, 1, line);
       } else {
@@ -972,7 +979,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     activeSelector.value = "";
     message.value = `已粘贴 ${pastedLines.length} 行分录`;
     markDocumentDirty();
-    void focusLineCell(startIndex + pastedLines.length - 1, "qty");
+    void focusLineCell(indexes[indexes.length - 1], "qty");
   }
 
   function cancelPendingEntryPaste() {
@@ -986,13 +993,13 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!pending || !entryPasteConflictsResolved.value) {
       return;
     }
-    const startIndex = pending.targetLine ? form.lines.indexOf(pending.targetLine) : pending.startIndex;
-    if (startIndex < 0) {
+    const targets = pending.resolveTargets(form.lines, pending.lines.length);
+    if (!targets.ok) {
       pendingEntryPaste.value = null;
-      message.value = "原粘贴目标行已删除，本次粘贴已取消。";
+      message.value = targets.message;
       return;
     }
-    applyPastedEntryLines(startIndex, pending.lines);
+    applyPastedEntryLines(targets.indexes, pending.lines);
     pendingEntryPaste.value = null;
   }
 
@@ -1976,14 +1983,7 @@ function focusNextAfterSelector(selectorId: string) {
     void focusFormField("sales-out-bill-date");
     return;
   }
-  const lineIndex = lineIndexFromSelector(selectorId);
-  if (selectorId.endsWith("-product")) {
-    void focusLineCell(lineIndex, "warehouse");
-    return;
-  }
-  if (selectorId.endsWith("-warehouse")) {
-    void focusLineCell(lineIndex, "qty");
-  }
+  void focusAfterEntrySelector(selectorId);
 }
 
 function lineIndexFromSelector(selectorId: string) {

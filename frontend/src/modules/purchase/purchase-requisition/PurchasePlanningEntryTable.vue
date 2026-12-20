@@ -1,43 +1,21 @@
 <template>
-  <div class="entry-tools purchase-planning-entry-tools">
-    <button
-      type="button"
-      :data-testid="`${testPrefix}-entry-column-settings`"
-      @click="columnDialogOpen = true"
-    >列设置</button>
-  </div>
-
   <TableCore
+    ref="table"
     kind="entry"
     :test-id="`${testPrefix}-entry-table-core`"
     :frame-class="`entry-table purchase-planning-entry-table ${testPrefix}-entry-table`"
     table-class="entry-native-table"
-    :columns="visibleColumns"
+    :layout-key="`jdy:${testPrefix}-entry-columns:v1`"
+    :columns="planningColumns"
+    :filter-value="columnValue"
     :rows="lines"
     :min-width="mode === 'requisition' ? 1900 : 1180"
     :max-resize-width="420"
     :row-key="rowKey"
-    :row-visible="rowMatchesFilters"
     :row-attrs="rowAttrs"
     :cell-attrs="cellAttrs"
     :row-draggable="false"
-    @column-resize="resizeColumn"
   >
-    <template #header-cell="{ column, startResize }">
-      <TableCoreHeaderCell
-        :title="column.title"
-        :column-key="column.key"
-        :test-id="`${testPrefix}-column-drag-${column.key}`"
-        :filter-test-id="`${testPrefix}-column-filter-${column.key}`"
-        :resize-test-id="`${testPrefix}-column-resize-${column.key}`"
-        :filterable="column.key !== 'rowNo'"
-        :filter-active="isFilterActive(column.key)"
-        :resizable="column.resizable !== false"
-        @filter="openPlanningColumnFilter(column, $event)"
-        @resize-start="startResize(column, $event)"
-      />
-    </template>
-
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="purchase-planning-row-no">
         <span>{{ rowIndex + 1 }}</span>
@@ -141,40 +119,14 @@
       >{{ line.supplierName }}</span>
     </template>
   </TableCore>
-
-  <ColumnSettingsDialog
-    :open="columnDialogOpen"
-    title="列设置"
-    :columns="configurableColumns"
-    :dialog-test-id="`${testPrefix}-entry-column-settings-dialog`"
-    :ok-test-id="`${testPrefix}-entry-column-settings-ok`"
-    @reset="resetColumns"
-    @confirm="columnDialogOpen = false"
-  />
-
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    :test-id="`${testPrefix}-entry-column-filter-dialog`"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applyColumnFilter"
-    @clear="clearColumnFilter"
-  />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
-import ColumnFilterPopover from "../../../components/table/ColumnFilterPopover.vue";
-import ColumnSettingsDialog from "../../../components/table/ColumnSettingsDialog.vue";
+import { useEntryGrid } from "../../../components/entry-table/useEntryTableColumns";
+import { entryColumnTestIds } from "../../../components/entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import TableCoreHeaderCell from "../../../components/table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "../../../components/table/useColumnFilters";
 
 export interface PurchasePlanningEntryLine {
   localId: string;
@@ -198,11 +150,6 @@ export interface PurchasePlanningEntryLine {
   supplierName: string;
 }
 
-interface PurchasePlanningColumn extends TableCoreColumn {
-  visible: boolean;
-  configurable?: boolean;
-}
-
 const props = defineProps<{
   mode: "requisition" | "plan";
   lines: PurchasePlanningEntryLine[];
@@ -223,30 +170,17 @@ const emit = defineEmits<{
   selectSupplierOption: [option: MasterOption, index: number];
 }>();
 
+const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 const mode = computed(() => props.mode);
 const testPrefix = computed(() => props.mode === "requisition" ? "purchase-requisition" : "purchase-plan");
-const columnDialogOpen = ref(false);
-const planningColumns = ref<PurchasePlanningColumn[]>(defaultColumns(props.mode));
-const visibleColumns = computed(() => planningColumns.value.filter((column) => column.visible));
-const configurableColumns = computed(() => planningColumns.value.filter((column) => column.configurable !== false));
-const {
-  activeFilterColumn,
-  filterDialogOpen,
-  activeFilterOperator,
-  activeFilterValue,
-  filterPopoverLeft,
-  filterPopoverTop,
-  openColumnFilter,
-  applyColumnFilter,
-  clearColumnFilter,
-  rowMatchesFilters,
-  isFilterActive
-} = useColumnFilters<PurchasePlanningColumn>(columnValue);
+const planningColumns = computed(() => defaultColumns(props.mode).map(column => ({
+  ...column, ...entryColumnTestIds(testPrefix.value, column.key)
+})));
 
-function defaultColumns(currentMode: "requisition" | "plan"): PurchasePlanningColumn[] {
-  const common: PurchasePlanningColumn[] = [
+function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] {
+  const common: TableCoreColumn[] = [
     { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
     ...(currentMode === "plan"
       ? [{ key: "sourceRequisitionLineNo", title: "来源申请行", width: 112, minWidth: 96, align: "right" as const, visible: true }]
@@ -276,22 +210,7 @@ function defaultColumns(currentMode: "requisition" | "plan"): PurchasePlanningCo
         ]
       : [])
   ];
-  return common.map((column) => ({ ...column }));
-}
-
-function resizeColumn(payload: { column: TableCoreColumn; width: number }) {
-  payload.column.width = payload.width;
-}
-
-function resetColumns() {
-  planningColumns.value = defaultColumns(props.mode);
-}
-
-function openPlanningColumnFilter(column: TableCoreColumn, event: MouseEvent) {
-  const targetColumn = planningColumns.value.find((item) => item.key === column.key);
-  if (targetColumn && targetColumn.key !== "rowNo") {
-    openColumnFilter(targetColumn, event);
-  }
+  return common;
 }
 
 function rowKey(line: PurchasePlanningEntryLine) {
@@ -314,8 +233,7 @@ function cellAttrs(_line: PurchasePlanningEntryLine, column: TableCoreColumn) {
   };
 }
 
-function columnValue(row: unknown, rowIndex: number, key: string) {
-  const line = row as PurchasePlanningEntryLine;
+function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, unknown> = {
     rowNo: rowIndex + 1,
     sourceRequisitionLineNo: line.sourceRequisitionLineNo,
@@ -348,11 +266,6 @@ function text(value: unknown) {
 </script>
 
 <style scoped>
-.purchase-planning-entry-tools {
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 .purchase-planning-row-no {
   min-height: 26px;
   display: flex;

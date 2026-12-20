@@ -1,45 +1,29 @@
 <template>
-  <div class="entry-tools production-plan-entry-tools">
-    <button
-      v-if="isDraft"
-      type="button"
-      class="primary-action"
-      data-testid="production-plan-add-line"
-      @click="emit('appendLine')"
-    >
-      新增型号
-    </button>
-    <button type="button" data-testid="production-plan-entry-column-settings" @click="columnDialogOpen = true">列设置</button>
-  </div>
   <TableCore
+    ref="table"
     kind="entry"
     test-id="production-plan-entry-table-core"
     frame-class="entry-table production-plan-entry-table"
     table-class="entry-native-table"
-    :columns="visiblePlanEntryColumns"
+    layout-key="jdy:production-plan-entry-columns:v1"
+    :columns="planEntryColumns"
+    :filter-value="planEntryColumnValue"
     :rows="lines"
     :min-width="1700"
     :max-resize-width="420"
     :row-key="planRowKey"
-    :row-visible="rowMatchesFilters"
     :row-attrs="planRowAttrs"
     :cell-attrs="planCellAttrs"
     :row-draggable="false"
-    @column-resize="resizePlanColumn"
   >
-    <template #header-cell="{ column, startResize }">
-      <TableCoreHeaderCell
-        :title="column.title"
-        :column-key="column.key"
-        :test-id="`production-plan-column-drag-${column.key}`"
-        :filter-test-id="`production-plan-column-filter-${column.key}`"
-        :resize-test-id="`production-plan-column-resize-${column.key}`"
-        :filterable="column.key !== 'rowNo'"
-        :filter-active="isFilterActive(column.key)"
-        :resizable="column.resizable !== false"
-        @filter="openPlanColumnFilter(column, $event)"
-        @resize-start="startResize(column, $event)"
-      />
+    <template #tools>
+      <button
+        v-if="isDraft"
+        type="button"
+        class="primary-action"
+        data-testid="production-plan-add-line"
+        @click="appendLine"
+      >新增型号</button>
     </template>
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">
@@ -50,7 +34,7 @@
             :disabled="!isDraft"
             :data-testid="`production-plan-insert-line-${rowIndex + 1}`"
             title="在下方新增型号"
-            @click.stop="emit('insertLineAfter', rowIndex)"
+            @click.stop="insertLineAfter(rowIndex)"
           >+</button>
           <button
             type="button"
@@ -66,6 +50,7 @@
           v-model.trim="line.productCode"
           :disabled="!isDraft"
           :data-testid="`production-plan-product-code-${rowIndex + 1}`"
+          :data-entry-selector="`production-plan-${line.localId}`"
           placeholder="输入编码或名称"
           autocomplete="off"
           @focus="emit('searchProductOptions', line.productCode, rowIndex)"
@@ -85,7 +70,7 @@
         >...</button>
         <span
           v-if="activeProductLookupIndex === rowIndex"
-          class="master-selector__menu"
+          class="master-selector__menu master-selector__menu--product"
           :data-testid="`production-plan-product-suggestions-${rowIndex + 1}`"
         >
           <button
@@ -96,8 +81,9 @@
             :data-testid="`production-plan-product-option-${rowIndex + 1}-${optionIndex + 1}`"
             @mousedown.prevent="emit('selectProductOption', option, rowIndex)"
           >
-            <strong>{{ option.code }}</strong>
-            <span>{{ option.name }}{{ option.spec ? ` / ${option.spec}` : '' }}</span>
+            <strong :title="option.code">{{ option.code }}</strong>
+            <span :title="option.name">{{ option.name }}</span>
+            <span :title="option.spec">{{ option.spec || "—" }}</span>
           </button>
           <em v-if="productLookupMessage">{{ productLookupMessage }}</em>
           <em v-if="productOptions.length === 0">没有匹配的可自制母件</em>
@@ -170,40 +156,15 @@
       </label>
     </template>
   </TableCore>
-
-  <ColumnSettingsDialog
-    :open="columnDialogOpen"
-    title="列设置"
-    :columns="configurablePlanEntryColumns"
-    dialog-test-id="production-plan-entry-column-settings-dialog"
-    ok-test-id="production-plan-entry-column-settings-ok"
-    @reset="resetPlanColumns"
-    @confirm="columnDialogOpen = false"
-  />
-
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    test-id="production-plan-entry-column-filter-dialog"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applyColumnFilter"
-    @clear="clearColumnFilter"
-  />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import type { MasterOption } from "./entry-table/types";
-import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
-import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
+import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
+import { useEntryGrid } from "./entry-table/useEntryTableColumns";
+import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
-import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
 
 export interface ProductionPlanEntryLine {
   localId: string;
@@ -228,11 +189,6 @@ export interface ProductionPlanEntryLine {
   lineRemark: string;
 }
 
-interface ProductionPlanEntryColumn extends TableCoreColumn {
-  visible: boolean;
-  configurable?: boolean;
-}
-
 const props = defineProps<{
   lines: ProductionPlanEntryLine[];
   isDraft: boolean;
@@ -255,10 +211,19 @@ const emit = defineEmits<{
   selectProductOption: [option: MasterOption, index: number];
 }>();
 
+const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
-const columnDialogOpen = ref(false);
-const defaultPlanEntryColumns: ProductionPlanEntryColumn[] = [
+
+function appendLine() {
+  void insertAndFocusEntryRow(table.value, props.lines, props.lines.length, () => emit("appendLine"));
+}
+
+function insertLineAfter(index: number) {
+  void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));
+}
+
+const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "母件物料编码", width: 220, minWidth: 180, visible: true },
   { key: "productName", title: "物料名称", width: 170, minWidth: 96, visible: true },
@@ -275,37 +240,9 @@ const defaultPlanEntryColumns: ProductionPlanEntryColumn[] = [
   { key: "expandMultilevelTasks", title: "多层生产任务", width: 120, minWidth: 104, align: "center", visible: true },
   { key: "generatePurchaseRequisition", title: "生成采购申请", width: 120, minWidth: 104, align: "center", visible: true }
 ];
-const planEntryColumns = ref<ProductionPlanEntryColumn[]>(defaultPlanEntryColumns.map((column) => ({ ...column })));
-const visiblePlanEntryColumns = computed(() => planEntryColumns.value.filter((column) => column.visible));
-const configurablePlanEntryColumns = computed(() => planEntryColumns.value.filter((column) => column.configurable !== false));
-const {
-  activeFilterColumn,
-  filterDialogOpen,
-  activeFilterOperator,
-  activeFilterValue,
-  filterPopoverLeft,
-  filterPopoverTop,
-  openColumnFilter,
-  applyColumnFilter,
-  clearColumnFilter,
-  rowMatchesFilters,
-  isFilterActive
-} = useColumnFilters<ProductionPlanEntryColumn>(planEntryColumnValue);
-
-function resizePlanColumn(payload: { column: TableCoreColumn; width: number }) {
-  payload.column.width = payload.width;
-}
-
-function resetPlanColumns() {
-  planEntryColumns.value = defaultPlanEntryColumns.map((column) => ({ ...column }));
-}
-
-function openPlanColumnFilter(column: TableCoreColumn, event: MouseEvent) {
-  const targetColumn = planEntryColumns.value.find((item) => item.key === column.key);
-  if (targetColumn && targetColumn.key !== "rowNo") {
-    openColumnFilter(targetColumn, event);
-  }
-}
+const planEntryColumns = defaultPlanEntryColumns.map(column => ({
+  ...column, ...entryColumnTestIds("production-plan", column.key)
+}));
 
 function planRowKey(line: ProductionPlanEntryLine) {
   return line.localId;
@@ -327,8 +264,7 @@ function planCellAttrs(_line: ProductionPlanEntryLine, column: TableCoreColumn) 
   };
 }
 
-function planEntryColumnValue(row: unknown, rowIndex: number, key: string) {
-  const line = row as ProductionPlanEntryLine;
+function planEntryColumnValue(line: ProductionPlanEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
     productCode: line.productCode,
@@ -351,11 +287,6 @@ function planEntryColumnValue(row: unknown, rowIndex: number, key: string) {
 </script>
 
 <style scoped>
-.production-plan-entry-tools {
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 :deep(.production-plan-entry-table .master-selector__menu em) {
   display: block;
   padding: 7px;

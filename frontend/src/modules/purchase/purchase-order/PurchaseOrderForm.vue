@@ -133,17 +133,17 @@
         <p>订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。</p>
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
           <summary>查看累计入库、退货与历史待复核数量</summary>
-          <div class="purchase-order-quantity-table-wrap">
-            <table>
-              <thead><tr><th>行 / 物料</th><th>累计入库</th><th>已审核退货</th><th>实际净入库</th><th>历史待复核退货</th><th>订单净已入库</th><th>可继续入库</th></tr></thead>
-              <tbody><tr v-for="(line, index) in document.form.lines" :key="index" :data-testid="`purchase-order-quantity-line-${index + 1}`">
-                <td>#{{ index + 1 }} · {{ line.productCode }}</td>
-                <td>{{ quantityText(line.grossReceivedQty) }}</td><td>{{ quantityText(line.returnedQty) }}</td>
-                <td>{{ quantityText(line.netReceivedQty) }}</td><td>{{ quantityText(line.pendingReviewQty) }}</td>
-                <td>{{ quantityText(line.executedQty) }}</td><td>{{ quantityText(line.remainingQty) }}</td>
-              </tr></tbody>
-            </table>
-          </div>
+          <TableCore
+            test-id="purchase-order-quantity-table"
+            class="purchase-order-quantity-grid"
+            :columns="quantityColumns"
+            :rows="quantityRows"
+            :row-key="row => row.lineNo"
+            :row-attrs="row => ({ 'data-testid': `purchase-order-quantity-line-${row.lineNo}` })"
+            :cell-title="(row, column) => String(row[column.key])"
+          >
+            <template #cell="{ row, column }">{{ column.key === 'lineNo' ? `#${row.lineNo}` : row[column.key] }}</template>
+          </TableCore>
         </details>
       </div>
     </template>
@@ -182,6 +182,7 @@ import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
+import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectablePurchaseRequisitionLines, type SelectablePurchaseOrderLine } from "../../../services/purchaseOrderApi";
 import { usePurchaseOrderDocument } from "./usePurchaseOrderDocument";
@@ -226,6 +227,32 @@ function quantityText(value: number | string | null | undefined) {
     : String(value).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
+const quantityColumns: TableCoreColumn[] = [
+  { key: "lineNo", title: "行号", width: 64, align: "center", fixed: "left", auxiliary: true },
+  { key: "productCode", title: "物料编码", width: 136 },
+  { key: "productName", title: "物料名称", width: 172 },
+  { key: "spec", title: "规格型号", width: 144 },
+  { key: "grossReceivedQty", title: "累计入库", width: 116, align: "right" },
+  { key: "returnedQty", title: "已审核退货", width: 124, align: "right" },
+  { key: "netReceivedQty", title: "实际净入库", width: 124, align: "right" },
+  { key: "pendingReviewQty", title: "历史待复核退货", width: 154, align: "right" },
+  { key: "executedQty", title: "订单净已入库", width: 138, align: "right" },
+  { key: "remainingQty", title: "可继续入库", width: 124, align: "right" }
+];
+
+const quantityRows = computed(() => document.form.lines.map((line, index) => ({
+  lineNo: index + 1,
+  productCode: line.productCode,
+  productName: line.productName || "—",
+  spec: line.spec || "—",
+  grossReceivedQty: quantityText(line.grossReceivedQty),
+  returnedQty: quantityText(line.returnedQty),
+  netReceivedQty: quantityText(line.netReceivedQty),
+  pendingReviewQty: quantityText(line.pendingReviewQty),
+  executedQty: quantityText(line.executedQty),
+  remainingQty: quantityText(line.remainingQty)
+})));
+
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "采购申请", width: 150, visible: true },
@@ -236,6 +263,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "productCode", title: "物料编码", width: 130, visible: true },
   { key: "supplierMaterialCode", title: "供应商物料编码", width: 150, visible: true },
   { key: "productName", title: "物料名称", width: 180, visible: true },
+  { key: "spec", title: "规格型号", width: 148, visible: true },
   { key: "unit", title: "单位", width: 80, visible: true },
   { key: "netWeight", title: "净重", width: 90, visible: true },
   { key: "grossWeight", title: "毛重", width: 90, visible: true },
@@ -408,7 +436,8 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     planDeliveryDate: String(line.planDeliveryDate || "-"),
     productCode: String(line.productCode ?? ""),
     supplierMaterialCode: String(line.supplierMaterialCode || "-"),
-    productName: String(line.productName || line.spec || "-"),
+    productName: String(line.productName || "-"),
+    spec: String(line.spec || "-"),
     unit: String(line.unit || "-"),
     netWeight: formatOptionalAmount(line.netWeight),
     grossWeight: formatOptionalAmount(line.grossWeight),
@@ -494,11 +523,7 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 .purchase-order-quantity-note { grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 13px; line-height: 1.5; color: #435468; }
 .purchase-order-quantity-note p { margin: 6px 0; }
 .purchase-order-quantity-note summary { cursor: pointer; color: #24658f; }
-.purchase-order-quantity-table-wrap { margin-top: 7px; max-width: 100%; overflow: auto; }
-.purchase-order-quantity-table-wrap table { min-width: 810px; width: 100%; border-collapse: collapse; }
-.purchase-order-quantity-table-wrap th, .purchase-order-quantity-table-wrap td { padding: 7px 9px; text-align: right; border: 1px solid #dce3e9; white-space: nowrap; }
-.purchase-order-quantity-table-wrap th { background: #f4f6f8; font-weight: 500; }
-.purchase-order-quantity-table-wrap th:first-child, .purchase-order-quantity-table-wrap td:first-child { text-align: left; }
+.purchase-order-quantity-grid { margin-top: 7px; max-height: 38vh; }
 .purchase-order-plan-trace {
   display: inline-flex;
   align-items: end;

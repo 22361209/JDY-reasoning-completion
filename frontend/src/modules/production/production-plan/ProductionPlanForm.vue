@@ -96,7 +96,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, watch, computed, nextTick, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
+import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
@@ -292,9 +293,10 @@ async function selectProduct(option: MasterOption) {
     closeProductSelector();
     return;
   }
+  const line = entryLines.value[index];
   if (await applyProductOption(option, index)) {
     closeProductSelector();
-    focusWarehouseInput(index);
+    void focusAfterEntrySelector(`production-plan-${line.localId}`);
   }
 }
 
@@ -467,8 +469,9 @@ function handleProductKeydown(event: KeyboardEvent, index: number) {
 
 async function selectInlineProduct(option: MasterOption, index: number) {
   if (!canEdit.value) return;
-  if (await applyProductOption(option, index)) {
-    focusWarehouseInput(index);
+  const line = entryLines.value[index];
+  if (line && await applyProductOption(option, index)) {
+    void focusAfterEntrySelector(`production-plan-${line.localId}`);
   }
 }
 
@@ -488,11 +491,6 @@ function closeProductLookup() {
     window.clearTimeout(productLookupCloseTimer);
     productLookupCloseTimer = undefined;
   }
-}
-
-async function focusWarehouseInput(index: number) {
-  await nextTick();
-  document.querySelector<HTMLInputElement>(`[data-testid="production-plan-warehouse-code-${index + 1}"]`)?.focus();
 }
 
 function masterRowToProductOption(row: Record<string, unknown>): MasterOption {

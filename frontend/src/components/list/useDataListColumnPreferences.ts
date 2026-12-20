@@ -32,7 +32,8 @@ export function mergeSavedColumnsWithDefaults(restored: ListColumn[], defaults: 
 export function loadColumnPreferences(key: string): ListColumn[] {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) as ListColumn[] : [];
+    const items: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(items) ? items.filter(item => typeof item?.field === "string") : [];
   } catch {
     return [];
   }
@@ -42,25 +43,14 @@ export function saveColumnPreferences(key: string, columns: ListColumn[]) {
   const preference = columns.map((column) => ({
     field: column.field,
     width: column.width,
-    reorderable: column.reorderable,
-    locked: column.locked,
     visible: column.visible
   }));
-  localStorage.setItem(key, JSON.stringify(preference));
+  try { localStorage.setItem(key, JSON.stringify(preference)); } catch { /* session only */ }
 }
 
 export function isValidColumnPreference(saved: ListColumn[], defaults: ListColumn[]) {
   const defaultFields = new Set(defaults.map((column) => column.field));
-  const defaultVisibleCount = defaults.filter((column) => column.visible).length;
-  const matched = saved.filter((column) => defaultFields.has(column.field));
-  const visibleMatched = matched.filter((column) => column.visible !== false);
-  if (!matched.length) {
-    return false;
-  }
-  if (defaultVisibleCount >= 3 && visibleMatched.length <= 1) {
-    return false;
-  }
-  return true;
+  return saved.some(column => defaultFields.has(column.field) && column.visible !== false);
 }
 
 export function normalizeListColumns(nextColumns: ListColumn[]) {

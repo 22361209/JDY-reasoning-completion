@@ -3,9 +3,9 @@
     <div class="business-head list-head">
       <div>
         <h2>{{ definition.title }}</h2>
-        <p v-if="definition.subtitle">{{ definition.subtitle }}</p>
+        <p v-if="definition.subtitle && !/承载查询|用于验证/.test(definition.subtitle)">{{ definition.subtitle }}</p>
       </div>
-      <div class="status-stamp">列表</div>
+      <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[createAction]" @action="handleListAction" />
     </div>
 
     <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
@@ -23,7 +23,7 @@
       </p>
     </section>
 
-    <p v-if="activeStockAlertProduct" class="form-message" data-testid="stock-alert-product-context">
+    <p v-if="activeStockAlertProduct && canReadCurrentList && !masterContextSwitching" class="form-message" data-testid="stock-alert-product-context">
       当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
     </p>
 
@@ -115,14 +115,11 @@
     </ListQueryBar>
 
     <div class="list-toolbar">
-      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="listToolbarActions" @action="handleListAction" />
-      <div class="list-more-actions">
-        <button type="button" class="list-more-trigger" data-testid="list-more-actions">更多</button>
-        <div class="list-more-menu">
-          <ActionBar size="compact" bar-class="list-more-menu-actions" :actions="listMoreActions" @action="handleListAction" />
-        </div>
-      </div>
-      <span class="selected-count">已选中 {{ selectedRows.length }} 条</span>
+      <span v-if="selectedRows.length" class="selected-count">
+        已选 {{ selectedRows.length }} 行<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
+      </span>
+      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="displayedActions"
+        :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div class="list-toolbar-utilities">
@@ -130,9 +127,13 @@
           {{ isDetailView ? "整单视图" : "明细视图" }}
         </button>
         <button type="button" data-testid="column-settings" @click="openColumnSettings">列设置</button>
-        <button v-if="!isOperationLogList" type="button" data-testid="list-refresh-stock" @click="reload">更新库存</button>
+        <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
     </div>
+
+    <p v-if="pageFilterLabels" class="form-message" role="status" data-testid="list-page-filter-note">
+      {{ pageFilterLabels }}仅筛选本页。引出按服务端条件包含所有页，不应用这些列筛选。
+    </p>
 
     <MasterDataBatchResult
       v-if="isMasterList && masterMaintenance.receipt.value"
@@ -157,6 +158,7 @@
 
       <div class="data-list-main">
         <TableCore
+          :key="columnPreferenceKey()"
           kind="list"
           test-id="vxe-list-table"
           frame-class="vxe-wrap"
@@ -284,9 +286,14 @@
             </div>
           </template>
           <template #overlay>
+          <div v-if="!loading && listState === 'ready' && pageFilterLabels && !displayedRows.length" class="list-state-panel" data-testid="list-page-empty">
+            <strong>本页没有匹配的行</strong>
+            <span>可翻页继续查找，或清除本页筛选。</span>
+            <button type="button" @click="clearPageFilters">清除本页筛选</button>
+          </div>
           <div v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
             <strong>{{ isKitAnalysisList ? kitEmptyState.title : "暂无数据" }}</strong>
-            <span>{{ isKitAnalysisList ? kitEmptyState.message : "当前查询条件下没有匹配记录。" }}</span>
+            <span>{{ listFilters.conflict || (isKitAnalysisList ? kitEmptyState.message : "当前查询条件下没有匹配记录。") }}</span>
           </div>
           <div v-if="!loading && listState === 'forbidden'" class="list-state-panel" data-testid="list-forbidden-state">
             <strong>无权查看</strong>
@@ -298,14 +305,14 @@
             <button type="button" @click="reload">重试</button>
           </div>
           </template>
-          <template v-if="!isKitAnalysisList && hasListSummary" #footer>
+          <template v-if="!isKitAnalysisList && hasListSummary" #footer="{ cellStyle }">
             <tr class="vxe-footer--row list-total-row" :data-testid="listSummaryRowTestId">
               <td
                 v-for="column in listCoreColumns"
                 :key="column.key"
                 class="vxe-footer--column"
                 :class="`col--align-${column.align || 'left'}`"
-                :style="{ width: `${column.width ?? column.minWidth ?? 120}px`, minWidth: `${column.width ?? column.minWidth ?? 120}px`, maxWidth: `${column.width ?? column.minWidth ?? 120}px` }"
+                :style="cellStyle(column)"
                 :data-testid="listSummaryCellTestId(column.key)"
               >
                 <div class="vxe-cell">{{ listSummaryFooterValue(column.key) }}</div>
@@ -316,9 +323,10 @@
 
         <footer class="list-pagination">
           <span v-if="loading" data-testid="list-total-loading">正在加载列表…</span>
+          <span v-else-if="pageFilterLabels" data-testid="list-result-count">服务端共 {{ total }} 条，本页显示 {{ displayedRows.length }} / {{ rows.length }} 条</span>
           <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
-          <select v-model.number="query.pageSize" @change="reload">
+          <select v-model.number="query.pageSize" @change="submitQuery">
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>
             <option :value="1000">1000条/页</option>
@@ -333,7 +341,9 @@
     <ColumnSettingsDialog
       :open="columnDialogOpen"
       title="列设置"
-      :columns="columns"
+      :columns="columnDraft"
+      :allow-fixed="false"
+      @cancel="columnDialogOpen = false"
       dialog-test-id="column-settings-dialog"
       ok-test-id="column-settings-ok"
       @reset="resetColumnsToDefault"
@@ -348,6 +358,8 @@
       :left="filterPopoverLeft"
       :top="filterPopoverTop"
       test-id="column-filter-dialog"
+      :title="activeFilterColumn && isPageFilterField(activeFilterColumn.field) ? activeFilterColumn.title + '（仅本页）' : activeFilterColumn?.title"
+      @close="filterDialogOpen = false"
       @update:operator="activeFilterOperator = $event"
       @update:value="activeFilterValue = $event"
       @apply="applyColumnFilter"
@@ -392,31 +404,17 @@
           <p v-if="stockAlertSettingsMessage" class="form-message" data-testid="stock-alert-settings-message">{{ stockAlertSettingsMessage }}</p>
         </form>
         <div class="stock-alert-settings-table">
-          <table>
-            <thead>
-              <tr>
-                <th>物料编码</th>
-                <th>物料名称</th>
-                <th>仓库</th>
-                <th>最低安全量</th>
-                <th>库存上限</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="setting in visibleStockAlertSettings" :key="setting.id" :data-testid="`stock-alert-setting-${setting.productCode}-${setting.warehouseCode}`">
-                <td :title="setting.productCode">{{ setting.productCode }}</td>
-                <td :title="setting.productName">{{ setting.productName }}</td>
-                <td :title="setting.warehouseName">{{ setting.warehouseName }}</td>
-                <td>{{ setting.safetyQty }}</td>
-                <td>{{ setting.maxQty || "-" }}</td>
-                <td>
+          <TableCore test-id="stock-alert-settings-grid" :columns="stockAlertColumns"
+            :rows="visibleStockAlertSettings" :row-key="row => row.id"
+            :row-attrs="row => ({'data-testid': `stock-alert-setting-${row.productCode}-${row.warehouseCode}`})">
+            <template #cell="{ row: setting, column }">
+              <template v-if="column.key === 'actions'">
                   <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</button>
                   <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+              </template>
+              <span v-else>{{ setting[column.key] ?? "—" }}</span>
+            </template>
+          </TableCore>
         </div>
       </div>
     </div>
@@ -469,13 +467,14 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { columnScope } from "./table/columnScope";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
 import ActionBar from "./ActionBar.vue";
 import { defineAction, type ActionBarItem } from "./actions/actionRegistry";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, type TableColumnFilter } from "./table/useColumnFilters";
+import { matchesColumnFilter, tableFilterOperators, type TableColumnFilter } from "./table/useColumnFilters";
 import { useListColumnFilters } from "./table/useListColumnFilters";
 import { useColumnReorder } from "./table/useColumnReorder";
 import {
@@ -513,7 +512,7 @@ import {
   saveColumnPreferences as saveStoredColumnPreferences
 } from "./list/useDataListColumnPreferences";
 import { useDataListSelection } from "./list/useDataListSelection";
-import { useDataListSummary } from "./list/useDataListSummary";
+import { cellValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -546,7 +545,6 @@ const emit = defineEmits<{
 
 const activePendingTodo = computed(() => ["purchase-order-form-list", "sales-order-form-list", "production-task-list", "production-task-form-list"].includes(props.listKey) ? props.pendingTodo ?? null : null);
 
-const tableVersion = ref(0);
 const loading = ref(true);
 const listState = ref<"ready" | "empty" | "error" | "forbidden">("ready");
 const stateMessage = ref("");
@@ -557,6 +555,16 @@ let reloadSerial = 0;
 let exportSerial = 0;
 let operationLogDetailSerial = 0;
 const filtersExpanded = ref(false);
+const columnDraft = ref<ListColumn[]>([]);
+const stockAlertColumns: TableCoreColumn[] = [
+  { key: "productCode", title: "物料编码", width: 145 },
+  { key: "productName", title: "物料名称", width: 165 },
+  { key: "spec", title: "规格型号", width: 145 },
+  { key: "warehouseName", title: "仓库", width: 130 },
+  { key: "safetyQty", title: "最低安全量", width: 120, align: "right" },
+  { key: "maxQty", title: "库存上限", width: 110, align: "right" },
+  { key: "actions", title: "操作", width: 124, auxiliary: true }
+];
 const columnDialogOpen = ref(false);
 const selectedProductCategory = ref("");
 const pendingAction = ref("");
@@ -623,7 +631,7 @@ const {
   snapshotColumnFilters,
   replaceColumnFilters,
   isFilterActive
-} = useListColumnFilters<ListColumn>(submitQuery);
+} = useListColumnFilters<ListColumn>(afterColumnFilterChange);
 const operationLogModules = ["SALES", "PURCHASE", "INVENTORY", "PRODUCTION", "FINANCE", "MASTER", "SYSTEM"];
 const operationLogActions = [
   "AUDIT",
@@ -664,7 +672,38 @@ const kitEmptyState = computed(() => {
     : { title: "暂无已审核计划需求", message: "已审核计划的用料需求会显示在这里。" };
 });
 const { billDefinition, definition, detailColumnsForList } = useDataListDefinition(() => props.listKey, () => kitAnalysisMode.value);
-const displayedRows = computed(() => rows.value);
+// The material scrap API accepts these fields for display/sorting, but rejects them as filters.
+const scrapPageFields = new Set(["scrapQty", "reissueQty", "lineNo", "issueQty", "availableScrapQty"]);
+// Other detail views derive this value in cellValue; server filters there see an empty field.
+const listsWithTaxInclusivePrice = new Set(["sales-order-form-list", "purchase-order-form-list", "sales-return-form-list"]);
+function isPageFilterField(field: string) {
+  if (field === "taxInclusiveUnitPrice" && isDetailView.value) return !listsWithTaxInclusivePrice.has(props.listKey);
+  return props.listKey === "material-scrap-form-list" && scrapPageFields.has(field);
+}
+const listFilters = computed(() => {
+  const request = snapshotColumnFilters();
+  const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
+  for (const [field] of page) delete request[field];
+  const required: Record<string, TableColumnFilter> = {};
+  if (activePendingTodo.value) Object.assign(required, pendingTodoColumnFilters());
+  if (activeStockAlertProduct.value) required.productCode = { operator: "等于", value: activeStockAlertProduct.value.productCode };
+  if (isProductMasterList.value && selectedProductCategory.value) required.category = { operator: "等于", value: selectedProductCategory.value };
+  if (isBomList.value && query.status) required.status = { operator: "等于", value: query.status };
+  // A request can carry only one operator per field. Intersect user filters with mandatory equalities first.
+  const conflict = Object.entries(required).find(([field, filter]) => request[field] && !matchesColumnFilter(filter.value, request[field]));
+  return {
+    request: { ...request, ...required },
+    page,
+    conflict: conflict ? `当前范围与“${listColumnByKey(conflict[0]).title}”列筛选不匹配，请调整筛选条件。` : ""
+  };
+});
+const pageFilterLabels = computed(() => listFilters.value.page.map(([field]) => listColumnByKey(field).title).join("、"));
+const displayedRows = computed(() => {
+  const filters = listFilters.value.page;
+  return filters.length ? rows.value.filter(row =>
+    filters.every(([field, filter]) => matchesColumnFilter(String(cellValue(row, listColumnByKey(field))), filter))
+  ) : rows.value;
+});
 const {
   selectedRows,
   allDisplayedRowsSelected,
@@ -687,6 +726,7 @@ const canViewOperationLogPlatformScopes = computed(() =>
     && session.hasPermission("system.account_set.manage")
 );
 const isStockAlertList = computed(() => props.listKey === "stock-alert-list");
+const isInventoryList = computed(() => isStockAlertList.value || props.listKey === "inventory-query-list");
 const isDetailView = ref(false);
 const auditPermissionByListKey: Partial<Record<string, string>> = {
   "sales-quote-form-list": "sales.order.audit",
@@ -754,6 +794,7 @@ const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
   "task-track-report": "productionTask"
 };
 const canReadCurrentList = computed(() => {
+  if (isInventoryList.value) return session.hasPermission("inventory.stock.view");
   if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
   const reportType = readOnlyDocumentListTypes[props.listKey];
   if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
@@ -819,7 +860,8 @@ const isMasterList = masterMaintenance.isMasterList;
 const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
 const canDeleteMaster = masterMaintenance.canDelete;
 const supportsMasterDataImport = computed(() => masterDataImportListKeys.has(props.listKey));
-const canMaintainStockAlert = computed(() => session.hasPermission("inventory.stock_alert.manage"));
+const canMaintainStockAlert = computed(() => isStockAlertList.value && canReadCurrentList.value
+  && !props.masterContextSwitching && session.hasPermission("inventory.stock_alert.manage"));
 const supportsCreateCurrentList = computed(() => !isStockAlertList.value && (isMasterList.value || Boolean(openableDocumentType.value) || canCreateListRecord(props.listKey)));
 const supportsAuditCurrentList = computed(() => !isStockAlertList.value && Boolean(auditPermissionByListKey[props.listKey]));
 const documentOpenTypeByListKey: Partial<Record<string, OpenableDocumentType>> = {
@@ -894,7 +936,7 @@ const canEnableSelectedBom = computed(() => canOperateBomStatus.value && !isBomR
 const canDisableSelectedBom = computed(() => canOperateBomStatus.value && isBomRowEnabled(selectedBomRows.value[0]));
 const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value));
 const pendingActionTargetCount = computed(() => {
-  if (pendingAction.value === "删除" && !isMasterList.value) {
+  if (isOpenableDocumentList.value && !isMasterList.value) {
     return selectedUniqueBillRows.value.length;
   }
   return selectedRows.value.length;
@@ -931,8 +973,7 @@ const {
   hasListSummary,
   listSummaryRowTestId,
   listSummaryFooterValue,
-  listSummaryCellTestId,
-  cellValue
+  listSummaryCellTestId
 } = useDataListSummary(visibleColumns, displayedRows, isSalesOrderList);
 const selectedPreset = computed(() => operationLogPresets.value.find((preset) => preset.id === selectedPresetId.value));
 const selectedContainsLockedRow = computed(() => false);
@@ -946,7 +987,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     label: "安全库存设置",
     order: 20,
     visible: isStockAlertList.value,
-    enabled: session.hasPermission("inventory.stock.view"),
+    enabled: canReadCurrentList.value && !props.masterContextSwitching,
     testId: "stock-alert-settings"
   }),
   defineAction("edit", {
@@ -1065,7 +1106,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     testId: "list-import"
   }),
   defineAction("export", {
-    enabled: canReadCurrentList.value,
+    enabled: canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict,
     testId: "list-export"
   }),
   defineAction("delete", {
@@ -1077,6 +1118,11 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     testId: "batch-delete"
   })
 ]);
+const createAction = computed(() => listToolbarActions.value.find(a => a.key === "create"));
+const listOverflowKeys = ["batchDelete", "batchVoid", "batchFreeze", "batchUnfreeze", "batchClose", "batchUnclose", "disable", "importData"];
+const displayedActions = computed(() => [...listToolbarActions.value, ...listMoreActions.value].filter(action =>
+  action.key !== "create" && (selectedRows.value.length > 0
+    || ["refresh", "export", "importData", "stockAlertSettings", "bomStatusFilter"].includes(action.key))));
 const {
   categories: productCategories,
   loadingCategories: loadingProductCategories,
@@ -1087,21 +1133,19 @@ const columnReorder = useColumnReorder<ListColumn>({
   getColumns: () => columns.value,
   setColumns: (nextColumns) => {
     columns.value = nextColumns;
-    tableVersion.value += 1;
   },
   getKey: (column) => column.field,
   getTitle: (column) => column.title,
   normalize: normalizeListColumns,
   onReorder: () => {
     saveColumnPreferences();
-    void syncRenderedColumnWidths();
   }
 });
 const draggingColumnTitle = columnReorder.draggingTitle;
 const listTableMinWidth = computed(() => {
   const utilityColumnsWidth = 42;
   const contentWidth = visibleColumns.value.reduce((sum, column) => sum + (column.width ?? column.minWidth ?? 120), utilityColumnsWidth);
-  return Math.max(contentWidth, 960);
+  return contentWidth;
 });
 const listCoreColumns = computed<TableCoreColumn[]>(() => [
   {
@@ -1168,29 +1212,66 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "materialScrap",
 ]);
 
-watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName, activePendingTodo.value?.revision], () => {
+function closeColumnControls() {
+  columnReorder.reset();
+  columnDraft.value = [];
+  columnDialogOpen.value = false;
+  filterDialogOpen.value = false;
+  activeFilterColumn.value = null;
+  activeFilterValue.value = "";
+}
+
+function invalidateListState() {
+  documentContextRevision += 1;
+  reloadSerial += 1;
+  exportSerial += 1;
+  closeColumnControls();
+  closePendingAction();
   closeKitDemandSources();
-  if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
+  closeOperationLogDetail();
   batchMessage.value = "";
+  exportMessage.value = "";
   stockAlertSettingsSerial += 1;
   stockAlertSettingsOpen.value = false;
+  stockAlertSettingsBusy.value = false;
+  stockAlertSettingsMessage.value = "";
   stockAlertSettings.value = [];
-  exportSerial += 1;
-  closeOperationLogDetail();
-  loadDetailViewPreference();
-  selectedProductCategory.value = "";
-  resetColumns();
-  resetQuery(false);
-  replaceColumnFilters({});
+  Object.assign(stockAlertSettingForm, { productCode: "", warehouseCode: "", safetyQty: "", maxQty: "" });
   selectedRows.value = [];
   rows.value = [];
   total.value = 0;
+  loading.value = true;
+  stateMessage.value = "";
+}
+
+const listContext = computed(() => JSON.stringify([
+  session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
+  props.listKey, activeStockAlertProduct.value?.productCode, activeStockAlertProduct.value?.productName, activePendingTodo.value?.revision
+]));
+// Invalidate synchronously, then read the final user, account and page together after a context change.
+watch(listContext, () => {
+  invalidateListState();
+  for (const key of Object.keys(columnFilterSnapshots)) delete columnFilterSnapshots[key];
+  operationLogPresets.value = [];
+  selectedPresetId.value = "";
+  presetName.value = "";
+  productCategories.value = [];
+  productCategoryMessage.value = "";
+}, { flush: "sync" });
+
+function loadCurrentList() {
+  if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
+  loadDetailViewPreference();
+  resetColumns();
+  resetQuery(false);
   void loadOperationLogPresets(true);
   if (isProductMasterList.value) {
     void loadProductCategories();
   }
   void reload();
-}, { immediate: false });
+}
+watch(listContext, loadCurrentList);
+onMounted(loadCurrentList);
 
 watch(canViewOperationLogPlatformScopes, (allowed) => {
   if (!allowed && query.scope !== "current") {
@@ -1237,17 +1318,6 @@ onUnmounted(() => {
   operationLogPresetLoadSerial += 1;
 });
 
-onMounted(() => {
-  loadDetailViewPreference();
-  resetColumns();
-  resetQuery(false);
-  if (isProductMasterList.value) {
-    void loadProductCategories();
-  }
-  void loadOperationLogPresets(true);
-  reload();
-});
-
 function resetColumns() {
   const defaults = defaultColumnsForCurrentView();
   const saved = loadColumnPreferences();
@@ -1262,12 +1332,11 @@ function resetColumns() {
     if (!current) {
       return;
     }
+    defaultByField.delete(current.field);
     restored.push({
       ...current,
-      width: savedColumn.width ?? current.width,
-      reorderable: savedColumn.reorderable ?? current.reorderable,
-      locked: savedColumn.locked ?? current.locked,
-      visible: savedColumn.visible
+      width: Number.isFinite(savedColumn.width) ? Math.min(9999, Math.max(current.minWidth ?? 70, savedColumn.width!)) : current.width,
+      visible: savedColumn.visible !== false
     });
   });
   columns.value = normalizeListColumns(mergeSavedColumnsWithDefaults(restored, defaults));
@@ -1278,19 +1347,20 @@ function defaultColumnsForCurrentView() {
 }
 
 function openColumnSettings() {
-  columns.value = normalizeListColumns(mergeSavedColumnsWithDefaults(columns.value, defaultColumnsForCurrentView()));
+  columnDraft.value = columns.value.map(c => ({ ...c }));
   columnDialogOpen.value = true;
 }
 
 async function reload() {
   if (listUnmounted) return;
+  exportSerial += 1;
   if (!canReadCurrentList.value) {
     rows.value = [];
     selectedRows.value = [];
     total.value = 0;
     loading.value = false;
     listState.value = "forbidden";
-    stateMessage.value = "当前账号没有此单据的读取权限。";
+    stateMessage.value = "当前账号没有此列表的读取权限。";
     return;
   }
   const context = masterListContext();
@@ -1298,11 +1368,8 @@ async function reload() {
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
-  if (isKitAnalysisList.value) {
-    closeKitDemandSources();
-    exportSerial += 1;
-  }
-  const filters = productCategoryColumnFilters(snapshotColumnFilters());
+  if (isKitAnalysisList.value) closeKitDemandSources();
+  const filters = listFilters.value;
   exportMessage.value = "";
   loading.value = true;
   listState.value = "ready";
@@ -1310,8 +1377,14 @@ async function reload() {
   if (!isMasterList.value) selectedRows.value = [];
   rows.value = [];
   total.value = 0;
-  if (analysisMode !== undefined && props.masterContextSwitching) return;
-  const response = await fetchListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters });
+  if ((analysisMode !== undefined || isInventoryList.value) && props.masterContextSwitching) return;
+  if (filters.conflict) {
+    selectedRows.value = [];
+    listState.value = "empty";
+    loading.value = false;
+    return;
+  }
+  const response = await fetchListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters.request });
   if (listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
     || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;
@@ -1321,8 +1394,6 @@ async function reload() {
     if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
     listState.value = response.data.rows.length ? "ready" : "empty";
-    tableVersion.value += 1;
-    void syncRenderedColumnWidths();
   } else {
     rows.value = [];
     total.value = 0;
@@ -1333,48 +1404,20 @@ async function reload() {
 }
 
 function masterListContext() {
-  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey, activePendingTodo.value?.revision, documentContextRevision]);
+  return JSON.stringify([listContext.value, documentContextRevision]);
 }
 
-watch(() => [props.listKey, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
-  if (props.listKey !== "bom-list" && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
-  documentContextRevision += 1;
-  reloadSerial += 1;
-  exportSerial += 1;
-  closePendingAction();
-  selectedRows.value = [];
-  rows.value = [];
-  total.value = 0;
-  batchMessage.value = "";
+watch(() => JSON.stringify(session.permissionCodes.value), () => {
+  if (!isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
+  invalidateListState();
   void reload();
 }, { flush: "sync" });
 
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
-  if (isOperationLogList.value) {
-    operationLogPresets.value = [];
-    selectedPresetId.value = "";
-    presetName.value = "";
-    resetQuery(false);
-    void loadOperationLogPresets(true);
-    void reload();
-    return;
-  }
-  if (isKitAnalysisList.value) {
-    closeKitDemandSources();
-    exportSerial += 1;
-    query.page = 1;
-    void reload();
-    return;
-  }
-  if (!isMasterList.value) return;
-  selectedRows.value = [];
-  batchMessage.value = "";
-  void reload();
-});
-
 watch(() => props.masterContextSwitching, () => {
-  if (isKitAnalysisList.value) void reload();
-});
+  if (!isKitAnalysisList.value && !isInventoryList.value) return;
+  invalidateListState();
+  void reload();
+}, { flush: "sync" });
 
 function toggleRowSelection(row: Record<string, unknown>, checked: boolean) {
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
@@ -1388,42 +1431,25 @@ function toggleAllDisplayedRows(checked: boolean) {
   if (isMasterList.value) for (const row of displayedRows.value) masterMaintenance.rememberSelection(row, checked);
 }
 
-function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>) {
-  if (activePendingTodo.value) {
-    return { ...filters, ...pendingTodoColumnFilters() };
-  }
-  if (activeStockAlertProduct.value) {
-    return { ...filters, productCode: { operator: "等于", value: activeStockAlertProduct.value.productCode } };
-  }
-  if (!isProductMasterList.value || !selectedProductCategory.value) {
-    return filters;
-  }
-  return {
-    ...filters,
-    category: { operator: "等于", value: selectedProductCategory.value }
-  };
-}
-
 async function exportCurrentList() {
-  if (listUnmounted || !canReadCurrentList.value) return;
+  if (listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || listFilters.value.conflict) return;
+  const localFilters = pageFilterLabels.value;
+  if (localFilters && !window.confirm(`“${localFilters}”仅筛选本页。引出文件会包含服务端查询条件下的所有页，包括被这些列筛选隐藏的行。是否继续引出？`)) return;
   const context = masterListContext();
-  if (isKitAnalysisList.value && props.masterContextSwitching) return;
   const serial = ++exportSerial;
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
   const scope = isOperationLogList.value ? query.scope : null;
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
-  const kitContext = isKitAnalysisList.value ? masterListContext() : null;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: productCategoryColumnFilters(snapshotColumnFilters()) });
+  const result = await exportListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: listFilters.value.request });
   if (
-    listUnmounted || !canReadCurrentList.value || context !== masterListContext()
+    listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
     || serial !== exportSerial
     || listKey !== props.listKey
     || view !== (isDetailView.value ? "detail" : "header")
     || (scope !== null && scope !== query.scope)
     || (analysisMode !== undefined && analysisMode !== kitAnalysisMode.value)
-    || (kitContext !== null && kitContext !== masterListContext())
   ) {
     return;
   }
@@ -1440,12 +1466,13 @@ async function exportCurrentList() {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  exportMessage.value = "引出文件已生成";
+  exportMessage.value = localFilters ? "已引出服务端查询结果，未应用本页筛选。" : "引出文件已生成";
 }
 
 async function openStockAlertSettings() {
-  if (!isStockAlertList.value || !session.hasPermission("inventory.stock.view")) return;
+  if (!isStockAlertList.value || !canReadCurrentList.value || props.masterContextSwitching || stockAlertSettingsBusy.value) return;
   stockAlertSettingsOpen.value = true;
+  stockAlertSettings.value = [];
   stockAlertSettingsMessage.value = "";
   stockAlertSettingForm.productCode = activeStockAlertProduct.value?.productCode ?? "";
   stockAlertSettingForm.warehouseCode = "";
@@ -1455,15 +1482,18 @@ async function openStockAlertSettings() {
 }
 
 async function loadStockAlertSettings() {
+  if (!stockAlertSettingsOpen.value || !isStockAlertList.value || !canReadCurrentList.value || props.masterContextSwitching) return;
   const serial = ++stockAlertSettingsSerial;
+  const context = masterListContext();
   const result = await fetchStockAlertSettings();
-  if (serial !== stockAlertSettingsSerial || !isStockAlertList.value) return;
+  if (listUnmounted || serial !== stockAlertSettingsSerial || context !== masterListContext()
+    || !stockAlertSettingsOpen.value || !canReadCurrentList.value || props.masterContextSwitching) return;
   stockAlertSettings.value = result.data;
   if (!result.ok) stockAlertSettingsMessage.value = result.message;
 }
 
 async function submitStockAlertSetting() {
-  if (!isStockAlertList.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value) return;
+  if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value) return;
   const productCode = activeStockAlertProduct.value?.productCode ?? stockAlertSettingForm.productCode.trim();
   const warehouseCode = stockAlertSettingForm.warehouseCode.trim();
   const safetyQty = Number(stockAlertSettingForm.safetyQty);
@@ -1476,24 +1506,31 @@ async function submitStockAlertSetting() {
     stockAlertSettingsMessage.value = "库存上限不能低于最低安全量。";
     return;
   }
+  await changeStockAlertSetting(() => saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty }), "安全库存设置已保存");
+}
+
+async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; message: string }>, successMessage: string) {
+  const context = masterListContext();
+  const current = () => !listUnmounted && context === masterListContext() && canMaintainStockAlert.value;
   stockAlertSettingsBusy.value = true;
   try {
-    const result = await saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty });
+    const result = await change();
+    if (!current()) return;
     if (!result.ok) {
       stockAlertSettingsMessage.value = result.message;
       return;
     }
-    stockAlertSettingsMessage.value = "安全库存设置已保存";
+    stockAlertSettingsMessage.value = successMessage;
     await loadStockAlertSettings();
-    await reload();
+    if (current()) await reload();
   } finally {
-    stockAlertSettingsBusy.value = false;
+    if (current()) stockAlertSettingsBusy.value = false;
   }
 }
 
 function editStockAlertSetting(setting: StockAlertSetting) {
-  if (!canMaintainStockAlert.value || stockAlertSettingsBusy.value
-    || (activeStockAlertProduct.value && setting.productCode !== activeStockAlertProduct.value.productCode)) return;
+  if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
+    || !visibleStockAlertSettings.value.includes(setting)) return;
   stockAlertSettingForm.productCode = setting.productCode;
   stockAlertSettingForm.warehouseCode = setting.warehouseCode;
   stockAlertSettingForm.safetyQty = setting.safetyQty;
@@ -1501,21 +1538,9 @@ function editStockAlertSetting(setting: StockAlertSetting) {
 }
 
 async function removeStockAlertSetting(id: string) {
-  if (!isStockAlertList.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
+  if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
     || !visibleStockAlertSettings.value.some((setting) => setting.id === id)) return;
-  stockAlertSettingsBusy.value = true;
-  try {
-    const result = await deleteStockAlertSetting(id);
-    if (!result.ok) {
-      stockAlertSettingsMessage.value = result.message;
-      return;
-    }
-    stockAlertSettingsMessage.value = "安全库存设置已删除";
-    await loadStockAlertSettings();
-    await reload();
-  } finally {
-    stockAlertSettingsBusy.value = false;
-  }
+  await changeStockAlertSetting(() => deleteStockAlertSetting(id), "安全库存设置已删除");
 }
 
 async function saveCurrentPreset() {
@@ -1606,9 +1631,7 @@ function switchKitAnalysisMode(mode: KitAnalysisMode) {
   saveColumnPreferences();
   closeKitDemandSources();
   exportSerial += 1;
-  columnDialogOpen.value = false;
-  filterDialogOpen.value = false;
-  activeFilterColumn.value = null;
+  closeColumnControls();
   kitAnalysisMode.value = mode;
   query.keyword = "";
   query.status = "";
@@ -1840,6 +1863,7 @@ function applyQueryBarDateRange(range: { from: string; to: string }) {
 function toggleDetailView() {
   if (activePendingTodo.value) return;
   persistCurrentColumnFilters();
+  closeColumnControls();
   isDetailView.value = !isDetailView.value;
   saveDetailViewPreference();
   query.page = 1;
@@ -1850,15 +1874,19 @@ function toggleDetailView() {
 }
 
 function detailViewPreferenceKey() {
-  return `jdy:list-view:${props.listKey}`;
+  return columnScope(`list-view:${props.listKey}`);
 }
 
 function loadDetailViewPreference() {
-  isDetailView.value = !activePendingTodo.value && supportsDetailView.value && localStorage.getItem(detailViewPreferenceKey()) === "detail";
+  try {
+    isDetailView.value = !activePendingTodo.value && supportsDetailView.value && localStorage.getItem(detailViewPreferenceKey()) === "detail";
+  } catch {
+    isDetailView.value = false;
+  }
 }
 
 function saveDetailViewPreference() {
-  localStorage.setItem(detailViewPreferenceKey(), isDetailView.value ? "detail" : "header");
+  try { localStorage.setItem(detailViewPreferenceKey(), isDetailView.value ? "detail" : "header"); } catch { /* session only */ }
 }
 
 function goPage(page: number) {
@@ -2385,25 +2413,54 @@ function finishListColumnResize({ column, width }: { column: TableCoreColumn; wi
   resizeListColumn({ column, width });
   if (column.key !== "__selection") {
     saveColumnPreferences();
-    tableVersion.value += 1;
   }
 }
 
+function afterColumnFilterChange(fields: string[] = [activeFilterColumn.value?.field ?? ""]) {
+  if (fields.some(field => !isPageFilterField(field))) {
+    submitQuery();
+    return;
+  }
+  // Page-only filters must stay on the page where they were applied.
+  exportSerial += 1;
+  exportMessage.value = "";
+  selectedRows.value = [];
+}
+
+function removeColumnFilters(fields: string[]) {
+  if (!fields.length) return;
+  for (const field of fields) delete columnFilters[field];
+  afterColumnFilterChange(fields);
+}
+
+function clearPageFilters() {
+  removeColumnFilters(listFilters.value.page.map(([field]) => field));
+}
+
+function clearListFilters() {
+  removeColumnFilters(Object.keys(columnFilters));
+}
+
+function clearHiddenFilters() {
+  removeColumnFilters(columns.value.filter(c => !c.visible && isFilterActive(c.field)).map(c => c.field));
+}
+
 function closeColumnSettings() {
+  columns.value = normalizeListColumns(columnDraft.value);
+  clearHiddenFilters();
   saveColumnPreferences();
   columnDialogOpen.value = false;
-  void syncRenderedColumnWidths();
 }
 
 function resetColumnsToDefault() {
-  localStorage.removeItem(columnPreferenceKey());
-  columns.value = normalizeListColumns((isDetailView.value ? detailColumnsForList() : definition.value.columns).map((column) => ({ ...column })));
-  tableVersion.value += 1;
-  void syncRenderedColumnWidths();
+  columnDialogOpen.value = false;
+  try { localStorage.removeItem(columnPreferenceKey()); } catch { /* session only */ }
+  columns.value = normalizeListColumns(defaultColumnsForCurrentView());
+  clearHiddenFilters();
 }
 
 function columnPreferenceKey() {
-  return `jdy:list-columns:${columnPreferenceVersion}:${props.listKey}:${isDetailView.value ? "detail" : "header"}${isKitAnalysisList.value ? `:${kitAnalysisMode.value}` : ""}`;
+  return columnScope(`list-columns:${columnPreferenceVersion}:${columnFilterSnapshotKey()}`);
 }
 
 function loadColumnPreferences(): ListColumn[] {
@@ -2421,30 +2478,6 @@ function normalizeListRow(row: Record<string, unknown>) {
   return row;
 }
 
-async function syncRenderedColumnWidths() {
-  await nextTick();
-  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  const frame = document.querySelector<HTMLElement>("[data-testid='vxe-list-table']");
-  if (!frame) {
-    return;
-  }
-  const widths = [42, ...visibleColumns.value.map((column) => column.width ?? column.minWidth ?? 120)];
-  const tableWidth = Math.max(widths.reduce((sum, width) => sum + width, 0), 960);
-  frame.querySelectorAll<HTMLElement>(".vxe-table--header-wrapper table, .vxe-table--body-wrapper table, .table-core-footer-wrapper table").forEach((table) => {
-    table.style.width = `${tableWidth}px`;
-    table.style.minWidth = `${tableWidth}px`;
-  });
-  frame.querySelectorAll<HTMLTableColElement>("colgroup col").forEach((col, index) => {
-    const width = widths[index % widths.length] ?? 120;
-    col.style.width = `${width}px`;
-  });
-  frame.querySelectorAll<HTMLElement>(".vxe-header--column, .vxe-body--column, .vxe-footer--column").forEach((cell, index) => {
-    const width = widths[index % widths.length] ?? 120;
-    cell.style.width = `${width}px`;
-    cell.style.minWidth = `${width}px`;
-    cell.style.maxWidth = `${width}px`;
-  });
-}
 </script>
 
 <style scoped>

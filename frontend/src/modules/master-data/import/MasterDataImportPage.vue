@@ -204,8 +204,10 @@
           </div>
           <div class="master-data-import-table-wrap">
             <TableCore
+              :key="importState.currentJob.value?.id"
               kind="list"
               test-id="master-data-import-preview-table"
+              filter-scope="本页 · "
               frame-class="vxe-wrap master-data-import-preview-table"
               inner-class="table-core-vxe-inner"
               table-class="vxe-table data-list-native-table"
@@ -214,7 +216,6 @@
               header-row-class="vxe-header--row"
               :columns="previewColumns"
               :rows="importState.previewRows.value"
-              :min-width="920"
               :row-key="previewRowKey"
               :row-class="previewRowClass"
               :row-attrs="previewRowAttrs"
@@ -394,13 +395,14 @@ let confirmReturnFocus: HTMLElement | null = null;
 let typeChangeReturnFocus: HTMLElement | null = null;
 
 const previewColumns: TableCoreColumn[] = [
-  { key: "rowNo", title: "Excel 行号", width: 92, minWidth: 80, align: "right", filterable: false },
-  { key: "businessCode", title: "业务编码", width: 150, minWidth: 110, filterable: false },
-  { key: "field", title: "字段", width: 130, minWidth: 100, filterable: false },
-  { key: "errorCode", title: "错误码", width: 168, minWidth: 120, filterable: false },
-  { key: "message", title: "信息", width: 260, minWidth: 180, filterable: false },
-  { key: "value", title: "原值", width: 160, minWidth: 110, filterable: false },
-  { key: "valid", title: "结果", width: 80, minWidth: 72, align: "center", filterable: false }
+  // 一条 Excel 记录可能展开为多个错误，原始行号也可用于筛选。
+  { key: "rowNo", title: "Excel 行号", width: 118, minWidth: 80, align: "right" },
+  { key: "businessCode", title: "业务编码", width: 150, minWidth: 110 },
+  { key: "field", title: "字段", width: 130, minWidth: 100 },
+  { key: "errorCode", title: "错误码", width: 168, minWidth: 120 },
+  { key: "message", title: "信息", width: 260, minWidth: 180 },
+  { key: "value", title: "原值", width: 160, minWidth: 110 },
+  { key: "valid", title: "结果", width: 80, minWidth: 72, align: "center" }
 ];
 
 defineExpose({

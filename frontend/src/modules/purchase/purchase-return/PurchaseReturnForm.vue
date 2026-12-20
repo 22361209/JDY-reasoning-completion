@@ -143,6 +143,7 @@
   <PurchaseReturnReplenishmentDialog
     :open="document.replenishmentDialogOpen.value"
     :preview="document.replenishment.value"
+    :document-lines="!dirty && document.form.billNo === document.replenishment.value?.billNo ? document.form.lines : []"
     :busy="document.replenishmentBusy.value"
     :submitting="document.replenishmentReviewBusy.value"
     :can-confirm="document.canConfirmReplenishment.value"
@@ -213,6 +214,7 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "billDate", title: "日期", width: 120, visible: true },
   { key: "productCode", title: "物料编码", width: 130, visible: true },
   { key: "productName", title: "物料名称", width: 180, visible: true },
+  { key: "spec", title: "规格型号", width: 148, visible: true },
   { key: "unit", title: "单位", width: 80, visible: true },
   { key: "netWeight", title: "净重", width: 90, visible: true, align: "right" },
   { key: "grossWeight", title: "毛重", width: 90, visible: true, align: "right" },
@@ -383,7 +385,8 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     supplier: `${line.supplierCode ?? ""} ${line.supplier || ""}`.trim(),
     billDate: String(line.billDate ?? ""),
     productCode: String(line.productCode ?? ""),
-    productName: String(line.productName || line.spec || "-"),
+    productName: String(line.productName || "-"),
+    spec: String(line.spec || "-"),
     unit: String(line.unit || "-"),
     netWeight: formatOptionalAmount(line.netWeight),
     grossWeight: formatOptionalAmount(line.grossWeight),

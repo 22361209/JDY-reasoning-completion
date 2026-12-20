@@ -7,7 +7,7 @@
       :status-class="statusClass"
     >
       <template #actions>
-        <ActionBar :actions="recordActions" @action="handleAction" />
+        <ActionBar document-mode :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
 

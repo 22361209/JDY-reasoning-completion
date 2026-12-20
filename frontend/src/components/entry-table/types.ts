@@ -95,19 +95,6 @@ export interface EntryColumn {
   bulkFillable?: boolean;
 }
 
-export type EditableLineCell =
-  | "product"
-  | "warehouse"
-  | "target-warehouse"
-  | "qty"
-  | "price"
-  | "taxRate"
-  | "planDeliveryDate"
-  | "customerMaterialCode"
-  | "supplierMaterialCode"
-  | "customerOrderNo"
-  | "remark";
-
 export interface EntryColumnOptions {
   partyCodeLabel?: string;
   showPartyCodeColumn?: boolean;

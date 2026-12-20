@@ -23,15 +23,13 @@
         header-row-class="vxe-header--row"
         :columns="numberingTableColumns"
         :rows="rules"
-        :min-width="980"
         :row-key="numberingRowKey"
         :row-class="numberingRowClass"
         :cell-title="numberingCellTitle"
-        @column-resize="resizeNumberingColumn"
       >
         <template #cell="{ row: rule, column }">
           <label v-if="column.key === 'enabled'" class="settings-check compact">
-            <input :checked="rule.enabled" disabled type="checkbox" :data-testid="`numbering-enabled-${rule.documentType}`" />
+            <input :checked="rule.enabled" disabled type="checkbox" :aria-label="numberingCellValue(rule, column.key)" :data-testid="`numbering-enabled-${rule.documentType}`" />
           </label>
           <button
             v-else-if="column.key === 'operation'"
@@ -161,16 +159,16 @@ const errorField = ref<ErrorField>("");
 const prefixInput = ref<HTMLInputElement | null>(null);
 const widthInput = ref<HTMLInputElement | null>(null);
 const lastNumberInput = ref<HTMLInputElement | null>(null);
-const numberingTableColumns = ref<TableCoreColumn[]>([
-  { key: "label", title: "单据名称", width: 180, minWidth: 120, filterable: false },
-  { key: "typeCode", title: "系统类型", width: 170, minWidth: 120, filterable: false },
-  { key: "prefix", title: "前缀", width: 100, minWidth: 80, filterable: false },
-  { key: "width", title: "流水位数", width: 96, minWidth: 80, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "lastNumber", title: "当前流水", width: 110, minWidth: 86, align: "right", filterable: false, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "enabled", title: "启用", width: 72, minWidth: 64, align: "center", filterable: false },
-  { key: "updatedAt", title: "更新时间", width: 160, minWidth: 120, filterable: false },
-  { key: "operation", title: "操作", width: 96, minWidth: 86, align: "center", filterable: false, resizable: false }
-]);
+const numberingTableColumns: TableCoreColumn[] = [
+  { key: "label", title: "单据名称", width: 180, minWidth: 120 },
+  { key: "typeCode", title: "系统类型", width: 170, minWidth: 120 },
+  { key: "prefix", title: "前缀", width: 100, minWidth: 80 },
+  { key: "width", title: "流水位数", width: 104, minWidth: 80, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "lastNumber", title: "当前流水", width: 110, minWidth: 86, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "enabled", title: "启用", width: 80, minWidth: 64, align: "center" },
+  { key: "updatedAt", title: "更新时间", width: 160, minWidth: 120 },
+  { key: "operation", title: "操作", width: 96, minWidth: 86, align: "center", auxiliary: true }
+];
 
 const dirty = computed(() => {
   if (!selectedRule.value || !draftRule.value) return false;
@@ -246,10 +244,6 @@ function handleAction(key: string) {
   handlers[key]?.();
 }
 
-function resizeNumberingColumn(payload: { column: TableCoreColumn; width: number }) {
-  payload.column.width = payload.width;
-}
-
 function numberingRowKey(row: NumberingRule) {
   return row.documentType;
 }
@@ -263,6 +257,7 @@ function numberingCellTitle(row: NumberingRule, column: TableCoreColumn) {
 }
 
 function numberingCellValue(row: NumberingRule, key: string) {
+  if (key === "enabled") return row.enabled ? "已启用" : "已禁用";
   const value = row[key as keyof NumberingRule];
   return value == null ? "" : String(value);
 }

@@ -1,48 +1,24 @@
 <template>
-  <div class="entry-tools material-scrap-entry-tools">
-    <span class="material-scrap-entry-tools__hint">数量为 0 的草稿可保存；审核前每行必须大于 0 并填写原因。</span>
-    <button type="button" data-testid="material-scrap-entry-column-settings" @click="columnDialogOpen = true">列设置</button>
-  </div>
-
   <TableCore
+    ref="table"
     kind="entry"
     test-id="material-scrap-entry-table-core"
     frame-class="entry-table material-scrap-entry-table"
     table-class="entry-native-table"
+    layout-key="jdy:material-scrap-entry-columns:v1"
     :columns="coreColumns"
+    :filter-value="columnValue"
     :rows="lines"
     :min-width="1760"
     :max-resize-width="420"
-    :row-visible="rowMatchesFilters"
     :row-attrs="rowAttrs"
     :cell-attrs="cellAttrs"
     :row-draggable="false"
-    @column-drag-start="startColumnDrag"
-    @column-resize="resizeColumn"
-    @column-resize-end="finishColumnResize"
+    @column-bulk-fill="openBulkFill"
   >
-    <template #header-cell="{ column, startResize }">
-      <TableCoreHeaderCell
-        :title="column.title"
-        :column-key="column.key"
-        :test-id="`material-scrap-column-drag-${column.key}`"
-        :filter-test-id="`material-scrap-column-filter-${column.key}`"
-        :bulk-fill-test-id="`material-scrap-column-bulk-${column.key}`"
-        :resize-test-id="`material-scrap-column-resize-${column.key}`"
-        :filterable="column.key !== 'rowNo'"
-        :filter-active="isFilterActive(column.key)"
-        :bulk-fillable="Boolean(column.bulkFillable) && editable"
-        :bulk-fill-active="bulkFillColumnKey === column.key"
-        :resizable="column.resizable !== false"
-        :dragging="Boolean(column.dragging)"
-        :drag-over="Boolean(column.dragOver)"
-        @drag-start="startColumnDrag(column, $event)"
-        @filter="openEntryColumnFilter(column, $event)"
-        @bulk-fill="openBulkFill(column, $event)"
-        @resize-start="startResize(column, $event)"
-      />
+    <template #tools>
+      <span class="material-scrap-entry-tools__hint">数量为 0 的草稿可保存。审核前每行必须大于 0 并填写原因。</span>
     </template>
-
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
@@ -100,30 +76,6 @@
     </template>
   </TableCore>
 
-  <ColumnSettingsDialog
-    :open="columnDialogOpen"
-    title="材料报废分录列设置"
-    :columns="configurableColumns"
-    dialog-test-id="material-scrap-entry-column-settings-dialog"
-    ok-test-id="material-scrap-entry-column-settings-ok"
-    @reset="resetColumns"
-    @confirm="closeColumnSettings"
-  />
-
-  <ColumnFilterPopover
-    :open="filterDialogOpen && Boolean(activeFilterColumn)"
-    :operators="tableFilterOperators"
-    :operator="activeFilterOperator"
-    :value="activeFilterValue"
-    :left="filterPopoverLeft"
-    :top="filterPopoverTop"
-    test-id="material-scrap-entry-column-filter-dialog"
-    @update:operator="activeFilterOperator = $event"
-    @update:value="activeFilterValue = $event"
-    @apply="applyColumnFilter"
-    @clear="clearColumnFilter"
-  />
-
   <div
     v-if="bulkFillColumnKey"
     class="material-scrap-bulk-fill"
@@ -131,7 +83,7 @@
     data-testid="material-scrap-entry-bulk-fill"
     @click.stop
   >
-    <strong>批量填充：{{ columnTitle(bulkFillColumnKey) }}</strong>
+    <strong>批量填充{{ activeBulkColumn?.title }}</strong>
     <select v-if="bulkFillColumnKey === 'isStockIn'" v-model="bulkFillValue" data-testid="material-scrap-bulk-value">
       <option value="false">否</option>
       <option value="true">是</option>
@@ -142,37 +94,23 @@
       data-testid="material-scrap-bulk-value"
       :inputmode="bulkFillColumnKey === 'scrapQty' || bulkFillColumnKey === 'reissueQty' ? 'decimal' : 'text'"
     />
+    <span v-if="!bulkTargets.length" role="status">
+      {{ bulkFillColumnKey === 'targetWarehouseCode' ? '可见行中没有勾选入库的分录。' : '没有可填充的可见分录。' }}
+    </span>
     <p v-if="bulkFillMessage" class="form-message">{{ bulkFillMessage }}</p>
     <div class="dialog-actions">
       <button type="button" @click="closeBulkFill">取消</button>
-      <button class="primary-action" type="button" :disabled="!editable" data-testid="material-scrap-bulk-apply" @click="applyBulkFill">应用到全部分录</button>
+      <button class="primary-action" type="button" :disabled="!bulkTargets.length" data-testid="material-scrap-bulk-apply" @click="applyBulkFill">应用到 {{ bulkTargets.length }} 条可见分录</button>
     </div>
-  </div>
-
-  <div
-    v-if="columnReorder.draggingKey.value"
-    class="column-drag-ghost"
-    :style="{ left: `${columnReorder.dragGhostLeft.value}px`, top: `${columnReorder.dragGhostTop.value}px` }"
-    data-testid="material-scrap-entry-column-drag-ghost"
-  >
-    {{ columnReorder.draggingTitle.value }}
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MaterialScrapLine } from "../services/productionApi";
-import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
-import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
+import { useEntryGrid } from "./entry-table/useEntryTableColumns";
+import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
-import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
-import { tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
-import { canReorderColumn, useColumnReorder } from "./table/useColumnReorder";
-
-interface MaterialScrapColumn extends TableCoreColumn {
-  visible: boolean;
-  configurable?: boolean;
-}
 
 const props = defineProps<{
   lines: MaterialScrapLine[];
@@ -183,8 +121,7 @@ const emit = defineEmits<{
   markDirty: [];
 }>();
 
-const preferenceKey = "jdy:material-scrap-entry-columns:v1";
-const defaultColumns: MaterialScrapColumn[] = [
+const defaultColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "商品编码", width: 140, minWidth: 104, visible: true },
   { key: "productName", title: "商品名称", width: 180, minWidth: 120, visible: true },
@@ -201,53 +138,35 @@ const defaultColumns: MaterialScrapColumn[] = [
   { key: "stockInStatus", title: "入库状态", width: 118, minWidth: 96, align: "center", visible: true }
 ];
 
+const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const editable = computed(() => props.editable);
-const columnDialogOpen = ref(false);
-const columns = ref<MaterialScrapColumn[]>(loadColumnPreferences());
-const visibleColumns = computed(() => columns.value.filter((column) => column.visible));
-const configurableColumns = computed(() => columns.value.filter((column) => column.configurable !== false));
 const bulkFillColumnKey = ref("");
 const bulkFillValue = ref("");
 const bulkFillMessage = ref("");
 const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);
 
-const columnReorder = useColumnReorder<MaterialScrapColumn>({
-  getColumns: () => columns.value,
-  setColumns: (nextColumns) => { columns.value = nextColumns; },
-  getKey: (column) => column.key,
-  getTitle: (column) => column.title,
-  normalize: normalizeColumns,
-  canReorder: (column) => column.configurable !== false && canReorderColumn(column),
-  onReorder: persistColumnPreferences
-});
-
-const {
-  activeFilterColumn,
-  filterDialogOpen,
-  activeFilterOperator,
-  activeFilterValue,
-  filterPopoverLeft,
-  filterPopoverTop,
-  openColumnFilter,
-  applyColumnFilter,
-  clearColumnFilter,
-  rowMatchesFilters,
-  isFilterActive
-} = useColumnFilters<MaterialScrapColumn>(columnValue);
-
-const coreColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map((column) => ({
+const coreColumns = computed<TableCoreColumn[]>(() => defaultColumns.map(column => ({
   ...column,
-  filterable: column.key !== "rowNo",
-  filterActive: isFilterActive(column.key),
-  bulkFillable: Boolean(column.bulkFillable),
-  bulkFillActive: bulkFillColumnKey.value === column.key,
-  dragging: columnReorder.draggingKey.value === column.key,
-  dragOver: columnReorder.dragOverKey.value === column.key
+  ...entryColumnTestIds("material-scrap", column.key),
+  bulkFillable: Boolean(column.bulkFillable) && editable.value,
+  bulkFillActive: bulkFillColumnKey.value === column.key
 })));
 
-onBeforeUnmount(() => document.removeEventListener("click", closeBulkFill));
+const activeBulkColumn = computed(() => table.value?.rendered.find(column =>
+  column.key === bulkFillColumnKey.value && column.bulkFillable
+));
+const bulkTargets = computed(() => {
+  const grid = table.value;
+  const column = activeBulkColumn.value;
+  if (!editable.value || !grid || !column) return [];
+  return props.lines.filter((line, index) => grid.rowVisible(line, index)
+    && (column.key !== "targetWarehouseCode" || line.isStockIn));
+});
+
+watch([() => table.value?.storageKey, () => props.lines.slice(), editable], closeBulkFill);
+onBeforeUnmount(closeBulkFill);
 
 function markDirty() {
   emit("markDirty");
@@ -274,45 +193,15 @@ function cellAttrs(_line: MaterialScrapLine, column: TableCoreColumn, rowIndex: 
   return { "data-testid": `material-scrap-cell-${column.key}-${rowIndex + 1}` };
 }
 
-function startColumnDrag(column: TableCoreColumn, event: MouseEvent) {
-  const target = findColumn(column.key);
-  if (target) {
-    columnReorder.start(target, event);
-  }
-}
-
-function resizeColumn({ column, width }: { column: TableCoreColumn; width: number }) {
-  const target = findColumn(column.key);
-  if (target) {
-    target.width = Math.max(target.minWidth ?? 64, Math.min(420, width));
-  }
-}
-
-function finishColumnResize(payload: { column: TableCoreColumn; width: number }) {
-  resizeColumn(payload);
-  persistColumnPreferences();
-}
-
-function openEntryColumnFilter(column: TableCoreColumn, event: MouseEvent) {
-  const target = findColumn(column.key);
-  if (target && target.key !== "rowNo") {
-    openColumnFilter(target, event);
-  }
-}
-
 function openBulkFill(column: TableCoreColumn, event: MouseEvent) {
-  const target = findColumn(column.key);
-  if (!editable.value || !target?.bulkFillable) {
-    return;
-  }
+  if (!editable.value || !column.bulkFillable) return;
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  bulkFillColumnKey.value = target.key;
-  bulkFillValue.value = target.key === "isStockIn" ? "false" : "";
+  bulkFillColumnKey.value = column.key;
+  bulkFillValue.value = column.key === "isStockIn" ? "false" : "";
   bulkFillMessage.value = "";
-  bulkFillLeft.value = Math.min(rect.left, window.innerWidth - 360);
-  bulkFillTop.value = Math.min(rect.bottom + 4, window.innerHeight - 220);
-  document.removeEventListener("click", closeBulkFill);
-  window.setTimeout(() => document.addEventListener("click", closeBulkFill, { once: true }));
+  bulkFillLeft.value = Math.max(8, Math.min(rect.left, window.innerWidth - 346));
+  bulkFillTop.value = Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 220));
+  document.addEventListener("click", closeBulkFill, { once: true });
 }
 
 function closeBulkFill() {
@@ -326,33 +215,32 @@ function applyBulkFill() {
     bulkFillMessage.value = "单据状态或编辑锁已变化，不能批量填充。";
     return;
   }
-  const key = bulkFillColumnKey.value;
-  if (!key || !props.lines.length) {
-    return;
-  }
+  const key = activeBulkColumn.value?.key;
+  const targets = bulkTargets.value;
+  if (!key || !targets.length) return;
   if (key === "scrapQty" || key === "reissueQty") {
     const value = decimalValue(bulkFillValue.value);
     if (value == null || value < 0) {
       bulkFillMessage.value = "请输入不小于 0 的数量。";
       return;
     }
-    if (key === "scrapQty" && props.lines.some((line) => {
+    if (key === "scrapQty" && targets.some((line) => {
       const reissueQty = decimalValue(line.reissueQty);
       return reissueQty == null || reissueQty > value;
     })) {
       bulkFillMessage.value = "已有报废重发数量大于本次报废数量，不能批量覆盖。";
       return;
     }
-    if (key === "reissueQty" && props.lines.some((line) => value > (decimalValue(line.scrapQty) ?? 0))) {
-      bulkFillMessage.value = "报废重发数量不能超过任一行的报废数量。";
+    if (key === "reissueQty" && targets.some((line) => value > (decimalValue(line.scrapQty) ?? 0))) {
+      bulkFillMessage.value = "报废重发数量不能超过任一可见行的报废数量。";
       return;
     }
-    props.lines.forEach((line) => { line[key] = bulkFillValue.value; });
+    targets.forEach((line) => { line[key] = bulkFillValue.value; });
   } else if (key === "scrapReason") {
-    props.lines.forEach((line) => { line.scrapReason = bulkFillValue.value; });
+    targets.forEach((line) => { line.scrapReason = bulkFillValue.value; });
   } else if (key === "isStockIn") {
     const enabled = bulkFillValue.value === "true";
-    props.lines.forEach((line) => {
+    targets.forEach((line) => {
       line.isStockIn = enabled;
       line.stockInStatus = enabled ? "PENDING" : "NOT_REQUIRED";
       if (!enabled) line.targetWarehouseCode = "";
@@ -363,19 +251,13 @@ function applyBulkFill() {
       bulkFillMessage.value = "目标报废仓不能为空。";
       return;
     }
-    const targets = props.lines.filter((line) => line.isStockIn);
-    if (!targets.length) {
-      bulkFillMessage.value = "没有勾选“是否入库”的分录。";
-      return;
-    }
     targets.forEach((line) => { line.targetWarehouseCode = warehouse; });
   }
   markDirty();
   closeBulkFill();
 }
 
-function columnValue(row: unknown, rowIndex: number, key: string) {
-  const line = row as MaterialScrapLine;
+function columnValue(line: MaterialScrapLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
     productCode: line.productCode,
@@ -383,8 +265,8 @@ function columnValue(row: unknown, rowIndex: number, key: string) {
     spec: line.spec,
     unit: line.unit,
     sourceWarehouseCode: line.sourceWarehouseCode,
-    issueQty: String(line.issueQty ?? ""),
-    availableScrapQty: String(line.availableScrapQty ?? ""),
+    issueQty: formatQuantity(line.issueQty),
+    availableScrapQty: formatQuantity(line.availableScrapQty),
     scrapQty: String(line.scrapQty ?? ""),
     scrapReason: line.scrapReason,
     reissueQty: String(line.reissueQty ?? ""),
@@ -393,59 +275,6 @@ function columnValue(row: unknown, rowIndex: number, key: string) {
     stockInStatus: stockInStatusLabel(line.stockInStatus)
   };
   return values[key] ?? "";
-}
-
-function findColumn(key: string) {
-  return columns.value.find((column) => column.key === key);
-}
-
-function columnTitle(key: string) {
-  return findColumn(key)?.title ?? key;
-}
-
-function resetColumns() {
-  localStorage.removeItem(preferenceKey);
-  columns.value = normalizeColumns(defaultColumns.map((column) => ({ ...column })));
-}
-
-function closeColumnSettings() {
-  persistColumnPreferences();
-  columnDialogOpen.value = false;
-}
-
-function normalizeColumns(nextColumns: MaterialScrapColumn[]) {
-  return [
-    ...nextColumns.filter((column) => column.key === "rowNo").map((column) => ({ ...column, fixed: "left" as const, visible: true, configurable: false })),
-    ...nextColumns.filter((column) => column.key !== "rowNo").map((column) => ({ ...column, fixed: "" as const }))
-  ];
-}
-
-function loadColumnPreferences() {
-  const defaults = defaultColumns.map((column) => ({ ...column }));
-  try {
-    const saved = JSON.parse(localStorage.getItem(preferenceKey) || "[]") as Array<{ key?: string; width?: number; visible?: boolean }>;
-    const defaultsByKey = new Map(defaults.map((column) => [column.key, column]));
-    const restored = saved.flatMap((item) => {
-      const current = defaultsByKey.get(String(item.key ?? ""));
-      return current ? [{
-        ...current,
-        width: Number.isFinite(item.width) ? Number(item.width) : current.width,
-        visible: current.configurable === false ? true : item.visible !== false
-      }] : [];
-    });
-    const restoredKeys = new Set(restored.map((column) => column.key));
-    return normalizeColumns([...restored, ...defaults.filter((column) => !restoredKeys.has(column.key))]);
-  } catch {
-    return normalizeColumns(defaults);
-  }
-}
-
-function persistColumnPreferences() {
-  localStorage.setItem(preferenceKey, JSON.stringify(columns.value.map((column) => ({
-    key: column.key,
-    width: column.width,
-    visible: column.configurable === false ? true : column.visible
-  }))));
 }
 
 function formatQuantity(value: number | string) {
@@ -471,13 +300,6 @@ function stockInStatusLabel(value: string) {
 </script>
 
 <style scoped>
-.material-scrap-entry-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .material-scrap-entry-tools__hint {
   color: #64748b;
   font-size: 12px;

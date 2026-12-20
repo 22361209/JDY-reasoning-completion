@@ -1,20 +1,26 @@
 <template>
   <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId">
-    <div class="table-core-inner" :class="innerClass" :style="innerStyle">
-      <div class="table-core-native-table" :class="tableClass">
+    <div v-if="managed && (showTools || activeCount)" class="grid-tools">
+      <slot name="tools" />
+      <span v-if="activeCount" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
+      <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
+      <button v-if="showTools" type="button" :data-testid="`${testId}-settings`" @click="openSettings">列设置</button>
+    </div>
+    <div class="table-core-inner" :class="innerClass">
+      <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
           <table :style="tableStyle">
             <colgroup>
-              <col v-for="column in columns" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
             <thead>
               <tr :class="headerRowClass">
                 <th
-                  v-for="column in columns"
+                  v-for="column in rendered"
                   :key="column.key"
                   :class="headerCellClass(column)"
                   :style="cellStyle(column)"
-                  @mousedown.left="emit('columnDragStart', column, $event)"
+                  @mousedown.left="beginDrag(column, $event)"
                 >
                   <slot name="header-cell" :column="column" :start-resize="startColumnResize">
                     <TableCoreHeaderCell
@@ -26,16 +32,18 @@
                       :bulk-fill-test-id="column.bulkFillTestId"
                       :filterable="column.filterable !== false"
                       :resizable="column.resizable !== false"
-                      :filter-active="Boolean(column.filterActive)"
+                      :filter-active="isFilterActive(column.key) || Boolean(column.filterActive)"
                       :bulk-fillable="Boolean(column.bulkFillable)"
                       :bulk-fill-active="Boolean(column.bulkFillActive)"
-                      :dragging="Boolean(column.dragging)"
-                      :drag-over="Boolean(column.dragOver)"
-                      @drag-start="emit('columnDragStart', column, $event)"
-                      @filter="emit('columnFilter', column, $event)"
+                      :dragging="reorder.draggingKey.value === column.key || Boolean(column.dragging)"
+                      :drag-over="reorder.dragOverKey.value === column.key || Boolean(column.dragOver)"
+                      @drag-start="beginDrag(column, $event)"
+                      @filter="openFilter(column, $event)"
                       @bulk-fill="emit('columnBulkFill', column, $event)"
                       @resize-start="startColumnResize(column, $event)"
-                    />
+                    >
+                      <template #extra><slot name="header-extra" :column="column" /></template>
+                    </TableCoreHeaderCell>
                   </slot>
                 </th>
               </tr>
@@ -45,13 +53,15 @@
         <div class="table-core-body-wrapper" :class="bodyWrapperClass">
           <table :style="tableStyle">
             <colgroup>
-              <col v-for="column in columns" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
             <tbody>
               <tr
                 v-for="(row, rowIndex) in rows"
                 :key="rowKey(row, rowIndex)"
-                v-show="rowVisible(row, rowIndex)"
+                v-show="rowDisplayed(row, rowIndex)"
+                @focusin="editingRow = row"
+                @focusout="editingRow = null"
                 v-bind="rowAttrs(row, rowIndex)"
                 :class="rowClass(row, rowIndex)"
                 :draggable="rowDraggable(row, rowIndex)"
@@ -62,7 +72,7 @@
                 @dragend="emit('rowDragend', row, rowIndex, $event)"
               >
                 <td
-                  v-for="column in columns"
+                  v-for="column in rendered"
                   :key="column.key"
                   :class="bodyCellClass(column)"
                   :style="cellStyle(column)"
@@ -72,30 +82,53 @@
                   <slot name="cell" :row="row" :column="column" :row-index="rowIndex" />
                 </td>
               </tr>
-              <slot name="body-extra" />
+              <tr v-if="managed && rows.length && activeCount && !matchingCount" class="filter-empty">
+                <td :colspan="rendered.length">
+                  <span role="status">没有匹配的行。<button type="button" @click="clearFilters">清除筛选</button></span>
+                </td>
+              </tr>
+              <slot name="body-extra" :columns="rendered" />
             </tbody>
           </table>
         </div>
         <div v-if="$slots.footer" class="table-core-footer-wrapper" v-bind="footerWrapperAttrs">
           <table :style="tableStyle">
             <colgroup>
-              <col v-for="column in columns" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
             <tfoot>
-              <slot name="footer" />
+              <slot name="footer" :columns="rendered" :cell-style="cellStyle" />
             </tfoot>
           </table>
         </div>
       </div>
     </div>
     <slot name="overlay" />
+    <Teleport v-if="managed" :to="hostDocument.body">
+      <div v-if="reorder.draggingKey.value" class="column-drag-ghost"
+        :style="{ left: reorder.dragGhostLeft.value+'px', top: reorder.dragGhostTop.value+'px' }">
+        {{ reorder.draggingTitle.value }}
+      </div>
+      <ColumnSettingsDialog :open="settingsOpen" :columns="draft" title="列设置"
+        :dialog-test-id="`${testId}-settings-dialog`" :ok-test-id="`${testId}-settings-ok`"
+        @reset="resetSettings" @cancel="settingsOpen = false" @confirm="confirmSettings" />
+      <ColumnFilterPopover :open="filterDialogOpen" :operators="tableFilterOperators"
+        :title="activeFilterColumn?.title" :left="filterPopoverLeft" :top="filterPopoverTop"
+        :test-id="`${testId}-filter`" v-model:operator="activeFilterOperator" v-model:value="activeFilterValue"
+        @apply="applyColumnFilter" @clear="clearColumnFilter" @close="filterDialogOpen = false" />
+    </Teleport>
   </TableCoreFrame>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, type CSSProperties } from "vue";
+import { computed, inject, onBeforeUnmount, ref, shallowRef, useSlots, watch, type CSSProperties, type Ref } from "vue";
 import TableCoreFrame from "./TableCoreFrame.vue";
 import TableCoreHeaderCell from "./TableCoreHeaderCell.vue";
+
+import ColumnFilterPopover from "./ColumnFilterPopover.vue";
+import ColumnSettingsDialog from "./ColumnSettingsDialog.vue";
+import { useColumnFilters, tableFilterOperators } from "./useColumnFilters";
+import { useTableLayout, type LayoutColumn } from "./useTableLayout";
 
 type ClassValue = string | string[] | Record<string, boolean> | Array<string | Record<string, boolean>>;
 
@@ -106,6 +139,10 @@ export interface TableCoreColumn {
   minWidth?: number;
   align?: "left" | "center" | "right";
   fixed?: "" | "left" | "right";
+  auxiliary?: boolean;
+  visible?: boolean;
+  visibilityLocked?: boolean;
+  configurable?: boolean;
   filterable?: boolean;
   resizable?: boolean;
   filterActive?: boolean;
@@ -126,6 +163,10 @@ type Row = any;
 const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId: string;
+  showTools?: boolean;
+  layoutKey?: string;
+  filterScope?: string;
+  filterValue?: (row: Row, column: TableCoreColumn, index: number) => unknown;
   frameClass?: string;
   innerClass?: string;
   tableClass?: string;
@@ -145,6 +186,7 @@ const props = withDefaults(defineProps<{
   minWidth?: number;
   maxResizeWidth?: number;
 }>(), {
+  showTools: true,
   kind: "list",
   minWidth: 960,
   maxResizeWidth: 9999
@@ -164,23 +206,90 @@ const emit = defineEmits<{
 }>();
 
 const resizingColumn = ref<TableCoreColumn | null>(null);
+const hostDocument = inject<Document>("erp-table-document", document);
+const hostWindow = hostDocument.defaultView ?? window;
+const managed = !useSlots()["header-cell"];
+const moduleKey = inject<Ref<string> | null>("erp-table-layout-page", null);
+const layout = useTableLayout(
+  () => managed ? [moduleKey?.value, props.layoutKey || props.testId].join("/") : "external",
+  () => managed ? props.columns : []
+);
+const { reorder } = layout;
+const rendered = computed(() => managed ? layout.columns.value.filter(c => c.visible) : props.columns);
+const {
+  columnFilters, filterDialogOpen, activeFilterOperator, activeFilterColumn, activeFilterValue,
+  filterPopoverLeft, filterPopoverTop, openColumnFilter, applyColumnFilter, clearColumnFilter,
+  rowMatchesFilters, isFilterActive
+} = useColumnFilters<TableCoreColumn>((row, index, key) => {
+  const column = props.columns.find(c => c.key === key);
+  if (!column) return "";
+  const data = row as Row;
+  const value = props.filterValue ? props.filterValue(data, column, index)
+    : props.cellTitle?.(data, column, index) ?? data[key];
+  return value === "-" || value === "—" ? "" : String(value ?? "");
+});
+const activeCount = computed(() => Object.keys(columnFilters).length);
+// A live filter must allow finishing a value, including Chinese IME composition.
+const editingRow = shallowRef<Row>(null);
+function rowDisplayed(row: Row, index: number) {
+  return rowVisible(row, index) || (managed && row === editingRow.value);
+}
+const matchingCount = computed(() => props.rows.filter(rowDisplayed).length);
+const settingsOpen = ref(false);
+const draft = ref<LayoutColumn[]>([]);
+function openSettings() {
+  draft.value = layout.columns.value.map(c => ({ ...c }));
+  settingsOpen.value = true;
+}
+function resetSettings() {
+  layout.reset();
+  clearFilters();
+  settingsOpen.value = false;
+}
+function confirmSettings() {
+  layout.persist(draft.value);
+  settingsOpen.value = false;
+}
+function clearFilters() {
+  for (const key of Object.keys(columnFilters)) delete columnFilters[key];
+  filterDialogOpen.value = false;
+}
+watch(layout.storageKey, () => {
+  clearFilters();
+  editingRow.value = null;
+  settingsOpen.value = false;
+  reorder.reset();
+  cancelResize();
+});
+watch(() => rendered.value.map(c => c.key), keys => {
+  for (const key of Object.keys(columnFilters)) if (!keys.includes(key)) delete columnFilters[key];
+});
+function beginDrag(column: TableCoreColumn, event: MouseEvent) {
+  if (managed) {
+    const item = layout.columns.value.find(c => c.key === column.key);
+    if (item) reorder.start(item, event);
+  } else emit("columnDragStart", column, event);
+}
+function openFilter(column: TableCoreColumn, event: MouseEvent) {
+  if (managed) openColumnFilter(column, event);
+  else emit("columnFilter", column, event);
+}
+defineExpose({ openSettings, clearFilters, rowVisible, rendered, activeCount, storageKey: layout.storageKey });
 const resizeStartX = ref(0);
 const resizeStartWidth = ref(0);
 const latestResizeWidth = ref(0);
 
 const tableWidth = computed(() => Math.max(
-  props.minWidth,
-  props.columns.reduce((sum, column) => sum + columnWidth(column), 0)
+  managed ? 0 : props.minWidth,
+  rendered.value.reduce((sum, column) => sum + columnWidth(column), 0)
 ));
-const innerStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: "100%" }));
-const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: `${tableWidth.value}px` }));
+// Keep explicit widths in pixels even when a user hides all but a single column.
+const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: "0" }));
 
-onBeforeUnmount(() => {
-  window.removeEventListener("mousemove", trackColumnResize);
-  window.removeEventListener("mouseup", finishColumnResize);
-});
+onBeforeUnmount(cancelResize);
 
 function columnWidth(column: TableCoreColumn) {
+  if (managed && resizingColumn.value?.key === column.key) return latestResizeWidth.value;
   return Math.max(column.minWidth ?? 48, Number(column.width ?? column.minWidth ?? 120));
 }
 
@@ -226,7 +335,7 @@ function fixedCellStyle(column: TableCoreColumn): CSSProperties {
 
 function fixedOffsetLeft(column: TableCoreColumn) {
   let offset = 0;
-  for (const current of props.columns) {
+  for (const current of rendered.value) {
     if (current.key === column.key) {
       return offset;
     }
@@ -239,8 +348,8 @@ function fixedOffsetLeft(column: TableCoreColumn) {
 
 function fixedOffsetRight(column: TableCoreColumn) {
   let offset = 0;
-  for (let index = props.columns.length - 1; index >= 0; index -= 1) {
-    const current = props.columns[index];
+  for (let index = rendered.value.length - 1; index >= 0; index -= 1) {
+    const current = rendered.value[index];
     if (!current) {
       continue;
     }
@@ -259,7 +368,7 @@ function rowKey(row: Row, rowIndex: number) {
 }
 
 function rowVisible(row: Row, rowIndex: number) {
-  return props.rowVisible?.(row, rowIndex) ?? true;
+  return (props.rowVisible?.(row, rowIndex) ?? true) && (!managed || !activeCount.value || rowMatchesFilters(row, rowIndex));
 }
 
 function rowAttrs(row: Row, rowIndex: number) {
@@ -286,12 +395,13 @@ function startColumnResize(column: TableCoreColumn, event: MouseEvent) {
   if (column.resizable === false) {
     return;
   }
-  resizingColumn.value = column;
   resizeStartX.value = event.clientX;
   resizeStartWidth.value = columnWidth(column);
   latestResizeWidth.value = resizeStartWidth.value;
-  window.addEventListener("mousemove", trackColumnResize);
-  window.addEventListener("mouseup", finishColumnResize, { once: true });
+  resizingColumn.value = column;
+  hostWindow.addEventListener("mousemove", trackColumnResize);
+  hostWindow.addEventListener("blur", cancelResize);
+  hostWindow.addEventListener("mouseup", finishColumnResize, { once: true });
 }
 
 function trackColumnResize(event: MouseEvent) {
@@ -304,15 +414,23 @@ function trackColumnResize(event: MouseEvent) {
     Math.min(props.maxResizeWidth, Math.round(resizeStartWidth.value + event.clientX - resizeStartX.value))
   );
   latestResizeWidth.value = width;
-  emit("columnResize", { column, width });
+  if (!managed) emit("columnResize", { column, width });
 }
 
 function finishColumnResize() {
   const column = resizingColumn.value;
-  window.removeEventListener("mousemove", trackColumnResize);
+  cancelResize();
   if (column) {
-    emit("columnResizeEnd", { column, width: latestResizeWidth.value });
+    if (managed) {
+      layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width: latestResizeWidth.value } : c));
+    } else emit("columnResizeEnd", { column, width: latestResizeWidth.value });
   }
+}
+
+function cancelResize() {
+  hostWindow.removeEventListener("mousemove", trackColumnResize);
+  hostWindow.removeEventListener("mouseup", finishColumnResize);
+  hostWindow.removeEventListener("blur", cancelResize);
   resizingColumn.value = null;
 }
 </script>

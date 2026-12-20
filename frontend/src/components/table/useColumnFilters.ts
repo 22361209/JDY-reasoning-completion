@@ -1,4 +1,4 @@
-import { reactive, ref } from "vue";
+import { reactive, ref, shallowRef } from "vue";
 
 export interface TableColumnFilter {
   operator: string;
@@ -11,9 +11,12 @@ export interface FilterableColumn {
 
 export const tableFilterOperators = ["包含", "不包含", "等于", "不等于", "以……开始", "以……结束", "为空", "不为空"];
 
-export function useColumnFilters<TColumn extends FilterableColumn>(valueGetter: (row: unknown, rowIndex: number, columnKey: string) => string) {
+export function useColumnFilters<TColumn>(
+  valueGetter: (row: unknown, rowIndex: number, columnKey: string) => string,
+  keyOf: (column: TColumn) => string = column => (column as FilterableColumn).key
+) {
   const columnFilters = reactive<Record<string, TableColumnFilter>>({});
-  const activeFilterColumn = ref<TColumn | null>(null);
+  const activeFilterColumn = shallowRef<TColumn | null>(null);
   const filterDialogOpen = ref(false);
   const activeFilterOperator = ref("包含");
   const activeFilterValue = ref("");
@@ -23,10 +26,11 @@ export function useColumnFilters<TColumn extends FilterableColumn>(valueGetter: 
   function openColumnFilter(column: TColumn, event: MouseEvent) {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     activeFilterColumn.value = column;
-    activeFilterOperator.value = columnFilters[column.key]?.operator ?? "包含";
-    activeFilterValue.value = columnFilters[column.key]?.value ?? "";
-    filterPopoverLeft.value = Math.min(rect.right - 136, window.innerWidth - 150);
-    filterPopoverTop.value = Math.min(rect.bottom + 4, window.innerHeight - 260);
+    activeFilterOperator.value = columnFilters[keyOf(column)]?.operator ?? "包含";
+    activeFilterValue.value = columnFilters[keyOf(column)]?.value ?? "";
+    const view = (event.currentTarget as HTMLElement).ownerDocument.defaultView ?? window;
+    filterPopoverLeft.value = Math.max(8, Math.min(rect.right - 230, view.innerWidth - 268));
+    filterPopoverTop.value = Math.max(8, rect.bottom + 202 > view.innerHeight ? rect.top - 202 : rect.bottom + 6);
     filterDialogOpen.value = true;
   }
 
@@ -37,16 +41,16 @@ export function useColumnFilters<TColumn extends FilterableColumn>(valueGetter: 
     }
     const value = activeFilterValue.value.trim();
     if (value || ["为空", "不为空"].includes(activeFilterOperator.value)) {
-      columnFilters[column.key] = { operator: activeFilterOperator.value, value };
+      columnFilters[keyOf(column)] = { operator: activeFilterOperator.value, value };
     } else {
-      delete columnFilters[column.key];
+      delete columnFilters[keyOf(column)];
     }
     filterDialogOpen.value = false;
   }
 
   function clearColumnFilter() {
     if (activeFilterColumn.value) {
-      delete columnFilters[activeFilterColumn.value.key];
+      delete columnFilters[keyOf(activeFilterColumn.value)];
     }
     activeFilterValue.value = "";
     filterDialogOpen.value = false;
@@ -76,7 +80,7 @@ export function useColumnFilters<TColumn extends FilterableColumn>(valueGetter: 
   };
 }
 
-function matchesColumnFilter(rawValue: string, filter: TableColumnFilter) {
+export function matchesColumnFilter(rawValue: string, filter: TableColumnFilter) {
   const source = rawValue.trim().toLowerCase();
   const value = filter.value.trim().toLowerCase();
   switch (filter.operator) {
