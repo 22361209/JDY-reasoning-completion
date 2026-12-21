@@ -17,6 +17,12 @@ public final class BomIntegrity {
         )::text,'UTF8')), 'hex')
         """;
 
+    public static void requireExclusiveScope(JdbcTemplate db) {
+        if (!com.jdy.erp.system.tenant.TenantDataScopeService.hasExclusiveSchema(db)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套未独占业务空间，无法访问 BOM");
+        }
+    }
+
     static void serialize(JdbcTemplate db) {
         // A switch can change implicit edges across many products. Serialize graph writers per schema.
         db.queryForList("select pg_advisory_xact_lock(hashtextextended(current_schema() || ':bom', 0))");
@@ -24,6 +30,7 @@ public final class BomIntegrity {
 
     // Acquire before any document or product lock. Reference builders may run concurrently.
     public static void beginReference(JdbcTemplate db) {
+        requireExclusiveScope(db);
         db.queryForList("select pg_advisory_xact_lock_shared(hashtextextended(current_schema() || ':bom', 0))");
     }
 

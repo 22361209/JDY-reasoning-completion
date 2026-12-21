@@ -702,7 +702,7 @@ class OutsourcingHardeningTest {
                             .andReturn().getResponse();
                         assertThat(response.getStatus()).isEqualTo(409);
                         assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
-                            .contains("当前 BOM 已被业务单据引用").doesNotContain(bill,"作废","草稿","VOID","DRAFT","已审核");
+                            .contains("当前账套未独占业务空间").doesNotContain("引用",bill,"作废","草稿","VOID","DRAFT","已审核");
                     }
                     for (String kind:List.of("summary","txns","material-returns","pool-scraps"))
                         fails(409,()->controller.list(kind,Map.of()));

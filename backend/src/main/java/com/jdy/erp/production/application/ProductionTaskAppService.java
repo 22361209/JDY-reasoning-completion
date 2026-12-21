@@ -56,7 +56,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> saveBom(BomRequest request) {
-        requireBomWriteScope();
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var productCode = validationService.required(request.productCode(), "母件编码");
         if (request.id() == null && validationService.optionalText(request.code()) != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 编码由系统在首次保存时自动生成");
@@ -205,6 +205,7 @@ public class ProductionTaskAppService {
     }
 
     public Map<String,Object> currentBom(String productCode) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         return jdbcTemplate.queryForList("""
             select b.id::text as "bomId", b.code, b.version_no as "versionNo", %s as revision
             from prod_bom b join md_product p on p.id=b.product_id
@@ -215,12 +216,14 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> bomDetail(String id) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         readBom(id, false);
         return bomDetailById(id);
     }
 
     @Transactional
     public Map<String, Object> bomAuditPreview(String id) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         return bomAuditPreviewForBom(readBom(id, false), id);
     }
 
@@ -289,6 +292,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> auditBom(String bomId, BomAuditRequest request) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, request == null ? null : request.expectedRevision(), "DRAFT");
         var code = String.valueOf(bom.get("code"));
         BomIntegrity.checkCurrentCode(jdbcTemplate, bom);
@@ -357,6 +361,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> reverseBom(String bomId, String expectedRevision) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, "AUDITED");
         var code = String.valueOf(bom.get("code"));
         var userId = currentSessionService.currentUserId();
@@ -380,6 +385,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> setBomEnabled(String bomId, String expectedRevision, boolean enabled) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, "AUDITED");
         var code = String.valueOf(bom.get("code"));
         var wasEnabled = Boolean.parseBoolean(String.valueOf(bom.get("enabled")));
@@ -419,10 +425,10 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> deleteBom(String bomId, String expectedRevision) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, null);
         var code = String.valueOf(bom.get("code"));
         ensureBomNotReferenced(bomId, "删除");
-        requireBomWriteScope();
         if (!"DRAFT".equals(String.valueOf(bom.get("auditStatus")))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只能删除未审核 BOM");
         }
@@ -642,18 +648,9 @@ public class ProductionTaskAppService {
         return rows.get(0);
     }
 
-    private void requireBomWriteScope() {
-        if (!TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套未独占业务空间，不能保存或删除 BOM");
-        }
-    }
-
     private void ensureBomNotReferenced(String bomId, String action) {
         var refs = references(bomId);
         if (refs.isEmpty()) return;
-        if (!TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前 BOM 已被业务单据引用，无法" + action);
-        }
         throw new ResponseStatusException(HttpStatus.CONFLICT,
             "BOM 已被引用，请升版修改，不能" + action + "。关联记录：" + String.join("、", refs)
             + "。作废单仍保留追溯，请停用 / 复制升版。");
@@ -699,6 +696,7 @@ public class ProductionTaskAppService {
     }
 
     public Map<String, Object> planDetail(String planNo) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
         var headers = jdbcTemplate.queryForList("""
             SELECT bill_no AS "billNo",
@@ -1122,6 +1120,7 @@ public class ProductionTaskAppService {
     }
 
     public Map<String, Object> taskDetail(String taskNo) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var taskRows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
@@ -1319,6 +1318,7 @@ public class ProductionTaskAppService {
     }
 
     public List<Map<String, Object>> kitAnalysis(String planNo) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
         return ProductionKitQuery.rows(jdbcTemplate, inventoryScopeId(),
             validationService.required(planNo, "生产计划单号"), false);
     }

@@ -92,7 +92,8 @@ public class NumberingService {
             throw conflict("当前单据编号规则已禁用，不能生成新编号");
         }
         var documentHighWater = currentMaxSequence(rule, persisted.prefix(), persisted.width());
-        var safeHighWater = Math.max(persisted.lastNumber(), documentHighWater);
+        var safeHighWater = Math.max(persisted.lastNumber(), Math.max(documentHighWater,
+            crossTypeHighWater(rule, persisted.prefix(), persisted.width())));
         var maximum = maximumForWidth(persisted.width());
         if (safeHighWater >= maximum) {
             throw conflict("当前单据编号已达到 " + persisted.width() + " 位流水上限，请先调整规则");
@@ -220,7 +221,8 @@ public class NumberingService {
         }
 
         var currentDocumentHighWater = currentMaxSequence(rule, before.prefix(), before.width());
-        var requestedDocumentHighWater = currentMaxSequence(rule, normalizedPrefix, width);
+        var requestedDocumentHighWater = Math.max(currentMaxSequence(rule, normalizedPrefix, width),
+            crossTypeHighWater(rule, normalizedPrefix, width));
         var safeMinimum = Math.max(before.lastNumber(), Math.max(currentDocumentHighWater, requestedDocumentHighWater));
         if (lastNumber < safeMinimum) {
             throw conflict("当前流水不能回退，至少应为 " + safeMinimum);
@@ -443,6 +445,44 @@ public class NumberingService {
             """, String.class, lowerBound, upperBound, pattern);
         return history.isEmpty() ? highWater
             : Math.max(highWater, Long.parseLong(history.getFirst().substring(prefix.length())));
+    }
+
+    // Only BOM shares this exclusion boundary with every other document type.
+    // The registry supplies identifiers. Prefixes, including underscores, are bound as data.
+    private static final String OTHER_DOCUMENTS = RULE_REGISTRY.stream()
+        .filter(rule -> !"bom".equals(rule.documentType()))
+        .map(rule -> "SELECT bill_no::text AS number FROM " + rule.tableName())
+        .collect(java.util.stream.Collectors.joining(" UNION ALL "));
+    private static final String OTHER_TARGETS = RULE_REGISTRY.stream()
+        .filter(rule -> !"bom".equals(rule.documentType()))
+        .map(rule -> "'" + rule.tableName() + "'")
+        .collect(java.util.stream.Collectors.joining(","));
+
+    private long crossTypeHighWater(NumberingRule rule, String prefix, int width) {
+        boolean bom = "bom".equals(rule.documentType());
+        // Active rules cannot overlap. After a change we still need legacy rows without
+        // logs, physical deletions, and the last reserved number of the retired rule.
+        var sql = """
+            SELECT number FROM (
+                %s
+                UNION ALL
+                SELECT target_no::text FROM sys_operation_log WHERE success AND %s
+                UNION ALL
+                SELECT (before_state->>'prefix') || lpad(before_state->>'lastNumber',
+                    (before_state->>'width')::int, '0')
+                FROM sys_operation_log
+                WHERE success AND target_type='NUMBERING_RULE' AND action_code='UPDATE_NUMBERING_RULE'
+                  AND (target_no='bom') <> ? AND before_state->>'lastNumber' <> '0'
+                  AND (before_state->>'width')::int BETWEEN 3 AND 12
+            ) history
+            WHERE number BETWEEN ? AND ? AND number ~ ?
+            ORDER BY number DESC LIMIT 1
+            """.formatted(bom ? OTHER_DOCUMENTS : "SELECT code::text AS number FROM prod_bom",
+                bom ? "target_type IN (" + OTHER_TARGETS + ")" : "target_type='prod_bom'");
+        // Read non-BOM snapshots when issuing BOM, and only BOM snapshots in the reverse direction.
+        var rows = jdbcTemplate.queryForList(sql, String.class, bom, prefix + "0".repeat(width),
+            prefix + "9".repeat(width), "^" + prefix + "[0-9]{" + width + "}$");
+        return rows.isEmpty() ? 0 : Long.parseLong(rows.getFirst().substring(prefix.length()));
     }
 
     private int requiredWidth(Integer width) {

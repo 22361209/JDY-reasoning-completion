@@ -15,6 +15,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import com.jdy.erp.system.api.ListStubController;
+import com.jdy.erp.system.application.list.ListQueryContractRegistry;
+import com.jdy.erp.system.application.list.ListQueryRequest;
+import com.jdy.erp.system.application.list.ListQuerySupport;
+import com.jdy.erp.system.application.list.SourceSelectorListQueryAdapter;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static java.math.BigDecimal.*;
 import com.jdy.erp.system.security.*;
@@ -191,6 +195,63 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BOM100002");
     }
 
+    @Test void retiredSettlementPrefixCannotReissueAsBom() {
+        configure("outsourcingMaterialReturn","BOM0",5,0);
+        var supplier = db.queryForObject("select id from md_supplier where code='S'", UUID.class);
+        var warehouse = db.queryForObject("select id from md_warehouse where code='CK-001'", UUID.class);
+        var material = db.queryForObject("select id from md_product where code='Q'", UUID.class);
+        outside.saveSettlement(false,null,new Settlement(null,supplier,null,null,null,
+            List.of(new Item(1,warehouse,ONE,null,material,null,null,null))));
+        assertThat(str("select bill_no from outsourcing_material_return")).isEqualTo("BOM000001");
+        configure("outsourcingMaterialReturn","WWTL",6,1);
+        configure("outsourcingMaterialReturn","ZZ",6,1);
+        rejects(409, () -> configure("bom","BOM",6,0));
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BOM000002");
+    }
+
+    @Test void legacyRowsAndDeletedDraftsReserveNumbersInBothDirections() {
+        db.update("insert into outsourcing_work_order(bill_no,status,supplier_id) select 'OLD000007','DRAFT',id from md_supplier where code='S'");
+        rejects(409, () -> configure("bom","OLD",6,6));
+        configure("bom","OLD",6,7);
+        var saved = app.saveBom(newDraft(null,"Q"));
+        assertThat(saved).containsEntry("code","OLD000008");
+        app.deleteBom(id(saved),rev(saved));
+        configure("bom","ZZ",6,8);
+        configure("bom","YY",6,8);
+        rejects(409, () -> configure("salesOrder","OLD0",5,7));
+        configure("salesOrder","OLD0",5,8);
+        assertThat(numbers.nextBillNo("salesOrder")).isEqualTo("OLD000009");
+        configure("salesOrder","XSDD",6,9);
+        rejects(409, () -> configure("bom","OLD",6,8));
+    }
+
+    @Test void deletedBomInEarlierNumericRangeIsStillReserved() {
+        configure("bom","OLD",6,99998);
+        var saved = app.saveBom(newDraft(null,"Q"));
+        assertThat(saved).containsEntry("code","OLD099999");
+        app.deleteBom(id(saved),rev(saved));
+        // The retired rule snapshot will only contain OLD100000, outside OLD0 + five digits.
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","OLD100000");
+        configure("bom","ZZ",6,100000);
+        rejects(409, () -> configure("salesOrder","OLD0",5,99998));
+    }
+
+    @Test void historyIsLocalToTheExclusiveSchema() {
+        var first = app.saveBom(newDraft(null,"Q"));
+        app.deleteBom(id(first),rev(first));
+        configure("bom","ZZ",6,1);
+        tenant();
+        configure("salesOrder","BOM",6,0);
+        assertThat(numbers.nextBillNo("salesOrder")).isEqualTo("BOM000001");
+    }
+
+    @Autowired SourceSelectorListQueryAdapter selector;
+    @Autowired ListQuerySupport support;
+    @Autowired ListQueryContractRegistry contracts;
+    @Autowired com.jdy.erp.system.application.list.StubListSeedRowsProvider lists;
+    @Autowired com.jdy.erp.production.application.BomQueryService queries;
+    @Autowired com.jdy.erp.production.application.BomDiffService differences;
+
     @Test void sharedPublicSchemaCannotIssueOrDeleteAcrossAliases() {
         var owner = registry.queryForMap("""
             select id,code,name,schema_name as "schemaName",database_name as "databaseName"
@@ -218,7 +279,33 @@ class BomHardeningTest extends BomTestFixture {
                         rejects(409, () -> numbers.nextBillNo("bom"));
                         rejects(409, () -> numbers.saveRule("bom","X",6,LongNode.valueOf(0),true,LongNode.valueOf(0)));
                         rejects(409, () -> app.saveBom(newDraft(null,"Q")));
-                        rejects(409, () -> app.deleteBom(bom.toString(),revision));
+                        String key = bom.toString();
+                        rejects(409, () -> app.deleteBom(key,revision));
+                        rejects(409, () -> app.auditBom(key,new BomAuditRequest(revision,false,null,null)));
+                        rejects(409, () -> app.bomDetail(key));
+                        rejects(409, () -> app.bomAuditPreview(key));
+                        rejects(409, () -> app.currentBom("P"));
+                        for (String list : List.of("bom-list","production-plan-list","production-task-list",
+                                "production-task-form-list","task-track-report","kit-analysis-list")) {
+                            rejects(409, () -> lists.seedRows(list,"header",20));
+                        }
+                        for (String source : List.of("production-task-source-selector","product-in-task-source-selector")) {
+                            var request = new ListQueryRequest(source,"","",1,20,"detail","","","","","","","","","","","",false);
+                            var contract = contracts.contractFor(source,"detail");
+                            rejects(409, () -> selector.query(request,contract,support,lists));
+                        }
+                        rejects(409, () -> app.planDetail("PLAN"));
+                        rejects(409, () -> app.taskDetail("TASK"));
+                        rejects(409, () -> app.kitAnalysis("PLAN"));
+                        rejects(409, () -> queries.query(false,key,null,null,"current",ONE));
+                        rejects(409, () -> differences.compare(key,key,null));
+                        registry.update("update prod_bom set audit_status='AUDITED' where id=?",bom);
+                        var audited = registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION
+                            +" from prod_bom b where id=?",String.class,bom);
+                        rejects(409, () -> app.reverseBom(key,audited));
+                        for (boolean enabled : List.of(true,false))
+                            rejects(409, () -> app.setBomEnabled(key,audited,enabled));
+                        assertThat(registry.update("update prod_bom set audit_status='DRAFT' where id=? and audit_status='AUDITED'",bom)).isOne();
                     }
                     assertThat(str("select count(*) from document_number_sequence where document_type='bom'")).isEqualTo("0");
                 } finally {
