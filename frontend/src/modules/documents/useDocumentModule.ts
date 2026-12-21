@@ -149,6 +149,12 @@ type SalesRecovery = {
 };
 const salesRecoveries = new Map<string, SalesRecovery>();
 
+// Called by the shell even when no document component is mounted.
+export function clearDocumentSessionState() {
+  salesRecoveries.clear();
+  documentModuleSnapshots.clear();
+}
+
 function plainClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(toRaw(value))) as T;
 }
@@ -531,7 +537,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    if (!protectsResponseContext && !receipt.needsDetail.value) form.lines = [];
+    if (!protectsResponseContext && config.saveType !== "salesOrder" && !receipt.needsDetail.value) form.lines = [];
     const isCurrent = captureStockCountRequest();
     const revision = stockCountContextRevision.value;
     if (usesStockCountProtocol) stockCountBusy.value = true;
@@ -586,6 +592,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     message.value = "库存已更新";
   }
 
+  function isOlderSalesDetail(detail: DocumentDetail) {
+    if (config.saveType !== "salesOrder" || !form.billNo || detail.document.billNo !== form.billNo ||
+        documentSessionKey.value !== stockCountSessionKey.value) return false;
+    const applied = normalizeDocumentVersion(form.version);
+    const incoming = normalizeDocumentVersion(detail.document.version);
+    return applied !== undefined && (incoming === undefined || BigInt(incoming) < BigInt(applied));
+  }
+
   // List navigation can also deliver a GET started before the lifecycle POST settled.
   function acceptOpenedDetail(detail: DocumentDetail) {
     const key = recoveryKey(detail.document.billNo);
@@ -600,6 +614,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       resumeSalesOrder();
       return false;
     }
+    // A successful recovery may already have removed its record when the lock arrives.
+    if (!state && isOlderSalesDetail(detail)) return false;
     fillFromDetail(detail);
     if (state) salesRecoveries.delete(key);
     return true;
@@ -611,7 +627,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
       return;
     }
-    if (!acceptOpenedDetail(detail)) return;
+    if (!acceptOpenedDetail(detail)) return false;
     highlightedSourceBillNo.value = sourceLineNo ? form.billNo : "";
     highlightedSourceLineNo.value = sourceLineNo;
     message.value = loadedMessage;
@@ -771,6 +787,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return await receipt.refresh(billNo, captureStockCountRequest("read", false), () => JSON.stringify(form),
         async () => {
           const result = await fetchDocumentDetail(config.documentType, billNo);
+          if (result.data && isOlderSalesDetail(result.data)) {
+            return { ok: false, message: "销售订单详情版本已过期。" };
+          }
           if (usesStockCountProtocol && result.data && result.data.document.expectedAccountSetId !== session.accountSetId.value) {
             return { ok: false, message: "单据响应的账套与当前账套不一致。" };
           }
@@ -855,7 +874,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function validSalesDetail(detail: DocumentDetail, state: SalesRecovery) {
     const version = normalizeDocumentVersion(detail.document.version);
-    return !state.pending && version && (!state.minVersion || BigInt(version) >= BigInt(state.minVersion))
+    return !state.pending && !isOlderSalesDetail(detail) && version && (!state.minVersion || BigInt(version) >= BigInt(state.minVersion))
       && detail.document.status && detail.lines?.length;
   }
 

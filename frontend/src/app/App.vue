@@ -1069,6 +1069,7 @@ import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPag
 import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
+import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
 import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
@@ -1344,6 +1345,7 @@ watch(homeSessionContext, () => {
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
 watch(session.masterDataSessionKey, closeShellMenus);
+watch(session.masterDataSessionKey, clearDocumentSessionState, { flush: "sync" });
 tabs.onBeforeClose((tab) => {
   if (tab.id === "product-master-list") savedProductFilters.value = undefined;
   delete pendingTodosByList[tab.id];
@@ -2763,7 +2765,7 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
   activeModuleName.value = target.module;
   await nextTick();
     if (!current()) return;
-  target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`);
+  if (target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`) === false) return;
   formMessage.value = `已打开${target.title} ${billNo}`;
   clearActiveDirty();
 }
@@ -2846,7 +2848,7 @@ async function openDocumentFromModule(
   activeModuleName.value = target.module;
   await nextTick();
     if (!current()) return;
-  target.ref.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`, payload.sourceLineNo ?? null);
+  if (target.ref.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`, payload.sourceLineNo ?? null) === false) return;
   highlightedSourceBillNo.value = payload.billNo;
   highlightedSourceLineNo.value = payload.sourceLineNo ?? null;
   scrollHighlightedSourceLineIntoView();
@@ -2874,7 +2876,7 @@ function sourceTraceTitle(type: OpenableDocumentType) {
   return "销售订单";
 }
 
-function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; title: string; module: string; ref: { value: { applyDetail: (detail: DocumentDetail, message?: string, sourceLineNo?: number | null) => void; startNew: () => void } | null } } {
+function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; title: string; module: string; ref: { value: { applyDetail: (detail: DocumentDetail, message?: string, sourceLineNo?: number | null) => boolean | void; startNew: () => void } | null } } {
   switch (type) {
     case "salesQuote":
       return { tabId: salesQuoteTabId, title: "销售报价单", module: "销售管理", ref: salesQuoteFormRef };

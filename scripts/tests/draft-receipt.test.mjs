@@ -53,7 +53,7 @@ test("编号占位覆盖两种共享头和独立表单，复制支持拒绝授�
 function draft(type) {
   const state = {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
-    stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
+    documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
@@ -75,6 +75,7 @@ function draft(type) {
     section(api,"function toBackendPayload","async function callDocumentLock"),
     section(api,"async function readDocumentErrorMessage","function normalizeDocumentDetail"),
     section(shared,"function normalizeDocumentVersion","function isSalesPriceMemoryEnabled"),
+    section(shared,"function isOlderSalesDetail","function acceptOpenedDetail"),
     section(shared,"function saveSuccessMessage","function mergeLineRemark"),
     section(source,"async function save(","async function audit()")
   ].join("\n"),state);
@@ -98,7 +99,7 @@ for (const type of ["salesOrder","salesOut"]) {
     assert.deepEqual(s.posts.map(x=>x.billNo),["","A1"]);
     assert.equal(s.posts[1].expectedVersion,"0");
     if(type==="salesOrder") assert.equal(s.form.version,"0");
-    s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1"}}});
+    s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1",version:0}}});
     assert.ok(await s.receipt.retry.value());
     assert.ok(s.filled);
   });
@@ -274,7 +275,7 @@ for (const type of ["salesOrder","salesOut"]) {
     allDisabled();
     await s.audit();
     assert.equal(audits,0);
-    detail.resolve({ok:true,data:{document:{billNo:"A1"}}});
+    detail.resolve({ok:true,data:{document:{billNo:"A1",version:2}}});
     await saving;
     assert.equal(s.buttons.canAudit.value,true);
     const auditing = s.audit();
@@ -390,10 +391,15 @@ function mountSalesWindows() {
   const post = Promise.withResolvers();
   const reads = [];
   const replies = [];
-  let mounted, unmount, session;
+  let mounted, unmount, session, onLoginChange;
+  const masterDataSessionKey=ref("user");
   const vm = {
     ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
-    onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;}, watch:noop,
+    onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
+    session:{masterDataSessionKey},
+    watch:(source,fn,options)=>{
+      if (source===masterDataSessionKey && options.flush==="sync") onLoginChange=fn;
+    },
     useSessionStore:()=>session, hasDocumentPermission:()=>true, zeroReasonOptions:[],
     productSelectionForDocument:noop, lifecyclePolicyFor:()=>({}),
     auditDocument:()=>post.promise,
@@ -403,10 +409,11 @@ function mountSalesWindows() {
   run([
     receipt.slice(receipt.indexOf("export function useDraftReceipt")),
     shared.slice(shared.indexOf("type DocumentModuleSnapshot")),
-    "globalThis.records=salesRecoveries;"
+    read("app/App.vue").split("\n").find(line=>line.startsWith("watch(session.masterDataSessionKey, clearDocumentSessionState")),
+    "globalThis.records=salesRecoveries;globalThis.snapshots=documentModuleSnapshots;"
   ].join("\n"),vm);
   function mount(account="A") {
-    session={accountSetId:ref(account),masterDataSessionKey:ref("user"),permissionCodes:ref([])};
+    session={accountSetId:ref(account),masterDataSessionKey,permissionCodes:ref([])};
     const doc=vm.useDocumentModule({
       documentType:"salesOrder",saveType:"salesOrder",partyKind:"customer",reversible:true,
       initialForm:{billNo:"",status:"DRAFT",lines:[]}
@@ -414,7 +421,11 @@ function mountSalesWindows() {
     mounted();
     return {doc,unmount};
   }
-  return {post,reads,replies,mount,records:vm.records};
+  function changeLogin(key) {
+    masterDataSessionKey.value=key;
+    onLoginChange();
+  }
+  return {post,reads,replies,mount,records:vm.records,snapshots:vm.snapshots,changeLogin};
 }
 
 const orderDetail=(version,billNo="A1")=>({
@@ -528,4 +539,86 @@ test("销售订单卸载后响应丢失，重挂载仍要求核对服务端详�
   assert.equal(await doc.retryDraft.value(),true);
   assert.equal(doc.form.version,"2");
   assert.equal(w.records.size,0);
+});
+
+test("列表预取 v1 后等待单据锁，恢复已应用 v2 并清记录，迟到预取不得回退或清脏",async()=>{
+  const w=mountSalesWindows();
+  const first=w.mount();
+  first.doc.applyDetail(orderDetail(1));
+  const auditing=first.doc.audit();
+  first.unmount();
+  const lock=Promise.withResolvers();
+  const target={ref:ref(null),tabId:"sales-order-form",title:"销售订单"};
+  const shell={
+    captureDocumentAccess:()=>()=>true,outboundDocumentType:"salesOut",
+    fetchDocumentDetail:async()=>({ok:true,data:orderDetail(1)}),
+    openableDocumentTarget:()=>target,
+    tabs:{openTab(){target.ref.value=w.mount().doc;}},
+    applyDocumentLock:()=>lock.promise,activeModuleName:ref(""),nextTick:noop,formMessage:ref(""),
+    clearActiveDirty:()=>assert.fail("拒绝的预取不能清除当前编辑标记")
+  };
+  run(section(read("app/App.vue"),"async function openDocumentFromList(","async function openDocumentFromModule("),shell);
+  const opening=shell.openDocumentFromList({type:"salesOrder",row:{billNo:"A1"}});
+  await settled();
+  const doc=target.ref.value;
+  assert.equal(doc.canSave.value,false);
+  w.replies.push({ok:true,data:orderDetail(2)});
+  w.post.resolve({ok:true,data:{version:2}});
+  await auditing;
+  await settled();
+  assert.equal(w.records.size,0);
+  assert.equal(doc.form.version,"2");
+  lock.resolve();
+  await opening;
+  assert.equal(shell.formMessage.value,"");
+  w.replies.push({ok:true,data:orderDetail(1)});
+  assert.equal(await doc.loadByBillNo("A1"),false);
+  assert.equal(doc.form.version,"2");
+  assert.equal(doc.form.status,"AUDITED");
+  assert.equal(doc.form.lines[0].qty,10);
+  assert.equal(doc.canSave.value,false);
+  assert.equal(doc.canReverse.value,true);
+  doc.applyDetail(orderDetail(1,"A2"));
+  assert.equal(doc.form.billNo,"A2");
+  assert.equal(doc.form.version,"1");
+  await doc.startNew();
+  doc.applyDetail(orderDetail(0,"A1"));
+  assert.equal(doc.form.version,"0");
+});
+
+test("登出及切换登录代次主动清空卸载组件的恢复记录与快照，迟到回执不复活",async()=>{
+  const w=mountSalesWindows();
+  const first=w.mount();
+  first.doc.applyDetail(orderDetail(1));
+  const auditing=first.doc.audit();
+  first.unmount();
+  assert.equal(w.records.size,1);
+  assert.equal(w.snapshots.size,1);
+  w.changeLogin("");
+  assert.equal(w.records.size,0);
+  assert.equal(w.snapshots.size,0);
+  w.changeLogin("user:2");
+  const next=w.mount();
+  next.doc.applyDetail(orderDetail(0));
+  w.post.resolve({ok:true,data:{version:2}});
+  await auditing;
+  assert.equal(w.records.size,0);
+  assert.equal(next.doc.form.version,"0");
+  assert.equal(next.doc.canSave.value,true);
+  next.unmount();
+  w.changeLogin("other:3");
+  assert.equal(w.snapshots.size,0);
+});
+
+test("销售订单保存回执 v2 拒绝旧详情 v1，重试可接受 v2",async()=>{
+  const s=draft("salesOrder");
+  s.fetch=async()=>({ok:true,json:async()=>({billNo:"A1",version:2,status:"DRAFT"})});
+  s.fetchDocumentDetail=async()=>({ok:true,data:orderDetail(1)});
+  await s.save();
+  assert.equal(s.filled,undefined);
+  assert.equal(s.form.version,"2");
+  assert.match(s.message.value,/版本已过期/);
+  s.fetchDocumentDetail=async()=>({ok:true,data:orderDetail(2)});
+  assert.ok(await s.receipt.retry.value());
+  assert.ok(s.filled);
 });
