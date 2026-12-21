@@ -464,8 +464,8 @@
         <DataListPage
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
-          :saved-category="savedProductCategory"
-          @category-change="savedProductCategory = $event"
+          :saved-product-filters="savedProductFilters"
+          @product-filters="savedProductFilters = $event"
           @open-dictionary="openMaterialDictionary"
           :pending-todo="activePendingTodo"
           :stock-alert-product="stockAlertProductContext"
@@ -1001,7 +1001,7 @@ import {
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel } from "./deliveryEntryPolicy";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
-import { applyAuditedName, hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary } from "../modules/master-data/materialNavigation";
+import { applyAuditedName, hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
 import ReportQueryPage from "../components/report/ReportQueryPage.vue";
@@ -1191,6 +1191,14 @@ const masterDataImportTabId = "master-data-import";
 const numberingRuleSettingsTabId = "numbering-rule-settings";
 const stockAlertProductContext = ref<StockAlertProductContext | null>(null);
 const masterRecords = reactive<Record<string, MasterRecordState>>({});
+let lookupNavigationRevision = 0;
+function leaveNameLookup(id: string) {
+  const record = masterRecords[id];
+  if (!record?.lookupCreateReturn) return;
+  lookupNavigationRevision++;
+  record.lookupCreateReturn = undefined;
+}
+watch(tabs.activeTabId, (_, previous) => leaveNameLookup(previous), { flush: "sync" });
 const activeMasterRecord = computed(() => masterRecords[tabs.activeTabId.value] ?? null);
 const activeReportDefinition = computed(() => tabs.activeTab.value.kind === "report"
   ? reportDefinitionForEntryId(tabs.activeTabId.value)
@@ -1210,6 +1218,10 @@ tabs.onBeforeClose((tab) => {
   const type = documentTypeByFormTabId(tab.id);
   if (type && tab.lockedObjectId && !(tab.id === materialScrapTabId && materialScrapInternalRollbackClose)) {
     void releaseDocumentLock(type, tab.lockedObjectId);
+  }
+  leaveNameLookup(tab.id);
+  for (const record of Object.values(masterRecords)) {
+    if (record.lookupCreateReturn?.sourceRecordId === tab.id) leaveNameLookup(record.id);
   }
   if (masterRecords[tab.id]) {
     delete masterRecords[tab.id];
@@ -1292,7 +1304,7 @@ const modulePanel = ref<HTMLElement | null>(null);
 const userMenu = ref<HTMLDetailsElement | null>(null);
 const tenantMenu = ref<HTMLDetailsElement | null>(null);
 const workTabs = ref<HTMLElement | null>(null);
-const savedProductCategory = ref("");
+const savedProductFilters = ref<ProductFilters>();
 const recentIds = ref<string[]>([]);
 const recentTabs = computed(() => recentIds.value.flatMap(id => tabs.tabs.value.filter(tab => tab.id === id)));
 watch(tabs.activeTabId, id => {
@@ -1339,14 +1351,15 @@ const { states: homePendingTodoStates } = useHomePendingTodos({
   definitions: () => authorizedHomePendingTodos.value
 });
 watch(homeSessionContext, () => {
+  for (const id of Object.keys(masterRecords)) leaveNameLookup(id);
   keyword.value = "";
   recentIds.value = [];
-  savedProductCategory.value = "";
+  savedProductFilters.value = undefined;
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
 watch(session.masterDataSessionKey, closeShellMenus);
 tabs.onBeforeClose((tab) => {
-  if (tab.id === "product-master-list") savedProductCategory.value = "";
+  if (tab.id === "product-master-list") savedProductFilters.value = undefined;
   delete pendingTodosByList[tab.id];
 });
 const homeCreateEntries = computed(() => {
@@ -3519,15 +3532,36 @@ async function saveActiveMasterRecord() {
     record.error = "附件正在读取或校验，请完成后再保存。";
     return;
   }
+  // Follow a temporary tab ID change only while that same tab has focus.
+  let focused = true;
+  const stop = watch(tabs.activeTabId, id => { focused = id === record.id; }, { flush: "sync" });
   record.saving = true;
   try {
-    await performMasterRecordSave(record);
+    await performMasterRecordSave(record, () => focused);
   } finally {
+    stop();
     record.saving = false;
   }
 }
 
-async function performMasterRecordSave(record: MasterRecordState) {
+function captureMasterTarget(record: MasterRecordState) {
+  const { id, type, originalCode } = record;
+  const tab = tabs.tabs.value.find(item => item.id === id);
+  const account = homeSessionContext.value;
+  const revision = documentPermissionRevision;
+  const navigation = lookupNavigationRevision;
+  const valid = () => tab && tab.id === id && tabs.tabs.value.includes(tab)
+    && masterRecords[id] === record && record.id === id && record.type === type
+    && record.originalCode === originalCode && homeSessionContext.value === account
+    && documentPermissionRevision === revision && !accountSetSwitching.value && canMaintainMasterRecord(record);
+  return { tab, type, code: originalCode, valid, navigation };
+}
+
+async function performMasterRecordSave(record: MasterRecordState, focused: () => boolean) {
+  const target = captureMasterTarget(record);
+  if (!target.tab || !target.valid()) return;
+  const autoAudit = Boolean(record.lookupCreateReturn);
+  const expectedNameCode = target.code || record.form.code?.trim();
   if (!canEditMasterDataRecord(record.type, record.form.auditStatus)) {
     record.error = "已审核资料不能直接编辑，请先执行反审核。";
     return;
@@ -3555,7 +3589,7 @@ async function performMasterRecordSave(record: MasterRecordState) {
       }
       if (Object.keys(patch.changes).length === 0) {
         record.error = "没有需要保存的修改。";
-        clearActiveDirty();
+        target.tab.dirty = false;
         return;
       }
       result = await patchMasterData(record.type, record.originalCode, {
@@ -3583,11 +3617,11 @@ async function performMasterRecordSave(record: MasterRecordState) {
     record.error = result.message;
     return;
   }
-  if (record.lookupCreateReturn && (masterRecords[record.id] !== record || accountSetSwitching.value)) return;
+  if (!target.valid()) return;
   const savedRow = result.data?.rows[0] ?? {};
   const savedCode = String(savedRow.code ?? record.form.code ?? record.originalCode).trim();
-  if (!savedCode) {
-    record.error = "保存成功但未返回资料编码，请刷新列表确认。";
+  if (!savedCode || (target.type === "productName" && String(savedRow.code ?? "").trim() !== expectedNameCode)) {
+    record.error = "保存响应缺少匹配的资料编码，请刷新列表确认。";
     return;
   }
   mergeMasterDataResponse(record, savedRow);
@@ -3599,22 +3633,19 @@ async function performMasterRecordSave(record: MasterRecordState) {
   record.error = "";
   const nextTabId = masterRecordTabId(record.listKey, savedCode);
   if (record.id !== nextTabId) {
-    const currentTab = tabs.tabs.value.find((tab) => tab.id === record.id);
-    if (currentTab) {
-      currentTab.id = nextTabId;
-      currentTab.title = `编辑${record.title}`;
-      tabs.activeTabId.value = nextTabId;
-    }
+    target.tab.id = nextTabId;
+    target.tab.title = `编辑${record.title}`;
     delete masterRecords[record.id];
     record.id = nextTabId;
     masterRecords[nextTabId] = record;
+    if (focused()) tabs.activeTabId.value = nextTabId;
   } else {
     updateMasterTabTitle(record.id, `编辑${record.title}`);
   }
-  clearActiveDirty();
-  if (record.lookupCreateReturn) {
+  target.tab.dirty = false;
+  if (autoAudit) {
     record.saving = false;
-    await auditActiveMasterRecord();
+    await auditMasterRecord(record, target.navigation);
   }
 }
 
@@ -3635,20 +3666,27 @@ function buildMasterDataCreatePayload(record: MasterRecordState) {
 
 async function auditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (record) await auditMasterRecord(record, lookupNavigationRevision);
+}
+
+async function auditMasterRecord(record: MasterRecordState, navigation: number) {
+  const target = captureMasterTarget(record);
+  if (!target.tab || !target.valid()) return;
+  if (!record.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
     record.error = "存在未保存修改，请先保存或放弃修改后再审核。";
     return;
   }
-  const lookup = record.lookupCreateReturn;
-  if (lookup) record.statusUpdating = true;
-  const result = await auditMasterData(record.type, record.originalCode);
-  if (lookup) {
+  record.statusUpdating = true;
+  let result;
+  try {
+    result = await auditMasterData(target.type, target.code);
+  } finally {
     record.statusUpdating = false;
-    if (masterRecords[record.id] !== record || accountSetSwitching.value || !canMaintainMasterRecord(record)) return;
   }
+  if (!target.valid()) return;
   if (!result.ok) {
     record.error = result.message || "审核失败。";
     return;
@@ -3656,8 +3694,8 @@ async function auditActiveMasterRecord() {
   mergeMasterLifecycleResponse(record, result.data?.rows[0], { auditStatus: "已审核" });
   record.originalForm = { ...record.form };
   record.error = "";
-  if (activeMasterRecord.value === record) clearActiveDirty();
-  returnToMasterLookupSource(record);
+  target.tab.dirty = false;
+  if (navigation === lookupNavigationRevision) returnToMasterLookupSource(record);
 }
 
 function returnToMasterLookupSource(record: MasterRecordState) {

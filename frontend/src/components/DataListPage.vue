@@ -151,6 +151,7 @@
       <ProductCategorySidebar
         v-if="isProductMasterList"
         :controls="categoryUI"
+        :pinned="pinnedCategory"
         @toggle="categoryCollapsed = !categoryCollapsed"
         @manage="emit('openDictionary', 'product-category-list')"
         :categories="productCategories"
@@ -537,7 +538,7 @@ import {
 import { useDataListSelection } from "./list/useDataListSelection";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
-import { categoryControls, type MaterialDictionary } from "../modules/master-data/materialNavigation";
+import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.vue";
@@ -548,7 +549,7 @@ import KitDemandSourcesDialog from "../modules/production/kit-analysis/KitDemand
 
 const props = defineProps<{
   listKey: string;
-  savedCategory?: string;
+  savedProductFilters?: ProductFilters;
   locked?: boolean;
   lockedObjectId?: string;
   stockAlertProduct?: StockAlertProductContext | null;
@@ -557,7 +558,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   openDictionary: [id: MaterialDictionary];
-  categoryChange: [category: string];
+  productFilters: [filters: ProductFilters];
   pushDownSalesOut: [row: Record<string, unknown>];
   pushDownPurchaseIn: [row: Record<string, unknown>];
   openDocument: [payload: { type: OpenableDocumentType; row: Record<string, unknown> }];
@@ -1176,6 +1177,7 @@ const {
   categories: productCategories,
   loadingCategories: loadingProductCategories,
   categoryMessage: productCategoryMessage,
+  pinnedCategory,
   resetCategories,
   loadCategories: loadProductCategories
 } = useProductCategoryFacet();
@@ -1300,8 +1302,21 @@ const listContext = computed(() => JSON.stringify([
   session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
   props.listKey, activeStockAlertProduct.value?.productCode, activeStockAlertProduct.value?.productName, activePendingTodo.value?.revision
 ]));
+let productContext = "";
+let pendingProductRestore: symbol | undefined;
+watch(() => isProductMasterList.value ? [query.keyword, query.status, selectedProductCategory.value, snapshotColumnFilters()] : null, () => {
+  if (productContext && productContext === listContext.value) {
+    emit("productFilters", {
+      context: productContext, category: selectedProductCategory.value,
+      keyword: query.keyword, status: query.status, columns: snapshotColumnFilters()
+    });
+  }
+}, { flush: "sync" });
+
 // Invalidate synchronously, then read the final user, account and page together after a context change.
 watch(listContext, () => {
+  productContext = "";
+  pendingProductRestore = undefined;
   invalidateListState();
   for (const key of Object.keys(columnFilterSnapshots)) delete columnFilterSnapshots[key];
   operationLogPresets.value = [];
@@ -1312,18 +1327,32 @@ watch(listContext, () => {
   selectedProductCategory.value = "";
 }, { flush: "sync" });
 
-function loadCurrentList() {
+async function loadCurrentList() {
   if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
   loadDetailViewPreference();
   resetColumns();
   resetQuery(false);
   void loadOperationLogPresets(true);
   if (isProductMasterList.value) {
-    const selected = props.savedCategory ?? "";
-    selectedProductCategory.value = selected;
-    void loadProductCategories(selected, () => {
-      if (selectedProductCategory.value === selected) selectProductCategory("");
-    });
+    const saved = props.savedProductFilters;
+    if (saved?.context === listContext.value) {
+      query.keyword = saved.keyword;
+      query.status = saved.status;
+      replaceColumnFilters(saved.columns);
+      selectedProductCategory.value = saved.category;
+    }
+    productContext = listContext.value;
+    const selected = selectedProductCategory.value;
+    if (selected) {
+      const token = pendingProductRestore = Symbol();
+      await loadProductCategories(selected, () => {
+        if (pendingProductRestore === token && selectedProductCategory.value === selected) selectedProductCategory.value = "";
+      });
+      if (pendingProductRestore !== token || listUnmounted) return;
+      pendingProductRestore = undefined;
+    } else {
+      void loadProductCategories();
+    }
   }
   void reload();
 }
@@ -1409,6 +1438,8 @@ function openColumnSettings() {
 }
 
 async function reload() {
+  // Coalesce filter changes during category verification into the final live query.
+  if (pendingProductRestore) return;
   appliedReport.value = null;
   reportTotals.value = [];
   if (listUnmounted) return;
@@ -1832,7 +1863,6 @@ function resetQuery(shouldReload = true) {
   query.keyword = "";
   query.status = defaultListStatus();
   selectedProductCategory.value = "";
-  if (shouldReload && isProductMasterList.value) emit("categoryChange", "");
   query.module = "";
   query.action = "";
   query.operator = "";
@@ -1861,7 +1891,6 @@ function defaultListStatus() {
 
 function selectProductCategory(category: string) {
   selectedProductCategory.value = category;
-  emit("categoryChange", category);
   query.page = 1;
   reload();
 }

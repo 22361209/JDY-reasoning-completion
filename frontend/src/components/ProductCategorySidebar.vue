@@ -6,6 +6,11 @@
       <button v-if="controls.manage && !controls.collapsed" type="button" @click="emit('manage')">管理类别</button>
     </div>
     <template v-if="!controls?.collapsed">
+      <button v-if="pinned && pinned.name === selectedCategory" type="button"
+        class="product-category-sidebar__item active category-pinned" @click="emit('select', '')">
+        <strong>{{ pinned.name }}</strong>
+        <small>{{ pinned.pending ? "待核验" : pinned.code }} · 清除筛选</small>
+      </button>
       <button
         type="button"
         class="product-category-sidebar__item"
@@ -40,6 +45,7 @@
 import type { ProductCategoryFacet } from "./useProductCategoryFacet";
 
 defineProps<{
+  pinned?: ProductCategoryFacet;
   controls?: { collapsible: boolean; manage: boolean; collapsed: boolean };
   categories: ProductCategoryFacet[];
   selectedCategory: string;
@@ -53,3 +59,11 @@ const emit = defineEmits<{
   select: [category: string];
 }>();
 </script>
+
+<style scoped>
+.category-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+</style>

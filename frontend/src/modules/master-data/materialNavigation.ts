@@ -53,3 +53,11 @@ export function applyAuditedName(
   target.recentlyAuditedLookupValues.name = name.trim();
   return true;
 }
+
+export interface ProductFilters {
+  context: string;
+  category: string;
+  keyword: string;
+  status: string;
+  columns: Record<string, { operator: string; value: string }>;
+}
