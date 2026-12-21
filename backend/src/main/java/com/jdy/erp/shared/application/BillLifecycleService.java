@@ -1256,7 +1256,7 @@ public class BillLifecycleService {
     }
 
     private void guardTable(String table) {
-        if (table.startsWith("production_") || "purchase_order".equals(table)) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        if (table.startsWith("production_") || Set.of("purchase_order", "purchase_in", "purchase_return").contains(table)) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (!BILL_TABLES.contains(table)) {
             throw new IllegalArgumentException("Unsupported bill table: " + table);
         }

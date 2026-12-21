@@ -403,7 +403,7 @@ public class NumberingService {
 
     private boolean requiresExclusiveRead(NumberingRule rule) {
         return rule.documentType().startsWith("outsourcing") || rule.tableName().startsWith("production_")
-            || java.util.Set.of("bom", "purchaseRequisition", "purchasePlan", "purchaseOrder").contains(rule.documentType());
+            || java.util.Set.of("bom", "purchaseRequisition", "purchasePlan", "purchaseOrder", "purchaseIn", "purchaseReturn").contains(rule.documentType());
     }
 
     private NumberingRule ruleFor(String documentType) {

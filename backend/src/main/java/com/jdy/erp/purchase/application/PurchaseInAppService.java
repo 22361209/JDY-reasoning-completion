@@ -105,6 +105,7 @@ public class PurchaseInAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var billRows = jdbcTemplate.queryForList("""
             SELECT pi.id::text AS id,
                    pi.bill_no AS "billNo",
@@ -170,12 +171,16 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
         var billNo = numberingService.assignBillNo("purchaseIn", request.billNo());
         lifecycleService.guardHistory("purchase_in", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "采购入库单");
-        var currency = settlementCurrency(request);
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
+        var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
+            line.productId(), line.productCode(), "商品", Capability.PURCHASE, Capability.INVENTORY)).toList();
+        var existingId = receiptQuantities.lockReceiptDraft(billNo, request, supplierId, products);
+        var currency = settlementCurrency(request);
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -194,7 +199,7 @@ public class PurchaseInAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = purchase_in.version + 1
-            WHERE purchase_in.status = 'DRAFT'
+            WHERE purchase_in.status = 'DRAFT' AND purchase_in.id = ?::uuid
             RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency
             """,
             billNo,
@@ -206,7 +211,8 @@ public class PurchaseInAppService {
             totalAmount,
             currency,
             request.ownerName(),
-            validationService.optionalText(request.remark())
+            validationService.optionalText(request.remark()),
+            existingId
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿采购入库单可以覆盖保存");
@@ -215,12 +221,13 @@ public class PurchaseInAppService {
         var billId = bill.get("id");
         inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_IN", billId);
         jdbcTemplate.update("DELETE FROM purchase_in_line WHERE bill_id = ?::uuid", billId);
-        insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines());
+        insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines(), products);
         return bill;
     }
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
@@ -262,6 +269,7 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或不能反审核");
@@ -293,15 +301,19 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        receiptQuantities.lockReceipt(billNo);
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
+    @Transactional
     public Map<String, Object> delete(String billNo) {
+        receiptQuantities.lockReceipt(billNo);
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿采购入库单可以删除");
     }
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_in", billNo);
         var context = receiptQuantities.lockReceipt(billNo);
         if (isRedBill(context.header())) throw new ResponseStatusException(HttpStatus.CONFLICT, "红字采购入库单不能再次红冲");
@@ -425,10 +437,11 @@ public class PurchaseInAppService {
 	        return row;
 	    }
 
-    private void insertLines(String table, String billIdColumn, Object billId, String defaultSourceOrderNo, List<PurchaseInLineRequest> lines) {
+    private void insertLines(String table, String billIdColumn, Object billId, String defaultSourceOrderNo,
+                             List<PurchaseInLineRequest> lines, List<ProductSnapshotService.ProductSnapshot> products) {
         var lineNo = 1;
         for (var line : lines) {
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.PURCHASE, Capability.INVENTORY);
+            var product = products.get(lineNo - 1);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
             var sourceOrderNo = validationService.optionalText(line.sourceOrderNo() == null || line.sourceOrderNo().isBlank() ? defaultSourceOrderNo : line.sourceOrderNo());

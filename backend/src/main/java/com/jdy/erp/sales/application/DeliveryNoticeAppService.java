@@ -96,6 +96,7 @@ public class DeliveryNoticeAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var billRows = jdbcTemplate.queryForList("""
             SELECT dn.id::text AS id,
                    dn.bill_no AS "billNo",
@@ -241,6 +242,7 @@ public class DeliveryNoticeAppService {
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rows = jdbcTemplate.queryForList("""
             SELECT dn.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -309,6 +311,7 @@ public class DeliveryNoticeAppService {
     }
 
     public Map<String, Object> stockSnapshot(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return Map.of("billNo", billNo, "lines", stockRowsForBill(billNo));
     }
 

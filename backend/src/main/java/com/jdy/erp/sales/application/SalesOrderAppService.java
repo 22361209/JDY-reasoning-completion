@@ -237,6 +237,7 @@ public class SalesOrderAppService {
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rows = jdbcTemplate.queryForList("""
             SELECT so.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -307,6 +308,7 @@ public class SalesOrderAppService {
     }
 
     private Map<String, Object> orderPayload(String billNo, String action) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var orderRows = jdbcTemplate.queryForList("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",

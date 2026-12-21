@@ -284,7 +284,7 @@ public class DocumentOutputController {
 
     private DocumentPayload payload(String documentType, String billNo) {
         documentPermissionPolicy.requirePermission(permissionDocumentType(documentType), DocumentAction.READ);
-        if (List.of("purchase-order", "material-return", "material-issue", "product-in").contains(documentType)) {
+        if (List.of("purchase-order", "purchase-in", "purchase-return", "material-return", "material-issue", "product-in").contains(documentType)) {
             TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         }
         return switch (documentType) {

@@ -10,6 +10,10 @@ import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderLin
 import com.fasterxml.jackson.databind.node.LongNode;
 import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import java.math.BigDecimal;
+import com.jdy.erp.purchase.application.PurchaseReturnAppService;
+import com.jdy.erp.purchase.application.PurchaseReturnAppService.*;
+import com.jdy.erp.sales.application.SalesOrderAppService;
+import com.jdy.erp.sales.application.SalesOrderAppService.*;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.outsourcing.api.OutsourcingController;
@@ -17,6 +21,7 @@ import com.jdy.erp.reports.api.ReportQueryController;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.concurrent.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -82,7 +87,7 @@ abstract class BomTestFixture {
 
     void tenant() {
         TenantContext.clear();
-        var name = "bom_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        var name = "tenant_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var tx = new TransactionTemplate(platform);
         var info = tx.execute(status -> {
             var registered = registry.queryForMap("""
@@ -333,7 +338,7 @@ class BomHardeningTest extends BomTestFixture {
                 scopeConflict(() -> requisitions.reverse("SECRET-REQ"));
                 scopeConflict(() -> requisitions.pushDown("SECRET-REQ"));
                 scopeConflict(() -> numbers.assignBillNo("productionTask","SECRET-TASK"));
-                for (String type : List.of("purchaseOrder","productionTask","materialIssue","materialReturn","materialScrap","productIn")) {
+                for (String type : List.of("purchaseIn","purchaseReturn","purchaseOrder","productionTask","materialIssue","materialReturn","materialScrap","productIn")) {
                     scopeConflict(() -> locks.status(type,"SECRET-TASK"));
                     scopeConflict(() -> locks.acquire(type,"SECRET-TASK"));
                     scopeConflict(() -> locks.override(type,"SECRET-TASK"));
@@ -363,6 +368,136 @@ class BomHardeningTest extends BomTestFixture {
         }
     }
 
+    @Autowired PurchaseReturnAppService returns;
+    @Autowired SalesOrderAppService sales;
+    @Autowired com.jdy.erp.sales.application.DeliveryNoticeAppService deliveries;
+    @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
+
+    @Test void exclusivePublicAndDisabledBlankAlias() {
+        var owner = registry.queryForMap("""
+            select id,code,name,schema_name as "schemaName",database_name as "databaseName"
+            from sys_account_set where code='BLD-TEST'
+            """);
+        TenantContext.setTenant(owner);
+        new TransactionTemplate(routed).executeWithoutResult(tx -> {
+            tx.setRollbackOnly();
+            assertThat(str("select current_schema()")).isEqualTo("public");
+            db.update("update md_product set is_purchase=true,is_inventory=true where code='CP-001'");
+            var plain = new PurchaseInLineRequest(null,"CP-001","CK-001",null,null,ONE,ONE,ZERO,null);
+            var receipt = receipts.saveDraft(new PurchaseInDraftRequest(null,null,"GYS-001","2026-12-21",null,null,List.of(plain)));
+            receipts.audit(receipt.get("billNo").toString());
+            db.update("""
+                insert into sys_account_set(code,name,schema_name,database_name,initialized,enabled)
+                values (?,?,'',current_database(),true,false)
+                """,user,user);
+            scopeConflict(() -> numbers.nextBillNo("purchaseIn"));
+            scopeConflict(() -> returns.detail("ABSENT"));
+        });
+    }
+
+    @Test void exclusiveFlowsAndSalesVersion() {
+        var plain = new PurchaseInLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null);
+        var receipt = receipts.saveDraft(new PurchaseInDraftRequest(null,null,"S","2026-12-21",null,null,List.of(plain)));
+        var no = receipt.get("billNo").toString();
+        receipts.audit(no);
+        receipts.reverse(no);
+        var order = orders.saveDraft(new PurchaseOrderDraftRequest(null,"S","2026-12-21",null,null,
+            List.of(new PurchaseOrderLineRequest(null,"P","CK-001",ONE,ONE,ZERO,null,null,null,null,null))));
+        var po = order.get("billNo").toString();
+        orders.audit(po);
+        receipts.saveDraft(new PurchaseInDraftRequest(no,po,"S","2026-12-21",null,null,List.of(plain)));
+        var before = str("select jsonb_agg(to_jsonb(i) || jsonb_build_object('line',to_jsonb(l)))::text "
+            + "from purchase_in i join purchase_in_line l on l.bill_id=i.id");
+        var wrong = new PurchaseInLineRequest(null,"Q","CK-001",po,1,ONE,ONE,ZERO,null);
+        rejects(409, () -> receipts.saveDraft(new PurchaseInDraftRequest(no,null,"S","2026-12-21",null,null,List.of(wrong))));
+        assertThat(str("select jsonb_agg(to_jsonb(i) || jsonb_build_object('line',to_jsonb(l)))::text "
+            + "from purchase_in i join purchase_in_line l on l.bill_id=i.id")).isEqualTo(before);
+        receipts.audit(no);
+        var line = new PurchaseReturnLineRequest(null,"P","CK-001",no,1,ONE,ONE,ZERO,null);
+        var result = returns.saveDraft(new PurchaseReturnDraftRequest(null,"S","2026-12-21",null,null,null,List.of(line)));
+        var ret = result.get("billNo").toString();
+        returns.saveDraft(new PurchaseReturnDraftRequest(ret,"S","2026-12-21",null,null,"edited",List.of(line)));
+        returns.audit(ret);
+        returns.reverse(ret);
+        rejects(409, () -> returns.delete(ret));
+        rejects(409, () -> receipts.reverse(no));
+
+        var lines = List.of(new SalesOrderLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null,null,null,null));
+        var sale = sales.saveDraft(new SalesOrderDraftRequest(null,"C","2026-12-21",null,null,null,lines));
+        var bill = sale.get("billNo").toString();
+        var version = LongNode.valueOf(((Number)sale.get("version")).longValue());
+        var change = new SalesOrderDraftRequest(bill,"C","2026-12-21",null,null,"changed","CNY",lines,version);
+        sales.saveDraft(change);
+        rejects(409, () -> sales.saveDraft(change));
+        rejects(409, () -> sales.audit(bill,version));
+        sales.audit(bill,LongNode.valueOf(version.longValue()+1));
+        sales.reverse(bill);
+        assertThat(((Map<?,?>)sales.detail(bill).get("order")).get("status")).isEqualTo("DRAFT");
+    }
+
+    @Test void concurrentIssuanceAndPrefixCollision() throws Exception {
+        configure("salesOrder","OLD",6,0);
+        var issued = ConcurrentHashMap.<String>newKeySet();
+        for (int i=0;i<10;i++) issued.add(numbers.nextBillNo("salesOrder"));
+        configure("salesOrder","NEW",6,10);
+        rejects(409, () -> configure("bom","OLD",6,9));
+        configure("bom","OLD",6,10);
+        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.isAuthenticated()).thenReturn(true);
+        var types = List.of("bom","salesOrder","purchaseIn","outsourcingMaterialReturn");
+        var barrier = new CyclicBarrier(6);
+        long start = System.nanoTime();
+        try (var executor = Executors.newFixedThreadPool(6)) {
+            var jobs = new ArrayList<Future<?>>();
+            for (int i=0;i<6;i++) {
+                int worker=i;
+                jobs.add(executor.submit(() -> {
+                    login();
+                    TenantContext.setTenant(tenants.getFirst());
+                    try {
+                        barrier.await(10,TimeUnit.SECONDS);
+                        for (int n=0;n<25;n++) {
+                            if (worker<4) assertThat(issued.add(numbers.nextBillNo(types.get(worker)))).isTrue();
+                            else {
+                                boolean collision = worker == 4;
+                                var type = collision ? "salesOrder" : "purchaseReturn";
+                                var prefix = collision ? "OLD0" : (n%2==0 ? "RET" : "RMA");
+                                var body = """
+                                    {"prefix":"%s","width":%d,"lastNumber":%d,"enabled":true,"version":%d}
+                                    """.formatted(prefix,collision?5:6,collision?100:0,collision?2:n);
+                                TenantContext.clear();
+                                var result = http.perform(put("/api/numbering/rules/"+type)
+                                    .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                                    .contentType("application/json").content(body)).andReturn();
+                                var response = result.getResponse();
+                                if (collision) assertThat(result.getResolvedException()).hasMessageContaining("前缀");
+                                assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(collision?409:200);
+                            }
+                        }
+                        return null;
+                    } finally {
+                        TenantContext.clear();
+                        RequestContextHolder.resetRequestAttributes();
+                    }
+                }));
+            }
+            for (var job : jobs) job.get(60,TimeUnit.SECONDS);
+        }
+        assertThat(issued).hasSize(110).contains("OLD000011","OLD000035");
+        System.out.println("Numbering concurrency ms=" + (System.nanoTime()-start)/1_000_000);
+    }
+
+    private String purchaseSnapshot() {
+        return str("""
+            select jsonb_agg(doc order by doc)::text from (
+                select to_jsonb(i) doc from purchase_in i where bill_no='SECRET-IN'
+                union all select to_jsonb(l) from purchase_in_line l join purchase_in i on i.id=l.bill_id where bill_no='SECRET-IN'
+                union all select to_jsonb(r) from purchase_return r where bill_no='SECRET-RET'
+                union all select to_jsonb(l) from purchase_return_line l join purchase_return r on r.id=l.bill_id where bill_no='SECRET-RET'
+            ) snapshot
+            """);
+    }
+
     private void assertSourceOrderProtected() {
         var order = db.queryForMap("""
             insert into purchase_order(bill_no,supplier_id,bill_date)
@@ -390,6 +525,46 @@ class BomHardeningTest extends BomTestFixture {
             where i.bill_no='SECRET-IN' and l.id=? limit 1
             """,lineId)).isOne();
         scopeConflict(() -> receipts.audit("SECRET-IN"));
+        db.update("update purchase_in set source_order_id=? where bill_no='SECRET-IN'",order.get("id"));
+        db.update("insert into purchase_return(bill_no,supplier_id,bill_date) values ('SECRET-RET',?,current_date)",order.get("supplier_id"));
+        assertThat(db.update("""
+            insert into purchase_return_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_in_no,source_line_no)
+            select r.id,1,l.product_id,l.warehouse_id,1,1,1,'SECRET-IN',1 from purchase_return r,purchase_in_line l
+            join purchase_in i on i.id=l.bill_id where r.bill_no='SECRET-RET' and i.bill_no='SECRET-IN'
+            """)).isOne();
+        var before = purchaseSnapshot();
+        for (String source : Arrays.asList(null,"OTHER")) {
+            var replacement = new PurchaseInLineRequest(null,product,warehouse,source,source==null?null:1,ONE,ONE,ZERO,null);
+            scopeConflict(() -> receipts.saveDraft(new PurchaseInDraftRequest("SECRET-IN",null,supplier,
+                "2026-12-21",null,null,List.of(replacement))));
+        }
+        var changed = new PurchaseReturnLineRequest(null,product,warehouse,"OTHER",1,ONE,ONE,ZERO,null);
+        scopeConflict(() -> returns.saveDraft(new PurchaseReturnDraftRequest("SECRET-RET",supplier,
+            "2026-12-21",null,null,null,List.of(changed))));
+        scopeConflict(() -> receipts.delete("SECRET-IN"));
+        scopeConflict(() -> receipts.voidBill("SECRET-IN",null));
+        scopeConflict(() -> receipts.reverse("SECRET-IN"));
+        scopeConflict(() -> returns.delete("SECRET-RET"));
+        scopeConflict(() -> returns.voidBill("SECRET-RET",null));
+        scopeConflict(() -> returns.audit("SECRET-RET"));
+        scopeConflict(() -> returns.reverse("SECRET-RET"));
+        scopeConflict(() -> returns.detail("SECRET-RET"));
+        scopeConflict(() -> returns.replenishmentPreview("SECRET-RET"));
+        scopeConflict(() -> sales.detail("ABSENT"));
+        scopeConflict(() -> sales.selectableLines(null));
+        scopeConflict(() -> deliveries.selectableLines(null));
+        scopeConflict(() -> deliveries.detail("ABSENT"));
+        scopeConflict(() -> deliveries.stockSnapshot("ABSENT"));
+        scopeConflict(() -> output.exportCsv("purchase-in","SECRET-IN"));
+        scopeConflict(() -> output.exportCsv("purchase-return","SECRET-RET"));
+        when(session.currentRoleCode()).thenReturn("NO_PERMISSION");
+        try {
+            rejects(403, () -> output.exportCsv("purchase-in","SECRET-IN"));
+            rejects(403, () -> output.exportCsv("purchase-return","SECRET-RET"));
+        } finally {
+            when(session.currentRoleCode()).thenReturn("ADMIN");
+        }
+        assertThat(purchaseSnapshot()).isEqualTo(before);
         var clearSource = new PurchaseOrderLineRequest(null,product,warehouse,ONE,ONE,ZERO,null,null,null,null,null);
         scopeConflict(() -> orders.detail("SECRET-ORDER"));
         scopeConflict(() -> numbers.assignBillNo("purchaseOrder","SECRET-ORDER"));
@@ -432,11 +607,11 @@ class BomHardeningTest extends BomTestFixture {
                         rejects(409, () -> app.bomDetail(key));
                         rejects(409, () -> app.bomAuditPreview(key));
                         rejects(409, () -> app.currentBom("P"));
-                        for (String list : List.of("purchase-requisition-list","purchase-plan-list","purchase-order-form-list","bom-list","production-plan-list","production-task-list",
+                        for (String list : List.of("purchase-summary-report","purchase-in-list","purchase-return-list","purchase-requisition-list","purchase-plan-list","purchase-order-form-list","bom-list","production-plan-list","production-task-list",
                                 "production-task-form-list","task-track-report","kit-analysis-list")) {
                             rejects(409, () -> lists.seedRows(list,"header",20));
                         }
-                        for (String source : List.of("purchase-requisition-source-selector","purchase-order-source-selector","production-task-source-selector","product-in-task-source-selector")) {
+                        for (String source : List.of("sales-order-source-selector","delivery-notice-source-selector","purchase-in-source-selector","purchase-requisition-source-selector","purchase-order-source-selector","production-task-source-selector","product-in-task-source-selector")) {
                             var request = new ListQueryRequest(source,"","",1,20,"detail","","","","","","","","","","","",false);
                             var contract = contracts.contractFor(source,"detail");
                             rejects(409, () -> selector.query(request,contract,support,lists));

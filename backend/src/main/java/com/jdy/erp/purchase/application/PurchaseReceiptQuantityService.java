@@ -19,6 +19,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.jdy.erp.shared.application.OperationLogCommand;
+import com.jdy.erp.shared.application.ProductSnapshotService.ProductSnapshot;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.BillLifecycleService;
@@ -51,6 +52,7 @@ public class PurchaseReceiptQuantityService {
                                 Map<String, Map<String, Object>> orderLines) {}
 
     public LockedContext lockReceipt(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var initial = snapshot("purchase_in", "purchase_in_line", billNo);
         var receiptNos = new TreeSet<String>(); receiptNos.add(billNo);
         var redSource = initial.get("redSourceBillId");
@@ -59,21 +61,35 @@ public class PurchaseReceiptQuantityService {
             if (sources.size() != 1) throw conflict("红字来源采购入库单不存在");
             receiptNos.add(sources.getFirst());
         }
-        var orderLines = lockReceiptGraph(receiptNos);
+        var orderLines = lockReceiptGraph(receiptNos, List.of());
         var current = snapshot("purchase_in", "purchase_in_line", billNo);
         sameSnapshot(initial, current);
         return new LockedContext(current, rawLines("purchase_in_line", current.get("id")), orderLines);
     }
 
     public LockedContext lockReturn(String billNo) {
+        return lockReturn(billNo, List.of());
+    }
+
+    private LockedContext lockReturn(String billNo, List<String> requested) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var initial = snapshot("purchase_return", "purchase_return_line", billNo);
-        var receiptNos = new TreeSet<String>();
-        for (var line : rawLines("purchase_return_line", initial.get("id"))) {
+        var receiptNos = new TreeSet<>(requested);
+        var storedLines = rawLines("purchase_return_line", initial.get("id"));
+        for (var line : storedLines) {
             var source = text(line.get("source_in_no"));
-            if (source.isBlank()) throw conflict("采购退货来源入库行不完整");
+            if (source.isBlank() || line.get("source_line_no") == null) throw conflict("采购退货来源入库行不完整");
             receiptNos.add(source);
         }
-        var orderLines = lockReceiptGraph(receiptNos);
+        var orderLines = lockReceiptGraph(receiptNos, List.of());
+        for (var line : storedLines) {
+            if (!Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT FROM purchase_in i JOIN purchase_in_line l ON i.id=l.bill_id
+                              WHERE i.bill_no=? AND l.line_no=?)
+                """, Boolean.class, line.get("source_in_no"), line.get("source_line_no")))) {
+                throw conflict("采购退货的原入库来源行不存在");
+            }
+        }
         lockHeader("purchase_return", initial.get("id"));
         lockLines("purchase_return_line", "bill_id", initial.get("id"));
         var current = snapshot("purchase_return", "purchase_return_line", billNo);
@@ -82,34 +98,87 @@ public class PurchaseReceiptQuantityService {
     }
 
     /** Draft saves use the same source locks before acquiring their own header. */
-    public void lockReturnSources(List<String> sourceBillNos) {
-        lockReceiptGraph(new TreeSet<>(sourceBillNos));
+    public Object lockReturnDraft(String billNo, List<String> requested) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        if (billNo != null) return lockReturn(billNo, requested).header().get("id");
+        lockReceiptGraph(new TreeSet<>(requested), List.of());
+        return null;
     }
 
-    private Map<String, Map<String, Object>> lockReceiptGraph(TreeSet<String> receiptNos) {
+    private record OrderSource(String number, Integer line) {}
+
+    private Map<String, Object> resolveOrderSource(OrderSource item) {
+        if (item.line() != null) return resolveOrderLine(item.number(), item.line());
+        var rows = jdbc.queryForList("""
+            SELECT id::text AS id, id::text AS "orderId" FROM purchase_order WHERE bill_no=?
+            """, item.number());
+        if (rows.size() != 1) throw conflict("采购入库来源采购订单不存在");
+        return rows.getFirst();
+    }
+
+    public Object lockReceiptDraft(String billNo, PurchaseInAppService.PurchaseInDraftRequest request,
+                                   String supplierId, List<ProductSnapshot> products) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        var requested = new ArrayList<OrderSource>();
+        var expectedProducts = new LinkedHashMap<Integer, OrderSource>();
+        int index = 0;
+        for (var line : request.lines()) {
+            index++;
+            var no = text(line.sourceOrderNo()).trim();
+            if (no.isBlank()) no = text(request.sourceOrderNo()).trim();
+            if (!no.isBlank()) {
+                var item = new OrderSource(no, line.sourceLineNo() == null ? index : line.sourceLineNo());
+                requested.add(item);
+                expectedProducts.put(index - 1, item);
+            } else if (line.sourceLineNo() != null) throw conflict("采购入库的采购订单来源不完整");
+        }
+        var header = text(request.sourceOrderNo()).trim();
+        if (!header.isEmpty() && requested.stream().noneMatch(item -> item.number().equals(header))) {
+            requested.add(new OrderSource(header, null));
+        }
+        var receipts = new TreeSet<String>();
+        // An explicit draft number must still exist. Never reinsert a concurrently deleted draft.
+        if (!text(request.billNo()).isBlank()) receipts.add(billNo);
+        lockReceiptGraph(receipts, requested);
+        for (var entry : expectedProducts.entrySet()) {
+            var source = resolveOrderSource(entry.getValue());
+            if (!supplierId.equals(source.get("supplierId"))
+                    || !products.get(entry.getKey()).id().equals(source.get("productId"))) {
+                throw conflict("采购入库必须引用同供应商和物料的采购订单行");
+            }
+        }
+        return receipts.isEmpty() ? null : snapshot("purchase_in", "purchase_in_line", billNo).get("id");
+    }
+
+    private Map<String, Map<String, Object>> lockReceiptGraph(TreeSet<String> receiptNos, List<OrderSource> requested) {
         var receipts = new TreeMap<String, Map<String, Object>>();
         var orderIds = new TreeSet<String>();
-        var sourceIdentity = new TreeMap<String, String>();
+        var sourceIdentity = new LinkedHashMap<OrderSource, String>();
+        for (var item : requested) {
+            var source = resolveOrderSource(item);
+            orderIds.add(text(source.get("orderId")));
+            sourceIdentity.put(item, text(source.get("id")));
+        }
         for (var no : receiptNos) {
             var receipt = snapshot("purchase_in", "purchase_in_line", no);
             receipts.put(text(receipt.get("id")), receipt);
+            if (receipt.get("sourceOrderId") != null) orderIds.add(text(receipt.get("sourceOrderId")));
             for (var line : rawLines("purchase_in_line", receipt.get("id"))) {
                 var orderNo = text(line.get("source_order_no"));
                 var lineNo = line.get("source_line_no");
                 if (orderNo.isBlank() && lineNo == null) continue;
                 if (orderNo.isBlank() || lineNo == null) throw conflict("采购入库的原采购订单来源不完整");
-                // Authorize before the first order lookup, once for the entire receipt graph.
-                if (orderIds.isEmpty()) TenantDataScopeService.requireExclusiveSchema(jdbc);
                 var source = resolveOrderLine(orderNo, lineNo);
                 orderIds.add(text(source.get("orderId")));
-                sourceIdentity.put(orderNo + "\u0000" + lineNo, text(source.get("id")));
+                sourceIdentity.put(new OrderSource(orderNo, ((Number) lineNo).intValue()), text(source.get("id")));
             }
         }
+        // Lock the union only once. A replacement may switch between orders in either direction.
         for (var id : orderIds) lockHeader("purchase_order", id);
         for (var id : orderIds) lockLines("purchase_order_line", "order_id", id);
         for (var entry : sourceIdentity.entrySet()) {
-            var split = entry.getKey().split("\u0000", -1);
-            if (!entry.getValue().equals(text(resolveOrderLine(split[0], Integer.valueOf(split[1])).get("id")))) {
+            var item = entry.getKey();
+            if (!entry.getValue().equals(text(resolveOrderSource(item).get("id")))) {
                 throw conflict("来源采购订单行身份已变化，请重新选源");
             }
         }
@@ -239,11 +308,13 @@ public class PurchaseReceiptQuantityService {
     }
 
     public List<Map<String, Object>> returnFacts(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         return jdbc.queryForList("SELECT * FROM (" + PurchaseReceiptQuantityQuery.returnFactsSql()
             + ") facts WHERE bill_no=? ORDER BY return_line_no", billNo);
     }
 
     public Map<String, Object> preview(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var header = snapshot("purchase_return", "purchase_return_line", billNo);
         var facts = returnFacts(billNo);
         var saved = basis(header.get("basis"));
@@ -386,10 +457,11 @@ public class PurchaseReceiptQuantityService {
 
     private Map<String, Object> snapshot(String table, String lineTable, String billNo) {
         var red = "purchase_in".equals(table) ? "h.red_source_bill_id::text" : "NULL::text";
+        var order = "purchase_in".equals(table) ? "h.source_order_id::text" : "NULL::text";
         var basis = "purchase_return".equals(table) ? "h.replenishment_basis::text" : "NULL::text";
         var currency = "purchase_in".equals(table) ? "h.currency" : "NULL::text";
         var rows = jdbc.queryForList("SELECT h.id::text AS id, h.bill_no AS \"billNo\", h.status, h.version,"
-            + " h.supplier_id::text AS \"supplierId\", " + red + " AS \"redSourceBillId\", " + basis + " AS basis, " + currency + " AS currency,"
+            + order + " AS \"sourceOrderId\", h.supplier_id::text AS \"supplierId\", " + red + " AS \"redSourceBillId\", " + basis + " AS basis, " + currency + " AS currency,"
             + " to_jsonb(h)::text AS \"headerSnapshot\", (SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY l.id::text),'[]'::jsonb)::text"
             + " FROM " + lineTable + " l WHERE l.bill_id=h.id) AS \"lineSnapshot\" FROM " + table + " h WHERE h.bill_no=?", billNo);
         if (rows.size() != 1) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "采购单据不存在");
@@ -413,7 +485,11 @@ public class PurchaseReceiptQuantityService {
         return rows.getFirst();
     }
 
-    private void lockHeader(String table, Object id) { jdbc.queryForList("SELECT id FROM " + table + " WHERE id=?::uuid FOR UPDATE", id); }
+    private void lockHeader(String table, Object id) {
+        if (jdbc.queryForList("SELECT id FROM " + table + " WHERE id=?::uuid FOR UPDATE", id).size() != 1) {
+            throw conflict("单据或来源已变化，请重新打开后重试");
+        }
+    }
     private void lockLines(String table, String owner, Object id) { jdbc.queryForList("SELECT id FROM " + table + " WHERE " + owner + "=?::uuid ORDER BY id FOR UPDATE", id); }
     @SuppressWarnings("unchecked")
     private Map<String, Object> basis(Object value) {

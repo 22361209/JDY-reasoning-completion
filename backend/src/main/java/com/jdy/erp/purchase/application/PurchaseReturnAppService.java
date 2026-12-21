@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
@@ -92,6 +93,7 @@ public class PurchaseReturnAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var billRows = jdbcTemplate.queryForList("""
             SELECT pr.id::text AS id,
                    pr.bill_no AS "billNo",
@@ -151,6 +153,7 @@ public class PurchaseReturnAppService {
     }
 
     public Map<String, Object> selectableLines(String supplierCode) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rows = jdbcTemplate.queryForList("""
             SELECT pi.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -202,6 +205,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
         var billNo = numberingService.assignBillNo("purchaseReturn", request.billNo());
         lifecycleService.guardHistory("purchase_return", billNo);
@@ -209,7 +213,7 @@ public class PurchaseReturnAppService {
             lifecycleService.guardHistory("purchase_in", requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"));
         }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
-        validateSourceCurrencies(request.lines(), supplierId);
+        var existingId = validateSourceCurrencies(validationService.optionalText(request.billNo()), request.lines(), supplierId);
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -228,7 +232,7 @@ public class PurchaseReturnAppService {
                 frozen_status = 'NORMAL',
                 updated_at = now(),
                 version = purchase_return.version + 1
-            WHERE purchase_return.status = 'DRAFT'
+            WHERE purchase_return.status = 'DRAFT' AND purchase_return.id = ?::uuid
             RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount"
             """,
             billNo,
@@ -238,7 +242,8 @@ public class PurchaseReturnAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             request.ownerName(),
-            validationService.optionalText(request.remark())
+            validationService.optionalText(request.remark()),
+            existingId
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿采购退货单可以覆盖保存");
@@ -254,6 +259,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_return", billNo);
         var context = receiptQuantities.lockReturn(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或已审核");
@@ -286,6 +292,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_return", billNo);
         var context = receiptQuantities.lockReturn(billNo);
         if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或不能反审核");
@@ -312,10 +319,13 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        receiptQuantities.lockReturn(billNo);
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
+    @Transactional
     public Map<String, Object> delete(String billNo) {
+        receiptQuantities.lockReturn(billNo);
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿采购退货单可以删除");
     }
 
@@ -402,8 +412,8 @@ public class PurchaseReturnAppService {
     }
 
 
-    private void validateSourceCurrencies(List<PurchaseReturnLineRequest> lines, String supplierId) {
-        receiptQuantities.lockReturnSources(lines.stream()
+    private Object validateSourceCurrencies(String billNo, List<PurchaseReturnLineRequest> lines, String supplierId) {
+        var existingId = receiptQuantities.lockReturnDraft(billNo, lines.stream()
             .map(line -> requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"))
             .toList());
         var currencies = new LinkedHashSet<String>();
@@ -444,6 +454,7 @@ public class PurchaseReturnAppService {
         if (currencies.size() != 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "一张采购退货单不能混用不同币种的采购入库单");
         }
+        return existingId;
     }
 
     private void lockAuditedSourcePurchaseIns(List<String> sourceBillNos) {
@@ -525,6 +536,7 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> reviewReplenishment(String billNo, ReplenishmentReviewRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_return", billNo);
         if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少复核内容");
         return receiptQuantities.review(billNo, request.expectedVersion(), request.snapshotToken(), request.reason());

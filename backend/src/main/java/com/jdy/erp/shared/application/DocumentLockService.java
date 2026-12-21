@@ -232,7 +232,7 @@ public class DocumentLockService {
     private boolean validLockKey(String documentType, String billNo) {
         if (!supportsDocumentType(documentType) || billNo == null || billNo.isBlank()) return false;
         // Lock checks also run in the interceptor, before the application service.
-        if (Set.of("purchaseOrder", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
+        if (Set.of("purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
             TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         }
         return true;
