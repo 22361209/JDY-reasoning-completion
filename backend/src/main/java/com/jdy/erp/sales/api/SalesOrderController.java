@@ -1,6 +1,9 @@
 package com.jdy.erp.sales.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.sales.application.SalesOrderAppService;
@@ -41,14 +44,27 @@ public class SalesOrderController {
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "salesOrder", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo,
+            @RequestBody(required = false) JsonNode body,
+            @RequestParam(required = false) String expectedVersion) {
+        return appService.audit(billNo, lifecycleVersion(body, expectedVersion));
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "salesOrder", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo,
+            @RequestBody(required = false) JsonNode body,
+            @RequestParam(required = false) String expectedVersion) {
+        return appService.reverse(billNo, lifecycleVersion(body, expectedVersion));
+    }
+
+    private static JsonNode lifecycleVersion(JsonNode body, String queryVersion) {
+        if (body != null && (!body.isObject() || (body.has("expectedVersion") && queryVersion != null))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "销售订单版本参数无效，请重新打开核对。");
+        }
+        if (queryVersion != null) return TextNode.valueOf(queryVersion);
+        // A missing member is the legacy list contract. Explicit JSON null is invalid.
+        return body == null ? null : body.get("expectedVersion");
     }
 
     @DeleteMapping("/{billNo}")

@@ -158,8 +158,20 @@ public class SalesOrderAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
-        // Validate the same set of lines that will be audited, even if a save is already in flight.
-        jdbcTemplate.queryForList("SELECT id FROM sales_order WHERE bill_no = ? FOR UPDATE", billNo);
+        return audit(billNo, null);
+    }
+
+    private void lockLifecycleVersion(String billNo, JsonNode expectedVersion) {
+        var versions = jdbcTemplate.queryForList(
+            "SELECT version FROM sales_order WHERE bill_no = ? FOR UPDATE", Long.class, billNo);
+        if (versions.isEmpty() || (expectedVersion != null && requireVersion(expectedVersion) != versions.getFirst())) {
+            throw staleDraft();
+        }
+    }
+
+    @Transactional
+    public Map<String, Object> audit(String billNo, JsonNode expectedVersion) {
+        lockLifecycleVersion(billNo, expectedVersion);
         lifecycleService.guardHistory("sales_order", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
@@ -178,6 +190,12 @@ public class SalesOrderAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        return reverse(billNo, null);
+    }
+
+    @Transactional
+    public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
+        lockLifecycleVersion(billNo, expectedVersion);
         lifecycleService.guardHistory("sales_order", billNo);
         var downstreamCount = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)

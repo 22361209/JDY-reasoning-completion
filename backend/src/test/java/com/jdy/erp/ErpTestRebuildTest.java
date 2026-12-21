@@ -313,6 +313,37 @@ class ErpTestRebuildTest {
     }
 
     @Test
+    void salesOrderLifecycleChecksWindowVersionAndAllowsLegacyListCalls() {
+        var bill = no(saveOrder(null, null, 3));
+        assertThat(saveOrder(bill, LongNode.valueOf(0), 10)).containsEntry("version", 1L);
+        var saved = db.queryForMap("select * from sales_order_line");
+        conflict(() -> orders.audit(bill, LongNode.valueOf(0)));
+        conflict(() -> orders.audit(bill, NullNode.instance));
+        conflict(() -> orders.audit(bill, DoubleNode.valueOf(1.0)));
+        assertThat(str("select status || version from sales_order")).isEqualTo("DRAFT1");
+        assertThat(num("select qty from sales_order_line")).isEqualTo(10);
+        assertThat(orders.audit(bill, TextNode.valueOf("1"))).containsEntry("status", "AUDITED").containsEntry("version", 2L);
+        conflict(() -> orders.reverse(bill, LongNode.valueOf(1)));
+        conflict(() -> orders.reverse(bill, TextNode.valueOf("02")));
+        assertThat(str("select status || version from sales_order")).isEqualTo("AUDITED2");
+        assertThat(orders.reverse(bill, LongNode.valueOf(2))).containsEntry("status", "DRAFT").containsEntry("version", 3L);
+        assertThat(orders.audit(bill)).containsEntry("version", 4L);
+        assertThat(orders.reverse(bill)).containsEntry("version", 5L);
+        assertThat(db.queryForMap("select * from sales_order_line")).isEqualTo(saved);
+    }
+
+    @Test
+    void versionedSalesAuditAndDraftSaveHaveOnlyOneWinner() throws Exception {
+        var bill = no(saveOrder(null, null, 3));
+        var results = race(() -> saveOrder(bill, LongNode.valueOf(0), 10),
+            () -> orders.audit(bill, LongNode.valueOf(0)));
+        assertThat(results).containsExactlyInAnyOrder(200, 409);
+        boolean saved = results.getFirst() == 200;
+        assertThat(str("select status || version from sales_order")).isEqualTo(saved ? "DRAFT1" : "AUDITED1");
+        assertThat(num("select qty from sales_order_line")).isEqualTo(saved ? 10 : 3);
+    }
+
+    @Test
     void salesOrderSaveAndAuditSerializeHeaderAndLines() throws Exception {
         var bill = no(saveOrder(null, null, 1));
         var results = race(() -> saveOrder(bill, LongNode.valueOf(0), 2), () -> orders.audit(bill));

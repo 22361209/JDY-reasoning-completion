@@ -5,6 +5,7 @@ export const retryDraftKey: InjectionKey<Ref<(() => Promise<boolean>) | null>> =
 
 export function useDraftReceipt(message: Ref<string>) {
   const writing = ref(false);
+  const needsDetail = ref(false);
   const retry = shallowRef<(() => Promise<boolean>) | null>(null);
   provide(retryDraftKey, retry);
 
@@ -36,7 +37,9 @@ export function useDraftReceipt(message: Ref<string>) {
       const result = await fetchDetail();
       if (!current()) return false;
       if (!result.ok || result.data?.document.billNo !== billNo || before !== contents()) {
-        message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。已保留当前内容。${result.message}`;
+        message.value = needsDetail.value
+          ? `操作已完成，但详情刷新失败。请重试加载详情后再操作。${result.message}`
+          : `单据已保存（单号 ${billNo}），但加载完整详情失败。已保留当前内容。${result.message}`;
         retry.value = async () => {
           if (writing.value) return false;
           writing.value = true;
@@ -54,5 +57,8 @@ export function useDraftReceipt(message: Ref<string>) {
     }
     return load();
   }
-  return { writing, retry, refresh, runLifecycle };
+  return {
+    writing, needsDetail, retry, refresh, runLifecycle,
+    get blocked() { return writing.value || needsDetail.value; }
+  };
 }

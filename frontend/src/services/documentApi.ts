@@ -411,7 +411,9 @@ export async function fetchStockCountBookQuantity(
   return { ok: true, message: "", data: result.data as StockCountBookQuantity };
 }
 
-export async function auditDocument(type: DocumentType, billNo: string, mutation?: StockCountMutationRequest) {
+export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string };
+
+export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation);
 }
 
@@ -439,7 +441,7 @@ export async function releaseDocumentLock(type: RoutableDocumentType, billNo: st
   return callDocumentLock(`/api/document-locks/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}`, "DELETE");
 }
 
-export async function reverseDocument(type: DocumentType, billNo: string, mutation?: StockCountMutationRequest) {
+export async function reverseDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/reverse`, "POST", mutation);
 }
 

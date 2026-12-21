@@ -222,7 +222,7 @@ const showPushDownSalesOut = computed(() => (
   document.form.frozenStatus !== "FROZEN" &&
   document.form.lines.some((line) => Number(line.availableNoticeQty ?? line.remainingQty ?? line.qty ?? 0) > 0 && line.lineFrozenStatus !== "FROZEN")
 ));
-const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
+const canPushDownSalesOut = computed(() => !document.stockCountBusy.value && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "报价单", width: 150, visible: true },

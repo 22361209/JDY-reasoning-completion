@@ -241,7 +241,7 @@ for (const type of ["salesOrder","salesOut"]) {
     const src = out ? read("modules/sales/sales-out/useSalesOutDocument.ts") : shared;
     Object.assign(s,{
       computed, canCreate:ref(true), hasAction:()=>true, locallyDirty:ref(false),
-      documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),stockCountMutation:noop,
+      documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),lifecycleMutation:noop,
       isDraft:computed(()=>s.form.status==="DRAFT"),hasUnsavedChanges:ref(false),
       lifecyclePolicyFor:()=>({voidAllowed:true,closeFreezeAllowed:true})
     });
@@ -282,6 +282,10 @@ for (const type of ["salesOrder","salesOut"]) {
     await s.audit();
     assert.equal(audits,1);
     assert.equal(s.posts.length,1);
+    if (!out) {
+      s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1",status:"AUDITED",version:3},lines:[{}]}});
+      s.fillFromDetail = detail => Object.assign(s.form,{status:detail.document.status,version:String(detail.document.version)});
+    }
     audit.resolve({ok:true,data:{version:3}});
     await auditing;
     if (!out) assert.equal(s.form.version,"3");
@@ -316,4 +320,67 @@ test("销售订单更新传最新版本，409 保留错误、版本与编辑，�
   assert.equal(s.form.remark,"保留");
   assert.equal(s.receipt.writing.value,false);
   assert.equal(reads,0);
+});
+
+function salesLifecycle() {
+  const s = draft("salesOrder");
+  Object.assign(s.form,{billNo:"A1",version:"0",status:"DRAFT",lines:[{qty:3}]});
+  Object.assign(s,{
+    canAudit:ref(true),canReverse:ref(true),hasUnsavedChanges:ref(false),
+    fillFromDetail:detail=>Object.assign(s.form,detail.document,{lines:detail.lines}),
+    calls:[], details:[],
+    fetchDocumentDetail:async()=>s.details.shift(),
+    fetch:async (url, options)=>{
+      s.calls.push([url,JSON.parse(options.body)]);
+      return s.response;
+    }
+  });
+  run([
+    section(shared,"function lifecycleMutation()", "const form = reactive"),
+    section(api,"export async function auditDocument","export async function fetchDocumentDetail"),
+    section(api,"export async function reverseDocument","export async function deleteDocument"),
+    section(shared,"async function audit()", "function openRiskyAction("),
+    section(shared,"async function reverse()", "async function deleteCurrent()")
+  ].join("\n"),s);
+  return s;
+}
+
+test("销售订单审核和反审核都携带当前版本，冲突不采用回执、不丢失明细",async()=>{
+  const s = salesLifecycle();
+  s.response = {ok:false,status:409,text:async()=>JSON.stringify({reason:"版本冲突"})};
+  for (const [action,status,version] of [["audit","DRAFT","0"],["reverse","AUDITED","2"]]) {
+    Object.assign(s.form,{status,version});
+    await s[action]();
+    assert.deepEqual(s.calls.at(-1),["/draft-test/A1/"+action,{expectedVersion:version}]);
+    assert.equal(s.message.value,"版本冲突");
+    assert.equal(s.form.status,status);
+    assert.equal(s.form.version,version);
+    assert.equal(s.form.lines[0].qty,3);
+  }
+});
+
+test("销售订单跳版后详情失败及旧详情均禁写，重试取得权威明细后才可保存",async()=>{
+  const s = salesLifecycle();
+  s.response = {ok:true,json:async()=>({version:2,status:"AUDITED"})};
+  const detail = version=>({ok:true,data:{document:{billNo:"A1",version,status:"DRAFT"},lines:[{qty:10}]}});
+  s.details.push({ok:false,message:"断网"},detail("1"),detail("3"));
+  await s.audit();
+  assert.match(s.message.value,/详情刷新失败/);
+  for (let i=0;i<2;i++) {
+    assert.equal(s.receipt.blocked,true);
+    assert.equal(s.form.version,"0");
+    assert.equal(s.form.lines[0].qty,3);
+    assert.equal(await s.save(),false);
+    await s.audit();
+    await s.reverse();
+    assert.equal(s.calls.length,1);
+    await s.receipt.retry.value();
+  }
+  assert.equal(s.receipt.blocked,false);
+  assert.equal(s.form.version,"3");
+  assert.equal(s.form.lines[0].qty,10);
+  s.response = {ok:false,status:409,text:async()=>"冲突"};
+  await s.save();
+  assert.equal(s.calls[1][1].expectedVersion,"3");
+  assert.equal(s.calls[1][1].lines[0].qty,10);
 });
