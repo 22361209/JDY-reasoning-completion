@@ -47,9 +47,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source sourceFor(String listKey, String view) {
-        if (List.of("bom-list", "production-plan-list", "kit-analysis-list", "production-task-list",
+        if (List.of("purchase-requisition-list", "purchase-plan-list", "purchase-order-form-list", "material-issue-list",
+                "material-issue-form-list", "product-in-list", "product-in-form-list",
+                "bom-list", "production-plan-list", "kit-analysis-list", "production-task-list",
                 "production-task-form-list", "task-track-report").contains(listKey)) {
-            com.jdy.erp.production.application.BomIntegrity.requireExclusiveScope(jdbcTemplate);
+            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         }
         if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if ("detail".equals(normalizedView(view))) {

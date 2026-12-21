@@ -28,6 +28,7 @@ public class KitAnalysisListQueryAdapter implements ListQueryAdapter {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract,
                                  ListQuerySupport support, ListSeedRowsProvider provider) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var mode = request.analysisMode() == null || request.analysisMode().isBlank()
             ? "PLAN" : request.analysisMode().trim().toUpperCase(Locale.ROOT);
         if ("PLAN".equals(mode)) return provider.queryPage(request, contract, support);

@@ -1,5 +1,6 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +39,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
         ListQuerySupport support,
         ListSeedRowsProvider seedRowsProvider
     ) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (!key().equals(contract.adapterKey())) {
             throw new IllegalArgumentException("MaterialScrapListQueryAdapter received unsupported contract: " + contract);
         }

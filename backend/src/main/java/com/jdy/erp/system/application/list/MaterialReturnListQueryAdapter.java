@@ -1,5 +1,6 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
@@ -16,6 +17,7 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
     public MaterialReturnListQueryAdapter(JdbcTemplate jdbc) { this.jdbc=jdbc; }
     @Override public String key() { return "materialReturn"; }
     @Override public ListQueryResult query(ListQueryRequest request,ListQueryContract contract,ListQuerySupport support,ListSeedRowsProvider provider) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         String sql;
         if("material-return-source-selector".equals(request.listKey())) {
             var allowed = DocumentSourceProjection.fields(request.listKey());

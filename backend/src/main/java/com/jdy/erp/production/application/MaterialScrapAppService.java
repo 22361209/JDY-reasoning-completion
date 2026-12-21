@@ -1,5 +1,6 @@
 package com.jdy.erp.production.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -83,6 +84,7 @@ public class MaterialScrapAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var header = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         return Map.of(
             "action", "DETAIL",
@@ -92,6 +94,7 @@ public class MaterialScrapAppService {
     }
 
     public Map<String, Object> previewFromIssue(String issueBillNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var source = requireEligibleSource(sourceHeaderByBillNo(issueBillNo, false));
         var workshop = requireWorkshopForNew(source);
         var lines = sourceLines(String.valueOf(source.get("id")));
@@ -133,6 +136,7 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> pushFromIssue(String issueBillNo, ScrapDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedIssueNo = validationService.required(issueBillNo, "来源生产领料单号");
         if (request != null && request.sourceIssueNo() != null
             && !normalizedIssueNo.equals(request.sourceIssueNo().trim())) {
@@ -148,6 +152,7 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(ScrapDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (request == null) {
             throw badRequest("材料报废草稿不能为空");
         }
@@ -257,6 +262,7 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> deleteDraft(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var preliminary = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         var lines = scrapLines(String.valueOf(preliminary.get("id")), false);
         lockSourceBeforeScrap(preliminary, lines, true);
@@ -280,6 +286,7 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var preliminary = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         var lines = scrapLines(String.valueOf(preliminary.get("id")), false);
         validateAuditLines(lines);
@@ -310,6 +317,7 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var preliminary = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         var lines = scrapLines(String.valueOf(preliminary.get("id")), false);
         lockSourceBeforeScrap(preliminary, lines, true);
@@ -339,11 +347,13 @@ public class MaterialScrapAppService {
 
     @Transactional
     public Map<String, Object> stockIn(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return changeStockIn(billNo, false);
     }
 
     @Transactional
     public Map<String, Object> reverseStockIn(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return changeStockIn(billNo, true);
     }
 

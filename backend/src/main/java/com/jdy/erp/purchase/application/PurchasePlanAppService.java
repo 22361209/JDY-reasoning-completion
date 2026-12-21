@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,6 +48,7 @@ public class PurchasePlanAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var headers = jdbcTemplate.queryForList("""
             SELECT plan.id::text AS id,
@@ -113,6 +115,7 @@ public class PurchasePlanAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));
@@ -130,6 +133,7 @@ public class PurchasePlanAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));
@@ -147,6 +151,7 @@ public class PurchasePlanAppService {
 
     @Transactional
     public Map<String, Object> pushDownOrder(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var plan = lockPlan(normalizedBillNo);
         requireStatus(plan, BillStatus.AUDITED, "只有已审核采购计划可以下推采购订单");
@@ -201,6 +206,7 @@ public class PurchasePlanAppService {
 
     @Transactional
     public Map<String, Object> deleteDraft(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));

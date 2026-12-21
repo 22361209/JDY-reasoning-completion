@@ -1,5 +1,6 @@
 package com.jdy.erp.shared.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.EnumMap;
@@ -1255,6 +1256,7 @@ public class BillLifecycleService {
     }
 
     private void guardTable(String table) {
+        if (table.startsWith("production_") || "purchase_order".equals(table)) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (!BILL_TABLES.contains(table)) {
             throw new IllegalArgumentException("Unsupported bill table: " + table);
         }

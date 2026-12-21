@@ -1,5 +1,6 @@
 package com.jdy.erp.reports.api;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
@@ -283,6 +284,9 @@ public class DocumentOutputController {
 
     private DocumentPayload payload(String documentType, String billNo) {
         documentPermissionPolicy.requirePermission(permissionDocumentType(documentType), DocumentAction.READ);
+        if (List.of("purchase-order", "material-return", "material-issue", "product-in").contains(documentType)) {
+            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        }
         return switch (documentType) {
             case "sales-quote" -> salesQuotePayload(billNo);
             case "sales-order" -> salesOrderPayload(billNo);

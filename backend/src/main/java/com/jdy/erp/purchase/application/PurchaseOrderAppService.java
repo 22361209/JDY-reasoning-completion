@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -58,6 +59,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var orderRows = jdbcTemplate.queryForList("""
             SELECT po.id::text AS id,
                    po.bill_no AS "billNo",
@@ -163,6 +165,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> selectableLines(String supplierCode) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rows = jdbcTemplate.queryForList("""
             SELECT po.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -217,6 +220,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> selectableRequisitionLines(String supplierCode) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rows = jdbcTemplate.queryForList("""
             SELECT pr.bill_no AS "billNo",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
@@ -261,6 +265,7 @@ public class PurchaseOrderAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(PurchaseOrderDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购订单数量"));
         var billNo = numberingService.assignBillNo("purchaseOrder", request.billNo());
         lifecycleService.guardHistory("purchase_order", billNo);
@@ -353,6 +358,7 @@ public class PurchaseOrderAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_order", billNo);
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForAudit(normalizedBillNo);
@@ -380,6 +386,7 @@ public class PurchaseOrderAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_order", billNo);
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForReverse(normalizedBillNo);

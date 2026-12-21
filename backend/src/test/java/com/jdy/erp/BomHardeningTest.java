@@ -1,6 +1,12 @@
 package com.jdy.erp;
 import com.jdy.erp.production.application.ProductionTaskAppService;
 import com.jdy.erp.shared.application.NumberingService;
+import com.jdy.erp.purchase.application.PurchaseOrderAppService;
+import com.jdy.erp.purchase.application.PurchaseInAppService;
+import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInDraftRequest;
+import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInLineRequest;
+import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderDraftRequest;
+import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderLineRequest;
 import com.fasterxml.jackson.databind.node.LongNode;
 import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import java.math.BigDecimal;
@@ -252,6 +258,147 @@ class BomHardeningTest extends BomTestFixture {
     @Autowired com.jdy.erp.production.application.BomQueryService queries;
     @Autowired com.jdy.erp.production.application.BomDiffService differences;
 
+    @Autowired PlatformTransactionManager routed;
+    @Autowired PurchaseOrderAppService orders;
+    @Autowired PurchaseInAppService receipts;
+    @Autowired com.jdy.erp.shared.application.DocumentLockService locks;
+    @Autowired com.jdy.erp.purchase.application.PurchaseRequisitionAppService requisitions;
+    @Autowired com.jdy.erp.shared.api.BillLifecycleController lifecycle;
+    @Autowired com.jdy.erp.production.application.MaterialIssueAppService issues;
+    @Autowired com.jdy.erp.production.application.ProductInAppService completions;
+    @Autowired com.jdy.erp.system.application.list.KitAnalysisListQueryAdapter kits;
+
+    private void scopeConflict(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOfSatisfying(ResponseStatusException.class, e -> {
+            assertThat(e.getStatusCode().value()).isEqualTo(409);
+            assertThat(e.getReason()).contains("未独占业务空间").doesNotContain("至少","87","SECRET");
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"public",""})
+    void sharedAliasCannotProbeNumbersOrUseProductionSources(String schema) {
+        var alias = registry.queryForMap("""
+            insert into sys_account_set(code,name,schema_name,database_name,initialized)
+            values (?,?,?,current_database(),true)
+            returning id,code,name,schema_name as "schemaName",database_name as "databaseName"
+            """,user,user,schema);
+        try {
+            TenantContext.setTenant(alias);
+            new TransactionTemplate(routed).executeWithoutResult(tx -> {
+                tx.setRollbackOnly();
+                var bom = db.queryForObject("""
+                    insert into prod_bom(code,product_id,audit_status,is_current,version_no)
+                    select 'OLD000087',id,'AUDITED',false,9876 from md_product order by id limit 1 returning id
+                    """,UUID.class);
+                db.update("""
+                    insert into sys_operation_log(module_code,action_code,target_type,target_no,before_state,success,actor_type,account_set_id)
+                    select module,action,kind,num,state::jsonb,true,'SYSTEM',a.id from sys_account_set a cross join (values
+                      ('PRODUCTION','DELETE_BOM','prod_bom','DEL000087',null),
+                      ('SYSTEM','UPDATE_NUMBERING_RULE','NUMBERING_RULE','bom','{"prefix":"RET","width":6,"lastNumber":87}')
+                    ) h(module,action,kind,num,state) where a.code='BLD-TEST'
+                    """);
+                db.update("""
+                    insert into document_number_sequence(account_set_id,document_type,prefix,width,last_number)
+                    values (?::uuid,'salesOrder','OLD',6,0)
+                    """,alias.get("id"));
+                for (String prefix : List.of("OLD","DEL","RET","UNUSED")) {
+                    scopeConflict(() -> configure("salesOrder",prefix,6,0));
+                    db.update("update document_number_sequence set prefix=? where account_set_id=?::uuid and document_type='salesOrder'",
+                        prefix,alias.get("id"));
+                    scopeConflict(() -> numbers.assignBillNo("salesOrder",null));
+                }
+                assertThat(db.queryForObject("select last_number from document_number_sequence where account_set_id=?::uuid and document_type='salesOrder'",
+                    Long.class,alias.get("id"))).isZero();
+                db.update("""
+                    insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+                    select 'SECRET-PLAN',b.id,b.product_id,w.id,1,'DRAFT' from prod_bom b,md_warehouse w where b.id=? limit 1
+                    """,bom);
+                db.update("""
+                    insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status)
+                    select 'SECRET-TASK',b.id,b.product_id,w.id,1,'DRAFT' from prod_bom b,md_warehouse w where b.id=? limit 1
+                    """,bom);
+                db.update("""
+                    insert into purchase_requisition(bill_no,source_plan_id,source_plan_no)
+                    select 'SECRET-REQ',id,bill_no from production_plan where bill_no='SECRET-PLAN'
+                    """);
+                assertThat(db.update("""
+                    insert into purchase_requisition_line(requisition_id,line_no,product_id,qty,source_bom_code_snapshot,source_bom_version_no)
+                    select r.id,1,b.product_id,1,b.code,b.version_no from purchase_requisition r,prod_bom b
+                    where r.bill_no='SECRET-REQ' and b.id=?
+                    """,bom)).isOne();
+                assertSourceOrderProtected();
+                scopeConflict(() -> requisitions.detail("SECRET-REQ"));
+                scopeConflict(() -> requisitions.audit("SECRET-REQ"));
+                scopeConflict(() -> requisitions.reverse("SECRET-REQ"));
+                scopeConflict(() -> requisitions.pushDown("SECRET-REQ"));
+                scopeConflict(() -> numbers.assignBillNo("productionTask","SECRET-TASK"));
+                for (String type : List.of("purchaseOrder","productionTask","materialIssue","materialReturn","materialScrap","productIn")) {
+                    scopeConflict(() -> locks.status(type,"SECRET-TASK"));
+                    scopeConflict(() -> locks.acquire(type,"SECRET-TASK"));
+                    scopeConflict(() -> locks.override(type,"SECRET-TASK"));
+                    scopeConflict(() -> locks.assertWritable(type,"SECRET-TASK"));
+                    scopeConflict(() -> locks.release(type,"SECRET-TASK"));
+                    scopeConflict(() -> locks.releaseIfOwned(type,"SECRET-TASK"));
+                }
+                scopeConflict(() -> app.auditPlan("SECRET-PLAN"));
+                scopeConflict(() -> app.auditTask("SECRET-TASK"));
+                assertThat(db.update("update production_plan set status='AUDITED' where bill_no='SECRET-PLAN' and status='DRAFT'")).isOne();
+                assertThat(db.update("update production_task set status='AUDITED' where bill_no='SECRET-TASK' and status='DRAFT'")).isOne();
+                scopeConflict(() -> app.reversePlan("SECRET-PLAN"));
+                scopeConflict(() -> app.reverseTask("SECRET-TASK"));
+                scopeConflict(() -> app.pushDownPlan("SECRET-PLAN"));
+                scopeConflict(() -> lifecycle.unclose("productionTask","SECRET-TASK",null));
+                scopeConflict(() -> lifecycle.unfreezeLine("productionTask","SECRET-TASK",1,null));
+                scopeConflict(() -> issues.previewFromTask("SECRET-TASK"));
+                scopeConflict(() -> completions.complete("SECRET-TASK",null));
+                var req = new ListQueryRequest("kit-analysis-list","","",1,20,"header","","","","","","","","","","","","",false,"TASK");
+                scopeConflict(() -> kits.query(req,contracts.contractFor(req.listKey(),"header"),support,lists));
+                assertThat(str("select status from production_task where bill_no='SECRET-TASK'")).isEqualTo("AUDITED");
+                assertThat(str("select status from production_plan where bill_no='SECRET-PLAN'")).isEqualTo("AUDITED");
+            });
+        } finally {
+            TenantContext.clear();
+            assertThat(registry.update("delete from sys_account_set where id=? and code=?",alias.get("id"),user)).isOne();
+        }
+    }
+
+    private void assertSourceOrderProtected() {
+        var order = db.queryForMap("""
+            insert into purchase_order(bill_no,supplier_id,bill_date)
+            select 'SECRET-ORDER',id,current_date from md_supplier limit 1 returning id,supplier_id
+            """);
+        var lineId = db.queryForObject("""
+            insert into purchase_order_line(order_id,line_no,product_id,qty,unit_price,amount,source_requisition_no,source_requisition_line_no)
+            select ?,1,id,1,1,1,'SECRET-REQ',1 from md_product limit 1 returning id
+            """, UUID.class,order.get("id"));
+        var supplier = db.queryForObject("select code from md_supplier where id=?",String.class,order.get("supplier_id"));
+        var product = db.queryForObject("select code from md_product order by id limit 1",String.class);
+        var warehouse = db.queryForObject("select code from md_warehouse order by id limit 1",String.class);
+        db.update("insert into purchase_in(bill_no,supplier_id,bill_date) values ('SECRET-IN',?,current_date)",order.get("supplier_id"));
+        for (String source : List.of("SECRET-ORDER","MISSING-ORDER")) {
+            var headerOnly = new PurchaseInLineRequest(null,product,warehouse,null,null,ONE,ONE,ZERO,null);
+            scopeConflict(() -> receipts.saveDraft(new PurchaseInDraftRequest("SECRET-IN",source,supplier,
+                "2026-12-21",null,null,List.of(headerOnly))));
+            var line = new PurchaseInLineRequest(null,product,warehouse,source,1,ONE,ONE,ZERO,null);
+            scopeConflict(() -> receipts.saveDraft(new PurchaseInDraftRequest("SECRET-IN",null,supplier,
+                "2026-12-21",null,null,List.of(line))));
+        }
+        assertThat(db.update("""
+            insert into purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_order_no,source_line_no)
+            select i.id,1,l.product_id,w.id,1,1,1,'SECRET-ORDER',1 from purchase_in i,purchase_order_line l,md_warehouse w
+            where i.bill_no='SECRET-IN' and l.id=? limit 1
+            """,lineId)).isOne();
+        scopeConflict(() -> receipts.audit("SECRET-IN"));
+        var clearSource = new PurchaseOrderLineRequest(null,product,warehouse,ONE,ONE,ZERO,null,null,null,null,null);
+        scopeConflict(() -> orders.detail("SECRET-ORDER"));
+        scopeConflict(() -> numbers.assignBillNo("purchaseOrder","SECRET-ORDER"));
+        scopeConflict(() -> orders.saveDraft(new PurchaseOrderDraftRequest("SECRET-ORDER",supplier,
+            "2026-12-21",null,null,List.of(clearSource))));
+        assertThat(db.queryForObject("select source_requisition_no from purchase_order_line where id=? and order_id=?",
+            String.class,lineId,order.get("id"))).isEqualTo("SECRET-REQ");
+    }
+
     @Test void sharedPublicSchemaCannotIssueOrDeleteAcrossAliases() {
         var owner = registry.queryForMap("""
             select id,code,name,schema_name as "schemaName",database_name as "databaseName"
@@ -285,11 +432,11 @@ class BomHardeningTest extends BomTestFixture {
                         rejects(409, () -> app.bomDetail(key));
                         rejects(409, () -> app.bomAuditPreview(key));
                         rejects(409, () -> app.currentBom("P"));
-                        for (String list : List.of("bom-list","production-plan-list","production-task-list",
+                        for (String list : List.of("purchase-requisition-list","purchase-plan-list","purchase-order-form-list","bom-list","production-plan-list","production-task-list",
                                 "production-task-form-list","task-track-report","kit-analysis-list")) {
                             rejects(409, () -> lists.seedRows(list,"header",20));
                         }
-                        for (String source : List.of("production-task-source-selector","product-in-task-source-selector")) {
+                        for (String source : List.of("purchase-requisition-source-selector","purchase-order-source-selector","production-task-source-selector","product-in-task-source-selector")) {
                             var request = new ListQueryRequest(source,"","",1,20,"detail","","","","","","","","","","","",false);
                             var contract = contracts.contractFor(source,"detail");
                             rejects(409, () -> selector.query(request,contract,support,lists));

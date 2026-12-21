@@ -79,8 +79,9 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec sourceSpec(String listKey) {
         if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        if ("production-task-source-selector".equals(listKey) || "product-in-task-source-selector".equals(listKey)) {
-            com.jdy.erp.production.application.BomIntegrity.requireExclusiveScope(jdbcTemplate);
+        if ("purchase-requisition-source-selector".equals(listKey) || "purchase-order-source-selector".equals(listKey)
+                || "production-task-source-selector".equals(listKey) || "product-in-task-source-selector".equals(listKey)) {
+            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         }
         return switch (listKey) {
             case "sales-quote-source-selector" -> salesQuoteSpec();

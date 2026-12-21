@@ -1,5 +1,6 @@
 package com.jdy.erp.production.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -100,6 +101,7 @@ public class MaterialReturnAppService {
     }
 
     public Map<String,Object> preview(String sourceBillNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var source = sourceByBillNo(sourceBillNo);
         requireEligible(source);
         var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
@@ -113,12 +115,14 @@ public class MaterialReturnAppService {
     }
 
     public Map<String,Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var header=header(billNo,false);
         return Map.of("action","DETAIL","document",header,"lines",lines(header.get("id")));
     }
 
     @Transactional
     public Map<String,Object> saveDraft(ReturnDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         if(request==null) throw bad("退料草稿不能为空");
         var source=sourceByBillNo(request.sourceOrderNo());
         var requestedBillNo=validation.optionalText(request.billNo());
@@ -172,6 +176,7 @@ public class MaterialReturnAppService {
 
     @Transactional
     public Map<String,Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var preliminary=header(billNo,false);
         if("AUDITED".equals(preliminary.get("status"))) return preliminary;
         if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
@@ -192,6 +197,7 @@ public class MaterialReturnAppService {
 
     @Transactional
     public Map<String,Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var preliminary=header(billNo,false);
         if(!"AUDITED".equals(preliminary.get("status"))) throw conflict("只有已审核退料单可以反审核");
         var rows=lines(preliminary.get("id"));
@@ -209,6 +215,7 @@ public class MaterialReturnAppService {
 
     @Transactional
     public Map<String,Object> deleteDraft(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbc);
         var row=header(billNo,true);
         if(!"DRAFT".equals(row.get("status"))) throw conflict("只有草稿可以删除");
         trace.assertNoPostingHistory(row.get("id"));

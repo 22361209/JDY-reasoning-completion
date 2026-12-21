@@ -19,7 +19,7 @@ public class TenantDataScopeService {
     public static void requireExclusiveSchema(org.springframework.jdbc.core.JdbcTemplate db) {
         if (!hasExclusiveSchema(db)) {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
-                "当前账套未独占业务空间，无法访问委外单据与在制台账");
+                "当前账套未独占业务空间，无法安全访问此业务数据");
         }
     }
 

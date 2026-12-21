@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.jdy.erp.system.security.CurrentPermissionService;
 import com.jdy.erp.system.security.CurrentSessionService;
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -124,7 +125,7 @@ public class DocumentLockService {
 
     @Transactional
     public void releaseIfOwned(String documentType, String billNo) {
-        if (!isSupported(documentType) || billNo == null || billNo.isBlank()) {
+        if (!validLockKey(documentType, billNo)) {
             return;
         }
         jdbcTemplate.update("""
@@ -142,7 +143,7 @@ public class DocumentLockService {
     }
 
     public void assertWritable(String documentType, String billNo) {
-        if (!isSupported(documentType) || billNo == null || billNo.isBlank()) {
+        if (!validLockKey(documentType, billNo)) {
             return;
         }
         cleanupExpired();
@@ -218,7 +219,7 @@ public class DocumentLockService {
     }
 
     private void guardDocumentKey(String documentType, String billNo) {
-        if (!isSupported(documentType) || billNo == null || billNo.isBlank()) {
+        if (!validLockKey(documentType, billNo)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的单据锁目标");
         }
     }
@@ -228,7 +229,12 @@ public class DocumentLockService {
             && documentPermissionPolicy.supportedDocumentTypes().contains(documentType);
     }
 
-    private boolean isSupported(String documentType) {
-        return supportsDocumentType(documentType);
+    private boolean validLockKey(String documentType, String billNo) {
+        if (!supportsDocumentType(documentType) || billNo == null || billNo.isBlank()) return false;
+        // Lock checks also run in the interceptor, before the application service.
+        if (Set.of("purchaseOrder", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
+            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        }
+        return true;
     }
 }

@@ -769,6 +769,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> auditPlan(String planNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         productSnapshotService.requireForBill(new BillLifecycleTarget("production_plan", "production_plan_line",
             "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.PRODUCE);
         return transitionPlan(planNo, BillStatus.DRAFT, BillStatus.AUDITED, "AUDIT_PLAN", "只有草稿生产计划可以审核");
@@ -776,6 +777,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> reversePlan(String planNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
         var locked = jdbcTemplate.queryForList("""
             SELECT id::text AS id
@@ -1226,6 +1228,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> auditTask(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var products = jdbcTemplate.queryForList(
             "SELECT product_id::text AS id FROM production_task WHERE bill_no = ? FOR UPDATE",
             validationService.required(billNo, "生产任务单号"));
@@ -1262,6 +1265,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> reverseTask(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "生产任务单号");
         var locked = jdbcTemplate.queryForList("""
             SELECT id::text AS id

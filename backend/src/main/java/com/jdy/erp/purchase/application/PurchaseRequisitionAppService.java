@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -56,6 +57,7 @@ public class PurchaseRequisitionAppService {
     public List<Map<String, Object>> productionTaskQuantityBlockers(
         String planId, String planLineId, List<String> taskIds
     ) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (taskIds.isEmpty()) {
             return List.of();
         }
@@ -101,6 +103,7 @@ public class PurchaseRequisitionAppService {
         String planNo,
         List<GeneratedLine> generatedLines
     ) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (generatedLines == null || generatedLines.isEmpty()) {
             return Map.of();
         }
@@ -224,6 +227,7 @@ public class PurchaseRequisitionAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var headers = jdbcTemplate.queryForList("""
             SELECT requisition.id::text AS id,
@@ -298,6 +302,7 @@ public class PurchaseRequisitionAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(PurchaseRequisitionDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (request == null || request.lines() == null || request.lines().isEmpty()) {
             throw badRequest("采购申请至少需要保留一条分录");
         }
@@ -408,6 +413,7 @@ public class PurchaseRequisitionAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
         requireStatus(header, BillStatus.DRAFT, "只有草稿采购申请可以审核");
@@ -425,6 +431,7 @@ public class PurchaseRequisitionAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
         requireStatus(header, BillStatus.AUDITED, "只有已审核且未下推的采购申请可以反审核");
@@ -464,6 +471,7 @@ public class PurchaseRequisitionAppService {
 
     @Transactional
     public Map<String, Object> pushDown(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
         requireStatus(header, BillStatus.AUDITED, "只有已审核采购申请可以下推采购计划");

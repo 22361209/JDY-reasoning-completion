@@ -1,5 +1,6 @@
 package com.jdy.erp.production.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,6 +60,7 @@ public class ProductInAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var billRows = jdbcTemplate.queryForList("""
             SELECT c.id::text AS id,
                    c.bill_no AS "billNo",
@@ -147,6 +149,7 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(ProductInDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库单草稿不能为空");
         }
@@ -202,6 +205,7 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> completeFromIssue(String issueBillNo, CompleteRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var issueRows = jdbcTemplate.queryForList("""
             SELECT i.id::text AS "issueId",
                    i.bill_no AS "issueBillNo",
@@ -244,6 +248,7 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> complete(String billNo, CompleteRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return saveDraft(new ProductInDraftRequest(
             request == null ? null : request.billNo(),
             validationService.required(billNo, "生产任务单号"),
@@ -254,6 +259,7 @@ public class ProductInAppService {
 
 	    @Transactional
 	    public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
 	        var completionRows = jdbcTemplate.queryForList("""
 	            SELECT c.id::text AS id,
 	                   c.task_id::text AS "taskId",
@@ -341,6 +347,7 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, task_id::text AS "taskId", qty,
                    red_source_bill_id::text AS "redSourceBillId"
@@ -380,6 +387,7 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, MaterialIssueAppService.RedReverseRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         // Draft saves also acquire their numbering row before document/task locks.
         var redBillNo = numberingService.nextBillNo("productIn");
         var sourceRows = jdbcTemplate.queryForList("""

@@ -76,6 +76,7 @@ public class MaterialIssueAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var billRows = jdbcTemplate.queryForList("""
             SELECT i.id::text AS id,
                    i.bill_no AS "billNo",
@@ -176,6 +177,7 @@ public class MaterialIssueAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(IssueDraftRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var issueBillNo = numberingService.assignBillNo("materialIssue", request.billNo());
         var existingDraft = lockExistingDraft(issueBillNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, issueBillNo, "生产领料单");
@@ -256,6 +258,7 @@ public class MaterialIssueAppService {
     }
 
     public Map<String, Object> previewFromTask(String taskBillNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var taskRows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
@@ -345,6 +348,7 @@ public class MaterialIssueAppService {
 
 	    @Transactional
 	    public Map<String, Object> audit(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
 	        var issueRows = jdbcTemplate.queryForList("""
 	            SELECT i.id::text AS id,
 	                   i.bill_no AS "billNo",
@@ -398,6 +402,7 @@ public class MaterialIssueAppService {
 
     @Transactional
     public Map<String, Object> issue(String billNo, IssueRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedTaskBillNo = validationService.required(billNo, "生产任务单号");
         return saveDraft(new IssueDraftRequest(
             request == null ? null : request.billNo(),
@@ -745,6 +750,7 @@ public class MaterialIssueAppService {
 
 	    @Transactional
 	    public Map<String, Object> reverse(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var issueRows = jdbcTemplate.queryForList("""
             SELECT issue.id::text AS id,
                    issue.task_id::text AS "taskId"
@@ -786,6 +792,7 @@ public class MaterialIssueAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         // Draft saves also acquire their numbering row before document/task locks.
         var redBillNo = numberingService.nextBillNo("materialIssue");
         var sourceRows = jdbcTemplate.queryForList("""

@@ -73,6 +73,9 @@ public class NumberingService {
 
     @Transactional
     public String nextBillNo(String documentType) {
+        // A shared schema cannot attribute old numbers to an owner. Fail before
+        // reading history, even for ordinary types whose next number would leak it.
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rule = ruleFor(documentType);
         var accountSetId = numberingScopeId();
         if ("bom".equals(documentType)) {
@@ -132,12 +135,12 @@ public class NumberingService {
             }, accountSetId);
 
         boolean exclusive=TenantDataScopeService.hasExclusiveSchema(jdbcTemplate);
-        return RULE_REGISTRY.stream().filter(r -> exclusive || (!r.documentType().startsWith("outsourcing") && !"bom".equals(r.documentType()))).map(rule -> {
+        return RULE_REGISTRY.stream().filter(r -> exclusive || !requiresExclusiveRead(r)).map(rule -> {
             var row = persisted.get(rule.documentType());
             if (row != null) {
                 return ruleResponse(rule, row);
             }
-            var defaultHighWater = currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
+            var defaultHighWater = exclusive ? currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH) : 0;
             return ruleResponse(rule, new RuleRow(
                 null,
                 rule.documentType(),
@@ -177,6 +180,7 @@ public class NumberingService {
             return nextBillNo(documentType);
         }
         var rule = ruleFor(documentType);
+        if (requiresExclusiveRead(rule)) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if ("bom".equals(documentType)) throw conflict("BOM 编码由系统自动生成");
         var statuses = jdbcTemplate.queryForList(
             "SELECT status FROM " + rule.tableName() + " WHERE bill_no = ?",
@@ -201,6 +205,7 @@ public class NumberingService {
         long expectedVersion
     ) {
         var rule = ruleFor(documentType);
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var normalizedPrefix = validationService.required(prefix, "编号前缀");
         if (!normalizedPrefix.matches("[A-Za-z0-9_-]{1,24}")) {
             throw badRequest("编号前缀只能使用 1-24 位字母、数字、下划线或短横线");
@@ -396,11 +401,12 @@ public class NumberingService {
         return Collections.unmodifiableMap(response);
     }
 
+    private boolean requiresExclusiveRead(NumberingRule rule) {
+        return rule.documentType().startsWith("outsourcing") || rule.tableName().startsWith("production_")
+            || java.util.Set.of("bom", "purchaseRequisition", "purchasePlan", "purchaseOrder").contains(rule.documentType());
+    }
+
     private NumberingRule ruleFor(String documentType) {
-        if ("bom".equals(documentType) && !TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
-            throw conflict("当前账套未独占业务空间，不能配置或生成 BOM 编码");
-        }
-        if (documentType!=null && documentType.startsWith("outsourcing")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rule = RULES_BY_TYPE.get(documentType);
         if (rule == null) {
             throw badRequest("不支持的单据类型");

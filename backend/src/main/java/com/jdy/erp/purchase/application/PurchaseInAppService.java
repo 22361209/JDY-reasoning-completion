@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
@@ -173,11 +174,11 @@ public class PurchaseInAppService {
         var billNo = numberingService.assignBillNo("purchaseIn", request.billNo());
         lifecycleService.guardHistory("purchase_in", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "采购入库单");
+        var currency = settlementCurrency(request);
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        var currency = settlementCurrency(request);
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO purchase_in (bill_no, source_order_id, supplier_id, bill_date, department, status, total_amount, currency, owner_name, remark)
             VALUES (?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
@@ -232,7 +233,10 @@ public class PurchaseInAppService {
             validateRedLinesMatchSource(billNo, context.header().get("redSourceBillId"));
         } else {
             productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.PURCHASE, Capability.INVENTORY);
-            lifecycleService.guardSourceLineQuantities(PURCHASE_ORDER_IN_QUANTITY_GUARD, sourceLineDemands(postingLines(billNo)), billNo);
+            var demands = sourceLineDemands(postingLines(billNo));
+            if (!demands.isEmpty()) {
+                lifecycleService.guardSourceLineQuantities(PURCHASE_ORDER_IN_QUANTITY_GUARD, demands, billNo);
+            }
         }
         var row = lifecycleService.transition(
             BILL_TABLE,
@@ -612,6 +616,7 @@ public class PurchaseInAppService {
         if (sourceBillNos.isEmpty()) {
             return normalizeCurrency(request.currency());
         }
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var currencies = new LinkedHashSet<String>();
         var placeholders = String.join(",", java.util.Collections.nCopies(sourceBillNos.size(), "?"));
         var sourceRows = jdbcTemplate.queryForList(

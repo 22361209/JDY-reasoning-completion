@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -97,6 +98,8 @@ public class PurchaseReceiptQuantityService {
                 var lineNo = line.get("source_line_no");
                 if (orderNo.isBlank() && lineNo == null) continue;
                 if (orderNo.isBlank() || lineNo == null) throw conflict("采购入库的原采购订单来源不完整");
+                // Authorize before the first order lookup, once for the entire receipt graph.
+                if (orderIds.isEmpty()) TenantDataScopeService.requireExclusiveSchema(jdbc);
                 var source = resolveOrderLine(orderNo, lineNo);
                 orderIds.add(text(source.get("orderId")));
                 sourceIdentity.put(orderNo + "\u0000" + lineNo, text(source.get("id")));
