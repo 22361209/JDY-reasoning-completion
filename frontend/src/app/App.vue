@@ -3624,6 +3624,15 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     record.error = "保存响应缺少匹配的资料编码，请刷新列表确认。";
     return;
   }
+  const nextTabId = masterRecordTabId(record.listKey, savedCode);
+  // The list can open the persisted record before the create response reaches this tab.
+  if (target.tab.id !== nextTabId && (tabs.tabs.value.some(tab => tab !== target.tab && tab.id === nextTabId)
+    || masterRecords[nextTabId])) {
+    record.lookupCreateReturn = undefined;
+    record.error = `资料“${savedCode}”已保存，但正式记录已打开。请勿重复保存，请核对已打开的正式记录并关闭此新增页。`;
+    tabs.overflowMessage.value = record.error;
+    return;
+  }
   mergeMasterDataResponse(record, savedRow);
   record.attachmentDirtyGroups = [];
   record.originalCode = savedCode;
@@ -3631,7 +3640,6 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   record.readOnly = false;
   record.originalForm = { ...record.form };
   record.error = "";
-  const nextTabId = masterRecordTabId(record.listKey, savedCode);
   if (record.id !== nextTabId) {
     target.tab.id = nextTabId;
     target.tab.title = `编辑${record.title}`;

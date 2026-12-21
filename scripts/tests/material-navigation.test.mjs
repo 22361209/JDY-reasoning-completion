@@ -182,7 +182,7 @@ function deferred() {
 }
 const saved = { ok: true, data: { rows: [{ code: "A", name: "A" }] } };
 function nameFlow() {
-  const tabs = { activeTabId: vue.ref("new"), tabs: vue.ref(["source", "new", "B"].map(id => ({ id, dirty: true }))) };
+  const tabs = { overflowMessage: vue.ref(""), activeTabId: vue.ref("new"), tabs: vue.ref(["source", "new", "B"].map(id => ({ id, dirty: true }))) };
   const source = { id: "source", type: "product", form: { name: "原名" }, recentlyAuditedLookupValues: {} };
   const masterRecords = vue.reactive({
     source,
@@ -316,4 +316,44 @@ test("return checks the category before one query, preserving keyword, status, c
   }
   const sidebar = read("components/ProductCategorySidebar.vue");
   assert.match(sidebar, /pinned.name === selectedCategory[\s\S]*?emit\('select', ''\)[\s\S]*?待核验[\s\S]*?清除筛选/);
+});
+
+test("a delayed create cannot replace an opened record or duplicate its tab ID", async () => {
+  for (const occupied of ["both", "tab", "record"]) {
+    const flow = nameFlow();
+    const action = flow.save();
+    const id = "product-name-list:record:A";
+    const { tabs, masterRecords, target } = flow;
+    if (occupied === "both") {
+      tabs.tabs.value.push({ id: "product-name-list" });
+      tabs.activeTabId.value = "product-name-list";
+    }
+    if (occupied !== "record") tabs.tabs.value.push({ id, dirty: false });
+    if (occupied !== "tab") {
+      masterRecords[id] = { id, type: "productName", originalCode: "A", form: { name: "A", remark: "" } };
+    }
+    const existing = masterRecords[id];
+    // In the partial occupancy cases keep the shortcut active, so the guard itself must cancel its return.
+    if (occupied === "both") tabs.activeTabId.value = id;
+    if (existing) existing.form.remark = "未保存的正式页备注";
+    if (occupied !== "record") tabs.tabs.value.find(tab => tab.id === id).dirty = true;
+    const focus = tabs.activeTabId.value;
+    const before = tabs.tabs.value.map(tab => ({ ...tab }));
+    flow.writes[0].resolve(saved);
+    await Promise.resolve();
+    assert.equal(flow.audits.length, 0);
+    await action;
+    assert.deepEqual(tabs.tabs.value, before);
+    assert.equal(new Set(tabs.tabs.value.map(tab => tab.id)).size, before.length);
+    assert.equal(tabs.activeTabId.value, focus);
+    assert.equal(masterRecords[id], existing);
+    if (existing) assert.equal(existing.form.remark, "未保存的正式页备注");
+    assert.equal(masterRecords.new, target);
+    assert.equal(target.id, "new");
+    assert.equal(target.lookupCreateReturn, undefined);
+    assert.equal(flow.source.form.name, "原名");
+    assert.deepEqual(flow.source.recentlyAuditedLookupValues, {});
+    assert.match(target.error, /A.*已保存.*核对.*正式记录/);
+    assert.equal(tabs.overflowMessage.value, target.error);
+  }
 });
