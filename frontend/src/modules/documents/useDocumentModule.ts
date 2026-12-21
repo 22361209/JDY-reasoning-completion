@@ -129,7 +129,6 @@ type PreparedEntryLines = {
 
 type DocumentModuleSnapshot = {
   form: OrderForm;
-  needsDetail: boolean;
   hasPersistedDraft: boolean;
   dirty: boolean;
   message: string;
@@ -140,6 +139,15 @@ type DocumentModuleSnapshot = {
 };
 
 const documentModuleSnapshots = new Map<string, DocumentModuleSnapshot>();
+
+// The receipt belongs to the order, not the component instance sending the POST.
+type LifecycleResult = { ok: boolean; message: string; data?: unknown };
+type SalesRecovery = {
+  pending?: Promise<LifecycleResult>;
+  minVersion?: string;
+  retryOnly: boolean;
+};
+const salesRecoveries = new Map<string, SalesRecovery>();
 
 function plainClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(toRaw(value))) as T;
@@ -523,7 +531,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    if (!protectsResponseContext) form.lines = [];
+    if (!protectsResponseContext && !receipt.needsDetail.value) form.lines = [];
     const isCurrent = captureStockCountRequest();
     const revision = stockCountContextRevision.value;
     if (usesStockCountProtocol) stockCountBusy.value = true;
@@ -535,6 +543,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     if (!isCurrent()) return false;
     if (!result.ok || !result.data) {
+      if (receipt.needsDetail.value) resumeSalesOrder();
       message.value = config.documentType === "purchaseReturn" && loadedMessage
         ? `${loadedMessage}；单据详情刷新失败：${result.message || "请重新打开本单核对。"}`
         : result.message || "单据详情加载失败。";
@@ -544,7 +553,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
       return false;
     }
-    fillFromDetail(result.data);
+    if (!acceptOpenedDetail(result.data)) return false;
     message.value = loadedMessage || `已打开${config.title} ${billNo}`;
     clearDocumentDirty();
     return true;
@@ -577,13 +586,32 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     message.value = "库存已更新";
   }
 
+  // List navigation can also deliver a GET started before the lifecycle POST settled.
+  function acceptOpenedDetail(detail: DocumentDetail) {
+    const key = recoveryKey(detail.document.billNo);
+    const state = config.saveType === "salesOrder" ? salesRecoveries.get(key) : undefined;
+    if (state && !validSalesDetail(detail, state)) {
+      if (form.billNo !== detail.document.billNo) {
+        resetToEmptyDocument();
+        form.billNo = detail.document.billNo;
+      } else {
+        invalidateStockCountContext();
+      }
+      resumeSalesOrder();
+      return false;
+    }
+    fillFromDetail(detail);
+    if (state) salesRecoveries.delete(key);
+    return true;
+  }
+
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
     if (!canRead.value) return;
     if (usesStockCountProtocol && detail.document.expectedAccountSetId !== session.accountSetId.value) {
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
       return;
     }
-    fillFromDetail(detail);
+    if (!acceptOpenedDetail(detail)) return;
     highlightedSourceBillNo.value = sourceLineNo ? form.billNo : "";
     highlightedSourceLineNo.value = sourceLineNo;
     message.value = loadedMessage;
@@ -772,7 +800,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest("audit");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      const result = await auditDocument(saveType, form.billNo, lifecycleMutation());
+      const result = await trackLifecycle(auditDocument(saveType, form.billNo, lifecycleMutation()));
       if (!isCurrent()) return;
       if (hasUnsavedChanges.value) {
         message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
@@ -781,7 +809,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = result.ok ? "审核成功" : result.message;
       if (result.ok) {
         if (saveType === "salesOrder") {
-          await refreshSalesOrder(result.data, message.value);
+          await refreshSalesOrder(message.value);
           return;
         }
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
@@ -798,18 +826,58 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     });
   }
 
-  // Never pair a lifecycle receipt version with the previous window's lines.
-  async function refreshSalesOrder(data: unknown, success: string) {
+  function recoveryKey(billNo = form.billNo) {
+    return JSON.stringify([stockCountSessionKey.value, config.documentType, billNo]);
+  }
+
+  function trackLifecycle(request: Promise<LifecycleResult>) {
+    if (config.saveType !== "salesOrder") return request;
+    const key = recoveryKey();
+    const current = captureStockCountRequest("read", false);
+    const state: SalesRecovery = { retryOnly: false };
+    salesRecoveries.set(key, state);
+    // Settle against the captured key even after unmount or a switch to a different bill.
+    state.pending = request.then(result => {
+      state.pending = undefined;
+      if (result.ok) {
+        state.minVersion = normalizeDocumentVersion((result.data as { version?: unknown } | undefined)?.version);
+      } else if (current() && salesRecoveries.get(key) === state) {
+        salesRecoveries.delete(key);
+      }
+      return result;
+    }, error => {
+      state.pending = undefined;
+      if (current() && salesRecoveries.get(key) === state) salesRecoveries.delete(key);
+      throw error;
+    });
+    return state.pending;
+  }
+
+  function validSalesDetail(detail: DocumentDetail, state: SalesRecovery) {
+    const version = normalizeDocumentVersion(detail.document.version);
+    return !state.pending && version && (!state.minVersion || BigInt(version) >= BigInt(state.minVersion))
+      && detail.document.status && detail.lines?.length;
+  }
+
+  async function refreshSalesOrder(success: string) {
     const billNo = form.billNo;
-    const minimum = normalizeDocumentVersion((data as { version?: unknown } | undefined)?.version);
+    const key = recoveryKey();
+    const state = salesRecoveries.get(key);
+    if (!state) return;
+    const current = captureStockCountRequest("read", false);
     receipt.needsDetail.value = true;
-    await receipt.refresh(billNo, captureStockCountRequest("read", false), () => JSON.stringify(form),
+    if (state.pending) {
+      message.value = "正在等待销售订单操作完成。";
+      // A lost response after unmount is not proof that the server rolled back.
+      await state.pending.catch(() => undefined);
+      if (!current()) return;
+    }
+    if (salesRecoveries.get(key) !== state) return;
+    await receipt.refresh(billNo, () => current() && salesRecoveries.get(key) === state, () => JSON.stringify(form),
       async () => {
         const result = await fetchDocumentDetail("salesOrder", billNo);
         if (!result.ok || !result.data) return result;
-        const version = normalizeDocumentVersion(result.data.document.version);
-        if (!version || (minimum && BigInt(version) < BigInt(minimum)) ||
-            !result.data.document.status || !result.data.lines?.length) {
+        if (!validSalesDetail(result.data, state)) {
           return { ok: false, message: "销售订单详情不完整或版本已过期。" };
         }
         return result;
@@ -818,7 +886,28 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         fillFromDetail(detail);
         clearDocumentDirty();
         receipt.needsDetail.value = false;
+        salesRecoveries.delete(key);
       }, success);
+    if (current() && salesRecoveries.get(key) === state) state.retryOnly = true;
+  }
+
+  function resumeSalesOrder() {
+    if (config.saveType !== "salesOrder" || !form.billNo) return;
+    const state = salesRecoveries.get(recoveryKey());
+    if (!state) return;
+    receipt.needsDetail.value = true;
+    const reload = () => refreshSalesOrder("已重新加载销售订单");
+    if (!state.retryOnly) {
+      void reload();
+      return;
+    }
+    const current = captureStockCountRequest("read", false);
+    message.value = "请重试加载详情后再操作。";
+    receipt.retry.value = async () => {
+      if (!current() || receipt.writing.value) return false;
+      await receipt.runLifecycle(reload);
+      return !receipt.needsDetail.value;
+    };
   }
 
   function openRiskyAction(action: RiskyDocumentAction) {
@@ -857,13 +946,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest("reverse");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      const result = await reverseDocument(saveType, form.billNo, lifecycleMutation());
+      const result = await trackLifecycle(reverseDocument(saveType, form.billNo, lifecycleMutation()));
       if (!isCurrent()) return;
       const successMessage = `反审核成功，${config.title}已退回草稿`;
       message.value = result.ok ? successMessage : result.message;
       if (result.ok) {
         if (saveType === "salesOrder") {
-          await refreshSalesOrder(result.data, message.value);
+          await refreshSalesOrder(message.value);
           return;
         }
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
@@ -967,24 +1056,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest(action === "void" ? "delete" : "audit");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      let result;
+      let request;
       if (action === "void") {
-        result = await voidDocumentHardened(saveType, form.billNo, {
+        request = voidDocumentHardened(saveType, form.billNo, {
           reason,
           username: voidUsername.value.trim(),
           password: voidPassword.value
         });
       } else if (lineNo != null) {
-        result = await lifecycleLine(saveType, form.billNo, lineNo, action, reason);
+        request = lifecycleLine(saveType, form.billNo, lineNo, action, reason);
       } else {
-        result = await lifecycleDocument(saveType, form.billNo, action, reason);
+        request = lifecycleDocument(saveType, form.billNo, action, reason);
       }
+      const result = await trackLifecycle(request);
       if (!isCurrent()) return;
       message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
       if (result.ok) {
         if (saveType === "salesOrder") {
           cancelLifecycleAction();
-          await refreshSalesOrder(result.data, lifecycleSuccessMessage(action, lineNo));
+          await refreshSalesOrder(lifecycleSuccessMessage(action, lineNo));
           return;
         }
         applyLifecycleLocal(action, lineNo);
@@ -2018,7 +2108,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   function snapshotState(): DocumentModuleSnapshot {
     return {
       form: plainClone(form),
-      needsDetail: receipt.needsDetail.value,
       hasPersistedDraft: hasPersistedDraft.value,
       dirty: hasUnsavedChanges.value,
       message: message.value,
@@ -2048,16 +2137,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = snapshot.message;
-    receipt.needsDetail.value = config.saveType === "salesOrder" && snapshot.needsDetail;
-    if (receipt.needsDetail.value) {
-      const current = captureStockCountRequest("read", false);
-      message.value = "请重试加载详情后再操作。";
-      receipt.retry.value = async () => {
-        if (!current() || receipt.writing.value) return false;
-        await receipt.runLifecycle(() => refreshSalesOrder(undefined, "已重新加载销售订单"));
-        return !receipt.needsDetail.value;
-      };
-    }
+    receipt.needsDetail.value = false;
+    resumeSalesOrder();
     batchWarehouseCode.value = snapshot.batchWarehouseCode;
     batchPlanDeliveryDate.value = snapshot.batchPlanDeliveryDate;
     highlightedSourceBillNo.value = snapshot.highlightedSourceBillNo;

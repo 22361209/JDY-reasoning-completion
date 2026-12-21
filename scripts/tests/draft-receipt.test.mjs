@@ -53,6 +53,7 @@ test("编号占位覆盖两种共享头和独立表单，复制支持拒绝授�
 function draft(type) {
   const state = {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
+    stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
@@ -383,4 +384,148 @@ test("销售订单跳版后详情失败及旧详情均禁写，重试取得权�
   await s.save();
   assert.equal(s.calls[1][1].expectedVersion,"3");
   assert.equal(s.calls[1][1].lines[0].qty,10);
+});
+
+function mountSalesWindows() {
+  const post = Promise.withResolvers();
+  const reads = [];
+  const replies = [];
+  let mounted, unmount, session;
+  const vm = {
+    ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
+    onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;}, watch:noop,
+    useSessionStore:()=>session, hasDocumentPermission:()=>true, zeroReasonOptions:[],
+    productSelectionForDocument:noop, lifecyclePolicyFor:()=>({}),
+    auditDocument:()=>post.promise,
+    fetchDocumentDetail:async (_,billNo)=>{reads.push(billNo);return replies.shift();}
+  };
+  const receipt=read("modules/documents/useDraftReceipt.ts");
+  run([
+    receipt.slice(receipt.indexOf("export function useDraftReceipt")),
+    shared.slice(shared.indexOf("type DocumentModuleSnapshot")),
+    "globalThis.records=salesRecoveries;"
+  ].join("\n"),vm);
+  function mount(account="A") {
+    session={accountSetId:ref(account),masterDataSessionKey:ref("user"),permissionCodes:ref([])};
+    const doc=vm.useDocumentModule({
+      documentType:"salesOrder",saveType:"salesOrder",partyKind:"customer",reversible:true,
+      initialForm:{billNo:"",status:"DRAFT",lines:[]}
+    },{hasPermission:()=>true,userName:()=>"陈",markDirty:noop,clearDirty:noop});
+    mounted();
+    return {doc,unmount};
+  }
+  return {post,reads,replies,mount,records:vm.records};
+}
+
+const orderDetail=(version,billNo="A1")=>({
+  document:{billNo,version,status:version>=2?"AUDITED":"DRAFT"},
+  lines:[{qty:version>=2?10:3,productCode:"P"}]
+});
+const settled=()=>new Promise(resolve=>setImmediate(resolve));
+
+for (const early of [true,false]) {
+  test("销售订单卸载期间审核，重挂载时"+(early?"仍在途":"已落定")+"，完整重读前禁写",async()=>{
+    const w=mountSalesWindows();
+    const first=w.mount();
+    first.doc.applyDetail(orderDetail(0));
+    const auditing=first.doc.audit();
+    first.unmount();
+    const detail=Promise.withResolvers();
+    w.replies.push(detail.promise);
+    const finish=async()=>{w.post.resolve({ok:true,data:{version:2}});await auditing;};
+    if (!early) await finish();
+    const {doc}=w.mount();
+    assert.equal(doc.canSave.value,false);
+    assert.equal(doc.canAudit.value,false);
+    assert.equal(await doc.save(),false);
+    if (early) {
+      assert.equal(w.reads.length,0);
+      await finish();
+    }
+    await settled();
+    assert.deepEqual(w.reads,["A1"]);
+    assert.equal(doc.canSave.value,false);
+    assert.equal(doc.form.version,"0");
+    detail.resolve({ok:true,data:orderDetail(2)});
+    await settled();
+    assert.equal(doc.form.version,"2");
+    assert.equal(doc.form.lines[0].qty,10);
+    assert.equal(doc.canReverse.value,true);
+    assert.equal(w.records.size,0);
+  });
+}
+
+test("销售订单重读失败后恢复最低版本，隔离账套、单号和新建态",async()=>{
+  const w=mountSalesWindows();
+  const first=w.mount();
+  first.doc.applyDetail(orderDetail(0));
+  w.post.resolve({ok:true,data:{version:2}});
+  w.replies.push({ok:false,message:"断网"},{ok:true,data:orderDetail(1)},{ok:true,data:orderDetail(2)});
+  await first.doc.audit();
+  first.unmount();
+  const other=w.mount("B");
+  other.doc.applyDetail(orderDetail(0));
+  assert.equal(other.doc.canSave.value,true);
+  other.unmount();
+  const {doc}=w.mount();
+  assert.equal(doc.canSave.value,false);
+  assert.equal(await doc.retryDraft.value(),false);
+  assert.match(doc.message.value,/版本已过期/);
+  assert.equal(doc.form.version,"0");
+  assert.equal(doc.canSave.value,false);
+  doc.applyDetail(orderDetail(1));
+  assert.equal(doc.canSave.value,false);
+  doc.applyDetail(orderDetail(0,"A2"));
+  assert.equal(doc.canSave.value,true);
+  await doc.startNew();
+  assert.equal(doc.form.billNo,"");
+  assert.equal(doc.retryDraft.value,null);
+  assert.equal(doc.canSave.value,true);
+  assert.equal(w.records.size,1);
+  doc.applyDetail(orderDetail(1));
+  assert.equal(doc.canSave.value,false);
+  assert.equal(await doc.retryDraft.value(),true);
+  assert.equal(doc.form.version,"2");
+  assert.equal(doc.form.lines[0].qty,10);
+  assert.equal(doc.canReverse.value,true);
+  assert.equal(w.records.size,0);
+});
+
+test("等待旧单回执时新增，迟到回执只保护原单，不回填新单",async()=>{
+  const w=mountSalesWindows();
+  const first=w.mount();
+  first.doc.applyDetail(orderDetail(0));
+  const auditing=first.doc.audit();
+  first.unmount();
+  const {doc}=w.mount();
+  await doc.startNew();
+  w.post.resolve({ok:true,data:{version:2}});
+  await auditing;
+  await settled();
+  assert.equal(doc.form.billNo,"");
+  assert.equal(doc.canSave.value,true);
+  assert.equal(w.reads.length,0);
+  w.replies.push({ok:true,data:orderDetail(2)});
+  doc.applyDetail(orderDetail(1));
+  assert.equal(doc.canSave.value,false);
+  await settled();
+  assert.equal(doc.form.version,"2");
+  assert.equal(w.records.size,0);
+});
+
+test("销售订单卸载后响应丢失，重挂载仍要求核对服务端详情",async()=>{
+  const w=mountSalesWindows();
+  const first=w.mount();
+  first.doc.applyDetail(orderDetail(0));
+  const auditing=first.doc.audit();
+  first.unmount();
+  const {doc}=w.mount();
+  w.replies.push({ok:false,message:"断网"},{ok:true,data:orderDetail(2)});
+  w.post.resolve({ok:false,message:"网络异常"});
+  await auditing;
+  await settled();
+  assert.equal(doc.canSave.value,false);
+  assert.equal(await doc.retryDraft.value(),true);
+  assert.equal(doc.form.version,"2");
+  assert.equal(w.records.size,0);
 });
