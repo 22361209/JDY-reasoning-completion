@@ -1,6 +1,7 @@
 // Private readonly verification must not reenter the public mutation boundary.
 // Production FS boundary is source-extracted verbatim and installed on real fs.
 import assert from 'node:assert/strict';
+import { assertOwnedAuthLifetime } from "../helpers/regression-owned-auth-context.mjs";
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
@@ -25,7 +26,7 @@ function extract(start, end) {
 }
 const boundary = extract('function normalizedFilesystemPath(value) {', '\nfunction prepareRegressionDockerInvocation(');
 const recordSnapshot = extract('function snapshotPlainRecord(value, label, maximumKeys = 64) {', '\nfunction snapshotSpawnOptions(');
-const resolver = extract('function resolveExpectedPlaywrightExecutable(headed = false) {', '\nconst expectedPlaywrightExecutable =');
+const resolver = extract('function resolveExpectedPlaywrightExecutable(fullChromium = false) {', '\nconst expectedPlaywrightExecutable =');
 const failSource = extract('function fail(message, admittedCount = null) {', '\nfunction childGuardTokenDigest(');
 const rejected = error => error?.code === 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED';
 
@@ -59,7 +60,7 @@ test('A220-R9 protected descriptor boundary on native filesystem', async t => {
   let faultFD = -1;
   const context = {
     descriptorProof: {secret:proof,detachedLedger:proof},
-    trustedFstatSync: (...args) => { if(args[0]===faultFD) throw Object.assign(new Error("injected fstat failure"),{code:"EIO"}); return raw.fstatSync(...args); }, trustedLstatSync: raw.lstatSync, trustedCloseSync: raw.closeSync,
+    assertOwnedAuthLifetime, trustedFstatSync: (...args) => { if(args[0]===faultFD) throw Object.assign(new Error("injected fstat failure"),{code:"EIO"}); return raw.fstatSync(...args); }, trustedLstatSync: raw.lstatSync, trustedCloseSync: raw.closeSync,
     trustedWeakMapGet: Function.call.bind(WeakMap.prototype.get), trustedWeakMapSet: Function.call.bind(WeakMap.prototype.set),
     trustedMapGet: Function.call.bind(Map.prototype.get), trustedMapSet: Function.call.bind(Map.prototype.set),
     trustedObjectGetPrototypeOf: Object.getPrototypeOf.bind(Object),

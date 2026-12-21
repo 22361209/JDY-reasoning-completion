@@ -31,6 +31,7 @@ public class OutsourcingDocumentAppService {
     private final ValidationService validationService;
     private final NumberingService numberingService;
     private final PostingPipeline postingPipeline;
+    private final com.jdy.erp.system.security.CurrentSessionService session;
     private final OperationLogService operationLogService;
 
     public OutsourcingDocumentAppService(
@@ -39,8 +40,10 @@ public class OutsourcingDocumentAppService {
         ValidationService validationService,
         NumberingService numberingService,
         PostingPipeline postingPipeline,
+        com.jdy.erp.system.security.CurrentSessionService session,
         OperationLogService operationLogService
     ) {
+        this.session = session;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -54,7 +57,8 @@ public class OutsourcingDocumentAppService {
         BomIntegrity.beginReference(jdbcTemplate);
         var billNo = numberingService.assignBillNo("outsourcingWorkOrder", request.billNo());
         var supplier = supplier(request.supplierCode());
-        var bom = currentBomForProduct(request.productCode());
+        var mode = mode(request.supplyMode());
+        var bom = product(request.productCode(), mode.equals("VENDOR_SUPPLIED"));
         var qty = positive(request.qty(), "委外数量");
         var planDeliveryDate = parseOptionalDate(request.planDeliveryDate());
         var sourceCompletion = sourceCompletion(request.sourceCompletionId(), request.sourceBillNo(),
@@ -99,7 +103,8 @@ public class OutsourcingDocumentAppService {
         jdbcTemplate.update("DELETE FROM outsourcing_work_order_component WHERE work_order_id = ?::uuid", workOrderId);
         jdbcTemplate.update("DELETE FROM outsourcing_work_order_line WHERE work_order_id = ?::uuid", workOrderId);
         insertWorkOrderLine(workOrderId, bom, qty, planDeliveryDate);
-        insertWorkOrderComponents(workOrderId, bom, qty);
+        jdbcTemplate.update("UPDATE outsourcing_work_order SET supply_mode=? WHERE id=?::uuid", mode, workOrderId);
+        if (!mode.equals("VENDOR_SUPPLIED")) insertWorkOrderComponents(workOrderId, bom, qty);
         operationLogService.logCurrent(OperationLogCommand.success(
             "OUTSOURCING", "SAVE_WORK_ORDER_DRAFT", "outsourcing_work_order",
             UUID.fromString(workOrderId), billNo, Map.of(),
@@ -110,7 +115,13 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditWorkOrder(String billNo, Long expectedVersion) {
-        checkVersion(lockOrder("outsourcing_work_order", billNo), expectedVersion);
+        var locked = lockOrder("outsourcing_work_order", billNo);
+        checkVersion(locked, expectedVersion);
+        if (!"VENDOR_SUPPLIED".equals(locked.get("supply_mode")) && activeCount("""
+            SELECT count(*) FROM outsourcing_work_order_line l JOIN prod_bom b ON b.id=l.bom_id
+            JOIN outsourcing_work_order w ON w.id=l.work_order_id
+            WHERE w.bill_no=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED' AND b.product_id=l.product_id
+            """,billNo)!=1) throw bad("加工单物料清单已失效，请重新保存草稿");
         return transition("outsourcing_work_order", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_WORK_ORDER");
     }
 
@@ -175,6 +186,10 @@ public class OutsourcingDocumentAppService {
     @Transactional
     public Map<String, Object> reverseWorkOrder(String billNo, Long expectedVersion) {
         checkVersion(lockOrder("outsourcing_work_order", billNo), expectedVersion);
+        if (activeCount("SELECT count(*) FROM outsourcing_work_order WHERE bill_no=? AND close_status='CLOSED'",billNo)>0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"请先反结案");
+        if (activeCount("SELECT count(*) FROM outsourcing_material_return r JOIN outsourcing_work_order w ON w.id=r.source_work_order_id WHERE w.bill_no=? AND r.status<>'VOID'",billNo)>0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已有未作废毛坯退料单");
         var workOrder = single("""
             SELECT id::text AS id
             FROM outsourcing_work_order
@@ -202,17 +217,7 @@ public class OutsourcingDocumentAppService {
     @Transactional
     public Map<String, Object> pushIssue(String workOrderBillNo) {
         var workOrder = auditedWorkOrder(workOrderBillNo);
-        var existing = jdbcTemplate.queryForList("""
-            SELECT id::text AS id, bill_no AS "billNo", status
-            FROM outsourcing_material_issue
-            WHERE source_work_order_id = ?::uuid AND status <> 'VOID'
-            ORDER BY created_at DESC
-            LIMIT 1
-            """, workOrder.get("id"));
-        if (!existing.isEmpty()) {
-            existing.get(0).put("reused", true);
-            return existing.get(0);
-        }
+        requirePool(workOrder);
         var billNo = numberingService.nextBillNo("outsourcingIssue");
         var issue = jdbcTemplate.queryForMap("""
             INSERT INTO outsourcing_material_issue (
@@ -239,10 +244,9 @@ public class OutsourcingDocumentAppService {
             SELECT ?::uuid, line_no, id, product_id,
                    product_code_snapshot, product_name_snapshot, product_spec_snapshot, product_unit_snapshot,
                    net_weight_snapshot, gross_weight_snapshot, warehouse_id, warehouse_code_snapshot,
-                   required_qty - issued_qty
+                   greatest(required_qty - issued_qty,0)
             FROM outsourcing_work_order_component
             WHERE work_order_id = ?::uuid
-              AND required_qty > issued_qty
             ORDER BY line_no
             """, issue.get("id"), workOrder.get("id"));
         if (inserted == 0) throw conflict();
@@ -255,42 +259,48 @@ public class OutsourcingDocumentAppService {
     }
 
     @Transactional
-    public Map<String, Object> auditIssue(String billNo) {
+    public Map<String, Object> auditIssue(String billNo, Long version) {
         var order = lockOrder("outsourcing_material_issue", billNo);
+        var head = lockBatch("outsourcing_material_issue", billNo, version, order, true);
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_ISSUE");
         var lines = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
-                   source_component_id::text AS "sourceComponentId",
+                   product_id AS material_id, warehouse_id, source_component_id::text AS "sourceComponentId",
                    product_code_snapshot AS "productCode",
                    warehouse_code_snapshot AS "warehouseCode",
                    qty
             FROM outsourcing_material_issue_line
             WHERE issue_id = ?::uuid
-            ORDER BY line_no
+            ORDER BY product_id,warehouse_id,line_no
             """, issue.get("id"));
         if (lines.isEmpty()) throw conflict();
+        requirePool(order);
+        pool(head,lines,"ISSUE",false);
+        jdbcTemplate.update("UPDATE outsourcing_material_issue SET pool_posted=? WHERE bill_no=?", true, billNo);
         for (var line : lines) {
             positive((BigDecimal) line.get("qty"), "发料数量");
+            warehouse(line.get("warehouse_id"));
             postInventory(issue, line, ((BigDecimal) line.get("qty")).negate(), "OUTSOURCING_ISSUE", "OUTSOURCING_MATERIAL_ISSUE", PostingAction.AUDIT);
             int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_component
                 SET issued_qty = issued_qty + ?
-                WHERE id = ?::uuid AND work_order_id = ?::uuid AND issued_qty + ? <= required_qty
-                """, line.get("qty"), line.get("sourceComponentId"), order.get("id"), line.get("qty"));
+                WHERE id = ?::uuid AND work_order_id = ?::uuid AND product_id = ?::uuid
+                """, line.get("qty"), line.get("sourceComponentId"), order.get("id"), line.get("material_id"));
             if (changed != 1) throw conflict();
         }
         return issue;
     }
 
     @Transactional
-    public Map<String, Object> reverseIssue(String billNo) {
+    public Map<String, Object> reverseIssue(String billNo, Long version) {
         var order = lockOrder("outsourcing_material_issue", billNo);
+        var head = lockBatch("outsourcing_material_issue", billNo, version, order, false);
         var source = single("""
             SELECT id::text AS id, source_work_order_id::text AS "workOrderId"
             FROM outsourcing_material_issue
             WHERE bill_no = ? AND status = 'AUDITED'
             """, billNo, "委外发料单不存在或不能反审核");
-        if (activeCount("""
+        if (!Boolean.TRUE.equals(head.get("pool_posted")) && activeCount("""
             SELECT COUNT(*)
             FROM outsourcing_receipt
             WHERE source_work_order_id = ?::uuid
@@ -301,15 +311,18 @@ public class OutsourcingDocumentAppService {
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), "REVERSE_ISSUE");
         var lines = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
-                   source_component_id::text AS "sourceComponentId",
+                   product_id AS material_id, warehouse_id, source_component_id::text AS "sourceComponentId",
                    product_code_snapshot AS "productCode",
                    warehouse_code_snapshot AS "warehouseCode",
                    qty
             FROM outsourcing_material_issue_line
             WHERE issue_id = ?::uuid
-            ORDER BY line_no
+            ORDER BY product_id,warehouse_id,line_no
             """, issue.get("id"));
         if (lines.isEmpty()) throw conflict();
+        if (Boolean.TRUE.equals(head.get("pool_posted")))
+            pool(head,lines,"ISSUE",true);
+        jdbcTemplate.update("UPDATE outsourcing_material_issue SET pool_posted=? WHERE bill_no=?", false, billNo);
         for (var line : lines) {
             positive((BigDecimal) line.get("qty"), "发料数量");
             postInventory(issue, line, (BigDecimal) line.get("qty"), "OUTSOURCING_ISSUE_REVERSE", "OUTSOURCING_MATERIAL_ISSUE", PostingAction.REVERSE);
@@ -325,19 +338,8 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> pushReceipt(String workOrderBillNo, QtyRequest request) {
-        var receiptQty = positive(request == null ? null : request.qty(), "数量");
+
         var workOrder = auditedWorkOrder(workOrderBillNo);
-        var existing = jdbcTemplate.queryForList("""
-            SELECT id::text AS id, bill_no AS "billNo", status
-            FROM outsourcing_receipt
-            WHERE source_work_order_id = ?::uuid AND status <> 'VOID'
-            ORDER BY created_at DESC
-            LIMIT 1
-            """, workOrder.get("id"));
-        if (!existing.isEmpty()) {
-            existing.get(0).put("reused", true);
-            return existing.get(0);
-        }
         var billNo = numberingService.nextBillNo("outsourcingReceipt");
         var receipt = jdbcTemplate.queryForMap("""
             INSERT INTO outsourcing_receipt (
@@ -357,9 +359,11 @@ public class OutsourcingDocumentAppService {
         );
         var line = workOrderLine(String.valueOf(workOrder.get("id")));
         var remaining = ((BigDecimal) line.get("qty")).subtract((BigDecimal) line.get("receivedQty"));
+        var receiptQty = positive(request == null || request.qty()==null ? remaining : request.qty(), "数量");
         if (receiptQty.compareTo(remaining) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "入库数量不能超过委外加工单未入库数量");
         }
+        snapshot(receipt.get("id"), workOrder.get("id"), receiptQty, (String)workOrder.get("supply_mode"), null);
         insertReceiptLikeLine("outsourcing_receipt_line", "receipt_id", String.valueOf(receipt.get("id")), line, receiptQty);
         operationLogService.logCurrent(OperationLogCommand.success(
             "OUTSOURCING", "PUSH_RECEIPT", "outsourcing_receipt",
@@ -370,8 +374,9 @@ public class OutsourcingDocumentAppService {
     }
 
     @Transactional
-    public Map<String, Object> auditReceipt(String billNo) {
+    public Map<String, Object> auditReceipt(String billNo, Long version) {
         var order = lockOrder("outsourcing_receipt", billNo);
+        var head = lockBatch("outsourcing_receipt", billNo, version, order, true);
         var receipt = transition("outsourcing_receipt", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_RECEIPT");
         var lines = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
@@ -386,7 +391,7 @@ public class OutsourcingDocumentAppService {
         if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
             positive((BigDecimal) line.get("qty"), "入库数量");
-            postInventory(receipt, line, (BigDecimal) line.get("qty"), "OUTSOURCING_RECEIPT", "OUTSOURCING_RECEIPT", PostingAction.AUDIT);
+
             int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_line
                 SET received_qty = received_qty + ?
@@ -394,12 +399,18 @@ public class OutsourcingDocumentAppService {
                 """, line.get("qty"), line.get("sourceLineId"), order.get("id"), line.get("qty"));
             if (changed != 1) throw conflict();
         }
+        if (!"VENDOR_SUPPLIED".equals(head.get("supply_mode")) && consumptions(head.get("id")).isEmpty())
+            snapshot(head.get("id"),order.get("id"),(BigDecimal)lines.getFirst().get("qty"),(String)head.get("supply_mode"),null);
+        consume(head, false);
+        for (var line : lines)
+            postInventory(receipt,line,(BigDecimal)line.get("qty"),"OUTSOURCING_RECEIPT","OUTSOURCING_RECEIPT",PostingAction.AUDIT);
         return receipt;
     }
 
     @Transactional
-    public Map<String, Object> reverseReceipt(String billNo) {
+    public Map<String, Object> reverseReceipt(String billNo, Long version) {
         var order = lockOrder("outsourcing_receipt", billNo);
+        var head = lockBatch("outsourcing_receipt", billNo, version, order, false);
         var receiptSource = single("""
             SELECT id::text AS id
             FROM outsourcing_receipt
@@ -434,6 +445,8 @@ public class OutsourcingDocumentAppService {
             ORDER BY line_no
             """, receipt.get("id"));
         if (lines.isEmpty()) throw conflict();
+        if (Boolean.TRUE.equals(head.get("consumption_posted")) && "VENDOR_POOL".equals(head.get("supply_mode")))
+            lockPool(head,consumptions(head.get("id")));
         for (var line : lines) {
             positive((BigDecimal) line.get("qty"), "入库数量");
             postInventory(receipt, line, ((BigDecimal) line.get("qty")).negate(), "OUTSOURCING_RECEIPT_REVERSE", "OUTSOURCING_RECEIPT", PostingAction.REVERSE);
@@ -444,6 +457,7 @@ public class OutsourcingDocumentAppService {
                 """, line.get("qty"), line.get("sourceLineId"), order.get("id"), line.get("qty"));
             if (changed != 1) throw conflict();
         }
+        if (Boolean.TRUE.equals(head.get("consumption_posted"))) consume(head,true);
         return receipt;
     }
 
@@ -496,7 +510,7 @@ public class OutsourcingDocumentAppService {
                        trim_scale(l.qty - l.received_qty)::text AS "remainingQty"
                 FROM outsourcing_work_order h
                 JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
-                WHERE h.status = 'AUDITED'
+                WHERE h.status = 'AUDITED' AND h.close_status='OPEN'
                   AND l.qty > l.received_qty
                 ORDER BY h.updated_at DESC
                 LIMIT 50
@@ -510,12 +524,12 @@ public class OutsourcingDocumentAppService {
                    l.product_code_snapshot AS "productCode",
                    l.product_name_snapshot AS "productName",
                    COALESCE(l.product_unit_snapshot, '') AS unit,
-                   trim_scale(SUM(c.required_qty - c.issued_qty))::text AS "remainingQty"
+                   trim_scale(SUM(greatest(0,c.required_qty - c.issued_qty)))::text AS "remainingQty"
             FROM outsourcing_work_order h
             JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
             JOIN outsourcing_work_order_component c ON c.work_order_id = h.id
             WHERE h.status = 'AUDITED'
-              AND c.required_qty > c.issued_qty
+              AND h.close_status='OPEN' AND h.supply_mode='VENDOR_POOL'
             GROUP BY h.bill_no, h.supplier_code_snapshot, h.supplier_name_snapshot,
                      l.product_code_snapshot, l.product_name_snapshot, l.product_unit_snapshot, h.updated_at
             ORDER BY h.updated_at DESC
@@ -774,7 +788,7 @@ public class OutsourcingDocumentAppService {
     private Map<String, Object> lockOrder(String table, String billNo) {
         boolean root = table.equals("outsourcing_work_order");
         var rows = jdbcTemplate.queryForList("""
-            SELECT w.id::text AS id, w.status, w.version FROM outsourcing_work_order w
+            SELECT w.id::text AS id, w.status, w.version,w.close_status,w.supply_mode,w.bill_no,w.supplier_id FROM outsourcing_work_order w
             WHERE w.id = (SELECT %s FROM %s WHERE bill_no = ?) FOR UPDATE
             """.formatted(root ? "id" : "source_work_order_id", table), billNo);
         if (rows.isEmpty() || (!root && !"AUDITED".equals(rows.get(0).get("status")))) throw conflict();
@@ -802,9 +816,9 @@ public class OutsourcingDocumentAppService {
             + " WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE", billNo);
         if (rows.isEmpty()) throw conflict();
         checkVersion(rows.get(0), expectedVersion);
-        if (kind.equals("work-orders") || kind.equals("issues")) {
+        if (kind.equals("work-orders")) {
             if (activeCount("SELECT count(*) FROM outsourcing_receipt WHERE source_work_order_id = ?::uuid AND status <> 'VOID'", order.get("id")) > 0
-                || (kind.equals("work-orders") && activeCount("SELECT count(*) FROM outsourcing_material_issue WHERE source_work_order_id = ?::uuid AND status <> 'VOID'", order.get("id")) > 0)) {
+                || activeCount("SELECT count(*) FROM outsourcing_material_issue WHERE source_work_order_id = ?::uuid AND status <> 'VOID'", order.get("id")) > 0) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "存在未作废的下游单据");
             }
         } else if (kind.equals("receipts") && activeCount("""
@@ -869,7 +883,7 @@ public class OutsourcingDocumentAppService {
         );
     }
 
-    private void insertWorkOrderComponents(String workOrderId, Map<String, Object> bom, BigDecimal qty) {
+    private List<Map<String,Object>> expand(Map<String,Object> bom, BigDecimal qty) {
         var components = jdbcTemplate.queryForList("""
             SELECT material.enabled AND material.audit_status = 'AUDITED' AS valid, line.id::text AS "bomLineId",
                    line.line_no AS "lineNo",
@@ -900,7 +914,11 @@ public class OutsourcingDocumentAppService {
         if (components.stream().anyMatch(row -> row.get("warehouseId") == null || row.get("warehouseCode") == null)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 子件缺少默认发料仓库");
         }
-        for (var component : components) {
+        return components;
+    }
+
+    private void insertWorkOrderComponents(String workOrderId, Map<String,Object> bom, BigDecimal qty) {
+        for (var component : expand(bom, qty)) {
             jdbcTemplate.update("""
                 INSERT INTO outsourcing_work_order_component (
                     work_order_id, line_no, source_bom_line_id, product_id,
@@ -929,7 +947,7 @@ public class OutsourcingDocumentAppService {
 
     private Map<String, Object> detailForWorkOrder(String workOrderId) {
         var row = jdbcTemplate.queryForMap("""
-            SELECT h.id::text AS id, h.bill_no AS "billNo", h.status, h.version,
+            SELECT h.id::text AS id, h.bill_no AS "billNo", h.status, h.version, h.closed_at AS "closedAt", h.closed_by AS "closedBy", h.supply_mode AS "supplyMode", h.close_status AS "closeStatus", h.close_reason AS "closeReason",
                    COALESCE(h.source_bill_no, '') AS "sourceBillNo",
                    COALESCE(h.source_completion_id::text, '') AS "sourceCompletionId",
                    h.supplier_code_snapshot AS "supplierCode",
@@ -1030,31 +1048,41 @@ public class OutsourcingDocumentAppService {
                    product_spec_snapshot AS spec,
                    product_unit_snapshot AS unit,
                    warehouse_code_snapshot AS "warehouseCode",
-                   %s AS "remainingQty",
+                   warehouse_id AS "warehouseId", %s AS "remainingQty",
                    trim_scale(qty)::text AS qty
             FROM %s
             WHERE %s = ?::uuid
             ORDER BY line_no
             """.formatted(table.equals("outsourcing_receipt") ? "qty - returned_qty - scrapped_qty" : "qty",
                 lineTable, fkColumn), row.get("id")));
+        if (table.equals("outsourcing_receipt")) {
+            row.putAll(jdbcTemplate.queryForMap("SELECT supply_mode AS \"supplyMode\",remark FROM outsourcing_receipt WHERE bill_no=?",billNo));
+            row.put("consumptions",consumptions(row.get("id")));
+        } else if (table.equals("outsourcing_material_issue")) {
+            row.putAll(jdbcTemplate.queryForMap("""
+                SELECT h.remark, bool_or(c.issued_qty + CASE WHEN h.status='DRAFT' THEN l.qty ELSE 0 END > c.required_qty) AS "overIssued"
+                FROM outsourcing_material_issue h JOIN outsourcing_material_issue_line l ON l.issue_id=h.id
+                LEFT JOIN outsourcing_work_order_component c ON c.id=l.source_component_id WHERE h.bill_no=? GROUP BY h.id
+                """,billNo));
+        }
         return row;
     }
 
     private Map<String, Object> auditedWorkOrder(String billNo) {
         return single("""
-            SELECT id::text AS id, bill_no AS "billNo",
+            SELECT id::text AS id, bill_no AS "billNo", supply_mode,
                    supplier_id::text AS "supplierId",
                    supplier_code_snapshot AS "supplierCode",
                    supplier_name_snapshot AS "supplierName"
             FROM outsourcing_work_order
-            WHERE bill_no = ? AND status = 'AUDITED' FOR UPDATE
-            """, billNo, "委外加工单不存在或未审核");
+            WHERE bill_no = ? AND status = 'AUDITED' AND close_status='OPEN' FOR UPDATE
+            """, billNo, "委外加工单不存在、未审核或已结案");
     }
 
     private Map<String, Object> auditedReceipt(String billNo) {
         lockOrder("outsourcing_receipt", billNo);
         return single("""
-            SELECT id::text AS id, bill_no AS "billNo",
+            SELECT id::text AS id, bill_no AS "billNo", supply_mode,
                    supplier_id::text AS "supplierId",
                    supplier_code_snapshot AS "supplierCode",
                    supplier_name_snapshot AS "supplierName"
@@ -1132,32 +1160,19 @@ public class OutsourcingDocumentAppService {
         );
     }
 
-    private Map<String, Object> currentBomForProduct(String productCode) {
-        var rows = jdbcTemplate.queryForList("""
-            SELECT b.id::text AS id,
-                   b.code AS "bomCode",
-                   b.version_no AS "bomVersionNo",
-                   p.id::text AS "productId",
-                   p.code AS "productCode",
-                   p.name AS "productName",
-                   COALESCE(p.spec, '') AS spec,
-                   COALESCE(p.unit, '') AS unit,
-                   p.net_weight AS "netWeight",
-                   p.gross_weight AS "grossWeight",
-                   p.default_warehouse_id::text AS "defaultWarehouseId",
-                   p.default_warehouse_code AS "defaultWarehouseCode"
-            FROM prod_bom b
-            JOIN md_product p ON p.id = b.product_id
-            WHERE p.code = ?
-              AND p.enabled = TRUE
-              AND p.audit_status = 'AUDITED'
-              AND b.enabled = TRUE
-              AND b.is_current = TRUE
-              AND b.audit_status = 'AUDITED'
-            FOR SHARE OF b
-            """, validationService.required(productCode, "母件物料编码"));
+    private Map<String, Object> product(String productCode, boolean supplied) {
+        var sql = """
+            SELECT %s p.id::text AS "productId", p.code AS "productCode", p.name AS "productName",
+                   COALESCE(p.spec, '') AS spec, COALESCE(p.unit, '') AS unit,
+                   p.net_weight AS "netWeight", p.gross_weight AS "grossWeight",
+                   p.default_warehouse_id::text AS "defaultWarehouseId", p.default_warehouse_code AS "defaultWarehouseCode"
+            FROM md_product p %s
+            WHERE p.code=? AND p.enabled AND p.audit_status='AUDITED' FOR SHARE
+            """.formatted(supplied?"":"b.id::text AS id,b.code AS \"bomCode\",b.version_no AS \"bomVersionNo\",",
+                supplied?"":"JOIN prod_bom b ON b.product_id=p.id AND b.enabled AND b.is_current AND b.audit_status='AUDITED'");
+        var rows = jdbcTemplate.queryForList(sql, validationService.required(productCode, "母件物料编码"));
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, supplied?"母件不存在、未启用或未审核":"母件没有当前可用 BOM");
         }
         return rows.get(0);
     }
@@ -1230,10 +1245,321 @@ public class OutsourcingDocumentAppService {
         String remark,
         String sourceBillNo,
         String sourceCompletionId,
-        Long expectedVersion
+        Long expectedVersion, String supplyMode
     ) {
+        public WorkOrderRequest(String no, String supplier, String product, BigDecimal qty, String date,
+                                String remark, String source, String completion, Long version) {
+            this(no,supplier,product,qty,date,remark,source,completion,version,null);
+        }
     }
 
     public record QtyRequest(BigDecimal qty) {
+    }
+
+    public record Batch(Long expectedVersion, LocalDate billDate, String remark, String supplyMode,
+                        UUID warehouseId, BigDecimal qty, List<Item> lines, List<Item> consumptions) {}
+    public record Item(int lineNo, UUID warehouseId, BigDecimal qty, BigDecimal actualQty, UUID materialId,
+                       String productCode, String remark, String reason) {}
+
+    private ResponseStatusException bad(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);
+    }
+
+    private String mode(String value) {
+        if (value == null) return "VENDOR_POOL";
+        if (!List.of("VENDOR_POOL","BACKFLUSH_WAREHOUSE","VENDOR_SUPPLIED").contains(value)) throw bad("请选择供料方式");
+        return value;
+    }
+
+    private void requirePool(Map<String,Object> order) {
+        if (!"VENDOR_POOL".equals(order.get("supply_mode"))) throw bad("仅核销外协已发毛坯的加工单允许发料");
+    }
+
+    @Transactional
+    public Map<String,Object> close(String no, Long version, boolean close, String reason) {
+        var order = lockOrder("outsourcing_work_order",no);
+        checkVersion(order,version);
+        if (!"AUDITED".equals(order.get("status")) || close != "OPEN".equals(order.get("close_status"))) throw conflict();
+        jdbcTemplate.update("""
+            UPDATE outsourcing_work_order SET close_status=?,closed_at=CASE WHEN ? THEN now() END,
+            closed_by=?,close_reason=?,updated_at=now(),version=version+1 WHERE bill_no=?
+            """,close?"CLOSED":"OPEN",close,close?session.currentUsername():null,close?reason:null,no);
+        operationLogService.logCurrent(OperationLogCommand.success("OUTSOURCING",close?"CLOSE":"REOPEN",
+            "outsourcing_work_order",UUID.fromString(order.get("id").toString()),no,Map.of(),Map.of()));
+        return workOrderDetail(no);
+    }
+
+    @Transactional
+    public Map<String,Object> quick(String no, Long version) {
+        var order = lockOrder("outsourcing_work_order",no);
+        checkVersion(order,version);
+        requirePool(order);
+        auditWorkOrder(no,version);
+        var issue = pushIssue(no).get("billNo").toString();
+        auditIssue(issue,0L);
+        var result = workOrderDetail(no);
+        result.put("issueBillNo",issue);
+        return result;
+    }
+
+    private Map<String,Object> lockBatch(String table, String no, Long version, Map<String,Object> order, boolean open) {
+        var head = single("SELECT * FROM "+table+" WHERE bill_no=? FOR UPDATE",no,"单据不存在");
+        checkVersion(head,version);
+        if (!order.get("supplier_id").equals(head.get("supplier_id"))) throw conflict();
+        if (open && !"OPEN".equals(order.get("close_status"))) throw bad("加工单已结案，请先反结案");
+        return head;
+    }
+
+    private String warehouse(Object id) {
+        return single("SELECT code FROM md_warehouse WHERE id=?::uuid AND enabled AND audit_status='AUDITED' FOR SHARE",
+            id,"请选择启用且已审核的仓库").get("code").toString();
+    }
+
+    @Transactional
+    public Map<String,Object> saveBatch(String no, Batch b, boolean issue) {
+        String table = issue?"outsourcing_material_issue":"outsourcing_receipt";
+        var order = lockOrder(table,no);
+        var h = lockBatch(table,no,b==null?null:b.expectedVersion(),order,true);
+        if (!"DRAFT".equals(h.get("status"))) throw conflict();
+        jdbcTemplate.update("UPDATE "+table+" SET bill_date=coalesce(?,bill_date), remark=?,version=version+1,updated_at=now() WHERE bill_no=?",
+            b.billDate(),b.remark(),no);
+        var id = h.get("id");
+        operationLogService.logCurrent(OperationLogCommand.success("OUTSOURCING","SAVE_DRAFT",table,
+            (UUID)id,no,Map.of(),OperationLogCommand.state(OperationLogCommand.StateField.STATUS,"DRAFT")));
+        if (issue) {
+            requirePool(order);
+            if (b.lines()==null || b.lines().isEmpty()) throw bad("至少保留一行发料");
+            var seen = new java.util.HashSet<Integer>();
+            for (var l:b.lines()) {
+                if (l == null || !seen.add(l.lineNo()) || jdbcTemplate.update("""
+                    UPDATE outsourcing_material_issue_line SET qty=?,warehouse_id=?,warehouse_code_snapshot=?
+                    WHERE issue_id=? AND line_no=? AND (?::uuid IS NULL OR product_id=?)
+                    AND (?::text IS NULL OR product_code_snapshot=?)
+                    AND source_component_id IN (SELECT id FROM outsourcing_work_order_component WHERE work_order_id=?::uuid)
+                    """,positive(l.qty(),"实发量"),l.warehouseId(),warehouse(l.warehouseId()),id,l.lineNo(),
+                    l.materialId(),l.materialId(),l.productCode(),l.productCode(),order.get("id"))!=1) throw bad("只能选择加工单原有子件");
+            }
+            for (int n:jdbcTemplate.queryForList("SELECT line_no FROM outsourcing_material_issue_line WHERE issue_id=?",Integer.class,id))
+                if (!seen.contains(n)) jdbcTemplate.update("DELETE FROM outsourcing_material_issue_line WHERE issue_id=? AND line_no=?",id,n);
+            return issueDetail(no);
+        }
+        var line = workOrderLine(order.get("id").toString());
+        if (positive(b.qty(),"入库量").add((BigDecimal)line.get("receivedQty")).compareTo((BigDecimal)line.get("qty"))>0)
+            throw bad("入库数量超过未入余量");
+        jdbcTemplate.update("UPDATE outsourcing_receipt_line SET warehouse_id=?,warehouse_code_snapshot=?,qty=? WHERE receipt_id=?",
+            b.warehouseId(),warehouse(b.warehouseId()),b.qty(),id);
+        snapshot(id,order.get("id"),b.qty(),mode(b.supplyMode()==null?(String)h.get("supply_mode"):b.supplyMode()),b.consumptions());
+        return receiptDetail(no);
+    }
+
+    private void snapshot(Object id,Object order,BigDecimal qty,String mode,List<Item> edits) {
+        jdbcTemplate.update("UPDATE outsourcing_receipt SET supply_mode=? WHERE id=?::uuid",mode,id);
+        jdbcTemplate.update("DELETE FROM outsourcing_receipt_consumption WHERE receipt_id=?::uuid",id);
+        if (mode.equals("VENDOR_SUPPLIED")) return;
+        var line = workOrderLine(order.toString());
+        var plan = (BigDecimal)line.get("qty");
+        var components = jdbcTemplate.queryForList("""
+            SELECT id,line_no AS "lineNo",product_id AS "productId",warehouse_id AS "warehouseId",required_qty AS "requiredQty"
+            FROM outsourcing_work_order_component WHERE work_order_id=?::uuid ORDER BY line_no
+            """,order);
+        if (components.isEmpty()) {
+            BomIntegrity.beginReference(jdbcTemplate);
+            components = expand(product((String)line.get("productCode"),false),plan);
+        }
+        var changes = new java.util.HashMap<Integer,Item>();
+        if (edits!=null) for (var item:edits)
+            if (item==null || changes.put(item.lineNo(),item)!=null) throw bad("核销明细重复");
+        for (var comp:components) {
+            var n = (Integer)comp.get("lineNo");
+            var edit = changes.remove(n);
+            if (edit!=null && edit.materialId()!=null && !edit.materialId().toString().equals(comp.get("productId").toString()))
+                throw bad("毛坯已变更，请重新核对");
+            var theoretical = ((BigDecimal)comp.get("requiredQty")).multiply(qty).divide(plan,4,java.math.RoundingMode.HALF_UP);
+            var actual = positive(edit==null?theoretical:edit.actualQty(),"实际耗用量");
+            var wh = edit!=null && edit.warehouseId()!=null?edit.warehouseId():comp.get("warehouseId");
+            if (mode.equals("BACKFLUSH_WAREHOUSE")) warehouse(wh);
+            jdbcTemplate.update("""
+                INSERT INTO outsourcing_receipt_consumption(receipt_id,line_no,material_id,warehouse_id,theoretical_qty,actual_qty,source_component_id)
+                VALUES (?::uuid,?,?::uuid,?::uuid,?,?,?)
+                """,id,n,comp.get("productId"),wh,theoretical,actual,comp.get("id"));
+        }
+        if (!changes.isEmpty()) throw bad("核销明细与加工单不符");
+    }
+
+    private List<Map<String,Object>> consumptions(Object id) {
+        return jdbcTemplate.queryForList("""
+            SELECT c.id,c.material_id,c.material_id AS "materialId",c.line_no AS "lineNo",c.warehouse_id AS "warehouseId",w.code AS "warehouseCode",
+            p.code AS "productCode",p.name AS "productName",c.theoretical_qty AS "theoreticalQty",c.actual_qty AS "actualQty",c.actual_qty AS qty
+            FROM outsourcing_receipt_consumption c JOIN md_product p ON p.id=c.material_id
+            LEFT JOIN md_warehouse w ON w.id=c.warehouse_id WHERE c.receipt_id=?::uuid ORDER BY c.material_id,c.warehouse_id,c.line_no
+            """,id);
+    }
+
+    private void consume(Map<String,Object> h,boolean reverse) {
+        if ("VENDOR_SUPPLIED".equals(h.get("supply_mode"))) return;
+        var lines = consumptions(h.get("id"));
+        if (lines.isEmpty()) throw bad("请先保存毛坯消耗明细");
+        if ("VENDOR_POOL".equals(h.get("supply_mode"))) pool(h,lines,"RECEIPT_CONSUME",reverse);
+        else for (var l:lines) {
+            warehouse(l.get("warehouseId"));
+            var qty = (BigDecimal)l.get("qty");
+            postInventory(header(h),l,reverse?qty:qty.negate(),reverse?"OUTSOURCING_BACKFLUSH_REVERSE":"OUTSOURCING_BACKFLUSH",
+                "OUTSOURCING_BACKFLUSH",reverse?PostingAction.REVERSE:PostingAction.AUDIT);
+        }
+        jdbcTemplate.update("UPDATE outsourcing_receipt SET consumption_posted=? WHERE id=?",!reverse,h.get("id"));
+    }
+
+    private Map<String,Object> header(Map<String,Object> h) {
+        return Map.of("id",h.get("id"),"billDate",h.get("bill_date"),"billNo",h.get("bill_no"));
+    }
+
+    // Callers select lines in material UUID order. Insert in the same order before locking.
+    private void lockPool(Map<String,Object> h,List<Map<String,Object>> lines) {
+        var supplier = h.get("supplier_id");
+        var materials = lines.stream().map(l->l.get("material_id")).distinct().toList();
+        for (var id:materials) jdbcTemplate.update("""
+            INSERT INTO outsourcing_vendor_pool_balance(supplier_id,material_id) VALUES (?,?) ON CONFLICT DO NOTHING
+            """,supplier,id);
+        for (var id:materials) jdbcTemplate.queryForMap("""
+            SELECT qty_balance FROM outsourcing_vendor_pool_balance WHERE supplier_id=? AND material_id=?
+            ORDER BY supplier_id,material_id FOR UPDATE
+            """,supplier,id);
+    }
+
+    private void pool(Map<String,Object> h,List<Map<String,Object>> lines,String type,boolean reverse) {
+        lockPool(h,lines);
+        String counter = switch(type) {
+            case "ISSUE" -> "total_issued_qty";
+            case "MATERIAL_RETURN" -> "total_returned_qty";
+            case "POOL_SCRAP" -> "total_scrap_qty";
+            case "RECEIPT_CONSUME" -> "total_consumed_qty";
+            default -> throw conflict();
+        };
+        String source = switch(type) {
+            case "ISSUE" -> "OUTSOURCING_MATERIAL_ISSUE";
+            case "RECEIPT_CONSUME" -> "OUTSOURCING_RECEIPT";
+            default -> "OUTSOURCING_"+type;
+        };
+        var supplier = h.get("supplier_id");
+        for (var line:lines) {
+            var material = line.get("material_id");
+            var amount = positive((BigDecimal)line.get("qty"),"毛坯数量");
+            var change = reverse?amount.negate():amount;
+            var delta = type.equals("ISSUE")?change:change.negate();
+            var after = jdbcTemplate.queryForList("""
+                UPDATE outsourcing_vendor_pool_balance SET qty_balance=qty_balance+?,%s=%s+?,
+                    updated_at=clock_timestamp(),version=version+1
+                WHERE supplier_id=? AND material_id=? AND qty_balance+?>=0 RETURNING qty_balance
+                """.formatted(counter,counter),BigDecimal.class,delta,change,supplier,material,delta);
+            if (after.isEmpty()) {
+                var info = jdbcTemplate.queryForObject("""
+                    SELECT s.name||' · '||p.name||'，当前在制余额 '||trim_scale(b.qty_balance)
+                    FROM outsourcing_vendor_pool_balance b JOIN md_supplier s ON s.id=b.supplier_id
+                    JOIN md_product p ON p.id=b.material_id WHERE supplier_id=? AND material_id=?
+                    """,String.class,supplier,material);
+                throw new ResponseStatusException(HttpStatus.CONFLICT,info+(reverse?"，本次反审量 ":"，本次需核销量 ")+amount+"，请先补录委外发料单");
+            }
+            jdbcTemplate.update("""
+                INSERT INTO outsourcing_vendor_pool_txn(supplier_id,material_id,txn_type,delta_qty,balance_after,
+                    source_doc_type,source_bill_no,work_order_bill_no,biz_date,remark,created_by)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                """,supplier,material,type+(reverse?"_REVERSE":""),delta,after.getFirst(),source,h.get("bill_no"),
+                h.get("source_work_order_no"),h.get("bill_date"),line.get("reason")!=null?line.get("reason"):h.get("remark"),session.currentUsername());
+        }
+    }
+
+    public record Settlement(Long expectedVersion,UUID supplierId,UUID sourceWorkOrderId,LocalDate billDate,
+                             String remark,List<Item> lines) {}
+
+    private String settlementTable(boolean scrap) {
+        return scrap?"outsourcing_pool_scrap":"outsourcing_material_return";
+    }
+
+    @Transactional
+    public Map<String,Object> saveSettlement(boolean scrap,String no,Settlement request) {
+        String table = settlementTable(scrap);
+        if (request==null || (no!=null && request.expectedVersion()==null)) throw conflict();
+        if (no!=null) checkVersion(single("SELECT version FROM "+table+" WHERE bill_no=?",no,"单据不存在"),request.expectedVersion());
+        var supplier = request.supplierId();
+        if (request.sourceWorkOrderId()!=null) {
+            if (scrap || !single("SELECT supplier_id FROM outsourcing_work_order WHERE id=? AND status='AUDITED' FOR UPDATE",
+                request.sourceWorkOrderId(),"加工单未审核").get("supplier_id").equals(supplier)) throw bad("外协厂与加工单不一致");
+        }
+        single("SELECT id FROM md_supplier WHERE id=? AND enabled AND audit_status='AUDITED' FOR SHARE",supplier,"请选择有效外协厂");
+        if (no==null) {
+            if (request.expectedVersion()!=null) throw conflict();
+            no = numberingService.nextBillNo(scrap?"outsourcingPoolScrap":"outsourcingMaterialReturn");
+            jdbcTemplate.update("INSERT INTO "+table+"(bill_no,supplier_id,bill_date,remark,created_by) VALUES (?,?,coalesce(?,current_date),?,?)",
+                no,supplier,request.billDate(),request.remark(),session.currentUsername());
+        } else if (jdbcTemplate.update("UPDATE "+table+" SET supplier_id=?,bill_date=coalesce(?,bill_date),remark=?,updated_at=now(),version=version+1 WHERE bill_no=? AND status='DRAFT' AND version=?",
+            supplier,request.billDate(),request.remark(),no,request.expectedVersion())!=1) throw conflict();
+        if (!scrap) jdbcTemplate.update("UPDATE outsourcing_material_return SET source_work_order_id=? WHERE bill_no=?",request.sourceWorkOrderId(),no);
+        var id = jdbcTemplate.queryForObject("SELECT id FROM "+table+" WHERE bill_no=?",UUID.class,no);
+        jdbcTemplate.update("DELETE FROM "+table+"_line WHERE document_id=?",id);
+        if (request.lines()==null || request.lines().isEmpty()) throw bad("请填写毛坯明细");
+        int n=0;
+        for (var l:request.lines()) {
+            if (l==null) throw bad("请填写毛坯明细");
+            single("SELECT id FROM md_product WHERE id=? AND enabled AND audit_status='AUDITED' FOR SHARE",l.materialId(),"请选择有效毛坯");
+            positive(l.qty(),"数量");
+            if (scrap) jdbcTemplate.update("""
+                INSERT INTO outsourcing_pool_scrap_line(document_id,line_no,material_id,qty,reason) VALUES (?,?,?,?,?)
+                """,id,++n,l.materialId(),l.qty(),validationService.required(l.reason(),"报废原因"));
+            else {
+                warehouse(l.warehouseId());
+                jdbcTemplate.update("""
+                    INSERT INTO outsourcing_material_return_line(document_id,line_no,material_id,qty,warehouse_id,remark) VALUES (?,?,?,?,?,?)
+                    """,id,++n,l.materialId(),l.qty(),l.warehouseId(),l.remark());
+            }
+        }
+        operationLogService.logCurrent(OperationLogCommand.success("OUTSOURCING","SAVE_DRAFT",table,id,no,Map.of(),Map.of()));
+        return settlementDetail(scrap,no);
+    }
+
+    private List<Map<String,Object>> settlementLines(boolean scrap,Object id) {
+        return jdbcTemplate.queryForList("""
+            SELECT l.*,l.material_id AS "materialId",p.name AS "productName",p.code AS "productCode",%s
+            FROM %s_line l JOIN md_product p ON p.id=l.material_id %s
+            WHERE document_id=? ORDER BY l.material_id,l.line_no
+            """.formatted(scrap?"l.reason":"l.warehouse_id AS \"warehouseId\",w.code AS \"warehouseCode\"",
+            settlementTable(scrap),scrap?"":"JOIN md_warehouse w ON w.id=l.warehouse_id"),id);
+    }
+
+    @Transactional(readOnly=true)
+    public Map<String,Object> settlementDetail(boolean scrap,String no) {
+        var h = single("""
+            SELECT h.*,h.bill_no AS "billNo",h.supplier_id AS "supplierId",s.name AS "supplierName",h.bill_date AS "billDate",%s
+            FROM %s h JOIN md_supplier s ON s.id=h.supplier_id WHERE h.bill_no=?
+            """.formatted(scrap?"NULL":"source_work_order_id AS \"sourceWorkOrderId\"",settlementTable(scrap)),no,"单据不存在");
+        h.put("lines",settlementLines(scrap,h.get("id")));
+        return h;
+    }
+
+    @Transactional
+    public Map<String,Object> settle(boolean scrap,String no,Long version,String action) {
+        String table = settlementTable(scrap);
+        var source = scrap?List.<String>of():jdbcTemplate.queryForList("""
+            SELECT w.bill_no FROM outsourcing_work_order w JOIN outsourcing_material_return h ON h.source_work_order_id=w.id
+            WHERE h.bill_no=? FOR UPDATE OF w
+            """,String.class,no);
+        var h = single("SELECT * FROM "+table+" WHERE bill_no=? FOR UPDATE",no,"单据不存在");
+        checkVersion(h,version);
+        if (!source.isEmpty()) h.put("source_work_order_no",source.getFirst());
+        if (!List.of("audit","reverse","void").contains(action)) throw bad("单据操作无效");
+        if (action.equals("void")) return transition(table,no,"DRAFT","VOID","VOID_DRAFT");
+        boolean reverse = action.equals("reverse");
+        transition(table,no,reverse?"AUDITED":"DRAFT",reverse?"DRAFT":"AUDITED",reverse?"REVERSE":"AUDIT");
+        var lines = settlementLines(scrap,h.get("id"));
+        if (lines.isEmpty()) throw conflict();
+        pool(h,lines,scrap?"POOL_SCRAP":"MATERIAL_RETURN",reverse);
+        if (!scrap) for (var l:lines) {
+            warehouse(l.get("warehouseId"));
+            var qty = (BigDecimal)l.get("qty");
+            postInventory(header(h),l,reverse?qty.negate():qty,reverse?"OUTSOURCING_MATERIAL_RETURN_REVERSE":"OUTSOURCING_MATERIAL_RETURN",
+                "OUTSOURCING_MATERIAL_RETURN",reverse?PostingAction.REVERSE:PostingAction.AUDIT);
+        }
+        jdbcTemplate.update("UPDATE "+table+" SET audited_by=?,audited_at=CASE WHEN ? THEN now() END WHERE bill_no=?",
+            reverse?null:session.currentUsername(),!reverse,no);
+        return settlementDetail(scrap,no);
     }
 }

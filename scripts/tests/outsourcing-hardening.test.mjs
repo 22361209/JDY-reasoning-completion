@@ -153,3 +153,66 @@ test("selector totals preserve four decimal places without trailing zeros", () =
   assert.equal(sum("0.9999","0.0001"), "1");
   assert.equal(sum("99999999999999.0001", "0.0001"), "99999999999999.0002");
 });
+
+test("batch transitions reload the versioned document", async t => {
+  const calls=[];
+  t.mock.method(globalThis,"fetch",(url,init)=>{
+    calls.push([url,init?.body]);
+    return Response.json(init ? {version:1} : {version:1,lines:[{qty:0.25}],consumptions:[{actualQty:1}]});
+  });
+  for (const kind of ["Issue","Receipt"]) for(const action of ["audit","reverse"]) {
+    const result=await api[action+"Outsourcing"+kind]("N",0);
+    assert.deepEqual(JSON.parse(calls.at(-2)[1]),{expectedVersion:0});
+    assert.equal(calls.at(-1)[0],"/api/outsourcing/"+kind.toLowerCase()+"s/N");
+    assert.equal(result.data.lines[0].qty,0.25);
+  }
+});
+
+test("pool shortage and supplement warnings remain visible", async t=>{
+  t.mock.method(globalThis,"fetch",()=>Response.json({message:"当前在制余额 0，请先补录委外发料单"},{status:409}));
+  assert.match((await api.auditOutsourcingReceipt("R",0)).message,/请先补录/);
+  const state=workOrderWindow();
+  state.applyDetail({lines:[{qty:4,receivedQty:1,remainingQty:3}],overIssued:true,closeStatus:"CLOSED"});
+  assert.equal(state.form.over,true);
+  assert.equal(state.form.closed,true);
+  assert.equal(state.form.received,1);
+  assert.equal(state.remainingQty.value,3);
+});
+
+test("ledger shows localized movement directions and protects scrap actions",()=>{
+  for(const [type,title] of Object.entries({ISSUE:"发料",MATERIAL_RETURN:"毛坯退料",RECEIPT_CONSUME:"入库核销",POOL_SCRAP:"对账报废"})){
+    assert.equal(api.flowLabel(type),title);
+    assert.equal(api.flowLabel(type+"_REVERSE"),title+"反审核");
+  }
+  const ledger=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
+  assert.match(ledger,/can\('create'\) && row.qtyBalance > 0/);
+  assert.match(ledger,/can\('reverse'\)/);
+  assert.match(ledger,/expectedVersion:row.version/);
+  assert.match(ledger,/supplierId:row.supplierId,materialId:row.materialId/);
+});
+
+test("draft batch save preserves zero version and sends edited material quantities",async t=>{
+  const state=workOrderWindow();
+  Object.assign(state,{canSave:{value:true},batchEditable:{value:true},loadWarehouses(){}});
+  const start=form.indexOf("async function save() {");
+  runInNewContext(stripTypeScriptTypes(form.slice(start,form.indexOf("\n}",start)+2)),state);
+  const calls=[];
+  t.mock.method(globalThis,"fetch",(url,options)=>{
+    const payload=JSON.parse(options.body);
+    calls.push({url,method:options.method,payload});
+    return Response.json({...payload,version:1,billNo:"W"});
+  });
+  for(const kind of ["issue","receipt"]) {
+    state.props.kind=kind;
+    state.version.value=0;
+    Object.assign(state.form,{mode:"VENDOR_POOL",consumptions:[{lineNo:1,actualQty:1.5}]});
+    state.lines[0]={lineNo:1,qty:2.5,warehouseId:"H"};
+    await state.save();
+    const call=calls.at(-1);
+    assert.equal(call.method,"PUT");
+    assert.equal(call.url,"/api/outsourcing/"+kind+"s/W");
+    assert.equal(call.payload.expectedVersion,0);
+    assert.equal(call.payload.lines[0].qty,2.5);
+    assert.equal(call.payload.consumptions[0].actualQty,1.5);
+  }
+});

@@ -463,6 +463,8 @@
           :account-set-key="session.accountSetId.value || session.accountSetCode.value"
           @open-document="openReportSourceDocument"
         />
+        <VendorPool v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
+          :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
         <DataListPage
           @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
@@ -1027,6 +1029,7 @@ import BomForm from "../modules/production/bom/BomForm.vue";
 import ProductionPlanForm from "../modules/production/production-plan/ProductionPlanForm.vue";
 import ProductionTaskForm from "../modules/production/production-task/ProductionTaskForm.vue";
 import ProductInForm from "../modules/production/product-in/ProductInForm.vue";
+import VendorPool from "../modules/outsourcing/VendorPool.vue";
 import OutsourcingDocumentForm from "../modules/outsourcing/OutsourcingDocumentForm.vue";
 import PurchaseInForm from "../modules/purchase/purchase-in/PurchaseInForm.vue";
 import PurchaseOrderForm from "../modules/purchase/purchase-order/PurchaseOrderForm.vue";

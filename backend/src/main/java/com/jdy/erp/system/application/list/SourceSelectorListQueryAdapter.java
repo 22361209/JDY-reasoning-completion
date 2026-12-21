@@ -748,7 +748,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    '' AS "lineRemark"
             FROM outsourcing_work_order h
             JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
-            WHERE h.status = 'AUDITED'
+            WHERE h.status = 'AUDITED' AND h.close_status='OPEN'
               AND l.qty > l.received_qty
             """, List.of(), sourceFields(
                 "billNo", "supplierCode", "supplierName", "supplier", "billDate", "sourceLineNo", "lineNo",
@@ -773,7 +773,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    '' AS "warehouseCode",
                    SUM(c.required_qty) AS "sourceQty",
                    SUM(c.issued_qty) AS "issuedQty",
-                   SUM(c.required_qty - c.issued_qty) AS "remainingQty",
+                   SUM(greatest(0,c.required_qty - c.issued_qty)) AS "remainingQty",
                    '' AS "lineRemark"
             FROM outsourcing_work_order h
             -- Components belong to the order, not to a particular parent line.
@@ -793,7 +793,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             ) l ON TRUE
             JOIN outsourcing_work_order_component c ON c.work_order_id = h.id
             WHERE h.status = 'AUDITED'
-              AND c.required_qty > c.issued_qty
+              AND h.close_status='OPEN' AND h.supply_mode='VENDOR_POOL'
             GROUP BY h.bill_no, h.supplier_code_snapshot, h.supplier_name_snapshot,
                      l.product_code_snapshot, l.product_name_snapshot, l.product_spec_snapshot, l.product_unit_snapshot, h.created_at
             """, List.of(), sourceFields(

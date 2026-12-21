@@ -1772,6 +1772,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim_scale(l.received_qty)::text AS "receivedQty",
                    COALESCE(to_char(l.plan_delivery_date, 'YYYY-MM-DD'), '') AS "planDeliveryDate",
                    CASE
+                       WHEN h.close_status = 'CLOSED' THEN '已结案'
                        WHEN h.status = 'AUDITED' THEN '已审核'
                        WHEN h.status = 'REVERSED' THEN '已反审核'
                        WHEN h.status = 'VOID' THEN '已作废'

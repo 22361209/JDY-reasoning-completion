@@ -689,11 +689,11 @@ export const featureScope: FeatureScopeItem[] = [
     "module": "委外管理",
     "feature": "委外退料",
     "description": "外协退料",
-    "approval": "可选",
-    "decision": "optional",
+    "approval": "要（M2 用户明确要求）",
+    "decision": "build",
     "priority": "P2",
     "targetVersion": "第二版",
-    "note": "低频逆向"
+    "note": "外协未加工毛坯按在制结余退回本厂仓，与产品退货分离。"
   },
   {
     "id": "F074",

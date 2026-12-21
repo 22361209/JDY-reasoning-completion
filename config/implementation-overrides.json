@@ -1,6 +1,12 @@
 {
   "source": "Manual implementation interpretation after architecture review",
   "overrides": {
+    "F073": {
+      "decision": "build",
+      "targetVersion": "第二版",
+      "approval": "要（M2 用户明确要求）",
+      "note": "外协未加工毛坯按在制结余退回本厂仓，与产品退货分离。"
+    },
     "F031": {
       "decision": "build",
       "targetVersion": "第一版",

@@ -1475,7 +1475,8 @@
         "outsourcing-work-order-list"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md"
+        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
+        "docs/验收报告/M2-委外毛坯池.md"
       ],
       "knownGaps": [
         "委外加工链有完整报告；委外费用、成本和质检仍不在本功能交付口径内。"
@@ -1496,13 +1497,15 @@
       "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
-        "outsourcing-issue-list"
+        "outsourcing-issue-list",
+        "outsourcing-vendor-pool"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md"
+        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
+        "docs/验收报告/M2-委外毛坯池.md"
       ],
       "knownGaps": [
-        "委外发料按 BOM 子件扣库有证据；供应商仓和委外在途库后置。"
+        "M2 增加在制毛坯台账和分批发料，尚未真实浏览器联调。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -1515,22 +1518,26 @@
     },
     {
       "id": "F073",
-      "state": "deferred",
-      "level": null,
-      "exposure": "deferred",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
+      "state": "verified",
+      "level": "A2",
+      "exposure": "published",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "outsourcing-material-return-list"
+      ],
+      "evidence": [
+        "docs/验收报告/M2-委外毛坯池.md"
+      ],
       "knownGaps": [
-        "有效范围为 可选，当前批次不计入交付。"
+        "尚未真实浏览器联调。"
       ],
       "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "not_applicable"
+        "browser": "unverified"
       }
     },
     {
@@ -1543,10 +1550,11 @@
         "outsourcing-receipt-list"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md"
+        "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
+        "docs/验收报告/M2-委外毛坯池.md"
       ],
       "knownGaps": [
-        "委外入库闭环有证据；供应商仓和委外在途库后置。"
+        "M2 增加分批入库与毛坯消耗快照，尚未真实浏览器联调。"
       ],
       "capabilityChecks": {
         "entry": "verified",

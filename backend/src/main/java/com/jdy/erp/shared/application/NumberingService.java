@@ -44,6 +44,8 @@ public class NumberingService {
         new NumberingRule("productionPlan", "SCJH", "production_plan", "生产计划"),
         new NumberingRule("productionTask", "SCRW", "production_task", "生产任务单"),
         new NumberingRule("outsourcingWorkOrder", "WWJG", "outsourcing_work_order", "委外加工单"),
+        new NumberingRule("outsourcingMaterialReturn", "WWTL", "outsourcing_material_return", "委外毛坯退料"),
+        new NumberingRule("outsourcingPoolScrap", "WWHX", "outsourcing_pool_scrap", "对账报废核销"),
         new NumberingRule("outsourcingIssue", "WWFL", "outsourcing_material_issue", "委外发料单"),
         new NumberingRule("outsourcingReceipt", "WWRK", "outsourcing_receipt", "委外产品入库单"),
         new NumberingRule("outsourcingReturn", "WWTH", "outsourcing_return", "委外产品退货单"),
@@ -427,8 +429,8 @@ public class NumberingService {
                 throw new IllegalStateException("编号规则注册表存在重复类型：" + rule.documentType());
             }
         });
-        if (registry.size() != 28) {
-            throw new IllegalStateException("编号规则注册表必须精确包含 28 个正式单据类型");
+        if (registry.size() != 30) {
+            throw new IllegalStateException("编号规则注册表必须精确包含 30 个正式单据类型");
         }
         return Collections.unmodifiableMap(registry);
     }

@@ -1,6 +1,10 @@
 package com.jdy.erp.outsourcing.api;
 
 import java.util.List;
+import com.jdy.erp.outsourcing.application.VendorPoolQuery;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.Settlement;
+import org.springframework.web.bind.annotation.PutMapping;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.Batch;
 import java.util.Map;
 
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
@@ -23,17 +27,22 @@ import org.springframework.web.server.ResponseStatusException;
 public class OutsourcingController {
     private final OutsourcingDocumentAppService documentAppService;
 
-    public OutsourcingController(OutsourcingDocumentAppService documentAppService) {
+    private final VendorPoolQuery query;
+    public OutsourcingController(OutsourcingDocumentAppService documentAppService, VendorPoolQuery query) {
+        this.query=query;
         this.documentAppService = documentAppService;
     }
 
-    public record VersionRequest(Long expectedVersion) {}
+    public record VersionRequest(Long expectedVersion,String closeReason) {}
 
     @PostMapping("/{kind}/{billNo}/void")
     @RequirePermission({"production.document.read", "production.document.delete"})
     public Map<String, Object> voidDraft(@PathVariable String kind, @PathVariable String billNo,
-                                         @RequestBody VersionRequest request) {
-        return documentAppService.voidDraft(kind, billNo, request.expectedVersion());
+                                         @RequestBody(required=false) VersionRequest request) {
+        Long version=request==null?null:request.expectedVersion();
+        if (kind.equals("material-returns") || kind.equals("pool-scraps"))
+            return documentAppService.settle(kind.equals("pool-scraps"),billNo,version,"void");
+        return documentAppService.voidDraft(kind, billNo, version);
     }
 
     @PostMapping("/work-orders/draft")
@@ -85,8 +94,8 @@ public class OutsourcingController {
 
     @PostMapping("/issues/{billNo}/audit")
     @RequirePermission({"production.document.read", "production.document.audit"})
-    public Map<String, Object> auditIssue(@PathVariable String billNo) {
-        return documentAppService.auditIssue(billNo);
+    public Map<String, Object> auditIssue(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.auditIssue(billNo,r==null?null:r.expectedVersion());
     }
 
     @GetMapping("/issues/{billNo}")
@@ -97,14 +106,14 @@ public class OutsourcingController {
 
     @PostMapping("/issues/{billNo}/reverse")
     @RequirePermission({"production.document.read", "production.document.reverse"})
-    public Map<String, Object> reverseIssue(@PathVariable String billNo) {
-        return documentAppService.reverseIssue(billNo);
+    public Map<String, Object> reverseIssue(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.reverseIssue(billNo,r==null?null:r.expectedVersion());
     }
 
     @PostMapping("/receipts/{billNo}/audit")
     @RequirePermission({"production.document.read", "production.document.audit"})
-    public Map<String, Object> auditReceipt(@PathVariable String billNo) {
-        return documentAppService.auditReceipt(billNo);
+    public Map<String, Object> auditReceipt(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.auditReceipt(billNo,r==null?null:r.expectedVersion());
     }
 
     @GetMapping("/receipts/{billNo}")
@@ -115,8 +124,8 @@ public class OutsourcingController {
 
     @PostMapping("/receipts/{billNo}/reverse")
     @RequirePermission({"production.document.read", "production.document.reverse"})
-    public Map<String, Object> reverseReceipt(@PathVariable String billNo) {
-        return documentAppService.reverseReceipt(billNo);
+    public Map<String, Object> reverseReceipt(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.reverseReceipt(billNo,r==null?null:r.expectedVersion());
     }
 
     @GetMapping("/receipts/sources")
@@ -196,5 +205,81 @@ public class OutsourcingController {
 
     private ResponseStatusException retiredSurface() {
         return new ResponseStatusException(HttpStatus.GONE, "委外表面处理单据已废弃，不能继续新增、审核或完成");
+    }
+
+    @PutMapping("/issues/{billNo}")
+    @RequirePermission({"production.document.read", "production.document.create"})
+    public Map<String,Object> issues(@PathVariable String billNo, @RequestBody(required=false) Batch r) {
+        return documentAppService.saveBatch(billNo,r,true);
+    }
+
+    @PutMapping("/receipts/{billNo}")
+    @RequirePermission({"production.document.read", "production.document.create"})
+    public Map<String,Object> receipts(@PathVariable String billNo, @RequestBody(required=false) Batch r) {
+        return documentAppService.saveBatch(billNo,r,false);
+    }
+
+    @PostMapping("/work-orders/{billNo}/close")
+    @RequirePermission({"production.document.read", "production.document.audit"})
+    public Map<String,Object> close(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.close(billNo,r==null?null:r.expectedVersion(),true,r==null?null:r.closeReason());
+    }
+
+    @PostMapping("/work-orders/{billNo}/reopen")
+    @RequirePermission({"production.document.read", "production.document.audit"})
+    public Map<String,Object> reopen(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.close(billNo,r==null?null:r.expectedVersion(),false,r==null?null:r.closeReason());
+    }
+
+    @PostMapping("/work-orders/{billNo}/audit-and-issue")
+    @RequirePermission({"production.document.read", "production.document.audit", "production.document.create"})
+    public Map<String,Object> auditAndIssue(@PathVariable String billNo, @RequestBody(required=false) VersionRequest r) {
+        return documentAppService.quick(billNo,r==null?null:r.expectedVersion());
+    }
+
+    @GetMapping("/warehouses")
+    @RequirePermission("production.document.read")
+    public List<Map<String,Object>> warehouses() { return query.warehouses(); }
+
+    @GetMapping({"/vendor-pool/{kind:summary|txns}","/{kind:material-returns|pool-scraps}"})
+    @RequirePermission("production.document.read")
+    public Map<String,Object> list(@PathVariable String kind,@RequestParam Map<String,String> q) {
+        return query.list(kind,q,false);
+    }
+
+    @GetMapping(value={"/vendor-pool/{kind:summary}/export.csv","/{kind:material-returns}/export.csv"},produces="text/csv;charset=UTF-8")
+    @RequirePermission("production.document.read")
+    public String csv(@PathVariable String kind,@RequestParam Map<String,String> q) {
+        return query.csv(kind,q);
+    }
+
+    @GetMapping("/{kind:material-returns|pool-scraps}/{billNo}")
+    @RequirePermission("production.document.read")
+    public Map<String,Object> detail(@PathVariable String kind,@PathVariable String billNo) {
+        return documentAppService.settlementDetail(kind.equals("pool-scraps"),billNo);
+    }
+
+    @PostMapping({"/{kind:material-returns|pool-scraps}/draft","/{kind:material-returns|pool-scraps}"})
+    @RequirePermission({"production.document.read","production.document.create"})
+    public Map<String,Object> create(@PathVariable String kind,@RequestBody Settlement r) {
+        return documentAppService.saveSettlement(kind.equals("pool-scraps"),null,r);
+    }
+
+    @PutMapping("/{kind:material-returns|pool-scraps}/{billNo}")
+    @RequirePermission({"production.document.read","production.document.create"})
+    public Map<String,Object> update(@PathVariable String kind,@PathVariable String billNo,@RequestBody(required=false) Settlement r) {
+        return documentAppService.saveSettlement(kind.equals("pool-scraps"),billNo,r);
+    }
+
+    @PostMapping("/{kind:material-returns|pool-scraps}/{billNo}/audit")
+    @RequirePermission({"production.document.read","production.document.audit"})
+    public Map<String,Object> auditSettlement(@PathVariable String kind,@PathVariable String billNo,@RequestBody(required=false) VersionRequest r) {
+        return documentAppService.settle(kind.equals("pool-scraps"),billNo,r==null?null:r.expectedVersion(),"audit");
+    }
+
+    @PostMapping("/{kind:material-returns|pool-scraps}/{billNo}/reverse")
+    @RequirePermission({"production.document.read","production.document.reverse"})
+    public Map<String,Object> reverseSettlement(@PathVariable String kind,@PathVariable String billNo,@RequestBody(required=false) VersionRequest r) {
+        return documentAppService.settle(kind.equals("pool-scraps"),billNo,r==null?null:r.expectedVersion(),"reverse");
     }
 }

@@ -71,6 +71,8 @@ public class InventoryMovementReportQuerySpec {
                            WHEN 'OPENING_STOCK' THEN '库存期初'
                            WHEN 'OUTSOURCING_MATERIAL_ISSUE' THEN '委外领料单'
                            WHEN 'OUTSOURCING_ISSUE' THEN '委外领料单（历史）'
+                           WHEN 'OUTSOURCING_BACKFLUSH' THEN '委外入库倒冲领料'
+                           WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN '委外毛坯退料'
                            WHEN 'OUTSOURCING_RECEIPT' THEN '委外入库单'
                            WHEN 'OUTSOURCING_RETURN' THEN '委外产品退货'
                            WHEN 'OUTSOURCING_SCRAP' THEN '委外报废单'

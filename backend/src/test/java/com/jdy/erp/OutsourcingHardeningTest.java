@@ -153,11 +153,11 @@ class OutsourcingHardeningTest {
     void postingAndRollbackChain() throws Exception {
         var w = order();
         var i = no(service.pushIssue(w));
-        service.auditIssue(i);
+        service.auditIssue(i,0L);
         stock("Q",2);
         assertThat(str("select count(*) from inv_stock_txn where source_bill_type='OUTSOURCING_MATERIAL_ISSUE'")).isEqualTo("1");
         var r = no(service.pushReceipt(w,qty(4)));
-        service.auditReceipt(r);
+        service.auditReceipt(r,0L);
         stock("P",14);
         var a = no(service.pushReturn(r,qty(1)));
         var b = no(service.pushScrap(r,qty(3)));
@@ -169,19 +169,19 @@ class OutsourcingHardeningTest {
             .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
             .andReturn().getResponse();
         assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("委外产品退货");
-        fails(409, () -> service.reverseReceipt(r));
+        fails(409, () -> service.reverseReceipt(r,1L));
         service.reverseScrap(b);
         stock("P",13);
         service.reverseReturn(a);
         stock("P",14);
-        fails(409, () -> service.reverseReceipt(r));
+        fails(409, () -> service.reverseReceipt(r,1L));
         service.voidDraft("returns",a,2L);
         service.voidDraft("scraps",b,2L);
-        service.reverseReceipt(r);
+        service.reverseReceipt(r,1L);
         stock("P",10);
-        fails(409, () -> service.reverseIssue(i));
+        fails(409, () -> service.reverseIssue(i,0L));
         service.voidDraft("receipts",r,2L);
-        service.reverseIssue(i);
+        service.reverseIssue(i,1L);
         stock("Q",10);
         fails(409, () -> service.reverseWorkOrder(w,1L));
         service.voidDraft("issues",i,2L);
@@ -195,10 +195,12 @@ class OutsourcingHardeningTest {
         var w = order();
         var i = no(service.pushIssue(w));
         db.update("update inv_stock_balance set qty_on_hand=0,qty_available=0");
-        fails(409, () -> service.auditIssue(i));
+        fails(409, () -> service.auditIssue(i,0L));
         assertThat(service.issueDetail(i)).containsEntry("status","DRAFT");
+        db.update("update inv_stock_balance set qty_on_hand=8,qty_available=8");
+        service.auditIssue(i,0L);
         var r = no(service.pushReceipt(w,qty(4)));
-        service.auditReceipt(r);
+        service.auditReceipt(r,0L);
         var a = no(service.pushReturn(r,qty(2)));
         var b = no(service.pushScrap(r,qty(2)));
         db.update("update inv_stock_balance set qty_on_hand=0,qty_available=0");
@@ -207,7 +209,7 @@ class OutsourcingHardeningTest {
         assertThat(service.returnDetail(a)).containsEntry("status","DRAFT");
         assertThat(service.scrapDetail(b)).containsEntry("status","DRAFT");
         assertThat(str("select count(*) from outsourcing_receipt_line where returned_qty+scrapped_qty=0")).isEqualTo("1");
-        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("1");
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("2");
     }
 
     List<String> race(Callable<Map<String,Object>> first, Callable<Map<String,Object>> second) throws Exception {
@@ -235,14 +237,14 @@ class OutsourcingHardeningTest {
         var w = order();
         var issues = race(() -> service.pushIssue(w),() -> service.pushIssue(w));
         var receipts = race(() -> service.pushReceipt(w,qty(4)),() -> service.pushReceipt(w,qty(4)));
-        assertThat(issues).allMatch(no -> !no.startsWith("blocked:")).containsOnly(issues.getFirst());
-        assertThat(receipts).allMatch(no -> !no.startsWith("blocked:")).containsOnly(receipts.getFirst());
-        assertThat(str("select count(*) from outsourcing_material_issue")).isEqualTo("1");
-        assertThat(str("select count(*) from outsourcing_receipt")).isEqualTo("1");
-        service.auditIssue(issues.getFirst());
+        assertThat(issues).allMatch(no -> !no.startsWith("blocked:")).doesNotHaveDuplicates();
+        assertThat(receipts).allMatch(no -> !no.startsWith("blocked:")).doesNotHaveDuplicates();
+        assertThat(str("select count(*) from outsourcing_material_issue")).isEqualTo("2");
+        assertThat(str("select count(*) from outsourcing_receipt")).isEqualTo("2");
+        service.auditIssue(issues.getFirst(),0L);
         stock("Q",2);
         var r = receipts.getFirst();
-        service.auditReceipt(r);
+        service.auditReceipt(r,0L);
         stock("P",14);
         var a = no(service.pushReturn(r,qty(3)));
         var b = no(service.pushScrap(r,qty(3)));
@@ -278,11 +280,13 @@ class OutsourcingHardeningTest {
         fails(409, () -> service.voidDraft("issues",i,1L));
         service.voidDraft("issues",i,0L);
         assertThat(service.issueDetail(i)).containsEntry("status","VOID");
-        assertThat(no(service.pushIssue(w))).isNotEqualTo(i);
+        var second=no(service.pushIssue(w));
+        assertThat(second).isNotEqualTo(i);
+        service.auditIssue(second,0L);
         var r = no(service.pushReceipt(w,qty(4)));
-        service.auditReceipt(r);
+        service.auditReceipt(r,0L);
         for (var invalid : Arrays.asList(null,new QtyRequest(null),qty(0),qty(-1),new QtyRequest(valueOf(12345,5)))) {
-            fails(400, () -> service.pushReceipt(w,invalid));
+            if (invalid!=null && invalid.qty()!=null) fails(400, () -> service.pushReceipt(w,invalid));
             fails(400, () -> service.pushReturn(r,invalid));
             fails(400, () -> service.pushScrap(r,invalid));
         }
@@ -315,25 +319,25 @@ class OutsourcingHardeningTest {
         var w = order();
         var i = no(service.pushIssue(w));
         db.update("update outsourcing_work_order_component set issued_qty=1");
-        fails(409, () -> service.auditIssue(i));
+        assertThat(service.issueDetail(i)).containsEntry("overIssued",true);
         stock("Q",10);
         var r = no(service.pushReceipt(w,new QtyRequest(valueOf(325,2))));
         var lines = (List<?>) service.receiptDetail(r).get("lines");
         assertThat(((Map<?,?>) lines.getFirst()).get("qty")).isEqualTo("3.25");
-        assertThat(service.pushReceipt(w,qty(1))).containsEntry("reused",true).containsEntry("billNo",r);
+        assertThat(service.pushReceipt(w,qty(1))).doesNotContainEntry("billNo",r);
         db.update("update outsourcing_work_order_line set received_qty=1");
-        fails(409, () -> service.auditReceipt(r));
+        fails(409, () -> service.auditReceipt(r,0L));
         stock("P",10);
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("0");
         db.update("update outsourcing_work_order set status='DRAFT'");
-        fails(409, () -> service.auditReceipt(r));
-        fails(409, () -> service.auditIssue(i));
+        fails(409, () -> service.auditReceipt(r,0L));
+        fails(409, () -> service.auditIssue(i,0L));
     }
 
     @Test
     void tenantAndDeniedPermissions() throws Exception {
         var w = order();
-        service.auditIssue(no(service.pushIssue(w)));
+        service.auditIssue(no(service.pushIssue(w)),0L);
         tenant();
         assertThat(str("select count(*) from outsourcing_work_order")).isEqualTo("0");
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("0");
@@ -381,6 +385,7 @@ class OutsourcingHardeningTest {
             return requestSession != null && user.equals(requestSession.getAttribute(CurrentSessionService.SESSION_USERNAME));
         });
         TenantContext.clear();
+        assertThat(http.perform(get("/api/outsourcing/vendor-pool/summary")).andReturn().getResponse().getStatus()).isEqualTo(401);
         for (var suffix : List.of("","/export.csv")) {
             var path = "/api/lists/outsourcing-surface-list" + suffix;
             assertThat(http.perform(get(path)).andReturn().getResponse().getStatus()).isEqualTo(401);
@@ -404,6 +409,13 @@ class OutsourcingHardeningTest {
             TenantContext.clear();
             for (var permission : List.of("read","delete")) {
                 registry.update("insert into sys_permission(role_id,permission_code) values (?,?)",id,"production.document."+permission);
+                if (permission.equals("read")) {
+                    for (var path:List.of("pool-scraps/draft","material-returns/draft","work-orders/X/audit-and-issue","work-orders/X/close"))
+                        assertThat(http.perform(post("/api/outsourcing/"+path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                            .andReturn().getResponse().getStatus()).isEqualTo(403);
+                    assertThat(http.perform(get("/api/outsourcing/vendor-pool/summary").sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                        .andReturn().getResponse().getStatus()).isEqualTo(200);
+                }
                 var request = post("/api/outsourcing/work-orders/"+w+"/void")
                     .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
                     .contentType("application/json").content("{\"expectedVersion\":0}");
@@ -417,5 +429,219 @@ class OutsourcingHardeningTest {
             registry.update("delete from sys_permission where role_id=?",id);
             registry.update("delete from sys_role where id=?",id);
         }
+    }
+
+    String make(String p,int n,String mode) {
+        return no(service.saveWorkOrder(new WorkOrderRequest(null,"S",p,valueOf(n),null,null,null,null,null,mode)));
+    }
+    UUID warehouse() { return UUID.fromString(str("select id from md_warehouse where code='CK-001'")); }
+    Item item(int n) {
+        return new Item(1,warehouse(),valueOf(n),valueOf(n),UUID.fromString(str("select id from md_product where code='Q'")),"Q",null,"盘点");
+    }
+    String send(String w,int n,boolean over) {
+        var i=no(service.pushIssue(w));
+        assertThat(service.saveBatch(i,new Batch(0L,null,"分批",null,null,null,List.of(item(n)),null),true))
+            .containsEntry("overIssued",over);
+        fails(409,()->service.auditIssue(i,0L));
+        service.auditIssue(i,1L);
+        return i;
+    }
+    void balance(int expected) {
+        assertThat(db.queryForObject("select qty_balance from outsourcing_vendor_pool_balance",java.math.BigDecimal.class))
+            .isEqualByComparingTo(valueOf(expected));
+    }
+    void receive(String w,int n) {
+        var receipt=no(service.pushReceipt(w,null));
+        service.saveBatch(receipt,new Batch(0L,null,null,"VENDOR_POOL",warehouse(),valueOf(n),null,null),false);
+        service.auditReceipt(receipt,1L);
+    }
+
+    @Test void sharedBlanks() {
+        bom();
+        db.update("update inv_stock_balance set qty_available=3000,qty_on_hand=3000");
+        db.update("update prod_bom_line set qty=1,unit_qty=1");
+        db.update("insert into prod_bom(code,product_id,audit_status,is_current) select 'B2',id,'AUDITED',true from md_product where code='R'");
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty,unit_qty) select b.id,1,p.id,1,1 from prod_bom b,md_product p where p.code='Q' and b.code='B2'");
+        var a=make("P",2000,null);
+        var b=make("R",800,null);
+        service.auditWorkOrder(a,0L);
+        service.auditWorkOrder(b,0L);
+        var i=send(a,1000,false);
+        send(a,1000,false);
+        balance(2000);
+        receive(b,800);
+        balance(1200);
+        receive(a,600);
+        receive(a,600);
+        balance(0);
+        fails(409,()->service.reverseIssue(i,2L));
+        send(a,800,true);
+        receive(a,800);
+        balance(0);
+        stock("Q",200);
+        fails(400,()->service.pushReceipt(a,null));
+    }
+
+    @Test void firstWritersAndLastBalance() throws Exception {
+        var a=order();
+        var b=make("P",4,null);
+        service.auditWorkOrder(b,0L);
+        var i=no(service.pushIssue(a));
+        var j2=no(service.pushIssue(b));
+        db.update("update inv_stock_balance set qty_available=16,qty_on_hand=16");
+        assertThat(race(()->service.auditIssue(i,0L),()->service.auditIssue(j2,0L))).containsExactly(i,j2);
+        balance(16);
+        service.reverseIssue(j2,1L);
+        assertThat(str("select count(*) from pg_indexes where schemaname=current_schema() and tablename='outsourcing_vendor_pool_txn'")).isEqualTo("2");
+        var x=no(service.pushReceipt(a,null));
+        var y=no(service.pushReceipt(b,null));
+        assertThat(race(()->service.auditReceipt(x,0L),()->service.auditReceipt(y,0L))).containsOnlyOnce("blocked:409");
+        var loser="DRAFT".equals(service.receiptDetail(x).get("status"))?x:y;
+        assertThatThrownBy(()->service.auditReceipt(loser,0L)).hasMessageContaining("请先补录委外发料单");
+        balance(0);
+        stock("P",20);
+        assertThat(str("select sum(received_qty)::int from outsourcing_work_order_line")).isEqualTo("4");
+    }
+
+    void reportHas(String label) throws Exception {
+        var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
+            .andReturn().getResponse();
+        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains(label);
+    }
+
+    @Test void quickCloseAndModes() throws Exception {
+        bom();
+        var w=make("P",4,null);
+        fails(409,()->service.quick(w,null));
+        assertThat(service.quick(w,0L)).containsKey("issueBillNo");
+        var other=make("P",4,null);
+        fails(409,()->service.quick(other,0L));
+        assertThat(service.workOrderDetail(other)).containsEntry("status","DRAFT");
+        assertThat(str("select count(*) from outsourcing_material_issue")).isEqualTo("1");
+        var b=make("P",4,"BACKFLUSH_WAREHOUSE");
+        service.auditWorkOrder(b,0L);
+        fails(400,()->service.pushIssue(b));
+        var r=no(service.pushReceipt(b,null));
+        fails(409,()->service.auditReceipt(r,0L));
+        service.saveBatch(r,new Batch(0L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),ONE,null,null),false);
+        service.auditReceipt(r,1L);
+        reportHas("委外入库倒冲领料");
+        stock("Q",0);
+        service.reverseReceipt(r,2L);
+        stock("Q",2);
+        var v=make("R",3,"VENDOR_SUPPLIED");
+        service.auditWorkOrder(v,0L);
+        fails(409,()->service.close(v,null,true,null));
+        service.close(v,1L,true,"完成");
+        fails(400,()->service.pushReceipt(v,null));
+        fails(409,()->service.reverseWorkOrder(v,2L));
+        fails(409,()->service.close(v,1L,false,null));
+        service.close(v,2L,false,null);
+        fails(400,()->service.pushIssue(v));
+        var vr=no(service.pushReceipt(v,null));
+        fails(400,()->service.saveBatch(vr,new Batch(0L,null,null,"VENDOR_POOL",warehouse(),ONE,null,null),false));
+        service.auditReceipt(vr,0L);
+        stock("R",13);
+        stock("Q",2);
+        balance(8);
+    }
+
+    @Test void settlements() throws Exception {
+        var w=order();
+        service.auditIssue(no(service.pushIssue(w)),0L);
+        var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
+        for(boolean scrap:List.of(false,true)) {
+            var big=no(service.saveSettlement(scrap,null,new Settlement(null,supplier,null,null,null,List.of(item(9)))));
+            fails(409,()->service.settle(scrap,big,0L,"audit"));
+            service.saveSettlement(scrap,big,new Settlement(0L,supplier,null,null,null,List.of(item(3))));
+            service.settle(scrap,big,1L,"audit");
+            stock("Q",scrap?2:5);
+            balance(5);
+            service.settle(scrap,big,2L,"reverse");
+            service.settle(scrap,big,3L,"void");
+            stock("Q",2);
+            balance(8);
+        }
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("3");
+        var mvc=MockMvcBuilders.standaloneSetup(controller).build();
+        for(String path:List.of("vendor-pool/summary","material-returns")) {
+            var result=mvc.perform(get("/api/outsourcing/"+path+"/export.csv")).andReturn().getResponse();
+            assertThat(result.getStatus()).isEqualTo(200);
+            assertThat(result.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("外协厂","Q");
+        }
+        reportHas("委外毛坯退料");
+        assertThat(controller.list("txns",Map.of())).containsEntry("total",5L);
+        tenant();
+        assertThat(str("select count(*) from outsourcing_vendor_pool_balance")).isEqualTo("0");
+    }
+
+    @Test void historicalReversal() {
+        var w=order();
+        var i=no(service.pushIssue(w));
+        var r=no(service.pushReceipt(w,null));
+        // Preserve the original inventory facts, project the pre-V132 absence of pool facts.
+        service.auditIssue(i,0L);
+        service.auditReceipt(r,0L);
+        db.update("update outsourcing_material_issue set pool_posted=false");
+        db.update("update outsourcing_receipt set consumption_posted=false");
+        db.update("delete from outsourcing_receipt_consumption");
+        assertThatThrownBy(()->db.update("delete from outsourcing_vendor_pool_txn")).hasMessageContaining("仅可追加");
+        db.execute("truncate outsourcing_vendor_pool_txn");
+        db.update("delete from outsourcing_vendor_pool_balance");
+        fails(409,()->service.reverseIssue(i,1L));
+        service.reverseReceipt(r,1L);
+        service.voidDraft("receipts",r,2L);
+        service.reverseIssue(i,1L);
+        stock("P",10);
+        stock("Q",10);
+        assertThat(str("select count(*) from outsourcing_vendor_pool_txn")).isEqualTo("0");
+    }
+
+    @Test void httpBatchesAndSupplierBoundary() throws Exception {
+        var w=order();
+        var no=no(service.pushIssue(w));
+        var mvc=MockMvcBuilders.standaloneSetup(controller).build();
+        var url="/api/outsourcing/issues/"+no;
+        var body="""
+            {"expectedVersion":0,"remark":"半批","billDate":"2026-12-01",
+             "lines":[{"lineNo":1,"productCode":"Q","qty":4,"warehouseId":"%s"}]}
+            """.formatted(warehouse());
+        for (var invalid:List.of(body.replace("Q","R"),body.replace("4,","0.12345,"),body.replace("4,","0,"))) {
+            var bad=mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                .contentType("application/json").content(invalid)).andReturn().getResponse();
+            assertThat(bad.getStatus()).isEqualTo(400);
+        }
+        for (var status:List.of(200,409)) {
+            var saved=mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                .contentType("application/json").content(body)).andReturn().getResponse();
+            assertThat(saved.getStatus()).isEqualTo(status);
+        }
+        assertThat(mvc.perform(post(url+"/audit")).andReturn().getResponse().getStatus()).isEqualTo(409);
+        service.auditIssue(no,1L);
+        db.update("insert into md_supplier(code,name,audit_status) values ('S2','异厂','AUDITED')");
+        var other=no(service.saveWorkOrder(new WorkOrderRequest(null,"S2","P",ONE,null,null,null,null,null)));
+        service.auditWorkOrder(other,0L);
+        var r=no(service.pushReceipt(other,null));
+        fails(409,()->service.auditReceipt(r,0L));
+        balance(4);
+        var b=no(service.pushReceipt(w,qty(2)));
+        var saved=service.saveBatch(b,new Batch(0L,null,null,"VENDOR_POOL",warehouse(),ONE,null,List.of(item(3))),false);
+        var consumption=(Map<?,?>)((List<?>)saved.get("consumptions")).getFirst();
+        assertThat(consumption.get("theoreticalQty").toString()).isEqualTo("2.0000");
+        service.auditReceipt(b,1L);
+        balance(1);
+        service.reverseReceipt(b,2L);
+        balance(4);
+        var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
+        var orderId=UUID.fromString(service.workOrderDetail(other).get("id").toString());
+        fails(400,()->service.saveSettlement(false,null,new Settlement(null,supplier,orderId,null,null,List.of(item(1)))));
+        var linked=make("P",1,null);
+        service.auditWorkOrder(linked,0L);
+        var linkedId=UUID.fromString(service.workOrderDetail(linked).get("id").toString());
+        var ret=no(service.saveSettlement(false,null,new Settlement(null,supplier,linkedId,null,null,List.of(item(1)))));
+        fails(409,()->service.reverseWorkOrder(linked,1L));
+        service.settle(false,ret,0L,"void");
+        service.reverseWorkOrder(linked,1L);
     }
 }

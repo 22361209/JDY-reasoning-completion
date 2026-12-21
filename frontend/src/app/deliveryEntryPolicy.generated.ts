@@ -176,6 +176,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "outsourcing-material-return-list": {
+    "featureId": "F073",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "outsourcing-receipt-list": {
     "featureId": "F074",
     "exposure": "published",
@@ -199,6 +207,14 @@ export const deliveryEntryPolicies = {
     "accessible": true,
     "label": "有限试用",
     "notice": "从已审核的委外产品入库单办理报废。审核会扣减母件库存，与委外退货共用可处理数量。沿用委外权限，库存不足及报废页面仍待专项复核。"
+  },
+  "outsourcing-vendor-pool": {
+    "featureId": "F072",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
   },
   "outsourcing-work-order-list": {
     "featureId": "F071",
