@@ -2543,6 +2543,34 @@ textarea:focus-visible {
   background: #ffffff;
 }
 
+.data-list-content.has-product-category-sidebar.category-collapsed {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.category-sidebar-actions,
+.product-category-actions,
+.product-name-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.product-name-actions {
+  grid-column: span 2;
+}
+
+.category-sidebar-actions {
+  justify-content: space-between;
+}
+
+.category-collapsed .category-sidebar-actions button {
+  min-width: 0;
+  padding: 6px;
+  writing-mode: vertical-rl;
+  height: auto;
+}
+
 .product-category-sidebar {
   display: flex;
   flex-direction: column;

@@ -464,6 +464,9 @@
         <DataListPage
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
+          :saved-category="savedProductCategory"
+          @category-change="savedProductCategory = $event"
+          @open-dictionary="openMaterialDictionary"
           :pending-todo="activePendingTodo"
           :stock-alert-product="stockAlertProductContext"
           :master-context-switching="accountSetSwitching"
@@ -517,6 +520,7 @@
           @update-field="updateActiveMasterField"
           @update-attachment="updateActiveMasterAttachment"
           @attachment-busy="setMasterAttachmentBusy"
+          @open-dictionary="openMaterialDictionary"
           @create-lookup="openMasterLookupMaintenance"
           @open-stock-alert="openActiveProductStockAlert"
         />
@@ -997,6 +1001,7 @@ import {
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel } from "./deliveryEntryPolicy";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
+import { applyAuditedName, hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary } from "../modules/master-data/materialNavigation";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
 import ReportQueryPage from "../components/report/ReportQueryPage.vue";
@@ -1144,7 +1149,8 @@ interface MasterRecordState {
   error: string;
   lookupCreateReturn?: {
     sourceRecordId: string;
-    fieldName: string;
+    sourceForm: Record<string, string>;
+    originalName: string;
   };
 }
 const session = useSessionStore();
@@ -1286,10 +1292,11 @@ const modulePanel = ref<HTMLElement | null>(null);
 const userMenu = ref<HTMLDetailsElement | null>(null);
 const tenantMenu = ref<HTMLDetailsElement | null>(null);
 const workTabs = ref<HTMLElement | null>(null);
+const savedProductCategory = ref("");
 const recentIds = ref<string[]>([]);
 const recentTabs = computed(() => recentIds.value.flatMap(id => tabs.tabs.value.filter(tab => tab.id === id)));
 watch(tabs.activeTabId, id => {
-  if (id !== "home" && isAuthenticated.value) {
+  if (id !== "home" && showInNavigation(id) && isAuthenticated.value) {
     recentIds.value = [id, ...recentIds.value.filter(other => other !== id)].slice(0, 3);
   }
   workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -1309,10 +1316,10 @@ const activeModule = computed(() => visibleModules.find((module) => module.name 
 const hasMasterDataImportTab = computed(() => tabs.tabs.value.some((tab) => tab.id === masterDataImportTabId));
 const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) => tab.id === numberingRuleSettingsTabId));
 const activeEntryGroups = computed(() => activeModule.value.groups
-  .map((group) => ({ ...group, entries: group.entries.filter((entry) => canOpenEntry(entry)) }))
+  .map((group) => ({ ...group, entries: group.entries.filter(canShowEntry) }))
   .filter((group) => group.entries.length > 0));
 const homeSearchGroups = computed(() => isAuthenticated.value && session.masterDataSessionKey.value && !accountSetSwitching.value
-  ? searchHomeNavigation(typedModuleCatalog, keyword.value, canOpenEntry) : []);
+  ? searchHomeNavigation(typedModuleCatalog, keyword.value, canShowEntry) : []);
 const authorizedHomePendingTodos = computed(() => {
   if (!isAuthenticated.value || !session.masterDataSessionKey.value) return [];
   const entries = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries));
@@ -1334,15 +1341,19 @@ const { states: homePendingTodoStates } = useHomePendingTodos({
 watch(homeSessionContext, () => {
   keyword.value = "";
   recentIds.value = [];
+  savedProductCategory.value = "";
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
 watch(session.masterDataSessionKey, closeShellMenus);
-tabs.onBeforeClose((tab) => { delete pendingTodosByList[tab.id]; });
+tabs.onBeforeClose((tab) => {
+  if (tab.id === "product-master-list") savedProductCategory.value = "";
+  delete pendingTodosByList[tab.id];
+});
 const homeCreateEntries = computed(() => {
   const entries = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries));
   return [purchaseOrderTabId, "sales-order-form"].flatMap(id => {
     const entry = entries.find(candidate => candidate.id === id);
-    if (!entry || !canOpenEntry(entry) || tabs.tabs.value.some(tab => tab.id === id)) return [];
+    if (!entry || !canShowEntry(entry) || tabs.tabs.value.some(tab => tab.id === id)) return [];
     return hasDocumentPermission(session.hasPermission, documentPermissionTypeByTabId(id), "create") ? [entry] : [];
   });
 });
@@ -1351,7 +1362,7 @@ const homeQuickGroups = computed(() => typedModuleCatalog
     module: module.name,
     entries: module.groups
       .flatMap((group) => group.entries)
-      .filter((entry) => canOpenEntry(entry))
+      .filter(canShowEntry)
       .slice(0, 6)
   }))
   .filter((group) => group.entries.length > 0)
@@ -2420,13 +2431,19 @@ function documentTypeByFormTabId(tabId: string): OpenableDocumentType | "" {
   };
   return formMap[tabId] ?? "";
 }
+function canShowEntry(entry: ShellEntry) {
+  return showInNavigation(entry.id) && canOpenEntry(entry);
+}
+function openMaterialDictionary(id: MaterialDictionary) {
+  if (!isMaterialDictionary(id) || accountSetSwitching.value || !canMaintainMasterList(id)) return;
+  const entry = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries))
+    .find(candidate => candidate.id === id);
+  if (entry) void openEntry(entry);
+}
 function canOpenEntry(entry: ShellEntry) {
   const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
   if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
-  if (canonical.permissions?.length) {
-    return canonical.permissions.some((permission) => session.hasPermission(permission));
-  }
-  return session.hasPermission(canonical.permission);
+  return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }
 async function loadPrintTemplates() {
   const result = await fetchPrintTemplates();
@@ -3430,15 +3447,16 @@ function openMasterLookupMaintenance(listKey: string, fieldName: string, value: 
     return;
   }
   const sourceRecord = activeMasterRecord.value;
-  if (!sourceRecord) {
-    return;
-  }
+  if (!sourceRecord || sourceRecord.type !== "product" || fieldName !== "name" || sourceRecord.readOnly
+    || sourceRecord.saving || sourceRecord.statusUpdating || accountSetSwitching.value
+    || !isMasterDataFieldEditable(sourceRecord.type, sourceRecord.form.auditStatus, fieldName)) return;
   openMasterRecord({ listKey, row: { code: value, name: value } }, {
     mode: "create",
     tabId: `${listKey}:create:${Date.now()}`,
     lookupCreateReturn: {
       sourceRecordId: sourceRecord.id,
-      fieldName
+      sourceForm: sourceRecord.form,
+      originalName: sourceRecord.form.name
     }
   });
 }
@@ -3485,6 +3503,11 @@ function cancelActiveMasterRecord() {
   const tabId = record.id;
   clearActiveDirty();
   tabs.closeNow(tabId);
+  const target = record.lookupCreateReturn;
+  if (target) {
+    if (masterRecords[target.sourceRecordId]?.form === target.sourceForm) tabs.activeTabId.value = target.sourceRecordId;
+    return;
+  }
   tabs.activeTabId.value = record.listKey;
 }
 async function saveActiveMasterRecord() {
@@ -3560,6 +3583,7 @@ async function performMasterRecordSave(record: MasterRecordState) {
     record.error = result.message;
     return;
   }
+  if (record.lookupCreateReturn && (masterRecords[record.id] !== record || accountSetSwitching.value)) return;
   const savedRow = result.data?.rows[0] ?? {};
   const savedCode = String(savedRow.code ?? record.form.code ?? record.originalCode).trim();
   if (!savedCode) {
@@ -3618,7 +3642,13 @@ async function auditActiveMasterRecord() {
     record.error = "存在未保存修改，请先保存或放弃修改后再审核。";
     return;
   }
+  const lookup = record.lookupCreateReturn;
+  if (lookup) record.statusUpdating = true;
   const result = await auditMasterData(record.type, record.originalCode);
+  if (lookup) {
+    record.statusUpdating = false;
+    if (masterRecords[record.id] !== record || accountSetSwitching.value || !canMaintainMasterRecord(record)) return;
+  }
   if (!result.ok) {
     record.error = result.message || "审核失败。";
     return;
@@ -3626,7 +3656,7 @@ async function auditActiveMasterRecord() {
   mergeMasterLifecycleResponse(record, result.data?.rows[0], { auditStatus: "已审核" });
   record.originalForm = { ...record.form };
   record.error = "";
-  clearActiveDirty();
+  if (activeMasterRecord.value === record) clearActiveDirty();
   returnToMasterLookupSource(record);
 }
 
@@ -3637,12 +3667,14 @@ function returnToMasterLookupSource(record: MasterRecordState) {
   }
   record.lookupCreateReturn = undefined;
   const sourceRecord = masterRecords[returnTarget.sourceRecordId];
-  const selectedValue = record.form.name.trim();
-  if (!sourceRecord || !selectedValue) {
+  if (!sourceRecord || sourceRecord.form !== returnTarget.sourceForm || sourceRecord.readOnly
+    || sourceRecord.saving || sourceRecord.statusUpdating || !canMaintainMasterRecord(sourceRecord)
+    || !isMasterDataFieldEditable(sourceRecord.type, sourceRecord.form.auditStatus, "name")
+    || !applyAuditedName(sourceRecord, returnTarget.originalName, record.form.name,
+      record.form.auditStatus === "已审核" && record.form.status === "启用")) {
+    record.error = "名称已审核，原物料已变化或名称不可用，请返回物料重新选择。";
     return;
   }
-  sourceRecord.form[returnTarget.fieldName] = selectedValue;
-  sourceRecord.recentlyAuditedLookupValues[returnTarget.fieldName] = selectedValue;
   sourceRecord.error = "";
   const sourceTab = tabs.tabs.value.find((tab) => tab.id === sourceRecord.id);
   if (sourceTab) {

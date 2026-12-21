@@ -84,6 +84,15 @@
               @lookup-select="selectLookupOption"
               @file-input="handleFileInput"
             />
+            <div v-if="masterType === 'product' && field.name === 'name' && versionValid && !isFieldDisabled(field)"
+              class="product-name-actions">
+              <button type="button" @mousedown.prevent @click="requestNameCreation">新增并审核</button>
+              <button type="button" @mousedown.prevent @click="emit('openDictionary', 'product-name-list')">维护名称字典</button>
+            </div>
+            <div v-if="masterType === 'product' && field.name === 'category' && versionValid && !isFieldDisabled(field)"
+              class="product-category-actions">
+              <button type="button" @mousedown.prevent @click="emit('openDictionary', 'product-category-list')">管理类别</button>
+            </div>
             </template>
         </div>
       </section>
@@ -107,11 +116,11 @@
 
     <div v-if="pendingLookupCreate" class="modal-mask" data-testid="master-record-lookup-create-dialog">
       <div class="dialog risky-action-dialog">
-        <h3>未找到{{ pendingLookupCreate.label }}</h3>
-        <p>“{{ pendingLookupCreate.value }}”尚未维护。是否现在新建？</p>
+        <h3>新增{{ pendingLookupCreate.label }}</h3>
+        <p><template v-if="pendingLookupCreate.value">新建“{{ pendingLookupCreate.value }}”？</template>保存后将自动审核，审核成功后回填当前物料。</p>
         <div class="dialog-actions">
-          <button type="button" data-testid="master-record-lookup-create-cancel" @click="cancelLookupCreate">否</button>
-          <button class="primary-action" type="button" data-testid="master-record-lookup-create-confirm" @click="confirmLookupCreate">是，新建</button>
+          <button type="button" data-testid="master-record-lookup-create-cancel" @click="cancelLookupCreate">取消</button>
+          <button class="primary-action" type="button" data-testid="master-record-lookup-create-confirm" @click="confirmLookupCreate">确认新建</button>
         </div>
       </div>
     </div>
@@ -123,6 +132,7 @@ import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watc
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
+import { nameCreationRequest, type MaterialDictionary } from "./materialNavigation";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import { fetchProductAttachments } from "../../services/listApi";
 import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
@@ -186,6 +196,7 @@ const emit = defineEmits<{
   updateField: [name: string, value: string];
   updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
   attachmentBusy: [recordId: string, busy: boolean];
+  openDictionary: [id: MaterialDictionary];
   createLookup: [listKey: string, fieldName: string, value: string];
   openStockAlert: [];
 }>();
@@ -872,10 +883,16 @@ function closeLookupLater(field: MasterDataField) {
   }, 120);
 }
 
+function requestNameCreation() {
+  lookupValidationSeq.name = (lookupValidationSeq.name ?? 0) + 1;
+  activeLookupField.value = "";
+  pendingLookupCreate.value = nameCreationRequest(props.form.name ?? "");
+}
+
 function cancelLookupCreate() {
   const pending = pendingLookupCreate.value;
   pendingLookupCreate.value = null;
-  localError.value = `${pending?.label ?? "该资料"}需要从已维护资料中选择。`;
+  if (pending?.value) localError.value = `${pending.label}需要从已维护资料中选择。`;
 }
 
 function confirmLookupCreate() {

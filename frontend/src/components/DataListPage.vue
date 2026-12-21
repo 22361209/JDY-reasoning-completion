@@ -123,6 +123,7 @@
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div class="list-toolbar-utilities">
+        <button v-if="categoryUI.manage" type="button" @click="emit('openDictionary', 'product-name-list')">名称字典</button>
         <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
           {{ isDetailView ? "整单视图" : "明细视图" }}
         </button>
@@ -146,9 +147,12 @@
       @dismiss="masterMaintenance.dismiss()"
     />
 
-    <div class="data-list-content" :class="{ 'has-product-category-sidebar': isProductMasterList }">
+    <div class="data-list-content" :class="{ 'has-product-category-sidebar': isProductMasterList, 'category-collapsed': categoryUI.collapsed }">
       <ProductCategorySidebar
         v-if="isProductMasterList"
+        :controls="categoryUI"
+        @toggle="categoryCollapsed = !categoryCollapsed"
+        @manage="emit('openDictionary', 'product-category-list')"
         :categories="productCategories"
         :selected-category="selectedProductCategory"
         :loading="loadingProductCategories"
@@ -533,6 +537,7 @@ import {
 import { useDataListSelection } from "./list/useDataListSelection";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
+import { categoryControls, type MaterialDictionary } from "../modules/master-data/materialNavigation";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.vue";
@@ -543,6 +548,7 @@ import KitDemandSourcesDialog from "../modules/production/kit-analysis/KitDemand
 
 const props = defineProps<{
   listKey: string;
+  savedCategory?: string;
   locked?: boolean;
   lockedObjectId?: string;
   stockAlertProduct?: StockAlertProductContext | null;
@@ -550,6 +556,8 @@ const props = defineProps<{
   masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
+  openDictionary: [id: MaterialDictionary];
+  categoryChange: [category: string];
   pushDownSalesOut: [row: Record<string, unknown>];
   pushDownPurchaseIn: [row: Record<string, unknown>];
   openDocument: [payload: { type: OpenableDocumentType; row: Record<string, unknown> }];
@@ -888,6 +896,9 @@ const canMaintainCurrentList = computed(() => {
   const permission = maintainPermissionByListKey[props.listKey];
   return Boolean(permission) && session.hasPermission(permission);
 });
+const categoryCollapsed = ref(false);
+const categoryUI = computed(() => categoryControls(isProductMasterList.value,
+  canMaintainCurrentList.value && !props.masterContextSwitching, categoryCollapsed.value));
 const masterMaintenance = useMasterDataMaintenance(
   computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList,
   computed(() => session.masterDataSessionKey.value),
@@ -1165,6 +1176,7 @@ const {
   categories: productCategories,
   loadingCategories: loadingProductCategories,
   categoryMessage: productCategoryMessage,
+  resetCategories,
   loadCategories: loadProductCategories
 } = useProductCategoryFacet();
 const columnReorder = useColumnReorder<ListColumn>({
@@ -1295,8 +1307,9 @@ watch(listContext, () => {
   operationLogPresets.value = [];
   selectedPresetId.value = "";
   presetName.value = "";
-  productCategories.value = [];
-  productCategoryMessage.value = "";
+  resetCategories();
+  categoryCollapsed.value = false;
+  selectedProductCategory.value = "";
 }, { flush: "sync" });
 
 function loadCurrentList() {
@@ -1306,7 +1319,11 @@ function loadCurrentList() {
   resetQuery(false);
   void loadOperationLogPresets(true);
   if (isProductMasterList.value) {
-    void loadProductCategories();
+    const selected = props.savedCategory ?? "";
+    selectedProductCategory.value = selected;
+    void loadProductCategories(selected, () => {
+      if (selectedProductCategory.value === selected) selectProductCategory("");
+    });
   }
   void reload();
 }
@@ -1815,6 +1832,7 @@ function resetQuery(shouldReload = true) {
   query.keyword = "";
   query.status = defaultListStatus();
   selectedProductCategory.value = "";
+  if (shouldReload && isProductMasterList.value) emit("categoryChange", "");
   query.module = "";
   query.action = "";
   query.operator = "";
@@ -1843,6 +1861,7 @@ function defaultListStatus() {
 
 function selectProductCategory(category: string) {
   selectedProductCategory.value = category;
+  emit("categoryChange", category);
   query.page = 1;
   reload();
 }
