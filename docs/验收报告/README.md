@@ -1,6 +1,6 @@
 ---
-reportCount: 356
-reportFileListSha256: 2aebc9a8e82ff5c09d41981e2f42e8dcfff2f0ff243061e9b044622a3c47893c
+reportCount: 357
+reportFileListSha256: 870b6ce6a63d4b2fe0ab7f32efe000b39f4a3936c8fa9028c65b8c7af08fc359
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 2aebc9a8e82ff5c09d41981e2f42e8dcfff2f0ff243061e9b044622a3c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [M2 独立全栈浏览器验收](验收报告-M2-浏览器端到端验收-20261221.md)，七链路实测与隔离清理。
 
 - [M2 BOM 正反查与升版对比](验收报告-M2-BOM正反查-20261221.md)，本地分支待独立盲审。
 
