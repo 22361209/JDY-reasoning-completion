@@ -1231,7 +1231,7 @@ textarea:focus-visible {
 
 .data-list-content.has-product-category-sidebar {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-columns: clamp(248px, 24%, 264px) minmax(0, 1fr);
   flex: 1 1 auto;
   min-height: 0;
   border: 1px solid var(--erp-color-border-subtle);
@@ -2544,7 +2544,7 @@ textarea:focus-visible {
 }
 
 .data-list-content.has-product-category-sidebar.category-collapsed {
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 72px minmax(0, 1fr);
 }
 
 .category-sidebar-actions,
@@ -2562,13 +2562,6 @@ textarea:focus-visible {
 
 .category-sidebar-actions {
   justify-content: space-between;
-}
-
-.category-collapsed .category-sidebar-actions button {
-  min-width: 0;
-  padding: 6px;
-  writing-mode: vertical-rl;
-  height: auto;
 }
 
 .product-category-sidebar {

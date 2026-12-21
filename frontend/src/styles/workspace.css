@@ -63,7 +63,7 @@
 .document-page > .document-message { margin: 0; color: #405973; background: #e6eef5; }
 .content-area > .capability-boundary { margin: 0 0 8px; }
 
-:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .list-toolbar, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .list-cell-link, .report-source-link) {
+:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .list-toolbar, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .list-cell-link, .report-source-link) {
   min-height: var(--erp-control-height-compact);
   padding-inline: 10px;
   border: 1px solid var(--erp-color-border);
