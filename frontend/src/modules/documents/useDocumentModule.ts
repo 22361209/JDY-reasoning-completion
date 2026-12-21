@@ -244,7 +244,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const isDraft = computed(() => form.status === "DRAFT");
   const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
   const canCreate = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "create"));
-  const canEdit = computed(() => !receipt.saving.value && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
+  const canEdit = computed(() => !receipt.writing.value && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
   const canSave = computed(() => Boolean(config.saveType) && canEdit.value && !form.redSourceBillNo);
   const hasAction = (action: DocumentPermissionAction) => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, action)
     && (action === "read" || documentSessionKey.value === stockCountSessionKey.value);
@@ -252,12 +252,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     && Boolean(form.sourceOrderNo || form.lines.some((line) => line.sourceOrderNo)));
   const lifecyclePolicy = computed(() => lifecyclePolicyFor(config.saveType ?? null));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
-  const canReverse = computed(() => hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
-  const canRedReverse = computed(() => hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
-  const canVoid = computed(() => hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
-  const canClose = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
-  const canUnclose = computed(() => Boolean(
+  const canAudit = computed(() => !receipt.writing.value && Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
+  const canReverse = computed(() => !receipt.writing.value && hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
+  const canRedReverse = computed(() => !receipt.writing.value && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canVoid = computed(() => !receipt.writing.value && hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
+  const canClose = computed(() => !receipt.writing.value && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
+  const canUnclose = computed(() => !receipt.writing.value && Boolean(
     hasAction("audit") &&
     config.saveType &&
     lifecyclePolicy.value?.closeFreezeAllowed &&
@@ -265,10 +265,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.closeStatus === "CLOSED" &&
     (config.documentType !== "salesOrder" || form.closeMode === "MANUAL")
   ));
-  const canFreeze = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
-  const canUnfreeze = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
+  const canFreeze = computed(() => !receipt.writing.value && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
+  const canUnfreeze = computed(() => !receipt.writing.value && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
   const showDelete = computed(() => Boolean(config.allowDraftDelete));
-  const canDelete = computed(() => Boolean(
+  const canDelete = computed(() => !receipt.writing.value && Boolean(
     config.allowDraftDelete &&
     config.saveType &&
     hasAction("delete") &&
@@ -521,10 +521,15 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     if (!protectsResponseContext) form.lines = [];
     const isCurrent = captureStockCountRequest();
+    const revision = stockCountContextRevision.value;
     if (usesStockCountProtocol) stockCountBusy.value = true;
-    const result = await fetchDocumentDetail(config.documentType, billNo);
+    let result;
+    try {
+      result = await fetchDocumentDetail(config.documentType, billNo);
+    } finally {
+      if (usesStockCountProtocol && revision === stockCountContextRevision.value) stockCountBusy.value = false;
+    }
     if (!isCurrent()) return false;
-    stockCountBusy.value = false;
     if (!result.ok || !result.data) {
       message.value = config.documentType === "purchaseReturn" && loadedMessage
         ? `${loadedMessage}；单据详情刷新失败：${result.message || "请重新打开本单核对。"}`
@@ -644,7 +649,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function save(allowZeroValues = false) {
-    if (receipt.saving.value) return false;
+    if (receipt.writing.value) return false;
     if (!canSave.value) {
       message.value = "当前角色无权保存，或单据不是可编辑草稿。";
       return false;
@@ -684,9 +689,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
-    receipt.saving.value = true;
-    const submitted = JSON.stringify(form);
+    receipt.writing.value = true;
     try {
+      const submitted = JSON.stringify(form);
       const isCurrent = captureStockCountRequest("create", false);
       const result = config.saveDraft
         ? await config.saveDraft(form, preparedLines.formLines)
@@ -740,11 +745,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         },
         detail => { fillFromDetail(detail); clearDocumentDirty(); }, success);
     } finally {
-      receipt.saving.value = false;
+      receipt.writing.value = false;
     }
   }
 
   async function audit() {
+    if (receipt.writing.value) return;
     if (hasUnsavedChanges.value) {
       message.value = "请先保存当前修改，再审核单据。";
       return;
@@ -759,27 +765,28 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     const isCurrent = captureStockCountRequest("audit");
-    if (usesStockCountProtocol) stockCountBusy.value = true;
-    const result = await auditDocument(config.saveType, form.billNo, stockCountMutation());
-    if (!isCurrent()) return;
-    stockCountBusy.value = false;
-    if (hasUnsavedChanges.value) {
-      message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
-      return;
-    }
-    message.value = result.ok ? "审核成功" : result.message;
-    if (result.ok) {
-      if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
-        if (config.documentType === "purchaseReturn") {
-          form.status = "AUDITED";
-          clearDocumentDirty();
-        }
-        await loadByBillNo(form.billNo, "审核成功");
+    const saveType = config.saveType;
+    return receipt.runLifecycle(async () => {
+      const result = await auditDocument(saveType, form.billNo, stockCountMutation());
+      if (!isCurrent()) return;
+      if (hasUnsavedChanges.value) {
+        message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
         return;
       }
-      form.status = "AUDITED";
-      clearDocumentDirty();
-    }
+      message.value = result.ok ? "审核成功" : result.message;
+      if (result.ok) {
+        if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
+          if (config.documentType === "purchaseReturn") {
+            form.status = "AUDITED";
+            clearDocumentDirty();
+          }
+          await loadByBillNo(form.billNo, "审核成功");
+          return;
+        }
+        form.status = "AUDITED";
+        clearDocumentDirty();
+      }
+    });
   }
 
   function openRiskyAction(action: RiskyDocumentAction) {
@@ -795,6 +802,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function confirmRiskyAction() {
+    if (receipt.writing.value) return;
     const action = pendingRiskyDocumentAction.value;
     if ((action !== "redReverse" && action !== "reverse") || !config.saveType) {
       pendingRiskyDocumentAction.value = null;
@@ -809,33 +817,36 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function reverse() {
+    if (receipt.writing.value) return;
     if (!config.saveType || !canReverse.value) {
       return;
     }
     if (usesStockCountProtocol && stockCountBusy.value) return;
     const isCurrent = captureStockCountRequest("reverse");
-    if (usesStockCountProtocol) stockCountBusy.value = true;
-    const result = await reverseDocument(config.saveType, form.billNo, stockCountMutation());
-    if (!isCurrent()) return;
-    stockCountBusy.value = false;
-    const successMessage = `反审核成功，${config.title}已退回草稿`;
-    message.value = result.ok ? successMessage : result.message;
-    if (result.ok) {
-      if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
-        if (config.documentType === "purchaseReturn") {
-          form.status = "DRAFT";
-          clearDocumentDirty();
+    const saveType = config.saveType;
+    return receipt.runLifecycle(async () => {
+      const result = await reverseDocument(saveType, form.billNo, stockCountMutation());
+      if (!isCurrent()) return;
+      const successMessage = `反审核成功，${config.title}已退回草稿`;
+      message.value = result.ok ? successMessage : result.message;
+      if (result.ok) {
+        if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
+          if (config.documentType === "purchaseReturn") {
+            form.status = "DRAFT";
+            clearDocumentDirty();
+          }
+          await loadByBillNo(form.billNo, successMessage);
+          return;
         }
-        await loadByBillNo(form.billNo, successMessage);
-        return;
+        const reversed = result.data as { status?: unknown } | undefined;
+        form.status = typeof reversed?.status === "string" ? formStatusByBackendStatus[reversed.status] ?? "DRAFT" : "DRAFT";
+        clearDocumentDirty();
       }
-      const reversed = result.data as { status?: unknown } | undefined;
-      form.status = typeof reversed?.status === "string" ? formStatusByBackendStatus[reversed.status] ?? "DRAFT" : "DRAFT";
-      clearDocumentDirty();
-    }
+    });
   }
 
   async function deleteCurrent() {
+    if (receipt.writing.value) return;
     if (!config.saveType || !canDelete.value) {
       message.value = `只有草稿${config.title}可以删除。`;
       return;
@@ -849,6 +860,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function confirmDeleteDocument() {
+    if (receipt.writing.value) return;
     if (!pendingDeleteDocument.value) return;
     if (!config.saveType || !canDelete.value) {
       pendingDeleteDocument.value = false;
@@ -858,18 +870,22 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const deletedBillNo = form.billNo;
     pendingDeleteDocument.value = false;
     const isCurrent = captureStockCountRequest("delete");
-    const result = await deleteDocument(config.saveType, deletedBillNo);
-    if (!isCurrent()) return;
-    if (!result.ok) {
-      message.value = result.message || "删除失败。";
-      return;
-    }
-    clearDocumentDirty();
-    resetToEmptyDocument();
-    message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
+    const saveType = config.saveType;
+    return receipt.runLifecycle(async () => {
+      const result = await deleteDocument(saveType, deletedBillNo);
+      if (!isCurrent()) return;
+      if (!result.ok) {
+        message.value = result.message || "删除失败。";
+        return;
+      }
+      clearDocumentDirty();
+      resetToEmptyDocument();
+      message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
+    });
   }
 
   function lifecycleActionAllowed(action: LifecycleDocumentAction, lineNo?: number) {
+    if (receipt.writing.value) return false;
     if (lineNo == null) {
       return ({ close: canClose.value, unclose: canUnclose.value, freeze: canFreeze.value,
         unfreeze: canUnfreeze.value, void: canVoid.value })[action] === true;
@@ -904,6 +920,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function confirmLifecycleAction() {
+    if (receipt.writing.value) return;
     const action = pendingLifecycleAction.value;
     if (!action || !config.saveType || !lifecycleActionAllowed(action, pendingLifecycleLineNo.value ?? undefined)) {
       cancelLifecycleAction();
@@ -912,45 +929,52 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const lineNo = pendingLifecycleLineNo.value;
     const reason = lifecycleReason.value.trim();
     const isCurrent = captureStockCountRequest(action === "void" ? "delete" : "audit");
-    let result;
-    if (action === "void") {
-      result = await voidDocumentHardened(config.saveType, form.billNo, {
-        reason,
-        username: voidUsername.value.trim(),
-        password: voidPassword.value
-      });
-    } else if (lineNo != null) {
-      result = await lifecycleLine(config.saveType, form.billNo, lineNo, action, reason);
-    } else {
-      result = await lifecycleDocument(config.saveType, form.billNo, action, reason);
-    }
-    if (!isCurrent()) return;
-    message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
-    if (result.ok) {
-      applyLifecycleLocal(action, lineNo);
-      cancelLifecycleAction();
-      clearDocumentDirty();
-    }
+    const saveType = config.saveType;
+    return receipt.runLifecycle(async () => {
+      let result;
+      if (action === "void") {
+        result = await voidDocumentHardened(saveType, form.billNo, {
+          reason,
+          username: voidUsername.value.trim(),
+          password: voidPassword.value
+        });
+      } else if (lineNo != null) {
+        result = await lifecycleLine(saveType, form.billNo, lineNo, action, reason);
+      } else {
+        result = await lifecycleDocument(saveType, form.billNo, action, reason);
+      }
+      if (!isCurrent()) return;
+      message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
+      if (result.ok) {
+        applyLifecycleLocal(action, lineNo);
+        cancelLifecycleAction();
+        clearDocumentDirty();
+      }
+    });
   }
 
   async function redReverse() {
+    if (receipt.writing.value) return;
     if (!config.saveType || !canRedReverse.value) {
       return;
     }
     const isCurrent = captureStockCountRequest("reverse");
-    const result = await redReverseDocument(config.saveType, form.billNo, {
-      billDate: form.billDate,
-      ownerName: form.ownerName
+    const saveType = config.saveType;
+    return receipt.runLifecycle(async () => {
+      const result = await redReverseDocument(saveType, form.billNo, {
+        billDate: form.billDate,
+        ownerName: form.ownerName
+      });
+      if (!isCurrent()) return;
+      const saved = result.data as { billNo?: unknown } | undefined;
+      const generatedBillNo = String(saved?.billNo ?? "");
+      message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
+      if (result.ok) {
+        if (generatedBillNo) {
+          await loadByBillNo(generatedBillNo, `红字草稿已生成：${generatedBillNo}，审核后生效`);
+        }
+      }
     });
-    if (!isCurrent()) return;
-    const saved = result.data as { billNo?: unknown } | undefined;
-    const generatedBillNo = String(saved?.billNo ?? "");
-	    message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
-	    if (result.ok) {
-	      if (generatedBillNo) {
-	        await loadByBillNo(generatedBillNo, `红字草稿已生成：${generatedBillNo}，审核后生效`);
-	      }
-	    }
   }
 
   async function exportCurrent() {
@@ -1758,7 +1782,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   return {
     form,
-    stockCountBusy: computed(() => stockCountBusy.value || receipt.saving.value),
+    stockCountBusy: computed(() => stockCountBusy.value || receipt.writing.value),
     stockCountContextRevision,
     message,
     batchWarehouseCode,
@@ -1835,6 +1859,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     selectorMessage,
     startNew,
     retryDraft: receipt.retry,
+    writing: receipt.writing,
+    runLifecycle: receipt.runLifecycle,
     invalidateDocumentRequest: invalidateStockCountContext,
     loadByBillNo,
     refreshStock,

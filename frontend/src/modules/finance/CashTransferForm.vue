@@ -188,6 +188,7 @@ async function reverse() {
   if (canReverse.value) await mutate("reverse", "反审核成功，双边资金事实已完整回滚。");
 }
 async function mutate(action: "draft" | "audit" | "reverse", success: string) {
+  if (busy.value) return;
   const request = ++epoch;
   busy.value = true;
   try {
@@ -208,21 +209,24 @@ async function mutate(action: "draft" | "audit" | "reverse", success: string) {
 async function loadByBillNo(billNo: string, success = "") {
   const request = ++epoch;
   busy.value = true;
-  retryMessage.value = "";
-  const result = await call(`/api/cash-transfers/${encodeURIComponent(billNo)}`, "GET");
-  if (request !== epoch) return;
-  busy.value = false;
-  if (!result.ok || result.data?.document?.billNo !== billNo) {
-    retryMessage.value = success;
-    message.value = success
-      ? `${success}（单号 ${billNo}），但加载完整详情失败。${result.message}`
-      : result.message || "资金转账单加载失败。";
-    return;
+  try {
+    retryMessage.value = "";
+    const result = await call(`/api/cash-transfers/${encodeURIComponent(billNo)}`, "GET");
+    if (request !== epoch) return;
+    if (!result.ok || result.data?.document?.billNo !== billNo) {
+      retryMessage.value = success;
+      message.value = success
+        ? `${success}（单号 ${billNo}），但加载完整详情失败。${result.message}`
+        : result.message || "资金转账单加载失败。";
+      return;
+    }
+    message.value = success;
+    const document = result.data.document;
+    Object.assign(form, { billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
+    emit("clearDirty");
+  } finally {
+    if (request === epoch) busy.value = false;
   }
-  message.value = success;
-  const document = result.data.document;
-  Object.assign(form, { billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
-  emit("clearDirty");
 }
 async function call(url: string, method: string, body?: unknown): Promise<{ ok: boolean; data?: any; message: string }> {
   try {

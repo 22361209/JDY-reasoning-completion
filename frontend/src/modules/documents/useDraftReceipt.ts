@@ -4,9 +4,20 @@ import type { DocumentDetail } from "../../services/documentApi";
 export const retryDraftKey: InjectionKey<Ref<(() => Promise<boolean>) | null>> = Symbol("retryDraft");
 
 export function useDraftReceipt(message: Ref<string>) {
-  const saving = ref(false);
+  const writing = ref(false);
   const retry = shallowRef<(() => Promise<boolean>) | null>(null);
   provide(retryDraftKey, retry);
+
+  // Keep the lock until the mutation and its authoritative detail refresh both settle.
+  async function runLifecycle(action: () => Promise<void>) {
+    if (writing.value) return;
+    writing.value = true;
+    try {
+      await action();
+    } finally {
+      writing.value = false;
+    }
+  }
 
   async function refresh(
     billNo: string,
@@ -27,12 +38,12 @@ export function useDraftReceipt(message: Ref<string>) {
       if (!result.ok || result.data?.document.billNo !== billNo || before !== contents()) {
         message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。已保留当前内容。${result.message}`;
         retry.value = async () => {
-          if (saving.value) return false;
-          saving.value = true;
+          if (writing.value) return false;
+          writing.value = true;
           try {
             return await load();
           } finally {
-            saving.value = false;
+            writing.value = false;
           }
         };
         return false;
@@ -43,5 +54,5 @@ export function useDraftReceipt(message: Ref<string>) {
     }
     return load();
   }
-  return { saving, retry, refresh };
+  return { writing, retry, refresh, runLifecycle };
 }

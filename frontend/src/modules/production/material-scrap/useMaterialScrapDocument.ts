@@ -41,6 +41,7 @@ interface MaterialScrapSharedRuntime {
   saving: Ref<boolean>;
   operationInFlight: Ref<boolean>;
   previewing: Ref<boolean>;
+  retrying: Ref<boolean>;
   dirty: Ref<boolean>;
   dirtyRevision: Ref<number>;
   epoch: Ref<number>;
@@ -55,7 +56,8 @@ function syncMaterialScrapSharedBusy(target: MaterialScrapSharedRuntime) {
   if (sharedRuntime !== target) return;
   materialScrapSharedBusy.value = target.saving.value
     || target.operationInFlight.value
-    || target.previewing.value;
+    || target.previewing.value
+    || target.retrying.value;
 }
 
 function setMaterialScrapSharedDirty(target: MaterialScrapSharedRuntime, dirty: boolean, touch = false) {
@@ -87,6 +89,7 @@ function materialScrapSharedRuntime(accountSetKey: string) {
       saving: ref(false),
       operationInFlight: ref(false),
       previewing: ref(false),
+      retrying: ref(false),
       dirty: ref(false),
       dirtyRevision: ref(0),
       epoch: ref(0)
@@ -112,7 +115,7 @@ export function startNewMaterialScrapSharedRuntime(accountSetKey: string) {
   if (!accountSetKey || accountSetKey !== (session.accountSetId.value || session.accountSetCode.value)
     || !hasDocumentPermission(session.hasPermission, "materialScrap", "create")) return false;
   const target = materialScrapSharedRuntime(accountSetKey);
-  if (target.saving.value || target.operationInFlight.value || target.previewing.value) return false;
+  if (target.saving.value || target.operationInFlight.value || target.previewing.value || target.retrying.value) return false;
   target.epoch.value += 1;
   const blank = blankState();
   target.state.document = blank.document;
@@ -136,7 +139,7 @@ export function applyMaterialScrapSharedDetail(
   const document = normalizeDocument(payload.document ?? {});
   if (!expectedBillNo || document.billNo !== expectedBillNo) return false;
   const target = materialScrapSharedRuntime(accountSetKey);
-  if (target.saving.value || target.operationInFlight.value || target.previewing.value) return false;
+  if (target.saving.value || target.operationInFlight.value || target.previewing.value || target.retrying.value) return false;
   target.epoch.value += 1;
   target.state.document = document;
   target.state.lines = Array.isArray(payload.lines) ? payload.lines.map(normalizeLine) : [];
@@ -149,7 +152,7 @@ export function applyMaterialScrapSharedDetail(
 export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const ownerAccountSetKey = runtime.accountSetKey();
   const shared = materialScrapSharedRuntime(ownerAccountSetKey);
-  const { state, message, pendingAction, voidReason, voidUsername, voidPassword, saving, operationInFlight, previewing, dirty } = shared;
+  const { state, message, pendingAction, voidReason, voidUsername, voidPassword, saving, operationInFlight, previewing, retrying, dirty, dirtyRevision } = shared;
 
   const session = useSessionStore();
   const active = ref(true);
@@ -172,7 +175,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }, { flush: "sync" });
   onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
 
-  const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value);
+  const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value || retrying.value);
   const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
   const editable = computed(() => canCreate.value && draftActionable.value);
   const persisted = computed(() => Boolean(state.document.billNo));
@@ -223,15 +226,28 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     setMaterialScrapSharedDirty(shared, true, true);
   }
 
+  async function retryDetail() {
+    if (!canRetryDetail.value) return;
+    retrying.value = true;
+    syncMaterialScrapSharedBusy(shared);
+    try {
+      await loadByBillNo(retryBillNo.value);
+    } finally {
+      retrying.value = false;
+      syncMaterialScrapSharedBusy(shared);
+    }
+  }
+
   async function loadByBillNo(billNo: string, loadedMessage = "") {
     if (!canRead.value || !accountSetStillCurrent()) return;
     const requestAccessEpoch = accessEpoch;
     const requestOperation = shared.epoch.value;
+    const revision = dirtyRevision.value;
     const requestSeq = ++detailRequestSeq;
     const normalized = billNo.trim();
     if (!normalized) return;
     const result = await fetchMaterialScrapDetail(normalized);
-    if (requestOperation !== shared.epoch.value || !canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
+    if (revision !== dirtyRevision.value || requestOperation !== shared.epoch.value || !canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "材料报废单加载失败。";
       return;
@@ -443,7 +459,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function markDirty() {
-    if (editable.value) setMaterialScrapSharedDirty(shared, true, true);
+    // A queued editor event can arrive after the controls have been disabled.
+    if (editable.value || retrying.value) setMaterialScrapSharedDirty(shared, true, true);
   }
 
   function pendingActionAllowed(action: PendingAction) {
@@ -495,6 +512,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     canRead,
     canCreate,
     canRetryDetail,
+    retryDetail,
+    retrying,
     canEdit: editable,
     state,
     message,

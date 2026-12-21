@@ -54,7 +54,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     sessionContext.value, contextRevision.value, document.form.billNo, document.form.version,
     document.form.status, document.form.closeStatus, document.form.frozenStatus
   ]));
-  const busy = computed(() => previewBusy.value || reviewBusy.value || documentLoading.value);
+  const busy = computed(() => document.writing.value || previewBusy.value || reviewBusy.value || documentLoading.value);
   const canOpen = computed(() => Boolean(document.form.billNo) && !busy.value
     && documentSession.value === sessionContext.value
     && options.hasPermission("purchase.return.audit") && !options.isLocked());
@@ -131,36 +131,42 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     const context = requestContext.value;
     const sessionKey = sessionContext.value;
     const seq = ++requestSeq;
-    reviewBusy.value = true;
-    error.value = "";
-    const result = await reviewPurchaseReturnReplenishment(current.billNo, {
-      expectedVersion: current.expectedVersion, snapshotToken: current.snapshotToken, reason: reason.value.trim()
+    const snapshotToken = current.snapshotToken;
+    return document.runLifecycle(async () => {
+      reviewBusy.value = true;
+      try {
+        error.value = "";
+        const result = await reviewPurchaseReturnReplenishment(current.billNo, {
+          expectedVersion: current.expectedVersion, snapshotToken, reason: reason.value.trim()
+        });
+        if (disposed || seq !== requestSeq || context !== requestContext.value) return;
+        // Any uncertain or rejected submission requires a fresh server preview before another confirmation.
+        needsPreview.value = true;
+        if (!result.ok || !result.data) {
+          error.value = `${result.message} 请重新预览并核对后再确认。`;
+          return;
+        }
+        preview.value = result.data;
+        const detail = await fetchDocumentDetail("purchaseReturn", current.billNo);
+        if (disposed || seq !== requestSeq || context !== requestContext.value) return;
+        if (!detail.ok || !detail.data) {
+          notice.value = "复核已完成并记录。";
+          error.value = `单据详情刷新失败：${detail.message || "请重新打开本单核对结果。"}`;
+          return;
+        }
+        document.applyDetail(detail.data, "历史退货复核已完成，原订单可继续入库数量已更新。");
+        dialogOpen.value = false;
+        reason.value = "";
+        reviewBusy.value = false;
+        await nextTick();
+        if (!disposed && sessionContext.value === sessionKey && document.form.billNo === current.billNo
+          && requestContext.value === context) {
+          await refreshPreview();
+        }
+      } finally {
+        reviewBusy.value = false;
+      }
     });
-    if (disposed || seq !== requestSeq || context !== requestContext.value) return;
-    // Any uncertain or rejected submission requires a fresh server preview before another confirmation.
-    needsPreview.value = true;
-    if (!result.ok || !result.data) {
-      reviewBusy.value = false;
-      error.value = `${result.message} 请重新预览并核对后再确认。`;
-      return;
-    }
-    preview.value = result.data;
-    const detail = await fetchDocumentDetail("purchaseReturn", current.billNo);
-    if (disposed || seq !== requestSeq || context !== requestContext.value) return;
-    reviewBusy.value = false;
-    if (!detail.ok || !detail.data) {
-      notice.value = "复核已完成并记录。";
-      error.value = `单据详情刷新失败：${detail.message || "请重新打开本单核对结果。"}`;
-      return;
-    }
-    document.applyDetail(detail.data, "历史退货复核已完成，原订单可继续入库数量已更新。");
-    dialogOpen.value = false;
-    reason.value = "";
-    await nextTick();
-    if (!disposed && sessionContext.value === sessionKey && document.form.billNo === current.billNo
-      && requestContext.value === context) {
-      await refreshPreview();
-    }
   }
 
   // Public document loads also reject late responses after a tab, account or document switch.

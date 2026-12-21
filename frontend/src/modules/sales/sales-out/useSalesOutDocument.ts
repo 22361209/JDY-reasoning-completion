@@ -166,20 +166,20 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   let expectedVersion: string | undefined;
   const isDraft = computed(() => form.status === "DRAFT");
-  const canEdit = computed(() => !receipt.saving.value && isDraft.value && canCreate.value);
+  const canEdit = computed(() => !receipt.writing.value && isDraft.value && canCreate.value);
   const canSave = computed(() => canEdit.value);
   const lifecyclePolicy = computed(() => lifecyclePolicyFor("salesOut"));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => isDraft.value && hasPersistedDraft.value && Boolean(form.billNo) && !locallyDirty.value && hasAction("audit"));
-  const canReverse = computed(() => hasAction("reverse") && !locallyDirty.value && form.status === "AUDITED" && !form.redReverseBillNo);
-  const canRedReverse = computed(() => Boolean(hasAction("reverse") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
-  const canVoid = computed(() => Boolean(hasAction("delete") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
-  const canClose = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
-  const canUnclose = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus === "CLOSED"));
-  const canFreeze = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
-  const canUnfreeze = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
+  const canAudit = computed(() => !receipt.writing.value && isDraft.value && hasPersistedDraft.value && Boolean(form.billNo) && !locallyDirty.value && hasAction("audit"));
+  const canReverse = computed(() => !receipt.writing.value && hasAction("reverse") && !locallyDirty.value && form.status === "AUDITED" && !form.redReverseBillNo);
+  const canRedReverse = computed(() => !receipt.writing.value && Boolean(hasAction("reverse") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canVoid = computed(() => !receipt.writing.value && Boolean(hasAction("delete") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
+  const canClose = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
+  const canUnclose = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus === "CLOSED"));
+  const canFreeze = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
+  const canUnfreeze = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
   const showDelete = computed(() => true);
-  const canDelete = computed(() => Boolean(hasAction("delete") && form.status === "DRAFT" && hasPersistedDraft.value && form.billNo));
+  const canDelete = computed(() => !receipt.writing.value && Boolean(hasAction("delete") && form.status === "DRAFT" && hasPersistedDraft.value && form.billNo));
   const canTraceSourceOrder = computed(() => canRead.value
     && hasDocumentPermission(options.hasPermission, "salesOrder", "read")
     && form.lines.some((line) => Boolean(line.sourceOrderNo?.trim())));
@@ -499,7 +499,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function save(allowZeroValues = false) {
-    if (receipt.saving.value) return false;
+    if (receipt.writing.value) return false;
     if (!canSave.value) return;
     const requestEpoch = accessEpoch;
     if (!allowZeroValues) {
@@ -522,9 +522,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
-    receipt.saving.value = true;
-    const submitted = JSON.stringify(form);
+    receipt.writing.value = true;
     try {
+      const submitted = JSON.stringify(form);
       const result = await saveDocumentDraft("salesOut", {
         version: expectedVersion,
         billNo: form.billNo,
@@ -563,26 +563,30 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         () => fetchDocumentDetail("salesOut", billNo),
         detail => { fillFromDetail(detail); clearDocumentDirty(); }, success);
     } finally {
-      receipt.saving.value = false;
+      receipt.writing.value = false;
     }
   }
 
   async function audit() {
+    if (receipt.writing.value) return;
     const requestEpoch = accessEpoch;
     if (!canAudit.value) {
       message.value = "当前角色无权审核该单据。";
       return;
     }
-    const result = await auditDocument("salesOut", form.billNo);
-    if (!accessStillCurrent(requestEpoch, "audit")) return;
-    message.value = result.ok ? "审核成功" : result.message;
-    if (result.ok) {
-      form.status = "AUDITED";
-      clearDocumentDirty();
-    }
+    return receipt.runLifecycle(async () => {
+      const result = await auditDocument("salesOut", form.billNo);
+      if (!accessStillCurrent(requestEpoch, "audit")) return;
+      message.value = result.ok ? "审核成功" : result.message;
+      if (result.ok) {
+        form.status = "AUDITED";
+        clearDocumentDirty();
+      }
+    });
   }
 
   async function deleteCurrent() {
+    if (receipt.writing.value) return;
     if (!canDelete.value) {
       message.value = "只有草稿销售出库单可以删除。";
       return;
@@ -596,6 +600,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function confirmDeleteDocument() {
+    if (receipt.writing.value) return;
     const requestEpoch = accessEpoch;
     if (!canDelete.value) {
       pendingDeleteDocument.value = false;
@@ -604,25 +609,27 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     const deletedBillNo = form.billNo;
     pendingDeleteDocument.value = false;
-    const result = await deleteDocument("salesOut", deletedBillNo);
-    if (!accessStillCurrent(requestEpoch, "delete")) return;
-    if (!result.ok) {
-      message.value = result.message || "删除失败。";
-      return;
-    }
-    clearDocumentDirty();
-    const clearedEpoch = accessEpoch + 1;
-    if (canCreate.value) {
-      await startNew();
-    } else {
-      receipt.retry.value = null;
-    accessEpoch += 1;
-      invalidateLineTargets();
-      Object.assign(form, initialSalesOutForm, { billNo: "", lines: [] });
-      hasPersistedDraft.value = false;
-    }
-    if (!accessStillCurrent(clearedEpoch)) return;
-    message.value = `已删除草稿销售出库单 ${deletedBillNo}。`;
+    return receipt.runLifecycle(async () => {
+      const result = await deleteDocument("salesOut", deletedBillNo);
+      if (!accessStillCurrent(requestEpoch, "delete")) return;
+      if (!result.ok) {
+        message.value = result.message || "删除失败。";
+        return;
+      }
+      clearDocumentDirty();
+      const clearedEpoch = accessEpoch + 1;
+      if (canCreate.value) {
+        await startNew();
+      } else {
+        receipt.retry.value = null;
+        accessEpoch += 1;
+        invalidateLineTargets();
+        Object.assign(form, initialSalesOutForm, { billNo: "", lines: [] });
+        hasPersistedDraft.value = false;
+      }
+      if (!accessStillCurrent(clearedEpoch)) return;
+      message.value = `已删除草稿销售出库单 ${deletedBillNo}。`;
+    });
   }
 
   function openRiskyAction(action: RiskyDocumentAction) {
@@ -640,6 +647,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function confirmRiskyAction() {
+    if (receipt.writing.value) return;
     const action = pendingRiskyDocumentAction.value;
     if (action !== "redReverse" && action !== "reverse") {
       return;
@@ -653,17 +661,21 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function reverse() {
+    if (receipt.writing.value) return;
     if (!canReverse.value) return;
     const requestEpoch = accessEpoch;
-    const result = await reverseDocument("salesOut", form.billNo);
-    if (!accessStillCurrent(requestEpoch, "reverse")) return;
-    message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
-    if (result.ok) {
-      await loadByBillNo(form.billNo, message.value);
-    }
+    return receipt.runLifecycle(async () => {
+      const result = await reverseDocument("salesOut", form.billNo);
+      if (!accessStillCurrent(requestEpoch, "reverse")) return;
+      message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
+      if (result.ok) {
+        await loadByBillNo(form.billNo, message.value);
+      }
+    });
   }
 
   function lifecycleActionAllowed(action: LifecycleDocumentAction, lineNo?: number | null) {
+    if (receipt.writing.value) return false;
     if (action === "void") return lineNo == null && canVoid.value;
     if (!["close", "unclose", "freeze", "unfreeze"].includes(action)) return false;
     if (lineNo != null) return hasAction("audit") && !locallyDirty.value && form.status === "AUDITED"
@@ -693,6 +705,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function confirmLifecycleAction() {
+    if (receipt.writing.value) return;
     const requestEpoch = accessEpoch;
     const action = pendingLifecycleAction.value;
     if (!action || !lifecycleActionAllowed(action, pendingLifecycleLineNo.value)) {
@@ -701,47 +714,52 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     const lineNo = pendingLifecycleLineNo.value;
     const reason = lifecycleReason.value.trim();
-    let result;
-    if (action === "void") {
-      result = await voidDocumentHardened("salesOut", form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value });
-    } else if (lineNo != null) {
-      result = await lifecycleLine("salesOut", form.billNo, lineNo, action, reason);
-    } else {
-      result = await lifecycleDocument("salesOut", form.billNo, action, reason);
-    }
-    if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
-    message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
-    if (result.ok) {
-      applyLifecycleLocal(action, lineNo, form);
-      cancelLifecycleAction();
-      clearDocumentDirty();
-    }
+    return receipt.runLifecycle(async () => {
+      let result;
+      if (action === "void") {
+        result = await voidDocumentHardened("salesOut", form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value });
+      } else if (lineNo != null) {
+        result = await lifecycleLine("salesOut", form.billNo, lineNo, action, reason);
+      } else {
+        result = await lifecycleDocument("salesOut", form.billNo, action, reason);
+      }
+      if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
+      message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
+      if (result.ok) {
+        applyLifecycleLocal(action, lineNo, form);
+        cancelLifecycleAction();
+        clearDocumentDirty();
+      }
+    });
   }
 
   async function redReverse() {
+    if (receipt.writing.value) return;
     if (!canRedReverse.value) return;
     const requestEpoch = accessEpoch;
-    const result = await redReverseDocument("salesOut", form.billNo, {
-      billDate: form.billDate,
-      ownerName: form.ownerName
-    });
-    if (!accessStillCurrent(requestEpoch, "reverse")) return;
-    const saved = result.data as { billNo?: unknown } | undefined;
-    const generatedBillNo = String(saved?.billNo ?? "");
-	    message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
-    if (result.ok) {
-      if (generatedBillNo) {
-        const detail = await fetchDocumentDetail("salesOut", generatedBillNo);
-        if (!accessStillCurrent(requestEpoch)) return;
-        if (detail.ok && detail.data) {
-          fillFromDetail(detail.data);
-	        } else {
-	          form.billNo = generatedBillNo;
-	          form.status = "DRAFT";
-	        }
+    return receipt.runLifecycle(async () => {
+      const result = await redReverseDocument("salesOut", form.billNo, {
+        billDate: form.billDate,
+        ownerName: form.ownerName
+      });
+      if (!accessStillCurrent(requestEpoch, "reverse")) return;
+      const saved = result.data as { billNo?: unknown } | undefined;
+      const generatedBillNo = String(saved?.billNo ?? "");
+      message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
+      if (result.ok) {
+        if (generatedBillNo) {
+          const detail = await fetchDocumentDetail("salesOut", generatedBillNo);
+          if (!accessStillCurrent(requestEpoch)) return;
+          if (detail.ok && detail.data) {
+            fillFromDetail(detail.data);
+          } else {
+            form.billNo = generatedBillNo;
+            form.status = "DRAFT";
+          }
+        }
+        clearDocumentDirty();
       }
-      clearDocumentDirty();
-    }
+    });
   }
 
   async function exportCurrent() {

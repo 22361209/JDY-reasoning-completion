@@ -181,3 +181,118 @@ test("切换账套后丢弃共享表单已发出的详情请求", async () => {
   assert.equal(s.message.value,"已切换账套");
   assert.equal(s.receipt.retry.value,null);
 });
+
+const computed = get => ({get value() { return get(); }});
+
+test("材料报废重试期间冻结输入，已排队的编辑使慢详情失效并保留脏标记", async () => {
+  const src = read("modules/production/material-scrap/useMaterialScrapDocument.ts");
+  const view = read("modules/production/material-scrap/MaterialScrapForm.vue");
+  assert.match(view, /@click="document.retryDetail\(\)"/);
+  assert.match(view, /:editable="document.editable.value"/);
+  const s = {
+    ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
+    hasDocumentPermission:()=>true, useSessionStore:()=>({}),
+    saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
+    fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
+  };
+  run(src.slice(src.indexOf("type PendingAction")) + `
+    globalThis.doc = useMaterialScrapDocument({ accountSetKey:()=>"one", isLocked:()=>false });
+    globalThis.dirty = materialScrapSharedDirty;
+    globalThis.revision = materialScrapSharedDirtyRevision;
+    globalThis.busy = materialScrapSharedBusy;
+  `, s);
+  const doc = s.doc;
+  const detail = { document:{billNo:"BF1",sourceIssueNo:"LL1"},lines:[{scrapQty:1,scrapReason:"旧内容"}] };
+  doc.applyDetail(detail);
+  await doc.save();
+  assert.equal(doc.canRetryDetail.value,true);
+  s.fetchMaterialScrapDetail = async()=>{throw Error("网络异常");};
+  await assert.rejects(doc.retryDetail(),/网络异常/);
+  assert.equal(s.busy.value,false);
+  const gate = Promise.withResolvers();
+  let requests = 0;
+  s.fetchMaterialScrapDetail = () => {requests++; return gate.promise;};
+  const retry = doc.retryDetail();
+  await doc.retryDetail();
+  assert.equal(requests,1);
+  assert.equal(s.busy.value,true);
+  assert.equal(doc.editable.value,false);
+  assert.equal(doc.canSave.value,false);
+  assert.equal(doc.canAudit.value,false);
+  const before = s.revision.value;
+  doc.state.lines[0].scrapReason = "后续编辑";
+  doc.markDirty();
+  gate.resolve({ok:true,data:detail});
+  await retry;
+  assert.equal(doc.state.lines[0].scrapReason,"后续编辑");
+  assert.equal(doc.state.document.version,3);
+  assert.equal(doc.state.document.billNo,"BF1");
+  assert.equal(s.dirty.value,true);
+  assert.equal(s.revision.value,before+1);
+  assert.equal(doc.editable.value,true);
+  assert.equal(s.busy.value,false);
+});
+
+for (const type of ["salesOrder","salesOut"]) {
+  test(type + " 保存、详情刷新与审核双向互斥，异常释放，已审核不会回退草稿", async () => {
+    const s = draft(type);
+    const out = type==="salesOut";
+    const src = out ? read("modules/sales/sales-out/useSalesOutDocument.ts") : shared;
+    Object.assign(s,{
+      computed, canCreate:ref(true), hasAction:()=>true, locallyDirty:ref(false),
+      documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),stockCountMutation:noop,
+      isDraft:computed(()=>s.form.status==="DRAFT"),hasUnsavedChanges:ref(false),
+      lifecyclePolicyFor:()=>({voidAllowed:true,closeFreezeAllowed:true})
+    });
+    s.config.allowDraftDelete = true;
+    Object.assign(s.form,{billNo:"A1",status:"DRAFT"});
+    s.hasPersistedDraft.value = true;
+    run([
+      section(src,"const canEdit =",out?"const lifecyclePolicy =":"const hasAction ="),
+      section(src,"const lifecyclePolicy =",out?"const canTraceSourceOrder =":"const canOutput ="),
+      section(src,"async function audit()",out?"async function deleteCurrent()":"function openRiskyAction("),
+      "globalThis.buttons={canEdit,canSave,canAudit,canDelete,canReverse,canRedReverse,canVoid,canClose,canUnclose,canFreeze,canUnfreeze};"
+    ].join("\n"),s);
+    const allDisabled = () => {
+      for(const [name,flag] of Object.entries(s.buttons)) assert.equal(flag.value,false,name);
+    };
+    const post = Promise.withResolvers();
+    const detail = Promise.withResolvers();
+    const audit = Promise.withResolvers();
+    let audits = 0;
+    s.fetch = async()=>{s.posts.push(1);return post.promise;};
+    s.fetchDocumentDetail = ()=>detail.promise;
+    s.auditDocument = ()=>{audits++;return audit.promise;};
+    assert.ok(s.buttons.canAudit.value && s.buttons.canSave.value && s.buttons.canDelete.value);
+    const saving = s.save();
+    allDisabled();
+    await s.audit();
+    post.resolve({ok:true,json:async()=>({billNo:"A1",status:"DRAFT",version:2})});
+    await new Promise(resolve=>setImmediate(resolve));
+    allDisabled();
+    await s.audit();
+    assert.equal(audits,0);
+    detail.resolve({ok:true,data:{document:{billNo:"A1"}}});
+    await saving;
+    assert.equal(s.buttons.canAudit.value,true);
+    const auditing = s.audit();
+    allDisabled();
+    await s.save();
+    await s.audit();
+    assert.equal(audits,1);
+    assert.equal(s.posts.length,1);
+    audit.resolve({ok:true});
+    await auditing;
+    await s.save();
+    assert.equal(s.posts.length,1);
+    assert.equal(s.form.status,"AUDITED");
+    assert.equal(s.receipt.writing.value,false);
+    s.form.status="DRAFT";
+    s.auditDocument=async()=>{throw Error("审核异常");};
+    await assert.rejects(s.audit(),/审核异常/);
+    assert.equal(s.buttons.canSave.value,true);
+    s.form.toJSON = ()=>{throw Error("快照异常");};
+    await assert.rejects(s.save(),/快照异常/);
+    assert.equal(s.buttons.canAudit.value,true);
+  });
+}

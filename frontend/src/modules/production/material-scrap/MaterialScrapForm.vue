@@ -43,9 +43,9 @@
     @delete-document="document.requestAction('delete')"
     @override-lock="emit('overrideLock')"
   >
-    <section class="material-scrap-form" data-testid="material-scrap-form">
+    <section :inert="document.retrying.value" :aria-busy="document.retrying.value" class="material-scrap-form" data-testid="material-scrap-form">
       <div class="material-scrap-head-card">
-        <button v-if="document.canRetryDetail.value" type="button" @click="loadByBillNo(document.state.document.billNo)">重试加载详情</button>
+        <button v-if="document.canRetryDetail.value" type="button" @click="document.retryDetail()">重试加载详情</button>
         <div class="material-scrap-head-grid">
           <label>
             报废单号
