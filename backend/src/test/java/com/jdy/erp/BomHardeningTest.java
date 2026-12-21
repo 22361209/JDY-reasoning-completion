@@ -1,5 +1,7 @@
 package com.jdy.erp;
 import com.jdy.erp.production.application.ProductionTaskAppService;
+import com.jdy.erp.shared.application.NumberingService;
+import com.fasterxml.jackson.databind.node.LongNode;
 import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import java.math.BigDecimal;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
@@ -19,6 +21,9 @@ import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -138,6 +143,92 @@ abstract class BomTestFixture {
 class BomHardeningTest extends BomTestFixture {
     BomRequest newDraft(String code, String child) {
         return new BomRequest(null,null,code,"P",ONE,null,null,List.of(line(child,ONE,null)));
+    }
+
+    @Autowired NumberingService numbers;
+
+    private void configure(String type, String prefix, int width, long last) {
+        var current = numbers.listRules().stream().filter(row -> type.equals(row.get("documentType"))).findFirst().orElseThrow();
+        numbers.saveRule(type, prefix, width, LongNode.valueOf(last), true,
+            LongNode.valueOf(Long.parseLong(current.get("version").toString())));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"outsourcingMaterialReturn,BOM", "outsourcingMaterialReturn,BOM0", "salesOrder,BOM", "salesOrder,BOM0"})
+    void virtualBomRuleDoesNotBlockExistingNumbers(String type, String old) {
+        // Reproduce V133 before any BOM rule exists, without using the new configuration guard.
+        db.update("""
+            insert into document_number_sequence(account_set_id,document_type,prefix,width,last_number)
+            values (?::uuid,?,?,?,0)
+            """, scopes.currentScopeId("numbering"),type,old,9-old.length());
+        assertThat(numbers.nextBillNo(type)).isEqualTo("BOM000001");
+        assertThatThrownBy(() -> app.saveBom(newDraft(null,"Q")))
+            .isInstanceOfSatisfying(ResponseStatusException.class, e -> {
+                assertThat(e.getStatusCode().value()).isEqualTo(409);
+                assertThat(e.getReason()).contains("另配","BOM 前缀");
+            });
+        rejects(409, () -> configure("bom","bom",6,0));
+        assertThat(str("select count(*) from document_number_sequence where document_type='bom'")).isEqualTo("0");
+        assertThat(numbers.nextBillNo(type)).isEqualTo("BOM000002");
+        configure("bom","SAFE",6,0);
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","SAFE000001");
+        rejects(409, () -> configure(type,"safe0",5,2));
+        db.update("update document_number_sequence set prefix='SAFE0',width=5 where document_type=?",type);
+        rejects(409, () -> numbers.nextBillNo("bom"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false,true})
+    void deletedCodeSurvivesWidthAndIntermediatePrefixChanges(boolean intermediate) {
+        configure("bom","BOM1",5,0);
+        var saved = app.saveBom(newDraft(null,"Q"));
+        assertThat(saved).containsEntry("code","BOM100001");
+        app.deleteBom(id(saved),rev(saved));
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        if (intermediate) configure("bom","ZZ",6,1);
+        rejects(409, () -> configure("bom","BOM",6,100000));
+        configure("bom","BOM",6,100001);
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BOM100002");
+    }
+
+    @Test void sharedPublicSchemaCannotIssueOrDeleteAcrossAliases() {
+        var owner = registry.queryForMap("""
+            select id,code,name,schema_name as "schemaName",database_name as "databaseName"
+            from sys_account_set where code='BLD-TEST'
+            """);
+        TenantContext.setTenant(owner);
+        var code = "SHARED-" + UUID.randomUUID();
+        var bom = registry.queryForObject("""
+            insert into prod_bom(code,product_id,audit_status,is_current,version_no)
+            select ?,id,'DRAFT',false,9999 from md_product order by id limit 1 returning id
+            """,UUID.class,code);
+        try {
+            var revision = registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION
+                +" from prod_bom b where id=?",String.class,bom);
+            for (var schema : List.of("public","")) {
+                var alias = registry.queryForMap("""
+                    insert into sys_account_set(code,name,schema_name,database_name,initialized)
+                    values (?,?,?,current_database(),true)
+                    returning id,code,name,schema_name as "schemaName",database_name as "databaseName"
+                    """,user,user,schema);
+                try {
+                    for (var account : List.of(owner,alias)) {
+                        TenantContext.setTenant(account);
+                        assertThat(numbers.listRules()).noneMatch(row -> "bom".equals(row.get("documentType")));
+                        rejects(409, () -> numbers.nextBillNo("bom"));
+                        rejects(409, () -> numbers.saveRule("bom","X",6,LongNode.valueOf(0),true,LongNode.valueOf(0)));
+                        rejects(409, () -> app.saveBom(newDraft(null,"Q")));
+                        rejects(409, () -> app.deleteBom(bom.toString(),revision));
+                    }
+                    assertThat(str("select count(*) from document_number_sequence where document_type='bom'")).isEqualTo("0");
+                } finally {
+                    TenantContext.setTenant(owner);
+                    registry.update("delete from sys_account_set where id=?",alias.get("id"));
+                }
+            }
+        } finally {
+            assertThat(registry.update("delete from prod_bom where id=? and code=?",bom,code)).isOne();
+        }
     }
 
     @Test void firstSaveAssignsCodeOnce() {

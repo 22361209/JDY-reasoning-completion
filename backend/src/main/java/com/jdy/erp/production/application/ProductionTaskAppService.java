@@ -56,6 +56,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> saveBom(BomRequest request) {
+        requireBomWriteScope();
         var productCode = validationService.required(request.productCode(), "母件编码");
         if (request.id() == null && validationService.optionalText(request.code()) != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 编码由系统在首次保存时自动生成");
@@ -421,6 +422,7 @@ public class ProductionTaskAppService {
         var bom = lockedBom(bomId, expectedRevision, null);
         var code = String.valueOf(bom.get("code"));
         ensureBomNotReferenced(bomId, "删除");
+        requireBomWriteScope();
         if (!"DRAFT".equals(String.valueOf(bom.get("auditStatus")))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只能删除未审核 BOM");
         }
@@ -638,6 +640,12 @@ public class ProductionTaskAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "子件 BOM 不存在或不是当前可用版本");
         }
         return rows.get(0);
+    }
+
+    private void requireBomWriteScope() {
+        if (!TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套未独占业务空间，不能保存或删除 BOM");
+        }
     }
 
     private void ensureBomNotReferenced(String bomId, String action) {

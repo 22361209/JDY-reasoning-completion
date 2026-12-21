@@ -75,9 +75,19 @@ public class NumberingService {
     public String nextBillNo(String documentType) {
         var rule = ruleFor(documentType);
         var accountSetId = numberingScopeId();
+        if ("bom".equals(documentType)) {
+            lockPrefixes(accountSetId);
+            if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                    "SELECT EXISTS(SELECT 1 FROM document_number_sequence WHERE account_set_id=?::uuid AND document_type='bom')",
+                    Boolean.class, accountSetId))) {
+                checkPrefix(accountSetId, documentType, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
+            }
+        }
         ensureRuleRow(accountSetId, rule);
         var persisted = lockedRule(accountSetId, documentType);
-        if (poolType(documentType)) checkPoolPrefix(accountSetId,documentType,persisted.prefix(),persisted.width());
+        if (poolType(documentType) || "bom".equals(documentType)) {
+            checkPrefix(accountSetId, documentType, persisted.prefix(), persisted.width());
+        }
         if (!persisted.enabled()) {
             throw conflict("当前单据编号规则已禁用，不能生成新编号");
         }
@@ -121,7 +131,7 @@ public class NumberingService {
             }, accountSetId);
 
         boolean exclusive=TenantDataScopeService.hasExclusiveSchema(jdbcTemplate);
-        return RULE_REGISTRY.stream().filter(r->exclusive || !r.documentType().startsWith("outsourcing")).map(rule -> {
+        return RULE_REGISTRY.stream().filter(r -> exclusive || (!r.documentType().startsWith("outsourcing") && !"bom".equals(r.documentType()))).map(rule -> {
             var row = persisted.get(rule.documentType());
             if (row != null) {
                 return ruleResponse(rule, row);
@@ -200,15 +210,15 @@ public class NumberingService {
         }
 
         var accountSetId = numberingScopeId();
+        lockPrefixes(accountSetId);
+        checkPrefix(accountSetId, documentType, normalizedPrefix, width);
+        // The first explicit configuration must be able to replace a conflicting virtual default.
         ensureRuleRow(accountSetId, rule);
-        // Serialize prefix changes even when the two editors change different types.
-        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 132))",accountSetId);
         var before = lockedRule(accountSetId, documentType);
         if (before.version() != expectedVersion) {
             throw conflict("编号规则已被其他操作修改，请保留当前输入并重新核对后保存");
         }
 
-        checkPoolPrefix(accountSetId,documentType,normalizedPrefix,width);
         var currentDocumentHighWater = currentMaxSequence(rule, before.prefix(), before.width());
         var requestedDocumentHighWater = currentMaxSequence(rule, normalizedPrefix, width);
         var safeMinimum = Math.max(before.lastNumber(), Math.max(currentDocumentHighWater, requestedDocumentHighWater));
@@ -296,22 +306,43 @@ public class NumberingService {
         return type.equals("outsourcingMaterialReturn") || type.equals("outsourcingPoolScrap");
     }
 
-    private void checkPoolPrefix(String scope,String type,String prefix,int width) {
+    private void lockPrefixes(String scope) {
+        // Serialize first BOM issuance with edits to any type in the same numbering scope.
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 132))", scope);
+    }
+
+    private void checkPrefix(String scope, String type, String prefix, int width) {
         var rows = jdbcTemplate.queryForList("""
             SELECT document_type, prefix, width FROM document_number_sequence WHERE account_set_id=?::uuid
-            """,scope);
-        for (var rule : RULE_REGISTRY) {
-            if (type.equals(rule.documentType()) || (!poolType(type) && !poolType(rule.documentType()))) continue;
-            var existing = rows.stream().filter(row -> rule.documentType().equals(row.get("document_type"))).findFirst();
-            String other = existing.map(row -> row.get("prefix").toString()).orElse(rule.prefix());
-            int otherWidth = existing.map(row -> ((Number) row.get("width")).intValue()).orElse(DEFAULT_SEQUENCE_WIDTH);
-            String shorter = prefix.length() <= other.length() ? prefix : other;
-            String longer = prefix.length() <= other.length() ? other : prefix;
-            boolean overlap = prefix.length() + width == other.length() + otherWidth
-                && longer.regionMatches(true, 0, shorter, 0, shorter.length())
-                && longer.substring(shorter.length()).matches("[0-9]+");
-            if (prefix.equalsIgnoreCase(other) || overlap) throw conflict("单号前缀与" + rule.label() + "冲突，请使用独立前缀");
+            """, scope);
+        var persisted = new java.util.HashSet<String>();
+        for (var row : rows) {
+            var other = (String) row.get("document_type");
+            persisted.add(other);
+            if (type.equals(other)) continue;
+            if (!"bom".equals(type) && !"bom".equals(other) && !poolType(type) && !poolType(other)) continue;
+            checkOverlap(type, prefix, width, other, (String) row.get("prefix"), ((Number) row.get("width")).intValue());
         }
+        for (var rule : RULE_REGISTRY) {
+            var other = rule.documentType();
+            // A virtual BOM default cannot reserve a prefix already in use on V133.
+            if (type.equals(other) || persisted.contains(other) || "bom".equals(other)) continue;
+            if ("bom".equals(type) || poolType(type) || poolType(other)) {
+                checkOverlap(type, prefix, width, other, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
+            }
+        }
+    }
+
+    private void checkOverlap(String type, String prefix, int width, String otherType, String other, int otherWidth) {
+        String shorter = prefix.length() <= other.length() ? prefix : other;
+        String longer = prefix.length() <= other.length() ? other : prefix;
+        boolean overlap = prefix.length() + width == other.length() + otherWidth
+            && longer.regionMatches(true, 0, shorter, 0, shorter.length())
+            && longer.substring(shorter.length()).matches("[0-9]+");
+        if (!prefix.equalsIgnoreCase(other) && !overlap) return;
+        if ("bom".equals(type)) throw conflict("BOM 编码与已有单号规则冲突，请在单据编号规则中另配不重叠的 BOM 前缀");
+        var rule = RULES_BY_TYPE.get(otherType);
+        throw conflict("单号前缀与" + (rule == null ? "已有规则" : rule.label()) + "冲突，请使用独立前缀");
     }
 
     private RuleRow lockedRule(String accountSetId, String documentType) {
@@ -364,6 +395,9 @@ public class NumberingService {
     }
 
     private NumberingRule ruleFor(String documentType) {
+        if ("bom".equals(documentType) && !TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
+            throw conflict("当前账套未独占业务空间，不能配置或生成 BOM 编码");
+        }
         if (documentType!=null && documentType.startsWith("outsourcing")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rule = RULES_BY_TYPE.get(documentType);
         if (rule == null) {
@@ -395,10 +429,20 @@ public class NumberingService {
             ORDER BY %1$s DESC
             LIMIT 1
             """.formatted(column, rule.tableName()), String.class, lowerBound, upperBound, pattern);
-        if (rows.isEmpty()) {
-            return 0;
-        }
-        return Long.parseLong(rows.getFirst().substring(prefix.length()));
+        long highWater = rows.isEmpty() ? 0 : Long.parseLong(rows.getFirst().substring(prefix.length()));
+        if (!"bom".equals(rule.documentType())) return highWater;
+
+        // SAVE_BOM / DELETE_BOM persist the complete code atomically with each write.
+        // Match the requested format, independent of intervening rule changes or deleted drafts.
+        var history = jdbcTemplate.queryForList("""
+            SELECT target_no FROM sys_operation_log
+            WHERE target_type='prod_bom' AND module_code='PRODUCTION'
+              AND action_code IN ('SAVE_BOM','DELETE_BOM') AND success
+              AND target_no >= ? AND target_no <= ? AND target_no ~ ?
+            ORDER BY target_no DESC LIMIT 1
+            """, String.class, lowerBound, upperBound, pattern);
+        return history.isEmpty() ? highWater
+            : Math.max(highWater, Long.parseLong(history.getFirst().substring(prefix.length())));
     }
 
     private int requiredWidth(Integer width) {
