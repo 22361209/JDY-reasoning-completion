@@ -207,16 +207,22 @@ public class PurchaseReturnAppService {
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
         TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
-        var billNo = numberingService.assignBillNo("purchaseReturn", request.billNo());
-        lifecycleService.guardHistory("purchase_return", billNo);
+        var existingNo = validationService.optionalText(request.billNo());
+        if (existingNo != null) {
+            lifecycleService.guardHistory("purchase_return", existingNo);
+        }
         for (var line : request.lines()) {
             lifecycleService.guardHistory("purchase_in", requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"));
         }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
-        var existingId = validateSourceCurrencies(validationService.optionalText(request.billNo()), request.lines(), supplierId);
+        var existingId = validateSourceCurrencies(existingNo, request.lines(), supplierId);
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
+        // Always acquire the numbering row after the purchase source graph, as in red reversal.
+        var billNo = numberingService.assignBillNo("purchaseReturn", existingNo);
+        if (existingNo == null) lifecycleService.guardHistory("purchase_return", billNo);
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO purchase_return (bill_no, supplier_id, bill_date, department, status, total_amount, owner_name, remark)
             VALUES (?, ?::uuid, ?, ?, ?, ?, ?, ?)
@@ -237,7 +243,7 @@ public class PurchaseReturnAppService {
             """,
             billNo,
             supplierId,
-            LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
+            billDate,
             request.department(),
             BillStatus.DRAFT.name(),
             totalAmount,
@@ -319,7 +325,8 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
-        receiptQuantities.lockReturn(billNo);
+        var context = receiptQuantities.lockReturn(billNo);
+        if (context.lines().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货缺少入库来源行");
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 

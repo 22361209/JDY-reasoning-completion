@@ -357,6 +357,23 @@ public class PurchaseOrderAppService {
     }
 
     @Transactional
+    public Map<String, Object> voidBill(String billNo, BillLifecycleService.VoidRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        lockPurchaseOrderForAudit(billNo);
+        // A draft consumes no quota. Verify source identities without applying audit quantity checks.
+        lockPurchaseRequisitionSources(purchaseRequisitionDemands(billNo));
+        for (var source : purchasePlanDemands(billNo)) {
+            var rows = jdbcTemplate.queryForList("""
+                SELECT l.id FROM purchase_plan p JOIN purchase_plan_line l ON l.plan_id=p.id
+                WHERE p.id=?::uuid AND p.bill_no=? AND l.id=?::uuid AND l.line_no=?
+                FOR UPDATE OF p,l
+                """, source.planId(), source.planNo(), source.planLineId(), source.planLineNo());
+            if (rows.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购计划来源已变化");
+        }
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
+    }
+
+    @Transactional
     public Map<String, Object> audit(String billNo) {
         TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         lifecycleService.guardHistory("purchase_order", billNo);

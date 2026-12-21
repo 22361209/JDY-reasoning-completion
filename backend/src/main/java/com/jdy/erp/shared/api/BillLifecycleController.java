@@ -2,6 +2,10 @@ package com.jdy.erp.shared.api;
 
 import java.util.Map;
 
+import com.jdy.erp.purchase.application.PurchaseInAppService;
+import com.jdy.erp.purchase.application.PurchaseOrderAppService;
+import com.jdy.erp.purchase.application.PurchaseReturnAppService;
+
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
@@ -43,8 +47,16 @@ public class BillLifecycleController {
 
     private final BillLifecycleService lifecycleService;
 
-    public BillLifecycleController(BillLifecycleService lifecycleService) {
+    private final PurchaseInAppService receipts;
+    private final PurchaseReturnAppService returns;
+    private final PurchaseOrderAppService orders;
+
+    public BillLifecycleController(BillLifecycleService lifecycleService, PurchaseInAppService receipts,
+                                   PurchaseReturnAppService returns, PurchaseOrderAppService orders) {
         this.lifecycleService = lifecycleService;
+        this.receipts = receipts;
+        this.returns = returns;
+        this.orders = orders;
     }
 
     @PostMapping("/{type}/{billNo}/close")
@@ -70,7 +82,12 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/void")
     @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody VoidRequest request) {
-        return lifecycleService.voidBill(target(type), billNo, request);
+        return switch (type) {
+            case "purchaseIn" -> receipts.voidBill(billNo, request);
+            case "purchaseReturn" -> returns.voidBill(billNo, request);
+            case "purchaseOrder" -> orders.voidBill(billNo, request);
+            default -> lifecycleService.voidBill(target(type), billNo, request);
+        };
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/close")

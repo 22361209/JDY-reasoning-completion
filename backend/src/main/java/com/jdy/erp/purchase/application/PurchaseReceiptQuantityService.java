@@ -100,7 +100,14 @@ public class PurchaseReceiptQuantityService {
     /** Draft saves use the same source locks before acquiring their own header. */
     public Object lockReturnDraft(String billNo, List<String> requested) {
         TenantDataScopeService.requireExclusiveSchema(jdbc);
-        if (billNo != null) return lockReturn(billNo, requested).header().get("id");
+        if (billNo != null) {
+            try {
+                return lockReturn(billNo, requested).header().get("id");
+            } catch (ResponseStatusException ex) {
+                if (ex.getStatusCode().value() != 404) throw ex;
+                throw conflict("采购退货草稿不存在或已变化");
+            }
+        }
         lockReceiptGraph(new TreeSet<>(requested), List.of());
         return null;
     }
@@ -138,7 +145,7 @@ public class PurchaseReceiptQuantityService {
         }
         var receipts = new TreeSet<String>();
         // An explicit draft number must still exist. Never reinsert a concurrently deleted draft.
-        if (!text(request.billNo()).isBlank()) receipts.add(billNo);
+        if (billNo != null) receipts.add(billNo);
         lockReceiptGraph(receipts, requested);
         for (var entry : expectedProducts.entrySet()) {
             var source = resolveOrderSource(entry.getValue());
@@ -160,7 +167,7 @@ public class PurchaseReceiptQuantityService {
             sourceIdentity.put(item, text(source.get("id")));
         }
         for (var no : receiptNos) {
-            var receipt = snapshot("purchase_in", "purchase_in_line", no);
+            var receipt = sourceReceiptSnapshot(no);
             receipts.put(text(receipt.get("id")), receipt);
             if (receipt.get("sourceOrderId") != null) orderIds.add(text(receipt.get("sourceOrderId")));
             for (var line : rawLines("purchase_in_line", receipt.get("id"))) {
@@ -185,7 +192,7 @@ public class PurchaseReceiptQuantityService {
         for (var id : receipts.keySet()) lockHeader("purchase_in", id);
         for (var id : receipts.keySet()) lockLines("purchase_in_line", "bill_id", id);
         for (var before : receipts.values()) {
-            sameSnapshot(before, snapshot("purchase_in", "purchase_in_line", text(before.get("billNo"))));
+            sameSnapshot(before, sourceReceiptSnapshot(text(before.get("billNo"))));
         }
         var result = new TreeMap<String, Map<String, Object>>();
         for (var id : orderIds) {
@@ -453,6 +460,15 @@ public class PurchaseReceiptQuantityService {
         var changed = jdbc.update("UPDATE purchase_return SET replenishment_basis=?::jsonb WHERE id=?::uuid AND version=?",
             encode(value), header.get("id"), header.get("version"));
         if (changed != 1) throw conflict("采购退货已变化，请重试");
+    }
+
+    private Map<String, Object> sourceReceiptSnapshot(String no) {
+        try {
+            return snapshot("purchase_in", "purchase_in_line", no);
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode().value() != 404) throw ex;
+            throw conflict("来源采购入库单不存在或已变化");
+        }
     }
 
     private Map<String, Object> snapshot(String table, String lineTable, String billNo) {

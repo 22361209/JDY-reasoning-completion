@@ -173,17 +173,25 @@ public class PurchaseInAppService {
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
         TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
-        var billNo = numberingService.assignBillNo("purchaseIn", request.billNo());
-        lifecycleService.guardHistory("purchase_in", billNo);
-        redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "采购入库单");
+        var existingNo = validationService.optionalText(request.billNo());
+        if (existingNo != null) {
+            lifecycleService.guardHistory("purchase_in", existingNo);
+            redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, existingNo, "采购入库单");
+        }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
             line.productId(), line.productCode(), "商品", Capability.PURCHASE, Capability.INVENTORY)).toList();
-        var existingId = receiptQuantities.lockReceiptDraft(billNo, request, supplierId, products);
+        var existingId = receiptQuantities.lockReceiptDraft(existingNo, request, supplierId, products);
         var currency = settlementCurrency(request);
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
+        var warehouses = request.lines().stream()
+            .map(line -> lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库")).toList();
+        // Always acquire the numbering row after the purchase source graph, as in red reversal.
+        var billNo = numberingService.assignBillNo("purchaseIn", existingNo);
+        if (existingNo == null) lifecycleService.guardHistory("purchase_in", billNo);
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO purchase_in (bill_no, source_order_id, supplier_id, bill_date, department, status, total_amount, currency, owner_name, remark)
             VALUES (?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
@@ -205,7 +213,7 @@ public class PurchaseInAppService {
             billNo,
             null,
             supplierId,
-            LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
+            billDate,
             request.department(),
             BillStatus.DRAFT.name(),
             totalAmount,
@@ -221,7 +229,7 @@ public class PurchaseInAppService {
         var billId = bill.get("id");
         inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_IN", billId);
         jdbcTemplate.update("DELETE FROM purchase_in_line WHERE bill_id = ?::uuid", billId);
-        insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines(), products);
+        insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines(), products, warehouses);
         return bill;
     }
 
@@ -333,6 +341,7 @@ public class PurchaseInAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核采购入库单可以红冲");
         }
         redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "采购入库单");
+        var redDate = LocalDate.parse(validationService.required(request.billDate(), "红冲日期"));
         var redBillNo = numberingService.nextBillNo("purchaseIn");
         var source = sourceRows.get(0);
         var redBill = jdbcTemplate.queryForMap("""
@@ -344,7 +353,7 @@ public class PurchaseInAppService {
             source.get("sourceOrderId"),
             source.get("id"),
             source.get("supplierId"),
-            LocalDate.parse(validationService.required(request.billDate(), "红冲日期")),
+            redDate,
             source.get("department"),
 	            BillStatus.DRAFT.name(),
 	            ((BigDecimal) source.get("total_amount")).negate(),
@@ -438,11 +447,12 @@ public class PurchaseInAppService {
 	    }
 
     private void insertLines(String table, String billIdColumn, Object billId, String defaultSourceOrderNo,
-                             List<PurchaseInLineRequest> lines, List<ProductSnapshotService.ProductSnapshot> products) {
+                             List<PurchaseInLineRequest> lines, List<ProductSnapshotService.ProductSnapshot> products,
+                             List<String> warehouses) {
         var lineNo = 1;
         for (var line : lines) {
             var product = products.get(lineNo - 1);
-            var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
+            var warehouseId = warehouses.get(lineNo - 1);
             var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
             var sourceOrderNo = validationService.optionalText(line.sourceOrderNo() == null || line.sourceOrderNo().isBlank() ? defaultSourceOrderNo : line.sourceOrderNo());
             Integer sourceLineNo = line.sourceLineNo();

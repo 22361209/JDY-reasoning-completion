@@ -332,6 +332,7 @@ class BomHardeningTest extends BomTestFixture {
                     select r.id,1,b.product_id,1,b.code,b.version_no from purchase_requisition r,prod_bom b
                     where r.bill_no='SECRET-REQ' and b.id=?
                     """,bom)).isOne();
+                enableHttp(alias);
                 assertSourceOrderProtected();
                 scopeConflict(() -> requisitions.detail("SECRET-REQ"));
                 scopeConflict(() -> requisitions.audit("SECRET-REQ"));
@@ -372,6 +373,133 @@ class BomHardeningTest extends BomTestFixture {
     @Autowired SalesOrderAppService sales;
     @Autowired com.jdy.erp.sales.application.DeliveryNoticeAppService deliveries;
     @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
+
+    private void enableHttp(Map<String,Object> tenant) {
+        when(session.currentAccountSet()).thenReturn(tenant);
+        when(session.isAuthenticated()).thenReturn(true);
+    }
+
+    private void purchasePost(String path, String json, int expected) {
+        var previous = RequestContextHolder.getRequestAttributes();
+        TenantContext.clear();
+        try {
+            var response = http.perform(post(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                .contentType("application/json").content(json)).andReturn().getResponse();
+            assertThat(response.getStatus()).as(path + " " + response.getContentAsString()).isEqualTo(expected);
+            if (expected == 200) assertThat(response.getContentAsString()).contains("\"status\":\"VOID\"");
+        } catch (Exception failure) {
+            throw new AssertionError(path,failure);
+        } finally {
+            TenantContext.setTenant(session.currentAccountSet());
+            RequestContextHolder.setRequestAttributes(previous);
+        }
+    }
+
+    private void genericVoid(String type, String number, int expected) {
+        purchasePost("/api/document-lifecycle/"+type+"/"+number+"/void",
+            "{\"reason\":\"测试作废\",\"password\":\"fixture\"}",expected);
+    }
+
+    private String purchaseOrder(int qty) {
+        var draft = orders.saveDraft(new PurchaseOrderDraftRequest(null,"S","2026-12-21",null,null,
+            List.of(new PurchaseOrderLineRequest(null,"P","CK-001",valueOf(qty),ONE,ZERO,null,null,null,null,null))));
+        return draft.get("billNo").toString();
+    }
+
+    private String receiptDraft(String order) {
+        var plain = new PurchaseInLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null);
+        return receipts.saveDraft(new PurchaseInDraftRequest(null,order,"S","2026-12-21",null,null,List.of(plain)))
+            .get("billNo").toString();
+    }
+
+    @Test void genericVoidLocksOriginalPurchaseSources() {
+        enableHttp(tenants.getFirst());
+        genericVoid("purchaseOrder",purchaseOrder(1),200);
+        var order = purchaseOrder(3);
+        orders.audit(order);
+        var first = receiptDraft(order);
+        receipts.audit(first);
+        var other = receiptDraft(order);
+        var line = new PurchaseReturnLineRequest(null,"P","CK-001",first,1,ONE,ONE,ZERO,null);
+        var ret = returns.saveDraft(new PurchaseReturnDraftRequest(null,"S","2026-12-21",null,null,null,List.of(line)))
+            .get("billNo").toString();
+        assertThat(db.update("""
+            update purchase_in_line set source_order_no='MISSING'
+            where bill_id=(select id from purchase_in where bill_no=?)
+            """,other)).isOne();
+        db.update("update purchase_return_line set source_in_no='MISSING'");
+        genericVoid("purchaseIn",other,409);
+        genericVoid("purchaseReturn",ret,409);
+        db.update("update purchase_return_line set source_in_no=?,source_line_no=99",first);
+        genericVoid("purchaseReturn",ret,409);
+        assertThat(str("select status from purchase_in where status='DRAFT'")).isEqualTo("DRAFT");
+        assertThat(str("select status from purchase_return")).isEqualTo("DRAFT");
+        db.update("update purchase_in_line set source_order_no=? where source_order_no='MISSING'",order);
+        db.update("update purchase_return_line set source_line_no=1");
+        genericVoid("purchaseIn",other,200);
+        genericVoid("purchaseReturn",ret,200);
+        assertThat(str("select count(*) from purchase_in where status='VOID'")).isEqualTo("1");
+        assertThat(str("select status from purchase_return where voided_at is not null")).isEqualTo("VOID");
+        assertThat(db.queryForObject("""
+            select count(*) from sys_operation_log where action_code='VOID' and target_type='purchase_return'
+            and success and target_no=? and after_state->>'voidReason'='测试作废'
+            and after_state->>'voidVerifiedUsername'=? and after_state->>'status'='VOID'
+            """,Integer.class,ret,user)).isOne();
+    }
+
+    @Test void concurrentReceiptRedAndReturnFollowOrderBeforeNumbering() throws Exception {
+        enableHttp(tenants.getFirst());
+        int rounds = 10;
+        var order = purchaseOrder(100);
+        orders.audit(order);
+        var forReturn = receiptDraft(order);
+        receipts.audit(forReturn);
+        var body = """
+            {"supplierCode":"S","billDate":"2026-12-21","lines":[{"productCode":"P","warehouseCode":"CK-001",
+            "sourceOrderNo":"%s","sourceLineNo":1,"qty":1,"unitPrice":1,"taxRate":0}]}
+            """;
+        purchasePost("/api/purchase-ins/draft",body.formatted("MISSING"),409);
+        purchasePost("/api/purchase-returns/draft",body.formatted("MISSING"),409);
+        var original = new ArrayList<String>();
+        for (int i=0;i<rounds;i++) {
+            var receipt = receiptDraft(order);
+            receipts.audit(receipt);
+            original.add(receipt);
+        }
+        long start = System.nanoTime();
+        try (var pool = Executors.newFixedThreadPool(3)) {
+            for (var receipt : original) {
+                var barrier = new CyclicBarrier(3);
+                var jobs = new ArrayList<Future<?>>();
+                for (int worker : List.of(0,1,2)) jobs.add(pool.submit(() -> {
+                    try {
+                        barrier.await(5,TimeUnit.SECONDS);
+                        switch (worker) {
+                            case 0 -> purchasePost("/api/purchase-ins/draft",body.formatted(order),201);
+                            case 1 -> purchasePost("/api/purchase-ins/"+receipt+"/red-reverse","{\"billDate\":\"2026-12-21\"}",201);
+                            case 2 -> purchasePost("/api/purchase-returns/draft",body.formatted(forReturn),201);
+                        }
+                    } finally {
+                        TenantContext.clear();
+                        RequestContextHolder.resetRequestAttributes();
+                    }
+                    return null;
+                }));
+                for (var job : jobs) job.get(20,TimeUnit.SECONDS);
+            }
+        }
+        System.out.println("Purchase graph concurrency ms="+(System.nanoTime()-start)/1_000_000);
+        assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
+        assertThat(str("select count(*) from purchase_in where status='AUDITED'")).isEqualTo("11");
+        assertThat(str("select count(distinct red_source_bill_id) from purchase_in where status='DRAFT'")).isEqualTo("10");
+        assertThat(str("select count(*) from purchase_in where status='DRAFT' and red_source_bill_id is null")).isEqualTo("10");
+        assertThat(str("select count(*) from purchase_return where status='DRAFT'")).isEqualTo("10");
+        assertThat(str("select count(*) from purchase_order_line where received_qty=11")).isEqualTo("1");
+        assertThat(str("select sum(qty)=11 and count(*)=31 from purchase_in_line")).isEqualTo("t");
+        assertThat(str("select sum(qty)=10 from purchase_return_line")).isEqualTo("t");
+        assertThat(str("select last_number from document_number_sequence where document_type='purchaseIn'")).isEqualTo("31");
+        assertThat(str("select last_number from document_number_sequence where document_type='purchaseReturn'")).isEqualTo("10");
+    }
 
     @Test void exclusivePublicAndDisabledBlankAlias() {
         var owner = registry.queryForMap("""
@@ -533,6 +661,15 @@ class BomHardeningTest extends BomTestFixture {
             join purchase_in i on i.id=l.bill_id where r.bill_no='SECRET-RET' and i.bill_no='SECRET-IN'
             """)).isOne();
         var before = purchaseSnapshot();
+        genericVoid("purchaseIn","SECRET-IN",409);
+        genericVoid("purchaseReturn","SECRET-RET",409);
+        when(session.currentRoleCode()).thenReturn("NO_PERMISSION");
+        try {
+            genericVoid("purchaseIn","SECRET-IN",403);
+            genericVoid("purchaseReturn","SECRET-RET",403);
+        } finally {
+            when(session.currentRoleCode()).thenReturn("ADMIN");
+        }
         for (String source : Arrays.asList(null,"OTHER")) {
             var replacement = new PurchaseInLineRequest(null,product,warehouse,source,source==null?null:1,ONE,ONE,ZERO,null);
             scopeConflict(() -> receipts.saveDraft(new PurchaseInDraftRequest("SECRET-IN",null,supplier,

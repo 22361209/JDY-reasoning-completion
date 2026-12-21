@@ -541,19 +541,21 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "VOID", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
+        // V64 purchase_return has voided_at only. Preserve verification details in the transactional log.
+        boolean purchaseReturn = "purchase_return".equals(target.headerTable());
+        var verification = purchaseReturn ? "" : "void_reason = ?, void_verified_username = ?, void_verified_at = now(),";
+        var args = purchaseReturn ? new Object[] {billNo} : new Object[] {reason, username, billNo};
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
             SET status = 'VOID',
                 voided_at = now(),
-                void_reason = ?,
-                void_verified_username = ?,
-                void_verified_at = now(),
+                %s
                 updated_at = now(),
                 version = version + 1
             WHERE bill_no = ?
               AND status = 'DRAFT'
             RETURNING id::text AS id, bill_no AS "billNo", status, close_status AS "closeStatus", frozen_status AS "frozenStatus"
-            """.formatted(target.headerTable()), reason, username, billNo);
+            """.formatted(target.headerTable(), verification), args);
         if (rows.isEmpty()) {
             var failureReason = "只有草稿且无下游影响的单据可以作废";
             logLifecycleFailure(target.module(), "VOID", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
@@ -569,6 +571,13 @@ public class BillLifecycleService {
                 salesReturnLifecycleLogState(billNo),
                 String.valueOf(rows.get(0).get("id"))
             );
+        } else if (purchaseReturn) {
+            var after = new java.util.EnumMap<OperationLogCommand.StateField, Object>(OperationLogCommand.StateField.class);
+            after.putAll(rowState(rows.getFirst()));
+            after.put(OperationLogCommand.StateField.VOID_REASON, reason);
+            after.put(OperationLogCommand.StateField.VOID_VERIFIED_USERNAME, username);
+            logLifecycleSuccess(target.module(), "VOID", target.targetType(), billNo, beforeState, after,
+                String.valueOf(rows.getFirst().get("id")));
         } else {
             logLifecycleSuccess(target.module(), "VOID", target.targetType(), billNo, beforeState, rows.get(0));
         }

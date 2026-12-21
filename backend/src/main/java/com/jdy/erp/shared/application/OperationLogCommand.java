@@ -37,6 +37,8 @@ public record OperationLogCommand(
 
     public enum StateField {
         STATUS("status"),
+        VOID_REASON("voidReason"),
+        VOID_VERIFIED_USERNAME("voidVerifiedUsername"),
         AUDIT_STATUS("auditStatus"),
         CLOSE_STATUS("closeStatus"),
         CLOSE_MODE("closeMode"),
