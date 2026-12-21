@@ -22,11 +22,10 @@ public class BomQueryService {
     }
 
     // Call only after acquiring the schema BOM shared lock.
-    public boolean checkVersion(String id) {
+    public void checkVersion(String id) {
         var rows = db.queryForList("select "+ACTIVE+" from prod_bom b where b.id=?::uuid", Boolean.class, uuid(id));
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"BOM 不存在");
         if (!rows.getFirst()) permissions.requirePermission("master.data.manage");
-        return rows.getFirst();
     }
 
     private static final String ACTIVE = "b.audit_status='AUDITED' and b.enabled and b.is_current";
@@ -82,8 +81,8 @@ public class BomQueryService {
         if (bom == null && product == null)
             product = resolve("select id from md_product where code=?", code);
         if ("all".equals(scope)) permissions.requirePermission("master.data.manage");
-        boolean current = bom == null || checkVersion(bom);
-        var walk = new Walk(reverse, reverse ? scope.equals("all") : !current);
+        if (bom != null) checkVersion(bom);
+        var walk = new Walk(reverse, reverse && scope.equals("all"));
         if (reverse) {
             String id = product == null ? resolve("select product_id from prod_bom where id=?::uuid", uuid(bom))
                 : resolve("select id from md_product where id=?::uuid", uuid(product));
@@ -104,19 +103,22 @@ public class BomQueryService {
     }
 
     private final class Walk {
-        final boolean reverse, all;
+        final boolean reverse, includeHistoricalParents;
         final List<Map<String,Object>> nodes = new ArrayList<>(), direct = new ArrayList<>();
         final Map<String,Map<String,Object>> leaves = new LinkedHashMap<>(), totals = new LinkedHashMap<>();
         final Set<String> path = new HashSet<>();
         final int[] count = {0};
 
-        Walk(boolean reverse, boolean all) { this.reverse = reverse; this.all = all; }
+        Walk(boolean reverse, boolean includeHistoricalParents) {
+            this.reverse = reverse;
+            this.includeHistoricalParents = includeHistoricalParents;
+        }
 
         void visit(String product, String bom, String prefix, BigDecimal demand) {
             // In reverse the target is a material, not a parent BOM level.
             if (reverse && bom == null) path.add(product);
             else BomIntegrity.enter(product, path, count, reverse ? 1 : 0);
-            String filter = reverse ? "l.material_id=?::uuid" + (all ? "" : " and "+CURRENT_PARENT)
+            String filter = reverse ? "l.material_id=?::uuid" + (includeHistoricalParents ? "" : " and "+CURRENT_PARENT)
                 + (bom == null ? "" : " and c.id=?::uuid") : "l.bom_id=?::uuid";
             Object[] args = reverse && bom != null ? new Object[]{product,bom} : new Object[]{reverse ? product : bom};
             for (var row : db.queryForList(EDGES + filter + " order by b.code,b.version_no,b.id,l.line_no limit 501",args)) {
@@ -124,7 +126,7 @@ public class BomQueryService {
                 String child = (String) row.get("childBomId");
                 boolean explicit = (boolean) row.remove("explicit");
                 boolean valid = (boolean) row.remove("valid_child");
-                if (explicit && !valid && !all) {
+                if (!reverse && explicit && !valid) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,"子件 BOM 版本失效，请核对引用");
                 }
                 if (explicit && child == null) throw new ResponseStatusException(HttpStatus.CONFLICT,"引用 BOM 与物料不符");

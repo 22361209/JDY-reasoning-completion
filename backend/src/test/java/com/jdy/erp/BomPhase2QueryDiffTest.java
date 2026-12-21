@@ -231,6 +231,41 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         }
     }
 
+    private void assertExplosion(List<String> roots, int status) throws Exception {
+        authenticated();
+        try {
+            for (String root : roots) {
+                for (String route : List.of("explosion","explosion/export.csv")) {
+                    var response = http.perform(get(ROOT+route).param("bomId",root)
+                        .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+                    assertThat(response.getStatus()).as("%s %s",route,root).isEqualTo(status);
+                    if (status == 200) assertThat(response.getContentAsString()).contains("EXPLICIT");
+                }
+            }
+        } finally {
+            TenantContext.setTenant(tenants.getFirst());
+        }
+    }
+
+    @Test void nonCurrentRootsStillRequireValidExplicitChildren() throws Exception {
+        var child = id(audit(save("Q","R",1)));
+        var request = new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,"Q")));
+        var history = id(app.saveBom(request));
+        db.update("update prod_bom set audit_status='AUDITED',is_current=false where id=?::uuid",history);
+        var roots = List.of(history,id(app.saveBom(request)));
+        var replacement = id(save("Q","R",2));
+        assertExplosion(roots,200);
+
+        db.update("update prod_bom_line set child_bom_version_no=99 where child_bom_id=?::uuid",child);
+        assertExplosion(roots,409);
+        db.update("update prod_bom_line set child_bom_version_no=1 where child_bom_id=?::uuid",child);
+        db.update("update prod_bom set enabled=false,is_current=false where id=?::uuid",child);
+        assertExplosion(roots,409);
+        db.update("update prod_bom set enabled=true where id=?::uuid",child);
+        db.update("update prod_bom set audit_status='AUDITED',is_current=true where id=?::uuid",replacement);
+        assertExplosion(roots,409);
+    }
+
     @Test void diamond() {
         db.update("""
             insert into md_product(code,name,unit,unit_id,product_category_id,audit_status)
