@@ -93,14 +93,24 @@ public final class BomIntegrity {
     private static void visit(String id, Map<String,String> current, Map<String,String> products,
                               Map<String,List<Edge>> edges, Set<String> path, int[] count) {
         var product = products.get(id);
-        if (path.size() >= 20 || ++count[0] > 500)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 超过20层或500个节点");
-        if (!path.add(product)) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 存在循环引用");
+        enter(product, path, count);
         for (var edge : edges.getOrDefault(id, List.of())) {
             if (path.contains(edge.product())) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 存在循环引用");
             var target = edge.target(current);
             if (target != null) visit(target, current, products, edges, path, count);
         }
         path.remove(product);
+    }
+
+    static final int MAX_NODES = 500;
+
+    static void enter(String product, Set<String> path, int[] count) {
+        enter(product, path, count, 0);
+    }
+
+    static void enter(String product, Set<String> path, int[] count, int offset) {
+        if (path.size() - offset >= 20 || ++count[0] > MAX_NODES)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 超过20层或500个节点");
+        if (!path.add(product)) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 存在循环引用");
     }
 }

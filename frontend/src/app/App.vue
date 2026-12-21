@@ -454,6 +454,8 @@
             </form>
           </section>
         </div>
+        <BomQueryPage v-else-if="tabs.activeTabId.value === 'bom-query'"
+          :key="session.masterDataSessionKey.value" :seed="bomSeed" :manage="session.hasPermission('master.data.manage')" />
         <ReportQueryPage
           v-else-if="activeReportDefinition"
           :key="activeReportDefinition.entryId"
@@ -462,6 +464,7 @@
           @open-document="openReportSourceDocument"
         />
         <DataListPage
+          @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
           :saved-product-filters="savedProductFilters"
@@ -772,6 +775,7 @@
           @request-open-document="openDocumentFromModule"
         />
         <BomForm
+          @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.id === bomFormTabId"
           ref="bomFormRef"
           :title="tabs.activeTab.value.title"
@@ -1021,6 +1025,7 @@ import {
   resetMaterialScrapRuntime,
   startNewMaterialScrapSharedRuntime
 } from "../modules/production/material-scrap/useMaterialScrapDocument";
+import BomQueryPage from "../modules/production/bom/BomQueryPage.vue";
 import BomForm from "../modules/production/bom/BomForm.vue";
 import ProductionPlanForm from "../modules/production/production-plan/ProductionPlanForm.vue";
 import ProductionTaskForm from "../modules/production/production-task/ProductionTaskForm.vue";
@@ -1447,6 +1452,7 @@ function documentPermissionTypeByTabId(tabId: string): string {
 }
 const activeDocumentReadAllowed = computed(() => {
   const id = tabs.activeTab.value.id;
+  if (id === "bom-query") return typedModuleCatalog.some(m => m.groups.some(g => g.entries.some(e => e.id === id && canOpenEntry(e))));
   if (["bom-form", "bom-list"].includes(id) && !session.hasPermission("master.data.manage")) return false;
   const delivery = deliveryPolicyForEntry(id);
   if (delivery && !delivery.accessible) return false;
@@ -2447,6 +2453,14 @@ function documentTypeByFormTabId(tabId: string): OpenableDocumentType | "" {
 function canShowEntry(entry: ShellEntry) {
   return showInNavigation(entry.id) && canOpenEntry(entry);
 }
+const bomSeed = ref({ productCode: "", bomId: "" });
+function openBomQuery(row: Record<string, unknown>) {
+  const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === "bom-query");
+  if (!entry || !canOpenEntry(entry) || accountSetSwitching.value) return;
+  bomSeed.value = { productCode: String(row.productCode ?? ""), bomId: String(row.id ?? "") };
+  void openEntry(entry);
+}
+watch(session.masterDataSessionKey, () => { bomSeed.value = { productCode: "", bomId: "" }; });
 function openMaterialDictionary(id: MaterialDictionary) {
   if (!isMaterialDictionary(id) || accountSetSwitching.value || !canMaintainMasterList(id)) return;
   const entry = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries))

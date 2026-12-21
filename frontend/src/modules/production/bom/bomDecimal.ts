@@ -14,3 +14,23 @@ export function unitQuantity(material: string | number, product: string | number
   const result = (m * 10000n + p / 2n) / p;
   return String(result / 10000n) + "." + String(result % 10000n).padStart(4, "0");
 }
+
+export function lossUsage(line: { materialQty: string | number; productQty: string | number; fixedLossQty: string | number; lossRate: string | number }) {
+  const unit = scaled(unitQuantity(line.materialQty, line.productQty));
+  const rate = scaled(line.lossRate, 5);
+  const fixed = scaled(line.fixedLossQty);
+  if (!unit || fixed === null || rate === null) return "—";
+  const value = unit + fixed + (unit * rate + 500000n) / 1000000n;
+  return String(value / 10000n) + "." + String(value % 10000n).padStart(4, "0");
+}
+
+export function duplicateCodes(lines: { materialCode: string }[]) {
+  const codes = new Set<string>();
+  const repeated = new Set<string>();
+  for (const line of lines) {
+    const code = line.materialCode.trim();
+    if (code && codes.has(code)) repeated.add(code);
+    codes.add(code);
+  }
+  return [...repeated].join("、");
+}

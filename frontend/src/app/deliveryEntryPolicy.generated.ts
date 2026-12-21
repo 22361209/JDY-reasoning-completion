@@ -16,6 +16,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "bom-query": {
+    "featureId": "F062",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "cash-transfer-form": {
     "featureId": "F087",
     "exposure": "published",

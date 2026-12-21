@@ -1,6 +1,6 @@
 ---
-reportCount: 355
-reportFileListSha256: aa12a8afe30e8a663d79ebd71da94578b4944c7a72fa1b9a35adb3fbebc3d5c4
+reportCount: 356
+reportFileListSha256: 2aebc9a8e82ff5c09d41981e2f42e8dcfff2f0ff243061e9b044622a3c47893c
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: aa12a8afe30e8a663d79ebd71da94578b4944c7a72fa1b9a35adb3fbeb
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [M2 BOM 正反查与升版对比](验收报告-M2-BOM正反查-20261221.md)，本地分支待独立盲审。
 
 - [A227-02 A86数据库等价部分](验收报告-A227-02-A86数据库等价部分-20261026.md)：真实保存/审核/反审核方法1/1、内部15.436秒及独立清理通过；保留UI/认证/完整A86和全范围义务。
 

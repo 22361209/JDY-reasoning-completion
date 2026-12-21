@@ -1268,24 +1268,27 @@
     },
     {
       "id": "F062",
-      "state": "unverified",
+      "state": "verified",
       "level": "A2",
-      "exposure": "hold",
-      "surface": "shared",
-      "catalogEntryIds": [],
+      "exposure": "published",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "bom-query"
+      ],
       "evidence": [
+        "docs/验收报告/验收报告-M2-BOM正反查-20261221.md",
         "docs/验收报告/验收报告-A114-生产计划与用料快照-20260628.md",
         "docs/验收报告/全项目Review与回归报告-20260630.md"
       ],
       "knownGaps": [
-        "BOM 基础能力有报告，但正向/反查作为独立批准能力尚未完成当前浏览器验收。"
+        "仅本地分支，待独立盲审与浏览器验收，未合并未部署。"
       ],
       "capabilityChecks": {
-        "entry": "unverified",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "not_applicable",
+        "automation": "verified",
         "browser": "unverified"
       }
     },

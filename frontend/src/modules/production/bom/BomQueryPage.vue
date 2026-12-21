@@ -1,0 +1,136 @@
+<template>
+  <section class="panel-page bom-query">
+    <div class="business-head">
+      <h2>BOM 正向/反查</h2>
+      <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
+    </div>
+    <form @submit.prevent="run(false)">
+      <select v-model="reverse" aria-label="查询方向">
+        <option :value="false">正向展开</option><option :value="true">子件反查</option>
+      </select>
+      <label>物料编码 <input v-model.trim="code" required @input="bomId = ''" /></label>
+      <template v-if="!reverse">
+        <span>{{ bomId ? '所选版本' : '当前默认版本' }}</span>
+        <label>需求量 <input v-model="demand" required inputmode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" /></label>
+      </template>
+      <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、禁用和历史版本</label>
+      <AppButton size="compact" variant="primary" type="submit" :loading="busy">查询</AppButton>
+    </form>
+    <nav v-if="!reverse">
+      <AppButton size="compact" :variant="view === key ? 'primary' : 'default'" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</AppButton>
+    </nav>
+    <p v-if="busy || message" role="status">{{ busy ? '查询中…' : message }}</p>
+    <TableCore v-else :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
+      :filter-value="(row,column) => display(column.key,row[column.key])" filter-scope="本次查询"
+      :row-visible="(_,index) => !hidden.has(index)" frame-class="results">
+      <template #tools><span>表内筛选和折叠不影响汇总与导出</span></template>
+      <template #cell="{ row,column,rowIndex }">
+        <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
+          <button v-if="row.hasChildBom" type="button" class="toggle" :aria-expanded="!collapsed.has(rowIndex)"
+            :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)">{{ collapsed.has(rowIndex) ? '▸' : '▾' }}</button>
+          <span v-else>· </span>
+        </span>
+        {{ display(column.key,row[column.key]) }}
+      </template>
+    </TableCore>
+  </section>
+</template>
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
+import AppButton from "../../../components/ui/AppButton.vue";
+import { queryBom, type QuerySeed, type CellRow } from "./bomQuery";
+
+const props = defineProps<{seed: QuerySeed; manage: boolean}>();
+const views = { nodes:"多层明细", leafSummary:"末级汇总", allSummary:"全部物料汇总" };
+const view = ref<keyof typeof views>("nodes");
+const empty = () => ({nodes:[] as CellRow[], leafSummary:[] as CellRow[], allSummary:[] as CellRow[]});
+const data = ref(empty());
+const code = ref(props.seed.productCode);
+const bomId = ref(props.seed.bomId);
+const reverse = ref(false);
+const demand = ref("1");
+const all = ref(false);
+const busy = ref(false);
+const message = ref("输入物料编码后查询");
+const rows = computed(() => data.value[reverse.value ? "nodes" : view.value]);
+const amounts = {productQtyText:"产品产量",qtyText:"材料用量",unitUsageText:"单位用量",lossRateText:"损耗率%",fixedLossQtyText:"固定损耗"};
+const links = {linkType:"引用方式",childBomCode:"子件 BOM",childBomVersion:"子件版本",lineRemark:"行备注",path:"路径"};
+const columns = computed<Record<string,string>>(() => {
+  if (reverse.value) return {depth:"深度",productCode:"母件编码",productName:"物料名称",spec:"规格型号",parentUnit:"母件单位",
+    bomCode:"BOM 编码",bomVersion:"版本",status:"审核状态",enabled:"启用",isCurrent:"当前版本",childProductCode:"子件编码",
+    childProductName:"子件名称",childProductSpec:"子件规格型号",unit:"子件单位",...amounts,...links} as Record<string,string>;
+  if (view.value !== "nodes") return {code:"物料编码",name:"物料名称",spec:"规格型号",unit:"单位",totalQtyText:"总用量",appearCount:"出现次数"} as Record<string,string>;
+  return {level:"层级",childProductCode:"物料编码",childProductName:"物料名称",childProductSpec:"规格型号",unit:"单位",
+    extendedQtyText:"需求用量",bomCode:"BOM 编码",bomVersion:"版本",...amounts,...links} as Record<string,string>;
+});
+const tableKey = computed(() => "bom-query-"+(reverse.value ? "reverse" : view.value));
+const tableColumns = computed<TableCoreColumn[]>(() => Object.entries(columns.value).map(([key,title]) => ({
+  key, title, visible:true, width:key === "path" ? 400 : key === "childProductCode" ? 230 : 136,
+  align:key.endsWith("Text") ? "right" : "left"
+})));
+const collapsed = ref(new Set<number>());
+function toggle(index:number) {
+  if (!collapsed.value.delete(index)) collapsed.value.add(index);
+}
+const hidden = computed(() => {
+  const result = new Set<number>();
+  if (!reverse.value && view.value === "nodes") {
+    let foldedLevel = Infinity;
+    rows.value.forEach((row,i) => {
+      const level = Number(row.level);
+      if (level > foldedLevel) result.add(i);
+      else foldedLevel = collapsed.value.has(i) ? level : Infinity;
+    });
+  }
+  return result;
+});
+function display(key:string, value:CellRow[string]) {
+  if (typeof value === "boolean") return value ? "是" : "否";
+  if (key === "status") return value === "AUDITED" ? "已审核" : "草稿";
+  if (key === "linkType") return value === "EXPLICIT" ? "指定版本" : value === "IMPLICIT" ? "默认版本" : "末级";
+  return value;
+}
+let request: AbortController | undefined;
+watch([code,bomId,demand,reverse,all,() => props.manage], () => {
+  request?.abort();
+  busy.value = false;
+  data.value = empty();
+  message.value = "条件已更改，请查询";
+}, {flush:"sync"});
+onBeforeUnmount(() => request?.abort());
+
+async function run(csv:boolean) {
+  request?.abort();
+  const {signal} = request = new AbortController();
+  busy.value = true;
+  message.value = "";
+  try {
+    const result = await queryBom({bomId:bomId.value,productCode:code.value},reverse.value,demand.value,props.manage && all.value,csv,signal);
+    if (signal.aborted) return;
+    if (csv) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(result);
+      link.download = reverse.value ? "BOM反查.csv" : "BOM展开.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } else {
+      collapsed.value.clear();
+      data.value = result;
+      if (!result.nodes.length) message.value = "没有符合条件的记录";
+    }
+  } catch (e) {
+    if (!signal.aborted) message.value = e instanceof Error ? e.message : "查询失败";
+  } finally {
+    if (!signal.aborted) busy.value = false;
+  }
+}
+if (code.value) void run(false);
+</script>
+<style scoped>
+.bom-query { display:flex; flex-direction:column; gap:10px; min-height:0; height:100%; padding:14px; }
+form, nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+input:not([type=checkbox]), select { height:var(--erp-control-height-compact); border:1px solid var(--erp-color-border); border-radius:var(--erp-radius-sm); padding:0 8px; }
+.results { flex:1; min-height:0; }
+.toggle { background:transparent; border:0; color:var(--erp-color-primary); cursor:pointer; }
+</style>

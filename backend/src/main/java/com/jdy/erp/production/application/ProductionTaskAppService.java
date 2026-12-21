@@ -1540,7 +1540,8 @@ public class ProductionTaskAppService {
             if (line == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行母件分录不能为空");
             }
-            var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode());
+            var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode(),
+                line.expectedBomId() != null || line.expectedBomVersion() != null || line.expectedBomRevision() != null);
             if ((line.expectedBomVersion() != null && !line.expectedBomVersion().equals(bom.get("bomVersionNo")))
                 || (line.expectedBomId() != null && !line.expectedBomId().equals(bom.get("id")))
                 || (line.expectedBomRevision() != null && !line.expectedBomRevision().equals(bom.get("revision")))) {
@@ -1781,7 +1782,7 @@ public class ProductionTaskAppService {
         }
     }
 
-    private Map<String, Object> resolveCurrentBomForPlan(String productId, String productCode, String bomCode) {
+    private Map<String, Object> resolveCurrentBomForPlan(String productId, String productCode, String bomCode, boolean expected) {
         var normalizedProductId = validationService.optionalText(productId);
         var normalizedProductCode = validationService.optionalText(productCode);
         var normalizedBomCode = validationService.optionalText(bomCode);
@@ -1851,7 +1852,7 @@ public class ProductionTaskAppService {
                 FOR SHARE OF b
                 """.formatted(BomIntegrity.REVISION), normalizedProductCode, normalizedBomCode, normalizedBomCode);
             if (rows.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");
+                throw new ResponseStatusException(expected ? HttpStatus.CONFLICT : HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");
             }
             return rows.get(0);
         }
@@ -1881,7 +1882,7 @@ public class ProductionTaskAppService {
             FOR SHARE OF b
             """.formatted(BomIntegrity.REVISION), validationService.required(normalizedBomCode, "母件编码或 BOM 编码"));
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 不存在或未启用");
+            throw new ResponseStatusException(expected ? HttpStatus.CONFLICT : HttpStatus.BAD_REQUEST, "BOM 不存在或未启用");
         }
         return rows.get(0);
     }

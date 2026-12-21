@@ -22,7 +22,7 @@ export interface HomeNavigationModule {
 // These shell-mode entries have dedicated rendered pages in App.vue.
 // The visible quick-application placeholders deliberately are not included.
 export const implementedShellEntryIds = new Set([
-  "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
+  "bom-query", "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "notification-provider-settings"
 ]);
 

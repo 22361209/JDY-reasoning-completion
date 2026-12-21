@@ -5,6 +5,7 @@
         <h2>{{ definition.title }}</h2>
         <p v-if="definition.subtitle && !/承载查询|用于验证/.test(definition.subtitle)">{{ definition.subtitle }}</p>
       </div>
+      <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
       <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[createAction]" @action="handleListAction" />
     </div>
 
@@ -494,6 +495,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { columnScope } from "./table/columnScope";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
+import AppButton from "./ui/AppButton.vue";
 import ActionBar from "./ActionBar.vue";
 import { defineAction, type ActionBarItem } from "./actions/actionRegistry";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
@@ -557,6 +559,7 @@ const props = defineProps<{
   masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
+  queryBom: [row: Record<string, unknown>];
   openDictionary: [id: MaterialDictionary];
   productFilters: [filters: ProductFilters];
   pushDownSalesOut: [row: Record<string, unknown>];

@@ -139,6 +139,15 @@
       <section class="master-record-section bom-entry-section">
         <div class="section-title-row">
           <h3>子件明细</h3>
+          <span v-if="duplicates">重复子件 {{ duplicates }}，请核对用量</span>
+          <AppButton size="compact" v-if="form.baseBomId" type="button" :disabled="writing" @click="showDiff = !showDiff">版本差异对比</AppButton>
+          <AppButton size="compact" title="保存后可查询当前版本" type="button" :disabled="writing || dirty || !form.productCode" @click="emit('queryBom', {id:form.id, productCode:form.productCode})">BOM 正向/反查</AppButton>
+        </div>
+        <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
+          <p v-if="diffMessage" role="status">{{ diffMessage }}</p>
+          <TableCore v-else test-id="bom-version-diff" :columns="diffColumns" :rows="differences" style="height:178px">
+            <template #cell="{row,column}">{{ row[column.key] || '—' }}</template>
+          </TableCore>
         </div>
         <BomEntryTable
           :lines="form.lines"
@@ -198,8 +207,11 @@
 </template>
 
 <script setup lang="ts">
-import { scaled, unitQuantity } from "./bomDecimal";
-import { computed, reactive, ref, onBeforeUnmount } from "vue";
+import TableCore from "../../../components/table/TableCore.vue";
+import AppButton from "../../../components/ui/AppButton.vue";
+import { compareBom } from "./bomQuery";
+import { duplicateCodes, scaled, unitQuantity } from "./bomDecimal";
+import { watch, computed, reactive, ref, onBeforeUnmount } from "vue";
 import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
@@ -216,6 +228,7 @@ const emit = defineEmits<{
   markDirty: [];
   clearDirty: [];
   showExisting: [];
+  queryBom: [row: {id:string; productCode:string}];
 }>();
 
 const message = ref("");
@@ -264,6 +277,7 @@ const parentMaterialLookupLoading = ref(false);
 let parentMaterialLookupRequestSeq = 0;
 let parentMaterialLookupTimer: number | undefined;
 const form = reactive({
+  baseBomId: "",
   id: "",
   revision: "",
   code: "",
@@ -313,6 +327,39 @@ function blankLine(): BomEntryLine {
   };
 }
 
+const duplicates = computed(() => duplicateCodes(form.lines));
+const showDiff = ref(false);
+const diffMessage = ref("");
+const diffColumns = ["变动 / 物料编码","字段","来源版本","当前内容"].map((title,i) => ({
+  key:String(i), title, visible:true, width:230
+}));
+const differences = ref<string[][]>([]);
+watch(() => form.baseBomId, () => { showDiff.value = false; });
+watch([showDiff, form, writing, () => props.dirty], (_, __, cleanup) => {
+  if (!showDiff.value || !form.baseBomId || writing.value) return;
+  diffMessage.value = "正在对比…";
+  let active = true;
+  const timer = window.setTimeout(async () => {
+    try {
+      const result = await compareBom(form.baseBomId, props.dirty ? "" : form.id, {
+        code: form.code, productCode: form.productCode, qty: form.qty, remark: form.remark, bomCategory: form.bomCategory,
+        lines: form.lines.map(line => ({
+          materialCode: line.materialCode, materialQty: line.materialQty, productQty: line.productQty,
+          fixedLossQty: line.fixedLossQty, lossRate: line.lossRate, lineRemark: line.lineRemark,
+          childBomCode: line.childBomCode, childBomVersionNo: line.childBomVersionNo || undefined,
+          issueMethod: line.issueMethod, issueWarehouseCode: line.issueWarehouseCode
+        }))
+      });
+      if (!active) return;
+      differences.value = result;
+      diffMessage.value = result.length ? "" : "与来源版本一致";
+    } catch {
+      if (active) diffMessage.value = "无法对比，请检查用量和来源版本。";
+    }
+  }, 250);
+  cleanup(() => { active = false; window.clearTimeout(timer); });
+}, {deep:true});
+
 function markDirty() {
   editSeq++;
   emit("markDirty");
@@ -331,6 +378,7 @@ function startNew() {
   closeMaterialSelector();
   closeParentMaterialSelector();
   resetParentMaterialLookup();
+  form.baseBomId = "";
   form.id = "";
   form.revision = "";
   form.code = "";
@@ -371,6 +419,7 @@ async function loadBom(id: string) {
     message.value = result.message || "BOM 加载失败。";
     return;
   }
+  form.baseBomId = "";
   applyBomData(result.data);
   hasError.value = false;
   message.value = "";
@@ -400,6 +449,7 @@ async function copyFromBom(id: string) {
     applyBomData(result.data);
     form.id = "";
     form.revision = "";
+    form.baseBomId = id;
     form.auditStatus = "DRAFT";
     form.enabled = true;
     form.isCurrent = false;

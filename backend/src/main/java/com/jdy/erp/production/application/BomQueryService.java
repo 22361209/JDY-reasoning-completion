@@ -1,0 +1,148 @@
+package com.jdy.erp.production.application;
+
+import java.math.*;
+import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional(readOnly = true)
+public class BomQueryService {
+    private final JdbcTemplate db;
+
+    public BomQueryService(JdbcTemplate db) { this.db = db; }
+
+    private static final String ACTIVE = "b.audit_status='AUDITED' and b.enabled and b.is_current";
+    private static final String EDGES = """
+        select b.id::text as "bomId", b.code as "bomCode", b.version_no as "bomVersion",
+               b.audit_status as status, b.is_current as "isCurrent", b.enabled,
+               p.id::text as "productId", p.code as "productCode", p.name as "productName",
+               coalesce(p.spec,'') as spec, p.unit as "parentUnit",
+               m.id::text as "childProductId", m.code as "childProductCode",
+               m.name as "childProductName", coalesce(m.spec,'') as "childProductSpec", m.unit,
+               l.line_no as "lineNo", coalesce(l.unit_qty,l.qty) as usage,
+               coalesce(l.material_qty,l.qty) as amount, l.product_qty as yield_qty,
+               l.loss_rate as loss, l.fixed_loss_qty as fixed, coalesce(l.line_remark,'') as "lineRemark",
+               l.child_bom_id is not null as explicit, c.id::text as "childBomId",
+               c.code as "childBomCode", c.version_no as "childBomVersion"
+          from prod_bom_line l join prod_bom b on b.id=l.bom_id
+          join md_product p on p.id=b.product_id join md_product m on m.id=l.material_id
+          left join prod_bom c on c.product_id=m.id and
+            (c.id=l.child_bom_id or (l.child_bom_id is null and m.is_produce
+             and c.audit_status='AUDITED' and c.enabled and c.is_current))
+         where
+        """;
+
+    static String text(BigDecimal n) { return n.setScale(4, RoundingMode.HALF_UP).toPlainString(); }
+    static BigDecimal required(BigDecimal base, BigDecimal fixed, BigDecimal rate) {
+        return base.add(fixed).add(base.multiply(rate).movePointLeft(2)).setScale(4, RoundingMode.HALF_UP);
+    }
+
+    private String resolve(String sql, String key) {
+        if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请选择物料或 BOM");
+        var ids = db.queryForList(sql, String.class, key.trim());
+        if (ids.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"未找到物料或可用 BOM");
+        return ids.getFirst();
+    }
+
+    public record Result(List<Map<String,Object>> nodes, Collection<Map<String,Object>> leafSummary,
+                         Collection<Map<String,Object>> allSummary, List<Map<String,Object>> directParents) {}
+
+    public Result query(boolean reverse, String bom, String product, String code, String scope, BigDecimal demand) {
+        BomIntegrity.beginReference(db);
+        if (!Set.of("current","all").contains(scope) || demand.signum() <= 0 || demand.scale() > 4
+            || demand.scale() < -14 || demand.precision() - demand.scale() > 14)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"检查查询范围及需求量（正数，最多四位小数）");
+        if (bom == null && product == null)
+            product = resolve("select id from md_product where code=?", code);
+        var walk = new Walk(reverse, scope.equals("all"));
+        if (reverse) {
+            String id = product == null ? resolve("select product_id from prod_bom where id=?::uuid", uuid(bom))
+                : resolve("select id from md_product where id=?::uuid", uuid(product));
+            walk.visit(id, null, "", demand);
+        } else {
+            String id = bom == null ? resolve("select b.id from prod_bom b where product_id=?::uuid and "+ACTIVE, uuid(product))
+                : resolve("select id from prod_bom where id=?::uuid", uuid(bom));
+            walk.visit(resolve("select product_id from prod_bom where id=?::uuid", id), id, "", demand);
+        }
+        return new Result(walk.nodes, walk.leaves.values(), walk.totals.values(), walk.direct);
+    }
+
+    static String uuid(String id) {
+        try { return UUID.fromString(id).toString(); }
+        catch (IllegalArgumentException | NullPointerException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"无效的查询参数");
+        }
+    }
+
+    private final class Walk {
+        final boolean reverse, all;
+        final List<Map<String,Object>> nodes = new ArrayList<>(), direct = new ArrayList<>();
+        final Map<String,Map<String,Object>> leaves = new LinkedHashMap<>(), totals = new LinkedHashMap<>();
+        final Set<String> path = new HashSet<>();
+        final int[] count = {0};
+
+        Walk(boolean reverse, boolean all) { this.reverse = reverse; this.all = all; }
+
+        void visit(String product, String bom, String prefix, BigDecimal demand) {
+            // In reverse the target is a material, not a parent BOM level.
+            if (reverse && bom == null) path.add(product);
+            else BomIntegrity.enter(product, path, count, reverse ? 1 : 0);
+            String filter = reverse ? "l.material_id=?::uuid" + (all ? "" : " and "+ACTIVE)
+                + (bom == null ? "" : " and c.id=?::uuid") : "l.bom_id=?::uuid";
+            Object[] args = reverse && bom != null ? new Object[]{product,bom} : new Object[]{reverse ? product : bom};
+            for (var row : db.queryForList(EDGES + filter + " order by b.code,b.version_no,b.id,l.line_no limit 501",args)) {
+                if (nodes.size() >= BomIntegrity.MAX_NODES) throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 超过500个节点");
+                String child = (String) row.get("childBomId");
+                boolean explicit = (boolean) row.remove("explicit");
+                if (explicit && child == null) throw new ResponseStatusException(HttpStatus.CONFLICT,"引用 BOM 与物料不符");
+                String next = (String) row.get(reverse ? "productId" : "childProductId");
+                if (path.contains(next)) throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 存在循环引用");
+                String label = row.get("bomCode")+"@v"+row.get("bomVersion");
+                String chain = reverse ? label+" → "+(prefix.isEmpty() ? row.get("childProductCode") : prefix)
+                    : prefix+label+" → ";
+                row.put("path", reverse ? chain : chain+row.get("childProductCode"));
+                row.put(reverse ? "depth" : "level", path.size());
+                row.put("linkType", explicit ? "EXPLICIT" : child == null ? "LEAF" : "IMPLICIT");
+                row.put("hasChildBom",child != null);
+                var usage = (BigDecimal) row.remove("usage");
+                var fixed = (BigDecimal) row.remove("fixed");
+                var loss = (BigDecimal) row.remove("loss");
+                var qty = required(usage.multiply(demand), fixed, loss);
+                row.put("qtyText",text((BigDecimal) row.remove("amount")));
+                row.put("productQtyText",text((BigDecimal) row.remove("yield_qty")));
+                row.put("lossRateText",text(loss));
+                row.put("fixedLossQtyText",text(fixed));
+                row.put("unitUsageText",text(usage));
+                row.put("extendedQtyText",text(qty));
+                nodes.add(row);
+                if (reverse) {
+                    if (path.size()==1) direct.add(row);
+                    visit(next, (String) row.get("bomId"), chain, demand);
+                } else {
+                    add(totals,next,row,qty);
+                    if (child == null) add(leaves,next,row,qty);
+                    else visit(next,child,chain,qty);
+                }
+            }
+            path.remove(product);
+        }
+
+        void add(Map<String,Map<String,Object>> target, String id, Map<String,Object> row, BigDecimal qty) {
+            var entry = target.computeIfAbsent(id, key -> {
+                var result = new LinkedHashMap<String,Object>();
+                result.put("productId",key);
+                result.put("code",row.get("childProductCode"));
+                result.put("name",row.get("childProductName"));
+                result.put("spec",row.get("childProductSpec"));
+                result.put("unit",row.get("unit"));
+                return result;
+            });
+            entry.merge("appearCount",1,(a,b) -> (int)a+1);
+            entry.merge("totalQtyText",text(qty),(a,b) -> text(new BigDecimal(a.toString()).add(qty)));
+        }
+    }
+}

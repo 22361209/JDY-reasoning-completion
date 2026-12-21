@@ -79,6 +79,7 @@
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <input v-else-if="column.key === 'productQty'" v-model.trim="line.productQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
       <input v-else-if="column.key === 'materialQty'" v-model.trim="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
+      <span v-else-if="column.key === 'lossUsage'">{{ lossUsage(line) }}</span>
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />
       <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="emit('markDirty')">
         <option>按单领料</option>
@@ -105,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import { unitQuantity } from "../modules/production/bom/bomDecimal";
+import { lossUsage, unitQuantity } from "../modules/production/bom/bomDecimal";
 import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
 import { computed, ref } from "vue";
 import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
@@ -181,6 +182,7 @@ const defaultBomEntryColumns: TableCoreColumn[] = [
   { key: "issueWarehouseCode", title: "发料仓库", width: 130, minWidth: 96, visible: true },
   { key: "fixedLossQty", title: "固定损耗", width: 104, minWidth: 84, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "lossRate", title: "损耗率%", width: 98, minWidth: 80, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "lossUsage", title: "含损耗单耗", width: 122, minWidth: 80, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "childBomCode", title: "子件BOM", width: 136, minWidth: 96, visible: true },
   { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true }
 ];
@@ -213,6 +215,7 @@ function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIn
     unit: line.unit,
     productQty: String(line.productQty ?? ""),
     materialQty: String(line.materialQty ?? ""),
+    lossUsage: lossUsage(line),
     unitQty: formatUnitQty(line.unitQty),
     issueMethod: line.issueMethod,
     issueWarehouseCode: line.issueWarehouseCode,

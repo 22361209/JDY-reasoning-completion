@@ -32,7 +32,7 @@ import org.springframework.web.context.request.*;
 
 @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
-class BomHardeningTest {
+abstract class BomTestFixture {
     @Autowired org.springframework.test.web.servlet.MockMvc http;
     @Autowired JdbcTemplate db;
     @Autowired @Qualifier("platformJdbcTemplate")
@@ -130,6 +130,9 @@ class BomHardeningTest {
         assertThatThrownBy(call).isInstanceOfSatisfying(ResponseStatusException.class,
             e -> assertThat(e.getStatusCode().value()).as(e.toString()).isEqualTo(status));
     }
+}
+
+class BomHardeningTest extends BomTestFixture {
     @Test void sameCodeAndRevision() {
         var a = audit(save("P","Q",1));
         var draft = save("P","Q",2);
