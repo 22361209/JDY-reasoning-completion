@@ -39,6 +39,18 @@ public final class BomIntegrity {
     }
 
     static void validate(JdbcTemplate db, String candidate) {
+        // Explicit references are pinned. Never silently move them to a same-code successor.
+        var invalid = db.queryForList("""
+            select l.line_no from prod_bom_line l left join prod_bom child on child.id=l.child_bom_id
+             where l.bom_id=?::uuid and l.child_bom_id is not null
+               and (child.id is null or child.product_id<>l.material_id or child.audit_status<>'AUDITED'
+                    or not child.enabled or not child.is_current
+                    or child.version_no is distinct from l.child_bom_version_no)
+             order by l.line_no limit 1
+            """, Integer.class, candidate);
+        if (!invalid.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,
+            "第 " + invalid.getFirst() + " 行子件 BOM 版本失效，请重新选择");
+
         var current = new HashMap<String,String>();
         var edges = new HashMap<String,List<Edge>>();
         var products = new HashMap<String,String>();

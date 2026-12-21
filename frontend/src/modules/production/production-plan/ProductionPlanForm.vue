@@ -514,6 +514,7 @@ async function save() {
       productId: line.productId.trim(),
       productCode: line.productCode.trim(),
       bomCode: line.bomCode.trim(),
+      expectedBomVersion: line.bomVersionNo ? Number(line.bomVersionNo) : undefined,
       warehouseCode: line.warehouseCode.trim(),
       departmentCode: line.departmentCode.trim(),
       qty: Number(line.qty) || 0,

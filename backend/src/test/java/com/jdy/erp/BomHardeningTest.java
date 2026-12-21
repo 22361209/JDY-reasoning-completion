@@ -176,11 +176,13 @@ class BomHardeningTest {
         assertThat(str("select count(distinct version_no) from prod_bom")).isEqualTo("2");
         for (var b : drafts.values()) audit(b);
         var rows = drafts.values().stream().map(b -> app.bomDetail(id(b))).toList();
+        var successes = ConcurrentHashMap.<String>newKeySet();
         parallel(i -> {
             var b = rows.get(i);
-            try { app.setBomEnabled(id(b),rev(b),true); }
+            try { app.setBomEnabled(id(b),rev(b),true); successes.add(id(b)); }
             catch (ResponseStatusException e) { assertThat(e.getStatusCode().value()).isEqualTo(409); }
         });
+        assertThat(successes).isNotEmpty().contains(str("select id from prod_bom where enabled and is_current"));
         assertThat(str("select count(*) from prod_bom where enabled and is_current")).isEqualTo("1");
     }
     @Test void cycles() {
@@ -220,8 +222,12 @@ class BomHardeningTest {
         rejects(409, () -> outside.saveWorkOrder(request));
         assertThat(str("select count(*) from outsourcing_work_order")).isEqualTo("0");
         db.update("update md_product set audit_status='AUDITED' where code='Q'");
-        outside.saveWorkOrder(request);
+        var no = outside.saveWorkOrder(request).get("billNo").toString();
         protectedBom(b);
+        outside.voidDraft("work-orders",no,0L);
+        protectedBom(b);
+        assertThatThrownBy(() -> app.reverseBom(id(b),rev(b))).hasMessageContaining(no)
+            .hasMessageContaining("已作废").hasMessageContaining("停用 / 复制升版");
     }
     @Test void precisionAndCsv() throws Exception {
         for (var line : List.of(line("",ONE,null),line("Q",valueOf(1,5),null)))
@@ -236,6 +242,7 @@ class BomHardeningTest {
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentAsString()).contains("1.25");
             if (suffix.isEmpty()) assertThat(response.getContentAsString()).contains(rev(b));
+            else assertThat(response.getContentAsString()).doesNotContain("revision",rev(b));
         }
     }
     @Test void isolation() {
@@ -261,7 +268,9 @@ class BomHardeningTest {
                 .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentAsString()).contains("versionNo","P").doesNotContain("revision");
-            for (var request : List.of(post(path),post(path+"/"+id(b)+"/audit"),get(path+"/"+id(b))))
+            for (var request : List.of(post(path),post(path+"/"+id(b)+"/audit"),get(path+"/"+id(b)),
+                    post(path+"/"+id(b)+"/reverse"),post(path+"/"+id(b)+"/enable"),post(path+"/"+id(b)+"/disable"),
+                    org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path+"/"+id(b))))
                 assertThat(http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn()
                     .getResponse().getStatus()).isEqualTo(403);
         } finally {
@@ -302,5 +311,51 @@ class BomHardeningTest {
         });
         assertThat(str("select audit_status || ':' || (select count(*) from outsourcing_work_order_line) from prod_bom"))
             .isIn("AUDITED:1","DRAFT:0");
+    }
+
+    @Test void independentPlanLineReference() {
+        audit(save("P","Q",1));
+        var other = audit(save("R","Q",1));
+        db.update("""
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty)
+            select 'PLAN',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where b.code='P' and w.code='CK-001'
+            """);
+        db.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,product_code_snapshot,
+                product_name_snapshot,warehouse_id,bom_code_snapshot,bom_version_no,planned_qty)
+            select h.id,2,b.id,b.product_id,'R','R',h.warehouse_id,b.code,b.version_no,1
+            from production_plan h,prod_bom b where b.code='R'
+            """);
+        protectedBom(other);
+    }
+
+    Map<String,Object> parent(Map<String,Object> child) {
+        var line = new BomLineRequest("Q",ONE,ONE,ONE,null,null,null,ZERO,ZERO,"Q",null,
+            id(child),(Integer)child.get("versionNo"));
+        return app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line)));
+    }
+
+    @Test void pinnedChildCannotDrift() {
+        var first = audit(save("Q","R",1));
+        var original = audit(parent(first));
+        var pending = parent(first);
+        var second = audit(save("Q","R",2));
+        rejects(409, () -> parent(first));
+        rejects(409, () -> audit(pending));
+        var disabled = app.setBomEnabled(id(original),rev(original),false);
+        rejects(409, () -> app.setBomEnabled(id(original),rev(disabled),true));
+        var replacement = audit(parent(second));
+        assertThat(replacement.get("lines").toString()).contains("childBomId="+id(second),"childBomVersionNo=2");
+    }
+
+    @Test void planRejectsSameCodeDrift() {
+        var old = audit(save("P","Q",1));
+        var line = new PlanLineRequest((String)old.get("productId"),"P","P","CK-001",ONE,null,null,
+            false,false,null,(Integer)app.currentBom("P").get("versionNo"));
+        audit(save("P","Q",2));
+        var request = new PlanRequest(null,null,null,null,null,null,null,null,List.of(line));
+        rejects(409, () -> app.createPlan(request));
+        assertThatThrownBy(() -> app.createPlan(request)).hasMessageContaining("重新选择母件");
+        assertThat(str("select count(*) from production_plan")).isEqualTo("0");
     }
 }

@@ -126,7 +126,7 @@
           </label>
           <label class="required">
             <span>母件数量</span>
-            <input v-model.number="form.qty" data-testid="bom-qty" type="number" min="0" step="0.0001" :readonly="isAudited" @input="markDirty" />
+            <input v-model.trim="form.qty" data-testid="bom-qty" type="text" inputmode="decimal" :readonly="isAudited" @input="markDirty" />
           </label>
           <label>
             <span>默认仓库</span>
@@ -196,7 +196,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { scaled, unitQuantity } from "./bomDecimal";
+import { computed, reactive, ref, onBeforeUnmount } from "vue";
 import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
@@ -216,7 +217,22 @@ const emit = defineEmits<{
 }>();
 
 const message = ref("");
-let loadSequence = 0;
+let formGeneration = 0;
+let editSeq = 0;
+let writing = false;
+onBeforeUnmount(() => { formGeneration++; });
+
+async function guardedWrite(action: (current: () => boolean) => Promise<void>) {
+  if (writing) return;
+  writing = true;
+  const generation = formGeneration;
+  const edit = editSeq;
+  try {
+    await action(() => generation === formGeneration && edit === editSeq);
+  } finally {
+    writing = false;
+  }
+}
 const hasError = ref(false);
 const parentMaterialLookupMessage = ref("");
 const pendingCopiedAuditConfirm = ref(false);
@@ -245,7 +261,7 @@ const form = reactive({
   spec: "",
   unit: "",
   warehouseCode: "",
-  qty: 1,
+  qty: 1 as number | string,
   remark: "",
   versionNo: "",
   auditStatus: "DRAFT",
@@ -279,19 +295,21 @@ function blankLine(): BomEntryLine {
     fixedLossQty: 0,
     lossRate: 0,
     childBomCode: "",
+    childBomId: "",
     childBomVersionNo: "",
     lineRemark: ""
   };
 }
 
 function markDirty() {
+  editSeq++;
   emit("markDirty");
   message.value = "";
   hasError.value = false;
 }
 
 function startNew() {
-  loadSequence += 1;
+  formGeneration++;
   pendingCopiedAuditConfirm.value = false;
   pendingAuditPreviewMessage.value = "";
   pendingAuditLatestBomCode.value = "";
@@ -332,9 +350,10 @@ async function loadBom(id: string) {
   closeMaterialSelector();
   closeParentMaterialSelector();
   resetParentMaterialLookup();
-  const sequence = ++loadSequence;
+  const sequence = ++formGeneration;
+  const edit = editSeq;
   const result = await fetchBomDetail(id);
-  if (sequence !== loadSequence) return;
+  if (sequence !== formGeneration || edit !== editSeq) return;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "BOM 加载失败。";
@@ -347,33 +366,36 @@ async function loadBom(id: string) {
 }
 
 async function copyFromBom(id: string) {
-  pendingCopiedAuditConfirm.value = false;
-  pendingAuditPreviewMessage.value = "";
-  pendingAuditLatestBomCode.value = "";
-  pendingAuditLatestVersionNo.value = "";
-  pendingAuditBlocked.value = false;
-  pendingAuditBlockMessage.value = "";
-  closeMaterialSelector();
-  closeParentMaterialSelector();
-  resetParentMaterialLookup();
-  const sequence = ++loadSequence;
-  const result = await fetchBomDetail(id);
-  if (sequence !== loadSequence) return;
-  if (!result.ok || !result.data) {
-    hasError.value = true;
-    message.value = result.message || "BOM 复制失败。";
-    return;
-  }
-  applyBomData(result.data);
-  form.id = "";
-  form.revision = "";
-  form.auditStatus = "DRAFT";
-  form.enabled = true;
-  form.isCurrent = false;
-  form.versionNo = "";
-  hasError.value = false;
-  message.value = "已复制 BOM 信息，请修改后保存。";
-  emit("markDirty");
+  if (writing) return;
+  formGeneration++;
+  await guardedWrite(async current => {
+    pendingCopiedAuditConfirm.value = false;
+    pendingAuditPreviewMessage.value = "";
+    pendingAuditLatestBomCode.value = "";
+    pendingAuditLatestVersionNo.value = "";
+    pendingAuditBlocked.value = false;
+    pendingAuditBlockMessage.value = "";
+    closeMaterialSelector();
+    closeParentMaterialSelector();
+    resetParentMaterialLookup();
+    const result = await fetchBomDetail(id);
+    if (!current()) return;
+    if (!result.ok || !result.data) {
+      hasError.value = true;
+      message.value = result.message || "BOM 复制失败。";
+      return;
+    }
+    applyBomData(result.data);
+    form.id = "";
+    form.revision = "";
+    form.auditStatus = "DRAFT";
+    form.enabled = true;
+    form.isCurrent = false;
+    form.versionNo = "";
+    hasError.value = false;
+    message.value = "已复制 BOM 信息，请修改后保存。";
+    emit("markDirty");
+  });
 }
 
 function insertLineAfter(index: number) {
@@ -394,36 +416,51 @@ function normalizeLookupText(value: string) {
 }
 
 async function save() {
-  const missing = form.lines.findIndex(line => !line.materialCode.trim());
-  if (!form.lines.length || missing >= 0) {
-    hasError.value = true;
-    message.value = `第 ${Math.max(1, missing + 1)} 行缺少子件编码，请补齐或删除空行。`;
-    return;
-  }
-  const lines = form.lines
-    .map((line) => ({
-      materialCode: line.materialCode.trim(),
-      qty: calculatedUnitQty(line),
-      productQty: Number(line.productQty) || 0,
-      materialQty: Number(line.materialQty) || 0,
-      issueMethod: line.issueMethod,
-      issueWarehouseCode: line.issueWarehouseCode.trim(),
-      fixedLossQty: Number(line.fixedLossQty) || 0,
-      lossRate: Number(line.lossRate) || 0,
-      childBomCode: line.childBomCode.trim(),
-      lineRemark: line.lineRemark.trim()
-    }));
-  const result = await saveBom({
-    id: form.id || undefined,
-    expectedRevision: form.revision || undefined,
-    code: form.code.trim(),
-    productCode: form.productCode.trim(),
-    qty: Number(form.qty) || 0,
-    bomCategory: form.bomCategory.trim(),
-    remark: form.remark.trim(),
-    lines
+  await guardedWrite(async current => {
+    const missing = form.lines.findIndex(line => !line.materialCode.trim());
+    if (!form.lines.length || missing >= 0) {
+      hasError.value = true;
+      message.value = `第 ${Math.max(1, missing + 1)} 行缺少子件编码，请补齐或删除空行。`;
+      return;
+    }
+    const invalid = form.lines.findIndex(line =>
+      !scaled(line.productQty) || !scaled(line.materialQty) ||
+      !scaled(calculatedUnitQty(line)) || scaled(line.fixedLossQty ?? 0) === null ||
+      scaled(line.lossRate ?? 0, 5) === null);
+    if (!scaled(form.qty) || invalid >= 0) {
+      hasError.value = true;
+      message.value = (invalid >= 0 ? `第 ${invalid + 1} 行` : "母件") +
+        "用量须为正，损耗不得为负，最多四位小数，单位用量四舍五入后须大于零且不能超出范围。";
+      return;
+    }
+    const lines = form.lines
+      .map((line) => ({
+        materialCode: line.materialCode.trim(),
+        qty: calculatedUnitQty(line),
+        productQty: line.productQty,
+        materialQty: line.materialQty,
+        issueMethod: line.issueMethod,
+        issueWarehouseCode: line.issueWarehouseCode.trim(),
+        fixedLossQty: line.fixedLossQty,
+        lossRate: line.lossRate,
+        childBomCode: line.childBomCode.trim(),
+        childBomId: line.childBomId || undefined,
+        childBomVersionNo: line.childBomVersionNo ? Number(line.childBomVersionNo) : undefined,
+        lineRemark: line.lineRemark.trim()
+      }));
+    const result = await saveBom({
+      id: form.id || undefined,
+      expectedRevision: form.revision || undefined,
+      code: form.code.trim(),
+      productCode: form.productCode.trim(),
+      qty: form.qty,
+      bomCategory: form.bomCategory.trim(),
+      remark: form.remark.trim(),
+      lines
+    });
+    if (!current()) return;
+    handleWriteResult(result, "BOM 已保存。");
   });
-  handleWriteResult(result, "BOM 已保存。");
 }
 
 function canAuditSaved() {
@@ -434,30 +471,32 @@ function canAuditSaved() {
 }
 
 async function audit() {
-  if (!canAuditSaved()) return;
-  const { id, revision } = form;
-  const preview = await fetchBomAuditPreview(id);
-  if (id !== form.id || revision !== form.revision || !canAuditSaved()) return;
-  if (!preview.ok) {
-    hasError.value = true;
-    message.value = preview.message || "BOM 审核预检失败。";
-    return;
-  }
-  if (Boolean(preview.data?.blocked)) {
-    pendingAuditBlockMessage.value = text(preview.data?.message) || "当前草稿的子件物料与当前版本 BOM 完全一致，请核对后重新提交或关闭。";
-    pendingAuditLatestBomCode.value = "";
-    pendingAuditLatestVersionNo.value = "";
-    pendingAuditBlocked.value = true;
-    return;
-  }
-  if (Boolean(preview.data?.requiresConfirmation)) {
-    pendingAuditPreviewMessage.value = text(preview.data?.message) || "该母件已有已审核 BOM，当前草稿的子件物料编码与当前版本不同。审核后会新增该母件的新版本，并禁用旧版本。";
-    pendingAuditLatestBomCode.value = text(preview.data?.latestBomCode);
-    pendingAuditLatestVersionNo.value = text(preview.data?.latestVersionNo);
-    pendingCopiedAuditConfirm.value = true;
-    return;
-  }
-  await performAudit();
+  await guardedWrite(async current => {
+    if (!canAuditSaved()) return;
+    const { id, revision } = form;
+    const preview = await fetchBomAuditPreview(id);
+    if (!current() || id !== form.id || revision !== form.revision || !canAuditSaved()) return;
+    if (!preview.ok) {
+      hasError.value = true;
+      message.value = preview.message || "BOM 审核预检失败。";
+      return;
+    }
+    if (Boolean(preview.data?.blocked)) {
+      pendingAuditBlockMessage.value = text(preview.data?.message) || "当前草稿的子件物料与当前版本 BOM 完全一致，请核对后重新提交或关闭。";
+      pendingAuditLatestBomCode.value = "";
+      pendingAuditLatestVersionNo.value = "";
+      pendingAuditBlocked.value = true;
+      return;
+    }
+    if (Boolean(preview.data?.requiresConfirmation)) {
+      pendingAuditPreviewMessage.value = text(preview.data?.message) || "该母件已有已审核 BOM，当前草稿的子件物料编码与当前版本不同。审核后会新增该母件的新版本，并禁用旧版本。";
+      pendingAuditLatestBomCode.value = text(preview.data?.latestBomCode);
+      pendingAuditLatestVersionNo.value = text(preview.data?.latestVersionNo);
+      pendingCopiedAuditConfirm.value = true;
+      return;
+    }
+    await performAudit(current);
+  });
 }
 
 function cancelAuditConfirm() {
@@ -473,50 +512,62 @@ function closeAuditBlock() {
 }
 
 async function confirmCopiedAudit() {
-  const confirmation: BomAuditConfirmation = {
-    confirmNewVersion: true,
-    latestBomCode: pendingAuditLatestBomCode.value,
-    latestVersionNo: pendingAuditLatestVersionNo.value
-  };
-  pendingCopiedAuditConfirm.value = false;
-  pendingAuditPreviewMessage.value = "";
-  pendingAuditLatestBomCode.value = "";
-  pendingAuditLatestVersionNo.value = "";
-  await performAudit(confirmation);
+  await guardedWrite(async current => {
+    const confirmation: BomAuditConfirmation = {
+      confirmNewVersion: true,
+      latestBomCode: pendingAuditLatestBomCode.value,
+      latestVersionNo: pendingAuditLatestVersionNo.value
+    };
+    pendingCopiedAuditConfirm.value = false;
+    pendingAuditPreviewMessage.value = "";
+    pendingAuditLatestBomCode.value = "";
+    pendingAuditLatestVersionNo.value = "";
+    await performAudit(current, confirmation);
+  });
 }
 
-async function performAudit(confirmation?: BomAuditConfirmation) {
+async function performAudit(current: () => boolean, confirmation?: BomAuditConfirmation) {
   if (!canAuditSaved()) return;
   const result = await auditBom(form.id, form.revision, confirmation);
+  if (!current()) return;
   handleWriteResult(result, "BOM 已审核并设为当前可用版本。");
 }
 
 async function reverseAudit() {
-  if (!window.confirm("反审核后该 BOM 将不再作为当前可用版本，确认继续？")) {
-    return;
-  }
-  const result = await reverseBom(form.id, form.revision);
-  handleWriteResult(result, "BOM 已反审核，状态回到草稿。");
+  await guardedWrite(async current => {
+    if (!window.confirm("反审核后该 BOM 将不再作为当前可用版本，确认继续？")) {
+      return;
+    }
+    const result = await reverseBom(form.id, form.revision);
+    if (!current()) return;
+    handleWriteResult(result, "BOM 已反审核，状态回到草稿。");
+  });
 }
 
 async function toggleStatus() {
-  const result = await setBomEnabled(form.id, form.revision, !form.enabled);
-  handleWriteResult(result, form.enabled ? "BOM 已禁用。" : "BOM 已启用。");
+  await guardedWrite(async current => {
+    const result = await setBomEnabled(form.id, form.revision, !form.enabled);
+    if (!current()) return;
+    handleWriteResult(result, form.enabled ? "BOM 已禁用。" : "BOM 已启用。");
+  });
 }
 
 async function remove() {
-  if (!window.confirm("确定删除当前未审核 BOM 吗？")) {
-    return;
-  }
-  const result = await deleteBom(form.id, form.revision);
-  if (!result.ok) {
-    hasError.value = true;
-    message.value = result.message || "BOM 删除失败。";
-    return;
-  }
-  startNew();
-  emit("clearDirty");
-  message.value = "BOM 已删除。";
+  await guardedWrite(async current => {
+    if (!window.confirm("确定删除当前未审核 BOM 吗？")) {
+      return;
+    }
+    const result = await deleteBom(form.id, form.revision);
+    if (!current()) return;
+    if (!result.ok) {
+      hasError.value = true;
+      message.value = result.message || "BOM 删除失败。";
+      return;
+    }
+    startNew();
+    emit("clearDirty");
+    message.value = "BOM 已删除。";
+  });
 }
 
 function handleWriteResult(result: { ok: boolean; message: string; data?: Record<string, unknown> }, successMessage: string) {
@@ -568,12 +619,13 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     unit: text(data.unit),
     productQty,
     materialQty,
-    unitQty: numberValue(data.unitQty, calculatedUnitQty({ productQty, materialQty })),
+    unitQty: text(data.unitQty) || calculatedUnitQty({ productQty, materialQty }),
     issueMethod: text(data.issueMethod) || "按单领料",
     issueWarehouseCode: text(data.issueWarehouseCode),
     fixedLossQty: numberValue(data.fixedLossQty, 0),
     lossRate: numberValue(data.lossRate, 0),
     childBomCode: text(data.childBomCode),
+    childBomId: text(data.childBomId),
     childBomVersionNo: text(data.childBomVersionNo),
     lineRemark: text(data.lineRemark)
   };
@@ -589,9 +641,7 @@ function numberValue(value: unknown, fallback: number) {
 }
 
 function calculatedUnitQty(line: Pick<BomEntryLine, "productQty" | "materialQty">) {
-  const productQty = Number(line.productQty) || 0;
-  const materialQty = Number(line.materialQty) || 0;
-  return productQty > 0 && materialQty > 0 ? Number((materialQty / productQty).toFixed(4)) : 0;
+  return unitQuantity(line.materialQty, line.productQty);
 }
 
 function openMaterialSelector(index: number, keyword: string) {

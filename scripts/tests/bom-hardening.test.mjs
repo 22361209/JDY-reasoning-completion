@@ -1,4 +1,5 @@
 import test from "node:test";
+import { scaled, unitQuantity } from "../../frontend/src/modules/production/bom/bomDecimal.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
@@ -22,13 +23,14 @@ function handlers(source, names, state) {
 function windowState() {
   const calls = [];
   const state = {
-    calls, form: { id: "key", revision: "rev", code: "shared", lines: [] },
+    calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: false, form: { id: "key", revision: "rev", code: "shared", lines: [] },
     props: { dirty: false }, message: {}, hasError: {},
     fetch: async (url, options) => {
       calls.push([url, options.method, JSON.parse(options.body ?? "{}")]);
       return Response.json({message:"已被引用，请升版修改"}, {status:409});
     }
   };
+  handlers(form, ["guardedWrite", "markDirty"], state);
   handlers(api, ["requestJson","parseJson","errorMessage","postJson","compactPayload","fetchBomDetail",
     "fetchBomAuditPreview","auditBom","reverseBom","deleteBom","setBomEnabled","fetchCurrentBom","saveBom"], state);
   return state;
@@ -102,4 +104,106 @@ test("a late preview cannot audit a different record", async () => {
   };
   await s.audit();
   assert.equal(s.calls.length, 0);
+});
+
+function editable() {
+  const s = windowState();
+  handlers(form, ["save","calculatedUnitQty","handleWriteResult","startNew","copyFromBom","loadBom"], s);
+  Object.assign(s.form, { id:"",revision:"",productCode:"P",qty:"1.25",bomCategory:"",remark:"",
+    lines:[{materialCode:"Q",productQty:"1",materialQty:"1.25",issueWarehouseCode:"",
+      childBomCode:"B",childBomId:"child-1",childBomVersionNo:"1",lineRemark:""}] });
+  for (const key of ["pendingCopiedAuditConfirm","pendingAuditPreviewMessage","pendingAuditLatestBomCode",
+    "pendingAuditLatestVersionNo","pendingAuditBlocked","pendingAuditBlockMessage"]) s[key] = {};
+  Object.assign(s, { events: [], emit: name => s.events.push(name), blankLine: () => ({}),
+    closeMaterialSelector(){},closeParentMaterialSelector(){},resetParentMaterialLookup(){},
+    applyBomData: data => Object.assign(s.form,data),text: value => String(value ?? "") });
+  return s;
+}
+
+test("double save of a new or copied BOM makes one write with pinned child identity", async () => {
+  const s = editable();
+  const pending = Promise.withResolvers();
+  s.fetch = async (_, options) => {
+    s.calls.push(JSON.parse(options.body));
+    return pending.promise;
+  };
+  const first = s.save();
+  await s.save();
+  assert.equal(s.calls.length,1);
+  assert.equal(s.calls[0].lines[0].childBomId,"child-1");
+  assert.equal(s.calls[0].lines[0].childBomVersionNo,1);
+  pending.resolve(Response.json({id:"created",revision:"new"}));
+  await first;
+  assert.equal(s.form.id,"created");
+  assert.deepEqual(s.events,["clearDirty"]);
+  assert.equal(s.writing,false);
+});
+
+for (const mode of ["edit","reset","switch"]) {
+  test("late save cannot overwrite or clear dirty after "+mode, async () => {
+    const s = editable();
+    const pending = Promise.withResolvers();
+    s.saveBom = () => pending.promise;
+    const saving = s.save();
+    if (mode === "edit") {
+      s.form.remark = "new input";
+      s.markDirty();
+    } else if (mode === "reset") s.startNew();
+    else {
+      s.fetchBomDetail = async () => ({ok:true,data:{id:"another"}});
+      await s.loadBom("another");
+    }
+    const before = JSON.stringify([s.form,s.events]);
+    pending.resolve({ok:true,data:{id:"obsolete",remark:"old"}});
+    await saving;
+    assert.equal(JSON.stringify([s.form,s.events]),before);
+    assert.equal(s.writing,false);
+  });
+}
+
+test("copy is single flight and ignores edits after its request", async () => {
+  const s = editable();
+  const pending = Promise.withResolvers();
+  s.fetchBomDetail = id => { s.calls.push(id); return pending.promise; };
+  const first = s.copyFromBom("original");
+  await s.copyFromBom("original");
+  s.markDirty();
+  pending.resolve({ok:true,data:{code:"stale"}});
+  await first;
+  assert.deepEqual(s.calls,["original"]);
+  assert.equal(s.form.code,"shared");
+  assert.deepEqual(s.events,["markDirty"]);
+});
+
+test("four-place HALF_UP uses decimal digits, rejects underflow and excess digits", async () => {
+  const s = editable();
+  assert.equal(unitQuantity("0.0001","2"),"0.0001");
+  assert.equal(unitQuantity("1.2345","10"),"0.1235");
+  assert.equal(unitQuantity("0.0001","2.0001"),"0.0000");
+  assert.equal(scaled("1.00000000000000001"),null);
+  for (const changes of [{productQty:"3",materialQty:"0.0001"},{materialQty:"1.00001"},
+    {materialQty:"1",lossRate:"0.00001"},{lossRate:"0",fixedLossQty:"-1"}]) {
+    Object.assign(s.form.lines[0],changes);
+    await s.save();
+    assert.match(s.message.value,/四位小数/);
+  }
+  assert.equal(s.calls.length,0);
+});
+
+test("plan sends the displayed version of each row and keeps the plan on 409", async () => {
+  const s = windowState();
+  handlers(api,["createProductionPlan"],s);
+  handlers(plan,["save"],s);
+  const lines = ["1","3"].map(bomVersionNo => ({productId:"id",productCode:"P",bomCode:"B",bomVersionNo,
+    warehouseCode:"W",departmentCode:"",qty:1,planDeliveryDate:"",lineRemark:""}));
+  Object.assign(s,{accessEpoch:1,canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
+    form:{billNo:"",warehouseCode:"W",departmentCode:""},fetch:async (url,options)=>{
+      s.calls.push(JSON.parse(options.body));
+      return Response.json({message:"BOM 已换版，请重新选择母件"},{status:409});
+    }});
+  await s.save();
+  assert.deepEqual(s.calls[0].lines.map(x=>x.expectedBomVersion),[1,3]);
+  assert.equal(s.hasError.value,true);
+  assert.match(s.message.value,/重新选择母件/);
+  assert.equal(s.requestedLines.value,lines);
 });

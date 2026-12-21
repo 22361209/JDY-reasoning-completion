@@ -13,20 +13,22 @@ export interface BomPayload {
   expectedRevision?: string;
   code: string;
   productCode: string;
-  qty: number;
+  qty: number | string;
   bomCategory?: string;
   remark?: string;
   lines: Array<{
     materialCode: string;
-    qty?: number;
-    productQty?: number;
-    materialQty?: number;
-    unitQty?: number;
+    qty?: number | string;
+    productQty?: number | string;
+    materialQty?: number | string;
+    unitQty?: number | string;
     issueMethod?: string;
     issueWarehouseCode?: string;
-    fixedLossQty?: number;
-    lossRate?: number;
+    fixedLossQty?: number | string;
+    lossRate?: number | string;
     childBomCode?: string;
+    childBomId?: string;
+    childBomVersionNo?: number;
     lineRemark?: string;
   }>;
 }
@@ -50,6 +52,7 @@ export interface ProductionPlanPayload {
 }
 
 export interface ProductionPlanLinePayload {
+  expectedBomVersion?: number;
   productId: string;
   productCode: string;
   bomCode?: string;

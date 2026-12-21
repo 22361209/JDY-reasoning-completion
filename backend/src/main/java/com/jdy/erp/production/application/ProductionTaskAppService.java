@@ -136,8 +136,12 @@ public class ProductionTaskAppService {
                 ? nullableText(material.get("defaultWarehouseCode"))
                 : issueWarehouseCode;
             var childBom = lookupOptionalCurrentBom(line.childBomCode());
+            if ((line.childBomId() != null && !line.childBomId().equals(childBom.get("id")))
+                || (line.childBomVersionNo() != null && !line.childBomVersionNo().equals(childBom.get("versionNo")))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行子件 BOM 已换版，请重新选择");
+            }
             if (childBom.get("id") != null && !materialId.equals(String.valueOf(childBom.get("productId")))) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行子件 BOM 的母件与子件物料不一致");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行子件 BOM 的母件与子件物料不一致");
             }
             jdbcTemplate.update("""
                 INSERT INTO prod_bom_line (
@@ -389,7 +393,7 @@ public class ProductionTaskAppService {
             OperationLogCommand.state(OperationLogCommand.StateField.ENABLED, enabled)
         ));
         var detail = bomDetailById(bomId);
-        if (!enabled && referenced(bomId)) detail.put("warning", "该版本已被引用，已有单据保留，新增选用或上级展开可能受影响。");
+        if (!enabled && !references(bomId).isEmpty()) detail.put("warning", "该版本已被引用，已有单据保留，新增选用或上级展开可能受影响。");
         return detail;
     }
 
@@ -452,6 +456,7 @@ public class ProductionTaskAppService {
                    l.fixed_loss_qty AS "fixedLossQty",
                    l.loss_rate AS "lossRate",
                    COALESCE(l.child_bom_code_snapshot, '') AS "childBomCode",
+                   l.child_bom_id::text AS "childBomId",
                    l.child_bom_version_no AS "childBomVersionNo",
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM prod_bom_line l
@@ -512,6 +517,8 @@ public class ProductionTaskAppService {
                    COALESCE(line.issue_warehouse_code, '') AS "issueWarehouseCode",
                    line.fixed_loss_qty AS "fixedLossQty",
                    line.loss_rate AS "lossRate",
+                   line.child_bom_id::text AS "childBomId",
+                   line.child_bom_version_no AS "childBomVersionNo",
                    COALESCE(line.child_bom_code_snapshot, '') AS "childBomCode",
                    COALESCE(line.line_remark, '') AS "lineRemark"
             FROM prod_bom_line line
@@ -533,6 +540,8 @@ public class ProductionTaskAppService {
             normalizedDecimal(line.get("fixedLossQty")),
             normalizedDecimal(line.get("lossRate")),
             signatureText(line.get("childBomCode")),
+            signatureText(line.get("childBomId")),
+            signatureText(line.get("childBomVersionNo")),
             signatureText(line.get("lineRemark"))
         );
     }
@@ -599,32 +608,36 @@ public class ProductionTaskAppService {
             FOR SHARE
             """, normalized);
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "子件 BOM 不存在或不是当前可用版本");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "子件 BOM 不存在或不是当前可用版本");
         }
         return rows.get(0);
     }
 
     private void ensureBomNotReferenced(String bomId, String action) {
-        if (referenced(bomId)) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 已被引用，请升版修改，不能" + action);
+        var refs = references(bomId);
+        if (!refs.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,
+            "BOM 已被引用，请升版修改，不能" + action + "。关联记录：" + String.join("、", refs)
+            + "。作废单仍保留追溯，请停用 / 复制升版。");
     }
 
-    // VOID rows also retain provenance and foreign keys.
-    private boolean referenced(String bomId) {
-        var references = jdbcTemplate.queryForObject("""
-            SELECT COUNT(*)
-            FROM (
-                SELECT 1 FROM production_plan WHERE bom_id = ?::uuid
-                UNION ALL
-                SELECT 1 FROM production_plan_line WHERE bom_id = ?::uuid
-                UNION ALL
-                SELECT 1 FROM production_task WHERE bom_id = ?::uuid
-                UNION ALL
-                SELECT 1 FROM prod_bom_line WHERE child_bom_id = ?::uuid
-                UNION ALL
-                SELECT 1 FROM outsourcing_work_order_line WHERE bom_id = ?::uuid
-            ) refs
-            """, Integer.class, bomId, bomId, bomId, bomId, bomId);
-        return references != null && references > 0;
+    // VOID references retain provenance and foreign keys. Do not drop them from the guard.
+    private List<String> references(String bomId) {
+        return jdbcTemplate.queryForList("""
+            SELECT '生产计划 ' || bill_no AS ref FROM production_plan WHERE bom_id = ?::uuid
+            UNION
+            SELECT '生产计划 ' || h.bill_no FROM production_plan_line l JOIN production_plan h ON h.id=l.plan_id
+             WHERE l.bom_id = ?::uuid
+            UNION
+            SELECT '生产任务 ' || bill_no FROM production_task WHERE bom_id = ?::uuid
+            UNION
+            SELECT '上级 BOM ' || h.code || ' V' || h.version_no FROM prod_bom_line l JOIN prod_bom h ON h.id=l.bom_id
+             WHERE l.child_bom_id = ?::uuid
+            UNION
+            SELECT '委外加工单 ' || h.bill_no || CASE WHEN h.status='VOID' THEN '（已作废）' ELSE '' END
+              FROM outsourcing_work_order_line l JOIN outsourcing_work_order h ON h.id=l.work_order_id
+             WHERE l.bom_id = ?::uuid
+            ORDER BY ref
+            """, String.class, bomId, bomId, bomId, bomId, bomId);
     }
 
     private String nullableText(Object value) {
@@ -1504,6 +1517,9 @@ public class ProductionTaskAppService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行母件分录不能为空");
             }
             var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode());
+            if (line.expectedBomVersion() != null && !line.expectedBomVersion().equals(bom.get("bomVersionNo"))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行 BOM 已换版，请重新选择母件");
+            }
             productSnapshotService.resolveForReference(String.valueOf(bom.get("productId")), null,
                 "生产计划母件", Capability.PRODUCE);
             var warehouseId = resolveWarehouseId(
@@ -1656,6 +1672,7 @@ public class ProductionTaskAppService {
             request.qty(),
             request.departmentCode(),
             request.planDeliveryDate(),
+            null,
             null,
             null,
             null
@@ -2304,7 +2321,9 @@ public class ProductionTaskAppService {
         BigDecimal fixedLossQty,
         BigDecimal lossRate,
         String childBomCode,
-        String lineRemark
+        String lineRemark,
+        String childBomId,
+        Integer childBomVersionNo
     ) {
         public BomLineRequest(
             String materialCode,
@@ -2319,7 +2338,7 @@ public class ProductionTaskAppService {
             String childBomCode
         ) {
             this(materialCode, qty, productQty, materialQty, unitQty, issueMethod,
-                issueWarehouseCode, fixedLossQty, lossRate, childBomCode, null);
+                issueWarehouseCode, fixedLossQty, lossRate, childBomCode, null, null, null);
         }
     }
 
@@ -2358,7 +2377,8 @@ public class ProductionTaskAppService {
         String planDeliveryDate,
         Boolean expandMultilevelTasks,
         Boolean generatePurchaseRequisition,
-        String lineRemark
+        String lineRemark,
+        Integer expectedBomVersion
     ) {
         public PlanLineRequest(
             String productId,
@@ -2372,7 +2392,7 @@ public class ProductionTaskAppService {
             Boolean generatePurchaseRequisition
         ) {
             this(productId, productCode, bomCode, warehouseCode, qty, departmentCode,
-                planDeliveryDate, expandMultilevelTasks, generatePurchaseRequisition, null);
+                planDeliveryDate, expandMultilevelTasks, generatePurchaseRequisition, null, null);
         }
 
         public PlanLineRequest(
@@ -2385,7 +2405,7 @@ public class ProductionTaskAppService {
             String planDeliveryDate
         ) {
             this(productId, productCode, bomCode, warehouseCode, qty, departmentCode,
-                planDeliveryDate, null, null, null);
+                planDeliveryDate, null, null, null, null);
         }
 
         public PlanLineRequest(
@@ -2397,7 +2417,7 @@ public class ProductionTaskAppService {
             String planDeliveryDate
         ) {
             this(null, productCode, bomCode, warehouseCode, qty, departmentCode,
-                planDeliveryDate, null, null, null);
+                planDeliveryDate, null, null, null, null);
         }
     }
 
