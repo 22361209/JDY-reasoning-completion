@@ -1502,18 +1502,17 @@
       ],
       "evidence": [
         "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
-        "docs/验收报告/M2-委外毛坯池.md"
+        "docs/验收报告/M2-委外毛坯池.md",
+        "docs/验收报告/验收报告-M2-委外毛坯池浏览器端到端验收-20261221.md"
       ],
-      "knownGaps": [
-        "M2 增加在制毛坯台账和分批发料，尚未真实浏览器联调。"
-      ],
+      "knownGaps": [],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
         "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "unverified"
+        "browser": "verified"
       }
     },
     {
@@ -1551,18 +1550,17 @@
       ],
       "evidence": [
         "docs/验收报告/验收报告-A118-委外加工闭环-20260629.md",
-        "docs/验收报告/M2-委外毛坯池.md"
+        "docs/验收报告/M2-委外毛坯池.md",
+        "docs/验收报告/验收报告-M2-委外毛坯池浏览器端到端验收-20261221.md"
       ],
-      "knownGaps": [
-        "M2 增加分批入库与毛坯消耗快照，尚未真实浏览器联调。"
-      ],
+      "knownGaps": [],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
         "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "unverified"
+        "browser": "verified"
       }
     },
     {

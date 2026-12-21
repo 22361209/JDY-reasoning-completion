@@ -1039,7 +1039,7 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    visible: supportsCreateCurrentList.value,
+    visible: supportsCreateCurrentList.value && (!props.listKey.startsWith("outsourcing-") || hasListDocumentAction("create")),
     enabled: canMaintainCurrentList.value,
     testId: "list-create"
   }),

@@ -91,8 +91,8 @@ export const moduleCatalog = [
     groups: [
       { title: "委外业务", entries: [
         { id: "outsourcing-work-order-list", label: "委外加工单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
-        { id: "outsourcing-vendor-pool", label: "委外商在制物料台账", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
-        { id: "outsourcing-material-return-list", label: "委外毛坯退料单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
+        { id: "outsourcing-vendor-pool", label: "委外商在制物料台账", module: "委外管理", mode: "shell", queryable: false, permission: "production.document.read" },
+        { id: "outsourcing-material-return-list", label: "委外毛坯退料单", module: "委外管理", mode: "shell", queryable: false, permission: "production.document.read" },
         { id: "outsourcing-issue-list", label: "委外发料单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
         { id: "outsourcing-receipt-list", label: "委外产品入库单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
         { id: "outsourcing-return-list", label: "委外产品退货单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },

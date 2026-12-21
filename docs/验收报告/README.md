@@ -1,6 +1,6 @@
 ---
-reportCount: 358
-reportFileListSha256: 0e75f5a247ac2c5c05167231e56ed9839f5cd10ad943749e605512f41db365a1
+reportCount: 359
+reportFileListSha256: 6d3b541dbdd574d83765ca513f828c811a0f624a4927b4304cffa5dbbe40ff43
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 0e75f5a247ac2c5c05167231e56ed9839f5cd10ad943749e605512f41d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [M2 委外毛坯池浏览器验收](验收报告-M2-委外毛坯池浏览器端到端验收-20261221.md)，五条链路与两处前端修复。
 
 - [M2 委外毛坯池](M2-委外毛坯池.md)，隔离迁移、分批收发和在制核销。
 

@@ -545,3 +545,28 @@ test("receipt reload preserves maximum actual quantity and sends only editable c
     ]);
   }
 });
+
+test("pool and material returns use registered shell pages without a synthesized list suffix", () => {
+  const source = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
+  const catalog = source("modules/catalog.ts");
+  const registered = source("modules/shell/homeNavigation.ts").split("implementedShellEntryIds = new Set([")[1].split("]);")[0];
+  const renderer = source("app/App.vue").match(/<VendorPool[^>]*>/)[0];
+  for (const id of ["outsourcing-vendor-pool", "outsourcing-material-return-list"]) {
+    const entry = catalog.split("\n").find(line => line.includes(`id: "${id}"`));
+    assert.match(entry, /mode: "shell", queryable: false, permission: "production.document.read"/);
+    assert.ok(registered.includes(`"${id}"`));
+    assert.ok(renderer.includes(`'${id}'`));
+  }
+});
+
+test("outsourcing create action is hidden without create permission", () => {
+  const list = readFileSync(new URL("../../frontend/src/components/DataListPage.vue", import.meta.url), "utf8");
+  const expression = list.match(/defineAction\("create", \{\s*visible: (.*),/)[1];
+  const visible = new Function("supportsCreateCurrentList", "props", "hasListDocumentAction", "return " + expression);
+  for (const name of ["work-order", "issue", "receipt", "return", "scrap"]) {
+    const props = { listKey: `outsourcing-${name}-list` };
+    assert.equal(visible({value:true}, props, () => false), false);
+    assert.equal(visible({value:true}, props, action => action === "create"), true);
+    assert.equal(visible({value:false}, props, () => true), false);
+  }
+});
