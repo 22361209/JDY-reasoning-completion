@@ -45,9 +45,9 @@
       <section class="master-record-section">
         <h3>基本信息</h3>
         <div class="form-head-fields bom-fields">
-          <label class="required">
+          <label>
             <span>BOM 编码</span>
-            <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="Boolean(form.id) || writing" @input="markDirty" />
+            <input :value="form.code" data-testid="bom-code" placeholder="保存后自动生成" readonly />
             <BillNumberCopy v-if="form.id" :bill-no="form.code" />
           </label>
           <label>
@@ -451,6 +451,7 @@ async function copyFromBom(id: string) {
     applyBomData(result.data);
     form.id = "";
     form.revision = "";
+    form.code = "";
     form.baseBomId = id;
     form.auditStatus = "DRAFT";
     form.enabled = true;
@@ -534,7 +535,6 @@ async function save() {
     const result = await saveBom({
       id: form.id || undefined,
       expectedRevision: form.revision || undefined,
-      code: form.code.trim(),
       productCode: form.productCode.trim(),
       qty: form.qty,
       bomCategory: form.bomCategory.trim(),
@@ -673,6 +673,7 @@ function handleWriteResult(result: { ok: boolean; message: string; data?: Record
 
 function applyIdentity(data: Record<string, unknown>) {
   form.id = text(data.id);
+  form.code = text(data.code);
   form.revision = text(data.revision);
   form.versionNo = text(data.versionNo);
   form.auditStatus = text(data.auditStatus) || "DRAFT";
@@ -682,7 +683,6 @@ function applyIdentity(data: Record<string, unknown>) {
 
 function applyBomData(data: Record<string, unknown>) {
   applyIdentity(data);
-  form.code = text(data.code);
   form.bomCategory = text(data.bomCategory);
   form.productCode = text(data.productCode);
   form.productName = text(data.productName);

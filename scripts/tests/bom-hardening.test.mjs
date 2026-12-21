@@ -220,11 +220,12 @@ test("editing during create preserves identity and retries as an update", async 
   s.form.remark = "new input";
   s.form.lines[0].materialQty = "9.0001";
   s.markDirty();
-  pending.resolve(Response.json({id:"new-id",revision:"r1",versionNo:7,auditStatus:"DRAFT",
+  pending.resolve(Response.json({id:"new-id",code:"BOM000001",revision:"r1",versionNo:7,auditStatus:"DRAFT",
     enabled:true,isCurrent:false,remark:"obsolete",lines:[]}));
   await saving;
   assert.equal(s.form.remark,"new input");
   assert.equal(s.form.versionNo,"7");
+  assert.equal(s.form.code,"BOM000001");
   assert.equal(s.form.enabled,true);
   assert.equal(s.events.at(-1),"markDirty");
   assert.ok(!s.events.includes("clearDirty"));
@@ -269,4 +270,29 @@ test("explicit child replacement requires confirmation and transmits the selecte
   await s.save();
   assert.equal(s.calls[0][2].lines[0].childBomId,"child-2");
   assert.equal(s.calls[0][2].lines[0].childBomVersionNo,2);
+});
+
+test("BOM 新建和复制不预取或携带编码，首存回填，修改只传身份与版本", async () => {
+  assert.match(form, /:value="form.code" data-testid="bom-code" placeholder="保存后自动生成" readonly/);
+  const s = editable();
+  s.startNew();
+  assert.equal(s.form.code,"");
+  assert.equal(s.calls.length,0);
+  const source = editable().form;
+  s.fetchBomDetail = async () => ({ok:true,data:{...source,id:"base",revision:"rev",code:"BOM000001"}});
+  await s.copyFromBom("base");
+  assert.equal(s.form.code,"");
+  assert.equal(s.form.baseBomId,"base");
+  assert.equal(s.calls.length,0);
+  s.fetch = async (_,options) => {
+    s.calls.push(JSON.parse(options.body));
+    return Response.json({id:"copy",code:"BOM000002",revision:"new"});
+  };
+  await s.save();
+  assert.equal(s.form.code,"BOM000002");
+  assert.equal(s.calls[0].id,undefined);
+  await s.save();
+  assert.equal(s.calls[1].id,"copy");
+  assert.equal(s.calls[1].expectedRevision,"new");
+  for (const payload of s.calls) assert.ok(!("code" in payload));
 });

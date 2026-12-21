@@ -11,7 +11,6 @@ export interface ProductionWriteResult {
 export interface BomPayload {
   id?: string;
   expectedRevision?: string;
-  code: string;
   productCode: string;
   qty: number | string;
   bomCategory?: string;

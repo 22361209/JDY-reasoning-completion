@@ -41,6 +41,7 @@ public class NumberingService {
         new NumberingRule("stockCount", "PD", "stock_count", "盘点单"),
         new NumberingRule("stockCountGain", "PY", "stock_count_gain", "盘盈单"),
         new NumberingRule("stockCountLoss", "PK", "stock_count_loss", "盘亏单"),
+        new NumberingRule("bom", "BOM", "prod_bom", "物料清单（BOM）"),
         new NumberingRule("productionPlan", "SCJH", "production_plan", "生产计划"),
         new NumberingRule("productionTask", "SCRW", "production_task", "生产任务单"),
         new NumberingRule("outsourcingWorkOrder", "WWJG", "outsourcing_work_order", "委外加工单"),
@@ -165,6 +166,7 @@ public class NumberingService {
             return nextBillNo(documentType);
         }
         var rule = ruleFor(documentType);
+        if ("bom".equals(documentType)) throw conflict("BOM 编码由系统自动生成");
         var statuses = jdbcTemplate.queryForList(
             "SELECT status FROM " + rule.tableName() + " WHERE bill_no = ?",
             String.class,
@@ -382,19 +384,17 @@ public class NumberingService {
         var pattern = "^" + prefix + "[0-9]{" + width + "}$";
         var lowerBound = prefix + "0".repeat(width);
         var upperBound = prefix + "9".repeat(width);
-        // Every registered table is migration-guarded to have a single-column
-        // unique btree bill_no index. Fixed-width decimal suffixes therefore let
-        // PostgreSQL seek to the highest matching key instead of scanning all
-        // historical documents for every issuance.
+        // BOM uses code and can have multiple versions. Only the largest matching suffix matters.
+        var column = "bom".equals(rule.documentType()) ? "code" : "bill_no";
         var rows = jdbcTemplate.queryForList("""
-            SELECT bill_no
-            FROM %s
-            WHERE bill_no >= ?
-              AND bill_no <= ?
-              AND bill_no ~ ?
-            ORDER BY bill_no DESC
+            SELECT %1$s
+            FROM %2$s
+            WHERE %1$s >= ?
+              AND %1$s <= ?
+              AND %1$s ~ ?
+            ORDER BY %1$s DESC
             LIMIT 1
-            """.formatted(rule.tableName()), String.class, lowerBound, upperBound, pattern);
+            """.formatted(column, rule.tableName()), String.class, lowerBound, upperBound, pattern);
         if (rows.isEmpty()) {
             return 0;
         }
@@ -457,8 +457,8 @@ public class NumberingService {
                 throw new IllegalStateException("编号规则注册表存在重复类型：" + rule.documentType());
             }
         });
-        if (registry.size() != 30) {
-            throw new IllegalStateException("编号规则注册表必须精确包含 30 个正式单据类型");
+        if (registry.size() != 31) {
+            throw new IllegalStateException("编号规则注册表必须精确包含 31 个正式单据类型");
         }
         return Collections.unmodifiableMap(registry);
     }

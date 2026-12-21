@@ -57,7 +57,9 @@ public class ProductionTaskAppService {
     @Transactional
     public Map<String, Object> saveBom(BomRequest request) {
         var productCode = validationService.required(request.productCode(), "母件编码");
-        var requestedCode = validationService.required(request.code(), "BOM 编码");
+        if (request.id() == null && validationService.optionalText(request.code()) != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 编码由系统在首次保存时自动生成");
+        }
         var bomQty = positive(request.qty(), "母件数量");
         var userId = currentSessionService.currentUserId();
         BomIntegrity.serialize(jdbcTemplate);
@@ -72,13 +74,14 @@ public class ProductionTaskAppService {
             Integer.class,
             productId
         );
+        var bomCode = draft == null ? numberingService.nextBillNo("bom") : (String) draft.get("code");
         var bomId = draft == null
             ? String.valueOf(jdbcTemplate.queryForMap("""
                 INSERT INTO prod_bom (code, product_id, qty, enabled, audit_status, version_no, is_current, bom_category, remark, updated_at, updated_by)
                 VALUES (?, ?::uuid, ?, TRUE, 'DRAFT', ?, FALSE, ?, ?, now(), ?::uuid)
                 RETURNING id::text AS id
                 """,
-                requestedCode,
+                bomCode,
                 productId,
                 bomQty,
                 versionNo == null ? 1 : versionNo,
@@ -89,7 +92,7 @@ public class ProductionTaskAppService {
             : request.id();
         if (draft != null) {
             ensureBomNotReferenced(bomId, "修改");
-            if (!productId.equals(draft.get("productId")) || !requestedCode.equals(draft.get("code"))) throw conflictBom();
+            if (!productId.equals(draft.get("productId")) || (request.code() != null && !bomCode.equals(request.code()))) throw conflictBom();
             jdbcTemplate.update("""
                 UPDATE prod_bom
                 SET qty = ?,
@@ -189,7 +192,7 @@ public class ProductionTaskAppService {
         BomIntegrity.validate(jdbcTemplate, bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "SAVE_BOM", "prod_bom",
-            UUID.fromString(bomId), requestedCode, Map.of(),
+            UUID.fromString(bomId), bomCode, Map.of(),
             OperationLogCommand.state(OperationLogCommand.StateField.AUDIT_STATUS, "DRAFT")
         ));
         return bomDetailById(bomId);

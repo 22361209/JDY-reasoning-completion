@@ -121,7 +121,10 @@ abstract class BomTestFixture {
         return new BomLineRequest(child,qty,ONE,qty,null,null,null,ZERO,ZERO,explicit);
     }
     Map<String,Object> save(String parent, String child, int n) {
-        return app.saveBom(new BomRequest(null,null,parent,parent,valueOf(125,2),null,null,List.of(line(child,valueOf(n),null))));
+        // Pin matching codes in fixtures that exercise same-code version drift.
+        var saved = app.saveBom(new BomRequest(null,null,null,parent,valueOf(125,2),null,null,List.of(line(child,valueOf(n),null))));
+        db.update("update prod_bom set code=? where id=?::uuid",parent,id(saved));
+        return app.bomDetail(id(saved));
     }
     Map<String,Object> audit(Map<String,Object> b) {
         return app.auditBom(id(b),new BomAuditRequest(rev(b),false,null,null));
@@ -133,6 +136,34 @@ abstract class BomTestFixture {
 }
 
 class BomHardeningTest extends BomTestFixture {
+    BomRequest newDraft(String code, String child) {
+        return new BomRequest(null,null,code,"P",ONE,null,null,List.of(line(child,ONE,null)));
+    }
+
+    @Test void firstSaveAssignsCodeOnce() {
+        rejects(400, () -> app.saveBom(newDraft("MANUAL","Q")));
+        rejects(409, () -> app.saveBom(newDraft(null,"P")));
+        var first = app.saveBom(newDraft(null,"Q"));
+        assertThat(first).containsEntry("code","BOM000001");
+        var updated = app.saveBom(new BomRequest(id(first),rev(first),null,"P",ONE,null,"edit",List.of(line("Q",ONE,null))));
+        assertThat(updated).containsEntry("code","BOM000001");
+        rejects(409, () -> app.saveBom(new BomRequest(id(updated),rev(updated),"OTHER","P",ONE,null,null,List.of(line("Q",ONE,null)))));
+        app.deleteBom(id(updated),rev(updated));
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BOM000002");
+        tenant();
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BOM000001");
+    }
+
+    @Test void concurrentBomCodesUseAccountRule() throws Exception {
+        parallel(i -> app.saveBom(newDraft(null,"Q")));
+        assertThat(db.queryForList("select code from prod_bom order by code",String.class))
+            .containsExactly("BOM000001","BOM000002");
+        db.update("update document_number_sequence set prefix='BM',width=4 where document_type='bom'");
+        assertThat(app.saveBom(newDraft(null,"Q"))).containsEntry("code","BM0003");
+        db.update("update document_number_sequence set enabled=false where document_type='bom'");
+        rejects(409, () -> app.saveBom(newDraft(null,"Q")));
+    }
+
     @Test void sameCodeAndRevision() {
         var a = audit(save("P","Q",1));
         var draft = save("P","Q",2);
@@ -212,12 +243,12 @@ class BomHardeningTest extends BomTestFixture {
         db.update("insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty) select 'TASK',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'");
         protectedBom(b);
         db.update("delete from production_task");
-        app.saveBom(new BomRequest(null,null,"R","R",ONE,null,null,List.of(line("P",ONE,"P"))));
+        app.saveBom(new BomRequest(null,null,null,"R",ONE,null,null,List.of(line("P",ONE,"P"))));
         protectedBom(b);
         assertThat(app.setBomEnabled(id(b),rev(b),false)).containsKey("warning");
     }
     @Test void outsourcing() {
-        var b = audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,null),line("R",ONE,null)))));
+        var b = audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,null),line("R",ONE,null)))));
         var request = new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null);
         db.update("update md_product set enabled=false where code='Q'");
         rejects(409, () -> outside.saveWorkOrder(request));
@@ -234,7 +265,7 @@ class BomHardeningTest extends BomTestFixture {
     }
     @Test void precisionAndCsv() throws Exception {
         for (var line : List.of(line("",ONE,null),line("Q",valueOf(1,5),null)))
-            rejects(400, () -> app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line))));
+            rejects(400, () -> app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line))));
         var b = save("P","Q",1);
         when(session.currentAccountSet()).thenReturn(tenants.getFirst());
         when(session.isAuthenticated()).thenReturn(true);
@@ -298,7 +329,7 @@ class BomHardeningTest extends BomTestFixture {
             """);
         rejects(409, () -> save("P","N1",1));
         db.update("delete from prod_bom_line");
-        rejects(409, () -> app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,
+        rejects(409, () -> app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,
             Collections.nCopies(500,line("N1",ONE,null)))));
     }
 
@@ -335,7 +366,7 @@ class BomHardeningTest extends BomTestFixture {
     Map<String,Object> parent(Map<String,Object> child) {
         var line = new BomLineRequest("Q",ONE,ONE,ONE,null,null,null,ZERO,ZERO,"Q",null,
             id(child),(Integer)child.get("versionNo"));
-        return app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line)));
+        return app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line)));
     }
 
     @Test void pinnedChildCannotDrift() {
@@ -397,20 +428,20 @@ class BomHardeningTest extends BomTestFixture {
     @Test void legacyDraftCannotRebindPinnedChild() {
         var first = audit(save("Q","R",1));
         var original = parent(first);
-        var same = app.saveBom(new BomRequest(id(original),rev(original),"P","P",ONE,null,"same",List.of(line("Q",ONE,"Q"))));
+        var same = app.saveBom(new BomRequest(id(original),rev(original),null,"P",ONE,null,"same",List.of(line("Q",ONE,"Q"))));
         assertThat(same.get("lines").toString()).contains("childBomId="+id(first));
         var second = audit(save("Q","R",2));
-        rejects(409, () -> app.saveBom(new BomRequest(id(same),rev(same),"P","P",ONE,null,"edit",List.of(line("Q",ONE,"Q")))));
+        rejects(409, () -> app.saveBom(new BomRequest(id(same),rev(same),null,"P",ONE,null,"edit",List.of(line("Q",ONE,"Q")))));
         assertThat(app.bomDetail(id(same))).containsEntry("revision",rev(same));
         var explicit = new BomLineRequest("Q",ONE,ONE,ONE,null,null,null,ZERO,ZERO,"Q",null,id(second),2);
-        var rebound = app.saveBom(new BomRequest(id(same),rev(same),"P","P",ONE,null,"edit",List.of(explicit)));
+        var rebound = app.saveBom(new BomRequest(id(same),rev(same),null,"P",ONE,null,"edit",List.of(explicit)));
         assertThat(rebound.get("lines").toString()).contains("childBomId="+id(second));
     }
 
     @Test void decimalTextRoundTripsThroughJson() throws Exception {
         String exact = "10000000000000.0001";
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
-        var payload = json.createObjectNode().put("productCode","P").put("code","P").put("qty",exact);
+        var payload = json.createObjectNode().put("productCode","P").put("qty",exact);
         var row = payload.putArray("lines").addObject().put("materialCode","Q").put("productQty","1").put("materialQty",exact);
         var created = app.saveBom(json.treeToValue(payload,BomRequest.class));
         var detail = json.readTree(json.writeValueAsBytes(app.bomDetail(id(created))));

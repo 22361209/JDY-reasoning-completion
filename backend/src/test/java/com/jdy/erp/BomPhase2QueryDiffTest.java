@@ -18,10 +18,10 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
     @Autowired BomDiffService diff;
 
     @Test void differences() {
-        var base = app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,
+        var base = app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,
             List.of(line("Q",ONE,null),line("R",ONE,null))));
         var huge = new BigDecimal("10000000000000.0001");
-        var draft = new BomRequest(null,null,"P","P",TEN,null,"修改",List.of(line("Q",huge,null)));
+        var draft = new BomRequest(null,null,null,"P",TEN,null,"修改",List.of(line("Q",huge,null)));
         var preview = diff.compare(id(base),null,draft);
         assertThat(preview.toString()).contains("baseQtyText","remark","MODIFIED","REMOVED",huge.toPlainString());
         var saved = app.saveBom(draft);
@@ -36,9 +36,9 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
             insert into md_product(code,name,unit,unit_id,product_category_id,audit_status)
             select 'Z','=危险','PCS',unit_id,product_category_id,'AUDITED' from md_product where code='P'
             """);
-        audit(save("R","Z",1));
-        audit(save("Q","R",1));
-        var root = audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,"Q")))));
+        audit(app.saveBom(new BomRequest(null,null,null,"R",BigDecimal.valueOf(125,2),null,null,List.of(line("Z",ONE,null)))));
+        audit(app.saveBom(new BomRequest(null,null,null,"Q",BigDecimal.valueOf(125,2),null,null,List.of(line("R",ONE,null)))));
+        var root = audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,"BOM000002")))));
         db.update("update prod_bom_line set loss_rate=0.005 where material_id=(select id from md_product where code='Z')");
         var result = query.query(false,id(root),null,null,"current",ONE);
         assertThat(result.nodes()).extracting(r->r.get("linkType")).containsExactly("EXPLICIT","IMPLICIT","LEAF");
@@ -47,7 +47,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         var z = str("select id from md_product where code='Z'");
         var reverse = query.query(true,null,z,null,"current",ONE);
         assertThat(reverse.directParents()).hasSize(1);
-        assertThat(reverse.nodes().getLast()).containsEntry("path","P@v1 → Q@v1 → R@v1 → Z");
+        assertThat(reverse.nodes().getLast()).containsEntry("path","BOM000003@v1 → BOM000002@v1 → BOM000001@v1 → Z");
         assertThat(BomCsv.export(reverse,true)).contains("规格型号","IMPLICIT","EXPLICIT").doesNotContain("revision");
         save("P","Z",2);
         assertThat(query.query(true,null,z,null,"all",ONE).directParents()).hasSize(2);
@@ -214,7 +214,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     @Test void explicitSnapshotAndIntermediateState() {
         var middle = id(audit(save("Q","R",1)));
-        var top = id(audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,"Q"))))));
+        var top = id(audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,"Q"))))));
         for (String update : List.of("audit_status='DRAFT',is_current=false",
             "audit_status='AUDITED',enabled=false,is_current=false","enabled=true,is_current=false")) {
             db.update("update prod_bom set "+update+" where id=?::uuid",middle);
@@ -249,7 +249,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     @Test void nonCurrentRootsStillRequireValidExplicitChildren() throws Exception {
         var child = id(audit(save("Q","R",1)));
-        var request = new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,"Q")));
+        var request = new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,"Q")));
         var history = id(app.saveBom(request));
         db.update("update prod_bom set audit_status='AUDITED',is_current=false where id=?::uuid",history);
         var roots = List.of(history,id(app.saveBom(request)));
@@ -273,7 +273,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
             """);
         audit(save("Q","D",2));
         audit(save("R","D",3));
-        var root = audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,
+        var root = audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,
             List.of(line("Q",TEN,"Q"),line("R",ONE,null)))));
         var result = query.query(false,id(root),null,null,"current",ONE);
         assertThat(result.nodes()).hasSize(4);
@@ -283,8 +283,8 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
     }
 
     @Test void repeatedComponents() {
-        var base = app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,null),line("Q",TEN,null))));
-        var draft = new BomRequest(null,null,"P","P",ONE,null,null,
+        var base = app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,null),line("Q",TEN,null))));
+        var draft = new BomRequest(null,null,null,"P",ONE,null,null,
             List.of(line("Q",TEN,null),line("Q",valueOf(2),null),line("Q",TEN,null)));
         var rows = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(diff.compare(id(base),null,draft)).path("lineDiffs");
         assertThat(rows.size()).isEqualTo(3);

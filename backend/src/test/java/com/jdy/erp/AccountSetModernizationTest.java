@@ -161,7 +161,8 @@ class AccountSetModernizationTest {
             .containsEntry("attachmentPrefix", "account-sets/" + code).containsEntry("redisKeyPrefix", code)
             .containsEntry("schemaName", "tenant_" + code.toLowerCase(Locale.ROOT));
         enter(code);
-        assertThat(db.queryForObject("select count(*) from document_number_sequence", Integer.class)).isEqualTo(30);
+        assertThat(db.queryForObject("select count(*) from document_number_sequence", Integer.class)).isEqualTo(31);
+        assertThat(db.queryForObject("select prefix from document_number_sequence where document_type='bom'", String.class)).isEqualTo("BOM");
         assertThat(numbers.nextBillNo("outsourcingMaterialReturn")).startsWith("WWTL");
         assertThat(numbers.nextBillNo("outsourcingPoolScrap")).startsWith("WWHX");
         checkBusiness();
