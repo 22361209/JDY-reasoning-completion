@@ -5,6 +5,7 @@ import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import com.jdy.erp.shared.application.BillLifecycleService.VoidStateTooLargeException;
 import com.jdy.erp.shared.application.OperationLogFailureService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.security.RequireDocumentPermission;
@@ -48,6 +49,8 @@ public class ResponseStatusExceptionHandler {
     }
 
     private boolean shouldAudit(ResponseStatusException exception, HttpServletRequest request) {
+        // Payload size rejection is read-only, including the independent failure-log transaction.
+        if (exception instanceof VoidStateTooLargeException) return false;
         var status = exception.getStatusCode().value();
         if (!java.util.Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())) {
             return false;

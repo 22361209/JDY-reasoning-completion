@@ -412,6 +412,116 @@ class BomHardeningTest extends BomTestFixture {
             .get("billNo").toString();
     }
 
+    @Autowired com.jdy.erp.shared.application.BillLifecycleService lifecycleService;
+    @Autowired com.fasterxml.jackson.databind.ObjectMapper mapper;
+    @Autowired com.jdy.erp.purchase.application.PurchasePlanAppService purchasePlans;
+
+    private PurchaseOrderDraftRequest planOrder(String bill, String id, String lineId, String no, Integer lineNo) {
+        var line = new PurchaseOrderLineRequest(null,"P","CK-001",ONE,ONE,ZERO,null,null,null,null,null,
+            id,lineId,no,lineNo);
+        return new PurchaseOrderDraftRequest(bill,"S","2026-12-21",null,null,List.of(line));
+    }
+
+    @Test void incompletePlanSourceCannotBeSavedRemovedOrVoided() {
+        enableHttp(tenants.getFirst());
+        var order = purchaseOrder(1);
+        var target = new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
+            "purchase_order","purchase_order_line","order_id","PURCHASE","purchase_order");
+        String snapshot = """
+            select jsonb_build_array(to_jsonb(h),to_jsonb(l))::text
+            from purchase_order h join purchase_order_line l on h.id=l.order_id
+            """;
+        for (int mask=1;mask<=15;mask++) {
+            var id = (mask&1)==0 ? null : UUID.randomUUID().toString();
+            var lineId = (mask&2)==0 ? null : UUID.randomUUID().toString();
+            var no = (mask&4)==0 ? null : "MISSING";
+            Integer lineNo = (mask&8)==0 ? null : 1;
+            rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,no,lineNo)));
+            rejects(409, () -> orders.saveDraft(planOrder(order,id,lineId,no,lineNo)));
+            assertThat(db.update("""
+                update purchase_order_line set source_purchase_plan_id=?::uuid,source_purchase_plan_line_id=?::uuid,
+                    source_purchase_plan_no=?,source_purchase_plan_line_no=?
+                """,id,lineId,no,lineNo)).isOne();
+            var before = str(snapshot);
+            genericVoid("purchaseOrder",order,409);
+            rejects(409, () -> orders.audit(order));
+            rejects(409, () -> orders.saveDraft(planOrder(order,null,null,null,null)));
+            rejects(409, () -> lifecycleService.deleteDraft(target,order,"草稿删除失败"));
+            assertThat(str(snapshot)).isEqualTo(before);
+            assertThat(str("select status from purchase_order")).isEqualTo("DRAFT");
+            db.update("""
+                update purchase_order_line set source_purchase_plan_id=null,source_purchase_plan_line_id=null,
+                    source_purchase_plan_no=null,source_purchase_plan_line_no=null
+                """);
+        }
+        rejects(409, () -> orders.saveDraft(planOrder(null,"bad-id",UUID.randomUUID().toString(),"PLAN",1)));
+        genericVoid("purchaseOrder",order,200);
+    }
+
+    @Test void completePlanIdentityMustMatchItsRealLine() {
+        enableHttp(tenants.getFirst());
+        db.update("insert into purchase_requisition(bill_no,supplier_id) select 'REQ',id from md_supplier where code='S'");
+        db.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,qty)
+            select r.id,1,p.id,2 from purchase_requisition r,md_product p where p.code='P'
+            """);
+        db.update("""
+            insert into purchase_plan(bill_no,source_requisition_id,source_requisition_no,supplier_id,
+                supplier_code_snapshot,supplier_name_snapshot,status)
+            select 'PLAN',id,bill_no,supplier_id,'S','S','AUDITED' from purchase_requisition
+            """);
+        db.update("""
+            insert into purchase_plan_line(plan_id,line_no,source_requisition_line_id,source_requisition_no,
+                source_requisition_line_no,product_id,product_code_snapshot,product_name_snapshot,qty)
+            select p.id,1,r.id,'REQ',1,r.product_id,'P','P',2 from purchase_plan p,purchase_requisition_line r
+            """);
+        var id = str("select id from purchase_plan");
+        var lineId = str("select id from purchase_plan_line");
+        rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",2)));
+        var no = orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)).get("billNo").toString();
+        orders.saveDraft(planOrder(no,id,lineId,"PLAN",1));
+        orders.audit(no);
+        orders.reverse(no);
+        db.update("update purchase_order_line set source_purchase_plan_line_no=2");
+        genericVoid("purchaseOrder",no,409);
+        db.update("update purchase_order_line set source_purchase_plan_line_no=1");
+        db.update("update purchase_plan set status='DRAFT'");
+        rejects(409, () -> purchasePlans.deleteDraft("PLAN"));
+        genericVoid("purchaseOrder",no,200);
+        purchasePlans.deleteDraft("PLAN");
+    }
+
+    @Test void returnVoidChecksSerializedUtf8BeforeAnyWrite() throws Exception {
+        enableHttp(tenants.getFirst());
+        var receipt = receiptDraft(null);
+        receipts.audit(receipt);
+        var line = new PurchaseReturnLineRequest(null,"P","CK-001",receipt,1,ONE,ONE,ZERO,null);
+        var ret = returns.saveDraft(new PurchaseReturnDraftRequest(null,"S","2026-12-21",null,null,null,List.of(line)))
+            .get("billNo").toString();
+        var path = "/api/document-lifecycle/purchaseReturn/"+ret+"/void";
+        var state = db.queryForMap("""
+            select 'VOID' as status, close_status as "closeStatus", frozen_status as "frozenStatus",
+                   '' as "voidReason", ?::text as "voidVerifiedUsername" from purchase_return
+            """,user);
+        var prefix = "测试\"\\";
+        state.put("voidReason",prefix);
+        var exact = prefix + "x".repeat(8192-mapper.writeValueAsBytes(state).length);
+        var snapshot = "select to_jsonb(r)::text from purchase_return r";
+        var before = str(snapshot);
+        var count = str("select count(*) from sys_operation_log");
+        locks.acquire("purchaseReturn",ret);
+        db.update("update doc_edit_lock set expires_at=now()-interval '1 minute' where bill_no=?",ret);
+        for (var reason : List.of("超".repeat(3001),exact+"x","\\".repeat(4100))) {
+            purchasePost(path,mapper.writeValueAsString(Map.of("reason",reason,"password","fixture")),400);
+            assertThat(str(snapshot)).isEqualTo(before);
+            assertThat(str("select count(*) from sys_operation_log")).isEqualTo(count);
+            assertThat(str("select count(*) from doc_edit_lock")).isEqualTo("1");
+        }
+        purchasePost(path,mapper.writeValueAsString(Map.of("reason",exact,"password","fixture")),200);
+        assertThat(str("select status from purchase_return")).isEqualTo("VOID");
+        assertThat(str("select after_state->>'voidReason' from sys_operation_log where action_code='VOID'")).isEqualTo(exact);
+    }
+
     @Test void genericVoidLocksOriginalPurchaseSources() {
         enableHttp(tenants.getFirst());
         genericVoid("purchaseOrder",purchaseOrder(1),200);

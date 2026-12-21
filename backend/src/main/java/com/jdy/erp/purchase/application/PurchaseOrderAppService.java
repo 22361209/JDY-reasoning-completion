@@ -3,7 +3,9 @@ package com.jdy.erp.purchase.application;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import com.jdy.erp.shared.application.PurchaseOrderPlanSource;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -267,13 +269,32 @@ public class PurchaseOrderAppService {
     public Map<String, Object> saveDraft(PurchaseOrderDraftRequest request) {
         TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购订单数量"));
-        var billNo = numberingService.assignBillNo("purchaseOrder", request.billNo());
-        lifecycleService.guardHistory("purchase_order", billNo);
+        var existingNo = validationService.optionalText(request.billNo());
+        var sources = new ArrayList<PurchaseOrderPlanSource>();
+        if (existingNo != null) {
+            lockPurchaseOrderForAudit(existingNo);
+            sources.addAll(PurchaseOrderPlanSource.stored(jdbcTemplate, existingNo));
+        }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = normalizeCurrency(request.currency());
+        var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
+            line.productId(), line.productCode(), "商品", Capability.PURCHASE)).toList();
+        for (int i = 0; i < request.lines().size(); i++) {
+            var line = request.lines().get(i);
+            var planId = validationService.optionalText(line.sourcePurchasePlanId());
+            var lineId = validationService.optionalText(line.sourcePurchasePlanLineId());
+            var planNo = validationService.optionalText(line.sourcePurchasePlanNo());
+            if (planId != null || lineId != null || planNo != null || line.sourcePurchasePlanLineNo() != null) {
+                sources.add(new PurchaseOrderPlanSource(planId, lineId, planNo, line.sourcePurchasePlanLineNo(),
+                    supplierId, products.get(i).id(), line.qty()));
+            }
+        }
+        PurchaseOrderPlanSource.lock(jdbcTemplate, sources);
+        var billNo = numberingService.assignBillNo("purchaseOrder", existingNo);
+        lifecycleService.guardHistory("purchase_order", billNo);
         var orders = jdbcTemplate.queryForList("""
             INSERT INTO purchase_order (bill_no, supplier_id, bill_date, department, status, in_status, total_amount, currency, owner_name, remark)
             VALUES (?, ?::uuid, ?, ?, ?, 'NOT_IN', ?, ?, ?, ?)
@@ -321,7 +342,7 @@ public class PurchaseOrderAppService {
         jdbcTemplate.update("DELETE FROM purchase_order_line WHERE order_id = ?::uuid", orderId);
         var lineNo = 1;
         for (var line : request.lines()) {
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.PURCHASE);
+            var product = products.get(lineNo - 1);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
             jdbcTemplate.update("""
@@ -362,14 +383,7 @@ public class PurchaseOrderAppService {
         lockPurchaseOrderForAudit(billNo);
         // A draft consumes no quota. Verify source identities without applying audit quantity checks.
         lockPurchaseRequisitionSources(purchaseRequisitionDemands(billNo));
-        for (var source : purchasePlanDemands(billNo)) {
-            var rows = jdbcTemplate.queryForList("""
-                SELECT l.id FROM purchase_plan p JOIN purchase_plan_line l ON l.plan_id=p.id
-                WHERE p.id=?::uuid AND p.bill_no=? AND l.id=?::uuid AND l.line_no=?
-                FOR UPDATE OF p,l
-                """, source.planId(), source.planNo(), source.planLineId(), source.planLineNo());
-            if (rows.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购计划来源已变化");
-        }
+        PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, billNo));
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
@@ -517,7 +531,8 @@ public class PurchaseOrderAppService {
             FROM purchase_order_line line
             JOIN purchase_order po ON po.id = line.order_id
             WHERE po.bill_no = ?
-              AND line.source_purchase_plan_no IS NULL
+              AND line.source_purchase_plan_id IS NULL AND line.source_purchase_plan_line_id IS NULL
+              AND line.source_purchase_plan_no IS NULL AND line.source_purchase_plan_line_no IS NULL
             ORDER BY line.line_no
             """, billNo);
         var grouped = new HashMap<String, PurchaseRequisitionDemand>();
@@ -653,37 +668,15 @@ public class PurchaseOrderAppService {
     }
 
     private List<PurchasePlanDemand> purchasePlanDemands(String billNo) {
-        var rows = jdbcTemplate.queryForList("""
-            SELECT line.source_purchase_plan_id::text AS "planId",
-                   line.source_purchase_plan_line_id::text AS "planLineId",
-                   line.source_purchase_plan_no AS "planNo",
-                   line.source_purchase_plan_line_no AS "planLineNo",
-                   line.qty
-            FROM purchase_order_line line
-            JOIN purchase_order purchase_order ON purchase_order.id = line.order_id
-            WHERE purchase_order.bill_no = ?
-              AND line.source_purchase_plan_no IS NOT NULL
-            ORDER BY line.source_purchase_plan_no, line.source_purchase_plan_line_no
-            """, billNo);
+        var sources = PurchaseOrderPlanSource.stored(jdbcTemplate, billNo);
+        PurchaseOrderPlanSource.lock(jdbcTemplate, sources);
         var grouped = new HashMap<String, PurchasePlanDemand>();
-        for (var row : rows) {
-            var planId = validationService.optionalText((String) row.get("planId"));
-            var planLineId = validationService.optionalText((String) row.get("planLineId"));
-            var planNo = validationService.optionalText((String) row.get("planNo"));
-            var planLineNo = row.get("planLineNo");
-            if (planId == null || planLineId == null || planNo == null || !(planLineNo instanceof Number number)
-                || number.intValue() <= 0) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购计划源单行不能为空");
-            }
-            var qty = validationService.positive((BigDecimal) row.get("qty"), "采购订单数量");
-            var key = sourceKey(planNo, number.intValue());
+        for (var source : sources) {
+            var qty = validationService.positive(source.qty(), "采购订单数量");
+            var key = sourceKey(source.planNo(), source.lineNo());
             var existing = grouped.get(key);
-            if (existing != null && (!existing.planId().equals(planId) || !existing.planLineId().equals(planLineId))) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购计划来源标识与源单行不一致");
-            }
-            grouped.put(key, existing == null
-                ? new PurchasePlanDemand(planId, planLineId, planNo, number.intValue(), qty)
-                : new PurchasePlanDemand(planId, planLineId, planNo, number.intValue(), existing.qty().add(qty)));
+            grouped.put(key, new PurchasePlanDemand(source.planId(), source.lineId(), source.planNo(),
+                source.lineNo(), existing == null ? qty : existing.qty().add(qty)));
         }
         return grouped.values().stream()
             .sorted(Comparator.comparing(PurchasePlanDemand::planNo).thenComparingInt(PurchasePlanDemand::planLineNo))

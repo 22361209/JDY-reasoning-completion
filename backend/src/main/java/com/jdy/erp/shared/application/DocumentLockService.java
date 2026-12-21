@@ -146,7 +146,8 @@ public class DocumentLockService {
         if (!validLockKey(documentType, billNo)) {
             return;
         }
-        cleanupExpired();
+        // current() excludes expired locks. Keep purchase-return void preflight read-only.
+        if (!"purchaseReturn".equals(documentType)) cleanupExpired();
         var existing = current(documentType, billNo.trim());
         if (existing.isEmpty()) {
             return;

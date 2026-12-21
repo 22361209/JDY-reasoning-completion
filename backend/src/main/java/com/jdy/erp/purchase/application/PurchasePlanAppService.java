@@ -215,6 +215,17 @@ public class PurchasePlanAppService {
         var plan = lockPlan(normalizedBillNo);
         requireSameSourceRequisition(plan, sourceRequisitionId);
         requireStatus(plan, BillStatus.DRAFT, "只有草稿采购计划可以删除");
+        // An order draft can survive plan reversal. Do not orphan its source during deletion.
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS (
+                SELECT FROM purchase_order_line l JOIN purchase_order h ON h.id=l.order_id
+                WHERE h.status <> 'VOID' AND (l.source_purchase_plan_id=?::uuid
+                    OR l.source_purchase_plan_no=?
+                    OR l.source_purchase_plan_line_id IN (SELECT id FROM purchase_plan_line WHERE plan_id=?::uuid))
+            )
+            """, Boolean.class, plan.get("id"), normalizedBillNo, plan.get("id")))) {
+            throw conflict("采购计划已有未作废采购订单引用，不能删除");
+        }
         var version = plan.get("version");
         if (!(version instanceof Number number)) {
             throw new IllegalStateException("purchase_plan.version 不是数值");

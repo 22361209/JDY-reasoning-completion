@@ -128,18 +128,28 @@ public final class OperationLogService {
         return target;
     }
 
+    boolean fitsStateLimit(Map<OperationLogCommand.StateField, Object> state) {
+        return fitsStateLimit(serializeState(state));
+    }
+
+    private static boolean fitsStateLimit(String json) {
+        return json == null || json.getBytes(StandardCharsets.UTF_8).length <= MAX_STATE_JSON_LENGTH;
+    }
+
     private String json(Map<OperationLogCommand.StateField, Object> state) {
+        var json = serializeState(state);
+        if (!fitsStateLimit(json)) throw new IllegalArgumentException("操作日志状态快照超过 8KiB");
+        return json;
+    }
+
+    private String serializeState(Map<OperationLogCommand.StateField, Object> state) {
         if (state == null || state.isEmpty()) {
             return null;
         }
         var jsonState = new LinkedHashMap<String, Object>();
         state.forEach((field, value) -> jsonState.put(field.jsonName(), value));
         try {
-            var json = objectMapper.writeValueAsString(jsonState);
-            if (json.getBytes(StandardCharsets.UTF_8).length > MAX_STATE_JSON_LENGTH) {
-                throw new IllegalArgumentException("操作日志状态快照超过 8KiB");
-            }
-            return json;
+            return objectMapper.writeValueAsString(jsonState);
         } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException("操作日志状态快照无法序列化", exception);
         }

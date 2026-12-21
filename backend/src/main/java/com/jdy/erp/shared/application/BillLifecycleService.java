@@ -178,6 +178,9 @@ public class BillLifecycleService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
         }
         var row = rows.get(0);
+        if ("purchase_order".equals(target.headerTable())) {
+            PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, billNo));
+        }
         inventoryTraceLifecycleService.assertNoPostingHistory(row.get("id"));
         jdbcTemplate.update("""
             DELETE FROM %s
@@ -532,6 +535,20 @@ public class BillLifecycleService {
         if (isSalesReturnTarget(target)) {
             lockSalesReturnHeader(billNo);
         }
+        boolean purchaseReturn = "purchase_return".equals(target.headerTable());
+        Map<OperationLogCommand.StateField, Object> returnAfter = null;
+        if (purchaseReturn) {
+            // The purchase service holds the header lock. Validate and log the very same payload.
+            var after = new EnumMap<OperationLogCommand.StateField, Object>(OperationLogCommand.StateField.class);
+            after.putAll(rowState(lifecycleState(target.headerTable(), billNo)));
+            after.put(OperationLogCommand.StateField.STATUS, BillStatus.VOID.name());
+            after.put(OperationLogCommand.StateField.VOID_REASON, reason);
+            after.put(OperationLogCommand.StateField.VOID_VERIFIED_USERNAME, username);
+            if (!operationLogService.fitsStateLimit(after)) {
+                throw new VoidStateTooLargeException();
+            }
+            returnAfter = after;
+        }
         var beforeState = isSalesReturnTarget(target)
             ? salesReturnLifecycleLogState(billNo)
             : OperationLogCommand.state(OperationLogCommand.StateField.STATUS, BillStatus.DRAFT.name());
@@ -542,7 +559,6 @@ public class BillLifecycleService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
         // V64 purchase_return has voided_at only. Preserve verification details in the transactional log.
-        boolean purchaseReturn = "purchase_return".equals(target.headerTable());
         var verification = purchaseReturn ? "" : "void_reason = ?, void_verified_username = ?, void_verified_at = now(),";
         var args = purchaseReturn ? new Object[] {billNo} : new Object[] {reason, username, billNo};
         var rows = jdbcTemplate.queryForList("""
@@ -572,11 +588,7 @@ public class BillLifecycleService {
                 String.valueOf(rows.get(0).get("id"))
             );
         } else if (purchaseReturn) {
-            var after = new java.util.EnumMap<OperationLogCommand.StateField, Object>(OperationLogCommand.StateField.class);
-            after.putAll(rowState(rows.getFirst()));
-            after.put(OperationLogCommand.StateField.VOID_REASON, reason);
-            after.put(OperationLogCommand.StateField.VOID_VERIFIED_USERNAME, username);
-            logLifecycleSuccess(target.module(), "VOID", target.targetType(), billNo, beforeState, after,
+            logLifecycleSuccess(target.module(), "VOID", target.targetType(), billNo, beforeState, returnAfter,
                 String.valueOf(rows.getFirst().get("id")));
         } else {
             logLifecycleSuccess(target.module(), "VOID", target.targetType(), billNo, beforeState, rows.get(0));
@@ -1321,6 +1333,12 @@ public class BillLifecycleService {
     }
 
     public record BillLifecycleTarget(String headerTable, String lineTable, String lineOwnerColumn, String module, String targetType) {
+    }
+
+    public static final class VoidStateTooLargeException extends ResponseStatusException {
+        private VoidStateTooLargeException() {
+            super(HttpStatus.BAD_REQUEST, "作废日志超过 8 KiB，请缩短作废原因");
+        }
     }
 
     public record VoidRequest(String reason, String username, String password) {
