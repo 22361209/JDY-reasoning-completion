@@ -1525,18 +1525,17 @@
         "outsourcing-material-return-list"
       ],
       "evidence": [
-        "docs/验收报告/M2-委外毛坯池.md"
+        "docs/验收报告/M2-委外毛坯池.md",
+        "docs/验收报告/验收报告-M2-委外毛坯池浏览器端到端验收-20261221.md"
       ],
-      "knownGaps": [
-        "尚未真实浏览器联调。"
-      ],
+      "knownGaps": [],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
         "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "unverified"
+        "browser": "verified"
       }
     },
     {

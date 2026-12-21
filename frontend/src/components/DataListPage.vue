@@ -1171,7 +1171,9 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("delete", {
     key: "batchDelete",
-    visible: !isMasterList.value || canDeleteMaster.value,
+    visible: props.listKey.startsWith("outsourcing-")
+      ? supportsBatchDelete.value && hasListDocumentAction("delete")
+      : !isMasterList.value || canDeleteMaster.value,
     enabled: isMasterList.value
       ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value
       : canBatchDelete.value,

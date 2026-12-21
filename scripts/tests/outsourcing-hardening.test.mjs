@@ -321,12 +321,12 @@ test("double clicks share one submission and later edits survive the source resp
   assert.equal(state.submitting.value,false);
 });
 
-function poolWindow() {
+function poolWindow(returns=false) {
   const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
+    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),useSessionStore:()=>({hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,fetch:url=>{
@@ -546,27 +546,136 @@ test("receipt reload preserves maximum actual quantity and sends only editable c
   }
 });
 
-test("pool and material returns use registered shell pages without a synthesized list suffix", () => {
-  const source = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
-  const catalog = source("modules/catalog.ts");
-  const registered = source("modules/shell/homeNavigation.ts").split("implementedShellEntryIds = new Set([")[1].split("]);")[0];
-  const renderer = source("app/App.vue").match(/<VendorPool[^>]*>/)[0];
-  for (const id of ["outsourcing-vendor-pool", "outsourcing-material-return-list"]) {
-    const entry = catalog.split("\n").find(line => line.includes(`id: "${id}"`));
-    assert.match(entry, /mode: "shell", queryable: false, permission: "production.document.read"/);
-    assert.ok(registered.includes(`"${id}"`));
-    assert.ok(renderer.includes(`'${id}'`));
+import { stockAlertListEntry } from "../../frontend/src/modules/inventory/stock-alert/definition.ts";
+import { deliveryEntryPolicies } from "../../frontend/src/app/deliveryEntryPolicy.generated.ts";
+import { hasEntryPermission } from "../../frontend/src/modules/master-data/materialNavigation.ts";
+import { hasDocumentPermission } from "../../frontend/src/app/documentPermissions.ts";
+import { isDraftBillStatus } from "../../frontend/src/app/documentLifecyclePolicy.ts";
+import { defineAction, normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
+
+const frontendSource = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
+function section(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && last > first, start);
+  return source.slice(first, last);
+}
+
+// Execute the catalog, shell search and App tab opener together. Only the two
+// shell entries under test participate, so no generic list/report registry is needed.
+test("pool navigation opens the catalog tab and loads the corresponding vendor view", async () => {
+  const app = frontendSource("app/App.vue");
+  const moduleBody = path => frontendSource(path).replace(/^import .*$/gm, "").replace(/^export /gm, "");
+  const tabs = { activeTabId: {value:""}, openTab(tab) { this.activeTabId.value = tab.id; return true; } };
+  const state = {
+    tabs, stockAlertListEntry, deliveryEntryPolicies, hasEntryPermission, hasDocumentPermission,
+    session: {hasPermission: code => code === "production.document.read"},
+    activeModuleName: {}, modulePanelOpen: {}, suppressNavigationUntil: {}, pendingTodosByList: {},
+    documentTypeByFormTabId: () => null, documentTypeByListTabId: () => null
+  };
+  runInNewContext(stripTypeScriptTypes([
+    moduleBody("modules/catalog.ts"), moduleBody("modules/shell/homeNavigation.ts"),
+    moduleBody("app/deliveryEntryPolicy.ts"), "const typedModuleCatalog = moduleCatalog;",
+    section(app, "function documentPermissionTypeByTabId(", "const activeDocumentReadAllowed"),
+    section(app, "function canOpenEntry(", "async function loadPrintTemplates("),
+    section(app, "async function openEntry(", "function openActiveProductStockAlert("),
+    "globalThis.entries = moduleCatalog.flatMap(m => m.groups.flatMap(g => g.entries));"
+  ].join("\n")), state);
+  const renderer = app.match(/<VendorPool\b[^>]*>/)[0];
+  for (const [label, id, path] of [
+    ["委外商在制物料台账", "outsourcing-vendor-pool", "vendor-pool/summary"],
+    ["委外毛坯退料单", "outsourcing-material-return-list", "material-returns"]
+  ]) {
+    const entry = state.entries.find(e => e.label === label);
+    assert.equal(entry.mode, "shell");
+    assert.equal(entry.queryable, false);
+    const modules = [{name:entry.module, groups:[{entries:[entry]}]}];
+    const results = state.searchHomeNavigation(modules, label, state.canOpenEntry);
+    await state.openEntry(results[0].entries[0]);
+    assert.equal(tabs.activeTabId.value, id);
+    assert.equal(runInNewContext(renderer.match(/v-else-if="([^"]+)"/)[1], state), true);
+    const {state:pool, calls} = poolWindow(runInNewContext(renderer.match(/:returns="([^"]+)"/)[1], state));
+    pool.switchAccount([]);
+    assert.equal(calls[0].url.split("?")[0], "/api/outsourcing/" + path);
   }
+  state.session.hasPermission = () => false;
+  assert.equal(state.canOpenEntry(state.entries.find(e => e.id === tabs.activeTabId.value)), false);
 });
 
-test("outsourcing create action is hidden without create permission", () => {
-  const list = readFileSync(new URL("../../frontend/src/components/DataListPage.vue", import.meta.url), "utf8");
-  const expression = list.match(/defineAction\("create", \{\s*visible: (.*),/)[1];
-  const visible = new Function("supportsCreateCurrentList", "props", "hasListDocumentAction", "return " + expression);
-  for (const name of ["work-order", "issue", "receipt", "return", "scrap"]) {
-    const props = { listKey: `outsourcing-${name}-list` };
-    assert.equal(visible({value:true}, props, () => false), false);
-    assert.equal(visible({value:true}, props, action => action === "create"), true);
-    assert.equal(visible({value:false}, props, () => true), false);
+test("selected rows use list permissions, document capabilities and the ActionBar overflow menu", () => {
+  const list = frontendSource("components/DataListPage.vue");
+  const bar = frontendSource("components/ActionBar.vue");
+  const disabled = {value:false};
+  const state = {
+    defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus,
+    computed: fn => ({get value(){return fn();}}),
+    props:{}, session:{}, selectedRows:{value:[]}, query:{}, listFilters:{value:{}},
+    masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
+    canReadCurrentList:{value:true}, currentLifecyclePolicy:{value:null},
+    isMasterList:disabled, isBomList:disabled, isStockAlertList:disabled, isStockReport:disabled,
+    supportsMasterDataImport:disabled, canCopyCurrentRecord:disabled, usesSparseMasterPatch:disabled,
+    isSalesOrderList:disabled, isPurchaseOrderList:disabled, supportsBatchAudit:disabled,
+    canBatchAudit:disabled, isReverseableDocumentList:disabled, canBatchReverse:disabled,
+    supportsBatchCloseFreeze:disabled, canBatchClose:disabled, canBatchUnclose:disabled,
+    canBatchFreeze:disabled, canBatchUnfreeze:disabled, canBatchVoid:disabled,
+    canPushDownSalesOut:disabled, canPushDownPurchaseIn:disabled, isAuditedMasterRow:()=>false
+  };
+  const block = (a,b) => section(list,a,b);
+  runInNewContext(stripTypeScriptTypes([
+    block("const documentPermissionTypeByListKey:", "const readOnlyDocumentListTypes:"),
+    block("const canMaintainCurrentList =", "const categoryCollapsed"),
+    block("const supportsCreateCurrentList =", "const supportsAuditCurrentList"),
+    block("const documentOpenTypeByListKey:", "const isOpenableDocumentList"),
+    block("function canCreateListRecord(", "function canOpenListRecord("),
+    block("const documentActionTypeByListKey:", "function closeColumnControls("),
+    block("const supportsBatchDelete =", "const supportsBatchCloseFreeze"),
+    block("const selectedBillRows =", "const selectedUniqueBillRows"),
+    block("const canOperateDeletion =", "const canBatchReverse"),
+    block("const canBatchDelete =", "const selectedBomRows"),
+    block("const selectedContainsLockedRow =", "const {\n  categories: productCategories"),
+    "props.overflowKeys = listOverflowKeys; Object.defineProperty(props,'actions',{get:()=>displayedActions.value});",
+    section(bar, "const critical =", "function closeMenu("),
+    "globalThis.actions = () => ({create:createAction.value, more:moreActions.value});",
+    "Object.assign(globalThis,{documentPermissionTypeByListKey,documentActionTypeByListKey,deleteSupportedDocumentTypes});"
+  ].join("\n")),state);
+  const grants = new Set(["production.document.read"]);
+  state.session.hasPermission = code => grants.has(code);
+  const draft = {billNo:"TEST",status:"DRAFT"};
+  for (const [name,type] of Object.entries({
+    "work-order":"outsourcingWorkOrder", issue:"outsourcingIssue", receipt:"outsourcingIn",
+    return:"outsourcingReturn", scrap:"outsourcingScrap"
+  })) {
+    state.props.listKey = "outsourcing-" + name + "-list";
+    assert.equal(state.documentPermissionTypeByListKey[state.props.listKey],type);
+    state.selectedRows.value = [draft];
+    assert.equal(state.actions().create.visible,false);
+    assert.equal(state.actions().more.length,0);
+    grants.add("production.document.create");
+    assert.equal(state.actions().create.visible,true);
+    assert.equal(state.actions().create.enabled,true);
+    assert.equal(state.actions().more.length,0);
+    grants.add("production.document.delete");
+    assert.equal(state.actions().more.length,0); // No batch-delete capability on these lists.
+    grants.delete("production.document.create");
+    grants.delete("production.document.delete");
   }
+  // Exercise the permission gate independently of the currently absent capability.
+  // These maps belong only to this isolated VM.
+  state.documentActionTypeByListKey[state.props.listKey] = "outsourcingScrap";
+  state.deleteSupportedDocumentTypes.add("outsourcingScrap");
+  assert.equal(state.actions().more.length,0);
+  grants.add("production.document.delete");
+  assert.equal(state.actions().more.find(action => action.key === "batchDelete").enabled,true);
+  grants.delete("production.document.delete");
+  state.props.listKey = "sales-order-form-list";
+  grants.add("sales.order.read");
+  grants.add("sales.order.delete");
+  state.selectedRows.value = [];
+  assert.equal(state.actions().more.length,0);
+  state.selectedRows.value = [draft];
+  const deletion = state.actions().more.find(action => action.key === "batchDelete");
+  assert.equal(deletion.label,"删除");
+  assert.equal(deletion.enabled,true);
+  grants.delete("sales.order.delete");
+  assert.equal(state.actions().more.find(action => action.key === "batchDelete").enabled,false);
 });
