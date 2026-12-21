@@ -5,7 +5,8 @@ import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import com.jdy.erp.production.application.ProductionTaskAppService.BomRequest;
 import static com.jdy.erp.production.application.BomQueryService.*;
@@ -14,7 +15,13 @@ import static com.jdy.erp.production.application.BomQueryService.*;
 public class BomDiffService {
     private final JdbcTemplate db;
     private final ProductionTaskAppService tasks;
-    public BomDiffService(JdbcTemplate db, ProductionTaskAppService tasks) {
+    private final BomQueryService versions;
+    private final TransactionTemplate transactions;
+
+    public BomDiffService(JdbcTemplate db, ProductionTaskAppService tasks, BomQueryService versions,
+                          PlatformTransactionManager manager) {
+        this.versions = versions;
+        this.transactions = new TransactionTemplate(manager);
         this.db = db;
         this.tasks = tasks;
     }
@@ -25,11 +32,18 @@ public class BomDiffService {
     record Snapshot(Map<String,String> header, List<Line> lines) {}
     record Change(String type, Line before, Line after) {}
 
-    @Transactional
     public Map<String,Object> compare(String baseId, String id, BomRequest draft) {
-        BomIntegrity.beginReference(db);
-        var base = saved(baseId);
-        var next = draft == null ? saved(id) : preview(draft);
+        if (draft != null) validate(draft);
+        var proposed = draft == null ? null : preview(draft);
+        var snapshots = transactions.execute(status -> {
+            BomIntegrity.beginReference(db);
+            versions.checkVersion(baseId);
+            if (draft == null) versions.checkVersion(id);
+            else if (draft.id() != null) versions.checkVersion(draft.id());
+            return List.of(saved(baseId), draft == null ? saved(id) : proposed);
+        });
+        var base = snapshots.getFirst();
+        var next = snapshots.getLast();
         var headers = new ArrayList<Map<String,String>>();
         base.header.forEach((key,before) -> {
             var after = next.header.get(key);
@@ -75,6 +89,29 @@ public class BomDiffService {
         return n;
     }
 
+    private static void limit(int max, String... fields) {
+        for (var field : fields) if (field != null && field.length() > max)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"BOM 预览文本过长");
+    }
+
+    private static void validate(BomRequest draft) {
+        if (draft.lines().size() > BomIntegrity.MAX_NODES)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"BOM 预览最多 500 行");
+        limit(36,draft.id());
+        limit(64,draft.expectedRevision());
+        limit(80,draft.code(),draft.productCode());
+        limit(120,draft.bomCategory());
+        limit(2000,draft.remark());
+        for (var line : draft.lines()) {
+            if (line == null || clean(line.materialCode()).isEmpty())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请补齐物料编码");
+            limit(80,line.materialCode(),line.issueWarehouseCode(),line.childBomCode());
+            limit(36,line.childBomId());
+            limit(40,line.issueMethod());
+            limit(2000,line.lineRemark());
+        }
+    }
+
     private Snapshot preview(BomRequest draft) {
         var base = number(draft.qty(),true);
         var defaults = new HashMap<String,String>();
@@ -85,8 +122,6 @@ public class BomDiffService {
         return new Snapshot(Map.of("baseQtyText",text(base),"remark",clean(draft.remark()),"code",clean(draft.code()),
             "productCode",clean(draft.productCode()),"bomCategory",clean(draft.bomCategory())),
             draft.lines().stream().map(l -> {
-                if (l == null || clean(l.materialCode()).isEmpty())
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请补齐物料编码");
                 var amount = number(l.materialQty()==null ? l.qty() : l.materialQty(),true);
                 var output = l.productQty()==null ? base : number(l.productQty(),true);
                 return new Line(clean(l.materialCode()),text(amount),text(output),text(amount.divide(output,4,RoundingMode.HALF_UP)),

@@ -2,7 +2,7 @@
   <section class="panel-page bom-query">
     <div class="business-head">
       <h2>BOM 正向/反查</h2>
-      <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
+      <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
     </div>
     <form @submit.prevent="run(false)">
       <select v-model="reverse" aria-label="查询方向">
@@ -92,21 +92,34 @@ function display(key:string, value:CellRow[string]) {
   return value;
 }
 let request: AbortController | undefined;
-watch([code,bomId,demand,reverse,all,() => props.manage], () => {
+function criteria() {
+  return [{bomId:bomId.value,productCode:code.value},reverse.value,demand.value,props.manage && all.value] as const;
+}
+const applied = ref<ReturnType<typeof criteria>>();
+function clearResults() {
+  applied.value = undefined;
+  data.value = empty();
+  collapsed.value.clear();
+}
+function resetQuery() {
   request?.abort();
   busy.value = false;
-  data.value = empty();
+  clearResults();
   message.value = "条件已更改，请查询";
-}, {flush:"sync"});
-onBeforeUnmount(() => request?.abort());
+}
+watch([code,bomId,demand,reverse,all,() => props.manage], resetQuery, {flush:"sync"});
+onBeforeUnmount(resetQuery);
 
 async function run(csv:boolean) {
+  const snapshot = csv ? applied.value : criteria();
+  if (!snapshot) return;
   request?.abort();
+  if (!csv) clearResults();
   const {signal} = request = new AbortController();
   busy.value = true;
   message.value = "";
   try {
-    const result = await queryBom({bomId:bomId.value,productCode:code.value},reverse.value,demand.value,props.manage && all.value,csv,signal);
+    const result = await queryBom(...snapshot,csv,signal);
     if (signal.aborted) return;
     if (csv) {
       const link = document.createElement("a");
@@ -115,12 +128,14 @@ async function run(csv:boolean) {
       link.click();
       URL.revokeObjectURL(link.href);
     } else {
-      collapsed.value.clear();
       data.value = result;
+      if (result.nodes.length) applied.value = snapshot;
       if (!result.nodes.length) message.value = "没有符合条件的记录";
     }
   } catch (e) {
-    if (!signal.aborted) message.value = e instanceof Error ? e.message : "查询失败";
+    if (signal.aborted) return;
+    clearResults();
+    message.value = e instanceof Error ? e.message : "查询失败";
   } finally {
     if (!signal.aborted) busy.value = false;
   }

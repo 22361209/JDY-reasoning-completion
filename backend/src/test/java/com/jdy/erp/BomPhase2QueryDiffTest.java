@@ -127,7 +127,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
                 .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
                 .content("{\"qty\":1,\"lines\":[{\"materialCode\":\"Q\",\"qty\":1}]}"))
                 .andReturn().getResponse().getStatus()).isEqualTo(403);
-            for (String route : List.of("explosion","where-used.csv","where-used?scope=all",id(b)+"/diff?baseId="+id(b))) {
+            for (String route : List.of("explosion","where-used/export.csv","where-used?scope=all",id(b)+"/diff?baseId="+id(b))) {
                 var response = http.perform(get(path+route).param("productCode","P").sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                     .andReturn().getResponse();
                 assertThat(response.getStatus()).as(route).isEqualTo(route.contains("?") ? 403 : 200);
@@ -136,5 +136,127 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
             registry.update("delete from sys_permission where role_id=?",roleId);
             registry.update("delete from sys_role where id=?",roleId);
         }
+    }
+
+    private static final String ROOT = "/api/production/boms/";
+    private static final String DRAFT = """
+        {"qty":1,"lines":[{"materialCode":"Q","qty":1}]}
+        """;
+
+    private void authenticated() {
+        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.isAuthenticated()).thenReturn(true);
+        TenantContext.clear();
+    }
+
+    private int previewStatus(String id, String json) throws Exception {
+        return http.perform(post(ROOT+"diff-preview").param("baseId",id)
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(json))
+            .andReturn().getResponse().getStatus();
+    }
+
+    @Test void anonymous() throws Exception {
+        TenantContext.clear();
+        when(session.isAuthenticated()).thenReturn(false);
+        for (String route : List.of("explosion","explosion/export.csv","where-used","where-used/export.csv","x/diff")) {
+            assertThat(http.perform(get(ROOT+route).param("baseId","x")).andReturn().getResponse().getStatus())
+                .as(route).isEqualTo(401);
+        }
+        assertThat(http.perform(post(ROOT+"diff-preview").contentType("application/json").content(DRAFT)
+            .param("baseId","x")).andReturn().getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test void boundedPreview() throws Exception {
+        var base = id(audit(save("P","Q",1)));
+        authenticated();
+        assertThat(previewStatus(base,DRAFT+" ".repeat(262144-DRAFT.length()))).isEqualTo(200);
+        assertThat(previewStatus(base,DRAFT+" ".repeat(262145-DRAFT.length()))).isEqualTo(413);
+        var line = "{\"materialCode\":\"Q\",\"qty\":1}";
+        for (int count : List.of(500,501)) {
+            var body = "{\"qty\":1,\"lines\":["+String.join(",",Collections.nCopies(count,line))+"]}";
+            assertThat(previewStatus(base,body)).isEqualTo(count==500 ? 200 : 400);
+        }
+        assertThat(previewStatus(base,DRAFT.replace("Q","Q".repeat(81)))).isEqualTo(400);
+    }
+
+    @Test void onlyMaintainersSeeInactiveVersions() throws Exception {
+        var active = id(audit(save("P","Q",1)));
+        var draft = id(save("P","Q",2));
+        var old = id(save("P","Q",3));
+        var disabled = id(save("P","Q",4));
+        db.update("update prod_bom set audit_status='AUDITED',enabled=id<>?::uuid,is_current=false where id in (?::uuid,?::uuid)",
+            disabled, old, disabled);
+        String role = "B_"+UUID.randomUUID();
+        var roleId = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id",UUID.class,role,role);
+        try {
+            when(session.currentRoleCode()).thenReturn(role);
+            authenticated();
+            registry.update("insert into sys_permission(role_id,permission_code) values (?,'production.task.read')",roleId);
+            for (String key : List.of(active,draft,old,disabled)) {
+                int status = key.equals(active) ? 200 : 403;
+                for (String route : List.of("explosion?bomId="+key,"explosion/export.csv?bomId="+key,
+                    key+"/diff?baseId="+active,active+"/diff?baseId="+key)) {
+                    var response = http.perform(get(ROOT+route).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                        .andReturn().getResponse();
+                    assertThat(response.getStatus()).as(route).isEqualTo(status);
+                    assertThat(response.getContentAsString()).doesNotContain("revision");
+                }
+                assertThat(previewStatus(key,DRAFT)).isEqualTo(status);
+                assertThat(previewStatus(active,DRAFT.replace("{\"qty\"","{\"id\":\""+key+"\",\"qty\""))).isEqualTo(status);
+            }
+            assertThat(http.perform(get(ROOT+"where-used/export.csv").param("scope","all").param("productCode","Q")
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse().getStatus()).isEqualTo(403);
+        } finally {
+            registry.update("delete from sys_permission where role_id=?",roleId);
+            registry.update("delete from sys_role where id=?",roleId);
+        }
+    }
+
+    @Test void explicitSnapshotAndIntermediateState() {
+        var middle = id(audit(save("Q","R",1)));
+        var top = id(audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,"Q"))))));
+        for (String update : List.of("audit_status='DRAFT',is_current=false",
+            "audit_status='AUDITED',enabled=false,is_current=false","enabled=true,is_current=false")) {
+            db.update("update prod_bom set "+update+" where id=?::uuid",middle);
+            rejects(409,()->query.query(false,top,null,null,"current",ONE));
+            for (String code : List.of("R","Q"))
+                assertThat(query.query(true,null,null,code,"current",ONE).nodes()).isEmpty();
+            assertThat(query.query(true,null,null,"R","all",ONE).nodes()).hasSize(2);
+        }
+        db.update("update prod_bom set is_current=true where id=?::uuid",middle);
+        for (String update : List.of("child_bom_version_no=99","child_bom_version_no=1,material_id=(select id from md_product where code='R')")) {
+            db.update("update prod_bom_line set "+update+" where bom_id=?::uuid",top);
+            rejects(409,()->query.query(false,top,null,null,"current",ONE));
+            assertThat(query.query(true,null,null,"R","current",ONE).nodes()).hasSize(1);
+        }
+    }
+
+    @Test void diamond() {
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status)
+            select 'D','D','PCS',unit_id,product_category_id,'AUDITED' from md_product where code='P'
+            """);
+        audit(save("Q","D",2));
+        audit(save("R","D",3));
+        var root = audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,
+            List.of(line("Q",TEN,"Q"),line("R",ONE,null)))));
+        var result = query.query(false,id(root),null,null,"current",ONE);
+        assertThat(result.nodes()).hasSize(4);
+        assertThat(result.leafSummary()).singleElement().satisfies(row ->
+            assertThat(row).containsEntry("code","D").containsEntry("appearCount",2).containsEntry("totalQtyText","23.0000"));
+        assertThat(query.query(true,null,null,"D","current",ONE).nodes()).hasSize(4);
+    }
+
+    @Test void repeatedComponents() {
+        var base = app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,null),line("Q",TEN,null))));
+        var draft = new BomRequest(null,null,"P","P",ONE,null,null,
+            List.of(line("Q",TEN,null),line("Q",valueOf(2),null),line("Q",TEN,null)));
+        var rows = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(diff.compare(id(base),null,draft)).path("lineDiffs");
+        assertThat(rows.size()).isEqualTo(3);
+        assertThat(rows.get(0).path("type").asText()).isEqualTo("UNCHANGED");
+        assertThat(rows.get(1).path("before").path("qtyText").asText()).isEqualTo("1.0000");
+        assertThat(rows.get(1).path("after").path("qtyText").asText()).isEqualTo("2.0000");
+        assertThat(rows.get(2).path("type").asText()).isEqualTo("ADDED");
+        assertThat(rows.get(2).path("after").path("qtyText").asText()).isEqualTo("10.0000");
     }
 }

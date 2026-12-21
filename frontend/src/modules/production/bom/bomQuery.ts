@@ -41,7 +41,7 @@ export async function queryBom(seed: QuerySeed, reverse: boolean, demand: string
   else params.set("productCode",seed.productCode.trim());
   if (reverse) params.set("scope",all ? "all" : "current");
   else params.set("demandQty",demand);
-  const response = await fetch(root+(reverse ? "where-used" : "explosion")+(csv ? ".csv" : "")+"?"+params, {signal});
+  const response = await fetch(root+(reverse ? "where-used" : "explosion")+(csv ? "/export.csv" : "")+"?"+params, {signal});
   if (!response.ok) throw new Error(response.status === 409 ? "引用循环、版本异常或超过 20 层、500 节点限制。" :
     response.status === 403 ? "没有查询权限。" : "请检查物料编码、可用版本和需求量。");
   return csv ? response.blob() : response.json();
