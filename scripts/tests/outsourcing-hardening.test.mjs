@@ -326,7 +326,7 @@ function poolWindow() {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    defineExpose(){},defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
+    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,fetch:url=>{
@@ -337,7 +337,7 @@ function poolWindow() {
   };
   runInNewContext(stripTypeScriptTypes(script+`
     Object.assign(globalThis,{open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
-      warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act});`),state);
+      warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act,flowError,save,kind});`),state);
   return {state,calls};
 }
 
@@ -452,13 +452,25 @@ test("pagination back to page one keeps query A until an explicit query B",async
   const retry=s.refresh(1);
   assert.match(calls.at(-1).url,/supplier=B/);
   calls.at(-1).resolve({rows:["B"],total:51}); await retry;
-  s.onlyBalance.value=true; s.from.value=s.to.value="2026-01-01";
+  s.onlyBalance.value=true;
+  const applied=s.refresh(1,true);
+  calls.at(-1).resolve({rows:["C"],total:51}); await applied;
+  s.error.value="主表错误";
+  s.from.value=s.to.value="2026-01-01";
   const pending=s.drill({supplierId:"A",materialId:"M"});
   calls.at(-1).resolve({message:"流水失败"},false);
   await pending;
-  assert.equal(s.error.value,"流水失败");
+  assert.equal(s.flowError.value,"流水失败");
   s.closeFlow();
   assert.equal(s.from.value+s.to.value,"");
+  assert.equal(s.flowError.value,"");
+  assert.equal(s.error.value,"主表错误");
+  assert.equal(s.onlyBalance.value,true);
+  assert.equal(new URLSearchParams(s.appliedFilters.value).get("onlyBalance"),"true");
+  const next=s.refresh(2);
+  assert.match(calls.at(-1).url,/onlyBalance=true/);
+  calls.at(-1).resolve({rows:[],total:51}); await next;
+  s.switchAccount([true,"key","new"],[true,"key","old"]);
   assert.equal(s.onlyBalance.value,false);
   s.error.value="旧错误"; s.closeDetail();
   assert.equal(s.error.value,"");
@@ -476,4 +488,33 @@ test("movement links dispatch to receipt form and material return detail",async(
   await state.openReportSourceDocument({type:"outsourcingReceipt",billNo:"R"});
   await state.openReportSourceDocument({type:"outsourcingMaterialReturn",billNo:"T"});
   assert.deepEqual(calls,["R","T"]);
+});
+
+test("both settlement forms round-trip decimal text and keep inactive warehouse codes",async t=>{
+  const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
+  assert.match(source,/inputmode="decimal" v-model="line.qty"/);
+  assert.match(source,/!warehouses.some\(w=>w.id===line.warehouseId\)[\s\S]*?disabled>{{ line.warehouseCode/);
+  const amount="10000000000000.0001",sent=[];
+  t.mock.method(globalThis,"fetch",(_,options)=>{
+    sent.push(JSON.parse(options.body));
+    return Response.json({message:"测试保留草稿"},{status:409});
+  });
+  for(const kind of ["returns","scraps"]) {
+    const {state:s,calls}=poolWindow();
+    s.open(kind);
+    const result=s.detail({billNo:"R"});
+    calls.at(-1).resolve({billNo:"R",status:"DRAFT",lines:[{qty:amount,warehouseId:"old",warehouseCode:"CK-OLD"}]});
+    await result;
+    const line=s.doc.value.lines[0];
+    assert.equal(line.warehouseCode,"CK-OLD");
+    assert.equal(line.qty,amount);
+    await s.save();
+    assert.equal(sent.at(-1).lines[0].qty,amount);
+    for (const invalid of ["1e3","1.00001","100000000000000","0",10000000000000]) {
+      line.qty=invalid;
+      await s.save();
+      assert.match(s.error.value,/数量必须/);
+    }
+  }
+  assert.equal(sent.length,2);
 });

@@ -42,7 +42,9 @@ $indexes$);
         UPDATE outsourcing_receipt_consumption SET manual_actual=true WHERE actual_qty<>theoretical_qty;
         ALTER TABLE outsourcing_work_order ADD COLUMN legacy_wip_reconciled boolean NOT NULL DEFAULT false;
         ALTER TABLE outsourcing_material_issue ADD COLUMN client_request_id varchar(64);
-        ALTER TABLE outsourcing_receipt ADD COLUMN client_request_id varchar(64);
+        ALTER TABLE outsourcing_receipt ADD COLUMN client_request_id varchar(64),
+            ADD COLUMN posted_line_numbers jsonb NOT NULL DEFAULT '{}'::jsonb;
+        ALTER TABLE outsourcing_material_return ADD COLUMN posted_line_numbers jsonb NOT NULL DEFAULT '{}'::jsonb;
         CREATE UNIQUE INDEX outsourcing_material_issue_source_work_order_id_client_requ_idx ON outsourcing_material_issue(source_work_order_id,client_request_id) WHERE client_request_id IS NOT NULL;
         CREATE UNIQUE INDEX outsourcing_receipt_source_work_order_id_client_request_id_idx ON outsourcing_receipt(source_work_order_id,client_request_id) WHERE client_request_id IS NOT NULL;
     END LOOP;

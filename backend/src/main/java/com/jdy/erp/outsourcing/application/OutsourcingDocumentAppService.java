@@ -454,13 +454,15 @@ public class OutsourcingDocumentAppService {
         }
         if (!"VENDOR_SUPPLIED".equals(head.get("supply_mode")) && consumptions(head.get("id")).isEmpty())
             snapshot(head.get("id"),order.get("id"),(BigDecimal)lines.getFirst().get("qty"),(String)head.get("supply_mode"),null);
+        var cumulative=priorConsumedReceiptQty(order.get("id"),head.get("id"))
+            .add((BigDecimal)lines.getFirst().get("qty"));
         // Other drafts may have been audited or reversed since this snapshot was saved.
         jdbcTemplate.update("""
             WITH targets AS (
-                SELECT c.id, greatest(0,round(coalesce(c.required_snapshot,m.required_qty)*l.received_qty/l.qty,4)-coalesce((
+                SELECT c.id, greatest(0,round(coalesce(c.required_snapshot,m.required_qty)*?/l.qty,4)-coalesce((
                     SELECT sum(old.theoretical_qty) FROM outsourcing_receipt_consumption old
                     JOIN outsourcing_receipt h ON h.id=old.receipt_id
-                    WHERE h.source_work_order_id=l.work_order_id AND h.status='AUDITED' AND h.id<>c.receipt_id
+                    WHERE h.source_work_order_id=l.work_order_id AND h.status='AUDITED' AND h.id<>c.receipt_id AND h.supply_mode<>'VENDOR_SUPPLIED'
                     AND old.source_component_id IS NOT DISTINCT FROM c.source_component_id
                     AND old.material_id=c.material_id AND old.line_no=c.line_no
                 ),0)) AS delta
@@ -472,7 +474,7 @@ public class OutsourcingDocumentAppService {
             UPDATE outsourcing_receipt_consumption c SET theoretical_qty=t.delta,
                 actual_qty=CASE WHEN c.manual_actual THEN c.actual_qty ELSE t.delta END
             FROM targets t WHERE c.id=t.id
-            """,head.get("id"));
+            """,cumulative,head.get("id"));
         if ("BACKFLUSH_WAREHOUSE".equals(head.get("supply_mode"))) prelock(head);
         consume(head, false);
         for (var line : lines)
@@ -1345,7 +1347,19 @@ public class OutsourcingDocumentAppService {
 
     public record Batch(Long expectedVersion, LocalDate billDate, String remark, String supplyMode,
                         UUID warehouseId, BigDecimal qty, List<Item> lines, List<Item> consumptions) {}
-    public record Item(int lineNo, UUID warehouseId, BigDecimal qty, BigDecimal actualQty, UUID materialId,
+    public static class ItemQuantity extends com.fasterxml.jackson.databind.JsonDeserializer<BigDecimal> {
+        @Override
+        public BigDecimal deserialize(com.fasterxml.jackson.core.JsonParser parser,
+                                      com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
+            var text=parser.getText();
+            if (!text.matches("[0-9]{1,14}([.][0-9]{1,4})?"))
+                return context.reportInputMismatch(BigDecimal.class,"数量整数最多十四位、小数最多四位");
+            return new BigDecimal(text);
+        }
+    }
+
+    public record Item(int lineNo, UUID warehouseId,
+                       @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=ItemQuantity.class) BigDecimal qty, BigDecimal actualQty, UUID materialId,
                        String productCode, String remark, String reason) {}
 
     private ResponseStatusException bad(String message) {
@@ -1446,8 +1460,40 @@ public class OutsourcingDocumentAppService {
         return receiptDetail(no);
     }
 
+    // Count each eligible receipt once, including zero-quantity consumption snapshots.
+    private BigDecimal priorConsumedReceiptQty(Object order,Object receipt) {
+        return jdbcTemplate.queryForObject("""
+            SELECT coalesce(sum(l.qty),0)
+            FROM outsourcing_receipt h JOIN outsourcing_receipt_line l ON l.receipt_id=h.id
+            WHERE h.source_work_order_id=?::uuid AND h.id<>?::uuid AND h.status='AUDITED'
+              AND h.supply_mode<>'VENDOR_SUPPLIED'
+              AND EXISTS (SELECT FROM outsourcing_receipt_consumption c WHERE c.receipt_id=h.id)
+            """,BigDecimal.class,order,receipt);
+    }
+
+    // A reversed draft can change line count, material and order. Keep the original
+    // UUID -> line number for posted rows before replacing the editable details.
+    private void preservePostedLines(boolean receipt,Object id) {
+        var head=receipt?"outsourcing_receipt":"outsourcing_material_return";
+        var lines=receipt?"outsourcing_receipt_consumption":"outsourcing_material_return_line";
+        var fk=receipt?"receipt_id":"document_id";
+        var scope=new TenantDataScopeService(session).currentScopeId("inventory");
+        var type=receipt?"OUTSOURCING_BACKFLUSH":"OUTSOURCING_MATERIAL_RETURN";
+        jdbcTemplate.update("""
+            UPDATE %s h SET posted_line_numbers=h.posted_line_numbers || archived.entries
+            FROM (
+                SELECT jsonb_object_agg(l.id::text,l.line_no) AS entries
+                FROM %s l WHERE l.%s=?::uuid AND EXISTS (
+                    SELECT FROM inv_stock_txn t WHERE t.account_set_id=?::uuid AND t.source_bill_type=?
+                      AND t.source_bill_id=?::uuid AND t.source_bill_line_id=l.id AND t.trace_quality='EXACT'
+                )
+            ) archived WHERE h.id=?::uuid AND archived.entries IS NOT NULL
+            """.formatted(head,lines,fk),id,scope,type,id,id);
+    }
+
     private void snapshot(Object id,Object order,BigDecimal qty,String mode,List<Item> edits) {
         jdbcTemplate.update("UPDATE outsourcing_receipt SET supply_mode=? WHERE id=?::uuid",mode,id);
+        preservePostedLines(true,id);
         jdbcTemplate.update("DELETE FROM outsourcing_receipt_consumption WHERE receipt_id=?::uuid",id);
         if (mode.equals("VENDOR_SUPPLIED")) return;
         var line = workOrderLine(order.toString());
@@ -1459,10 +1505,7 @@ public class OutsourcingDocumentAppService {
         if (components.isEmpty()) {
             components = expand(product((String)line.get("productCode"),false),plan);
         }
-        var cumulative=qty.add(jdbcTemplate.queryForObject("""
-            SELECT coalesce(sum(l.qty),0) FROM outsourcing_receipt h JOIN outsourcing_receipt_line l ON l.receipt_id=h.id
-            WHERE h.source_work_order_id=?::uuid AND h.status='AUDITED' AND h.id<>?::uuid
-            """,BigDecimal.class,order,id));
+        var cumulative=qty.add(priorConsumedReceiptQty(order,id));
         var changes = new java.util.HashMap<Integer,Item>();
         if (edits!=null) for (var item:edits)
             if (item==null || changes.put(item.lineNo(),item)!=null) throw bad("核销明细重复");
@@ -1476,7 +1519,7 @@ public class OutsourcingDocumentAppService {
                 SELECT coalesce(sum(c.theoretical_qty),0) FROM outsourcing_receipt h
                 JOIN outsourcing_receipt_consumption c ON c.receipt_id=h.id
                 WHERE h.source_work_order_id=?::uuid AND h.status='AUDITED' AND h.id<>?::uuid
-                AND c.source_component_id IS NOT DISTINCT FROM ?::uuid AND c.material_id=?::uuid AND c.line_no=?
+                AND h.supply_mode<>'VENDOR_SUPPLIED' AND c.source_component_id IS NOT DISTINCT FROM ?::uuid AND c.material_id=?::uuid AND c.line_no=?
                 """,BigDecimal.class,order,id,comp.get("id"),comp.get("productId"),n);
             var target=cumulative.compareTo(plan)==0?required:required.multiply(cumulative).divide(plan,4,java.math.RoundingMode.HALF_UP);
             var theoretical=target.subtract(prior).max(BigDecimal.ZERO);
@@ -1605,13 +1648,21 @@ public class OutsourcingDocumentAppService {
         if (request.lines()==null || request.lines().isEmpty() || !"AUDITED".equals(order.get("status"))
             || !"OPEN".equals(order.get("close_status")) || Boolean.TRUE.equals(order.get("legacy_wip_reconciled")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"请选择尚未核实的已审核未结案加工单并填写期初明细");
+        var limits=new java.util.HashMap<UUID,BigDecimal>();
+        jdbcTemplate.query("""
+            SELECT l.product_id,sum(l.qty) FROM outsourcing_material_issue h
+            JOIN outsourcing_material_issue_line l ON l.issue_id=h.id
+            WHERE h.source_work_order_id=?::uuid AND h.status='AUDITED' AND NOT h.pool_posted
+            GROUP BY l.product_id
+            """,rs->{ limits.put(rs.getObject(1,UUID.class),rs.getBigDecimal(2)); },order.get("id"));
         var rows=new java.util.ArrayList<Map<String,Object>>();
+        var seen=new java.util.HashSet<UUID>();
         for (var item:request.lines()) {
-            if (item==null || item.materialId()==null || !Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-                SELECT EXISTS(SELECT FROM outsourcing_material_issue h JOIN outsourcing_material_issue_line l ON l.issue_id=h.id
-                WHERE h.source_work_order_id=?::uuid AND h.status='AUDITED' AND NOT h.pool_posted AND l.product_id=?)
-                """,Boolean.class,order.get("id"),item.materialId()))) throw bad("请核对历史未入池发料物料");
-            rows.add(Map.of("material_id",item.materialId(),"qty",positive(item.qty(),"期初数量")));
+            if (item==null || !limits.containsKey(item.materialId())) throw bad("请核对历史未入池发料物料");
+            if (!seen.add(item.materialId())) throw bad("同一物料不能重复录入期初在制");
+            var qty=positive(item.qty(),"期初数量");
+            if (qty.compareTo(limits.get(item.materialId()))>0) throw bad("期初在制数量不能超过该物料历史已发量");
+            rows.add(Map.of("material_id",item.materialId(),"qty",qty));
         }
         rows.sort(java.util.Comparator.comparing(row->row.get("material_id").toString()));
         var head=new java.util.HashMap<>(order);
@@ -1651,6 +1702,7 @@ public class OutsourcingDocumentAppService {
             supplier,request.billDate(),request.remark(),no,request.expectedVersion())!=1) throw conflict();
         if (!scrap) jdbcTemplate.update("UPDATE outsourcing_material_return SET source_work_order_id=? WHERE bill_no=?",request.sourceWorkOrderId(),no);
         var id = jdbcTemplate.queryForObject("SELECT id FROM "+table+" WHERE bill_no=?",UUID.class,no);
+        if (!scrap) preservePostedLines(false,id);
         jdbcTemplate.update("DELETE FROM "+table+"_line WHERE document_id=?",id);
         if (request.lines()==null || request.lines().isEmpty()) throw bad("请填写毛坯明细");
         int n=0;
@@ -1688,7 +1740,9 @@ public class OutsourcingDocumentAppService {
             SELECT h.id,h.status,h.version,h.remark,h.bill_no AS "billNo",h.supplier_id AS "supplierId",s.name AS "supplierName",h.bill_date AS "billDate",%s
             FROM %s h JOIN md_supplier s ON s.id=h.supplier_id WHERE h.bill_no=?
             """.formatted(scrap?"NULL AS \"sourceWorkOrderId\"":"source_work_order_id AS \"sourceWorkOrderId\"",settlementTable(scrap)),no,"单据不存在");
-        h.put("lines",settlementLines(scrap,h.get("id")));
+        var lines=settlementLines(scrap,h.get("id"));
+        lines.forEach(l->l.put("qty",((BigDecimal)l.get("qty")).toPlainString()));
+        h.put("lines",lines);
         return h;
     }
 

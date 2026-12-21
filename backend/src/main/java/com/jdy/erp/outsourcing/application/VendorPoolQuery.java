@@ -41,7 +41,7 @@ public class VendorPoolQuery {
             h.txn_type AS "txnType",h.source_bill_no AS "sourceBillNo",h.work_order_bill_no AS "workOrderBillNo",
             h.delta_qty AS "deltaQty",h.balance_after AS "balanceAfter",h.biz_date AS "bizDate",h.remark,h.created_at AS "createdAt"
             """ : """
-            h.bill_no AS "billNo",h.status,h.version,h.bill_date AS "billDate",h.remark,l.qty,
+            h.bill_no AS "billNo",h.status,h.version,h.bill_date AS "billDate",h.remark,l.qty::text AS qty,
             CASE h.status WHEN 'DRAFT' THEN '草稿' WHEN 'AUDITED' THEN '已审核' ELSE '已作废' END AS "statusLabel",
             """+(scrap?"l.reason":"w.name AS warehouse,l.remark AS line_remark");
         String from = switch(kind) {

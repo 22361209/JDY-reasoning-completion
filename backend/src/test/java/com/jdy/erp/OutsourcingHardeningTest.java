@@ -29,6 +29,8 @@ import org.springframework.web.context.request.*;
 
 @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
+// Release the disposable tenant pools before the next integration class starts.
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class OutsourcingHardeningTest {
     @Autowired org.springframework.test.web.servlet.MockMvc http;
     @Autowired JdbcTemplate db;
@@ -887,5 +889,106 @@ class OutsourcingHardeningTest {
         stock("Q",8);
         service.reverseReceipt(r,2L);
         stock("Q",10);
+    }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"BACKFLUSH_WAREHOUSE","VENDOR_POOL"})
+    void suppliedBatchDoesNotConsumeOurMaterialLater(String mode) {
+        bom();
+        var w=make("P",2,null);
+        service.auditWorkOrder(w,0L);
+        send(w,4,false);
+        var first=no(service.pushReceipt(w,qty(1)));
+        service.saveBatch(first,new Batch(0L,null,null,"VENDOR_SUPPLIED",warehouse(),ONE,null,null),false);
+        service.auditReceipt(first,1L);
+        var second=no(service.pushReceipt(w,qty(1)));
+        var detail=service.saveBatch(second,new Batch(0L,null,null,mode,warehouse(),ONE,null,null),false);
+        assertThat(((Map<?,?>)((List<?>)detail.get("consumptions")).getFirst()).get("theoreticalQty")).isEqualTo("2.0000");
+        service.auditReceipt(second,1L);
+        assertThat(str("select actual_qty from outsourcing_receipt_consumption")).isEqualTo("2.0000");
+        balance(mode.equals("VENDOR_POOL")?2:4);
+        stock("Q",mode.equals("VENDOR_POOL")?6:4);
+    }
+
+    @Test void openingValidatesEveryHistoricalMaterialBeforePosting() {
+        var w=order();
+        send(w,3,false);
+        send(w,5,false);
+        var old=no(service.pushReceipt(w,qty(1)));
+        service.auditReceipt(old,0L);
+        db.update("update outsourcing_material_issue set pool_posted=false");
+        db.update("update outsourcing_receipt set consumption_posted=false");
+        db.update("delete from outsourcing_receipt_consumption");
+        db.execute("truncate outsourcing_vendor_pool_txn");
+        db.update("delete from outsourcing_vendor_pool_balance");
+        var other=new Item(2,null,ONE,null,UUID.fromString(str("select id from md_product where code='R'")),null,null,null);
+        for(var invalid:List.of(List.of(item(1),item(1)),List.of(item(9)),List.of(item(1),other))) {
+            fails(400,()->service.opening(new Opening(w,invalid,"核对")));
+            assertThat(str("select count(*) from outsourcing_vendor_pool_txn")).isEqualTo("0");
+            assertThat(str("select count(*) from outsourcing_vendor_pool_balance")).isEqualTo("0");
+            assertThat(str("select count(*) from outsourcing_work_order where legacy_wip_reconciled")).isEqualTo("0");
+        }
+        service.opening(new Opening(w,List.of(item(6)),"旧单余量"));
+        balance(6);
+        stock("Q",2);
+        for(int left:List.of(4,2,0)) {
+            var batch=no(service.pushReceipt(w,qty(1)));
+            assertThat(str("select actual_qty from outsourcing_receipt_consumption c join outsourcing_receipt h on h.id=c.receipt_id where h.status='DRAFT'")).isEqualTo("2.0000");
+            service.auditReceipt(batch,0L);
+            balance(left);
+        }
+        assertThat(str("select total_consumed_qty from outsourcing_vendor_pool_balance")).isEqualTo("6.0000");
+    }
+
+    @Test void settlementQuantityRoundTrip() throws Exception {
+        var mvc=MockMvcBuilders.standaloneSetup(controller).build();
+        for(String kind:List.of("material-returns","pool-scraps")) {
+            String amount="10000000000000.0001";
+            var body="""
+                {"supplierId":"%s","lines":[{"materialId":"%s","warehouseId":"%s","qty":"%s","reason":"盘点"}]}
+                """.formatted(str("select id from md_supplier where code='S'"),item(1).materialId(),warehouse(),amount);
+            var path="/api/outsourcing/"+kind+"/draft";
+            for(String invalid:List.of("100000000000000","1.00001","1e1","0"))
+                assertThat(mvc.perform(post(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(body.replace(amount,invalid)))
+                    .andReturn().getResponse().getStatus()).isEqualTo(400);
+            var result=mvc.perform(post(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(body)).andReturn().getResponse();
+            assertThat(result.getStatus()).as("%s %s",kind,result.getErrorMessage()).isEqualTo(200);
+            assertThat(result.getContentAsString()).contains("\"qty\":\""+amount+"\"");
+            var table=kind.equals("material-returns")?"outsourcing_material_return_line":"outsourcing_pool_scrap_line";
+            assertThat(str("select qty from "+table)).isEqualTo(amount);
+        }
+    }
+
+    @Test void stockHistorySurvivesLineReplacement() throws Exception {
+        bom();
+        var w=make("P",2,"BACKFLUSH_WAREHOUSE");
+        service.auditWorkOrder(w,0L);
+        var receipt=no(service.pushReceipt(w,qty(1)));
+        service.auditReceipt(receipt,0L);
+        service.reverseReceipt(receipt,1L);
+        service.saveBatch(receipt,new Batch(2L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),valueOf(2),null,null),false);
+        service.auditReceipt(receipt,3L);
+        var source=make("P",2,null);
+        service.auditWorkOrder(source,0L);
+        send(source,4,false);
+        var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
+        var ret=no(service.saveSettlement(false,null,new Settlement(null,supplier,null,null,null,List.of(item(1),item(2)))));
+        service.settle(false,ret,0L,"audit");
+        service.settle(false,ret,1L,"reverse");
+        service.saveSettlement(false,ret,new Settlement(2L,supplier,null,null,null,List.of(item(3))));
+        service.settle(false,ret,3L,"audit");
+        var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
+            .andReturn().getResponse();
+        var rows=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray()).findParents("sourceBillType");
+        for(boolean receiptFlow:List.of(true,false)) {
+            var type=receiptFlow?"OUTSOURCING_BACKFLUSH":"OUTSOURCING_MATERIAL_RETURN";
+            var entries=rows.stream().filter(r->type.equals(r.path("sourceBillType").asText())).map(r->{
+                assertThat(r.path("sourceBillNo").asText()).isEqualTo(receiptFlow?receipt:ret);
+                assertThat(r.path("sourceTarget").asText()).isEqualTo(receiptFlow?"outsourcingReceipt":"outsourcingMaterialReturn");
+                return r.path("postingAction").asText()+r.path("sourceLineNo").asInt();
+            }).toList();
+            assertThat(entries).containsExactlyInAnyOrderElementsOf(receiptFlow?List.of("AUDIT1","REVERSE1","AUDIT1"):
+                List.of("AUDIT1","REVERSE1","AUDIT2","REVERSE2","AUDIT1"));
+        }
     }
 }

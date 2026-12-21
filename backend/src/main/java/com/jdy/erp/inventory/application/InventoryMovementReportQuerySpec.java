@@ -99,8 +99,8 @@ public class InventoryMovementReportQuerySpec {
                        CASE
                            WHEN txn.trace_quality = 'EXACT'
                                THEN CASE txn.normalized_source_type
-                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN CASE WHEN bf.id IS NOT NULL THEN 'outsourcingReceipt' END
-                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN CASE WHEN mr.id IS NOT NULL THEN 'outsourcingMaterialReturn' END
+                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN CASE WHEN br.id IS NOT NULL THEN 'outsourcingReceipt' END
+                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN CASE WHEN rh.id IS NOT NULL THEN 'outsourcingMaterialReturn' END
                                    WHEN 'SALES_OUT' THEN CASE WHEN sales_out_header.id IS NOT NULL AND sales_out_line.id IS NOT NULL THEN 'salesOut' END
                                    WHEN 'SALES_RETURN' THEN CASE WHEN sales_return_header.id IS NOT NULL AND sales_return_line.id IS NOT NULL THEN 'salesReturn' END
                                    WHEN 'PURCHASE_IN' THEN CASE WHEN purchase_in_header.id IS NOT NULL AND purchase_in_line.id IS NOT NULL THEN 'purchaseIn' END
@@ -120,8 +120,8 @@ public class InventoryMovementReportQuerySpec {
                        CASE
                            WHEN txn.trace_quality = 'EXACT'
                                THEN CASE txn.normalized_source_type
-                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN bf.line_no
-                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN mr.line_no
+                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN coalesce(bf.line_no,(br.posted_line_numbers->>txn.source_bill_line_id::text)::integer)
+                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN coalesce(mr.line_no,(rh.posted_line_numbers->>txn.source_bill_line_id::text)::integer)
                                    WHEN 'SALES_OUT' THEN sales_out_line.line_no
                                    WHEN 'SALES_RETURN' THEN sales_return_line.line_no
                                    WHEN 'PURCHASE_IN' THEN purchase_in_line.line_no

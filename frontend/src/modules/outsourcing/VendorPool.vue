@@ -54,7 +54,7 @@
       <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
     </footer>
     <aside v-if="selected">
-      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="flowError" role="alert">{{ flowError }}</p>
       <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
       <form @submit.prevent="drill(selected!,1)">
         <input type="date" v-model="from" /> 至 <input type="date" v-model="to" /><button>查询</button>
@@ -75,8 +75,10 @@
           <div v-for="(line,i) in doc.lines" :key="i">
             <p>{{ line.productCode }} {{ line.productName }}</p>
             <label v-if="kind==='returns'">行备注 <input v-model="line.remark" /></label>
-            <label>数量 <input required type="number" step="0.0001" min="0.0001" v-model.number="line.qty" /></label>
+            <label>数量 <input required type="text" inputmode="decimal" v-model="line.qty" /></label>
             <label v-if="kind==='returns'">回仓仓库 <select required v-model="line.warehouseId">
+              <option v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)"
+                      :value="line.warehouseId" disabled>{{ line.warehouseCode || line.warehouseId }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select></label>
             <label v-else>报废原因 <input required v-model.trim="line.reason" /></label>
@@ -94,7 +96,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
-import { flowLabel, postJson } from "../../services/outsourcingApi";
+import { flowLabel, postJson, validQuantity } from "../../services/outsourcingApi";
 
 const props=defineProps<{returns:boolean}>();
 const session=useSessionStore();
@@ -108,6 +110,7 @@ const view=ref<View>("summary"), kind=ref<"returns"|"scraps">("returns");
 const selected=ref<Row|null>(null),doc=ref<Row|null>(null);
 const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
 const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
+const flowError=ref("");
 const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
 const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
 let epoch=0, query=0, detailRequestSeq=0, documentSeq=0, accountEpoch=0;
@@ -116,14 +119,14 @@ const appliedFilters=ref("");
 let lastSuccessful="";
 const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
 
-async function read(path:string, current:()=>boolean) {
+async function read(path:string, current:()=>boolean, failure=error) {
   try {
     const response=await fetch(base+path);
     const data=await response.json();
     if(!current()) return;
     if(response.ok) return data;
-    error.value=data.message || "查询失败";
-  } catch { if(current()) error.value="加载失败，请刷新"; }
+    failure.value=data.message || "查询失败";
+  } catch { if(current()) failure.value="加载失败，请刷新"; }
 }
 
 async function refresh(n:number, explicit=false) {
@@ -138,7 +141,7 @@ async function refresh(n:number, explicit=false) {
 }
 
 function closeFlow() {
-  onlyBalance.value=false; from.value=""; to.value=""; error.value="";
+  from.value=""; to.value=""; flowError.value="";
   detailRequestSeq++;
   selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
 }
@@ -167,7 +170,8 @@ function open(next:View) {
   view.value=next; busy.value=false;
   if(can("read")) { void refresh(1); ensureWarehouses(); }
 }
-watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value || session.accountSetCode.value,session.permissionCodes.value.join(",")],()=>{
+watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value || session.accountSetCode.value,session.permissionCodes.value.join(",")],(next,previous)=>{
+  if (!previous || previous[2]!==next[2]) onlyBalance.value=false;
   accountEpoch++; warehouseLoad=undefined; warehouses.value=[];
   supplier.value=""; keyword.value=""; error.value="";
   open(props.returns?"returns":"summary");
@@ -176,9 +180,9 @@ onBeforeUnmount(()=>{ epoch++; accountEpoch++; query++; closeFlow(); closeDetail
 
 async function drill(row:Row,n=1) {
   const seq=++detailRequestSeq;
-  selected.value=row; flows.value=[]; flowTotal.value=0; error.value="";
+  selected.value=row; flows.value=[]; flowTotal.value=0; flowError.value="";
   const params=new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)});
-  const data=await read("vendor-pool/txns?"+params,()=>seq===detailRequestSeq);
+  const data=await read("vendor-pool/txns?"+params,()=>seq===detailRequestSeq,flowError);
   if(data && seq===detailRequestSeq) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
 }
 function start(row:Row,target:"returns"|"scraps") {
@@ -200,6 +204,10 @@ async function detail(row:Row) {
 async function save() {
   if(!editable.value || busy.value || !doc.value) return;
   const x=doc.value,token=epoch;
+  if (x.lines.some((line:Row)=>typeof line.qty!=="string" || !validQuantity(line.qty))) {
+    error.value="数量必须大于零，整数最多十四位、小数最多四位";
+    return;
+  }
   busy.value=true;
   const result=await postJson(base+paths[kind.value]+(x.billNo?"/"+encodeURIComponent(x.billNo):"/draft"),
     {supplierId:x.supplierId,sourceWorkOrderId:x.sourceWorkOrderId,expectedVersion:x.version,billDate:x.billDate,remark:x.remark,lines:x.lines},x.billNo?"PUT":"POST");
