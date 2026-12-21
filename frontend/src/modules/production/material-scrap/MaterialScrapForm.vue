@@ -45,6 +45,7 @@
   >
     <section class="material-scrap-form" data-testid="material-scrap-form">
       <div class="material-scrap-head-card">
+        <button v-if="document.canRetryDetail.value" type="button" @click="loadByBillNo(document.state.document.billNo)">重试加载详情</button>
         <div class="material-scrap-head-grid">
           <label>
             报废单号
@@ -52,8 +53,9 @@
               :value="document.state.document.billNo"
               readonly
               data-testid="material-scrap-bill-no"
-              placeholder="首次保存时生成"
+              placeholder="保存后自动生成"
             />
+            <BillNumberCopy :bill-no="document.state.document.billNo" />
           </label>
           <label>
             单据日期
@@ -161,6 +163,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { ref } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";

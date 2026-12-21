@@ -9,6 +9,7 @@ export interface RegisteredAction {
 }
 
 export interface ActionBarItem extends RegisteredAction {
+  title?: string;
   visible?: boolean;
   enabled?: boolean;
 }

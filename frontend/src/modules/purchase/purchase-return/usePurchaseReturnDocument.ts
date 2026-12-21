@@ -165,6 +165,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
 
   // Public document loads also reject late responses after a tab, account or document switch.
   async function loadByBillNo(billNo: string, loadedMessage = "") {
+    document.invalidateDocumentRequest();
     const seq = ++loadSeq;
     const sessionKey = sessionContext.value;
     documentLoading.value = true;

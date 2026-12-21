@@ -158,10 +158,14 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   let accessEpoch = 0;
   let operationAccessEpoch = 0;
   let detailRequestSeq = 0;
+  const retryBillNo = ref("");
+  const canRetryDetail = computed(() => Boolean(retryBillNo.value && retryBillNo.value === state.document.billNo
+    && !dirty.value && !mutationInFlight.value && canRead.value && accountSetStillCurrent()));
   function hasAction(action: DocumentPermissionAction) {
     return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
   }
   watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+    retryBillNo.value = "";
     accessEpoch += 1;
     detailRequestSeq += 1;
     clearMaterialScrapSharedActionState(shared);
@@ -222,11 +226,12 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   async function loadByBillNo(billNo: string, loadedMessage = "") {
     if (!canRead.value || !accountSetStillCurrent()) return;
     const requestAccessEpoch = accessEpoch;
+    const requestOperation = shared.epoch.value;
     const requestSeq = ++detailRequestSeq;
     const normalized = billNo.trim();
     if (!normalized) return;
     const result = await fetchMaterialScrapDetail(normalized);
-    if (!canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
+    if (requestOperation !== shared.epoch.value || !canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "材料报废单加载失败。";
       return;
@@ -236,6 +241,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function applyDetail(detail: MaterialScrapDetail | DocumentDetail, loadedMessage = "", _sourceLineNo: number | null = null) {
     if (!canRead.value || !accountSetStillCurrent()) return;
+    retryBillNo.value = "";
     const payload = detail as MaterialScrapDetail;
     const document = normalizeDocument(payload.document ?? {});
     const lines = Array.isArray(payload.lines) ? payload.lines.map(normalizeLine) : [];
@@ -267,6 +273,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       return;
     }
     const requestEpoch = beginOperationEpoch();
+    retryBillNo.value = "";
+    const detailSeq = ++detailRequestSeq;
     saving.value = true;
     syncMaterialScrapSharedBusy(shared);
     try {
@@ -284,7 +292,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
           targetWarehouseCode: line.isStockIn ? line.targetWarehouseCode.trim() : undefined
         }))
       });
-      if (!operationStillCurrent(requestEpoch)) return;
+      if (detailSeq !== detailRequestSeq || !operationStillCurrent(requestEpoch)) return;
       if (!result.ok || !result.data) {
         message.value = result.message || "材料报废草稿保存失败。";
         return;
@@ -296,9 +304,10 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       message.value = "材料报废草稿已保存。草稿数量可为 0，审核前须补齐正数数量和原因。";
 
       const refreshed = await fetchMaterialScrapDetail(billNo);
-      if (!operationStillCurrent(requestEpoch)) return;
+      if (detailSeq !== detailRequestSeq || !operationStillCurrent(requestEpoch)) return;
       if (!refreshed.ok || !refreshed.data) {
-        message.value = `材料报废草稿 ${billNo} 已保存，但刷新失败：${refreshed.message || "请稍后从列表重新打开。"}`;
+        retryBillNo.value = billNo;
+        message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。${refreshed.message || "请稍后从列表重新打开。"}`;
         return;
       }
       applyDetail(
@@ -485,6 +494,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   return {
     canRead,
     canCreate,
+    canRetryDetail,
     canEdit: editable,
     state,
     message,

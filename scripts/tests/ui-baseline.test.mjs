@@ -101,3 +101,9 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
     assert(style.includes(`var(--erp-table-row-${density})`));
   }
 });
+
+test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
+  assert.equal(actionBar.match(/:title="action.title"/g)?.length, 2);
+  assert(actionBar.includes('v-if="moreActions.length"'));
+  assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
+});

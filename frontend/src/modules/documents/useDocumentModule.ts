@@ -1,3 +1,4 @@
+import { useDraftReceipt } from "./useDraftReceipt";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption, parseEntryClipboard } from "../../app/entryPaste";
 import {
@@ -164,6 +165,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const stockCountBusy = ref(false);
   const stockCountDisposed = ref(false);
   function invalidateStockCountContext() {
+    receipt.retry.value = null;
     stockCountContextRevision.value += 1;
     if (protectsResponseContext) {
       stockCountBusy.value = false;
@@ -198,6 +200,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     lines: config.initialForm.lines.map((line) => ({ ...line }))
   });
   const message = ref("");
+  const receipt = useDraftReceipt(message);
   const batchWarehouseCode = ref("CK-001");
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
   const activeSelector = ref("");
@@ -241,7 +244,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const isDraft = computed(() => form.status === "DRAFT");
   const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
   const canCreate = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "create"));
-  const canEdit = computed(() => canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
+  const canEdit = computed(() => !receipt.saving.value && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
   const canSave = computed(() => Boolean(config.saveType) && canEdit.value && !form.redSourceBillNo);
   const hasAction = (action: DocumentPermissionAction) => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, action)
     && (action === "read" || documentSessionKey.value === stockCountSessionKey.value);
@@ -641,6 +644,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function save(allowZeroValues = false) {
+    if (receipt.saving.value) return false;
     if (!canSave.value) {
       message.value = "当前角色无权保存，或单据不是可编辑草稿。";
       return false;
@@ -680,43 +684,64 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
-    const isCurrent = captureStockCountRequest("create");
-    if (usesStockCountProtocol) stockCountBusy.value = true;
-    const result = config.saveDraft
-      ? await config.saveDraft(form, preparedLines.formLines)
-      : await saveDocumentDraft(config.saveType, {
-          billNo: form.billNo,
-          ...(usesStockCountProtocol ? {
-            documentId: form.documentId,
-            version: form.version,
-            expectedAccountSetId: form.expectedAccountSetId
-          } : {}),
-          sourceOrderNo: form.sourceOrderNo,
-          partyCode: form.partyCode,
-          billDate: form.billDate,
-          currency: form.currency,
-          department: form.department,
-          ownerName: form.ownerName,
-          remark: form.remark,
-          validUntil: form.validUntil,
-          lines: preparedLines.documentLines
-        });
-    if (!isCurrent()) return false;
-    stockCountBusy.value = false;
-    const successMessage = saveSuccessMessage(preparedLines.removedBlankCount, allowZeroValues ? zeroWarnings.length : 0);
-    message.value = result.ok ? successMessage : result.message;
-    if (result.ok) {
-      const saved = result.data as { billNo?: unknown } | undefined;
-      const savedBillNo = typeof saved?.billNo === "string" ? saved.billNo : form.billNo;
-      if (savedBillNo) {
-        return await loadByBillNo(savedBillNo, successMessage);
-      } else {
-        form.status = "DRAFT";
-        hasPersistedDraft.value = true;
-        clearDocumentDirty();
+    receipt.saving.value = true;
+    const submitted = JSON.stringify(form);
+    try {
+      const isCurrent = captureStockCountRequest("create", false);
+      const result = config.saveDraft
+        ? await config.saveDraft(form, preparedLines.formLines)
+        : await saveDocumentDraft(config.saveType, {
+            billNo: form.billNo,
+            ...(usesStockCountProtocol ? {
+              documentId: form.documentId,
+              version: form.version,
+              expectedAccountSetId: form.expectedAccountSetId
+            } : {}),
+            sourceOrderNo: form.sourceOrderNo,
+            partyCode: form.partyCode,
+            billDate: form.billDate,
+            currency: form.currency,
+            department: form.department,
+            ownerName: form.ownerName,
+            remark: form.remark,
+            validUntil: form.validUntil,
+            lines: preparedLines.documentLines
+          });
+      if (!isCurrent()) return false;
+      if (!result.ok) {
+        message.value = result.message;
+        return false;
       }
+      const saved = result.data as { billNo?: string; version?: unknown; status?: string; id?: string } | undefined;
+      const billNo = saved?.billNo || form.billNo;
+      if (!billNo) {
+        message.value = "保存回执缺少单号，请先从列表核对。";
+        return false;
+      }
+      const changed = submitted !== JSON.stringify(form);
+      form.billNo = billNo;
+      form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
+      form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
+      if (usesStockCountProtocol && saved?.id) form.documentId = String(saved.id);
+      hasPersistedDraft.value = true;
+      receipt.retry.value = null;
+      if (changed) {
+        message.value = `单据已保存（单号 ${billNo}），后续修改请再次保存。`;
+        return false;
+      }
+      const success = saveSuccessMessage(preparedLines.removedBlankCount, allowZeroValues ? zeroWarnings.length : 0);
+      return await receipt.refresh(billNo, captureStockCountRequest("read", false), () => JSON.stringify(form),
+        async () => {
+          const result = await fetchDocumentDetail(config.documentType, billNo);
+          if (usesStockCountProtocol && result.data && result.data.document.expectedAccountSetId !== session.accountSetId.value) {
+            return { ok: false, message: "单据响应的账套与当前账套不一致。" };
+          }
+          return result;
+        },
+        detail => { fillFromDetail(detail); clearDocumentDirty(); }, success);
+    } finally {
+      receipt.saving.value = false;
     }
-    return result.ok;
   }
 
   async function audit() {
@@ -1733,7 +1758,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   return {
     form,
-    stockCountBusy,
+    stockCountBusy: computed(() => stockCountBusy.value || receipt.saving.value),
     stockCountContextRevision,
     message,
     batchWarehouseCode,
@@ -1809,6 +1834,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     productSelection,
     selectorMessage,
     startNew,
+    retryDraft: receipt.retry,
+    invalidateDocumentRequest: invalidateStockCountContext,
     loadByBillNo,
     refreshStock,
     applyDetail,

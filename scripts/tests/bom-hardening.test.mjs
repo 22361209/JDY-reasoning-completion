@@ -193,7 +193,7 @@ test("plan sends the displayed version of each row and keeps the plan on 409", a
   handlers(plan,["save"],s);
   const lines = ["1","3"].map(bomVersionNo => ({productId:"id",productCode:"P",bomCode:"B",bomVersionNo,
     bomId:"id"+bomVersionNo,bomRevision:"rev"+bomVersionNo,warehouseCode:"W",departmentCode:"",qty:1,planDeliveryDate:"",lineRemark:""}));
-  Object.assign(s,{accessEpoch:1,canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
+  Object.assign(s,{accessEpoch:1,saving:{value:false},canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
     form:{billNo:"",warehouseCode:"W",departmentCode:""},fetch:async (url,options)=>{
       s.calls.push(JSON.parse(options.body));
       return Response.json({message:"BOM 已换版，请重新选择母件"},{status:409});

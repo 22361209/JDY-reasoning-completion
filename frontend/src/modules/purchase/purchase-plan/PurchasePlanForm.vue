@@ -44,7 +44,8 @@
       <section class="form-head-fields purchase-plan-fields">
         <label>
           计划单号
-          <input v-model="form.billNo" data-testid="purchase-plan-bill-no" readonly />
+          <input v-model="form.billNo" data-testid="purchase-plan-bill-no" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
           来源采购申请
@@ -89,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import {

@@ -43,7 +43,8 @@
       <section class="form-head-fields purchase-requisition-fields">
         <label>
           申请单号
-          <input v-model="form.billNo" data-testid="purchase-requisition-bill-no" readonly />
+          <input v-model="form.billNo" data-testid="purchase-requisition-bill-no" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
           来源生产计划
@@ -98,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";

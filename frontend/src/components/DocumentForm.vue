@@ -62,6 +62,7 @@
   >
     <div v-if="isDocumentForm" class="form-layout">
       <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+        <button v-if="retryDraft" type="button" @click="retryDraft()">重试加载详情</button>
         <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
           {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
         </button>
@@ -97,7 +98,9 @@
           @lookup-keydown="keydownDocumentHeadLookup"
           @lookup-button-click="openDocumentHeadLookupDialog"
           @lookup-select="selectDocumentHeadLookupOption"
-        />
+        >
+          <BillNumberCopy v-if="field.name === 'billNo'" :bill-no="form.billNo" />
+        </FieldRenderer>
       </section>
 
       <section v-if="showProductInfoSection" class="master-record-section">
@@ -234,14 +237,18 @@
 
 <script setup lang="ts">
 import type { EntryPasteTargets } from "./entry-table/entryPasteTargets";
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import EntryTable, { type EntryLine, type MasterOption } from "./EntryTable.vue";
 import type { EntryColumnKey } from "./entry-table/types";
+import { retryDraftKey } from "../modules/documents/useDraftReceipt";
+import BillNumberCopy from "./BillNumberCopy.vue";
 import FieldRenderer from "./fields/FieldRenderer.vue";
 import type { FieldDefinition, FieldLookupOption } from "./fields/types";
 import MasterSelectorDialog from "./MasterSelectorDialog.vue";
 import StandardDocument from "./StandardDocument.vue";
 import type { ProductSelection } from "../services/masterCandidateApi";
+
+const retryDraft = inject(retryDraftKey, null);
 
 interface DocumentFormState {
   billNo: string;
@@ -502,7 +509,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
     const sourceFields: FieldDefinition[] = [
       {
         name: "billNo",
-        label: "单据编号",
+        label: "单据编号", placeholder: "保存后自动生成",
         testId: `${props.testPrefix}-bill-no`,
         readonly: true
       },
@@ -573,7 +580,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
   fields.push(
     {
       name: "billNo",
-      label: "单据编号",
+      label: "单据编号", placeholder: "保存后自动生成",
       testId: `${props.testPrefix}-bill-no`,
       readonly: true
     },

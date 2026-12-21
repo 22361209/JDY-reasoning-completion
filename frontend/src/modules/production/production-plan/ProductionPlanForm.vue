@@ -43,7 +43,8 @@
       <section class="form-head-fields production-plan-fields">
         <label>
           计划单号
-          <input v-model.trim="form.billNo" data-testid="production-plan-bill-no" readonly />
+          <input v-model.trim="form.billNo" data-testid="production-plan-bill-no" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
           来源类型
@@ -96,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
 import type { MasterOption } from "../../../components/entry-table/types";
@@ -168,7 +170,8 @@ const entryLines = ref<ProductionPlanEntryLine[]>([blankLine()]);
 const displayMessage = computed(() => message.value);
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => status.value === "DRAFT");
-const canEdit = computed(() => isDraft.value && canCreate.value);
+const saving = ref(false);
+const canEdit = computed(() => !saving.value && isDraft.value && canCreate.value);
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
 const hasValidLine = computed(() => requestedLines.value.length > 0
   && requestedLines.value.every((line) => line.productId.trim() && Number(line.qty) > 0));
@@ -538,23 +541,28 @@ async function save() {
     message.value = "请至少选择一个生产计划母件。";
     return;
   }
-  const result = await createProductionPlan({
-    billNo: form.billNo.trim(),
-    warehouseCode: form.warehouseCode.trim(),
-    sourceType: form.sourceType,
-    departmentCode: form.departmentCode.trim(),
-    lines
-  });
-  if (!accessStillCurrent(requestEpoch, "create")) return;
-  if (!result.ok || !result.data) {
-    hasError.value = true;
-    message.value = result.message || "生产计划保存失败。";
-    return;
+  saving.value = true;
+  try {
+    const result = await createProductionPlan({
+      billNo: form.billNo.trim(),
+      warehouseCode: form.warehouseCode.trim(),
+      sourceType: form.sourceType,
+      departmentCode: form.departmentCode.trim(),
+      lines
+    });
+    if (!accessStillCurrent(requestEpoch, "create")) return;
+    if (!result.ok || !result.data) {
+      hasError.value = true;
+      message.value = result.message || "生产计划保存失败。";
+      return;
+    }
+    applyPlanData(result.data);
+    hasError.value = false;
+    message.value = `生产计划已保存：${form.billNo}（${entryLines.value.length} 个型号）`;
+    emit("clearDirty");
+  } finally {
+    saving.value = false;
   }
-  applyPlanData(result.data);
-  hasError.value = false;
-  message.value = `生产计划已保存：${form.billNo}（${entryLines.value.length} 个型号）`;
-  emit("clearDirty");
 }
 
 async function audit() {

@@ -48,6 +48,7 @@
           <label class="required">
             <span>BOM 编码</span>
             <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="Boolean(form.id) || writing" @input="markDirty" />
+            <BillNumberCopy v-if="form.id" :bill-no="form.code" />
           </label>
           <label>
             <span>BOM 分类</span>
@@ -207,6 +208,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import { compareBom } from "./bomQuery";

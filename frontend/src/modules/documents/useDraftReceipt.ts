@@ -1,0 +1,47 @@
+import { provide, ref, shallowRef, type InjectionKey, type Ref } from "vue";
+import type { DocumentDetail } from "../../services/documentApi";
+
+export const retryDraftKey: InjectionKey<Ref<(() => Promise<boolean>) | null>> = Symbol("retryDraft");
+
+export function useDraftReceipt(message: Ref<string>) {
+  const saving = ref(false);
+  const retry = shallowRef<(() => Promise<boolean>) | null>(null);
+  provide(retryDraftKey, retry);
+
+  async function refresh(
+    billNo: string,
+    current: () => boolean,
+    contents: () => string,
+    fetchDetail: () => Promise<{ ok: boolean; data?: DocumentDetail; message: string }>,
+    apply: (detail: DocumentDetail) => void,
+    success: string
+  ) {
+    const saved = contents();
+    async function load(): Promise<boolean> {
+      if (!current()) return false;
+      if (saved !== contents() && !window.confirm("重新加载将覆盖后续修改，是否继续？")) return false;
+      const before = contents();
+      retry.value = null;
+      const result = await fetchDetail();
+      if (!current()) return false;
+      if (!result.ok || result.data?.document.billNo !== billNo || before !== contents()) {
+        message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。已保留当前内容。${result.message}`;
+        retry.value = async () => {
+          if (saving.value) return false;
+          saving.value = true;
+          try {
+            return await load();
+          } finally {
+            saving.value = false;
+          }
+        };
+        return false;
+      }
+      apply(result.data);
+      message.value = success;
+      return true;
+    }
+    return load();
+  }
+  return { saving, retry, refresh };
+}

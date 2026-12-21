@@ -550,7 +550,7 @@ import { stockAlertListEntry } from "../../frontend/src/modules/inventory/stock-
 import { deliveryEntryPolicies } from "../../frontend/src/app/deliveryEntryPolicy.generated.ts";
 import { hasEntryPermission } from "../../frontend/src/modules/master-data/materialNavigation.ts";
 import { hasDocumentPermission } from "../../frontend/src/app/documentPermissions.ts";
-import { isDraftBillStatus } from "../../frontend/src/app/documentLifecyclePolicy.ts";
+import { isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor } from "../../frontend/src/app/documentLifecyclePolicy.ts";
 import { defineAction, normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
 
 const frontendSource = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
@@ -607,7 +607,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   const bar = frontendSource("components/ActionBar.vue");
   const disabled = {value:false};
   const state = {
-    defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus,
+    defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
     props:{}, session:{}, selectedRows:{value:[]}, query:{}, listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
@@ -622,20 +622,18 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   };
   const block = (a,b) => section(list,a,b);
   runInNewContext(stripTypeScriptTypes([
-    block("const documentPermissionTypeByListKey:", "const readOnlyDocumentListTypes:"),
-    block("const canMaintainCurrentList =", "const categoryCollapsed"),
-    block("const supportsCreateCurrentList =", "const supportsAuditCurrentList"),
+    block("const auditPermissionByListKey:", "const readOnlyDocumentListTypes:"),
+    block("const maintainPermissionByListKey:", "const categoryCollapsed"),
+    block("const supportsCreateCurrentList =", "const documentOpenTypeByListKey:"),
     block("const documentOpenTypeByListKey:", "const isOpenableDocumentList"),
     block("function canCreateListRecord(", "function canOpenListRecord("),
     block("const documentActionTypeByListKey:", "function closeColumnControls("),
-    block("const supportsBatchDelete =", "const supportsBatchCloseFreeze"),
-    block("const selectedBillRows =", "const selectedUniqueBillRows"),
-    block("const canOperateDeletion =", "const canBatchReverse"),
-    block("const canBatchDelete =", "const selectedBomRows"),
+    block("const currentLifecyclePolicy =", "const selectedBomRows"),
+    block("function isAuditedRow(", "function isAuditedMasterRow("),
     block("const selectedContainsLockedRow =", "const {\n  categories: productCategories"),
-    "props.overflowKeys = listOverflowKeys; Object.defineProperty(props,'actions',{get:()=>displayedActions.value});",
+    "Object.defineProperty(props,'overflowKeys',{get:()=>listOverflowKeys.value}); Object.defineProperty(props,'actions',{get:()=>displayedActions.value});",
     section(bar, "const critical =", "function closeMenu("),
-    "globalThis.actions = () => ({create:createAction.value, more:moreActions.value});",
+    "globalThis.actions = () => ({create:createAction.value, main:mainActions.value, more:moreActions.value});",
     "Object.assign(globalThis,{documentPermissionTypeByListKey,documentActionTypeByListKey,deleteSupportedDocumentTypes});"
   ].join("\n")),state);
   const grants = new Set(["production.document.read"]);
@@ -649,6 +647,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
     assert.equal(state.documentPermissionTypeByListKey[state.props.listKey],type);
     state.selectedRows.value = [draft];
     assert.equal(state.actions().create.visible,false);
+    assert.equal(state.actions().main.some(a => a.key.startsWith("batch")),false);
     assert.equal(state.actions().more.length,0);
     grants.add("production.document.create");
     assert.equal(state.actions().create.visible,true);
@@ -665,17 +664,48 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.deleteSupportedDocumentTypes.add("outsourcingScrap");
   assert.equal(state.actions().more.length,0);
   grants.add("production.document.delete");
-  assert.equal(state.actions().more.find(action => action.key === "batchDelete").enabled,true);
+  assert.equal(state.actions().main.find(action => action.key === "batchDelete").enabled,true);
   grants.delete("production.document.delete");
   state.props.listKey = "sales-order-form-list";
   grants.add("sales.order.read");
   grants.add("sales.order.delete");
+  grants.add("sales.order.audit");
+  grants.add("sales.order.reverse");
   state.selectedRows.value = [];
-  assert.equal(state.actions().more.length,0);
+  const batch = actions => actions.filter(a => a.key.startsWith("batch"));
+  const keys = actions => Array.from(batch(actions), a => a.key).sort();
+  const empty = state.actions();
+  assert.deepEqual(keys(empty.main),["batchAudit","batchDelete"]);
+  assert.deepEqual(keys(empty.more),["batchClose","batchFreeze","batchReverse","batchUnclose","batchUnfreeze","batchVoid"]);
+  for (const a of batch([...empty.main,...empty.more])) {
+    assert.equal(a.enabled,false);
+    assert.match(a.title,/请先勾选/);
+  }
+  const enabled = () => {
+    const {main,more} = state.actions();
+    return keys([...main,...more].filter(a => a.enabled));
+  };
   state.selectedRows.value = [draft];
-  const deletion = state.actions().more.find(action => action.key === "batchDelete");
+  assert.deepEqual(enabled(),["batchAudit","batchDelete","batchVoid"]);
+  const deletion = state.actions().main.find(action => action.key === "batchDelete");
   assert.equal(deletion.label,"删除");
-  assert.equal(deletion.enabled,true);
   grants.delete("sales.order.delete");
-  assert.equal(state.actions().more.find(action => action.key === "batchDelete").enabled,false);
+  assert.deepEqual(keys(state.actions().main),["batchAudit"]);
+  assert.deepEqual(enabled(),["batchAudit"]);
+  state.selectedRows.value = [{...draft,status:"AUDITED"}];
+  assert.deepEqual(enabled(),["batchClose","batchFreeze","batchReverse"]);
+  state.selectedRows.value[0].closeStatus = "CLOSED";
+  state.selectedRows.value[0].closeMode = "MANUAL";
+  assert.deepEqual(enabled(),["batchReverse","batchUnclose"]);
+  state.props.listKey = "purchase-summary-report";
+  state.selectedRows.value = [];
+  assert.deepEqual(keys(state.actions().main),[]);
+  assert.equal(state.actions().more.length,0);
+  state.isMasterList = {value:true};
+  state.canDeleteMaster = {value:true};
+  state.masterMaintenance.canStart = {value:true};
+  state.props.listKey = "product-list";
+  assert.deepEqual(keys(state.actions().more),[]);
+  state.selectedRows.value = [draft];
+  assert.deepEqual(keys(state.actions().more),["batchDelete"]);
 });

@@ -1,3 +1,4 @@
+import { useDraftReceipt } from "../../documents/useDraftReceipt";
 import { watch, computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
 import {
   initialSalesOutForm,
@@ -123,6 +124,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     lines: initialSalesOutForm.lines.map((line) => ({ ...line }))
   });
   const message = ref("");
+  const receipt = useDraftReceipt(message);
   const batchWarehouseCode = ref("");
   const batchPlanDeliveryDate = ref("");
   const activeSelector = ref("");
@@ -155,6 +157,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const linePriceRequestSeq = new WeakMap<OrderLineForm, number>();
 
   watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+    receipt.retry.value = null;
     accessEpoch += 1;
     priceRequestSeq += 1;
     invalidateLineTargets();
@@ -163,7 +166,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   let expectedVersion: string | undefined;
   const isDraft = computed(() => form.status === "DRAFT");
-  const canEdit = computed(() => isDraft.value && canCreate.value);
+  const canEdit = computed(() => !receipt.saving.value && isDraft.value && canCreate.value);
   const canSave = computed(() => canEdit.value);
   const lifecyclePolicy = computed(() => lifecyclePolicyFor("salesOut"));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
@@ -199,6 +202,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   async function startNew() {
     if (!canCreate.value) return;
+    receipt.retry.value = null;
     accessEpoch += 1;
     clearPendingDocumentActions();
     invalidateLineTargets();
@@ -282,6 +286,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
     if (!canRead.value) return;
+    receipt.retry.value = null;
     const requestEpoch = ++accessEpoch;
     clearPendingDocumentActions();
     invalidateLineTargets();
@@ -299,6 +304,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
     if (!canRead.value) return;
+    receipt.retry.value = null;
     accessEpoch += 1;
     clearPendingDocumentActions();
     fillFromDetail(detail);
@@ -313,6 +319,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   function applyPushDownDraft(draft: SalesOutPushDownDraft) {
     if (!canCreate.value) return;
+    receipt.retry.value = null;
     accessEpoch += 1;
     clearPendingDocumentActions();
     invalidateLineTargets();
@@ -492,6 +499,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function save(allowZeroValues = false) {
+    if (receipt.saving.value) return false;
     if (!canSave.value) return;
     const requestEpoch = accessEpoch;
     if (!allowZeroValues) {
@@ -514,31 +522,48 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
-    const result = await saveDocumentDraft("salesOut", {
-      version: expectedVersion,
-      billNo: form.billNo,
-      sourceOrderNo: form.sourceOrderNo,
-      partyCode: form.partyCode,
-      billDate: form.billDate,
-      currency: form.currency,
-      department: form.department,
-      ownerName: form.ownerName,
-      remark: form.remark,
-      lines: preparedLines.documentLines
-    });
-    if (!accessStillCurrent(requestEpoch, "create")) return;
-    const successMessage = saveSuccessMessage(preparedLines.removedBlankCount, allowZeroValues ? zeroWarnings.length : 0);
-    message.value = result.ok ? successMessage : result.message;
-    if (result.ok) {
-      const saved = result.data as { billNo?: unknown } | undefined;
-      const savedBillNo = typeof saved?.billNo === "string" ? saved.billNo : form.billNo;
-      if (savedBillNo) {
-        await loadByBillNo(savedBillNo, successMessage);
-      } else {
-        form.status = "DRAFT";
-        hasPersistedDraft.value = true;
-        clearDocumentDirty();
+    receipt.saving.value = true;
+    const submitted = JSON.stringify(form);
+    try {
+      const result = await saveDocumentDraft("salesOut", {
+        version: expectedVersion,
+        billNo: form.billNo,
+        sourceOrderNo: form.sourceOrderNo,
+        partyCode: form.partyCode,
+        billDate: form.billDate,
+        currency: form.currency,
+        department: form.department,
+        ownerName: form.ownerName,
+        remark: form.remark,
+        lines: preparedLines.documentLines
+      });
+      if (!accessStillCurrent(requestEpoch, "create")) return;
+      if (!result.ok) {
+        message.value = result.message;
+        return false;
       }
+      const saved = result.data as { billNo?: string; version?: unknown; status?: string; id?: string } | undefined;
+      const billNo = saved?.billNo || form.billNo;
+      if (!billNo) {
+        message.value = "保存回执缺少单号，请先从列表核对。";
+        return false;
+      }
+      const changed = submitted !== JSON.stringify(form);
+      form.billNo = billNo;
+      expectedVersion = saved?.version == null ? expectedVersion : String(saved.version);
+      form.status = "DRAFT";
+      hasPersistedDraft.value = true;
+      receipt.retry.value = null;
+      if (changed) {
+        message.value = `单据已保存（单号 ${billNo}），后续修改请再次保存。`;
+        return false;
+      }
+      const success = saveSuccessMessage(preparedLines.removedBlankCount, allowZeroValues ? zeroWarnings.length : 0);
+      return await receipt.refresh(billNo, () => accessStillCurrent(requestEpoch), () => JSON.stringify(form),
+        () => fetchDocumentDetail("salesOut", billNo),
+        detail => { fillFromDetail(detail); clearDocumentDirty(); }, success);
+    } finally {
+      receipt.saving.value = false;
     }
   }
 
@@ -590,7 +615,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (canCreate.value) {
       await startNew();
     } else {
-      accessEpoch += 1;
+      receipt.retry.value = null;
+    accessEpoch += 1;
       invalidateLineTargets();
       Object.assign(form, initialSalesOutForm, { billNo: "", lines: [] });
       hasPersistedDraft.value = false;

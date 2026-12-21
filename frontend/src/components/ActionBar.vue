@@ -6,7 +6,7 @@
       :variant="action.variant"
       :size="size"
       :class="buttonClass(action)"
-      :disabled="!action.enabled"
+      :disabled="!action.enabled" :title="action.title"
       :data-testid="action.testId"
       @click="emit('action', action.key)"
     >
@@ -19,7 +19,7 @@
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
-          :size="size" :disabled="!action.enabled" :data-testid="action.testId"
+          :size="size" :disabled="!action.enabled" :title="action.title" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
     </div>

@@ -434,7 +434,7 @@ function closeAvailabilityBasis() {
 async function saveReturn() {
   actionError.value = "";
   const saved = await document.save();
-  if (saved === false) actionError.value = document.message.value;
+  if (saved === false && !document.retryDraft.value) actionError.value = document.message.value;
 }
 
 async function auditReturn() {

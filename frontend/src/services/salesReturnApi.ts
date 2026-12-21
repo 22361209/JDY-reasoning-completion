@@ -92,7 +92,8 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
     if (!savedBillNo) {
       return { ok: false, message: "销售退货草稿已响应成功，但返回结果缺少单据编号。" };
     }
-    return { ok: true, message: "", data: { billNo: savedBillNo } };
+    const receipt = data as { document?: Record<string, unknown> };
+    return { ok: true, message: "", data: { ...(receipt.document ?? receipt), billNo: savedBillNo } };
   } catch (error) {
     return {
       ok: false,

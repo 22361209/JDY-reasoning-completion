@@ -55,7 +55,8 @@
       <section class="form-head-fields outsourcing-head-fields">
         <label>
           单据编号
-          <input v-model.trim="form.billNo" :data-testid="`${testPrefix}-bill-no`" placeholder="保存/生成后返回" readonly />
+          <input v-model.trim="form.billNo" :data-testid="`${testPrefix}-bill-no`" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
           {{ sourceLabel }}
@@ -189,6 +190,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number};
 import type { EntryLine as BaseEntryLine, MasterOption } from "../../components/EntryTable.vue";

@@ -1039,7 +1039,7 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    visible: supportsCreateCurrentList.value && (!props.listKey.startsWith("outsourcing-") || hasListDocumentAction("create")),
+    visible: supportsCreateCurrentList.value && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
     enabled: canMaintainCurrentList.value,
     testId: "list-create"
   }),
@@ -1096,57 +1096,57 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("audit", {
     key: "batchAudit",
-    visible: supportsBatchAudit.value,
+    visible: supportsBatchAudit.value && hasListDocumentAction("audit"),
     enabled: canBatchAudit.value,
     testId: "batch-audit"
   }),
   defineAction("reverse", {
     key: "batchReverse",
-    visible: isReverseableDocumentList.value,
+    visible: isReverseableDocumentList.value && hasListDocumentAction("reverse"),
     enabled: canBatchReverse.value,
     testId: "batch-reverse"
   }),
   defineAction("pushDown", {
     key: "pushSalesOut",
     label: "发货通知",
-    visible: isSalesOrderList.value,
+    visible: isSalesOrderList.value && hasDocumentPermission(session.hasPermission, "deliveryNotice", "create"),
     enabled: canPushDownSalesOut.value,
     testId: "push-sales-out"
   }),
   defineAction("pushDown", {
     key: "pushPurchaseIn",
     label: "采购入库",
-    visible: isPurchaseOrderList.value,
+    visible: isPurchaseOrderList.value && hasDocumentPermission(session.hasPermission, "purchaseIn", "create"),
     enabled: canPushDownPurchaseIn.value,
     testId: "push-purchase-in"
   }),
   defineAction("close", {
     key: "batchClose",
-    visible: supportsBatchCloseFreeze.value,
+    visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchClose.value,
     testId: "batch-close"
   }),
   defineAction("unclose", {
     key: "batchUnclose",
-    visible: supportsBatchCloseFreeze.value,
+    visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnclose.value,
     testId: "batch-unclose"
   }),
   defineAction("freeze", {
     key: "batchFreeze",
-    visible: supportsBatchCloseFreeze.value,
+    visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchFreeze.value,
     testId: "batch-freeze"
   }),
   defineAction("unfreeze", {
     key: "batchUnfreeze",
-    visible: supportsBatchCloseFreeze.value,
+    visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnfreeze.value,
     testId: "batch-unfreeze"
   }),
   defineAction("void", {
     key: "batchVoid",
-    visible: Boolean(currentLifecyclePolicy.value?.voidAllowed),
+    visible: Boolean(currentLifecyclePolicy.value?.voidAllowed) && hasListDocumentAction("delete"),
     enabled: canBatchVoid.value,
     testId: "batch-void"
   }),
@@ -1171,7 +1171,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("delete", {
     key: "batchDelete",
-    visible: props.listKey.startsWith("outsourcing-")
+    visible: documentPermissionTypeByListKey[props.listKey]
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
       : !isMasterList.value || canDeleteMaster.value,
     enabled: isMasterList.value
@@ -1181,10 +1181,24 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
   })
 ]);
 const createAction = computed(() => listToolbarActions.value.find(a => a.key === "create"));
-const listOverflowKeys = ["batchDelete", "batchVoid", "batchFreeze", "batchUnfreeze", "batchClose", "batchUnclose", "disable", "importData"];
-const displayedActions = computed(() => [...listToolbarActions.value, ...listMoreActions.value].filter(action =>
-  action.key !== "create" && (selectedRows.value.length > 0
-    || ["refresh", "export", "importData", "stockAlertSettings", "bomStatusFilter"].includes(action.key))));
+const lifecycleKeys = ["batchReverse", "batchVoid", "batchFreeze", "batchUnfreeze", "batchClose", "batchUnclose"];
+const listOverflowKeys = computed(() => [
+  ...lifecycleKeys, "disable", "importData",
+  ...(documentPermissionTypeByListKey[props.listKey] ? [] : ["batchDelete"])
+]);
+const displayedActions = computed(() => {
+  const empty = !selectedRows.value.length;
+  const alwaysVisible = ["refresh", "export", "importData", "stockAlertSettings", "bomStatusFilter"];
+  const documentActions = ["batchAudit", "batchDelete", ...lifecycleKeys];
+  return [...listToolbarActions.value, ...listMoreActions.value].flatMap(action => {
+    if (action.key === "create") return [];
+    if (!empty || alwaysVisible.includes(action.key)) return [action];
+    if (documentPermissionTypeByListKey[props.listKey] && documentActions.includes(action.key)) {
+      return [{ ...action, enabled: false, title: "请先勾选至少一条单据" }];
+    }
+    return [];
+  });
+});
 const {
   categories: productCategories,
   loadingCategories: loadingProductCategories,

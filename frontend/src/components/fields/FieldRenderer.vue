@@ -113,6 +113,7 @@
       :data-testid="field.testId"
       @input="emitValue(($event.target as HTMLInputElement).value)"
     />
+    <slot />
   </label>
 </template>
 

@@ -49,13 +49,15 @@
     @push-down="pushDownMaterialIssue"
   >
     <div class="form-layout production-task-form">
+      <button v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
       <section class="master-record-section">
         <h3>表头</h3>
       </section>
       <section class="form-head-fields production-task-head-fields">
         <label>
           <span>任务单号</span>
-          <input v-model.trim="form.billNo" data-testid="production-task-bill-no" placeholder="保存后生成" readonly />
+          <input v-model.trim="form.billNo" data-testid="production-task-bill-no" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
           <span>来源生产计划</span>
@@ -240,6 +242,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../../../services/documentApi";
 import type { EntryPasteConflict, LifecycleDocumentAction } from "../../../app/documentModel";
@@ -318,6 +321,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  retryPreview.value = false;
   accessEpoch += 1;
   cancelLifecycleAction();
 }, { flush: "sync" });
@@ -331,6 +335,7 @@ const materialLines = ref<MaterialIssuePreviewLine[]>([]);
 const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
 const draftId = ref<string>(crypto.randomUUID());
 const saving = ref(false);
+const retryPreview = ref(false);
 const lifecycleReason = ref("");
 const voidUsername = ref("");
 const voidPassword = ref("");
@@ -393,6 +398,7 @@ const canPushDown = computed(() => (
 
 function markDirty() {
   if (!isEditableTask.value) return;
+  retryPreview.value = false;
   emit("markDirty");
   message.value = "";
   hasError.value = false;
@@ -400,6 +406,7 @@ function markDirty() {
 
 function startNew() {
   if (!canCreate.value || saving.value) return;
+  retryPreview.value = false;
   accessEpoch += 1;
   cancelLifecycleAction();
   draftId.value = crypto.randomUUID();
@@ -446,7 +453,8 @@ async function save() {
     form.bomCode = String(result.data?.bomCode ?? form.bomCode);
     form.qty = Number(result.data?.qty ?? form.qty) || form.qty;
     applyLifecycleResult(result.data);
-    await loadPreview(form.billNo);
+    retryPreview.value = false;
+    if (!await loadPreview(form.billNo)) return;
     if (!accessStillCurrent(requestEpoch)) return;
     hasError.value = false;
     message.value = `生产任务草稿已保存：${form.billNo}`;
@@ -476,6 +484,20 @@ async function reverse() {
   applyActionResult(result, "生产任务单已反审核，状态回到草稿");
 }
 
+async function retrySavedPreview() {
+  if (saving.value || !retryPreview.value) return;
+  saving.value = true;
+  try {
+    if (!await loadPreview(form.billNo)) return;
+    retryPreview.value = false;
+    hasError.value = false;
+    message.value = `已打开生产任务单 ${form.billNo}`;
+    emit("clearDirty");
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function loadPreview(billNo: string) {
   if (!canRead.value) return;
   const requestEpoch = accessEpoch;
@@ -485,12 +507,13 @@ async function loadPreview(billNo: string) {
   }
   const result = await fetchProductionTaskDetail(billNo);
   if (!accessStillCurrent(requestEpoch)) return;
-  if (!result.ok) {
-    clearPreview();
-    applyError(result.message || "生产任务用料快照加载失败。");
+  if (!result.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
+    retryPreview.value = true;
+    applyError(`单据已保存（单号 ${billNo}），但加载完整详情失败。${result.message}`);
     return;
   }
   applyPreview(result.data as MaterialIssuePreview | undefined);
+  return true;
 }
 
 function applyPreview(preview: MaterialIssuePreview | undefined) {
@@ -511,6 +534,7 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
 
 async function loadByBillNo(billNo: string) {
   if (!canRead.value) return;
+  retryPreview.value = false;
   const requestEpoch = ++accessEpoch;
   cancelLifecycleAction();
   if (!billNo) {

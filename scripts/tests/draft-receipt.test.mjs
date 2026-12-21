@@ -1,0 +1,183 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { stripTypeScriptTypes } from "node:module";
+
+const read = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
+const ref = value => ({value});
+const noop = () => {};
+function section(src, from, to) {
+  const start = src.indexOf(from);
+  const end = src.indexOf(to, start + from.length);
+  assert.ok(start >= 0 && end > start, from);
+  return src.slice(start,end);
+}
+function run(src, state) {
+  return runInNewContext(stripTypeScriptTypes(src.replace(/^export /gm,"")),state);
+}
+const shared = read("modules/documents/useDocumentModule.ts");
+const cash = read("modules/finance/CashTransferForm.vue");
+const api = read("services/documentApi.ts");
+
+test("编号占位覆盖两种共享头和独立表单，复制支持拒绝授权后降级", async () => {
+  const head = read("components/DocumentForm.vue");
+  assert.equal(head.match(/label: "单据编号", placeholder: "保存后自动生成"/g).length,2);
+  assert.match(head, /BillNumberCopy v-if="field.name === 'billNo'"/);
+  for (const file of ["finance/CashTransfer","outsourcing/OutsourcingDocument","purchase/purchase-plan/PurchasePlan",
+    "purchase/purchase-requisition/PurchaseRequisition","production/material-scrap/MaterialScrap",
+    "production/production-plan/ProductionPlan","production/production-task/ProductionTask"]) {
+    const form = read("modules/" + file + "Form.vue");
+    assert.match(form,/placeholder="保存后自动生成"/);
+    assert.match(form,/<BillNumberCopy /);
+  }
+  assert.match(read("modules/production/bom/BomForm.vue"), /BillNumberCopy v-if="form.id"/);
+  const src = read("components/BillNumberCopy.vue");
+  assert.match(src,/v-if="billNo.trim\(\)"/);
+  const values = [];
+  const field = {style:{}, select:noop, remove(){this.removed=true;}};
+  const state = {HTMLElement:class {},props:{billNo:""},hint:ref(""),navigator:{clipboard:{writeText:n=>values.push(n)}},
+    document:{body:{append:noop},createElement:()=>field,execCommand:cmd=>cmd==="copy" && values.push(field.value)}};
+  run(section(src,"async function copy()", "</script>"),state);
+  await state.copy();
+  assert.equal(values.length,0);
+  state.props.billNo = "XS-1";
+  await state.copy();
+  assert.equal(state.hint.value,"已复制单号");
+  state.navigator.clipboard.writeText = async () => { throw Error(); };
+  await state.copy();
+  assert.deepEqual(values,["XS-1","XS-1"]);
+  assert.ok(field.removed);
+});
+
+function draft(type) {
+  const state = {
+    ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
+    config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
+    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), usesStockCountProtocol:false,
+    accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
+    captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
+    prepareEntryLinesForSave:lines=>({ok:true,formLines:lines,documentLines:lines}),
+    zeroEntryWarnings:()=>[],invalidateLineTargets:noop,clearDocumentDirty:noop,
+    formStatusByBackendStatus:{DRAFT:"DRAFT"},fillFromDetail:()=>{state.filled=true;},
+    endpointByType:{[type]:"/draft-test"},posts:[],fetchDocumentDetail:async()=>({ok:false,message:"断网"}),
+    fetch:async (_,options)=>{
+      state.posts.push(JSON.parse(options.body));
+      return {ok:true,json:async()=>({billNo:"A1",status:"DRAFT",version:0})};
+    }
+  };
+  const source = type==="salesOut" ? read("modules/sales/sales-out/useSalesOutDocument.ts") : shared;
+  run([
+    read("modules/documents/useDraftReceipt.ts").split("export function useDraftReceipt")[1].replace(/^/,"function useDraftReceipt"),
+    "globalThis.receipt=useDraftReceipt(message); let expectedVersion;",
+    section(api,"export async function saveDocumentDraft","export async function fetchSalesUnitPriceQuote"),
+    section(api,"function toBackendPayload","async function callDocumentLock"),
+    section(shared,"function normalizeDocumentVersion","function isSalesPriceMemoryEnabled"),
+    section(shared,"function saveSuccessMessage","function mergeLineRemark"),
+    section(source,"async function save(","async function audit()")
+  ].join("\n"),state);
+  return state;
+}
+for (const type of ["salesOrder","salesOut"]) {
+  test(type + " 先回填，再读详情，失败保留编号和行，双击互斥，重试可恢复", async () => {
+    const s = draft(type);
+    const gate = Promise.withResolvers();
+    s.fetchDocumentDetail = () => gate.promise;
+    const pending = s.save();
+    await s.save();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(s.form.billNo,"A1");
+    assert.equal(s.posts.length,1);
+    gate.resolve({ok:false,message:"断网"});
+    await pending;
+    assert.match(s.message.value,/单据已保存（单号 A1），但加载完整详情失败/);
+    assert.equal(s.form.lines.length,1);
+    await s.save();
+    assert.deepEqual(s.posts.map(x=>x.billNo),["","A1"]);
+    if(type==="salesOut") assert.equal(s.posts[1].expectedVersion,"0");
+    else assert.equal(s.form.version,"0");
+    s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1"}}});
+    assert.ok(await s.receipt.retry.value());
+    assert.ok(s.filled);
+  });
+  test(type + " 旧单据回执丢弃", async () => {
+    const s = draft(type);
+    const pending = s.save();
+    s.accessEpoch++;
+    s.form.billNo="NEW";
+    await pending;
+    assert.equal(s.form.billNo,"NEW");
+    assert.equal(s.message.value,"");
+  });
+}
+test("资金转账回执互斥，失败提示保留，切单丢弃过期响应", async () => {
+  const posts = [];
+  const s = {busy:ref(false),canEdit:ref(true),retryMessage:ref(""),epoch:0,validation:()=>"",emit:noop,
+    message:ref(""),form:{billNo:""},fetch:async(_,options)=>{
+      if(options.method==="GET") throw Error();
+      posts.push(JSON.parse(options.body).billNo);
+      return {ok:true,json:async()=>({billNo:"T1",status:"DRAFT",version:3})};
+    }};
+  Object.defineProperty(s.canEdit,"value",{get:()=>!s.busy.value});
+  run(section(cash,"async function save()", "function today()"),s);
+  await Promise.all([s.save(),s.save()]);
+  assert.match(s.message.value,/单据已保存（单号 T1），但加载完整详情失败/);
+  assert.equal(s.form.version,3);
+  assert.ok(s.retryMessage.value);
+  await s.save();
+  assert.deepEqual(posts,[null,"T1"]);
+  const pending = s.save();
+  s.epoch++;
+  s.form.billNo="NEW";
+  await pending;
+  assert.equal(s.form.billNo,"NEW");
+});
+
+test("销售退货保留嵌套回执中的零版本，更新携带原单号和版本", async () => {
+  const s = draft("salesReturn");
+  const src = read("services/salesReturnApi.ts");
+  run(src.slice(src.indexOf("export async function saveSalesReturnDraft")),s);
+  s.config.saveDraft = s.saveSalesReturnDraft;
+  s.form.lines = [{sourceOrderNo:"CK1",sourceLineNo:1,qty:2}];
+  s.fetch = async (_,options) => {
+    s.posts.push(JSON.parse(options.body));
+    return { ok:true, text:async()=>JSON.stringify({document:{billNo:"TH1",version:"0",status:"DRAFT"}}) };
+  };
+  await s.save();
+  await s.save();
+  assert.equal(s.posts.length,2);
+  assert.equal(s.posts[1].version,"0");
+  assert.equal(s.posts[1].billNo,"TH1");
+});
+
+test("生产任务快照失败不会清除回执或被成功提示覆盖", async () => {
+  const src = read("modules/production/production-task/ProductionTaskForm.vue");
+  const state = {
+    canSave:ref(true),canRead:ref(true),accessEpoch:1,accessStillCurrent:()=>true,saving:ref(false),
+    form:{billNo:"",planNo:"",bomCode:"B",warehouseCode:"",qty:1},productInfo:{},
+    draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
+    applyLifecycleResult:noop,createProductionTask:async()=>({ok:true,data:{billNo:"RW-1"}}),
+    fetchProductionTaskDetail:async()=>({ok:false,message:"断网"})
+  };
+  run(section(src,"async function save()", "async function audit()")
+    + section(src,"async function loadPreview(","function applyPreview(")
+    + section(src,"function applyError(","function materialCellText("),state);
+  await state.save();
+  assert.equal(state.retryPreview.value,true);
+  assert.equal(state.form.billNo,"RW-1");
+  assert.match(state.message.value,/单据已保存（单号 RW-1），但加载完整详情失败/);
+});
+
+test("切换账套后丢弃共享表单已发出的详情请求", async () => {
+  const s = draft("salesOrder");
+  const gate = Promise.withResolvers();
+  s.fetchDocumentDetail = () => gate.promise;
+  const pending = s.save();
+  await new Promise(resolve=>setImmediate(resolve));
+  s.accessEpoch++;
+  s.message.value="已切换账套";
+  gate.resolve({ok:false,message:"旧响应"});
+  await pending;
+  assert.equal(s.message.value,"已切换账套");
+  assert.equal(s.receipt.retry.value,null);
+});

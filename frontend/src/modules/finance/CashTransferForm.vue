@@ -31,6 +31,7 @@
     @audit="audit"
     @reverse="reverse"
   >
+    <button v-if="retryMessage" type="button" :disabled="busy" @click="loadByBillNo(form.billNo, retryMessage)">重试加载详情</button>
     <section class="cash-transfer-form" data-testid="cash-transfer-form">
       <p class="cash-transfer-tip">仅允许 CNY/USD 的同币种账户互转。草稿不产生资金事实，审核后才写入双边资金事实。</p>
       <p v-if="accountsLoading" class="cash-transfer-account-state" data-testid="cash-transfer-account-loading">正在加载可用资金账户…</p>
@@ -43,7 +44,11 @@
         <button type="button" data-testid="cash-transfer-account-retry" @click="loadAccounts">重新加载</button>
       </p>
       <div class="cash-transfer-grid">
-        <label><span>单据编号</span><input :value="form.billNo" disabled data-testid="cash-transfer-bill-no" placeholder="保存后自动生成" /></label>
+        <label>
+          <span>单据编号</span>
+          <input :value="form.billNo" disabled data-testid="cash-transfer-bill-no" placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
+        </label>
         <label><span>业务日期</span><input v-model="form.billDate" type="date" :disabled="!canEdit" data-testid="cash-transfer-bill-date" @input="markDirty" /></label>
         <label><span>转出账户</span><select v-model="form.sourceAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-source-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in accounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
         <label><span>转入账户</span><select v-model="form.targetAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-target-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in targetAccounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
@@ -57,7 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import BillNumberCopy from "../../components/BillNumberCopy.vue";
+import { useSessionStore } from "../../stores/session";
+import { computed, watch, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import StandardDocument from "../../components/StandardDocument.vue";
 import { fetchSnapshotListRows } from "../../services/listApi";
 
@@ -69,20 +76,41 @@ const accountsLoading = ref(true);
 const accountsLoadError = ref("");
 const message = ref("");
 const form = reactive({ billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
+const session = useSessionStore();
+const busy = ref(false);
+const retryMessage = ref("");
+let epoch = 0;
+let accountEpoch = 0;
+function invalidate() {
+  epoch++;
+  retryMessage.value = "";
+  busy.value = false;
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  accountEpoch++;
+  accounts.value = [];
+  accountsLoadPromise = null;
+  startNew();
+}, { flush: "sync" });
+onBeforeUnmount(() => { accountEpoch++; invalidate(); });
 const statusLabel = computed(() => form.status === "AUDITED" ? "已审核" : "草稿");
-const canEdit = computed(() => props.hasPermission("finance.cash_transfer.audit") && form.status === "DRAFT");
+const canEdit = computed(() => !busy.value && props.hasPermission("finance.cash_transfer.audit") && form.status === "DRAFT");
 const canAudit = computed(() => canEdit.value && Boolean(form.billNo) && !props.dirty);
-const canReverse = computed(() => props.hasPermission("finance.cash_transfer.audit") && form.status === "AUDITED");
+const canReverse = computed(() => !busy.value && props.hasPermission("finance.cash_transfer.audit") && form.status === "AUDITED");
 const targetAccounts = computed(() => accounts.value.filter((account) => !form.sourceAccountId || account.id === form.sourceAccountId || account.currency === form.currency));
 
 let accountsLoadPromise: Promise<void> | null = null;
 onMounted(() => { void loadAccounts(); });
 function loadAccounts(): Promise<void> {
   if (accountsLoadPromise) return accountsLoadPromise;
-  accountsLoadPromise = loadAccountsOnce().finally(() => { accountsLoadPromise = null; });
+  const pending = loadAccountsOnce().finally(() => {
+    if (accountsLoadPromise === pending) accountsLoadPromise = null;
+  });
+  accountsLoadPromise = pending;
   return accountsLoadPromise;
 }
 async function loadAccountsOnce() {
+  const key = accountEpoch;
   accountsLoading.value = true;
   accountsLoadError.value = "";
   accounts.value = [];
@@ -94,6 +122,7 @@ async function loadAccountsOnce() {
       pageSize,
       view: "header"
     });
+    if (accountEpoch !== key) return;
     if (!result.ok || !result.data) {
       accountsLoadError.value = result.status === 409
         ? "资金账户数据已变化，请重试。"
@@ -111,20 +140,22 @@ async function loadAccountsOnce() {
       .map((row) => ({ id: String(row.id ?? ""), code: String(row.code ?? ""), name: String(row.name ?? ""), currency: String(row.currency ?? "") as "CNY" | "USD" }))
       .filter((row) => row.id && (row.currency === "CNY" || row.currency === "USD"));
   } catch {
-    accountsLoadError.value = "资金账户数据异常，请重试。";
+    if (accountEpoch === key) accountsLoadError.value = "资金账户数据异常，请重试。";
   } finally {
-    accountsLoading.value = false;
+    if (accountEpoch === key) accountsLoading.value = false;
   }
 }
 function accountChanged() {
+  retryMessage.value = "";
   const source = accounts.value.find((account) => account.id === form.sourceAccountId);
   const target = accounts.value.find((account) => account.id === form.targetAccountId);
   form.currency = source?.currency ?? target?.currency ?? "";
   if (source && target && source.currency !== target.currency) { form.targetAccountId = ""; message.value = "资金转账只允许同币种账户。"; }
   emit("markDirty");
 }
-function markDirty() { emit("markDirty"); }
+function markDirty() { retryMessage.value = ""; emit("markDirty"); }
 function startNew() {
+  invalidate();
   Object.assign(form, { billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
   message.value = "";
   emit("clearDirty");
@@ -142,26 +173,53 @@ function validation(auditing: boolean) {
   return "";
 }
 async function save() {
-  const error = validation(false); if (error) { message.value = error; return; }
-  const result = await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark });
-  if (!result.ok) { message.value = result.message; return; }
-  await loadByBillNo(String(result.data?.billNo ?? form.billNo)); message.value = "草稿已保存。";
+  if (!canEdit.value) return;
+  const error = validation(false);
+  if (error) { message.value = error; return; }
+  await mutate("draft", "单据已保存");
 }
 async function audit() {
-  const error = validation(true); if (error) { message.value = error; return; }
-  if (props.dirty) { message.value = "请先保存当前修改后再审核。"; return; }
-  const result = await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/audit`, "POST");
-  if (!result.ok) { message.value = result.message; return; }
-  await loadByBillNo(form.billNo); message.value = "审核成功，已写入同币种双边资金事实。";
+  if (!canAudit.value) return;
+  const error = validation(true);
+  if (error) { message.value = error; return; }
+  await mutate("audit", "审核成功，已写入同币种双边资金事实。");
 }
 async function reverse() {
-  const result = await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/reverse`, "POST");
-  if (!result.ok) { message.value = result.message; return; }
-  await loadByBillNo(form.billNo); message.value = "反审核成功，双边资金事实已完整回滚。";
+  if (canReverse.value) await mutate("reverse", "反审核成功，双边资金事实已完整回滚。");
 }
-async function loadByBillNo(billNo: string) {
+async function mutate(action: "draft" | "audit" | "reverse", success: string) {
+  const request = ++epoch;
+  busy.value = true;
+  try {
+    const result = action === "draft"
+      ? await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark })
+      : await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/${action}`, "POST");
+    if (request !== epoch) return;
+    if (!result.ok) { message.value = result.message; return; }
+    form.billNo = String(result.data?.billNo ?? form.billNo);
+    form.version = Number(result.data?.version ?? form.version);
+    form.status = String(result.data?.status ?? form.status);
+    if (!form.billNo) { message.value = "保存回执缺少单号，请先从列表核对。"; return; }
+    await loadByBillNo(form.billNo, success);
+  } finally {
+    if (request === epoch) busy.value = false;
+  }
+}
+async function loadByBillNo(billNo: string, success = "") {
+  const request = ++epoch;
+  busy.value = true;
+  retryMessage.value = "";
   const result = await call(`/api/cash-transfers/${encodeURIComponent(billNo)}`, "GET");
-  if (!result.ok || !result.data?.document) { message.value = result.message || "资金转账单加载失败。"; return; }
+  if (request !== epoch) return;
+  busy.value = false;
+  if (!result.ok || result.data?.document?.billNo !== billNo) {
+    retryMessage.value = success;
+    message.value = success
+      ? `${success}（单号 ${billNo}），但加载完整详情失败。${result.message}`
+      : result.message || "资金转账单加载失败。";
+    return;
+  }
+  message.value = success;
   const document = result.data.document;
   Object.assign(form, { billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
   emit("clearDirty");
