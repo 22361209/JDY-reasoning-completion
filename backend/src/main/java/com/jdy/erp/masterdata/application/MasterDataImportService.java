@@ -459,7 +459,7 @@ public final class MasterDataImportService {
     private List<StoredRow> validateRows(
         ImportDefinition definition,
         List<StoredRow> inputRows,
-        boolean lockCategoryParents
+        boolean confirming
     ) {
         var rows = inputRows.stream().sorted(Comparator.comparingInt(StoredRow::rowNo)).map(MutableRow::new).toList();
         if ("productName".equals(definition.type())) {
@@ -470,7 +470,7 @@ public final class MasterDataImportService {
         }
         if ("productCategory".equals(definition.type())) {
             addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内类别名称重复");
-            validateCategoryParents(rows, lockCategoryParents);
+            validateCategoryParents(rows, confirming);
             validateExistingCategoryNames(rows);
         }
         if ("financialAccount".equals(definition.type())) {
@@ -481,8 +481,8 @@ public final class MasterDataImportService {
                 continue;
             }
             try {
-                var validated = createService.validateCreate(
-                    definition.type(), row.payload, CreateOptions.importStrict(definition.defaults())
+                var validated = createService.validateImportRow(
+                    definition.type(), row.payload, CreateOptions.importStrict(definition.defaults()), confirming
                 );
                 row.payload.clear();
                 row.payload.putAll(validated.normalizedPayload());

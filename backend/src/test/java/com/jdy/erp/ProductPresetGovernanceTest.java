@@ -15,8 +15,10 @@ import java.util.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.annotation.DirtiesContext;
 
-// Reuse the isolated PG16 account, session and cleanup fixture.
+// Drop the cached test context after this class to release pools for deleted tenant schemas.
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ProductPresetGovernanceTest extends BomTestFixture {
     @Autowired MasterDataController master;
     @Autowired MasterDataImportService imports;
@@ -39,17 +41,48 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         return preview("CAT");
     }
 
-    MasterDataImportService.JobView preview(String category) throws Exception {
+    MasterDataImportService.JobView preview(String... categories) throws Exception {
         try (var input = getClass().getResourceAsStream("/master-data-import/product.xlsx");
              var book = new XSSFWorkbook(input); var output = new ByteArrayOutputStream()) {
-            var row = book.getSheet("导入数据").createRow(2);
-            row.createCell(0).setCellValue("IM");
-            row.createCell(1).setCellValue("球销");
-            row.createCell(2).setCellValue(category);
-            row.createCell(4).setCellValue("PCS");
+            for (int i = 0; i < categories.length; i++) {
+                var row = book.getSheet("导入数据").createRow(2 + i);
+                row.createCell(0).setCellValue(i == 0 ? "IM" : "IM" + i);
+                row.createCell(1).setCellValue("球销");
+                row.createCell(2).setCellValue(categories[i]);
+                row.createCell(4).setCellValue("PCS");
+            }
             book.write(output);
             return imports.preview("product", "product.xlsx", output.size(), new ByteArrayInputStream(output.toByteArray()), 1, 20);
         }
+    }
+
+    @Test void previewCannotRebindToAnotherCategoryWithTheSameText() throws Exception {
+        master.create("productName", Map.of("code", "N", "name", "球销"));
+        master.audit("productName", "N", 0L);
+        master.create("productCategory", Map.of("code", "A", "name", "球销"));
+        master.audit("productCategory", "A", null);
+        var pending = preview("RAW", "球销");
+        assertThat(pending.validRows()).isEqualTo(2);
+        assertThat(pending.rows().getLast().payload()).containsEntry("category", "球销")
+            .containsEntry("categoryId", str("select id from md_product_category where code='A'"))
+            .containsEntry("categoryCode", "A").containsEntry("categoryName", "球销");
+        master.reverseAudit("productCategory", "A", null);
+        master.patch("productCategory", "A", mapper.valueToTree(Map.of("version", 2, "changes", Map.of("name", "旧球销"))));
+        master.audit("productCategory", "A", null);
+        master.create("productCategory", Map.of("code", "球销", "name", "其他"));
+        master.audit("productCategory", "球销", null);
+        rejects(409, () -> imports.confirm(pending.id(), 1, 20));
+        assertThat(imports.get(pending.id(), 1, 20).status()).isEqualTo("STALE");
+        assertThat(str("select count(*) from md_product where code in ('IM','IM1')")).isEqualTo("0");
+    }
+
+    @Test void previewRequiresOriginalIdEvenWhenCodeAndNameMatch() throws Exception {
+        presets();
+        var job = preview();
+        assertThat(job.validRows()).isOne();
+        db.update("update md_product_category set id=gen_random_uuid() where code='CAT'");
+        rejects(409, () -> imports.confirm(job.id(), 1, 20));
+        assertThat(str("select count(*) from md_product where code='IM'")).isEqualTo("0");
     }
 
     @Test void categoryIdentityAndAmbiguousLegacyText() throws Exception {

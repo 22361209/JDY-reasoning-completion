@@ -54,6 +54,11 @@ public class MasterDataCreateService {
         return prepare(type, payload, options, false).validated();
     }
 
+    ValidatedCreate validateImportRow(String type, Map<String, String> payload, CreateOptions options, boolean confirming) {
+        // An old preview without a category snapshot must be uploaded again, never rebound.
+        return prepare(type, payload, options, confirming && "product".equals(type)).validated();
+    }
+
     @Transactional
     public Map<String, Object> create(String type, Map<String, String> payload) {
         return create(type, payload, CreateOptions.manual());
@@ -142,7 +147,9 @@ public class MasterDataCreateService {
         ReferenceMode referenceMode,
         boolean lockReferences
     ) {
-        var category = ProductCategoryReference.resolve(jdbcTemplate, payload, lockReferences);
+        var category = referenceMode == ReferenceMode.CODE_ONLY
+            ? ProductCategoryReference.resolveImport(jdbcTemplate, payload, lockReferences)
+            : ProductCategoryReference.resolve(jdbcTemplate, payload, lockReferences);
         var unit = requiredReference(
             "md_unit",
             required(payload, "unit"),

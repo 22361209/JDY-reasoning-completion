@@ -7,6 +7,26 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Shared by manual create, Excel validation/confirmation and sparse edits. */
 record ProductCategoryReference(String id, String code, String name) {
+    static ProductCategoryReference resolveImport(JdbcTemplate db, Map<String, String> payload, boolean confirming) {
+        var input = value(payload, "category");
+        if (input == null) throw invalid("必填");
+        // Keep the Excel cell intact. Recheck ambiguity as well as identity even if a new
+        // category now uniquely matches the old text. Confirmation and insert share a transaction.
+        var category = resolve(db, Map.of("category", input), confirming);
+        if (confirming) {
+            if (!category.id().equals(payload.get("categoryId"))
+                || !category.code().equals(payload.get("categoryCode"))
+                || !category.name().equals(payload.get("categoryName"))) {
+                throw invalid("与预检时的身份、编码或名称不一致，请重新预检");
+            }
+        } else {
+            payload.put("categoryId", category.id());
+            payload.put("categoryCode", category.code());
+            payload.put("categoryName", category.name());
+        }
+        return category;
+    }
+
     static ProductCategoryReference resolve(JdbcTemplate db, Map<String, String> fields, boolean lock) {
         var id = value(fields, "categoryId");
         var code = value(fields, "categoryCode");
