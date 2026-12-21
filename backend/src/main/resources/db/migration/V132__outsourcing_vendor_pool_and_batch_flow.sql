@@ -169,7 +169,13 @@ BEGIN
             SELECT EXISTS (
                 SELECT 1 FROM %1$I.document_number_sequence a JOIN %1$I.document_number_sequence b
                   ON a.account_set_id=b.account_set_id AND a.document_type<>b.document_type
-                 AND lower(a.prefix)=lower(b.prefix)
+                 AND (lower(a.prefix)=lower(b.prefix) OR (
+                     length(a.prefix)+a.width=length(b.prefix)+b.width
+                     AND ( (lower(left(a.prefix,length(b.prefix)))=lower(b.prefix)
+                            AND substr(a.prefix,length(b.prefix)+1) ~ '^[0-9]+$')
+                        OR (lower(left(b.prefix,length(a.prefix)))=lower(a.prefix)
+                            AND substr(b.prefix,length(a.prefix)+1) ~ '^[0-9]+$') )
+                 ))
                 WHERE a.account_set_id=$1 AND a.document_type IN ('outsourcingMaterialReturn','outsourcingPoolScrap')
             )
         $check$,account.target) INTO collision USING scope;

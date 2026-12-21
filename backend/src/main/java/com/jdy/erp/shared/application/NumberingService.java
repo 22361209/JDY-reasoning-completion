@@ -76,7 +76,7 @@ public class NumberingService {
         var accountSetId = numberingScopeId();
         ensureRuleRow(accountSetId, rule);
         var persisted = lockedRule(accountSetId, documentType);
-        if (poolType(documentType)) checkPoolPrefix(accountSetId,documentType,persisted.prefix());
+        if (poolType(documentType)) checkPoolPrefix(accountSetId,documentType,persisted.prefix(),persisted.width());
         if (!persisted.enabled()) {
             throw conflict("当前单据编号规则已禁用，不能生成新编号");
         }
@@ -205,7 +205,7 @@ public class NumberingService {
             throw conflict("编号规则已被其他操作修改，请保留当前输入并重新核对后保存");
         }
 
-        checkPoolPrefix(accountSetId,documentType,normalizedPrefix);
+        checkPoolPrefix(accountSetId,documentType,normalizedPrefix,width);
         var currentDocumentHighWater = currentMaxSequence(rule, before.prefix(), before.width());
         var requestedDocumentHighWater = currentMaxSequence(rule, normalizedPrefix, width);
         var safeMinimum = Math.max(before.lastNumber(), Math.max(currentDocumentHighWater, requestedDocumentHighWater));
@@ -293,15 +293,21 @@ public class NumberingService {
         return type.equals("outsourcingMaterialReturn") || type.equals("outsourcingPoolScrap");
     }
 
-    private void checkPoolPrefix(String scope,String type,String prefix) {
+    private void checkPoolPrefix(String scope,String type,String prefix,int width) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT document_type, prefix FROM document_number_sequence WHERE account_set_id=?::uuid
+            SELECT document_type, prefix, width FROM document_number_sequence WHERE account_set_id=?::uuid
             """,scope);
         for (var rule : RULE_REGISTRY) {
             if (type.equals(rule.documentType()) || (!poolType(type) && !poolType(rule.documentType()))) continue;
-            String other = rows.stream().filter(row -> rule.documentType().equals(row.get("document_type")))
-                .map(row -> row.get("prefix").toString()).findFirst().orElse(rule.prefix());
-            if (prefix.equalsIgnoreCase(other)) throw conflict("单号前缀与" + rule.label() + "冲突，请使用独立前缀");
+            var existing = rows.stream().filter(row -> rule.documentType().equals(row.get("document_type"))).findFirst();
+            String other = existing.map(row -> row.get("prefix").toString()).orElse(rule.prefix());
+            int otherWidth = existing.map(row -> ((Number) row.get("width")).intValue()).orElse(DEFAULT_SEQUENCE_WIDTH);
+            String shorter = prefix.length() <= other.length() ? prefix : other;
+            String longer = prefix.length() <= other.length() ? other : prefix;
+            boolean overlap = prefix.length() + width == other.length() + otherWidth
+                && longer.regionMatches(true, 0, shorter, 0, shorter.length())
+                && longer.substring(shorter.length()).matches("[0-9]+");
+            if (prefix.equalsIgnoreCase(other) || overlap) throw conflict("单号前缀与" + rule.label() + "冲突，请使用独立前缀");
         }
     }
 

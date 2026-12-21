@@ -639,7 +639,11 @@ public class ProductionTaskAppService {
 
     private void ensureBomNotReferenced(String bomId, String action) {
         var refs = references(bomId);
-        if (!refs.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,
+        if (refs.isEmpty()) return;
+        if (!TenantDataScopeService.hasExclusiveSchema(jdbcTemplate)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前 BOM 已被业务单据引用，无法" + action);
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
             "BOM 已被引用，请升版修改，不能" + action + "。关联记录：" + String.join("、", refs)
             + "。作废单仍保留追溯，请停用 / 复制升版。");
     }

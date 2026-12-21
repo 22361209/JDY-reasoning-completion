@@ -50,7 +50,11 @@ class OutsourcingUpgradeIT {
             """);
         assertThatThrownBy(flyway::migrate).hasStackTraceContaining("单号前缀冲突");
         assertThat(db.queryForObject("select to_regclass('public.outsourcing_vendor_pool_balance') is null",Boolean.class)).isTrue();
-        db.update("update document_number_sequence set prefix='CUSTOMER' where document_type='salesOrder' and prefix='wwtl'");
+        db.update("update document_number_sequence set prefix='WWTL0',width=5 where document_type='salesOrder' and prefix='wwtl'");
+        assertThatThrownBy(flyway::migrate).hasStackTraceContaining("单号前缀冲突");
+        assertThat(db.queryForObject("select to_regclass('public.outsourcing_vendor_pool_balance') is null",Boolean.class)).isTrue();
+        assertThat(db.queryForObject("select count(*) from document_number_sequence where document_type='outsourcingMaterialReturn'",Integer.class)).isZero();
+        db.update("update document_number_sequence set prefix='CUSTOMER',width=6 where document_type='salesOrder' and prefix='WWTL0'");
         assertThat(flyway.migrate().migrationsExecuted).isOne();
         assertThat(db.queryForObject("select prefix||last_number from document_number_sequence where document_type='outsourcingPoolScrap'",String.class))
             .isEqualTo("CUSTOM42");

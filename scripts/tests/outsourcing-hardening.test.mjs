@@ -80,9 +80,9 @@ function workOrderWindow() {
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, statusLabel: { value: "草稿" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
-    accessStillCurrent: () => true, invalidateLineTargets() {}, emit() {}
+    hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -215,6 +215,77 @@ test("draft batch save preserves zero version and sends edited material quantiti
     assert.equal(call.payload.lines[0].qty,2.5);
     assert.equal(call.payload.consumptions[0].actualQty,1.5);
   }
+});
+
+test("late draft acknowledgements preserve queued edits and advance the next save", async () => {
+  assert.match(form, /:inert="submitting"/);
+  assert.match(form, /:can-source-select="canSourceSelect && !submitting"/);
+  for (const kind of ["workOrder","receipt"]) {
+    const state=workOrderWindow();
+    state.props.kind=kind;
+    state.form={billNo:"",remark:"旧",sourceBillNo:"A",supplierCode:"S"};
+    state.lines=[{productCode:"P",qty:1}];
+    state.version.value=undefined;
+    let creates=0;
+    let pending;
+    const versions=[];
+    const save=body=>{
+      if (!body.billNo) creates++;
+      else {
+        assert.equal(body.billNo,"B");
+        versions.push([body.expectedVersion,body.qty,body.remark]);
+      }
+      return pending.promise;
+    };
+    Object.assign(state,{
+      canSave:{value:true},canEdit:{value:true},loadWarehouses(){},
+      batchEditable:{get value(){return kind==="receipt" && !!state.form.billNo;}},
+      saveOutsourcingWorkOrder:save,pushOutsourcingReceipt:()=>save({}),
+      postJson:(url,body,method)=>{
+        assert.equal(url,"/api/outsourcing/receipts/B");
+        assert.equal(method,"PUT");
+        return save({...body,billNo:"B"});
+      }
+    });
+    for(let v=0;v<3;v++){
+      pending=Promise.withResolvers();
+      const saving=state.save();
+      if (v<2) {
+        state.form.remark="新"+v;
+        state.lines[0].qty=v+2;
+        state.markDirty();
+      }
+      pending.resolve({ok:true,data:{billNo:"B",version:v,status:"DRAFT",sourceBillNo:"A",lines:[{qty:v+1}]}});
+      await saving;
+      assert.equal(state.form.billNo,"B");
+      assert.equal(state.version.value,v);
+    }
+    assert.equal(creates,1);
+    assert.deepEqual(versions,[[0,2,"新0"],[1,3,"新1"]]);
+    pending=Promise.withResolvers();
+    state.auditByKind=()=>pending.promise;
+    const auditing=state.audit();
+    state.form.remark="迟到事件";
+    state.markDirty();
+    pending.resolve({ok:true,data:{billNo:"B",version:3,status:"AUDITED",lines:[{qty:3}]}});
+    await auditing;
+    assert.equal(state.statusLabel.value,"已审核");
+    assert.equal(state.version.value,3);
+  }
+});
+
+test("switching documents invalidates an in-flight approval",async ()=>{
+  const state=workOrderWindow();
+  const pending=Promise.withResolvers();
+  state.auditByKind=()=>pending.promise;
+  const auditing=state.audit();
+  state.accessEpoch++;
+  state.form.billNo="B";
+  pending.resolve({ok:true,data:{billNo:"W",version:1,status:"AUDITED",lines:[{qty:3}]}});
+  await auditing;
+  assert.equal(state.statusLabel.value,"草稿");
+  assert.equal(state.form.billNo,"B");
+  assert.equal(state.version.value,0);
 });
 
 test("double clicks share one submission and later edits survive the source response",async ()=>{

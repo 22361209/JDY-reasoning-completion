@@ -645,7 +645,11 @@ class OutsourcingHardeningTest {
         service.reverseWorkOrder(linked,1L);
     }
 
-    @Test void publicAliasCannotReadOrPost() {
+    @Autowired com.jdy.erp.production.api.ProductionController production;
+    @Autowired com.jdy.erp.shared.api.ResponseStatusExceptionHandler errors;
+
+    @Test void publicAliasCannotReadOrPost() throws Exception {
+        var mvc=MockMvcBuilders.standaloneSetup(production).setControllerAdvice(errors).build();
         var owner=registry.queryForMap("""
             select id,code,schema_name as "schemaName",database_name as "databaseName" from sys_account_set where code='BLD-TEST'
             """);
@@ -665,6 +669,12 @@ class OutsourcingHardeningTest {
                 }
             });
             inserted=true;
+            var bom=registry.queryForObject("insert into prod_bom(code,product_id,audit_status,is_current,version_no) values (?,?,'AUDITED',false,9999) returning id",
+                UUID.class,bill,material);
+            var order=registry.queryForObject("insert into outsourcing_work_order(bill_no,supplier_id,status) values (?,?,'VOID') returning id",UUID.class,bill,supplier);
+            registry.update("insert into outsourcing_work_order_line(work_order_id,line_no,product_id,bom_id,qty) values (?,1,?,?,1)",order,material,bom);
+            var revision=registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION+" from prod_bom b where id=?",String.class,bom);
+            var path="/api/production/boms/"+bom;
             assertThat(controller.list("summary",Map.of("materialId",material.toString()))).containsEntry("total",1L);
             for (String schema:List.of("","public")) {
                 var alias=registry.queryForMap("""
@@ -673,6 +683,13 @@ class OutsourcingHardeningTest {
                     """,user,user,schema);
                 try {
                     TenantContext.setTenant(alias);
+                    for (var request:List.of(post(path+"/reverse"),org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path))) {
+                        var response=mvc.perform(request.contentType("application/json").content("{\"expectedRevision\":\""+revision+"\"}"))
+                            .andReturn().getResponse();
+                        assertThat(response.getStatus()).isEqualTo(409);
+                        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                            .contains("当前 BOM 已被业务单据引用").doesNotContain(bill,"作废","草稿","VOID","DRAFT","已审核");
+                    }
                     for (String kind:List.of("summary","txns","material-returns","pool-scraps"))
                         fails(409,()->controller.list(kind,Map.of()));
                     for (String kind:List.of("summary","material-returns")) fails(409,()->controller.csv(kind,Map.of()));
@@ -691,6 +708,8 @@ class OutsourcingHardeningTest {
         } finally {
             for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return"))
                 registry.update("delete from "+table+" where bill_no=? and created_by=?",bill,user);
+            registry.update("delete from outsourcing_work_order where bill_no=?",bill);
+            registry.update("delete from prod_bom where code=?",bill);
             if (inserted) registry.update("delete from outsourcing_vendor_pool_balance where supplier_id=? and material_id=? and qty_balance=7",supplier,material);
             TenantContext.setTenant(tenants.getFirst());
         }
@@ -749,6 +768,8 @@ class OutsourcingHardeningTest {
     @Test void customNumberingCannotReusePoolPrefixes() {
         var zero=com.fasterxml.jackson.databind.node.IntNode.valueOf(0);
         fails(409,()->numbers.saveRule("salesOrder","wwtl",6,zero,true,zero));
+        fails(409,()->numbers.saveRule("salesOrder","WWTL0",5,zero,true,zero));
+        fails(409,()->numbers.saveRule("outsourcingPoolScrap","wwtl0",5,zero,true,zero));
         fails(409,()->numbers.saveRule("outsourcingPoolScrap","WWFL",6,zero,true,zero));
     }
 }
