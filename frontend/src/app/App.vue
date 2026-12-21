@@ -2767,7 +2767,7 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
     if (!current()) return;
   if (target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`) === false) return;
   formMessage.value = `已打开${target.title} ${billNo}`;
-  clearActiveDirty();
+  if (payload.type !== "salesOrder") clearActiveDirty();
 }
 async function openDocumentFromModule(
   payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean },
@@ -2853,7 +2853,7 @@ async function openDocumentFromModule(
   highlightedSourceLineNo.value = payload.sourceLineNo ?? null;
   scrollHighlightedSourceLineIntoView();
   formMessage.value = payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`;
-  clearActiveDirty();
+  if (payload.type !== "salesOrder") clearActiveDirty();
 }
 
 function createdDraftTabOverflowMessage(title: string, billNo: string) {
@@ -2936,7 +2936,8 @@ async function applyDocumentLock(tabId: string, type: OpenableDocumentType, bill
     return false;
   }
   tab.lockedObjectId = billNo;
-  tab.dirty = false;
+  // SalesOrderForm clears dirty only after accepting a detail. A prefetched revision may be stale.
+  if (type !== "salesOrder") tab.dirty = false;
   if (!lock.ok || !lock.data) {
     tab.lockReadOnly = true;
     tab.lockMessage = lock.message || "单据锁状态异常，已转只读";

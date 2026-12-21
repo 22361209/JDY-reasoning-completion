@@ -402,7 +402,7 @@ function mountSalesWindows() {
     },
     useSessionStore:()=>session, hasDocumentPermission:()=>true, zeroReasonOptions:[],
     productSelectionForDocument:noop, lifecyclePolicyFor:()=>({}),
-    auditDocument:()=>post.promise,
+    auditDocument:()=>post.promise,reverseDocument:()=>post.promise,
     fetchDocumentDetail:async (_,billNo)=>{reads.push(billNo);return replies.shift();}
   };
   const receipt=read("modules/documents/useDraftReceipt.ts");
@@ -412,12 +412,12 @@ function mountSalesWindows() {
     read("app/App.vue").split("\n").find(line=>line.startsWith("watch(session.masterDataSessionKey, clearDocumentSessionState")),
     "globalThis.records=salesRecoveries;globalThis.snapshots=documentModuleSnapshots;"
   ].join("\n"),vm);
-  function mount(account="A") {
+  function mount(account="A",runtime={}) {
     session={accountSetId:ref(account),masterDataSessionKey,permissionCodes:ref([])};
     const doc=vm.useDocumentModule({
       documentType:"salesOrder",saveType:"salesOrder",partyKind:"customer",reversible:true,
       initialForm:{billNo:"",status:"DRAFT",lines:[]}
-    },{hasPermission:()=>true,userName:()=>"陈",markDirty:noop,clearDirty:noop});
+    },{hasPermission:()=>true,userName:()=>"陈",markDirty:noop,clearDirty:noop,...runtime});
     mounted();
     return {doc,unmount};
   }
@@ -541,50 +541,95 @@ test("销售订单卸载后响应丢失，重挂载仍要求核对服务端详�
   assert.equal(w.records.size,0);
 });
 
-test("列表预取 v1 后等待单据锁，恢复已应用 v2 并清记录，迟到预取不得回退或清脏",async()=>{
-  const w=mountSalesWindows();
-  const first=w.mount();
-  first.doc.applyDetail(orderDetail(1));
-  const auditing=first.doc.audit();
-  first.unmount();
-  const lock=Promise.withResolvers();
-  const target={ref:ref(null),tabId:"sales-order-form",title:"销售订单"};
-  const shell={
-    captureDocumentAccess:()=>()=>true,outboundDocumentType:"salesOut",
-    fetchDocumentDetail:async()=>({ok:true,data:orderDetail(1)}),
-    openableDocumentTarget:()=>target,
-    tabs:{openTab(){target.ref.value=w.mount().doc;}},
-    applyDocumentLock:()=>lock.promise,activeModuleName:ref(""),nextTick:noop,formMessage:ref(""),
-    clearActiveDirty:()=>assert.fail("拒绝的预取不能清除当前编辑标记")
-  };
-  run(section(read("app/App.vue"),"async function openDocumentFromList(","async function openDocumentFromModule("),shell);
-  const opening=shell.openDocumentFromList({type:"salesOrder",row:{billNo:"A1"}});
-  await settled();
-  const doc=target.ref.value;
-  assert.equal(doc.canSave.value,false);
-  w.replies.push({ok:true,data:orderDetail(2)});
-  w.post.resolve({ok:true,data:{version:2}});
-  await auditing;
-  await settled();
-  assert.equal(w.records.size,0);
-  assert.equal(doc.form.version,"2");
-  lock.resolve();
-  await opening;
-  assert.equal(shell.formMessage.value,"");
-  w.replies.push({ok:true,data:orderDetail(1)});
-  assert.equal(await doc.loadByBillNo("A1"),false);
-  assert.equal(doc.form.version,"2");
-  assert.equal(doc.form.status,"AUDITED");
-  assert.equal(doc.form.lines[0].qty,10);
-  assert.equal(doc.canSave.value,false);
-  assert.equal(doc.canReverse.value,true);
-  doc.applyDetail(orderDetail(1,"A2"));
-  assert.equal(doc.form.billNo,"A2");
-  assert.equal(doc.form.version,"1");
-  await doc.startNew();
-  doc.applyDetail(orderDetail(0,"A1"));
-  assert.equal(doc.form.version,"0");
-});
+for (const source of ["列表","模块"]) {
+  test(source+"预取已审核 v1，等锁期间反审核恢复 v2 并编辑，拒绝旧详情后仍提示未保存",async()=>{
+    const w=mountSalesWindows();
+    const first=w.mount();
+    const audited=orderDetail(1);
+    audited.document.status="AUDITED";
+    first.doc.applyDetail(audited);
+    first.doc.openRiskyAction("reverse");
+    const reversing=first.doc.confirmRiskyAction();
+    first.unmount();
+
+    const lock=Promise.withResolvers();
+    const tab={id:"sales-order-form",kind:"form",dirty:false};
+    const target={ref:ref(null),tabId:tab.id,title:"销售订单"};
+    const shell={
+      captureDocumentAccess:()=>()=>true,outboundDocumentType:"salesOut",
+      outboundTabId:"sales-out",deliveryNoticeTabId:"notice",purchaseInTabId:"purchase-in",purchaseReturnTabId:"purchase-return",
+      fetchDocumentDetail:async()=>({ok:true,data:audited}),
+      openableDocumentTarget:()=>target,
+      tabs:{tabs:ref([tab]),activeTab:ref(tab),activeTabId:ref(tab.id),openTab(){
+        if (!target.ref.value) target.ref.value=w.mount("A",{
+          markDirty:shell.markActiveDirty,clearDirty:shell.clearActiveDirty
+        }).doc;
+        return true;
+      }},
+      session:{masterDataSessionKey:ref("user"),accountSetId:ref("A")},
+      documentAcquireSerials:new Map(),hasDocumentPermission:()=>true,
+      acquireDocumentLock:()=>lock.promise,activeModuleName:ref(""),nextTick:noop,formMessage:ref(""),
+      highlightedSourceBillNo:ref(""),highlightedSourceLineNo:ref(null),scrollHighlightedSourceLineIntoView:noop
+    };
+    const app=read("app/App.vue");
+    run([
+      section(app,"async function openDocumentFromList(","function createdDraftTabOverflowMessage("),
+      section(app,"async function applyDocumentLock(","async function applyMaterialScrapDocumentLock("),
+      section(app,"function applyLockStateToTab(","async function overrideActiveDocumentLock("),
+      section(app,"function markActiveDirty(","function markMasterDataImportDirty(")
+    ].join("\n"),shell);
+    const open=()=>source==="列表"
+      ? shell.openDocumentFromList({type:"salesOrder",row:{billNo:"A1"}})
+      : shell.openDocumentFromModule({type:"salesOrder",billNo:"A1"});
+    const opening=open();
+    await settled();
+    const doc=target.ref.value;
+    assert.equal(doc.canSave.value,false);
+    const draft=orderDetail(2);
+    draft.document.status="DRAFT";
+    w.replies.push({ok:true,data:draft});
+    w.post.resolve({ok:true,data:{version:2}});
+    await reversing;
+    await settled();
+    assert.equal(w.records.size,0);
+    assert.equal(doc.canSave.value,true);
+    doc.form.remark="等锁期间编辑";
+    doc.markDirty();
+    assert.equal(tab.dirty,true);
+    lock.resolve({ok:true,data:{readOnly:false}});
+    await opening;
+    assert.equal(tab.lockedObjectId,"A1");
+    assert.equal(tab.lockReadOnly,false);
+    assert.equal(tab.dirty,true);
+    assert.equal(shell.formMessage.value,"");
+    w.replies.push({ok:true,data:audited});
+    assert.equal(await doc.loadByBillNo("A1"),false);
+    assert.equal(doc.form.version,"2");
+    assert.equal(doc.form.status,"DRAFT");
+    assert.equal(doc.form.lines[0].qty,10);
+    assert.equal(doc.form.remark,"等锁期间编辑");
+    assert.equal(doc.canSave.value,true);
+    assert.equal(tab.dirty,true);
+
+    shell.fetchDocumentDetail=async()=>({ok:true,data:orderDetail(3)});
+    const apply=doc.applyDetail;
+    doc.applyDetail=(...args)=>{
+      assert.equal(tab.dirty,true,"有效详情应用前不能清脏");
+      return apply(...args);
+    };
+    await open();
+    assert.equal(doc.form.version,"3");
+    assert.equal(doc.form.status,"AUDITED");
+    assert.equal(tab.dirty,false);
+    doc.applyDetail=apply;
+    doc.applyDetail(orderDetail(1,"A2"));
+    assert.equal(doc.form.billNo,"A2");
+    assert.equal(doc.form.version,"1");
+    await doc.startNew();
+    doc.applyDetail(orderDetail(0,"A1"));
+    assert.equal(doc.form.version,"0");
+  });
+}
 
 test("登出及切换登录代次主动清空卸载组件的恢复记录与快照，迟到回执不复活",async()=>{
   const w=mountSalesWindows();
