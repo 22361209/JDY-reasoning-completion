@@ -4,6 +4,7 @@ import java.util.*;
 import java.time.LocalDate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -15,10 +16,12 @@ public class VendorPoolQuery {
     public VendorPoolQuery(JdbcTemplate db) { this.db=db; }
 
     public List<Map<String,Object>> warehouses() {
+        TenantDataScopeService.requireExclusiveSchema(db);
         return db.queryForList("SELECT id,code,name FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code");
     }
 
     public Map<String,Object> list(String kind, Map<String,String> q,boolean export) {
+        TenantDataScopeService.requireExclusiveSchema(db);
         boolean flow=kind.equals("txns"), summary=kind.equals("summary"), scrap=kind.equals("pool-scraps");
         String fields = summary ? """
             h.qty_balance AS "qtyBalance",h.total_issued_qty AS "totalIssuedQty",h.total_consumed_qty AS "totalConsumedQty",

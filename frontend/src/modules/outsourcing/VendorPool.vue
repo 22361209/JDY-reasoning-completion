@@ -12,7 +12,7 @@
       <input v-model.trim="keyword" placeholder="毛坯编码、名称或规格" />
       <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" /> 仅看有余额</label>
       <button class="primary">查询</button>
-      <a v-if="view !== 'scraps'" :href="base + paths[view] + '/export.csv?' + filters()" download>导出 CSV</a>
+      <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
     </form>
     <p v-if="error" role="alert">{{ error }}</p>
     <table>
@@ -54,7 +54,7 @@
       <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
     </footer>
     <aside v-if="selected">
-      <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="selected=null">关闭</button></header>
+      <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
       <form @submit.prevent="drill(selected!,1)">
         <input type="date" v-model="from" /> 至 <input type="date" v-model="to" /><button>查询</button>
       </form>
@@ -83,7 +83,7 @@
           <label>备注 <input v-model="doc.remark" /></label>
         </fieldset>
         <p role="alert">{{ error }}</p>
-        <button type="button" :disabled="busy" @click="doc=null">关闭</button>
+        <button type="button" :disabled="busy" @click="closeDetail">关闭</button>
         <button v-if="editable" :disabled="busy" class="primary">保存草稿</button>
       </form>
     </div>
@@ -109,41 +109,76 @@ const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
 const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
 const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
 const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
-let epoch=0, query=0, flowQuery=0;
-const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)});
-async function read(path:string) {
-  const token=epoch;
+let epoch=0, query=0, detailRequestSeq=0, documentSeq=0, accountEpoch=0;
+const appliedFilters=ref("");
+const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
+
+async function read(path:string, current:()=>boolean) {
   try {
     const response=await fetch(base+path);
     const data=await response.json();
-    if(token!==epoch) return;
+    if(!current()) return;
     if(response.ok) return data;
     error.value=data.message || "查询失败";
-  } catch { if(token===epoch) error.value="加载失败，请刷新"; }
+  } catch { if(current()) error.value="加载失败，请刷新"; }
 }
+
 async function refresh(n:number) {
   const seq=++query;
+  const snapshot=n===1 || !appliedFilters.value ? filters() : appliedFilters.value;
   error.value="";
-  const data=await read(paths[view.value]+"?"+filters()+"&page="+n);
-  if(data && seq===query) { rows.value=data.rows; total.value=data.total; page.value=n; }
+  const data=await read(paths[view.value]+"?"+snapshot+"&page="+n,()=>seq===query);
+  if(seq!==query) return;
+  if(!data) { appliedFilters.value=""; return; }
+  rows.value=data.rows; total.value=data.total; page.value=n;
+  appliedFilters.value=snapshot;
 }
+
+function closeFlow() {
+  detailRequestSeq++;
+  selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
+}
+
+function closeDetail() {
+  documentSeq++;
+  doc.value=null;
+}
+
+let warehouseLoad:Promise<void>|undefined;
+function ensureWarehouses() {
+  if (!can("read") || warehouses.value.length || warehouseLoad) return;
+  const token=accountEpoch;
+  warehouseLoad=read("warehouses",()=>token===accountEpoch).then(data=>{
+    if(token!==accountEpoch || !Array.isArray(data)) return;
+    warehouses.value=data;
+    if(kind.value==="returns" && doc.value && !doc.value.billNo)
+      doc.value.lines[0].warehouseId ??= data[0]?.id;
+  }).finally(()=>{ if(token===accountEpoch) warehouseLoad=undefined; });
+}
+
 function open(next:View) {
-  epoch++; rows.value=[]; selected.value=null; doc.value=null; view.value=next; busy.value=false;
-  if(can("read")) void refresh(1);
+  epoch++; query++; closeFlow(); closeDetail();
+  appliedFilters.value=""; rows.value=[]; total.value=0; page.value=1;
+  view.value=next; busy.value=false;
+  if(can("read")) { void refresh(1); ensureWarehouses(); }
 }
 watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value,session.permissionCodes.value.join(",")],()=>{
-  warehouses.value=[]; flows.value=[]; supplier.value=""; keyword.value="";
+  accountEpoch++; warehouseLoad=undefined; warehouses.value=[];
+  supplier.value=""; keyword.value=""; error.value="";
   open(props.returns?"returns":"summary");
-  if(can("read")) void read("warehouses").then(data=>{ if(data) warehouses.value=data; });
 },{immediate:true,flush:"sync"});
-onBeforeUnmount(()=>epoch++);
+onBeforeUnmount(()=>{ epoch++; accountEpoch++; query++; closeFlow(); closeDetail(); });
+
 async function drill(row:Row,n=1) {
-  const seq=++flowQuery;
-  selected.value=row; flows.value=[];
-  const data=await read("vendor-pool/txns?"+new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)}));
-  if(data && seq===flowQuery) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
+  const seq=++detailRequestSeq;
+  selected.value=row; flows.value=[]; flowTotal.value=0; error.value="";
+  const params=new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)});
+  const data=await read("vendor-pool/txns?"+params,()=>seq===detailRequestSeq);
+  if(data && seq===detailRequestSeq) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
 }
 function start(row:Row,target:"returns"|"scraps") {
+  closeDetail();
+  if(target==="returns") ensureWarehouses();
   error.value=""; kind.value=target;
   doc.value={...row,status:"DRAFT",billDate:new Date().toLocaleDateString("sv-SE"),lines:[{
     productCode:row.materialCode,productName:row.materialName,materialId:row.materialId,warehouseId:warehouses.value[0]?.id
@@ -152,9 +187,10 @@ function start(row:Row,target:"returns"|"scraps") {
 async function detail(row:Row) {
   if(view.value==="summary") return;
   kind.value=view.value;
-  const token=epoch;
-  const data=await read(paths[view.value]+"/"+encodeURIComponent(row.billNo));
-  if(token===epoch && data) doc.value=data;
+  const seq=++documentSeq;
+  if(kind.value==="returns") ensureWarehouses();
+  const data=await read(paths[view.value]+"/"+encodeURIComponent(row.billNo),()=>seq===documentSeq);
+  if(seq===documentSeq && data) doc.value=data;
 }
 async function save() {
   if(!editable.value || busy.value || !doc.value) return;

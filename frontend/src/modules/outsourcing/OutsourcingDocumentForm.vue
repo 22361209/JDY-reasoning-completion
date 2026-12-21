@@ -11,9 +11,9 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-save="canSave"
-    :can-audit="canAudit"
-    :can-reverse="canReverse"
+    :can-save="canSave && !submitting"
+    :can-audit="canAudit && !submitting"
+    :can-reverse="canReverse && !submitting"
     :can-void="false"
     :can-delete="false"
     :can-output="false"
@@ -35,11 +35,11 @@
     source-select-label="选源单"
     :source-select-test-id="`${testPrefix}-source-select`"
     :show-push-down="canCreate && showPrimaryPush"
-    :can-push-down="canPrimaryPush"
+    :can-push-down="canPrimaryPush && !submitting"
     :push-down-label="primaryPushLabel"
     :push-down-test-id="`${testPrefix}-primary-push`"
     :show-extra-action="canCreate && showSecondaryPush"
-    :can-extra-action="canSecondaryPush"
+    :can-extra-action="canSecondaryPush && !submitting"
     :extra-action-label="secondaryPushLabel"
     :extra-action-test-id="`${testPrefix}-secondary-push`"
     :data-testid="`${testPrefix}-form`"
@@ -275,6 +275,18 @@ const documentType = computed(() => {
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
 let accessEpoch = 0;
+let editRevision = 0;
+const submitting = ref(false);
+
+async function submitOnce(action: (revision: number) => Promise<void>) {
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    await action(editRevision);
+  } finally {
+    submitting.value = false;
+  }
+}
 function hasAction(action: DocumentPermissionAction) {
   return active.value && hasDocumentPermission(session.hasPermission, documentType.value, action);
 }
@@ -283,6 +295,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), props.kind], () => {
   accessEpoch += 1;
+  editRevision++;
   invalidateLineTargets();
   warehouses.value = [];
   closeSourcePicker();
@@ -420,6 +433,7 @@ function isComponentDemandNumberColumn(key: string) {
 
 function markDirty() {
   if (!canEdit.value) return;
+  editRevision++;
   message.value = "";
   emit("markDirty");
 }
@@ -427,6 +441,7 @@ function markDirty() {
 function startNew() {
   if (!canCreate.value) return;
   accessEpoch += 1;
+  editRevision++;
   invalidateLineTargets();
   Object.assign(form,{mode:"VENDOR_POOL",closed:false,received:0,over:false,recalc:false,consumptions:[]});
   version.value = undefined;
@@ -446,10 +461,11 @@ function startNew() {
 
 async function loadDocument(billNo: string) {
   if (!canRead.value) return;
+  const revision = ++editRevision;
   const requestEpoch = ++accessEpoch;
   invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
-  if (!accessStillCurrent(requestEpoch)) return;
+  if (revision !== editRevision || !accessStillCurrent(requestEpoch)) return;
   if (!result.ok || !result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
     message.value = result.message || "委外单据详情加载失败。";
     return;
@@ -497,110 +513,120 @@ function recalculate() {
 }
 
 async function orderAction(action: string) {
-  const epoch = accessEpoch;
-  const closeReason = action === "close" ? window.prompt("结案后将不能继续发料或入库。可填写结案原因", "") : undefined;
-  if (closeReason === null) return;
-  if (action === "audit-and-issue" && !window.confirm("确认按全部子件需求从默认发料仓扣减库存？")) return;
-  const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(form.billNo)}/${action}`, { expectedVersion: version.value, closeReason });
-  if (!accessStillCurrent(epoch,"audit")) return;
-  if (result.ok && result.data) applyDetail(result.data);
-  message.value = result.data?.issueBillNo ? "已审核并发料 " + result.data.issueBillNo : result.message;
+  await submitOnce(async revision => {
+    const epoch = accessEpoch;
+    const closeReason = action === "close" ? window.prompt("结案后将不能继续发料或入库。可填写结案原因", "") : undefined;
+    if (closeReason === null) return;
+    if (action === "audit-and-issue" && !window.confirm("确认按全部子件需求从默认发料仓扣减库存？")) return;
+    const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(form.billNo)}/${action}`, { expectedVersion: version.value, closeReason });
+    if (revision !== editRevision || !accessStillCurrent(epoch,"audit")) return;
+    if (result.ok && result.data) applyDetail(result.data);
+    message.value = result.data?.issueBillNo ? "已审核并发料 " + result.data.issueBillNo : result.message;
+  });
 }
 
 async function save() {
-  if (!canSave.value) return;
-  const requestEpoch = accessEpoch;
-  if (props.kind === "issue" && batchEditable.value && lines.some(line => !validQuantity(line.qty))) {
-    message.value = "实发量须大于零且最多四位小数，不发的行请移除。";
-    return;
-  }
-  if (props.kind !== "issue" && !validQuantity(lines[0]?.qty)) {
-    message.value = "数量必须大于 0 且最多四位小数。";
-    return;
-  }
-  const generating = !form.billNo && props.kind !== "workOrder";
-  const result = props.kind === "workOrder"
-    ? await saveOutsourcingWorkOrder({
-      supplyMode: form.mode,
-      billNo: form.billNo.trim(),
-      expectedVersion: version.value,
-      sourceBillNo: form.sourceBillNo.trim(),
-      supplierCode: form.supplierCode.trim(),
-      productCode: lines[0]?.productCode.trim(),
-      qty: Number(lines[0]?.qty || 0),
-      planDeliveryDate: String(lines[0]?.planDeliveryDate || "").trim(),
-      remark: form.remark.trim()
-    })
-    : batchEditable.value ? await postJson(`/api/outsourcing/${props.kind === "issue" ? "issues" : "receipts"}/${encodeURIComponent(form.billNo)}`, {
-        expectedVersion: version.value, billDate: form.billDate, remark: form.remark, supplyMode: form.mode,
-        qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines,
-        consumptions: form.recalc ? undefined : form.consumptions
-      }, "PUT") : await generateFromSource();
-  if (!accessStillCurrent(requestEpoch, "create")) return;
-  if (!result.ok) {
-    message.value = result.message;
-    return;
-  }
-  if (!result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
-    message.value = "未取得完整明细，请从列表重新打开核对。";
-    return;
-  }
-  applyDetail(result.data);
-  message.value = result.message || `${props.title}已${generating ? "生成" : "保存"}：${form.billNo}`;
-  emit("clearDirty");
+  await submitOnce(async revision => {
+    if (!canSave.value) return;
+    const requestEpoch = accessEpoch;
+    if (props.kind === "issue" && batchEditable.value && lines.some(line => !validQuantity(line.qty))) {
+      message.value = "实发量须大于零且最多四位小数，不发的行请移除。";
+      return;
+    }
+    if (props.kind !== "issue" && !validQuantity(lines[0]?.qty)) {
+      message.value = "数量必须大于 0 且最多四位小数。";
+      return;
+    }
+    const generating = !form.billNo && props.kind !== "workOrder";
+    const result = props.kind === "workOrder"
+      ? await saveOutsourcingWorkOrder({
+        supplyMode: form.mode,
+        billNo: form.billNo.trim(),
+        expectedVersion: version.value,
+        sourceBillNo: form.sourceBillNo.trim(),
+        supplierCode: form.supplierCode.trim(),
+        productCode: lines[0]?.productCode.trim(),
+        qty: Number(lines[0]?.qty || 0),
+        planDeliveryDate: String(lines[0]?.planDeliveryDate || "").trim(),
+        remark: form.remark.trim()
+      })
+      : batchEditable.value ? await postJson(`/api/outsourcing/${props.kind === "issue" ? "issues" : "receipts"}/${encodeURIComponent(form.billNo)}`, {
+          expectedVersion: version.value, billDate: form.billDate, remark: form.remark, supplyMode: form.mode,
+          qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines,
+          consumptions: form.recalc ? undefined : form.consumptions
+        }, "PUT") : await generateFromSource();
+    if (revision !== editRevision || !accessStillCurrent(requestEpoch, "create")) return;
+    if (!result.ok) {
+      message.value = result.message;
+      return;
+    }
+    if (!result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
+      message.value = "未取得完整明细，请从列表重新打开核对。";
+      return;
+    }
+    applyDetail(result.data);
+    message.value = result.message || `${props.title}已${generating ? "生成" : "保存"}：${form.billNo}`;
+    emit("clearDirty");
+  });
 }
 
 async function voidDraft() {
-  if (!canVoid.value || version.value == null || !window.confirm(`确认作废草稿 ${form.billNo}？作废后保留单号且无法恢复。`)) return;
-  const epoch = accessEpoch;
-  const path = { workOrder: "work-orders", issue: "issues", receipt: "receipts", return: "returns", scrap: "scraps" }[props.kind];
-  const result = await voidOutsourcingDraft(path, form.billNo, version.value);
-  if (!accessStillCurrent(epoch, "delete")) return;
-  if (result.ok) statusLabel.value = "已作废";
-  message.value = result.ok ? `草稿 ${form.billNo} 已作废。` : result.message;
+  await submitOnce(async revision => {
+    if (!canVoid.value || version.value == null || !window.confirm(`确认作废草稿 ${form.billNo}？作废后保留单号且无法恢复。`)) return;
+    const epoch = accessEpoch;
+    const path = { workOrder: "work-orders", issue: "issues", receipt: "receipts", return: "returns", scrap: "scraps" }[props.kind];
+    const result = await voidOutsourcingDraft(path, form.billNo, version.value);
+    if (revision !== editRevision || !accessStillCurrent(epoch, "delete")) return;
+    if (result.ok) statusLabel.value = "已作废";
+    message.value = result.ok ? `草稿 ${form.billNo} 已作废。` : result.message;
+  });
 }
 
 async function audit() {
-  if (!canAudit.value) return;
-  const requestEpoch = accessEpoch;
-  const result = await auditByKind();
-  if (!accessStillCurrent(requestEpoch, "audit")) return;
-  if (!result.ok) {
-    message.value = result.message;
-    return;
-  }
-  if (["workOrder","issue","receipt"].includes(props.kind)) {
-    if (!result.data) return;
-    applyDetail(result.data);
-  } else {
-    version.value = Number(result.data?.version);
-    statusLabel.value = "已审核";
-  }
-  message.value = `${props.title}已审核：${form.billNo}`;
-  emit("clearDirty");
+  await submitOnce(async revision => {
+    if (!canAudit.value) return;
+    const requestEpoch = accessEpoch;
+    const result = await auditByKind();
+    if (revision !== editRevision || !accessStillCurrent(requestEpoch, "audit")) return;
+    if (!result.ok) {
+      message.value = result.message;
+      return;
+    }
+    if (["workOrder","issue","receipt"].includes(props.kind)) {
+      if (!result.data) return;
+      applyDetail(result.data);
+    } else {
+      version.value = Number(result.data?.version);
+      statusLabel.value = "已审核";
+    }
+    message.value = `${props.title}已审核：${form.billNo}`;
+    emit("clearDirty");
+  });
 }
 
 async function reverse() {
-  if (!canReverse.value) return;
-  const requestEpoch = accessEpoch;
-  if (!form.billNo) {
-    return;
-  }
-  const result = await reverseByKind();
-  if (!accessStillCurrent(requestEpoch, "reverse")) return;
-  if (!result.ok) {
-    message.value = result.message;
-    return;
-  }
-  if (["workOrder","issue","receipt"].includes(props.kind)) {
-    if (!result.data) return;
-    applyDetail(result.data);
-  } else {
-    statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
-    version.value = Number(result.data?.version);
-  }
-  message.value = `${props.title}已反审核，状态回到草稿：${form.billNo}`;
-  emit("clearDirty");
+  await submitOnce(async revision => {
+    if (!canReverse.value) return;
+    const requestEpoch = accessEpoch;
+    if (!form.billNo) {
+      return;
+    }
+    const result = await reverseByKind();
+    if (revision !== editRevision || !accessStillCurrent(requestEpoch, "reverse")) return;
+    if (!result.ok) {
+      message.value = result.message;
+      return;
+    }
+    if (["workOrder","issue","receipt"].includes(props.kind)) {
+      if (!result.data) return;
+      applyDetail(result.data);
+    } else {
+      statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
+      version.value = Number(result.data?.version);
+    }
+    message.value = `${props.title}已反审核，状态回到草稿：${form.billNo}`;
+    emit("clearDirty");
+  });
 }
 
 async function openSourcePicker() {
@@ -633,12 +659,13 @@ async function confirmSourcePicker() {
 async function selectSource(source: SourceOption) {
   if (!canSourceSelect.value) return;
   const requestEpoch = accessEpoch;
+  const revision = ++editRevision;
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
   let componentSourceLines: EntryLine[] = [];
   if (props.kind === "issue") {
     const detail = await fetchOutsourcingWorkOrder(source.billNo);
-    if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== selectorRequestSeq) {
+    if (!accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
       return;
     }
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
@@ -651,7 +678,7 @@ async function selectSource(source: SourceOption) {
       return;
     }
   }
-  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== selectorRequestSeq) {
+  if (!accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
     return;
   }
   invalidateLineTargets();
@@ -681,35 +708,39 @@ async function selectSource(source: SourceOption) {
 }
 
 async function primaryPush() {
-  if (!canPrimaryPush.value) return;
-  const requestEpoch = accessEpoch;
-  if (props.kind === "workOrder") {
-    const result = await pushOutsourcingIssue(form.billNo);
-    if (!accessStillCurrent(requestEpoch, "create")) return;
-    handlePushResult(result, "已下推生成委外发料单");
-    return;
-  }
-  if (props.kind === "receipt") {
-    const result = await pushOutsourcingReturn(form.billNo, remainingQty.value);
-    if (!accessStillCurrent(requestEpoch, "create")) return;
-    handlePushResult(result, "已下推生成委外产品退货单");
-  }
+  await submitOnce(async revision => {
+    if (!canPrimaryPush.value) return;
+    const requestEpoch = accessEpoch;
+    if (props.kind === "workOrder") {
+      const result = await pushOutsourcingIssue(form.billNo);
+      if (revision !== editRevision || !accessStillCurrent(requestEpoch, "create")) return;
+      handlePushResult(result, "已下推生成委外发料单");
+      return;
+    }
+    if (props.kind === "receipt") {
+      const result = await pushOutsourcingReturn(form.billNo, remainingQty.value);
+      if (revision !== editRevision || !accessStillCurrent(requestEpoch, "create")) return;
+      handlePushResult(result, "已下推生成委外产品退货单");
+    }
+  });
 }
 
 async function secondaryPush() {
-  if (!canSecondaryPush.value) return;
-  const requestEpoch = accessEpoch;
-  if (props.kind === "workOrder") {
-    const result = await pushOutsourcingReceipt(form.billNo, remainingQty.value);
-    if (!accessStillCurrent(requestEpoch, "create")) return;
-    handlePushResult(result, "已下推生成委外产品入库单");
-    return;
-  }
-  if (props.kind === "receipt") {
-    const result = await pushOutsourcingScrap(form.billNo, remainingQty.value);
-    if (!accessStillCurrent(requestEpoch, "create")) return;
-    handlePushResult(result, "已下推生成委外产品报废单");
-  }
+  await submitOnce(async revision => {
+    if (!canSecondaryPush.value) return;
+    const requestEpoch = accessEpoch;
+    if (props.kind === "workOrder") {
+      const result = await pushOutsourcingReceipt(form.billNo, remainingQty.value);
+      if (revision !== editRevision || !accessStillCurrent(requestEpoch, "create")) return;
+      handlePushResult(result, "已下推生成委外产品入库单");
+      return;
+    }
+    if (props.kind === "receipt") {
+      const result = await pushOutsourcingScrap(form.billNo, remainingQty.value);
+      if (revision !== editRevision || !accessStillCurrent(requestEpoch, "create")) return;
+      handlePushResult(result, "已下推生成委外产品报废单");
+    }
+  });
 }
 
 async function generateFromSource() {

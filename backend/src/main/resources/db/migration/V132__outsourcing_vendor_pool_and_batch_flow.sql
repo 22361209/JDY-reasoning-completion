@@ -1,10 +1,10 @@
 SET LOCAL lock_timeout = '10s';
 LOCK TABLE public.sys_account_set IN SHARE MODE;
-ALTER TABLE outsourcing_work_order ADD COLUMN supply_mode VARCHAR(32) NOT NULL DEFAULT 'VENDOR_POOL' CHECK (supply_mode IN ('VENDOR_POOL','BACKFLUSH_WAREHOUSE','VENDOR_SUPPLIED')),
-    ADD COLUMN close_status VARCHAR(20) NOT NULL DEFAULT 'OPEN' CHECK (close_status IN ('OPEN','CLOSED')),
+ALTER TABLE outsourcing_work_order ADD COLUMN supply_mode VARCHAR(32) NOT NULL DEFAULT 'VENDOR_POOL' CHECK (supply_mode::text IN ('VENDOR_POOL','BACKFLUSH_WAREHOUSE','VENDOR_SUPPLIED')),
+    ADD COLUMN close_status VARCHAR(20) NOT NULL DEFAULT 'OPEN' CHECK (close_status::text IN ('OPEN','CLOSED')),
     ADD COLUMN closed_at TIMESTAMPTZ, ADD COLUMN closed_by TEXT, ADD COLUMN close_reason TEXT;
 ALTER TABLE outsourcing_material_issue ADD COLUMN pool_posted BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN remark TEXT;
-ALTER TABLE outsourcing_receipt ADD COLUMN supply_mode VARCHAR(32) NOT NULL DEFAULT 'VENDOR_POOL' CHECK (supply_mode IN ('VENDOR_POOL','BACKFLUSH_WAREHOUSE','VENDOR_SUPPLIED')),
+ALTER TABLE outsourcing_receipt ADD COLUMN supply_mode VARCHAR(32) NOT NULL DEFAULT 'VENDOR_POOL' CHECK (supply_mode::text IN ('VENDOR_POOL','BACKFLUSH_WAREHOUSE','VENDOR_SUPPLIED')),
     ADD COLUMN consumption_posted BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN remark TEXT;
 
 CREATE TABLE outsourcing_vendor_pool_balance (
@@ -51,7 +51,7 @@ CREATE TABLE outsourcing_material_return (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(), bill_no VARCHAR(80) NOT NULL UNIQUE,
     supplier_id UUID NOT NULL REFERENCES md_supplier(id), source_work_order_id UUID REFERENCES outsourcing_work_order(id),
     bill_date DATE NOT NULL DEFAULT CURRENT_DATE, remark TEXT,
-    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','AUDITED','VOID')),
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status::text IN ('DRAFT','AUDITED','VOID')),
     version BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), created_by TEXT NOT NULL, audited_by TEXT, audited_at TIMESTAMPTZ
 );
@@ -66,7 +66,7 @@ CREATE TABLE outsourcing_pool_scrap (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(), bill_no VARCHAR(80) NOT NULL UNIQUE,
     supplier_id UUID NOT NULL REFERENCES md_supplier(id),
     bill_date DATE NOT NULL DEFAULT CURRENT_DATE, remark TEXT,
-    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','AUDITED','VOID')),
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status::text IN ('DRAFT','AUDITED','VOID')),
     version BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), created_by TEXT NOT NULL, audited_by TEXT, audited_at TIMESTAMPTZ
 );
@@ -133,3 +133,48 @@ BEGIN
         PERFORM public.jdy_sync_tenant_schema(tenant,false);
     END LOOP;
 END $$;
+
+-- Match TenantDataScopeService: public uses the account UUID, dedicated schemas
+-- use Java UUID.nameUUIDFromBytes with UTF-8, version 3 and RFC 4122 variant.
+DO $seed$
+DECLARE
+    account RECORD;
+    scope UUID;
+    digest BYTEA;
+    collision BOOLEAN;
+BEGIN
+    FOR account IN
+        SELECT id, coalesce(database_name,'') AS db_name,
+               coalesce(nullif(lower(btrim(schema_name)),''),'public') AS target
+        FROM public.sys_account_set
+        ORDER BY id
+    LOOP
+        IF account.target='public' THEN
+            scope := account.id;
+        ELSE
+            digest := decode(md5(convert_to('numbering:' || account.db_name || ':' || account.target,'UTF8')),'hex');
+            digest := set_byte(digest,6,(get_byte(digest,6) & 15) | 48);
+            digest := set_byte(digest,8,(get_byte(digest,8) & 63) | 128);
+            scope := encode(digest,'hex')::uuid;
+        END IF;
+        EXECUTE format('LOCK TABLE %I.document_number_sequence IN SHARE ROW EXCLUSIVE MODE',account.target);
+        EXECUTE format($insert$
+            INSERT INTO %I.document_number_sequence
+                (account_set_id,document_type,prefix,last_number,width,description,enabled,version)
+            VALUES ($1,'outsourcingMaterialReturn','WWTL',0,6,'委外毛坯退料',TRUE,0),
+                   ($1,'outsourcingPoolScrap','WWHX',0,6,'对账报废核销',TRUE,0)
+            ON CONFLICT (account_set_id,document_type) DO NOTHING
+        $insert$,account.target) USING scope;
+        EXECUTE format($check$
+            SELECT EXISTS (
+                SELECT 1 FROM %1$I.document_number_sequence a JOIN %1$I.document_number_sequence b
+                  ON a.account_set_id=b.account_set_id AND a.document_type<>b.document_type
+                 AND lower(a.prefix)=lower(b.prefix)
+                WHERE a.account_set_id=$1 AND a.document_type IN ('outsourcingMaterialReturn','outsourcingPoolScrap')
+            )
+        $check$,account.target) INTO collision USING scope;
+        IF collision THEN
+            RAISE EXCEPTION 'V132 委外退料或报废核销单号前缀冲突，须先核对自定义规则，账套 %',account.id;
+        END IF;
+    END LOOP;
+END $seed$;

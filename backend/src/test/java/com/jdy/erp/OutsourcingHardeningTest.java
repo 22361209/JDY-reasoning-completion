@@ -644,4 +644,111 @@ class OutsourcingHardeningTest {
         service.settle(false,ret,0L,"void");
         service.reverseWorkOrder(linked,1L);
     }
+
+    @Test void publicAliasCannotReadOrPost() {
+        var owner=registry.queryForMap("""
+            select id,code,schema_name as "schemaName",database_name as "databaseName" from sys_account_set where code='BLD-TEST'
+            """);
+        TenantContext.setTenant(owner);
+        var material=registry.queryForObject("select id from md_product order by code limit 1",UUID.class);
+        var supplier=registry.queryForObject("select id from md_supplier order by code limit 1",UUID.class);
+        String bill="CHECK-"+UUID.randomUUID();
+        boolean inserted=false;
+        try {
+            new TransactionTemplate(platform).executeWithoutResult(status -> {
+                registry.update("insert into outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance) values (?,?,7)",supplier,material);
+                for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return")) {
+                    var head=registry.queryForObject("insert into "+table+"(bill_no,supplier_id,created_by) values (?,?,?) returning id",UUID.class,bill,supplier,user);
+                    if (table.endsWith("scrap"))
+                        registry.update("insert into outsourcing_pool_scrap_line(document_id,line_no,material_id,qty,reason) values (?,1,?,2,'test')",head,material);
+                    else registry.update("insert into outsourcing_material_return_line(document_id,line_no,material_id,qty,warehouse_id) select ?,1,?,2,id from md_warehouse limit 1",head,material);
+                }
+            });
+            inserted=true;
+            assertThat(controller.list("summary",Map.of("materialId",material.toString()))).containsEntry("total",1L);
+            for (String schema:List.of("","public")) {
+                var alias=registry.queryForMap("""
+                    insert into sys_account_set(code,name,schema_name,database_name,initialized) values (?,?,?,current_database(),true)
+                    returning id,code,schema_name as "schemaName", database_name as "databaseName"
+                    """,user,user,schema);
+                try {
+                    TenantContext.setTenant(alias);
+                    for (String kind:List.of("summary","txns","material-returns","pool-scraps"))
+                        fails(409,()->controller.list(kind,Map.of()));
+                    for (String kind:List.of("summary","material-returns")) fails(409,()->controller.csv(kind,Map.of()));
+                    for (boolean scrap:List.of(false,true)) {
+                        fails(409,()->service.settlementDetail(scrap,bill));
+                        fails(409,()->service.settle(scrap,bill,0L,"audit"));
+                        fails(409,()->service.saveSettlement(scrap,null,null));
+                    }
+                    assertThat(str("select qty_balance::int from outsourcing_vendor_pool_balance")).isEqualTo("7");
+                    assertThat(str("select count(*) from outsourcing_vendor_pool_txn")).isEqualTo("0");
+                } finally {
+                    TenantContext.setTenant(owner);
+                    registry.update("delete from sys_account_set where id=?",alias.get("id"));
+                }
+            }
+        } finally {
+            for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return"))
+                registry.update("delete from "+table+" where bill_no=? and created_by=?",bill,user);
+            if (inserted) registry.update("delete from outsourcing_vendor_pool_balance where supplier_id=? and material_id=? and qty_balance=7",supplier,material);
+            TenantContext.setTenant(tenants.getFirst());
+        }
+    }
+
+    @Test void closedOrderFreezesBothReversals() {
+        var w=order();
+        var i=no(service.pushIssue(w));
+        service.auditIssue(i,0L);
+        var r=no(service.pushReceipt(w,qty(1)));
+        service.auditReceipt(r,0L);
+        service.close(w,1L,true,"结束");
+        for (Runnable action:List.<Runnable>of(()->service.reverseReceipt(r,1L),()->service.reverseIssue(i,1L))) {
+            assertThatThrownBy(action::run).isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("所属委外加工单已结案，请先反结案后再反审核");
+            stock("P",11);
+            stock("Q",2);
+            balance(6);
+            assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("2");
+            assertThat(str("select count(*) from outsourcing_vendor_pool_txn")).isEqualTo("2");
+            assertThat(str("select issued_qty::int from outsourcing_work_order_component")).isEqualTo("8");
+            assertThat(str("select received_qty::int from outsourcing_work_order_line")).isEqualTo("1");
+            for (var h:List.of(service.issueDetail(i),service.receiptDetail(r)))
+                assertThat(h).containsEntry("status","AUDITED").containsEntry("version",1L);
+        }
+        service.close(w,2L,false,null);
+        service.reverseReceipt(r,1L);
+        service.reverseIssue(i,1L);
+        balance(0);
+    }
+
+    @Test void concurrentReceiptDetailsUseOneSnapshot() throws Exception {
+        var w=order();
+        var r=no(service.pushReceipt(w,qty(1)));
+        var wh=warehouse();
+        var results=race(()->{
+            for(long v=0;v<32;v++)
+                service.saveBatch(r,new Batch(v,null,"批"+(v+1),"VENDOR_POOL",wh,valueOf(1+(v+1)%4),null,null),false);
+            return service.receiptDetail(r);
+        },()->{
+            for(int i=0;i<80;i++) {
+                var detail=service.receiptDetail(r);
+                long version=(Long)detail.get("version");
+                var line=(Map<?,?>)((List<?>)detail.get("lines")).getFirst();
+                var use=(Map<?,?>)((List<?>)detail.get("consumptions")).getFirst();
+                assertThat(line.get("qty")).isEqualTo(""+(1+version%4));
+                assertThat((java.math.BigDecimal)use.get("actualQty")).isEqualByComparingTo(valueOf(2*(1+version%4)));
+            }
+            return service.receiptDetail(r);
+        });
+        assertThat(results).containsExactly(r,r);
+    }
+
+    @Autowired com.jdy.erp.shared.application.NumberingService numbers;
+
+    @Test void customNumberingCannotReusePoolPrefixes() {
+        var zero=com.fasterxml.jackson.databind.node.IntNode.valueOf(0);
+        fails(409,()->numbers.saveRule("salesOrder","wwtl",6,zero,true,zero));
+        fails(409,()->numbers.saveRule("outsourcingPoolScrap","WWFL",6,zero,true,zero));
+    }
 }

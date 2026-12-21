@@ -78,6 +78,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     }
 
     private SourceQuerySpec sourceSpec(String listKey) {
+        if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return switch (listKey) {
             case "sales-quote-source-selector" -> salesQuoteSpec();
             case "sales-order-source-selector" -> salesOrderSpec();

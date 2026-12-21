@@ -21,7 +21,9 @@ import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -54,6 +56,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> saveWorkOrder(WorkOrderRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         BomIntegrity.beginReference(jdbcTemplate);
         var billNo = numberingService.assignBillNo("outsourcingWorkOrder", request.billNo());
         var supplier = supplier(request.supplierCode());
@@ -115,6 +118,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditWorkOrder(String billNo, Long expectedVersion) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var locked = lockOrder("outsourcing_work_order", billNo);
         checkVersion(locked, expectedVersion);
         if (!"VENDOR_SUPPLIED".equals(locked.get("supply_mode")) && activeCount("""
@@ -125,8 +129,9 @@ public class OutsourcingDocumentAppService {
         return transition("outsourcing_work_order", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_WORK_ORDER");
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> workOrderDetail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var row = single("""
             SELECT id::text AS id
             FROM outsourcing_work_order
@@ -135,8 +140,9 @@ public class OutsourcingDocumentAppService {
         return detailForWorkOrder(String.valueOf(row.get("id")));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> issueDetail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return detailForLineDocument(
             "outsourcing_material_issue",
             "outsourcing_material_issue_line",
@@ -147,8 +153,9 @@ public class OutsourcingDocumentAppService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> receiptDetail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return detailForLineDocument(
             "outsourcing_receipt",
             "outsourcing_receipt_line",
@@ -159,8 +166,9 @@ public class OutsourcingDocumentAppService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> returnDetail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return detailForLineDocument(
             "outsourcing_return",
             "outsourcing_return_line",
@@ -171,8 +179,9 @@ public class OutsourcingDocumentAppService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> scrapDetail(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return detailForLineDocument(
             "outsourcing_scrap",
             "outsourcing_scrap_line",
@@ -185,6 +194,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> reverseWorkOrder(String billNo, Long expectedVersion) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         checkVersion(lockOrder("outsourcing_work_order", billNo), expectedVersion);
         if (activeCount("SELECT count(*) FROM outsourcing_work_order WHERE bill_no=? AND close_status='CLOSED'",billNo)>0)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"请先反结案");
@@ -216,6 +226,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> pushIssue(String workOrderBillNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var workOrder = auditedWorkOrder(workOrderBillNo);
         requirePool(workOrder);
         var billNo = numberingService.nextBillNo("outsourcingIssue");
@@ -260,6 +271,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditIssue(String billNo, Long version) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, true);
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_ISSUE");
@@ -293,6 +305,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> reverseIssue(String billNo, Long version) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, false);
         var source = single("""
@@ -338,6 +351,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> pushReceipt(String workOrderBillNo, QtyRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
 
         var workOrder = auditedWorkOrder(workOrderBillNo);
         var billNo = numberingService.nextBillNo("outsourcingReceipt");
@@ -375,6 +389,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> auditReceipt(String billNo, Long version) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_receipt", billNo);
         var head = lockBatch("outsourcing_receipt", billNo, version, order, true);
         var receipt = transition("outsourcing_receipt", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_RECEIPT");
@@ -409,6 +424,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> reverseReceipt(String billNo, Long version) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_receipt", billNo);
         var head = lockBatch("outsourcing_receipt", billNo, version, order, false);
         var receiptSource = single("""
@@ -463,36 +479,43 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> pushReturn(String receiptBillNo, QtyRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return pushReceiptAdjustment("return", receiptBillNo, request);
     }
 
     @Transactional
     public Map<String, Object> pushScrap(String receiptBillNo, QtyRequest request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return pushReceiptAdjustment("scrap", receiptBillNo, request);
     }
 
     @Transactional
     public Map<String, Object> auditReturn(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return auditReceiptAdjustment("return", billNo);
     }
 
     @Transactional
     public Map<String, Object> auditScrap(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return auditReceiptAdjustment("scrap", billNo);
     }
 
     @Transactional
     public Map<String, Object> reverseReturn(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return reverseReceiptAdjustment("return", billNo);
     }
 
     @Transactional
     public Map<String, Object> reverseScrap(String billNo) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         return reverseReceiptAdjustment("scrap", billNo);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<Map<String, Object>> workOrderSources(String target) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (!"issue".equals(target) && !"receipt".equals(target)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的委外加工来源用途");
         }
@@ -537,8 +560,9 @@ public class OutsourcingDocumentAppService {
             """));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<Map<String, Object>> receiptSources(String target) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if (!"return".equals(target) && !"scrap".equals(target)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的委外入库来源用途");
         }
@@ -797,6 +821,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> voidDraft(String kind, String billNo, Long expectedVersion) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var table = switch (kind) {
             case "work-orders" -> "outsourcing_work_order";
             case "issues" -> "outsourcing_material_issue";
@@ -1277,6 +1302,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String,Object> close(String no, Long version, boolean close, String reason) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_work_order",no);
         checkVersion(order,version);
         if (!"AUDITED".equals(order.get("status")) || close != "OPEN".equals(order.get("close_status"))) throw conflict();
@@ -1291,6 +1317,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String,Object> quick(String no, Long version) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var order = lockOrder("outsourcing_work_order",no);
         checkVersion(order,version);
         requirePool(order);
@@ -1302,11 +1329,14 @@ public class OutsourcingDocumentAppService {
         return result;
     }
 
-    private Map<String,Object> lockBatch(String table, String no, Long version, Map<String,Object> order, boolean open) {
+    private Map<String,Object> lockBatch(String table, String no, Long version, Map<String,Object> order, boolean forward) {
         var head = single("SELECT * FROM "+table+" WHERE bill_no=? FOR UPDATE",no,"单据不存在");
         checkVersion(head,version);
         if (!order.get("supplier_id").equals(head.get("supplier_id"))) throw conflict();
-        if (open && !"OPEN".equals(order.get("close_status"))) throw bad("加工单已结案，请先反结案");
+        if (!"OPEN".equals(order.get("close_status"))) {
+            if (forward) throw bad("加工单已结案，请先反结案");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"所属委外加工单已结案，请先反结案后再反审核");
+        }
         return head;
     }
 
@@ -1317,6 +1347,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String,Object> saveBatch(String no, Batch b, boolean issue) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         String table = issue?"outsourcing_material_issue":"outsourcing_receipt";
         var order = lockOrder(table,no);
         var h = lockBatch(table,no,b==null?null:b.expectedVersion(),order,true);
@@ -1477,6 +1508,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String,Object> saveSettlement(boolean scrap,String no,Settlement request) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         String table = settlementTable(scrap);
         if (request==null || (no!=null && request.expectedVersion()==null)) throw conflict();
         if (no!=null) checkVersion(single("SELECT version FROM "+table+" WHERE bill_no=?",no,"单据不存在"),request.expectedVersion());
@@ -1525,8 +1557,9 @@ public class OutsourcingDocumentAppService {
             settlementTable(scrap),scrap?"":"JOIN md_warehouse w ON w.id=l.warehouse_id"),id);
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String,Object> settlementDetail(boolean scrap,String no) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var h = single("""
             SELECT h.*,h.bill_no AS "billNo",h.supplier_id AS "supplierId",s.name AS "supplierName",h.bill_date AS "billDate",%s
             FROM %s h JOIN md_supplier s ON s.id=h.supplier_id WHERE h.bill_no=?
@@ -1537,6 +1570,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String,Object> settle(boolean scrap,String no,Long version,String action) {
+        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         String table = settlementTable(scrap);
         var source = scrap?List.<String>of():jdbcTemplate.queryForList("""
             SELECT w.bill_no FROM outsourcing_work_order w JOIN outsourcing_material_return h ON h.source_work_order_id=w.id

@@ -14,6 +14,22 @@ public class TenantDataScopeService {
         this.currentSessionService = currentSessionService;
     }
 
+    // Schema-only business data must have exactly one registered owner, even for
+    // the default search path. Disabled registrations still own their history.
+    public static void requireExclusiveSchema(org.springframework.jdbc.core.JdbcTemplate db) {
+        var context = TenantContext.current().filter(TenantContext.Snapshot::isTenant);
+        if (context.isEmpty() || !Boolean.TRUE.equals(db.queryForObject("""
+            SELECT count(*) = 1 AND bool_and(id::text = ? AND enabled)
+            FROM public.sys_account_set
+            WHERE coalesce(nullif(btrim(database_name),''),current_database()) = current_database()
+              AND coalesce(nullif(lower(btrim(schema_name)),''),'public') = current_schema()
+              AND current_schema() = coalesce(nullif(lower(btrim(?)),''),'public')
+            """, Boolean.class, context.get().accountSetId(), context.get().schemaName()))) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                "当前账套未独占业务空间，无法访问委外单据与在制台账");
+        }
+    }
+
     public String currentScopeId(String namespace) {
         var normalizedNamespace = namespace == null ? "" : namespace.trim().toLowerCase();
         if (normalizedNamespace.isBlank()) {

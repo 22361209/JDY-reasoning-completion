@@ -79,10 +79,10 @@ function workOrderWindow() {
     ...api, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, statusLabel: { value: "草稿" },
-    remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1,
+    remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     accessStillCurrent: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -215,4 +215,109 @@ test("draft batch save preserves zero version and sends edited material quantiti
     assert.equal(call.payload.lines[0].qty,2.5);
     assert.equal(call.payload.consumptions[0].actualQty,1.5);
   }
+});
+
+test("double clicks share one submission and later edits survive the source response",async ()=>{
+  const state=workOrderWindow();
+  const pending=Promise.withResolvers();
+  let calls=0;
+  Object.assign(state,{
+    canEdit:{value:true},canSave:{value:true},batchEditable:{value:false},
+    canPrimaryPush:{value:true},canSecondaryPush:{value:true},
+    pushOutsourcingIssue:()=>{calls++;return pending.promise;},
+    pushOutsourcingReceipt:()=>{calls++;return pending.promise;}
+  });
+  state.props.kind="issue";
+  state.form={billNo:"",sourceBillNo:"A"};
+  const first=state.save();
+  await state.save();
+  assert.equal(calls,1);
+  state.form.sourceBillNo="B";
+  state.markDirty();
+  pending.resolve({ok:true,data:{billNo:"late",version:1,lines:[{qty:3}]}});
+  await first;
+  assert.equal(state.form.billNo,"");
+  assert.equal(state.form.sourceBillNo,"B");
+  assert.equal(state.submitting.value,false);
+  state.props.kind="workOrder";
+  for(const action of ["primaryPush","secondaryPush"]) {
+    const before=calls;
+    await Promise.all([state[action](),state[action](),state.save()]);
+    assert.equal(calls,before+1);
+  }
+  state.pushOutsourcingIssue=async()=>{throw Error("offline");};
+  await assert.rejects(state.primaryPush(),/offline/);
+  assert.equal(state.submitting.value,false);
+});
+
+function poolWindow() {
+  const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
+  const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
+  const calls=[];
+  const state={
+    defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
+    ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
+    watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
+    URLSearchParams,fetch:url=>{
+      const request=Promise.withResolvers();
+      calls.push({url,resolve:(data,ok=true)=>request.resolve({ok,json:async()=>data})});
+      return request.promise;
+    }
+  };
+  runInNewContext(stripTypeScriptTypes(script+`
+    Object.assign(globalThis,{open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
+      warehouses,appliedFilters,supplier,rows,error});`),state);
+  return {state,calls};
+}
+
+test("flow and document drawers invalidate reordered and closed requests",async()=>{
+  const {state:s,calls}=poolWindow();
+  const a={supplierId:"A",materialId:"A",billNo:"A"}, b={supplierId:"B",materialId:"B",billNo:"B"};
+  const old=s.drill(a), latest=s.drill(b);
+  calls[1].resolve({rows:["B"],total:1}); await latest;
+  calls[0].resolve({rows:["A"],total:1}); await old;
+  assert.equal(s.flows.value[0],"B");
+  const late=s.drill(a);
+  s.closeFlow();
+  calls[2].resolve({rows:["late"]}); await late;
+  assert.equal(s.selected.value,null);
+  assert.equal(s.flows.value.length,0);
+  s.open("returns");
+  const first=s.detail(a),second=s.detail(b);
+  calls.at(-1).resolve(b); await second;
+  calls.at(-2).resolve(a); await first;
+  assert.equal(s.doc.value.billNo,"B");
+  const last=s.detail(b);
+  s.closeDetail();
+  calls.at(-1).resolve(b); await last;
+  assert.equal(s.doc.value,null);
+});
+
+test("export follows successful filters and warehouse scope survives view changes only",async()=>{
+  const {state:s,calls}=poolWindow();
+  s.supplier.value="A";
+  const query=s.refresh(1);
+  s.supplier.value="B";
+  calls[0].resolve({rows:["A"],total:1}); await query;
+  assert.equal(new URLSearchParams(s.appliedFilters.value).get("supplier"),"A");
+  const bad=s.refresh(1);
+  calls[1].resolve({message:"失败"},false); await bad;
+  assert.equal(s.appliedFilters.value,"");
+  s.open("summary");
+  const warehouse=calls.at(-1);
+  s.open("returns");
+  warehouse.resolve([{id:"W"}]);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(s.warehouses.value[0].id,"W");
+  const stale=s.drill({supplierId:"A",materialId:"M"});
+  const prior=calls.at(-1);
+  s.switchAccount();
+  const oldWarehouse=calls.at(-1);
+  s.switchAccount();
+  calls.at(-1).resolve([{id:"new"}]);
+  oldWarehouse.resolve([{id:"old"}]);
+  prior.resolve({rows:["A"],total:1}); await stale;
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(s.warehouses.value[0].id,"new");
+  assert.equal(s.flows.value.length,0);
 });

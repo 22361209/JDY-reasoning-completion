@@ -76,6 +76,7 @@ public class NumberingService {
         var accountSetId = numberingScopeId();
         ensureRuleRow(accountSetId, rule);
         var persisted = lockedRule(accountSetId, documentType);
+        if (poolType(documentType)) checkPoolPrefix(accountSetId,documentType,persisted.prefix());
         if (!persisted.enabled()) {
             throw conflict("当前单据编号规则已禁用，不能生成新编号");
         }
@@ -197,11 +198,14 @@ public class NumberingService {
 
         var accountSetId = numberingScopeId();
         ensureRuleRow(accountSetId, rule);
+        // Serialize prefix changes even when the two editors change different types.
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 132))",accountSetId);
         var before = lockedRule(accountSetId, documentType);
         if (before.version() != expectedVersion) {
             throw conflict("编号规则已被其他操作修改，请保留当前输入并重新核对后保存");
         }
 
+        checkPoolPrefix(accountSetId,documentType,normalizedPrefix);
         var currentDocumentHighWater = currentMaxSequence(rule, before.prefix(), before.width());
         var requestedDocumentHighWater = currentMaxSequence(rule, normalizedPrefix, width);
         var safeMinimum = Math.max(before.lastNumber(), Math.max(currentDocumentHighWater, requestedDocumentHighWater));
@@ -283,6 +287,22 @@ public class NumberingService {
             VALUES (?::uuid, ?, ?, ?, ?, ?, TRUE, 0)
             ON CONFLICT (account_set_id, document_type) DO NOTHING
             """, accountSetId, rule.documentType(), rule.prefix(), currentMax, DEFAULT_SEQUENCE_WIDTH, rule.label());
+    }
+
+    private boolean poolType(String type) {
+        return type.equals("outsourcingMaterialReturn") || type.equals("outsourcingPoolScrap");
+    }
+
+    private void checkPoolPrefix(String scope,String type,String prefix) {
+        var rows = jdbcTemplate.queryForList("""
+            SELECT document_type, prefix FROM document_number_sequence WHERE account_set_id=?::uuid
+            """,scope);
+        for (var rule : RULE_REGISTRY) {
+            if (type.equals(rule.documentType()) || (!poolType(type) && !poolType(rule.documentType()))) continue;
+            String other = rows.stream().filter(row -> rule.documentType().equals(row.get("document_type")))
+                .map(row -> row.get("prefix").toString()).findFirst().orElse(rule.prefix());
+            if (prefix.equalsIgnoreCase(other)) throw conflict("单号前缀与" + rule.label() + "冲突，请使用独立前缀");
+        }
     }
 
     private RuleRow lockedRule(String accountSetId, String documentType) {

@@ -47,6 +47,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source sourceFor(String listKey, String view) {
+        if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         if ("detail".equals(normalizedView(view))) {
             var detailRows = documentDetailRows(listKey);
             if (detailRows != null && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
