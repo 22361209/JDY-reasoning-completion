@@ -439,3 +439,114 @@ test("name lifecycle uses the displayed version, including zero, without changin
     "/api/master-data/productCategory/A/audit"
   ]);
 });
+
+// Only the HTTP boundary is replaced. Exercise URL construction and response parsing as well.
+function transport(row) {
+  const writes = [];
+  const api = compile('const fetch = require("transport");\n' + read("services/listApi.ts"), {
+    transport: async (url, request) => {
+      if (!request) return Response.json({ rows: [row], total: 1 });
+      const body = request.body && JSON.parse(request.body);
+      writes.push({ url, method: request.method, body });
+      if (url.includes("/audit?")) row.auditStatus = "已审核";
+      if (url.includes("/reverse?")) row.auditStatus = "草稿";
+      if (body?.status) row.status = body.status;
+      if (request.method === "DELETE") row.status = "禁用";
+      row.version++;
+      return Response.json(row);
+    }
+  });
+  return { api, writes };
+}
+
+function editor(type, fields, editing = true) {
+  const listKey = type === "product" ? "product-master-list" : "product-name-list";
+  const id = editing ? listKey + ":record:A" : "new";
+  const form = { name: "球销", code: "A", status: "启用", auditStatus: "草稿", category: "其他" };
+  const target = vue.reactive({ id, listKey, editing, type, fields, form, originalForm: { ...form },
+    sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
+  const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id), closeNow() {} };
+  const { api, writes } = transport({ code: "A", version: 0, status: "启用", auditStatus: "草稿" });
+  const actions = drive([
+    section(app, "function updateActiveMasterField", "function setMasterAttachmentBusy"),
+    section(app, "function masterRecordTabId", "function openCreateMasterData"),
+    section(app, "async function saveActiveMasterRecord", "function markActiveDirty")
+  ].join("\n"), {
+    ...api, tabs, watch: vue.watch, activeMasterRecord: vue.ref(target), masterRecords: { [id]: target },
+    homeSessionContext: vue.ref("tenant"), documentPermissionRevision: 1, accountSetSwitching: vue.ref(false),
+    canMaintainMasterRecord: () => true, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
+    ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
+    markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
+    productAttachmentGroup: () => null, isProductReferencePriceField: () => false
+  }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord");
+  return { actions, target, writes };
+}
+
+test("App saves the displayed name version then uses each returned version for the next lifecycle action", async () => {
+  const { actions, writes, target } = editor("productName", [{ name: "remark" }]);
+  actions.updateActiveMasterField("remark", "更新");
+  await actions.saveActiveMasterRecord();
+  await actions.auditActiveMasterRecord();
+  await actions.reverseAuditActiveMasterRecord();
+  await actions.toggleActiveMasterStatus();
+  await actions.toggleActiveMasterStatus();
+  await actions.deleteActiveMasterRecord();
+  assert.equal(target.error, "");
+  assert.deepEqual(writes[0].body, { version: 0, changes: { remark: "更新" } });
+  assert.deepEqual(writes.map(w => [w.method, w.url.split("/productName/A")[1]]), [
+    ["PATCH", ""], ["POST", "/audit?expectedVersion=1"], ["POST", "/reverse?expectedVersion=2"],
+    ["PATCH", "/status?expectedVersion=3"], ["PATCH", "/status?expectedVersion=4"], ["DELETE", "?expectedVersion=5"]
+  ]);
+});
+
+test("batch callers carry the selected version and reject a newer preflight row", async () => {
+  for (const [action, arg, suffix, status, version] of [
+    ["submitAudit", true, "/audit", "启用", 0], ["submitAudit", false, "/reverse", "启用", 7],
+    ["submitStatus", true, "/status", "禁用", 8], ["submitStatus", false, "/status", "启用", 9],
+    ["submitDelete", undefined, "", "启用", 10], ["submitAudit", true, "/audit", "启用", 11]
+  ]) {
+    const row = { code: "A", id: "id", version, status, auditStatus: arg ? "草稿" : "已审核" };
+    const { api, writes } = transport({ ...row, version: version === 11 ? 12 : version });
+    const { useMasterDataMaintenance } = compile(read("modules/master-data/useMasterDataMaintenance.ts"), {
+      vue: { ...vue, onBeforeUnmount() {} }, "../../services/listApi": api,
+      "./registry": { masterDataDefinitions: { "product-name-list": { type: "productName", sparsePatch: true } } },
+      "./auditedMaintenance": compile(read("modules/master-data/auditedMaintenance.ts"))
+    });
+    const maintenance = useMasterDataMaintenance(vue.ref("product-name-list"), vue.ref([row]), vue.ref([row]),
+      async () => {}, vue.ref(true), vue.ref("session"), vue.ref("tenant"), vue.ref(false));
+    const result = await maintenance[action](arg);
+    assert.equal(result.ok, version !== 11, JSON.stringify(maintenance.receipt.value));
+    assert.deepEqual(writes.map(w => w.url), version === 11 ? [] : [`/api/master-data/productName/A${suffix}?expectedVersion=${version}`]);
+  }
+});
+
+test("record lookup passes the selected category identity through App create and patch", async () => {
+  const field = compile(read("modules/master-data/product/fields.ts")).productMasterFields.find(f => f.name === "category");
+  const choices = [{ id: "first", code: "A", name: "球销" }, { id: "second", code: "球销", name: "其他" }];
+  for (const editing of [false, true]) {
+    const { target, actions, writes } = editor("product", [field], editing);
+    const form = drive([
+      "let saveValidationSeq = 0;",
+      section(record, "function rowToLookupOption", "function allLookupOptions"),
+      section(record, "function updateField", "function openLookup"),
+      section(record, "function selectLookupOption", "function resolveLookupOption("),
+      section(record, "async function resolveLookupOptionExactly", "function lookupOptionMatchesExactly")
+    ].join("\n"), {
+      props: { masterType: "product", fields: [field], form: target.form }, protectedAuditStatus: vue.ref("草稿"),
+      lookupValidationSeq: {}, activeLookupField: vue.ref(""), lookupHighlightIndex: vue.ref(0), localError: vue.ref(""),
+      isFieldDisabled: () => false, isMasterDataFieldEditable: () => true, normalizeLookupText: v => v.trim(),
+      emit(event, ...args) { assert.equal(event, "updateField"); actions.updateActiveMasterField(...args); },
+      async queryLookupOptions(field, text, { exactField }) {
+        return { options: choices.filter(row => row[exactField] === text).map(row => form.rowToLookupOption(field, row)) };
+      }
+    }, "selectLookupOption,rowToLookupOption,resolveLookupOptionExactly,updateField");
+    form.updateField("category", "球销");
+    assert.match((await form.resolveLookupOptionExactly(field, "球销")).error, /歧义/);
+    form.selectLookupOption(field, form.rowToLookupOption(field, choices[0]));
+    assert.equal((await form.resolveLookupOptionExactly(field, "球销")).option.categoryId, "first");
+    await actions.saveActiveMasterRecord();
+    assert.deepEqual(editing ? writes[0].body.changes : writes[0].body, { category: "球销", categoryId: "first" });
+    form.updateField("category", "其他");
+    assert.equal(target.form.categoryId, "");
+  }
+});

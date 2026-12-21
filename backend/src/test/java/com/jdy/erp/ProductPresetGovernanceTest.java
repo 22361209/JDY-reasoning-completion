@@ -36,16 +36,54 @@ class ProductPresetGovernanceTest extends BomTestFixture {
     }
 
     MasterDataImportService.JobView preview() throws Exception {
+        return preview("CAT");
+    }
+
+    MasterDataImportService.JobView preview(String category) throws Exception {
         try (var input = getClass().getResourceAsStream("/master-data-import/product.xlsx");
              var book = new XSSFWorkbook(input); var output = new ByteArrayOutputStream()) {
             var row = book.getSheet("导入数据").createRow(2);
             row.createCell(0).setCellValue("IM");
             row.createCell(1).setCellValue("球销");
-            row.createCell(2).setCellValue("CAT");
+            row.createCell(2).setCellValue(category);
             row.createCell(4).setCellValue("PCS");
             book.write(output);
             return imports.preview("product", "product.xlsx", output.size(), new ByteArrayInputStream(output.toByteArray()), 1, 20);
         }
+    }
+
+    @Test void categoryIdentityAndAmbiguousLegacyText() throws Exception {
+        master.create("productName", Map.of("code", "N", "name", "球销"));
+        master.audit("productName", "N", 0L);
+        master.create("productCategory", Map.of("code", "A", "name", "球销"));
+        master.audit("productCategory", "A", null);
+        var id = str("select id from md_product_category where code='A'");
+        var pending = preview("球销");
+        assertThat(pending.validRows()).isOne();
+        master.create("productCategory", Map.of("code", "球销", "name", "其他"));
+        master.audit("productCategory", "球销", null);
+        rejects(409, () -> imports.confirm(pending.id(), 1, 20));
+        var ambiguous = preview("球销");
+        assertThat(ambiguous.errorRows()).isOne();
+        assertThat(ambiguous.rows().toString()).contains("歧义");
+        rejects(400, () -> product("BAD"));
+        rejects(400, () -> master.create("product", Map.of("code", "BAD", "unit", "PCS", "name", "球销",
+            "categoryCode", "球销", "category", "球销")));
+        var created = master.create("product", Map.of("code", "MAN", "unit", "PCS", "name", "球销",
+            "categoryCode", "A", "category", "球销"));
+        assertThat(created).containsEntry("categoryId", id).containsEntry("category", "球销");
+        for (var fields : List.of(Map.of("category", "球销"), Map.of("categoryId", id, "category", "其他"),
+            Map.of("categoryId", id, "categoryCode", "球销"), Map.of("categoryId", "", "category", "其他"))) {
+            rejects(400, () -> master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", fields))));
+        }
+        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", Map.of("category", "其他"))));
+        assertThat(str("select category from md_product where code='MAN'")).isEqualTo("其他");
+        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 1, "changes",
+            Map.of("categoryId", id, "category", "球销"))));
+        master.audit("product", "MAN", null);
+        assertThat(imports.confirm(preview("A").id(), 1, 20).committedRows()).isOne();
+        assertThat(db.queryForObject("select count(*) from md_product where code in ('MAN','IM') and category='球销' and product_category_id=?::uuid", Integer.class, id)).isEqualTo(2);
+        assertThat(str("select count(*) from md_product where code='BAD'")).isEqualTo("0");
     }
 
     @Test void sameTextDistinctDictionaries() throws Exception {

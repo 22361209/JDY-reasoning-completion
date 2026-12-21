@@ -142,13 +142,7 @@ public class MasterDataCreateService {
         ReferenceMode referenceMode,
         boolean lockReferences
     ) {
-        var category = requiredReference(
-            "md_product_category",
-            required(payload, "category"),
-            "物料类别",
-            referenceMode,
-            lockReferences
-        );
+        var category = ProductCategoryReference.resolve(jdbcTemplate, payload, lockReferences);
         var unit = requiredReference(
             "md_unit",
             required(payload, "unit"),
@@ -178,7 +172,7 @@ public class MasterDataCreateService {
             lockReferences
         );
         var values = new LinkedHashMap<String, Object>();
-        values.put("category", category);
+        values.put("category", new MasterReference(category.id(), category.code(), category.name()));
         values.put("unit", unit);
         values.put("defaultWarehouse", defaultWarehouse);
         values.put("defaultSupplier", defaultSupplier);
@@ -310,6 +304,7 @@ public class MasterDataCreateService {
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, system_no::text AS "systemNo", code, name,
+                      product_category_id::text AS "categoryId", category,
                       purchase_price::text AS "purchasePrice", cost_price::text AS "costPrice",
                       min_sale_price::text AS "minSalePrice"
             """,

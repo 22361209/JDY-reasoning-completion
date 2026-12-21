@@ -3261,6 +3261,7 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
     }
     form[field.name] = field.defaultValue ?? fieldOptionValue(field.options?.[0]);
   });
+  if (definition.type === "product") form.categoryId = String(row?.categoryId ?? "");
   form.status = normalizeMasterStatus(row?.status ?? form.status ?? "启用");
   form.auditStatus = normalizeMasterAuditStatus(row?.auditStatus ?? form.auditStatus ?? "草稿");
   if (options.copy) {
@@ -3408,7 +3409,7 @@ function editActiveMasterRecord() {
   record.error = "";
   updateMasterTabTitle(record.id, `编辑${record.title}`);
 }
-function updateActiveMasterField(name: string, value: string) {
+function updateActiveMasterField(name: string, value: string, categoryId?: string) {
   const record = activeMasterRecord.value;
   if (!record || record.readOnly || record.statusUpdating || record.saving || !canMaintainMasterRecord(record)) {
     return;
@@ -3418,6 +3419,7 @@ function updateActiveMasterField(name: string, value: string) {
     return;
   }
   record.form[name] = value;
+  if (record.type === "product" && name === "category") record.form.categoryId = categoryId ?? "";
   if (!record.editing && record.type === "productName" && name === "name") {
     record.form.code = value.trim();
   }
@@ -3617,6 +3619,7 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
 
 function buildMasterDataCreatePayload(record: MasterRecordState) {
   const writableFields = new Set<string>();
+  if (record.type === "product" && record.form.categoryId) writableFields.add("categoryId");
   record.fields.forEach((field) => {
     if (!field.readonly) {
       writableFields.add(field.name);
@@ -3808,6 +3811,11 @@ function buildMasterDataPatch(record: MasterRecordState) {
         changes[fileDataName] = currentFileData || null;
       }
     }
+  }
+  if (record.type === "product" && record.form.categoryId
+    && ("category" in changes || record.form.categoryId !== record.originalForm.categoryId)) {
+    changes.categoryId = record.form.categoryId;
+    changes.category = record.form.category;
   }
   return { changes, error: "" };
 }

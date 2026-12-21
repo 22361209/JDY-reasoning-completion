@@ -143,6 +143,7 @@ const ProductPdfPreview = defineAsyncComponent({
 });
 
 interface LookupOption {
+  categoryId?: string;
   value: string;
   label: string;
   secondary: string;
@@ -183,7 +184,7 @@ const emit = defineEmits<{
   reverseAudit: [];
   deleteRecord: [];
   editRecord: [];
-  updateField: [name: string, value: string];
+  updateField: [name: string, value: string, categoryId?: string];
   updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
   attachmentBusy: [recordId: string, busy: boolean];
   openDictionary: [id: MaterialDictionary];
@@ -418,6 +419,7 @@ function rowToLookupOption(field: MasterDataField, row: Record<string, unknown>)
     .filter(Boolean)
     .join(" / ");
   return {
+    categoryId: lookup?.listKey === "product-category-list" ? String(row.id ?? "") : undefined,
     value,
     label,
     secondary,
@@ -476,12 +478,12 @@ function isFieldDisabled(field: MasterDataField) {
     || field.readonly || (props.editing && field.readonlyWhenEditing));
 }
 
-function updateField(name: string, value: string) {
+function updateField(name: string, value: string, categoryId?: string) {
   const field = props.fields.find((item) => item.name === name || item.fileDataName === name);
   if (!field || isFieldDisabled(field) || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, name)) {
     return;
   }
-  emit("updateField", name, value);
+  emit("updateField", name, value, categoryId);
 }
 
 function openLookup(field: MasterDataField) {
@@ -847,7 +849,7 @@ function closeLookupLater(field: MasterDataField) {
     }
     const resolved = result.option;
     if (resolved) {
-      updateField(field.name, resolved.value);
+      updateField(field.name, resolved.value, resolved.categoryId);
       localError.value = "";
     } else if (result.error) {
       localError.value = result.error;
@@ -887,7 +889,7 @@ function selectLookupOption(field: MasterDataField, option: LookupOption) {
   }
   lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
   saveValidationSeq += 1;
-  updateField(field.name, option.value);
+  updateField(field.name, option.value, option.categoryId);
   activeLookupField.value = "";
   lookupHighlightIndex.value = 0;
   localError.value = "";
@@ -908,6 +910,22 @@ async function resolveLookupOptionExactly(field: MasterDataField, rawValue: stri
   }
   if (!field.lookup) {
     return { option: resolveLookupOption(field, rawValue), error: "", stale: false };
+  }
+  if (field.lookup.listKey === "product-category-list" && props.masterType === "product") {
+    const id = props.form.categoryId;
+    const matches = new Map<string, LookupOption>();
+    for (const exactField of id ? ["id"] : ["name", "code"]) {
+      const result = await queryLookupOptions(field, id || rawValue.trim(), { showLoading: false, updateCache: false, exactField });
+      if (result.stale || result.error) return { option: null, error: result.error, stale: result.stale };
+      for (const option of result.options) {
+        if (option.categoryId) matches.set(option.categoryId, option);
+      }
+    }
+    const option = matches.values().next().value;
+    if (matches.size > 1 || (id && (option?.categoryId !== id || option.value !== rawValue.trim()))) {
+      return { option: null, error: "物料类别有歧义或已变更，请从列表重新选择。", stale: false };
+    }
+    return { option: option ?? null, error: "", stale: false };
   }
   const exactFields = [...new Set([field.lookup.valueField ?? "code",
     ...[...(field.lookup.displayFields ?? ["code", "name"]), ...(field.lookup.searchFields ?? [])]
@@ -1007,7 +1025,7 @@ async function requestSave() {
       activeLookupField.value = field.name;
       return;
     }
-    updateField(field.name, result.option.value);
+    updateField(field.name, result.option.value, result.option.categoryId);
   }
   if (canSave.value && validationSeq === saveValidationSeq) {
     activeLookupField.value = "";

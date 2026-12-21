@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MasterDataPatchService {
+    private static final Set<String> CATEGORY_FIELDS = Set.of("category", "categoryId", "categoryCode");
     private static final Set<String> AUDITED_PRODUCT_MAINTENANCE_FIELDS = Set.of(
         "defaultSalePrice", "costPrice", "minSalePrice", "purchasePrice", "maxPurchasePrice",
         "subcontractPrice", "wholesalePrice", "retailPrice",
@@ -34,7 +35,6 @@ public class MasterDataPatchService {
             Map.entry("barcode", optionalText("barcode", "条码", 120)),
             Map.entry("brand", optionalText("brand", "品牌", 120)),
             Map.entry("spec", optionalText("spec", "规格型号", 200)),
-            Map.entry("category", requiredReference("category", "product_category_id", "md_product_category", "物料类别", ReferenceDisplay.NAME)),
             Map.entry("productType", requiredText("product_type", "物料类型", 80)),
             Map.entry("unit", requiredReference("unit", "unit_id", "md_unit", "计量单位", ReferenceDisplay.CODE)),
             Map.entry("netWeight", optionalDecimal("net_weight", "净重")),
@@ -172,6 +172,7 @@ public class MasterDataPatchService {
             throw badRequest("changes 至少包含一个字段");
         }
         for (var field : changes.keySet()) {
+            if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) continue;
             if (!definition.fields().containsKey(field)) {
                 throw badRequest("不允许更新字段: " + field);
             }
@@ -223,7 +224,20 @@ public class MasterDataPatchService {
         }
 
         var assignments = new ArrayList<Assignment>();
+        if ("product".equals(type) && !Collections.disjoint(changes.keySet(), CATEGORY_FIELDS)) {
+            var fields = new LinkedHashMap<String, String>();
+            for (var key : CATEGORY_FIELDS) {
+                if (!changes.containsKey(key)) continue;
+                var node = changes.get(key);
+                if (node == null || !node.isTextual()) throw badRequest("物料类别必须为字符串");
+                fields.put(key, node.textValue());
+            }
+            var category = ProductCategoryReference.resolve(jdbcTemplate, fields, true);
+            assignments.add(new Assignment("category = ?", category.name()));
+            assignments.add(new Assignment("product_category_id = ?::uuid", category.id()));
+        }
         changes.forEach((field, node) -> {
+            if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) return;
             // Category ordering is optional in the form; clearing it keeps the established zero default.
             if ("productCategory".equals(type) && "sortNo".equals(field) && (node == null || node.isNull())) {
                 assignments.add(new Assignment("sort_no = ?", 0));
@@ -384,7 +398,7 @@ public class MasterDataPatchService {
                        COALESCE(barcode, '') AS barcode,
                        COALESCE(brand, '') AS brand,
                        COALESCE(spec, '') AS spec,
-                       category,
+                       category, product_category_id::text AS "categoryId",
                        product_type AS "productType",
                        unit,
                        trim(to_char(net_weight, 'FM9999999990.00')) AS "netWeight",

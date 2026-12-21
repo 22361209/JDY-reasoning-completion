@@ -745,7 +745,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(barcode, '') AS barcode,
                    COALESCE(brand, '') AS brand,
                    COALESCE(spec, '') AS spec,
-                   category,
+                   category, product_category_id::text AS "categoryId",
                    product_type AS "productType",
                    unit,
                    trim(to_char(net_weight, 'FM9999999990.00')) AS "netWeight",
