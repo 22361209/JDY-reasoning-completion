@@ -45,6 +45,7 @@ public class DocumentLockService {
     @Transactional
     public Map<String, Object> acquire(String documentType, String billNo) {
         guardDocumentKey(documentType, billNo);
+        guardPurchaseOrderSources(documentType, billNo);
         cleanupExpired();
         var currentUserId = currentSessionService.currentUserId();
         var currentUsername = currentSessionService.currentUsername();
@@ -80,6 +81,7 @@ public class DocumentLockService {
         if (!permissionService.hasPermission(OVERRIDE_PERMISSION)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权强制解锁单据");
         }
+        guardPurchaseOrderSources(documentType, billNo);
         cleanupExpired();
         var previous = current(documentType, billNo);
         jdbcTemplate.update("""
@@ -142,10 +144,12 @@ public class DocumentLockService {
         return status(documentType, billNo, "", false);
     }
 
+    @Transactional
     public void assertWritable(String documentType, String billNo) {
         if (!validLockKey(documentType, billNo)) {
             return;
         }
+        guardPurchaseOrderSources(documentType, billNo);
         // current() excludes expired locks. Keep purchase-return void preflight read-only.
         if (!"purchaseReturn".equals(documentType)) cleanupExpired();
         var existing = current(documentType, billNo.trim());
@@ -217,6 +221,14 @@ public class DocumentLockService {
 
     private void cleanupExpired() {
         jdbcTemplate.update("DELETE FROM doc_edit_lock WHERE expires_at <= now()");
+    }
+
+    private void guardPurchaseOrderSources(String documentType, String billNo) {
+        if (!"purchaseOrder".equals(documentType)) return;
+        // Serialize with draft line replacement. Release must remain possible even for damaged sources.
+        var number = billNo.trim();
+        jdbcTemplate.queryForList("SELECT id FROM purchase_order WHERE bill_no=? FOR UPDATE", number);
+        PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, number));
     }
 
     private void guardDocumentKey(String documentType, String billNo) {

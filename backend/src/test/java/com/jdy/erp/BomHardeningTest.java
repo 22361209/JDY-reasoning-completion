@@ -20,6 +20,7 @@ import com.jdy.erp.outsourcing.api.OutsourcingController;
 import com.jdy.erp.reports.api.ReportQueryController;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.concurrent.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -422,7 +423,54 @@ class BomHardeningTest extends BomTestFixture {
         return new PurchaseOrderDraftRequest(bill,"S","2026-12-21",null,null,List.of(line));
     }
 
-    @Test void incompletePlanSourceCannotBeSavedRemovedOrVoided() {
+    private void orderLock(String no, String action, int expected) throws Exception {
+        var path = "/api/document-locks/purchaseOrder/" + no;
+        var request = "release".equals(action) ? delete(path) : post(path + "/" + action);
+        var previous = RequestContextHolder.getRequestAttributes();
+        TenantContext.clear();
+        try {
+            var response = http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                .andReturn().getResponse();
+            assertThat(response.getStatus()).as(action + " " + response.getContentAsString()).isEqualTo(expected);
+            if (expected == 200) {
+                var body = mapper.readTree(response.getContentAsByteArray());
+                if ("release".equals(action)) assertThat(body.get("released").booleanValue()).isTrue();
+                else assertThat(body.get("readOnly").booleanValue()).isFalse();
+            }
+        } finally {
+            TenantContext.setTenant(tenants.getFirst());
+            RequestContextHolder.setRequestAttributes(previous);
+        }
+    }
+
+    private void validOrderLocks(String no) throws Exception {
+        orderLock(no,"acquire",200);
+        orderLock(no,"override",200);
+        locks.assertWritable("purchaseOrder",no);
+        orderLock(no,"release",200);
+    }
+
+    @Test void orderLocksRejectBadSourcesBeforeCleanupButAllowRelease() throws Exception {
+        enableHttp(tenants.getFirst());
+        var no = purchaseOrder(1);
+        validOrderLocks(no);
+        db.update("update purchase_order_line set source_purchase_plan_line_no=1");
+        orderLock(no,"acquire",409);
+        orderLock(no,"override",409);
+        assertThat(str("select count(*) from doc_edit_lock")).isEqualTo("0");
+        when(session.currentRoleCode()).thenReturn("NO_PERMISSION");
+        orderLock(no,"acquire",403);
+        orderLock(no,"override",403);
+        assertThat(str("select count(*) from doc_edit_lock")).isEqualTo("0");
+        when(session.currentRoleCode()).thenReturn("ADMIN");
+        db.update("update purchase_order_line set source_purchase_plan_line_no=null");
+        orderLock(no,"acquire",200);
+        db.update("update purchase_order_line set source_purchase_plan_line_no=1");
+        orderLock(no,"release",200);
+        assertThat(str("select count(*) from doc_edit_lock")).isEqualTo("0");
+    }
+
+    @Test void incompletePlanSourceCannotBeSavedRemovedOrVoided() throws Exception {
         enableHttp(tenants.getFirst());
         var order = purchaseOrder(1);
         var target = new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
@@ -431,6 +479,11 @@ class BomHardeningTest extends BomTestFixture {
             select jsonb_build_array(to_jsonb(h),to_jsonb(l))::text
             from purchase_order h join purchase_order_line l on h.id=l.order_id
             """;
+        orderLock(order,"acquire",200);
+        locks.acquire("salesOrder","EXPIRED");
+        assertThat(db.update("update doc_edit_lock set expires_at=now()-interval '1 minute' where bill_no='EXPIRED'")).isOne();
+        String lockSnapshot = "select jsonb_agg(to_jsonb(l) order by document_type,bill_no)::text from doc_edit_lock l";
+        var initialLocks = str(lockSnapshot);
         for (int mask=1;mask<=15;mask++) {
             var id = (mask&1)==0 ? null : UUID.randomUUID().toString();
             var lineId = (mask&2)==0 ? null : UUID.randomUUID().toString();
@@ -443,7 +496,11 @@ class BomHardeningTest extends BomTestFixture {
                     source_purchase_plan_no=?,source_purchase_plan_line_no=?
                 """,id,lineId,no,lineNo)).isOne();
             var before = str(snapshot);
+            orderLock(order,"acquire",409);
+            orderLock(order,"override",409);
+            rejects(409, () -> locks.assertWritable("purchaseOrder",order));
             genericVoid("purchaseOrder",order,409);
+            assertThat(str(lockSnapshot)).isEqualTo(initialLocks);
             rejects(409, () -> orders.audit(order));
             rejects(409, () -> orders.saveDraft(planOrder(order,null,null,null,null)));
             rejects(409, () -> lifecycleService.deleteDraft(target,order,"草稿删除失败"));
@@ -458,7 +515,7 @@ class BomHardeningTest extends BomTestFixture {
         genericVoid("purchaseOrder",order,200);
     }
 
-    @Test void completePlanIdentityMustMatchItsRealLine() {
+    @Test void completePlanIdentityMustMatchItsRealLine() throws Exception {
         enableHttp(tenants.getFirst());
         db.update("insert into purchase_requisition(bill_no,supplier_id) select 'REQ',id from md_supplier where code='S'");
         db.update("""
@@ -480,6 +537,7 @@ class BomHardeningTest extends BomTestFixture {
         rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",2)));
         var no = orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)).get("billNo").toString();
         orders.saveDraft(planOrder(no,id,lineId,"PLAN",1));
+        validOrderLocks(no);
         orders.audit(no);
         orders.reverse(no);
         db.update("update purchase_order_line set source_purchase_plan_line_no=2");
