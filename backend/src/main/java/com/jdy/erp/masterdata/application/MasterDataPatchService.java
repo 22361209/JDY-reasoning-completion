@@ -109,6 +109,10 @@ public class MasterDataPatchService {
             Map.entry("stockPolicy", stockPolicy("allow_negative_stock", "负库存策略")),
             Map.entry("remark", optionalText("remark", "备注", 0))
         )),
+        "productName", new MasterDefinition("md_product_name", Map.of(
+            "name", requiredText("name", "物料名称", 200),
+            "remark", optionalText("remark", "备注", 0)
+        )),
         "productCategory", new MasterDefinition("md_product_category", Map.ofEntries(
             Map.entry("name", requiredText("name", "类别名称", 120)),
             Map.entry("parentCode", optionalText("parent_code", "上级类别", 80)),
@@ -211,8 +215,8 @@ public class MasterDataPatchService {
         if ("financialAccount".equals(type)) {
             validateFinancialAccountShape(current, changes, definition);
         }
-        if ("product".equals(type) && changes.containsKey("name")) {
-            requireAuditedProductName(changes.get("name"));
+        if ("productName".equals(type) && changes.containsKey("name")) {
+            requireUnusedProductName(normalizedCode);
         }
         if (attachmentChange) {
             ProductAttachmentValidator.validateChanges(changes, current);
@@ -269,6 +273,8 @@ public class MasterDataPatchService {
         if (updatedRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已被其他操作更新，请刷新后重试");
         }
+        // Check the effective pair, including unchanged fields, before committing the patch.
+        if ("product".equals(type)) requireProductPresets(normalizedCode);
         var updated = normalizedRow(type, normalizedCode);
         var changedFields = changes.keySet().stream().sorted().toList();
         return new PatchResult(
@@ -305,18 +311,26 @@ public class MasterDataPatchService {
         }
     }
 
-    private void requireAuditedProductName(JsonNode node) {
-        var name = normalizedText(node, DEFINITIONS.get("product").fields().get("name"), true);
-        var rows = jdbcTemplate.queryForList("""
-            SELECT id
-            FROM md_product_name
-            WHERE name = ?
-              AND enabled = TRUE
-              AND audit_status = 'AUDITED'
-            FOR SHARE
-            """, name);
-        if (rows.isEmpty()) {
-            throw badRequest("物料名称不存在、未审核或已禁用");
+    // Caller holds the name row FOR UPDATE, which serializes this check with product writes.
+    public void requireUnusedProductName(String code) {
+        if (!jdbcTemplate.queryForList("""
+            SELECT 1 FROM md_product p JOIN md_product_name n ON n.name = p.name
+            WHERE n.code = ? LIMIT 1
+            """, code).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该名称已被物料使用，不能改名、反审核、禁用或删除");
+        }
+    }
+
+    public void requireProductPresets(String code) {
+        if (jdbcTemplate.queryForList("""
+            SELECT p.id FROM md_product p
+            JOIN md_product_category c ON c.id = p.product_category_id AND c.name = p.category
+            JOIN md_product_name n ON n.name = p.name
+            WHERE p.code = ? AND c.enabled AND c.audit_status = 'AUDITED'
+              AND n.enabled AND n.audit_status = 'AUDITED'
+            FOR SHARE OF c, n
+            """, code).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "请重新选择已审核且启用的物料类别和物料名称");
         }
     }
 
@@ -474,6 +488,12 @@ public class MasterDataPatchService {
                        CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
                 FROM md_warehouse
                 WHERE code = ?
+                """;
+            case "productName" -> """
+                SELECT id::text AS id, code, name, COALESCE(remark, '') AS remark, version,
+                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
+                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
+                FROM md_product_name WHERE code = ?
                 """;
             case "productCategory" -> """
                 SELECT id::text AS id,

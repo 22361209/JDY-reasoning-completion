@@ -54,19 +54,18 @@ test("only the material list can collapse, and only maintainers get management c
   }
   assert.match(list, /categoryCollapsed = ref\(false\)/);
   assert.match(list, /@toggle="categoryCollapsed = !categoryCollapsed"/);
-  assert.match(list, /v-if="categoryUI.manage".*product-name-list/);
-  assert.match(list, /@manage="emit\('openDictionary', 'product-category-list'\)"/);
-  assert.match(read("components/ProductCategorySidebar.vue"), /v-if="controls.manage && !controls.collapsed"/);
+  assert.doesNotMatch(list, /名称字典/);
+  assert.match(list, /<ProductPresetSidebar\s+v-if="isProductMasterList"/);
   const selector = read("components/MasterSelectorDialog.vue");
-  assert.doesNotMatch(selector, /管理类别|名称字典|openDictionary/);
+  assert.doesNotMatch(selector, /管理类别|名称字典|openDictionary|ProductPresetSidebar|useProductNameFacet/);
   const sidebar = selector.match(/<ProductCategorySidebar[^>]*\/>/);
   assert.ok(sidebar);
   assert.doesNotMatch(sidebar[0], /:controls=|@manage=|@toggle=/);
 });
 
-function facet() {
+function facet(name = false) {
   const pending = [];
-  const { useProductCategoryFacet } = compile(read("components/useProductCategoryFacet.ts"), {
+  const facets = compile(read("components/useProductCategoryFacet.ts"), {
     vue: { ...vue, onBeforeUnmount() {} },
     "../modules/master-data/materialNavigation": nav,
     "../services/masterCandidateApi": {
@@ -77,7 +76,13 @@ function facet() {
       }))
     }
   });
-  return { ...useProductCategoryFacet(), pending };
+  if (name) {
+    const { useProductNameFacet } = compile(read("components/useProductNameFacet.ts"), { "./useProductCategoryFacet": facets });
+    const state = useProductNameFacet();
+    return { pending, ...state, loadCategories: state.loadNames, resetCategories: state.resetNames,
+      loadingCategories: state.loadingNames, categories: state.names, pinnedCategory: state.pinnedName };
+  }
+  return { ...facets.useProductCategoryFacet(), pending };
 }
 
 test("return refresh preserves valid filters and clears a disabled or renamed selection only on evidence", async () => {
@@ -96,27 +101,30 @@ test("return refresh preserves valid filters and clears a disabled or renamed se
   assert.match(list, /watch\(listContext, loadCurrentList\)/);
   assert.match(list, /onMounted\(loadCurrentList\)/);
 
-  assert.match(list, /function selectProductCategory[^}]+reload\(\)/);
+  assert.match(list, /function selectProductPreset[^}]+reload\(\)/);
 });
 
 test("a selection past page one gets exact verification, network failure does not clear it", async () => {
-  for (const names of [["其他"], null, []]) {
-    const state = facet();
+  for (const name of [false, true]) for (const names of [["其他"], null, []]) {
+    const state = facet(name);
     let cleared = false;
     const load = state.loadCategories("其他", () => { cleared = true; });
     state.pending.shift().finish(["五金"], 501);
     await Promise.resolve();
     const exact = state.pending.shift();
+    assert.equal(exact.key, name ? "product-name-list" : "product-category-list");
     assert.deepEqual(exact.query.columnFilters.name, { operator: "等于", value: "其他" });
     exact.finish(names);
     await load;
     assert.equal(cleared, names?.length === 0);
+    assert.deepEqual(state.pinnedCategory.value, !names ? { name: "其他", code: "", pending: true }
+      : names.length ? { name: "其他", code: "其他" } : undefined);
   }
 });
 
 test("account switch invalidates both pending page and exact category responses", async () => {
-  for (const partial of [false, true]) {
-    const state = facet();
+  for (const name of [false, true]) for (const partial of [false, true]) {
+    const state = facet(name);
     const old = state.loadCategories("旧", () => assert.fail("stale reset"));
     if (partial) {
       state.pending.shift().finish(["旧账套"], 501);
@@ -136,32 +144,17 @@ test("account switch invalidates both pending page and exact category responses"
   assert.match(list, /watch\(listContext,[\s\S]*?resetCategories\(\);\s*categoryCollapsed.value = false/);
 });
 
-test("draft shortcuts require editable fields and confirmation before opening the name form", () => {
-  const { isMasterDataFieldEditable } = compile(read("modules/master-data/auditedMaintenance.ts"));
-  for (const field of ["name", "category"]) {
-    assert.equal(isMasterDataFieldEditable("product", "已审核", field), false);
-    assert.equal(isMasterDataFieldEditable("product", "草稿", field), true);
-    assert.ok(record.includes("field.name === '" + field + "' && versionValid && !isFieldDisabled(field)"));
+test("product form permits only verified presets and does not create or audit a name", () => {
+  assert.doesNotMatch(record + app, /lookupCreateReturn|createLookup|新增并审核|nameCreationRequest|autoAudit/);
+  assert.match(record, /请联系管理员预设并审核/);
+  assert.match(record, /v-if="canMaintain"[\s\S]*?product-name-list[\s\S]*?product-category-list/);
+  const fields = read("modules/master-data/product/fields.ts");
+  for (const key of ["name", "category"]) {
+    const field = fields.split("\n").find(line => line.includes(`name: "${key}"`));
+    assert.match(field, /strict: true/);
+    assert.doesNotMatch(field, /createListKey|suggestions:/);
   }
-  assert.deepEqual(nav.nameCreationRequest("  五金 "), {
-    listKey: "product-name-list", fieldName: "name", label: "物料名称", value: "五金"
-  });
-  assert.match(record, /@click="requestNameCreation">新增并审核/);
-  assert.match(record, /@click="confirmLookupCreate">确认新建/);
-  assert.match(record, /function confirmLookupCreate[\s\S]*?emit\("createLookup", pending.listKey/);
-  assert.match(app, /@create-lookup="openMasterLookupMaintenance"/);
-});
-
-test("failed audit or a changed source leaves the original draft intact", () => {
-  const source = { form: { name: "原名", spec: "10" }, recentlyAuditedLookupValues: {} };
-  const before = structuredClone(source);
-  assert.equal(nav.applyAuditedName(source, "原名", "五金", false), false);
-  assert.equal(nav.applyAuditedName(source, "其他", "五金", true), false);
-  assert.deepEqual(source, before);
-  assert.equal(nav.applyAuditedName(source, "原名", "五金", true), true);
-  assert.deepEqual(source.form, { name: "五金", spec: "10" });
-  assert.equal(source.recentlyAuditedLookupValues.name, "五金");
-  assert.match(app, /sourceRecord.form !== returnTarget.sourceForm/);
+  assert.match(record, /await resolveLookupOptionExactly\(field, value\)[\s\S]*?if \(!result.option\)[\s\S]*?return;/);
 });
 
 // Exercise the production Vue setup functions with controlled transports and real synchronous watchers.
@@ -183,12 +176,11 @@ function deferred() {
 const saved = { ok: true, data: { rows: [{ code: "A", name: "A" }] } };
 function nameFlow() {
   const tabs = { overflowMessage: vue.ref(""), activeTabId: vue.ref("new"), tabs: vue.ref(["source", "new", "B"].map(id => ({ id, dirty: true }))) };
-  const source = { id: "source", type: "product", form: { name: "原名" }, recentlyAuditedLookupValues: {} };
+  const source = { id: "source", type: "product", form: { name: "原名" } };
   const masterRecords = vue.reactive({
     source,
     new: { id: "new", listKey: "product-name-list", type: "productName", originalCode: "", fields: [],
-      form: { code: "A", name: "A", status: "启用" },
-      lookupCreateReturn: { sourceRecordId: "source", sourceForm: source.form, originalName: "原名" } },
+      form: { code: "A", name: "A", status: "启用" } },
     B: { id: "B", type: "productName", originalCode: "B", editing: true, form: { remark: "未保存" } }
   });
   const target = masterRecords.new;
@@ -200,7 +192,7 @@ function nameFlow() {
     return request.promise;
   };
   const { saveActiveMasterRecord } = drive([
-    section(app, "let lookupNavigationRevision", "const activeReportDefinition"),
+    section(app, "const activeMasterRecord = ", "const activeReportDefinition"),
     section(app, "function masterRecordTabId", "function openCreateMasterData"),
     section(app, "async function saveActiveMasterRecord", "async function reverseAuditActiveMasterRecord"),
     section(app, "function isMasterRecordDirty", "function parseMasterVersion")
@@ -208,7 +200,7 @@ function nameFlow() {
     tabs, masterRecords, watch: vue.watch, computed: vue.computed, homeSessionContext: account,
     documentPermissionRevision: 1, accountSetSwitching: vue.ref(false), canMaintainMasterRecord: () => true,
     canEditMasterDataRecord: () => true, isMasterDataFieldEditable: () => true, clearInactiveMasterFields() {},
-    createMasterData: write, updateMasterData: write, applyAuditedName: nav.applyAuditedName,
+    createMasterData: write, updateMasterData: write,
     mergeMasterDataResponse(record, row) { Object.assign(record.form, row); },
     mergeMasterLifecycleResponse(record, row, fallback) { Object.assign(record.form, fallback); },
     auditMasterData(type, code) {
@@ -220,49 +212,17 @@ function nameFlow() {
   return { tabs, masterRecords, target, source, account, audits, writes, save: saveActiveMasterRecord };
 }
 
-test("retry after failed automatic audit never clears or audits a different dirty draft", async () => {
+test("saving a standalone name leaves the draft and unrelated dirty tabs intact", async () => {
   const flow = nameFlow();
-  const first = flow.save();
-  flow.writes[0].resolve(saved);
-  await Promise.resolve();
-  flow.audits[0].resolve({ ok: false, message: "审核失败" });
-  await first;
-  assert.equal(flow.target.error, "审核失败");
-  assert.equal(flow.source.form.name, "原名");
-  flow.target.form.remark = "修正";
-  flow.tabs.tabs.value[1].dirty = true;
-  const second = flow.save();
+  const saving = flow.save();
   flow.tabs.activeTabId.value = "B";
-  flow.writes[1].resolve(saved);
-  await Promise.resolve();
-  assert.deepEqual(flow.audits.map(a => [a.type, a.code]), [["productName", "A"], ["productName", "A"]]);
-  flow.audits[1].resolve(saved);
-  await second;
+  flow.writes[0].resolve(saved);
+  await saving;
+  assert.equal(flow.audits.length, 0);
   assert.equal(flow.tabs.activeTabId.value, "B");
-  assert.equal(flow.tabs.tabs.value[2].dirty, true);
   assert.equal(flow.masterRecords.B.form.remark, "未保存");
+  assert.equal(flow.tabs.tabs.value.find(tab => tab.id === "B").dirty, true);
   assert.equal(flow.source.form.name, "原名");
-  assert.equal(flow.target.lookupCreateReturn, undefined);
-  assert.equal(flow.tabs.tabs.value[1].dirty, false);
-});
-
-test("departure during create or audit cancels focus and fill even after switching back", async () => {
-  for (const stage of ["create", "audit", "stay"]) {
-    const flow = nameFlow();
-    const action = flow.save();
-    if (stage === "create") flow.tabs.activeTabId.value = "B";
-    flow.writes[0].resolve(saved);
-    await Promise.resolve();
-    if (stage === "audit") {
-      flow.tabs.activeTabId.value = "B";
-      flow.tabs.activeTabId.value = flow.target.id;
-    }
-    flow.audits[0].resolve(saved);
-    await action;
-    assert.equal(flow.tabs.activeTabId.value, stage === "stay" ? "source" : stage === "create" ? "B" : flow.target.id);
-    assert.equal(flow.source.form.name, stage === "stay" ? "A" : "原名");
-    assert.equal(flow.target.lookupCreateReturn, undefined);
-  }
 });
 
 test("late create cannot audit after tenant change, tab close or same-ID record replacement", async () => {
@@ -281,24 +241,29 @@ test("late create cannot audit after tenant change, tab close or same-ID record 
 });
 
 test("return checks the category before one query, preserving keyword, status, column filters and newer edits", async () => {
-  for (const outcome of ["valid", "invalid", "offline", "changed"]) {
+  for (const active of ["category", "name"]) for (const outcome of ["valid", "invalid", "offline", "changed"]) {
     const state = facet();
+    const names = facet(true);
+    const selectedProductName = vue.ref("");
+    const activeFacet = vue.ref("");
     const calls = [];
     const selected = vue.ref("");
     const query = {};
     const columns = { spec: { operator: "包含", value: "M6" } };
-    const props = { savedProductFilters: { context: "tenant:list", category: "其他", keyword: "部件", status: "启用", columns } };
+    const props = { savedProductFilters: { context: "tenant:list", category: "其他", name: "球销", activeFacet: active, keyword: "部件", status: "启用", columns } };
     const noop = () => {};
     const { loadCurrentList, reload } = drive(
       "let pendingProductRestore, productContext;\n" + section(list, "async function loadCurrentList", "watch(listContext, loadCurrentList)") +
       section(list, "async function reload()", "  appliedReport.value = null;") +
-      "calls.push({ ...query, category: selectedProductCategory.value }); }",
+      "calls.push({ ...query, category: selectedProductCategory.value, name: selectedProductName.value }); }",
       { isKitAnalysisList: vue.ref(false), isProductMasterList: vue.ref(true), props, query, calls,
-        selectedProductCategory: selected, listContext: vue.ref("tenant:list"), listUnmounted: false,
+        selectedProductCategory: selected, selectedProductName, activeFacet, loadNames: names.loadNames, listContext: vue.ref("tenant:list"), listUnmounted: false,
         loadProductCategories: state.loadCategories, loadDetailViewPreference: noop, resetColumns: noop,
         resetQuery: noop, loadOperationLogPresets: noop, replaceColumnFilters(value) { query.columns = value; }
       }, "loadCurrentList, reload");
     const action = loadCurrentList();
+    assert.equal(activeFacet.value, active);
+    names.pending.shift().finish(["螺丝"], 501);
     state.pending.shift().finish(["五金"], 501);
     await Promise.resolve();
     if (outcome === "changed") {
@@ -308,14 +273,17 @@ test("return checks the category before one query, preserving keyword, status, c
     }
     assert.equal(calls.length, 0);
     state.pending.shift().finish(outcome === "valid" ? ["其他"] : outcome === "offline" ? null : []);
+    await Promise.resolve();
+    assert.equal(calls.length, 0);
+    names.pending.shift().finish(outcome === "invalid" ? [] : ["球销"]);
     await action;
-    assert.deepEqual(calls, [{ category: outcome === "invalid" ? "" : outcome === "changed" ? "五金" : "其他",
+    assert.deepEqual(calls, [{ name: outcome === "invalid" ? "" : "球销", category: outcome === "invalid" ? "" : outcome === "changed" ? "五金" : "其他",
       keyword: outcome === "changed" ? "更新" : "部件", status: "启用", columns }]);
     if (outcome === "valid") assert.deepEqual(state.pinnedCategory.value, { name: "其他", code: "其他" });
     if (outcome === "offline") assert.deepEqual(state.pinnedCategory.value, { name: "其他", code: "", pending: true });
   }
-  const sidebar = read("components/ProductCategorySidebar.vue");
-  assert.match(sidebar, /pinned.name === selectedCategory[\s\S]*?emit\('select', ''\)[\s\S]*?待核验[\s\S]*?清除筛选/);
+  const sidebar = read("components/ProductPresetSidebar.vue");
+  assert.match(sidebar, /pinned.name === selected[\s\S]*?emit\('select', active, ''\)[\s\S]*?待核验[\s\S]*?清除筛选/);
 });
 
 test("a delayed create cannot replace an opened record or duplicate its tab ID", async () => {
@@ -333,7 +301,6 @@ test("a delayed create cannot replace an opened record or duplicate its tab ID",
       masterRecords[id] = { id, type: "productName", originalCode: "A", form: { name: "A", remark: "" } };
     }
     const existing = masterRecords[id];
-    // In the partial occupancy cases keep the shortcut active, so the guard itself must cancel its return.
     if (occupied === "both") tabs.activeTabId.value = id;
     if (existing) existing.form.remark = "未保存的正式页备注";
     if (occupied !== "record") tabs.tabs.value.find(tab => tab.id === id).dirty = true;
@@ -350,10 +317,125 @@ test("a delayed create cannot replace an opened record or duplicate its tab ID",
     if (existing) assert.equal(existing.form.remark, "未保存的正式页备注");
     assert.equal(masterRecords.new, target);
     assert.equal(target.id, "new");
-    assert.equal(target.lookupCreateReturn, undefined);
     assert.equal(flow.source.form.name, "原名");
-    assert.deepEqual(flow.source.recentlyAuditedLookupValues, {});
     assert.match(target.error, /A.*已保存.*核对.*正式记录/);
     assert.equal(tabs.overflowMessage.value, target.error);
   }
+});
+
+test("switching tabs preserves same-text AND filters; each chip and all button clears its own dimension", async () => {
+  const { parse, compileScript } = requireFrontend("@vue/compiler-sfc");
+  const { descriptor } = parse(read("components/ProductPresetSidebar.vue"));
+  const component = compile(compileScript(descriptor, { id: "preset", inlineTemplate: true }).content, { vue }).default;
+  const selectedProductCategory = vue.ref("");
+  const selectedProductName = vue.ref("");
+  const active = vue.ref("category");
+  const calls = [];
+  const { selectProductPreset } = drive(
+    section(list, "const listFilters = computed", "const pageFilterLabels") +
+    section(list, "function selectProductPreset", "function migratePresetStatusFilter") +
+    "function reload() { calls.push(listFilters.value.request); }",
+    { computed: vue.computed, selectedProductCategory, selectedProductName, query: {}, calls,
+      snapshotColumnFilters: () => ({}), activePendingTodo: vue.ref(null), activeStockAlertProduct: vue.ref(null),
+      isProductMasterList: vue.ref(true), isBomList: vue.ref(false) }, "selectProductPreset");
+  const options = [{ code: "P", name: "球销" }, { code: "S", name: "螺丝" }];
+  const manage = vue.ref(false);
+  const opened = [];
+  const root = { children: [] };
+  const node = type => ({ type, children: [], props: {}, text: "", addEventListener() {} });
+  const renderer = vue.createRenderer({
+    createElement: node, createComment: () => node("#"), createText: text => ({ ...node("#"), text }),
+    insert(child, parent, anchor) {
+      child.parent = parent;
+      parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, child);
+    },
+    remove(child) { child.parent.children.splice(child.parent.children.indexOf(child), 1); },
+    patchProp(el, key, _, value) { el.props[key] = value; },
+    setText(el, text) { el.text = text; }, setElementText(el, text) { el.text = text; el.children = []; },
+    parentNode: el => el.parent, nextSibling: el => el.parent.children[el.parent.children.indexOf(el) + 1]
+  });
+  const mounted = renderer.createApp({ render: () => vue.h(component, {
+    active: active.value, "onUpdate:active": key => { active.value = key; },
+    controls: { collapsed: false, manage: manage.value }, categories: options, names: options,
+    category: selectedProductCategory.value, name: selectedProductName.value, loading: false, message: "",
+    onSelect: selectProductPreset, onManage: key => opened.push(key)
+  }) });
+  mounted.mount(root);
+  const flatten = el => [el, ...el.children.flatMap(flatten)];
+  const label = el => flatten(el).map(n => n.text).join("").trim();
+  const button = text => flatten(root).find(el => el.type === "button" && label(el).startsWith(text));
+  async function click(text) {
+    assert.ok(button(text), text);
+    button(text).props.onClick();
+    await vue.nextTick();
+  }
+  assert.equal(button("管理类别"), undefined);
+  await click("球销");
+  await click("物料名称");
+  assert.equal(button("管理名称"), undefined);
+  assert.match(label(button("物料类别")), /●/);
+  await click("球销");
+  assert.ok(button("类别：球销") && button("名称：球销"));
+  const equal = { operator: "等于", value: "球销" };
+  assert.deepEqual(calls, [{ category: equal }, { category: equal, name: equal }]);
+  await click("物料类别");
+  assert.match(label(button("物料名称")), /●/);
+  await click("全部类别");
+  assert.deepEqual(calls.at(-1), { name: equal });
+  await click("名称：球销");
+  assert.deepEqual(calls.at(-1), {});
+  manage.value = true;
+  await vue.nextTick();
+  await click("管理类别");
+  await click("物料名称");
+  await click("管理名称");
+  assert.deepEqual(opened, ["product-category-list", "product-name-list"]);
+  mounted.unmount();
+});
+
+test("a delayed preset lookup must resolve both fields before save, including unchanged copies", async () => {
+  for (const rejected of ["name", "category", null]) {
+    const form = { name: "球销", category: "球销" };
+    const fields = Object.keys(form).map(name => ({ name, label: name, lookup: { strict: true } }));
+    const events = [], requests = [];
+    const { requestSave } = drive(
+      "let saveValidationSeq = 0;\n" + section(record, "function isStrictLookup", "function cancelPendingLookupQueries"),
+      { canSave: vue.ref(true), localError: vue.ref(""), props: { masterType: "product", fields, form, originalForm: { ...form } },
+        activeLookupField: vue.ref(""), protectedAuditStatus: vue.ref("草稿"), lookupValidationSeq: {},
+        isFieldVisible: () => true, isFieldRequired: () => true, isMasterDataFieldEditable: () => true,
+        cancelLookupQueryTimer() {}, clearInactiveFields() {}, updateField() {}, emit: event => events.push(event),
+        resolveLookupOptionExactly(field) {
+          const request = deferred();
+          requests.push({ field, ...request });
+          return request.promise;
+        } }, "requestSave");
+    const action = requestSave();
+    for (const key of ["name", "category"]) {
+      assert.deepEqual(events, []);
+      const request = requests.shift();
+      assert.equal(request.field.name, key);
+      request.resolve({ option: rejected === key ? null : { value: "球销" } });
+      await Promise.resolve();
+      if (rejected === key) break;
+    }
+    await action;
+    assert.deepEqual(events, rejected ? [] : ["save"]);
+  }
+});
+
+test("name lifecycle uses the displayed version, including zero, without changing other APIs", async () => {
+  const calls = [];
+  const api = drive(section(read("services/listApi.ts"), "function nameVersion", "async function writeMasterData")
+    .replaceAll("export async", "async"), { writeMasterData: (...args) => calls.push(args) },
+    "auditMasterData,reverseAuditMasterData,setMasterDataStatus,deleteMasterData");
+  await api.auditMasterData("productName", "A", 0);
+  await api.reverseAuditMasterData("productName", "A", 1);
+  await api.setMasterDataStatus("productName", "A", false, 2);
+  await api.deleteMasterData("productName", "A", 3);
+  await api.auditMasterData("productCategory", "A", 4);
+  assert.deepEqual(calls.map(([url]) => url), [
+    "/api/master-data/productName/A/audit?expectedVersion=0", "/api/master-data/productName/A/reverse?expectedVersion=1",
+    "/api/master-data/productName/A/status?expectedVersion=2", "/api/master-data/productName/A?expectedVersion=3",
+    "/api/master-data/productCategory/A/audit"
+  ]);
 });

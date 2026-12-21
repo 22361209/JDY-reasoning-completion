@@ -40,23 +40,11 @@ export async function categoryStillAvailable(
   return total > names.length ? await exact() : false;
 }
 
-export function nameCreationRequest(value: string) {
-  return { listKey: "product-name-list", fieldName: "name", label: "物料名称", value: value.trim() };
-}
-
-export function applyAuditedName(
-  target: { form: Record<string, string>; recentlyAuditedLookupValues: Record<string, string> },
-  originalName: string, name: string, audited: boolean
-) {
-  if (!audited || !name.trim() || target.form.name !== originalName) return false;
-  target.form.name = name.trim();
-  target.recentlyAuditedLookupValues.name = name.trim();
-  return true;
-}
-
 export interface ProductFilters {
   context: string;
   category: string;
+  name: string;
+  activeFacet: "category" | "name";
   keyword: string;
   status: string;
   columns: Record<string, { operator: string; value: string }>;

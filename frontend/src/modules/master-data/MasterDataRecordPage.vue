@@ -84,14 +84,16 @@
               @lookup-select="selectLookupOption"
               @file-input="handleFileInput"
             />
-            <div v-if="masterType === 'product' && field.name === 'name' && versionValid && !isFieldDisabled(field)"
-              class="product-name-actions">
-              <button type="button" @mousedown.prevent @click="requestNameCreation">新增并审核</button>
-              <button type="button" @mousedown.prevent @click="emit('openDictionary', 'product-name-list')">维护名称字典</button>
-            </div>
-            <div v-if="masterType === 'product' && field.name === 'category' && versionValid && !isFieldDisabled(field)"
+            <div v-if="masterType === 'product' && (field.name === 'name' || field.name === 'category')"
               class="product-category-actions">
-              <button type="button" @mousedown.prevent @click="emit('openDictionary', 'product-category-list')">管理类别</button>
+              <template v-if="canMaintain">
+                <button type="button" @mousedown.prevent
+                  @click="emit('openDictionary', field.name === 'name' ? 'product-name-list' : 'product-category-list')">
+                  {{ field.name === 'name' ? '管理名称' : '管理类别' }}
+                </button>
+                <small>维护并审核后返回选择</small>
+              </template>
+              <small v-else>请联系管理员预设并审核</small>
             </div>
             </template>
         </div>
@@ -101,7 +103,7 @@
     <p v-if="displayError" class="form-error" data-testid="master-record-error">{{ displayError }}</p>
     <p v-else-if="dirty" class="form-message" data-testid="master-record-dirty-hint">存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。</p>
     <footer class="master-record-foot" aria-label="主数据底部动作">
-      <button class="primary-action" type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">{{ saveLabel || "保存" }}</button>
+      <button class="primary-action" type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
       <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
     </footer>
 
@@ -114,16 +116,6 @@
       </div>
     </div>
 
-    <div v-if="pendingLookupCreate" class="modal-mask" data-testid="master-record-lookup-create-dialog">
-      <div class="dialog risky-action-dialog">
-        <h3>新增{{ pendingLookupCreate.label }}</h3>
-        <p><template v-if="pendingLookupCreate.value">新建“{{ pendingLookupCreate.value }}”？</template>保存后将自动审核，审核成功后回填当前物料。</p>
-        <div class="dialog-actions">
-          <button type="button" data-testid="master-record-lookup-create-cancel" @click="cancelLookupCreate">取消</button>
-          <button class="primary-action" type="button" data-testid="master-record-lookup-create-confirm" @click="confirmLookupCreate">确认新建</button>
-        </div>
-      </div>
-    </div>
   </section>
 </template>
 
@@ -132,7 +124,7 @@ import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watc
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
-import { nameCreationRequest, type MaterialDictionary } from "./materialNavigation";
+import { type MaterialDictionary } from "./materialNavigation";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import { fetchProductAttachments } from "../../services/listApi";
 import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
@@ -179,8 +171,6 @@ const props = defineProps<{
   fields: MasterDataField[];
   form: Record<string, string>;
   originalForm: Record<string, string>;
-  recentlyAuditedLookupValues?: Record<string, string>;
-  saveLabel?: string;
   error: string;
 }>();
 
@@ -197,7 +187,6 @@ const emit = defineEmits<{
   updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
   attachmentBusy: [recordId: string, busy: boolean];
   openDictionary: [id: MaterialDictionary];
-  createLookup: [listKey: string, fieldName: string, value: string];
   openStockAlert: [];
 }>();
 
@@ -207,7 +196,6 @@ const lookupLoading = reactive<Record<string, boolean>>({});
 const activeLookupField = ref("");
 const lookupHighlightIndex = ref(0);
 const localError = ref("");
-const pendingLookupCreate = ref<{ listKey: string; fieldName: string; label: string; value: string } | null>(null);
 const lookupRequestSeq: Record<string, number> = {};
 const lookupLoadingRequestSeq: Record<string, number | undefined> = {};
 const lookupValidationSeq: Record<string, number> = {};
@@ -257,7 +245,7 @@ const recordActions = computed<ActionBarItem[]>(() => [
     enabled: canEdit.value,
     testId: "master-record-edit"
   }),
-  defineAction("save", { label: props.saveLabel || "保存", enabled: canSave.value, testId: "master-record-save" }),
+  defineAction("save", { label: "保存", enabled: canSave.value, testId: "master-record-save" }),
   defineAction("audit", { enabled: props.versionValid && props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
   defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
   defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
@@ -304,7 +292,6 @@ watch(() => props.recordId, () => {
   activeLookupField.value = "";
   lookupHighlightIndex.value = 0;
   localError.value = "";
-  pendingLookupCreate.value = null;
   void loadLookupOptions();
 });
 
@@ -865,43 +852,12 @@ function closeLookupLater(field: MasterDataField) {
     } else if (result.error) {
       localError.value = result.error;
     } else if (isStrictLookup(field) && String(props.form[field.name] ?? "").trim()) {
-      const createListKey = field.lookup?.createListKey;
-      if (createListKey) {
-        pendingLookupCreate.value = {
-          listKey: createListKey,
-          fieldName: field.name,
-          label: field.label,
-          value: String(props.form[field.name] ?? "").trim()
-        };
-      } else {
-        localError.value = `${field.label}需要从已维护资料中选择。`;
-      }
+      localError.value = `${field.label}需要从已维护资料中选择。`;
     }
     if (activeLookupField.value === field.name) {
       activeLookupField.value = "";
     }
   }, 120);
-}
-
-function requestNameCreation() {
-  lookupValidationSeq.name = (lookupValidationSeq.name ?? 0) + 1;
-  activeLookupField.value = "";
-  pendingLookupCreate.value = nameCreationRequest(props.form.name ?? "");
-}
-
-function cancelLookupCreate() {
-  const pending = pendingLookupCreate.value;
-  pendingLookupCreate.value = null;
-  if (pending?.value) localError.value = `${pending.label}需要从已维护资料中选择。`;
-}
-
-function confirmLookupCreate() {
-  const pending = pendingLookupCreate.value;
-  if (!pending) {
-    return;
-  }
-  pendingLookupCreate.value = null;
-  emit("createLookup", pending.listKey, pending.fieldName, pending.value);
 }
 
 function moveLookupHighlight(field: MasterDataField, offset: number) {
@@ -1024,6 +980,7 @@ async function requestSave() {
     if (!value) {
       return false;
     }
+    if (props.masterType === "product" && (field.name === "name" || field.name === "category")) return true;
     if (String(props.originalForm[field.name] ?? "") === String(props.form[field.name] ?? "")) {
       return false;
     }

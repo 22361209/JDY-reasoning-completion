@@ -9,6 +9,10 @@ export interface ProductCategoryFacet {
 }
 
 export function useProductCategoryFacet() {
+  return useProductDictionaryFacet("product-category-list", "类别");
+}
+
+export function useProductDictionaryFacet(listKey: "product-category-list" | "product-name-list", label: string) {
   const categories = ref<ProductCategoryFacet[]>([]);
   const loadingCategories = ref(false);
   const categoryMessage = ref("");
@@ -29,7 +33,7 @@ export function useProductCategoryFacet() {
     pinnedCategory.value = selected ? { name: selected, code: "", pending: true } : undefined;
     loadingCategories.value = true;
     categoryMessage.value = "";
-    const result = await fetchMasterCandidates("product-category-list", {
+    const result = await fetchMasterCandidates(listKey, {
       keyword: "",
       status: "",
       page: 1,
@@ -45,7 +49,7 @@ export function useProductCategoryFacet() {
     loadingCategories.value = false;
     if (!result.ok || !result.data) {
       categories.value = [];
-      categoryMessage.value = result.message || "物料类别加载失败。";
+      categoryMessage.value = result.message || `物料${label}加载失败。`;
       return;
     }
     categories.value = result.data.rows.map((row) => ({
@@ -53,12 +57,12 @@ export function useProductCategoryFacet() {
       name: String(row.name ?? "")
     })).filter((category) => category.name);
     if (result.data.total > categories.value.length) {
-      categoryMessage.value = `当前显示 ${categories.value.length} 个类别，共 ${result.data.total} 个；未显示的类别可通过物料关键词继续检索。`;
+      categoryMessage.value = `当前显示 ${categories.value.length} 个${label}，共 ${result.data.total} 个；未显示的${label}可通过物料关键词继续检索。`;
     }
     if (!selected || !onInvalid) return;
     let exactCode = "";
     const valid = await categoryStillAvailable(selected, categories.value.map(row => row.name), result.data.total, async () => {
-      const exact = await fetchMasterCandidates("product-category-list", {
+      const exact = await fetchMasterCandidates(listKey, {
         keyword: "", status: "", page: 1, pageSize: 1,
         columnFilters: { name: { operator: "等于", value: selected } }
       });

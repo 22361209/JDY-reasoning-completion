@@ -151,10 +151,10 @@ export function useMasterDataMaintenance(
   }
   async function submit(batch: MasterBatchReceipt, item: MasterBatchItem) {
     switch (batch.action) {
-      case "audit": return auditMasterData(batch.type, item.code);
-      case "reverse": return reverseAuditMasterData(batch.type, item.code);
-      case "delete": return deleteMasterData(batch.type, item.code);
-      default: return setMasterDataStatus(batch.type, item.code, batch.action === "enable");
+      case "audit": return auditMasterData(batch.type, item.code, item.beforeVersion);
+      case "reverse": return reverseAuditMasterData(batch.type, item.code, item.beforeVersion);
+      case "delete": return deleteMasterData(batch.type, item.code, item.beforeVersion);
+      default: return setMasterDataStatus(batch.type, item.code, batch.action === "enable", item.beforeVersion);
     }
   }
   async function execute(batch: MasterBatchReceipt, state: "pending" | "fail", resume: boolean) {
@@ -185,6 +185,11 @@ export function useMasterDataMaintenance(
           item.state = "success"; item.verified = true; item.reason = "只读核实：目标已达成，未重复提交"; continue;
         }
         if (!current) { item.state = "fail"; item.reason = "原资料已不存在，本项未提交"; continue; }
+        if (batch.type === "productName" && version(current.version) !== item.originalVersion) {
+          item.state = "fail";
+          item.reason = "物料名称已变化，请刷新后重新选择";
+          continue;
+        }
         item.beforeVersion = version(current.version);
         item.attempts += 1;
         item.reason = "正在提交";

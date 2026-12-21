@@ -516,22 +516,26 @@ export async function patchMasterData(type: string, code: string, payload: Maste
   return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}`, "PATCH", payload);
 }
 
-export async function setMasterDataStatus(type: string, code: string, enabled: boolean): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/status`, "PATCH", {
+function nameVersion(type: string, version?: number | null) {
+  return type === "productName" && version != null ? `?expectedVersion=${version}` : "";
+}
+
+export async function setMasterDataStatus(type: string, code: string, enabled: boolean, version?: number | null): Promise<ListFetchResult> {
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/status${nameVersion(type, version)}`, "PATCH", {
     status: enabled ? "启用" : "禁用"
   });
 }
 
-export async function auditMasterData(type: string, code: string): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/audit`, "POST", {});
+export async function auditMasterData(type: string, code: string, version?: number | null): Promise<ListFetchResult> {
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/audit${nameVersion(type, version)}`, "POST", {});
 }
 
-export async function reverseAuditMasterData(type: string, code: string): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/reverse`, "POST", {});
+export async function reverseAuditMasterData(type: string, code: string, version?: number | null): Promise<ListFetchResult> {
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/reverse${nameVersion(type, version)}`, "POST", {});
 }
 
-export async function deleteMasterData(type: string, code: string): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}`, "DELETE", {});
+export async function deleteMasterData(type: string, code: string, version?: number | null): Promise<ListFetchResult> {
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}${nameVersion(type, version)}`, "DELETE", {});
 }
 
 async function writeMasterData(url: string, method: string, payload: object): Promise<ListFetchResult> {

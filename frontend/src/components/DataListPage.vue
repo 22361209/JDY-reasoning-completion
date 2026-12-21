@@ -124,7 +124,6 @@
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div class="list-toolbar-utilities">
-        <button v-if="categoryUI.manage" type="button" @click="emit('openDictionary', 'product-name-list')">名称字典</button>
         <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
           {{ isDetailView ? "整单视图" : "明细视图" }}
         </button>
@@ -149,17 +148,21 @@
     />
 
     <div class="data-list-content" :class="{ 'has-product-category-sidebar': isProductMasterList, 'category-collapsed': categoryUI.collapsed }">
-      <ProductCategorySidebar
+      <ProductPresetSidebar
         v-if="isProductMasterList"
+        :key="listContext"
+        v-model:active="activeFacet"
         :controls="categoryUI"
-        :pinned="pinnedCategory"
-        @toggle="categoryCollapsed = !categoryCollapsed"
-        @manage="emit('openDictionary', 'product-category-list')"
+        :category="selectedProductCategory"
+        :name="selectedProductName"
         :categories="productCategories"
-        :selected-category="selectedProductCategory"
-        :loading="loadingProductCategories"
-        :message="productCategoryMessage"
-        @select="selectProductCategory"
+        :names="names"
+        :pinned="activeFacet === 'category' ? pinnedCategory : pinnedName"
+        :loading="activeFacet === 'category' ? loadingProductCategories : loadingNames"
+        :message="activeFacet === 'category' ? productCategoryMessage : nameMessage"
+        @toggle="categoryCollapsed = !categoryCollapsed"
+        @manage="emit('openDictionary', $event)"
+        @select="selectProductPreset"
       />
 
       <div class="data-list-main">
@@ -541,7 +544,8 @@ import { useDataListSelection } from "./list/useDataListSelection";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
-import ProductCategorySidebar from "./ProductCategorySidebar.vue";
+import ProductPresetSidebar from "./ProductPresetSidebar.vue";
+import { useProductNameFacet } from "./useProductNameFacet";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.vue";
 import type { StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
@@ -598,6 +602,8 @@ const stockAlertColumns: TableCoreColumn[] = [
 ];
 const columnDialogOpen = ref(false);
 const selectedProductCategory = ref("");
+const selectedProductName = ref("");
+const activeFacet = ref<"category" | "name">("category");
 const pendingAction = ref("");
 const pendingReason = ref("");
 const pendingVoidUsername = ref("");
@@ -737,6 +743,7 @@ const listFilters = computed(() => {
   const required: Record<string, TableColumnFilter> = {};
   if (activePendingTodo.value) Object.assign(required, pendingTodoColumnFilters());
   if (activeStockAlertProduct.value) required.productCode = { operator: "等于", value: activeStockAlertProduct.value.productCode };
+  if (isProductMasterList.value && selectedProductName.value) required.name = { operator: "等于", value: selectedProductName.value };
   if (isProductMasterList.value && selectedProductCategory.value) required.category = { operator: "等于", value: selectedProductCategory.value };
   if (isBomList.value && query.status) required.status = { operator: "等于", value: query.status };
   // A request can carry only one operator per field. Intersect user filters with mandatory equalities first.
@@ -1184,6 +1191,7 @@ const {
   resetCategories,
   loadCategories: loadProductCategories
 } = useProductCategoryFacet();
+const { names, loadingNames, nameMessage, pinnedName, loadNames, resetNames } = useProductNameFacet();
 const columnReorder = useColumnReorder<ListColumn>({
   getColumns: () => columns.value,
   setColumns: (nextColumns) => {
@@ -1307,10 +1315,10 @@ const listContext = computed(() => JSON.stringify([
 ]));
 let productContext = "";
 let pendingProductRestore: symbol | undefined;
-watch(() => isProductMasterList.value ? [query.keyword, query.status, selectedProductCategory.value, snapshotColumnFilters()] : null, () => {
+watch(() => isProductMasterList.value ? [query.keyword, query.status, selectedProductCategory.value, selectedProductName.value, activeFacet.value, snapshotColumnFilters()] : null, () => {
   if (productContext && productContext === listContext.value) {
     emit("productFilters", {
-      context: productContext, category: selectedProductCategory.value,
+      context: productContext, category: selectedProductCategory.value, name: selectedProductName.value, activeFacet: activeFacet.value,
       keyword: query.keyword, status: query.status, columns: snapshotColumnFilters()
     });
   }
@@ -1325,9 +1333,12 @@ watch(listContext, () => {
   operationLogPresets.value = [];
   selectedPresetId.value = "";
   presetName.value = "";
+  resetNames();
+  activeFacet.value = "category";
   resetCategories();
   categoryCollapsed.value = false;
   selectedProductCategory.value = "";
+  selectedProductName.value = "";
 }, { flush: "sync" });
 
 async function loadCurrentList() {
@@ -1343,19 +1354,23 @@ async function loadCurrentList() {
       query.status = saved.status;
       replaceColumnFilters(saved.columns);
       selectedProductCategory.value = saved.category;
+      selectedProductName.value = saved.name;
+      activeFacet.value = saved.activeFacet;
     }
     productContext = listContext.value;
-    const selected = selectedProductCategory.value;
-    if (selected) {
-      const token = pendingProductRestore = Symbol();
-      await loadProductCategories(selected, () => {
-        if (pendingProductRestore === token && selectedProductCategory.value === selected) selectedProductCategory.value = "";
-      });
-      if (pendingProductRestore !== token || listUnmounted) return;
-      pendingProductRestore = undefined;
-    } else {
-      void loadProductCategories();
-    }
+    const category = selectedProductCategory.value;
+    const name = selectedProductName.value;
+    const token = pendingProductRestore = Symbol();
+    await Promise.all([
+      loadProductCategories(category, () => {
+        if (pendingProductRestore === token && selectedProductCategory.value === category) selectedProductCategory.value = "";
+      }),
+      loadNames(name, () => {
+        if (pendingProductRestore === token && selectedProductName.value === name) selectedProductName.value = "";
+      })
+    ]);
+    if (pendingProductRestore !== token || listUnmounted) return;
+    pendingProductRestore = undefined;
   }
   void reload();
 }
@@ -1441,7 +1456,7 @@ function openColumnSettings() {
 }
 
 async function reload() {
-  // Coalesce filter changes during category verification into the final live query.
+  // Coalesce filter changes during preset verification into the final live query.
   if (pendingProductRestore) return;
   appliedReport.value = null;
   reportTotals.value = [];
@@ -1866,6 +1881,7 @@ function resetQuery(shouldReload = true) {
   query.keyword = "";
   query.status = defaultListStatus();
   selectedProductCategory.value = "";
+  selectedProductName.value = "";
   query.module = "";
   query.action = "";
   query.operator = "";
@@ -1892,8 +1908,9 @@ function defaultListStatus() {
   return props.listKey === "bom-list" ? "启用" : "";
 }
 
-function selectProductCategory(category: string) {
-  selectedProductCategory.value = category;
+function selectProductPreset(field: "category" | "name", value: string) {
+  if (field === "category") selectedProductCategory.value = value;
+  else selectedProductName.value = value;
   query.page = 1;
   reload();
 }

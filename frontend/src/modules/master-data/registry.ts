@@ -96,6 +96,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
     selectorColumns: [
       { field: "name", title: "物料名称", width: 240, visible: true }
     ],
+    sparsePatch: true,
     fields: productNameFields
   },
   "product-master-list": {

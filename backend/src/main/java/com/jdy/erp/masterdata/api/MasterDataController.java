@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -116,6 +117,7 @@ public class MasterDataController {
 
     @PutMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
+    @Transactional
     public Map<String, Object> update(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
         if (SPARSE_PATCH_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据类型只允许使用带 version 的 PATCH 更新");
@@ -130,7 +132,7 @@ public class MasterDataController {
         }
         var enabled = !"禁用".equals(payload.getOrDefault("status", "启用"));
         return switch (type) {
-            case "productName" -> updateProductName(code, name, payload, enabled);
+            case "productName" -> updateProductName(code, requestBody);
             case "unit" -> updateUnit(code, name, payload, enabled);
             case "productionDepartment" -> updateProductionDepartment(code, name, payload, enabled);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -166,7 +168,9 @@ public class MasterDataController {
     @PatchMapping("/{type}/{code}/status")
     @RequirePermission("master.data.manage")
     @Transactional
-    public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload) {
+    public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload,
+        @RequestParam(required = false) Long expectedVersion) {
+        checkNameVersion(type, code, expectedVersion);
         var enabled = A140_MASTER_TYPES.contains(type)
             ? enabledStatus(payload)
             : !"禁用".equals(payload.getOrDefault("status", "启用"));
@@ -176,21 +180,33 @@ public class MasterDataController {
     @PostMapping("/{type}/{code}/audit")
     @RequirePermission("master.data.manage")
     @Transactional
-    public Map<String, Object> audit(@PathVariable String type, @PathVariable String code) {
+    public Map<String, Object> audit(@PathVariable String type, @PathVariable String code,
+        @RequestParam(required = false) Long expectedVersion) {
+        checkNameVersion(type, code, expectedVersion);
         return setAuditStatus(type, code, "AUDITED");
+    }
+
+    @RequirePermission("master.data.manage")
+    @Transactional
+    public Map<String, Object> reverseAudit(String type, String code) {
+        return reverseAudit(type, code, null);
     }
 
     @PostMapping("/{type}/{code}/reverse")
     @RequirePermission("master.data.manage")
     @Transactional
-    public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code) {
+    public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code,
+        @RequestParam(required = false) Long expectedVersion) {
+        checkNameVersion(type, code, expectedVersion);
         return setAuditStatus(type, code, "DRAFT");
     }
 
     @DeleteMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
     @Transactional
-    public Map<String, Object> delete(@PathVariable String type, @PathVariable String code) {
+    public Map<String, Object> delete(@PathVariable String type, @PathVariable String code,
+        @RequestParam(required = false) Long expectedVersion) {
+        checkNameVersion(type, code, expectedVersion);
         if (A140_MASTER_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据不允许删除，请使用正式禁用动作");
         }
@@ -200,13 +216,25 @@ public class MasterDataController {
         return setEnabled(type, code, false);
     }
 
-    private Map<String, Object> updateProductName(String code, String name, Map<String, String> payload, boolean enabled) {
-        return updateAndReturn("""
-            UPDATE md_product_name
-            SET name = ?, remark = ?, enabled = ?, audit_status = 'DRAFT', updated_at = now(), version = version + 1
-            WHERE code = ?
-            RETURNING id::text AS id, code, name
-            """, name, optional(payload, "remark"), enabled, code);
+    private Map<String, Object> updateProductName(String code, JsonNode body) {
+        // Legacy PUT goes through the same draft-only, versioned update as the editor.
+        var request = CREATE_REQUEST_MAPPER.createObjectNode();
+        request.set("version", body.has("expectedVersion") ? body.get("expectedVersion") : body.get("version"));
+        var changes = request.putObject("changes");
+        changes.set("name", body.get("name"));
+        if (body.has("remark")) changes.set("remark", body.get("remark"));
+        return patch("productName", code, request);
+    }
+
+    private void checkNameVersion(String type, String code, Long expectedVersion) {
+        if (!"productName".equals(type)) return;
+        if (expectedVersion == null || expectedVersion < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供物料名称版本 expectedVersion");
+        }
+        var current = lockMasterData(type, code);
+        if (((Number) current.get("version")).longValue() != expectedVersion) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "物料名称已变化，请刷新后重试");
+        }
     }
 
     private Map<String, Object> updateUnit(String code, String name, Map<String, String> payload, boolean enabled) {
@@ -249,6 +277,10 @@ public class MasterDataController {
     }
 
     private void assertNotReferencedByProduct(String type, String code, String action) {
+        if ("productName".equals(type)) {
+            masterDataPatchService.requireUnusedProductName(code);
+            return;
+        }
         var referenceColumn = productReferenceColumn(type);
         if (referenceColumn == null) {
             return;
@@ -330,6 +362,7 @@ public class MasterDataController {
             );
         }
         if ("product".equals(type) && "AUDITED".equals(auditStatus)) {
+            masterDataPatchService.requireProductPresets(code);
             validateProductReferencesBeforeAudit(code);
         }
         if ("DRAFT".equals(auditStatus)) {
