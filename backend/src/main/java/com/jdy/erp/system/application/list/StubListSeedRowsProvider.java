@@ -1769,7 +1769,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    l.bom_version_no AS "bomVersion",
                    COALESCE(l.product_unit_snapshot, '') AS unit,
                    trim_scale(l.qty)::text AS qty,
-                   trim_scale(l.issued_qty)::text AS "issuedQty",
+                   COALESCE((SELECT string_agg(c.product_code_snapshot||' '||trim_scale(c.issued_qty)||'/'||trim_scale(c.required_qty)
+                       ||coalesce(c.product_unit_snapshot,''),'、' ORDER BY c.line_no)
+                       FROM outsourcing_work_order_component c WHERE c.work_order_id=h.id), '无需发料') AS "issuedQty",
                    trim_scale(l.received_qty)::text AS "receivedQty",
                    COALESCE(to_char(l.plan_delivery_date, 'YYYY-MM-DD'), '') AS "planDeliveryDate",
                    CASE

@@ -507,7 +507,14 @@ class OutsourcingHardeningTest {
         var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
             .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
             .andReturn().getResponse();
-        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains(label);
+        var json=response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(json).contains(label);
+        if (label.startsWith("outsourcing")) {
+            var rows=new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).findParents("sourceTarget");
+            assertThat(rows.stream().filter(row->label.equals(row.path("sourceTarget").asText()))
+                .filter(row->row.path("sourceLineNo").asInt()>0).map(row->row.path("postingAction").asText()))
+                .contains("AUDIT","REVERSE");
+        }
     }
 
     @Test void quickCloseAndModes() throws Exception {
@@ -529,6 +536,7 @@ class OutsourcingHardeningTest {
         reportHas("委外入库倒冲领料");
         stock("Q",0);
         service.reverseReceipt(r,2L);
+        reportHas("outsourcingReceipt");
         stock("Q",2);
         var v=make("R",3,"VENDOR_SUPPLIED");
         service.auditWorkOrder(v,0L);
@@ -570,6 +578,7 @@ class OutsourcingHardeningTest {
             assertThat(result.getStatus()).isEqualTo(200);
             assertThat(result.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("外协厂","Q");
         }
+        reportHas("outsourcingMaterialReturn");
         reportHas("委外毛坯退料");
         assertThat(controller.list("txns",Map.of())).containsEntry("total",5L);
         tenant();
@@ -660,7 +669,7 @@ class OutsourcingHardeningTest {
         boolean inserted=false;
         try {
             new TransactionTemplate(platform).executeWithoutResult(status -> {
-                registry.update("insert into outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance) values (?,?,7)",supplier,material);
+                registry.update("insert into outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance,total_opening_qty) values (?,?,7,7)",supplier,material);
                 for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return")) {
                     var head=registry.queryForObject("insert into "+table+"(bill_no,supplier_id,created_by) values (?,?,?) returning id",UUID.class,bill,supplier,user);
                     if (table.endsWith("scrap"))
@@ -683,6 +692,9 @@ class OutsourcingHardeningTest {
                     """,user,user,schema);
                 try {
                     TenantContext.setTenant(alias);
+                    assertThat(numbers.listRules().toString()).doesNotContain("outsourcing").contains("salesOrder");
+                    var zero=com.fasterxml.jackson.databind.node.IntNode.valueOf(0);
+                    fails(409,()->numbers.saveRule("outsourcingIssue","XYZ",6,zero,true,zero));
                     for (var request:List.of(post(path+"/reverse"),org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path))) {
                         var response=mvc.perform(request.contentType("application/json").content("{\"expectedRevision\":\""+revision+"\"}"))
                             .andReturn().getResponse();
@@ -692,7 +704,7 @@ class OutsourcingHardeningTest {
                     }
                     for (String kind:List.of("summary","txns","material-returns","pool-scraps"))
                         fails(409,()->controller.list(kind,Map.of()));
-                    for (String kind:List.of("summary","material-returns")) fails(409,()->controller.csv(kind,Map.of()));
+                    for (String kind:List.of("summary","material-returns")) fails(409,()->controller.csv(kind,Map.of(),new org.springframework.mock.web.MockHttpServletResponse()));
                     for (boolean scrap:List.of(false,true)) {
                         fails(409,()->service.settlementDetail(scrap,bill));
                         fails(409,()->service.settle(scrap,bill,0L,"audit"));
@@ -756,7 +768,7 @@ class OutsourcingHardeningTest {
                 var line=(Map<?,?>)((List<?>)detail.get("lines")).getFirst();
                 var use=(Map<?,?>)((List<?>)detail.get("consumptions")).getFirst();
                 assertThat(line.get("qty")).isEqualTo(""+(1+version%4));
-                assertThat((java.math.BigDecimal)use.get("actualQty")).isEqualByComparingTo(valueOf(2*(1+version%4)));
+                assertThat(new java.math.BigDecimal(use.get("actualQty").toString())).isEqualByComparingTo(valueOf(2*(1+version%4)));
             }
             return service.receiptDetail(r);
         });
@@ -771,5 +783,109 @@ class OutsourcingHardeningTest {
         fails(409,()->numbers.saveRule("salesOrder","WWTL0",5,zero,true,zero));
         fails(409,()->numbers.saveRule("outsourcingPoolScrap","wwtl0",5,zero,true,zero));
         fails(409,()->numbers.saveRule("outsourcingPoolScrap","WWFL",6,zero,true,zero));
+    }
+    @Test void requestsAndOpening() throws Exception {
+        var w=order();
+        var ids=race(()->service.pushIssue(w,"i"),()->service.pushIssue(w,"i"));
+        assertThat(ids).containsOnly(ids.getFirst());
+        service.auditIssue(ids.getFirst(),0L);
+        db.update("update outsourcing_material_issue set pool_posted=false");
+        var rs=race(()->service.pushReceipt(w,qty(1),"r"),()->service.pushReceipt(w,qty(1),"r"));
+        assertThat(rs).containsOnly(rs.getFirst());
+        assertThat(no(service.pushReceipt(w,qty(1),"other"))).isNotEqualTo(rs.getFirst());
+        fails(409,()->service.auditReceipt(rs.getFirst(),0L));
+        balance(8);
+        var opening=new Opening(w,List.of(item(2)),"期初核对");
+        controller.opening(opening);
+        fails(409,()->controller.opening(opening));
+        balance(10);
+        stock("Q",2);
+        service.auditReceipt(rs.getFirst(),0L);
+        balance(8);
+        assertThat(str("select count(*) from outsourcing_vendor_pool_txn where txn_type='OPENING_INIT'")).isEqualTo("1");
+        for (String update:List.of("qty_balance=9","total_scrap_qty=-1,qty_balance=9","total_opening_qty=-1,qty_balance=5"))
+            assertThatThrownBy(()->db.update("update outsourcing_vendor_pool_balance set "+update))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"3,2.0000","3,1.0000","2,0.3333","3,0.0001"})
+    void cumulative(int plan,String required) {
+        bom();
+        var w=make("P",plan,null);
+        service.auditWorkOrder(w,0L);
+        db.update("update outsourcing_work_order_component set required_qty=?::numeric",required);
+        service.auditIssue(no(service.pushIssue(w)),0L);
+        var bills=new ArrayList<String>();
+        for(int i=0;i<plan;i++) bills.add(no(service.pushReceipt(w,qty(1))));
+        for(var bill:bills) service.auditReceipt(bill,0L);
+        balance(0);
+        assertThat(str("select sum(actual_qty) from outsourcing_receipt_consumption")).isEqualTo(required);
+        service.reverseReceipt(bills.getFirst(),1L);
+        service.auditReceipt(no(service.pushReceipt(w,qty(1))),0L);
+        balance(0);
+    }
+
+    @Test void csvProbeAndList() throws Exception {
+        var w=order();
+        send(w,2,false);
+        service.close(w,1L,true,"完成");
+        var mvc=MockMvcBuilders.standaloneSetup(controller,lists).build();
+        for (var suffix:List.of("","/export.csv")) {
+            var list=mvc.perform(get("/api/lists/outsourcing-work-order-list"+suffix).param("status","已结案")
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+            assertThat(list.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("已结案","2/8");
+        }
+        var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
+        service.saveSettlement(false,null,new Settlement(null,supplier,null,null,"@header",List.of(item(1))));
+        db.update("update outsourcing_material_return_line set remark='=line'");
+        var path="/api/outsourcing/material-returns/export.csv";
+        var response=mvc.perform(get(path)).andReturn().getResponse();
+        assertThat(response.getHeader("Content-Disposition")).contains("attachment","material-returns.csv");
+        assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("'=line","'@header");
+        db.update("""
+            insert into outsourcing_material_return_line(document_id,line_no,material_id,qty,warehouse_id)
+            select document_id,n,material_id,qty,warehouse_id from outsourcing_material_return_line,generate_series(2,20001)n
+            """);
+        assertThat(mvc.perform(get(path)).andReturn().getResponse().getStatus()).isEqualTo(400);
+    }
+
+    @Test void concurrentStocks() throws Exception {
+        bom();
+        var w=make("P",1,"BACKFLUSH_WAREHOUSE");
+        var x=make("P",1,"BACKFLUSH_WAREHOUSE");
+        service.auditWorkOrder(w,0L);
+        service.auditWorkOrder(x,0L);
+        var first=no(service.pushReceipt(w,null));
+        var second=no(service.pushReceipt(x,null));
+        service.auditReceipt(first,0L);
+        assertThat(race(()->service.reverseReceipt(first,1L),()->service.auditReceipt(second,0L))).containsExactly(first,second);
+        stock("P",11);
+        stock("Q",8);
+        var y=make("P",2,null);
+        service.auditWorkOrder(y,0L);
+        send(y,4,false);
+        var wh=db.queryForObject("insert into md_warehouse(code,name,audit_status) values ('SECOND','SECOND','AUDITED') returning id",UUID.class);
+        var a=item(1);
+        var b=new Item(2,wh,ONE,ONE,a.materialId(),"Q",null,null);
+        var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
+        var left=no(service.saveSettlement(false,null,new Settlement(null,supplier,null,null,null,List.of(a,b))));
+        var right=no(service.saveSettlement(false,null,new Settlement(null,supplier,null,null,null,List.of(b,a))));
+        assertThat(race(()->service.settle(false,left,0L,"audit"),()->service.settle(false,right,0L,"audit"))).containsExactly(left,right);
+        balance(0);
+        assertThat(str("select sum(qty_on_hand)::int from inv_stock_balance where product_id=(select id from md_product where code='Q')")).isEqualTo("8");
+    }
+
+    @Test void suppliedCanSwitchToDynamicBom() {
+        bom();
+        var w=make("P",2,"VENDOR_SUPPLIED");
+        service.auditWorkOrder(w,0L);
+        var r=no(service.pushReceipt(w,qty(1)));
+        service.saveBatch(r,new Batch(0L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),ONE,null,null),false);
+        service.auditReceipt(r,1L);
+        stock("Q",8);
+        service.reverseReceipt(r,2L);
+        stock("Q",10);
     }
 }

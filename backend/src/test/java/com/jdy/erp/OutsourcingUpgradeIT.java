@@ -4,6 +4,8 @@ import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.system.tenant.TenantContext;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
+import com.jdy.erp.system.security.CurrentSessionService;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,7 +23,7 @@ class OutsourcingUpgradeIT {
         var db=new JdbcTemplate(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();
         assertThat(Flyway.configure().dataSource(ds).target("131").load().migrate().migrationsExecuted).isEqualTo(129);
-        var flyway=Flyway.configure().dataSource(ds).load();
+        var flyway=Flyway.configure().dataSource(ds).target("132").load();
         assertThat(flyway.info().current().getVersion().toString()).isEqualTo("131");
         var tx=new TransactionTemplate(new DataSourceTransactionManager(ds));
         var account=tx.execute(status -> {
@@ -56,13 +58,42 @@ class OutsourcingUpgradeIT {
         assertThat(db.queryForObject("select count(*) from document_number_sequence where document_type='outsourcingMaterialReturn'",Integer.class)).isZero();
         db.update("update document_number_sequence set prefix='CUSTOMER',width=6 where document_type='salesOrder' and prefix='WWTL0'");
         assertThat(flyway.migrate().migrationsExecuted).isOne();
+        db.update("insert into legacy.md_unit(code,name) values ('PCS','PCS')");
+        db.update("insert into legacy.md_product_category(code,name) values ('RAW','RAW')");
+        db.update("""
+            insert into legacy.md_product(code,name,unit,unit_id,product_category_id)
+            select 'Q','Q','PCS',u.id,c.id from legacy.md_unit u,legacy.md_product_category c
+            """);
+        db.update("""
+            insert into legacy.outsourcing_material_issue_line(issue_id,line_no,product_id,qty)
+            select i.id,1,p.id,3 from legacy.outsourcing_material_issue i,legacy.md_product p
+            """);
+        db.update("""
+            insert into legacy.outsourcing_receipt(bill_no,status,supplier_id,source_work_order_id)
+            select 'NEW','DRAFT',supplier_id,id from legacy.outsourcing_work_order
+            """);
+        assertThat(Flyway.configure().dataSource(ds).load().migrate().migrationsExecuted).isOne();
         assertThat(db.queryForObject("select prefix||last_number from document_number_sequence where document_type='outsourcingPoolScrap'",String.class))
             .isEqualTo("CUSTOM42");
+        db.update("insert into sys_account_set(code,name,schema_name,database_name,initialized) values ('fresh','fresh','fresh',current_database(),true)");
+        db.queryForObject("select jdy_sync_tenant_schema('fresh',true)",Integer.class);
+        var expected=structure(db,"public");
+        assertThat(structure(db,"legacy")).isEqualTo(expected);
+        assertThat(structure(db,"fresh")).isEqualTo(expected);
         TenantContext.setTenant(account);
         try {
             tx.executeWithoutResult(status -> {
                 db.execute("set local search_path=legacy");
-                assertThat(db.queryForObject("select not pool_posted and not consumption_posted from outsourcing_material_issue,outsourcing_receipt",Boolean.class)).isTrue();
+                assertThat(db.queryForObject("select bool_and(not pool_posted and not consumption_posted) from outsourcing_material_issue,outsourcing_receipt",Boolean.class)).isTrue();
+                var user=org.mockito.Mockito.mock(CurrentSessionService.class);
+                org.mockito.Mockito.when(user.currentUsername()).thenReturn("upgrade");
+                var documents=new OutsourcingDocumentAppService(db,null,null,null,null,user,null);
+                assertThatThrownBy(()->documents.auditReceipt("NEW",0L)).hasMessageContaining("历史发料");
+                var material=db.queryForObject("select id from md_product",java.util.UUID.class);
+                var item=new OutsourcingDocumentAppService.Item(1,null,java.math.BigDecimal.ONE,null,material,null,null,null);
+                documents.opening(new OutsourcingDocumentAppService.Opening("OLD",java.util.List.of(item),"历史核对"));
+                assertThat(db.queryForObject("select legacy_wip_reconciled and total_opening_qty=1 and qty_balance=1 from outsourcing_work_order,outsourcing_vendor_pool_balance",Boolean.class)).isTrue();
+                assertThat(db.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
                 var scopes=new TenantDataScopeService(null);
                 assertThat(db.queryForObject("select count(*) from document_number_sequence where account_set_id=?::uuid and last_number=0 and width=6 and enabled and version=0",
                     Integer.class,scopes.currentScopeId("numbering"))).isEqualTo(2);
@@ -71,5 +102,24 @@ class OutsourcingUpgradeIT {
                 assertThat(service.nextBillNo("outsourcingPoolScrap")).isEqualTo("WWHX000001");
             });
         } finally { TenantContext.clear(); }
+    }
+
+    private java.util.List<String> structure(JdbcTemplate db,String schema) {
+        return db.queryForList("""
+            WITH tables AS (
+                SELECT oid,relname FROM pg_class WHERE relnamespace=?::regnamespace AND relkind='r'
+                    AND starts_with(relname,'outsourcing_')
+            ), definitions AS (
+                SELECT t.relname,'column' kind,concat_ws(':',a.attnum,a.attname,format_type(a.atttypid,a.atttypmod),
+                    a.attnotnull,pg_get_expr(d.adbin,d.adrelid)) body
+                FROM tables t JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum>0 AND NOT a.attisdropped
+                LEFT JOIN pg_attrdef d ON d.adrelid=t.oid AND d.adnum=a.attnum
+                UNION ALL SELECT relname,'constraint',pg_get_constraintdef(c.oid) FROM tables t JOIN pg_constraint c ON c.conrelid=t.oid
+                UNION ALL SELECT relname,'index',indisunique::text||split_part(pg_get_indexdef(indexrelid),' USING ',2)
+                    FROM tables t JOIN pg_index i ON i.indrelid=t.oid
+                UNION ALL SELECT relname,'trigger',pg_get_triggerdef(g.oid)
+                    FROM tables t JOIN pg_trigger g ON g.tgrelid=t.oid AND NOT g.tgisinternal
+            ) SELECT relname||':'||kind||':'||replace(body,?||'.','') FROM definitions ORDER BY 1
+            """,String.class,schema,schema);
     }
 }

@@ -504,7 +504,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     title: "委外加工单",
     subtitle: "委外加工单是 A118 委外闭环主单，后续将承载供应商、母件、BOM 子件需求和下推发料。",
     keywordPlaceholder: "委外加工单号、供应商、母件物料",
-    statuses: ["草稿", "已审核", "已关闭", "已作废"],
+    statuses: ["草稿", "已审核", "已结案", "已作废"],
     columns: [
       { field: "billNo", title: "单据编号", width: 170, fixed: "left", visible: true },
       { field: "sourceBillNo", title: "源产品入库单", width: 170, visible: true },
@@ -517,7 +517,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "bomVersion", title: "BOM版本", width: 110, visible: true },
       { field: "unit", title: "单位", width: 80, visible: true },
       { field: "qty", title: "委外数量", width: 110, align: "right", visible: true },
-      { field: "issuedQty", title: "已发料数", width: 110, align: "right", visible: true },
+      { field: "issuedQty", title: "子件已发 / 计划", width: 200, align: "right", visible: true },
       { field: "receivedQty", title: "已入库数", width: 110, align: "right", visible: true },
       { field: "planDeliveryDate", title: "预计交期", width: 120, visible: true },
       { field: "status", title: "状态", width: 100, visible: true }

@@ -81,15 +81,15 @@ public class OutsourcingController {
     @PostMapping("/work-orders/{billNo}/push-issue")
     @RequirePermission({"production.document.read", "production.document.create"})
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> pushIssue(@PathVariable String billNo) {
-        return documentAppService.pushIssue(billNo);
+    public Map<String, Object> pushIssue(@PathVariable String billNo, @org.springframework.web.bind.annotation.RequestHeader(value="Idempotency-Key",required=false) String key) {
+        return documentAppService.pushIssue(billNo,key);
     }
 
     @PostMapping("/work-orders/{billNo}/push-receipt")
     @RequirePermission({"production.document.read", "production.document.create"})
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> pushReceipt(@PathVariable String billNo, @RequestBody(required = false) QtyRequest request) {
-        return documentAppService.pushReceipt(billNo, request);
+    public Map<String, Object> pushReceipt(@PathVariable String billNo, @RequestBody(required = false) QtyRequest request, @org.springframework.web.bind.annotation.RequestHeader(value="Idempotency-Key",required=false) String key) {
+        return documentAppService.pushReceipt(billNo, request,key);
     }
 
     @PostMapping("/issues/{billNo}/audit")
@@ -249,8 +249,9 @@ public class OutsourcingController {
 
     @GetMapping(value={"/vendor-pool/{kind:summary}/export.csv","/{kind:material-returns}/export.csv"},produces="text/csv;charset=UTF-8")
     @RequirePermission("production.document.read")
-    public String csv(@PathVariable String kind,@RequestParam Map<String,String> q) {
-        return query.csv(kind,q);
+    public void csv(@PathVariable String kind,@RequestParam Map<String,String> q,
+                    jakarta.servlet.http.HttpServletResponse response) {
+        try { query.csv(kind,q,response); } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
     @GetMapping("/{kind:material-returns|pool-scraps}/{billNo}")
@@ -281,5 +282,11 @@ public class OutsourcingController {
     @RequirePermission({"production.document.read","production.document.reverse"})
     public Map<String,Object> reverseSettlement(@PathVariable String kind,@PathVariable String billNo,@RequestBody(required=false) VersionRequest r) {
         return documentAppService.settle(kind.equals("pool-scraps"),billNo,r==null?null:r.expectedVersion(),"reverse");
+    }
+
+    @PostMapping("/vendor-pool/opening-init")
+    @RequirePermission({"production.document.read","production.document.audit"})
+    public Map<String,Object> opening(@RequestBody OutsourcingDocumentAppService.Opening request) {
+        return documentAppService.opening(request);
     }
 }

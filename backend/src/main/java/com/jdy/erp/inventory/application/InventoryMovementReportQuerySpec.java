@@ -99,6 +99,8 @@ public class InventoryMovementReportQuerySpec {
                        CASE
                            WHEN txn.trace_quality = 'EXACT'
                                THEN CASE txn.normalized_source_type
+                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN CASE WHEN bf.id IS NOT NULL THEN 'outsourcingReceipt' END
+                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN CASE WHEN mr.id IS NOT NULL THEN 'outsourcingMaterialReturn' END
                                    WHEN 'SALES_OUT' THEN CASE WHEN sales_out_header.id IS NOT NULL AND sales_out_line.id IS NOT NULL THEN 'salesOut' END
                                    WHEN 'SALES_RETURN' THEN CASE WHEN sales_return_header.id IS NOT NULL AND sales_return_line.id IS NOT NULL THEN 'salesReturn' END
                                    WHEN 'PURCHASE_IN' THEN CASE WHEN purchase_in_header.id IS NOT NULL AND purchase_in_line.id IS NOT NULL THEN 'purchaseIn' END
@@ -118,6 +120,8 @@ public class InventoryMovementReportQuerySpec {
                        CASE
                            WHEN txn.trace_quality = 'EXACT'
                                THEN CASE txn.normalized_source_type
+                                   WHEN 'OUTSOURCING_BACKFLUSH' THEN bf.line_no
+                                   WHEN 'OUTSOURCING_MATERIAL_RETURN' THEN mr.line_no
                                    WHEN 'SALES_OUT' THEN sales_out_line.line_no
                                    WHEN 'SALES_RETURN' THEN sales_return_line.line_no
                                    WHEN 'PURCHASE_IN' THEN purchase_in_line.line_no
@@ -173,6 +177,12 @@ public class InventoryMovementReportQuerySpec {
                 LEFT JOIN purchase_return_line purchase_return_line
                   ON purchase_return_line.id = txn.source_bill_line_id
                  AND purchase_return_line.bill_id = purchase_return_header.id
+                LEFT JOIN outsourcing_receipt br ON txn.normalized_source_type='OUTSOURCING_BACKFLUSH'
+                    AND br.id=txn.source_bill_id AND br.bill_no=txn.source_bill_no
+                LEFT JOIN outsourcing_receipt_consumption bf ON bf.receipt_id=br.id AND bf.id=txn.source_bill_line_id
+                LEFT JOIN outsourcing_material_return rh ON txn.normalized_source_type='OUTSOURCING_MATERIAL_RETURN'
+                    AND rh.id=txn.source_bill_id AND rh.bill_no=txn.source_bill_no
+                LEFT JOIN outsourcing_material_return_line mr ON mr.document_id=rh.id AND mr.id=txn.source_bill_line_id
                 LEFT JOIN production_material_return material_return_header
                   ON txn.normalized_source_type = 'PRODUCTION_MATERIAL_RETURN'
                  AND material_return_header.id = txn.source_bill_id AND material_return_header.bill_no = txn.source_bill_no

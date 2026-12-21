@@ -76,13 +76,13 @@ import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outs
 // Execute the form handlers against the actual API, with only the Vue context stubbed.
 function workOrderWindow() {
   const state = {
-    ...api, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
+    ...api, crypto, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, statusLabel: { value: "草稿" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -326,7 +326,7 @@ function poolWindow() {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
+    defineExpose(){},defineProps:()=>({returns:false}),useSessionStore:()=>({hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,fetch:url=>{
@@ -337,7 +337,7 @@ function poolWindow() {
   };
   runInNewContext(stripTypeScriptTypes(script+`
     Object.assign(globalThis,{open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
-      warehouses,appliedFilters,supplier,rows,error});`),state);
+      warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act});`),state);
   return {state,calls};
 }
 
@@ -391,4 +391,89 @@ test("export follows successful filters and warehouse scope survives view change
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(s.warehouses.value[0].id,"new");
   assert.equal(s.flows.value.length,0);
+});
+
+test("decimal text survives entry, subtraction and the numeric boundary",()=>{
+  const s=workOrderWindow();
+  for (const q of ["99999999999999.9999","0.0001","0.3"]) assert.equal(api.validQuantity(q),true);
+  for (const q of ["100000000000000","99999999999999.99999","0.0000","1e3"]) assert.equal(api.validQuantity(q),false);
+  assert.equal(s.lineFromDetail({qty:"99999999999999.9999"}).qty,"99999999999999.9999");
+  assert.equal(s.lineFromComponentSource("W",{qty:"0.3",issuedQty:"0.1"}).qty,"0.2000");
+  assert.equal(s.lineFromComponentSource("W",{qty:"99999999999999.9999",issuedQty:"0.0001"}).qty,"99999999999999.9998");
+});
+
+test("warehouse HTTP failure is shown and unknown warehouses retain their codes",async()=>{
+  const s=workOrderWindow();
+  s.warehouses={value:[{id:"old"}]};
+  s.fetch=async()=>Response.json([],{status:403});
+  await s.loadWarehouses();
+  assert.match(s.message.value,/仓库加载失败/);
+  assert.equal(s.warehouses.value.length,0);
+  assert.match(form,/item.warehouseCode \|\| item.warehouseId/);
+  assert.match(form,/line.warehouseCode \|\| line.warehouseId/);
+});
+
+test("an ambiguous POST reuses its key and a known bill only retries GET",async t=>{
+  const s=workOrderWindow(),keys=[];
+  let reads=0;
+  t.mock.method(globalThis,"fetch",(_,init)=>{
+    if(init?.method==="POST") {
+      keys.push(init.headers["Idempotency-Key"]);
+      if(keys.length===1) throw Error("timeout");
+      return Response.json({billNo:"B"});
+    }
+    return ++reads===1?Response.json({},{status:503}):Response.json({billNo:"B",lines:[{qty:1}]});
+  });
+  await s.pushBatch("receipt","W",1);
+  await s.pushBatch("receipt","W",1);
+  assert.equal(s.intent.value.billNo,"B");
+  await s.pushBatch("receipt","W",1);
+  await s.retryDetail();
+  assert.ok(keys[0]);
+  assert.deepEqual(keys,[keys[0],keys[0]]);
+  assert.equal(reads,2);
+  assert.equal(s.intent.value,undefined);
+});
+
+test("pagination back to page one keeps query A until an explicit query B",async()=>{
+  const {state:s,calls}=poolWindow();
+  s.supplier.value="A";
+  for(const [page,explicit,expected] of [[1,true,"A"],[2,false,"A"],[1,false,"A"],[1,true,"B"]]) {
+    const pending=s.refresh(page,explicit);
+    assert.match(calls.at(-1).url,new RegExp("supplier="+expected));
+    calls.at(-1).resolve({rows:[expected],total:51});
+    await pending;
+    assert.equal(new URLSearchParams(s.appliedFilters.value).get("supplier"),expected);
+    s.supplier.value="B";
+  }
+  s.supplier.value="C";
+  const broken=s.refresh(2);
+  calls.at(-1).resolve({message:"失败"},false); await broken;
+  const retry=s.refresh(1);
+  assert.match(calls.at(-1).url,/supplier=B/);
+  calls.at(-1).resolve({rows:["B"],total:51}); await retry;
+  s.onlyBalance.value=true; s.from.value=s.to.value="2026-01-01";
+  const pending=s.drill({supplierId:"A",materialId:"M"});
+  calls.at(-1).resolve({message:"流水失败"},false);
+  await pending;
+  assert.equal(s.error.value,"流水失败");
+  s.closeFlow();
+  assert.equal(s.from.value+s.to.value,"");
+  assert.equal(s.onlyBalance.value,false);
+  s.error.value="旧错误"; s.closeDetail();
+  assert.equal(s.error.value,"");
+});
+
+test("movement links dispatch to receipt form and material return detail",async()=>{
+  const src=readFileSync(new URL("../../frontend/src/app/App.vue",import.meta.url),"utf8");
+  const start=src.indexOf("async function openReportSourceDocument(");
+  const calls=[];
+  const state={confirmDirtyTabReplacement:()=>true,outsourcingReceiptTabId:"R",openCreateListRecord:p=>calls.push(p.row.billNo),
+    typedModuleCatalog:[{groups:[{entries:[{id:"outsourcing-material-return-list"}]}]}],canOpenEntry:()=>true,
+    accountSetSwitching:{value:false},session:{masterDataSessionKey:{value:"A"}},openEntry(){},nextTick(){},
+    tabs:{activeTabId:{value:"outsourcing-material-return-list"}},poolRef:{value:{openReturn:no=>calls.push(no)}}};
+  runInNewContext(stripTypeScriptTypes(src.slice(start,src.indexOf("\n}",start)+2)),state);
+  await state.openReportSourceDocument({type:"outsourcingReceipt",billNo:"R"});
+  await state.openReportSourceDocument({type:"outsourcingMaterialReturn",billNo:"T"});
+  assert.deepEqual(calls,["R","T"]);
 });

@@ -83,10 +83,11 @@
       </section>
       <div v-if="kind === 'workOrder'" class="pool-actions">
         <strong v-if="form.closed">已结案</strong>
-        <span>计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
+        <span v-if="form.billNo">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
         <button :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
         <button :disabled="submitting" v-if="hasAction('audit') && statusLabel === '已审核'" @click="orderAction(form.closed ? 'reopen' : 'close')">{{ form.closed ? '反结案' : '手动结案' }}</button>
       </div>
+      <button v-if="intent?.billNo" :disabled="submitting" @click="retryDetail">重试加载详情 {{ intent.billNo }}</button>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
       <strong v-if="message.includes('在制余额')" role="alert" style="color:#bb291d">{{ message }}</strong>
       <section v-if="kind === 'receipt' && form.billNo">
@@ -96,8 +97,9 @@
           <span v-if="form.recalc">　保存后按本次数量重算明细</span>
           <div class="pool-actions" v-for="item in form.consumptions" :key="item.lineNo">
             {{ item.productCode }} {{ item.productName }}　理论耗用 {{ item.theoreticalQty }}
-            <label>实际耗用 <input type="number" step="0.0001" :disabled="!canEdit" v-model.number="item.actualQty" @input="markDirty" /></label>
+            <label>实际耗用 <input type="text" inputmode="decimal" :disabled="!canEdit" v-model="item.actualQty" @input="item.manualActual=true; markDirty()" /></label>
             <select v-if="form.mode === 'BACKFLUSH_WAREHOUSE'" :disabled="!canEdit" v-model="item.warehouseId" @change="markDirty">
+              <option disabled v-if="item.warehouseId && !warehouses.some(w=>w.id===item.warehouseId)" :value="item.warehouseId">{{ item.warehouseCode || item.warehouseId }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select>
           </div>
@@ -122,18 +124,20 @@
             </span>
           </span>
           <select v-else-if="column.key === 'warehouseCode' && batchEditable" v-model="line.warehouseId" @change="markDirty">
+            <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || line.warehouseId }}</option>
             <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
           </select>
           <button v-else-if="column.key === 'remove' && batchEditable && lines.length > 1" @click="lines.splice(lines.findIndex(l => l.lineNo === line.lineNo),1); markDirty()">移除</button>
-          <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model.number="line.qty"
-            type="number" min="0.0001" step="0.0001" aria-label="数量" @input="recalculate" />
+          <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model="line.qty"
+            type="text" inputmode="decimal" aria-label="数量" @input="recalculate" />
           <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
             type="date" aria-label="计划交货日期" @input="markDirty" />
           <span v-else class="entry-cell-value">{{ line[column.key as keyof EntryLine] }}</span>
         </template>
       </TableCore>
 
-      <section v-if="kind === 'workOrder' && componentLines.length" class="component-demand-panel" data-testid="outsourcing-component-demand">
+      <span v-if="kind==='workOrder' && form.recalc">子件需求保存后重算</span>
+      <section v-if="kind === 'workOrder' && !form.recalc && form.mode!=='VENDOR_SUPPLIED' && componentLines.length" class="component-demand-panel" data-testid="outsourcing-component-demand">
         <div class="component-demand-title">
           <strong>子件需求明细</strong>
           <span>按当前已审核 BOM 固化，后续 BOM 修改不影响本单快照。</span>
@@ -160,7 +164,7 @@
         :open="sourcePickerOpen"
         :test-prefix="testPrefix"
         title="选择源单"
-        description="仅显示已审核且有剩余可下推数量的单据。"
+        :description="kind==='issue' ? '已审核未结案加工单，零余量仍可补发。' : '仅显示已审核且有剩余可下推数量的单据。'"
         v-model:keyword="sourceSelectorKeyword"
         search-placeholder="搜索单据编号、供应商、物料"
         :loading="sourceSelectorLoading"
@@ -186,7 +190,8 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
-import type { EntryLine, MasterOption } from "../../components/EntryTable.vue";
+type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number};
+import type { EntryLine as BaseEntryLine, MasterOption } from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
 import StandardDocument from "../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
@@ -274,6 +279,7 @@ const documentType = computed(() => {
 });
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
+const intent=ref<{key:ReturnType<typeof crypto.randomUUID>;source:string;kind:string;billNo?:string}>();
 let accessEpoch = 0;
 let editRevision = 0;
 const submitting = ref(false);
@@ -295,6 +301,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), props.kind], () => {
+  intent.value=undefined;
   accessEpoch += 1;
   editRevision++;
   invalidateLineTargets();
@@ -305,7 +312,7 @@ onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTa
 
 const statusLabel = ref("草稿");
 const message = ref("");
-type Consumption = { lineNo:number; warehouseId:string; actualQty:number; theoreticalQty:number; productName:string; productCode:string };
+type Consumption = { lineNo:number; warehouseId:string; warehouseCode?:string; manualActual?:boolean; actualQty:number|string; theoreticalQty:number|string; productName:string; productCode:string };
 const warehouses = ref<{id:string;name:string}[]>([]);
 const form = reactive({
   mode: "VENDOR_POOL", closed: false, received: 0, over: false, recalc: false, consumptions: [] as Consumption[],
@@ -321,22 +328,22 @@ const selectorOptions = ref<MasterOption[]>([]);
 const selectorCursorIndex = ref(0);
 let selectorRequestSeq = 0;
 const version = ref<number>();
-const remainingQty = ref(0);
+const remainingQty = ref<number|string>(0);
 const canVoid = computed(() => canVoidDraft(hasAction("delete"), statusLabel.value, form.billNo, props.dirty, version.value));
 const componentLines = reactive<ComponentDemandLine[]>([]);
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const batch = computed(() => props.kind === "issue" || props.kind === "receipt");
 const batchEditable = computed(() => batch.value && !!form.billNo && canEdit.value);
-const canEdit = computed(() => canCreate.value && statusLabel.value === "草稿" && (props.kind === "workOrder" || batch.value || !form.billNo));
+const canEdit = computed(() => !intent.value?.billNo && canCreate.value && statusLabel.value === "草稿" && (props.kind === "workOrder" || batch.value || !form.billNo));
 const canSave = computed(() => canEdit.value && (props.kind === "workOrder" || Boolean(form.sourceBillNo.trim())));
 const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "草稿");
 const canReverse = computed(() => !form.closed && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "已审核");
 const canSourceSelect = computed(() => !submitting.value && canEdit.value && props.kind !== "workOrder" && !form.billNo);
 const showPrimaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const pushState = computed(() => pushAvailability(props.kind, remainingQty.value));
-const canPrimaryPush = computed(() => !form.closed && (props.kind !== "workOrder" || form.mode === "VENDOR_POOL") && pushState.value.primary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const pushState = computed(() => pushAvailability(props.kind, Number(remainingQty.value)));
+const canPrimaryPush = computed(() => !intent.value?.billNo && !form.closed && (props.kind !== "workOrder" || form.mode === "VENDOR_POOL") && pushState.value.primary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const showSecondaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canSecondaryPush = computed(() => !form.closed && pushState.value.secondary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canSecondaryPush = computed(() => !intent.value?.billNo && !form.closed && pushState.value.secondary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const primaryPushLabel = computed(() => props.kind === "receipt" ? "下推退货" : "下推发料（支持分批）");
 const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库（支持分批）");
 const sourceLabel = computed(() => {
@@ -441,6 +448,7 @@ function markDirty() {
 
 function startNew() {
   if (!canCreate.value) return;
+  intent.value=undefined;
   accessEpoch += 1;
   editRevision++;
   invalidateLineTargets();
@@ -463,6 +471,7 @@ function startNew() {
 async function loadDocument(billNo: string) {
   if (!canRead.value) return;
   const revision = ++editRevision;
+  intent.value=undefined;
   const requestEpoch = ++accessEpoch;
   invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
@@ -493,7 +502,7 @@ function applyDetail(data: Record<string, unknown>) {
   form.recalc = false;
   form.consumptions = Array.isArray(data.consumptions) ? data.consumptions : [];
   if (props.kind === "issue" || props.kind === "receipt") void loadWarehouses();
-  remainingQty.value = Number(detailLines[0]?.remainingQty ?? 0);
+  remainingQty.value = detailLines[0]?.remainingQty ?? 0;
   lines.splice(0, lines.length, ...detailLines.map(lineFromDetail));
   const detailComponents = Array.isArray(data.components) ? data.components : [];
   componentLines.splice(0, componentLines.length, ...detailComponents.map(componentFromDetail));
@@ -502,14 +511,17 @@ function applyDetail(data: Record<string, unknown>) {
 async function loadWarehouses() {
   const epoch = accessEpoch;
   try {
+    warehouses.value=[];
     const response = await fetch("/api/outsourcing/warehouses");
+    if (!response.ok) throw Error("仓库加载失败");
     const data = await response.json();
-    if (accessStillCurrent(epoch) && Array.isArray(data)) warehouses.value = data;
+    if (!Array.isArray(data)) throw Error("仓库数据无效");
+    if (accessStillCurrent(epoch)) warehouses.value = data;
   } catch { if (accessStillCurrent(epoch)) message.value = "仓库加载失败，请刷新。"; }
 }
 
 function recalculate() {
-  if (props.kind === "receipt") { form.recalc = true; form.consumptions = []; }
+  if (props.kind === "receipt" || props.kind === "workOrder") form.recalc = true;
   markDirty();
 }
 
@@ -522,7 +534,7 @@ async function orderAction(action: string) {
     const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(form.billNo)}/${action}`, { expectedVersion: version.value, closeReason });
     if (!accessStillCurrent(epoch,"audit")) return;
     if (result.ok && result.data) applyDetail(result.data);
-    message.value = result.data?.issueBillNo ? "已审核并发料 " + result.data.issueBillNo : result.message;
+    message.value = result.data?.issueBillNo ? "已审核并发料 " + result.data.issueBillNo : result.ok ? (action==="close"?"加工单已结案":"加工单已反结案") : result.message;
   });
 }
 
@@ -536,6 +548,11 @@ async function save() {
     }
     if (props.kind !== "issue" && !validQuantity(lines[0]?.qty)) {
       message.value = "数量必须大于 0 且最多四位小数。";
+      return;
+    }
+    if (props.kind==="receipt" && form.mode!=="VENDOR_SUPPLIED" && form.consumptions?.some(c=>
+        c.manualActual && !validQuantity(c.actualQty) && !(Number(c.theoreticalQty)===0 && /^0(?:\.0{1,4})?$/.test(String(c.actualQty))))) {
+      message.value="请核对实际耗用量，整数最多十四位、小数最多四位。";
       return;
     }
     // A queued input event can still arrive after the controls become inert.
@@ -552,14 +569,14 @@ async function save() {
         sourceBillNo: form.sourceBillNo.trim(),
         supplierCode: form.supplierCode.trim(),
         productCode: lines[0]?.productCode.trim(),
-        qty: Number(lines[0]?.qty || 0),
+        qty: lines[0]?.qty,
         planDeliveryDate: String(lines[0]?.planDeliveryDate || "").trim(),
         remark: form.remark.trim()
       })
       : batchEditable.value ? await postJson(`/api/outsourcing/${props.kind === "issue" ? "issues" : "receipts"}/${encodeURIComponent(form.billNo)}`, {
           expectedVersion: version.value, billDate: form.billDate, remark: form.remark, supplyMode: form.mode,
           qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines,
-          consumptions: form.recalc ? undefined : form.consumptions
+          consumptions: form.mode==="VENDOR_SUPPLIED" ? [] : form.consumptions?.map(c=>({...c,actualQty:c.manualActual===false ? undefined : c.actualQty}))
         }, "PUT") : await generateFromSource();
     if (!accessStillCurrent(requestEpoch, "create") || (generating && source !== form.sourceBillNo)) return;
     if (!result.ok) {
@@ -686,6 +703,7 @@ async function confirmSourcePicker() {
 
 async function selectSource(source: SourceOption) {
   if (!canSourceSelect.value) return;
+  intent.value=undefined;
   const requestEpoch = ++accessEpoch;
   const revision = ++editRevision;
   const requestSeq = selectorRequestSeq + 1;
@@ -699,8 +717,7 @@ async function selectSource(source: SourceOption) {
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
       ? detail.data.components
       : [];
-    componentSourceLines = components.map((component) => lineFromComponentSource(source.billNo, component))
-      .map(line => ({ ...line, qty: Math.max(0,line.qty) }));
+    componentSourceLines = components.map((component) => lineFromComponentSource(source.billNo, component));
     if (!componentSourceLines.length) {
       sourceSelectorMessage.value = detail.message || "未取得可发料的子件明细，请刷新后重选。";
       return;
@@ -728,11 +745,37 @@ async function selectSource(source: SourceOption) {
     warehouseCode: source.warehouseCode,
     sourceOrderNo: source.billNo,
     sourceLineNo: source.sourceLineNo,
-    qty: Number(source.remainingQty || 0)
+    qty: source.remainingQty || 0
   });
   sourceSelector.commitLocalAllocation();
   closeSourcePicker();
   markDirty();
+}
+
+async function retryDetail() {
+  await submitOnce(async()=>{
+    const current=intent.value;
+    if (!current?.billNo) return;
+    const result=await (current.kind==="issue"?fetchOutsourcingIssue:fetchOutsourcingReceipt)(current.billNo);
+    if (intent.value!==current) return;
+    if (!result.ok || result.data?.billNo!==current.billNo || !Array.isArray(result.data.lines) || !result.data.lines.length) { message.value="详情读取失败，请重试"; return; }
+    if (props.kind!=="workOrder") { applyDetail(result.data); emit("clearDirty"); }
+    message.value="已加载单据 "+current.billNo;
+    intent.value=undefined;
+  });
+}
+
+async function pushBatch(kind:string,source:string,qty:number|string=0) {
+  if (!intent.value || (!intent.value.billNo && (intent.value.source!==source || intent.value.kind!==kind)))
+    intent.value={key:crypto.randomUUID(),source,kind};
+  const current=intent.value;
+  if (current.billNo) return {ok:false,message:"请重试加载详情 "+current.billNo,data:undefined};
+  const result=kind==="issue"?await pushOutsourcingIssue(source,current.key):await pushOutsourcingReceipt(source,qty,current.key);
+  if (intent.value===current) {
+    if (result.pendingBillNo) current.billNo=result.pendingBillNo;
+    else if (result.ok || (result.status>0 && result.status<500)) intent.value=undefined;
+  }
+  return result;
 }
 
 async function primaryPush() {
@@ -740,7 +783,7 @@ async function primaryPush() {
     if (!canPrimaryPush.value) return;
     const requestEpoch = accessEpoch;
     if (props.kind === "workOrder") {
-      const result = await pushOutsourcingIssue(form.billNo);
+      const result = await pushBatch("issue",form.billNo);
       if (!accessStillCurrent(requestEpoch, "create")) return;
       handlePushResult(result, "已下推生成委外发料单");
       return;
@@ -758,7 +801,7 @@ async function secondaryPush() {
     if (!canSecondaryPush.value) return;
     const requestEpoch = accessEpoch;
     if (props.kind === "workOrder") {
-      const result = await pushOutsourcingReceipt(form.billNo, remainingQty.value);
+      const result = await pushBatch("receipt",form.billNo, remainingQty.value);
       if (!accessStillCurrent(requestEpoch, "create")) return;
       handlePushResult(result, "已下推生成委外产品入库单");
       return;
@@ -774,15 +817,15 @@ async function secondaryPush() {
 async function generateFromSource() {
   if (!canSave.value) return { ok: false, message: "当前角色无权生成草稿。", data: undefined };
   if (props.kind === "issue") {
-    return pushOutsourcingIssue(form.sourceBillNo.trim());
+    return pushBatch("issue",form.sourceBillNo.trim());
   }
   if (props.kind === "receipt") {
-    return pushOutsourcingReceipt(form.sourceBillNo.trim(), Number(lines[0]?.qty));
+    return pushBatch("receipt",form.sourceBillNo.trim(), lines[0]?.qty);
   }
   if (props.kind === "return") {
-    return pushOutsourcingReturn(form.sourceBillNo.trim(), Number(lines[0]?.qty));
+    return pushOutsourcingReturn(form.sourceBillNo.trim(), lines[0]?.qty);
   }
-  return pushOutsourcingScrap(form.sourceBillNo.trim(), Number(lines[0]?.qty));
+  return pushOutsourcingScrap(form.sourceBillNo.trim(), lines[0]?.qty);
 }
 
 async function auditByKind() {
@@ -967,7 +1010,7 @@ function lineFromDetail(raw: unknown): EntryLine & {warehouseId?: string} {
     spec: textValue(row.spec),
     unit: textValue(row.unit),
     warehouseCode: textValue(row.warehouseCode),
-    qty: numberValue(row.qty),
+    qty: typeof row.qty==="string" ? row.qty : numberValue(row.qty),
     planDeliveryDate: textValue(row.planDeliveryDate)
   };
 }
@@ -989,8 +1032,11 @@ function componentFromDetail(raw: unknown): ComponentDemandLine {
 
 function lineFromComponentSource(sourceBillNo: string, raw: unknown): EntryLine {
   const row = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
-  const requiredQty = numberValue(row.qty);
-  const issuedQty = numberValue(row.issuedQty);
+  const scaled=(value:unknown)=>{
+    const [whole,part=""]=String(value || 0).split(".");
+    return BigInt(whole)*10000n+BigInt(part.padEnd(4,"0"));
+  };
+  const delta=scaled(row.qty)-scaled(row.issuedQty);
   return {
     ...emptyLine(),
     lineNo: numberValue(row.lineNo) || undefined,
@@ -1001,7 +1047,7 @@ function lineFromComponentSource(sourceBillNo: string, raw: unknown): EntryLine 
     warehouseCode: textValue(row.warehouseCode),
     sourceOrderNo: sourceBillNo,
     sourceLineNo: numberValue(row.lineNo) || undefined,
-    qty: Math.max(0, requiredQty - issuedQty)
+    qty: delta>0n ? String(delta/10000n)+"."+String(delta%10000n).padStart(4,"0") : 0
   };
 }
 

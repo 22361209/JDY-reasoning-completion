@@ -107,6 +107,8 @@ export type ReportSourceTarget =
   | "purchaseIn"
   | "purchaseReturn"
   | "materialIssue"
+  | "outsourcingReceipt"
+  | "outsourcingMaterialReturn"
   | "materialReturn"
   | "productIn"
   | "otherStockIn"

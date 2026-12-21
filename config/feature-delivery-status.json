@@ -1513,7 +1513,7 @@
         "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "verified"
+        "browser": "unverified"
       }
     },
     {
@@ -1562,7 +1562,7 @@
         "permission": "verified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "verified"
+        "browser": "unverified"
       }
     },
     {

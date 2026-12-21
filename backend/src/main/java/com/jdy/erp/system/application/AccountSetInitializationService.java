@@ -29,6 +29,7 @@ public class AccountSetInitializationService {
     public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData, String expectedAccountSetId) {
         var accountSet = activationService.lockForInitialization(expectedAccountSetId);
         var accountSetId = String.valueOf(accountSet.get("id"));
+        com.jdy.erp.system.tenant.TenantSchemaProvisioner.verifyOutsourcing(jdbcTemplate,null);
         if (clearBusinessData) {
             clearBusinessTables();
         }

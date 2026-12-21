@@ -20,6 +20,7 @@ export const inventoryMovementReport: ReportDefinition = {
       "purchaseIn",
       "purchaseReturn",
       "materialIssue",
+      "outsourcingReceipt", "outsourcingMaterialReturn",
       "materialReturn",
       "productIn",
       "otherStockIn",

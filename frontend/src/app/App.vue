@@ -463,7 +463,7 @@
           :account-set-key="session.accountSetId.value || session.accountSetCode.value"
           @open-document="openReportSourceDocument"
         />
-        <VendorPool v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
+        <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
         <DataListPage
           @query-bom="openBomQuery"
@@ -1628,8 +1628,24 @@ function openQueryEntry(entry: ShellEntry) {
   openEntry(entry.mode === "report" ? entry : { ...entry, mode: "list" });
 }
 
-function openReportSourceDocument(payload: ReportSourceOpenRequest) {
+const poolRef=ref<InstanceType<typeof VendorPool>|null>(null);
+async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
   if (!payload.type || !payload.billNo) {
+    return;
+  }
+  if (payload.type==="outsourcingReceipt") {
+    if (confirmDirtyTabReplacement(outsourcingReceiptTabId,"打开委外入库单"))
+      await openCreateListRecord({listKey:"outsourcing-receipt-list",row:{billNo:payload.billNo}});
+    return;
+  }
+  if (payload.type==="outsourcingMaterialReturn") {
+    const entry=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id==="outsourcing-material-return-list");
+    if (!entry || !canOpenEntry(entry) || accountSetSwitching.value) return;
+    const account=session.masterDataSessionKey.value;
+    await openEntry(entry);
+    await nextTick();
+    if (account===session.masterDataSessionKey.value && tabs.activeTabId.value===entry.id)
+      await poolRef.value?.openReturn(payload.billNo);
     return;
   }
   const targetTabId = payload.type === outboundDocumentType

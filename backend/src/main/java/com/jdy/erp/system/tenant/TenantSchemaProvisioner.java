@@ -39,7 +39,16 @@ public class TenantSchemaProvisioner {
                 "tenant schema 同步未返回完整的 " + EXPECTED_MANAGED_TABLE_COUNT + " 张受管表：schema=" + schema + ", count=" + managedTableCount
             );
         }
+        verifyOutsourcing(platformJdbcTemplate,schema);
         seedTenantDefaults(schema);
+    }
+
+    public static void verifyOutsourcing(JdbcTemplate db,String schema) {
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT count(*)=2 FROM pg_indexes WHERE schemaname=coalesce(?,current_schema())
+            AND indexname IN ('outsourcing_material_issue_source_work_order_id_client_requ_idx','outsourcing_receipt_source_work_order_id_client_request_id_idx')
+            AND indexdef LIKE 'CREATE UNIQUE INDEX %'
+            """,Boolean.class,schema))) throw new IllegalStateException("委外下推唯一索引缺失，请核对 V133");
     }
 
     public List<String> tenantTableNames() {

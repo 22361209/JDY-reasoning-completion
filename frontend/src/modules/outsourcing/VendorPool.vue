@@ -7,7 +7,7 @@
       <button v-if="view !== 'scraps'" @click="open('scraps')">历史核销记录</button>
       <button v-if="view === 'returns' && can('create')" class="primary" @click="open('summary')">选择在制毛坯退料</button>
     </header>
-    <form @submit.prevent="refresh(1)">
+    <form @submit.prevent="refresh(1,true)">
       <input v-model.trim="supplier" placeholder="外协厂名称或编码" />
       <input v-model.trim="keyword" placeholder="毛坯编码、名称或规格" />
       <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" /> 仅看有余额</label>
@@ -20,7 +20,7 @@
         <th v-if="view !== 'summary'">单号 / 日期</th>
         <th>外协厂</th><th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th>
         <template v-if="view === 'summary'">
-          <th>累计发料</th><th>累计退料</th><th>累计核销</th><th>累计报废</th><th>在制余额</th><th>更新时间</th>
+          <th>期初</th><th>累计发料</th><th>累计退料</th><th>累计核销</th><th>累计报废</th><th>在制余额</th><th>更新时间</th>
         </template>
         <template v-else><th>数量</th><th>{{ view==='returns'?'仓库':'报废原因' }}</th><th>状态</th></template>
         <th>操作</th>
@@ -29,7 +29,7 @@
         <td v-if="view !== 'summary'">{{ row.billNo }}<br>{{ row.billDate }}</td>
         <td>{{ row.supplierName }}</td><td>{{ row.materialCode }}</td><td>{{ row.materialName }}</td><td>{{ row.spec }}</td><td>{{ row.unit }}</td>
         <template v-if="view === 'summary'">
-          <td>{{ row.totalIssuedQty }}</td><td>{{ row.totalReturnedQty }}</td><td>{{ row.totalConsumedQty }}</td>
+          <td>{{ row.totalOpeningQty }}</td><td>{{ row.totalIssuedQty }}</td><td>{{ row.totalReturnedQty }}</td><td>{{ row.totalConsumedQty }}</td>
           <td>{{ row.totalScrapQty }}</td><td><b>{{ row.qtyBalance }}</b></td><td>{{ new Date(row.updatedAt).toLocaleString() }}</td>
           <td><button @click="drill(row)">明细流水</button>
             <template v-if="can('create') && row.qtyBalance > 0">
@@ -42,9 +42,9 @@
           <td>{{ row.qty }}</td><td>{{ row.warehouse || row.reason }}</td><td>{{ row.statusLabel }}</td>
           <td>
             <button @click="detail(row)">详情</button>
-            <button v-if="row.status==='DRAFT' && can('audit')" @click="act(row,'audit')">审核</button>
-            <button v-if="row.status==='DRAFT' && can('delete')" @click="act(row,'void')">作废</button>
-            <button v-if="row.status==='AUDITED' && can('reverse')" @click="act(row,'reverse')">反审核</button>
+            <button v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</button>
+            <button v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</button>
+            <button v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</button>
           </td>
         </template>
       </tr></tbody>
@@ -54,6 +54,7 @@
       <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
     </footer>
     <aside v-if="selected">
+      <p v-if="error" role="alert">{{ error }}</p>
       <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
       <form @submit.prevent="drill(selected!,1)">
         <input type="date" v-model="from" /> 至 <input type="date" v-model="to" /><button>查询</button>
@@ -111,6 +112,8 @@ const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
 const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
 let epoch=0, query=0, detailRequestSeq=0, documentSeq=0, accountEpoch=0;
 const appliedFilters=ref("");
+// Retain the last successful query for page retries even when export is disabled.
+let lastSuccessful="";
 const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
 
 async function read(path:string, current:()=>boolean) {
@@ -123,23 +126,25 @@ async function read(path:string, current:()=>boolean) {
   } catch { if(current()) error.value="加载失败，请刷新"; }
 }
 
-async function refresh(n:number) {
+async function refresh(n:number, explicit=false) {
   const seq=++query;
-  const snapshot=n===1 || !appliedFilters.value ? filters() : appliedFilters.value;
+  const snapshot=explicit || !lastSuccessful ? filters() : lastSuccessful;
   error.value="";
   const data=await read(paths[view.value]+"?"+snapshot+"&page="+n,()=>seq===query);
   if(seq!==query) return;
   if(!data) { appliedFilters.value=""; return; }
   rows.value=data.rows; total.value=data.total; page.value=n;
-  appliedFilters.value=snapshot;
+  lastSuccessful=snapshot; appliedFilters.value=snapshot;
 }
 
 function closeFlow() {
+  onlyBalance.value=false; from.value=""; to.value=""; error.value="";
   detailRequestSeq++;
   selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
 }
 
 function closeDetail() {
+  error.value="";
   documentSeq++;
   doc.value=null;
 }
@@ -158,11 +163,11 @@ function ensureWarehouses() {
 
 function open(next:View) {
   epoch++; query++; closeFlow(); closeDetail();
-  appliedFilters.value=""; rows.value=[]; total.value=0; page.value=1;
+  lastSuccessful=""; appliedFilters.value=""; rows.value=[]; total.value=0; page.value=1;
   view.value=next; busy.value=false;
   if(can("read")) { void refresh(1); ensureWarehouses(); }
 }
-watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value,session.permissionCodes.value.join(",")],()=>{
+watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value || session.accountSetCode.value,session.permissionCodes.value.join(",")],()=>{
   accountEpoch++; warehouseLoad=undefined; warehouses.value=[];
   supplier.value=""; keyword.value=""; error.value="";
   open(props.returns?"returns":"summary");
@@ -214,6 +219,11 @@ async function act(row:Row,action:string) {
   busy.value=false;
   if(result.ok) await refresh(page.value); else error.value=result.message;
 }
+defineExpose({async openReturn(billNo:string) {
+  if (!can("read") || busy.value) return;
+  open("returns");
+  await detail({billNo});
+}});
 </script>
 
 <style scoped>

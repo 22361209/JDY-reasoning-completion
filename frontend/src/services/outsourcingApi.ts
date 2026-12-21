@@ -1,6 +1,7 @@
 export interface OutsourcingWriteResult {
   ok: boolean;
   status: number;
+  pendingBillNo?: string;
   message: string;
   data?: Record<string, unknown>;
 }
@@ -12,16 +13,16 @@ export interface OutsourcingWorkOrderPayload {
   supplyMode?: string;
   supplierCode?: string;
   productCode?: string;
-  qty?: number;
+  qty?: number|string;
   planDeliveryDate?: string;
   remark?: string;
 }
 
-export async function postJson(path: string, payload: Record<string, unknown>, method = "POST"): Promise<OutsourcingWriteResult> {
+export async function postJson(path: string, payload: Record<string, unknown>, method = "POST", key?:string): Promise<OutsourcingWriteResult> {
   try {
     const response = await fetch(path, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(key ? {"Idempotency-Key":key} : {}) },
       body: JSON.stringify(compactPayload(payload))
     });
     const data = await parseJson(response);
@@ -132,8 +133,8 @@ export function fetchOutsourcingWorkOrderSources(target: "issue" | "receipt") {
 
 export function validQuantity(value: unknown) {
   if (typeof value !== "string" && typeof value !== "number") return false;
-  const qty = Number(value);
-  return Number.isFinite(qty) && qty > 0 && Number(qty.toFixed(4)) === qty;
+  const text = String(value);
+  return /^\d{1,14}(?:\.\d{1,4})?$/.test(text) && /[1-9]/.test(text);
 }
 
 export function canVoidDraft(permitted: boolean, status: string, billNo: string, dirty: boolean, version?: number) {
@@ -145,27 +146,27 @@ export function voidOutsourcingDraft(kind: string, billNo: string, expectedVersi
 }
 
 async function pushDetail(path: string, payload: Record<string, unknown>,
-                          fetchDetail: (no: string) => Promise<OutsourcingWriteResult>): Promise<OutsourcingWriteResult> {
+                          fetchDetail: (no: string) => Promise<OutsourcingWriteResult>, key?:string): Promise<OutsourcingWriteResult> {
   if ("qty" in payload && !validQuantity(payload.qty)) {
     return { ok: false, status: 400, message: "数量必须大于 0 且最多四位小数。" };
   }
-  const pushed = await postJson(path, payload);
+  const pushed = await postJson(path, payload, "POST", key);
   if (!pushed.ok) return pushed;
   const no = String(pushed.data?.billNo || "");
   if (!no) return { ok: false, status: 0, message: "下推未返回单号，请查列表核对。" };
   const detail = await fetchDetail(no);
   if (!detail.ok || !detail.data || detail.data.billNo !== no || !Array.isArray(detail.data.lines) || !detail.data.lines.length) {
-    return { ok: false, status: detail.status, message: `单据 ${no} 已存在，详情读取失败，请从列表重新打开。` };
+    return { ok: false, status: detail.status, pendingBillNo:no, message: `单据 ${no} 已存在，详情读取失败，请重试加载详情或从列表重新打开。` };
   }
   return { ...detail, message: pushed.data?.reused ? `已复用同一来源的有效单据 ${no}，未重复生成。` : "" };
 }
 
-export function pushOutsourcingIssue(billNo: string) {
-  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue);
+export function pushOutsourcingIssue(billNo: string,key=crypto.randomUUID()) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue,key);
 }
 
-export function pushOutsourcingReceipt(billNo: string, qty: number) {
-  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt);
+export function pushOutsourcingReceipt(billNo: string, qty: number|string,key=crypto.randomUUID()) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt,key);
 }
 
 export async function auditOutsourcingIssue(billNo: string, expectedVersion: number | undefined) {
@@ -216,11 +217,11 @@ export function fetchOutsourcingReceiptSources(target: "return" | "scrap") {
   return getJson(`/api/outsourcing/receipts/sources?target=${encodeURIComponent(target)}`);
 }
 
-export function pushOutsourcingReturn(billNo: string, qty: number) {
+export function pushOutsourcingReturn(billNo: string, qty: number|string) {
   return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-return`, { qty }, fetchOutsourcingReturn);
 }
 
-export function pushOutsourcingScrap(billNo: string, qty: number) {
+export function pushOutsourcingScrap(billNo: string, qty: number|string) {
   return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, { qty }, fetchOutsourcingScrap);
 }
 
@@ -249,6 +250,6 @@ export function fetchOutsourcingScrap(billNo: string) {
 }
 
 export function flowLabel(type:string) {
-  const labels:Record<string,string> = {ISSUE:"发料",MATERIAL_RETURN:"毛坯退料",RECEIPT_CONSUME:"入库核销",POOL_SCRAP:"对账报废"};
+  const labels:Record<string,string> = {OPENING_INIT:"期初入池",ISSUE:"发料",MATERIAL_RETURN:"毛坯退料",RECEIPT_CONSUME:"入库核销",POOL_SCRAP:"对账报废"};
   return (labels[type.replace(/_REVERSE$/, "")] || "在制变动") + (type.endsWith("_REVERSE") ? "反审核" : "");
 }

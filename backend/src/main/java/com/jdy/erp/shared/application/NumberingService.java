@@ -119,7 +119,8 @@ public class NumberingService {
                 }
             }, accountSetId);
 
-        return RULE_REGISTRY.stream().map(rule -> {
+        boolean exclusive=TenantDataScopeService.hasExclusiveSchema(jdbcTemplate);
+        return RULE_REGISTRY.stream().filter(r->exclusive || !r.documentType().startsWith("outsourcing")).map(rule -> {
             var row = persisted.get(rule.documentType());
             if (row != null) {
                 return ruleResponse(rule, row);
@@ -361,6 +362,7 @@ public class NumberingService {
     }
 
     private NumberingRule ruleFor(String documentType) {
+        if (documentType!=null && documentType.startsWith("outsourcing")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
         var rule = RULES_BY_TYPE.get(documentType);
         if (rule == null) {
             throw badRequest("不支持的单据类型");
