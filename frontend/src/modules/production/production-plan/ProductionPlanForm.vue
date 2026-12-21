@@ -186,6 +186,8 @@ function blankLine(): ProductionPlanEntryLine {
     spec: "",
     bomCode: "",
     bomVersionNo: "",
+    bomId: "",
+    bomRevision: "",
     unit: "",
     warehouseCode: "",
     departmentCode: "",
@@ -340,6 +342,8 @@ async function applyProductOption(option: MasterOption, index: number) {
     targetLine.unit = "";
     targetLine.bomCode = "";
     targetLine.bomVersionNo = "";
+    targetLine.bomId = "";
+    targetLine.bomRevision = "";
     targetLine.warehouseCode = "";
     targetLine.departmentCode = "";
     markDirty();
@@ -354,6 +358,8 @@ async function applyProductOption(option: MasterOption, index: number) {
   targetLine.unit = String(option.unit ?? "");
   targetLine.bomCode = String(bom.code ?? "");
   targetLine.bomVersionNo = String(bom.versionNo ?? "");
+  targetLine.bomId = String(bom.bomId ?? "");
+  targetLine.bomRevision = String(bom.revision ?? "");
   targetLine.warehouseCode = String(option.defaultWarehouseCode ?? targetLine.warehouseCode ?? "");
   targetLine.departmentCode = String(option.defaultWorkshopCode ?? "");
   markDirty();
@@ -391,6 +397,8 @@ function handleProductInput(keyword: string, index: number) {
   line.unit = "";
   line.bomCode = "";
   line.bomVersionNo = "";
+  line.bomId = "";
+  line.bomRevision = "";
   line.warehouseCode = "";
   line.departmentCode = "";
   markDirty();
@@ -514,6 +522,8 @@ async function save() {
       productId: line.productId.trim(),
       productCode: line.productCode.trim(),
       bomCode: line.bomCode.trim(),
+      expectedBomId: line.bomId || undefined,
+      expectedBomRevision: line.bomRevision || undefined,
       expectedBomVersion: line.bomVersionNo ? Number(line.bomVersionNo) : undefined,
       warehouseCode: line.warehouseCode.trim(),
       departmentCode: line.departmentCode.trim(),
@@ -632,6 +642,8 @@ function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
     spec: text(data.spec),
     bomCode: text(data.bomCode),
     bomVersionNo: text(data.bomVersionNo),
+    bomId: text(data.bomId),
+    bomRevision: text(data.bomRevision),
     unit: text(data.unit),
     warehouseCode: text(data.warehouseCode),
     departmentCode: text(data.departmentCode),

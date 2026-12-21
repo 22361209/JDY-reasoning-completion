@@ -176,6 +176,8 @@ export interface ProductionPlanEntryLine {
   spec: string;
   bomCode: string;
   bomVersionNo: string;
+  bomId: string;
+  bomRevision: string;
   unit: string;
   warehouseCode: string;
   departmentCode: string;

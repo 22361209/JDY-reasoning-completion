@@ -8,18 +8,19 @@
     :status-label="statusText"
     :status-class="statusClass"
     :locked="false"
+    :can-create="!writing"
     :dirty="dirty"
     :message="message"
-    :can-save="!isAudited"
-    :can-audit="Boolean(form.id) && !isAudited"
-    :can-reverse="Boolean(form.id) && isAudited"
+    :can-save="!writing && !isAudited"
+    :can-audit="!writing && Boolean(form.id) && !isAudited"
+    :can-reverse="!writing && Boolean(form.id) && isAudited"
     :can-red-reverse="false"
     :can-void="false"
     :can-close="false"
     :can-unclose="false"
     :can-freeze="false"
     :can-unfreeze="false"
-    :can-delete="Boolean(form.id) && !isAudited"
+    :can-delete="!writing && Boolean(form.id) && !isAudited"
     :can-output="false"
     :show-red-reverse="false"
     :show-void="false"
@@ -30,7 +31,7 @@
     :show-export="false"
     :show-print="false"
     :show-extra-action="true"
-    :can-extra-action="Boolean(form.id) && isAudited"
+    :can-extra-action="!writing && Boolean(form.id) && isAudited"
     :extra-action-label="form.enabled ? '禁用' : '启用'"
     extra-action-test-id="bom-toggle-status"
     @create="startNew"
@@ -40,17 +41,17 @@
     @extra-action="toggleStatus"
     @delete-document="remove"
   >
-    <div class="master-record-body">
+    <div class="master-record-body" :inert="writing" :aria-busy="writing">
       <section class="master-record-section">
         <h3>基本信息</h3>
         <div class="form-head-fields bom-fields">
           <label class="required">
             <span>BOM 编码</span>
-            <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="Boolean(form.id)" @input="markDirty" />
+            <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="Boolean(form.id) || writing" @input="markDirty" />
           </label>
           <label>
             <span>BOM 分类</span>
-            <input v-model.trim="form.bomCategory" data-testid="bom-category" placeholder="如 总成 / 焊接件 / 包装" :readonly="isAudited" @input="markDirty" />
+            <input v-model.trim="form.bomCategory" data-testid="bom-category" placeholder="如 总成 / 焊接件 / 包装" :readonly="isAudited || writing" @input="markDirty" />
           </label>
           <label>
             <span>版本号</span>
@@ -62,7 +63,7 @@
           </label>
           <label class="wide">
             <span>BOM 备注</span>
-            <textarea v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited" @input="markDirty" />
+            <textarea v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
           </label>
         </div>
       </section>
@@ -77,7 +78,7 @@
                 v-model.trim="form.productCode"
                 data-testid="bom-product-code"
                 placeholder="输入编码或名称"
-                :disabled="Boolean(form.id)"
+                :disabled="Boolean(form.id) || writing"
                 @focus="openParentMaterialLookup"
                 @input="handleParentMaterialInput"
                 @keydown.down.prevent="moveParentMaterialLookup(1)"
@@ -91,7 +92,7 @@
                 data-testid="bom-product-selector"
                 title="整列表选择"
                 aria-label="整列表选择"
-                :disabled="Boolean(form.id)"
+                :disabled="Boolean(form.id) || writing"
                 @mousedown.prevent
                 @click="openParentMaterialSelector"
               >...</button>
@@ -126,7 +127,7 @@
           </label>
           <label class="required">
             <span>母件数量</span>
-            <input v-model.trim="form.qty" data-testid="bom-qty" type="text" inputmode="decimal" :readonly="isAudited" @input="markDirty" />
+            <input v-model.trim="form.qty" data-testid="bom-qty" type="text" inputmode="decimal" :readonly="isAudited || writing" @input="markDirty" />
           </label>
           <label>
             <span>默认仓库</span>
@@ -141,8 +142,9 @@
         </div>
         <BomEntryTable
           :lines="form.lines"
-          :is-draft="!isAudited"
+          :is-draft="!isAudited && !writing"
           @mark-dirty="markDirty"
+          @choose-child-version="chooseChildVersion"
           @insert-line-after="insertLineAfter"
           @remove-line="removeLine"
           @open-material-selector="openMaterialSelector"
@@ -152,7 +154,7 @@
   </StandardDocument>
 
   <MasterSelectorDialog
-    :open="materialSelectorDialogOpen"
+    :open="!writing && materialSelectorDialogOpen"
     type="product"
     product-selection="inventory"
     title="选择子件物料"
@@ -163,7 +165,7 @@
   />
 
   <MasterSelectorDialog
-    :open="parentMaterialSelectorOpen"
+    :open="!writing && parentMaterialSelectorOpen"
     type="product"
     product-selection="produce"
     title="选择可自制母件物料"
@@ -203,7 +205,7 @@ import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
-import { auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
+import { auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
 const props = defineProps<{
   title: string;
@@ -219,18 +221,28 @@ const emit = defineEmits<{
 const message = ref("");
 let formGeneration = 0;
 let editSeq = 0;
-let writing = false;
+const writing = ref(false);
+type WriteGuard = (result?: { ok: boolean; data?: Record<string, unknown> }) => boolean;
 onBeforeUnmount(() => { formGeneration++; });
 
-async function guardedWrite(action: (current: () => boolean) => Promise<void>) {
-  if (writing) return;
-  writing = true;
+async function guardedWrite(action: (current: WriteGuard) => Promise<void>) {
+  if (writing.value) return;
+  writing.value = true;
   const generation = formGeneration;
   const edit = editSeq;
   try {
-    await action(() => generation === formGeneration && edit === editSeq);
+    await action(result => {
+      if (generation !== formGeneration) return false;
+      if (edit === editSeq) return true;
+      if (result?.ok && result.data?.id && result.data.revision) {
+        applyIdentity(result.data);
+        emit("markDirty");
+        message.value = "已接收保存版本，后续编辑尚未保存。";
+      }
+      return false;
+    });
   } finally {
-    writing = false;
+    writing.value = false;
   }
 }
 const hasError = ref(false);
@@ -366,7 +378,7 @@ async function loadBom(id: string) {
 }
 
 async function copyFromBom(id: string) {
-  if (writing) return;
+  if (writing.value) return;
   formGeneration++;
   await guardedWrite(async current => {
     pendingCopiedAuditConfirm.value = false;
@@ -395,6 +407,25 @@ async function copyFromBom(id: string) {
     hasError.value = false;
     message.value = "已复制 BOM 信息，请修改后保存。";
     emit("markDirty");
+  });
+}
+
+async function chooseChildVersion(line: BomEntryLine) {
+  if (isAudited.value || !line.materialCode) return;
+  await guardedWrite(async current => {
+    const result = await fetchCurrentBom(line.materialCode);
+    if (!current() || !form.lines.includes(line)) return;
+    const child = result.data;
+    if (!result.ok || !child?.bomId || !child.versionNo) {
+      hasError.value = true;
+      message.value = result.message || "该子件没有当前可用 BOM。";
+      return;
+    }
+    if (!window.confirm(`将子件 ${line.materialCode} 绑定到 ${child.code} V${child.versionNo}？`)) return;
+    line.childBomCode = text(child.code);
+    line.childBomId = text(child.bomId);
+    line.childBomVersionNo = text(child.versionNo);
+    markDirty();
   });
 }
 
@@ -458,7 +489,7 @@ async function save() {
       remark: form.remark.trim(),
       lines
     });
-    if (!current()) return;
+    if (!current(result)) return;
     handleWriteResult(result, "BOM 已保存。");
   });
 }
@@ -526,10 +557,10 @@ async function confirmCopiedAudit() {
   });
 }
 
-async function performAudit(current: () => boolean, confirmation?: BomAuditConfirmation) {
+async function performAudit(current: WriteGuard, confirmation?: BomAuditConfirmation) {
   if (!canAuditSaved()) return;
   const result = await auditBom(form.id, form.revision, confirmation);
-  if (!current()) return;
+  if (!current(result)) return;
   handleWriteResult(result, "BOM 已审核并设为当前可用版本。");
 }
 
@@ -539,7 +570,7 @@ async function reverseAudit() {
       return;
     }
     const result = await reverseBom(form.id, form.revision);
-    if (!current()) return;
+    if (!current(result)) return;
     handleWriteResult(result, "BOM 已反审核，状态回到草稿。");
   });
 }
@@ -547,7 +578,7 @@ async function reverseAudit() {
 async function toggleStatus() {
   await guardedWrite(async current => {
     const result = await setBomEnabled(form.id, form.revision, !form.enabled);
-    if (!current()) return;
+    if (!current(result)) return;
     handleWriteResult(result, form.enabled ? "BOM 已禁用。" : "BOM 已启用。");
   });
 }
@@ -588,9 +619,17 @@ function handleWriteResult(result: { ok: boolean; message: string; data?: Record
   emit("clearDirty");
 }
 
-function applyBomData(data: Record<string, unknown>) {
+function applyIdentity(data: Record<string, unknown>) {
   form.id = text(data.id);
   form.revision = text(data.revision);
+  form.versionNo = text(data.versionNo);
+  form.auditStatus = text(data.auditStatus) || "DRAFT";
+  form.enabled = Boolean(data.enabled);
+  form.isCurrent = Boolean(data.isCurrent);
+}
+
+function applyBomData(data: Record<string, unknown>) {
+  applyIdentity(data);
   form.code = text(data.code);
   form.bomCategory = text(data.bomCategory);
   form.productCode = text(data.productCode);
@@ -598,19 +637,15 @@ function applyBomData(data: Record<string, unknown>) {
   form.spec = text(data.spec);
   form.unit = text(data.unit);
   form.warehouseCode = text(data.warehouseCode);
-  form.qty = numberValue(data.qty, 1);
+  form.qty = decimalText(data, "qty", "1");
   form.remark = text(data.remark);
-  form.versionNo = text(data.versionNo);
-  form.auditStatus = text(data.auditStatus) || "DRAFT";
-  form.enabled = Boolean(data.enabled);
-  form.isCurrent = Boolean(data.isCurrent);
   const lines = Array.isArray(data.lines) ? data.lines as Record<string, unknown>[] : [];
   form.lines.splice(0, form.lines.length, ...(lines.length ? lines.map(lineFromData) : [blankLine()]));
 }
 
 function lineFromData(data: Record<string, unknown>): BomEntryLine {
-  const productQty = numberValue(data.productQty, 1);
-  const materialQty = numberValue(data.materialQty, 1);
+  const productQty = decimalText(data, "productQty", "1");
+  const materialQty = decimalText(data, "materialQty", "1");
   return {
     localId: crypto.randomUUID(),
     materialCode: text(data.materialCode),
@@ -619,11 +654,11 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     unit: text(data.unit),
     productQty,
     materialQty,
-    unitQty: text(data.unitQty) || calculatedUnitQty({ productQty, materialQty }),
+    unitQty: decimalText(data, "unitQty", calculatedUnitQty({ productQty, materialQty })),
     issueMethod: text(data.issueMethod) || "按单领料",
     issueWarehouseCode: text(data.issueWarehouseCode),
-    fixedLossQty: numberValue(data.fixedLossQty, 0),
-    lossRate: numberValue(data.lossRate, 0),
+    fixedLossQty: decimalText(data, "fixedLossQty", "0"),
+    lossRate: decimalText(data, "lossRate", "0"),
     childBomCode: text(data.childBomCode),
     childBomId: text(data.childBomId),
     childBomVersionNo: text(data.childBomVersionNo),
@@ -635,9 +670,8 @@ function text(value: unknown) {
   return value == null ? "" : String(value);
 }
 
-function numberValue(value: unknown, fallback: number) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
+function decimalText(data: Record<string, unknown>, key: string, fallback: string) {
+  return String(data[key + "Text"] ?? data[key] ?? fallback);
 }
 
 function calculatedUnitQty(line: Pick<BomEntryLine, "productQty" | "materialQty">) {

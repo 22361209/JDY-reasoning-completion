@@ -75,7 +75,10 @@ public class ProductionController {
     public Map<String,Object> currentBom(@RequestParam String productCode) {
         if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("production.task.read"))
             permissions.requirePermission("production.task.create");
-        return taskAppService.currentBom(productCode);
+        var selected = taskAppService.currentBom(productCode);
+        if (selected.isEmpty()) return Map.of();
+        return Map.of("code", selected.get("code"), "versionNo", selected.get("versionNo"),
+            "bomId", selected.get("bomId"), "revision", selected.get("revision"));
     }
 
     @GetMapping("/boms/{id}")

@@ -23,7 +23,7 @@ function handlers(source, names, state) {
 function windowState() {
   const calls = [];
   const state = {
-    calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: false, form: { id: "key", revision: "rev", code: "shared", lines: [] },
+    calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
     props: { dirty: false }, message: {}, hasError: {},
     fetch: async (url, options) => {
       calls.push([url, options.method, JSON.parse(options.body ?? "{}")]);
@@ -136,19 +136,16 @@ test("double save of a new or copied BOM makes one write with pinned child ident
   await first;
   assert.equal(s.form.id,"created");
   assert.deepEqual(s.events,["clearDirty"]);
-  assert.equal(s.writing,false);
+  assert.equal(s.writing.value,false);
 });
 
-for (const mode of ["edit","reset","switch"]) {
+for (const mode of ["reset","switch"]) {
   test("late save cannot overwrite or clear dirty after "+mode, async () => {
     const s = editable();
     const pending = Promise.withResolvers();
     s.saveBom = () => pending.promise;
     const saving = s.save();
-    if (mode === "edit") {
-      s.form.remark = "new input";
-      s.markDirty();
-    } else if (mode === "reset") s.startNew();
+    if (mode === "reset") s.startNew();
     else {
       s.fetchBomDetail = async () => ({ok:true,data:{id:"another"}});
       await s.loadBom("another");
@@ -157,7 +154,7 @@ for (const mode of ["edit","reset","switch"]) {
     pending.resolve({ok:true,data:{id:"obsolete",remark:"old"}});
     await saving;
     assert.equal(JSON.stringify([s.form,s.events]),before);
-    assert.equal(s.writing,false);
+    assert.equal(s.writing.value,false);
   });
 }
 
@@ -195,7 +192,7 @@ test("plan sends the displayed version of each row and keeps the plan on 409", a
   handlers(api,["createProductionPlan"],s);
   handlers(plan,["save"],s);
   const lines = ["1","3"].map(bomVersionNo => ({productId:"id",productCode:"P",bomCode:"B",bomVersionNo,
-    warehouseCode:"W",departmentCode:"",qty:1,planDeliveryDate:"",lineRemark:""}));
+    bomId:"id"+bomVersionNo,bomRevision:"rev"+bomVersionNo,warehouseCode:"W",departmentCode:"",qty:1,planDeliveryDate:"",lineRemark:""}));
   Object.assign(s,{accessEpoch:1,canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
     form:{billNo:"",warehouseCode:"W",departmentCode:""},fetch:async (url,options)=>{
       s.calls.push(JSON.parse(options.body));
@@ -203,7 +200,73 @@ test("plan sends the displayed version of each row and keeps the plan on 409", a
     }});
   await s.save();
   assert.deepEqual(s.calls[0].lines.map(x=>x.expectedBomVersion),[1,3]);
+  assert.deepEqual(s.calls[0].lines.map(x=>x.expectedBomId),["id1","id3"]);
+  assert.deepEqual(s.calls[0].lines.map(x=>x.expectedBomRevision),["rev1","rev3"]);
   assert.equal(s.hasError.value,true);
   assert.match(s.message.value,/重新选择母件/);
   assert.equal(s.requestedLines.value,lines);
+});
+
+test("editing during create preserves identity and retries as an update", async () => {
+  const s = editable();
+  handlers(form,["applyIdentity"],s);
+  const pending = Promise.withResolvers();
+  s.fetch = async (_, options) => {
+    s.calls.push(JSON.parse(options.body));
+    return s.calls.length === 1 ? pending.promise : Response.json({id:"new-id",revision:"r2"});
+  };
+  const saving = s.save();
+  assert.equal(s.writing.value,true);
+  s.form.remark = "new input";
+  s.form.lines[0].materialQty = "9.0001";
+  s.markDirty();
+  pending.resolve(Response.json({id:"new-id",revision:"r1",versionNo:7,auditStatus:"DRAFT",
+    enabled:true,isCurrent:false,remark:"obsolete",lines:[]}));
+  await saving;
+  assert.equal(s.form.remark,"new input");
+  assert.equal(s.form.versionNo,"7");
+  assert.equal(s.form.enabled,true);
+  assert.equal(s.events.at(-1),"markDirty");
+  assert.ok(!s.events.includes("clearDirty"));
+  await s.save();
+  assert.equal(s.calls[1].id,"new-id");
+  assert.equal(s.calls[1].expectedRevision,"r1");
+  assert.equal(s.calls[1].remark,"new input");
+  assert.equal(s.calls[1].lines[0].materialQty,"9.0001");
+  assert.equal(s.events.at(-1),"clearDirty");
+});
+
+test("detail decimal strings survive JSON parsing and resave", async () => {
+  const s = editable();
+  s.crypto = globalThis.crypto;
+  handlers(form,["applyBomData","applyIdentity","lineFromData","decimalText"],s);
+  const exact = "10000000000000.0001";
+  s.fetchBomDetail = async () => ({ok:true,data:JSON.parse(JSON.stringify({
+    id:"key",code:"B",revision:"rev",productCode:"P",qty:Number(exact),qtyText:exact,
+    lines:[{materialCode:"Q",productQtyText:"1",materialQty:Number(exact),materialQtyText:exact,
+      unitQtyText:exact,fixedLossQtyText:exact,lossRateText:"0.0001"}]
+  }))});
+  await s.loadBom("key");
+  await s.save();
+  const sent = s.calls[0][2];
+  assert.equal(sent.qty,exact);
+  assert.equal(sent.lines[0].materialQty,exact);
+  assert.equal(sent.lines[0].qty,exact);
+  assert.equal(sent.lines[0].fixedLossQty,exact);
+  assert.equal(sent.lines[0].lossRate,"0.0001");
+});
+
+test("explicit child replacement requires confirmation and transmits the selected id", async () => {
+  const s = editable();
+  handlers(form,["chooseChildVersion"],s);
+  s.isAudited = {value:false};
+  s.fetchCurrentBom = async () => ({ok:true,data:{code:"B",versionNo:2,bomId:"child-2"}});
+  s.window = {confirm:()=>false};
+  await s.chooseChildVersion(s.form.lines[0]);
+  assert.equal(s.form.lines[0].childBomId,"child-1");
+  s.window.confirm = () => true;
+  await s.chooseChildVersion(s.form.lines[0]);
+  await s.save();
+  assert.equal(s.calls[0][2].lines[0].childBomId,"child-2");
+  assert.equal(s.calls[0][2].lines[0].childBomVersionNo,2);
 });

@@ -53,6 +53,8 @@ export interface ProductionPlanPayload {
 
 export interface ProductionPlanLinePayload {
   expectedBomVersion?: number;
+  expectedBomId?: string;
+  expectedBomRevision?: string;
   productId: string;
   productCode: string;
   bomCode?: string;

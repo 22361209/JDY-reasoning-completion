@@ -88,7 +88,11 @@
       <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.trim="line.lossRate" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
-      <input v-else-if="column.key === 'childBomCode'" v-model.trim="line.childBomCode" :disabled="!isDraft" placeholder="可空" @input="resetChildVersion(line)" />
+      <span v-else-if="column.key === 'childBomCode'" class="bom-child-choice">
+        <input v-model.trim="line.childBomCode" :disabled="!isDraft" placeholder="可空" @input="resetChildVersion(line)" />
+        <button v-if="isDraft && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
+          @click.stop="emit('chooseChildVersion', line)">{{ line.childBomVersionNo ? 'V' + line.childBomVersionNo : '选版' }}</button>
+      </span>
       <input
         v-else-if="column.key === 'lineRemark'"
         v-model="line.lineRemark"
@@ -145,6 +149,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   markDirty: [];
+  chooseChildVersion: [line: BomEntryLine];
   insertLineAfter: [index: number];
   removeLine: [index: number];
   openMaterialSelector: [index: number, keyword: string];
@@ -329,3 +334,9 @@ function formatUnitQty(value: number | string) {
 }
 
 </script>
+
+<style scoped>
+.bom-child-choice { display: flex; width: 100%; align-items: center; }
+.bom-child-choice input { flex: 1; min-width: 0; }
+.bom-child-choice button { white-space: nowrap; }
+</style>

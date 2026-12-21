@@ -108,7 +108,17 @@ public class ProductionTaskAppService {
                 bomId
             );
         }
-        jdbcTemplate.update("DELETE FROM prod_bom_line WHERE bom_id = ?::uuid", bomId);
+        var prior = new LinkedHashMap<ChildKey, Set<String>>();
+        if (draft != null) {
+            jdbcTemplate.query("""
+                SELECT material_id, child_bom_code_snapshot, child_bom_id FROM prod_bom_line
+                WHERE bom_id=?::uuid AND child_bom_id IS NOT NULL
+                """, rs -> {
+                    var key = new ChildKey(rs.getString(1), rs.getString(2));
+                    prior.computeIfAbsent(key, ignored -> new HashSet<>()).add(rs.getString(3));
+                }, bomId);
+            jdbcTemplate.update("DELETE FROM prod_bom_line WHERE bom_id = ?::uuid", bomId);
+        }
         var lineNo = 1;
         for (var line : request.lines()) {
             if (line == null || nullableText(line.materialCode()) == null)
@@ -136,6 +146,11 @@ public class ProductionTaskAppService {
                 ? nullableText(material.get("defaultWarehouseCode"))
                 : issueWarehouseCode;
             var childBom = lookupOptionalCurrentBom(line.childBomCode());
+            var previous = prior.get(new ChildKey(materialId, validationService.optionalText(line.childBomCode())));
+            if (previous != null && line.childBomId() == null && line.childBomVersionNo() == null
+                && (previous.size() != 1 || !previous.contains(childBom.get("id")))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行原子件 BOM 绑定已变化，请明确选择新子件版本");
+            }
             if ((line.childBomId() != null && !line.childBomId().equals(childBom.get("id")))
                 || (line.childBomVersionNo() != null && !line.childBomVersionNo().equals(childBom.get("versionNo")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行子件 BOM 已换版，请重新选择");
@@ -187,10 +202,11 @@ public class ProductionTaskAppService {
 
     public Map<String,Object> currentBom(String productCode) {
         return jdbcTemplate.queryForList("""
-            select b.code, b.version_no as "versionNo" from prod_bom b join md_product p on p.id=b.product_id
+            select b.id::text as "bomId", b.code, b.version_no as "versionNo", %s as revision
+            from prod_bom b join md_product p on p.id=b.product_id
             where p.code=? and p.enabled and p.is_produce and p.audit_status='AUDITED'
               and b.enabled and b.is_current and b.audit_status='AUDITED'
-            """, validationService.required(productCode, "母件编码")).stream().findFirst().orElse(Map.of());
+            """.formatted(BomIntegrity.REVISION), validationService.required(productCode, "母件编码")).stream().findFirst().orElse(Map.of());
     }
 
     @Transactional
@@ -466,6 +482,12 @@ public class ProductionTaskAppService {
             ORDER BY l.line_no
             """, bomId);
         var result = new LinkedHashMap<String, Object>(header);
+        result.put("qtyText", ((BigDecimal) header.get("qty")).toPlainString());
+        for (var line : lines) {
+            for (var key : List.of("productQty", "materialQty", "unitQty", "fixedLossQty", "lossRate")) {
+                if (line.get(key) instanceof BigDecimal decimal) line.put(key + "Text", decimal.toPlainString());
+            }
+        }
         result.put("lines", lines);
         return result;
     }
@@ -585,6 +607,8 @@ public class ProductionTaskAppService {
         return rows.get(0);
     }
 
+    private record ChildKey(String productId, String code) {}
+
     private Map<String, Object> lookupOptionalCurrentBom(String code) {
         var normalized = validationService.optionalText(code);
         var result = new LinkedHashMap<String, Object>();
@@ -681,9 +705,9 @@ public class ProductionTaskAppService {
                    COALESCE(line.product_name_snapshot, product.name) AS "productName",
                    COALESCE(line.product_spec_snapshot, product.spec, '') AS spec,
                    COALESCE(line.product_unit_snapshot, product.unit, '') AS unit,
-                   line.bom_id::text AS "bomId",
-                   COALESCE(line.bom_code_snapshot, bom.code) AS "bomCode",
-                   COALESCE(line.bom_version_no, bom.version_no) AS "bomVersionNo",
+                   line.bom_id::text AS "bomId", %s AS "bomRevision",
+                   COALESCE(line.bom_code_snapshot, b.code) AS "bomCode",
+                   COALESCE(line.bom_version_no, b.version_no) AS "bomVersionNo",
                    warehouse.code AS "warehouseCode",
                    COALESCE(line.department_code, '') AS "departmentCode",
                    line.planned_qty AS qty,
@@ -697,7 +721,7 @@ public class ProductionTaskAppService {
             FROM production_plan plan
             JOIN production_plan_line line ON line.plan_id = plan.id
             JOIN md_product product ON product.id = line.product_id
-            JOIN prod_bom bom ON bom.id = line.bom_id
+            JOIN prod_bom b ON b.id = line.bom_id
             JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
             LEFT JOIN (
                 SELECT plan_line_id, SUM(qty) AS assigned_qty
@@ -709,7 +733,7 @@ public class ProductionTaskAppService {
             ) task_qty ON task_qty.plan_line_id = line.id
             WHERE plan.bill_no = ?
             ORDER BY line.line_no
-            """, normalizedPlanNo);
+            """.formatted(BomIntegrity.REVISION), normalizedPlanNo);
         var result = new LinkedHashMap<String, Object>(headers.get(0));
         result.put("lines", lines);
         if (!lines.isEmpty()) {
@@ -1517,7 +1541,9 @@ public class ProductionTaskAppService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行母件分录不能为空");
             }
             var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode());
-            if (line.expectedBomVersion() != null && !line.expectedBomVersion().equals(bom.get("bomVersionNo"))) {
+            if ((line.expectedBomVersion() != null && !line.expectedBomVersion().equals(bom.get("bomVersionNo")))
+                || (line.expectedBomId() != null && !line.expectedBomId().equals(bom.get("id")))
+                || (line.expectedBomRevision() != null && !line.expectedBomRevision().equals(bom.get("revision")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行 BOM 已换版，请重新选择母件");
             }
             productSnapshotService.resolveForReference(String.valueOf(bom.get("productId")), null,
@@ -1766,7 +1792,7 @@ public class ProductionTaskAppService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件主键格式不正确");
             }
             var rows = jdbcTemplate.queryForList("""
-                SELECT b.id::text AS id,
+                SELECT b.id::text AS id, %s AS revision,
                        b.code AS "bomCode",
                        b.version_no AS "bomVersionNo",
                        p.id::text AS "productId",
@@ -1791,7 +1817,7 @@ public class ProductionTaskAppService {
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
                 FOR SHARE OF b
-                """, normalizedProductId, normalizedProductCode, normalizedProductCode, normalizedBomCode, normalizedBomCode);
+                """.formatted(BomIntegrity.REVISION), normalizedProductId, normalizedProductCode, normalizedProductCode, normalizedBomCode, normalizedBomCode);
             if (rows.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "所选母件、编码或当前 BOM 已变更，请重新选择母件");
             }
@@ -1799,7 +1825,7 @@ public class ProductionTaskAppService {
         }
         if (normalizedProductCode != null) {
             var rows = jdbcTemplate.queryForList("""
-                SELECT b.id::text AS id,
+                SELECT b.id::text AS id, %s AS revision,
                        b.code AS "bomCode",
                        b.version_no AS "bomVersionNo",
                        p.id::text AS "productId",
@@ -1823,14 +1849,14 @@ public class ProductionTaskAppService {
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
                 FOR SHARE OF b
-                """, normalizedProductCode, normalizedBomCode, normalizedBomCode);
+                """.formatted(BomIntegrity.REVISION), normalizedProductCode, normalizedBomCode, normalizedBomCode);
             if (rows.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");
             }
             return rows.get(0);
         }
         var rows = jdbcTemplate.queryForList("""
-            SELECT b.id::text AS id,
+            SELECT b.id::text AS id, %s AS revision,
                    b.code AS "bomCode",
                    b.version_no AS "bomVersionNo",
                    p.id::text AS "productId",
@@ -1853,7 +1879,7 @@ public class ProductionTaskAppService {
               AND p.audit_status = 'AUDITED'
               AND p.is_produce = TRUE
             FOR SHARE OF b
-            """, validationService.required(normalizedBomCode, "母件编码或 BOM 编码"));
+            """.formatted(BomIntegrity.REVISION), validationService.required(normalizedBomCode, "母件编码或 BOM 编码"));
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 不存在或未启用");
         }
@@ -2323,7 +2349,7 @@ public class ProductionTaskAppService {
         String childBomCode,
         String lineRemark,
         String childBomId,
-        Integer childBomVersionNo
+        @com.fasterxml.jackson.annotation.JsonAlias("expectedChildBomVersion") Integer childBomVersionNo
     ) {
         public BomLineRequest(
             String materialCode,
@@ -2378,8 +2404,17 @@ public class ProductionTaskAppService {
         Boolean expandMultilevelTasks,
         Boolean generatePurchaseRequisition,
         String lineRemark,
-        Integer expectedBomVersion
+        Integer expectedBomVersion,
+        String expectedBomId,
+        String expectedBomRevision
     ) {
+        public PlanLineRequest(String productId, String productCode, String bomCode, String warehouseCode,
+            BigDecimal qty, String departmentCode, String planDeliveryDate, Boolean expandMultilevelTasks,
+            Boolean generatePurchaseRequisition, String lineRemark, Integer expectedBomVersion) {
+            this(productId, productCode, bomCode, warehouseCode, qty, departmentCode, planDeliveryDate,
+                expandMultilevelTasks, generatePurchaseRequisition, lineRemark, expectedBomVersion, null, null);
+        }
+
         public PlanLineRequest(
             String productId,
             String productCode,

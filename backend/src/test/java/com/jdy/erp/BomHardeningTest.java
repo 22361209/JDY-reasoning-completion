@@ -267,7 +267,7 @@ class BomHardeningTest {
             var response = http.perform(get(path+"/current-lookup").param("productCode","P")
                 .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
             assertThat(response.getStatus()).isEqualTo(200);
-            assertThat(response.getContentAsString()).contains("versionNo","P").doesNotContain("revision");
+            assertThat(response.getContentAsString()).contains("versionNo","P","bomId",id(b),"revision",rev(b)).doesNotContain("lines");
             for (var request : List.of(post(path),post(path+"/"+id(b)+"/audit"),get(path+"/"+id(b)),
                     post(path+"/"+id(b)+"/reverse"),post(path+"/"+id(b)+"/enable"),post(path+"/"+id(b)+"/disable"),
                     org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path+"/"+id(b))))
@@ -357,5 +357,66 @@ class BomHardeningTest {
         rejects(409, () -> app.createPlan(request));
         assertThatThrownBy(() -> app.createPlan(request)).hasMessageContaining("重新选择母件");
         assertThat(str("select count(*) from production_plan")).isEqualTo("0");
+    }
+
+    PlanRequest planFor(Map<String,Object> lookup) {
+        var line = new PlanLineRequest(str("select id from md_product where code='P'"),"P","P","CK-001",
+            ONE,null,null,false,false,null,(Integer)lookup.get("versionNo"),
+            (String)lookup.get("bomId"),(String)lookup.get("revision"));
+        return new PlanRequest(null,null,null,null,null,null,null,null,List.of(line));
+    }
+
+    @Test void planRejectsReauditWithChangedMaterial() {
+        var first = audit(save("P","Q",1));
+        var plan = planFor(app.currentBom("P"));
+        var draft = app.reverseBom(id(first),rev(first));
+        var updated = audit(app.saveBom(new BomRequest(id(draft),rev(draft),"P","P",ONE,null,null,List.of(line("R",ONE,null)))));
+        assertThat(updated).containsEntry("id",id(first)).containsEntry("versionNo",1);
+        assertThat(rev(updated)).isNotEqualTo(rev(first));
+        rejects(409, () -> app.createPlan(plan));
+        var fresh = app.createPlan(planFor(app.currentBom("P")));
+        assertThat(fresh.get("lines").toString()).contains("bomRevision="+rev(updated),"bomId="+id(updated));
+    }
+
+    @Test void planRejectsReusedVersionNumber() {
+        var first = audit(save("P","Q",1));
+        var lookup = app.currentBom("P");
+        var draft = app.reverseBom(id(first),rev(first));
+        app.deleteBom(id(draft),rev(draft));
+        var replacement = audit(save("P","Q",1));
+        assertThat(replacement).containsEntry("versionNo",1);
+        assertThat(id(replacement)).isNotEqualTo(id(first));
+        rejects(409, () -> app.createPlan(planFor(lookup)));
+        lookup.remove("revision");
+        rejects(409, () -> app.createPlan(planFor(lookup)));
+    }
+
+    @Test void legacyDraftCannotRebindPinnedChild() {
+        var first = audit(save("Q","R",1));
+        var original = parent(first);
+        var same = app.saveBom(new BomRequest(id(original),rev(original),"P","P",ONE,null,"same",List.of(line("Q",ONE,"Q"))));
+        assertThat(same.get("lines").toString()).contains("childBomId="+id(first));
+        var second = audit(save("Q","R",2));
+        rejects(409, () -> app.saveBom(new BomRequest(id(same),rev(same),"P","P",ONE,null,"edit",List.of(line("Q",ONE,"Q")))));
+        assertThat(app.bomDetail(id(same))).containsEntry("revision",rev(same));
+        var explicit = new BomLineRequest("Q",ONE,ONE,ONE,null,null,null,ZERO,ZERO,"Q",null,id(second),2);
+        var rebound = app.saveBom(new BomRequest(id(same),rev(same),"P","P",ONE,null,"edit",List.of(explicit)));
+        assertThat(rebound.get("lines").toString()).contains("childBomId="+id(second));
+    }
+
+    @Test void decimalTextRoundTripsThroughJson() throws Exception {
+        String exact = "10000000000000.0001";
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var payload = json.createObjectNode().put("productCode","P").put("code","P").put("qty",exact);
+        var row = payload.putArray("lines").addObject().put("materialCode","Q").put("productQty","1").put("materialQty",exact);
+        var created = app.saveBom(json.treeToValue(payload,BomRequest.class));
+        var detail = json.readTree(json.writeValueAsBytes(app.bomDetail(id(created))));
+        assertThat(detail.get("qty").isNumber()).isTrue();
+        assertThat(detail.get("qtyText").asText()).isEqualTo(exact);
+        payload.put("id",id(created)).put("expectedRevision",rev(created)).put("qty",detail.get("qtyText").asText());
+        row.put("materialQty",detail.at("/lines/0/materialQtyText").asText());
+        var updated = app.saveBom(json.treeToValue(payload,BomRequest.class));
+        assertThat(updated).containsEntry("qtyText",exact);
+        assertThat(updated.get("lines").toString()).contains("materialQtyText="+exact,"unitQtyText="+exact);
     }
 }
