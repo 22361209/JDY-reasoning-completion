@@ -454,27 +454,8 @@ public class OutsourcingDocumentAppService {
         }
         if (!"VENDOR_SUPPLIED".equals(head.get("supply_mode")) && consumptions(head.get("id")).isEmpty())
             snapshot(head.get("id"),order.get("id"),(BigDecimal)lines.getFirst().get("qty"),(String)head.get("supply_mode"),null);
-        var cumulative=priorConsumedReceiptQty(order.get("id"),head.get("id"))
-            .add((BigDecimal)lines.getFirst().get("qty"));
-        // Other drafts may have been audited or reversed since this snapshot was saved.
-        jdbcTemplate.update("""
-            WITH targets AS (
-                SELECT c.id, greatest(0,round(coalesce(c.required_snapshot,m.required_qty)*?/l.qty,4)-coalesce((
-                    SELECT sum(old.theoretical_qty) FROM outsourcing_receipt_consumption old
-                    JOIN outsourcing_receipt h ON h.id=old.receipt_id
-                    WHERE h.source_work_order_id=l.work_order_id AND h.status='AUDITED' AND h.id<>c.receipt_id AND h.supply_mode<>'VENDOR_SUPPLIED'
-                    AND old.source_component_id IS NOT DISTINCT FROM c.source_component_id
-                    AND old.material_id=c.material_id AND old.line_no=c.line_no
-                ),0)) AS delta
-                FROM outsourcing_receipt_consumption c LEFT JOIN outsourcing_work_order_component m ON m.id=c.source_component_id
-                JOIN outsourcing_receipt r ON r.id=c.receipt_id
-                JOIN outsourcing_work_order_line l ON l.work_order_id=r.source_work_order_id
-                WHERE c.receipt_id=? AND coalesce(c.required_snapshot,m.required_qty) IS NOT NULL
-            )
-            UPDATE outsourcing_receipt_consumption c SET theoretical_qty=t.delta,
-                actual_qty=CASE WHEN c.manual_actual THEN c.actual_qty ELSE t.delta END
-            FROM targets t WHERE c.id=t.id
-            """,cumulative,head.get("id"));
+        else if (!"VENDOR_SUPPLIED".equals(head.get("supply_mode")))
+            recalculateConsumption(head.get("id"),(BigDecimal)lines.getFirst().get("qty"));
         if ("BACKFLUSH_WAREHOUSE".equals(head.get("supply_mode"))) prelock(head);
         consume(head, false);
         for (var line : lines)
@@ -1146,7 +1127,9 @@ public class OutsourcingDocumentAppService {
                 lineTable, fkColumn), row.get("id")));
         if (table.equals("outsourcing_receipt")) {
             row.putAll(jdbcTemplate.queryForMap("SELECT supply_mode AS \"supplyMode\",remark FROM outsourcing_receipt WHERE bill_no=?",billNo));
-            row.put("consumptions",consumptions(row.get("id")));
+            var usage=consumptions(row.get("id"));
+            usage.forEach(item->item.remove("qty")); // BigDecimal alias is internal to posting.
+            row.put("consumptions",usage);
         } else if (table.equals("outsourcing_material_issue")) {
             row.putAll(jdbcTemplate.queryForMap("""
                 SELECT h.remark, bool_or(c.issued_qty + CASE WHEN h.status='DRAFT' THEN l.qty ELSE 0 END > c.required_qty) AS "overIssued"
@@ -1460,15 +1443,40 @@ public class OutsourcingDocumentAppService {
         return receiptDetail(no);
     }
 
-    // Count each eligible receipt once, including zero-quantity consumption snapshots.
-    private BigDecimal priorConsumedReceiptQty(Object order,Object receipt) {
-        return jdbcTemplate.queryForObject("""
-            SELECT coalesce(sum(l.qty),0)
-            FROM outsourcing_receipt h JOIN outsourcing_receipt_line l ON l.receipt_id=h.id
-            WHERE h.source_work_order_id=?::uuid AND h.id<>?::uuid AND h.status='AUDITED'
-              AND h.supply_mode<>'VENDOR_SUPPLIED'
-              AND EXISTS (SELECT FROM outsourcing_receipt_consumption c WHERE c.receipt_id=h.id)
-            """,BigDecimal.class,order,receipt);
+    // Save and audit use the same snapshot group. Each prior line contributes
+    // both its batch quantity and its theoretical usage, even when usage is zero.
+    private void recalculateConsumption(Object receipt,BigDecimal batch) {
+        jdbcTemplate.update("""
+            WITH basis AS (
+                SELECT c.id,coalesce(c.required_snapshot,m.required_qty) AS required,
+                       l.qty AS plan,?::numeric + prior.received AS cumulative,prior.used
+                FROM outsourcing_receipt_consumption c
+                JOIN outsourcing_receipt r ON r.id=c.receipt_id
+                JOIN outsourcing_work_order_line l ON l.work_order_id=r.source_work_order_id
+                LEFT JOIN outsourcing_work_order_component m ON m.id=c.source_component_id
+                CROSS JOIN LATERAL (
+                    SELECT coalesce(sum(rl.qty),0) AS received,coalesce(sum(old.theoretical_qty),0) AS used
+                    FROM outsourcing_receipt h
+                    JOIN outsourcing_receipt_line rl ON rl.receipt_id=h.id
+                    JOIN outsourcing_receipt_consumption old ON old.receipt_id=h.id
+                    WHERE h.source_work_order_id=r.source_work_order_id AND h.id<>r.id
+                      AND h.status='AUDITED' AND h.supply_mode<>'VENDOR_SUPPLIED'
+                      AND old.material_id=c.material_id AND old.line_no=c.line_no
+                      AND (old.source_component_id=c.source_component_id OR
+                           (c.source_component_id IS NULL AND old.source_component_id IS NULL
+                            AND h.source_bom_id=r.source_bom_id AND old.required_snapshot=c.required_snapshot))
+                ) prior
+                WHERE c.receipt_id=?::uuid
+            ), targets AS (
+                SELECT id,greatest(0,CASE WHEN cumulative=plan THEN required
+                    -- Positive quantities: exact HALF_UP in ten-thousandths without double rounding.
+                    ELSE div(required*cumulative*20000+plan,2*plan)*0.0001 END-used) AS delta
+                FROM basis WHERE required IS NOT NULL
+            )
+            UPDATE outsourcing_receipt_consumption c SET theoretical_qty=t.delta,
+                actual_qty=CASE WHEN c.manual_actual THEN c.actual_qty ELSE t.delta END
+            FROM targets t WHERE c.id=t.id
+            """,batch,receipt);
     }
 
     // A reversed draft can change line count, material and order. Keep the original
@@ -1492,7 +1500,7 @@ public class OutsourcingDocumentAppService {
     }
 
     private void snapshot(Object id,Object order,BigDecimal qty,String mode,List<Item> edits) {
-        jdbcTemplate.update("UPDATE outsourcing_receipt SET supply_mode=? WHERE id=?::uuid",mode,id);
+        jdbcTemplate.update("UPDATE outsourcing_receipt SET supply_mode=?,source_bom_id=NULL WHERE id=?::uuid",mode,id);
         preservePostedLines(true,id);
         jdbcTemplate.update("DELETE FROM outsourcing_receipt_consumption WHERE receipt_id=?::uuid",id);
         if (mode.equals("VENDOR_SUPPLIED")) return;
@@ -1503,9 +1511,11 @@ public class OutsourcingDocumentAppService {
             FROM outsourcing_work_order_component WHERE work_order_id=?::uuid ORDER BY line_no
             """,order);
         if (components.isEmpty()) {
-            components = expand(product((String)line.get("productCode"),false),plan);
+            var bom=product((String)line.get("productCode"),false);
+            components=expand(bom,plan);
+            jdbcTemplate.update("UPDATE outsourcing_receipt SET source_bom_id=?::uuid WHERE id=?::uuid",bom.get("id"),id);
         }
-        var cumulative=qty.add(priorConsumedReceiptQty(order,id));
+        var explicitZeros=new java.util.HashSet<Integer>();
         var changes = new java.util.HashMap<Integer,Item>();
         if (edits!=null) for (var item:edits)
             if (item==null || changes.put(item.lineNo(),item)!=null) throw bad("核销明细重复");
@@ -1515,26 +1525,23 @@ public class OutsourcingDocumentAppService {
             if (edit!=null && edit.materialId()!=null && !edit.materialId().toString().equals(comp.get("productId").toString()))
                 throw bad("毛坯已变更，请重新核对");
             var required=((BigDecimal)comp.get("requiredQty")).setScale(4,java.math.RoundingMode.HALF_UP);
-            var prior=jdbcTemplate.queryForObject("""
-                SELECT coalesce(sum(c.theoretical_qty),0) FROM outsourcing_receipt h
-                JOIN outsourcing_receipt_consumption c ON c.receipt_id=h.id
-                WHERE h.source_work_order_id=?::uuid AND h.status='AUDITED' AND h.id<>?::uuid
-                AND h.supply_mode<>'VENDOR_SUPPLIED' AND c.source_component_id IS NOT DISTINCT FROM ?::uuid AND c.material_id=?::uuid AND c.line_no=?
-                """,BigDecimal.class,order,id,comp.get("id"),comp.get("productId"),n);
-            var target=cumulative.compareTo(plan)==0?required:required.multiply(cumulative).divide(plan,4,java.math.RoundingMode.HALF_UP);
-            var theoretical=target.subtract(prior).max(BigDecimal.ZERO);
+            if (required.signum()!=0) positive(required,"计划耗用量");
             boolean manual=edit!=null && edit.actualQty()!=null && edit.actualQty().signum()!=0;
-            if (edit!=null && edit.actualQty()!=null && edit.actualQty().signum()==0 && theoretical.signum()>0) throw bad("实际耗用量须大于零");
-            var actual=manual?edit.actualQty():theoretical;
-            if (actual.signum()!=0 || theoretical.signum()!=0) positive(actual,"实际耗用量");
+            if (edit!=null && edit.actualQty()!=null && !manual) explicitZeros.add(n);
+            var actual=manual?positive(edit.actualQty(),"实际耗用量"):BigDecimal.ZERO;
             var wh = edit!=null && edit.warehouseId()!=null?edit.warehouseId():comp.get("warehouseId");
             if (mode.equals("BACKFLUSH_WAREHOUSE")) warehouse(wh);
             jdbcTemplate.update("""
                 INSERT INTO outsourcing_receipt_consumption(receipt_id,line_no,material_id,warehouse_id,theoretical_qty,actual_qty,source_component_id,manual_actual,required_snapshot)
                 VALUES (?::uuid,?,?::uuid,?::uuid,?,?,?,?,?)
-                """,id,n,comp.get("productId"),wh,theoretical,actual,comp.get("id"),manual,required);
+                """,id,n,comp.get("productId"),wh,BigDecimal.ZERO,actual,comp.get("id"),manual,required);
         }
         if (!changes.isEmpty()) throw bad("核销明细与加工单不符");
+        recalculateConsumption(id,qty);
+        if (!explicitZeros.isEmpty() && jdbcTemplate.queryForList("""
+            SELECT line_no FROM outsourcing_receipt_consumption WHERE receipt_id=?::uuid AND theoretical_qty>0
+            """,Integer.class,id).stream().anyMatch(explicitZeros::contains))
+            throw bad("实际耗用量须大于零");
     }
 
     private List<Map<String,Object>> consumptions(Object id) {

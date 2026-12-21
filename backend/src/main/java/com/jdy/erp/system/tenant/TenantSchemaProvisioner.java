@@ -45,10 +45,13 @@ public class TenantSchemaProvisioner {
 
     public static void verifyOutsourcing(JdbcTemplate db,String schema) {
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT count(*)=2 FROM pg_indexes WHERE schemaname=coalesce(?,current_schema())
+            SELECT count(*)=2 AND EXISTS (
+                SELECT FROM information_schema.columns WHERE table_schema=coalesce(?,current_schema())
+                AND table_name='outsourcing_receipt' AND column_name='source_bom_id' AND data_type='uuid'
+            ) FROM pg_indexes WHERE schemaname=coalesce(?,current_schema())
             AND indexname IN ('outsourcing_material_issue_source_work_order_id_client_requ_idx','outsourcing_receipt_source_work_order_id_client_request_id_idx')
             AND indexdef LIKE 'CREATE UNIQUE INDEX %'
-            """,Boolean.class,schema))) throw new IllegalStateException("委外下推唯一索引缺失，请核对 V133");
+            """,Boolean.class,schema,schema))) throw new IllegalStateException("委外用料来源列或下推唯一索引缺失，请核对 V133");
     }
 
     public List<String> tenantTableNames() {

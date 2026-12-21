@@ -312,7 +312,10 @@ onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTa
 
 const statusLabel = ref("草稿");
 const message = ref("");
-type Consumption = { lineNo:number; warehouseId:string; warehouseCode?:string; manualActual?:boolean; actualQty:number|string; theoreticalQty:number|string; productName:string; productCode:string };
+type Consumption = {
+  lineNo:number; materialId:string; warehouseId:string|null; warehouseCode?:string;
+  manualActual?:boolean; actualQty:string; theoreticalQty:string; productName:string; productCode:string;
+};
 const warehouses = ref<{id:string;name:string}[]>([]);
 const form = reactive({
   mode: "VENDOR_POOL", closed: false, received: 0, over: false, recalc: false, consumptions: [] as Consumption[],
@@ -500,7 +503,11 @@ function applyDetail(data: Record<string, unknown>) {
   form.over = !!data.overIssued;
   form.received = Number(detailLines[0]?.receivedQty || 0);
   form.recalc = false;
-  form.consumptions = Array.isArray(data.consumptions) ? data.consumptions : [];
+  form.consumptions = Array.isArray(data.consumptions) ? data.consumptions.map(c=>({
+    lineNo:c.lineNo, materialId:c.materialId, warehouseId:c.warehouseId, warehouseCode:c.warehouseCode,
+    productName:c.productName, productCode:c.productCode, manualActual:c.manualActual,
+    actualQty:textValue(c.actualQty), theoreticalQty:textValue(c.theoreticalQty)
+  })) : [];
   if (props.kind === "issue" || props.kind === "receipt") void loadWarehouses();
   remainingQty.value = detailLines[0]?.remainingQty ?? 0;
   lines.splice(0, lines.length, ...detailLines.map(lineFromDetail));
@@ -551,7 +558,7 @@ async function save() {
       return;
     }
     if (props.kind==="receipt" && form.mode!=="VENDOR_SUPPLIED" && form.consumptions?.some(c=>
-        c.manualActual && !validQuantity(c.actualQty) && !(Number(c.theoreticalQty)===0 && /^0(?:\.0{1,4})?$/.test(String(c.actualQty))))) {
+        c.manualActual && !validQuantity(c.actualQty) && !(/^0(?:\.0{1,4})?$/.test(c.theoreticalQty) && /^0(?:\.0{1,4})?$/.test(String(c.actualQty))))) {
       message.value="请核对实际耗用量，整数最多十四位、小数最多四位。";
       return;
     }
@@ -576,7 +583,10 @@ async function save() {
       : batchEditable.value ? await postJson(`/api/outsourcing/${props.kind === "issue" ? "issues" : "receipts"}/${encodeURIComponent(form.billNo)}`, {
           expectedVersion: version.value, billDate: form.billDate, remark: form.remark, supplyMode: form.mode,
           qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines,
-          consumptions: form.mode==="VENDOR_SUPPLIED" ? [] : form.consumptions?.map(c=>({...c,actualQty:c.manualActual===false ? undefined : c.actualQty}))
+          consumptions: form.mode==="VENDOR_SUPPLIED" ? [] : form.consumptions?.map(c=>({
+            lineNo:c.lineNo, materialId:c.materialId, warehouseId:c.warehouseId,
+            actualQty:c.manualActual===false ? undefined : textValue(c.actualQty)
+          }))
         }, "PUT") : await generateFromSource();
     if (!accessStillCurrent(requestEpoch, "create") || (generating && source !== form.sourceBillNo)) return;
     if (!result.ok) {

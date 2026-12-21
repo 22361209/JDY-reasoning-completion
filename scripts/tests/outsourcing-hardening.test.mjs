@@ -213,7 +213,7 @@ test("draft batch save preserves zero version and sends edited material quantiti
     assert.equal(call.url,"/api/outsourcing/"+kind+"s/W");
     assert.equal(call.payload.expectedVersion,0);
     assert.equal(call.payload.lines[0].qty,2.5);
-    assert.equal(call.payload.consumptions[0].actualQty,1.5);
+    assert.equal(call.payload.consumptions[0].actualQty,"1.5");
   }
 });
 
@@ -517,4 +517,31 @@ test("both settlement forms round-trip decimal text and keep inactive warehouse 
     }
   }
   assert.equal(sent.length,2);
+});
+
+test("receipt reload preserves maximum actual quantity and sends only editable consumption fields",async t=>{
+  const state=workOrderWindow(),calls=[];
+  state.props.kind="receipt";
+  Object.assign(state,{canSave:{value:true},batchEditable:{value:true},loadWarehouses(){}});
+  const max="99999999999999.9999";
+  const detail={billNo:"R",version:0,supplyMode:"BACKFLUSH_WAREHOUSE",lines:[{qty:"1",warehouseId:"W"}],
+    consumptions:[{lineNo:1,materialId:"Q",warehouseId:"W",productName:"Q",qty:100000000000000,
+      actualQty:max,theoreticalQty:"2.0000",manualActual:true},
+      {lineNo:2,materialId:"R",warehouseId:"W",actualQty:max,theoreticalQty:max,manualActual:false}]};
+  t.mock.method(globalThis,"fetch",(_,options)=>{
+    calls.push(JSON.parse(options.body));
+    return Response.json({...detail,version:calls.length});
+  });
+  state.applyDetail(detail);
+  for(let i=0;i<2;i++) {
+    assert.equal(state.form.consumptions[0].actualQty,max);
+    assert.equal(state.form.consumptions[1].theoreticalQty,max);
+    assert.equal("qty" in state.form.consumptions[0],false);
+    await state.save();
+    assert.equal(calls[i].expectedVersion,i);
+    assert.deepEqual(calls[i].consumptions,[
+      {lineNo:1,materialId:"Q",warehouseId:"W",actualQty:max},
+      {lineNo:2,materialId:"R",warehouseId:"W"}
+    ]);
+  }
 });

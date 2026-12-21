@@ -991,4 +991,80 @@ class OutsourcingHardeningTest {
                 List.of("AUDIT1","REVERSE1","AUDIT2","REVERSE2","AUDIT1"));
         }
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"R,2,8,8","Q,3,5,10"})
+    void dynamicBomVersionSeparatesBothSidesOfConsumption(String material,int usage,int q,int r) {
+        bom();
+        var w=make("P",2,"VENDOR_SUPPLIED");
+        service.auditWorkOrder(w,0L);
+        var batch=new Batch(0L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),ONE,null,null);
+        var first=no(service.pushReceipt(w,qty(1)));
+        service.saveBatch(first,batch,false);
+        service.auditReceipt(first,1L);
+        stock("Q",8);
+        db.update("update prod_bom set is_current=false where code='B'");
+        db.update("""
+            insert into prod_bom(code,product_id,audit_status,is_current,version_no)
+            select 'B2',id,'AUDITED',true,2 from md_product where code='P'
+            """);
+        db.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty,unit_qty)
+            select b.id,1,p.id,?,? from prod_bom b,md_product p where p.code=? and b.code='B2'
+            """,usage,usage,material);
+        var second=no(service.pushReceipt(w,qty(1)));
+        var draft=service.saveBatch(second,batch,false);
+        var line=(Map<?,?>)((List<?>)draft.get("consumptions")).getFirst();
+        assertThat(line.get("productCode")).isEqualTo(material);
+        assertThat(line.get("theoreticalQty")).isEqualTo(usage+".0000");
+        assertThat(str("select count(distinct source_bom_id) from outsourcing_receipt")).isEqualTo("2");
+        db.update("update prod_bom set is_current=false where code='B2'");
+        db.update("update prod_bom set is_current=true where code='B'");
+        service.auditReceipt(second,1L);
+        stock("Q",q);
+        stock("R",r);
+        service.reverseReceipt(second,2L);
+        stock("Q",8);
+        stock("R",10);
+    }
+
+    @Test void dynamicBomSameVersionSettlesRoundingAcrossDrafts() {
+        bom();
+        db.update("update prod_bom_line set qty=0.3333,unit_qty=0.3333,fixed_loss_qty=0.0001");
+        var w=make("P",3,"VENDOR_SUPPLIED");
+        service.auditWorkOrder(w,0L);
+        var bills=new ArrayList<String>();
+        for(int i=0;i<3;i++) {
+            var bill=no(service.pushReceipt(w,qty(1)));
+            service.saveBatch(bill,new Batch(0L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),ONE,null,null),false);
+            bills.add(bill);
+        }
+        for(var bill:bills) service.auditReceipt(bill,1L);
+        assertThat(str("select sum(actual_qty) from outsourcing_receipt_consumption")).isEqualTo("1.0000");
+        stock("Q",9);
+    }
+
+    @Test void maximumConsumptionSurvivesHttpReloadAndResave() throws Exception {
+        var bill=no(service.pushReceipt(order(),qty(1)));
+        var mvc=MockMvcBuilders.standaloneSetup(controller).build();
+        var path="/api/outsourcing/receipts/"+bill;
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        var max="99999999999999.9999";
+        for(int version=0;version<=2;version++) {
+            var response=mvc.perform(get(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+            var usage=mapper.readTree(response.getContentAsByteArray()).path("consumptions").get(0);
+            assertThat(usage.has("qty")).isFalse();
+            assertThat(usage.path("actualQty").isTextual()).isTrue();
+            assertThat(usage.path("theoreticalQty").isTextual()).isTrue();
+            if (version>0) assertThat(usage.path("actualQty").asText()).isEqualTo(max);
+            if (version==2) break;
+            var payload=Map.of("expectedVersion",version,"warehouseId",warehouse(),"qty","1","supplyMode","VENDOR_POOL",
+                "consumptions",List.of(Map.of("lineNo",usage.path("lineNo"),"materialId",usage.path("materialId"),
+                    "warehouseId",usage.path("warehouseId"),"actualQty",version==0?max:usage.path("actualQty").asText())));
+            var saved=mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
+                .content(mapper.writeValueAsBytes(payload))).andReturn().getResponse();
+            assertThat(saved.getStatus()).as(saved.getErrorMessage()).isEqualTo(200);
+        }
+        assertThat(str("select actual_qty from outsourcing_receipt_consumption")).isEqualTo(max);
+    }
 }
