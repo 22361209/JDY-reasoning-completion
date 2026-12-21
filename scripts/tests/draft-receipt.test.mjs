@@ -72,6 +72,7 @@ function draft(type) {
     "globalThis.receipt=useDraftReceipt(message); let expectedVersion;",
     section(api,"export async function saveDocumentDraft","export async function fetchSalesUnitPriceQuote"),
     section(api,"function toBackendPayload","async function callDocumentLock"),
+    section(api,"async function readDocumentErrorMessage","function normalizeDocumentDetail"),
     section(shared,"function normalizeDocumentVersion","function isSalesPriceMemoryEnabled"),
     section(shared,"function saveSuccessMessage","function mergeLineRemark"),
     section(source,"async function save(","async function audit()")
@@ -94,8 +95,8 @@ for (const type of ["salesOrder","salesOut"]) {
     assert.equal(s.form.lines.length,1);
     await s.save();
     assert.deepEqual(s.posts.map(x=>x.billNo),["","A1"]);
-    if(type==="salesOut") assert.equal(s.posts[1].expectedVersion,"0");
-    else assert.equal(s.form.version,"0");
+    assert.equal(s.posts[1].expectedVersion,"0");
+    if(type==="salesOrder") assert.equal(s.form.version,"0");
     s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1"}}});
     assert.ok(await s.receipt.retry.value());
     assert.ok(s.filled);
@@ -297,3 +298,22 @@ for (const type of ["salesOrder","salesOut"]) {
     assert.equal(s.buttons.canAudit.value,true);
   });
 }
+
+test("销售订单更新传最新版本，409 保留错误、版本与编辑，不加载详情", async () => {
+  const s = draft("salesOrder");
+  Object.assign(s.form, {billNo:"A1", status:"DRAFT", version:"3", remark:"保留"});
+  let reads = 0;
+  s.fetchDocumentDetail = async () => { reads++; return {ok:false}; };
+  s.fetch = async (_, options) => {
+    s.posts.push(JSON.parse(options.body));
+    return {ok:false,status:409,text:async()=>JSON.stringify({reason:"版本已变化"})};
+  };
+  assert.equal(await s.save(),false);
+  assert.equal(s.posts[0].expectedVersion,"3");
+  assert.equal(s.message.value,"版本已变化");
+  assert.equal(s.form.version,"3");
+  assert.equal(s.form.status,"DRAFT");
+  assert.equal(s.form.remark,"保留");
+  assert.equal(s.receipt.writing.value,false);
+  assert.equal(reads,0);
+});

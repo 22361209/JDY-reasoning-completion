@@ -18,6 +18,8 @@ import com.jdy.erp.system.application.list.ListQueryService;
 import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
 import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
@@ -165,9 +167,13 @@ class ErpTestRebuildTest {
     }
 
     void race(Runnable action) throws Exception {
+        assertThat(race(action, action)).containsExactlyInAnyOrder(200, 409);
+    }
+
+    List<Integer> race(Runnable left, Runnable right) throws Exception {
         var barrier = new CyclicBarrier(2);
         var info = tenants.getFirst();
-        Callable<Integer> contender = () -> {
+        java.util.function.Function<Runnable, Callable<Integer>> contender = action -> () -> {
             login();
             TenantContext.setTenant(info);
             try {
@@ -179,8 +185,8 @@ class ErpTestRebuildTest {
             } finally { RequestContextHolder.resetRequestAttributes(); TenantContext.clear(); }
         };
         try (var pool = Executors.newFixedThreadPool(2)) {
-            var results = pool.invokeAll(List.of(contender, contender), 30, TimeUnit.SECONDS);
-            assertThat(List.of(results.getFirst().get(), results.getLast().get())).containsExactlyInAnyOrder(200, 409);
+            var results = pool.invokeAll(List.of(contender.apply(left), contender.apply(right)), 30, TimeUnit.SECONDS);
+            return List.of(results.getFirst().get(), results.getLast().get());
         }
     }
 
@@ -274,6 +280,47 @@ class ErpTestRebuildTest {
         receipts.reverse(red);
         balance(20, 0);
         assertThat(num("select received_qty from purchase_order_line")).isEqualTo(10);
+    }
+
+    private Map<String, Object> saveOrder(String bill, JsonNode expected, int qty) {
+        var line = new SalesOrderAppService.SalesOrderLineRequest(null, "P", W, null, null,
+            valueOf(qty), ONE, ZERO, null, null, null, null);
+        return orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(
+            bill, "C", DATE, null, null, "qty" + qty, "CNY", List.of(line), expected));
+    }
+
+    @Test
+    void salesOrderRejectsStaleWritesAcrossAuditAndReverse() {
+        var bill = no(saveOrder(null, null, 1));
+        assertThat(saveOrder(bill, LongNode.valueOf(0), 2)).containsEntry("version", 1L);
+        var original = db.queryForMap("select * from sales_order_line");
+        assertThat(orders.audit(bill)).containsEntry("version", 2L);
+        for (var version : Arrays.asList(null, LongNode.valueOf(1), LongNode.valueOf(2), LongNode.valueOf(99))) {
+            conflict(() -> saveOrder(bill, version, 3));
+        }
+        assertThat(str("select status || version || remark from sales_order")).isEqualTo("AUDITED2qty2");
+        assertThat(db.queryForMap("select * from sales_order_line")).isEqualTo(original);
+        assertThat(orders.reverse(bill)).containsEntry("version", 3L);
+        for (JsonNode version : Arrays.<JsonNode>asList(null, NullNode.instance, LongNode.valueOf(1), LongNode.valueOf(2),
+                LongNode.valueOf(-1), DoubleNode.valueOf(3.0), BooleanNode.TRUE, TextNode.valueOf("03"),
+                TextNode.valueOf("9223372036854775808"), JsonNodeFactory.instance.arrayNode())) {
+            conflict(() -> saveOrder(bill, version, 3));
+        }
+        assertThat(str("select status || version || remark from sales_order")).isEqualTo("DRAFT3qty2");
+        assertThat(db.queryForMap("select * from sales_order_line")).isEqualTo(original);
+        assertThat(saveOrder(bill, TextNode.valueOf("3"), 4)).containsEntry("status", "DRAFT").containsEntry("version", 4L);
+        assertThat(num("select qty from sales_order_line")).isEqualTo(4);
+    }
+
+    @Test
+    void salesOrderSaveAndAuditSerializeHeaderAndLines() throws Exception {
+        var bill = no(saveOrder(null, null, 1));
+        var results = race(() -> saveOrder(bill, LongNode.valueOf(0), 2), () -> orders.audit(bill));
+        assertThat(results.getLast()).isEqualTo(200);
+        assertThat(results.getFirst()).isIn(200, 409);
+        int finalQty = results.getFirst() == 200 ? 2 : 1;
+        assertThat(str("select status || version || remark from sales_order")).isEqualTo("AUDITED" + finalQty + "qty" + finalQty);
+        assertThat(num("select qty from sales_order_line")).isEqualTo(finalQty);
     }
 
     String saleDraft() {

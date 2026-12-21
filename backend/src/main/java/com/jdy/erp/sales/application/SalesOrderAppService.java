@@ -1,5 +1,6 @@
 package com.jdy.erp.sales.application;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -64,8 +65,16 @@ public class SalesOrderAppService {
 
     @Transactional
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
-        request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
+        boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
+        long expected = creating ? 0 : requireVersion(request.expectedVersion());
+        if (!creating) {
+            var versions = jdbcTemplate.queryForList(
+                "SELECT version FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE",
+                Long.class, billNo);
+            if (versions.isEmpty() || versions.getFirst() != expected) throw staleDraft();
+        }
+        request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
         lifecycleService.guardHistory("sales_order", billNo);
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
@@ -74,45 +83,31 @@ public class SalesOrderAppService {
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
         var currency = normalizeCurrency(request.currency());
-        var order = jdbcTemplate.queryForMap("""
-            INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by)
-            VALUES (?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid)
-            ON CONFLICT (bill_no) DO UPDATE
-            SET customer_id = EXCLUDED.customer_id,
-                bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
-                status = EXCLUDED.status,
-                out_status = 'NOT_OUT',
-                close_status = 'OPEN',
-                close_mode = NULL,
-                close_reason = NULL,
-                closed_by = NULL,
-                closed_at = NULL,
-                frozen_status = 'NORMAL',
-                frozen_reason = NULL,
-                frozen_by = NULL,
-                frozen_at = NULL,
-                total_amount = EXCLUDED.total_amount,
-                currency = EXCLUDED.currency,
-                owner_name = EXCLUDED.owner_name,
-                remark = EXCLUDED.remark,
-                updated_at = now(),
-                version = sales_order.version + 1
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-            """,
-            billNo,
-            customerId,
-            LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
-            request.department(),
-            BillStatus.DRAFT.name(),
-            totalAmount,
-            currency,
-            ownerName,
-            validationService.optionalText(request.remark()),
-            createdBy
-        );
+        var date = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
+        var remark = validationService.optionalText(request.remark());
+        Map<String, Object> order;
+        if (creating) {
+            order = jdbcTemplate.queryForMap("""
+                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by)
+                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid)
+                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy);
+        } else {
+            var updated = jdbcTemplate.queryForList("""
+                UPDATE sales_order
+                SET customer_id = ?::uuid, bill_date = ?, department = ?, total_amount = ?,
+                    currency = ?, owner_name = ?, remark = ?, updated_at = now(), version = version + 1,
+                    out_status = 'NOT_OUT', close_status = 'OPEN', close_mode = NULL,
+                    close_reason = NULL, closed_by = NULL, closed_at = NULL,
+                    frozen_status = 'NORMAL', frozen_reason = NULL, frozen_by = NULL, frozen_at = NULL
+                WHERE bill_no = ? AND status = 'DRAFT' AND version = ?
+                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, billNo, expected);
+            if (updated.isEmpty()) throw staleDraft();
+            order = updated.getFirst();
+            jdbcTemplate.update("DELETE FROM sales_order_line WHERE order_id = ?::uuid", order.get("id"));
+        }
         var orderId = order.get("id");
-        jdbcTemplate.update("DELETE FROM sales_order_line WHERE order_id = ?::uuid", orderId);
         var lineNo = 1;
         for (var line : request.lines()) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
@@ -147,8 +142,24 @@ public class SalesOrderAppService {
         return order;
     }
 
+    private static ResponseStatusException staleDraft() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "销售订单状态或版本已变化，请重新打开核对后再保存。");
+    }
+
+    private static long requireVersion(JsonNode version) {
+        if (version == null || !(version.isIntegralNumber() || version.isTextual())
+                || !version.asText().matches("0|[1-9][0-9]{0,18}")) throw staleDraft();
+        try {
+            return Long.parseLong(version.asText());
+        } catch (NumberFormatException overflow) {
+            throw staleDraft();
+        }
+    }
+
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        // Validate the same set of lines that will be audited, even if a save is already in flight.
+        jdbcTemplate.queryForList("SELECT id FROM sales_order WHERE bill_no = ? FOR UPDATE", billNo);
         lifecycleService.guardHistory("sales_order", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
@@ -406,8 +417,14 @@ public class SalesOrderAppService {
         String ownerName,
         String remark,
         String currency,
-        List<SalesOrderLineRequest> lines
+        List<SalesOrderLineRequest> lines,
+        JsonNode expectedVersion
     ) {
+        public SalesOrderDraftRequest(String billNo, String customerCode, String billDate, String department,
+                                      String ownerName, String remark, String currency, List<SalesOrderLineRequest> lines) {
+            this(billNo, customerCode, billDate, department, ownerName, remark, currency, lines, null);
+        }
+
         public SalesOrderDraftRequest(
             String billNo,
             String customerCode,

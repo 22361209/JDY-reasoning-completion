@@ -697,6 +697,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         ? await config.saveDraft(form, preparedLines.formLines)
         : await saveDocumentDraft(config.saveType, {
             billNo: form.billNo,
+            ...(config.saveType === "salesOrder" && form.billNo ? { version: form.version } : {}),
             ...(usesStockCountProtocol ? {
               documentId: form.documentId,
               version: form.version,
