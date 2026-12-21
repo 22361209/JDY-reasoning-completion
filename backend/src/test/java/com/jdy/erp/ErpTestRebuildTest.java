@@ -278,8 +278,15 @@ class ErpTestRebuildTest {
 
     String saleDraft() {
         var line = new SalesOrderAppService.SalesOrderLineRequest(null, "P", W, null, null, TEN, ONE, ZERO, null, null, null, null);
-        var order = no(orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(null, "C", DATE, null, null, null, "CNY", List.of(line))));
-        orders.audit(order);
+        var receipt = orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(null, "C", DATE, null, null, null, "CNY", List.of(line)));
+        var order = no(receipt);
+        assertThat(receipt).containsEntry("status", "DRAFT");
+        assertThat(receipt.get("version")).isInstanceOf(Number.class);
+        var detail = (java.util.Map<?, ?>) orders.detail(order).get("order");
+        assertThat(detail.get("version")).isEqualTo(receipt.get("version"));
+        var audited = orders.audit(order);
+        assertThat(((Number) audited.get("version")).longValue())
+            .isEqualTo(((Number) receipt.get("version")).longValue() + 1);
         var source = new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null, "P", W, order, 1, TEN, ONE, ZERO, null, null, null, null);
         var notice = no(notices.saveDraft(new DeliveryNoticeAppService.DeliveryNoticeDraftRequest(null, order, "C", DATE, null, null, null, "CNY", List.of(source))));
         assertThat(facts()).isZero();

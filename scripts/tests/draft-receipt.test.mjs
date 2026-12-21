@@ -281,8 +281,9 @@ for (const type of ["salesOrder","salesOut"]) {
     await s.audit();
     assert.equal(audits,1);
     assert.equal(s.posts.length,1);
-    audit.resolve({ok:true});
+    audit.resolve({ok:true,data:{version:3}});
     await auditing;
+    if (!out) assert.equal(s.form.version,"3");
     await s.save();
     assert.equal(s.posts.length,1);
     assert.equal(s.form.status,"AUDITED");

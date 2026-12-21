@@ -98,7 +98,7 @@ public class SalesOrderAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = sales_order.version + 1
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency
+            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
             """,
             billNo,
             customerId,
@@ -157,7 +157,7 @@ public class SalesOrderAppService {
             billNo,
             BillStatus.DRAFT,
             BillStatus.AUDITED,
-            "id::text AS id, bill_no AS \"billNo\", status",
+            "id::text AS id, bill_no AS \"billNo\", status, version",
             "SALES",
             "AUDIT",
             "sales_order",
@@ -183,7 +183,7 @@ public class SalesOrderAppService {
             billNo,
             BillStatus.AUDITED,
             BillStatus.DRAFT,
-            "id::text AS id, bill_no AS \"billNo\", status",
+            "id::text AS id, bill_no AS \"billNo\", status, version",
             "SALES",
             "REVERSE",
             "sales_order",
@@ -286,6 +286,7 @@ public class SalesOrderAppService {
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
                    so.department,
                    so.status,
+                   so.version,
                    so.close_status AS "closeStatus",
                    so.close_mode AS "closeMode",
                    so.frozen_status AS "frozenStatus",

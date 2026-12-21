@@ -783,6 +783,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await loadByBillNo(form.billNo, "审核成功");
           return;
         }
+        if (saveType === "salesOrder") {
+          const audited = result.data as { version?: unknown } | undefined;
+          form.version = normalizeDocumentVersion(audited?.version) ?? form.version;
+        }
         form.status = "AUDITED";
         clearDocumentDirty();
       }
@@ -838,7 +842,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await loadByBillNo(form.billNo, successMessage);
           return;
         }
-        const reversed = result.data as { status?: unknown } | undefined;
+        const reversed = result.data as { status?: unknown; version?: unknown } | undefined;
+        if (saveType === "salesOrder") form.version = normalizeDocumentVersion(reversed?.version) ?? form.version;
         form.status = typeof reversed?.status === "string" ? formStatusByBackendStatus[reversed.status] ?? "DRAFT" : "DRAFT";
         clearDocumentDirty();
       }
