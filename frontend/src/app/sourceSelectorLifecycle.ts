@@ -20,6 +20,7 @@ export interface SourceSelectorLifecycleOptions<T extends object> {
   emptyMessage: string;
   loadErrorMessage: string;
   formatQty: (value: number | string | undefined) => string;
+  formatQuantityTotal?: (rows: T[]) => string;
   allocatedQty?: (row: T) => number;
   extraSummaryItems?: (visibleRows: T[], selectedRows: T[]) => SourceSelectorSummaryItem[];
   selectionMode?: "multiple" | "single";
@@ -75,8 +76,8 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     ];
     if (options.quantityField) {
       items.push(
-        { key: "quantity", label: options.quantityLabel ?? "剩余数量合计", value: options.formatQty(sumField(visibleRows, options.quantityField)) },
-        { key: "selectedQty", label: options.selectedQuantityLabel ?? "已选数量", value: options.formatQty(sumField(selectedItems, options.quantityField)) }
+        { key: "quantity", label: options.quantityLabel ?? "剩余数量合计", value: options.formatQuantityTotal?.(visibleRows) ?? options.formatQty(sumField(visibleRows, options.quantityField)) },
+        { key: "selectedQty", label: options.selectedQuantityLabel ?? "已选数量", value: options.formatQuantityTotal?.(selectedItems) ?? options.formatQty(sumField(selectedItems, options.quantityField)) }
       );
     }
     return [...items, ...(options.extraSummaryItems?.(visibleRows, selectedItems) ?? [])];
@@ -169,6 +170,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     }
     const officialAvailable = numberValue(fieldValue(row, options.quantityField));
     const documentAllocated = Math.max(0, options.allocatedQty?.(row) ?? 0);
+    if (options.formatQuantityTotal && !documentAllocated) return row;
     const available = Math.max(0, officialAvailable - documentAllocated);
     return { ...row, [options.quantityField]: available } as T;
   }

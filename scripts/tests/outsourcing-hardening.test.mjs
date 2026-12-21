@@ -68,3 +68,88 @@ test("only a persisted clean draft with void permission can be confirmed", () =>
   assert.match(form, /v-if="canVoid"[^>]*@click="voidDraft">作废草稿/);
   assert.match(form, /window.confirm/);
 });
+
+import { stripTypeScriptTypes } from "node:module";
+import { runInNewContext } from "node:vm";
+import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outsourcing/outsourcingQuantities.ts";
+
+// Execute the form handlers against the actual API, with only the Vue context stubbed.
+function workOrderWindow() {
+  const state = {
+    ...api, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
+    lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
+    canAudit: { value: true }, canReverse: { value: true }, statusLabel: { value: "草稿" },
+    remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1,
+    accessStillCurrent: () => true, invalidateLineTargets() {}, emit() {}
+  };
+  const handlers = ["audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+    "componentFromDetail", "emptyLine", "todayText", "textValue", "numberValue", "backendStatusLabel"];
+  const code = handlers.map(name => {
+    const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
+    assert.notEqual(start, -1, name);
+    return form.slice(start, form.indexOf("\n}", start) + 2);
+  }).join("\n");
+  runInNewContext(stripTypeScriptTypes(code), state);
+  return state;
+}
+
+test("audit and reverse send the displayed version and replace header, lines and BOM together", async t => {
+  const state = workOrderWindow();
+  const calls = [];
+  t.mock.method(globalThis, "fetch", (url, options) => {
+    calls.push([url, options?.body]);
+    const version = Math.ceil(calls.length / 2);
+    const header = { version, status: version === 1 ? "AUDITED" : "DRAFT", billNo: "W" };
+    return Response.json(options?.body ? header : { ...header, remark: "最新" + version,
+      lines: [{ qty: version + 1, remainingQty: 0 }], components: [{ qty: String(version + 2) }] });
+  });
+  for (const [index, action] of ["audit", "reverse"].entries()) {
+    await state[action]();
+    const path = "/api/outsourcing/work-orders/W";
+    assert.deepEqual(calls.at(-2), [path + "/" + action, JSON.stringify({expectedVersion:index})]);
+    assert.deepEqual(calls.at(-1), [path, undefined]);
+    assert.equal(state.version.value, index + 1);
+    assert.equal(state.form.remark, "最新" + (index + 1));
+    assert.equal(state.lines[0].qty, index + 2);
+    assert.equal(state.componentLines[0].qty, String(index + 3));
+    assert.equal(state.remainingQty.value, 0);
+  }
+});
+
+test("failed or conflicting reload leaves the entire old form intact", async t => {
+  const state = workOrderWindow();
+  let conflict = false;
+  const fetch = t.mock.method(globalThis, "fetch", (_, options) => options?.body
+    ? Response.json({version:1, status:"AUDITED"}, {status:conflict ? 409 : 200})
+    : Response.json({}, {status:503}));
+  for (conflict of [false, true]) {
+    await state.audit();
+    assert.equal(state.version.value, 0);
+    assert.equal(state.statusLabel.value, "草稿");
+    assert.deepEqual(state.form, {billNo:"W",remark:"原表"});
+    assert.deepEqual(state.lines, [{qty:1}]);
+    assert.deepEqual(state.componentLines, [{qty:"2"}]);
+    assert.match(state.message.value, conflict ? /版本.*刷新/ : /保留原表.*刷新/);
+  }
+  assert.equal(fetch.mock.callCount(), 3);
+});
+
+test("exhausted balances disable only quantity-based pushes", () => {
+  const order = pushAvailability("workOrder", 0);
+  assert.equal(order.primary, true);
+  assert.equal(order.secondary, false);
+  assert.match(order.hint, /查看已有.*入库/);
+  const receipt = pushAvailability("receipt", 0);
+  assert.equal(receipt.primary || receipt.secondary, false);
+  assert.match(receipt.hint, /查看已有.*退货.*报废/);
+  assert.deepEqual(pushAvailability("receipt", 0.0001), {primary:true,secondary:true,hint:""});
+});
+
+test("selector totals preserve four decimal places without trailing zeros", () => {
+  const sum = (...values) => quantityTotal(values.map(remainingQty => ({ remainingQty })));
+  assert.equal(sum(), "0");
+  assert.equal(sum("0.0001"), "0.0001");
+  assert.equal(sum("0.1000",0.2), "0.3");
+  assert.equal(sum("0.9999","0.0001"), "1");
+  assert.equal(sum("99999999999999.0001", "0.0001"), "99999999999999.0002");
+});

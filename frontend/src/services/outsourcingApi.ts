@@ -97,12 +97,28 @@ export function saveOutsourcingWorkOrder(payload: OutsourcingWorkOrderPayload) {
   return postJson("/api/outsourcing/work-orders/draft", payload as unknown as Record<string, unknown>);
 }
 
-export function auditOutsourcingWorkOrder(billNo: string) {
-  return postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/audit`, {});
+async function transitionWorkOrder(billNo: string, expectedVersion: number | undefined, action: "audit" | "reverse"): Promise<OutsourcingWriteResult> {
+  const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/${action}`, { expectedVersion });
+  if (!result.ok) {
+    if (result.status === 409) result.message = "加工单版本、状态或下游单据已变化，请刷新后重新核对。";
+    return result;
+  }
+  const detail = await fetchOutsourcingWorkOrder(billNo);
+  const data = detail.data;
+  if (!detail.ok || !data || data.billNo !== billNo || !Number.isSafeInteger(data.version)
+      || data.version !== result.data?.version || data.status !== result.data?.status
+      || !Array.isArray(data.lines) || !data.lines.length || !Array.isArray(data.components) || !data.components.length) {
+    return { ok: false, status: detail.status, message: "操作已成功，但详情读取失败或单据再次变化。已保留原表，请手动刷新。" };
+  }
+  return detail;
 }
 
-export function reverseOutsourcingWorkOrder(billNo: string) {
-  return postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/reverse`, {});
+export function auditOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined) {
+  return transitionWorkOrder(billNo, expectedVersion, "audit");
+}
+
+export function reverseOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined) {
+  return transitionWorkOrder(billNo, expectedVersion, "reverse");
 }
 
 export function fetchOutsourcingWorkOrder(billNo: string) {

@@ -27,12 +27,12 @@ public class OutsourcingController {
         this.documentAppService = documentAppService;
     }
 
-    public record VoidRequest(Long expectedVersion) {}
+    public record VersionRequest(Long expectedVersion) {}
 
     @PostMapping("/{kind}/{billNo}/void")
     @RequirePermission({"production.document.read", "production.document.delete"})
     public Map<String, Object> voidDraft(@PathVariable String kind, @PathVariable String billNo,
-                                         @RequestBody VoidRequest request) {
+                                         @RequestBody VersionRequest request) {
         return documentAppService.voidDraft(kind, billNo, request.expectedVersion());
     }
 
@@ -45,8 +45,9 @@ public class OutsourcingController {
 
     @PostMapping("/work-orders/{billNo}/audit")
     @RequirePermission({"production.document.read", "production.document.audit"})
-    public Map<String, Object> auditWorkOrder(@PathVariable String billNo) {
-        return documentAppService.auditWorkOrder(billNo);
+    public Map<String, Object> auditWorkOrder(
+        @PathVariable String billNo, @RequestBody(required = false) VersionRequest request) {
+        return documentAppService.auditWorkOrder(billNo, request == null ? null : request.expectedVersion());
     }
 
     @GetMapping("/work-orders/{billNo}")
@@ -57,8 +58,9 @@ public class OutsourcingController {
 
     @PostMapping("/work-orders/{billNo}/reverse")
     @RequirePermission({"production.document.read", "production.document.reverse"})
-    public Map<String, Object> reverseWorkOrder(@PathVariable String billNo) {
-        return documentAppService.reverseWorkOrder(billNo);
+    public Map<String, Object> reverseWorkOrder(
+        @PathVariable String billNo, @RequestBody(required = false) VersionRequest request) {
+        return documentAppService.reverseWorkOrder(billNo, request == null ? null : request.expectedVersion());
     }
 
     @GetMapping("/work-orders/sources")

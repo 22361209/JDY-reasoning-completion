@@ -107,8 +107,8 @@ public class OutsourcingDocumentAppService {
     }
 
     @Transactional
-    public Map<String, Object> auditWorkOrder(String billNo) {
-        lockOrder("outsourcing_work_order", billNo);
+    public Map<String, Object> auditWorkOrder(String billNo, Long expectedVersion) {
+        checkVersion(lockOrder("outsourcing_work_order", billNo), expectedVersion);
         return transition("outsourcing_work_order", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_WORK_ORDER");
     }
 
@@ -171,8 +171,8 @@ public class OutsourcingDocumentAppService {
     }
 
     @Transactional
-    public Map<String, Object> reverseWorkOrder(String billNo) {
-        lockOrder("outsourcing_work_order", billNo);
+    public Map<String, Object> reverseWorkOrder(String billNo, Long expectedVersion) {
+        checkVersion(lockOrder("outsourcing_work_order", billNo), expectedVersion);
         var workOrder = single("""
             SELECT id::text AS id
             FROM outsourcing_work_order

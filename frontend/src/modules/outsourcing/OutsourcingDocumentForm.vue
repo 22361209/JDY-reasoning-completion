@@ -72,6 +72,7 @@
         </label>
       </section>
 
+      <span v-if="statusLabel === '已审核' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <button v-if="canVoid" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         table-class="entry-native-table" :columns="lineColumns" :rows="lines">
@@ -153,6 +154,7 @@ import type { EntryLine, MasterOption } from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
 import StandardDocument from "../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
+import { pushAvailability, quantityTotal } from "./outsourcingQuantities";
 import { useSourceSelectorLifecycle } from "../../app/sourceSelectorLifecycle";
 import { fetchListRows } from "../../services/listApi";
 import {
@@ -275,9 +277,10 @@ const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !p
 const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "已审核");
 const canSourceSelect = computed(() => canEdit.value && props.kind !== "workOrder" && !form.billNo);
 const showPrimaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canPrimaryPush = computed(() => showPrimaryPush.value && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const pushState = computed(() => pushAvailability(props.kind, remainingQty.value));
+const canPrimaryPush = computed(() => pushState.value.primary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const showSecondaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canSecondaryPush = computed(() => showSecondaryPush.value && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canSecondaryPush = computed(() => pushState.value.secondary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const primaryPushLabel = computed(() => props.kind === "receipt" ? "下推退货" : "下推发料");
 const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库");
 const sourceLabel = computed(() => {
@@ -334,7 +337,8 @@ const sourceSelector = useSourceSelectorLifecycle<SourceOption>({
   selectedQuantityLabel: "已选数量",
   emptyMessage: "当前过滤条件下暂无可选源单。",
   loadErrorMessage: "可选源单加载失败。",
-  formatQty: (value) => formatSummaryQty(Number(value ?? 0)),
+  formatQty: String,
+  formatQuantityTotal: quantityTotal,
   allocatedQty: allocatedSourceQty,
   selectionMode: "single",
   countLabel: (count) => `已选中 ${count} 条`
@@ -479,8 +483,13 @@ async function audit() {
     message.value = result.message;
     return;
   }
-  version.value = Number(result.data?.version);
-  statusLabel.value = "已审核";
+  if (props.kind === "workOrder") {
+    if (!result.data) return;
+    applyDetail(result.data);
+  } else {
+    version.value = Number(result.data?.version);
+    statusLabel.value = "已审核";
+  }
   message.value = `${props.title}已审核：${form.billNo}`;
   emit("clearDirty");
 }
@@ -497,8 +506,13 @@ async function reverse() {
     message.value = result.message;
     return;
   }
-  statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
-  version.value = Number(result.data?.version);
+  if (props.kind === "workOrder") {
+    if (!result.data) return;
+    applyDetail(result.data);
+  } else {
+    statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
+    version.value = Number(result.data?.version);
+  }
   message.value = `${props.title}已反审核，状态回到草稿：${form.billNo}`;
   emit("clearDirty");
 }
@@ -628,7 +642,7 @@ async function generateFromSource() {
 
 async function auditByKind() {
   if (props.kind === "workOrder") {
-    return auditOutsourcingWorkOrder(form.billNo);
+    return auditOutsourcingWorkOrder(form.billNo, version.value);
   }
   if (props.kind === "issue") {
     return auditOutsourcingIssue(form.billNo);
@@ -644,7 +658,7 @@ async function auditByKind() {
 
 async function reverseByKind() {
   if (props.kind === "workOrder") {
-    return reverseOutsourcingWorkOrder(form.billNo);
+    return reverseOutsourcingWorkOrder(form.billNo, version.value);
   }
   if (props.kind === "issue") {
     return reverseOutsourcingIssue(form.billNo);
@@ -892,10 +906,6 @@ function allocatedSourceQty(source: SourceOption) {
     }
     return sum + numberValue(line.qty);
   }, 0);
-}
-
-function formatSummaryQty(value: number) {
-  return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
 function textValue(value: unknown) {
