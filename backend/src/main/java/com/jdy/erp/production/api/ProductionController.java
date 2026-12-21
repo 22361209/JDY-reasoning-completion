@@ -1,6 +1,8 @@
 package com.jdy.erp.production.api;
 
 import java.util.Map;
+import com.jdy.erp.system.security.CurrentPermissionService;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.jdy.erp.production.application.MaterialIssueAppService;
 import com.jdy.erp.production.application.MaterialIssueAppService.IssueDraftRequest;
@@ -30,15 +32,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/production")
 public class ProductionController {
+    private final CurrentPermissionService permissions;
     private final ProductionTaskAppService taskAppService;
     private final MaterialIssueAppService materialIssueAppService;
     private final ProductInAppService productInAppService;
 
     public ProductionController(
+        CurrentPermissionService permissions,
         ProductionTaskAppService taskAppService,
         MaterialIssueAppService materialIssueAppService,
         ProductInAppService productInAppService
     ) {
+        this.permissions = permissions;
         this.taskAppService = taskAppService;
         this.materialIssueAppService = materialIssueAppService;
         this.productInAppService = productInAppService;
@@ -63,46 +68,56 @@ public class ProductionController {
         return taskAppService.saveBom(request);
     }
 
-    @GetMapping("/boms/{code}")
-    @RequirePermission("master.data.manage")
-    public Map<String, Object> bomDetail(@PathVariable String code) {
-        return taskAppService.bomDetail(code);
+    public record Revision(String expectedRevision) {}
+    private String revision(Revision request) { return request == null ? null : request.expectedRevision(); }
+
+    @GetMapping("/boms/current-lookup")
+    public Map<String,Object> currentBom(@RequestParam String productCode) {
+        if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("production.task.read"))
+            permissions.requirePermission("production.task.create");
+        return taskAppService.currentBom(productCode);
     }
 
-    @GetMapping("/boms/{code}/audit-preview")
+    @GetMapping("/boms/{id}")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> bomAuditPreview(@PathVariable String code) {
-        return taskAppService.bomAuditPreview(code);
+    public Map<String, Object> bomDetail(@PathVariable String id) {
+        return taskAppService.bomDetail(id);
     }
 
-    @PostMapping("/boms/{code}/audit")
+    @GetMapping("/boms/{id}/audit-preview")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> auditBom(@PathVariable String code, @RequestBody(required = false) BomAuditRequest request) {
-        return taskAppService.auditBom(code, request);
+    public Map<String, Object> bomAuditPreview(@PathVariable String id) {
+        return taskAppService.bomAuditPreview(id);
     }
 
-    @PostMapping("/boms/{code}/reverse")
+    @PostMapping("/boms/{id}/audit")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> reverseBom(@PathVariable String code) {
-        return taskAppService.reverseBom(code);
+    public Map<String, Object> auditBom(@PathVariable String id, @RequestBody(required = false) BomAuditRequest request) {
+        return taskAppService.auditBom(id, request);
     }
 
-    @PostMapping("/boms/{code}/enable")
+    @PostMapping("/boms/{id}/reverse")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> enableBom(@PathVariable String code) {
-        return taskAppService.setBomEnabled(code, true);
+    public Map<String, Object> reverseBom(@PathVariable String id, @RequestBody(required = false) Revision request) {
+        return taskAppService.reverseBom(id, revision(request));
     }
 
-    @PostMapping("/boms/{code}/disable")
+    @PostMapping("/boms/{id}/enable")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> disableBom(@PathVariable String code) {
-        return taskAppService.setBomEnabled(code, false);
+    public Map<String, Object> enableBom(@PathVariable String id, @RequestBody(required = false) Revision request) {
+        return taskAppService.setBomEnabled(id, revision(request), true);
     }
 
-    @DeleteMapping("/boms/{code}")
+    @PostMapping("/boms/{id}/disable")
     @RequirePermission("master.data.manage")
-    public Map<String, Object> deleteBom(@PathVariable String code) {
-        return taskAppService.deleteBom(code);
+    public Map<String, Object> disableBom(@PathVariable String id, @RequestBody(required = false) Revision request) {
+        return taskAppService.setBomEnabled(id, revision(request), false);
+    }
+
+    @DeleteMapping("/boms/{id}")
+    @RequirePermission("master.data.manage")
+    public Map<String, Object> deleteBom(@PathVariable String id, @RequestBody(required = false) Revision request) {
+        return taskAppService.deleteBom(id, revision(request));
     }
 
     @PostMapping("/tasks")

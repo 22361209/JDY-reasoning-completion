@@ -77,8 +77,8 @@
       <span v-else-if="column.key === 'materialName'" class="entry-cell-value">{{ line.materialName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
-      <input v-else-if="column.key === 'productQty'" v-model.number="line.productQty" :disabled="!isDraft" type="number" min="0" step="0.01" @input="updateUnitQty(line)" />
-      <input v-else-if="column.key === 'materialQty'" v-model.number="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="number" min="0" step="0.01" @input="updateUnitQty(line)" />
+      <input v-else-if="column.key === 'productQty'" v-model.number="line.productQty" :disabled="!isDraft" type="number" min="0" step="0.0001" @input="updateUnitQty(line)" />
+      <input v-else-if="column.key === 'materialQty'" v-model.number="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="number" min="0" step="0.0001" @input="updateUnitQty(line)" />
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="number" min="0" step="0.0001" />
       <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="emit('markDirty')">
         <option>按单领料</option>
@@ -86,8 +86,8 @@
         <option>不领料</option>
       </select>
       <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
-      <input v-else-if="column.key === 'fixedLossQty'" v-model.number="line.fixedLossQty" :disabled="!isDraft" type="number" min="0" step="0.01" @input="emit('markDirty')" />
-      <input v-else-if="column.key === 'lossRate'" v-model.number="line.lossRate" :disabled="!isDraft" type="number" min="0" step="0.01" @input="emit('markDirty')" />
+      <input v-else-if="column.key === 'fixedLossQty'" v-model.number="line.fixedLossQty" :disabled="!isDraft" type="number" min="0" step="0.0001" @input="emit('markDirty')" />
+      <input v-else-if="column.key === 'lossRate'" v-model.number="line.lossRate" :disabled="!isDraft" type="number" min="0" step="0.0001" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'childBomCode'" v-model.trim="line.childBomCode" :disabled="!isDraft" placeholder="可空" @input="emit('markDirty')" />
       <input
         v-else-if="column.key === 'lineRemark'"
@@ -315,7 +315,7 @@ function updateUnitQty(line: BomEntryLine) {
   const productQty = Number(line.productQty) || 0;
   const materialQty = Number(line.materialQty) || 0;
   line.unitQty = productQty > 0 && materialQty > 0
-    ? Number((materialQty / productQty).toFixed(6))
+    ? Number((materialQty / productQty).toFixed(4))
     : 0;
   emit("markDirty");
 }

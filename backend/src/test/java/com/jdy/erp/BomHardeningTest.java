@@ -1,0 +1,306 @@
+package com.jdy.erp;
+import com.jdy.erp.production.application.ProductionTaskAppService;
+import com.jdy.erp.production.application.ProductionTaskAppService.*;
+import java.math.BigDecimal;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
+import com.jdy.erp.outsourcing.api.OutsourcingController;
+import com.jdy.erp.reports.api.ReportQueryController;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.concurrent.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
+import com.jdy.erp.system.api.ListStubController;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static java.math.BigDecimal.*;
+import com.jdy.erp.system.security.*;
+import com.jdy.erp.system.tenant.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.request.*;
+
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+@SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
+class BomHardeningTest {
+    @Autowired org.springframework.test.web.servlet.MockMvc http;
+    @Autowired JdbcTemplate db;
+    @Autowired @Qualifier("platformJdbcTemplate")
+    JdbcTemplate registry;
+    @Autowired @Qualifier("platformTransactionManager")
+    PlatformTransactionManager platform;
+    @Autowired TenantSchemaProvisioner schemas;
+    @Autowired TenantDataScopeService scopes;
+    @Autowired PasswordHashService hashes;
+    @MockitoBean CurrentSessionService session;
+
+    final List<Map<String, Object>> tenants = new ArrayList<>();
+
+    final String user = "bom_" + UUID.randomUUID();
+    void login() {
+        var request = new MockHttpServletRequest();
+        request.getSession(true).setAttribute(CurrentSessionService.SESSION_USERNAME, user);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+    }
+
+    @BeforeEach
+    void setup() {
+        login();
+        db.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        when(session.currentUsername()).thenReturn(user);
+        when(session.currentDisplayName()).thenReturn("测试");
+        when(session.currentRoleCode()).thenReturn("ADMIN");
+        when(session.currentUserId()).thenReturn(db.queryForObject("select id from sys_user where username=?", String.class, user));
+        when(session.currentAccountSetId()).thenAnswer(i -> TenantContext.requireTenant().accountSetId());
+        tenant();
+    }
+
+    void tenant() {
+        TenantContext.clear();
+        var name = "bom_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        var tx = new TransactionTemplate(platform);
+        var info = tx.execute(status -> {
+            var registered = registry.queryForMap("""
+                insert into public.sys_account_set(code, name, schema_name, database_name, initialized)
+                values (?, ?, ?, current_database(), true)
+                returning id::text as id, code, name, schema_name as "schemaName", database_name as "databaseName"
+                """, name, name, name);
+            schemas.provisionNewSchema(name);
+            return registered;
+        });
+        tenants.add(info);
+        TenantContext.setTenant(info);
+        assertThat(str("select current_schema()")).isEqualTo(name);
+        assertThat(str("show server_version_num")).startsWith("16");
+        db.update("insert into md_customer(code, name, audit_status) values ('C', 'C', 'AUDITED')");
+        db.update("insert into md_supplier(code, name, audit_status) values ('S', 'S', 'AUDITED')");
+        db.update("""
+            insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
+            select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
+            from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
+            where u.code='PCS' and c.code='RAW'
+            """);
+        db.update("""
+            insert into inv_stock_balance(account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            select ?::uuid, p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
+            """, scopes.currentScopeId("inventory"));
+        db.update("update md_product set is_produce=true, default_warehouse_id=w.id, default_warehouse_code=w.code from md_warehouse w where w.code='CK-001'");
+    }
+
+    @AfterEach
+    void cleanup() {
+        TenantContext.clear();
+        RequestContextHolder.resetRequestAttributes();
+        new TransactionTemplate(platform).executeWithoutResult(status -> {
+            for (var info : tenants) {
+                assertThat(registry.update("delete from public.sys_account_set where id=?::uuid and schema_name=?",
+                    info.get("id"), info.get("schemaName"))).isOne();
+                registry.execute("drop schema " + info.get("schemaName") + " cascade");
+            }
+            registry.update("delete from sys_user where username=?", user);
+        });
+    }
+
+    String str(String sql) { return db.queryForObject(sql, String.class); }
+
+    @Autowired ProductionTaskAppService app;
+    @Autowired OutsourcingDocumentAppService outside;
+    String id(Map<String,Object> b) { return b.get("id").toString(); }
+    String rev(Map<String,Object> b) { return b.get("revision").toString(); }
+    BomLineRequest line(String child, BigDecimal qty, String explicit) {
+        return new BomLineRequest(child,qty,ONE,qty,null,null,null,ZERO,ZERO,explicit);
+    }
+    Map<String,Object> save(String parent, String child, int n) {
+        return app.saveBom(new BomRequest(null,null,parent,parent,valueOf(125,2),null,null,List.of(line(child,valueOf(n),null))));
+    }
+    Map<String,Object> audit(Map<String,Object> b) {
+        return app.auditBom(id(b),new BomAuditRequest(rev(b),false,null,null));
+    }
+    void rejects(int status, org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOfSatisfying(ResponseStatusException.class,
+            e -> assertThat(e.getStatusCode().value()).as(e.toString()).isEqualTo(status));
+    }
+    @Test void sameCodeAndRevision() {
+        var a = audit(save("P","Q",1));
+        var draft = save("P","Q",2);
+        assertThat(app.bomDetail(id(a))).containsEntry("auditStatus","AUDITED");
+        var next = audit(draft);
+        var old = app.bomDetail(id(a));
+        assertThat(old).containsEntry("isCurrent",false);
+        var restored = app.setBomEnabled(id(old),rev(old),true);
+        assertThat(app.bomDetail(id(next))).containsEntry("isCurrent",false);
+        var reverted = app.reverseBom(id(old),rev(restored));
+        assertThat(reverted).containsEntry("auditStatus","DRAFT");
+        for (String stale : Arrays.asList(null,rev(restored))) {
+            rejects(409, () -> app.saveBom(new BomRequest(id(old),stale,"P","P",ONE,null,null,List.of(line("Q",ONE,null)))));
+            rejects(409, () -> app.auditBom(id(old),new BomAuditRequest(stale,false,null,null)));
+            rejects(409, () -> app.deleteBom(id(old),stale));
+            rejects(409, () -> app.reverseBom(id(next),stale));
+            for (boolean enable : List.of(false,true)) rejects(409, () -> app.setBomEnabled(id(next),stale,enable));
+        }
+        rejects(409, () -> app.saveBom(new BomRequest(id(old),rev(reverted),"P","R",ONE,null,null,List.of(line("Q",ONE,null)))));
+        db.update("update prod_bom_line set line_remark='changed' where bom_id=?::uuid",id(old));
+        rejects(409, () -> app.deleteBom(id(old),rev(reverted)));
+        var fresh = app.bomDetail(id(old));
+        var edited = app.saveBom(new BomRequest(id(old),rev(fresh),"P","P",ONE,null,null,List.of(line("Q",ONE,null))));
+        app.deleteBom(id(old),rev(edited));
+        assertThat(app.bomDetail(id(next))).containsEntry("versionNo",2);
+    }
+
+    void parallel(java.util.function.IntConsumer action) throws Exception {
+        var barrier = new CyclicBarrier(2);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var jobs = new ArrayList<Future<?>>();
+            for (int index : List.of(0,1)) jobs.add(executor.submit(() -> {
+                login();
+                TenantContext.setTenant(tenants.getFirst());
+                try { barrier.await(10,TimeUnit.SECONDS); action.accept(index); return null; }
+                finally { TenantContext.clear(); RequestContextHolder.resetRequestAttributes(); }
+            }));
+            for (var job : jobs) job.get(20,TimeUnit.SECONDS);
+        }
+    }
+    @Test void concurrentCreationAndSwitch() throws Exception {
+        var drafts = new ConcurrentHashMap<Integer,Map<String,Object>>();
+        parallel(i -> drafts.put(i,save("P","Q",i+1)));
+        assertThat(str("select count(distinct version_no) from prod_bom")).isEqualTo("2");
+        for (var b : drafts.values()) audit(b);
+        var rows = drafts.values().stream().map(b -> app.bomDetail(id(b))).toList();
+        parallel(i -> {
+            var b = rows.get(i);
+            try { app.setBomEnabled(id(b),rev(b),true); }
+            catch (ResponseStatusException e) { assertThat(e.getStatusCode().value()).isEqualTo(409); }
+        });
+        assertThat(str("select count(*) from prod_bom where enabled and is_current")).isEqualTo("1");
+    }
+    @Test void cycles() {
+        rejects(409, () -> save("P","P",1));
+        var pending = save("R","P",1);
+        audit(save("P","Q",1));
+        rejects(409, () -> save("Q","P",1));
+        audit(save("Q","R",1));
+        rejects(409, () -> save("R","P",1));
+        rejects(409, () -> audit(pending));
+        db.update("update prod_bom set audit_status='AUDITED',enabled=false where code='R'");
+        var historic = app.bomDetail(id(pending));
+        rejects(409, () -> app.setBomEnabled(id(historic),rev(historic),true));
+    }
+    void protectedBom(Map<String,Object> b) {
+        rejects(409, () -> app.reverseBom(id(b),rev(b)));
+        rejects(409, () -> app.deleteBom(id(b),rev(b)));
+    }
+    @Test void planTaskAndParentReferences() {
+        var b = audit(save("P","Q",1));
+        db.update("insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty) select 'PLAN',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'");
+        protectedBom(b);
+        db.update("delete from production_plan");
+        db.update("insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty) select 'TASK',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'");
+        protectedBom(b);
+        db.update("delete from production_task");
+        app.saveBom(new BomRequest(null,null,"R","R",ONE,null,null,List.of(line("P",ONE,"P"))));
+        protectedBom(b);
+        assertThat(app.setBomEnabled(id(b),rev(b),false)).containsKey("warning");
+    }
+    @Test void outsourcing() {
+        var b = audit(app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line("Q",ONE,null),line("R",ONE,null)))));
+        var request = new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null);
+        db.update("update md_product set enabled=false where code='Q'");
+        rejects(409, () -> outside.saveWorkOrder(request));
+        db.update("update md_product set enabled=true, audit_status='DRAFT' where code='Q'");
+        rejects(409, () -> outside.saveWorkOrder(request));
+        assertThat(str("select count(*) from outsourcing_work_order")).isEqualTo("0");
+        db.update("update md_product set audit_status='AUDITED' where code='Q'");
+        outside.saveWorkOrder(request);
+        protectedBom(b);
+    }
+    @Test void precisionAndCsv() throws Exception {
+        for (var line : List.of(line("",ONE,null),line("Q",valueOf(1,5),null)))
+            rejects(400, () -> app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,List.of(line))));
+        var b = save("P","Q",1);
+        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.isAuthenticated()).thenReturn(true);
+        TenantContext.clear();
+        for (String suffix : List.of("","/export.csv")) {
+            var response = http.perform(get("/api/lists/bom-list"+suffix).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                .andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(200);
+            assertThat(response.getContentAsString()).contains("1.25");
+            if (suffix.isEmpty()) assertThat(response.getContentAsString()).contains(rev(b));
+        }
+    }
+    @Test void isolation() {
+        var first = audit(save("P","Q",1));
+        tenant();
+        rejects(404, () -> app.bomDetail(id(first)));
+        rejects(409, () -> app.reverseBom(id(first),rev(first)));
+        assertThat(app.currentBom("P")).isEmpty();
+        assertThat(save("P","Q",2)).containsEntry("versionNo",1);
+    }
+    @Test void planner() throws Exception {
+        var b = audit(save("P","Q",1));
+        var role = "PLAN_" + UUID.randomUUID();
+        when(session.currentRoleCode()).thenReturn(role);
+        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.isAuthenticated()).thenReturn(true);
+        var roleId = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id", UUID.class,role,role);
+        try {
+            TenantContext.clear();
+            registry.update("insert into sys_permission(role_id,permission_code) values (?,'production.task.read')",roleId);
+            String path = "/api/production/boms";
+            var response = http.perform(get(path+"/current-lookup").param("productCode","P")
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(200);
+            assertThat(response.getContentAsString()).contains("versionNo","P").doesNotContain("revision");
+            for (var request : List.of(post(path),post(path+"/"+id(b)+"/audit"),get(path+"/"+id(b))))
+                assertThat(http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn()
+                    .getResponse().getStatus()).isEqualTo(403);
+        } finally {
+            registry.update("delete from sys_permission where role_id=?",roleId);
+            registry.update("delete from sys_role where id=?",roleId);
+        }
+    }
+
+    @Test void limits() {
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status)
+            select 'N'||n,'N'||n,'PCS',unit_id,product_category_id,true,'AUDITED'
+            from md_product,generate_series(1,20) n where code='P'
+            """);
+        db.update("""
+            insert into prod_bom(code,product_id,audit_status,is_current)
+            select code,id,'AUDITED',true from md_product where code like 'N%'
+            """);
+        db.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty)
+            select b.id,1,m.id,1 from prod_bom b join md_product m on m.code='N'||(substring(b.code,2)::int+1)
+            """);
+        rejects(409, () -> save("P","N1",1));
+        db.update("delete from prod_bom_line");
+        rejects(409, () -> app.saveBom(new BomRequest(null,null,"P","P",ONE,null,null,
+            Collections.nCopies(500,line("N1",ONE,null)))));
+    }
+
+    @Test void referenceRacesReverse() throws Exception {
+        var b = audit(save("P","Q",1));
+        parallel(i -> {
+            try {
+                if (i == 0) outside.saveWorkOrder(new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null));
+                else app.reverseBom(id(b),rev(b));
+            } catch (ResponseStatusException e) {
+                assertThat(e.getStatusCode().value()).isEqualTo(i == 0 ? 400 : 409);
+            }
+        });
+        assertThat(str("select audit_status || ':' || (select count(*) from outsourcing_work_order_line) from prod_bom"))
+            .isIn("AUDITED:1","DRAFT:0");
+    }
+}

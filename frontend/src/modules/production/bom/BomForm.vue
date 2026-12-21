@@ -11,15 +11,15 @@
     :dirty="dirty"
     :message="message"
     :can-save="!isAudited"
-    :can-audit="Boolean(form.code) && !dirty && !isAudited"
-    :can-reverse="Boolean(form.code) && isAudited"
+    :can-audit="Boolean(form.id) && !isAudited"
+    :can-reverse="Boolean(form.id) && isAudited"
     :can-red-reverse="false"
     :can-void="false"
     :can-close="false"
     :can-unclose="false"
     :can-freeze="false"
     :can-unfreeze="false"
-    :can-delete="Boolean(form.code) && !isAudited"
+    :can-delete="Boolean(form.id) && !isAudited"
     :can-output="false"
     :show-red-reverse="false"
     :show-void="false"
@@ -30,7 +30,7 @@
     :show-export="false"
     :show-print="false"
     :show-extra-action="true"
-    :can-extra-action="Boolean(form.code) && isAudited"
+    :can-extra-action="Boolean(form.id) && isAudited"
     :extra-action-label="form.enabled ? '禁用' : '启用'"
     extra-action-test-id="bom-toggle-status"
     @create="startNew"
@@ -46,7 +46,7 @@
         <div class="form-head-fields bom-fields">
           <label class="required">
             <span>BOM 编码</span>
-            <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="isAudited" @input="markDirty" />
+            <input v-model.trim="form.code" data-testid="bom-code" placeholder="如 BOM-CP001" :readonly="Boolean(form.id)" @input="markDirty" />
           </label>
           <label>
             <span>BOM 分类</span>
@@ -77,7 +77,7 @@
                 v-model.trim="form.productCode"
                 data-testid="bom-product-code"
                 placeholder="输入编码或名称"
-                :disabled="isAudited"
+                :disabled="Boolean(form.id)"
                 @focus="openParentMaterialLookup"
                 @input="handleParentMaterialInput"
                 @keydown.down.prevent="moveParentMaterialLookup(1)"
@@ -91,7 +91,7 @@
                 data-testid="bom-product-selector"
                 title="整列表选择"
                 aria-label="整列表选择"
-                :disabled="isAudited"
+                :disabled="Boolean(form.id)"
                 @mousedown.prevent
                 @click="openParentMaterialSelector"
               >...</button>
@@ -126,7 +126,7 @@
           </label>
           <label class="required">
             <span>母件数量</span>
-            <input v-model.number="form.qty" data-testid="bom-qty" type="number" min="0" step="0.01" :readonly="isAudited" @input="markDirty" />
+            <input v-model.number="form.qty" data-testid="bom-qty" type="number" min="0" step="0.0001" :readonly="isAudited" @input="markDirty" />
           </label>
           <label>
             <span>默认仓库</span>
@@ -204,7 +204,7 @@ import StandardDocument from "../../../components/StandardDocument.vue";
 import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import { auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
-defineProps<{
+const props = defineProps<{
   title: string;
   dirty: boolean;
 }>();
@@ -216,6 +216,7 @@ const emit = defineEmits<{
 }>();
 
 const message = ref("");
+let loadSequence = 0;
 const hasError = ref(false);
 const parentMaterialLookupMessage = ref("");
 const pendingCopiedAuditConfirm = ref(false);
@@ -235,6 +236,8 @@ const parentMaterialLookupLoading = ref(false);
 let parentMaterialLookupRequestSeq = 0;
 let parentMaterialLookupTimer: number | undefined;
 const form = reactive({
+  id: "",
+  revision: "",
   code: "",
   bomCategory: "",
   productCode: "",
@@ -288,6 +291,7 @@ function markDirty() {
 }
 
 function startNew() {
+  loadSequence += 1;
   pendingCopiedAuditConfirm.value = false;
   pendingAuditPreviewMessage.value = "";
   pendingAuditLatestBomCode.value = "";
@@ -297,6 +301,8 @@ function startNew() {
   closeMaterialSelector();
   closeParentMaterialSelector();
   resetParentMaterialLookup();
+  form.id = "";
+  form.revision = "";
   form.code = "";
   form.bomCategory = "";
   form.productCode = "";
@@ -316,7 +322,7 @@ function startNew() {
   emit("markDirty");
 }
 
-async function loadBom(code: string) {
+async function loadBom(id: string) {
   pendingCopiedAuditConfirm.value = false;
   pendingAuditPreviewMessage.value = "";
   pendingAuditLatestBomCode.value = "";
@@ -326,7 +332,9 @@ async function loadBom(code: string) {
   closeMaterialSelector();
   closeParentMaterialSelector();
   resetParentMaterialLookup();
-  const result = await fetchBomDetail(code);
+  const sequence = ++loadSequence;
+  const result = await fetchBomDetail(id);
+  if (sequence !== loadSequence) return;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "BOM 加载失败。";
@@ -338,7 +346,7 @@ async function loadBom(code: string) {
   emit("clearDirty");
 }
 
-async function copyFromBom(code: string) {
+async function copyFromBom(id: string) {
   pendingCopiedAuditConfirm.value = false;
   pendingAuditPreviewMessage.value = "";
   pendingAuditLatestBomCode.value = "";
@@ -348,13 +356,17 @@ async function copyFromBom(code: string) {
   closeMaterialSelector();
   closeParentMaterialSelector();
   resetParentMaterialLookup();
-  const result = await fetchBomDetail(code);
+  const sequence = ++loadSequence;
+  const result = await fetchBomDetail(id);
+  if (sequence !== loadSequence) return;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "BOM 复制失败。";
     return;
   }
   applyBomData(result.data);
+  form.id = "";
+  form.revision = "";
   form.auditStatus = "DRAFT";
   form.enabled = true;
   form.isCurrent = false;
@@ -382,8 +394,13 @@ function normalizeLookupText(value: string) {
 }
 
 async function save() {
+  const missing = form.lines.findIndex(line => !line.materialCode.trim());
+  if (!form.lines.length || missing >= 0) {
+    hasError.value = true;
+    message.value = `第 ${Math.max(1, missing + 1)} 行缺少子件编码，请补齐或删除空行。`;
+    return;
+  }
   const lines = form.lines
-    .filter((line) => line.materialCode.trim())
     .map((line) => ({
       materialCode: line.materialCode.trim(),
       qty: calculatedUnitQty(line),
@@ -397,6 +414,8 @@ async function save() {
       lineRemark: line.lineRemark.trim()
     }));
   const result = await saveBom({
+    id: form.id || undefined,
+    expectedRevision: form.revision || undefined,
     code: form.code.trim(),
     productCode: form.productCode.trim(),
     qty: Number(form.qty) || 0,
@@ -407,8 +426,18 @@ async function save() {
   handleWriteResult(result, "BOM 已保存。");
 }
 
+function canAuditSaved() {
+  if (form.id && !props.dirty) return true;
+  hasError.value = true;
+  message.value = "请先保存修改，再审核 BOM。";
+  return false;
+}
+
 async function audit() {
-  const preview = await fetchBomAuditPreview(form.code);
+  if (!canAuditSaved()) return;
+  const { id, revision } = form;
+  const preview = await fetchBomAuditPreview(id);
+  if (id !== form.id || revision !== form.revision || !canAuditSaved()) return;
   if (!preview.ok) {
     hasError.value = true;
     message.value = preview.message || "BOM 审核预检失败。";
@@ -457,7 +486,8 @@ async function confirmCopiedAudit() {
 }
 
 async function performAudit(confirmation?: BomAuditConfirmation) {
-  const result = await auditBom(form.code, confirmation);
+  if (!canAuditSaved()) return;
+  const result = await auditBom(form.id, form.revision, confirmation);
   handleWriteResult(result, "BOM 已审核并设为当前可用版本。");
 }
 
@@ -465,12 +495,12 @@ async function reverseAudit() {
   if (!window.confirm("反审核后该 BOM 将不再作为当前可用版本，确认继续？")) {
     return;
   }
-  const result = await reverseBom(form.code);
+  const result = await reverseBom(form.id, form.revision);
   handleWriteResult(result, "BOM 已反审核，状态回到草稿。");
 }
 
 async function toggleStatus() {
-  const result = await setBomEnabled(form.code, !form.enabled);
+  const result = await setBomEnabled(form.id, form.revision, !form.enabled);
   handleWriteResult(result, form.enabled ? "BOM 已禁用。" : "BOM 已启用。");
 }
 
@@ -478,7 +508,7 @@ async function remove() {
   if (!window.confirm("确定删除当前未审核 BOM 吗？")) {
     return;
   }
-  const result = await deleteBom(form.code);
+  const result = await deleteBom(form.id, form.revision);
   if (!result.ok) {
     hasError.value = true;
     message.value = result.message || "BOM 删除失败。";
@@ -497,7 +527,7 @@ function handleWriteResult(result: { ok: boolean; message: string; data?: Record
   }
   applyBomData(result.data);
   hasError.value = false;
-  message.value = successMessage;
+  message.value = successMessage + text(result.data.warning);
   pendingCopiedAuditConfirm.value = false;
   pendingAuditPreviewMessage.value = "";
   pendingAuditLatestBomCode.value = "";
@@ -508,6 +538,8 @@ function handleWriteResult(result: { ok: boolean; message: string; data?: Record
 }
 
 function applyBomData(data: Record<string, unknown>) {
+  form.id = text(data.id);
+  form.revision = text(data.revision);
   form.code = text(data.code);
   form.bomCategory = text(data.bomCategory);
   form.productCode = text(data.productCode);
@@ -536,7 +568,7 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     unit: text(data.unit),
     productQty,
     materialQty,
-    unitQty: calculatedUnitQty({ productQty, materialQty }),
+    unitQty: numberValue(data.unitQty, calculatedUnitQty({ productQty, materialQty })),
     issueMethod: text(data.issueMethod) || "按单领料",
     issueWarehouseCode: text(data.issueWarehouseCode),
     fixedLossQty: numberValue(data.fixedLossQty, 0),
@@ -559,7 +591,7 @@ function numberValue(value: unknown, fallback: number) {
 function calculatedUnitQty(line: Pick<BomEntryLine, "productQty" | "materialQty">) {
   const productQty = Number(line.productQty) || 0;
   const materialQty = Number(line.materialQty) || 0;
-  return productQty > 0 && materialQty > 0 ? Number((materialQty / productQty).toFixed(6)) : 0;
+  return productQty > 0 && materialQty > 0 ? Number((materialQty / productQty).toFixed(4)) : 0;
 }
 
 function openMaterialSelector(index: number, keyword: string) {

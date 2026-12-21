@@ -2077,13 +2077,13 @@ function createListRecordTarget(listKey: string) {
       title: "BOM维护",
       module: "生产管理",
       open: (row?: Record<string, unknown>, mode?: "copy") => {
-        const code = row?.code == null ? "" : String(row.code);
-        if (mode === "copy" && code) {
-          void bomFormRef.value?.copyFromBom(code);
+        const id = row?.id == null ? "" : String(row.id);
+        if (mode === "copy" && id) {
+          void bomFormRef.value?.copyFromBom(id);
           return;
         }
-        if (code) {
-          void bomFormRef.value?.loadBom(code);
+        if (id) {
+          void bomFormRef.value?.loadBom(id);
           return;
         }
         bomFormRef.value?.startNew();

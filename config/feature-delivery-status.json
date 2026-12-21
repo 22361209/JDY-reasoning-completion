@@ -305,7 +305,7 @@
       "id": "F011",
       "state": "verified",
       "level": "A2",
-      "exposure": "hold",
+      "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
         "bom-list"
@@ -315,20 +315,15 @@
         "docs/验收报告/全项目Review与回归报告-20260630.md"
       ],
       "knownGaps": [
-        "BOM 保存、审核和生产快照已有证据；当前浏览器边界与 A115 定义层尚未收口到 A3。"
+        "本轮验证 BOM 维护与引用保护，未重做浏览器联调。独立正向查询与反查仍由 F062 管理。"
       ],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
-        "permission": "unverified",
+        "permission": "verified",
         "auditLog": "unverified",
-        "automation": "unverified",
+        "automation": "verified",
         "browser": "verified"
-      },
-      "runtime": {
-        "access": "limited_trial",
-        "label": "有限试用",
-        "notice": "BOM维护支持现有版本、保存、审核及生产用料快照。仅已审核、启用的当前版本可用于新业务；被引用版本不能反审核或删除。独立BOM正向查询/反查尚未验收，本页不代表该能力或完整MRP已交付。"
       }
     },
     {

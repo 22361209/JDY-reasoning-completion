@@ -1895,7 +1895,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(p.unit, '') AS unit,
                    trim(to_char(p.net_weight, 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(p.gross_weight, 'FM9999999990.00')) AS "grossWeight",
-                   trim(to_char(b.qty, 'FM9999999990.####')) AS qty,
+                   trim_scale(b.qty)::text AS qty, %s AS revision,
                    b.version_no AS "versionNo",
                    CASE WHEN b.is_current THEN '是' ELSE '否' END AS "isCurrent",
                    CASE WHEN b.audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
@@ -1908,7 +1908,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product p ON p.id = b.product_id
             LEFT JOIN public.sys_user u ON u.id = b.updated_by
             ORDER BY b.updated_at DESC, b.code
-            """);
+            """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
     }
 
     private ListSqlQuery.Source roleRows() {

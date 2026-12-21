@@ -102,9 +102,10 @@ import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
-import { fetchListRows } from "../../../services/listApi";
+
 import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import {
+  fetchCurrentBom,
   auditProductionPlan,
   createProductionPlan,
   fetchProductionPlanDetail,
@@ -360,17 +361,7 @@ async function applyProductOption(option: MasterOption, index: number) {
 }
 
 async function resolveCurrentBom(productCode: string) {
-  const result = await fetchListRows("bom-list", {
-    keyword: productCode,
-    status: "启用",
-    page: 1,
-    pageSize: 20,
-    columnFilters: {
-      productCode: { operator: "等于", value: productCode },
-      auditStatus: { operator: "等于", value: "已审核" },
-      isCurrent: { operator: "等于", value: "是" }
-    }
-  });
+  const result = await fetchCurrentBom(productCode);
   if (!result.ok || !result.data) {
     return {
       ok: false as const,
@@ -383,10 +374,7 @@ async function resolveCurrentBom(productCode: string) {
   return {
     ok: true as const,
     message: "",
-    bom: result.data.rows.find((row) => String(row.productCode ?? "") === productCode
-      && String(row.auditStatus ?? "") === "已审核"
-      && String(row.isCurrent ?? "") === "是"
-      && String(row.status ?? "") === "启用") ?? null
+    bom: result.data.code ? result.data : null
   };
 }
 

@@ -60,15 +60,11 @@ public class ProductionTaskAppService {
         var requestedCode = validationService.required(request.code(), "BOM 编码");
         var bomQty = positive(request.qty(), "母件数量");
         var userId = currentSessionService.currentUserId();
-        var existingDraft = jdbcTemplate.queryForList("""
-            SELECT id::text AS id
-            FROM prod_bom
-            WHERE code = ?
-              AND audit_status = 'DRAFT'
-            ORDER BY updated_at DESC
-            LIMIT 1
-            FOR UPDATE
-            """, requestedCode);
+        BomIntegrity.serialize(jdbcTemplate);
+        BomIntegrity.lockParent(jdbcTemplate, productCode);
+        var draft = request.id() == null ? null : lockedBom(request.id(), request.expectedRevision(), "DRAFT");
+        if (draft == null && request.expectedRevision() != null) throw conflictBom();
+        checkScale(bomQty, "母件数量", 14);
         var product = lookupAuditedMaterial(productCode, "母件", true);
         var productId = String.valueOf(product.get("id"));
         var versionNo = jdbcTemplate.queryForObject(
@@ -76,7 +72,7 @@ public class ProductionTaskAppService {
             Integer.class,
             productId
         );
-        var bomId = existingDraft.isEmpty()
+        var bomId = draft == null
             ? String.valueOf(jdbcTemplate.queryForMap("""
                 INSERT INTO prod_bom (code, product_id, qty, enabled, audit_status, version_no, is_current, bom_category, remark, updated_at, updated_by)
                 VALUES (?, ?::uuid, ?, TRUE, 'DRAFT', ?, FALSE, ?, ?, now(), ?::uuid)
@@ -90,12 +86,13 @@ public class ProductionTaskAppService {
                 validationService.optionalText(request.remark()),
                 userId
             ).get("id"))
-            : String.valueOf(existingDraft.get(0).get("id"));
-        if (!existingDraft.isEmpty()) {
+            : request.id();
+        if (draft != null) {
+            ensureBomNotReferenced(bomId, "修改");
+            if (!productId.equals(draft.get("productId")) || !requestedCode.equals(draft.get("code"))) throw conflictBom();
             jdbcTemplate.update("""
                 UPDATE prod_bom
-                SET product_id = ?::uuid,
-                    qty = ?,
+                SET qty = ?,
                     enabled = TRUE,
                     is_current = FALSE,
                     bom_category = ?,
@@ -104,7 +101,6 @@ public class ProductionTaskAppService {
                     updated_at = now()
                 WHERE id = ?::uuid
                 """,
-                productId,
                 bomQty,
                 validationService.optionalText(request.bomCategory()),
                 validationService.optionalText(request.remark()),
@@ -115,16 +111,23 @@ public class ProductionTaskAppService {
         jdbcTemplate.update("DELETE FROM prod_bom_line WHERE bom_id = ?::uuid", bomId);
         var lineNo = 1;
         for (var line : request.lines()) {
+            if (line == null || nullableText(line.materialCode()) == null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行缺少子件编码");
             var material = lookupAuditedMaterial(line.materialCode(), "子件物料", false);
             var materialId = String.valueOf(material.get("id"));
             if (productId.equals(materialId)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, directBomSelfReferenceMessage(lineNo));
+                throw new ResponseStatusException(HttpStatus.CONFLICT, directBomSelfReferenceMessage(lineNo));
             }
             var productQty = positive(line.productQty() == null ? bomQty : line.productQty(), "产品产量");
             var materialQty = line.materialQty() == null
                 ? positive(line.qty(), "材料用量")
                 : positive(line.materialQty(), "材料用量");
-            var unitQty = materialQty.divide(productQty, 6, RoundingMode.HALF_UP);
+            checkScale(productQty, "产品产量", 14);
+            checkScale(materialQty, "材料用量", 14);
+            checkScale(line.fixedLossQty(), "固定损耗", 14);
+            checkScale(line.lossRate(), "损耗率", 5);
+            var unitQty = positive(materialQty.divide(productQty, 4, RoundingMode.HALF_UP), "四位小数单位用量");
+            checkScale(unitQty, "单位用量", 14);
             var issueWarehouseCode = validationService.optionalText(line.issueWarehouseCode());
             var issueWarehouseId = issueWarehouseCode == null
                 ? nullableText(material.get("defaultWarehouseId"))
@@ -164,6 +167,7 @@ public class ProductionTaskAppService {
             );
             lineNo += 1;
         }
+        BomIntegrity.validate(jdbcTemplate, bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "SAVE_BOM", "prod_bom",
             UUID.fromString(bomId), requestedCode, Map.of(),
@@ -172,15 +176,28 @@ public class ProductionTaskAppService {
         return bomDetailById(bomId);
     }
 
-    public Map<String, Object> bomDetail(String code) {
-        var bom = findBomByCode(validationService.required(code, "BOM 编码"));
-        return bomDetailById(String.valueOf(bom.get("id")));
+    private void checkScale(BigDecimal value, String label, int integers) {
+        if (value != null && (value.stripTrailingZeros().scale() > 4 || value.precision() - value.scale() > integers))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "超出范围或超过四位小数");
     }
 
-    public Map<String, Object> bomAuditPreview(String code) {
-        var bom = findBomByCode(validationService.required(code, "BOM 编码"));
-        var bomId = String.valueOf(bom.get("id"));
-        return bomAuditPreviewForBom(bom, bomId);
+    public Map<String,Object> currentBom(String productCode) {
+        return jdbcTemplate.queryForList("""
+            select b.code, b.version_no as "versionNo" from prod_bom b join md_product p on p.id=b.product_id
+            where p.code=? and p.enabled and p.is_produce and p.audit_status='AUDITED'
+              and b.enabled and b.is_current and b.audit_status='AUDITED'
+            """, validationService.required(productCode, "母件编码")).stream().findFirst().orElse(Map.of());
+    }
+
+    @Transactional
+    public Map<String, Object> bomDetail(String id) {
+        readBom(id, false);
+        return bomDetailById(id);
+    }
+
+    @Transactional
+    public Map<String, Object> bomAuditPreview(String id) {
+        return bomAuditPreviewForBom(readBom(id, false), id);
     }
 
     private Map<String, Object> bomAuditPreviewForBom(Map<String, Object> bom, String bomId) {
@@ -236,7 +253,7 @@ public class ProductionTaskAppService {
             """, bomId);
         if (!selfReferencedLines.isEmpty()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
+                HttpStatus.CONFLICT,
                 directBomSelfReferenceMessage(selfReferencedLines.get(0).get("lineNo"))
             );
         }
@@ -247,14 +264,11 @@ public class ProductionTaskAppService {
     }
 
     @Transactional
-    public Map<String, Object> auditBom(String code) {
-        return auditBom(code, null);
-    }
-
-    @Transactional
-    public Map<String, Object> auditBom(String code, BomAuditRequest request) {
-        var bom = findBomByCodeForUpdate(validationService.required(code, "BOM 编码"));
-        var bomId = String.valueOf(bom.get("id"));
+    public Map<String, Object> auditBom(String bomId, BomAuditRequest request) {
+        var bom = lockedBom(bomId, request == null ? null : request.expectedRevision(), "DRAFT");
+        var code = String.valueOf(bom.get("code"));
+        BomIntegrity.checkCurrentCode(jdbcTemplate, bom);
+        BomIntegrity.validate(jdbcTemplate, bomId);
         var productId = String.valueOf(bom.get("productId"));
         var userId = currentSessionService.currentUserId();
         productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.PRODUCE);
@@ -318,9 +332,9 @@ public class ProductionTaskAppService {
     }
 
     @Transactional
-    public Map<String, Object> reverseBom(String code) {
-        var bom = findBomByCodeForUpdate(validationService.required(code, "BOM 编码"));
-        var bomId = String.valueOf(bom.get("id"));
+    public Map<String, Object> reverseBom(String bomId, String expectedRevision) {
+        var bom = lockedBom(bomId, expectedRevision, "AUDITED");
+        var code = String.valueOf(bom.get("code"));
         var userId = currentSessionService.currentUserId();
         ensureBomNotReferenced(bomId, "反审核");
         jdbcTemplate.update("""
@@ -341,15 +355,14 @@ public class ProductionTaskAppService {
     }
 
     @Transactional
-    public Map<String, Object> setBomEnabled(String code, boolean enabled) {
-        var bom = findBomByCodeForUpdate(validationService.required(code, "BOM 编码"));
-        var bomId = String.valueOf(bom.get("id"));
+    public Map<String, Object> setBomEnabled(String bomId, String expectedRevision, boolean enabled) {
+        var bom = lockedBom(bomId, expectedRevision, "AUDITED");
+        var code = String.valueOf(bom.get("code"));
         var wasEnabled = Boolean.parseBoolean(String.valueOf(bom.get("enabled")));
         var userId = currentSessionService.currentUserId();
-        if (enabled && !"AUDITED".equals(String.valueOf(bom.get("auditStatus")))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 未审核，不能启用为当前版本");
-        }
         if (enabled) {
+            BomIntegrity.checkCurrentCode(jdbcTemplate, bom);
+            BomIntegrity.validate(jdbcTemplate, bomId);
             jdbcTemplate.update("""
                 UPDATE prod_bom
                 SET enabled = FALSE,
@@ -375,17 +388,19 @@ public class ProductionTaskAppService {
             OperationLogCommand.state(OperationLogCommand.StateField.ENABLED, wasEnabled),
             OperationLogCommand.state(OperationLogCommand.StateField.ENABLED, enabled)
         ));
-        return bomDetailById(bomId);
+        var detail = bomDetailById(bomId);
+        if (!enabled && referenced(bomId)) detail.put("warning", "该版本已被引用，已有单据保留，新增选用或上级展开可能受影响。");
+        return detail;
     }
 
     @Transactional
-    public Map<String, Object> deleteBom(String code) {
-        var bom = findBomByCodeForUpdate(validationService.required(code, "BOM 编码"));
-        var bomId = String.valueOf(bom.get("id"));
+    public Map<String, Object> deleteBom(String bomId, String expectedRevision) {
+        var bom = lockedBom(bomId, expectedRevision, null);
+        var code = String.valueOf(bom.get("code"));
+        ensureBomNotReferenced(bomId, "删除");
         if (!"DRAFT".equals(String.valueOf(bom.get("auditStatus")))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只能删除未审核 BOM");
         }
-        ensureBomNotReferenced(bomId, "删除");
         jdbcTemplate.update("DELETE FROM prod_bom WHERE id = ?::uuid", bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "DELETE_BOM", "prod_bom",
@@ -409,6 +424,7 @@ public class ProductionTaskAppService {
                    COALESCE(p.spec, '') AS spec,
                    COALESCE(p.unit, '') AS unit,
                    COALESCE(p.default_warehouse_code, '') AS "warehouseCode",
+                   %s AS revision,
                    b.qty,
                    COALESCE(b.bom_category, '') AS "bomCategory",
                    COALESCE(b.remark, '') AS remark,
@@ -419,7 +435,7 @@ public class ProductionTaskAppService {
             FROM prod_bom b
             JOIN md_product p ON p.id = b.product_id
             WHERE b.id = ?::uuid
-            """, bomId);
+            """.formatted(BomIntegrity.REVISION), bomId);
         var lines = jdbcTemplate.queryForList("""
             SELECT l.id::text AS id,
                    l.line_no AS "lineNo",
@@ -449,34 +465,32 @@ public class ProductionTaskAppService {
         return result;
     }
 
-    private Map<String, Object> findBomByCode(String code) {
-        return findBomByCode(code, false);
+    private ResponseStatusException conflictBom() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "BOM 版本或状态已变化，请刷新后重试");
     }
 
-    private Map<String, Object> findBomByCodeForUpdate(String code) {
-        return findBomByCode(code, true);
+    private Map<String,Object> lockedBom(String id, String revision, String state) {
+        BomIntegrity.serialize(jdbcTemplate);
+        jdbcTemplate.queryForList("""
+            select p.id from md_product p join prod_bom b on b.product_id=p.id where b.id::text=? for update of p
+            """, id);
+        var bom = readBom(id, true);
+        if (!bom.get("revision").equals(revision) || (state != null && !state.equals(bom.get("auditStatus"))))
+            throw conflictBom();
+        return bom;
     }
 
-    private Map<String, Object> findBomByCode(String code, boolean forUpdate) {
+    private Map<String,Object> readBom(String id, boolean write) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   product_id::text AS "productId",
-                   code,
-                   audit_status AS "auditStatus",
-                   enabled,
-                   is_current AS "isCurrent"
-            FROM prod_bom
-            WHERE code = ?
-            ORDER BY CASE WHEN audit_status = 'DRAFT' THEN 0 ELSE 1 END,
-                     is_current DESC,
-                     updated_at DESC,
-                     created_at DESC
-            LIMIT 1
-            """ + (forUpdate ? " FOR UPDATE" : ""), code);
+            select b.id::text as id, b.product_id::text as "productId", b.code,
+                   b.audit_status as "auditStatus", b.enabled, b.is_current as "isCurrent", %s as revision
+            from prod_bom b where b.id::text=? %s
+            """.formatted(BomIntegrity.REVISION, write ? "FOR UPDATE" : "FOR SHARE"), id);
         if (rows.isEmpty()) {
+            if (write) throw conflictBom();
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "BOM 不存在");
         }
-        return rows.get(0);
+        return rows.getFirst();
     }
 
     private List<String> bomMaterialCodes(String bomId) {
@@ -582,6 +596,7 @@ public class ProductionTaskAppService {
               AND audit_status = 'AUDITED'
               AND enabled = TRUE
               AND is_current = TRUE
+            FOR SHARE
             """, normalized);
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "子件 BOM 不存在或不是当前可用版本");
@@ -590,6 +605,11 @@ public class ProductionTaskAppService {
     }
 
     private void ensureBomNotReferenced(String bomId, String action) {
+        if (referenced(bomId)) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 已被引用，请升版修改，不能" + action);
+    }
+
+    // VOID rows also retain provenance and foreign keys.
+    private boolean referenced(String bomId) {
         var references = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM (
@@ -600,11 +620,11 @@ public class ProductionTaskAppService {
                 SELECT 1 FROM production_task WHERE bom_id = ?::uuid
                 UNION ALL
                 SELECT 1 FROM prod_bom_line WHERE child_bom_id = ?::uuid
+                UNION ALL
+                SELECT 1 FROM outsourcing_work_order_line WHERE bom_id = ?::uuid
             ) refs
-            """, Integer.class, bomId, bomId, bomId, bomId);
-        if (references != null && references > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 已被业务或上级 BOM 引用，不能" + action);
-        }
+            """, Integer.class, bomId, bomId, bomId, bomId, bomId);
+        return references != null && references > 0;
     }
 
     private String nullableText(Object value) {
@@ -622,6 +642,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> createPlan(PlanRequest request) {
+        BomIntegrity.beginReference(jdbcTemplate);
         return savePlanDocument(request);
     }
 
@@ -722,6 +743,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> pushDownPlan(String planNo) {
+        BomIntegrity.beginReference(jdbcTemplate);
         var sources = resolveAvailablePlanSources(planNo);
         var explosions = sources.stream().map(this::buildPlanExplosion).toList();
         var tasks = new ArrayList<Map<String, Object>>();
@@ -750,6 +772,7 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> createTask(TaskRequest request) {
+        BomIntegrity.beginReference(jdbcTemplate);
         var taskId = optionalUuid(request.draftId(), "生产任务草稿标识");
         var effectiveRequest = request;
         List<Map<String, Object>> existing = List.of();
@@ -1750,6 +1773,7 @@ public class ProductionTaskAppService {
                   AND b.enabled = TRUE
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
+                FOR SHARE OF b
                 """, normalizedProductId, normalizedProductCode, normalizedProductCode, normalizedBomCode, normalizedBomCode);
             if (rows.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "所选母件、编码或当前 BOM 已变更，请重新选择母件");
@@ -1781,6 +1805,7 @@ public class ProductionTaskAppService {
                   AND b.enabled = TRUE
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
+                FOR SHARE OF b
                 """, normalizedProductCode, normalizedBomCode, normalizedBomCode);
             if (rows.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");
@@ -1810,6 +1835,7 @@ public class ProductionTaskAppService {
               AND p.enabled = TRUE
               AND p.audit_status = 'AUDITED'
               AND p.is_produce = TRUE
+            FOR SHARE OF b
             """, validationService.required(normalizedBomCode, "母件编码或 BOM 编码"));
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 不存在或未启用");
@@ -2256,7 +2282,7 @@ public class ProductionTaskAppService {
         return value;
     }
 
-    public record BomRequest(String code, String productCode, BigDecimal qty, String bomCategory, String remark, List<BomLineRequest> lines) {
+    public record BomRequest(String id, String expectedRevision, String code, String productCode, BigDecimal qty, String bomCategory, String remark, List<BomLineRequest> lines) {
         public BomRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 至少需要一条物料");
@@ -2264,7 +2290,7 @@ public class ProductionTaskAppService {
         }
     }
 
-    public record BomAuditRequest(Boolean confirmNewVersion, String latestBomCode, String latestVersionNo) {
+    public record BomAuditRequest(String expectedRevision, Boolean confirmNewVersion, String latestBomCode, String latestVersionNo) {
     }
 
     public record BomLineRequest(

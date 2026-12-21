@@ -982,8 +982,8 @@ const canBatchDelete = computed(() => supportsBatchDelete.value
   && selectedBillRows.value.every((row) => row.legacy !== true && String(row.legacy ?? "").toLowerCase() !== "true"));
 const selectedBomRows = computed(() => selectedRows.value.filter((row) => String(row.code ?? "").trim()));
 const canOperateBomStatus = computed(() => isBomList.value && canMaintainCurrentList.value && selectedBomRows.value.length === 1 && !selectedContainsLockedRow.value);
-const canEnableSelectedBom = computed(() => canOperateBomStatus.value && !isBomRowEnabled(selectedBomRows.value[0]));
-const canDisableSelectedBom = computed(() => canOperateBomStatus.value && isBomRowEnabled(selectedBomRows.value[0]));
+const canEnableSelectedBom = computed(() => canOperateBomStatus.value && selectedBomRows.value[0]?.auditStatus === "已审核" && !isBomRowEnabled(selectedBomRows.value[0]));
+const canDisableSelectedBom = computed(() => canOperateBomStatus.value && selectedBomRows.value[0]?.auditStatus === "已审核" && isBomRowEnabled(selectedBomRows.value[0]));
 const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value));
 const pendingActionTargetCount = computed(() => {
   if (isOpenableDocumentList.value && !isMasterList.value) {
@@ -2440,17 +2440,16 @@ async function submitBomStatus(enabled: boolean) {
   }
   const targets = selectedBomRows.value
     .filter((row) => enabled ? !isBomRowEnabled(row) : isBomRowEnabled(row))
-    .map((row) => String(row.code ?? "").trim())
-    .filter(Boolean);
+    .filter(row => row.id && row.revision);
   if (!targets.length) {
     batchMessage.value = enabled ? "请选择禁用 BOM 再启用。" : "请选择启用 BOM 再禁用。";
     return;
   }
-  const results = await Promise.all(targets.map((code) => setBomEnabled(code, enabled)));
+  const results = await Promise.all(targets.map(row => setBomEnabled(String(row.id), String(row.revision), enabled)));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${enabled ? "启用" : "禁用"}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查 BOM 状态"}`
-    : `已${enabled ? "启用" : "禁用"} ${targets.length} 条 BOM。`;
+    : `已${enabled ? "启用" : "禁用"} ${targets.length} 条 BOM。${results[0]?.data?.warning ?? ""}`;
   await reload();
 }
 

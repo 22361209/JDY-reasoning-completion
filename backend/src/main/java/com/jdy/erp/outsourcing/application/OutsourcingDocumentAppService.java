@@ -1,6 +1,7 @@
 package com.jdy.erp.outsourcing.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.production.application.BomIntegrity;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,7 @@ public class OutsourcingDocumentAppService {
 
     @Transactional
     public Map<String, Object> saveWorkOrder(WorkOrderRequest request) {
+        BomIntegrity.beginReference(jdbcTemplate);
         var billNo = numberingService.assignBillNo("outsourcingWorkOrder", request.billNo());
         var supplier = supplier(request.supplierCode());
         var bom = currentBomForProduct(request.productCode());
@@ -869,7 +871,7 @@ public class OutsourcingDocumentAppService {
 
     private void insertWorkOrderComponents(String workOrderId, Map<String, Object> bom, BigDecimal qty) {
         var components = jdbcTemplate.queryForList("""
-            SELECT line.id::text AS "bomLineId",
+            SELECT material.enabled AND material.audit_status = 'AUDITED' AS valid, line.id::text AS "bomLineId",
                    line.line_no AS "lineNo",
                    material.id::text AS "productId",
                    material.code AS "productCode",
@@ -887,10 +889,11 @@ public class OutsourcingDocumentAppService {
             FROM prod_bom_line line
             JOIN md_product material ON material.id = line.material_id
             WHERE line.bom_id = ?::uuid
-              AND material.enabled = TRUE
-              AND material.audit_status = 'AUDITED'
             ORDER BY line.line_no
+            FOR SHARE OF material
             """, qty, qty, bom.get("id"));
+        if (components.stream().anyMatch(row -> !Boolean.TRUE.equals(row.get("valid"))))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 子件已禁用或未审核，请核对后重试");
         if (components.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 子件为空，无法生成委外发料需求");
         }
@@ -1151,6 +1154,7 @@ public class OutsourcingDocumentAppService {
               AND b.enabled = TRUE
               AND b.is_current = TRUE
               AND b.audit_status = 'AUDITED'
+            FOR SHARE OF b
             """, validationService.required(productCode, "母件物料编码"));
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件没有当前可用 BOM");

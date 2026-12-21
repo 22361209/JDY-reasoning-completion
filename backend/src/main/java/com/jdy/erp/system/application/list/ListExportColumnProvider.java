@@ -157,6 +157,7 @@ public class ListExportColumnProvider {
         };
         return rows.get(0).keySet().stream()
             .filter(field -> !"id".equals(field))
+            .filter(field -> !"bom-list".equals(listKey) || !"revision".equals(field))
             .map(field -> new ListExportColumn(field, hasSpecColumn && "spec".equals(field) ? "规格型号" : field))
             .toList();
     }

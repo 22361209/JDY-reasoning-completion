@@ -9,6 +9,8 @@ export interface ProductionWriteResult {
 }
 
 export interface BomPayload {
+  id?: string;
+  expectedRevision?: string;
   code: string;
   productCode: string;
   qty: number;
@@ -253,7 +255,9 @@ async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payl
       return {
         ok: false,
         status: response.status,
-        message: errorMessage(data) || "生产单据处理失败。",
+        message: response.status === 409 && path.startsWith("/api/production/boms")
+          ? `BOM 操作冲突，请刷新核对。${errorMessage(data) || ""}`
+          : errorMessage(data) || "生产单据处理失败。",
         data
       };
     }
@@ -299,28 +303,32 @@ export function saveBom(payload: BomPayload) {
   return postJson("/api/production/boms", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchBomDetail(code: string) {
-  return requestJson(`/api/production/boms/${encodeURIComponent(code)}`, "GET");
+export function fetchCurrentBom(productCode: string) {
+  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET");
 }
 
-export function fetchBomAuditPreview(code: string) {
-  return requestJson(`/api/production/boms/${encodeURIComponent(code)}/audit-preview`, "GET");
+export function fetchBomDetail(id: string) {
+  return requestJson(`/api/production/boms/${encodeURIComponent(id)}`, "GET");
 }
 
-export function auditBom(code: string, confirmation: BomAuditConfirmation = {}) {
-  return postJson(`/api/production/boms/${encodeURIComponent(code)}/audit`, compactPayload(confirmation as Record<string, unknown>));
+export function fetchBomAuditPreview(id: string) {
+  return requestJson(`/api/production/boms/${encodeURIComponent(id)}/audit-preview`, "GET");
 }
 
-export function reverseBom(code: string) {
-  return postJson(`/api/production/boms/${encodeURIComponent(code)}/reverse`, {});
+export function auditBom(id: string, expectedRevision: string, confirmation: BomAuditConfirmation = {}) {
+  return postJson(`/api/production/boms/${encodeURIComponent(id)}/audit`, { ...confirmation, expectedRevision });
 }
 
-export function setBomEnabled(code: string, enabled: boolean) {
-  return postJson(`/api/production/boms/${encodeURIComponent(code)}/${enabled ? "enable" : "disable"}`, {});
+export function reverseBom(id: string, expectedRevision: string) {
+  return postJson(`/api/production/boms/${encodeURIComponent(id)}/reverse`, { expectedRevision });
 }
 
-export function deleteBom(code: string) {
-  return requestJson(`/api/production/boms/${encodeURIComponent(code)}`, "DELETE");
+export function setBomEnabled(id: string, expectedRevision: string, enabled: boolean) {
+  return postJson(`/api/production/boms/${encodeURIComponent(id)}/${enabled ? "enable" : "disable"}`, { expectedRevision });
+}
+
+export function deleteBom(id: string, expectedRevision: string) {
+  return requestJson(`/api/production/boms/${encodeURIComponent(id)}`, "DELETE", { expectedRevision });
 }
 
 export function createProductionPlan(payload: ProductionPlanPayload) {

@@ -10,11 +10,11 @@ export const deliveryEntryPolicies = {
   },
   "bom-list": {
     "featureId": "F011",
-    "exposure": "hold",
+    "exposure": "published",
     "decision": "build",
     "accessible": true,
-    "label": "有限试用",
-    "notice": "BOM维护支持现有版本、保存、审核及生产用料快照。仅已审核、启用的当前版本可用于新业务；被引用版本不能反审核或删除。独立BOM正向查询/反查尚未验收，本页不代表该能力或完整MRP已交付。"
+    "label": "",
+    "notice": ""
   },
   "cash-transfer-form": {
     "featureId": "F087",
