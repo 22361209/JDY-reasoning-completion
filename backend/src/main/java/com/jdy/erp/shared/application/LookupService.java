@@ -3,10 +3,10 @@ package com.jdy.erp.shared.application;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -21,10 +21,10 @@ public class LookupService {
         "md_production_department"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final ValidationService validationService;
 
-    public LookupService(JdbcTemplate jdbcTemplate, ValidationService validationService) {
+    public LookupService(TenantJdbc jdbcTemplate, ValidationService validationService) {
         this.jdbcTemplate = jdbcTemplate;
         this.validationService = validationService;
     }
@@ -33,7 +33,7 @@ public class LookupService {
         return lookupEnabledId(table, code, label, false);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public String lookupEnabledIdForReference(String table, String code, String label) {
         return lookupEnabledId(table, code, label, true);
     }

@@ -8,17 +8,18 @@ import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import com.jdy.erp.system.tenant.AccountSetView;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogFailureService;
 import com.jdy.erp.shared.application.OperationLogService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.AccountSetView;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
+import com.jdy.erp.system.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -41,7 +42,7 @@ public class CurrentSessionService {
     private static final String REPEATED_LOGIN_POLICY_SINGLE_ACTIVE = "SINGLE_ACTIVE";
     private static final String REPEATED_LOGIN_POLICY_ALLOW_CONCURRENT = "ALLOW_CONCURRENT";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final PasswordHashService passwordHashService;
     private final OperationLogService operationLogService;
     private final OperationLogFailureService operationLogFailureService;
@@ -50,7 +51,7 @@ public class CurrentSessionService {
     private final RegressionSharedAdminLoginGuard regressionSharedAdminLoginGuard;
 
     public CurrentSessionService(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         OperationLogService operationLogService,
         OperationLogFailureService operationLogFailureService,
         @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactionManager,
@@ -125,6 +126,19 @@ public class CurrentSessionService {
     }
 
     public Map<String, Object> currentUser() {
+        var route = TenantContext.current().orElseThrow(() -> new IllegalStateException("缺少访问范围"));
+        return userFor(route.isTenant() ? route.accountSetId() : null);
+    }
+
+    public Map<String,Object> accountUser() {
+        return userFor(currentAccountSetId());
+    }
+
+    public String platformRoleCode() {
+        return userFor(null).get("roleCode").toString();
+    }
+
+    private Map<String,Object> userFor(String accountId) {
         var currentUsername = currentUsername();
         var userRows = jdbcTemplate.queryForList("""
             SELECT u.username,
@@ -132,14 +146,18 @@ public class CurrentSessionService {
                    r.code AS "roleCode",
                    r.name AS "roleName"
             FROM sys_user u
-            JOIN sys_user_role ur ON ur.user_id = u.id
+            %s
             JOIN sys_role r ON r.id = ur.role_id
             WHERE u.username = ?
               AND u.enabled = TRUE
               AND r.enabled = TRUE
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 ELSE 1 END
             LIMIT 1
-            """, currentUsername);
+            """.formatted(accountId != null
+                ? "JOIN sys_user_account_set ur ON ur.user_id=u.id AND ur.enabled AND ur.account_set_id=?::uuid "
+                    + "JOIN sys_account_set a ON a.id=ur.account_set_id AND a.enabled AND a.status='READY'"
+                : "JOIN sys_user_role ur ON ur.user_id=u.id"),
+                accountId != null ? new Object[]{accountId, currentUsername} : new Object[]{currentUsername});
         if (userRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前用户不存在或已停用");
         }
@@ -183,16 +201,13 @@ public class CurrentSessionService {
             return enabledAccountSets();
         }
         var userId = userIdByUsername(username);
-        if (canAccessAllAccountSets(userId)) {
-            return enabledAccountSets();
-        }
         return authorizedAccountSets(userId);
     }
 
     private List<Map<String, Object>> enabledAccountSets() {
         var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_account_set a
-            WHERE enabled = TRUE
+            WHERE enabled = TRUE AND a.status='READY'
             ORDER BY created_at, code
             """);
         rows.forEach(AccountSetView::describe);
@@ -205,22 +220,11 @@ public class CurrentSessionService {
 
     public String currentAccountSetId() {
         var accountSetId = optionalCurrentAccountSetId();
-        if (accountSetId != null && !accountSetId.isBlank()) {
-            var username = optionalCurrentUsername();
-            if (username == null) {
-                return accountSetId;
-            }
-            var userId = userIdByUsername(username);
-            if (canAccessAccountSetId(userId, accountSetId)) {
-                return accountSetId;
-            }
-            return String.valueOf(resolveAuthorizedDefaultAccountSet(userId).get("id"));
+        if (accountSetId == null || accountSetId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "未选择账套");
         }
-        var username = optionalCurrentUsername();
-        if (username != null) {
-            return String.valueOf(resolveAuthorizedDefaultAccountSet(userIdByUsername(username)).get("id"));
-        }
-        return defaultAccountSetId();
+        assertCanAccessAccountSet(userIdByUsername(currentUsername()), accountSetId);
+        return accountSetId;
     }
 
     public String currentAccountSetCode() {
@@ -465,7 +469,7 @@ public class CurrentSessionService {
         }
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public void changeCurrentPassword(String currentPassword, String newPassword) {
         var username = currentUsername();
         var userId = currentUserId();
@@ -815,7 +819,7 @@ public class CurrentSessionService {
     private Map<String, Object> resolveLoginAccountSet(String accountSetCode, String userId) {
         var normalizedCode = accountSetCode == null ? "" : accountSetCode.trim();
         if (normalizedCode.isBlank()) {
-            return resolveAuthorizedDefaultAccountSet(userId);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择账套");
         }
         var accountSet = accountSetByCode(normalizedCode);
         assertCanAccessAccountSet(userId, String.valueOf(accountSet.get("id")));
@@ -830,7 +834,7 @@ public class CurrentSessionService {
         var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_account_set a
             WHERE code = ?
-              AND enabled = TRUE
+              AND enabled = TRUE AND a.status='READY'
             LIMIT 1
             """, normalizedCode);
         if (rows.isEmpty()) {
@@ -843,11 +847,11 @@ public class CurrentSessionService {
         var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_account_set a
             WHERE id = ?::uuid
-              AND enabled = TRUE
+              AND enabled = TRUE AND a.status='READY'
             LIMIT 1
             """, accountSetId);
         if (rows.isEmpty()) {
-            return accountSetById(defaultAccountSetId());
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "账套不可用");
         }
         return AccountSetView.describe(rows.get(0));
     }
@@ -865,40 +869,15 @@ public class CurrentSessionService {
         return String.valueOf(rows.get(0).get("id"));
     }
 
-    private Map<String, Object> resolveAuthorizedDefaultAccountSet(String userId) {
-        if (canAccessAllAccountSets(userId)) {
-            var rows = defaultAccountSetRows(userId);
-            if (!rows.isEmpty()) {
-                return rows.get(0);
-            }
-        }
-        var rows = authorizedAccountSets(userId);
-        if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前用户未授权任何可用账套");
-        }
-        return rows.get(0);
-    }
-
-    private List<Map<String, Object>> defaultAccountSetRows(String userId) {
-        var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
-            FROM sys_account_set a
-            LEFT JOIN sys_user u ON u.default_account_set_id = a.id AND u.id = ?::uuid
-            WHERE a.enabled = TRUE
-            ORDER BY CASE WHEN u.id IS NULL THEN 1 ELSE 0 END, a.created_at, a.code
-            LIMIT 1
-            """, userId);
-        rows.forEach(AccountSetView::describe);
-        return rows;
-    }
-
     private List<Map<String, Object>> authorizedAccountSets(String userId) {
         var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_user_account_set uas
             JOIN sys_account_set a ON a.id = uas.account_set_id
+            JOIN sys_role granted ON granted.id=uas.role_id AND granted.enabled
             LEFT JOIN sys_user u ON u.id = uas.user_id
             WHERE uas.user_id = ?::uuid
               AND uas.enabled = TRUE
-              AND a.enabled = TRUE
+              AND a.enabled = TRUE AND a.status='READY'
             ORDER BY CASE WHEN uas.is_default = TRUE THEN 0 ELSE 1 END,
                      CASE WHEN u.default_account_set_id = a.id THEN 0 ELSE 1 END,
                      a.created_at,
@@ -915,51 +894,17 @@ public class CurrentSessionService {
     }
 
     private boolean canAccessAccountSetId(String userId, String accountSetId) {
-        if (canAccessAllAccountSets(userId)) {
-            return true;
-        }
         var counts = jdbcTemplate.queryForList("""
             SELECT count(*)::int
             FROM sys_user_account_set uas
             JOIN sys_account_set a ON a.id = uas.account_set_id
+            JOIN sys_role granted ON granted.id=uas.role_id AND granted.enabled
             WHERE uas.user_id = ?::uuid
               AND uas.account_set_id = ?::uuid
               AND uas.enabled = TRUE
-              AND a.enabled = TRUE
+              AND a.enabled = TRUE AND a.status='READY'
             """, Integer.class, userId, accountSetId);
         return !counts.isEmpty() && counts.get(0) > 0;
-    }
-
-    private boolean canAccessAllAccountSets(String userId) {
-        var counts = jdbcTemplate.queryForList("""
-            SELECT count(*)::int
-            FROM sys_user_role ur
-            JOIN sys_role r ON r.id = ur.role_id
-            LEFT JOIN sys_permission p
-              ON p.role_id = r.id
-             AND p.permission_code = 'system.account_set.manage'
-             AND p.enabled = TRUE
-            LEFT JOIN sys_permission_catalog c
-              ON c.permission_code = p.permission_code
-            WHERE ur.user_id = ?::uuid
-              AND r.enabled = TRUE
-              AND (r.code = 'ADMIN' OR (p.id IS NOT NULL AND COALESCE(c.enabled, TRUE) = TRUE))
-            """, Integer.class, userId);
-        return !counts.isEmpty() && counts.get(0) > 0;
-    }
-
-    private String defaultAccountSetId() {
-        var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id
-            FROM sys_account_set
-            WHERE enabled = TRUE
-            ORDER BY created_at, code
-            LIMIT 1
-            """);
-        if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "未配置可用账套");
-        }
-        return String.valueOf(rows.get(0).get("id"));
     }
 
     private int normalizeSessionTimeoutMinutes(Object rawMinutes) {

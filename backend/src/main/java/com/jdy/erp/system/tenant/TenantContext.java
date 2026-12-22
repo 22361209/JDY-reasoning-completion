@@ -14,12 +14,15 @@ public final class TenantContext {
     }
 
     public static void setTenant(Map<String, Object> accountSet) {
+        clear();
+        if (!Boolean.TRUE.equals(accountSet.get("enabled")) || !"READY".equals(accountSet.get("status"))) throw new IllegalStateException("账套未就绪");
         CURRENT.set(Snapshot.tenant(
-            stringValue(accountSet.get("id")),
+            java.util.UUID.fromString(stringValue(accountSet.get("id"))).toString(),
             stringValue(accountSet.get("code")),
             stringValue(accountSet.get("name")),
             stringValue(accountSet.get("databaseName")),
-            stringValue(accountSet.get("schemaName")),
+            java.util.UUID.fromString(stringValue(accountSet.get("databaseId"))).toString(),
+            Long.parseLong(stringValue(accountSet.get("routeVersion"))),
             stringValue(accountSet.get("redisKeyPrefix")),
             stringValue(accountSet.get("attachmentPrefix"))
         ));
@@ -56,12 +59,12 @@ public final class TenantContext {
         String accountSetCode,
         String accountSetName,
         String databaseName,
-        String schemaName,
+        String databaseId, long routeVersion,
         String redisKeyPrefix,
         String attachmentPrefix
     ) {
         static Snapshot platform() {
-            return new Snapshot(Scope.PLATFORM, "", "platform", "平台", "", "", "platform", "platform");
+            return new Snapshot(Scope.PLATFORM, "", "platform", "平台", "", "", 0, "platform", "platform");
         }
 
         static Snapshot tenant(
@@ -69,7 +72,7 @@ public final class TenantContext {
             String accountSetCode,
             String accountSetName,
             String databaseName,
-            String schemaName,
+            String databaseId, long routeVersion,
             String redisKeyPrefix,
             String attachmentPrefix
         ) {
@@ -81,7 +84,7 @@ public final class TenantContext {
                 normalizedCode,
                 normalizedName,
                 databaseName == null ? "" : databaseName,
-                schemaName == null ? "" : schemaName,
+                databaseId, routeVersion,
                 redisKeyPrefix == null || redisKeyPrefix.isBlank() ? normalizedCode : redisKeyPrefix,
                 attachmentPrefix == null || attachmentPrefix.isBlank() ? "account-sets/" + normalizedCode : attachmentPrefix
             );

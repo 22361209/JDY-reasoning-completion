@@ -20,7 +20,7 @@ class OutsourcingUpgradeIT {
         var url=System.getenv("JDY_DISPOSABLE_UPGRADE_URL");
         assertThat(url).matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{5}/upgrade[0-9]*");
         var ds=new DriverManagerDataSource(url,System.getenv("JDY_DB_USERNAME"),System.getenv("JDY_DB_PASSWORD"));
-        var db=new JdbcTemplate(ds);
+        var db=new com.jdy.erp.system.tenant.TenantJdbc(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();
         assertThat(Flyway.configure().dataSource(ds).target("131").load().migrate().migrationsExecuted).isEqualTo(129);
         var flyway=Flyway.configure().dataSource(ds).target("132").load();
@@ -94,7 +94,7 @@ class OutsourcingUpgradeIT {
                 documents.opening(new OutsourcingDocumentAppService.Opening("OLD",java.util.List.of(item),"历史核对"));
                 assertThat(db.queryForObject("select legacy_wip_reconciled and total_opening_qty=1 and qty_balance=1 from outsourcing_work_order,outsourcing_vendor_pool_balance",Boolean.class)).isTrue();
                 assertThat(db.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
-                var scopes=new TenantDataScopeService(null);
+                var scopes=new TenantDataScopeService();
                 assertThat(db.queryForObject("select count(*) from document_number_sequence where account_set_id=?::uuid and last_number=0 and width=6 and enabled and version=0",
                     Integer.class,scopes.currentScopeId("numbering"))).isEqualTo(2);
                 var service=new NumberingService(db,new ValidationService(),scopes,null);

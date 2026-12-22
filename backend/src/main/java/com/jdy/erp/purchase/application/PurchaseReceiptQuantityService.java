@@ -1,6 +1,5 @@
 package com.jdy.erp.purchase.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -26,21 +25,22 @@ import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Serializes the purchase source graph and maintains only purchase fulfilment quantities. */
 @Service
 public class PurchaseReceiptQuantityService {
-    private final JdbcTemplate jdbc;
+    private final TenantJdbc jdbc;
     private final ObjectMapper json;
     private final CurrentSessionService session;
     private final OperationLogService logs;
     private final BillLifecycleService lifecycle;
     private final DocumentPermissionPolicy permissions;
 
-    public PurchaseReceiptQuantityService(JdbcTemplate jdbc, ObjectMapper json,
+    public PurchaseReceiptQuantityService(TenantJdbc jdbc, ObjectMapper json,
                                          CurrentSessionService session, OperationLogService logs,
                                          DocumentPermissionPolicy permissions, BillLifecycleService lifecycle) {
         this.lifecycle = lifecycle;
@@ -52,7 +52,7 @@ public class PurchaseReceiptQuantityService {
                                 Map<String, Map<String, Object>> orderLines) {}
 
     public LockedContext lockReceipt(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var initial = snapshot("purchase_in", "purchase_in_line", billNo);
         var receiptNos = new TreeSet<String>(); receiptNos.add(billNo);
         var redSource = initial.get("redSourceBillId");
@@ -72,7 +72,7 @@ public class PurchaseReceiptQuantityService {
     }
 
     private LockedContext lockReturn(String billNo, List<String> requested) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var initial = snapshot("purchase_return", "purchase_return_line", billNo);
         var receiptNos = new TreeSet<>(requested);
         var storedLines = rawLines("purchase_return_line", initial.get("id"));
@@ -99,7 +99,7 @@ public class PurchaseReceiptQuantityService {
 
     /** Draft saves use the same source locks before acquiring their own header. */
     public Object lockReturnDraft(String billNo, List<String> requested) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         if (billNo != null) {
             try {
                 return lockReturn(billNo, requested).header().get("id");
@@ -125,7 +125,7 @@ public class PurchaseReceiptQuantityService {
 
     public Object lockReceiptDraft(String billNo, PurchaseInAppService.PurchaseInDraftRequest request,
                                    String supplierId, List<ProductSnapshot> products) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var requested = new ArrayList<OrderSource>();
         var expectedProducts = new LinkedHashMap<Integer, OrderSource>();
         int index = 0;
@@ -264,10 +264,7 @@ public class PurchaseReceiptQuantityService {
         for (var lineId : deltas.keySet()) {
             orders.add(text(context.orderLines().get(lineId).get("orderId")));
         }
-        for (var order : orders) {
-            lifecycle.guardHistory("purchase_order", jdbc.queryForObject(
-                "SELECT bill_no FROM purchase_order WHERE id=?::uuid", String.class, order));
-        }
+
         for (var entry : deltas.entrySet()) {
             var source = context.orderLines().get(entry.getKey());
             var next = decimal(source.get("effectiveQty")).add(entry.getValue());
@@ -315,13 +312,13 @@ public class PurchaseReceiptQuantityService {
     }
 
     public List<Map<String, Object>> returnFacts(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         return jdbc.queryForList("SELECT * FROM (" + PurchaseReceiptQuantityQuery.returnFactsSql()
             + ") facts WHERE bill_no=? ORDER BY return_line_no", billNo);
     }
 
     public Map<String, Object> preview(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var header = snapshot("purchase_return", "purchase_return_line", billNo);
         var facts = returnFacts(billNo);
         var saved = basis(header.get("basis"));

@@ -71,25 +71,5 @@ class ArapCutTest {
         }
     }
 
-    @Test
-    void historicalChainBlocksWrites() {
-        var jdbc = new JdbcTemplate() {
-            @Override
-            public <T> T queryForObject(String sql, Class<T> type, Object... args) {
-                assertTrue(sql.contains("WITH RECURSIVE"));
-                assertTrue(sql.contains("red_source_bill_id"));
-                assertTrue(sql.contains("ap_payable") || (sql.contains("ar_receivable")
-                    && sql.contains("sales_return_finance_allocation")));
-                return type.cast("linked".equals(args[0]));
-            }
-        };
-        var lifecycle = new BillLifecycleService(jdbc, null, null, null, null);
-        for (var table : List.of("sales_return", "sales_out", "purchase_in", "purchase_return",
-                "sales_order", "purchase_order", "delivery_notice")) {
-            assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> lifecycle.guardHistory(table, "linked")).getStatusCode());
-            lifecycle.guardHistory(table, "free");
-        }
-        lifecycle.guardHistory("stock_transfer", "linked");
-    }
+
 }

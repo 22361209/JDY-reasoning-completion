@@ -23,38 +23,36 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductionTaskAppService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ProductSnapshotService productSnapshotService;
     private final ValidationService validationService;
     private final OperationLogService operationLogService;
     private final NumberingService numberingService;
-    private final TenantDataScopeService tenantDataScopeService;
     private final CurrentSessionService currentSessionService;
     private final PurchaseRequisitionAppService purchaseRequisitionAppService;
 
-    public ProductionTaskAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, TenantDataScopeService tenantDataScopeService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService) {
+    public ProductionTaskAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.productSnapshotService = productSnapshotService;
         this.validationService = validationService;
         this.operationLogService = operationLogService;
         this.numberingService = numberingService;
-        this.tenantDataScopeService = tenantDataScopeService;
         this.currentSessionService = currentSessionService;
         this.purchaseRequisitionAppService = purchaseRequisitionAppService;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveBom(BomRequest request) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var productCode = validationService.required(request.productCode(), "母件编码");
@@ -78,8 +76,8 @@ public class ProductionTaskAppService {
         var bomCode = draft == null ? numberingService.nextBillNo("bom") : (String) draft.get("code");
         var bomId = draft == null
             ? String.valueOf(jdbcTemplate.queryForMap("""
-                INSERT INTO prod_bom (code, product_id, qty, enabled, audit_status, version_no, is_current, bom_category, remark, updated_at, updated_by)
-                VALUES (?, ?::uuid, ?, TRUE, 'DRAFT', ?, FALSE, ?, ?, now(), ?::uuid)
+                INSERT INTO prod_bom (code, product_id, qty, enabled, audit_status, version_no, is_current, bom_category, remark, updated_at, updated_by, updated_by_name)
+                VALUES (?, ?::uuid, ?, TRUE, 'DRAFT', ?, FALSE, ?, ?, now(), ?::uuid, ?)
                 RETURNING id::text AS id
                 """,
                 bomCode,
@@ -88,7 +86,7 @@ public class ProductionTaskAppService {
                 versionNo == null ? 1 : versionNo,
                 validationService.optionalText(request.bomCategory()),
                 validationService.optionalText(request.remark()),
-                userId
+                userId, currentSessionService.currentDisplayName()
             ).get("id"))
             : request.id();
         if (draft != null) {
@@ -101,14 +99,14 @@ public class ProductionTaskAppService {
                     is_current = FALSE,
                     bom_category = ?,
                     remark = ?,
-                    updated_by = ?::uuid,
+                    updated_by = ?::uuid, updated_by_name = ?,
                     updated_at = now()
                 WHERE id = ?::uuid
                 """,
                 bomQty,
                 validationService.optionalText(request.bomCategory()),
                 validationService.optionalText(request.remark()),
-                userId,
+                userId, currentSessionService.currentDisplayName(),
                 bomId
             );
         }
@@ -214,14 +212,14 @@ public class ProductionTaskAppService {
             """.formatted(BomIntegrity.REVISION), validationService.required(productCode, "母件编码")).stream().findFirst().orElse(Map.of());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> bomDetail(String id) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         readBom(id, false);
         return bomDetailById(id);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> bomAuditPreview(String id) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         return bomAuditPreviewForBom(readBom(id, false), id);
@@ -290,7 +288,7 @@ public class ProductionTaskAppService {
         return "第 " + lineNo + " 行子件物料不能与母件相同";
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> auditBom(String bomId, BomAuditRequest request) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, request == null ? null : request.expectedRevision(), "DRAFT");
@@ -314,21 +312,21 @@ public class ProductionTaskAppService {
             UPDATE prod_bom
             SET is_current = FALSE,
                 enabled = FALSE,
-                updated_by = ?::uuid,
+                updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE product_id = ?::uuid
               AND id <> ?::uuid
               AND is_current = TRUE
-            """, userId, productId, bomId);
+            """, userId, currentSessionService.currentDisplayName(), productId, bomId);
         jdbcTemplate.update("""
             UPDATE prod_bom
             SET audit_status = 'AUDITED',
                 enabled = TRUE,
                 is_current = TRUE,
-                updated_by = ?::uuid,
+                updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE id = ?::uuid
-            """, userId, bomId);
+            """, userId, currentSessionService.currentDisplayName(), bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "AUDIT_BOM", "prod_bom",
             UUID.fromString(bomId), code,
@@ -359,7 +357,7 @@ public class ProductionTaskAppService {
         }
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverseBom(String bomId, String expectedRevision) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, "AUDITED");
@@ -370,10 +368,10 @@ public class ProductionTaskAppService {
             UPDATE prod_bom
             SET audit_status = 'DRAFT',
                 is_current = FALSE,
-                updated_by = ?::uuid,
+                updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE id = ?::uuid
-            """, userId, bomId);
+            """, userId, currentSessionService.currentDisplayName(), bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "REVERSE_BOM", "prod_bom",
             UUID.fromString(bomId), code,
@@ -383,7 +381,7 @@ public class ProductionTaskAppService {
         return bomDetailById(bomId);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> setBomEnabled(String bomId, String expectedRevision, boolean enabled) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, "AUDITED");
@@ -397,21 +395,21 @@ public class ProductionTaskAppService {
                 UPDATE prod_bom
                 SET enabled = FALSE,
                     is_current = FALSE,
-                    updated_by = ?::uuid,
+                    updated_by = ?::uuid, updated_by_name = ?,
                     updated_at = now()
                 WHERE product_id = ?::uuid
                   AND id <> ?::uuid
                   AND is_current = TRUE
-                """, userId, bom.get("productId"), bomId);
+                """, userId, currentSessionService.currentDisplayName(), bom.get("productId"), bomId);
         }
         jdbcTemplate.update("""
             UPDATE prod_bom
             SET enabled = ?,
                 is_current = ?,
-                updated_by = ?::uuid,
+                updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE id = ?::uuid
-            """, enabled, enabled, userId, bomId);
+            """, enabled, enabled, userId, currentSessionService.currentDisplayName(), bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", enabled ? "ENABLE_BOM" : "DISABLE_BOM", "prod_bom",
             UUID.fromString(bomId), code,
@@ -423,7 +421,7 @@ public class ProductionTaskAppService {
         return detail;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> deleteBom(String bomId, String expectedRevision) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var bom = lockedBom(bomId, expectedRevision, null);
@@ -689,7 +687,7 @@ public class ProductionTaskAppService {
         return method == null ? "按单领料" : method;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> createPlan(PlanRequest request) {
         BomIntegrity.beginReference(jdbcTemplate);
         return savePlanDocument(request);
@@ -767,17 +765,17 @@ public class ProductionTaskAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> auditPlan(String planNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         productSnapshotService.requireForBill(new BillLifecycleTarget("production_plan", "production_plan_line",
             "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.PRODUCE);
         return transitionPlan(planNo, BillStatus.DRAFT, BillStatus.AUDITED, "AUDIT_PLAN", "只有草稿生产计划可以审核");
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reversePlan(String planNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
         var locked = jdbcTemplate.queryForList("""
             SELECT id::text AS id
@@ -793,7 +791,7 @@ public class ProductionTaskAppService {
         return transitionPlan(normalizedPlanNo, BillStatus.AUDITED, BillStatus.DRAFT, "REVERSE_PLAN", "只有已审核且未下推的生产计划可以反审核");
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> pushDownPlan(String planNo) {
         BomIntegrity.beginReference(jdbcTemplate);
         var sources = resolveAvailablePlanSources(planNo);
@@ -822,7 +820,7 @@ public class ProductionTaskAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> createTask(TaskRequest request) {
         BomIntegrity.beginReference(jdbcTemplate);
         var taskId = optionalUuid(request.draftId(), "生产任务草稿标识");
@@ -831,7 +829,7 @@ public class ProductionTaskAppService {
         if (taskId != null) {
             jdbcTemplate.queryForList(
                 "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))",
-                "production-task-draft:" + tenantDataScopeService.currentScopeId("production") + ":" + taskId
+                "production-task-draft:" + TenantContext.requireTenant().accountSetId() + ":" + taskId
             );
             existing = existingEditableTask("t.id = ?::uuid", taskId);
             if (existing.isEmpty()) {
@@ -1200,10 +1198,9 @@ public class ProductionTaskAppService {
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
-                 AND stock.account_set_id = ?::uuid
             WHERE s.task_id = ?::uuid
             ORDER BY s.line_no
-            """, inventoryScopeId(), task.get("id"));
+            """, task.get("id"));
         return Map.of(
             "action", "DETAIL",
             "document", task,
@@ -1212,7 +1209,7 @@ public class ProductionTaskAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> createTaskFromPlan(String planNo, TaskRequest request) {
         return createTask(new TaskRequest(
             request.billNo(),
@@ -1226,9 +1223,9 @@ public class ProductionTaskAppService {
         ));
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> auditTask(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var products = jdbcTemplate.queryForList(
             "SELECT product_id::text AS id FROM production_task WHERE bill_no = ? FOR UPDATE",
             validationService.required(billNo, "生产任务单号"));
@@ -1263,9 +1260,9 @@ public class ProductionTaskAppService {
         return rows.get(0);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverseTask(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "生产任务单号");
         var locked = jdbcTemplate.queryForList("""
             SELECT id::text AS id
@@ -1323,7 +1320,7 @@ public class ProductionTaskAppService {
 
     public List<Map<String, Object>> kitAnalysis(String planNo) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
-        return ProductionKitQuery.rows(jdbcTemplate, inventoryScopeId(),
+        return ProductionKitQuery.rows(jdbcTemplate,
             validationService.required(planNo, "生产计划单号"), false);
     }
 
@@ -2511,7 +2508,4 @@ public class ProductionTaskAppService {
         }
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 }

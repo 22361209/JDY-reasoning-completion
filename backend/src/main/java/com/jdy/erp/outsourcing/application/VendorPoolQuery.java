@@ -6,21 +6,21 @@ import org.springframework.jdbc.core.ColumnMapRowMapper;
 import java.io.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import java.time.LocalDate;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 @Service
-@Transactional(readOnly=true)
+@TenantTransactional(readOnly=true)
 public class VendorPoolQuery {
-    private final JdbcTemplate db;
-    public VendorPoolQuery(JdbcTemplate db) { this.db=db; }
+    private final TenantJdbc db;
+    public VendorPoolQuery(TenantJdbc db) { this.db=db; }
 
     public List<Map<String,Object>> warehouses() {
-        TenantDataScopeService.requireExclusiveSchema(db);
+        TenantContext.requireTenant();
         return db.queryForList("SELECT id,code,name FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code");
     }
 
@@ -32,7 +32,7 @@ public class VendorPoolQuery {
 
     private record Query(String sql,Object[] args) {}
     private Query build(String kind,Map<String,String> q,boolean export) {
-        TenantDataScopeService.requireExclusiveSchema(db);
+        TenantContext.requireTenant();
         boolean flow=kind.equals("txns"), summary=kind.equals("summary"), scrap=kind.equals("pool-scraps");
         String fields = summary ? """
             h.total_opening_qty AS "totalOpeningQty",h.qty_balance AS "qtyBalance",h.total_issued_qty AS "totalIssuedQty",h.total_consumed_qty AS "totalConsumedQty",
@@ -83,7 +83,7 @@ public class VendorPoolQuery {
         return new Query(export?sql+" LIMIT "+(EXPORT_ROW_LIMIT+1):sql,args.toArray());
     }
 
-    @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public void csv(String kind,Map<String,String> q,jakarta.servlet.http.HttpServletResponse response) throws IOException {
         var query=build(kind,q,true);
         boolean summary=kind.equals("summary");

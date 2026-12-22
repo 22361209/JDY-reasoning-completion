@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.*;
 
 /** Parameterized paging around the existing business projection; no business rows cached. */
 public final class ListSqlQuery {
@@ -23,7 +23,7 @@ public final class ListSqlQuery {
         }
     }
 
-    public static ListQueryResult query(JdbcTemplate jdbc, Source source, ListQueryRequest request,
+    public static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, Source source, ListQueryRequest request,
                                         ListQueryContract contract, ListQuerySupport support) {
         var columns = ListExportColumnProvider.reportColumns(request.listKey());
         if (!columns.isEmpty()) return ReportListSql.query(jdbc, source, request, contract, support, columns);

@@ -8,8 +8,6 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -22,28 +20,24 @@ public class TenantDataSourceConfig {
     }
 
     @Bean
-    @Primary
     public DataSource dataSource(
-        @Qualifier("platformDataSource") DataSource platformDataSource,
         TenantDataSourceRegistry tenantDataSourceRegistry
     ) {
-        return new TenantRoutingDataSource(platformDataSource, tenantDataSourceRegistry);
+        return new TenantRoutingDataSource(tenantDataSourceRegistry);
     }
 
     @Bean
-    @Primary
-    public JdbcTemplate jdbcTemplate(DataSource dataSource) {
-        return new JdbcTemplate(dataSource);
+    public TenantJdbc jdbcTemplate(@Qualifier("dataSource") DataSource dataSource) {
+        return new TenantJdbc(dataSource);
     }
 
     @Bean(name = "platformJdbcTemplate")
-    public JdbcTemplate platformJdbcTemplate(@Qualifier("platformDataSource") DataSource platformDataSource) {
-        return new JdbcTemplate(platformDataSource);
+    public PlatformJdbc platformJdbcTemplate(@Qualifier("platformDataSource") DataSource platformDataSource) {
+        return new PlatformJdbc(platformDataSource);
     }
 
     @Bean
-    @Primary
-    public PlatformTransactionManager transactionManager(DataSource dataSource) {
+    public PlatformTransactionManager tenantTransactionManager(@Qualifier("dataSource") DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
 

@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.ArgumentPreparedStatementSetter;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Component;
@@ -25,12 +25,12 @@ public final class SqlReportQueryExecutor {
     private static final int EXPORT_PROBE_LIMIT = EXPORT_ROW_LIMIT + 1;
     private static final int EXPORT_FETCH_SIZE = 500;
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final ReportCsvWriter csvWriter;
     private final ReportExportCleanupManager cleanupManager;
 
     public SqlReportQueryExecutor(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         ReportCsvWriter csvWriter,
         ReportExportCleanupManager cleanupManager
     ) {

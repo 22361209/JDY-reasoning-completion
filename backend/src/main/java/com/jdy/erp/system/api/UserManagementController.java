@@ -23,8 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,7 +43,7 @@ public class UserManagementController {
         "message", "已提交找回申请，请联系管理员完成身份核验和密码重置。"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final PasswordPolicy passwordPolicy;
     private final PasswordHashService passwordHashService;
@@ -54,7 +54,7 @@ public class UserManagementController {
 
     @Autowired
     public UserManagementController(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         PasswordPolicy passwordPolicy,
         NotificationProviderService notificationProviderService,
@@ -74,7 +74,7 @@ public class UserManagementController {
     }
 
     UserManagementController(
-        JdbcTemplate jdbcTemplate,
+        PlatformJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         PasswordPolicy passwordPolicy,
         NotificationProviderService notificationProviderService,
@@ -153,7 +153,7 @@ public class UserManagementController {
 
     @PutMapping("/notification-outbox/{notificationId}/resend")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> resendNotification(@PathVariable String notificationId) {
         var normalizedNotificationId = required(notificationId, "通知ID");
         var rows = jdbcTemplate.queryForList("""
@@ -206,7 +206,7 @@ public class UserManagementController {
 
     @PutMapping("/notification-outbox/{notificationId}/receipt")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> syncNotificationReceipt(@PathVariable String notificationId, @RequestBody NotificationReceiptRequest request) {
         var normalizedNotificationId = required(notificationId, "通知ID");
         var receiptStatus = required(request.providerReceiptStatus(), "回执状态").toUpperCase();
@@ -282,7 +282,7 @@ public class UserManagementController {
 
     @PostMapping("/managed-users")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> createUser(@RequestBody UserRequest request) {
         var username = required(request.username(), "用户名");
         var displayName = required(request.displayName(), "姓名");
@@ -312,7 +312,7 @@ public class UserManagementController {
 
     @PutMapping("/managed-users/{username}")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> updateUser(@PathVariable String username, @RequestBody UserRequest request) {
         var normalizedUsername = required(username, "用户名");
         var displayName = required(request.displayName(), "姓名");
@@ -342,7 +342,7 @@ public class UserManagementController {
 
     @PutMapping("/managed-users/{username}/account-sets")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> saveUserAccountSets(@PathVariable String username, @RequestBody AccountSetGrantRequest request) {
         var normalizedUsername = required(username, "用户名");
         var userId = userId(normalizedUsername);
@@ -357,7 +357,7 @@ public class UserManagementController {
 
     @PutMapping("/managed-users/{username}/password")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> resetPassword(@PathVariable String username, @RequestBody PasswordRequest request) {
         var normalizedUsername = required(username, "用户名");
         var password = passwordHashService.requireInput(request.password());
@@ -433,7 +433,7 @@ public class UserManagementController {
 
     @PutMapping("/password-reset-requests/{requestId}")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> handlePasswordResetRequest(@PathVariable String requestId, @RequestBody PasswordResetHandleRequest request) {
         var normalizedRequestId = required(requestId, "申请ID");
         var status = required(request.status(), "处理状态").toUpperCase();
@@ -687,15 +687,14 @@ public class UserManagementController {
             """, userId);
         for (var accountSetCode : accountSetCodes) {
             jdbcTemplate.update("""
-                INSERT INTO sys_user_account_set (user_id, account_set_id, role_code, is_default, enabled)
-                VALUES (?::uuid, ?::uuid, ?, ?, TRUE)
+                INSERT INTO sys_user_account_set (user_id, account_set_id, role_code, role_id, is_default, enabled)
+                VALUES (?::uuid, ?::uuid, ?, (SELECT id FROM sys_role WHERE code=? AND enabled), ?, TRUE)
                 ON CONFLICT (user_id, account_set_id) DO UPDATE
-                SET role_code = EXCLUDED.role_code,
-                    is_default = EXCLUDED.is_default,
+                SET is_default = EXCLUDED.is_default,
                     enabled = TRUE,
                     updated_at = now(),
                     version = sys_user_account_set.version + 1
-                """, userId, knownAccountSets.get(accountSetCode), "ADMIN".equals(roleCode) ? "ADMIN" : "MEMBER", accountSetCode.equals(defaultAccountSetCode));
+                """, userId, knownAccountSets.get(accountSetCode), "ADMIN".equals(roleCode) ? "ADMIN" : "MEMBER", roleCode, accountSetCode.equals(defaultAccountSetCode));
         }
         unlinkEmployeesFromRevokedGrants(userId, username);
         jdbcTemplate.update("""
@@ -713,8 +712,7 @@ public class UserManagementController {
                    uas.employee_code AS "employeeCode",
                    a.id::text AS "accountSetId",
                    a.code AS "accountSetCode",
-                   a.name AS "accountSetName",
-                   a.schema_name AS "schemaName"
+                   a.name AS "accountSetName"
             FROM sys_user_account_set uas
             JOIN sys_account_set a ON a.id = uas.account_set_id
             WHERE uas.user_id = ?::uuid
@@ -737,12 +735,7 @@ public class UserManagementController {
             if (updated != 1) {
                 throw new IllegalStateException("撤销账套授权时解除员工关联失败");
             }
-            operationLogService.logTenant(new OperationLogService.TenantTarget(
-                UUID.fromString(String.valueOf(revokedLink.get("accountSetId"))),
-                String.valueOf(revokedLink.get("accountSetCode")),
-                String.valueOf(revokedLink.get("accountSetName")),
-                String.valueOf(revokedLink.get("schemaName"))
-            ), OperationLogCommand.success(
+            operationLogService.logPlatform(OperationLogCommand.success(
                 "SYSTEM",
                 "UNLINK_EMPLOYEE_ACCOUNT",
                 "sys_user_account_set",

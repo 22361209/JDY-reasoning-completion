@@ -12,22 +12,22 @@ import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CashTransferAppService {
     private static final String TABLE = "cash_transfer";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final NumberingService numberingService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
 
     public CashTransferAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         NumberingService numberingService,
         ValidationService validationService,
         BillLifecycleService lifecycleService
@@ -38,7 +38,7 @@ public class CashTransferAppService {
         this.lifecycleService = lifecycleService;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> detail(String billNo) {
         var rows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
@@ -66,7 +66,7 @@ public class CashTransferAppService {
         return Map.of("action", "DETAIL", "document", rows.getFirst());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(CashTransferDraftRequest request) {
         var billNo = numberingService.assignBillNo("cashTransfer", request.billNo());
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
@@ -96,7 +96,7 @@ public class CashTransferAppService {
         return rows.getFirst();
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         var transfer = lockedTransfer(billNo, BillStatus.DRAFT, "资金转账单不存在或已审核");
         var source = account(String.valueOf(transfer.get("sourceAccountId")), "转出账户", true);
@@ -118,7 +118,7 @@ public class CashTransferAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         var transfer = lockedTransfer(billNo, BillStatus.AUDITED, "资金转账单不存在或不能反审核");
         var source = account(String.valueOf(transfer.get("sourceAccountId")), "转出账户", false);

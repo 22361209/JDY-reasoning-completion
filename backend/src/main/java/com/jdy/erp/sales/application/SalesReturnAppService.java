@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,9 +27,9 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -44,7 +43,7 @@ public class SalesReturnAppService {
         "sales_return"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final InventoryPostingService inventoryPostingService;
@@ -54,7 +53,7 @@ public class SalesReturnAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesReturnAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
@@ -73,7 +72,7 @@ public class SalesReturnAppService {
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> detail(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var headers = jdbcTemplate.queryForList("""
@@ -141,17 +140,15 @@ public class SalesReturnAppService {
         return Map.of("action", "DETAIL", "document", headers.getFirst(), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(SalesReturnDraftRequest request) {
         if (request == null) {
             throw badRequest("请求不能为空");
         }
         var normalized = normalizeDraft(request);
         for (var line : normalized.lines()) {
-            lifecycleService.guardHistory("sales_out", line.sourceOutNo());
         }
         if (hasText(request.billNo())) {
-            lifecycleService.guardHistory("sales_return", request.billNo().trim());
         }
         if (hasText(request.billNo())) {
             return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized);
@@ -162,10 +159,9 @@ public class SalesReturnAppService {
         return createDraft(normalized);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
-        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if ("AUDITED".equals(header.get("status"))) {
             return detail(normalizedBillNo);
@@ -212,10 +208,9 @@ public class SalesReturnAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
-        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if (!"AUDITED".equals(header.get("status"))) {
             throw conflict("只有已审核销售退货单可以反审核");
@@ -259,10 +254,9 @@ public class SalesReturnAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> deleteDraft(String billNo) {
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
-        lifecycleService.guardHistory("sales_return", normalizedBillNo);
         var header = lockHeader(normalizedBillNo);
         if (!"DRAFT".equals(header.get("status"))) {
             throw conflict("只有草稿销售退货单可以删除");
@@ -304,7 +298,7 @@ public class SalesReturnAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request);
     }

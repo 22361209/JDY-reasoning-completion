@@ -1,17 +1,16 @@
 package com.jdy.erp.shared.application;
 
-import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
 import com.jdy.erp.system.security.CurrentPermissionService;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -25,13 +24,13 @@ public class DocumentLockService {
         "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
         "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
     );
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final CurrentPermissionService permissionService;
     private final DocumentPermissionPolicy documentPermissionPolicy;
 
     public DocumentLockService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         CurrentPermissionService permissionService,
         DocumentPermissionPolicy documentPermissionPolicy
@@ -42,7 +41,7 @@ public class DocumentLockService {
         this.documentPermissionPolicy = documentPermissionPolicy;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> acquire(String documentType, String billNo) {
         guardDocumentKey(documentType, billNo);
         guardPurchaseOrderSources(documentType, billNo);
@@ -75,7 +74,7 @@ public class DocumentLockService {
         return lockedStatus(existing, false);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> override(String documentType, String billNo) {
         guardDocumentKey(documentType, billNo);
         if (!permissionService.hasPermission(OVERRIDE_PERMISSION)) {
@@ -112,7 +111,7 @@ public class DocumentLockService {
         return status(documentType, billNo, previous.isEmpty() ? "editable" : "overridden", !previous.isEmpty());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> release(String documentType, String billNo) {
         guardDocumentKey(documentType, billNo);
         cleanupExpired();
@@ -125,7 +124,7 @@ public class DocumentLockService {
         return Map.of("ok", true, "released", deleted > 0);
     }
 
-    @Transactional
+    @TenantTransactional
     public void releaseIfOwned(String documentType, String billNo) {
         if (!validLockKey(documentType, billNo)) {
             return;
@@ -144,7 +143,7 @@ public class DocumentLockService {
         return status(documentType, billNo, "", false);
     }
 
-    @Transactional
+    @TenantTransactional
     public void assertWritable(String documentType, String billNo) {
         if (!validLockKey(documentType, billNo)) {
             return;
@@ -246,7 +245,7 @@ public class DocumentLockService {
         if (!supportsDocumentType(documentType) || billNo == null || billNo.isBlank()) return false;
         // Lock checks also run in the interceptor, before the application service.
         if (Set.of("purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
-            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+            TenantContext.requireTenant();
         }
         return true;
     }

@@ -23,7 +23,6 @@ import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
-import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.ProductSnapshotService;
 import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
@@ -33,9 +32,9 @@ import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -72,7 +71,7 @@ public class SalesOutAppService {
         "qty"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -88,7 +87,7 @@ public class SalesOutAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesOutAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -134,7 +133,7 @@ public class SalesOutAppService {
                    so.total_amount AS "totalAmount",
                    so.currency,
                    so.owner_name AS "ownerName",
-                   COALESCE(creator.display_name, so.owner_name, '') AS "createdByName",
+                   COALESCE(so.created_by_name, so.owner_name, '') AS "createdByName",
                    COALESCE(so.remark, '') AS remark,
 	                   (
 	                       SELECT red.bill_no
@@ -151,7 +150,6 @@ public class SalesOutAppService {
 	                   ) AS "redSourceBillNo"
             FROM sales_out so
             JOIN md_customer c ON c.id = so.customer_id
-            LEFT JOIN public.sys_user creator ON creator.id = so.created_by
             WHERE so.bill_no = ?
 	            """, billNo);
         if (billRows.isEmpty()) {
@@ -194,14 +192,13 @@ public class SalesOutAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
         if (request.billNo() != null && !request.billNo().isBlank() && request.expectedVersion() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "缺少销售出库草稿版本，请刷新后重试");
         }
         var billNo = numberingService.assignBillNo("salesOut", request.billNo());
-        lifecycleService.guardHistory("sales_out", billNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, billNo, "销售出库单");
         if (request.expectedVersion() != null && jdbcTemplate.queryForList(
             "SELECT id FROM sales_out WHERE bill_no = ? AND version = ? FOR UPDATE",
@@ -217,8 +214,8 @@ public class SalesOutAppService {
         var sourceDeliveryNoticeId = sourceDeliveryNoticeId(request);
         var currency = inheritedCurrency(request);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO sales_out (bill_no, source_order_id, source_delivery_notice_id, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by)
-            VALUES (?, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid)
+            INSERT INTO sales_out (bill_no, source_order_id, source_delivery_notice_id, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
+            VALUES (?, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET source_order_id = EXCLUDED.source_order_id,
                 source_delivery_notice_id = EXCLUDED.source_delivery_notice_id,
@@ -246,7 +243,7 @@ public class SalesOutAppService {
             currency,
             ownerName,
             validationService.optionalText(request.remark()),
-            createdBy, request.expectedVersion()
+            createdBy, currentSessionService.currentDisplayName(), request.expectedVersion()
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库草稿版本或状态已变化，请刷新后重试");
@@ -259,9 +256,8 @@ public class SalesOutAppService {
         return bill;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
-        lifecycleService.guardHistory("sales_out", billNo);
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -308,9 +304,8 @@ public class SalesOutAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        lifecycleService.guardHistory("sales_out", billNo);
         var lockedSource = lockSourceHeader(billNo, "销售出库单不存在或不能反审核");
         if (!BillStatus.AUDITED.name().equals(String.valueOf(lockedSource.get("status")))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库单不存在或不能反审核");
@@ -361,7 +356,7 @@ public class SalesOutAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
@@ -370,9 +365,8 @@ public class SalesOutAppService {
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售出库单可以删除");
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
-        lifecycleService.guardHistory("sales_out", billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    source_order_id::text AS "sourceOrderId",
@@ -804,11 +798,6 @@ public class SalesOutAppService {
     }
 
     private void refreshSalesSourceStatuses(List<Map<String, Object>> lines) {
-        lines.stream()
-            .map(line -> line.get("sourceOrderNo"))
-            .filter(java.util.Objects::nonNull)
-            .distinct()
-            .forEach(no -> lifecycleService.guardHistory("sales_order", no.toString()));
         lines.stream()
             .map(this::sourceOrderIdFromLine)
             .filter(id -> id != null && !id.isBlank())

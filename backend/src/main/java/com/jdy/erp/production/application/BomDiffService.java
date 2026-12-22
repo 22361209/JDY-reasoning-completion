@@ -3,7 +3,7 @@ package com.jdy.erp.production.application;
 import java.math.*;
 import java.util.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -13,13 +13,13 @@ import static com.jdy.erp.production.application.BomQueryService.*;
 
 @Service
 public class BomDiffService {
-    private final JdbcTemplate db;
+    private final TenantJdbc db;
     private final ProductionTaskAppService tasks;
     private final BomQueryService versions;
     private final TransactionTemplate transactions;
 
-    public BomDiffService(JdbcTemplate db, ProductionTaskAppService tasks, BomQueryService versions,
-                          PlatformTransactionManager manager) {
+    public BomDiffService(TenantJdbc db, ProductionTaskAppService tasks, BomQueryService versions,
+                          @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
         this.versions = versions;
         this.transactions = new TransactionTemplate(manager);
         this.db = db;

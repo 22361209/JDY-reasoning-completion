@@ -6,10 +6,10 @@ import java.util.UUID;
 
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -40,9 +40,9 @@ public class ProductSnapshotService {
         Map.entry("production_material_issue", "issue_id"), Map.entry("production_completion", "completion_id")
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public ProductSnapshotService(JdbcTemplate jdbcTemplate) {
+    public ProductSnapshotService(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -50,18 +50,18 @@ public class ProductSnapshotService {
         return resolve(productId, productCode, label, false);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public ProductSnapshot resolveForReference(String productId, String productCode, String label) {
         return resolve(productId, productCode, label, true);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public ProductSnapshot resolveForReference(String productId, String productCode, String label, Capability... required) {
         return resolve(productId, productCode, label, true, required);
     }
 
     /** Lock the draft header before reading its replaceable lines. Never rewrite snapshots. */
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public void requireForBill(BillLifecycleTarget target, String billNo, Capability... required) {
         if (target == null || !BILL_LINE_OWNERS.containsKey(target.headerTable())
             || !(target.headerTable() + "_line").equals(target.lineTable())

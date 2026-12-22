@@ -10,28 +10,28 @@ import java.util.UUID;
 
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.domain.BillStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SalesPriceMemoryService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
 
-    public SalesPriceMemoryService(JdbcTemplate jdbcTemplate, LookupService lookupService) {
+    public SalesPriceMemoryService(TenantJdbc jdbcTemplate, LookupService lookupService) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPrice(String customerCode, String productCode) {
         var customerId = lookupService.lookupEnabledId("md_customer", customerCode, "客户");
         var productId = lookupService.lookupEnabledId("md_product", productCode, "商品");
         return unitPriceByIds(UUID.fromString(customerId), UUID.fromString(productId), customerCode.trim(), productCode.trim());
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPriceSources(String customerCode, String productCodes) {
         var normalizedCustomerCode = customerCode == null ? "" : customerCode.trim();
         var customerId = UUID.fromString(lookupService.lookupEnabledId("md_customer", normalizedCustomerCode, "客户"));

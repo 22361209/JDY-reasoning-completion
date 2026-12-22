@@ -1,6 +1,5 @@
 package com.jdy.erp.purchase.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
@@ -31,9 +30,10 @@ import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -63,7 +63,7 @@ public class PurchaseInAppService {
         "qty"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -77,7 +77,7 @@ public class PurchaseInAppService {
     private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseInAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -105,7 +105,7 @@ public class PurchaseInAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT pi.id::text AS id,
                    pi.bill_no AS "billNo",
@@ -169,13 +169,12 @@ public class PurchaseInAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
         var existingNo = validationService.optionalText(request.billNo());
         if (existingNo != null) {
-            lifecycleService.guardHistory("purchase_in", existingNo);
             redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, existingNo, "采购入库单");
         }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
@@ -191,7 +190,6 @@ public class PurchaseInAppService {
             .map(line -> lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库")).toList();
         // Always acquire the numbering row after the purchase source graph, as in red reversal.
         var billNo = numberingService.assignBillNo("purchaseIn", existingNo);
-        if (existingNo == null) lifecycleService.guardHistory("purchase_in", billNo);
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO purchase_in (bill_no, source_order_id, supplier_id, bill_date, department, status, total_amount, currency, owner_name, remark)
             VALUES (?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
@@ -233,10 +231,9 @@ public class PurchaseInAppService {
         return bill;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        lifecycleService.guardHistory("purchase_in", billNo);
+        TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
         var deltas = receiptQuantities.receiptDeltas(context, false);
@@ -275,10 +272,9 @@ public class PurchaseInAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        lifecycleService.guardHistory("purchase_in", billNo);
+        TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或不能反审核");
         var deltas = receiptQuantities.receiptDeltas(context, true);
@@ -307,22 +303,21 @@ public class PurchaseInAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         receiptQuantities.lockReceipt(billNo);
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> delete(String billNo) {
         receiptQuantities.lockReceipt(billNo);
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿采购入库单可以删除");
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        lifecycleService.guardHistory("purchase_in", billNo);
+        TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (isRedBill(context.header())) throw new ResponseStatusException(HttpStatus.CONFLICT, "红字采购入库单不能再次红冲");
         receiptQuantities.assertReceiptHasNoReturns(billNo);
@@ -639,7 +634,7 @@ public class PurchaseInAppService {
         if (sourceBillNos.isEmpty()) {
             return normalizeCurrency(request.currency());
         }
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var currencies = new LinkedHashSet<String>();
         var placeholders = String.join(",", java.util.Collections.nCopies(sourceBillNos.size(), "?"));
         var sourceRows = jdbcTemplate.queryForList(

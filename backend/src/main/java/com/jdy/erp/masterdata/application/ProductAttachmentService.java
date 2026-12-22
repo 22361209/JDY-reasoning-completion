@@ -4,20 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductAttachmentService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public ProductAttachmentService(JdbcTemplate jdbcTemplate) {
+    public ProductAttachmentService(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public AttachmentResult read(String code, long expectedVersion) {
         if (expectedVersion < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "version 必须为非负整数");
         // One routed query binds the names and content to the same tenant row and version.

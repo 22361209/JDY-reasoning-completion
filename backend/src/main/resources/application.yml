@@ -2,16 +2,15 @@ spring:
   application:
     name: jdy-erp
   datasource:
-    url: ${JDY_DB_URL:jdbc:postgresql://localhost:5432/jdy_erp}
-    username: ${JDY_DB_USERNAME:jdy}
+    url: ${JDY_DB_URL:jdbc:postgresql://localhost:5432/erp_platform}
+    username: ${JDY_DB_USERNAME:erp_platform_runtime}
     password: ${JDY_DB_PASSWORD}
     hikari:
       minimum-idle: ${JDY_DB_POOL_MINIMUM_IDLE:0}
-      maximum-pool-size: ${JDY_DB_POOL_MAXIMUM_SIZE:10}
+      maximum-pool-size: ${JDY_DB_POOL_MAXIMUM_SIZE:5}
       pool-name: platform
   flyway:
-    enabled: true
-    locations: classpath:db/migration
+    enabled: false
   session:
     store-type: redis
   servlet:

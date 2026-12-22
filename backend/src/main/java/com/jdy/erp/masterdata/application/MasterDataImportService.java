@@ -28,12 +28,13 @@ import com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.RowErr
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantDataSourceRegistry;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -50,7 +51,7 @@ public final class MasterDataImportService {
     private static final TypeReference<List<StoredRow>> STORED_ROWS_TYPE = new TypeReference<>() {
     };
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final MasterDataImportDefinitionRegistry definitions;
     private final MasterDataImportWorkbookService workbookService;
     private final MasterDataCreateService createService;
@@ -60,14 +61,14 @@ public final class MasterDataImportService {
     private final TransactionTemplate transactions;
 
     public MasterDataImportService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         MasterDataImportDefinitionRegistry definitions,
         MasterDataImportWorkbookService workbookService,
         MasterDataCreateService createService,
         CurrentSessionService currentSessionService,
         OperationLogService operationLogService,
         ObjectMapper objectMapper,
-        PlatformTransactionManager transactionManager
+        @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.definitions = definitions;
@@ -79,6 +80,9 @@ public final class MasterDataImportService {
         this.transactions = new TransactionTemplate(transactionManager);
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private TenantDataSourceRegistry registry;
+
     @Scheduled(
         fixedDelayString = "${jdy.master-data.import.cleanup-fixed-delay-ms:60000}",
         initialDelayString = "${jdy.master-data.import.cleanup-initial-delay-ms:60000}"
@@ -86,19 +90,7 @@ public final class MasterDataImportService {
     public void expireOverdueImportBatches() {
         try {
             TenantContext.setPlatform();
-            var accountSets = jdbcTemplate.queryForList("""
-                SELECT id::text AS id,
-                       code,
-                       name,
-                       COALESCE(database_name, '') AS "databaseName",
-                       COALESCE(schema_name, '') AS "schemaName",
-                       COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                       COALESCE(attachment_prefix, '') AS "attachmentPrefix"
-                FROM sys_account_set
-                WHERE NULLIF(BTRIM(schema_name), '') IS NOT NULL
-                  AND LOWER(BTRIM(schema_name)) <> 'public'
-                ORDER BY code
-                """);
+            var accountSets = registry.readyAccounts();
             for (var accountSet : accountSets) {
                 try {
                     TenantContext.setTenant(accountSet);

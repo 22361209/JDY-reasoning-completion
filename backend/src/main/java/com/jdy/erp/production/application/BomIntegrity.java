@@ -2,7 +2,8 @@ package com.jdy.erp.production.application;
 
 import java.util.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class BomIntegrity {
@@ -17,35 +18,33 @@ public final class BomIntegrity {
         )::text,'UTF8')), 'hex')
         """;
 
-    public static void requireExclusiveScope(JdbcTemplate db) {
-        if (!com.jdy.erp.system.tenant.TenantDataScopeService.hasExclusiveSchema(db)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套未独占业务空间，无法访问 BOM");
-        }
+    public static void requireExclusiveScope(TenantJdbc db) {
+        TenantContext.requireTenant();
     }
 
-    static void serialize(JdbcTemplate db) {
+    static void serialize(TenantJdbc db) {
         // A switch can change implicit edges across many products. Serialize graph writers per schema.
         db.queryForList("select pg_advisory_xact_lock(hashtextextended(current_schema() || ':bom', 0))");
     }
 
     // Acquire before any document or product lock. Reference builders may run concurrently.
-    public static void beginReference(JdbcTemplate db) {
+    public static void beginReference(TenantJdbc db) {
         requireExclusiveScope(db);
         db.queryForList("select pg_advisory_xact_lock_shared(hashtextextended(current_schema() || ':bom', 0))");
     }
 
-    static void lockParent(JdbcTemplate db, String code) {
+    static void lockParent(TenantJdbc db, String code) {
         db.queryForList("select id from md_product where code=? for update", code);
     }
 
-    static void checkCurrentCode(JdbcTemplate db, Map<String,Object> bom) {
+    static void checkCurrentCode(TenantJdbc db, Map<String,Object> bom) {
         if (Boolean.TRUE.equals(db.queryForObject("""
             select exists(select 1 from prod_bom where code=? and product_id<>?::uuid and enabled and is_current)
             """, Boolean.class, bom.get("code"), bom.get("productId"))))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "该 BOM 编码已由其他母件使用");
     }
 
-    static void validate(JdbcTemplate db, String candidate) {
+    static void validate(TenantJdbc db, String candidate) {
         // Explicit references are pinned. Never silently move them to a same-code successor.
         var invalid = db.queryForList("""
             select l.line_no from prod_bom_line l left join prod_bom child on child.id=l.child_bom_id

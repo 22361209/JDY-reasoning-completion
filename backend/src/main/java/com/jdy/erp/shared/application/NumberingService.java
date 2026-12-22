@@ -9,11 +9,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantDataScopeService;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -54,13 +55,13 @@ public class NumberingService {
     );
     private static final Map<String, NumberingRule> RULES_BY_TYPE = registryByType();
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final ValidationService validationService;
     private final TenantDataScopeService tenantDataScopeService;
     private final OperationLogService operationLogService;
 
     public NumberingService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         ValidationService validationService,
         TenantDataScopeService tenantDataScopeService,
         OperationLogService operationLogService
@@ -71,25 +72,23 @@ public class NumberingService {
         this.operationLogService = operationLogService;
     }
 
-    @Transactional
+    @TenantTransactional
     public String nextBillNo(String documentType) {
-        // A shared schema cannot attribute old numbers to an owner. Fail before
-        // reading history, even for ordinary types whose next number would leak it.
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var rule = ruleFor(documentType);
         var accountSetId = numberingScopeId();
         if ("bom".equals(documentType)) {
             lockPrefixes(accountSetId);
             if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject(
-                    "SELECT EXISTS(SELECT 1 FROM document_number_sequence WHERE account_set_id=?::uuid AND document_type='bom')",
-                    Boolean.class, accountSetId))) {
-                checkPrefix(accountSetId, documentType, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
+                    "SELECT EXISTS(SELECT 1 FROM document_number_sequence WHERE document_type='bom')",
+                    Boolean.class))) {
+                checkPrefix(documentType, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
             }
         }
-        ensureRuleRow(accountSetId, rule);
-        var persisted = lockedRule(accountSetId, documentType);
+        ensureRuleRow(rule);
+        var persisted = lockedRule(documentType);
         if (poolType(documentType) || "bom".equals(documentType)) {
-            checkPrefix(accountSetId, documentType, persisted.prefix(), persisted.width());
+            checkPrefix(documentType, persisted.prefix(), persisted.width());
         }
         if (!persisted.enabled()) {
             throw conflict("当前单据编号规则已禁用，不能生成新编号");
@@ -112,9 +111,9 @@ public class NumberingService {
         return persisted.prefix() + String.format(Locale.ROOT, "%0" + persisted.width() + "d", next);
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public List<Map<String, Object>> listRules() {
-        var accountSetId = numberingScopeId();
+        TenantContext.requireTenant();
         var persisted = new LinkedHashMap<String, RuleRow>();
         jdbcTemplate.query("""
             SELECT id::text,
@@ -126,21 +125,19 @@ public class NumberingService {
                    version,
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at
             FROM document_number_sequence
-            WHERE account_set_id = ?::uuid
             """, resultSet -> {
                 var type = resultSet.getString("document_type");
                 if (RULES_BY_TYPE.containsKey(type)) {
                     persisted.put(type, ruleRow(resultSet));
                 }
-            }, accountSetId);
+            });
 
-        boolean exclusive=TenantDataScopeService.hasExclusiveSchema(jdbcTemplate);
-        return RULE_REGISTRY.stream().filter(r -> exclusive || !requiresExclusiveRead(r)).map(rule -> {
+        return RULE_REGISTRY.stream().map(rule -> {
             var row = persisted.get(rule.documentType());
             if (row != null) {
                 return ruleResponse(rule, row);
             }
-            var defaultHighWater = exclusive ? currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH) : 0;
+            var defaultHighWater = currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
             return ruleResponse(rule, new RuleRow(
                 null,
                 rule.documentType(),
@@ -154,7 +151,7 @@ public class NumberingService {
         }).toList();
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveRule(
         String documentType,
         String prefix,
@@ -173,14 +170,14 @@ public class NumberingService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public String assignBillNo(String documentType, String requestedBillNo) {
         var requested = validationService.optionalText(requestedBillNo);
         if (requested == null) {
             return nextBillNo(documentType);
         }
         var rule = ruleFor(documentType);
-        if (requiresExclusiveRead(rule)) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        if (requiresExclusiveRead(rule)) TenantContext.requireTenant();
         if ("bom".equals(documentType)) throw conflict("BOM 编码由系统自动生成");
         var statuses = jdbcTemplate.queryForList(
             "SELECT status FROM " + rule.tableName() + " WHERE bill_no = ?",
@@ -205,7 +202,7 @@ public class NumberingService {
         long expectedVersion
     ) {
         var rule = ruleFor(documentType);
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedPrefix = validationService.required(prefix, "编号前缀");
         if (!normalizedPrefix.matches("[A-Za-z0-9_-]{1,24}")) {
             throw badRequest("编号前缀只能使用 1-24 位字母、数字、下划线或短横线");
@@ -217,10 +214,10 @@ public class NumberingService {
 
         var accountSetId = numberingScopeId();
         lockPrefixes(accountSetId);
-        checkPrefix(accountSetId, documentType, normalizedPrefix, width);
+        checkPrefix(documentType, normalizedPrefix, width);
         // The first explicit configuration must be able to replace a conflicting virtual default.
-        ensureRuleRow(accountSetId, rule);
-        var before = lockedRule(accountSetId, documentType);
+        ensureRuleRow(rule);
+        var before = lockedRule(documentType);
         if (before.version() != expectedVersion) {
             throw conflict("编号规则已被其他操作修改，请保留当前输入并重新核对后保存");
         }
@@ -287,26 +284,15 @@ public class NumberingService {
         );
     }
 
-    public static void seedNewSchema(JdbcTemplate platform, String schema, String database) {
-        if (!schema.matches("[a-z][a-z0-9_]{0,62}")) throw new IllegalArgumentException("账套数据空间无效");
-        var scope = TenantDataScopeService.schemaScopeId("numbering", database, schema);
-        platform.batchUpdate("""
-            INSERT INTO "%s".document_number_sequence
-                (account_set_id, document_type, prefix, last_number, width, description, enabled, version)
-            VALUES (?::uuid, ?, ?, 0, ?, ?, TRUE, 0)
-            """.formatted(schema), RULE_REGISTRY.stream().map(rule ->
-                new Object[]{scope, rule.documentType(), rule.prefix(), DEFAULT_SEQUENCE_WIDTH, rule.label()}).toList());
-    }
-
-    private void ensureRuleRow(String accountSetId, NumberingRule rule) {
+    private void ensureRuleRow(NumberingRule rule) {
         var currentMax = currentMaxSequence(rule, rule.prefix(), DEFAULT_SEQUENCE_WIDTH);
         jdbcTemplate.update("""
             INSERT INTO document_number_sequence (
-                account_set_id, document_type, prefix, last_number, width, description, enabled, version
+                document_type, prefix, last_number, width, description, enabled, version
             )
-            VALUES (?::uuid, ?, ?, ?, ?, ?, TRUE, 0)
-            ON CONFLICT (account_set_id, document_type) DO NOTHING
-            """, accountSetId, rule.documentType(), rule.prefix(), currentMax, DEFAULT_SEQUENCE_WIDTH, rule.label());
+            VALUES (?, ?, ?, ?, ?, TRUE, 0)
+            ON CONFLICT (document_type) DO NOTHING
+            """, rule.documentType(), rule.prefix(), currentMax, DEFAULT_SEQUENCE_WIDTH, rule.label());
     }
 
     private boolean poolType(String type) {
@@ -318,10 +304,10 @@ public class NumberingService {
         jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 132))", scope);
     }
 
-    private void checkPrefix(String scope, String type, String prefix, int width) {
+    private void checkPrefix(String type, String prefix, int width) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT document_type, prefix, width FROM document_number_sequence WHERE account_set_id=?::uuid
-            """, scope);
+            SELECT document_type, prefix, width FROM document_number_sequence
+            """);
         var persisted = new java.util.HashSet<String>();
         for (var row : rows) {
             var other = (String) row.get("document_type");
@@ -352,7 +338,7 @@ public class NumberingService {
         throw conflict("单号前缀与" + (rule == null ? "已有规则" : rule.label()) + "冲突，请使用独立前缀");
     }
 
-    private RuleRow lockedRule(String accountSetId, String documentType) {
+    private RuleRow lockedRule(String documentType) {
         var rows = jdbcTemplate.query("""
             SELECT id::text,
                    document_type,
@@ -363,10 +349,9 @@ public class NumberingService {
                    version,
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at
             FROM document_number_sequence
-            WHERE account_set_id = ?::uuid
-              AND document_type = ?
+            WHERE document_type = ?
             FOR UPDATE
-            """, (resultSet, rowNumber) -> ruleRow(resultSet), accountSetId, documentType);
+            """, (resultSet, rowNumber) -> ruleRow(resultSet), documentType);
         if (rows.size() != 1) {
             throw new IllegalStateException("编号规则行不存在或不唯一：" + documentType);
         }

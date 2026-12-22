@@ -2,12 +2,12 @@ package com.jdy.erp.masterdata.application;
 
 import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Shared by manual create, Excel validation/confirmation and sparse edits. */
 record ProductCategoryReference(String id, String code, String name) {
-    static ProductCategoryReference resolveImport(JdbcTemplate db, Map<String, String> payload, boolean confirming) {
+    static ProductCategoryReference resolveImport(TenantJdbc db, Map<String, String> payload, boolean confirming) {
         var input = value(payload, "category");
         if (input == null) throw invalid("必填");
         // Keep the Excel cell intact. Recheck ambiguity as well as identity even if a new
@@ -27,7 +27,7 @@ record ProductCategoryReference(String id, String code, String name) {
         return category;
     }
 
-    static ProductCategoryReference resolve(JdbcTemplate db, Map<String, String> fields, boolean lock) {
+    static ProductCategoryReference resolve(TenantJdbc db, Map<String, String> fields, boolean lock) {
         var id = value(fields, "categoryId");
         var code = value(fields, "categoryCode");
         var text = value(fields, "category");

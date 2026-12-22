@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -17,9 +17,9 @@ import org.springframework.web.server.ResponseStatusException;
 public final class OperationActorProvider {
     private static final String REQUEST_ACTOR_ATTRIBUTE = OperationActorProvider.class.getName() + ".currentActor";
 
-    private final JdbcTemplate platformJdbcTemplate;
+    private final PlatformJdbc platformJdbcTemplate;
 
-    public OperationActorProvider(@Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate) {
+    public OperationActorProvider(@Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate) {
         this.platformJdbcTemplate = platformJdbcTemplate;
     }
 

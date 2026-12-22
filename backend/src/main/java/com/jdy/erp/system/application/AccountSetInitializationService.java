@@ -5,18 +5,18 @@ import java.util.UUID;
 
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccountSetInitializationService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final AccountSetInventoryActivationService activationService;
     private final OperationLogService operationLogService;
 
     public AccountSetInitializationService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         AccountSetInventoryActivationService activationService,
         OperationLogService operationLogService
     ) {
@@ -25,23 +25,22 @@ public class AccountSetInitializationService {
         this.operationLogService = operationLogService;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData, String expectedAccountSetId) {
         var accountSet = activationService.lockForInitialization(expectedAccountSetId);
         var accountSetId = String.valueOf(accountSet.get("id"));
-        com.jdy.erp.system.tenant.TenantSchemaProvisioner.verifyOutsourcing(jdbcTemplate,null);
         if (clearBusinessData) {
             clearBusinessTables();
         }
-        jdbcTemplate.update("DELETE FROM document_number_sequence");
         jdbcTemplate.update("""
-            UPDATE public.sys_account_set
+            UPDATE tenant_runtime_state
             SET initialized = TRUE,
                 initialized_at = now(),
                 updated_at = now(),
                 version = version + 1
-            WHERE id = ?::uuid
+            WHERE account_set_id = ?::uuid
             """, accountSetId);
+        activationService.mirrorAfterCommit();
         operationLogService.logCurrent(OperationLogCommand.success(
             "SYSTEM",
             "INITIALIZE_ACCOUNT_SET",
@@ -60,13 +59,9 @@ public class AccountSetInitializationService {
         return Map.of(
             "ok", true,
             "accountSet", jdbcTemplate.queryForMap("""
-                SELECT id::text AS id, code, name, environment,
-                       COALESCE(database_name, '') AS "databaseName", COALESCE(schema_name, '') AS "schemaName",
-                       COALESCE(attachment_prefix, '') AS "attachmentPrefix", COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                       accounting_period AS "accountingPeriod", business_period AS "businessPeriod", enabled, initialized
-                FROM public.sys_account_set WHERE id = ?::uuid
+                SELECT account_set_id::text AS id, account_set_code AS code, initialized FROM tenant_runtime_state WHERE account_set_id = ?::uuid
                 """, accountSetId),
-            "message", clearBusinessData ? "账套已重置，业务数据已清空。" : "所有单据编号规则与流水已重置为系统默认。"
+            "message", clearBusinessData ? "账套已重置，业务数据已清空。" : "初始化完成，编号规则已保留。"
         );
     }
 
@@ -79,13 +74,10 @@ public class AccountSetInitializationService {
                 inv_stock_txn,
                 inv_stock_balance,
                 inv_stock_opening,
-                sales_return_finance_allocation,
+                cash_transfer_fact,
+                cash_transfer,
                 sales_return_line,
                 sales_return,
-                ar_receipt,
-                ar_receivable,
-                ap_payment,
-                ap_payable,
                 sales_quote_line,
                 sales_quote,
                 sales_order_line,
@@ -122,8 +114,8 @@ public class AccountSetInitializationService {
                 outsourcing_return,
                 outsourcing_scrap_line,
                 outsourcing_scrap,
-            production_plan_line,
-            production_plan,
+                production_plan_line,
+                production_plan,
                 production_task,
                 production_task_material_snapshot,
                 production_material_return_line,
@@ -145,9 +137,7 @@ public class AccountSetInitializationService {
                 stock_count_gain_line,
                 stock_count_gain,
                 stock_count_loss_line,
-                stock_count_loss,
-                outsourcing_surface_process
-            RESTART IDENTITY CASCADE
+                stock_count_loss
             """);
     }
 

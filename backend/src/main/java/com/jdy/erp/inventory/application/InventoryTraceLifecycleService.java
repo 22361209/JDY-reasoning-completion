@@ -1,10 +1,10 @@
 package com.jdy.erp.inventory.application;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -14,13 +14,13 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class InventoryTraceLifecycleService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public InventoryTraceLifecycleService(JdbcTemplate jdbcTemplate) {
+    public InventoryTraceLifecycleService(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public int prepareForLineReplacement(String sourceBillType, Object sourceBillId) {
         if (sourceBillType == null || sourceBillType.isBlank() || sourceBillId == null) {
             throw new IllegalArgumentException("库存来源单据身份不能为空");
@@ -36,7 +36,7 @@ public class InventoryTraceLifecycleService {
             """, sourceBillType.trim(), sourceBillId);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @TenantTransactional(propagation = Propagation.MANDATORY)
     public void assertNoPostingHistory(Object sourceBillId) {
         if (sourceBillId == null) {
             throw new IllegalArgumentException("库存来源单据 id 不能为空");

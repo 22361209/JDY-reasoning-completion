@@ -11,12 +11,13 @@ import java.util.stream.Collectors;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantContext;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -26,15 +27,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class EmployeeAccountLinkService {
-    private final JdbcTemplate platformJdbcTemplate;
-    private final JdbcTemplate tenantJdbcTemplate;
+    private final PlatformJdbc platformJdbcTemplate;
+    private final TenantJdbc tenantJdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService operationLogService;
     private final TransactionTemplate platformTransactions;
 
     public EmployeeAccountLinkService(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate,
-        JdbcTemplate tenantJdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate,
+        TenantJdbc tenantJdbcTemplate,
         CurrentSessionService currentSessionService,
         OperationLogService operationLogService,
         @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactionManager
@@ -172,12 +173,7 @@ public class EmployeeAccountLinkService {
         }
         var action = normalizedEmployeeCode == null ? "UNLINK_EMPLOYEE_ACCOUNT" : "LINK_EMPLOYEE_ACCOUNT";
         var loggedEmployeeCode = normalizedEmployeeCode == null ? previousEmployeeCode : normalizedEmployeeCode;
-        operationLogService.logTenant(new OperationLogService.TenantTarget(
-            UUID.fromString(tenant.accountSetId()),
-            tenant.accountSetCode(),
-            tenant.accountSetName(),
-            tenant.schemaName()
-        ), OperationLogCommand.success(
+        var command = OperationLogCommand.success(
             "SYSTEM",
             action,
             "sys_user_account_set",
@@ -188,7 +184,16 @@ public class EmployeeAccountLinkService {
             Map.of(),
             Map.of(),
             "employeeCode=" + loggedEmployeeCode
-        ));
+        );
+        operationLogService.logPlatform(command);
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+            new org.springframework.transaction.support.TransactionSynchronization() {
+                public void afterCommit() {
+                    operationLogService.logTenant(new OperationLogService.TenantTarget(
+                        UUID.fromString(tenant.accountSetId()), tenant.accountSetCode(),
+                        tenant.accountSetName(), tenant.databaseId()), command);
+                }
+            });
         return currentAccountLinks(tenant, scopeToken);
     }
 

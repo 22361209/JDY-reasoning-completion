@@ -11,10 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
 @Component
-public class TenantContextInterceptor implements HandlerInterceptor {
+public class TenantContextInterceptor implements AsyncHandlerInterceptor {
     private static final Set<String> PLATFORM_EXACT_PATHS = Set.of(
         "/api/system/health",
         "/api/system/session",
@@ -36,9 +36,11 @@ public class TenantContextInterceptor implements HandlerInterceptor {
         "/api/system/password-reset-requests"
     );
 
+    private final TenantDataSourceRegistry registry;
     private final CurrentSessionService currentSessionService;
 
-    public TenantContextInterceptor(CurrentSessionService currentSessionService) {
+    public TenantContextInterceptor(CurrentSessionService currentSessionService, TenantDataSourceRegistry registry) {
+        this.registry = registry;
         this.currentSessionService = currentSessionService;
     }
 
@@ -55,15 +57,33 @@ public class TenantContextInterceptor implements HandlerInterceptor {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
         }
         TenantContext.setTenant(currentSessionService.currentAccountSet());
+        try {
+            request.setAttribute("tenant.lease", registry.acquire());
+        } catch (RuntimeException e) {
+            TenantContext.clear();
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "账套路由无效");
+        }
         return true;
     }
 
     @Override
+    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        afterCompletion(request, response, handler, null);
+    }
+
+    @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
-        TenantContext.clear();
+        try {
+            if (request.getAttribute("tenant.lease") instanceof TenantDataSourceRegistry.Lease lease) lease.close();
+        } finally {
+            request.removeAttribute("tenant.lease");
+            TenantContext.clear();
+        }
     }
 
     boolean isPlatformPath(String requestUri) {
-        return PLATFORM_EXACT_PATHS.contains(requestUri) || PLATFORM_PREFIXES.stream().anyMatch(requestUri::startsWith);
+        return requestUri.equals("/api/system/account-sets/manage")
+            || requestUri.matches("/api/system/account-sets/[^/]+/enabled")
+            || PLATFORM_EXACT_PATHS.contains(requestUri) || PLATFORM_PREFIXES.stream().anyMatch(path -> requestUri.equals(path) || requestUri.startsWith(path + "/"));
     }
 }

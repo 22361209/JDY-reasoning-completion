@@ -8,9 +8,9 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -22,12 +22,12 @@ public class NotificationProviderService {
     private static final String DRY_RUN_KEY = "notification.provider.dry_run";
     private static final String DEFAULT_PROVIDER_CODE = "LOCAL";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService operationLogService;
 
     public NotificationProviderService(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         OperationLogService operationLogService
     ) {
@@ -48,7 +48,7 @@ public class NotificationProviderService {
         );
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public void updateSettings(String providerCode, String senderName, String endpointUrl, String webhookSecret, Boolean dryRun) {
         var beforeSettings = settings();
         var normalizedProviderCode = normalizeProviderCode(providerCode);

@@ -7,20 +7,20 @@ import java.util.UUID;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class NotificationRetryService {
     private static final int MAX_RETRY_COUNT = 3;
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final NotificationProviderService notificationProviderService;
     private final OperationLogService operationLogService;
 
     public NotificationRetryService(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         NotificationProviderService notificationProviderService,
         OperationLogService operationLogService
     ) {
@@ -30,7 +30,7 @@ public class NotificationRetryService {
     }
 
     @Scheduled(fixedDelayString = "${jdy.notification.retry-fixed-delay-ms:5000}")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public void retryDueNotifications() {
         var rows = dueNotificationRows();
         var providerCode = notificationProviderService.currentProviderCode();

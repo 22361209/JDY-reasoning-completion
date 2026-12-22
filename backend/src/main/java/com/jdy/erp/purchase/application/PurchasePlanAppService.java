@@ -1,6 +1,5 @@
 package com.jdy.erp.purchase.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,23 +17,24 @@ import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchasePlanAppService {
     private static final BillLifecycleTarget CAPABILITY_TARGET = new BillLifecycleTarget(
         "purchase_plan", "purchase_plan_line", "plan_id", "PURCHASE", "purchase_plan");
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final ValidationService validationService;
     private final OperationLogService operationLogService;
     private final PurchaseOrderAppService purchaseOrderAppService;
     private final ProductSnapshotService productSnapshotService;
 
     public PurchasePlanAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         ValidationService validationService,
         OperationLogService operationLogService,
         PurchaseOrderAppService purchaseOrderAppService,
@@ -48,7 +48,7 @@ public class PurchasePlanAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var headers = jdbcTemplate.queryForList("""
             SELECT plan.id::text AS id,
@@ -113,9 +113,9 @@ public class PurchasePlanAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));
@@ -131,9 +131,9 @@ public class PurchasePlanAppService {
         return detail(normalizedBillNo);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));
@@ -149,9 +149,9 @@ public class PurchasePlanAppService {
         return detail(normalizedBillNo);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> pushDownOrder(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var plan = lockPlan(normalizedBillNo);
         requireStatus(plan, BillStatus.AUDITED, "只有已审核采购计划可以下推采购订单");
@@ -204,9 +204,9 @@ public class PurchasePlanAppService {
         return Map.of("purchaseOrderBillNo", order.get("billNo"));
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> deleteDraft(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));

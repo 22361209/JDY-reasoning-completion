@@ -8,25 +8,25 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.PasswordResetRateLimiter;
 import com.jdy.erp.system.security.PasswordResetRequestProperties;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class PasswordResetRequestService {
     private static final long PENDING_GATE_LOCK = 0x4a445950525354L;
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final PasswordResetRateLimiter rateLimiter;
     private final PasswordResetRequestProperties properties;
     private final TransactionTemplate transactions;
     private final OperationLogService operationLogService;
 
     public PasswordResetRequestService(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         PasswordResetRateLimiter rateLimiter,
         PasswordResetRequestProperties properties,
         @Qualifier("platformTransactionManager") PlatformTransactionManager transactionManager,
@@ -131,7 +131,7 @@ public class PasswordResetRequestService {
         fixedDelayString = "${jdy.security.password-reset.cleanup-fixed-delay-ms:3600000}",
         initialDelayString = "${jdy.security.password-reset.cleanup-initial-delay-ms:60000}"
     )
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public void cleanupExpiredAndOldRequests() {
         acquirePendingGate();
         expireStalePendingRequests();

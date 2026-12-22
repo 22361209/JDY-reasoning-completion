@@ -6,13 +6,13 @@ import org.springframework.stereotype.Service;
 public class TenantResourceLocator {
     public String redisKey(String rawKey) {
         var normalizedKey = normalize(rawKey);
-        var context = TenantContext.current().orElseGet(() -> TenantContext.Snapshot.platform());
+        var context = TenantContext.current().orElseThrow(() -> new IllegalStateException("缺少资源访问范围"));
         return context.redisKeyPrefix() + ":" + normalizedKey;
     }
 
     public String attachmentPath(String relativePath) {
         var normalizedPath = normalize(relativePath);
-        var context = TenantContext.current().orElseGet(() -> TenantContext.Snapshot.platform());
+        var context = TenantContext.current().orElseThrow(() -> new IllegalStateException("缺少资源访问范围"));
         return stripTrailingSlash(context.attachmentPrefix()) + "/" + normalizedPath;
     }
 
@@ -31,7 +31,8 @@ public class TenantResourceLocator {
     }
 
     private String stripTrailingSlash(String value) {
-        var normalized = value == null || value.isBlank() ? "platform" : value.trim();
+        if (value == null || value.isBlank()) throw new IllegalStateException("附件前缀缺失");
+        var normalized = value.trim();
         while (normalized.endsWith("/")) {
             normalized = normalized.substring(0, normalized.length() - 1);
         }

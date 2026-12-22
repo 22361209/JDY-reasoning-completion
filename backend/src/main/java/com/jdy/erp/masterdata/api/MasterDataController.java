@@ -17,11 +17,12 @@ import com.jdy.erp.masterdata.application.MasterDataPatchService;
 import com.jdy.erp.masterdata.application.ProductReferencePrice;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
-import com.jdy.erp.system.tenant.TenantContext;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -34,7 +35,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/master-data")
@@ -48,13 +48,13 @@ public class MasterDataController {
         "product", "productCategory", "customer", "supplier", "warehouse", "unit", "productionDepartment", "employee", "financialAccount"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final MasterDataCreateService masterDataCreateService;
     private final MasterDataPatchService masterDataPatchService;
     private final OperationLogService operationLogService;
 
     public MasterDataController(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         MasterDataCreateService masterDataCreateService,
         MasterDataPatchService masterDataPatchService,
         OperationLogService operationLogService
@@ -68,7 +68,7 @@ public class MasterDataController {
     @PostMapping(value = "/{type}", consumes = {"application/json", "application/*+json"})
     @RequirePermission("master.data.manage")
     @ResponseStatus(HttpStatus.CREATED)
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> create(@PathVariable String type, @RequestBody String requestBody) {
         final Map<String, String> payload;
         try {
@@ -98,7 +98,7 @@ public class MasterDataController {
 
     // Internal callers keep the existing typed create service contract; this is not an HTTP mapping.
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload) {
         var result = masterDataCreateService.create(type, payload);
         var enabled = result.containsKey("status")
@@ -117,7 +117,7 @@ public class MasterDataController {
 
     @PutMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> update(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
         if (SPARSE_PATCH_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据类型只允许使用带 version 的 PATCH 更新");
@@ -141,7 +141,7 @@ public class MasterDataController {
 
     @PatchMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> patch(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
         var request = patchRequest(requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes());
@@ -167,7 +167,7 @@ public class MasterDataController {
 
     @PatchMapping("/{type}/{code}/status")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload,
         @RequestParam(required = false) Long expectedVersion) {
         checkNameVersion(type, code, expectedVersion);
@@ -179,7 +179,7 @@ public class MasterDataController {
 
     @PostMapping("/{type}/{code}/audit")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
         checkNameVersion(type, code, expectedVersion);
@@ -187,14 +187,14 @@ public class MasterDataController {
     }
 
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverseAudit(String type, String code) {
         return reverseAudit(type, code, null);
     }
 
     @PostMapping("/{type}/{code}/reverse")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
         checkNameVersion(type, code, expectedVersion);
@@ -203,7 +203,7 @@ public class MasterDataController {
 
     @DeleteMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> delete(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
         checkNameVersion(type, code, expectedVersion);

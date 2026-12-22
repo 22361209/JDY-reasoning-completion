@@ -5,22 +5,22 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OutsourcingSurfaceAppService {
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(SurfaceProcessRequest request) {
         throw retired();
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         throw retired();
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> complete(String billNo) {
         throw retired();
     }

@@ -4,7 +4,7 @@ import com.jdy.erp.reports.application.ReportColumnFilters;
 import com.jdy.erp.reports.application.SqlReportQueryExecutor;
 import java.util.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.*;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Server-owned projection. Count, grouped totals and page share one database snapshot. */
@@ -25,7 +25,7 @@ final class ReportListSql {
         ORDER BY currency, unit
         """;
 
-    static ListQueryResult query(JdbcTemplate jdbc, ListSqlQuery.Source source, ListQueryRequest request,
+    static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, ListSqlQuery.Source source, ListQueryRequest request,
                                  ListQueryContract contract, ListQuerySupport support, List<ListExportColumn> columns) {
         var fields = columns.stream().map(ListExportColumn::field).toList();
         var sort = request.sortField();

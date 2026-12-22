@@ -4,19 +4,19 @@ import java.math.*;
 import com.jdy.erp.system.security.CurrentPermissionService;
 import java.util.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-@Transactional(readOnly = true)
+@TenantTransactional(readOnly = true)
 public class BomQueryService {
-    private final JdbcTemplate db;
+    private final TenantJdbc db;
 
     private final CurrentPermissionService permissions;
 
-    public BomQueryService(JdbcTemplate db, CurrentPermissionService permissions) {
+    public BomQueryService(TenantJdbc db, CurrentPermissionService permissions) {
         this.db = db;
         this.permissions = permissions;
     }

@@ -12,9 +12,9 @@ import java.util.UUID;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -149,13 +149,13 @@ public class MasterDataPatchService {
         ))
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public MasterDataPatchService(JdbcTemplate jdbcTemplate) {
+    public MasterDataPatchService(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Transactional
+    @TenantTransactional
     public PatchResult patch(String type, String code, long expectedVersion, Map<String, JsonNode> changes) {
         var definition = DEFINITIONS.get(type);
         if (definition == null) {

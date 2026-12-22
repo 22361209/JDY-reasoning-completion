@@ -8,7 +8,7 @@ import com.jdy.erp.system.security.PasswordPolicy;
 import com.jdy.erp.system.security.RequirePermission;
 import com.jdy.erp.system.security.WriteAccess;
 import com.jdy.erp.system.security.WriteAccess.Policy;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/system")
 public class SystemShellController {
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final PasswordPolicy passwordPolicy;
 
-    public SystemShellController(JdbcTemplate jdbcTemplate, CurrentSessionService currentSessionService, PasswordPolicy passwordPolicy) {
+    public SystemShellController(PlatformJdbc jdbcTemplate, CurrentSessionService currentSessionService, PasswordPolicy passwordPolicy) {
         this.jdbcTemplate = jdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.passwordPolicy = passwordPolicy;
@@ -40,7 +40,6 @@ public class SystemShellController {
             "name", accountSet.get("name"),
             "environment", accountSet.get("environment"),
             "databaseName", accountSet.get("databaseName"),
-            "schemaName", accountSet.get("schemaName"),
             "attachmentPrefix", accountSet.get("attachmentPrefix"),
             "redisKeyPrefix", accountSet.get("redisKeyPrefix"),
             "initialized", accountSet.get("initialized")
@@ -51,7 +50,7 @@ public class SystemShellController {
         );
         return Map.of(
             "authenticated", true,
-            "user", currentSessionService.currentUser(),
+            "user", currentSessionService.accountUser(),
             "tenant", tenant,
             "period", period,
             "security", sessionSecurity()

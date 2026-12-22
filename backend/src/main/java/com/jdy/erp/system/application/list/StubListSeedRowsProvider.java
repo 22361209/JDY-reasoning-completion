@@ -5,34 +5,40 @@ import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
 import java.util.List;
 import java.util.Map;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import com.jdy.erp.production.application.ProductionKitQuery;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class StubListSeedRowsProvider implements ListSeedRowsProvider {
-    private final JdbcTemplate jdbcTemplate;
-    private final TenantDataScopeService tenantDataScopeService;
+    private final TenantJdbc jdbcTemplate;
 
-    public StubListSeedRowsProvider(JdbcTemplate jdbcTemplate, TenantDataScopeService tenantDataScopeService) {
+    private final PlatformJdbc platform;
+
+    public StubListSeedRowsProvider(TenantJdbc jdbcTemplate, PlatformJdbc platform) {
         this.jdbcTemplate = jdbcTemplate;
-        this.tenantDataScopeService = tenantDataScopeService;
+        this.platform = platform;
+    }
+
+    private org.springframework.jdbc.core.JdbcOperations channel(String key) {
+        return "role-list".equals(key) || "user-role-list".equals(key) ? platform : jdbcTemplate;
     }
 
     @Override
     public List<Map<String, ?>> seedRows(String listKey, String view, int pageSize) {
         var source = sourceFor(listKey, view);
-        var rows = List.<Map<String, ?>>copyOf(jdbcTemplate.queryForList(source.sql(), source.params().toArray()));
+        var rows = List.<Map<String, ?>>copyOf(channel(listKey).queryForList(source.sql(), source.params().toArray()));
         return source.lifecycle() ? withLifecycleColumns(rows) : rows;
     }
 
     @Override
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         var source = sourceFor(request.listKey(), request.normalizedView());
-        var result = ListSqlQuery.query(jdbcTemplate, source, request, contract, support);
+        var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support);
         if (!ListExportColumnProvider.reportColumns(request.listKey()).isEmpty()) return result;
         return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
             result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows());
@@ -52,9 +58,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 "material-issue-form-list", "product-in-list", "product-in-form-list",
                 "bom-list", "production-plan-list", "kit-analysis-list", "production-task-list",
                 "production-task-form-list", "task-track-report").contains(listKey)) {
-            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+            TenantContext.requireTenant();
         }
-        if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        if (listKey.startsWith("outsourcing-")) TenantContext.requireTenant();
         if ("detail".equals(normalizedView(view))) {
             var detailRows = documentDetailRows(listKey);
             if (detailRows != null && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
@@ -1042,9 +1048,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product p ON p.id = b.product_id
             JOIN md_warehouse w ON w.id = b.warehouse_id
             LEFT JOIN inv_safety_stock_setting s ON s.product_id = b.product_id AND s.warehouse_id = b.warehouse_id
-            WHERE b.account_set_id = ?::uuid
             ORDER BY p.code, w.code
-            """, inventoryScopeId());
+            """);
     }
 
     private ListSqlQuery.Source stockAlertRows() {
@@ -1074,7 +1079,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        ELSE 0
                    END AS "diffQty"
             FROM inv_safety_stock_setting s
-            JOIN inv_stock_balance b ON b.product_id = s.product_id AND b.warehouse_id = s.warehouse_id AND b.account_set_id = ?::uuid
+            JOIN inv_stock_balance b ON b.product_id = s.product_id AND b.warehouse_id = s.warehouse_id
             JOIN md_product p ON p.id = s.product_id
             JOIN md_warehouse w ON w.id = s.warehouse_id
             WHERE b.qty_available < s.safety_qty
@@ -1083,7 +1088,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 CASE WHEN b.qty_available < s.safety_qty THEN 0 ELSE 1 END,
                 p.code,
                 w.code
-            """, inventoryScopeId());
+            """);
     }
 
     private ListSqlQuery.Source purchaseRequisitionRows() {
@@ -1693,7 +1698,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source kitAnalysisRows() {
-        return source(ProductionKitQuery.sql(true), null, null, true, inventoryScopeId());
+        return source(ProductionKitQuery.sql(true), null, null, true);
     }
 
     private ListSqlQuery.Source materialIssueRows() {
@@ -1913,11 +1918,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    b.enabled AS enabled,
                    CASE WHEN b.enabled THEN '启用' ELSE '禁用' END AS status,
                    COALESCE(b.remark, '') AS remark,
-                   COALESCE(u.display_name, u.username, '-') AS "updatedBy",
+                   COALESCE(b.updated_by_name, '-') AS "updatedBy",
                    to_char(b.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM prod_bom b
             JOIN md_product p ON p.id = b.product_id
-            LEFT JOIN public.sys_user u ON u.id = b.updated_by
             ORDER BY b.updated_at DESC, b.code
             """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
     }
@@ -1937,7 +1941,4 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 }

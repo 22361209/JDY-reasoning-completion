@@ -1,6 +1,5 @@
 package com.jdy.erp.reports.api;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
@@ -17,7 +16,9 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,18 +27,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentOutputController {
     private static final String CURRENT_ROLE_CODE = "ADMIN";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final DocumentPermissionPolicy documentPermissionPolicy;
 
     public DocumentOutputController(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         DocumentPermissionPolicy documentPermissionPolicy
     ) {
         this.jdbcTemplate = jdbcTemplate;
@@ -45,7 +45,7 @@ public class DocumentOutputController {
     }
 
     @GetMapping("/{documentType}/{billNo}/export.csv")
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public ResponseEntity<String> exportCsv(@PathVariable String documentType, @PathVariable String billNo) {
         var payload = payload(documentType, billNo);
         var csv = new StringBuilder();
@@ -76,7 +76,7 @@ public class DocumentOutputController {
     }
 
     @GetMapping("/{documentType}/{billNo}/print.html")
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public ResponseEntity<String> printHtml(@PathVariable String documentType, @PathVariable String billNo) {
         var payload = payload(documentType, billNo);
         var template = printTemplate(documentType);
@@ -208,7 +208,7 @@ public class DocumentOutputController {
             .toList();
     }
 
-    @Transactional
+    @TenantTransactional
     @PutMapping("/{documentType}/print-template")
     @RequirePermission("system.print_template.manage")
     public Map<String, Object> savePrintTemplate(@PathVariable String documentType, @RequestBody PrintTemplateRequest request) {
@@ -271,7 +271,7 @@ public class DocumentOutputController {
     }
 
     @GetMapping("/{documentType}/{billNo}/print.pdf")
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo) {
         var payload = payload(documentType, billNo);
         var template = printTemplate(documentType);
@@ -285,7 +285,7 @@ public class DocumentOutputController {
     private DocumentPayload payload(String documentType, String billNo) {
         documentPermissionPolicy.requirePermission(permissionDocumentType(documentType), DocumentAction.READ);
         if (List.of("purchase-order", "purchase-in", "purchase-return", "material-return", "material-issue", "product-in").contains(documentType)) {
-            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+            TenantContext.requireTenant();
         }
         return switch (documentType) {
             case "sales-quote" -> salesQuotePayload(billNo);

@@ -12,5 +12,36 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"runtime";
 ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO :"runtime";
+-- Only the explicit reset set. No audit, identity, master data or numbering tables.
+SELECT :'db' <> 'erp_platform' AS tenant
+\gset
+\if :tenant
+GRANT TRUNCATE ON TABLE
+    doc_edit_lock, sys_list_filter_preset, md_import_batch,
+    inv_stock_txn, inv_stock_balance, inv_stock_opening,
+    cash_transfer_fact, cash_transfer, sales_return_line,
+    sales_return, sales_quote_line, sales_quote,
+    sales_order_line, sales_order, delivery_notice_line,
+    delivery_notice, sales_out_line, sales_out,
+    purchase_plan_line, purchase_plan, purchase_requisition_line,
+    purchase_requisition, purchase_order_line, purchase_order,
+    purchase_in_line, purchase_in, purchase_return_line,
+    purchase_return, outsourcing_pool_scrap_line, outsourcing_pool_scrap,
+    outsourcing_material_return_line, outsourcing_material_return, outsourcing_receipt_consumption,
+    outsourcing_vendor_pool_txn, outsourcing_vendor_pool_balance, outsourcing_work_order_component,
+    outsourcing_work_order_line, outsourcing_work_order, outsourcing_material_issue_line,
+    outsourcing_material_issue, outsourcing_receipt_line, outsourcing_receipt,
+    outsourcing_return_line, outsourcing_return, outsourcing_scrap_line,
+    outsourcing_scrap, production_plan_line, production_plan,
+    production_task, production_task_material_snapshot, production_material_return_line,
+    production_material_return, production_material_scrap_line, production_material_scrap,
+    production_material_issue_line, production_material_issue, production_completion_line,
+    production_completion, other_stock_in_line, other_stock_in,
+    other_stock_out_line, other_stock_out, stock_transfer_line,
+    stock_transfer, stock_count_line, stock_count,
+    stock_count_gain_line, stock_count_gain, stock_count_loss_line,
+    stock_count_loss
+    TO :"runtime";
+\endif
 GRANT CONNECT ON DATABASE :"db" TO :"runtime";
 COMMIT;

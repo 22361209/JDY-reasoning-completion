@@ -23,9 +23,9 @@ import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -33,7 +33,7 @@ public class StockCountLossAppService {
     private static final String BILL_TABLE = "stock_count_loss";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_count_loss_line", "bill_id", "INVENTORY", "stock_count_loss");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -43,7 +43,7 @@ public class StockCountLossAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final StockCountBaselineService baselines;
 
-    public StockCountLossAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, BillLifecycleService lifecycleService, PostingPipeline postingPipeline, NumberingService numberingService, ProductSnapshotService productSnapshotService, InventoryTraceLifecycleService inventoryTraceLifecycleService, StockCountBaselineService baselines) {
+    public StockCountLossAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, BillLifecycleService lifecycleService, PostingPipeline postingPipeline, NumberingService numberingService, ProductSnapshotService productSnapshotService, InventoryTraceLifecycleService inventoryTraceLifecycleService, StockCountBaselineService baselines) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -55,7 +55,7 @@ public class StockCountLossAppService {
         this.baselines = baselines;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> detail(String billNo) {
         var billRows = jdbcTemplate.queryForList("""
             SELECT b.id::text AS id, b.version::text AS version,
@@ -101,7 +101,7 @@ public class StockCountLossAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(StockCountLossDraftRequest request) {
         var billNo = numberingService.assignBillNo("stockCountLoss", request.billNo());
         var mutation = new MutationRequest(request.documentId(), request.version(), request.expectedAccountSetId());
@@ -175,10 +175,10 @@ public class StockCountLossAppService {
         }
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) { return audit(billNo, null); }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo, MutationRequest request) {
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
@@ -201,10 +201,10 @@ public class StockCountLossAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) { return reverse(billNo, null); }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo, MutationRequest request) {
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
@@ -225,7 +225,7 @@ public class StockCountLossAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }

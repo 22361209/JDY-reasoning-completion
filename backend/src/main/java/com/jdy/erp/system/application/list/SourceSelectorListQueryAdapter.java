@@ -8,20 +8,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
-    private final JdbcTemplate jdbcTemplate;
-    private final TenantDataScopeService tenantDataScopeService;
+    private final TenantJdbc jdbcTemplate;
 
-    public SourceSelectorListQueryAdapter(JdbcTemplate jdbcTemplate, TenantDataScopeService tenantDataScopeService) {
+    public SourceSelectorListQueryAdapter(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
-        this.tenantDataScopeService = tenantDataScopeService;
     }
 
     @Override
@@ -30,6 +29,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     }
 
     @Override
+    @TenantTransactional(readOnly = true)
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support, ListSeedRowsProvider seedRowsProvider) {
         var filters = support.columnFilters(request);
         var tokens = support.keywordTokens(request.keyword());
@@ -78,11 +78,11 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     }
 
     private SourceQuerySpec sourceSpec(String listKey) {
-        if (listKey.startsWith("outsourcing-")) TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        if (listKey.startsWith("outsourcing-")) TenantContext.requireTenant();
         if ("purchase-in-source-selector".equals(listKey) || "sales-order-source-selector".equals(listKey)
                 || "delivery-notice-source-selector".equals(listKey) || "purchase-requisition-source-selector".equals(listKey) || "purchase-order-source-selector".equals(listKey)
                 || "production-task-source-selector".equals(listKey) || "product-in-task-source-selector".equals(listKey)) {
-            TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+            TenantContext.requireTenant();
         }
         return switch (listKey) {
             case "sales-quote-source-selector" -> salesQuoteSpec();
@@ -328,7 +328,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN sales_order_line l ON l.order_id = so.id
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -351,7 +351,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) > 0
-            """, List.of(inventoryScopeId()), sourceFields(
+            """, List.of(), sourceFields(
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "shippedQty", "remainingQty", "availableNoticeQty",
@@ -403,7 +403,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN delivery_notice_line l ON l.bill_id = dn.id
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -422,7 +422,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = l.line_no
             WHERE dn.status = 'AUDITED'
               AND GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) > 0
-            """, List.of(inventoryScopeId()), sourceFields(
+            """, List.of(), sourceFields(
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
                 "lineNo", "sourceOrderNo", "sourceLineNo", "productId", "productCode", "productName", "spec",
                 "unit", "netWeight", "grossWeight", "warehouseCode", "sourceQty", "shippedQty", "remainingQty",
@@ -841,8 +841,5 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             ));
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 
 }

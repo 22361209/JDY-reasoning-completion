@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Plan identity shared by order writes and the generic draft deletion path. */
@@ -31,7 +31,7 @@ public record PurchaseOrderPlanSource(String planId, String lineId, String planN
     }
 
     /** The caller owns the order header lock. Inspect every line before replacing or deleting it. */
-    public static List<PurchaseOrderPlanSource> stored(JdbcTemplate db, String billNo) {
+    public static List<PurchaseOrderPlanSource> stored(TenantJdbc db, String billNo) {
         return db.query("""
             SELECT l.source_purchase_plan_id, l.source_purchase_plan_line_id,
                    l.source_purchase_plan_no, l.source_purchase_plan_line_no,
@@ -45,7 +45,7 @@ public record PurchaseOrderPlanSource(String planId, String lineId, String planN
                 rs.getObject(4,Integer.class),rs.getString(5),rs.getString(6),rs.getBigDecimal(7)), billNo);
     }
 
-    public static void lock(JdbcTemplate db, List<PurchaseOrderPlanSource> sources) {
+    public static void lock(TenantJdbc db, List<PurchaseOrderPlanSource> sources) {
         for (var source : sources.stream().sorted(Comparator.comparing(PurchaseOrderPlanSource::planNo)
                 .thenComparingInt(PurchaseOrderPlanSource::lineNo)).toList()) {
             var rows = db.queryForList("""

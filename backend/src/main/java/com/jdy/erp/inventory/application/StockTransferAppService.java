@@ -18,9 +18,9 @@ import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -28,7 +28,7 @@ public class StockTransferAppService {
     private static final String BILL_TABLE = "stock_transfer";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_transfer_line", "bill_id", "INVENTORY", "stock_transfer");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -38,7 +38,7 @@ public class StockTransferAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public StockTransferAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -99,7 +99,7 @@ public class StockTransferAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(StockTransferDraftRequest request) {
         var billNo = numberingService.assignBillNo("stockTransfer", request.billNo());
         var bills = jdbcTemplate.queryForList("""
@@ -139,7 +139,7 @@ public class StockTransferAppService {
         return bill;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
@@ -152,7 +152,7 @@ public class StockTransferAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "stock_transfer", "调拨单不存在或不能反审核");
@@ -164,7 +164,7 @@ public class StockTransferAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }

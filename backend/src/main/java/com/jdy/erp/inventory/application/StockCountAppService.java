@@ -24,9 +24,9 @@ import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -34,7 +34,7 @@ public class StockCountAppService {
     private static final String BILL_TABLE = "stock_count";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_count_line", "bill_id", "INVENTORY", "stock_count");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -45,7 +45,7 @@ public class StockCountAppService {
     private final OperationLogService operationLogs;
 
     public StockCountAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -66,12 +66,12 @@ public class StockCountAppService {
         this.operationLogs = operationLogs;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> bookQuantity(String productId, String productCode, String warehouseCode) {
         return bookQuantity(productId, productCode, warehouseCode, null);
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> bookQuantity(String productId, String productCode, String warehouseCode, String billNo) {
         var product = productSnapshotService.resolve(productId, productCode, "商品");
         var code = validationService.required(warehouseCode, "仓库编码");
@@ -94,7 +94,7 @@ public class StockCountAppService {
         return response;
     }
 
-    @Transactional(readOnly = true)
+    @TenantTransactional(readOnly = true)
     public Map<String, Object> detail(String billNo) {
         var billRows = jdbcTemplate.queryForList("""
             SELECT b.id::text AS id, b.version::text AS version,
@@ -148,7 +148,7 @@ public class StockCountAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(StockCountDraftRequest request) {
         baselines.expectedAccount(request.expectedAccountSetId());
         var billNo = numberingService.assignBillNo("stockCount", request.billNo());
@@ -211,10 +211,10 @@ public class StockCountAppService {
         return mutationResult(billNo);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) { return audit(billNo, null); }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo, MutationRequest request) {
         var header = baselines.requireHeader(BILL_TABLE, billNo, true);
         baselines.checkMutation(header, request, true);
@@ -236,10 +236,10 @@ public class StockCountAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) { return reverse(billNo, null); }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo, MutationRequest request) {
         var header = baselines.requireHeader(BILL_TABLE, billNo, true);
         baselines.checkMutation(header, request, true);
@@ -250,7 +250,7 @@ public class StockCountAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> recountPreview(String billNo, MutationRequest request) {
         var header = lockRecount(billNo, request);
         var active = baselines.countLines(header.get("id"));
@@ -270,7 +270,7 @@ public class StockCountAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> recount(String billNo, RecountRequest request) {
         if (request == null) throw badRequest("缺少重盘提交内容");
         var header = lockRecount(billNo, new MutationRequest(request.documentId(), request.version(), request.expectedAccountSetId()));
@@ -320,7 +320,7 @@ public class StockCountAppService {
         result.put("expectedAccountSetId", baselines.accountId());
         return result;
     }
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) { return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request); }
 
     private BigDecimal nonNegativePrice(BigDecimal value) {

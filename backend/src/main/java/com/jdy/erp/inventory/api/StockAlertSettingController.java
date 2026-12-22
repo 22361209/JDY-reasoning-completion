@@ -8,7 +8,8 @@ import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,15 +20,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/inventory/stock-alert-settings")
 public class StockAlertSettingController {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
 
-    public StockAlertSettingController(JdbcTemplate jdbcTemplate, LookupService lookupService) {
+    public StockAlertSettingController(TenantJdbc jdbcTemplate, LookupService lookupService) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
     }
@@ -55,7 +55,7 @@ public class StockAlertSettingController {
 
     @PutMapping
     @RequirePermission("inventory.stock_alert.manage")
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> upsert(@RequestBody StockAlertSettingRequest request) {
         var productId = lookupService.lookupEnabledIdForReference("md_product", request.productCode(), "商品");
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", request.warehouseCode(), "仓库");

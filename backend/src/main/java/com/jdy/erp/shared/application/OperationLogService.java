@@ -7,23 +7,24 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jdy.erp.system.tenant.TenantContext;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 
 @Service
 public final class OperationLogService {
     private static final int MAX_STATE_JSON_LENGTH = 8 * 1024;
 
-    private final JdbcTemplate routedJdbcTemplate;
-    private final JdbcTemplate platformJdbcTemplate;
+    private final TenantJdbc routedJdbcTemplate;
+    private final PlatformJdbc platformJdbcTemplate;
     private final OperationActorProvider actorProvider;
     private final ObjectMapper objectMapper;
 
     public OperationLogService(
-        JdbcTemplate routedJdbcTemplate,
-        @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate,
+        TenantJdbc routedJdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate,
         OperationActorProvider actorProvider,
         ObjectMapper objectMapper
     ) {
@@ -55,31 +56,32 @@ public final class OperationLogService {
                 uuid(context.accountSetId(), "tenant accountSetId"),
                 required(context.accountSetCode(), "tenant accountSetCode"),
                 required(context.accountSetName(), "tenant accountSetName")
-            ), null);
+            ));
         }
-        return insert(platformJdbcTemplate, command, actorProvider.resolve(command), AccountScope.platform(), null);
+        return insert(platformJdbcTemplate, command, actorProvider.resolve(command), AccountScope.platform());
     }
 
     UUID writePlatform(OperationLogCommand command) {
-        return insert(platformJdbcTemplate, command, actorProvider.resolve(command), AccountScope.platform(), null);
+        return insert(platformJdbcTemplate, command, actorProvider.resolve(command), AccountScope.platform());
     }
 
     UUID writeTenant(TenantTarget target, OperationLogCommand command) {
-        var validated = validatedTarget(target);
-        return insert(platformJdbcTemplate, command, actorProvider.resolve(command), validated.scope(), validated.schemaName());
+        var route = TenantContext.requireTenant();
+        if (!route.accountSetId().equals(target.accountSetId().toString())
+            || !route.databaseId().equals(target.databaseId())) throw new IllegalStateException("审计账套不匹配");
+        return writeCurrent(command);
     }
 
     private UUID insert(
-        JdbcTemplate jdbcTemplate,
+        org.springframework.jdbc.core.JdbcOperations jdbcTemplate,
         OperationLogCommand command,
         OperationActor actor,
-        AccountScope scope,
-        String schemaName
+        AccountScope scope
     ) {
         actor.validateForNewWrite();
         var beforeState = json(command.beforeState());
         var afterState = json(command.afterState());
-        var table = schemaName == null ? "sys_operation_log" : quoteIdentifier(schemaName) + ".sys_operation_log";
+        var table = jdbcTemplate == platformJdbcTemplate ? "sys_platform_operation_log" : "sys_operation_log";
         var rows = jdbcTemplate.queryForList("""
             INSERT INTO %s (
                 module_code, action_code, target_type, target_id, target_no,
@@ -108,24 +110,6 @@ public final class OperationLogService {
             scope.name()
         );
         return UUID.fromString(String.valueOf(rows.getFirst().get("id")));
-    }
-
-    private TenantTarget validatedTarget(TenantTarget target) {
-        if (target == null) {
-            throw new IllegalArgumentException("显式 tenant 日志目标不能为空");
-        }
-        var rows = platformJdbcTemplate.queryForList("""
-            SELECT id::text AS id, code, name, schema_name AS "schemaName"
-            FROM sys_account_set
-            WHERE id = ?::uuid
-              AND code = ?
-              AND name = ?
-              AND schema_name = ?
-            """, target.accountSetId(), target.code(), target.name(), target.schemaName());
-        if (rows.isEmpty()) {
-            throw new IllegalArgumentException("显式 tenant 日志目标与账套注册表不一致");
-        }
-        return target;
     }
 
     boolean fitsStateLimit(Map<OperationLogCommand.StateField, Object> state) {
@@ -176,32 +160,22 @@ public final class OperationLogService {
         return value.trim();
     }
 
-    private String quoteIdentifier(String identifier) {
-        if (identifier == null || !identifier.matches("[a-z][a-z0-9_]{0,62}")) {
-            throw new IllegalArgumentException("tenant schema 名称非法");
-        }
-        return "\"" + identifier.replace("\"", "\"\"") + "\"";
-    }
-
     private record AccountScope(UUID accountSetId, String code, String name) {
         static AccountScope platform() {
             return new AccountScope(null, "platform", "平台");
         }
     }
 
-    public record TenantTarget(UUID accountSetId, String code, String name, String schemaName) {
+    public record TenantTarget(UUID accountSetId, String code, String name, String databaseId) {
         public TenantTarget {
             if (accountSetId == null || code == null || code.isBlank() || name == null || name.isBlank()
-                || schemaName == null || schemaName.isBlank()) {
+                || databaseId == null || databaseId.isBlank()) {
                 throw new IllegalArgumentException("显式 tenant 日志目标字段不完整");
             }
             code = code.trim();
             name = name.trim();
-            schemaName = schemaName.trim();
+            databaseId = databaseId.trim();
         }
 
-        AccountScope scope() {
-            return new AccountScope(accountSetId, code, name);
-        }
     }
 }

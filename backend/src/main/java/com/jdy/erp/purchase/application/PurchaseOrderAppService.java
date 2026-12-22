@@ -1,6 +1,5 @@
 package com.jdy.erp.purchase.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,9 +23,10 @@ import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -34,7 +34,7 @@ public class PurchaseOrderAppService {
     private static final String BILL_TABLE = "purchase_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_order_line", "order_id", "PURCHASE", "purchase_order");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -43,7 +43,7 @@ public class PurchaseOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchaseOrderAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -61,7 +61,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var orderRows = jdbcTemplate.queryForList("""
             SELECT po.id::text AS id,
                    po.bill_no AS "billNo",
@@ -167,7 +167,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> selectableLines(String supplierCode) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT po.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -222,7 +222,7 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> selectableRequisitionLines(String supplierCode) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT pr.bill_no AS "billNo",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
@@ -265,9 +265,9 @@ public class PurchaseOrderAppService {
             "lines", DocumentSourceProjection.projectRows("purchase-requisition-source-selector", rows));
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseOrderDraftRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购订单数量"));
         var existingNo = validationService.optionalText(request.billNo());
         var sources = new ArrayList<PurchaseOrderPlanSource>();
@@ -294,7 +294,6 @@ public class PurchaseOrderAppService {
         }
         PurchaseOrderPlanSource.lock(jdbcTemplate, sources);
         var billNo = numberingService.assignBillNo("purchaseOrder", existingNo);
-        lifecycleService.guardHistory("purchase_order", billNo);
         var orders = jdbcTemplate.queryForList("""
             INSERT INTO purchase_order (bill_no, supplier_id, bill_date, department, status, in_status, total_amount, currency, owner_name, remark)
             VALUES (?, ?::uuid, ?, ?, ?, 'NOT_IN', ?, ?, ?, ?)
@@ -377,9 +376,9 @@ public class PurchaseOrderAppService {
         return order;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, BillLifecycleService.VoidRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         lockPurchaseOrderForAudit(billNo);
         // A draft consumes no quota. Verify source identities without applying audit quantity checks.
         lockPurchaseRequisitionSources(purchaseRequisitionDemands(billNo));
@@ -387,10 +386,9 @@ public class PurchaseOrderAppService {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        lifecycleService.guardHistory("purchase_order", billNo);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForAudit(normalizedBillNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, normalizedBillNo, Capability.PURCHASE);
@@ -415,10 +413,9 @@ public class PurchaseOrderAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
-        lifecycleService.guardHistory("purchase_order", billNo);
+        TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
         requireNoActivePurchaseIn(normalizedBillNo);

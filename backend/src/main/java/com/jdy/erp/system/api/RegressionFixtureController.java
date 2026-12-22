@@ -14,7 +14,7 @@ import com.jdy.erp.system.security.WriteAccess;
 import com.jdy.erp.system.security.WriteAccess.Policy;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,12 +27,12 @@ public class RegressionFixtureController {
     private static final Pattern FIXTURE_USERNAME = Pattern.compile("^r_[a-z0-9_]{1,58}_[0-9a-f]{12,32}$");
     private static final Duration DRAIN_TIMEOUT = Duration.ofSeconds(30);
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final RegressionActiveRequestTracker requestTracker;
     private final RegressionSharedAdminLoginGuard accessGuard;
 
     public RegressionFixtureController(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         RegressionActiveRequestTracker requestTracker,
         RegressionSharedAdminLoginGuard accessGuard
     ) {

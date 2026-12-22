@@ -6,16 +6,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Frozen task material quantities. Mutating callers hold their document lock, then the task lock. */
 @Service
 public class ProductionMaterialQuantityService {
-    private final JdbcTemplate jdbc;
+    private final TenantJdbc jdbc;
 
-    public ProductionMaterialQuantityService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public ProductionMaterialQuantityService(TenantJdbc jdbc) { this.jdbc = jdbc; }
 
     public void lockExecutableTask(Object taskId) {
         var rows = jdbc.queryForList("""

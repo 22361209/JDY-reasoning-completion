@@ -12,19 +12,19 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class BackupLocationService {
     private static final String KEY = "backup.default_directory";
-    private final JdbcTemplate jdbc;
+    private final PlatformJdbc jdbc;
     private final CurrentSessionService session;
     private final OperationLogService logs;
 
-    public BackupLocationService(@Qualifier("platformJdbcTemplate") JdbcTemplate jdbc,
+    public BackupLocationService(@Qualifier("platformJdbcTemplate") PlatformJdbc jdbc,
                                  CurrentSessionService session, OperationLogService logs) {
         this.jdbc = jdbc;
         this.session = session;
@@ -32,17 +32,17 @@ public class BackupLocationService {
     }
 
     public Map<String, Object> settings() {
-        var values = jdbc.queryForList("SELECT setting_value FROM public.sys_setting WHERE setting_key = ?", String.class, KEY);
+        var values = jdbc.queryForList("SELECT setting_value FROM sys_setting WHERE setting_key = ?", String.class, KEY);
         return Map.of("directory", values.isEmpty() ? "" : values.getFirst());
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> update(String directory) {
         var normalized = validateDirectory(directory);
         var before = settings().get("directory");
         jdbc.update("""
-            INSERT INTO public.sys_setting (setting_key, setting_value, updated_by)
-            VALUES (?, ?, (SELECT id FROM public.sys_user WHERE username = ?))
+            INSERT INTO sys_setting (setting_key, setting_value, updated_by)
+            VALUES (?, ?, (SELECT id FROM sys_user WHERE username = ?))
             ON CONFLICT (setting_key) DO UPDATE
             SET setting_value = EXCLUDED.setting_value, updated_by = EXCLUDED.updated_by,
                 updated_at = now(), version = sys_setting.version + 1

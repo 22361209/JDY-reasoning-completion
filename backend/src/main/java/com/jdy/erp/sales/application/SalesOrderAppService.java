@@ -20,10 +20,10 @@ import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -31,7 +31,7 @@ public class SalesOrderAppService {
     private static final String BILL_TABLE = "sales_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_order_line", "order_id", "SALES", "sales_order");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -39,18 +39,16 @@ public class SalesOrderAppService {
     private final CurrentSessionService currentSessionService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final ProductSnapshotService productSnapshotService;
-    private final TenantDataScopeService tenantDataScopeService;
 
     public SalesOrderAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
         NumberingService numberingService,
         CurrentSessionService currentSessionService,
         TaxAmountCalculator taxAmountCalculator,
-        ProductSnapshotService productSnapshotService,
-        TenantDataScopeService tenantDataScopeService
+        ProductSnapshotService productSnapshotService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -60,10 +58,9 @@ public class SalesOrderAppService {
         this.currentSessionService = currentSessionService;
         this.taxAmountCalculator = taxAmountCalculator;
         this.productSnapshotService = productSnapshotService;
-        this.tenantDataScopeService = tenantDataScopeService;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
@@ -75,7 +72,6 @@ public class SalesOrderAppService {
             if (versions.isEmpty() || versions.getFirst() != expected) throw staleDraft();
         }
         request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
-        lifecycleService.guardHistory("sales_order", billNo);
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
@@ -88,10 +84,10 @@ public class SalesOrderAppService {
         Map<String, Object> order;
         if (creating) {
             order = jdbcTemplate.queryForMap("""
-                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by)
-                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid)
+                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
+                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid, ?)
                 RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy);
+                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy, currentSessionService.currentDisplayName());
         } else {
             var updated = jdbcTemplate.queryForList("""
                 UPDATE sales_order
@@ -156,7 +152,7 @@ public class SalesOrderAppService {
         }
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         return audit(billNo, null);
     }
@@ -169,10 +165,9 @@ public class SalesOrderAppService {
         }
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo, JsonNode expectedVersion) {
         lockLifecycleVersion(billNo, expectedVersion);
-        lifecycleService.guardHistory("sales_order", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
         return lifecycleService.transition(
@@ -188,15 +183,14 @@ public class SalesOrderAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         return reverse(billNo, null);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
         lockLifecycleVersion(billNo, expectedVersion);
-        lifecycleService.guardHistory("sales_order", billNo);
         var downstreamCount = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM sales_order so
@@ -237,7 +231,7 @@ public class SalesOrderAppService {
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT so.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -277,7 +271,7 @@ public class SalesOrderAppService {
             JOIN sales_order_line l ON l.order_id = so.id
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -302,13 +296,13 @@ public class SalesOrderAppService {
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) > 0
             ORDER BY so.bill_date DESC, so.bill_no DESC, l.line_no
-            """, inventoryScopeId(), customerCode == null ? "" : customerCode.trim(), BillStatus.AUDITED.name());
+            """, customerCode == null ? "" : customerCode.trim(), BillStatus.AUDITED.name());
         return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
             "lines", DocumentSourceProjection.projectRows("sales-order-source-selector", rows));
     }
 
     private Map<String, Object> orderPayload(String billNo, String action) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var orderRows = jdbcTemplate.queryForList("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",
@@ -324,11 +318,10 @@ public class SalesOrderAppService {
                    so.total_amount AS "totalAmount",
                    so.currency,
                    so.owner_name AS "ownerName",
-                   COALESCE(creator.display_name, so.owner_name, '') AS "createdByName",
+                   COALESCE(so.created_by_name, so.owner_name, '') AS "createdByName",
                    COALESCE(so.remark, '') AS remark
             FROM sales_order so
             JOIN md_customer c ON c.id = so.customer_id
-            LEFT JOIN public.sys_user creator ON creator.id = so.created_by
             WHERE so.bill_no = ?
             """, billNo);
         if (orderRows.isEmpty()) {
@@ -370,7 +363,7 @@ public class SalesOrderAppService {
             JOIN sales_order so ON so.id = l.order_id
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -389,7 +382,7 @@ public class SalesOrderAppService {
             ) notice ON notice.source_order_no = so.bill_no AND notice.source_line_no = l.line_no
             WHERE so.bill_no = ?
             ORDER BY l.line_no
-            """, inventoryScopeId(), billNo);
+            """, billNo);
         var sourceOrderId = String.valueOf(orderRows.get(0).get("id"));
         var enrichedLines = lines.stream().map(line -> {
             var copy = new HashMap<String, Object>(line);
@@ -498,7 +491,4 @@ public class SalesOrderAppService {
         return currency;
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 }

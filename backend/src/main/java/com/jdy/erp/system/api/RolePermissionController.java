@@ -13,8 +13,8 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,11 +30,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class RolePermissionController {
     private static final Pattern ROLE_CODE = Pattern.compile("[A-Z][A-Z0-9_-]{0,79}");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final OperationLogService operationLogService;
 
     public RolePermissionController(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         OperationLogService operationLogService
     ) {
         this.jdbcTemplate = jdbcTemplate;
@@ -94,7 +94,7 @@ public class RolePermissionController {
     @PostMapping("/roles")
     @RequirePermission("system.role_permission.manage")
     @ResponseStatus(HttpStatus.CREATED)
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> createRole(@RequestBody RoleCreateRequest request) {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "角色请求不能为空");
@@ -138,7 +138,7 @@ public class RolePermissionController {
 
     @PutMapping("/roles/{roleCode}/permissions")
     @RequirePermission("system.role_permission.manage")
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public Map<String, Object> saveRolePermissions(@PathVariable String roleCode, @RequestBody RolePermissionRequest request) {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "权限请求不能为空");

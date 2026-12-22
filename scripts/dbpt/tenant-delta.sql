@@ -36,3 +36,7 @@ CREATE TABLE tenant_runtime_state (
         OR (inventory_opening_locked AND inventory_opening_locked_at IS NOT NULL AND inventory_opening_lock_reason IS NOT NULL
         AND inventory_opening_lock_reason IN ('MANUAL','FIRST_FORMAL_STOCK','EXISTING_FORMAL_STOCK')))
 );
+
+-- New databases have no sample balances or legacy company and period labels.
+DELETE FROM inv_stock_balance;
+UPDATE sys_print_template SET company_name='', header_note='';

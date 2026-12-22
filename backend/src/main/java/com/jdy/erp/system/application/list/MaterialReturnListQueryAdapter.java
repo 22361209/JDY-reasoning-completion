@@ -1,23 +1,23 @@
 package com.jdy.erp.system.application.list;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import com.jdy.erp.production.application.MaterialReturnAppService;
 import com.jdy.erp.shared.application.DocumentSourceProjection;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
-    private final JdbcTemplate jdbc;
-    public MaterialReturnListQueryAdapter(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    private final TenantJdbc jdbc;
+    public MaterialReturnListQueryAdapter(TenantJdbc jdbc) { this.jdbc=jdbc; }
     @Override public String key() { return "materialReturn"; }
     @Override public ListQueryResult query(ListQueryRequest request,ListQueryContract contract,ListQuerySupport support,ListSeedRowsProvider provider) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         String sql;
         if("material-return-source-selector".equals(request.listKey())) {
             var allowed = DocumentSourceProjection.fields(request.listKey());

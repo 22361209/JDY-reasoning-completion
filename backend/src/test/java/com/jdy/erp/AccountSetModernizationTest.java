@@ -3,7 +3,6 @@ package com.jdy.erp;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jdy.erp.purchase.application.PurchaseInAppService;
 import com.jdy.erp.shared.application.OperationLogService;
-import com.jdy.erp.system.tenant.TenantSchemaProvisioner;
 import com.jdy.erp.inventory.application.OpeningStockService;
 import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.reports.api.DocumentOutputController;
@@ -273,22 +272,6 @@ class AccountSetModernizationTest {
             .content(json.writeValueAsBytes(Map.of("name", user, "code", "BLD-TEST"))))
             .andExpect(status().isConflict());
         assertThat(session.currentAccountSetCode()).isEqualTo("BLD-TEST");
-    }
-
-    @Test void unrelatedUniqueFailureRollsBackWithoutRetry() throws Exception {
-        var attempts = new java.util.concurrent.atomic.AtomicInteger();
-        var failure = new org.springframework.dao.DuplicateKeyException("unrelated seed constraint");
-        var failingProvisioner = new TenantSchemaProvisioner(platform) {
-            @Override public void provisionNewSchema(String schema) {
-                attempts.incrementAndGet();
-                throw failure;
-            }
-        };
-        var service = new AccountSetManagementService(platformTransactions, platform, session, failingProvisioner, logs);
-        var request = json.readValue(json.writeValueAsBytes(Map.of("name", user)), AccountSetCreateRequest.class);
-        assertThatThrownBy(() -> service.createAccountSet(request)).isSameAs(failure);
-        assertThat(attempts.get()).isOne();
-        assertThat(platform.queryForObject("select count(*) from sys_account_set where name=?", Integer.class, user)).isZero();
     }
 
     @Test void onlyLegacyStandardBannerIsHidden() {

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -14,10 +14,10 @@ public class ConversionService {
     private static final Set<String> QUANTITY_COLUMNS = Set.of("shipped_qty", "received_qty", "qty");
     private static final Set<String> STATUS_COLUMNS = Set.of("out_status", "in_status");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final BillLifecycleService lifecycleService;
 
-    public ConversionService(JdbcTemplate jdbcTemplate, BillLifecycleService lifecycleService) {
+    public ConversionService(TenantJdbc jdbcTemplate, BillLifecycleService lifecycleService) {
         this.jdbcTemplate = jdbcTemplate;
         this.lifecycleService = lifecycleService;
     }

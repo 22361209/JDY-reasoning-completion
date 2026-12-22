@@ -6,9 +6,9 @@ import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.PlatformTransactional;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
@@ -22,12 +22,12 @@ public class PasswordPolicy {
     private static final String REQUIRE_DIGIT_KEY = "security.password_require_digit";
     private static final String REQUIRE_SYMBOL_KEY = "security.password_require_symbol";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final PlatformJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService operationLogService;
 
     public PasswordPolicy(
-        @Qualifier("platformJdbcTemplate") JdbcTemplate jdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         OperationLogService operationLogService
     ) {
@@ -79,7 +79,7 @@ public class PasswordPolicy {
         );
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
+    @PlatformTransactional
     public void updatePolicy(Integer minLength, Boolean requireUppercase, Boolean requireLowercase, Boolean requireDigit, Boolean requireSymbol) {
         var beforePolicy = currentPolicy();
         var normalizedMinLength = normalizeMinLength(minLength);

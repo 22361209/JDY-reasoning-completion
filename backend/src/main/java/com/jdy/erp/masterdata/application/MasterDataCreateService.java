@@ -9,9 +9,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -36,9 +36,9 @@ public class MasterDataCreateService {
         "code", "name", "accountType", "bankName", "accountNo", "accountHolder", "currency", "remark", "status"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public MasterDataCreateService(JdbcTemplate jdbcTemplate) {
+    public MasterDataCreateService(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -59,12 +59,12 @@ public class MasterDataCreateService {
         return prepare(type, payload, options, confirming && "product".equals(type)).validated();
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload) {
         return create(type, payload, CreateOptions.manual());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload, CreateOptions options) {
         return insert(prepare(type, payload, options, true));
     }

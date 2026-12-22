@@ -1,6 +1,5 @@
 package com.jdy.erp.production.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -25,9 +24,10 @@ import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.ValidationService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -38,7 +38,7 @@ public class MaterialReturnAppService {
         "production_material_issue", "production_material_issue_line", "issue_id", "id", "qty",
         TABLE, "production_material_return_line", "return_id", "source_issue_line_id", "qty",
         "来源领料未审核、已冻结/关闭或来源行已变化，不能退料", "退料数量不能超过来源领料行剩余可退量");
-    private final JdbcTemplate jdbc;
+    private final TenantJdbc jdbc;
     private final ValidationService validation;
     private final NumberingService numbering;
     private final BillLifecycleService lifecycle;
@@ -48,7 +48,7 @@ public class MaterialReturnAppService {
     private final MaterialIssueAppService issues;
     private final ProductionMaterialQuantityService quantities;
 
-    public MaterialReturnAppService(JdbcTemplate jdbc, ValidationService validation, NumberingService numbering,
+    public MaterialReturnAppService(TenantJdbc jdbc, ValidationService validation, NumberingService numbering,
             BillLifecycleService lifecycle, PostingPipeline posting, OperationLogService log,
             InventoryTraceLifecycleService trace, MaterialIssueAppService issues, ProductionMaterialQuantityService quantities) {
         this.jdbc=jdbc; this.validation=validation; this.numbering=numbering; this.lifecycle=lifecycle;
@@ -101,7 +101,7 @@ public class MaterialReturnAppService {
     }
 
     public Map<String,Object> preview(String sourceBillNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var source = sourceByBillNo(sourceBillNo);
         requireEligible(source);
         var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
@@ -115,14 +115,14 @@ public class MaterialReturnAppService {
     }
 
     public Map<String,Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var header=header(billNo,false);
         return Map.of("action","DETAIL","document",header,"lines",lines(header.get("id")));
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String,Object> saveDraft(ReturnDraftRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         if(request==null) throw bad("退料草稿不能为空");
         var source=sourceByBillNo(request.sourceOrderNo());
         var requestedBillNo=validation.optionalText(request.billNo());
@@ -174,9 +174,9 @@ public class MaterialReturnAppService {
         return header(billNo,false);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String,Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var preliminary=header(billNo,false);
         if("AUDITED".equals(preliminary.get("status"))) return preliminary;
         if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
@@ -195,9 +195,9 @@ public class MaterialReturnAppService {
         return header(billNo,false);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String,Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var preliminary=header(billNo,false);
         if(!"AUDITED".equals(preliminary.get("status"))) throw conflict("只有已审核退料单可以反审核");
         var rows=lines(preliminary.get("id"));
@@ -213,9 +213,9 @@ public class MaterialReturnAppService {
         return header(billNo,false);
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String,Object> deleteDraft(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbc);
+        TenantContext.requireTenant();
         var row=header(billNo,true);
         if(!"DRAFT".equals(row.get("status"))) throw conflict("只有草稿可以删除");
         trace.assertNoPostingHistory(row.get("id"));

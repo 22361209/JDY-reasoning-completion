@@ -1,77 +1,124 @@
 package com.jdy.erp.system.tenant;
 
-import java.util.Map;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.concurrent.ConcurrentHashMap;
-
-import javax.sql.DataSource;
-
-import com.zaxxer.hikari.HikariConfig;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import com.zaxxer.hikari.HikariDataSource;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
+import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TenantDataSourceRegistry implements AutoCloseable {
-    private final DataSourceProperties properties;
-    private final Map<String, HikariDataSource> tenantDataSources = new ConcurrentHashMap<>();
+public final class TenantDataSourceRegistry {
+    private record Route(String account, String database, long version) {}
+    private final ConcurrentHashMap<Route,HikariDataSource> pools = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String,ReentrantReadWriteLock> locks = new ConcurrentHashMap<>();
+    private final PlatformJdbc platform;
+    private final TenantCredentialCipher cipher;
+    private final String base;
 
-    public TenantDataSourceRegistry(DataSourceProperties properties) {
-        this.properties = properties;
+    public TenantDataSourceRegistry(PlatformJdbc platform, TenantCredentialCipher cipher, HikariDataSource platformDataSource) {
+        this.platform = platform;
+        this.cipher = cipher;
+        var url = platformDataSource.getJdbcUrl();
+        if (!url.matches("jdbc:postgresql://[^/?@]+/erp_platform")) throw new IllegalArgumentException("平台库地址非法");
+        base = url.substring(0, url.lastIndexOf('/') + 1);
     }
 
-    public DataSource dataSourceFor(TenantContext.Snapshot tenant) {
-        var databaseName = tenant.databaseName();
-        var schemaName = tenant.schemaName();
-        var key = (databaseName == null ? "" : databaseName) + "|" + (schemaName == null ? "" : schemaName);
-        return tenantDataSources.computeIfAbsent(key, ignored -> createDataSource(tenant));
+    private ReentrantReadWriteLock lock(String id) {
+        return locks.computeIfAbsent(java.util.UUID.fromString(id).toString(), ignored -> new ReentrantReadWriteLock(true));
     }
 
-    private HikariDataSource createDataSource(TenantContext.Snapshot tenant) {
-        var config = new HikariConfig();
-        config.setJdbcUrl(jdbcUrlFor(tenant.databaseName()));
-        config.setUsername(properties.getUsername());
-        config.setPassword(properties.getPassword());
-        if (properties.getDriverClassName() != null && !properties.getDriverClassName().isBlank()) {
-            config.setDriverClassName(properties.getDriverClassName());
-        }
-        if (tenant.schemaName() != null && !tenant.schemaName().isBlank()) {
-            config.setSchema(tenant.schemaName());
-        }
-        config.setMaximumPoolSize(8);
-        config.setMinimumIdle(0);
-        config.setPoolName("tenant-" + sanitize(tenant.accountSetCode()));
-        return new HikariDataSource(config);
+    public java.util.List<java.util.Map<String,Object>> readyAccounts() {
+        return platform.queryForList(AccountSetView.SELECT + " FROM sys_account_set a WHERE a.enabled AND a.status='READY'");
     }
 
-    private String jdbcUrlFor(String databaseName) {
-        var baseUrl = properties.getUrl();
-        if (databaseName == null || databaseName.isBlank() || baseUrl == null || baseUrl.isBlank()) {
-            return baseUrl;
+    public Lease acquire() {
+        var tenant = TenantContext.requireTenant();
+        var key = new Route(tenant.accountSetId(), tenant.databaseId(), tenant.routeVersion());
+        var read = lock(key.account()).readLock();
+        if (!read.tryLock()) throw new IllegalStateException("账套排空中");
+        try {
+            var row = platform.queryForMap("""
+                SELECT runtime_username, password_ciphertext FROM sys_account_set a
+                JOIN sys_account_set_db_credential c ON c.account_set_id=a.id AND c.database_id=a.database_id
+                WHERE a.id=?::uuid AND a.database_id=?::uuid AND route_version=? AND status='READY'
+                  AND enabled AND database_name=? AND runtime_username=database_name||'_rt' AND key_version=1
+                """, key.account(), key.database(), key.version(), tenant.databaseName());
+            var pool = pools.computeIfAbsent(key, ignored -> {
+                var source = new HikariDataSource();
+                source.setJdbcUrl(base + tenant.databaseName());
+                source.setUsername((String) row.get("runtime_username"));
+                source.setPassword(cipher.decrypt((String) row.get("password_ciphertext"), key.database()));
+                source.setMinimumIdle(0);
+                source.setMaximumPoolSize(4);
+                source.setConnectionTimeout(5000);
+                source.setIdleTimeout(300000);
+                source.setMaxLifetime(1800000);
+                try {
+                    var valid = new TenantJdbc(source).queryForObject("""
+                        SELECT current_database()=? AND current_user=? AND database_id=?::uuid AND account_set_id=?::uuid
+                        FROM tenant_runtime_state WHERE singleton_key
+                        """, Boolean.class, tenant.databaseName(), source.getUsername(), key.database(), key.account());
+                    if (!Boolean.TRUE.equals(valid)) throw new IllegalStateException("账套身份不匹配");
+                    return source;
+                } catch (RuntimeException e) {
+                    source.close();
+                    throw e;
+                }
+            });
+            return new Lease(pool, read);
+        } catch (RuntimeException | Error e) {
+            read.unlock();
+            throw e;
         }
-        var prefix = "jdbc:postgresql://";
-        if (!baseUrl.startsWith(prefix)) {
-            return baseUrl;
-        }
-        var queryStart = baseUrl.indexOf('?');
-        var mainPart = queryStart >= 0 ? baseUrl.substring(0, queryStart) : baseUrl;
-        var queryPart = queryStart >= 0 ? baseUrl.substring(queryStart) : "";
-        var slash = mainPart.indexOf('/', prefix.length());
-        if (slash < 0) {
-            return baseUrl;
-        }
-        return mainPart.substring(0, slash + 1) + databaseName + queryPart;
     }
 
-    private String sanitize(String value) {
-        if (value == null || value.isBlank()) {
-            return "unknown";
+    public static final class Lease implements AutoCloseable {
+        private final HikariDataSource pool;
+        private final java.util.concurrent.locks.Lock read;
+        private boolean closed;
+        Lease(HikariDataSource pool, java.util.concurrent.locks.Lock read) {
+            this.pool = pool;
+            this.read = read;
         }
-        return value.replaceAll("[^A-Za-z0-9_-]", "-");
+        public int maximumPoolSize() { return pool.getMaximumPoolSize(); }
+        public int minimumIdle() { return pool.getMinimumIdle(); }
+        Connection connection() throws SQLException {
+            return pool.getConnection();
+        }
+        public void close() {
+            if (!closed) {
+                closed = true;
+                read.unlock();
+            }
+        }
     }
 
-    @Override
-    public void close() {
-        tenantDataSources.values().forEach(HikariDataSource::close);
-        tenantDataSources.clear();
+    public void evictAndClose(String accountSetId) {
+        var id = java.util.UUID.fromString(accountSetId).toString();
+        if (lock(id).getReadHoldCount() > 0) throw new IllegalStateException("不能驱逐当前租约");
+        if (platform.update("""
+            UPDATE sys_account_set SET status='DRAINING', route_version=route_version+1
+            WHERE id=?::uuid AND status='READY'
+            """, id) != 1) throw new IllegalStateException("无法排空账套");
+        var write = lock(id).writeLock();
+        write.lock();
+        try {
+            pools.forEach((key,pool) -> {
+                if (key.account().equals(id) && pools.remove(key, pool)) pool.close();
+            });
+            if (platform.update("""
+                UPDATE sys_account_set SET status='DISABLED', enabled=false
+                WHERE id=?::uuid AND status='DRAINING'
+                """, id) != 1) throw new IllegalStateException("账套排空期间状态已变更");
+        } finally {
+            write.unlock();
+        }
+    }
+
+    @PreDestroy
+    void close() {
+        pools.values().forEach(HikariDataSource::close);
     }
 }

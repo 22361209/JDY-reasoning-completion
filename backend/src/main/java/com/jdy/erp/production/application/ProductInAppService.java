@@ -1,6 +1,5 @@
 package com.jdy.erp.production.application;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,16 +23,17 @@ import com.jdy.erp.shared.application.RedReverseGuardService;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductInAppService {
     private static final String BILL_TABLE = "production_completion";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final PostingPipeline postingPipeline;
@@ -45,7 +45,7 @@ public class ProductInAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final ProductionMaterialQuantityService quantities;
 
-    public ProductInAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService, ProductionMaterialQuantityService quantities) {
+    public ProductInAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService, ProductionMaterialQuantityService quantities) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -60,7 +60,7 @@ public class ProductInAppService {
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT c.id::text AS id,
                    c.bill_no AS "billNo",
@@ -147,9 +147,9 @@ public class ProductInAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(ProductInDraftRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库单草稿不能为空");
         }
@@ -203,9 +203,9 @@ public class ProductInAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> completeFromIssue(String issueBillNo, CompleteRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var issueRows = jdbcTemplate.queryForList("""
             SELECT i.id::text AS "issueId",
                    i.bill_no AS "issueBillNo",
@@ -246,9 +246,9 @@ public class ProductInAppService {
         return result;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> complete(String billNo, CompleteRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         return saveDraft(new ProductInDraftRequest(
             request == null ? null : request.billNo(),
             validationService.required(billNo, "生产任务单号"),
@@ -257,9 +257,9 @@ public class ProductInAppService {
         ));
     }
 
-	    @Transactional
+	    @TenantTransactional
 	    public Map<String, Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
 	        var completionRows = jdbcTemplate.queryForList("""
 	            SELECT c.id::text AS id,
 	                   c.task_id::text AS "taskId",
@@ -345,9 +345,9 @@ public class ProductInAppService {
 	        return row;
 	    }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, task_id::text AS "taskId", qty,
                    red_source_bill_id::text AS "redSourceBillId"
@@ -385,9 +385,9 @@ public class ProductInAppService {
 	        return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> redReverse(String billNo, MaterialIssueAppService.RedReverseRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         // Draft saves also acquire their numbering row before document/task locks.
         var redBillNo = numberingService.nextBillNo("productIn");
         var sourceRows = jdbcTemplate.queryForList("""

@@ -2,35 +2,37 @@ package com.jdy.erp.system.tenant;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-
-import javax.sql.DataSource;
-
 import org.springframework.jdbc.datasource.AbstractDataSource;
+import java.lang.reflect.Proxy;
 
-public class TenantRoutingDataSource extends AbstractDataSource {
-    private final DataSource platformDataSource;
-    private final TenantDataSourceRegistry tenantDataSourceRegistry;
+public final class TenantRoutingDataSource extends AbstractDataSource {
+    private final TenantDataSourceRegistry registry;
 
-    public TenantRoutingDataSource(DataSource platformDataSource, TenantDataSourceRegistry tenantDataSourceRegistry) {
-        this.platformDataSource = platformDataSource;
-        this.tenantDataSourceRegistry = tenantDataSourceRegistry;
+    public TenantRoutingDataSource(TenantDataSourceRegistry registry) {
+        this.registry = registry;
     }
 
-    @Override
     public Connection getConnection() throws SQLException {
-        return currentDataSource().getConnection();
-    }
-
-    @Override
-    public Connection getConnection(String username, String password) throws SQLException {
-        return currentDataSource().getConnection(username, password);
-    }
-
-    private DataSource currentDataSource() {
-        var context = TenantContext.current().orElse(null);
-        if (context == null || !context.isTenant()) {
-            return platformDataSource;
+        var lease = registry.acquire();
+        try {
+            var connection = lease.connection();
+            return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                    try {
+                        return method.invoke(connection, args);
+                    } catch (java.lang.reflect.InvocationTargetException ex) {
+                        throw ex.getCause();
+                    } finally {
+                        if ("close".equals(method.getName())) lease.close();
+                    }
+                });
+        } catch (SQLException | RuntimeException e) {
+            lease.close();
+            throw e;
         }
-        return tenantDataSourceRegistry.dataSourceFor(context);
+    }
+
+    public Connection getConnection(String username, String password) throws SQLException {
+        throw new SQLException("禁止覆盖账套凭据");
     }
 }

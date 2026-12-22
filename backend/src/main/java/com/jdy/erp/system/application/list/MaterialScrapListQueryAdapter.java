@@ -1,6 +1,5 @@
 package com.jdy.erp.system.application.list;
 
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,7 +8,8 @@ import java.util.Map;
 import com.jdy.erp.shared.application.DocumentSourceProjection;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -21,9 +21,9 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Component
 public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public MaterialScrapListQueryAdapter(JdbcTemplate jdbcTemplate) {
+    public MaterialScrapListQueryAdapter(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -39,7 +39,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
         ListQuerySupport support,
         ListSeedRowsProvider seedRowsProvider
     ) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         if (!key().equals(contract.adapterKey())) {
             throw new IllegalArgumentException("MaterialScrapListQueryAdapter received unsupported contract: " + contract);
         }

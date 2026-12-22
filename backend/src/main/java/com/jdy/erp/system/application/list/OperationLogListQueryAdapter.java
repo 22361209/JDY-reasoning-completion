@@ -17,10 +17,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jdy.erp.system.tenant.TenantContext;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.PlatformJdbc;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -65,13 +66,13 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         FROM sys_operation_log l
         """;
 
-    private final JdbcTemplate tenantJdbcTemplate;
-    private final JdbcTemplate platformJdbcTemplate;
+    private final TenantJdbc tenantJdbcTemplate;
+    private final PlatformJdbc platformJdbcTemplate;
     private final ObjectMapper objectMapper;
 
     public OperationLogListQueryAdapter(
-        JdbcTemplate tenantJdbcTemplate,
-        @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate,
+        TenantJdbc tenantJdbcTemplate,
+        @Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate,
         ObjectMapper objectMapper
     ) {
         this.tenantJdbcTemplate = tenantJdbcTemplate;
@@ -98,13 +99,14 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         var sortField = normalizedSortField(request.sortField());
         var sortOrder = hasText(request.sortField()) ? support.normalizedSortOrder(request.sortOrder()) : "desc";
         var orderBy = orderBy(sortField, sortOrder);
+        var table = "current".equals(scope) ? "sys_operation_log" : "sys_platform_operation_log";
         var total = jdbcTemplate.queryForObject(
-            "SELECT count(*) FROM sys_operation_log l WHERE " + where.sql(),
+            "SELECT count(*) FROM " + table + " l WHERE " + where.sql(),
             Long.class,
             where.parameters().toArray()
         );
         var queryParameters = new ArrayList<>(where.parameters());
-        var sql = SELECT_SQL + " WHERE " + where.sql() + " ORDER BY " + orderBy;
+        var sql = SELECT_SQL.replace("sys_operation_log", table) + " WHERE " + where.sql() + " ORDER BY " + orderBy;
         var pageSize = Math.max(1, Math.min(request.pageSize(), 1000));
         if (!request.exportMode()) {
             sql += " LIMIT ? OFFSET ?";
@@ -136,7 +138,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         appendScope(where, scope);
         where.add("l.id = ?::uuid", id);
         var rows = jdbcTemplate(scope).query(
-            SELECT_SQL + " WHERE " + where.sql(),
+            SELECT_SQL.replace("sys_operation_log", "current".equals(scope) ? "sys_operation_log" : "sys_platform_operation_log") + " WHERE " + where.sql(),
             this::mapRow,
             where.parameters().toArray()
         );
@@ -333,7 +335,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         return scope;
     }
 
-    private JdbcTemplate jdbcTemplate(String scope) {
+    private org.springframework.jdbc.core.JdbcOperations jdbcTemplate(String scope) {
         return "current".equals(scope) ? tenantJdbcTemplate : platformJdbcTemplate;
     }
 

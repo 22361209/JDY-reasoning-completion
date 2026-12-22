@@ -9,7 +9,7 @@ import com.jdy.erp.system.application.ListFilterPresetAccessPolicy;
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.security.WriteAccess;
 import com.jdy.erp.system.security.WriteAccess.Policy;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,13 +23,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/list-presets")
 public class ListFilterPresetController {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final ObjectMapper objectMapper;
     private final ListFilterPresetAccessPolicy accessPolicy;
     private final CurrentSessionService currentSessionService;
 
     public ListFilterPresetController(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         ObjectMapper objectMapper,
         ListFilterPresetAccessPolicy accessPolicy,
         CurrentSessionService currentSessionService
@@ -146,11 +146,11 @@ public class ListFilterPresetController {
             jdbcTemplate.update("""
                 INSERT INTO sys_list_filter_preset (
                     list_key, name, role_code, user_name, query, column_filters,
-                    shared, is_default, read_only, created_by, updated_at
+                    shared, is_default, read_only, created_by, created_by_name, updated_at
                 )
-                VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, FALSE, ?::uuid, now())
+                VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, FALSE, ?::uuid, ?, now())
                 """, listKey, name, scope.roleCode(), scope.userName(), query, columnFilters,
-                request.shared == null || request.shared, isDefault, creatorUserId);
+                request.shared == null || request.shared, isDefault, creatorUserId, currentSessionService.currentDisplayName());
         }
         var rows = jdbcTemplate.query("""
             SELECT id::text, list_key, name, role_code, user_name, query::text, column_filters::text, shared, is_default, read_only,

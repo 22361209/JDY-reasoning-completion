@@ -18,10 +18,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import com.jdy.erp.system.security.CurrentSessionService;
+import org.springframework.http.HttpStatus;
 import com.jdy.erp.system.tenant.TenantContext;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
-import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,13 +30,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class StockCountBaselineService {
     private static final Set<String> ENTRY_FIELDS = Set.of("lineId", "productId", "warehouseId", "systemQty",
         "accountSetId", "inventoryScopeId", "balanceId", "balanceVersion", "capturedAt");
-    private final JdbcTemplate jdbc;
+    private final TenantJdbc jdbc;
     private final ObjectMapper mapper;
     private final CurrentSessionService session;
     private final TenantDataScopeService scopes;
     private final AccountSetInventoryActivationService activation;
 
-    public StockCountBaselineService(JdbcTemplate jdbc, ObjectMapper mapper, CurrentSessionService session,
+    public StockCountBaselineService(TenantJdbc jdbc, ObjectMapper mapper, CurrentSessionService session,
                                     TenantDataScopeService scopes, AccountSetInventoryActivationService activation) {
         this.jdbc = jdbc;
         this.mapper = mapper;
@@ -217,8 +217,8 @@ public class StockCountBaselineService {
         var scope = scopes.currentScopeId("inventory");
         var rows = jdbc.queryForList("""
             SELECT id::text AS id, version::text AS version, qty_on_hand AS qty FROM inv_stock_balance
-            WHERE account_set_id=?::uuid AND product_id=?::uuid AND warehouse_id=?::uuid
-            """, scope, productId, warehouseId);
+            WHERE product_id=?::uuid AND warehouse_id=?::uuid
+            """, productId, warehouseId);
         if (rows.isEmpty()) return new Candidate(scope, null, null, "0.0000", "ABSENT");
         var row = rows.getFirst();
         return new Candidate(scope, (String) row.get("id"), (String) row.get("version"), ((BigDecimal) row.get("qty")).toPlainString(), "PRESENT");

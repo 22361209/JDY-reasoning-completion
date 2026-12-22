@@ -25,23 +25,23 @@ public final class OperationLogFailureService {
     private static final String REQUEST_FAILURE_HANDLED = OperationLogFailureService.class.getName() + ".handled";
 
     private final OperationLogService operationLogService;
-    private final TransactionTemplate primaryRequiresNew;
+    private final TransactionTemplate tenantRequiresNew;
     private final TransactionTemplate platformRequiresNew;
 
     public OperationLogFailureService(
         OperationLogService operationLogService,
-        @Qualifier("transactionManager") PlatformTransactionManager transactionManager,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager,
         @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactionManager
     ) {
         this.operationLogService = operationLogService;
-        this.primaryRequiresNew = requiresNew(transactionManager);
+        this.tenantRequiresNew = requiresNew(transactionManager);
         this.platformRequiresNew = requiresNew(platformTransactionManager);
     }
 
     public UUID logCurrentOnce(OperationLogCommand failure) {
         requireFailure(failure);
-        var context = TenantContext.current().orElse(null);
-        var transaction = context != null && context.isTenant() ? primaryRequiresNew : platformRequiresNew;
+        var context = TenantContext.current().orElseThrow(() -> new IllegalStateException("缺少审计范围"));
+        var transaction = context.isTenant() ? tenantRequiresNew : platformRequiresNew;
         return logOnce("current", failure, () -> transaction.execute(status -> operationLogService.writeCurrent(failure)));
     }
 
@@ -58,7 +58,7 @@ public final class OperationLogFailureService {
         return logOnce(
             "tenant:" + target.accountSetId(),
             failure,
-            () -> platformRequiresNew.execute(status -> operationLogService.writeTenant(target, failure))
+            () -> tenantRequiresNew.execute(status -> operationLogService.writeTenant(target, failure))
         );
     }
 

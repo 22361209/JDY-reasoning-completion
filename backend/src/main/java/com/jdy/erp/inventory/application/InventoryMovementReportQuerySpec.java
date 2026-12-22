@@ -11,8 +11,7 @@ import org.springframework.context.annotation.Configuration;
  * F042 商品收发明细的库存域查询定义。
  *
  * <p>正式事实只来自 {@code inv_stock_txn}。TEST 与零数量变动在任何
- * 业务日期降级计算之前剔除；账套数据范围由 report foundation 以
- * {@code inventory} 命名空间绑定，客户端不能覆盖。</p>
+ * 业务日期降级计算之前剔除。连接绑定当前账套，客户端不能覆盖。</p>
  */
 @Configuration(proxyBeanMethods = false)
 public class InventoryMovementReportQuerySpec {
@@ -142,8 +141,7 @@ public class InventoryMovementReportQuerySpec {
                     SELECT formal_txn.*,
                            split_part(formal_txn.source_bill_type, ':', 1) AS normalized_source_type
                     FROM inv_stock_txn formal_txn
-                    WHERE formal_txn.account_set_id = ?::uuid
-                      AND formal_txn.trace_quality IN ('EXACT', 'CONTROLLED', 'HEADER_ONLY', 'LEGACY')
+                    WHERE formal_txn.trace_quality IN ('EXACT', 'CONTROLLED', 'HEADER_ONLY', 'LEGACY')
                       AND formal_txn.qty_delta <> 0
                       AND (formal_txn.source_bill_date IS NOT NULL OR formal_txn.trace_quality = 'LEGACY')
                 ) txn
@@ -239,7 +237,6 @@ public class InventoryMovementReportQuerySpec {
                  AND count_loss_line.bill_id = count_loss_header.id
                 """
         )
-            .bindSourceDataScope("inventory")
             .columnFilters("businessDate", "productCode", "productName", "productSpec", "unit",
                 "warehouseCode", "warehouseName", "inboundQty", "outboundQty", "qtyOnHandAfter",
                 "sourceTypeLabel", "sourceBillNo", "postingAction", "traceQuality", "occurredAt")

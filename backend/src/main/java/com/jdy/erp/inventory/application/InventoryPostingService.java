@@ -8,38 +8,34 @@ import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.ProductSnapshotService;
 import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class InventoryPostingService {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ProductSnapshotService productSnapshotService;
-    private final TenantDataScopeService tenantDataScopeService;
     private final AccountSetInventoryActivationService activationService;
 
     public InventoryPostingService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ProductSnapshotService productSnapshotService,
-        TenantDataScopeService tenantDataScopeService,
         AccountSetInventoryActivationService activationService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.productSnapshotService = productSnapshotService;
-        this.tenantDataScopeService = tenantDataScopeService;
         this.activationService = activationService;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> post(InventoryPostingCommand command) {
         validate(command);
         if (command.quantity().compareTo(BigDecimal.ZERO) == 0) {
@@ -61,7 +57,6 @@ public class InventoryPostingService {
                     version = version + 1
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
-                  AND account_set_id = ?::uuid
                   AND version = ?
                   AND qty_on_hand + ? >= 0
                   AND qty_available + ? >= 0
@@ -71,7 +66,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
                 command.quantity(), command.quantity(), source.productId(), source.warehouseId(),
-                source.accountSetId(), version, command.quantity(), command.quantity()
+                version, command.quantity(), command.quantity()
             );
         } catch (EmptyResultDataAccessException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "库存版本已变化或库存不足");
@@ -80,19 +75,19 @@ public class InventoryPostingService {
         return updated;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reserve(InventoryPostingCommand command) {
         validatePositive(command, PostingAction.RESERVE, "预留数量必须大于 0");
         return changeReservation(command, command.quantity());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> releaseReservation(InventoryPostingCommand command) {
         validatePositive(command, PostingAction.RELEASE, "释放预留数量必须大于 0");
         return changeReservation(command, command.quantity().negate());
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> shipReserved(InventoryPostingCommand command) {
         validatePositive(command, null, "出库数量必须大于 0");
         if (command.postingAction() != PostingAction.AUDIT && command.postingAction() != PostingAction.RED_REVERSE) {
@@ -111,7 +106,6 @@ public class InventoryPostingService {
                     version = version + 1
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
-                  AND account_set_id = ?::uuid
                   AND version = ?
                   AND qty_on_hand >= ?
                   AND qty_reserved >= ?
@@ -123,7 +117,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
                 command.quantity(), command.quantity(), source.productId(), source.warehouseId(),
-                source.accountSetId(), version, command.quantity(), command.quantity()
+                version, command.quantity(), command.quantity()
             );
         } catch (EmptyResultDataAccessException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "预留库存不足，不能销售出库");
@@ -132,7 +126,7 @@ public class InventoryPostingService {
         return updated;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverseShipReserved(InventoryPostingCommand command) {
         validatePositive(command, null, "回滚出库数量必须大于 0");
         if (command.postingAction() != PostingAction.REVERSE && command.postingAction() != PostingAction.RED_AUDIT) {
@@ -151,7 +145,6 @@ public class InventoryPostingService {
                     version = version + 1
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
-                  AND account_set_id = ?::uuid
                   AND version = ?
                   AND qty_on_hand - qty_reserved >= 0
                 RETURNING id::text AS id,
@@ -160,7 +153,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_reserved, 'FM9999999990.####')) AS reserved,
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
-                command.quantity(), command.quantity(), source.productId(), source.warehouseId(), source.accountSetId(), version
+                command.quantity(), command.quantity(), source.productId(), source.warehouseId(), version
             );
         } catch (EmptyResultDataAccessException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "库存回滚失败，三量约束不满足");
@@ -182,7 +175,6 @@ public class InventoryPostingService {
                     version = version + 1
                 WHERE product_id = ?::uuid
                   AND warehouse_id = ?::uuid
-                  AND account_set_id = ?::uuid
                   AND version = ?
                   AND qty_reserved + ? >= 0
                   AND qty_on_hand - (qty_reserved + ?) >= 0
@@ -192,7 +184,7 @@ public class InventoryPostingService {
                           trim(to_char(qty_reserved, 'FM9999999990.####')) AS reserved,
                           trim(to_char(qty_available, 'FM9999999990.####')) AS available
                 """,
-                reservedDelta, reservedDelta, source.productId(), source.warehouseId(), source.accountSetId(), version,
+                reservedDelta, reservedDelta, source.productId(), source.warehouseId(), version,
                 reservedDelta, reservedDelta
             );
         } catch (EmptyResultDataAccessException exception) {
@@ -210,7 +202,7 @@ public class InventoryPostingService {
         var capabilities = forwardCapabilities(command);
         var productId = productSnapshotService.resolveForReference(null, command.productCode(), "商品", capabilities).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", command.warehouseCode(), "仓库");
-        var source = new PostingSource(inventoryScopeId(), productId, warehouseId);
+        var source = new PostingSource(productId, warehouseId);
         lockPostingFact(command, source);
         assertNoActiveForwardFact(command, source);
         return source;
@@ -233,23 +225,23 @@ public class InventoryPostingService {
     }
 
     private long postingVersion(InventoryPostingCommand command, PostingSource source) {
-        ensureBalance(source.accountSetId(), source.productId(), source.warehouseId());
+        ensureBalance(source.productId(), source.warehouseId());
         if (command.expectedVersion() != null) {
             return command.expectedVersion();
         }
         // Each document line sees previous writes in this transaction, including repeated SKUs.
         return jdbcTemplate.queryForObject("""
             SELECT version FROM inv_stock_balance
-            WHERE account_set_id = ?::uuid AND product_id = ?::uuid AND warehouse_id = ?::uuid
-            """, Long.class, source.accountSetId(), source.productId(), source.warehouseId());
+            WHERE product_id = ?::uuid AND warehouse_id = ?::uuid
+            """, Long.class, source.productId(), source.warehouseId());
     }
 
-    private void ensureBalance(String accountSetId, String productId, String warehouseId) {
+    private void ensureBalance(String productId, String warehouseId) {
         jdbcTemplate.update("""
-            INSERT INTO inv_stock_balance (account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
-            VALUES (?::uuid, ?::uuid, ?::uuid, 0, 0, 0)
-            ON CONFLICT (account_set_id, product_id, warehouse_id) DO NOTHING
-            """, accountSetId, productId, warehouseId);
+            INSERT INTO inv_stock_balance (product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            VALUES (?::uuid, ?::uuid, 0, 0, 0)
+            ON CONFLICT (product_id, warehouse_id) DO NOTHING
+            """, productId, warehouseId);
     }
 
     private void insertTxn(
@@ -261,7 +253,6 @@ public class InventoryPostingService {
         var reversalOf = resolveReversal(command, source, qtyDelta);
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (
-                    account_set_id,
                     txn_type,
                     product_id,
                     warehouse_id,
@@ -279,13 +270,12 @@ public class InventoryPostingService {
                     occurred_at
                 )
                 VALUES (
-                    ?::uuid, ?, ?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid,
+                    ?, ?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid,
                     ?, ?, ?, ?, ?, ?::uuid, 0, clock_timestamp()
                 )
                 RETURNING id::text
                 """,
                 String.class,
-                source.accountSetId(),
                 command.txnType().trim(),
                 source.productId(),
                 source.warehouseId(),
@@ -333,8 +323,7 @@ public class InventoryPostingService {
         var exactRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id
             FROM inv_stock_txn
-            WHERE account_set_id = ?::uuid
-              AND source_bill_type = ?
+            WHERE source_bill_type = ?
               AND source_bill_id = ?::uuid
               AND source_bill_line_id = ?::uuid
               AND product_id = ?::uuid
@@ -345,14 +334,13 @@ public class InventoryPostingService {
               AND NOT EXISTS (
                   SELECT 1
                   FROM inv_stock_txn reversal
-                  WHERE reversal.account_set_id = inv_stock_txn.account_set_id
-                    AND reversal.reversal_of_txn_id = inv_stock_txn.id
+                  WHERE reversal.reversal_of_txn_id = inv_stock_txn.id
               )
             ORDER BY occurred_at DESC, id DESC
             LIMIT 1
             FOR UPDATE
             """,
-            source.accountSetId(), command.sourceBillType(), command.sourceBillId(), command.sourceBillLineId(),
+            command.sourceBillType(), command.sourceBillId(), command.sourceBillLineId(),
             source.productId(), source.warehouseId(), originalAction.name(), originalTxnType
         );
         if (!exactRows.isEmpty()) {
@@ -366,8 +354,7 @@ public class InventoryPostingService {
         var historicalRows = jdbcTemplate.queryForList("""
             SELECT original.id::text AS id
             FROM inv_stock_txn original
-            WHERE original.account_set_id = ?::uuid
-              AND original.source_bill_id = ?::uuid
+            WHERE original.source_bill_id = ?::uuid
               AND original.source_bill_line_id IS NULL
               AND original.source_bill_type IN (?, ?)
               AND original.source_bill_no = ?
@@ -382,14 +369,12 @@ public class InventoryPostingService {
               AND NOT EXISTS (
                   SELECT 1
                   FROM inv_stock_txn reversal
-                  WHERE reversal.account_set_id = original.account_set_id
-                    AND reversal.reversal_of_txn_id = original.id
+                  WHERE reversal.reversal_of_txn_id = original.id
               )
               AND NOT EXISTS (
                   SELECT 1
                   FROM inv_stock_txn historical_reversal
-                  WHERE historical_reversal.account_set_id = original.account_set_id
-                    AND historical_reversal.source_bill_id = original.source_bill_id
+                  WHERE historical_reversal.source_bill_id = original.source_bill_id
                     AND historical_reversal.source_bill_line_id IS NULL
                     AND historical_reversal.source_bill_type IN (?, ?)
                     AND historical_reversal.source_bill_no = original.source_bill_no
@@ -406,7 +391,7 @@ public class InventoryPostingService {
             LIMIT 2
             FOR UPDATE OF original
             """,
-            source.accountSetId(), command.sourceBillId(),
+            command.sourceBillId(),
             historicalForwardTxnSourceType, historicalForwardDocumentSourceType,
             command.sourceBillNo().trim(), command.sourceBillDate(), source.productId(), source.warehouseId(),
             originalAction.name(), originalTxnType, reverseQtyDelta.negate(),
@@ -428,7 +413,6 @@ public class InventoryPostingService {
         }
         var key = String.join(
             ":",
-            source.accountSetId(),
             command.sourceBillType(),
             command.sourceBillId().toString(),
             command.sourceBillLineId().toString(),
@@ -447,8 +431,7 @@ public class InventoryPostingService {
         var count = jdbcTemplate.queryForObject("""
             SELECT count(*)
             FROM inv_stock_txn original
-            WHERE original.account_set_id = ?::uuid
-              AND original.source_bill_type = ?
+            WHERE original.source_bill_type = ?
               AND original.source_bill_id = ?::uuid
               AND original.source_bill_line_id = ?::uuid
               AND original.product_id = ?::uuid
@@ -459,12 +442,11 @@ public class InventoryPostingService {
               AND NOT EXISTS (
                   SELECT 1
                   FROM inv_stock_txn reversal
-                  WHERE reversal.account_set_id = original.account_set_id
-                    AND reversal.reversal_of_txn_id = original.id
+                  WHERE reversal.reversal_of_txn_id = original.id
               )
             """,
             Long.class,
-            source.accountSetId(), command.sourceBillType(), command.sourceBillId(), command.sourceBillLineId(),
+            command.sourceBillType(), command.sourceBillId(), command.sourceBillLineId(),
             source.productId(), source.warehouseId(), command.postingAction().name(), command.txnType()
         );
         if (count != null && count > 0) {
@@ -525,10 +507,7 @@ public class InventoryPostingService {
         return (BigDecimal) updated.get("qtyOnHandAfter");
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 
-    private record PostingSource(String accountSetId, String productId, String warehouseId) {
+    private record PostingSource(String productId, String warehouseId) {
     }
 }

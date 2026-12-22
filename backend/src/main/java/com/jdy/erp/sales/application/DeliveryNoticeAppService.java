@@ -26,11 +26,11 @@ import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -57,7 +57,7 @@ public class DeliveryNoticeAppService {
         "qty"
     );
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -66,11 +66,10 @@ public class DeliveryNoticeAppService {
     private final TaxAmountCalculator taxAmountCalculator;
     private final InventoryPostingService inventoryPostingService;
     private final ProductSnapshotService productSnapshotService;
-    private final TenantDataScopeService tenantDataScopeService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public DeliveryNoticeAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -79,7 +78,6 @@ public class DeliveryNoticeAppService {
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
         ProductSnapshotService productSnapshotService,
-        TenantDataScopeService tenantDataScopeService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService
     ) {
         this.jdbcTemplate = jdbcTemplate;
@@ -91,12 +89,11 @@ public class DeliveryNoticeAppService {
         this.taxAmountCalculator = taxAmountCalculator;
         this.inventoryPostingService = inventoryPostingService;
         this.productSnapshotService = productSnapshotService;
-        this.tenantDataScopeService = tenantDataScopeService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT dn.id::text AS id,
                    dn.bill_no AS "billNo",
@@ -110,11 +107,10 @@ public class DeliveryNoticeAppService {
                    dn.total_amount AS "totalAmount",
                    dn.currency,
                    dn.owner_name AS "ownerName",
-                   COALESCE(creator.display_name, dn.owner_name, '') AS "createdByName",
+                   COALESCE(dn.created_by_name, dn.owner_name, '') AS "createdByName",
                    COALESCE(dn.remark, '') AS remark
             FROM delivery_notice dn
             JOIN md_customer c ON c.id = dn.customer_id
-            LEFT JOIN public.sys_user creator ON creator.id = dn.created_by
             WHERE dn.bill_no = ?
             """, billNo);
         if (billRows.isEmpty()) {
@@ -123,19 +119,18 @@ public class DeliveryNoticeAppService {
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo));
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
         var billNo = numberingService.assignBillNo("deliveryNotice", request.billNo());
-        lifecycleService.guardHistory("delivery_notice", billNo);
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = inheritedCurrency(request);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO delivery_notice (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by)
-            VALUES (?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid)
+            INSERT INTO delivery_notice (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
+            VALUES (?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET customer_id = EXCLUDED.customer_id,
                 bill_date = EXCLUDED.bill_date,
@@ -159,7 +154,7 @@ public class DeliveryNoticeAppService {
             currency,
             currentSessionService.currentDisplayName(),
             validationService.optionalText(request.remark()),
-            currentSessionService.currentUserId()
+            currentSessionService.currentUserId(), currentSessionService.currentDisplayName()
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿发货通知单可以覆盖保存");
@@ -172,9 +167,8 @@ public class DeliveryNoticeAppService {
         return bill;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
-        lifecycleService.guardHistory("delivery_notice", billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
         var row = lifecycleService.transition(
@@ -207,9 +201,8 @@ public class DeliveryNoticeAppService {
         return row;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
-        lifecycleService.guardHistory("delivery_notice", billNo);
         if (downstreamSalesOutCount(billNo) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知单已有下游销售出库，不能反审核");
         }
@@ -242,7 +235,7 @@ public class DeliveryNoticeAppService {
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT dn.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -280,7 +273,7 @@ public class DeliveryNoticeAppService {
             JOIN delivery_notice_line l ON l.bill_id = dn.id
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -301,7 +294,7 @@ public class DeliveryNoticeAppService {
               AND dn.status = 'AUDITED'
               AND GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) > 0
             ORDER BY dn.bill_date DESC, dn.bill_no DESC, l.line_no
-            """, inventoryScopeId(), customerCode == null ? "" : customerCode.trim());
+            """, customerCode == null ? "" : customerCode.trim());
         return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
             "lines", DocumentSourceProjection.projectRows("delivery-notice-source-selector", rows));
     }
@@ -311,7 +304,7 @@ public class DeliveryNoticeAppService {
     }
 
     public Map<String, Object> stockSnapshot(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         return Map.of("billNo", billNo, "lines", stockRowsForBill(billNo));
     }
 
@@ -390,7 +383,7 @@ public class DeliveryNoticeAppService {
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN delivery_notice dn ON dn.id = l.bill_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -409,7 +402,7 @@ public class DeliveryNoticeAppService {
             ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = l.line_no
             WHERE dn.bill_no = ?
             ORDER BY l.line_no
-            """, inventoryScopeId(), billNo);
+            """, billNo);
         return mergeStock(lines, stockRowsForBill(billNo));
     }
 
@@ -442,7 +435,7 @@ public class DeliveryNoticeAppService {
                    COALESCE(it.qty, 0) AS "stockInTransit"
             FROM delivery_notice_line l
             JOIN delivery_notice dn ON dn.id = l.bill_id
-            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id AND b.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance b ON b.product_id = l.product_id AND b.warehouse_id = l.warehouse_id
             LEFT JOIN (
                 SELECT pol.product_id, pol.warehouse_id,
                        SUM(GREATEST(0, pol.qty - pol.received_qty)) AS qty
@@ -454,7 +447,7 @@ public class DeliveryNoticeAppService {
             ) it ON it.product_id = l.product_id AND it.warehouse_id = l.warehouse_id
             WHERE dn.bill_no = ?
             ORDER BY l.line_no
-            """, inventoryScopeId(), billNo);
+            """, billNo);
     }
 
     private List<Map<String, Object>> mergeStock(List<Map<String, Object>> lines, List<Map<String, Object>> stocks) {
@@ -495,9 +488,6 @@ public class DeliveryNoticeAppService {
         return value == null || value.isBlank() ? null : LocalDate.parse(value);
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 
     public record DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<DeliveryNoticeLineRequest> lines) {
         public DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, List<DeliveryNoticeLineRequest> lines) {

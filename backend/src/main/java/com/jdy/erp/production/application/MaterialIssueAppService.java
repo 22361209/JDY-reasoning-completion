@@ -23,18 +23,18 @@ import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.RedReverseGuardService;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialIssueAppService {
     private static final String BILL_TABLE = "production_material_issue";
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ProductSnapshotService productSnapshotService;
     private final ValidationService validationService;
@@ -42,13 +42,12 @@ public class MaterialIssueAppService {
     private final OperationLogService operationLogService;
     private final NumberingService numberingService;
     private final BillLifecycleService lifecycleService;
-    private final TenantDataScopeService tenantDataScopeService;
     private final RedReverseGuardService redReverseGuardService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final ProductionMaterialQuantityService quantities;
 
     public MaterialIssueAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ProductSnapshotService productSnapshotService,
         ValidationService validationService,
@@ -56,7 +55,6 @@ public class MaterialIssueAppService {
         OperationLogService operationLogService,
         NumberingService numberingService,
         BillLifecycleService lifecycleService,
-        TenantDataScopeService tenantDataScopeService,
         RedReverseGuardService redReverseGuardService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService,
         ProductionMaterialQuantityService quantities
@@ -69,14 +67,13 @@ public class MaterialIssueAppService {
         this.operationLogService = operationLogService;
         this.numberingService = numberingService;
         this.lifecycleService = lifecycleService;
-        this.tenantDataScopeService = tenantDataScopeService;
         this.redReverseGuardService = redReverseGuardService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
         this.quantities = quantities;
     }
 
     public Map<String, Object> detail(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT i.id::text AS id,
                    i.bill_no AS "billNo",
@@ -141,10 +138,10 @@ public class MaterialIssueAppService {
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN production_material_issue i ON i.id = l.issue_id
             LEFT JOIN production_task_material_snapshot s ON s.task_id = i.task_id AND s.line_no = l.line_no
-            LEFT JOIN inv_stock_balance stock ON stock.product_id = l.product_id AND stock.warehouse_id = l.warehouse_id AND stock.account_set_id = ?::uuid
+            LEFT JOIN inv_stock_balance stock ON stock.product_id = l.product_id AND stock.warehouse_id = l.warehouse_id
             WHERE i.bill_no = ?
             ORDER BY l.line_no
-            """, inventoryScopeId(), billNo);
+            """, billNo);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
                    COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
@@ -175,9 +172,9 @@ public class MaterialIssueAppService {
         );
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(IssueDraftRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var issueBillNo = numberingService.assignBillNo("materialIssue", request.billNo());
         var existingDraft = lockExistingDraft(issueBillNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, issueBillNo, "生产领料单");
@@ -258,7 +255,7 @@ public class MaterialIssueAppService {
     }
 
     public Map<String, Object> previewFromTask(String taskBillNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var taskRows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
@@ -327,11 +324,10 @@ public class MaterialIssueAppService {
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
-                 AND stock.account_set_id = ?::uuid
             WHERE s.task_id = ?::uuid
               AND s.required_qty - s.issued_qty > 0
             ORDER BY s.line_no
-            """, inventoryScopeId(), task.get("id"));
+            """, task.get("id"));
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有剩余可领子件");
         }
@@ -346,9 +342,9 @@ public class MaterialIssueAppService {
         );
     }
 
-	    @Transactional
+	    @TenantTransactional
 	    public Map<String, Object> audit(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
 	        var issueRows = jdbcTemplate.queryForList("""
 	            SELECT i.id::text AS id,
 	                   i.bill_no AS "billNo",
@@ -400,9 +396,9 @@ public class MaterialIssueAppService {
 	        return rows.get(0);
 	    }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> issue(String billNo, IssueRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var normalizedTaskBillNo = validationService.required(billNo, "生产任务单号");
         return saveDraft(new IssueDraftRequest(
             request == null ? null : request.billNo(),
@@ -748,9 +744,9 @@ public class MaterialIssueAppService {
 	            """, BillStatus.AUDITED.name(), issueId);
 	    }
 
-	    @Transactional
+	    @TenantTransactional
 	    public Map<String, Object> reverse(String billNo) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         var issueRows = jdbcTemplate.queryForList("""
             SELECT issue.id::text AS id,
                    issue.task_id::text AS "taskId"
@@ -790,9 +786,9 @@ public class MaterialIssueAppService {
 	        return row;
 	    }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
-        TenantDataScopeService.requireExclusiveSchema(jdbcTemplate);
+        TenantContext.requireTenant();
         // Draft saves also acquire their numbering row before document/task locks.
         var redBillNo = numberingService.nextBillNo("materialIssue");
         var sourceRows = jdbcTemplate.queryForList("""
@@ -1011,9 +1007,6 @@ public class MaterialIssueAppService {
         }
     }
 
-    private String inventoryScopeId() {
-        return tenantDataScopeService.currentScopeId("inventory");
-    }
 
     public record IssueRequest(String billNo, String materialWarehouseCode) {
     }

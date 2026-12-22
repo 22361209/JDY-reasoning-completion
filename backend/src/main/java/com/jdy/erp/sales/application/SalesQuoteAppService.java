@@ -17,9 +17,9 @@ import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -27,7 +27,7 @@ public class SalesQuoteAppService {
     private static final String BILL_TABLE = "sales_quote";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_quote_line", "quote_id", "SALES", "sales_quote");
 
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -37,7 +37,7 @@ public class SalesQuoteAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public SalesQuoteAppService(
-        JdbcTemplate jdbcTemplate,
+        TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -56,7 +56,7 @@ public class SalesQuoteAppService {
         this.productSnapshotService = productSnapshotService;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> saveDraft(SalesQuoteDraftRequest request) {
         request.lines().forEach(line -> validationService.positive(line.qty(), "报价数量"));
         var billNo = numberingService.assignBillNo("salesQuote", request.billNo());
@@ -68,8 +68,8 @@ public class SalesQuoteAppService {
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
         var quote = jdbcTemplate.queryForMap("""
-            INSERT INTO sales_quote (bill_no, customer_id, bill_date, valid_until, department, status, enabled, total_amount, owner_name, remark, created_by)
-            VALUES (?, ?::uuid, ?, ?, ?, ?, TRUE, ?, ?, ?, ?::uuid)
+            INSERT INTO sales_quote (bill_no, customer_id, bill_date, valid_until, department, status, enabled, total_amount, owner_name, remark, created_by, created_by_name)
+            VALUES (?, ?::uuid, ?, ?, ?, ?, TRUE, ?, ?, ?, ?::uuid, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET customer_id = EXCLUDED.customer_id,
                 bill_date = EXCLUDED.bill_date,
@@ -92,7 +92,7 @@ public class SalesQuoteAppService {
             totalAmount,
             ownerName,
             validationService.optionalText(request.remark()),
-            createdBy
+            createdBy, currentSessionService.currentDisplayName()
         );
         var quoteId = quote.get("id");
         jdbcTemplate.update("DELETE FROM sales_quote_line WHERE quote_id = ?::uuid", quoteId);
@@ -128,7 +128,7 @@ public class SalesQuoteAppService {
         return quote;
     }
 
-    @Transactional
+    @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "报价数量必须大于 0");
@@ -202,11 +202,10 @@ public class SalesQuoteAppService {
                    sq.enabled,
                    sq.total_amount AS "totalAmount",
                    sq.owner_name AS "ownerName",
-                   COALESCE(creator.display_name, sq.owner_name, '') AS "createdByName",
+                   COALESCE(sq.created_by_name, sq.owner_name, '') AS "createdByName",
                    COALESCE(sq.remark, '') AS remark
             FROM sales_quote sq
             JOIN md_customer c ON c.id = sq.customer_id
-            LEFT JOIN public.sys_user creator ON creator.id = sq.created_by
             WHERE sq.bill_no = ?
             """, billNo);
         if (rows.isEmpty()) {

@@ -95,6 +95,9 @@ public class ListStubStateGuard {
         if ("outsourcing-surface-list".equals(listKey)) throw new ResponseStatusException(HttpStatus.GONE, "旧委外表面处理列表已退役");
         contractRegistry.contractFor(listKey, "header");
 
+        if ("role-list".equals(listKey) || "user-role-list".equals(listKey)) {
+            currentPermissionService.requirePlatformPermission("system.role_permission.manage");
+        }
         var documentType = DOCUMENT_LISTS.get(listKey);
         if (documentType != null) {
             documentPermissions.requirePermission(documentType, DocumentAction.READ);
@@ -136,7 +139,7 @@ public class ListStubStateGuard {
         }
         currentPermissionService.requirePermission("system.audit_log.view");
         if (!"current".equals(normalizedScope)) {
-            if (!"ADMIN".equals(currentPermissionService.currentRoleCode())) {
+            if (!currentPermissionService.platformAdmin()) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Operation-log platform scopes require ADMIN");
             }
             currentPermissionService.requirePermission("system.account_set.manage");

@@ -15,13 +15,13 @@ import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentPermissionService;
 import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantContext;
-import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.tenant.TenantDataScopeService;
+import com.jdy.erp.system.tenant.TenantDataSourceRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -45,7 +45,7 @@ public final class ReportQueryService {
     private final TransactionTemplate readTransaction;
     private final Clock clock;
     private final Supplier<String> actorSupplier;
-    private final JdbcTemplate platformJdbcTemplate;
+    private final TenantDataSourceRegistry routes;
     private final TenantDataScopeService tenantDataScopeService;
 
     @Autowired
@@ -56,10 +56,10 @@ public final class ReportQueryService {
         SqlReportQueryExecutor executor,
         CurrentPermissionService permissionService,
         OperationLogService operationLogService,
-        PlatformTransactionManager transactionManager,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager,
         CurrentSessionService currentSessionService,
         TenantDataScopeService tenantDataScopeService,
-        @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate
+        TenantDataSourceRegistry routes
     ) {
         this(
             registry,
@@ -72,7 +72,7 @@ public final class ReportQueryService {
             Clock.systemUTC(),
             currentSessionService::optionalCurrentUsername,
             tenantDataScopeService,
-            platformJdbcTemplate
+            routes
         );
     }
 
@@ -83,10 +83,10 @@ public final class ReportQueryService {
         SqlReportQueryExecutor executor,
         CurrentPermissionService permissionService,
         OperationLogService operationLogService,
-        PlatformTransactionManager transactionManager,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager,
         Clock clock,
         TenantDataScopeService tenantDataScopeService,
-        JdbcTemplate platformJdbcTemplate
+        TenantDataSourceRegistry routes
     ) {
         this(
             registry,
@@ -99,7 +99,7 @@ public final class ReportQueryService {
             clock,
             () -> null,
             tenantDataScopeService,
-            platformJdbcTemplate
+            routes
         );
     }
 
@@ -110,11 +110,11 @@ public final class ReportQueryService {
         SqlReportQueryExecutor executor,
         CurrentPermissionService permissionService,
         OperationLogService operationLogService,
-        PlatformTransactionManager transactionManager,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager,
         Clock clock,
         Supplier<String> actorSupplier,
         TenantDataScopeService tenantDataScopeService,
-        JdbcTemplate platformJdbcTemplate
+        TenantDataSourceRegistry routes
     ) {
         this.registry = registry;
         this.parser = parser;
@@ -125,7 +125,7 @@ public final class ReportQueryService {
         this.clock = clock;
         this.actorSupplier = actorSupplier;
         this.tenantDataScopeService = tenantDataScopeService;
-        this.platformJdbcTemplate = platformJdbcTemplate;
+        this.routes = routes;
         this.readTransaction = new TransactionTemplate(transactionManager);
         this.readTransaction.setReadOnly(true);
         this.readTransaction.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -256,37 +256,12 @@ public final class ReportQueryService {
             if (!parsedId.toString().equalsIgnoreCase(accountSetId)) {
                 throw new IllegalArgumentException("non-canonical account set id");
             }
-            if (!validRouteName(tenant.databaseName()) || !validTenantSchema(tenant.schemaName())) {
-                throw new IllegalArgumentException("invalid tenant route");
+            try (var ignored = routes.acquire()) {
+                return tenant;
             }
-            var registered = platformJdbcTemplate.queryForObject("""
-                SELECT EXISTS (
-                    SELECT 1
-                    FROM sys_account_set
-                    WHERE id = ?::uuid
-                      AND database_name = ?
-                      AND schema_name = ?
-                      AND enabled = TRUE
-                      AND initialized = TRUE
-                )
-                """, Boolean.class, accountSetId, tenant.databaseName(), tenant.schemaName());
-            if (!Boolean.TRUE.equals(registered)) {
-                throw new IllegalArgumentException("tenant route does not match registry");
-            }
-            return tenant;
         } catch (IllegalArgumentException | IllegalStateException exception) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "业务请求缺少有效账套路由");
         }
-    }
-
-    private boolean validRouteName(String value) {
-        return value != null && ROUTE_NAME.matcher(value).matches();
-    }
-
-    private boolean validTenantSchema(String value) {
-        return validRouteName(value)
-            && !"information_schema".equals(value)
-            && !value.startsWith("pg_");
     }
 
     private Map<String, String> resolveDataScopes(ReportQuerySpec spec) {

@@ -6,15 +6,16 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class SalesOrderListQueryAdapter implements ListQueryAdapter {
-    private final JdbcTemplate jdbcTemplate;
+    private final TenantJdbc jdbcTemplate;
 
-    public SalesOrderListQueryAdapter(JdbcTemplate jdbcTemplate) {
+    public SalesOrderListQueryAdapter(TenantJdbc jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -24,6 +25,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
     }
 
     @Override
+    @TenantTransactional(readOnly = true)
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support, ListSeedRowsProvider seedRowsProvider) {
         if (!"salesOrder".equals(contract.adapterKey())) {
             throw new IllegalArgumentException("SalesOrderListQueryAdapter received unsupported contract: " + contract);

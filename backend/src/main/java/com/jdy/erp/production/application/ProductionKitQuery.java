@@ -3,15 +3,15 @@ package com.jdy.erp.production.application;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.jdy.erp.system.tenant.TenantJdbc;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Read-only, per-plan material demand. The same stock pool is compared once per plan. */
 public final class ProductionKitQuery {
     private ProductionKitQuery() { }
 
-    public static List<Map<String, Object>> rows(JdbcTemplate jdbc, String accountSetId, String planNo, boolean list) {
-        return jdbc.queryForList(sql(list), planNo, planNo, list, accountSetId);
+    public static List<Map<String, Object>> rows(TenantJdbc jdbc, String planNo, boolean list) {
+        return jdbc.queryForList(sql(list), planNo, planNo, list);
     }
 
     public static String sql(boolean list) {
@@ -46,7 +46,6 @@ public final class ProductionKitQuery {
                 FROM inv_stock_balance balance
                 JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
                     AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-                WHERE balance.account_set_id = ?::uuid
                 GROUP BY balance.product_id, balance.warehouse_id
             ), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
@@ -74,7 +73,7 @@ public final class ProductionKitQuery {
     }
 
     /** Call inside the same read-only repeatable-read transaction as taskSql. */
-    public static void validateTaskData(JdbcTemplate jdbc, String accountSetId) {
+    public static void validateTaskData(TenantJdbc jdbc) {
         var invalid = jdbc.queryForList("""
             WITH executable AS (
                 SELECT t.* FROM production_task t
@@ -118,13 +117,13 @@ public final class ProductionKitQuery {
             SELECT MIN(source.task_no) AS "taskNo"
             FROM task_sources source
             JOIN inv_stock_balance balance ON balance.product_id = source.material_id
-                AND balance.warehouse_id = source.warehouse_id AND balance.account_set_id = ?::uuid
+                AND balance.warehouse_id = source.warehouse_id
             JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
                 AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
             WHERE balance.qty_available IS NULL OR balance.qty_available < 0
                 OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity')
             HAVING COUNT(*) > 0
-            """, accountSetId);
+            """);
         if (!invalidStock.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "生产任务对应仓库的可用库存异常，请先检查库存数据：" + invalidStock.getFirst().get("taskNo"));
@@ -170,7 +169,6 @@ public final class ProductionKitQuery {
             """;
     }
 
-    /** Parameters: one inventory account scope for summary; none for source detail. */
     public static String taskSql(boolean detail) {
         if (detail) {
             return taskSourcesSql() + """
@@ -208,7 +206,6 @@ public final class ProductionKitQuery {
                 FROM inv_stock_balance balance
                 JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
                     AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-                WHERE balance.account_set_id = ?::uuid
                 GROUP BY balance.product_id, balance.warehouse_id
             ), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,

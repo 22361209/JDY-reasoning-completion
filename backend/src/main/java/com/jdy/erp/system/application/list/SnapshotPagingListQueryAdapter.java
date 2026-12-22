@@ -84,7 +84,8 @@ public class SnapshotPagingListQueryAdapter implements ListQueryAdapter {
         update(digest, tenant.accountSetId());
         update(digest, tenant.accountSetCode());
         update(digest, tenant.databaseName());
-        update(digest, tenant.schemaName());
+        update(digest, tenant.databaseId());
+        update(digest, Long.toString(tenant.routeVersion()));
         update(digest, request.listKey());
         update(digest, request.keyword());
         update(digest, request.legacyStatus());
