@@ -1,6 +1,10 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +31,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class PurchasePlanAppService {
     private static final BillLifecycleTarget CAPABILITY_TARGET = new BillLifecycleTarget(
         "purchase_plan", "purchase_plan_line", "plan_id", "PURCHASE", "purchase_plan");
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_PLAN;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final ValidationService validationService;
     private final OperationLogService operationLogService;
@@ -34,12 +40,13 @@ public class PurchasePlanAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchasePlanAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         ValidationService validationService,
         OperationLogService operationLogService,
         PurchaseOrderAppService purchaseOrderAppService,
         ProductSnapshotService productSnapshotService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.validationService = validationService;
         this.operationLogService = operationLogService;
@@ -106,15 +113,16 @@ public class PurchasePlanAppService {
         var document = new LinkedHashMap<String, Object>(headers.get(0));
         document.put("totalQty", totalQty);
         document.put("lineCount", lines.size());
-        return Map.of(
+        return snapshots.detail(KIND, normalizedBillNo, Map.of(
             "action", "DETAIL",
             "document", document,
             "lines", lines
-        );
+        ));
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
@@ -151,12 +159,13 @@ public class PurchasePlanAppService {
 
     @TenantTransactional
     public Map<String, Object> pushDownOrder(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var plan = lockPlan(normalizedBillNo);
         requireStatus(plan, BillStatus.AUDITED, "只有已审核采购计划可以下推采购订单");
         var rows = jdbcTemplate.queryForList("""
-            SELECT plan.id::text AS "planId",
+            SELECT plan.exchange_rate AS "exchangeRate", plan.currency_code AS currency, plan.id::text AS "planId",
                    plan.bill_no AS "planNo",
                    COALESCE(plan.supplier_code_snapshot, supplier.code) AS "supplierCode",
                    to_char(plan.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -199,7 +208,8 @@ public class PurchasePlanAppService {
         )).toList();
         var order = purchaseOrderAppService.saveDraft(new PurchaseOrderDraftRequest(
             "", String.valueOf(first.get("supplierCode")), String.valueOf(first.get("billDate")),
-            String.valueOf(first.get("department")), String.valueOf(first.get("ownerName")), "CNY", lines
+            String.valueOf(first.get("department")), String.valueOf(first.get("ownerName")), String.valueOf(first.get("currency")), null, lines,
+            (BigDecimal)first.get("exchangeRate"), "KNOWN"
         ));
         return Map.of("purchaseOrderBillNo", order.get("billNo"));
     }

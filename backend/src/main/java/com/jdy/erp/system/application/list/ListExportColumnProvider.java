@@ -27,7 +27,10 @@ public class ListExportColumnProvider {
                 new ListExportColumn("orderAmount", "订单金额"),
                 new ListExportColumn("inAmount", "入库金额"),
                 new ListExportColumn("returnAmount", "退货金额"),
-                new ListExportColumn("netPurchaseAmount", "净采购含税金额"));
+                new ListExportColumn("netPurchaseAmount", "净采购含税金额"),
+                new ListExportColumn("knownBaseOrderAmount", "已知本位币订单含税金额"),
+                new ListExportColumn("knownBaseNetPurchaseAmount", "已知本位币净采购含税金额"),
+                new ListExportColumn("missingFxCount", "缺汇率行数"));
             case "inventory-query-list" -> List.of(
                 new ListExportColumn("code", "物料编码"),
                 new ListExportColumn("name", "物料名称"),

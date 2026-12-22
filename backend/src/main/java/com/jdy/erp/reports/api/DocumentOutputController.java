@@ -44,15 +44,23 @@ public class DocumentOutputController {
         this.documentPermissionPolicy = documentPermissionPolicy;
     }
 
+    @TenantTransactional(readOnly = true)
+    public ResponseEntity<String> exportCsv(String documentType, String billNo) {
+        return exportCsv(documentType, billNo, DisplayMode.OWN);
+    }
+
     @GetMapping("/{documentType}/{billNo}/export.csv")
     @TenantTransactional(readOnly = true)
-    public ResponseEntity<String> exportCsv(@PathVariable String documentType, @PathVariable String billNo) {
-        var payload = payload(documentType, billNo);
+    public ResponseEntity<String> exportCsv(@PathVariable String documentType, @PathVariable String billNo,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+        var payload = payload(documentType, billNo, displayMode);
         var csv = new StringBuilder();
         csv.append("单据类型,").append(escapeCsv(title(documentType))).append('\n');
         csv.append("单据编号,").append(escapeCsv(String.valueOf(payload.header().get("billNo")))).append('\n');
         csv.append("往来单位,").append(escapeCsv(String.valueOf(payload.header().get("counterparty")))).append('\n');
         csv.append("业务日期,").append(escapeCsv(String.valueOf(payload.header().get("billDate")))).append('\n');
+        if (payload.header().containsKey("currency"))
+            csv.append("币种,").append(escapeCsv(String.valueOf(payload.header().get("currency")))).append('\n');
         csv.append("状态,").append(escapeCsv(String.valueOf(payload.header().get("status")))).append('\n');
         csv.append('\n');
         csv.append("行号,源单号,物料编码,物料名称,规格型号,仓库,数量,单价,金额,行备注\n");
@@ -75,10 +83,16 @@ public class DocumentOutputController {
             .body(csv.toString());
     }
 
+    @TenantTransactional(readOnly = true)
+    public ResponseEntity<String> printHtml(String documentType, String billNo) {
+        return printHtml(documentType, billNo, DisplayMode.OWN);
+    }
+
     @GetMapping("/{documentType}/{billNo}/print.html")
     @TenantTransactional(readOnly = true)
-    public ResponseEntity<String> printHtml(@PathVariable String documentType, @PathVariable String billNo) {
-        var payload = payload(documentType, billNo);
+    public ResponseEntity<String> printHtml(@PathVariable String documentType, @PathVariable String billNo,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+        var payload = payload(documentType, billNo, displayMode);
         var template = printTemplate(documentType);
         var page = pageSpec(template);
         var html = new StringBuilder("""
@@ -127,6 +141,8 @@ public class DocumentOutputController {
         if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
             html.append("<div>来源原单：").append(escapeHtml(redSourceBillNo)).append("</div>");
         }
+        if (payload.header().containsKey("currency"))
+            html.append("<div>币种：").append(escapeHtml(payload.header().get("currency").toString())).append("</div>");
         html.append("</section>");
         html.append("<section class=\"print-params\">")
             .append("<div>纸张：").append(escapeHtml(template.paperSize())).append("</div>")
@@ -270,10 +286,16 @@ public class DocumentOutputController {
         return templateResponse(documentType, findPrintTemplate(documentType, templateCode));
     }
 
+    @TenantTransactional(readOnly = true)
+    public ResponseEntity<byte[]> printPdf(String documentType, String billNo) {
+        return printPdf(documentType, billNo, DisplayMode.OWN);
+    }
+
     @GetMapping("/{documentType}/{billNo}/print.pdf")
     @TenantTransactional(readOnly = true)
-    public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo) {
-        var payload = payload(documentType, billNo);
+    public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+        var payload = payload(documentType, billNo, displayMode);
         var template = printTemplate(documentType);
         var fileName = documentType + "-" + billNo + ".pdf";
         return ResponseEntity.ok()
@@ -282,19 +304,17 @@ public class DocumentOutputController {
             .body(renderPdf(title(documentType), payload, template));
     }
 
-    private DocumentPayload payload(String documentType, String billNo) {
+    public enum DisplayMode { OWN, PARTNER, BOTH }
+
+    private DocumentPayload payload(String documentType, String billNo, DisplayMode mode) {
         documentPermissionPolicy.requirePermission(permissionDocumentType(documentType), DocumentAction.READ);
         if (List.of("purchase-order", "purchase-in", "purchase-return", "material-return", "material-issue", "product-in").contains(documentType)) {
             TenantContext.requireTenant();
         }
         return switch (documentType) {
-            case "sales-quote" -> salesQuotePayload(billNo);
-            case "sales-order" -> salesOrderPayload(billNo);
-            case "purchase-order" -> purchaseOrderPayload(billNo);
-            case "purchase-in" -> stockBillPayload("purchase_in", "purchase_in_line", "md_supplier", "供应商", billNo);
-            case "purchase-return" -> stockBillPayload("purchase_return", "purchase_return_line", "md_supplier", "供应商", billNo, "source_in_no");
-            case "sales-out" -> stockBillPayload("sales_out", "sales_out_line", "md_customer", "客户", billNo);
-            case "sales-return" -> stockBillPayload("sales_return", "sales_return_line", "md_customer", "客户", billNo, "source_out_no");
+            case "sales-quote", "sales-order", "delivery-notice", "sales-out", "sales-return",
+                 "purchase-requisition", "purchase-plan", "purchase-order", "purchase-in", "purchase-return"
+                -> tradePayload(documentType.replace('-', '_'), billNo, mode);
             case "material-return" -> materialReturnPayload(billNo);
             case "material-issue" -> productionBillPayload("production_material_issue", "production_material_issue_line", "issue_id", "生产领料单", billNo);
             case "product-in" -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo);
@@ -309,6 +329,9 @@ public class DocumentOutputController {
     private String permissionDocumentType(String documentType) {
         return switch (documentType) {
             case "sales-quote" -> "salesQuote";
+            case "delivery-notice" -> "deliveryNotice";
+            case "purchase-requisition" -> "purchaseRequisition";
+            case "purchase-plan" -> "purchasePlan";
             case "sales-order" -> "salesOrder";
             case "purchase-order" -> "purchaseOrder";
             case "purchase-in" -> "purchaseIn";
@@ -354,131 +377,51 @@ public class DocumentOutputController {
         return payload;
     }
 
-    private DocumentPayload salesOrderPayload(String billNo) {
-        return orderPayload("sales_order", "sales_order_line", "md_customer", "客户", "customer_id", billNo);
-    }
-
-    private DocumentPayload salesQuotePayload(String billNo) {
+    // Table names come exclusively from the closed documentType switch above.
+    private DocumentPayload tradePayload(String table, String billNo, DisplayMode mode) {
+        TenantContext.requireTenant();
+        boolean purchase = table.startsWith("purchase_");
+        String partner = purchase ? "supplier" : "customer";
+        String fk = switch (table) {
+            case "sales_quote" -> "quote_id";
+            case "sales_order", "purchase_order" -> "order_id";
+            case "purchase_requisition" -> "requisition_id";
+            case "purchase_plan" -> "plan_id";
+            default -> "bill_id";
+        };
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
-                   c.name AS counterparty,
-                   to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   b.status,
-                   b.total_amount AS "totalAmount"
-            FROM sales_quote b
-            JOIN md_customer c ON c.id = b.customer_id
-            WHERE b.bill_no = ?
-            """, billNo);
-        if (header.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售报价单不存在");
-        }
+            SELECT b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name','') AS "createdByName",
+                   coalesce(to_jsonb(b)->>'supplier_name_snapshot', c.name, '') AS counterparty,
+                   b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
+                   coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','未维护') AS currency
+            FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
+            """.formatted(table, partner, partner), billNo);
+        if (header.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
+        var price = table.equals("purchase_plan") ? "unit_price_snapshot" : "unit_price";
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
-                   '' AS "sourceOrderNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(w.name, '') AS warehouse,
-                   trim(to_char(COALESCE(l.qty, 0), 'FM9999999990.####')) AS qty,
-                   trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
-                   trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
-                   COALESCE(l.line_remark, '') AS "lineRemark"
-            FROM sales_quote_line l
-            JOIN sales_quote b ON b.id = l.quote_id
-            JOIN md_product p ON p.id = l.product_id
-            LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            WHERE b.bill_no = ?
-            ORDER BY l.line_no
-            """, billNo);
-        return new DocumentPayload(header.get(0), lines);
-    }
-
-    private DocumentPayload purchaseOrderPayload(String billNo) {
-        return orderPayload("purchase_order", "purchase_order_line", "md_supplier", "供应商", "supplier_id", billNo);
-    }
-
-    private DocumentPayload orderPayload(String table, String lineTable, String counterpartyTable, String counterpartyAlias, String counterpartyColumn, String billNo) {
-        var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
-                   c.name AS counterparty,
-                   to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   b.status,
-                   b.total_amount AS "totalAmount"
-            FROM %s b
-            JOIN %s c ON c.id = b.%s
-            WHERE b.bill_no = ?
-            """.formatted(table, counterpartyTable, counterpartyColumn), billNo);
-        if (header.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, counterpartyAlias + "单据不存在");
+            SELECT l.line_no AS "lineNo", coalesce(to_jsonb(l)->>'source_in_no',to_jsonb(l)->>'source_out_no',
+                   to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no','') AS "sourceOrderNo",
+                   coalesce(l.product_code_snapshot,'未维护') AS "productCode",
+                   coalesce(l.product_name_snapshot,'未维护') AS "productName",
+                   coalesce(nullif(trim(l.partner_material_code),''),'未维护') AS "partnerCode",
+                   coalesce(nullif(trim(l.partner_material_name),''),'未维护') AS "partnerName",
+                   coalesce(l.product_spec_snapshot,'') AS spec, coalesce(l.product_unit_snapshot,'') AS unit,
+                   coalesce(l.net_weight_snapshot::text,'') AS "netWeight",
+                   coalesce(l.gross_weight_snapshot::text,'') AS "grossWeight", coalesce(w.name,'') AS warehouse,
+                   trim_scale(l.qty)::text AS qty, CASE WHEN l.price_source='UNPRICED' THEN '' ELSE coalesce(trim_scale(l.%s)::text,'') END AS "unitPrice",
+                   coalesce(l.amount::text,'') AS amount, coalesce(to_jsonb(l)->>'line_remark','') AS "lineRemark"
+            FROM %s_line l JOIN %s b ON b.id=l.%s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
+            WHERE b.bill_no=? ORDER BY l.line_no
+            """.formatted(price, table, table, fk), billNo);
+        for (var line : lines) {
+            for (var field : List.of("Code", "Name")) {
+                var key = "product" + field;
+                var other = line.get("partner" + field);
+                if (mode == DisplayMode.PARTNER) line.put(key, other);
+                if (mode == DisplayMode.BOTH) line.put(key, line.get(key) + " / " + other);
+            }
         }
-        var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
-                   '' AS "sourceOrderNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(w.name, '') AS warehouse,
-                   trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
-                   trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
-                   COALESCE(l.line_remark, '') AS "lineRemark"
-            FROM %s l
-            JOIN %s b ON b.id = l.order_id
-            JOIN md_product p ON p.id = l.product_id
-            LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            WHERE b.bill_no = ?
-            ORDER BY l.line_no
-            """.formatted(lineTable, table), billNo);
-        return new DocumentPayload(header.get(0), lines);
-    }
-
-    private DocumentPayload stockBillPayload(String table, String lineTable, String counterpartyTable, String counterpartyAlias, String billNo) {
-        return stockBillPayload(table, lineTable, counterpartyTable, counterpartyAlias, billNo, "source_order_no");
-    }
-
-    private DocumentPayload stockBillPayload(String table, String lineTable, String counterpartyTable, String counterpartyAlias, String billNo, String sourceColumn) {
-        var counterpartyColumn = "sales_out".equals(table) || "sales_return".equals(table) ? "customer_id" : "supplier_id";
-        var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
-                   c.name AS counterparty,
-                   to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   b.status,
-                   b.total_amount AS "totalAmount"
-            FROM %s b
-            JOIN %s c ON c.id = b.%s
-            WHERE b.bill_no = ?
-            """.formatted(table, counterpartyTable, counterpartyColumn), billNo);
-        if (header.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, counterpartyAlias + "单据不存在");
-        }
-        var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
-                   COALESCE(l.%s, '') AS "sourceOrderNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.name AS warehouse,
-                   trim(to_char(l.qty, 'FM9999999990.9999')) AS qty,
-                   trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
-                   trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
-                   COALESCE(l.line_remark, '') AS "lineRemark"
-            FROM %s l
-            JOIN %s b ON b.id = l.bill_id
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
-            WHERE b.bill_no = ?
-            ORDER BY l.line_no
-            """.formatted(sourceColumn, lineTable, table), billNo);
-        return new DocumentPayload(header.get(0), lines);
+        return new DocumentPayload(header.getFirst(), lines);
     }
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo) {
@@ -601,6 +544,9 @@ public class DocumentOutputController {
     private String title(String documentType) {
         return switch (documentType) {
             case "sales-quote" -> "销售报价单";
+            case "delivery-notice" -> "发货通知单";
+            case "purchase-requisition" -> "采购申请单";
+            case "purchase-plan" -> "采购计划单";
             case "sales-order" -> "销售订单";
             case "purchase-order" -> "采购订单";
             case "purchase-in" -> "采购入库单";
@@ -619,7 +565,7 @@ public class DocumentOutputController {
     }
 
     private List<String> supportedDocumentTypes() {
-        return List.of("sales-quote", "sales-order", "purchase-order", "sales-out", "sales-return", "purchase-in", "purchase-return", "material-issue", "material-return", "product-in", "other-stock-in", "other-stock-out", "stock-transfer", "stock-count-loss");
+        return List.of("delivery-notice", "purchase-requisition", "purchase-plan", "sales-quote", "sales-order", "purchase-order", "sales-out", "sales-return", "purchase-in", "purchase-return", "material-issue", "material-return", "product-in", "other-stock-in", "other-stock-out", "stock-transfer", "stock-count-loss");
     }
 
     private Map<String, Object> templateResponse(String documentType, PrintTemplate template) {
@@ -648,6 +594,14 @@ public class DocumentOutputController {
 
     private String escapeCsv(String value) {
         var safe = value == null ? "" : value;
+        for (int i = 0; i < safe.length(); i++) {
+            char c = safe.charAt(i);
+            if (Character.isISOControl(c) || "=+-@".indexOf(c) >= 0) {
+                safe = "'" + safe;
+                break;
+            }
+            if (!Character.isWhitespace(c) && !Character.isSpaceChar(c) && c != 0xfeff) break;
+        }
         return "\"" + safe.replace("\"", "\"\"") + "\"";
     }
 
@@ -788,6 +742,7 @@ public class DocumentOutputController {
         if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
             baseLines.add("来源原单：" + redSourceBillNo);
         }
+        if (payload.header().containsKey("currency")) baseLines.add("币种：" + payload.header().get("currency"));
         baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().get("totalAmount"));
         baseLines.add("行号  源单号  物料编码  物料名称 / 规格型号");
         for (var line : payload.lines()) {

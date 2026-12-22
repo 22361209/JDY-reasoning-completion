@@ -1,6 +1,10 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -63,6 +67,8 @@ public class PurchaseInAppService {
         "qty"
     );
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_IN;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -77,7 +83,7 @@ public class PurchaseInAppService {
     private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseInAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -90,6 +96,7 @@ public class PurchaseInAppService {
         InventoryTraceLifecycleService inventoryTraceLifecycleService,
         PurchaseReceiptQuantityService receiptQuantities
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -152,8 +159,13 @@ public class PurchaseInAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty,
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -166,11 +178,12 @@ public class PurchaseInAppService {
             WHERE pi.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
         var existingNo = validationService.optionalText(request.billNo());
@@ -183,7 +196,7 @@ public class PurchaseInAppService {
         var existingId = receiptQuantities.lockReceiptDraft(existingNo, request, supplierId, products);
         var currency = settlementCurrency(request);
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
         var warehouses = request.lines().stream()
@@ -228,11 +241,12 @@ public class PurchaseInAppService {
         inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_IN", billId);
         jdbcTemplate.update("DELETE FROM purchase_in_line WHERE bill_id = ?::uuid", billId);
         insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines(), products, warehouses);
-        return bill;
+        return snapshots.save(KIND, billNo, request, previous, bill);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
@@ -317,6 +331,7 @@ public class PurchaseInAppService {
 
     @TenantTransactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (isRedBill(context.header())) throw new ResponseStatusException(HttpStatus.CONFLICT, "红字采购入库单不能再次红冲");
@@ -369,8 +384,13 @@ public class PurchaseInAppService {
                    l.product_id::text AS "productId",
                    l.warehouse_id::text AS "warehouseId",
                    l.qty,
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -412,7 +432,7 @@ public class PurchaseInAppService {
 	            UUID.fromString(String.valueOf(redBill.get("id"))), redBillNo, Map.of(),
 	            OperationLogCommand.state(OperationLogCommand.StateField.STATUS, String.valueOf(redBill.get("status")))
 	        ));
-	        return redBill;
+	        return snapshots.red(KIND, billNo, redBillNo, redBill);
 	    }
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> row, String billNo) {
@@ -448,14 +468,14 @@ public class PurchaseInAppService {
         for (var line : lines) {
             var product = products.get(lineNo - 1);
             var warehouseId = warehouses.get(lineNo - 1);
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             var sourceOrderNo = validationService.optionalText(line.sourceOrderNo() == null || line.sourceOrderNo().isBlank() ? defaultSourceOrderNo : line.sourceOrderNo());
             Integer sourceLineNo = line.sourceLineNo();
             if (sourceLineNo == null && sourceOrderNo != null) {
                 sourceLineNo = lineNo;
             }
             jdbcTemplate.update("INSERT INTO " + table + " (" + billIdColumn + ", line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark) VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?)",
-                billId, lineNo, sourceOrderNo, sourceLineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, line.qty(), line.unitPrice(), amounts.amount(), amounts.taxRate(), amounts.taxAmount(), amounts.priceTaxTotal(), validationService.optionalText(line.lineRemark()));
+                billId, lineNo, sourceOrderNo, sourceLineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, line.qty(), amounts.unitPrice(), amounts.amount(), amounts.taxRate(), amounts.taxAmount(), amounts.priceTaxTotal(), validationService.optionalText(line.lineRemark()));
             lineNo += 1;
         }
     }
@@ -663,10 +683,7 @@ public class PurchaseInAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无来源采购入库请选择币种");
         }
         var currency = value.trim().toUpperCase(Locale.ROOT);
-        if (!"CNY".equals(currency) && !"USD".equals(currency)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-        }
-        return currency;
+        return DocumentFxCalculator.currency(currency).name();
     }
 
     private void assertNoPurchaseReturns(String billNo) {
@@ -682,7 +699,23 @@ public class PurchaseInAppService {
         }
     }
 
-    public record PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, String remark, List<PurchaseInLineRequest> lines) {
+    public record PurchaseInDraftRequest(
+        String billNo,
+        String sourceOrderNo,
+        String supplierCode,
+        String billDate,
+        String department,
+        String ownerName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        String remark,
+        List<PurchaseInLineRequest> lines,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, String remark, List<PurchaseInLineRequest> lines) {
+            this(billNo, sourceOrderNo, supplierCode, billDate, department, ownerName, currency, remark, lines, null, null);
+        }
+
         public PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, List<PurchaseInLineRequest> lines) {
             this(billNo, sourceOrderNo, supplierCode, billDate, department, ownerName, currency, null, lines);
         }
@@ -698,7 +731,32 @@ public class PurchaseInAppService {
         }
     }
 
-    public record PurchaseInLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String lineRemark) {
+    public record PurchaseInLineRequest(
+        String productId,
+        String productCode,
+        String warehouseCode,
+        String sourceOrderNo,
+        Integer sourceLineNo,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        String lineRemark,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public PurchaseInLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String lineRemark) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, lineRemark, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     public record RedReverseRequest(String redBillNo, String billDate, String ownerName) {

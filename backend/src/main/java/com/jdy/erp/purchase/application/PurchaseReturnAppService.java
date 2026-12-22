@@ -1,6 +1,10 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,6 +61,8 @@ public class PurchaseReturnAppService {
         "采购退货数量不能超过源采购入库剩余可退数量"
     );
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_RETURN;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -69,7 +75,7 @@ public class PurchaseReturnAppService {
     private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseReturnAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -80,6 +86,7 @@ public class PurchaseReturnAppService {
         InventoryTraceLifecycleService inventoryTraceLifecycleService,
         PurchaseReceiptQuantityService receiptQuantities
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -105,12 +112,7 @@ public class PurchaseReturnAppService {
                    pr.close_status AS "closeStatus",
                    pr.frozen_status AS "frozenStatus",
                    pr.total_amount AS "totalAmount",
-                   COALESCE((
-                       SELECT MIN(pi.currency)
-                       FROM purchase_return_line prl
-                       JOIN purchase_in pi ON pi.bill_no = prl.source_in_no
-                       WHERE prl.bill_id = pr.id
-                   ), 'CNY') AS currency,
+                   pr.currency_code AS currency,
                    pr.owner_name AS "ownerName",
                    COALESCE(pr.remark, '') AS remark
             FROM purchase_return pr
@@ -135,8 +137,13 @@ public class PurchaseReturnAppService {
                    l.qty,
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -149,7 +156,7 @@ public class PurchaseReturnAppService {
             WHERE pr.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines, "replenishment", receiptQuantities.preview(billNo));
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines, "replenishment", receiptQuantities.preview(billNo)));
     }
 
     public Map<String, Object> selectableLines(String supplierCode) {
@@ -174,8 +181,13 @@ public class PurchaseReturnAppService {
                    l.qty AS "sourceQty",
                    COALESCE(returned.returned_qty, 0) AS "returnedQty",
                    GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) AS "remainingQty",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",
@@ -205,6 +217,7 @@ public class PurchaseReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
         var existingNo = validationService.optionalText(request.billNo());
@@ -215,7 +228,7 @@ public class PurchaseReturnAppService {
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var existingId = validateSourceCurrencies(existingNo, request.lines(), supplierId);
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
         // Always acquire the numbering row after the purchase source graph, as in red reversal.
@@ -257,11 +270,12 @@ public class PurchaseReturnAppService {
         inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_RETURN", billId);
         jdbcTemplate.update("DELETE FROM purchase_return_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.lines());
-        return bill;
+        return snapshots.save(KIND, billNo, request, previous, bill);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var context = receiptQuantities.lockReturn(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或已审核");
@@ -271,6 +285,7 @@ public class PurchaseReturnAppService {
         lockAuditedSourcePurchaseIns(sourceDemands.stream().map(SourceLineQuantityDemand::sourceBillNo).toList());
         lifecycleService.guardSourceLineQuantities(PURCHASE_IN_RETURN_QUANTITY_GUARD, sourceDemands, billNo);
         var potentialDeltas = receiptQuantities.returnDeltas(billNo, false, false);
+        snapshots.checkRefund(KIND, billNo);
         var automatic = receiptQuantities.prepareReturnAudit(context);
         var deltas = automatic ? potentialDeltas : Map.<String, BigDecimal>of();
         receiptQuantities.guardDeltas(context, deltas);
@@ -336,7 +351,7 @@ public class PurchaseReturnAppService {
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品");
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
                 INSERT INTO purchase_return_line (bill_id, line_no, source_in_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark)
                 VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
@@ -351,7 +366,7 @@ public class PurchaseReturnAppService {
                 product.spec(),
                 warehouseId,
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -472,42 +487,6 @@ public class PurchaseReturnAppService {
         }
     }
 
-    private String purchaseReturnCurrency(String billNo) {
-        var counts = jdbcTemplate.queryForMap("""
-            SELECT COUNT(*) AS total,
-                   COUNT(pi.id) FILTER (
-                       WHERE pi.status = 'AUDITED'
-                         AND pi.supplier_id = pr.supplier_id
-                         AND pil.line_no IS NOT NULL
-                   ) AS matched
-            FROM purchase_return pr
-            JOIN purchase_return_line prl ON prl.bill_id = pr.id
-            LEFT JOIN purchase_in pi ON pi.bill_no = prl.source_in_no
-            LEFT JOIN purchase_in_line pil
-              ON pil.bill_id = pi.id
-             AND pil.line_no = prl.source_line_no
-            WHERE pr.bill_no = ?
-            GROUP BY pr.id
-            """, billNo);
-        if (Number.class.cast(counts.get("total")).longValue() == 0
-            || Number.class.cast(counts.get("matched")).longValue()
-                != Number.class.cast(counts.get("total")).longValue()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货的每条分录都必须来自同供应商已审核采购入库行");
-        }
-        var currencies = new LinkedHashSet<>(jdbcTemplate.queryForList("""
-            SELECT DISTINCT pi.currency
-            FROM purchase_return pr
-            JOIN purchase_return_line prl ON prl.bill_id = pr.id
-            JOIN purchase_in pi ON pi.bill_no = prl.source_in_no
-            WHERE pr.bill_no = ?
-            ORDER BY pi.currency
-            """, String.class, billNo));
-        if (currencies.size() != 1) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货来源币种不一致");
-        }
-        return currencies.getFirst();
-    }
-
     private String requiredStoredSource(Object value, String reason) {
         if (value == null || String.valueOf(value).isBlank()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
@@ -545,7 +524,22 @@ public class PurchaseReturnAppService {
 
     public record ReplenishmentReviewRequest(long expectedVersion, String snapshotToken, String reason) {}
 
-    public record PurchaseReturnDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<PurchaseReturnLineRequest> lines) {
+    public record PurchaseReturnDraftRequest(
+        String billNo,
+        String supplierCode,
+        String billDate,
+        String department,
+        String ownerName,
+        String remark,
+        List<PurchaseReturnLineRequest> lines,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public PurchaseReturnDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<PurchaseReturnLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, remark, lines, null, null, null);
+        }
+
         public PurchaseReturnDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");
@@ -553,6 +547,31 @@ public class PurchaseReturnAppService {
         }
     }
 
-    public record PurchaseReturnLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String lineRemark) {
+    public record PurchaseReturnLineRequest(
+        String productId,
+        String productCode,
+        String warehouseCode,
+        String sourceOrderNo,
+        Integer sourceLineNo,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        String lineRemark,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public PurchaseReturnLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String lineRemark) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, lineRemark, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 }

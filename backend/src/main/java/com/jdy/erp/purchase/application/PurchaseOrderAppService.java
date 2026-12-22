@@ -1,6 +1,10 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,6 +38,8 @@ public class PurchaseOrderAppService {
     private static final String BILL_TABLE = "purchase_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_order_line", "order_id", "PURCHASE", "purchase_order");
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_ORDER;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -43,7 +49,7 @@ public class PurchaseOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchaseOrderAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -51,6 +57,7 @@ public class PurchaseOrderAppService {
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -110,8 +117,13 @@ public class PurchaseOrderAppService {
                    COALESCE(l.source_purchase_plan_line_id::text, '') AS "sourcePurchasePlanLineId",
                    COALESCE(l.source_purchase_plan_no, '') AS "sourcePurchasePlanNo",
                    l.source_purchase_plan_line_no AS "sourcePurchasePlanLineNo",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -132,7 +144,7 @@ public class PurchaseOrderAppService {
             copy.put("downstreamDocs", downstreamPurchaseInDocs(sourceOrderId, line.get("lineNo")));
             return copy;
         }).toList();
-        return Map.of("action", "DETAIL", "document", orderRows.get(0), "lines", enrichedLines);
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", orderRows.get(0), "lines", enrichedLines));
     }
 
     private List<Map<String, Object>> downstreamPurchaseInDocs(String sourceOrderId, Object sourceLineNo) {
@@ -195,8 +207,13 @@ public class PurchaseOrderAppService {
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",
@@ -243,10 +260,15 @@ public class PurchaseOrderAppService {
                    COALESCE(l.ordered_qty, 0) AS "receivedQty",
                    GREATEST(0, l.qty - COALESCE(l.ordered_qty, 0) - COALESCE(l.planned_qty, 0)) AS "remainingQty",
                    COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
-                   COALESCE(p.purchase_price, 0) AS "unitPrice",
-                   COALESCE(p.tax_rate, 13) AS "taxRate",
-                   0 AS "taxAmount",
-                   0 AS "priceTaxTotal",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                   l.unit_price AS "unitPrice",
+                   l.tax_rate AS "taxRate",
+                   l.tax_amount AS "taxAmount",
+                   l.price_tax_total AS "priceTaxTotal",
                    '' AS "lineRemark",
                    to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate"
             FROM purchase_requisition pr
@@ -267,6 +289,7 @@ public class PurchaseOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseOrderDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购订单数量"));
         var existingNo = validationService.optionalText(request.billNo());
@@ -277,7 +300,7 @@ public class PurchaseOrderAppService {
         }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = normalizeCurrency(request.currency());
         var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
@@ -343,7 +366,7 @@ public class PurchaseOrderAppService {
         for (var line : request.lines()) {
             var product = products.get(lineNo - 1);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
                 INSERT INTO purchase_order_line (order_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, supplier_material_code, source_requisition_no, source_requisition_line_no, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark, plan_delivery_date, source_purchase_plan_id, source_purchase_plan_line_id, source_purchase_plan_no, source_purchase_plan_line_no)
                 VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?, ?)
@@ -359,7 +382,7 @@ public class PurchaseOrderAppService {
                 validationService.optionalText(line.sourceOrderNo()),
                 line.sourceLineNo(),
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -373,7 +396,7 @@ public class PurchaseOrderAppService {
             );
             lineNo += 1;
         }
-        return order;
+        return snapshots.save(KIND, billNo, request, previous, order);
     }
 
     @TenantTransactional
@@ -388,6 +411,7 @@ public class PurchaseOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForAudit(normalizedBillNo);
@@ -443,10 +467,23 @@ public class PurchaseOrderAppService {
         String billDate,
         String department,
         String ownerName,
-        String currency,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         String remark,
-        List<PurchaseOrderLineRequest> lines
-    ) {
+        List<PurchaseOrderLineRequest> lines,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public PurchaseOrderDraftRequest(String billNo,
+                String supplierCode,
+                String billDate,
+                String department,
+                String ownerName,
+                String currency,
+                String remark,
+                List<PurchaseOrderLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, currency, remark, lines, null, null);
+        }
+
         public PurchaseOrderDraftRequest(
             String billNo,
             String supplierCode,
@@ -481,9 +518,9 @@ public class PurchaseOrderAppService {
         String productId,
         String productCode,
         String warehouseCode,
-        BigDecimal qty,
-        BigDecimal unitPrice,
-        BigDecimal taxRate,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
         String lineRemark,
         String supplierMaterialCode,
         String sourceOrderNo,
@@ -492,8 +529,37 @@ public class PurchaseOrderAppService {
         String sourcePurchasePlanId,
         String sourcePurchasePlanLineId,
         String sourcePurchasePlanNo,
-        Integer sourcePurchasePlanLineNo
-    ) {
+        Integer sourcePurchasePlanLineNo,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public PurchaseOrderLineRequest(String productId,
+                String productCode,
+                String warehouseCode,
+                BigDecimal qty,
+                BigDecimal unitPrice,
+                BigDecimal taxRate,
+                String lineRemark,
+                String supplierMaterialCode,
+                String sourceOrderNo,
+                Integer sourceLineNo,
+                String planDeliveryDate,
+                String sourcePurchasePlanId,
+                String sourcePurchasePlanLineId,
+                String sourcePurchasePlanNo,
+                Integer sourcePurchasePlanLineNo) {
+            this(productId, productCode, warehouseCode, qty, unitPrice, taxRate, lineRemark, supplierMaterialCode, sourceOrderNo, sourceLineNo, planDeliveryDate, sourcePurchasePlanId, sourcePurchasePlanLineId, sourcePurchasePlanNo, sourcePurchasePlanLineNo, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
         public PurchaseOrderLineRequest(
             String productId, String productCode, String warehouseCode, BigDecimal qty,
             BigDecimal unitPrice, BigDecimal taxRate, String lineRemark,
@@ -514,10 +580,7 @@ public class PurchaseOrderAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择币种");
         }
         var currency = value.trim().toUpperCase(Locale.ROOT);
-        if (!"CNY".equals(currency) && !"USD".equals(currency)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-        }
-        return currency;
+        return DocumentFxCalculator.currency(currency).name();
     }
 
     private List<PurchaseRequisitionDemand> purchaseRequisitionDemands(String billNo) {

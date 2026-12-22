@@ -84,6 +84,10 @@ public class MasterDataCreateService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var effectivePayload = effectivePayload(payload, options);
+        if ("customer".equals(type) || "supplier".equals(type)) {
+            effectivePayload.put("defaultCurrencyCode", com.jdy.erp.shared.application.DocumentFxCalculator
+                .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
+        }
         var code = required(effectivePayload, "code");
         var name = "unit".equals(type)
             ? valueOrDefault(effectivePayload, "name", code).trim()
@@ -396,10 +400,10 @@ public class MasterDataCreateService {
         return jdbcTemplate.queryForMap("""
             INSERT INTO md_customer (
                 code, name, short_name, customer_level, contact, phone, region, tax_no,
-                address, credit_limit, settlement_method, owner_name, remark, enabled
+                address, credit_limit, settlement_method, owner_name, remark, enabled, default_currency_code
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING id::text AS id, system_no::text AS "systemNo", code, name
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id::text AS id, system_no::text AS "systemNo", code, name, default_currency_code AS "defaultCurrencyCode"
             """,
             validated.code(),
             validated.name(),
@@ -414,7 +418,7 @@ public class MasterDataCreateService {
             valueOrDefault(payload, "settlementMethod", "月结"),
             optional(payload, "ownerName"),
             optional(payload, "remark"),
-            validated.enabled()
+            validated.enabled(), payload.get("defaultCurrencyCode")
         );
     }
 
@@ -423,10 +427,10 @@ public class MasterDataCreateService {
         return jdbcTemplate.queryForMap("""
             INSERT INTO md_supplier (
                 code, name, short_name, supplier_level, contact, phone, tax_no,
-                address, bank_account, settlement_method, owner_name, remark, enabled
+                address, bank_account, settlement_method, owner_name, remark, enabled, default_currency_code
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING id::text AS id, system_no::text AS "systemNo", code, name
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id::text AS id, system_no::text AS "systemNo", code, name, default_currency_code AS "defaultCurrencyCode"
             """,
             validated.code(),
             validated.name(),
@@ -440,7 +444,7 @@ public class MasterDataCreateService {
             valueOrDefault(payload, "settlementMethod", "月结"),
             optional(payload, "ownerName"),
             optional(payload, "remark"),
-            validated.enabled()
+            validated.enabled(), payload.get("defaultCurrencyCode")
         );
     }
 

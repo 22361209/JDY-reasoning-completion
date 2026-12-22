@@ -64,6 +64,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
                    COALESCE(to_char(extra.plan_delivery_date, 'YYYY-MM-DD'), '') AS "planDeliveryDate",
+                   so.currency, so.currency AS "currencyCode", so.exchange_rate AS "exchangeRate", so.fx_status AS "fxStatus",
                    so.status AS "statusCode",
                    CASE WHEN so.status = 'DRAFT' THEN '草稿' WHEN so.status = 'VOID' THEN '已作废' ELSE '已审核' END AS status,
                    CASE WHEN so.status = 'DRAFT' THEN '未审核' WHEN so.status = 'VOID' THEN '已作废' ELSE '已审核' END AS "auditStatus",
@@ -84,6 +85,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    END AS "closeStatusLabel",
                    so.frozen_status AS "frozenStatus",
                    CASE WHEN so.frozen_status = 'FROZEN' THEN '已冻结' ELSE '未冻结' END AS "frozenStatusLabel",
+                   so.base_amount AS "baseAmount", so.base_net_amount AS "baseNetAmount", so.base_tax_amount AS "baseTaxAmount",
                    %s AS qty,
                    %s AS "shippedQty",
                    %s AS "remainingQty",
@@ -124,11 +126,16 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    so.bill_no AS "billNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
-                   COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                   COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                    COALESCE(l.customer_order_no, '') AS "customerOrderNo",
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
                    to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
                    c.name AS partner,
+                   so.currency, so.currency AS "currencyCode", so.exchange_rate AS "exchangeRate", so.fx_status AS "fxStatus",
                    so.status AS "statusCode",
                    CASE WHEN so.status = 'DRAFT' THEN '草稿' WHEN so.status = 'VOID' THEN '已作废' ELSE '已审核' END AS status,
                    CASE WHEN so.status = 'DRAFT' THEN '未审核' WHEN so.status = 'VOID' THEN '已作废' ELSE '已审核' END AS "auditStatus",
@@ -390,8 +397,8 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
     private static final String DETAIL_QTY_TEXT = "trim(to_char(l.qty, 'FM9999999990.####'))";
     private static final String DETAIL_SHIPPED_QTY_TEXT = "trim(to_char(COALESCE(l.shipped_qty, 0), 'FM9999999990.####'))";
     private static final String DETAIL_REMAINING_QTY_TEXT = "trim(to_char(GREATEST(0, l.qty - COALESCE(l.shipped_qty, 0)), 'FM9999999990.####'))";
-    private static final String DETAIL_UNIT_PRICE_TEXT = "trim(to_char(l.unit_price, 'FM9999999990.00'))";
-    private static final String DETAIL_TAX_INCLUSIVE_UNIT_PRICE_TEXT = "trim(to_char(round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2), 'FM9999999990.00'))";
+    private static final String DETAIL_UNIT_PRICE_TEXT = "trim_scale(l.unit_price)::text";
+    private static final String DETAIL_TAX_INCLUSIVE_UNIT_PRICE_TEXT = "trim_scale(CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END)::text";
     private static final String DETAIL_AMOUNT_TEXT = "trim(to_char(l.amount, 'FM9999999990.00'))";
     private static final String DETAIL_PRICE_TAX_TOTAL_TEXT = "trim(to_char(l.price_tax_total, 'FM9999999990.00'))";
 }

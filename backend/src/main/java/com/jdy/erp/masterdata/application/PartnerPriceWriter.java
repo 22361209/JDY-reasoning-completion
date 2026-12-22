@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import com.jdy.erp.system.tenant.TenantJdbc;
 import java.math.BigDecimal;
 import com.fasterxml.jackson.core.JsonParser;
@@ -10,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class PartnerPriceWriter {
-    public enum Currency { CNY, USD, EUR, HKD, JPY, GBP }
     // Validate the JSON token before BigDecimal can erase an exponent or leading sign.
     public static final class DecimalLiteral extends JsonDeserializer<BigDecimal> {
         @Override public BigDecimal deserialize(JsonParser parser, DeserializationContext context) throws java.io.IOException {

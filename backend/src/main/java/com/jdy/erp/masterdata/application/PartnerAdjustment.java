@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import com.jdy.erp.system.tenant.TenantJdbc;
 import java.math.*;
 import com.fasterxml.jackson.databind.*;
@@ -33,11 +35,11 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
         }
     }
     public record Target(UUID mappingId,Long expectedVersion) implements Strict {}
-    public record Preview(List<UUID> mappingIds,PartnerPriceWriter.Currency currencyCode,
+    public record Preview(List<UUID> mappingIds,Currency currencyCode,
         @JsonDeserialize(using=Flag.class) Boolean expectedTaxIncluded,
         String mode,@JsonDeserialize(using=Delta.class) String delta,String reason,
         @JsonDeserialize(using=Flag.class) Boolean confirmZeroPrice) implements Strict {}
-    public record Confirm(List<UUID> mappingIds,PartnerPriceWriter.Currency currencyCode,
+    public record Confirm(List<UUID> mappingIds,Currency currencyCode,
         @JsonDeserialize(using=Flag.class) Boolean expectedTaxIncluded,
         String mode,@JsonDeserialize(using=Delta.class) String delta,String reason,
         @JsonDeserialize(using=Flag.class) Boolean confirmZeroPrice,UUID requestId,String previewDigest,List<Target> targets) implements Strict {}
@@ -56,9 +58,12 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         } catch(Exception ex) { throw new IllegalStateException(ex); }
     }
+    private static void validateIds(List<UUID> ids) {
+        check(ids!=null && !ids.isEmpty() && ids.size()<=500 &&
+            ids.stream().allMatch(Objects::nonNull) && new HashSet<>(ids).size()==ids.size(),false);
+    }
     private List<UUID> ids(Preview p) {
-        check(p.mappingIds!=null && !p.mappingIds.isEmpty() && p.mappingIds.size()<=500 &&
-            p.mappingIds.stream().allMatch(Objects::nonNull) && new HashSet<>(p.mappingIds).size()==p.mappingIds.size(),false);
+        validateIds(p.mappingIds);
         return p.mappingIds.stream().sorted(Comparator.comparing(UUID::toString)).toList();
     }
     private String reason(Preview p) {
@@ -127,7 +132,8 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
     private static String decimal(BigDecimal amount) { return amount==null?null:amount.toPlainString(); }
 
     static void validateConfirm(Confirm c) {
-        check(c.requestId!=null && c.previewDigest!=null && c.targets!=null && c.mappingIds!=null &&
+        validateIds(c.mappingIds);
+        check(c.requestId!=null && c.previewDigest!=null && c.targets!=null &&
             c.targets.size()==c.mappingIds.size() && c.targets.stream().allMatch(t->t!=null && t.mappingId!=null && t.expectedVersion!=null)
             && c.targets.stream().map(Target::mappingId).distinct().count()==c.targets.size(),false);
     }

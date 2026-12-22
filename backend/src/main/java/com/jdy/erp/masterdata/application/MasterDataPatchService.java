@@ -76,6 +76,7 @@ public class MasterDataPatchService {
         "customer", new MasterDefinition("md_customer", Map.ofEntries(
             Map.entry("name", requiredText("name", "客户名称", 200)),
             Map.entry("shortName", optionalText("short_name", "客户简称", 120)),
+            Map.entry("defaultCurrencyCode", requiredText("default_currency_code", "默认币种", 3)),
             Map.entry("customerLevel", requiredText("customer_level", "客户等级", 80)),
             Map.entry("contact", optionalText("contact", "联系人", 120)),
             Map.entry("phone", optionalText("phone", "电话", 80)),
@@ -90,6 +91,7 @@ public class MasterDataPatchService {
         "supplier", new MasterDefinition("md_supplier", Map.ofEntries(
             Map.entry("name", requiredText("name", "供应商名称", 200)),
             Map.entry("shortName", optionalText("short_name", "供应商简称", 120)),
+            Map.entry("defaultCurrencyCode", requiredText("default_currency_code", "默认币种", 3)),
             Map.entry("supplierLevel", requiredText("supplier_level", "供应商等级", 80)),
             Map.entry("contact", optionalText("contact", "联系人", 120)),
             Map.entry("phone", optionalText("phone", "电话", 80)),
@@ -186,6 +188,9 @@ public class MasterDataPatchService {
             }
         }
 
+        if (changes.containsKey("defaultCurrencyCode")) {
+            com.jdy.erp.shared.application.DocumentFxCalculator.currency(changes.get("defaultCurrencyCode")==null ? "" : changes.get("defaultCurrencyCode").asText());
+        }
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
         if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
@@ -465,6 +470,7 @@ public class MasterDataPatchService {
                        code,
                        name,
                        COALESCE(short_name, '') AS "shortName",
+                       default_currency_code AS "defaultCurrencyCode",
                        customer_level AS "customerLevel",
                        COALESCE(contact, '') AS contact,
                        COALESCE(phone, '') AS phone,
@@ -487,6 +493,7 @@ public class MasterDataPatchService {
                        code,
                        name,
                        COALESCE(short_name, '') AS "shortName",
+                       default_currency_code AS "defaultCurrencyCode",
                        supplier_level AS "supplierLevel",
                        COALESCE(contact, '') AS contact,
                        COALESCE(phone, '') AS phone,

@@ -1,6 +1,10 @@
 package com.jdy.erp.sales.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -34,7 +38,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalesReturnAppService {
-    private static final Set<String> CURRENCIES = Set.of("CNY", "USD");
+    private static final Set<String> CURRENCIES = java.util.Arrays.stream(DocumentFxCalculator.Currency.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet());
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(
         "sales_return",
         "sales_return_line",
@@ -43,6 +47,8 @@ public class SalesReturnAppService {
         "sales_return"
     );
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_RETURN;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
@@ -53,7 +59,7 @@ public class SalesReturnAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesReturnAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
@@ -62,6 +68,7 @@ public class SalesReturnAppService {
         CurrentSessionService currentSessionService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.numberingService = numberingService;
         this.taxAmountCalculator = taxAmountCalculator;
@@ -115,7 +122,7 @@ public class SalesReturnAppService {
                    COALESCE(returned.returned_qty, 0) AS "returnedQty",
                    GREATEST(0, source_line.qty - COALESCE(returned.returned_qty, 0)) AS "remainingQty",
                    line.unit_price AS "unitPrice",
-                   round(line.unit_price * (1 + COALESCE(line.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN line.tax_included THEN line.original_unit_price ELSE round(line.unit_price * (1 + COALESCE(line.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    line.amount,
                    line.tax_rate AS "taxRate",
                    line.tax_amount AS "taxAmount",
@@ -137,11 +144,12 @@ public class SalesReturnAppService {
             WHERE sr.bill_no = ?
             ORDER BY line.line_no
             """, normalizedBillNo);
-        return Map.of("action", "DETAIL", "document", headers.getFirst(), "lines", lines);
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", headers.getFirst(), "lines", lines));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesReturnDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         if (request == null) {
             throw badRequest("请求不能为空");
         }
@@ -151,16 +159,17 @@ public class SalesReturnAppService {
         if (hasText(request.billNo())) {
         }
         if (hasText(request.billNo())) {
-            return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized);
+            return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized, request, previous);
         }
         if (request.version() != null && !request.version().isNull()) {
             throw badRequest("新建销售退货单不能提交 version");
         }
-        return createDraft(normalized);
+        return createDraft(normalized, request, previous);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
         if ("AUDITED".equals(header.get("status"))) {
@@ -170,6 +179,7 @@ public class SalesReturnAppService {
             throw conflict("只有草稿销售退货单可以审核");
         }
 
+        snapshots.checkRefund(KIND, normalizedBillNo);
         var lines = lockAndValidateStoredSources(header);
         for (var line : lines) {
             inventoryPostingService.post(InventoryPostingCommand.document(
@@ -303,7 +313,7 @@ public class SalesReturnAppService {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request);
     }
 
-    private Map<String, Object> createDraft(NormalizedDraft draft) {
+    private Map<String, Object> createDraft(NormalizedDraft draft, SalesReturnDraftRequest request, List<Map<String,Object>> previous) {
         var sources = lockAndValidateRequestedSources(draft.lines(), "FOR SHARE OF source_header, source_line", null);
         var identity = sourceIdentity(sources);
         var billNo = numberingService.nextBillNo("salesReturn");
@@ -325,12 +335,13 @@ public class SalesReturnAppService {
             draft.remark()
         );
         insertLines(header.get("id"), draft.lines(), sources);
+        snapshots.save(KIND, billNo, request, previous, header);
         var result = detail(billNo);
         logSuccess("CREATE_DRAFT", result, Map.of(), resultState(result));
         return result;
     }
 
-    private Map<String, Object> updateDraft(String billNo, JsonNode version, NormalizedDraft draft) {
+    private Map<String, Object> updateDraft(String billNo, JsonNode version, NormalizedDraft draft, SalesReturnDraftRequest request, List<Map<String,Object>> previous) {
         var expectedVersion = strictVersion(version);
         var header = lockHeader(billNo);
         if (!"DRAFT".equals(header.get("status"))) {
@@ -383,6 +394,7 @@ public class SalesReturnAppService {
         inventoryTraceLifecycleService.prepareForLineReplacement("SALES_RETURN", header.get("id"));
         jdbcTemplate.update("DELETE FROM sales_return_line WHERE bill_id = ?::uuid", header.get("id"));
         insertLines(header.get("id"), draft.lines(), sources);
+        snapshots.save(KIND, billNo, request, previous, header);
         var result = detail(billNo);
         logSuccess("UPDATE_DRAFT", result, before, resultState(result));
         return result;
@@ -520,11 +532,6 @@ public class SalesReturnAppService {
     }
 
     private void assertStoredSourceFacts(Map<String, Object> row) {
-        var amounts = taxAmountCalculator.calculate(
-            decimal(row.get("qty")),
-            decimal(row.get("unitPrice")),
-            decimal(row.get("taxRate"))
-        );
         if (!same(row, "storedSourceOutLineId", "sourceOutLineId")
             || !same(row, "storedSourceOutNo", "sourceOutNo")
             || number(row.get("storedSourceLineNo")).intValue() != number(row.get("sourceLineNo")).intValue()
@@ -538,9 +545,8 @@ public class SalesReturnAppService {
             || !same(row, "storedWarehouseId", "warehouseId")
             || decimal(row.get("storedUnitPrice")).compareTo(decimal(row.get("unitPrice"))) != 0
             || decimal(row.get("storedTaxRate")).compareTo(decimal(row.get("taxRate"))) != 0
-            || decimal(row.get("storedAmount")).compareTo(amounts.amount()) != 0
-            || decimal(row.get("storedTaxAmount")).compareTo(amounts.taxAmount()) != 0
-            || decimal(row.get("storedPriceTaxTotal")).compareTo(amounts.priceTaxTotal()) != 0) {
+            || decimal(row.get("storedAmount")).add(decimal(row.get("storedTaxAmount")))
+                .compareTo(decimal(row.get("storedPriceTaxTotal"))) != 0) {
             throw conflict("销售退货来源事实已变化，不能继续生命周期操作");
         }
     }
@@ -552,7 +558,7 @@ public class SalesReturnAppService {
             throw conflict("销售退货只能选择普通、正数且已审核的销售出库来源行");
         }
         if (!CURRENCIES.contains(String.valueOf(source.get("currency")))) {
-            throw conflict("销售退货来源币种只支持 CNY 或 USD");
+            throw conflict("销售退货来源币种无效");
         }
     }
 
@@ -909,16 +915,47 @@ public class SalesReturnAppService {
         JsonNode version,
         String billDate,
         String remark,
-        List<SalesReturnLineRequest> lines
-    ) {
+        List<SalesReturnLineRequest> lines,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public SalesReturnDraftRequest(String billNo,
+                JsonNode version,
+                String billDate,
+                String remark,
+                List<SalesReturnLineRequest> lines) {
+            this(billNo, version, billDate, remark, lines, null, null, null);
+        }
+
     }
 
     public record SalesReturnLineRequest(
         String sourceOutNo,
         Integer sourceLineNo,
-        BigDecimal qty,
-        String lineRemark
-    ) {
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        String lineRemark,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public SalesReturnLineRequest(String sourceOutNo,
+                Integer sourceLineNo,
+                BigDecimal qty,
+                String lineRemark) {
+            this(sourceOutNo, sourceLineNo, qty, lineRemark, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     private record NormalizedDraft(LocalDate billDate, String remark, List<NormalizedLine> lines) {

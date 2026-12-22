@@ -2,6 +2,10 @@ package com.jdy.erp.sales.application;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +35,8 @@ public class SalesOrderAppService {
     private static final String BILL_TABLE = "sales_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_order_line", "order_id", "SALES", "sales_order");
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_ORDER;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -41,7 +47,7 @@ public class SalesOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public SalesOrderAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -50,6 +56,7 @@ public class SalesOrderAppService {
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -62,6 +69,7 @@ public class SalesOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
         long expected = creating ? 0 : requireVersion(request.expectedVersion());
@@ -74,7 +82,7 @@ public class SalesOrderAppService {
         request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
@@ -108,7 +116,7 @@ public class SalesOrderAppService {
         for (var line : request.lines()) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
                 INSERT INTO sales_order_line (order_id, line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date)
                 VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -123,7 +131,7 @@ public class SalesOrderAppService {
                 product.spec(),
                 warehouseId,
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -135,7 +143,7 @@ public class SalesOrderAppService {
             );
             lineNo += 1;
         }
-        return order;
+        return snapshots.save(KIND, billNo, request, previous, order);
     }
 
     private static ResponseStatusException staleDraft() {
@@ -167,6 +175,7 @@ public class SalesOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo, JsonNode expectedVersion) {
+        snapshots.known(KIND, billNo);
         lockLifecycleVersion(billNo, expectedVersion);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
@@ -255,8 +264,13 @@ public class SalesOrderAppService {
                    GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
                    COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -345,8 +359,13 @@ public class SalesOrderAppService {
                    GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -389,7 +408,7 @@ public class SalesOrderAppService {
             copy.put("downstreamDocs", downstreamSalesOutDocs(sourceOrderId, line.get("lineNo")));
             return copy;
         }).toList();
-        return Map.of("action", action, "order", orderRows.get(0), "lines", enrichedLines);
+        return snapshots.detail(KIND, billNo, Map.of("action", action, "order", orderRows.get(0), "lines", enrichedLines));
     }
 
     private List<Map<String, Object>> downstreamSalesOutDocs(String sourceOrderId, Object sourceLineNo) {
@@ -429,10 +448,24 @@ public class SalesOrderAppService {
         String department,
         String ownerName,
         String remark,
-        String currency,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         List<SalesOrderLineRequest> lines,
-        JsonNode expectedVersion
-    ) {
+        JsonNode expectedVersion,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public SalesOrderDraftRequest(String billNo,
+                String customerCode,
+                String billDate,
+                String department,
+                String ownerName,
+                String remark,
+                String currency,
+                List<SalesOrderLineRequest> lines,
+                JsonNode expectedVersion) {
+            this(billNo, customerCode, billDate, department, ownerName, remark, currency, lines, expectedVersion, null, null);
+        }
+
         public SalesOrderDraftRequest(String billNo, String customerCode, String billDate, String department,
                                       String ownerName, String remark, String currency, List<SalesOrderLineRequest> lines) {
             this(billNo, customerCode, billDate, department, ownerName, remark, currency, lines, null);
@@ -463,14 +496,40 @@ public class SalesOrderAppService {
         String warehouseCode,
         String sourceOrderNo,
         Integer sourceLineNo,
-        BigDecimal qty,
-        BigDecimal unitPrice,
-        BigDecimal taxRate,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
         String customerMaterialCode,
         String customerOrderNo,
         String lineRemark,
-        String planDeliveryDate
-    ) {
+        String planDeliveryDate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public SalesOrderLineRequest(String productId,
+                String productCode,
+                String warehouseCode,
+                String sourceOrderNo,
+                Integer sourceLineNo,
+                BigDecimal qty,
+                BigDecimal unitPrice,
+                BigDecimal taxRate,
+                String customerMaterialCode,
+                String customerOrderNo,
+                String lineRemark,
+                String planDeliveryDate) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     private LocalDate optionalDate(String value) {
@@ -485,10 +544,7 @@ public class SalesOrderAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择币种");
         }
         var currency = value.trim().toUpperCase(Locale.ROOT);
-        if (!"CNY".equals(currency) && !"USD".equals(currency)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-        }
-        return currency;
+        return DocumentFxCalculator.currency(currency).name();
     }
 
 }

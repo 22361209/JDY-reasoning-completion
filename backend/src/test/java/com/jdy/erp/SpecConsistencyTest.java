@@ -9,6 +9,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import com.jdy.erp.reports.api.DocumentOutputController;
 import com.jdy.erp.purchase.application.*;
+import com.jdy.erp.sales.application.*;
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+import com.jdy.erp.reports.api.DocumentOutputController.DisplayMode;
 import com.jdy.erp.masterdata.application.MasterDataPatchService;
 import static java.math.BigDecimal.*;
 import java.nio.charset.StandardCharsets;
@@ -249,5 +252,274 @@ class SpecConsistencyTest {
         tenant();
         assertThat(str("select count(*) from purchase_in_line")).isEqualTo("0");
         assertThatThrownBy(() -> output.exportCsv("purchase-in",bill)).hasMessageContaining("404");
+    }
+    @Autowired SalesQuoteAppService quotes;
+    @Autowired SalesOrderAppService orders;
+    @Autowired DeliveryNoticeAppService notices;
+    @Autowired SalesOutAppService shipments;
+    @Autowired SalesReturnAppService salesReturns;
+    @Autowired PurchaseReturnAppService purchaseReturns;
+    @Autowired PurchaseRequisitionAppService requisitions;
+    @Autowired PurchasePlanAppService plans;
+    @Autowired SalesPriceMemoryService memory;
+
+    private void modes(String type, String no) {
+        for (var mode:DisplayMode.values()) {
+            var csv=output.exportCsv(type,no,mode).getBody();
+            var html=output.printHtml(type,no,mode).getBody();
+            var pdf=new String(output.printPdf(type,no,mode).getBody(),StandardCharsets.ISO_8859_1);
+            assertThat(csv).contains("JPY","1.234567");
+            assertThat(html).contains("JPY","1.234567").doesNotContain("<script>");
+            assertThat(pdf).startsWith("%PDF");
+            var hex=HexFormat.of().withUpperCase();
+            if (mode!=DisplayMode.OWN) {
+                assertThat(csv).contains(mode==DisplayMode.PARTNER?"'=CODE":"P / =CODE");
+                assertThat(html).contains("&lt;script&gt;");
+                assertThat(pdf).contains(hex.formatHex("=CODE".getBytes(StandardCharsets.UTF_16BE)));
+            } else {
+                assertThat(csv).doesNotContain("=CODE");
+                assertThat(html).doesNotContain("=CODE");
+            }
+        }
+    }
+
+    private Map<String,Object> bill(String party,Map<String,Object> line) {
+        var request=new HashMap<String,Object>();
+        request.put(party.equals("C")?"customerCode":"supplierCode",party);
+        request.put("currencyCode","JPY");
+        request.put("exchangeRate","0.051234");
+        request.put("billDate","2026-12-22");
+        request.put("lines",List.of(line));
+        return request;
+    }
+
+    private Map<String,Object> tradeLine() {
+        return new HashMap<>(Map.of("productCode","P","warehouseCode","CK-001","qty","3","unitPrice","1.234567",
+            "taxRate","13","partnerMaterialCode","=CODE","partnerMaterialName","<script>"));
+    }
+
+    @Test
+    void salesFxChain() {
+        var line=tradeLine();
+        var request=bill("C",line);
+        request.put("validUntil","2099-01-01");
+        var quote=quotes.saveDraft(json.convertValue(request,SalesQuoteAppService.SalesQuoteDraftRequest.class))
+            .get("billNo").toString();
+        quotes.audit(quote);
+        modes("sales-quote",quote);
+        request.remove("validUntil");
+        line.put("sourceOrderNo",quote);
+        line.put("sourceLineNo",1);
+        line.put("unitPrice","9");
+        request.put("exchangeRate","7");
+        assertThatThrownBy(() -> orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class)))
+            .hasMessageContaining("409");
+        request.put("exchangeRate","0.051234");
+        var order=orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class))
+            .get("billNo").toString();
+        orders.audit(order);
+        modes("sales-order",order);
+        var bucket=new SalesPriceMemoryService.Bucket(Currency.JPY,null,"=code","PCS",false);
+        assertThat(memory.unitPrice("C","P",bucket).get("unitPrice").toString()).isEqualTo("1.234567");
+        assertThat(memory.unitPriceSources("C","P",bucket)).containsKey("buckets");
+        for (var other:List.of(new SalesPriceMemoryService.Bucket(Currency.USD,null,"=code","PCS",false),
+            new SalesPriceMemoryService.Bucket(Currency.JPY,null,"","PCS",false),
+            new SalesPriceMemoryService.Bucket(Currency.JPY,null,"=code","PCS",true),
+            new SalesPriceMemoryService.Bucket(Currency.JPY,UUID.randomUUID(),"=code","PCS",false)))
+            assertThat(memory.unitPrice("C","P",other).get("unitPrice")).isNull();
+        line.put("sourceOrderNo",order);
+        request.put("sourceOrderNo",order);
+        var notice=notices.saveDraft(json.convertValue(request,DeliveryNoticeAppService.DeliveryNoticeDraftRequest.class))
+            .get("billNo").toString();
+        notices.audit(notice);
+        modes("delivery-notice",notice);
+        line.put("sourceDeliveryNoticeNo",notice);
+        line.put("sourceDeliveryLineNo",1);
+        var out=shipments.saveDraft(json.convertValue(request,SalesOutAppService.SalesOutDraftRequest.class))
+            .get("billNo").toString();
+        shipments.audit(out);
+        modes("sales-out",out);
+        assertThat(str("select count(*) from inv_stock_txn where amount<>0")).isEqualTo("0");
+        assertThat(str("select qty_on_hand::int from inv_stock_balance where product_id=(select id from md_product where code='P')")).isEqualTo("7");
+        for (int i=0;i<3;i++) {
+            var result=salesReturns.saveDraft(new SalesReturnAppService.SalesReturnDraftRequest(null,null,"2026-12-22",null,
+                List.of(new SalesReturnAppService.SalesReturnLineRequest(out,1,ONE,null))));
+            var no=json.valueToTree(result).at("/document/billNo").asText();
+            salesReturns.audit(no);
+            modes("sales-return",no);
+        }
+        assertThat(str("select sum(base_amount)=(select base_amount from sales_out) from sales_return")).isEqualTo("t");
+        assertThat(str("select sum(price_tax_total)=(select total_amount from sales_out) from sales_return_line")).isEqualTo("t");
+    }
+
+    @Test
+    void purchaseFxChain() {
+        db.update("insert into purchase_requisition(bill_no) values ('REQ')");
+        db.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
+            select r.id,1,p.id,w.id,3,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w
+            where p.code='P' and w.code='CK-001'
+            """);
+        var line=tradeLine();
+        line.remove("productCode");
+        line.remove("warehouseCode");
+        line.put("id",str("select id from purchase_requisition_line"));
+        var req=bill("S",line);
+        req.remove("supplierCode");
+        req.remove("billDate");
+        req.put("version",0);
+        req.put("billNo","REQ");
+        line.remove("unitPrice");
+        requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
+        assertThat(str("select unit_price from purchase_requisition_line")).isNull();
+        line.put("supplierCode","S");
+        line.put("unitPrice","1.234567");
+        req.put("version",1);
+        requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
+        requisitions.audit("REQ");
+        modes("purchase-requisition","REQ");
+        requisitions.pushDown("REQ");
+        assertThat(str("select total_amount from purchase_plan")).isEqualTo("4.18");
+        var plan=str("select bill_no from purchase_plan");
+        plans.audit(plan);
+        modes("purchase-plan",plan);
+        var order=plans.pushDownOrder(plan).get("purchaseOrderBillNo").toString();
+        purchases.audit(order);
+        modes("purchase-order",order);
+        var in=tradeLine();
+        in.put("sourceOrderNo",order);
+        in.put("sourceLineNo",1);
+        var receipt=receipts.saveDraft(json.convertValue(bill("S",in),PurchaseInAppService.PurchaseInDraftRequest.class))
+            .get("billNo").toString();
+        receipts.audit(receipt);
+        modes("purchase-in",receipt);
+        assertThat(str("select count(*) from inv_stock_txn where amount<>0")).isEqualTo("0");
+        assertThat(str("select qty_on_hand::int from inv_stock_balance where product_id=(select id from md_product where code='P')")).isEqualTo("13");
+        in.put("sourceOrderNo",receipt);
+        in.put("qty","1");
+        for (int i=0;i<3;i++) {
+            var no=purchaseReturns.saveDraft(json.convertValue(bill("S",in),PurchaseReturnAppService.PurchaseReturnDraftRequest.class))
+                .get("billNo").toString();
+            purchaseReturns.audit(no);
+            modes("purchase-return",no);
+        }
+        assertThat(str("select sum(base_amount)=(select base_amount from purchase_in) from purchase_return")).isEqualTo("t");
+    }
+
+    @Autowired com.jdy.erp.masterdata.application.MasterDataCreateService create;
+    @Autowired com.jdy.erp.masterdata.api.MasterDataImportController imports;
+    @Autowired com.jdy.erp.masterdata.application.MasterDataImportWorkbookService workbooks;
+    @Autowired com.jdy.erp.masterdata.application.MasterDataImportDefinitionRegistry definitions;
+
+    @Test
+    void partnerTemplatesExposeCurrencyAndRemainImportable() throws Exception {
+        for (var type:List.of("customer","supplier")) {
+            var def=definitions.require(type);
+            var resource=imports.template(type).getBody();
+            try (var stream=resource.getInputStream();
+                 var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook(stream)) {
+                assertThat(book.getSheet("导入数据").getRow(1).getCell(def.fields().size()-1).getStringCellValue())
+                    .isEqualTo("默认币种");
+            }
+            try (var stream=resource.getInputStream()) {
+                assertThat(workbooks.parse(def,def.fileName(),resource.contentLength(),stream).type()).isEqualTo(type);
+            }
+        }
+    }
+
+    @Test
+    void rateValidationAndDefaultCurrencies() {
+        for (var type:List.of("customer","supplier")) {
+            var created=create.create(type,Map.of("code","TEST","name","测试","defaultCurrencyCode","GBP"));
+            assertThat(created.get("defaultCurrencyCode")).isEqualTo("GBP");
+            assertThatThrownBy(() -> create.create(type,Map.of("code","INVALID","name","测试","defaultCurrencyCode","ABC")))
+                .hasMessageContaining("400");
+        }
+        var data=bill("S",tradeLine());
+        data.remove("exchangeRate");
+        assertThatThrownBy(() -> purchases.saveDraft(json.convertValue(data,PurchaseOrderAppService.PurchaseOrderDraftRequest.class)))
+            .hasMessageContaining("400");
+        data.put("currencyCode","CNY");
+        data.put("exchangeRate","2");
+        assertThatThrownBy(() -> purchases.saveDraft(json.convertValue(data,PurchaseOrderAppService.PurchaseOrderDraftRequest.class)))
+            .hasMessageContaining("400");
+        data.remove("exchangeRate");
+        data.put("fxStatus","LEGACY_UNKNOWN");
+        assertThatThrownBy(() -> purchases.saveDraft(json.convertValue(data,PurchaseOrderAppService.PurchaseOrderDraftRequest.class)))
+            .hasMessageContaining("400");
+        data.remove("fxStatus");
+        var result=purchases.saveDraft(json.convertValue(data,PurchaseOrderAppService.PurchaseOrderDraftRequest.class));
+        assertThat(result.get("exchangeRate").toString()).isEqualTo("1.000000");
+        assertThat(result.get("fxStatus")).isEqualTo("KNOWN");
+    }
+
+    @Test
+    void mappingPriceFreezesBeforeQuantityChanges() {
+        db.update("""
+            insert into md_product_partner_code(partner_type,customer_id,product_id,partner_product_code,partner_product_name)
+            select 'CUSTOMER',c.id,p.id,'PART','Frozen' from md_customer c,md_product p where c.code='C' and p.code='P'
+            """);
+        var mapping=str("select id from md_product_partner_code");
+        db.update("""
+            insert into md_product_partner_price(mapping_id,currency_code,unit_price,tax_included,tax_rate,created_by,updated_by)
+            values (?::uuid,'JPY',1.234567,true,13,gen_random_uuid(),gen_random_uuid())
+            """,mapping);
+        var line=tradeLine();
+        line.put("partnerMaterialCode","PART");
+        line.put("partnerMaterialName","Frozen");
+        line.put("partnerMappingId",mapping);
+        line.put("mappingVersion",0);
+        line.put("priceVersion",0);
+        line.put("taxIncluded",true);
+        var data=bill("C",line);
+        data.put("validUntil","2099-12-31");
+        var no=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)).get("billNo").toString();
+        db.update("update md_product_partner_price set unit_price=8,version=version+1");
+        assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
+            .hasMessageContaining("409");
+        when(session.currentRoleCode()).thenReturn("NO_PRICE");
+        assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
+            .hasMessageContaining("403");
+        data.put("billNo",no);
+        line.put("qty","10");
+        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        var frozen=json.valueToTree(quotes.detail(no)).at("/lines/0");
+        assertThat(frozen.path("priceSource").asText()).isEqualTo("MAPPING");
+        assertThat(frozen.path("unitPrice").decimalValue()).isEqualByComparingTo("1.092537");
+        assertThat(frozen.path("priceTaxTotal").decimalValue()).isEqualByComparingTo("12.35");
+        line.put("unitPrice","2.222222");
+        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        assertThat(str("select price_source from sales_quote_line")).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void redReceiptCopiesSixDecimals() {
+        var data=bill("S",tradeLine());
+        var no=receipts.saveDraft(json.convertValue(data,PurchaseInAppService.PurchaseInDraftRequest.class)).get("billNo").toString();
+        receipts.audit(no);
+        receipts.redReverse(no,new PurchaseInAppService.RedReverseRequest(null,"2026-12-22",null));
+        assertThat(str("select count(*) from purchase_in_line where unit_price=1.234567")).isEqualTo("2");
+        assertThat(str("select sum(base_amount)=0 and sum(price_tax_total)=0 from purchase_in_line")).isEqualTo("t");
+    }
+
+    @Test
+    void requisitionGroupsBySupplierAndFrozenRate() {
+        db.update("insert into md_supplier(code,name,audit_status) values ('S2','S2','AUDITED')");
+        db.update("insert into purchase_requisition(bill_no) values ('GROUP')");
+        db.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
+            select r.id,n,p.id,w.id,1,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w,generate_series(1,2) n
+            where p.code='P' and w.code='CK-001'
+            """);
+        var lines=db.queryForList("""
+            select l.id,l.qty,s.id as "supplierId",1.1 as "unitPrice" from purchase_requisition_line l
+            join md_supplier s on s.code=case l.line_no when 1 then 'S' else 'S2' end
+            """);
+        var req=Map.of("billNo","GROUP","version",0,"currency","EUR","exchangeRate","7.123456","lines",lines);
+        requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
+        requisitions.audit("GROUP");
+        requisitions.pushDown("GROUP");
+        assertThat(str("select count(distinct supplier_id) from purchase_plan where currency_code='EUR' and exchange_rate=7.123456"))
+            .isEqualTo("2");
     }
 }

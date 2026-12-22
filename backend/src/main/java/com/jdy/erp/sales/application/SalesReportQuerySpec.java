@@ -44,6 +44,9 @@ public class SalesReportQuerySpec {
                line.amount AS "amount",
                line.tax_amount AS "taxAmount",
                line.price_tax_total AS "priceTaxTotal",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN line.base_amount END AS "knownBaseAmount",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' AND line.base_amount IS NOT NULL
+                    THEN 0 ELSE 1 END AS "missingFxCount",
                bill.currency AS "currency"
         FROM sales_out_line line
         JOIN sales_out bill ON bill.id = line.bill_id
@@ -75,6 +78,9 @@ public class SalesReportQuerySpec {
                -line.amount AS "amount",
                -line.tax_amount AS "taxAmount",
                -line.price_tax_total AS "priceTaxTotal",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN -line.base_amount END AS "knownBaseAmount",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' AND line.base_amount IS NOT NULL
+                    THEN 0 ELSE 1 END AS "missingFxCount",
                bill.currency AS "currency"
         FROM sales_return_line line
         JOIN sales_return bill ON bill.id = line.bill_id
@@ -99,7 +105,8 @@ public class SalesReportQuerySpec {
                NULL::numeric AS "qty",
                SUM("amount") AS "amount",
                SUM("taxAmount") AS "taxAmount",
-               SUM("priceTaxTotal") AS "priceTaxTotal"
+               SUM("priceTaxTotal") AS "priceTaxTotal",
+               SUM("knownBaseAmount") AS "knownBaseAmount", SUM("missingFxCount") AS "missingFxCount"
         FROM report_fact
         WHERE ? = 'CUSTOMER'
         GROUP BY "customerId", "currency"
@@ -119,7 +126,8 @@ public class SalesReportQuerySpec {
                SUM("qty") AS "qty",
                SUM("amount") AS "amount",
                SUM("taxAmount") AS "taxAmount",
-               SUM("priceTaxTotal") AS "priceTaxTotal"
+               SUM("priceTaxTotal") AS "priceTaxTotal",
+               SUM("knownBaseAmount") AS "knownBaseAmount", SUM("missingFxCount") AS "missingFxCount"
         FROM report_fact
         WHERE ? = 'PRODUCT_UNIT'
         GROUP BY "productId", "unit", "currency"
@@ -281,6 +289,8 @@ public class SalesReportQuerySpec {
             .totalSum("amount", "amount")
             .totalSum("taxAmount", "taxAmount")
             .totalSum("priceTaxTotal", "priceTaxTotal")
+            .totalSum("knownBaseAmount", "knownBaseAmount")
+            .totalSum("missingFxCount", "missingFxCount")
             .csvColumn("日期", "billDate", false)
             .csvColumn("单号", "billNo", true)
             .csvColumn("类型", "documentType", true)
@@ -297,6 +307,8 @@ public class SalesReportQuerySpec {
             .csvColumn("金额", "amount", false)
             .csvColumn("税额", "taxAmount", false)
             .csvColumn("含税金额", "priceTaxTotal", false)
+            .csvColumn("已知本位币含税金额", "knownBaseAmount", false)
+            .csvColumn("缺汇率行数", "missingFxCount", false)
             .csvColumn("币种", "currency", true)
             .build();
     }
@@ -336,6 +348,8 @@ public class SalesReportQuerySpec {
             .totalSum("amount", "amount")
             .totalSum("taxAmount", "taxAmount")
             .totalSum("priceTaxTotal", "priceTaxTotal")
+            .totalSum("knownBaseAmount", "knownBaseAmount")
+            .totalSum("missingFxCount", "missingFxCount")
             .csvColumn("汇总维度", "dimension", true)
             .csvColumn("客户编码", "customerCode", true)
             .csvColumn("客户", "customerName", true)
@@ -347,6 +361,8 @@ public class SalesReportQuerySpec {
             .csvColumn("金额", "amount", false)
             .csvColumn("税额", "taxAmount", false)
             .csvColumn("含税金额", "priceTaxTotal", false)
+            .csvColumn("已知本位币含税金额", "knownBaseAmount", false)
+            .csvColumn("缺汇率行数", "missingFxCount", false)
             .csvColumn("币种", "currency", true)
             .build();
     }
@@ -375,8 +391,7 @@ public class SalesReportQuerySpec {
                 "currency",
                 "currency",
                 PredicatePlacement.FACT,
-                "CNY",
-                "USD"
+                "CNY", "USD", "EUR", "HKD", "JPY", "GBP"
             ))
             .filter(FilterDefinition.enumEquals(
                 "executionStatus",
@@ -478,8 +493,7 @@ public class SalesReportQuerySpec {
                 "currency",
                 "currency",
                 PredicatePlacement.FACT,
-                "CNY",
-                "USD"
+                "CNY", "USD", "EUR", "HKD", "JPY", "GBP"
             ));
     }
 }

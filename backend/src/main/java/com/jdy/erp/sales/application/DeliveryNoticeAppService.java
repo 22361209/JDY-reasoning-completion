@@ -1,6 +1,10 @@
 package com.jdy.erp.sales.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -57,6 +61,8 @@ public class DeliveryNoticeAppService {
         "qty"
     );
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.DELIVERY_NOTICE;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -69,7 +75,7 @@ public class DeliveryNoticeAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public DeliveryNoticeAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -80,6 +86,7 @@ public class DeliveryNoticeAppService {
         ProductSnapshotService productSnapshotService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -116,16 +123,17 @@ public class DeliveryNoticeAppService {
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "发货通知单不存在");
         }
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo));
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo)));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
         var billNo = numberingService.assignBillNo("deliveryNotice", request.billNo());
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = inheritedCurrency(request);
         var bills = jdbcTemplate.queryForList("""
@@ -164,11 +172,12 @@ public class DeliveryNoticeAppService {
         inventoryTraceLifecycleService.prepareForLineReplacement("DELIVERY_NOTICE", billId);
         jdbcTemplate.update("DELETE FROM delivery_notice_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.sourceOrderNo(), request.lines());
-        return bill;
+        return snapshots.save(KIND, billNo, request, previous, bill);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
         var row = lifecycleService.transition(
@@ -257,8 +266,13 @@ public class DeliveryNoticeAppService {
                    l.qty AS "sourceQty",
                    COALESCE(out_qty.shipped_qty, 0) AS "shippedQty",
                    GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) AS "remainingQty",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
                    COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -313,7 +327,7 @@ public class DeliveryNoticeAppService {
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             var sourceOrderNo = validationService.optionalText(line.sourceOrderNo() == null || line.sourceOrderNo().isBlank() ? defaultSourceOrderNo : line.sourceOrderNo());
             var sourceLineNo = line.sourceLineNo() == null && sourceOrderNo != null ? lineNo : line.sourceLineNo();
             jdbcTemplate.update("""
@@ -330,7 +344,7 @@ public class DeliveryNoticeAppService {
                 product.spec(),
                 warehouseId,
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -365,8 +379,13 @@ public class DeliveryNoticeAppService {
                    GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) AS "remainingQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -489,7 +508,23 @@ public class DeliveryNoticeAppService {
     }
 
 
-    public record DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<DeliveryNoticeLineRequest> lines) {
+    public record DeliveryNoticeDraftRequest(
+        String billNo,
+        String sourceOrderNo,
+        String customerCode,
+        String billDate,
+        String department,
+        String ownerName,
+        String remark,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        List<DeliveryNoticeLineRequest> lines,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<DeliveryNoticeLineRequest> lines) {
+            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, currency, lines, null, null);
+        }
+
         public DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, List<DeliveryNoticeLineRequest> lines) {
             this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, null, lines);
         }
@@ -501,7 +536,35 @@ public class DeliveryNoticeAppService {
         }
     }
 
-    public record DeliveryNoticeLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
+    public record DeliveryNoticeLineRequest(
+        String productId,
+        String productCode,
+        String warehouseCode,
+        String sourceOrderNo,
+        Integer sourceLineNo,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        String customerMaterialCode,
+        String customerOrderNo,
+        String lineRemark,
+        String planDeliveryDate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public DeliveryNoticeLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     private String inheritedCurrency(DeliveryNoticeDraftRequest request) {
@@ -535,9 +598,7 @@ public class DeliveryNoticeAppService {
         var inherited = currencies.getFirst();
         if (request.currency() != null) {
             var requested = request.currency().trim().toUpperCase(Locale.ROOT);
-            if (requested.isBlank() || (!"CNY".equals(requested) && !"USD".equals(requested))) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-            }
+            DocumentFxCalculator.currency(requested);
             if (!inherited.equals(requested)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知币种必须继承来源销售订单");
             }
@@ -550,9 +611,6 @@ public class DeliveryNoticeAppService {
             return "CNY";
         }
         var currency = value.trim().toUpperCase(Locale.ROOT);
-        if (!"CNY".equals(currency) && !"USD".equals(currency)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-        }
-        return currency;
+        return DocumentFxCalculator.currency(currency).name();
     }
 }

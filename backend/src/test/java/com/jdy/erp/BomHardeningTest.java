@@ -435,6 +435,9 @@ class BomHardeningTest extends BomTestFixture {
         var id = str("select id from purchase_plan");
         var lineId = str("select id from purchase_plan_line");
         rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",2)));
+        rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)));
+        db.update("update purchase_plan set currency_code='CNY',exchange_rate=1,fx_status='KNOWN' where bill_no='PLAN'");
+        db.update("update purchase_plan_line set currency_code='CNY',exchange_rate=1,fx_status='KNOWN' where id=?::uuid",lineId);
         var no = orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)).get("billNo").toString();
         orders.saveDraft(planOrder(no,id,lineId,"PLAN",1));
         validOrderLocks(no);

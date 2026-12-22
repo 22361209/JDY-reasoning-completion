@@ -13,7 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 /** Fixed entry purposes shared by old source GETs and their current list selectors. */
 public final class DocumentSourceProjection {
     private static final Set<String> LINE_FIELDS = Set.of(
-        "billNo", "lineNo", "productId", "productCode", "productName", "spec", "unit",
+        "currencyCode", "exchangeRate", "fxStatus", "baseAmount", "baseNetAmount", "baseTaxAmount",
+        "partnerMappingId", "partnerMaterialCode", "partnerMaterialName", "taxIncluded", "originalUnitPrice",
+        "priceSource", "priceVersion", "billNo", "lineNo", "productId", "productCode", "productName", "spec", "unit",
         "netWeight", "grossWeight", "warehouseCode", "unitPrice", "amount", "taxInclusiveUnitPrice",
         "taxRate", "taxAmount", "priceTaxTotal", "lineRemark"
     );

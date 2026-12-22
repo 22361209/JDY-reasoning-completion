@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
@@ -13,7 +15,7 @@ public class CustomerMaterialPriceService extends PartnerMappingRepository {
     }
 
     public record Create(UUID partnerId,UUID productId,String partnerProductCode,String partnerProductName,
-                         String remark,Boolean isDefault,Map<PartnerPriceWriter.Currency,PartnerPriceWriter.Price> prices) {
+                         String remark,Boolean isDefault,Map<Currency,PartnerPriceWriter.Price> prices) {
         @com.fasterxml.jackson.annotation.JsonAnySetter
         public void reject(String field,Object value) { throw new IllegalArgumentException(field); }
     }

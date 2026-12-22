@@ -173,6 +173,26 @@ public final class SqlReportQueryExecutor {
                 "SUM(" + column(totalColumn.sourceColumn()) + ") AS " + quote(totalColumn.outputField())
             );
         }
+        if (java.util.Set.of("sales-detail", "sales-summary").contains(spec.reportKey())) {
+            // Currency totals and unit totals use the same fully filtered result, before pagination.
+            var dimension=spec.reportKey().equals("sales-summary") ? "dimension," : "";
+            var sql="""
+                %s, selected AS (SELECT * FROM report_result report_row WHERE %s)
+                SELECT %s currency, unit,
+                    CASE WHEN grouping(unit)=0 THEN SUM(qty) END AS qty,
+                    CASE WHEN grouping(currency)=0 THEN SUM(amount) END AS amount,
+                    CASE WHEN grouping(currency)=0 THEN SUM("taxAmount") END AS "taxAmount",
+                    CASE WHEN grouping(currency)=0 THEN SUM("priceTaxTotal") END AS "priceTaxTotal",
+                    CASE WHEN grouping(currency)=0 THEN SUM("knownBaseAmount") END AS "knownBaseAmount",
+                    CASE WHEN grouping(currency)=0 THEN SUM("missingFxCount") END AS "missingFxCount",
+                    (SELECT SUM("knownBaseAmount") FROM selected) AS "filteredKnownBaseAmount",
+                    (SELECT SUM("missingFxCount") FROM selected) AS "filteredMissingFxCount",
+                    (SELECT CASE WHEN SUM("missingFxCount")=0 THEN SUM("knownBaseAmount") END FROM selected) AS "filteredBaseAmount"
+                FROM selected GROUP BY %s GROUPING SETS ((currency),(unit))
+                HAVING grouping(currency)=0 OR unit IS NOT NULL ORDER BY currency,unit
+                """.formatted(reportCtes(spec,plan),plan.resultPredicateSql(),dimension,dimension);
+            return immutableRows(jdbcTemplate.queryForList(sql,plan.parametersWithSource(spec).toArray()));
+        }
         var groupBy = spec.totalGroupColumns().isEmpty()
             ? ""
             : "\nGROUP BY " + spec.totalGroupColumns().stream().map(this::column).collect(java.util.stream.Collectors.joining(", "));

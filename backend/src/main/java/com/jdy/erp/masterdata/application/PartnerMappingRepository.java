@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.*;
@@ -34,7 +36,7 @@ public abstract class PartnerMappingRepository {
 
     public List<Map<String,Object>> options(boolean products,String q) {
         read();
-        return db.queryForList("SELECT id,code,name FROM "+(products?"md_product":table)+
+        return db.queryForList("SELECT id,code,name"+(products?"":",default_currency_code AS \"defaultCurrencyCode\"")+" FROM "+(products?"md_product":table)+
             " WHERE enabled AND audit_status='AUDITED' AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100",q);
     }
 
@@ -62,7 +64,7 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public Object resolve(UUID partnerId,UUID productId,PartnerPriceWriter.Currency currencyCode) {
+    public Object resolve(UUID partnerId,UUID productId,Currency currencyCode) {
         read();
         var resolver=new PartnerPriceResolver(db,table,side);
         var rows=resolver.lookup(partnerId,productId,null,currencyCode.name(),"EXCLUDED","ASC",1,1);
@@ -70,7 +72,7 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public Object reverse(UUID partnerId,String partnerCode,PartnerPriceWriter.Currency currencyCode) {
+    public Object reverse(UUID partnerId,String partnerCode,Currency currencyCode) {
         read();
         var resolver=new PartnerPriceResolver(db,table,side);
         var rows=resolver.lookup(partnerId,null,partnerCode,currencyCode.name(),"EXCLUDED","ASC",1,1);
@@ -78,7 +80,7 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public Object compare(UUID productId,PartnerPriceWriter.Currency currencyCode,String taxBasis,String sortDir,int page,int size) {
+    public Object compare(UUID productId,Currency currencyCode,String taxBasis,String sortDir,int page,int size) {
         read();
         var resolver=new PartnerPriceResolver(db,table,side);
         return resolver.lookup(null,productId,null,currencyCode.name(),taxBasis,sortDir,page,size);
@@ -126,7 +128,7 @@ public abstract class PartnerMappingRepository {
     }
 
     UUID save(UUID id,UUID owner,UUID item,String code,String name,String remark,Boolean enabled,
-              Boolean preferred,Long version,Map<PartnerPriceWriter.Currency,PartnerPriceWriter.Price> prices) {
+              Boolean preferred,Long version,Map<Currency,PartnerPriceWriter.Price> prices) {
         return write(actor -> {
             boolean create=id==null;
             Map<String,Object> old=create?Map.of():find(id);
@@ -184,7 +186,7 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.jdy.erp.system.tenant.TenantTransactional
-    public UUID put(UUID id,PartnerPriceWriter.Currency currency,PartnerPriceWriter.Price price) {
+    public UUID put(UUID id,Currency currency,PartnerPriceWriter.Price price) {
         return write(actor -> {
             var row=find(id);
             PartnerWriteLock.group(db,side,(UUID)row.get("partner_id"),(UUID)row.get("product_id"),true);

@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.api;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import com.jdy.erp.masterdata.application.CustomerMaterialPriceService;
 import com.jdy.erp.system.security.RequirePermission;
 import java.util.*;
@@ -46,7 +48,7 @@ public class CustomerMaterialPriceController {
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public Object resolve(@RequestParam UUID partnerId,
         @RequestParam UUID productId,
-        @RequestParam PartnerPriceWriter.Currency currencyCode) {
+        @RequestParam Currency currencyCode) {
         return service.resolve(partnerId,productId,currencyCode);
     }
 
@@ -54,14 +56,14 @@ public class CustomerMaterialPriceController {
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public Object reverse(@RequestParam UUID partnerId,
         @RequestParam String partnerCode,
-        @RequestParam PartnerPriceWriter.Currency currencyCode) {
+        @RequestParam Currency currencyCode) {
         return service.reverse(partnerId,partnerCode,currencyCode);
     }
 
     @GetMapping("/compare")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public Object compare(@RequestParam UUID productId,
-        @RequestParam PartnerPriceWriter.Currency currencyCode,
+        @RequestParam Currency currencyCode,
         @RequestParam(defaultValue="EXCLUDED") String taxBasis,
         @RequestParam(defaultValue="ASC") String sortDir,
         @RequestParam(defaultValue="1") int page,
@@ -99,6 +101,6 @@ public class CustomerMaterialPriceController {
 
     @PutMapping("/mappings/{id}/prices/{currency}")
     @RequirePermission(MANAGE)
-    public UUID price(@PathVariable UUID id,@PathVariable PartnerPriceWriter.Currency currency,
+    public UUID price(@PathVariable UUID id,@PathVariable Currency currency,
                       @RequestBody PartnerPriceWriter.Price body) { return service.put(id,currency,body); }
 }

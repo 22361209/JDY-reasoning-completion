@@ -95,6 +95,12 @@ record PartnerPriceScenarios(MockMvc mvc,MockHttpSession user,String account,Jdb
         assertThat(plan.get("hasZeroPriceTarget").asBoolean()).isFalse();
         assertThat(plan.get("unchangedCount").asInt()).isOne();
         var body=confirm(mix,plan);
+        var removed=body.deepCopy();
+        removed.remove("mappingIds");
+        send("confirm",removed).andExpect(status().isBadRequest());
+        var duplicate=body.deepCopy();
+        duplicate.putArray("mappingIds").add(first.toString()).add(first.toString());
+        send("confirm",duplicate).andExpect(status().isBadRequest());
         var invalid=body.deepCopy();
         ((ObjectNode)invalid.path("targets").get(0)).remove("expectedVersion");
         send("confirm",invalid).andExpect(status().isBadRequest());
@@ -144,7 +150,7 @@ record PartnerPriceScenarios(MockMvc mvc,MockHttpSession user,String account,Jdb
         audit(opposite);
     }
     void audit(String opposite) throws Exception {
-        for(String bad:List.of("source=BAD","currencyCode=ZZZ","fromDate=2025-02-02&toDate=2025-02-01"))
+        for(String bad:List.of("fromDate=2026-02-30","source=BAD","currencyCode=ZZZ","fromDate=2025-02-02&toDate=2025-02-01"))
             mvc.perform(get(api+"/audit?"+bad).session(user).header(HEADER,account)).andExpect(status().isBadRequest());
         UUID batch=UUID.randomUUID();
         db.update("""

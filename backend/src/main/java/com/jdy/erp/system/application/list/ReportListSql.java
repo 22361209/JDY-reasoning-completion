@@ -20,7 +20,13 @@ final class ReportListSql {
                CASE WHEN grouping(currency)=0 THEN SUM("orderAmount") END AS "orderAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("inAmount") END AS "inAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("returnAmount") END AS "returnAmount",
-               CASE WHEN grouping(currency)=0 THEN SUM("netPurchaseAmount") END AS "netPurchaseAmount"
+               CASE WHEN grouping(currency)=0 THEN SUM("netPurchaseAmount") END AS "netPurchaseAmount",
+               CASE WHEN grouping(currency)=0 THEN SUM("knownBaseOrderAmount") END AS "knownBaseOrderAmount",
+               CASE WHEN grouping(currency)=0 THEN SUM("knownBaseNetPurchaseAmount") END AS "knownBaseNetPurchaseAmount",
+               CASE WHEN grouping(currency)=0 THEN SUM("missingFxCount") END AS "missingFxCount",
+               (SELECT SUM("knownBaseOrderAmount") FROM filtered) AS "filteredKnownBaseOrderAmount",
+               (SELECT SUM("knownBaseNetPurchaseAmount") FROM filtered) AS "filteredKnownBaseNetPurchaseAmount",
+               (SELECT SUM("missingFxCount") FROM filtered) AS "filteredMissingFxCount"
         FROM filtered GROUP BY GROUPING SETS ((currency),(unit))
         ORDER BY currency, unit
         """;
@@ -88,7 +94,7 @@ final class ReportListSql {
                     , grouped AS (SELECT row_number() OVER (ORDER BY currency, unit) AS ordinal, t.* FROM (
                     """ + TOTALS + ") t) " : "")
                 + "SELECT stats.matched, numbered.* "
-                + (purchase ? ", grouped.ordinal AS group_no, " + fields.stream()
+                + (purchase ? ", grouped.ordinal AS group_no, grouped.\"filteredKnownBaseOrderAmount\", grouped.\"filteredKnownBaseNetPurchaseAmount\", grouped.\"filteredMissingFxCount\", " + fields.stream()
                     .filter(ReportListSql::summaryField)
                     .map(field -> "grouped.\"" + field + "\" AS \"sum_" + field + "\"")
                     .collect(java.util.stream.Collectors.joining(", ")) : "")
@@ -112,6 +118,10 @@ final class ReportListSql {
                     var value = row.get("sum_" + field);
                     if (value != null) group.put(field, decimalText(value));
                 }
+                if (group.containsKey("currency")) {
+                    for (var key : List.of("filteredKnownBaseOrderAmount", "filteredKnownBaseNetPurchaseAmount", "filteredMissingFxCount"))
+                        group.put(key, decimalText(row.get(key)));
+                }
                 totals.add(group);
             }
         }
@@ -124,7 +134,7 @@ final class ReportListSql {
     }
 
     private static boolean summaryField(String field) {
-        return field.equals("currency") || field.equals("unit") || field.endsWith("Qty") || field.endsWith("Amount");
+        return field.equals("missingFxCount") || field.equals("currency") || field.equals("unit") || field.endsWith("Qty") || field.endsWith("Amount");
     }
 
     private static ResponseStatusException invalid() {

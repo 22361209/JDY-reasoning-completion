@@ -59,7 +59,10 @@ public final class MasterDataImportDefinitionRegistry {
                 text("region", "地区", false, 160, false),
                 text("address", "地址", false, 300, false),
                 enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
+                text("remark", "备注", false, MAX_CELL_CHARACTERS, false),
+                enumeration("defaultCurrencyCode", "默认币种", false,
+                    java.util.Arrays.stream(com.jdy.erp.shared.application.DocumentFxCalculator.Currency.values())
+                        .map(Enum::name).collect(java.util.stream.Collectors.toSet()), "CNY")
             ),
             Map.of()
         ));
@@ -72,7 +75,10 @@ public final class MasterDataImportDefinitionRegistry {
                 text("phone", "电话", false, 80, true),
                 text("address", "地址", false, 300, false),
                 enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
+                text("remark", "备注", false, MAX_CELL_CHARACTERS, false),
+                enumeration("defaultCurrencyCode", "默认币种", false,
+                    java.util.Arrays.stream(com.jdy.erp.shared.application.DocumentFxCalculator.Currency.values())
+                        .map(Enum::name).collect(java.util.stream.Collectors.toSet()), "CNY")
             ),
             Map.of()
         ));

@@ -49,9 +49,27 @@ public class MasterDataImportController {
     @GetMapping("/templates/{type}")
     public ResponseEntity<Resource> template(@PathVariable String type) {
         var definition = importService.template(type);
-        var resource = new ClassPathResource(definition.resourcePath());
+        Resource resource = new ClassPathResource(definition.resourcePath());
         if (!resource.exists()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "导入模板资源缺失");
+        }
+        if ("customer".equals(type) || "supplier".equals(type)) {
+            // Keep the original workbooks readable. Extend only the downloaded partner templates.
+            try (var input = resource.getInputStream();
+                 var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(input);
+                 var bytes = new java.io.ByteArrayOutputStream()) {
+                var sheet = book.getSheet(com.jdy.erp.masterdata.application.MasterDataImportDefinitionRegistry.DATA_SHEET);
+                var header = sheet.getRow(1);
+                int column = definition.fields().size() - 1;
+                var cell = header.createCell(column);
+                cell.setCellStyle(header.getCell(column - 1).getCellStyle());
+                cell.setCellValue(definition.headers().getLast());
+                sheet.setColumnWidth(column, 16 * 256);
+                book.write(bytes);
+                resource = new ByteArrayResource(bytes.toByteArray());
+            } catch (IOException e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "生成往来方导入模板失败", e);
+            }
         }
         return ResponseEntity.ok()
             .contentType(XLSX)

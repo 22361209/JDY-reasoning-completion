@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jdy.erp.shared.application.LookupService;
-import com.jdy.erp.shared.domain.BillStatus;
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
 import com.jdy.erp.system.tenant.TenantJdbc;
 import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
@@ -24,225 +24,97 @@ public class SalesPriceMemoryService {
         this.lookupService = lookupService;
     }
 
-    @TenantTransactional(readOnly = true)
-    public Map<String, Object> unitPrice(String customerCode, String productCode) {
-        var customerId = lookupService.lookupEnabledId("md_customer", customerCode, "客户");
-        var productId = lookupService.lookupEnabledId("md_product", productCode, "商品");
-        return unitPriceByIds(UUID.fromString(customerId), UUID.fromString(productId), customerCode.trim(), productCode.trim());
-    }
+    public record Bucket(Currency currencyCode, UUID partnerMappingId, String partnerCodeNorm,
+                         String unit, boolean taxIncluded) {}
 
     @TenantTransactional(readOnly = true)
-    public Map<String, Object> unitPriceSources(String customerCode, String productCodes) {
-        var normalizedCustomerCode = customerCode == null ? "" : customerCode.trim();
-        var customerId = UUID.fromString(lookupService.lookupEnabledId("md_customer", normalizedCustomerCode, "客户"));
-        var codes = Arrays.stream((productCodes == null ? "" : productCodes).split(","))
-            .map(String::trim)
-            .filter(code -> !code.isBlank())
-            .distinct()
-            .limit(100)
-            .toList();
-        var products = new LinkedHashMap<String, Object>();
-        for (var code : codes) {
-            var productId = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
-            products.put(code, priceSourcesByIds(customerId, productId, code));
-        }
-        return Map.of(
-            "customerCode", normalizedCustomerCode,
-            "products", products
-        );
-    }
-
-    private Map<String, Object> unitPriceByIds(UUID customerId, UUID productId, String customerCode, String productCode) {
-        var historyRows = jdbcTemplate.queryForList("""
-            SELECT unit_price AS "unitPrice", source, bill_no AS "billNo"
-            FROM (
-                SELECT l.unit_price,
-                       'salesOrder' AS source,
-                       so.bill_no,
-                       so.bill_date,
-                       so.updated_at,
-                       l.line_no
-                FROM sales_order so
-                JOIN sales_order_line l ON l.order_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-                UNION ALL
-                SELECT l.unit_price,
-                       'salesOut' AS source,
-                       so.bill_no,
-                       so.bill_date,
-                       so.updated_at,
-                       l.line_no
-                FROM sales_out so
-                JOIN sales_out_line l ON l.bill_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-            ) price_history
-            ORDER BY bill_date DESC, updated_at DESC, bill_no DESC, line_no DESC
-            LIMIT 1
-            """, customerId, productId, BillStatus.AUDITED.name(), customerId, productId, BillStatus.AUDITED.name());
-        if (!historyRows.isEmpty()) {
-            var row = historyRows.get(0);
-            return Map.of(
-                "customerCode", customerCode,
-                "productCode", productCode,
-                "unitPrice", row.get("unitPrice"),
-                "source", row.get("source"),
-                "sourceBillNo", row.get("billNo")
-            );
-        }
-
-        var defaultPrice = jdbcTemplate.queryForObject(
-            "SELECT default_sale_price FROM md_product WHERE id = ?",
-            BigDecimal.class,
-            productId
-        );
-        if (defaultPrice != null) {
-            return Map.of(
-                "customerCode", customerCode,
-                "productCode", productCode,
-                "unitPrice", defaultPrice,
-                "source", "productDefault"
-            );
-        }
-        return Map.of(
-            "customerCode", customerCode,
-            "productCode", productCode,
-            "unitPrice", BigDecimal.ZERO,
-            "source", "zero"
-        );
-    }
-
-    private Map<String, Object> priceSourcesByIds(UUID customerId, UUID productId, String productCode) {
-        var result = new LinkedHashMap<String, Object>();
-        var defaultPrice = jdbcTemplate.queryForObject(
-            "SELECT default_sale_price FROM md_product WHERE id = ?",
-            BigDecimal.class,
-            productId
-        );
-        putSource(result, "defaultPrice", defaultPrice, defaultPrice == null ? "商品默认销售价未维护" : "商品默认销售价", null);
-
-        var recentRows = salesPriceHistoryRows(customerId, productId, """
-            ORDER BY bill_date DESC, updated_at DESC, bill_no DESC, line_no DESC
-            LIMIT 1
-            """);
-        if (recentRows.isEmpty()) {
-            putSource(result, "recentPrice", null, "无已审核销售成交记录", null);
-        } else {
-            var row = recentRows.get(0);
-            putSource(result, "recentPrice", price(row.get("unitPrice")), "最近成交价", String.valueOf(row.get("billNo")));
-        }
-        var quoteRows = latestSalesQuoteRows(customerId, productId);
-        if (quoteRows.isEmpty()) {
-            putSource(result, "quotePrice", null, "无有效期内销售报价", null);
-        } else {
-            var row = quoteRows.get(0);
-            putSource(result, "quotePrice", price(row.get("unitPrice")), "最新有效报价", String.valueOf(row.get("billNo")));
-        }
-
-        var stats = jdbcTemplate.queryForMap("""
-            SELECT MIN(unit_price) AS "minPrice",
-                   MAX(unit_price) AS "maxPrice",
-                   AVG(unit_price) AS "avgPrice"
-            FROM (
-                SELECT l.unit_price
-                FROM sales_order so
-                JOIN sales_order_line l ON l.order_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-                UNION ALL
-                SELECT l.unit_price
-                FROM delivery_notice dn
-                JOIN delivery_notice_line l ON l.bill_id = dn.id
-                WHERE dn.customer_id = ?
-                  AND l.product_id = ?
-                  AND dn.status = ?
-                UNION ALL
-                SELECT l.unit_price
-                FROM sales_out so
-                JOIN sales_out_line l ON l.bill_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-            ) price_history
-            """, customerId, productId, BillStatus.AUDITED.name(), customerId, productId, BillStatus.AUDITED.name(), customerId, productId, BillStatus.AUDITED.name());
-        putSource(result, "historyMaxPrice", price(stats.get("maxPrice")), "历史最高价", null);
-        putSource(result, "historyMinPrice", price(stats.get("minPrice")), "历史最低价", null);
-        putSource(result, "historyAvgPrice", rounded(price(stats.get("avgPrice"))), "历史平均价", null);
-
-        var costPrice = jdbcTemplate.queryForObject("""
-            SELECT CASE
-                     WHEN SUM(qty_on_hand) FILTER (WHERE unit_cost IS NOT NULL AND qty_on_hand > 0) IS NULL THEN NULL
-                     ELSE SUM(qty_on_hand * unit_cost) FILTER (WHERE unit_cost IS NOT NULL AND qty_on_hand > 0)
-                          / NULLIF(SUM(qty_on_hand) FILTER (WHERE unit_cost IS NOT NULL AND qty_on_hand > 0), 0)
-                   END
-            FROM inv_stock_balance
-            WHERE product_id = ?
-            """, BigDecimal.class, productId);
-        putSource(result, "costPrice", rounded(costPrice), costPrice == null ? "暂无库存成本来源" : "库存加权成本价", null);
-        result.put("productCode", productCode);
+    public Map<String, Object> unitPrice(String customerCode, String productCode, Bucket bucket) {
+        var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
+        var product = UUID.fromString(lookupService.lookupEnabledId("md_product", productCode, "商品"));
+        var data = prices(customer, product, bucket);
+        var result = new LinkedHashMap<String,Object>();
+        result.put("customerCode", customerCode.trim());
+        result.put("productCode", productCode.trim());
+        boolean useDefault = data.get("recent")==null && data.get("fallback")!=null;
+        result.put("unitPrice", useDefault ? data.get("fallback") : data.get("recent"));
+        result.put("source", useDefault ? "productDefault" : data.get("source"));
+        result.put("sourceBillNo", data.get("bill"));
         return result;
     }
 
-    private List<Map<String, Object>> salesPriceHistoryRows(UUID customerId, UUID productId, String orderAndLimitSql) {
-        return jdbcTemplate.queryForList("""
-            SELECT unit_price AS "unitPrice", source, bill_no AS "billNo"
-            FROM (
-                SELECT l.unit_price,
-                       'salesOrder' AS source,
-                       so.bill_no,
-                       so.bill_date,
-                       so.updated_at,
-                       l.line_no
-                FROM sales_order so
-                JOIN sales_order_line l ON l.order_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-                UNION ALL
-                SELECT l.unit_price,
-                       'deliveryNotice' AS source,
-                       dn.bill_no,
-                       dn.bill_date,
-                       dn.updated_at,
-                       l.line_no
-                FROM delivery_notice dn
-                JOIN delivery_notice_line l ON l.bill_id = dn.id
-                WHERE dn.customer_id = ?
-                  AND l.product_id = ?
-                  AND dn.status = ?
-                UNION ALL
-                SELECT l.unit_price,
-                       'salesOut' AS source,
-                       so.bill_no,
-                       so.bill_date,
-                       so.updated_at,
-                       l.line_no
-                FROM sales_out so
-                JOIN sales_out_line l ON l.bill_id = so.id
-                WHERE so.customer_id = ?
-                  AND l.product_id = ?
-                  AND so.status = ?
-            ) price_history
-            """ + orderAndLimitSql, customerId, productId, BillStatus.AUDITED.name(), customerId, productId, BillStatus.AUDITED.name(), customerId, productId, BillStatus.AUDITED.name());
+    @TenantTransactional(readOnly = true)
+    public Map<String, Object> unitPriceSources(String customerCode, String productCodes, Bucket bucket) {
+        var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
+        var products = new LinkedHashMap<String,Object>();
+        var buckets = new LinkedHashMap<String,Object>();
+        for (var code : Arrays.stream(productCodes.split(",")).map(String::trim)
+                .filter(c -> !c.isEmpty()).distinct().limit(100).toList()) {
+            var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
+            var row = prices(customer, product, bucket);
+            var result = new LinkedHashMap<String,Object>();
+            result.put("productCode", code);
+            putSource(result, "recentPrice", price(row.get("recent")), "最近成交价", (String)row.get("bill"));
+            putSource(result, "quotePrice", price(row.get("quote")), "最新有效报价", (String)row.get("quote_bill"));
+            putSource(result, "historyMaxPrice", price(row.get("highest")), "历史最高价", null);
+            putSource(result, "historyMinPrice", price(row.get("lowest")), "历史最低价", null);
+            putSource(result, "historyAvgPrice", rounded(price(row.get("mean"))), "历史平均价", null);
+            putSource(result, "defaultPrice", price(row.get("fallback")), "商品默认销售价", null);
+            putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
+            products.put(code, result);
+            buckets.put(row.get("bucket").toString(), result);
+        }
+        return Map.of("customerCode", customerCode.trim(), "products", products, "buckets", buckets);
     }
 
-    private List<Map<String, Object>> latestSalesQuoteRows(UUID customerId, UUID productId) {
-        return jdbcTemplate.queryForList("""
-            SELECT l.unit_price AS "unitPrice", sq.bill_no AS "billNo"
-            FROM sales_quote sq
-            JOIN sales_quote_line l ON l.quote_id = sq.id
-            WHERE sq.customer_id = ?
-              AND l.product_id = ?
-              AND sq.status = ?
-              AND sq.enabled = TRUE
-              AND sq.valid_until >= CURRENT_DATE
-            ORDER BY sq.bill_date DESC, sq.updated_at DESC, sq.bill_no DESC, l.line_no DESC
-            LIMIT 1
-            """, customerId, productId, BillStatus.AUDITED.name());
+    // One predicate for every history branch, including quotes and aggregate prices.
+    private Map<String,Object> prices(UUID customer, UUID product, Bucket bucket) {
+        return jdbcTemplate.queryForMap("""
+            WITH criteria AS (
+              SELECT ?::uuid customer, p.id product, ?::text currency, ?::uuid mapping,
+                     partner_code_norm(?) code, coalesce(?::text,p.unit) unit, ?::boolean included,
+                     p.unit current_unit, p.default_sale_price
+              FROM md_product p WHERE p.id=?
+            ), history AS (
+              %s UNION ALL %s UNION ALL %s UNION ALL %s
+            ), matches AS (
+              SELECT h.* FROM history h JOIN criteria c ON h.customer_id=c.customer AND h.product_id=c.product
+               AND h.currency_code=c.currency AND h.partner_mapping_id IS NOT DISTINCT FROM c.mapping
+               AND partner_code_norm(h.code)=c.code AND h.product_unit_snapshot=c.unit AND h.included=c.included
+            ), deals AS (
+              SELECT * FROM matches WHERE source <> 'quote'
+            ), recent AS (
+              SELECT * FROM deals ORDER BY bill_date DESC, updated_at DESC, bill_no DESC,line_no DESC LIMIT 1
+            ), quote AS (
+              SELECT * FROM matches WHERE source='quote' ORDER BY bill_date DESC, updated_at DESC,bill_no DESC,line_no DESC LIMIT 1
+            )
+            SELECT jsonb_build_array(c.customer,c.product,c.currency,c.mapping,c.code,c.unit,c.included)::text bucket,
+                   d.price recent, coalesce(d.source,'UNPRICED') source, d.bill_no bill, q.price quote, q.bill_no quote_bill,
+                   (SELECT max(price) FROM deals) highest, (SELECT min(price) FROM deals) lowest,
+                   (SELECT avg(price) FROM deals) mean,
+                   CASE WHEN plain THEN c.default_sale_price END fallback,
+                   CASE WHEN plain THEN (SELECT sum(qty_on_hand*unit_cost)/nullif(sum(qty_on_hand),0)
+                     FROM inv_stock_balance WHERE product_id=c.product AND qty_on_hand>0 AND unit_cost IS NOT NULL) END cost
+            FROM criteria c CROSS JOIN LATERAL (SELECT c.currency='CNY' AND c.mapping IS NULL AND c.code=''
+                AND c.unit=c.current_unit AND NOT c.included AS plain) flags
+            LEFT JOIN recent d ON true LEFT JOIN quote q ON true
+            """.formatted(branch("sales_order","order_id","salesOrder"), branch("delivery_notice","bill_id","deliveryNotice"),
+                branch("sales_out","bill_id","salesOut"), branch("sales_quote","quote_id","quote")),
+            customer, bucket.currencyCode().name(), bucket.partnerMappingId(), bucket.partnerCodeNorm(),
+            bucket.unit(), bucket.taxIncluded(), product);
+    }
+
+    private static String branch(String table, String fk, String source) {
+        boolean quote = source.equals("quote");
+        return """
+            SELECT b.customer_id,l.product_id,l.currency_code,l.partner_mapping_id,
+                   coalesce(l.partner_material_code,l.customer_material_code,'') code,l.product_unit_snapshot,
+                   coalesce(l.tax_included,false) included,coalesce(l.original_unit_price,l.unit_price) price,
+                   b.bill_no,b.bill_date,b.updated_at,l.line_no,'%s' source
+            FROM %s b JOIN %s_line l ON l.%s=b.id
+            WHERE b.status='AUDITED' AND b.fx_status='KNOWN' AND l.fx_status='KNOWN'
+              AND l.currency_code=b.%s %s
+            """.formatted(source,table,table,fk,quote ? "currency_code" : "currency",
+                quote ? "AND b.enabled AND b.valid_until>=CURRENT_DATE" : "");
     }
 
     private void putSource(Map<String, Object> target, String key, BigDecimal price, String label, String sourceBillNo) {

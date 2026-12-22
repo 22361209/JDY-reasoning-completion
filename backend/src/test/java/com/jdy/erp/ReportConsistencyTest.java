@@ -364,7 +364,11 @@ class ReportConsistencyTest {
         db.update("UPDATE purchase_order_line SET product_unit_snapshot='箱' WHERE line_no=3");
         var historical = page("purchase-summary-report","columnFilters",filter("unit","箱"));
         assertThat(total(historical,"unit","箱","orderQty")).isEqualByComparingTo("2");
+        db.update("update purchase_in set exchange_rate=7,fx_status='KNOWN',base_amount=77");
+        db.update("update purchase_in_line set currency_code='USD',exchange_rate=7,fx_status='KNOWN',base_amount=77");
         var selected = page("purchase-summary-report","columnFilters",filter("currency","USD"));
+        assertThat(total(selected,"currency","USD","filteredKnownBaseNetPurchaseAmount")).isEqualByComparingTo("77");
+        assertThat(total(selected,"currency","USD","filteredMissingFxCount")).isEqualByComparingTo("2");
         assertThat(selected.path("totals").size()).isEqualTo(2);
         assertThat(total(selected,"unit","PCS","pendingReviewQty")).isEqualByComparingTo("1");
         db.update("UPDATE purchase_return_line SET source_in_no='MISSING' WHERE source_in_no='IN'");
@@ -393,6 +397,8 @@ class ReportConsistencyTest {
         for (var key : List.of("sales-detail","sales-summary")) {
             assertThat(total(page(key,"pageSize","20"),"currency","CNY","amount")).isEqualByComparingTo(expected);
         }
+        assertThat(total(page("sales-detail"),"currency","CNY","missingFxCount")).isPositive();
+        assertThat(page("sales-detail").at("/totals/0/filteredBaseAmount").isNull()).isTrue();
         var match = filter("specification","多规格");
         var result = page("sales-summary","columnFilters",match);
         assertThat(result.path("total").asInt()).isOne();

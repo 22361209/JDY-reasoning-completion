@@ -1,6 +1,10 @@
 package com.jdy.erp.sales.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -71,6 +75,8 @@ public class SalesOutAppService {
         "qty"
     );
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_OUT;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -87,7 +93,7 @@ public class SalesOutAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesOutAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -102,6 +108,7 @@ public class SalesOutAppService {
         RedReverseGuardService redReverseGuardService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -172,8 +179,13 @@ public class SalesOutAppService {
                    l.qty,
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -189,11 +201,12 @@ public class SalesOutAppService {
             WHERE so.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
         if (request.billNo() != null && !request.billNo().isBlank() && request.expectedVersion() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "缺少销售出库草稿版本，请刷新后重试");
@@ -207,7 +220,7 @@ public class SalesOutAppService {
         }
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
@@ -253,11 +266,12 @@ public class SalesOutAppService {
         inventoryTraceLifecycleService.prepareForLineReplacement("SALES_OUT", billId);
         jdbcTemplate.update("DELETE FROM sales_out_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.sourceOrderNo(), request.lines());
-        return bill;
+        return snapshots.save(KIND, billNo, request, previous, bill);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -367,6 +381,7 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        snapshots.known(KIND, billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    source_order_id::text AS "sourceOrderId",
@@ -439,7 +454,7 @@ public class SalesOutAppService {
 	            UUID.fromString(String.valueOf(redBill.get("id"))), redBillNo, Map.of(),
 	            OperationLogCommand.state(OperationLogCommand.StateField.STATUS, String.valueOf(redBill.get("status")))
 	        ));
-	        return redBill;
+	        return snapshots.red(KIND, billNo, redBillNo, redBill);
 	    }
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> row, String billNo) {
@@ -515,7 +530,7 @@ public class SalesOutAppService {
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             var sourceDeliveryNo = validationService.optionalText(line.sourceDeliveryNoticeNo() == null || line.sourceDeliveryNoticeNo().isBlank() ? line.sourceOrderNo() : line.sourceDeliveryNoticeNo());
             var sourceDeliveryLineNo = line.sourceDeliveryLineNo() == null ? line.sourceLineNo() : line.sourceDeliveryLineNo();
             if (sourceDeliveryNo == null || sourceDeliveryLineNo == null) {
@@ -543,7 +558,7 @@ public class SalesOutAppService {
                 product.spec(),
                 warehouseId,
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -742,8 +757,13 @@ public class SalesOutAppService {
                    l.product_id::text AS "productId",
                    l.warehouse_id::text AS "warehouseId",
                    l.qty,
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -761,7 +781,24 @@ public class SalesOutAppService {
             """, billNo);
     }
 
-    public record SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<SalesOutLineRequest> lines, Long expectedVersion) {
+    public record SalesOutDraftRequest(
+        String billNo,
+        String sourceOrderNo,
+        String customerCode,
+        String billDate,
+        String department,
+        String ownerName,
+        String remark,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        List<SalesOutLineRequest> lines,
+        Long expectedVersion,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<SalesOutLineRequest> lines, Long expectedVersion) {
+            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, currency, lines, expectedVersion, null, null);
+        }
+
         public SalesOutDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, List<SalesOutLineRequest> lines) {
             this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, null, lines, null);
         }
@@ -855,9 +892,7 @@ public class SalesOutAppService {
         var inherited = currencies.getFirst();
         if (request.currency() != null) {
             var requested = request.currency().trim().toUpperCase(Locale.ROOT);
-            if (requested.isBlank() || (!"CNY".equals(requested) && !"USD".equals(requested))) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "币种只支持 CNY 或 USD");
-            }
+            DocumentFxCalculator.currency(requested);
             if (!inherited.equals(requested)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库币种必须继承直接来源发货通知单");
             }
@@ -887,7 +922,37 @@ public class SalesOutAppService {
         return rows.get(0);
     }
 
-    public record SalesOutLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, String sourceDeliveryNoticeNo, Integer sourceDeliveryLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
+    public record SalesOutLineRequest(
+        String productId,
+        String productCode,
+        String warehouseCode,
+        String sourceOrderNo,
+        Integer sourceLineNo,
+        String sourceDeliveryNoticeNo,
+        Integer sourceDeliveryLineNo,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        String customerMaterialCode,
+        String customerOrderNo,
+        String lineRemark,
+        String planDeliveryDate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public SalesOutLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, String sourceDeliveryNoticeNo, Integer sourceDeliveryLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, sourceDeliveryNoticeNo, sourceDeliveryLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     public record RedReverseRequest(String redBillNo, String billDate, String ownerName) {

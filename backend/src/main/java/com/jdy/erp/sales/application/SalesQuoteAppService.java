@@ -1,6 +1,10 @@
 package com.jdy.erp.sales.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +31,8 @@ public class SalesQuoteAppService {
     private static final String BILL_TABLE = "sales_quote";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_quote_line", "quote_id", "SALES", "sales_quote");
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_QUOTE;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -37,7 +43,7 @@ public class SalesQuoteAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public SalesQuoteAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -46,6 +52,7 @@ public class SalesQuoteAppService {
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -58,12 +65,13 @@ public class SalesQuoteAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesQuoteDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         request.lines().forEach(line -> validationService.positive(line.qty(), "报价数量"));
         var billNo = numberingService.assignBillNo("salesQuote", request.billNo());
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var validUntil = LocalDate.parse(validationService.required(request.validUntil(), "报价有效期"));
         var totalAmount = request.lines().stream()
-            .map(line -> taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate()).priceTaxTotal())
+            .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
@@ -100,7 +108,7 @@ public class SalesQuoteAppService {
         for (var line : request.lines()) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
             var warehouseId = optionalWarehouseId(line.warehouseCode());
-            var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
+            var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
                 INSERT INTO sales_quote_line (quote_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date)
                 VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -113,7 +121,7 @@ public class SalesQuoteAppService {
                 product.spec(),
                 warehouseId,
                 line.qty(),
-                line.unitPrice(),
+                amounts.unitPrice(),
                 amounts.amount(),
                 amounts.taxRate(),
                 amounts.taxAmount(),
@@ -125,11 +133,12 @@ public class SalesQuoteAppService {
             );
             lineNo += 1;
         }
-        return quote;
+        return snapshots.save(KIND, billNo, request, previous, quote);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "报价数量必须大于 0");
         return lifecycleService.transition(
@@ -212,7 +221,7 @@ public class SalesQuoteAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售报价单不存在");
         }
         var lines = detailLines(billNo);
-        return Map.of("action", "DETAIL", "document", rows.get(0), "lines", lines);
+        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", rows.get(0), "lines", lines));
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
@@ -234,8 +243,13 @@ public class SalesQuoteAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    COALESCE(w.code, 'CK-001') AS "warehouseCode",
                    l.qty AS "sourceQty",
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",
@@ -278,8 +292,13 @@ public class SalesQuoteAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    COALESCE(w.code, 'CK-001') AS "warehouseCode",
                    l.qty,
+                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
-                   round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2) AS "taxInclusiveUnitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.amount,
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
@@ -318,8 +337,22 @@ public class SalesQuoteAppService {
         String ownerName,
         String remark,
         String validUntil,
-        List<SalesQuoteLineRequest> lines
-    ) {
+        List<SalesQuoteLineRequest> lines,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public SalesQuoteDraftRequest(String billNo,
+                String customerCode,
+                String billDate,
+                String department,
+                String ownerName,
+                String remark,
+                String validUntil,
+                List<SalesQuoteLineRequest> lines) {
+            this(billNo, customerCode, billDate, department, ownerName, remark, validUntil, lines, null, null, null);
+        }
+
         public SalesQuoteDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条报价明细");
@@ -331,13 +364,37 @@ public class SalesQuoteAppService {
         String productId,
         String productCode,
         String warehouseCode,
-        BigDecimal qty,
-        BigDecimal unitPrice,
-        BigDecimal taxRate,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
         String customerMaterialCode,
         String customerOrderNo,
         String lineRemark,
-        String planDeliveryDate
-    ) {
+        String planDeliveryDate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Line {
+        public SalesQuoteLineRequest(String productId,
+                String productCode,
+                String warehouseCode,
+                BigDecimal qty,
+                BigDecimal unitPrice,
+                BigDecimal taxRate,
+                String customerMaterialCode,
+                String customerOrderNo,
+                String lineRemark,
+                String planDeliveryDate) {
+            this(productId, productCode, warehouseCode, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 }

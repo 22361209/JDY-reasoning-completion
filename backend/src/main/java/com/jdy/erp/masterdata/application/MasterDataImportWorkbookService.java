@@ -1244,6 +1244,9 @@ public final class MasterDataImportWorkbookService {
                 .map(MasterDataImportWorkbookService::normalized)
                 .filter(value -> !value.isBlank())
                 .findFirst();
+            // Pre-currency customer and supplier templates omit only the final optional field.
+            if (expected.getLast().equals("默认币种") && actual.getLast().isBlank() && extra.isEmpty()
+                    && actual.subList(0,actual.size()-1).equals(expected.subList(0,expected.size()-1))) return;
             if (extra.isPresent() || !actual.equals(expected)) {
                 var nonBlank = actual.stream().filter(value -> !value.isBlank()).toList();
                 if (new HashSet<>(nonBlank).size() != nonBlank.size()) {

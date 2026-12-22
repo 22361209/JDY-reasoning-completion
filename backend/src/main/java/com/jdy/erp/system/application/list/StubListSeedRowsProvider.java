@@ -290,7 +290,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT concat(sq.id::text, '-', l.line_no) AS id,
                        sq.bill_no AS "billNo",
                        c.code AS "customerCode",
-                       COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
+                       COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
                        to_char(sq.bill_date, 'YYYY-MM-DD') AS "billDate",
                        to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -305,7 +305,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        COALESCE(w.name, '') AS warehouse,
                        trim(to_char(COALESCE(l.qty, 0), 'FM9999999990.####')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
@@ -323,7 +328,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
                        so.bill_no AS "billNo",
                        c.code AS "customerCode",
-                       COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
+                       COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
                        to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
                        to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -351,7 +356,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(COALESCE(l.shipped_qty, 0), 'FM9999999990.####')) AS "shippedQty",
                        trim(to_char(GREATEST(0, l.qty - COALESCE(l.shipped_qty, 0)), 'FM9999999990.####')) AS "remainingQty",
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
@@ -375,7 +385,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        s.name AS partner,
                        CASE WHEN po.status = 'DRAFT' THEN '草稿' WHEN po.status = 'VOID' THEN '已作废' ELSE '已审核' END AS status,
                        l.line_no AS "lineNo",
-                       COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
+                       COALESCE(l.partner_material_code,l.supplier_material_code, '') AS "supplierMaterialCode",
                        COALESCE(l.product_code_snapshot, p.code) AS "productCode",
                        COALESCE(l.product_name_snapshot, p.name) AS "productName",
                        COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
@@ -390,8 +400,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim_scale(q.total_returned_qty)::text AS "returnedQty",
                    trim_scale(q.net_received_qty)::text AS "netReceivedQty",
                    trim_scale(q.pending_review_qty)::text AS "pendingReviewQty",
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
-                       trim(to_char(round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2), 'FM9999999990.00')) AS "taxInclusiveUnitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
+                       trim_scale(CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END)::text AS "taxInclusiveUnitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
@@ -409,7 +424,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
                        so.bill_no AS "billNo",
                        c.code AS "customerCode",
-                       COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
+                       COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
                        to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
                        to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -430,7 +445,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        w.name AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
@@ -448,7 +468,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT concat(dn.id::text, '-', l.line_no) AS id,
                        dn.bill_no AS "billNo",
                        c.code AS "customerCode",
-                       COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
+                       COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
                        to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",
                        to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -468,7 +488,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        w.name AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
@@ -504,7 +529,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        w.name AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
                        COALESCE(l.source_order_no, '') AS "sourceBillNo",
@@ -537,7 +567,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        w.name AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.price_tax_total, 'FM9999999990.00')) AS "priceTaxTotal",
                        COALESCE(l.source_in_no, '') AS "sourceBillNo",
@@ -575,8 +610,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        w.name AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.9999')) AS qty,
-                       trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
-                       trim(to_char(round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2), 'FM9999999990.00')) AS "taxInclusiveUnitPrice",
+                       l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
+                       l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
+                       l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
+                       l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
+                       l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
+                       trim_scale(l.unit_price)::text AS "unitPrice",
+                       trim_scale(CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END)::text AS "taxInclusiveUnitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        trim(to_char(l.tax_rate, 'FM9999999990.9999')) AS "taxRate",
                        trim(to_char(l.tax_amount, 'FM9999999990.00')) AS "taxAmount",
@@ -881,6 +921,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    code,
                    name,
                    COALESCE(short_name, '') AS "shortName",
+                   default_currency_code AS "defaultCurrencyCode",
                    customer_level AS "customerLevel",
                    COALESCE(contact, '') AS contact,
                    COALESCE(phone, '') AS phone,
@@ -919,6 +960,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    code,
                    name,
                    COALESCE(short_name, '') AS "shortName",
+                   default_currency_code AS "defaultCurrencyCode",
                    supplier_level AS "supplierLevel",
                    COALESCE(contact, '') AS contact,
                    COALESCE(phone, '') AS phone,
@@ -1111,6 +1153,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT pr.id::text AS id,
                    pr.bill_no AS "billNo",
+                   pr.currency_code AS currency, pr.total_amount AS "totalAmount", pr.currency_code AS "currencyCode", pr.exchange_rate AS "exchangeRate", pr.fx_status AS "fxStatus",
+                   pr.base_amount AS "baseAmount", pr.base_net_amount AS "baseNetAmount", pr.base_tax_amount AS "baseTaxAmount",
                    COALESCE(pr.source_plan_no, '') AS "sourcePlanNo",
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
                    COUNT(line.id) AS "lineCount",
@@ -1137,6 +1181,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT plan.id::text AS id,
                    plan.bill_no AS "billNo",
+                   plan.currency_code AS currency, plan.total_amount AS "totalAmount", plan.currency_code AS "currencyCode", plan.exchange_rate AS "exchangeRate", plan.fx_status AS "fxStatus",
+                   plan.base_amount AS "baseAmount", plan.base_net_amount AS "baseNetAmount", plan.base_tax_amount AS "baseTaxAmount",
                    plan.source_requisition_no AS "sourceRequisitionNo",
                    COALESCE(plan.supplier_code_snapshot, supplier.code) AS "supplierCode",
                    COALESCE(plan.supplier_name_snapshot, supplier.name) AS supplier,
@@ -1159,6 +1205,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT po.id::text AS id,
                    po.bill_no AS "billNo",
+                   po.currency AS "currencyCode", po.exchange_rate AS "exchangeRate", po.fx_status AS "fxStatus",
+                   po.base_amount AS "baseAmount", po.base_net_amount AS "baseNetAmount", po.base_tax_amount AS "baseTaxAmount",
                    %s AS "pendingTodo",
                    s.code AS "supplierCode",
                    s.name AS supplier,
@@ -1208,6 +1256,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT sq.id::text AS id,
                    sq.bill_no AS "billNo",
+                   sq.currency_code AS currency, sq.currency_code AS "currencyCode", sq.exchange_rate AS "exchangeRate", sq.fx_status AS "fxStatus",
+                   sq.base_amount AS "baseAmount", sq.base_net_amount AS "baseNetAmount", sq.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(sq.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1246,6 +1296,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT pi.id::text AS id,
                    pi.bill_no AS "billNo",
+                   pi.currency AS "currencyCode", pi.exchange_rate AS "exchangeRate", pi.fx_status AS "fxStatus",
+                   pi.base_amount AS "baseAmount", pi.base_net_amount AS "baseNetAmount", pi.base_tax_amount AS "baseTaxAmount",
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(pi.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1287,6 +1339,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT pr.id::text AS id,
                    pr.bill_no AS "billNo",
+                   pr.currency_code AS currency, pr.currency_code AS "currencyCode", pr.exchange_rate AS "exchangeRate", pr.fx_status AS "fxStatus",
+                   pr.base_amount AS "baseAmount", pr.base_net_amount AS "baseNetAmount", pr.base_tax_amount AS "baseTaxAmount",
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1332,23 +1386,30 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT po.supplier_id, l.product_id, po.currency, l.product_unit_snapshot AS source_unit,
                        l.qty AS ordered, q.remaining_qty,
                        q.pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
-                       0 AS returned, 0 AS returned_amount, 0 AS net
+                       0 AS returned, 0 AS returned_amount, 0 AS net,
+                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END AS base_order,
+                       NULL::numeric AS base_net,
+                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END AS missing
                 FROM purchase_order po
                 JOIN purchase_order_line l ON l.order_id = po.id
                 JOIN (%s) q ON q.order_line_id = l.id
                 WHERE po.status = 'AUDITED'
                 UNION ALL
                 SELECT pi.supplier_id, l.product_id, pi.currency, l.product_unit_snapshot,
-                       0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total
+                       0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END,
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END
                 FROM purchase_in pi
                 JOIN purchase_in_line l ON l.bill_id = pi.id
                 WHERE pi.status = 'AUDITED'
                 UNION ALL
-                SELECT pr.supplier_id, l.product_id, COALESCE(pi.currency, '来源币种缺失'), l.product_unit_snapshot,
-                       0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total
+                SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, l.currency_code, pi.currency, '来源币种缺失'), l.product_unit_snapshot,
+                       0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_amount END,
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END
                 FROM purchase_return pr
                 JOIN purchase_return_line l ON l.bill_id = pr.id
-                LEFT JOIN purchase_in pi ON pi.bill_no = l.source_in_no
+                LEFT JOIN purchase_in pi ON pr.currency_code IS NULL AND pr.fx_status='LEGACY_UNKNOWN' AND pi.bill_no = l.source_in_no AND pi.supplier_id=pr.supplier_id
                 WHERE pr.status = 'AUDITED'
             )
             SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, ''))::text AS id,
@@ -1359,7 +1420,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    SUM(ordered) AS "orderQty", SUM(received) AS "inQty", SUM(returned) AS "returnQty",
                    SUM(remaining_qty) AS "remainingQty", SUM(pending_review_qty) AS "pendingReviewQty",
                    SUM(ordered_amount) AS "orderAmount", SUM(received_amount) AS "inAmount",
-                   SUM(returned_amount) AS "returnAmount", SUM(net) AS "netPurchaseAmount"
+                   SUM(returned_amount) AS "returnAmount", SUM(net) AS "netPurchaseAmount",
+                   SUM(base_order) AS "knownBaseOrderAmount", SUM(base_net) AS "knownBaseNetPurchaseAmount",
+                   SUM(missing) AS "missingFxCount"
             FROM facts f
             JOIN md_supplier s ON s.id = f.supplier_id
             JOIN md_product p ON p.id = f.product_id
@@ -1372,6 +1435,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",
+                   so.currency AS "currencyCode", so.exchange_rate AS "exchangeRate", so.fx_status AS "fxStatus",
+                   so.base_amount AS "baseAmount", so.base_net_amount AS "baseNetAmount", so.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1414,6 +1479,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT sr.id::text AS id,
                    sr.bill_no AS "billNo",
+                   sr.currency AS "currencyCode", sr.exchange_rate AS "exchangeRate", sr.fx_status AS "fxStatus",
+                   sr.base_amount AS "baseAmount", sr.base_net_amount AS "baseNetAmount", sr.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(sr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1459,6 +1526,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT dn.id::text AS id,
                    dn.bill_no AS "billNo",
+                   dn.currency AS "currencyCode", dn.exchange_rate AS "exchangeRate", dn.fx_status AS "fxStatus",
+                   dn.base_amount AS "baseAmount", dn.base_net_amount AS "baseNetAmount", dn.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",

@@ -18,12 +18,22 @@ public class SalesPriceController {
     }
 
     @GetMapping("/unit-price")
-    public Map<String, Object> unitPrice(@RequestParam String customerCode, @RequestParam String productCode) {
-        return priceMemoryService.unitPrice(customerCode, productCode);
+    public Map<String, Object> unitPrice(@RequestParam String customerCode, @RequestParam String productCode,
+            @RequestParam(defaultValue="CNY") com.jdy.erp.shared.application.DocumentFxCalculator.Currency currencyCode,
+            @RequestParam(required=false) java.util.UUID partnerMappingId,
+            @RequestParam(defaultValue="") String partnerCodeNorm, @RequestParam(required=false) String unit,
+            @RequestParam(defaultValue="false") boolean taxIncluded) {
+        return priceMemoryService.unitPrice(customerCode, productCode,
+            new SalesPriceMemoryService.Bucket(currencyCode, partnerMappingId, partnerCodeNorm, unit, taxIncluded));
     }
 
     @GetMapping("/unit-price-sources")
-    public Map<String, Object> unitPriceSources(@RequestParam String customerCode, @RequestParam String productCodes) {
-        return priceMemoryService.unitPriceSources(customerCode, productCodes);
+    public Map<String, Object> unitPriceSources(@RequestParam String customerCode, @RequestParam String productCodes,
+            @RequestParam(defaultValue="CNY") com.jdy.erp.shared.application.DocumentFxCalculator.Currency currencyCode,
+            @RequestParam(required=false) java.util.UUID partnerMappingId,
+            @RequestParam(defaultValue="") String partnerCodeNorm, @RequestParam(required=false) String unit,
+            @RequestParam(defaultValue="false") boolean taxIncluded) {
+        return priceMemoryService.unitPriceSources(customerCode, productCodes,
+            new SalesPriceMemoryService.Bucket(currencyCode, partnerMappingId, partnerCodeNorm, unit, taxIncluded));
     }
 }

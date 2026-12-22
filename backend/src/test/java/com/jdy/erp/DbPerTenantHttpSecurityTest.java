@@ -271,6 +271,12 @@ class DbPerTenantHttpSecurityTest {
             tenant.update("INSERT INTO sales_out(bill_no,customer_id,bill_date,status) SELECT 'XREV',id,current_date,'AUDITED' FROM md_customer WHERE code='XREV'");
         } finally { TenantContext.clear(); }
         mvc.perform(post("/api/sales-outs/XREV/red-reverse").session(session).header(HEADER,id)
+            .contentType("application/json").content("{\"billDate\":\"2026-06-01\"}")).andExpect(status().isConflict());
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            tenant.update("UPDATE sales_out SET exchange_rate=1,fx_status='KNOWN',base_amount=0,base_net_amount=0,base_tax_amount=0 WHERE bill_no='XREV'");
+        } finally { TenantContext.clear(); }
+        mvc.perform(post("/api/sales-outs/XREV/red-reverse").session(session).header(HEADER,id)
             .contentType("application/json").content("{\"billDate\":\"2026-06-01\"}")).andExpect(status().is2xxSuccessful());
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));

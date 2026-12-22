@@ -1,6 +1,10 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.TradeSnapshots;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -30,6 +34,8 @@ public class PurchaseRequisitionAppService {
     private static final BillLifecycleTarget CAPABILITY_TARGET = new BillLifecycleTarget(
         "purchase_requisition", "purchase_requisition_line", "requisition_id", "PURCHASE", "purchase_requisition");
 
+    private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_REQUISITION;
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
@@ -37,12 +43,13 @@ public class PurchaseRequisitionAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchaseRequisitionAppService(
-        TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         NumberingService numberingService,
         ProductSnapshotService productSnapshotService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -103,6 +110,7 @@ public class PurchaseRequisitionAppService {
         String planNo,
         List<GeneratedLine> generatedLines
     ) {
+        snapshots.lock();
         TenantContext.requireTenant();
         if (generatedLines == null || generatedLines.isEmpty()) {
             return Map.of();
@@ -209,6 +217,7 @@ public class PurchaseRequisitionAppService {
                 line.planDeliveryDate()
             );
         }
+        snapshots.save(KIND, billNo, null, List.of(), Map.of());
         var totalQty = resolvedLines.stream()
             .map(ResolvedGeneratedLine::qty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -293,15 +302,16 @@ public class PurchaseRequisitionAppService {
             WHERE requisition.bill_no = ?
             ORDER BY line.line_no
             """, normalizedBillNo);
-        return Map.of(
+        return snapshots.detail(KIND, normalizedBillNo, Map.of(
             "action", "DETAIL",
             "document", headers.get(0),
             "lines", lines
-        );
+        ));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseRequisitionDraftRequest request) {
+        var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
         if (request == null || request.lines() == null || request.lines().isEmpty()) {
             throw badRequest("采购申请至少需要保留一条分录");
@@ -347,7 +357,7 @@ public class PurchaseRequisitionAppService {
             changes.add(new DraftLineChange(
                 id,
                 qty,
-                resolveDraftSupplier(line.supplierCode())
+                resolveDraftSupplier(line)
             ));
             requestLineNo += 1;
         }
@@ -408,11 +418,13 @@ public class PurchaseRequisitionAppService {
         if (updated != 1) {
             throw conflict("采购申请已被其他操作修改，本次保存已回滚");
         }
+        snapshots.save(KIND, billNo, request, previous, header);
         return detail(billNo);
     }
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
@@ -471,6 +483,7 @@ public class PurchaseRequisitionAppService {
 
     @TenantTransactional
     public Map<String, Object> pushDown(String billNo) {
+        snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
@@ -491,13 +504,14 @@ public class PurchaseRequisitionAppService {
                    line.supplier_id::text AS "supplierId",
                    supplier.code AS "supplierCode",
                    supplier.name AS "supplierName",
+                   line.currency_code AS "currencyCode", line.exchange_rate AS "exchangeRate",
                    supplier.enabled AS "supplierEnabled",
                    supplier.audit_status AS "supplierAuditStatus",
                    line.qty,
                    COALESCE(line.ordered_qty, 0) AS "orderedQty",
                    COALESCE(line.planned_qty, 0) AS "plannedQty",
-                   COALESCE(product.purchase_price, 0) AS "unitPrice",
-                   COALESCE(product.tax_rate, 13) AS "taxRate",
+                   COALESCE(line.unit_price, 0) AS "unitPrice",
+                   COALESCE(line.tax_rate, 13) AS "taxRate",
                    line.plan_delivery_date AS "planDeliveryDateValue"
             FROM purchase_requisition_line line
             JOIN md_product product ON product.id = line.product_id
@@ -541,9 +555,11 @@ public class PurchaseRequisitionAppService {
         positiveLines.stream().map(PushDownLine::productId).distinct().sorted().forEach(productId ->
             productSnapshotService.resolveForReference(productId, null, "采购计划物料", Capability.PURCHASE));
 
-        var grouped = new LinkedHashMap<String, List<PushDownLine>>();
+        record PlanGroup(String supplierId,String currency,BigDecimal rate) {}
+        var grouped = new LinkedHashMap<PlanGroup, List<PushDownLine>>();
         for (var line : positiveLines) {
-            grouped.computeIfAbsent(line.supplierId(), ignored -> new ArrayList<>()).add(line);
+            var key=new PlanGroup(line.supplierId(),(String)line.row().get("currencyCode"),(BigDecimal)line.row().get("exchangeRate"));
+            grouped.computeIfAbsent(key, ignored -> new ArrayList<>()).add(line);
         }
 
         var plans = new ArrayList<Map<String, Object>>();
@@ -613,6 +629,7 @@ public class PurchaseRequisitionAppService {
                     lineNo += 1;
                 }
 
+                snapshots.save(TradeSnapshots.Kind.PURCHASE_PLAN, planNo, null, List.of(), plan);
                 var summary = new LinkedHashMap<String, Object>();
                 summary.put("id", planId);
                 summary.put("billNo", planNo);
@@ -767,7 +784,14 @@ public class PurchaseRequisitionAppService {
         return rows.isEmpty() ? NO_SUPPLIER : supplierSnapshot(rows.get(0));
     }
 
-    private SupplierSnapshot resolveDraftSupplier(String supplierCode) {
+    private SupplierSnapshot resolveDraftSupplier(PurchaseRequisitionLineDraftRequest line) {
+        String supplierCode=line.supplierCode();
+        if (line.supplierId()!=null) {
+            var codes=jdbcTemplate.queryForList("SELECT code FROM md_supplier WHERE id=? FOR SHARE",String.class,line.supplierId());
+            if (codes.isEmpty() || supplierCode!=null && !supplierCode.isBlank() && !codes.getFirst().equals(supplierCode.trim()))
+                throw conflict("供应商标识与编码不一致");
+            supplierCode=codes.getFirst();
+        }
         var normalizedCode = validationService.optionalText(supplierCode);
         if (normalizedCode == null) {
             return NO_SUPPLIER;
@@ -970,8 +994,17 @@ public class PurchaseRequisitionAppService {
     public record PurchaseRequisitionDraftRequest(
         String billNo,
         Long version,
-        List<PurchaseRequisitionLineDraftRequest> lines
-    ) {
+        List<PurchaseRequisitionLineDraftRequest> lines,
+        @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus
+    ) implements TradeSnapshots.Draft {
+        public PurchaseRequisitionDraftRequest(String billNo,
+                Long version,
+                List<PurchaseRequisitionLineDraftRequest> lines) {
+            this(billNo, version, lines, null, null, null);
+        }
+
         public PurchaseRequisitionDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "采购申请至少需要一条分录");
@@ -981,9 +1014,29 @@ public class PurchaseRequisitionAppService {
 
     public record PurchaseRequisitionLineDraftRequest(
         String id,
-        BigDecimal qty,
-        String supplierCode
-    ) {
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal qty,
+        String supplierCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
+        Boolean taxIncluded,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
+        java.util.UUID partnerMappingId,
+        Long mappingVersion,
+        Long priceVersion,
+        String priceSource,
+        String partnerMaterialCode,
+        String partnerMaterialName,
+        @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
+        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
+        String fxStatus,
+        java.util.UUID supplierId
+    ) implements TradeSnapshots.Line {
+        public PurchaseRequisitionLineDraftRequest(String id,
+                BigDecimal qty,
+                String supplierCode) {
+            this(id, qty, supplierCode, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
     }
 
     private record SupplierSnapshot(String id, String code, String name) {

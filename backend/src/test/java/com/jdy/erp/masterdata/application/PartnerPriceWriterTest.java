@@ -1,6 +1,11 @@
 package com.jdy.erp.masterdata.application;
 
+import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.DocumentFxCalculator;
+import com.jdy.erp.shared.application.DocumentFxCalculator.Amount;
+import com.jdy.erp.shared.application.TaxAmountCalculator;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,7 +45,7 @@ class PartnerPriceWriterTest {
     @ValueSource(strings={"0.0000001","1.1234567","1000000000000"})
     void rejectOutOfRangeDelta(String delta) {
         var service=new PartnerAdjustment(null,"md_customer","CUSTOMER","test",UUID.randomUUID());
-        var input=new PartnerAdjustment.Preview(java.util.List.of(UUID.randomUUID()),PartnerPriceWriter.Currency.CNY,
+        var input=new PartnerAdjustment.Preview(java.util.List.of(UUID.randomUUID()),Currency.CNY,
             true,"FIXED",delta,"test",false);
         assertThatThrownBy(()->service.plan(input,false)).isInstanceOfSatisfying(ResponseStatusException.class,
             e->assertThat(e.getStatusCode().value()).isEqualTo(400));
@@ -56,5 +61,47 @@ class PartnerPriceWriterTest {
         var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
         assertThatThrownBy(()->mapper.readValue("{\"delta\":"+token+"}",PartnerAdjustment.Preview.class))
             .isInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
+    }
+
+    @Test
+    void pricesAreCalculatedFromTheEnteredBasis() {
+        var tax = new TaxAmountCalculator();
+        var p = new BigDecimal("1.234567");
+        var net = tax.calculate(BigDecimal.TEN, p, null, false);
+        assertThat(net.unitPrice()).isEqualTo(p);
+        assertThat(net.taxInclusiveUnitPrice()).isEqualByComparingTo("1.395061");
+        assertThat(net.priceTaxTotal()).isEqualByComparingTo("13.96");
+        var gross = tax.calculate(BigDecimal.TEN, p, null, true);
+        assertThat(gross.originalUnitPrice()).isEqualTo(p);
+        assertThat(gross.unitPrice()).isEqualByComparingTo("1.092537");
+        assertThat(gross.amount()).isEqualByComparingTo("10.93");
+        assertThat(gross.taxAmount()).isEqualByComparingTo("1.42");
+    }
+
+    @Test
+    void baseAmountsAndRefundsReconcile() {
+        var cent = new Amount(new BigDecimal("0.01"), new BigDecimal("0.01"));
+        var result = DocumentFxCalculator.allocate(java.util.List.of(cent, cent, cent), new BigDecimal("7.4"));
+        assertThat(result.lines()).extracting(a -> a.gross().toPlainString()).containsExactly("0.07","0.07","0.08");
+        var total = new Amount(new BigDecimal("1.00"), new BigDecimal("1.13"));
+        var paid = total.subtract(total);
+        for (int n=0; n<3; n++) {
+            paid = paid.add(total.refund(BigDecimal.valueOf(3), BigDecimal.valueOf(n), BigDecimal.ONE, paid));
+        }
+        assertThat(paid).isEqualTo(total);
+        assertThat(total.add(total.negate()).gross()).isZero();
+        assertThatThrownBy(() -> total.refund(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, total))
+            .isInstanceOf(ResponseStatusException.class);
+    }
+
+    @Test
+    void onlyCnyHasAnImplicitRate() {
+        assertThat(DocumentFxCalculator.rate(Currency.CNY, null)).isEqualTo(new BigDecimal("1.000000"));
+        assertThatThrownBy(() -> DocumentFxCalculator.rate(Currency.CNY, BigDecimal.TEN))
+            .isInstanceOf(ResponseStatusException.class);
+        for (var code : Currency.values()) {
+            if (code != Currency.CNY) assertThatThrownBy(() -> DocumentFxCalculator.rate(code, null))
+                .isInstanceOf(ResponseStatusException.class);
+        }
     }
 }
