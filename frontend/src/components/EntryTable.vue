@@ -671,7 +671,7 @@ const bulkTargetIndexes = computed(() => {
   const indexes: number[] = [];
   props.lines.forEach((line, index) => {
     const eligible = line.productCode?.trim() || (key !== "unitPrice" && line.productName?.trim());
-    if (eligible && grid.rowVisible(line, index)) indexes.push(index);
+    if (eligible && (key !== "unitPrice" || bulkEligible(line) && canReadHistory(line)) && grid.rowVisible(line, index)) indexes.push(index);
   });
   return indexes;
 });

@@ -7,8 +7,8 @@ import PartnerPriceCompareTab from "./PartnerPriceCompareTab.vue";
 import PartnerPriceAdjustmentDialog from "./PartnerPriceAdjustmentDialog.vue";
 import PartnerPriceAuditDrawer from "./PartnerPriceAuditDrawer.vue";
 
-const props = defineProps<{ side: Side; account: string; manage: boolean }>();
-const emit = defineEmits<{ dirty: [value: boolean] }>();
+const props = defineProps<{ side: Side; account: string; manage: boolean; revision?: number }>();
+const emit = defineEmits<{ import: []; dirty: [value: boolean] }>();
 const owner = props.side === "customer" ? "客户" : "供应商";
 const rows = ref<Mapping[]>([]), partners = ref<Choice[]>([]), products = ref<Choice[]>([]), history = ref<Audit[]>([]);
 const query = ref(""), enabled = ref(""), page = ref(1), error = ref(""), saving = ref(false);
@@ -99,6 +99,7 @@ function cancelReads() {
 }
 onBeforeUnmount(() => { cancelReads(); writes.abort(); emit("dirty", false); });
 
+watch(() => props.revision, () => { void load(1); });
 function load(n: number, saved = false) {
   if (saving.value && !saved) return;
   error.value = "";
@@ -281,6 +282,7 @@ void load(1);
       <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
       <button :disabled="saving" @click="load(1)">查询</button>
       <button v-if="manage" class="primary" :disabled="saving" @click="create">新建对照</button>
+      <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
     </header>

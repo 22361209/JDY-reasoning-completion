@@ -164,6 +164,17 @@ public final class MasterDataImportDefinitionRegistry {
             ),
             Map.of()
         ));
+        for (boolean customer : List.of(true,false)) {
+            String type = customer ? "customerMaterialPrice" : "supplierMaterialPrice";
+            String label = customer ? "客户" : "供应商";
+            register(ordered,definition(type,label+"物料与价格",type+".xlsx",List.of(
+                text("code",label+"编码",true,80,true), text("product","我方物料编码",true,80,true),
+                text("external","对方编码",true,120,true), text("name","对方名称",false,240,false),
+                text("preferred","是否默认",true,5,false), text("currency","币种",true,3,false),
+                text("price","单价",true,32,false), text("included","是否含税",true,5,false),
+                text("rate","税率",true,16,false), text("reason","调价原因",true,MAX_CELL_CHARACTERS,false)
+            ),Map.of()));
+        }
         for (boolean vehicle : List.of(true,false)) {
             String type = vehicle ? "productVehicle" : "productOe";
             var fields = new java.util.ArrayList<FieldDefinition>();
@@ -314,6 +325,10 @@ public final class MasterDataImportDefinitionRegistry {
             }
         }
 
+        public boolean partner() {
+            return type.equals("customerMaterialPrice") || type.equals("supplierMaterialPrice");
+        }
+
         public boolean fitment() {
             return type.equals("productVehicle") || type.equals("productOe");
         }
@@ -327,6 +342,7 @@ public final class MasterDataImportDefinitionRegistry {
         }
 
         public List<String> headers() {
+            if (partner()) return fields.stream().map(FieldDefinition::header).toList();
             if (fitment()) return fields.stream().map(f -> f.header()+(f.required()?"*":"")).toList();
             return fields.stream().map(FieldDefinition::workbookHeader).toList();
         }

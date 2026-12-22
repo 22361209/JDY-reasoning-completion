@@ -8,7 +8,7 @@ function load(name,imports={}) {
   const source=stripTypeScriptTypes(read("app/"+name+".ts"));
   const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
   const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
-  return Function("modules",code+"\nreturn {"+names.join(",")+"}")(imports);
+  return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},...imports});
 }
 const math = load("tradeMath");
 test("six-place price and HALF_UP for both tax bases", () => {
@@ -80,6 +80,7 @@ test("strict quantity syntax and unpriced source editing",()=>{
   const trade=load("trade",{"./tradeMath":math,"./documentModel":{normalizeDocumentCurrency:v=>v}});
   const line={productCode:"P",sourceOrderNo:"REQ",openSourcePrice:true,unitPrice:"1",qty:"1"};
   const form={tradeType:"purchaseOrder",currency:"USD",exchangeRate:"7.2",lines:[line]};
+  assert.match(trade.sourceError([{currency:"EUR",exchangeRate:"8"}],{...form,lines:[{productCode:"P",priceSource:"MANUAL",unitPrice:"1"}]}),/分单/);
   assert.equal(trade.sourceFx({currency:null}).currency,undefined);
   assert.ok(trade.sourceLocked(line) && !trade.priceLocked(line));
   assert.equal(trade.sourceError([{currency:"USD",exchangeRate:"7.200000"}],form),"");
@@ -115,6 +116,8 @@ test("nonblocking candidate order, cancel, reselect, abort and exact reverse",as
     assert.equal(line.unitPrice,action==="select"?"2":null);
   }
   await trade.lookup(form,line,"  ");assert.equal(calls.length,3);
+  assert.equal(line.partnerMappingId,null);
+  assert.equal(line.partnerMaterialCode,"");
   await trade.lookup(form,line," A-2 ");assert.match(calls.at(-1).path,/partnerCode=A-2/);
   assert.equal(line.partnerMappingId,"m");
 });

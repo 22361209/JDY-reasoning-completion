@@ -1,6 +1,8 @@
 export const masterDataImportDefinitions = [
   { type: "bom", listKey: "bom-list", label: "BOM 仅新增" },
   { type: "bomUpgrade", listKey: "bom-list", label: "BOM 新增或自动升版" },
+  { type: "customerMaterialPrice", listKey: "customer-material-price", label: "客户物料与价格" },
+  { type: "supplierMaterialPrice", listKey: "supplier-material-price", label: "供应商物料与价格" },
   { type: "productVehicle", listKey: "product-fitment", label: "适配车型" },
   { type: "productOe", listKey: "product-fitment", label: "OE 互换码" },
   { type: "productCategory", listKey: "product-category-list", label: "物料类别" },
@@ -32,7 +34,9 @@ export function isMasterDataImportType(value: unknown): value is MasterDataImpor
 }
 
 export function masterDataImportDefinition(type: MasterDataImportType) {
-  return definitionByType.get(type) ?? masterDataImportDefinitions[0];
+  const item = definitionByType.get(type);
+  if (!item) throw new Error("未知导入类型");
+  return item;
 }
 
 export function masterDataImportDefinitionForList(listKey: string, type?: MasterDataImportType) {

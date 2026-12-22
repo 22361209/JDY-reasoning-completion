@@ -126,7 +126,7 @@ public class MasterDataImportController {
     public ResponseEntity<Resource> errorReceipt(@PathVariable String jobId) {
         var receipt = importService.errorReceipt(jobId);
         return ResponseEntity.ok()
-            .contentType(XLSX)
+            .contentType(receipt.fileName().endsWith(".csv") ? org.springframework.http.MediaType.parseMediaType("text/csv;charset=UTF-8") : XLSX)
             .contentLength(receipt.bytes().length)
             .header(HttpHeaders.CONTENT_DISPOSITION, attachment(receipt.fileName()))
             .body(new ByteArrayResource(receipt.bytes()));
@@ -135,6 +135,7 @@ public class MasterDataImportController {
     @PostMapping("/jobs/{jobId}/confirm")
     @WriteAccess(WriteAccess.Policy.CONFIRM_IMPORT)
     public JobView confirm(
+        @RequestParam(defaultValue="false") boolean confirmHighImpact,
         @RequestParam(required=false) String mode,
         @RequestParam(defaultValue="false") boolean replaceConfirmed,
         @RequestParam(defaultValue="false") boolean collisionsConfirmed,
@@ -142,7 +143,7 @@ public class MasterDataImportController {
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "100") int pageSize
     ) {
-        return importService.confirm(jobId, page, pageSize, mode, replaceConfirmed, collisionsConfirmed);
+        return importService.confirm(jobId, page, pageSize, mode, replaceConfirmed, collisionsConfirmed, confirmHighImpact);
     }
 
     private String attachment(String fileName) {

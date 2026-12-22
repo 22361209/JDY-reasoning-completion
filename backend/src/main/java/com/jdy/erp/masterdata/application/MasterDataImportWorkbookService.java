@@ -323,9 +323,9 @@ public final class MasterDataImportWorkbookService {
         try (var pkg = OPCPackage.open(path.toFile(), PackageAccess.READ)) {
             var reader = new XSSFReader(pkg, true);
             var workbookSheets = readWorkbookSheets(reader);
-            if (definition.bomImport()) {
+            if (definition.bomImport() || definition.partner()) {
                 if (workbookSheets.size() != 1 || !DATA_SHEET.equals(workbookSheets.getFirst().name()))
-                    throw badRequest("BOM 仅允许一个导入数据工作表");
+                    throw badRequest("仅允许一个导入数据工作表");
             } else validateWorkbookSheets(workbookSheets);
 
             Styles styles = reader.getStylesTable();
@@ -359,6 +359,10 @@ public final class MasterDataImportWorkbookService {
                         throw badRequest("__meta sheet 必须受保护");
                     }
                 }
+            }
+            if (definition.partner() && dataHandler != null) {
+                dataHandler.validateHeaders();
+                return dataHandler.rows();
             }
             if (definition.bomImport() && dataHandler != null) {
                 if (!dataHandler.signed) throw badRequest("请使用 BOM_IMPORT_V1 模板");
@@ -957,7 +961,7 @@ public final class MasterDataImportWorkbookService {
         private FormulaAndProtectionGuard(XMLReader parent, BaseSheetHandler handler, Styles styles) {
             super(parent);
             this.styles = styles;
-            bom = handler instanceof DataSheetHandler data && (data.definition.bomImport() || data.definition.fitment()) ? data : null;
+            bom = handler instanceof DataSheetHandler data && (data.definition.bomImport() || data.definition.fitment() || data.definition.partner()) ? data : null;
         }
 
         @Override
@@ -1126,6 +1130,7 @@ public final class MasterDataImportWorkbookService {
         private final Map<String,Integer> columns = new LinkedHashMap<>();
 
         private boolean numericColumn(int col) {
+            if (definition.partner()) return col==6 || col==8;
             return List.of("qty","base","line").stream().anyMatch(key -> Objects.equals(columns.get(key),col));
         }
 
@@ -1145,7 +1150,7 @@ public final class MasterDataImportWorkbookService {
 
         private DataSheetHandler(MasterDataImportDefinitionRegistry.ImportDefinition definition) {
             this.definition = definition;
-            if (definition.fitment()) for (int i=0;i<definition.fields().size();i++)
+            if (definition.fitment() || definition.partner()) for (int i=0;i<definition.fields().size();i++)
                 if (definition.fields().get(i).textOnly()) textColumns.add(i);
         }
 
@@ -1180,7 +1185,7 @@ public final class MasterDataImportWorkbookService {
                 int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : column;
                 var original = cells.getOrDefault(index,"");
                 var raw = normalized(original);
-                if (definition.bomImport() || definition.fitment()) {
+                if (definition.bomImport() || definition.fitment() || definition.partner()) {
                     // Keep the original value for the receipt only. Never use a display format as a key.
                     if (nonTextCells.contains(index) && (!raw.isBlank() || errorCells.contains(index))) {
                         payload.put("_raw."+field.key(),original);
@@ -1193,7 +1198,7 @@ public final class MasterDataImportWorkbookService {
                         errors.add(new RowError(rowNo,field.key(),"DATE_CELL",field.header()+"不能使用日期或时间格式",original));
                     if (errorCells.contains(index))
                         errors.add(new RowError(rowNo,field.key(),"CELL_ERROR",field.header()+"含 Excel 错误值",original));
-                    if (numericColumn(index) && raw.length() <= 128) {
+                    if (!definition.partner() && numericColumn(index) && raw.length() <= 128) {
                         try {
                             var exact = new BigDecimal(raw).stripTrailingZeros();
                             if (exact.scale() >= -14 && exact.scale() <= 4) raw = exact.toPlainString();

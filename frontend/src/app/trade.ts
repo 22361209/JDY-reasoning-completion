@@ -1,3 +1,4 @@
+import { toRaw } from "vue";
 import { chooseMapping } from "./partnerCandidates";
 import { historyPrices } from "./historyPrice";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
@@ -13,9 +14,9 @@ export const bulkEligible=(line:OrderLineForm)=>!sourceLocked(line) && !line.map
 const controllers=new WeakMap<object,AbortController>();
 const serials = new WeakMap<object,number>();
 export function invalidate(line: object) {
-  controllers.get(line)?.abort();
-  controllers.delete(line);
-  serials.set(line,(serials.get(line) ?? 0)+1);
+  controllers.get(toRaw(line))?.abort();
+  controllers.delete(toRaw(line));
+  serials.set(toRaw(line),(serials.get(toRaw(line)) ?? 0)+1);
 }
 export function manual(line: OrderLineForm) {
   invalidate(line);
@@ -66,7 +67,7 @@ export function pricePayload(l: OrderLineForm) {
 function identity(form: OrderForm, line: OrderLineForm) {
   const s = useSessionStore();
   return JSON.stringify([line.lineId,s.accountSetId.value,s.masterDataSessionKey.value,form.partyId,line.supplierId,form.partyCode,
-    line.productId,line.productCode,form.currency,serials.get(line),s.permissionCodes.value]);
+    line.productId,line.productCode,form.currency,serials.get(toRaw(line)),s.permissionCodes.value]);
 }
 export function canLookup(form:OrderForm) {
   const session=useSessionStore();
@@ -74,7 +75,8 @@ export function canLookup(form:OrderForm) {
   return ["read","manage"].some(p=>session.hasPermission("master."+side+"MaterialPrice."+p));
 }
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
-  if (!form.tradeType || priceLocked(line) || reverse?.trim()==="") return;
+  if (!form.tradeType || priceLocked(line)) return;
+  if (reverse?.trim()==="") { clearPrice(line); return; }
   if (!history) clearPrice(line);
   if (history && line.mappingRequired) return;
   if (!history && reverse===undefined && !line.productCode) return;
@@ -89,7 +91,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
   if (!currencyCode) {line.priceHint="请先选择币种";return;}
   const account = session.accountSetId.value;
   const controller=new AbortController();
-  controllers.set(line,controller);
+  controllers.set(toRaw(line),controller);
   const api = partnerMaterialPriceApi(side,account,controller.signal);
   try {
     if (history) {
@@ -109,7 +111,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
     let partnerId=line.supplierId || form.partyId;
     if (!partnerId && form.partyCode) {
       const candidates=await fetchMasterCandidates(side==="customer"?"customer-master-list":"supplier-master-selector",
-        {keyword:form.partyCode,page:1,pageSize:20});
+        {keyword:"",columnFilters:{code:{operator:"等于",value:form.partyCode}},page:1,pageSize:20});
       if (!current()) return;
       const matches=candidates.data?.rows.filter(r=>r.code===form.partyCode);
       const match=matches?.length===1?matches[0]:undefined;
@@ -167,7 +169,7 @@ export function sourceError(rows:object[],form:OrderForm) {
   if (rows.some(row=>sourceFx(row).fxStatus==="LEGACY_UNKNOWN" || !validRate(sourceFx(row).exchangeRate)))
     return "来源单汇率缺失，请先补齐汇率";
   if (rows.some(row=>sourceFx(row).currency!==first.currency || !sameRate(sourceFx(row).exchangeRate,first.exchangeRate))
-    || (form.lines.some(sourceLocked) && (form.currency!==first.currency || !sameRate(form.exchangeRate,first.exchangeRate))))
+    || (form.lines.some(l=>sourceLocked(l) || l.productCode?.trim() || l.productId || l.unitPrice!=null && l.priceSource==="MANUAL") && (form.currency!==first.currency || !sameRate(form.exchangeRate,first.exchangeRate))))
     return "来源币种或汇率不同，请分单处理";
   return "";
 }

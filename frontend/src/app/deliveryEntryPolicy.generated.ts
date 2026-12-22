@@ -42,9 +42,9 @@ export const deliveryEntryPolicies = {
   },
   "customer-material-price": {
     "featureId": "F020",
-    "exposure": "hold",
+    "exposure": "published",
     "decision": "build",
-    "accessible": false,
+    "accessible": true,
     "label": "",
     "notice": ""
   },
@@ -474,9 +474,9 @@ export const deliveryEntryPolicies = {
   },
   "supplier-material-price": {
     "featureId": "F020",
-    "exposure": "hold",
+    "exposure": "published",
     "decision": "build",
-    "accessible": false,
+    "accessible": true,
     "label": "",
     "notice": ""
   },

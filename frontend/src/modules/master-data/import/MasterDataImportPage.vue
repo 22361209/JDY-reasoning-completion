@@ -71,8 +71,9 @@
             <span><strong>.xlsx / 10 MiB / 5,000 行</strong>，文件限制以后端校验为准</span>
             <span v-if="importState.selectedType.value.startsWith('bom')">母件、子件和发料仓库编码请用文本格式，导入时统一转为大写。不允许公式，请粘贴为值。每行填写一个直接子件，按母件整表建草稿。仓库留空取物料默认仓，已有草稿不能升版。</span>
             <span v-else-if="special">物料编码和 OE 号请填文本，车型中英文至少填一项。增量只补空缺，替换只影响文件内物料的同类明细。</span>
+            <span v-else-if="partner">编码用文本，按对照和币种新增或更新。缺席行保持不变。</span>
             <span v-else><strong>只新增</strong>，不更新、不覆盖、不跳过错误行</span>
-            <span v-if="!special"><strong>导入后为草稿</strong>，不会自动审核</span>
+            <span v-if="!special && !partner"><strong>导入后为草稿</strong>，不会自动审核</span>
             <span><strong>整批原子</strong>，任一失败全部回滚</span>
             <span v-if="['productName', 'product'].includes(importState.selectedType.value)" data-testid="master-data-import-product-name-hint"><strong>先名称，后物料</strong>：物料名称必填、备注可选；名称导入后须显式审核，才能用于物料导入。</span>
           </div>
@@ -140,6 +141,10 @@
             <small v-if="importState.currentJob.value?.expiresAt">有效期至 {{ formatDateTime(importState.currentJob.value.expiresAt) }}</small>
           </div>
 
+          <div v-if="summary" class="bom-groups">
+            新增 {{ summary.added }} · 调价 {{ summary.changed }} · 未变价 {{ summary.unchanged }} · 错误 {{ summary.errors }} · 资料变更 {{ summary.metadataChanged }}
+            <p v-if="summary.requiresHighImpactConfirm" class="master-data-import-warning">含大幅调价或零价，请重点核对。</p>
+          </div>
           <div v-if="plan" class="bom-groups">
             <p v-if="plan.duplicate" class="master-data-import-warning">同一文件已在本账套导入，请核对后再确认。</p>
             <p v-for="warning in plan.warnings" :key="warning" class="master-data-import-warning">{{ warning }}</p>
@@ -169,7 +174,7 @@
               <strong>{{ importState.currentJob.value?.errorRows ?? 0 }}</strong>
             </div>
             <div class="write-count" data-testid="master-data-import-summary-write-count">
-              <span>本批写入</span>
+              <span>{{ partner ? "已写价格" : "本批写入" }}</span>
               <strong>{{ importState.actualWriteCount.value }}</strong>
             </div>
           </div>
@@ -185,7 +190,7 @@
                 ? "生成中…"
                 : importState.currentJob.value?.errorRows
                   ? "下载错误回执"
-                  : "下载预检回执" }}
+                  : partner ? "下载 CSV 回执" : "下载预检回执" }}
             </button>
             <button
               class="primary-action"
@@ -206,6 +211,7 @@
             <strong>导入完成</strong>
             <span v-if="importState.currentJob.value.bomSummary">已写入 {{ importState.currentJob.value.committedRows }} 行 BOM 明细，请到 BOM 维护核对并审核。</span>
             <span v-else-if="special">适配资料已更新，可在适配总表核对。</span>
+            <span v-else-if="partner">对照和价格已更新。</span>
             <span v-else>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
             <button
               type="button"
@@ -255,6 +261,20 @@
                 <span v-for="(error, index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
               </div>
             </details>
+          </div>
+          <div v-else-if="partner" class="bom-groups price-lines">
+            <div v-for="line in importState.currentJob.value?.rows" :key="line.rowNo">
+              第 {{ line.rowNo }} 行 · {{ line.businessCode }} / {{ line.payload.product }} / {{ line.payload.external }}
+              <span v-if="!line.payload.metadataChanged">{{ line.payload.name }} · 默认 {{ line.payload.preferred }}</span>
+              · {{ line.payload.kind === 'NEW' ? '新增' : line.payload.kind === 'PRICE_CHANGE' ? '调价' : line.valid ? '未变价' : '错误' }}
+              {{ line.payload.currency }} {{ line.payload.oldPrice ?? '—' }} → {{ line.payload.price }} {{ line.payload.deltaPercent }}
+              · {{ line.payload.oldTax }} → {{ line.payload.included === '是' ? '含税' : '未税' }} {{ line.payload.rate }}%
+              <span v-if="line.payload.netComparison">未税比较 {{ line.payload.netComparison }}</span>
+              <span v-if="line.payload.metadataChanged">资料变更 {{ line.payload.oldName }} → {{ line.payload.name }}，默认 {{ line.payload.oldPreferred }} → {{ line.payload.preferred }}</span>
+              <span>原因 {{ line.payload.reason }}</span>
+              <strong v-if="line.payload.requiresHighImpactConfirm === 'true'">需二次确认</strong>
+              <span v-for="(error,index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
+            </div>
           </div>
           <div v-else-if="special" class="bom-groups">
             <div v-for="line in importState.currentJob.value?.rows" :key="line.rowNo">
@@ -377,7 +397,9 @@
       >
         <h3 id="master-data-import-confirm-title">确认导入{{ importState.selectedDefinition.value.label }}</h3>
         <p v-if="plan?.mode === 'REPLACE'" class="master-data-import-warning">确认按物料替换？将删除上述 {{ plan.differences.reduce((sum,d) => sum + d.removed.length,0) }} 条旧明细，再写入文件内容。此操作无法直接撤销。</p>
-        <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将写入 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
+        <p v-if="summary?.requiresHighImpactConfirm" class="master-data-import-warning">含涨跌幅达到 20%、零价或零价转非零的记录，确认按上述价格导入？</p>
+        <p v-if="summary">写入 {{ summary.added + summary.changed }} 条价格，修改 {{ summary.metadataChanged }} 条对照资料。</p>
+        <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
         <div class="dialog-actions">
           <button
@@ -437,24 +459,30 @@ const props = defineProps<{
   canImport: boolean;
   general: boolean;
   fitmentManage: boolean;
+  customerManage: boolean;
+  supplierManage: boolean;
 }>();
 
 const emit = defineEmits<{
-  imported: [];
+  imported: [listKey:string];
   dirtyChange: [dirty: boolean];
   committingChange: [committing: boolean];
   openList: [listKey: string];
 }>();
 
 const importState = useMasterDataImport({
-  initialType: props.general ? "productCategory" : "productVehicle",
+  initialType: props.general ? "productCategory" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : "productVehicle",
   canImport: () => props.canImport,
-  onImported: () => emit("imported"),
+  onImported: key => emit("imported",key),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)
 });
+const partner = importState.partner;
+const summary = computed(() => importState.currentJob.value?.partnerPrice);
 const special = importState.fitment;
 const plan = computed(() => importState.currentJob.value?.fitment);
-const available = computed(() => importState.definitions.filter(d => d.listKey === "product-fitment" ? props.fitmentManage : props.general));
+const available = computed(() => importState.definitions.filter(d =>
+  d.type === "customerMaterialPrice" ? props.customerManage :
+  d.type === "supplierMaterialPrice" ? props.supplierManage : d.listKey === "product-fitment" ? props.fitmentManage : props.general));
 const pageRef = ref<HTMLElement | null>(null);
 const confirmDialogRef = ref<HTMLElement | null>(null);
 const confirmCancelRef = ref<HTMLButtonElement | null>(null);
@@ -650,6 +678,8 @@ function formatDateTime(value: string) {
 
 <style scoped>
 .bom-groups { max-height: 360px; overflow: auto; overflow-wrap: anywhere; }
+.price-lines > div { padding: 8px; border-bottom: 1px solid #dae3ed; line-height: 1.6; }
+.price-lines strong { margin-left: 8px; color: #9c4300; }
 .bom-groups summary { padding: 8px; cursor: pointer; background: #f3f7fb; border-bottom: 1px solid #dae3ed; }
 .bom-groups details div { padding: 6px 24px; }
 .bom-groups span { margin-left: 8px; }

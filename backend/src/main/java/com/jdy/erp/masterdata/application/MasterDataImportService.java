@@ -53,6 +53,12 @@ public final class MasterDataImportService {
     };
 
     private final FitmentImportService fitment;
+    private final PartnerPriceImportService prices;
+    private final TransactionTemplate recovery;
+
+    private String permission(ImportDefinition d) {
+        return d.partner()?"master."+d.type()+".manage":d.fitment()?FIT:MASTER;
+    }
     private final com.jdy.erp.system.security.CurrentPermissionService permissions;
     private static final String MASTER="master.data.manage", FIT="master.fitment.manage";
 
@@ -69,7 +75,7 @@ public final class MasterDataImportService {
     public MasterDataImportService(
         TenantJdbc jdbcTemplate,
         BomImportService bomImport,
-        FitmentImportService fitment,
+        FitmentImportService fitment, PartnerPriceImportService prices,
         com.jdy.erp.system.security.CurrentPermissionService permissions,
         MasterDataImportDefinitionRegistry definitions,
         MasterDataImportWorkbookService workbookService,
@@ -80,6 +86,9 @@ public final class MasterDataImportService {
         @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager
     ) {
         this.fitment=fitment;
+        this.prices=prices;
+        recovery=new TransactionTemplate(transactionManager);
+        recovery.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.permissions=permissions;
         this.bomImport = bomImport;
         this.jdbcTemplate = jdbcTemplate;
@@ -123,14 +132,14 @@ public final class MasterDataImportService {
     }
 
     public List<TemplateView> templates() {
-        boolean general=permissions.hasPermission(MASTER), special=permissions.hasPermission(FIT);
-        if (!general && !special) permissions.requirePermission(MASTER);
-        return definitions.all().stream().filter(d->d.fitment()?special:general).map(definition -> new TemplateView(
+        var allowed=definitions.all().stream().filter(d->permissions.hasPermission(permission(d))).toList();
+        if (allowed.isEmpty()) permissions.requirePermission(MASTER);
+        return allowed.stream().map(definition -> new TemplateView(
             definition.type(),
             definition.title(),
             MasterDataImportDefinitionRegistry.TEMPLATE_VERSION,
             definition.fileName(),
-            definition.fitment() ? "按物料预检，确认后生效" : definition.bomImport() ? "每张母件整表建草稿，审核后生效" : "仅新增，确认后保存为草稿；任一错误整批不写入",
+            definition.partner() ? "按对照与币种更新" : definition.fitment() ? "按物料预检，确认后生效" : definition.bomImport() ? "每张母件整表建草稿，审核后生效" : "仅新增，确认后保存为草稿；任一错误整批不写入",
             MasterDataImportDefinitionRegistry.MAX_DATA_ROWS,
             MasterDataImportDefinitionRegistry.MAX_FILE_BYTES,
             "/api/master-data/import/templates/" + definition.type()
@@ -139,7 +148,7 @@ public final class MasterDataImportService {
 
     public ImportDefinition template(String type) {
         var definition=definitions.require(type);
-        permissions.requirePermission(definition.fitment()?FIT:MASTER);
+        permissions.requirePermission(permission(definition));
         return definition;
     }
 
@@ -166,7 +175,8 @@ public final class MasterDataImportService {
         var result=definition.fitment()?fitment.plan(type,mode,input,false,jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM md_import_batch WHERE account_set_id=? AND file_sha256=? AND status='COMMITTED')
             """,Boolean.class,scope.accountSetId(),parsed.sha256())):null;
-        var validated=result==null?validateRows(definition,input,false):result.rows();
+        var partner=definition.partner()?prices.plan(type,input,false):null;
+        var validated=partner!=null?partner.rows():result==null?validateRows(definition,input,false):result.rows();
         var validRows = (int) validated.stream().filter(StoredRow::valid).count();
         var errorRows = validated.size() - validRows;
         var status = errorRows == 0 && batchError(validated) == null ? JobStatus.VALIDATED : JobStatus.INVALID;
@@ -177,13 +187,13 @@ public final class MasterDataImportService {
                     account_set_id, account_set_code, created_by, created_by_username,
                     import_type, template_version, original_file_name, file_sha256, file_size_bytes,
                     status, total_rows, valid_rows, error_rows, committed_rows,
-                    rows_payload, fitment_mode, fitment_plan, expires_at
+                    rows_payload, fitment_mode, fitment_plan, partner_price_plan, expires_at
                 )
                 VALUES (
                     ?::uuid, ?, ?::uuid, ?,
                     ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, 0,
-                    ?::jsonb, ?, ?::jsonb, now() + interval '30 minutes'
+                    ?::jsonb, ?, ?::jsonb, ?::jsonb, now() + interval '30 minutes'
                 )
                 RETURNING id::text
                 """,
@@ -201,7 +211,7 @@ public final class MasterDataImportService {
                 validated.size(),
                 validRows,
                 errorRows,
-                serializedRows,result==null?null:mode,result==null?null:writeRows(result.plan())
+                serializedRows,result==null?null:mode,result==null?null:writeRows(result.plan()),partner==null?null:writeRows(partner)
             );
             var batchId = UUID.fromString(id);
             if (definition.bomImport()) {
@@ -238,7 +248,7 @@ public final class MasterDataImportService {
     public JobPage list(int requestedPage, int requestedPageSize,String type) {
         if (type==null) permissions.requirePermission(MASTER);
         else template(type);
-        String filter=type==null?" AND fitment_mode IS NULL":" AND import_type = ?";
+        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL":" AND import_type = ?";
         var args=new ArrayList<Object>();
         var page = positivePage(requestedPage);
         var pageSize = boundedPageSize(requestedPageSize, DEFAULT_JOB_PAGE_SIZE, MAX_JOB_PAGE_SIZE);
@@ -302,6 +312,8 @@ public final class MasterDataImportService {
         }
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
         var definition = definitions.require(String.valueOf(row.get("type")));
+        if (definition.partner()) return new Receipt(definition.title()+"回执.csv",
+            prices.receipt(definition.title().split("物料")[0],partnerPlan(row),status));
         if (definition.fitment()) return new Receipt(definition.title()+"预检回执.xlsx",
             workbookService.fitmentReceipt(definition,storedRows,readPlan(row).summary()));
         if (definition.bomImport()) {
@@ -321,23 +333,23 @@ public final class MasterDataImportService {
     }
 
     public JobView confirm(String jobId,int page,int size) {
-        return confirm(jobId,page,size,null,false,false);
+        return confirm(jobId,page,size,null,false,false,false);
     }
 
     public JobView confirm(String jobId,int requestedRowPage,int requestedRowPageSize,String mode,
-                           boolean replaced,boolean collisions) {
+                           boolean replaced,boolean collisions,boolean high) {
         var id = visibleJobId(jobId);
         var page = positivePage(requestedRowPage);
         var pageSize = boundedPageSize(requestedRowPageSize, DEFAULT_ROW_PAGE_SIZE, MAX_ROW_PAGE_SIZE);
         final ConfirmOutcome outcome;
         try {
-            outcome = Objects.requireNonNull(transactions.execute(ignored -> confirmInTransaction(id, page, pageSize,mode,replaced,collisions)));
+            outcome = Objects.requireNonNull(transactions.execute(ignored -> confirmInTransaction(id, page, pageSize,mode,replaced,collisions,high)));
         } catch (org.springframework.dao.CannotAcquireLockException busy) {
             throw busy; // Leave the validated batch retryable after lock timeout.
         } catch (DataIntegrityViolationException | ResponseStatusException exception) {
             if (exception instanceof ResponseStatusException e && e.getStatusCode().value()!=409) throw e;
             var raced = markAfterRollback(id, true, exception);
-            if (raced.status() == JobStatus.COMMITTED) {
+            if (raced.status() == JobStatus.COMMITTED || raced.status()==JobStatus.CONFIRMED) {
                 return raced.job();
             }
             if (raced.status() == JobStatus.EXPIRED) {
@@ -346,7 +358,7 @@ public final class MasterDataImportService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "确认时资料已变化，整批未写入");
         } catch (RuntimeException exception) {
             var failed = markAfterRollback(id, false, exception);
-            if (failed.status() == JobStatus.COMMITTED) {
+            if (failed.status() == JobStatus.COMMITTED || failed.status()==JobStatus.CONFIRMED) {
                 return failed.job();
             }
             if (failed.status() == JobStatus.EXPIRED) {
@@ -355,20 +367,20 @@ public final class MasterDataImportService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "导入确认失败，整批已回滚");
         }
         return switch (outcome.status()) {
-            case COMMITTED -> outcome.job();
+            case COMMITTED, CONFIRMED -> outcome.job();
             case EXPIRED -> throw new ResponseStatusException(HttpStatus.GONE, "预检任务已过期，请重新上传并预检");
             case STALE -> throw new ResponseStatusException(HttpStatus.CONFLICT, "确认时资料已变化，整批未写入");
             default -> throw new ResponseStatusException(HttpStatus.CONFLICT, "当前任务状态不允许确认");
         };
     }
 
-    private ConfirmOutcome confirmInTransaction(UUID id, int page, int pageSize,String mode,boolean replaced,boolean collisions) {
+    private ConfirmOutcome confirmInTransaction(UUID id, int page, int pageSize,String mode,boolean replaced,boolean collisions,boolean high) {
         var scope = currentScope();
-        jdbcTemplate.execute("SET LOCAL lock_timeout = '5s'");
+        lockPriceBatch(scope,id);
         var row = ownedJob(scope, id, true);
         FitmentNormalizer.require(mode == null || mode.equals(row.get("fitmentMode")), "导入方式与预检不一致");
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
-        if (status == JobStatus.COMMITTED) {
+        if (status == JobStatus.COMMITTED || status == JobStatus.CONFIRMED) {
             return new ConfirmOutcome(status, view(row, List.of(), page, pageSize, 0));
         }
         if (status == JobStatus.EXPIRED) {
@@ -379,12 +391,21 @@ public final class MasterDataImportService {
             var expired = ownedJob(scope, id, false);
             return new ConfirmOutcome(JobStatus.EXPIRED, view(expired, List.of(), page, pageSize, 0));
         }
+        if (status==JobStatus.INVALID && row.get("partnerPlan")!=null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"存在错误行，请重新预检");
         if (status != JobStatus.VALIDATED) {
             return new ConfirmOutcome(status, view(row, List.of(), page, pageSize, 0));
         }
         var definition = definitions.require(String.valueOf(row.get("type")));
         if ("product".equals(definition.type())) FitmentWriteLock.acquire(jdbcTemplate);
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
+        if (definition.partner()) {
+            var expected=partnerPlan(row);
+            FitmentNormalizer.require(high || !expected.summary().requiresHighImpactConfirm(),"请确认大幅调价或零价");
+            var actual=prices.plan(definition.type(),storedRows,true);
+            FitmentNormalizer.check(expected.equals(actual),"价格资料已变化，请重新预检");
+            prices.apply(definition.type(),actual,id,scope.userId(),scope.username());
+        }
         if (definition.fitment()) {
             var plan=readPlan(row);
             var summary=plan.summary();
@@ -395,7 +416,7 @@ public final class MasterDataImportService {
             FitmentNormalizer.check(actual.rows().stream().allMatch(StoredRow::valid) && plan.equals(actual.plan()),"预检已失效");
             fitment.apply(actual.plan(),scope.userId());
         }
-        var validated = definition.fitment()?storedRows:definition.bomImport()
+        var validated = definition.partner() || definition.fitment()?storedRows:definition.bomImport()
             ? processBom(definition, storedRows, true)
             : validateRows(definition, storedRows, true);
         var errorRows = (int) validated.stream().filter(stored -> !stored.valid()).count();
@@ -417,12 +438,12 @@ public final class MasterDataImportService {
             var stale = ownedJob(scope, id, false);
             return new ConfirmOutcome(JobStatus.STALE, pageView(stale, validated, page, pageSize));
         }
-        if (!definition.fitment() && !definition.bomImport()) for (var stored : stableCreateOrder(definition, validated)) {
+        if (!definition.partner() && !definition.fitment() && !definition.bomImport()) for (var stored : stableCreateOrder(definition, validated)) {
             createService.create(definition.type(), stored.payload(), CreateOptions.importStrict(definition.defaults()));
         }
         jdbcTemplate.update("""
             UPDATE md_import_batch
-            SET status = 'COMMITTED',
+            SET status = CASE WHEN partner_price_plan IS NULL THEN 'COMMITTED' ELSE 'CONFIRMED' END,
                 valid_rows = total_rows,
                 error_rows = 0,
                 committed_rows = total_rows,
@@ -447,7 +468,7 @@ public final class MasterDataImportService {
                 OperationLogCommand.StateField.SOURCE_COUNT, validated.size()
             ),
             OperationLogCommand.state(
-                OperationLogCommand.StateField.STATUS, JobStatus.COMMITTED.name(),
+                OperationLogCommand.StateField.STATUS, definition.partner()?"CONFIRMED":"COMMITTED",
                 OperationLogCommand.StateField.SOURCE_COUNT, validated.size()
             ),
             summaryReason(
@@ -459,19 +480,43 @@ public final class MasterDataImportService {
                 + (definition.fitment()?auditFitment(readPlan(row)):"")
         ));
         var committed = ownedJob(scope, id, false);
-        return new ConfirmOutcome(JobStatus.COMMITTED, view(committed, List.of(), page, pageSize, 0));
+        return new ConfirmOutcome(definition.partner()?JobStatus.CONFIRMED:JobStatus.COMMITTED, view(committed, List.of(), page, pageSize, 0));
+    }
+
+    private void lockPriceBatch(Scope scope,UUID id) {
+        if (definitions.require(ownedJob(scope,id,false).get("type").toString()).partner())
+            PartnerWriteLock.acquire(jdbcTemplate);
+        else jdbcTemplate.execute("SET LOCAL lock_timeout = '5s'");
+    }
+
+    private PartnerPriceImportService.Plan partnerPlan(Map<String,Object> row) {
+        try {
+            return objectMapper.readValue((String)row.get("partnerPlan"),PartnerPriceImportService.Plan.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("价格预检计划无法读取",e);
+        }
     }
 
     private ConfirmOutcome markAfterRollback(UUID id, boolean stale, RuntimeException exception) {
-        return Objects.requireNonNull(transactions.execute(ignored -> {
+        return Objects.requireNonNull(recovery.execute(ignored -> {
             var scope = currentScope();
+            lockPriceBatch(scope,id);
             var row = ownedJob(scope, id, true);
             var status = JobStatus.valueOf(String.valueOf(row.get("status")));
-            if (status == JobStatus.COMMITTED) {
+            if (status == JobStatus.COMMITTED || status == JobStatus.CONFIRMED) {
                 return new ConfirmOutcome(status, view(row, List.of(), 1, DEFAULT_ROW_PAGE_SIZE, 0));
             }
             if (status != JobStatus.VALIDATED) {
                 return new ConfirmOutcome(status, view(row, List.of(), 1, DEFAULT_ROW_PAGE_SIZE, 0));
+            }
+            if (stale && row.get("partnerPlan")!=null) {
+                // Drift invalidates the plan as a whole. Keep the original row diagnostics intact.
+                jdbcTemplate.update("""
+                    UPDATE md_import_batch SET status='STALE',updated_at=now(),version=version+1
+                    WHERE id=?
+                    """,id);
+                return new ConfirmOutcome(JobStatus.STALE,
+                    view(ownedJob(scope,id,false),List.of(),1,DEFAULT_ROW_PAGE_SIZE,0));
             }
             if (stale) {
                 var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
@@ -776,7 +821,7 @@ public final class MasterDataImportService {
                    valid_rows AS "validRows",
                    error_rows AS "errorRows",
                    committed_rows AS "committedRows",
-                   fitment_mode AS "fitmentMode",fitment_plan::text AS "fitmentPlan",
+                   fitment_mode AS "fitmentMode",fitment_plan::text AS "fitmentPlan",partner_price_plan::text AS "partnerPlan",
                    rows_payload::text AS "rowsPayload",
                    created_at AS "createdAt",
                    expires_at AS "expiresAt",
@@ -811,7 +856,7 @@ public final class MasterDataImportService {
     private Map<String,Object> activeJob(Scope scope,UUID id) {
         var row=ownedJob(scope,id,false);
         if (!offsetDateTime(row.get("expiresAt")).isAfter(OffsetDateTime.now()) &&
-                !List.of("EXPIRED","COMMITTED").contains(row.get("status"))) {
+                !List.of("EXPIRED","COMMITTED","CONFIRMED").contains(row.get("status"))) {
             expireOwned(scope,id,row.get("type").toString());
             return ownedJob(scope,id,false);
         }
@@ -820,7 +865,7 @@ public final class MasterDataImportService {
 
     private void expireOwned(Scope scope, UUID id,String type) {
         var args=new ArrayList<Object>(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId(),scope.username()));
-        String filter=type==null?" AND fitment_mode IS NULL":" AND import_type=?";
+        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL":" AND import_type=?";
         if (type!=null) args.add(type);
         if (id!=null) {
             filter+=" AND id=?";
@@ -829,6 +874,7 @@ public final class MasterDataImportService {
         var sql = """
             UPDATE md_import_batch
             SET status = 'EXPIRED',
+                partner_price_plan = CASE WHEN partner_price_plan IS NOT NULL THEN '{"expired":true}'::jsonb END,
                 fitment_plan = CASE WHEN fitment_mode IS NOT NULL THEN '{}'::jsonb END,
                 rows_payload = '[]'::jsonb,
                 committed_rows = 0,
@@ -850,6 +896,7 @@ public final class MasterDataImportService {
         return jdbcTemplate.update("""
             UPDATE md_import_batch
             SET status = 'EXPIRED',
+                partner_price_plan = CASE WHEN partner_price_plan IS NOT NULL THEN '{"expired":true}'::jsonb END,
                 fitment_plan = CASE WHEN fitment_mode IS NOT NULL THEN '{}'::jsonb END,
                 rows_payload = '[]'::jsonb,
                 committed_rows = 0,
@@ -866,6 +913,7 @@ public final class MasterDataImportService {
         jdbcTemplate.update("""
             UPDATE md_import_batch
             SET status = 'EXPIRED',
+                partner_price_plan = CASE WHEN partner_price_plan IS NOT NULL THEN '{"expired":true}'::jsonb END,
                 fitment_plan = CASE WHEN fitment_mode IS NOT NULL THEN '{}'::jsonb END,
                 rows_payload = '[]'::jsonb,
                 committed_rows = 0,
@@ -874,7 +922,7 @@ public final class MasterDataImportService {
                 updated_at = now(),
                 version = version + 1
             WHERE id = ?::uuid
-              AND status <> 'COMMITTED'
+              AND status NOT IN ('COMMITTED','CONFIRMED')
             """, id.toString());
     }
 
@@ -913,7 +961,8 @@ public final class MasterDataImportService {
             rowPage,
             rowPageSize,
             rowTotal, (String) row.get("bomSummary"), batchError,
-            status==JobStatus.EXPIRED || row.get("fitmentPlan")==null?null:readPlan(row).summary()
+            status==JobStatus.EXPIRED || row.get("fitmentPlan")==null?null:readPlan(row).summary(),
+            status==JobStatus.EXPIRED || row.get("partnerPlan")==null?null:partnerPlan(row).summary()
         );
     }
 
@@ -1140,7 +1189,7 @@ public final class MasterDataImportService {
     public enum JobStatus {
         VALIDATED,
         INVALID,
-        COMMITTED,
+        COMMITTED, CONFIRMED,
         STALE,
         FAILED,
         EXPIRED
@@ -1184,7 +1233,7 @@ public final class MasterDataImportService {
         List<JobRowView> rows,
         int rowPage,
         int rowPageSize,
-        int rowTotal, String bomSummary, String batchError, FitmentImportService.Summary fitment
+        int rowTotal, String bomSummary, String batchError, FitmentImportService.Summary fitment, PartnerPriceImportService.Summary partnerPrice
     ) {
         public JobView {
             rows = List.copyOf(rows);

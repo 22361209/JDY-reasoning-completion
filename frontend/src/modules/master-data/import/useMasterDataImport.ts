@@ -57,12 +57,13 @@ const PREVIEW_PAGE_SIZE = 100;
 export function useMasterDataImport(options: {
   canImport: () => boolean;
   initialType?: MasterDataImportType;
-  onImported?: () => void;
+  onImported?: (listKey:string) => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const selectedType = ref<MasterDataImportType>(options.initialType ?? "productCategory");
   const mode = ref<import("../../../services/masterDataImportApi").FitmentMode>("MERGE");
   const collisionsConfirmed = ref(false);
+  const partner = computed(() => selectedType.value.endsWith("MaterialPrice"));
   const fitment = computed(() => selectedDefinition.value.listKey === "product-fitment");
   const templates = ref<MasterDataImportTemplate[]>([]);
   const selectedFile = shallowRef<File | null>(null);
@@ -127,12 +128,13 @@ export function useMasterDataImport(options: {
   const canDownloadErrorReceipt = computed(() => options.canImport()
     && !requestFailure.value
     && Boolean(currentJob.value?.id)
-    && ["VALIDATED", "INVALID", "STALE", "FAILED"].includes(currentJob.value?.status ?? "")
+    && (["VALIDATED", "INVALID", "STALE", "FAILED"].includes(currentJob.value?.status ?? "") || partner.value && currentJob.value?.status === "COMMITTED")
     && !receiptDownloading.value
     && !busy.value);
   const actualWriteCount = computed(() => {
     const job = currentJob.value;
-    return job?.status === "COMMITTED" ? job.committedRows : 0;
+    if (job?.status !== "COMMITTED") return 0;
+    return job.partnerPrice ? job.partnerPrice.added + job.partnerPrice.changed : job.committedRows;
   });
   const previewRows = computed<MasterDataImportPreviewDisplayRow[]>(() => flattenPreviewRows(currentJob.value?.rows ?? []));
   const bomGroups = computed(() => {
@@ -362,7 +364,7 @@ export function useMasterDataImport(options: {
     const serial = ++recentSerial;
     recentLoading.value = true;
     recentMessage.value = "";
-    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal, fitment.value ? selectedType.value : undefined);
+    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal, fitment.value || partner.value ? selectedType.value : undefined);
     if (serial !== recentSerial) return;
     recentController = null;
     recentLoading.value = false;
@@ -441,7 +443,7 @@ export function useMasterDataImport(options: {
   async function submitConfirm() {
     const job = currentJob.value;
     if (!job || !canConfirm.value) return;
-    if (job.fitment?.mode === "REPLACE" && !confirmDialogOpen.value) return;
+    if ((job.fitment?.mode === "REPLACE" || job.partnerPrice?.requiresHighImpactConfirm) && !confirmDialogOpen.value) return;
     const contextSerial = workspaceSerial;
     const expectedType = selectedType.value;
     const expectedFingerprint = fileFingerprint(selectedFile.value);
@@ -458,7 +460,7 @@ export function useMasterDataImport(options: {
     const result = await confirmMasterDataImport(job.id, interactionController.signal, job.fitment ? {
       mode: job.fitment.mode, replaceConfirmed: String(job.fitment.mode === "REPLACE" && confirmDialogOpen.value),
       collisionsConfirmed: String(collisionsConfirmed.value)
-    } : undefined);
+    } : job.partnerPrice ? {confirmHighImpact:String(job.partnerPrice.requiresHighImpactConfirm && confirmDialogOpen.value)} : undefined);
     if (serial !== interactionSerial) return;
     interactionController = null;
     if (result.aborted || lostAccess(result)) return;
@@ -466,7 +468,7 @@ export function useMasterDataImport(options: {
       confirmDialogOpen.value = false;
       workflowState.value = result.status === 0 ? "READY_TO_COMMIT" : "PREVIEW_INVALID";
       requestFailure.value = requestFailureForStatus(result.status);
-      const failureMessage = result.message;
+      const failureMessage = partner.value && result.status === 409 ? "资料已变化，整批未写入，请重新上传预检。" : result.message;
       message.value = failureMessage;
       if (![403, 404].includes(result.status)) {
         await loadJob(job.id, 1);
@@ -478,6 +480,7 @@ export function useMasterDataImport(options: {
           void loadRecentJobs();
           return;
         }
+        if (job.partnerPrice && result.status === 409) void loadRecentJobs();
         message.value = failureMessage;
       }
       return;
@@ -538,7 +541,8 @@ export function useMasterDataImport(options: {
     collisionsConfirmed.value = false;
     mode.value = job.fitment?.mode ?? "MERGE";
     currentJob.value = job;
-    if (job.fitment && job.status === "COMMITTED") options.onImported?.();
+    if ((job.fitment || job.partnerPrice) && job.status === "COMMITTED")
+      options.onImported?.(masterDataImportDefinition(job.type).listKey);
     workflowState.value = workflowStateForJob(job);
     requestFailure.value = "";
     confirmStateFresh.value = true;
@@ -660,7 +664,7 @@ export function useMasterDataImport(options: {
   }
 
   return {
-    definitions: masterDataImportDefinitions, fitment, mode, collisionsConfirmed, clearSession,
+    definitions: masterDataImportDefinitions, partner, fitment, mode, collisionsConfirmed, clearSession,
     selectedType,
     selectedDefinition,
     selectedTemplate,

@@ -286,3 +286,31 @@ for (const failure of [{status:403},{status:409,accountConflict:true}]) {
     assert.deepEqual(downloads,[]);
   });
 }
+
+for (const side of ["customer","supplier"]) test(side+" price import cancels on account change", async () => {
+  const {state,requests} = workflow();
+  const type=side+"MaterialPrice";
+  state.openForList(side+"-material-price");
+  assert.equal(state.selectedType.value,type);
+  state.selectFile({name:"001.xlsx",size:20,lastModified:1});
+  const pending=state.runPreview();
+  state.clearSession();
+  assert.ok(requests.at(-1).signal.aborted);
+  requests.at(-1).resolve({ok:true,data:{...job("old"),type}});
+  await pending;
+  assert.equal(state.currentJob.value,null);
+  assert.equal(state.selectedFile.value,null);
+});
+
+for (const type of ["customerMaterialPrice","supplierMaterialPrice"]) test(type+" cancels its own template on revocation", async () => {
+  const {state,requests,downloads} = workflow();
+  state.openForList(registry.masterDataImportDefinition(type).listKey);
+  const pending = state.downloadTemplate();
+  const request = requests.at(-1);
+  assert.equal(request.id,type);
+  state.clearSession();
+  assert.equal(request.signal.aborted,true);
+  request.resolve({ok:true,blob:{},fileName:type+".xlsx"});
+  await pending;
+  assert.deepEqual(downloads,[]);
+});

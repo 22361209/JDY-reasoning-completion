@@ -32,6 +32,7 @@ export interface MasterDataImportRow {
 
 export type FitmentMode = "ADD" | "MERGE" | "REPLACE";
 export interface MasterDataImportJob {
+  partnerPrice?: { added:number; changed:number; unchanged:number; errors:number; metadataChanged:number; requiresHighImpactConfirm:boolean };
   fitment?: {
     mode: FitmentMode;
     duplicate: boolean;
@@ -305,9 +306,11 @@ function normalizeTemplates(raw: unknown): MasterDataImportTemplate[] {
       description: firstString(item, ["description", "note"])
     }];
   });
-  const scopes = new Set(normalized.map(item => masterDataImportDefinitions.find(d => d.type === item.type)?.listKey === "product-fitment"));
+  const scope = (type: MasterDataImportType) => type.endsWith("MaterialPrice") ? type :
+    masterDataImportDefinitions.find(d => d.type === type)?.listKey === "product-fitment" ? "fitment" : "general";
+  const scopes = new Set(normalized.map(item => scope(item.type)));
   if (!scopes.size) throw new MasterDataImportContractError("missing templates");
-  const expectedTypes = new Set(masterDataImportDefinitions.filter(d => scopes.has(d.listKey === "product-fitment")).map(d => d.type));
+  const expectedTypes = new Set(masterDataImportDefinitions.filter(d => scopes.has(scope(d.type))).map(d => d.type));
   const actualTypes = new Set(normalized.map((template) => template.type));
   if (normalized.length !== expectedTypes.size || actualTypes.size !== expectedTypes.size) {
     throw new MasterDataImportContractError("template metadata set mismatch");
@@ -370,6 +373,7 @@ function normalizeJob(raw: unknown): MasterDataImportJob {
     totalRows,
     validRows,
     errorRows,
+    partnerPrice: item.partnerPrice as MasterDataImportJob["partnerPrice"],
     fitment: item.fitment as MasterDataImportJob["fitment"],
     bomSummary: firstString(item, ["bomSummary"]),
     batchError: firstString(item, ["batchError"]),
@@ -415,6 +419,7 @@ function normalizeError(raw: unknown, fallbackRowNo: number): MasterDataImportEr
 }
 
 function normalizeStatus(value: string): MasterDataImportJobStatus {
+  if (value === "CONFIRMED") return "COMMITTED";
   const allowed = new Set<MasterDataImportJobStatus>(["VALIDATED", "INVALID", "COMMITTED", "STALE", "FAILED", "EXPIRED"]);
   if (!allowed.has(value as MasterDataImportJobStatus)) {
     throw new MasterDataImportContractError("job status mismatch");

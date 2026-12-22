@@ -706,7 +706,7 @@ test("fitment aborts superseded pages and outstanding requests on account unmoun
   assert.equal(state.error.value, "");
 });
 
-test("partner material pages use separate permissions and remain held", () => {
+test("partner material pages use separate permissions and are published", () => {
   const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries.slice(4, 6);
   const generated = compile(read("app/deliveryEntryPolicy.generated.ts"));
   const policy = compile(read("app/deliveryEntryPolicy.ts"), { "./deliveryEntryPolicy.generated": generated });
@@ -721,7 +721,7 @@ test("partner material pages use separate permissions and remain held", () => {
       "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage", "master.data.manage", ""]) {
       assert.equal(nav.hasEntryPermission(entry, key => key === permission), permission.startsWith("master." + side + "MaterialPrice."));
     }
-    assert.equal(policy.deliveryPolicyForEntry(entry.id).exposure, "hold");
-    assert.equal(policy.isDeliveryEntryAccessible(entry.id), false);
+    assert.equal(policy.deliveryPolicyForEntry(entry.id).exposure, "published");
+    assert.equal(policy.isDeliveryEntryAccessible(entry.id), true);
   }
 });

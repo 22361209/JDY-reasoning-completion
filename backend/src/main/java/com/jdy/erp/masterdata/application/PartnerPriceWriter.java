@@ -43,6 +43,10 @@ public final class PartnerPriceWriter {
     }
 
     static void put(TenantJdbc db, UUID mapping, Currency currency, Price p, UUID actor, String name) {
+        put(db,mapping,currency,p,actor,name,null);
+    }
+
+    static void put(TenantJdbc db, UUID mapping, Currency currency, Price p, UUID actor, String name, UUID batch) {
         validate(p);
         String c=currency.name();
         var rows=db.queryForList("""
@@ -73,9 +77,9 @@ public final class PartnerPriceWriter {
             """,mapping,c,p.unitPrice(),p.taxRate(),p.taxIncluded(),actor,actor);
         db.update("""
             INSERT INTO md_partner_price_audit(mapping_id,currency_code,source,old_unit_price,old_tax_rate,old_tax_included,
-                old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name,confirm_zero_price)
-            VALUES(?,?,'MANUAL',?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,mapping,c,old.get("unit_price"),old.get("tax_rate"),old.get("tax_included"),p.expectedVersion(),
-            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name,p.confirmZeroPrice());
+                old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name,confirm_zero_price,batch_id)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,mapping,c,batch==null?"MANUAL":"IMPORT",old.get("unit_price"),old.get("tax_rate"),old.get("tax_included"),p.expectedVersion(),
+            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name,p.confirmZeroPrice(),batch);
     }
 }

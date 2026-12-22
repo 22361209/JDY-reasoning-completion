@@ -38,6 +38,7 @@
   ],
   "semantics": {
     "state": {
+      "ready": "已完成交付核验，按权限正式开放。",
       "verified": "现有验收报告足以支撑所列等级，但仍不得超出 knownGaps 声明的边界。",
       "unverified": "代码或入口可能存在，但尚未按当前标准复核；不是未开始，也不能计作已交付。",
       "not_started": "已确认尚未开始，且没有交付证据。",
@@ -491,25 +492,25 @@
     },
     {
       "id": "F020",
-      "state": "unverified",
-      "level": "A0",
-      "exposure": "hold",
+      "state": "ready",
+      "level": "A3",
+      "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
         "customer-material-price",
         "supplier-material-price"
       ],
-      "evidence": [],
+      "evidence": ["docs/验收报告/验收报告-F020-双侧物料价格.md"],
       "knownGaps": [
-        "仅供受控验收，横向比价、批量调价、单据联动与双 Excel 导入尚未交付。"
+        "仅维护客户和供应商的物料对照与六币种当前价，不含价格等级、缺席项删除或自动改绑。"
       ],
       "capabilityChecks": {
-        "entry": "unverified",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "unverified"
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "verified",
+        "automation": "verified",
+        "browser": "verified"
       }
     },
     {

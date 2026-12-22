@@ -221,7 +221,8 @@
             :is="entry.id === 'customer-material-price' ? CustomerMaterialPricePage : SupplierMaterialPricePage"
             v-show="tabs.activeTab.value.id === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partnerManage(entry.id)])"
-            :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
+            :revision="importRevisions[entry.id]" :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
+            @import="openMasterDataImport({listKey:entry.id})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
         <ProductFitmentPage
@@ -244,8 +245,9 @@
           :account-set-code="session.accountSetCode.value"
           :general="importAccess[0]"
           :fitment-manage="importAccess[1]"
+          :customer-manage="importAccess[2]" :supplier-manage="importAccess[3]"
           :can-import="importAccess.some(Boolean)"
-          @imported="fitmentPage?.refresh()"
+          @imported="refreshImportedList"
           @committing-change="masterDataImportCommitting = $event"
           @dirty-change="markMasterDataImportDirty"
           @open-list="openMasterDataImportTargetList"
@@ -1401,7 +1403,13 @@ async function openFitment(row: Record<string, unknown>) {
   if (fitmentTab.value && !fitmentTab.value.dirty) fitmentSelection.value = { id: String(row.id), code: String(row.code) };
 }
 const fitmentPage = ref<InstanceType<typeof ProductFitmentPage> | null>(null);
-const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage)]);
+const importRevisions = ref<Record<string,number>>({});
+function refreshImportedList(key:string) {
+  if (key === "product-fitment") fitmentPage.value?.refresh();
+  else importRevisions.value[key] = (importRevisions.value[key] ?? 0) + 1;
+}
+const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage),
+  partnerManage("customer-material-price"), partnerManage("supplier-material-price")]);
 watch([session.loginEpoch, session.accountSetId, session.masterDataSessionKey, isAuthenticated, () => importAccess.value.join()], () => {
   masterDataImportPageRef.value?.clearSession();
   masterDataImportCommitting.value = false;
@@ -1832,7 +1840,7 @@ async function startNewMaterialScrapFromPage(payload: { dirtyAlreadyConfirmed: b
 }
 
 function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" }) {
-  if (!session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : "master.data.manage")) {
+  if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : "master.data.manage")) {
     return;
   }
   const definition = masterDataImportDefinitionForList(payload.listKey,payload.type);
@@ -1906,7 +1914,7 @@ function notifyMasterDataImportNavigationBlocked() {
 }
 
 function openMasterDataImportTargetList(listKey: string) {
-  if (listKey === "product-fitment" && fitmentAllowed.value) {
+  if (listKey === "product-fitment" && fitmentAllowed.value || listKey.endsWith("-material-price") && partnerManage(listKey)) {
     const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === listKey);
     if (entry) void openEntry(entry);
     return;

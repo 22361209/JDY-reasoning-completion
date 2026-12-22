@@ -293,6 +293,15 @@ class DbPerTenantHttpSecurityTest {
                 FROM sales_out h,md_product p,md_warehouse w WHERE h.bill_no='HX-1' AND p.code='CP-001' LIMIT 1
                 """);
         } finally { TenantContext.clear(); }
+        for (var currency:List.of("CNY","USD")) {
+            var filters=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
+                Map.of("currency",Map.of("operator","等于","value",currency)));
+            var result=mvc.perform(get("/api/lists/sales-out-list").session(session).header(HEADER,id)
+                .param("view","detail").param("keyword","HX-1").param("columnFilters",filters))
+                .andExpect(status().isOk());
+            if (currency.equals("CNY")) result.andExpect(jsonPath("$.rows[0].currency").value(currency));
+            else result.andExpect(jsonPath("$.rows").isEmpty());
+        }
         var path="/api/sales-prices/unit-price-sources";
         mvc.perform(get(path+"?customerCode=HX-C&productCodes=CP-001").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.products.CP-001.recentPrice.value").value("999999999999.123456"));
@@ -658,6 +667,8 @@ class DbPerTenantHttpSecurityTest {
                 .andExpect(status().isConflict());
             String grant="UPDATE sys_permission SET enabled=? WHERE permission_code LIKE ? AND role_id=(SELECT id FROM sys_role WHERE code='ADMIN')";
             String prefix="master."+side+"MaterialPrice.";
+            var imports=new PartnerImportScenarios(mvc,user,account,raw,side+"MaterialPrice");
+            var imported=imports.run();
             var matrix=new PartnerPriceScenarios(mvc,user,account,raw,endpoint.replace("/mappings",""),mapping,null,partner,product);
             try {
                 var reads=List.of(endpoint.replace("/mappings","/options?products=true"),endpoint.replace("/mappings","/audit?mappingId="+mapping));
@@ -669,6 +680,7 @@ class DbPerTenantHttpSecurityTest {
                 platform.update(grant,true,prefix+"read");
                 platform.update(grant,false,prefix+"manage");
                 matrix.permissions(200,403);
+                imports.denied(imported);
                 for(String path:reads) mvc.perform(get(path).session(user).header(HEADER,account)).andExpect(status().isOk());
                 partnerWrite(user,account,endpoint+"/"+mapping,"{}",403);
                 partnerWrite(user,account,endpoint+"/"+mapping+"/prices/HKD","{}",403);
@@ -756,7 +768,7 @@ class DbPerTenantHttpSecurityTest {
         var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
-        for (String version:List.of("1","2","4","3")) {
+        for (String version:List.of("1","2","4","5","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -774,7 +786,7 @@ class DbPerTenantHttpSecurityTest {
                 identity.get("account_set_id"),identity.get("database_id"));
             raw.execute(grants);
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
-            if (version.equals("3") || version.equals("4")) {
+            if (version.equals("3") || version.equals("4") || version.equals("5")) {
                 raw.update("DELETE FROM md_product_oe WHERE product_id=(SELECT id FROM md_product WHERE code='CP-001')");
                 raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
                 raw.update("INSERT INTO md_product_oe(product_id,oe_no,is_primary) SELECT id,oe_no,true FROM md_product WHERE code='CP-001'");
@@ -782,9 +794,9 @@ class DbPerTenantHttpSecurityTest {
             else raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
             platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
             lifecycle.afterSingletonsInstantiated();
-            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='5'",Integer.class)).isZero();
+            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='6'",Integer.class)).isZero();
             if (version.equals("4")) legacyPartnerData(raw,toggle);
-            String collision=version.equals("4")?"md_product_partner_code is_default":"md_import_batch fitment_plan";
+            String collision=version.equals("5")?"md_import_batch partner_price_plan":version.equals("4")?"md_product_partner_code is_default":"md_import_batch fitment_plan";
             raw.execute("ALTER TABLE "+collision.replace(" "," ADD COLUMN ")+" int");
             mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                 .andExpect(status().isConflict());
@@ -801,7 +813,7 @@ class DbPerTenantHttpSecurityTest {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("5");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("6");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             for (String table:List.of("md_import_batch","md_product_oe","md_vehicle_model","md_product_vehicle","md_product_partner_code","md_product_partner_price","md_partner_price_audit")) {
