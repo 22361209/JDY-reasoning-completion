@@ -40,3 +40,4 @@ CREATE TABLE tenant_runtime_state (
 -- New databases have no sample balances or legacy company and period labels.
 DELETE FROM inv_stock_balance;
 UPDATE sys_print_template SET company_name='', header_note='';
+ALTER TABLE doc_edit_lock ADD COLUMN holder_generation integer DEFAULT 0 NOT NULL;

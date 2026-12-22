@@ -4,7 +4,6 @@ import com.jdy.erp.system.application.AccountSetMaintenanceService;
 import com.jdy.erp.system.application.BackupLocationService;
 import com.jdy.erp.system.security.PasswordHashService;
 import java.nio.file.*;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import java.util.concurrent.*;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,6 +23,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     private final TenantDataSourceRegistry registry;
     private final BackupLocationService locations;
     private final TransactionTemplate transaction;
+    private final Set<UUID> owned = ConcurrentHashMap.newKeySet();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AccountLifecycle.class);
 
@@ -54,6 +54,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     public void afterSingletonsInstantiated() {
         if (!ops.enabled()) return;
         ops.migrate("erp_platform");
+        recover(null);
         for (UUID account : db.queryForList("""
              SELECT id FROM sys_account_set WHERE enabled AND status IN ('READY','MIGRATION_FAILED')
              ORDER BY code
@@ -72,6 +73,43 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             });
             create(actor,"bootstrap-"+actor,"FIRST","首个账套","正式",java.time.YearMonth.now().toString(),java.time.YearMonth.now().toString());
         }
+    }
+
+    public void requireAdmin(UUID actor) {
+        if (!db.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user u JOIN sys_user_role ur ON u.id=ur.user_id
+              JOIN sys_role r ON r.id=ur.role_id WHERE u.id=? AND u.enabled AND r.enabled AND r.code='ADMIN')
+            """,Boolean.class,actor)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    public int takeover(UUID actor) {
+        requireAdmin(actor);
+        return recover(actor);
+    }
+
+    // Submission and ownership registration share this monitor. Never take over a local queued job.
+    private synchronized int recover(UUID actor) {
+        return transaction.execute(s -> {
+            int count=0;
+            for (UUID id : db.queryForList("""
+                SELECT id FROM sys_account_set_job WHERE status IN ('PENDING','RUNNING','RETRYING') FOR UPDATE
+                """,UUID.class)) {
+                if (owned.contains(id)) continue;
+                db.update("""
+                    UPDATE sys_account_set_job SET status='NEEDS_MANUAL_REVIEW',phase='NEEDS_MANUAL_REVIEW',
+                      error_summary='实例中断，请核对数据库和任务现场',finished_at=now(),updated_at=now() WHERE id=?
+                    """,id);
+                db.update("""
+                    INSERT INTO sys_platform_operation_log(module_code,action_code,target_type,target_id,success,
+                      account_set_id,actor_type,operated_by,actor_username)
+                    SELECT 'SYSTEM','REVIEW_INTERRUPTED_JOB','sys_account_set_job',j.id,true,j.account_set_id,
+                      CASE WHEN u.id IS NULL THEN 'SYSTEM' ELSE 'USER' END,u.id,u.username
+                    FROM sys_account_set_job j LEFT JOIN sys_user u ON u.id=? WHERE j.id=?
+                    """,actor,id);
+                count++;
+            }
+            return count;
+        });
     }
 
     void upgrade(UUID account) {
@@ -126,6 +164,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     }
 
     public Map<String,Object> create(UUID actor,String request,String code,String label,String environment,String accounting,String business) {
+        requireAdmin(actor);
         var id=UUID.randomUUID();
         var database=UUID.randomUUID();
         return submit(actor,request,id,"CREATE",null,() -> db.update("""
@@ -136,6 +175,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     }
 
     public Map<String,Object> maintain(UUID actor,String request,UUID id,String type,String argument) {
+        authorize(actor,id);
         check(Set.of("BACKUP","RESTORE","ARCHIVE","DELETE").contains(type));
         return submit(actor,request,id,type,argument,() -> {
             var r=route(id);
@@ -145,14 +185,14 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         });
     }
 
-    private void authorize(UUID actor,UUID account) {
-        check(db.queryForObject("""
+    public void authorize(UUID actor,UUID account) {
+        if (!db.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_user_account_set a JOIN sys_user u ON u.id=a.user_id
               JOIN sys_role r ON r.id=a.role_id AND r.enabled
               JOIN sys_permission p ON p.role_id=a.role_id
               JOIN sys_permission_catalog c ON c.permission_code=p.permission_code AND c.enabled WHERE a.user_id=? AND a.account_set_id=?
               AND p.permission_code='system.account_set.manage' AND p.enabled AND a.enabled AND u.enabled)
-            """,Boolean.class,actor,account));
+            """,Boolean.class,actor,account)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
     private synchronized Map<String,Object> submit(UUID actor,String request,UUID account,String type,String argument,Runnable prepare) {
@@ -172,7 +212,16 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         } catch (org.springframework.dao.DuplicateKeyException conflict) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"编码、请求编号重复或存在活动任务");
         }
-        executor.execute(() -> execute(id,actor,account,type,argument));
+        owned.add(id);
+        try {
+            executor.execute(() -> {
+                try { execute(id,actor,account,type,argument); }
+                finally { owned.remove(id); }
+            });
+        } catch (RejectedExecutionException rejected) {
+            owned.remove(id);
+            throw rejected;
+        }
         return job(id,actor);
     }
 
@@ -194,7 +243,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         try {
             check(db.update("UPDATE sys_account_set_job SET status='RUNNING',started_at=now(),phase=? WHERE id=? AND status='PENDING'",type,job)==1);
             var r=route(account);
-            if (!type.equals("CREATE")) authorize(actor,account);
+            if (type.equals("CREATE")) requireAdmin(actor); else authorize(actor,account);
             switch(type) {
                 case "CREATE" -> provision(r,actor,null);
                 case "BACKUP" -> backup(r,actor);
@@ -260,7 +309,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     }
 
     private Path directory() {
-        return Path.of(BackupLocationService.validateDirectory(locations.settings().get("directory").toString()));
+        return Path.of(locations.settings().get("directory").toString());
     }
 
     private String attachments(TenantJdbc tenant) {
@@ -276,20 +325,24 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     private UUID backup(Route r,UUID actor) throws Exception {
         identity(r);
         var id=UUID.randomUUID();
-        var file=Files.createFile(directory().resolve(id+".dump"),
-            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-        String manifest;
-        try {
-            manifest=ops.dump(r.name(),file,this::attachments);
-        } catch (Exception failure) {
-            Files.deleteIfExists(file);
-            throw failure;
+        var file=directory().resolve(id+".dump");
+        String manifest, digest;
+        long size;
+        try (var pinned=new BackupFile(file); var channel=pinned.open(true)) {
+            try {
+                manifest=ops.dump(r.name(),channel,this::attachments);
+                size=channel.size();
+                digest=MaintenanceChannel.sha(channel);
+            } catch (Exception failure) {
+                pinned.delete();
+                throw failure;
+            }
         }
         db.update("""
             INSERT INTO sys_account_set_backup(id,account_set_id,account_set_code,account_set_name,backup_name,
                 created_by,artifact_location,size_bytes,sha256,format_version,attachment_manifest,source_database_id)
             SELECT ?,id,code,name,?,?,?,?,?,'PG16',?::jsonb,database_id FROM sys_account_set WHERE id=?
-            """,id,id.toString(),actor,file.toString(),Files.size(file),MaintenanceChannel.sha(file),manifest,r.account());
+            """,id,id.toString(),actor,file.toString(),size,digest,manifest,r.account());
         return id;
     }
 
@@ -306,7 +359,10 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             FROM sys_account_set_backup WHERE account_set_id=? AND id=? AND backup_name=? AND format_version='PG16'
             """,account,UUID.fromString(backup),backup);
         var file=directory().resolve(UUID.fromString(backup)+".dump");
-        check(file.toString().equals(row.get("artifact_location")) && MaintenanceChannel.sha(file).equals(row.get("sha256")));
+        check(file.toString().equals(row.get("artifact_location")));
+        try (var pinned=new BackupFile(file); var channel=pinned.open(false)) {
+            check(MaintenanceChannel.sha(channel).equals(row.get("sha256")));
+        }
         return row;
     }
 
@@ -335,7 +391,10 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 account,database,r.code());
         } else {
             var row=verifiedBackup(account,backup);
-            ops.restore(target,Path.of(row.get("artifact_location").toString()));
+            try (var pinned=new BackupFile(Path.of(row.get("artifact_location").toString())); var channel=pinned.open(false)) {
+                check(MaintenanceChannel.sha(channel).equals(row.get("sha256")));
+                ops.restore(target,channel);
+            }
             ops.migrate(target);
             check(attachments(tenant).equals(row.get("manifest")));
             guard(tenant);
@@ -348,6 +407,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         var encrypted=cipher.encrypt(secret,database.toString());
         transaction.executeWithoutResult(s -> {
             if (backup!=null) {
+                db.update("DELETE FROM sys_session_account_scope WHERE account_set_id=?",account);
                 db.update("DELETE FROM sys_account_set_db_credential WHERE account_set_id=?",account);
                 db.update("UPDATE sys_account_set_backup SET restored_at=now(),restored_by=? WHERE account_set_id=? AND backup_name=?",
                     actor,account,backup);

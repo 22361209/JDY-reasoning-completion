@@ -26,11 +26,17 @@ class ArchitectureTest {
             "OperationLogListQueryAdapter", "EmployeeAccountLinkService", "StubListSeedRowsProvider",
             "AccountSetInventoryActivationService");
         for (var type : classes) {
-            if (type.getPackageName().equals("com.jdy.erp.system.tenant")) continue;
             String owner = type.getName().split("[$]")[0];
             String simple = owner.substring(owner.lastIndexOf('.') + 1);
             for (var dependency : type.getDirectDependenciesFromSelf()) {
                 String target = dependency.getTargetClass().getName();
+                String infrastructure = "com.jdy.erp.system.tenant.";
+                if (target.equals(infrastructure+"MaintenanceChannel") &&
+                    !owner.equals(infrastructure+"AccountLifecycle") && !owner.equals(infrastructure+"MaintenanceChannel"))
+                    throw new AssertionError(dependency.getDescription());
+                if (owner.equals(infrastructure+simple) && java.util.Set.of("TenantJdbc","PlatformJdbc",
+                    "TenantTransactional","PlatformTransactional","TenantRoutingDataSource","TenantDataSourceConfig",
+                    "TenantDataSourceRegistry","TenantReconciliation","AccountLifecycle","MaintenanceChannel").contains(simple)) continue;
                 boolean forbidden = java.util.Set.of("javax.sql.DataSource", "org.springframework.jdbc.core.JdbcTemplate",
                     "com.zaxxer.hikari.HikariDataSource", "org.springframework.transaction.annotation.Transactional")
                     .contains(target);

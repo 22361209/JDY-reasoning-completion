@@ -53,10 +53,20 @@ public class AccountSetManagementService {
     }
 
     public List<Map<String, Object>> managedAccountSets() {
+        lifecycle.requireAdmin(UUID.fromString(currentSessionService.currentUserId()));
+        return visibleAccounts();
+    }
+
+    private List<Map<String,Object>> visibleAccounts() {
         var rows = platformJdbcTemplate.queryForList(AccountSetView.SELECT + """
             , COALESCE(a.disabled_reason, '') AS "disabledReason"
-            FROM sys_account_set a ORDER BY a.created_at, a.code
-            """);
+            FROM sys_account_set a WHERE ? OR EXISTS (
+               SELECT FROM sys_user_account_set g JOIN sys_role r ON r.id=g.role_id AND r.enabled
+               JOIN sys_permission p ON p.role_id=r.id AND p.enabled
+               WHERE g.account_set_id=a.id AND g.user_id=?::uuid AND g.enabled
+               AND p.permission_code='system.account_set.manage')
+            ORDER BY a.created_at, a.code
+            ""","ADMIN".equals(currentSessionService.platformRoleCode()),currentSessionService.currentUserId());
         rows.forEach(AccountSetView::describe);
         return rows.stream().map(AccountSetView::external).toList();
     }
@@ -83,6 +93,7 @@ public class AccountSetManagementService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "账套不存在");
         }
         var accountSet = rows.get(0);
+        lifecycle.authorize(UUID.fromString(currentSessionService.currentUserId()),UUID.fromString(accountSet.get("id").toString()));
         if (!enabled) registry.evictAndClose(accountSet.get("id").toString());
         int changed = platformJdbcTemplate.update("""
             UPDATE sys_account_set
@@ -104,7 +115,7 @@ public class AccountSetManagementService {
         );
         return Map.of(
             "ok", true,
-            "accountSets", managedAccountSets(),
+            "accountSets", visibleAccounts(),
             "message", enabled ? "账套已启用。" : "账套已禁用。"
         );
     }

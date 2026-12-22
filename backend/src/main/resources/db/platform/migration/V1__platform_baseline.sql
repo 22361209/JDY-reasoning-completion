@@ -156,7 +156,7 @@ CREATE TABLE public.sys_account_set_job (
     started_at timestamp with time zone,
     finished_at timestamp with time zone,
     CONSTRAINT sys_account_set_job_retry_count_check CHECK ((retry_count >= 0)),
-    CONSTRAINT sys_account_set_job_status_check CHECK ((status IN ('PENDING', 'RUNNING', 'RETRYING', 'SUCCEEDED', 'FAILED', 'CANCELLED')))
+    CONSTRAINT sys_account_set_job_status_check CHECK ((status IN ('PENDING', 'RUNNING', 'RETRYING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'NEEDS_MANUAL_REVIEW')))
 );
 
 CREATE TABLE public.sys_notification_outbox (

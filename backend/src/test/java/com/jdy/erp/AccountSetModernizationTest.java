@@ -90,6 +90,25 @@ class AccountSetModernizationTest {
             """,Boolean.class,job.get("accountSetId"))).isTrue();
     }
 
+    @Test void interruptedJobsReleaseUniqueSlot() {
+        var actor=platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,System.getenv("JDY_BOOTSTRAP_ADMIN"));
+        for (var state : List.of("PENDING","RUNNING")) {
+            var job=platform.queryForObject("""
+                INSERT INTO sys_account_set_job(id,request_id,account_set_id,job_type,status,phase)
+                SELECT gen_random_uuid(),?::text,id,'BACKUP',?,'PENDING' FROM sys_account_set WHERE code='FIRST' RETURNING id
+                """,UUID.class,UUID.randomUUID(),state);
+            assertThatThrownBy(() -> platform.update("""
+                INSERT INTO sys_account_set_job(id,request_id,account_set_id,job_type,phase)
+                SELECT gen_random_uuid(),?::text,id,'BACKUP','PENDING' FROM sys_account_set WHERE code='FIRST'
+                """,UUID.randomUUID())).isInstanceOf(org.springframework.dao.DuplicateKeyException.class);
+            if (state.equals("PENDING")) lifecycle.afterSingletonsInstantiated();
+            else assertThat(lifecycle.takeover(actor)).isOne();
+            assertThat(platform.queryForObject("SELECT status FROM sys_account_set_job WHERE id=?",String.class,job))
+                .isEqualTo("NEEDS_MANUAL_REVIEW");
+            assertThat(platform.queryForObject("SELECT count(*) FROM sys_platform_operation_log WHERE target_id=? AND action_code='REVIEW_INTERRUPTED_JOB'",Integer.class,job)).isOne();
+        }
+    }
+
     @Test void nativeLifecycle() {
         String user="native_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
@@ -108,6 +127,10 @@ class AccountSetModernizationTest {
             String before=tenant.queryForObject("select xmin::text from tenant_runtime_state",String.class);
             assertThat(tenant.queryForObject("select current_user",String.class)).isEqualTo(row.get("databaseName")+"_rt");
             var request=UUID.randomUUID().toString();
+            tenant.update("""
+                INSERT INTO doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at)
+                VALUES ('salesOrder','OLD',?,?,?,now()+interval '1 hour')
+                """,actor,user,user);
             var backup=lifecycle.maintain(actor,request,id,"BACKUP",null);
             NativeFixture.await(lifecycle,backup,actor,"SUCCEEDED");
             assertThat(lifecycle.maintain(actor,request,id,"BACKUP",null).get("jobId")).isEqualTo(backup.get("jobId"));
@@ -121,6 +144,7 @@ class AccountSetModernizationTest {
             var next=platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",id);
             assertThat(next.get("databaseId")).isNotEqualTo(row.get("databaseId"));
             TenantContext.setTenant(next);
+            assertThat(tenant.queryForObject("SELECT count(*) FROM doc_edit_lock",Integer.class)).isZero();
             assertThat(tenant.queryForObject("select current_database()",String.class)).isEqualTo(next.get("databaseName"));
             String key="tenant:"+id+":test";
             redis.opsForValue().set(key,"present");

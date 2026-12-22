@@ -6,6 +6,7 @@ public final class AccountSetMaintenanceService {
     private AccountSetMaintenanceService() {}
 
     public static void reconcileAfterRestore(TenantJdbc jdbc) {
+        jdbc.update("DELETE FROM doc_edit_lock");
         expireRestoredImportBatches(jdbc);
         recalculatePurchasePlanReservations(jdbc);
     }

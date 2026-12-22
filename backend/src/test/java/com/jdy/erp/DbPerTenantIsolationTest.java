@@ -33,6 +33,10 @@ class DbPerTenantIsolationTest {
     @Autowired TenantDataSourceRegistry routes;
     @Autowired TenantCredentialCipher cipher;
     @Autowired UserManagementController users;
+    @Autowired AccountLifecycle lifecycle;
+    @Autowired com.jdy.erp.system.api.RolePermissionController roles;
+    @Autowired com.jdy.erp.system.application.AccountSetManagementService management;
+    @Autowired DocumentLockService locks;
     @Autowired CurrentPermissionService permissions;
     @Autowired CurrentSessionService sessions;
     @Autowired NumberingService numbers;
@@ -79,6 +83,8 @@ class DbPerTenantIsolationTest {
             exercise(a, true);
             exercise(b, false);
             verifyAccountRoles(a, b);
+            delegation(a,b);
+            expiry(a,b);
             bind(a);
             assertThat(db.queryForObject("SELECT remark FROM prod_bom WHERE code='BOM000001'",String.class)).isEqualTo("a");
             assertThat(platform.queryForObject("SELECT to_regclass('sys_operation_log') IS NULL",Boolean.class)).isTrue();
@@ -106,6 +112,126 @@ class DbPerTenantIsolationTest {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
         }
+    }
+
+    private static void rejected(int status, org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+            error -> assertThat(error.getStatusCode().value()).isEqualTo(status));
+    }
+
+    private void delegation(Map<String,Object> a, Map<String,Object> b) {
+        var role = platform.queryForObject("INSERT INTO sys_role(code,name) VALUES ('DELEGATE','代理') RETURNING id",UUID.class);
+        for (var code : List.of("system.role_permission.manage","system.account_set.manage"))
+            platform.update("INSERT INTO sys_permission(role_id,permission_code) VALUES (?,?)",role,code);
+        var key=UUID.randomUUID().toString();
+        var actor=platform.queryForObject("""
+            INSERT INTO sys_user(username,display_name,password_hash,active_session_token)
+            VALUES ('delegate','代理','{disabled}',?) RETURNING id
+            """,UUID.class,key);
+        platform.update("INSERT INTO sys_user_role(user_id,role_id) VALUES (?,?)",actor,role);
+        platform.update("INSERT INTO sys_user_account_set(user_id,account_set_id,role_id) VALUES (?,?::uuid,?)",actor,a.get("id"),role);
+        bind(a,"delegate",key);
+        TenantContext.setPlatform();
+        permissions.requirePermission("system.role_permission.manage");
+        permissions.requirePermission("system.account_set.manage");
+        var elevated=new UserManagementController.UserRequest("delegate","代理","ADMIN",null,true,null,null,null);
+        rejected(403,()->users.updateUser("delegate",elevated));
+        rejected(403,()->users.updateUser("clerk",elevated));
+        rejected(403,()->users.saveUserAccountSets("delegate",new UserManagementController.AccountSetGrantRequest(List.of("b"),"b",null)));
+        for (var code : List.of("DELEGATE","ADMIN"))
+            rejected(403,()->roles.saveRolePermissions(code,new com.jdy.erp.system.api.RolePermissionController.RolePermissionRequest(List.of())));
+        rejected(403,()->roles.createRole(new com.jdy.erp.system.api.RolePermissionController.RoleCreateRequest(
+            "BIGGER","超限",List.of("inventory.stock.view"))));
+        var limited=platform.queryForObject("""
+            INSERT INTO sys_user(username,display_name,password_hash) VALUES ('limited','受限','{disabled}') RETURNING id
+            """,UUID.class);
+        platform.update("INSERT INTO sys_user_role(user_id,role_id) VALUES (?,?)",limited,role);
+        rejected(403,()->users.updateUser("limited",elevated));
+        var admin=platform.queryForObject("SELECT id::text FROM sys_role WHERE code='ADMIN'",String.class);
+        rejected(403,()->users.saveUserAccountSets("limited",new UserManagementController.AccountSetGrantRequest(
+            List.of("a"),"a",Map.of("a",admin))));
+        rejected(403,()->users.saveUserAccountSets("limited",new UserManagementController.AccountSetGrantRequest(
+            List.of("b"),"b",Map.of("b",role.toString()))));
+        platform.update("""
+            INSERT INTO sys_user_account_set(user_id,account_set_id,role_id)
+            SELECT ?,?::uuid,id FROM sys_role WHERE code='WAREHOUSE'
+            """,actor,b.get("id"));
+        assertThat(sessions.availableAccountSets()).extracting(row->row.get("code")).containsExactly("a");
+        var delegated = users.managedUsers();
+        assertThat(delegated.get("accountSets").toString()).doesNotContain("code=b");
+        assertThat(delegated.get("users").toString()).doesNotContain("accountSetCode=b");
+        rejected(403,management::managedAccountSets);
+        rejected(403,()->sessions.switchAccountSet("b"));
+        rejected(403,()->lifecycle.takeover(actor));
+        rejected(403,()->lifecycle.create(actor,key,"EVIL","EVIL","TEST","2026-01","2026-01"));
+        var target=UUID.fromString(b.get("id").toString());
+        for (var action : List.of("BACKUP","RESTORE","ARCHIVE","DELETE"))
+            rejected(403,()->lifecycle.maintain(actor,key,target,action,null));
+        platform.update("UPDATE sys_account_set SET code='BB' WHERE code='b'");
+        for (boolean enabled : List.of(true,false))
+            rejected(403,()->management.setEnabled("BB",enabled,""));
+        platform.update("UPDATE sys_account_set SET code='b' WHERE code='BB'");
+    }
+
+    private void assertExpired(jakarta.servlet.http.HttpSession original) {
+        // A failed request invalidates its HTTP session. Replay independent copies on both paths.
+        for (var action : List.of("business","switch")) {
+            var copy=new org.springframework.mock.web.MockHttpSession();
+            Collections.list(original.getAttributeNames()).forEach(name -> copy.setAttribute(name,original.getAttribute(name)));
+            request.setSession(copy);
+            if (action.equals("switch")) rejected(401,()->sessions.switchAccountSet("a"));
+            else rejected(401,()->locks.acquire("salesOrder","OLD"));
+        }
+    }
+
+    private void expiry(Map<String,Object> a, Map<String,Object> b) {
+        var clerk=platform.queryForObject("SELECT active_session_token FROM sys_user WHERE username='clerk'",String.class);
+        bind(a,"clerk",clerk);
+        locks.acquire("salesOrder","OLD");
+        var generation=sessions.currentSessionGeneration();
+        var old=request.getSession();
+        request.setSession(null);
+        bind(a);
+        var finance=platform.queryForObject("SELECT id::text FROM sys_role WHERE code='FINANCE'",String.class);
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","b"),"a",Map.of("a",finance)));
+        assertThat(locks.status("salesOrder","OLD")).containsEntry("locked",false);
+        assertExpired(old);
+        bind(a,"clerk",clerk);
+        assertThat(sessions.currentSessionGeneration()).isGreaterThan(generation);
+        old=request.getSession();
+        request.setSession(null);
+        bind(a);
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("b"),"b",null));
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","b"),"a",null));
+        assertExpired(old);
+        bind(a);
+        var stale=request.getSession().getAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN);
+        sessions.switchAccountSet("b");
+        request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN,stale);
+        assertExpired(request.getSession());
+        bind(a);
+        request.getSession().setAttribute(CurrentSessionService.ROUTE_VERSION,-1L);
+        assertExpired(request.getSession());
+        bind(b);
+        old=request.getSession();
+        request.setSession(null);
+        bind(a);
+        platform.update("""
+            UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN')
+            WHERE account_set_id=?::uuid AND user_id=(SELECT id FROM sys_user WHERE username='tester')
+            """,b.get("id"));
+        // Account codes in this fixture are lowercase, management normalizes to uppercase.
+        platform.update("UPDATE sys_account_set SET code='BB' WHERE code='b'");
+        management.setEnabled("BB",false,"test");
+        var snapshot=platform.queryForObject("SELECT jsonb_agg(to_jsonb(g) ORDER BY id)::text FROM sys_user_account_set g WHERE account_set_id=?::uuid",String.class,b.get("id"));
+        for (var state:List.of("ARCHIVED","DISABLED")) {
+            platform.update("UPDATE sys_account_set SET status=? WHERE code='BB'",state);
+            users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a"),"a",null));
+            assertThat(platform.queryForObject("SELECT jsonb_agg(to_jsonb(g) ORDER BY id)::text FROM sys_user_account_set g WHERE account_set_id=?::uuid",String.class,b.get("id"))).isEqualTo(snapshot);
+        }
+        management.setEnabled("BB",true,"test");
+        platform.update("UPDATE sys_account_set SET code='b' WHERE code='BB'");
+        assertExpired(old);
     }
 
     private void verifyAccountRoles(Map<String,Object> a, Map<String,Object> b) {
@@ -175,6 +301,9 @@ class DbPerTenantIsolationTest {
 
     private void bind(Map<String,Object> row, String username, String sessionToken) {
         request.getSession().setAttribute(CurrentSessionService.SESSION_USERNAME, username);
+        request.getSession().setAttribute(CurrentSessionService.ROUTE_VERSION,row.get("routeVersion"));
+        request.getSession().setAttribute(CurrentSessionService.SESSION_GENERATION,
+            platform.queryForObject("SELECT session_generation FROM sys_user WHERE username=?",Integer.class,username));
         request.getSession().setAttribute(CurrentSessionService.SESSION_TOKEN, sessionToken);
         var scope=UUID.randomUUID();
         platform.update("""

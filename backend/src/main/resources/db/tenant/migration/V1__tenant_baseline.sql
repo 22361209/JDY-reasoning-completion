@@ -146,7 +146,8 @@ CREATE TABLE public.doc_edit_lock (
     holder_username character varying(80) NOT NULL,
     holder_display_name character varying(120) NOT NULL,
     acquired_at timestamp with time zone DEFAULT now() NOT NULL,
-    expires_at timestamp with time zone NOT NULL
+    expires_at timestamp with time zone NOT NULL,
+    holder_generation integer DEFAULT 0 NOT NULL
 );
 
 CREATE TABLE public.document_number_sequence (

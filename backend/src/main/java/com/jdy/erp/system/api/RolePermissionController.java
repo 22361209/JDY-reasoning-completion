@@ -30,14 +30,18 @@ import org.springframework.web.server.ResponseStatusException;
 public class RolePermissionController {
     private static final Pattern ROLE_CODE = Pattern.compile("[A-Z][A-Z0-9_-]{0,79}");
 
+    private final com.jdy.erp.system.application.AccountGrantRoleService grants;
+    private final com.jdy.erp.system.security.CurrentSessionService sessions;
     private final PlatformJdbc jdbcTemplate;
     private final OperationLogService operationLogService;
 
     public RolePermissionController(
         @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
-        OperationLogService operationLogService
+        OperationLogService operationLogService, com.jdy.erp.system.security.CurrentSessionService sessions
     ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.sessions = sessions;
+        this.grants = new com.jdy.erp.system.application.AccountGrantRoleService(jdbcTemplate,sessions);
         this.operationLogService = operationLogService;
     }
 
@@ -105,6 +109,7 @@ public class RolePermissionController {
         }
         var roleName = required(request.name(), "角色名称", 120);
         var permissionCodes = normalizePermissionCodes(request.permissionCodes());
+        grants.checkRole(roleCode,permissionCodes);
         var roleId = UUID.randomUUID();
         var insertedRoles = jdbcTemplate.queryForList("""
             INSERT INTO sys_role (id, code, name, enabled)
@@ -147,7 +152,7 @@ public class RolePermissionController {
         var roleRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, enabled
             FROM sys_role
-            WHERE code = ?
+            WHERE code = ? FOR UPDATE
             """, normalizedRoleCode);
         if (roleRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "角色不存在");
@@ -161,6 +166,14 @@ public class RolePermissionController {
               AND enabled = TRUE
             ORDER BY permission_code
             """, String.class, roleId);
+        grants.checkRole(normalizedRoleCode,requestedCodes);
+        grants.checkRole(normalizedRoleCode,beforePermissionCodes);
+        if (!"ADMIN".equals(sessions.platformRoleCode()) && jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user_role WHERE role_id=?::uuid
+                UNION ALL SELECT FROM sys_user_account_set WHERE role_id=?::uuid AND enabled)
+            """,Boolean.class,roleId,roleId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"已分配角色只能由平台管理员修改");
+        }
         jdbcTemplate.update("UPDATE sys_permission SET enabled = FALSE WHERE role_id = ?::uuid", roleId);
         savePermissions(roleId, requestedCodes);
         operationLogService.logPlatform(OperationLogCommand.success(
@@ -175,6 +188,13 @@ public class RolePermissionController {
             OperationLogCommand.state(OperationLogCommand.StateField.PERMISSION_CODES, requestedCodes),
             null
         ));
+        if (!new java.util.HashSet<>(beforePermissionCodes).equals(new java.util.HashSet<>(requestedCodes))) {
+            for (var id : jdbcTemplate.queryForList("""
+                SELECT user_id::text FROM sys_user_role WHERE role_id=?::uuid
+                UNION SELECT user_id::text FROM sys_user_account_set WHERE role_id=?::uuid AND enabled
+                ORDER BY 1
+                """,String.class,roleId,roleId)) grants.invalidate(id);
+        }
         return rolePermissions();
     }
 

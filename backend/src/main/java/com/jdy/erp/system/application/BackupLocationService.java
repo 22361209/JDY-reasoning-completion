@@ -73,9 +73,6 @@ public class BackupLocationService {
                 || !Files.getPosixFilePermissions(directory, LinkOption.NOFOLLOW_LINKS).equals(PosixFilePermissions.fromString("rwx------"))) {
                 throw invalid("备份目录需由当前服务用户所有，权限为0700（仅本人可访问）");
             }
-            // Verify an actual create/delete, leaving existing backup files untouched.
-            var probe = Files.createTempFile(directory, ".jdy-write-probe-", ".tmp", PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-            Files.delete(probe);
             return directory.toString();
         } catch (InvalidPathException exception) {
             throw invalid("备份目录路径不合法");

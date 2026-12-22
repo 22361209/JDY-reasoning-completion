@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CurrentSessionService {
+    public static final String ROUTE_VERSION = "jdy.routeVersion";
     public static final String SESSION_USERNAME = "jdy.username";
     public static final String SESSION_TOKEN = "jdy.sessionToken";
     public static final String SESSION_GENERATION = "jdy.sessionGeneration";
@@ -106,8 +107,12 @@ public class CurrentSessionService {
         }
         if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_session_account_scope s JOIN sys_user u ON u.id=s.user_id
-              WHERE s.session_token=?::uuid AND u.username=?)
-            """,Boolean.class,sessionToken.toString(),normalizedUsername))) {
+              JOIN sys_account_set a ON a.id=s.account_set_id AND a.enabled AND a.status='READY'
+              WHERE s.session_token::text=? AND u.username=? AND u.enabled AND u.session_generation=?
+                AND s.scope_token::text=? AND a.id::text=? AND a.route_version=?)
+            """,Boolean.class,sessionToken.toString(),normalizedUsername,sessionGeneration,
+                session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN),session.getAttribute(SESSION_ACCOUNT_SET_ID),
+                session.getAttribute(ROUTE_VERSION)))) {
             session.invalidate();
             return null;
         }
@@ -117,6 +122,12 @@ public class CurrentSessionService {
 
     public boolean isAuthenticated() {
         return optionalCurrentUsername() != null;
+    }
+
+    public boolean validLockGeneration(String userId, int generation) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user WHERE id=?::uuid AND enabled AND session_generation=?)
+            """,Boolean.class,userId,generation));
     }
 
     public int currentSessionGeneration() {
@@ -252,9 +263,9 @@ public class CurrentSessionService {
         }
         var scopeToken = platformTransactions.execute(ignored -> {
             lockReadyRoute(accountSet);
-            var rotatedScopeToken = rotatePersistedAccountScope(session, userId, accountSet);
+            assertCanAccessAccountSet(userId, accountSet.get("id").toString());
             logSetting("SWITCH_ACCOUNT_SET", "account_set=" + accountSet.get("code"));
-            return rotatedScopeToken;
+            return rotatePersistedAccountScope(session, userId, accountSet);
         });
         if (scopeToken == null) {
             throw new IllegalStateException("账套作用域事务没有返回令牌");
@@ -268,7 +279,7 @@ public class CurrentSessionService {
             SELECT id FROM sys_account_set WHERE id=?::uuid AND database_id=?::uuid AND route_version=?
               AND status='READY' AND enabled FOR SHARE
             """,account.get("id"),account.get("databaseId"),account.get("routeVersion")).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"账套状态已变化，请重新登录");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"账套状态已变化，请重新登录");
     }
 
     private String optionalCurrentAccountSetId() {
@@ -779,6 +790,7 @@ public class CurrentSessionService {
     ) {
         synchronized (session) {
             session.setAttribute(SESSION_ACCOUNT_SET_ID, String.valueOf(accountSet.get("id")));
+            session.setAttribute(ROUTE_VERSION, accountSet.get("routeVersion"));
             session.setAttribute(SESSION_ACCOUNT_SET_CODE, String.valueOf(accountSet.get("code")));
             session.setAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN, scopeToken);
         }
@@ -798,10 +810,14 @@ public class CurrentSessionService {
                 updated_at = now(),
                 version = version + 1
             WHERE session_token = ?::uuid
-              AND user_id = ?::uuid
-            """, accountSet.get("id"), scopeToken, sessionToken, userId);
+              AND user_id = ?::uuid AND scope_token::text=? AND account_set_id::text=?
+              AND EXISTS (SELECT FROM sys_user u WHERE u.id=user_id AND u.enabled AND u.session_generation=?)
+              AND EXISTS (SELECT FROM sys_account_set a WHERE a.id=account_set_id AND a.route_version=? AND a.status='READY')
+            """, accountSet.get("id"), scopeToken, sessionToken, userId,
+                session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN),session.getAttribute(SESSION_ACCOUNT_SET_ID),
+                session.getAttribute(SESSION_GENERATION),session.getAttribute(ROUTE_VERSION));
         if (updated != 1) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前会话账套作用域已失效，请重新登录");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前会话账套作用域已失效，请重新登录");
         }
         return scopeToken;
     }
@@ -813,12 +829,12 @@ public class CurrentSessionService {
     ) {
         var value = session.getAttribute(attributeName);
         if (value == null || String.valueOf(value).isBlank()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, message);
         }
         try {
             return UUID.fromString(String.valueOf(value)).toString();
         } catch (IllegalArgumentException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, message, exception);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, message, exception);
         }
     }
 
@@ -886,6 +902,21 @@ public class CurrentSessionService {
         return String.valueOf(rows.get(0).get("id"));
     }
 
+    // Delegated platform managers may only enter accounts they also manage locally.
+    private static final String MANAGER_SCOPE = """
+        AND (NOT EXISTS (
+            SELECT FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id AND r.enabled
+            JOIN sys_permission p ON p.role_id=r.id AND p.enabled
+            WHERE ur.user_id=uas.user_id AND r.code<>'ADMIN' AND p.permission_code='system.account_set.manage'
+        ) OR EXISTS (
+            SELECT FROM sys_permission p JOIN sys_permission_catalog c ON c.permission_code=p.permission_code AND c.enabled
+            WHERE p.role_id=uas.role_id AND p.enabled AND p.permission_code='system.account_set.manage'
+        ) OR EXISTS (
+            SELECT FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id AND r.enabled
+            WHERE ur.user_id=uas.user_id AND r.code='ADMIN'
+        ))
+        """;
+
     private List<Map<String, Object>> authorizedAccountSets(String userId) {
         var rows = jdbcTemplate.queryForList(AccountSetView.SELECT + """
             FROM sys_user_account_set uas
@@ -895,6 +926,7 @@ public class CurrentSessionService {
             WHERE uas.user_id = ?::uuid
               AND uas.enabled = TRUE
               AND a.enabled = TRUE AND a.status='READY'
+            """ + MANAGER_SCOPE + """
             ORDER BY CASE WHEN uas.is_default = TRUE THEN 0 ELSE 1 END,
                      CASE WHEN u.default_account_set_id = a.id THEN 0 ELSE 1 END,
                      a.created_at,
@@ -920,7 +952,7 @@ public class CurrentSessionService {
               AND uas.account_set_id = ?::uuid
               AND uas.enabled = TRUE
               AND a.enabled = TRUE AND a.status='READY'
-            """, Integer.class, userId, accountSetId);
+            """ + MANAGER_SCOPE, Integer.class, userId, accountSetId);
         return !counts.isEmpty() && counts.get(0) > 0;
     }
 

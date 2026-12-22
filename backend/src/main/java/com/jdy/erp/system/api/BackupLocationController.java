@@ -13,15 +13,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/system/backup-location")
 public class BackupLocationController {
     private final BackupLocationService service;
-    public BackupLocationController(BackupLocationService service) { this.service = service; }
+    private final com.jdy.erp.system.security.CurrentPermissionService permissions;
+    public BackupLocationController(BackupLocationService service, com.jdy.erp.system.security.CurrentPermissionService permissions) {
+        this.service = service;
+        this.permissions = permissions;
+    }
+
+    private void requireAdmin() {
+        if (!permissions.platformAdmin()) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+    }
 
     @GetMapping
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> settings() { return service.settings(); }
+    public Map<String, Object> settings() { requireAdmin(); return service.settings(); }
 
     @PutMapping
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> update(@RequestBody LocationRequest request) { return service.update(request.directory()); }
+    public Map<String, Object> update(@RequestBody LocationRequest request) { requireAdmin(); return service.update(request.directory()); }
 
     public record LocationRequest(String directory) {}
 }

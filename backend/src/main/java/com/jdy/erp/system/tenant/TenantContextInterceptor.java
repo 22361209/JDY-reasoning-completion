@@ -17,6 +17,7 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor;
 public class TenantContextInterceptor implements AsyncHandlerInterceptor {
     private static final Set<String> PLATFORM_EXACT_PATHS = Set.of(
         "/api/system/health",
+        "/api/system/backup-location",
         "/api/system/session",
         "/api/system/users",
         "/api/system/login",

@@ -98,11 +98,14 @@ public final class TenantDataSourceRegistry {
     public void evictAndClose(String accountSetId) {
         var id = java.util.UUID.fromString(accountSetId).toString();
         if (lock(id).getReadHoldCount() > 0) throw new IllegalStateException("不能驱逐当前租约");
-        if (platform.update("""
-            UPDATE sys_account_set SET status='DRAINING', route_version=route_version+1
-            WHERE id=?::uuid AND status='READY'
-            """, id) != 1) throw new IllegalStateException("无法排空账套");
-        platform.update("DELETE FROM sys_session_account_scope WHERE account_set_id=?::uuid",id);
+        if (platform.queryForObject("""
+            WITH draining AS (
+              UPDATE sys_account_set SET status='DRAINING', route_version=route_version+1
+            WHERE id=?::uuid AND status='READY' RETURNING id
+            ), invalidated AS (
+              DELETE FROM sys_session_account_scope WHERE account_set_id IN (SELECT id FROM draining)
+            ) SELECT count(*) FROM draining
+            """, Integer.class,id) != 1) throw new IllegalStateException("无法排空账套");
         var write = lock(id).writeLock();
         write.lock();
         try {

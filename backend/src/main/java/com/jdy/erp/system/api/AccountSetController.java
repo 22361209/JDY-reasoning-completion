@@ -103,18 +103,24 @@ public class AccountSetController {
     @GetMapping("/current/backups")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> currentBackups() {
+        accountSetMaintenanceService.authorize(actor(),account());
         return Map.of("backups", accountSetMaintenanceService.backups(account()));
     }
 
     @PostMapping("/current/backups")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> backupCurrent(@RequestBody MaintenanceRequest request) {
+        if (request.expectedAccountSetId()!=null && !account().equals(request.expectedAccountSetId())) {
+            accountSetMaintenanceService.authorize(actor(),request.expectedAccountSetId());
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
+        }
         return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"BACKUP",null);
     }
 
     @PostMapping("/current/backups/{backupName}/restore")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> restoreCurrent(@PathVariable String backupName, @RequestBody MaintenanceRequest request) {
+        accountSetMaintenanceService.authorize(actor(),request.expectedAccountSetId());
         if (!account().equals(request.expectedAccountSetId())) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
         return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"RESTORE",backupName);
     }
@@ -127,7 +133,16 @@ public class AccountSetController {
     @GetMapping("/jobs/{id}")
     @RequirePermission("system.account_set.manage")
     public Map<String,Object> job(@PathVariable java.util.UUID id) {
-        return accountSetMaintenanceService.job(id,actor());
+        var job = accountSetMaintenanceService.job(id,actor());
+        if (!"ADMIN".equals(currentSessionService.platformRoleCode()))
+            accountSetMaintenanceService.authorize(actor(),(java.util.UUID)job.get("accountSetId"));
+        return job;
+    }
+
+    @PostMapping("/jobs/takeover")
+    @RequirePermission("system.account_set.manage")
+    public Map<String,Object> takeover() {
+        return Map.of("recovered", accountSetMaintenanceService.takeover(actor()));
     }
 
     @PostMapping("/maintenance")

@@ -103,7 +103,7 @@ public final class MaintenanceChannel {
         admin.execute("DROP ROLE "+role);
     }
 
-    String dump(String name, Path file, java.util.function.Function<TenantJdbc,String> manifest) throws Exception {
+    String dump(String name, java.nio.channels.FileChannel file, java.util.function.Function<TenantJdbc,String> manifest) throws Exception {
         try (var connection=source(checked(name)).getConnection()) {
             connection.setReadOnly(true);
             connection.setTransactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ);
@@ -120,36 +120,53 @@ public final class MaintenanceChannel {
         }
     }
 
-    void restore(String name,Path file) throws Exception { archive(name,file,null); }
+    void restore(String name,java.nio.channels.FileChannel file) throws Exception { archive(name,file,null); }
 
-    private void archive(String name, Path file, String snapshot) throws Exception {
+    private void archive(String name, java.nio.channels.FileChannel file, String snapshot) throws Exception {
         boolean restore=snapshot==null;
         URI uri = URI.create(base.substring(5));
         var process = new ProcessBuilder(restore ? "pg_restore" : "pg_dump","-w","-h",uri.getHost(),
             "-p",String.valueOf(uri.getPort()<0 ? 5432 : uri.getPort()),"-U",user,"-d",checked(name),
             "--no-owner","--no-acl", restore ? "--exit-on-error" : "-Fc");
-        if (restore) process.redirectInput(file.toFile());
+        if (restore) process.redirectOutput(ProcessBuilder.Redirect.DISCARD);
         else {
             process.command().add("--snapshot="+snapshot);
-            process.redirectOutput(file.toFile());
         }
         process.environment().clear();
         process.environment().put("PGPASSWORD",password);
         process.redirectError(ProcessBuilder.Redirect.DISCARD);
         var child = process.start();
         try {
+            var pump = java.util.concurrent.CompletableFuture.runAsync(() -> {
+                try {
+                    if (restore) {
+                        try (var stdin=child.getOutputStream()) {
+                            java.nio.channels.Channels.newInputStream(file).transferTo(stdin);
+                        }
+                    } else {
+                        try (var stdout=child.getInputStream()) {
+                            stdout.transferTo(java.nio.channels.Channels.newOutputStream(file));
+                        }
+                        file.force(true);
+                    }
+                } catch (IOException e) {
+                    child.destroyForcibly();
+                    throw new UncheckedIOException(e);
+                }
+            });
             if (!child.waitFor(30,java.util.concurrent.TimeUnit.MINUTES) || child.exitValue()!=0)
                 throw new IOException("备份工具执行失败");
+            pump.get();
         } finally {
             if (child.isAlive()) child.destroyForcibly().waitFor();
         }
     }
 
-    static String sha(Path path) throws Exception {
+    static String sha(java.nio.channels.FileChannel file) throws Exception {
         var digest = MessageDigest.getInstance("SHA-256");
-        try (var in = new DigestInputStream(Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS),digest)) {
-            in.transferTo(OutputStream.nullOutputStream());
-        }
+        var in = new DigestInputStream(java.nio.channels.Channels.newInputStream(file.position(0)),digest);
+        in.transferTo(OutputStream.nullOutputStream());
+        file.position(0);
         return HexFormat.of().formatHex(digest.digest());
     }
 }

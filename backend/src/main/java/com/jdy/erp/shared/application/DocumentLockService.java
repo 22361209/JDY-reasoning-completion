@@ -57,18 +57,18 @@ public class DocumentLockService {
                     bill_no,
                     holder_user_id,
                     holder_username,
-                    holder_display_name,
+                    holder_display_name, holder_generation,
                     acquired_at,
                     expires_at
                 )
-                VALUES (?, ?, ?::uuid, ?, ?, now(), now() + (? || ' minutes')::interval)
+                VALUES (?, ?, ?::uuid, ?, ?, ?, now(), now() + (? || ' minutes')::interval)
                 ON CONFLICT (document_type, bill_no) DO UPDATE
                 SET holder_user_id = EXCLUDED.holder_user_id,
                     holder_username = EXCLUDED.holder_username,
-                    holder_display_name = EXCLUDED.holder_display_name,
+                    holder_display_name = EXCLUDED.holder_display_name, holder_generation = EXCLUDED.holder_generation,
                     acquired_at = now(),
                     expires_at = EXCLUDED.expires_at
-                """, documentType, billNo, currentUserId, currentUsername, currentDisplayName, LOCK_TIMEOUT_MINUTES);
+                """, documentType, billNo, currentUserId, currentUsername, currentDisplayName, currentSessionService.currentSessionGeneration(), LOCK_TIMEOUT_MINUTES);
             return status(documentType, billNo, "editable", false);
         }
         return lockedStatus(existing, false);
@@ -89,15 +89,15 @@ public class DocumentLockService {
                 bill_no,
                 holder_user_id,
                 holder_username,
-                holder_display_name,
+                holder_display_name, holder_generation,
                 acquired_at,
                 expires_at
             )
-            VALUES (?, ?, ?::uuid, ?, ?, now(), now() + (? || ' minutes')::interval)
+            VALUES (?, ?, ?::uuid, ?, ?, ?, now(), now() + (? || ' minutes')::interval)
             ON CONFLICT (document_type, bill_no) DO UPDATE
             SET holder_user_id = EXCLUDED.holder_user_id,
                 holder_username = EXCLUDED.holder_username,
-                holder_display_name = EXCLUDED.holder_display_name,
+                holder_display_name = EXCLUDED.holder_display_name, holder_generation = EXCLUDED.holder_generation,
                 acquired_at = now(),
                 expires_at = EXCLUDED.expires_at
             """,
@@ -106,6 +106,7 @@ public class DocumentLockService {
             currentSessionService.currentUserId(),
             currentSessionService.currentUsername(),
             currentSessionService.currentDisplayName(),
+            currentSessionService.currentSessionGeneration(),
             LOCK_TIMEOUT_MINUTES
         );
         return status(documentType, billNo, previous.isEmpty() ? "editable" : "overridden", !previous.isEmpty());
@@ -119,8 +120,8 @@ public class DocumentLockService {
             DELETE FROM doc_edit_lock
             WHERE document_type = ?
               AND bill_no = ?
-              AND holder_user_id = ?::uuid
-            """, documentType, billNo, currentSessionService.currentUserId());
+              AND holder_user_id = ?::uuid AND holder_generation=?
+            """, documentType, billNo, currentSessionService.currentUserId(), currentSessionService.currentSessionGeneration());
         return Map.of("ok", true, "released", deleted > 0);
     }
 
@@ -133,8 +134,8 @@ public class DocumentLockService {
             DELETE FROM doc_edit_lock
             WHERE document_type = ?
               AND bill_no = ?
-              AND holder_user_id = ?::uuid
-            """, documentType, billNo.trim(), currentSessionService.currentUserId());
+              AND holder_user_id = ?::uuid AND holder_generation=?
+            """, documentType, billNo.trim(), currentSessionService.currentUserId(), currentSessionService.currentSessionGeneration());
     }
 
     public Map<String, Object> status(String documentType, String billNo) {
@@ -205,7 +206,7 @@ public class DocumentLockService {
 
     private Map<String, Object> current(String documentType, String billNo) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT holder_user_id::text AS "holderUserId",
+            SELECT holder_generation, holder_user_id::text AS "holderUserId",
                    holder_username AS "holderUsername",
                    holder_display_name AS "holderDisplayName",
                    acquired_at AS "acquiredAt",
@@ -215,7 +216,10 @@ public class DocumentLockService {
               AND bill_no = ?
               AND expires_at > now()
             """, documentType, billNo);
-        return rows.isEmpty() ? Map.of() : rows.get(0);
+        if (rows.isEmpty()) return Map.of();
+        var row = rows.getFirst();
+        return currentSessionService.validLockGeneration(row.get("holderUserId").toString(),
+            (Integer)row.get("holder_generation")) ? row : Map.of();
     }
 
     private void cleanupExpired() {

@@ -97,9 +97,16 @@ def verify(work):
         print("Created Redis",redis,flush=True)
         s.run("docker","start",redis)
         env.update(JDY_REDIS_HOST="127.0.0.1",JDY_REDIS_PORT="55442")
+        reports = backend / "target/surefire-reports"
+        for old in reports.glob("TEST-*.xml"):
+            old.unlink()
         subprocess.run([s.ROOT/"scripts/backend-test.sh"],env=env,cwd=s.ROOT,check=True)
-        suites=(s.ROOT/"scripts/backend-test.sh").read_text().split("-Dtest=",1)[1].split()[0].split(",")
-        assert len(set(suites))==16
+        suites = {
+            "ArchitectureTest", "BackupFileTest", "DbPerTenantIsolationTest", "OutsourcingUpgradeIT", "JdyErpApplicationTests",
+            "SystemHealthControllerTest", "RegressionOwnedRuntimeContextTest", "ArapCutTest", "ErpTestRebuildTest",
+            "AccountSetModernizationTest", "AccountTargetTest", "ReportConsistencyTest", "SpecConsistencyTest",
+            "OutsourcingHardeningTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",
+        }
         for suite in suites:
             report,=(backend/"target/surefire-reports").glob("TEST-*."+suite+".xml")
             result=ET.parse(report).getroot()

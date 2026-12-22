@@ -54,7 +54,7 @@ CREATE TABLE sys_account_set_job (
     job_type varchar(64) NOT NULL,
     phase varchar(64) NOT NULL,
     status varchar(32) NOT NULL DEFAULT 'PENDING'
-        CHECK(status IN ('PENDING','RUNNING','RETRYING','SUCCEEDED','FAILED','CANCELLED')),
+        CHECK(status IN ('PENDING','RUNNING','RETRYING','SUCCEEDED','FAILED','CANCELLED','NEEDS_MANUAL_REVIEW')),
     retry_count integer NOT NULL DEFAULT 0 CHECK(retry_count >= 0),
     error_summary text,
     payload jsonb NOT NULL DEFAULT '{}',
