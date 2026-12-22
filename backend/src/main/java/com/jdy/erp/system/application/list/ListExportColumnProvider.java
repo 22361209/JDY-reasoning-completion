@@ -28,7 +28,6 @@ public class ListExportColumnProvider {
                 new ListExportColumn("inAmount", "入库金额"),
                 new ListExportColumn("returnAmount", "退货金额"),
                 new ListExportColumn("netPurchaseAmount", "净采购含税金额"),
-                new ListExportColumn("knownBaseAmount", "已知本位币净采购金额"),
                 new ListExportColumn("knownBaseOrderAmount", "已知本位币订单含税金额"),
                 new ListExportColumn("knownBaseNetPurchaseAmount", "已知本位币净采购含税金额"),
                 new ListExportColumn("exchangeRates", "汇率"),

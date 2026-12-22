@@ -1,12 +1,12 @@
 <template>
-  <TradeBar :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event" @dirty="emit('markDirty')" />
+  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
     :test-id="`${testPrefix}-entry-table-core`"
     :frame-class="`entry-table purchase-planning-entry-table ${testPrefix}-entry-table`"
     table-class="entry-native-table"
-    :layout-key="`jdy:${testPrefix}-entry-columns:v1`"
+    :layout-key="`jdy:${testPrefix}-entry-columns:v2:${display}`"
     :columns="planningColumns"
     :filter-value="columnValue"
     :rows="lines"
@@ -48,8 +48,12 @@
         <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
-      <input v-else-if="column.key==='unitPrice'" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <input v-else-if="column.key==='unitPrice'" placeholder="未取价" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <button v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
+      <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
+      <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
       <span v-else-if="column.key==='priceSource'">{{ line.priceHint || labels[line.priceSource || 'UNPRICED'] }}
+        <button v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
         <button v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</button>
       </span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
@@ -58,12 +62,10 @@
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <input
         v-else-if="column.key === 'qty' && mode === 'requisition'"
-        v-model.number="line.qty"
+        v-model="line.qty"
         :disabled="!isDraft"
         :data-testid="`purchase-requisition-qty-${rowIndex + 1}`"
-        type="number"
-        min="0"
-        step="0.0001"
+        inputmode="decimal"
         @input="emit('markDirty')"
       />
       <span
@@ -129,10 +131,14 @@
         :data-testid="`purchase-requisition-supplier-name-${rowIndex + 1}`"
       >{{ line.supplierName }}</span>
     </template>
+    <template #footer="{columns,cellStyle}">
+      <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
+    </template>
   </TableCore>
 </template>
 
 <script setup lang="ts">
+import { sumMoney, tradeAmounts } from "../../../app/tradeMath";
 import { computed } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import { useEntryGrid } from "../../../components/entry-table/useEntryTableColumns";
@@ -158,7 +164,9 @@ export interface PurchasePlanningEntryLine {
   productName: string;
   spec: string;
   unit: string;
-  qty: number;
+  qty: number|string;
+  taxIncluded?: boolean;
+  mappingRequired?: boolean;
   orderedQty?: number | string;
   plannedQty?: number | string;
   remainingQty?: number | string;
@@ -169,6 +177,7 @@ export interface PurchasePlanningEntryLine {
 }
 
 const props = defineProps<{
+  canOutput:boolean;
   tradeForm: OrderForm;
   mode: "requisition" | "plan";
   lines: PurchasePlanningEntryLine[];
@@ -238,7 +247,14 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
   if (display.value!=="OWN") common.splice(index,display.value==="PARTNER"?2:0,
     {key:"partnerMaterialCode",title:"对方编码",width:170,visible:true},
     {key:"partnerMaterialName",title:"对方名称",width:170,visible:true});
-  common.push({key:"unitPrice",title:"单价",width:154,visible:true},{key:"priceSource",title:"价格来源",width:210,visible:true});
+  common.push({key:"unitPrice",title:"单价",width:190,visible:true},
+    {key:"taxIncluded",title:"税口径",width:92,visible:true,cellClass:"entry-number-cell"},
+    {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},
+    {key:"taxInclusiveUnitPrice",title:"含税单价",width:190,visible:true,cellClass:"entry-number-cell"},
+    {key:"amount",title:"金额",width:158,visible:true,cellClass:"entry-number-cell"},
+    {key:"taxAmount",title:"税额",width:150,visible:true,cellClass:"entry-number-cell"},
+    {key:"priceTaxTotal",title:"含税金额",width:165,visible:true,cellClass:"entry-number-cell"},
+    {key:"priceSource",title:"价格来源",width:210,visible:true});
   return common;
 }
 
@@ -262,6 +278,14 @@ function cellAttrs(_line: PurchasePlanningEntryLine, column: TableCoreColumn) {
   };
 }
 
+function amounts(line:PurchasePlanningEntryLine) {
+  return tradeAmounts(line.qty,line.unitPrice,line.taxRate,line.taxIncluded);
+}
+const totals=computed<Record<string,string>>(()=>{
+  const rows=props.lines.map(amounts);
+  return {rowNo:"合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
+});
+
 function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, unknown> = {
     rowNo: rowIndex + 1,
@@ -269,7 +293,9 @@ function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, 
     sourceLevel: line.sourceLevel,
     sourceBomCode: line.sourceBomCode,
     sourceBomLineNo: line.sourceBomLineNo,
-    partnerMaterialCode:line.partnerMaterialCode,partnerMaterialName:line.partnerMaterialName,unitPrice:line.unitPrice??"",priceSource:labels[line.priceSource??"UNPRICED"],
+    ...(line.unitPrice==null || line.unitPrice==="" ? {amount:"—",taxAmount:"—",priceTaxTotal:"—",taxInclusiveUnitPrice:"—"} : amounts(line)),
+    taxRate:line.taxRate??13,taxIncluded:line.taxIncluded?"含税":"未税",
+    partnerMaterialCode:line.partnerMaterialCode||"未维护",partnerMaterialName:line.partnerMaterialName||"未维护",unitPrice:line.unitPrice??"",priceSource:labels[line.priceSource??"UNPRICED"],
     productCode: line.productCode,
     productName: line.productName,
     spec: line.spec,

@@ -34,7 +34,9 @@ final class ReportListSql {
 
     static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, ListSqlQuery.Source source, ListQueryRequest request,
                                  ListQueryContract contract, ListQuerySupport support, List<ListExportColumn> columns) {
-        var fields = columns.stream().map(ListExportColumn::field).toList();
+        var fields = new ArrayList<>(columns.stream().map(ListExportColumn::field).toList());
+        // Retain the legacy filter alias without exporting the same value twice.
+        if (PURCHASE.equals(request.listKey())) fields.add("knownBaseAmount");
         var sort = request.sortField();
         var purchase = PURCHASE.equals(request.listKey());
         if (request.page() < 1 || request.pageSize() < 1 || request.pageSize() > 1000

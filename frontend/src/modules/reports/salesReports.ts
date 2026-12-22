@@ -58,7 +58,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     ],
     totals: {
       groupKeys: ["currency", "unit"],
-      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseAmount", "missingFxCount"]
+      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseNetAmount", "knownBaseTaxAmount", "knownBaseAmount", "missingFxCount"]
     },
     columns: [
       { key: "billDate", title: "日期", width: 120, minWidth: 104, fixed: "left", configurable: false, sortField: "billDate", format: "date" },
@@ -78,6 +78,8 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "amount", title: "金额", width: 122, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },
       { key: "priceTaxTotal", title: "含税金额", width: 126, minWidth: 104, align: "right", sortField: "priceTaxTotal", format: "decimal" },
+      { key: "knownBaseNetAmount", title: "已知本位币金额", width: 170, minWidth: 145, align: "right" },
+      { key: "knownBaseTaxAmount", title: "已知本位币税额", width: 170, minWidth: 145, align: "right" },
       { key: "knownBaseAmount", title: "已知本位币含税金额", width: 178, minWidth: 150, align: "right" },
       { key: "missingFxCount", title: "缺汇率行数", width: 120, minWidth: 100, align: "right" },
       { key: "currency", title: "币种", width: 82, minWidth: 70, align: "center", sortField: "currency" }
@@ -117,7 +119,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     ],
     totals: {
       groupKeys: ["dimension", "currency", "unit"],
-      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseAmount", "missingFxCount"]
+      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseNetAmount", "knownBaseTaxAmount", "knownBaseAmount", "missingFxCount"]
     },
     columns: [
       { key: "dimension", title: "汇总维度", width: 112, minWidth: 96, fixed: "left", configurable: false, sortField: "dimension" },
@@ -130,6 +132,8 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "amount", title: "金额", width: 124, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },
       { key: "priceTaxTotal", title: "含税金额", width: 128, minWidth: 104, align: "right", sortField: "priceTaxTotal", format: "decimal" },
+      { key: "knownBaseNetAmount", title: "已知本位币金额", width: 170, minWidth: 145, align: "right" },
+      { key: "knownBaseTaxAmount", title: "已知本位币税额", width: 170, minWidth: 145, align: "right" },
       { key: "knownBaseAmount", title: "已知本位币含税金额", width: 178, minWidth: 150, align: "right" },
       { key: "missingFxCount", title: "缺汇率行数", width: 120, minWidth: 100, align: "right" },
       { key: "currency", title: "币种", width: 82, minWidth: 70, align: "center", sortField: "currency" }

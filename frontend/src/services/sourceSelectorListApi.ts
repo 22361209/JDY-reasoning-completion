@@ -1,3 +1,4 @@
+import { parseTradeJson } from "./tradeJson";
 import { fetchListRows, type ListQuery } from "./listApi";
 
 export type SourceSelectorColumnFilters = Record<string, { operator: string; value: string }>;
@@ -22,7 +23,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
       ...(options.fixedFilters ?? {})
     }
   };
-  const result = await fetchListRows(options.listKey, query);
+  const result = await fetchListRows(options.listKey, query, {parseResponse:parseTradeJson});
   if (!result.ok) {
     return {
       ok: result.ok,
@@ -35,7 +36,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
   const total = result.data?.total ?? rows.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   for (let page = 2; page <= pageCount; page += 1) {
-    const next = await fetchListRows(options.listKey, { ...query, page });
+    const next = await fetchListRows(options.listKey, { ...query, page }, {parseResponse:parseTradeJson});
     if (!next.ok) {
       return {
         ok: false,

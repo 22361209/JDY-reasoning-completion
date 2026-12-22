@@ -1,5 +1,5 @@
 import { normalizeDocumentCurrency } from "../../app/documentModel";
-import { changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
+import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
 import { tradeAmounts, sumMoney } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
@@ -270,9 +270,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     && Boolean(form.sourceOrderNo || form.lines.some((line) => line.sourceOrderNo)));
   const lifecyclePolicy = computed(() => lifecyclePolicyFor(config.saveType ?? null));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => !receipt.blocked && Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
+  const canAudit = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
   const canReverse = computed(() => !receipt.blocked && hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
-  const canRedReverse = computed(() => !receipt.blocked && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canRedReverse = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
   const canVoid = computed(() => !receipt.blocked && hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
   const canClose = computed(() => !receipt.blocked && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
   const canUnclose = computed(() => !receipt.blocked && Boolean(
@@ -451,9 +451,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.billDate = document.billDate;
     form.partyId = undefined;
     if (form.tradeType) {
-      form.currency = normalizeDocumentCurrency(document.currency);
-      form.exchangeRate = String(document.exchangeRate ?? (form.currency === "CNY" ? "1" : ""));
-      form.fxStatus = document.fxStatus;
+      Object.assign(form,sourceFx(document));
     }
     form.department = document.department || config.defaultDepartment;
     form.ownerName = document.createdByName || document.ownerName || "本地管理员";
@@ -493,7 +491,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? ""),
         supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
         customerOrderNo: String(line.customerOrderNo ?? ""),
-        qty: Number(line.qty ?? 0),
+        qty: form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
         executedQty: documentLineExecutedQty(line),
         remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
           ? undefined : documentLineRemainingQty(line),
@@ -517,6 +515,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
         ...snapshot(line),
+        openSourcePrice: form.tradeType==="purchaseOrder" && Boolean(line.sourceOrderNo || line.sourcePurchasePlanId) && snapshot(line).priceSource!=="SOURCE",
         amount: line.amount,
         taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
         taxRate: line.taxRate ?? 13,
@@ -692,7 +691,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
-	      qty: normalizedQty(line.qty),
+	      qty: form.tradeType ? String(line.qty ?? "") : normalizedQty(line.qty),
       ...snapshot(line),
       taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
@@ -762,7 +761,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             sourceOrderNo: form.sourceOrderNo,
             partyCode: form.partyCode,
             billDate: form.billDate,
-            currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined, fxStatus: form.fxStatus,
+            currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined,
             department: form.department,
             ownerName: form.ownerName,
             remark: form.remark,
@@ -1432,6 +1431,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       } else {
         form.lines.push(line);
       }
+      const inserted = form.lines[targetIndex];
+      if (form.tradeType && inserted?.productCode && inserted.unitPrice == null && !sourceLocked(inserted)) void lookup(form,inserted);
     });
     activeSelector.value = "";
     message.value = `已粘贴 ${pastedLines.length} 行分录`;
@@ -1443,7 +1444,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!canEdit.value) return;
     if (form.tradeType && (type==="customer" || type==="supplier")) {
       form.partyId=undefined;
-      form.lines.forEach(line=>clearPrice(line));
+      form.lines.forEach(line=>clearPrice(line,line.priceSource==="MANUAL"));
     }
 
     if (type === "organization" && config.partyKind === "organization") {
@@ -1583,13 +1584,16 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const selectedOption = config.partyKind === "organization"
       ? config.partyOptions?.()[0] ?? option
       : option;
+    const defaultCurrency = selectedOption.defaultCurrencyCode ?? "CNY";
+    const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
+    if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
     form.partyCode = selectedOption.code;
     form.partyName = selectedOption.name;
     activeSelector.value = "";
     markDirty();
     if (form.tradeType) {
       form.partyId = selectedOption.id;
-      if (!form.billNo) changeCurrency(form, selectedOption.defaultCurrencyCode ?? "CNY");
+      if (prefill) changeCurrency(form, defaultCurrency);
       form.lines.forEach(line => void lookup(form,line));
     }
     focusNextAfterSelector(selectorId);
@@ -2207,7 +2211,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
-        qty: form.tradeType ? String(line.qty || 0) : Number(line.qty || 0),
+        qty: form.tradeType ? String(line.qty) : Number(line.qty || 0),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined

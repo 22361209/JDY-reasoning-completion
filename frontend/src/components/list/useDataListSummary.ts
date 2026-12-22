@@ -1,15 +1,18 @@
+import { sumExact, tradeAmounts } from "../../app/tradeMath";
 import { computed, type Ref } from "vue";
 import type { ListColumn } from "./useDataListDefinition";
 
 const listSummaryFields = new Map<string, number>([
-  ["qty", 4],
-  ["shippedQty", 4],
-  ["receivedQty", 4],
-  ["orderQty", 4],
-  ["inQty", 4],
-  ["returnQty", 4],
-  ["remainingQty", 4],
+  ["qty", 6],
+  ["shippedQty", 6],
+  ["receivedQty", 6],
+  ["orderQty", 6],
+  ["inQty", 6],
+  ["returnQty", 6],
+  ["remainingQty", 6],
   ["amount", 2],
+  ["taxAmount", 2],
+  ["totalAmount", 2],
   ["priceTaxTotal", 2],
   ["orderAmount", 2],
   ["inAmount", 2],
@@ -24,9 +27,7 @@ export function useDataListSummary(
 ) {
   const hasListSummary = computed(() => visibleColumns.value.some((column) => listSummaryFields.has(column.field)));
 
-  const listSummaryTotals = computed(() => Object.fromEntries(
-    [...listSummaryFields.entries()].map(([field, maxDecimals]) => [field, sumDisplayedRows(displayedRows.value, field, maxDecimals)])
-  ) as Record<string, string>);
+  const listSummaryTotals = computed(() => currencyTotals(displayedRows.value,visibleColumns.value.some(c=>c.field==="currency")));
 
   const listSummaryRowTestId = computed(() => isSalesOrderList.value ? "sales-order-list-summary-row" : "list-summary-row");
 
@@ -34,15 +35,16 @@ export function useDataListSummary(
     visibleColumns.value.find((column) => !listSummaryFields.has(column.field))?.field
   ));
 
-  function listSummaryFooterValue(columnKey: string) {
+  function listSummaryFooterValue(columnKey: string,group:ReturnType<typeof currencyTotals>[number]) {
     if (columnKey === "__selection") {
       return summaryLabelField.value ? "" : "合计";
     }
     if (columnKey === summaryLabelField.value) {
-      return "本页合计";
+      return "本页合计 "+group.currency;
     }
+    if (columnKey==="currency") return group.currency;
     if (listSummaryFields.has(columnKey)) {
-      return listSummaryTotals.value[columnKey] ?? "";
+      return group.totals[columnKey] ?? "";
     }
     return "";
   }
@@ -70,41 +72,24 @@ export function cellValue(row: Record<string, unknown>, column: ListColumn) {
     if (existing != null && existing !== "") {
       return existing;
     }
-    const unitPrice = Number(row.unitPrice ?? 0);
-    const taxRate = Number(row.taxRate ?? 0);
-    if (!Number.isFinite(unitPrice) || !Number.isFinite(taxRate)) {
-      return "";
-    }
-    return (unitPrice * (1 + taxRate / 100)).toFixed(2);
+    if (row.unitPrice==null || row.unitPrice==="") return "—";
+    return tradeAmounts(1,String(row.unitPrice),String(row.taxRate??0),row.taxIncluded===true).taxInclusiveUnitPrice;
   }
+  if (column.field==="currency") return row.currency ?? row.currencyCode ?? "未标明";
   return row[column.field] ?? "";
 }
 
-function sumDisplayedRows(rows: Record<string, unknown>[], field: string, maxDecimals: number) {
-  return formatListSummaryNumber(rows.reduce((sum, row) => {
-    if (field === "priceTaxTotal") {
-      return sum + numericCell(cellValue(row, { field, title: "", width: 0, visible: true }));
-    }
-    return sum + numericCell(row[field]);
-  }, 0), maxDecimals);
-}
-
-function numericCell(value: unknown) {
-  if (value == null || value === "") {
-    return 0;
+export function currencyTotals(rows:Record<string,unknown>[],trade=false) {
+  const groups=new Map<string,Record<string,unknown>[]>();
+  for (const row of rows) {
+    const currency=String(row.currency || row.currencyCode || (trade?"未标明":""));
+    if (!groups.has(currency)) groups.set(currency,[]);
+    groups.get(currency)!.push(row);
   }
-  const numeric = Number(String(value).replace(/,/g, ""));
-  return Number.isFinite(numeric) ? numeric : 0;
-}
-
-function formatListSummaryNumber(value: number, maxDecimals: number) {
-  if (!Number.isFinite(value)) {
-    return maxDecimals === 2 ? "0.00" : "0";
-  }
-  if (maxDecimals === 2) {
-    return value.toFixed(2);
-  }
-  return Number.isInteger(value) ? String(value) : value.toFixed(maxDecimals).replace(/0+$/, "").replace(/\.$/, "");
+  return Array.from(groups,([currency,items])=>({
+    currency,
+    totals:Object.fromEntries(Array.from(listSummaryFields,([key,places])=>[key,sumExact(items.map(row=>String(row[key]??0)),places)]))
+  }));
 }
 
 export function reportTotalValue(group: Record<string, string | number>, key: string, first?: string) {

@@ -277,6 +277,30 @@ class DbPerTenantHttpSecurityTest {
         }
     }
 
+    @Test void preciseHistory() throws Exception {
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            tenant.update("INSERT INTO md_customer(code,name,audit_status) VALUES('HX-C','历史精度','AUDITED')");
+            tenant.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code='CP-001'");
+            tenant.update("""
+                INSERT INTO sales_out(bill_no,customer_id,bill_date,status,currency,exchange_rate,fx_status)
+                SELECT 'HX-1',id,current_date,'AUDITED','CNY',1,'KNOWN' FROM md_customer WHERE code='HX-C'
+                """);
+            tenant.update("""
+                INSERT INTO sales_out_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,price_tax_total,
+                    product_unit_snapshot,currency_code,exchange_rate,fx_status)
+                SELECT h.id,1,p.id,w.id,1,999999999999.123456,999999999999.12,999999999999.12,p.unit,'CNY',1,'KNOWN'
+                FROM sales_out h,md_product p,md_warehouse w WHERE h.bill_no='HX-1' AND p.code='CP-001' LIMIT 1
+                """);
+        } finally { TenantContext.clear(); }
+        var path="/api/sales-prices/unit-price-sources";
+        mvc.perform(get(path+"?customerCode=HX-C&productCodes=CP-001").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.products.CP-001.recentPrice.value").value("999999999999.123456"));
+        mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json").content("""
+            {"customerCode":"HX-C","currencyCode":"CNY","lines":[{"productCode":"CP-001"}]}
+            """)).andExpect(status().isOk()).andExpect(jsonPath("$.buckets.*.recentPrice.value").value(org.hamcrest.Matchers.contains("999999999999.123456")));
+    }
+
     @Test void tradeInputAndPriceIsolation() throws Exception {
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));

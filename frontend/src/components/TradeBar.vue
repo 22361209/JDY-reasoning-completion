@@ -4,9 +4,11 @@ import { currencies } from "../services/partnerMaterialPriceApi";
 import { useSessionStore } from "../stores/session";
 import { modes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
-import { allocateFx, tradeAmounts } from "../app/tradeMath";
-import { changeCurrency, lookup, sourceLocked } from "../app/trade";
-const props=defineProps<{form:OrderForm; editable:boolean}>();
+import PartnerCandidateModal from "./PartnerCandidateModal.vue";
+import { tradeOutput } from "../services/tradeOutput";
+import { validRate, allocateFx, tradeAmounts } from "../app/tradeMath";
+import { confirmCurrency, changeCurrency, lookup, sourceLocked } from "../app/trade";
+const props=defineProps<{form:OrderForm; canOutput?:boolean; editable:boolean}>();
 const emit=defineEmits<{dirty:[]; mode:[DisplayMode]}>();
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
@@ -30,30 +32,32 @@ const base=computed(()=>allocateFx(props.form.lines.map(l=>
 function change(event:Event) {
   const input=event.target as HTMLSelectElement;
   const form=props.form;
-  const affected=form.lines.flatMap((l,i)=>l.productCode || l.unitPrice!=null ? [i+1] : []);
-  if (locked.value || (affected.length && !window.confirm("换币将重新查价并清除手工价，请重新录入。受影响行 "+affected.join("、")+"。确认换币？"))) {
-    input.value=form.currency ?? "CNY";
+  if (locked.value || !confirmCurrency(form)) {
+    input.value=form.currency ?? "";
     return;
   }
   changeCurrency(form,input.value);
   form.lines.forEach(l=>void lookup(form,l));
   emit("dirty");
 }
-function url(path:string) {
-  const type=props.form.tradeType!.replace(/[A-Z]/g,v=>"-"+v.toLowerCase());
-  return "/api/documents/"+type+"/"+encodeURIComponent(props.form.billNo)+"/"+path+"?displayMode="+output.value;
+function rateInput(event:Event) {
+  const value=(event.target as HTMLInputElement).value;
+  props.form.exchangeRate=value;
+  if (props.form.currency && validRate(value)) props.form.fxStatus=undefined;
+  emit("dirty");
 }
 </script>
 <template>
+  <PartnerCandidateModal :form="form" />
   <div class="trade-bar">
-    <label>币种 <select :value="form.currency" :disabled="locked" @change="change"><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
-    <label>汇率 <input v-model="form.exchangeRate" :readonly="locked || form.currency==='CNY'" inputmode="decimal" placeholder="请输入正汇率" @input="emit('dirty')"></label>
+    <label>币种 <select :value="form.currency || ''" :disabled="locked" @change="change"><option v-if="!form.currency" disabled value="">请选择</option><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
+    <label>汇率 <input :value="form.exchangeRate" :readonly="locked || form.currency==='CNY'" inputmode="decimal" placeholder="请输入正汇率" @input="rateInput"></label>
     <strong v-if="form.fxStatus==='LEGACY_UNKNOWN'">汇率缺失，补齐前暂停退冲</strong>
     <span v-else-if="base">本位币参考 · 金额 {{ base.amount }}　税额 {{ base.taxAmount }}　含税金额 {{ base.priceTaxTotal }}</span>
     <div><button v-for="(title,k) in modes" :key="k" type="button" :aria-pressed="mode===k" @click="select(k)">{{ title }}</button></div>
-    <template v-if="form.billNo">
+    <template v-if="form.billNo && canOutput">
       <label>打印导出 <select v-model="output"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}</option></select></label>
-      <a v-for="path in ['print.html','print.pdf','export.csv']" :key="path" target="_blank" rel="noopener" :href="url(path)">{{ path.split('.')[1].toUpperCase() }}</a>
+      <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="tradeOutput(form,path,!!canOutput)">{{ path.split('.')[1].toUpperCase() }}</button>
     </template>
   </div>
 </template>

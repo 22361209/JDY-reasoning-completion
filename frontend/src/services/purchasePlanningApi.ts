@@ -63,7 +63,7 @@ export interface PurchaseRequisitionDraftPayload {
   version?: number;
   lines: Array<{
     id: string;
-    qty: number;
+    qty: number | string;
     supplierCode: string;
   }>;
 }

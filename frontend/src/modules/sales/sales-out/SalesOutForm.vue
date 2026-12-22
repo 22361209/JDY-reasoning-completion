@@ -197,10 +197,12 @@
 </template>
 
 <script setup lang="ts">
+import { sourceFx, snapshot } from "../../../app/trade";
+import { unitText } from "../../../app/tradeMath";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
-import { normalizeDocumentCurrency, type MasterOption, type PendingPushLine } from "../../../app/documentModel";
+import { type MasterOption, type PendingPushLine } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectableDeliveryNoticeLines, type SelectableDeliveryNoticeLine } from "../../../services/salesOrderApi";
@@ -253,7 +255,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "sourceQty", title: "通知数量", width: 100, visible: true },
   { key: "shippedQty", title: "已出库", width: 100, visible: true },
   { key: "remainingQty", title: "剩余可出", width: 110, visible: true },
-  { key: "unitPrice", title: "单价", width: 112, visible: true },
+  { key: "unitPrice", title: "单价", width: 190, visible: true },
   { key: "planDeliveryDate", title: "预计交期", width: 120, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
@@ -290,7 +292,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     lineNo: `#${line.lineNo ?? ""}`,
     customer: `${line.customerCode ?? ""} ${line.customer || ""}`.trim(),
     billDate: String(line.billDate ?? ""),
-    currency: normalizeDocumentCurrency(line),
+    currency: sourceFx(line).currency ?? "未标明",
     productCode: String(line.productCode ?? ""),
     productName: String(line.productName || "-"),
     spec: String(line.spec || "-"),
@@ -301,7 +303,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     sourceQty: document.formatQty(line.sourceQty),
     shippedQty: document.formatQty(line.shippedQty),
     remainingQty: document.formatQty(line.remainingQty),
-    unitPrice: document.formatAmount(line.unitPrice),
+    unitPrice: unitText(snapshot(line).unitPrice),
     planDeliveryDate: String(line.planDeliveryDate || "-"),
     lineRemark: String(line.lineRemark || "")
   };
@@ -333,12 +335,10 @@ function confirmSourceSelector() {
     sourceSelectorMessage.value = "请至少勾选一条发货通知明细。";
     return;
   }
-  const currencies = new Set(selectedLines.map(normalizeDocumentCurrency));
-  if (currencies.size > 1 || (document.form.lines.some((line) => Boolean(line.sourceDeliveryNoticeNo)) && !currencies.has(document.form.currency || "CNY"))) {
-    sourceSelectorMessage.value = "一张销售出库单只能选择同一币种的发货通知单。";
+  if (!document.appendSourceSelectorLines(selectedLines)) {
+    sourceSelectorMessage.value = document.message.value;
     return;
   }
-  document.appendSourceSelectorLines(selectedLines);
   sourceSelector.commitLocalAllocation();
   sourceSelector.close();
 }

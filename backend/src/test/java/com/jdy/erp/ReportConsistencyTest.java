@@ -231,6 +231,15 @@ class ReportConsistencyTest {
     }
 
     @Test
+    void tradeSummaryFields() throws Exception {
+        facts(1);
+        for (var field : List.of("knownBaseAmount","knownBaseNetAmount","knownBaseTaxAmount","missingFxCount"))
+            page("sales-summary","columnFilters",condition(field,"equals","1"));
+        var csv = call("purchase-summary-report",true,200);
+        assertThat(csv).contains("已知本位币净采购含税金额","对方物料编码","汇率").doesNotContain("已知本位币净采购金额");
+    }
+
+    @Test
     void sevenReports() throws Exception {
         facts();
         for (var key : KEYS) {

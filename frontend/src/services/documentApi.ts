@@ -1,3 +1,4 @@
+import { fetchOutput } from "./tradeOutput";
 import { parseTradeJson } from "./tradeJson";
 interface DocumentDraftPayload {
   billNo: string;
@@ -8,7 +9,6 @@ interface DocumentDraftPayload {
   partyCode: string;
   billDate: string;
   exchangeRate?: string;
-  fxStatus?: string;
   currency?: import("./partnerMaterialPriceApi").CurrencyCode;
   department: string;
   ownerName: string;
@@ -532,7 +532,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     } : {}),
     sourceOrderNo: payload.sourceOrderNo,
     billDate: payload.billDate,
-    ...(payload.currency ? { currency: payload.currency, exchangeRate: payload.exchangeRate, fxStatus: payload.fxStatus } : {}),
+    ...(payload.currency ? { currency: payload.currency, exchangeRate: payload.exchangeRate } : {}),
     department: payload.department,
     ownerName: payload.ownerName,
     remark: payload.remark,
@@ -650,7 +650,8 @@ function documentCsvFilename(disposition: string | null, fallback: string): stri
 
 async function callTextDocument(url: string, fallbackFilename: string): Promise<{ ok: boolean; message: string; data?: string; filename?: string }> {
   try {
-    const response = await fetch(url);
+    const {response,current} = await fetchOutput(url);
+    if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
       return { ok: false, message: await readDocumentErrorMessage(response) };
     }
@@ -662,7 +663,8 @@ async function callTextDocument(url: string, fallbackFilename: string): Promise<
 
 async function callBlobDocument(url: string): Promise<{ ok: boolean; message: string; data?: string }> {
   try {
-    const response = await fetch(url);
+    const {response,current} = await fetchOutput(url);
+    if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
       return { ok: false, message: await readDocumentErrorMessage(response) };
     }

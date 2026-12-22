@@ -1,24 +1,31 @@
+import { chooseMapping } from "./partnerCandidates";
 import { historyPrices } from "./historyPrice";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { partnerMaterialPriceApi, type PriceCandidate, type ResolveResult, type ReverseResult } from "../services/partnerMaterialPriceApi";
 import { useSessionStore } from "../stores/session";
 import { normalizeDocumentCurrency, type OrderForm, type OrderLineForm } from "./documentModel";
-import { validPrice, validRate } from "./tradeMath";
+import { validPrice, validRate, sameRate } from "./tradeMath";
 
 export const labels: Record<string,string> = { MAPPING:"对照价", MANUAL:"手工", HISTORY:"历史成交", SOURCE:"来源单", UNPRICED:"未取价" };
 export const sourceLocked = (line: OrderLineForm) => Boolean(line.sourceDeliveryNoticeNo || line.sourceOrderNo || line.sourcePurchasePlanId || line.priceSource === "SOURCE");
+export const priceLocked=(line:OrderLineForm)=>sourceLocked(line) && !line.openSourcePrice;
+export const bulkEligible=(line:OrderLineForm)=>!sourceLocked(line) && !line.mappingRequired && !["MAPPING","MANUAL"].includes(line.priceSource??"");
+const controllers=new WeakMap<object,AbortController>();
 const serials = new WeakMap<object,number>();
 export function invalidate(line: object) {
+  controllers.get(line)?.abort();
+  controllers.delete(line);
   serials.set(line,(serials.get(line) ?? 0)+1);
 }
 export function manual(line: OrderLineForm) {
   invalidate(line);
+  line.mappingRequired=false;
   line.priceVersion = undefined;
   line.priceHint = "";
   line.priceSource = line.unitPrice == null || line.unitPrice === "" ? "UNPRICED" : "MANUAL";
 }
 export function clearPrice(line: OrderLineForm, keep = false) {
-  if (sourceLocked(line)) return;
+  if (priceLocked(line)) return;
   if (!keep) Object.assign(line,{mappingRequired:false,unitPrice:null,taxIncluded:false,taxRate:13});
   manual(line);
   Object.assign(line,{partnerMappingId:null, partnerMaterialCode:"",partnerMaterialName:"",mappingVersion:undefined,
@@ -26,7 +33,7 @@ export function clearPrice(line: OrderLineForm, keep = false) {
 }
 export function changeCurrency(form: OrderForm, code: string) {
   const currency = normalizeDocumentCurrency(code);
-  if (currency !== form.currency) {
+  if (currency !== form.currency || form.fxStatus==="LEGACY_UNKNOWN") {
     form.currency = currency;
     form.exchangeRate = currency === "CNY" ? "1" : "";
     form.fxStatus = undefined;
@@ -34,9 +41,12 @@ export function changeCurrency(form: OrderForm, code: string) {
 }
 export function checkTrade(form: OrderForm) {
   if (!form.tradeType) return;
-  if (form.currency !== "CNY" && !validRate(form.exchangeRate)) return "请输入正汇率，最多六位小数";
+  if (!form.currency) return "请选择币种";
+  if (!validRate(form.exchangeRate)) return "请输入正汇率，最多六位小数";
   for (const [i,l] of form.lines.entries()) {
-    if (!l.productCode || sourceLocked(l)) continue;
+    if (!l.productCode) continue;
+    if (!validPrice(l.qty)) return "第"+(i+1)+"行数量无效，最多六位小数";
+    if (priceLocked(l)) continue;
     if (l.mappingRequired) return "第"+(i+1)+"行请选择对方编码";
     if (form.tradeType==="purchaseRequisition" && (l.unitPrice==null || l.unitPrice==="")) continue;
     if (!validPrice(l.unitPrice)) return "第"+(i+1)+"行未取价或单价无效，请填写非负单价，最多六位小数";
@@ -64,24 +74,27 @@ export function canLookup(form:OrderForm) {
   return ["read","manage"].some(p=>session.hasPermission("master."+side+"MaterialPrice."+p));
 }
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
-  if (!form.tradeType || sourceLocked(line)) return;
+  if (!form.tradeType || priceLocked(line) || reverse?.trim()==="") return;
   if (!history) clearPrice(line);
   if (history && line.mappingRequired) return;
   if (!history && reverse===undefined && !line.productCode) return;
   invalidate(line);
   const session = useSessionStore();
   const side = form.tradeType.startsWith("purchase") ? "supplier" : "customer";
-  if (!canLookup(form)) return;
+  if (!history && !canLookup(form)) return;
 
   const key = identity(form,line);
   const current = () => form.lines.includes(line) && key===identity(form,line);
-  const currencyCode = form.currency ?? "CNY";
+  const currencyCode = form.currency;
+  if (!currencyCode) {line.priceHint="请先选择币种";return;}
   const account = session.accountSetId.value;
-  const api = partnerMaterialPriceApi(side,account,new AbortController().signal);
+  const controller=new AbortController();
+  controllers.set(line,controller);
+  const api = partnerMaterialPriceApi(side,account,controller.signal);
   try {
     if (history) {
       if (side!=="customer" || !session.hasPermission("sales.order.read") || !line.productCode) return;
-      const result = await historyPrices(form.partyCode,currencyCode,[line]);
+      const result = await historyPrices(form.partyCode,currencyCode,[line],controller.signal);
       if (!current()) return;
       const value = result?.get(line)?.recentPrice?.value;
       if (value==null) line.priceHint="暂无历史成交";
@@ -89,6 +102,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
         manual(line);
         line.priceSource="HISTORY";
         line.unitPrice=String(value);
+        return true;
       }
       return;
     }
@@ -97,7 +111,8 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
       const candidates=await fetchMasterCandidates(side==="customer"?"customer-master-list":"supplier-master-selector",
         {keyword:form.partyCode,page:1,pageSize:20});
       if (!current()) return;
-      const match=candidates.data?.rows.find(r=>r.code===form.partyCode);
+      const matches=candidates.data?.rows.filter(r=>r.code===form.partyCode);
+      const match=matches?.length===1?matches[0]:undefined;
       if (match?.id) partnerId=String(match.id);
     }
     if (!partnerId) { line.priceHint="请先选择往来方"; return; }
@@ -116,19 +131,20 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
       if (!current() || result.status==="NONE") return;
       if (result.status==="MULTIPLE") {
         const list=result.candidates.sort((a,b)=>Number(b.isDefault)-Number(a.isDefault));
-        const choice=window.prompt("请选择对方编码，输入序号\n"+list.map((v,i)=>(i+1)+" "+v.partnerProductCode+" "+(v.partnerProductName??"")+(v.isDefault?"（默认）":"")).join("\n"));
-        if (!choice || !/^\d+$/.test(choice) || !list[Number(choice)-1]) { line.mappingRequired=true; line.priceHint="请选择对方编码"; return; }
-        selected=list[Number(choice)-1];
+        line.mappingRequired=true;
+        selected=await chooseMapping(line,list,controller.signal);
+        if (!current()) return;
+        if (!selected) {line.priceHint="请选择对方编码";return;}
       } else selected=result.candidates[0];
     }
     if (!selected || !current()) return;
     const c=selected;
-    if (form.tradeType==="purchaseRequisition" && line.productId!==c.productId) {
+    if ((form.tradeType==="purchaseRequisition" || sourceLocked(line)) && line.productId!==c.productId) {
       line.priceHint="对方编码与申请物料不符";
       return;
     }
     if (reverse!==undefined) Object.assign(line,{productId:c.productId,productCode:c.productCode,productName:c.productName,spec:c.spec??"",unit:c.unit,netWeight:"",grossWeight:""});
-    Object.assign(line,{partnerMappingId:c.mappingId,mappingVersion:c.mappingVersion,partnerMaterialCode:c.partnerProductCode,
+    Object.assign(line,{mappingRequired:false,partnerMappingId:c.mappingId,mappingVersion:c.mappingVersion,partnerMaterialCode:c.partnerProductCode,
       partnerMaterialName:c.partnerProductName??"",unitPrice:c.unitPrice,priceVersion:c.priceVersion,taxIncluded:c.taxIncluded??false,
       taxRate:c.taxRate??13, priceSource:c.unitPrice==null?"UNPRICED":"MAPPING",priceHint:""});
   } catch { if (current()) line.priceHint="查价失败，请重试"; }
@@ -136,6 +152,22 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
 
 export function sourceFx(input: object) {
   const row = input as {currency?:string; currencyCode?:string; exchangeRate?:string; fxStatus?:string};
+  if (!row.currencyCode && !row.currency)
+    return {currency:undefined,exchangeRate:"",fxStatus:"LEGACY_UNKNOWN"};
   const currency = normalizeDocumentCurrency(row.currencyCode ?? row.currency);
   return { currency, exchangeRate:String(row.exchangeRate ?? (currency==="CNY" ? "1" : "")), fxStatus:row.fxStatus };
+}
+
+export function confirmCurrency(form:OrderForm) {
+  const affected=form.lines.flatMap((l,i)=>l.productCode || l.unitPrice!=null ? [i+1] : []);
+  return !affected.length || window.confirm("换币将重新查价并清除手工价，请重新录入。受影响行 "+affected.join("、")+"。确认换币？");
+}
+export function sourceError(rows:object[],form:OrderForm) {
+  const first=sourceFx(rows[0]);
+  if (rows.some(row=>sourceFx(row).fxStatus==="LEGACY_UNKNOWN" || !validRate(sourceFx(row).exchangeRate)))
+    return "来源单汇率缺失，请先补齐汇率";
+  if (rows.some(row=>sourceFx(row).currency!==first.currency || !sameRate(sourceFx(row).exchangeRate,first.exchangeRate))
+    || (form.lines.some(sourceLocked) && (form.currency!==first.currency || !sameRate(form.exchangeRate,first.exchangeRate))))
+    return "来源币种或汇率不同，请分单处理";
+  return "";
 }

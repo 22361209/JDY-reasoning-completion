@@ -153,7 +153,8 @@
 </template>
 
 <script setup lang="ts">
-import { snapshot, sourceFx } from "../../../app/trade";
+import { unitText } from "../../../app/tradeMath";
+import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed, ref } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -211,7 +212,7 @@ const showPushDownSalesOut = computed(() => (
   document.form.frozenStatus !== "FROZEN" &&
   document.form.lines.some((line) => Number(line.availableNoticeQty ?? line.remainingQty ?? line.qty ?? 0) > 0 && line.lineFrozenStatus !== "FROZEN")
 ));
-const canPushDownSalesOut = computed(() => !document.stockCountBusy.value && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
+const canPushDownSalesOut = computed(() => document.form.fxStatus !== "LEGACY_UNKNOWN" && !document.stockCountBusy.value && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "报价单", width: 150, visible: true },
@@ -226,7 +227,7 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "netWeight", title: "净重", width: 90, visible: true, align: "right" },
   { key: "grossWeight", title: "毛重", width: 90, visible: true, align: "right" },
   { key: "sourceQty", title: "报价数量", width: 100, visible: true, align: "right" },
-  { key: "unitPrice", title: "单价", width: 100, visible: true, align: "right" },
+  { key: "unitPrice", title: "单价", width: 190, visible: true, align: "right" },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ];
 const sourceSelector = useSourceSelectorLifecycle<SelectableSalesQuoteLine>({
@@ -322,6 +323,8 @@ function confirmSourceSelector() {
   const current = sourceSelector.captureContext();
   if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
+  const issue = selectedLines.length ? sourceError(selectedLines,document.form) : "";
+  if (issue) { sourceSelectorMessage.value=issue; return; }
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条销售报价明细。";
     return;
@@ -330,13 +333,7 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
-  const fx = sourceFx(first);
-  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
-    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
-    document.message.value="来源币种或汇率不同，请分单处理";
-    return;
-  }
-  Object.assign(document.form,fx);
+  Object.assign(document.form,sourceFx(first));
   document.form.partyCode = first.customerCode;
   document.form.partyName = first.customer || document.form.partyName || "";
   document.form.department = first.department || document.form.department || "销售部";
@@ -365,7 +362,7 @@ function selectableLineToFormLine(line: SelectableSalesQuoteLine): OrderLineForm
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
-    qty: normalizedQty(line.sourceQty),
+    qty: String(line.sourceQty ?? ""),
     ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -402,7 +399,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     netWeight: formatOptionalAmount(line.netWeight),
     grossWeight: formatOptionalAmount(line.grossWeight),
     sourceQty: document.formatQty(line.sourceQty ?? 0),
-    unitPrice: document.formatAmount(line.unitPrice),
+    unitPrice: unitText(snapshot(line).unitPrice),
     lineRemark: String(line.lineRemark || "")
   };
   return values[columnKey] ?? "";

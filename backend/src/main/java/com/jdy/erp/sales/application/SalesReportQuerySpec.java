@@ -336,7 +336,7 @@ public class SalesReportQuerySpec {
         return salesFactBuilder("sales-summary", SIGNED_SALES_FACT_SQL)
             .columnFilters("dimension", "customerName", "productCode", "productName", "specification",
                 "unit", "qty", "amount", "taxAmount", "priceTaxTotal",
-                "currency")
+                "knownBaseAmount", "knownBaseNetAmount", "knownBaseTaxAmount", "missingFxCount", "currency")
             .filter(FilterDefinition.enumEqualsDefault(
                 "dimension",
                 "dimension",

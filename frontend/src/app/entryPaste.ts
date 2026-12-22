@@ -91,7 +91,8 @@ function parseEntryPasteRow(
   const productSpec = cellByHeader(cells, header, "spec", -1);
   const warehouseToken = cellByHeader(cells, header, "warehouseCode", header ? -1 : 1);
   const warehouseName = cellByHeader(cells, header, "warehouseName", -1);
-  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2);
+  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2) ?? "";
+  if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qtyText)) throw new Error("第"+(lineIndex+1)+"行数量无效，请输入非负数，最多六位小数");
   const priceText = cellByHeader(cells, header, "unitPrice", header ? -1 : 3);
   const productMatch = matchProduct(productToken, productName, productSpec, refs.products);
   if (!productMatch.product && !productToken && productMatch.candidates.length === 0) {
@@ -108,7 +109,7 @@ function parseEntryPasteRow(
     netWeight: productMatch.product?.netWeight ?? "",
     grossWeight: productMatch.product?.grossWeight ?? "",
     warehouseCode: matchedWarehouse?.code ?? (warehouseToken || options.fallbackWarehouseCode),
-    qty: normalizedPositiveNumber(qtyText, 1),
+    qty: qtyText,
     unitPrice: priceText || null,
     priceSource: priceText ? "MANUAL" : "UNPRICED",
     lineRemark: ""
@@ -220,9 +221,4 @@ function normalizePasteText(value: string | undefined) {
     .replace(/[（）()【】[\]]/g, "")
     .replace(/[/_.-]/g, "")
     .toLowerCase();
-}
-
-function normalizedPositiveNumber(value: string | undefined, fallback: number) {
-  const parsed = Number(String(value ?? "").replace(/,/g, ""));
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }

@@ -19,6 +19,8 @@
     :can-create="document.canCreate.value"
     :can-edit="document.canEdit.value"
     :can-output="document.canOutput.value"
+    @export-document="document.exportCurrent"
+    @print-document="document.printCurrent"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -143,14 +145,15 @@
 </template>
 
 <script setup lang="ts">
-import { snapshot, sourceFx } from "../../../app/trade";
+import { unitText } from "../../../app/tradeMath";
+import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
-import { normalizeDocumentCurrency, type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
+import { type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { fetchSelectableSalesOrderLines, type SelectableSalesOrderLine } from "../../../services/salesOrderApi";
 import { useDeliveryNoticeDocument } from "./useDeliveryNoticeDocument";
@@ -185,7 +188,7 @@ const document = useDeliveryNoticeDocument({
 });
 
 const showPushDownSalesOut = computed(() => document.form.status === "AUDITED" && document.form.lines.some((line) => Number(line.remainingQty ?? line.qty ?? 0) > 0));
-const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
+const canPushDownSalesOut = computed(() => document.form.fxStatus !== "LEGACY_UNKNOWN" && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "销售订单", width: 150, visible: true },
@@ -200,7 +203,7 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "netWeight", title: "净重", width: 90, visible: true, align: "right" },
   { key: "grossWeight", title: "毛重", width: 90, visible: true, align: "right" },
   { key: "remainingQty", title: "剩余可通知", width: 110, visible: true, align: "right" },
-  { key: "unitPrice", title: "单价", width: 100, visible: true, align: "right" },
+  { key: "unitPrice", title: "单价", width: 190, visible: true, align: "right" },
   { key: "planDeliveryDate", title: "预计交期", width: 120, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ];
@@ -297,6 +300,8 @@ function confirmSourceSelector() {
   const current = sourceSelector.captureContext();
   if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
+  const issue = selectedLines.length ? sourceError(selectedLines,document.form) : "";
+  if (issue) { sourceSelectorMessage.value=issue; return; }
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条销售订单明细。";
     return;
@@ -305,23 +310,12 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
-  const currencies = new Set(selectedLines.map(normalizeDocumentCurrency));
-  if (currencies.size > 1 || (document.form.lines.some((line) => Boolean(line.sourceOrderNo)) && !currencies.has(document.form.currency || "CNY"))) {
-    sourceSelectorMessage.value = "一张发货通知单只能选择同一币种的销售订单。";
-    return;
-  }
-  const fx = sourceFx(first);
-  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
-    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
-    document.message.value="来源币种或汇率不同，请分单处理";
-    return;
-  }
-  Object.assign(document.form,fx);
+  Object.assign(document.form,sourceFx(first));
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.customerCode;
   document.form.partyName = first.customer || document.form.partyName || "";
   document.form.department = first.department || document.form.department || "销售部";
-  document.form.currency = normalizeDocumentCurrency(first);
+
   appendSourceLines(selectedLines.map(selectableLineToFormLine));
   sourceSelector.commitLocalAllocation();
   sourceSelector.close();
@@ -347,7 +341,7 @@ function selectableLineToFormLine(line: SelectableSalesOrderLine): OrderLineForm
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
-    qty: normalizedQty(line.remainingQty),
+    qty: String(line.remainingQty ?? ""),
     ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -376,7 +370,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     lineNo: `#${line.lineNo ?? ""}`,
     customer: `${line.customerCode ?? ""} ${line.customer || ""}`.trim(),
     billDate: String(line.billDate ?? ""),
-    currency: normalizeDocumentCurrency(line),
+    currency: sourceFx(line).currency ?? "未标明",
     productCode: String(line.productCode ?? ""),
     productName: String(line.productName || "-"),
     spec: String(line.spec || "-"),
@@ -384,7 +378,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     netWeight: formatOptionalAmount(line.netWeight),
     grossWeight: formatOptionalAmount(line.grossWeight),
     remainingQty: document.formatQty(line.remainingQty),
-    unitPrice: document.formatAmount(line.unitPrice),
+    unitPrice: unitText(snapshot(line).unitPrice),
     planDeliveryDate: String(line.planDeliveryDate || "-"),
     lineRemark: String(line.lineRemark || "")
   };

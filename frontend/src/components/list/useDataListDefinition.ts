@@ -1,3 +1,7 @@
+const tradeLists=new Set(["sales-order-form-list","sales-quote-form-list","sales-out-list","sales-out-form-list","delivery-notice-form-list","sales-return-form-list",
+  "purchase-requisition-list","purchase-plan-list","purchase-order-form-list","purchase-in-list","purchase-in-form-list","purchase-return-form-list"]);
+const currencyColumn=():ListColumn=>({field:"currency",title:"币种",width:92,visible:true});
+
 import { computed } from "vue";
 import { getBillDefinitionByListKey } from "../../modules/metadata/registry";
 import { masterDataDefinitions } from "../../modules/master-data/registry";
@@ -875,6 +879,7 @@ function withLifecycleDisplayColumns(listKey: string, definition: RawListDefinit
       : { ...column }
   ));
   const hasColumn = (field: string) => columns.some((column) => column.field === field);
+  if (tradeLists.has(listKey) && !hasColumn("currency")) columns.splice(1,0,currencyColumn());
   const insertAfterStatus = (column: ListColumn) => {
     if (hasColumn(column.field)) {
       return;
@@ -1005,7 +1010,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "warehouse", title: "原出库仓", width: 150, visible: true },
         { field: "qty", title: "退货数量", width: 110, align: "right", visible: true },
         { field: "unitPrice", title: "单价", width: 120, align: "right", visible: true },
-        { field: "taxInclusiveUnitPrice", title: "含税单价", width: 120, align: "right", visible: true },
+        { field: "taxInclusiveUnitPrice", title: "含税单价", width: 190, align: "right", visible: true },
         { field: "amount", title: "金额", width: 120, align: "right", visible: true },
         { field: "priceTaxTotal", title: "含税金额", width: 120, align: "right", visible: true },
         { field: "lineRemark", title: "行备注", width: 180, visible: true }
@@ -1037,7 +1042,9 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
     }
     const metadataDefinition = billDefinition.value;
     if (metadataDefinition) {
-      return metadataDefinition.listViews.detail.map((column) => ({ ...column }));
+      const columns=metadataDefinition.listViews.detail.map(column=>column.field==="taxInclusiveUnitPrice"?{...column,width:190}:{...column});
+      if (tradeLists.has(listKey()) && !columns.some(c=>c.field==="currency")) columns.splice(1,0,currencyColumn());
+      return columns;
     }
     const isPurchase = listKey().includes("purchase");
     const isSales = ["sales-quote-form-list", "sales-order-form-list", "delivery-notice-form-list", "sales-out-list", "sales-out-form-list"].includes(listKey());
@@ -1074,6 +1081,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
       : [];
     return [
       { field: "billNo", title: "单据编号", width: 170, fixed: "left", visible: true },
+      ...(tradeLists.has(listKey())?[currencyColumn()]:[]),
       ...partyCodeColumn,
       { field: "partner", title: isPurchase ? "供应商名称" : "客户名称", width: 180, visible: true },
       ...customerOnlyColumns.slice(0, 2),
@@ -1103,7 +1111,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "pendingReviewQty", title: "历史待复核退货", width: 150, align: "right", visible: true }
       ] satisfies ListColumn[] : []),
       { field: "unitPrice", title: "单价", width: 120, align: "right", visible: true },
-      { field: "taxInclusiveUnitPrice", title: "含税单价", width: 120, align: "right", visible: true },
+      { field: "taxInclusiveUnitPrice", title: "含税单价", width: 190, align: "right", visible: true },
       { field: "amount", title: "金额", width: 120, align: "right", visible: true },
       { field: "priceTaxTotal", title: "含税金额", width: 120, align: "right", visible: true },
       { field: "lineRemark", title: "行备注", width: 180, visible: true },

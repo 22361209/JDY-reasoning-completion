@@ -436,7 +436,7 @@ function mountSalesWindows() {
 }
 
 const orderDetail=(version,billNo="A1")=>({
-  document:{billNo,version,status:version>=2?"AUDITED":"DRAFT"},
+  document:{billNo,version,currency:"CNY",exchangeRate:"1",fxStatus:"KNOWN",status:version>=2?"AUDITED":"DRAFT"},
   lines:[{qty:version>=2?10:3,productCode:"P"}]
 });
 const settled=()=>new Promise(resolve=>setImmediate(resolve));

@@ -51,7 +51,7 @@ export interface OrderLineForm {
   customerMaterialCode?: string;
   supplierMaterialCode?: string;
   customerOrderNo?: string;
-  qty: number;
+  qty: number | string;
   executedQty?: number;
   remainingQty?: number;
   /** Read-only purchase fulfillment quantities; excluded from save payloads. */
@@ -84,6 +84,7 @@ export interface OrderLineForm {
   taxIncluded?: boolean;
   priceHint?: string;
   mappingRequired?: boolean;
+  openSourcePrice?: boolean;
   unitPrice: number | string | null;
   amount?: number | string;
   taxInclusiveUnitPrice?: number | string;
@@ -285,7 +286,7 @@ export const initialPurchaseReturnForm: OrderForm = {
   department: "采购部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialSalesReturnForm: OrderForm = {

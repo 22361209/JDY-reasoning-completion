@@ -1,12 +1,12 @@
 <template>
-  <TradeBar v-if="tradeForm" :form="tradeForm" :editable="isDraft && !sourceLockedLines" @mode="display=$event" @dirty="emit('markDirty')" />
+  <TradeBar :can-output="canOutput" v-if="tradeForm" :form="tradeForm" :editable="isDraft && !sourceLockedLines" @mode="display=$event" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
     test-id="entry-table-core"
     frame-class="entry-table"
     table-class="entry-native-table"
-    :layout-key="`jdy:entry-columns:${testPrefix}`"
+    :layout-key="`jdy:entry-columns:${testPrefix}:${display}`"
     :columns="entryCoreColumns"
     :filter-value="entryColumnValue"
     :rows="lines"
@@ -34,18 +34,18 @@
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
             <template v-if="tradeForm && column.key === 'partnerMaterialCode'">
-              <input v-if="isDraft && !sourceLockedLines && !sourceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护"
+              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
-              <button v-if="line.mappingRequired && isDraft" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
+              <button v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
               <span v-else>{{ line.priceHint || labels[line.priceSource || (line.unitPrice == null ? 'UNPRICED' : 'MANUAL')] }}</span>
-              <template v-if="isDraft && !sourceLockedLines && !sourceLocked(line)">
+              <template v-if="isDraft && !sourceLockedLines && !priceLocked(line)">
                 <button type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</button>
                 <button v-if="line.partnerMappingId" type="button" @click="clearPrice(line,true); emit('markDirty')">解绑</button>
-                <button v-if="canReadHistory() && !tradeForm.tradeType?.startsWith('purchase')" type="button" @click="lookup(tradeForm,line,undefined,true).then(()=>emit('markDirty'))">历史成交</button>
+                <button v-if="canReadHistory(line) && !tradeForm.tradeType?.startsWith('purchase')" type="button" @click="lookup(tradeForm,line,undefined,true).then(changed=>{if(changed) emit('markDirty')})">历史成交</button>
               </template>
             </span>
             <template v-else-if="column.key === 'productCode'">
@@ -281,7 +281,7 @@
               v-model="line.unitPrice"
               placeholder="未取价"
               class="entry-number-input"
-              :disabled="!isDraft || sourceLockedLines || (!!tradeForm && sourceLocked(line))"
+              :disabled="!isDraft || sourceLockedLines || (!!tradeForm && priceLocked(line))"
               :data-testid="linePriceTestId(lineIndex)"
               @input="handleManualUnitPriceInput(lineIndex)"
               @keydown="handleLineCellKeydown($event, lineIndex)"
@@ -291,7 +291,7 @@
               v-else-if="column.key === 'taxRate'"
               v-model="line.taxRate"
               class="entry-number-input"
-              :disabled="!isDraft || sourceLockedLines || (!!tradeForm && sourceLocked(line))"
+              :disabled="!isDraft || sourceLockedLines || (!!tradeForm && priceLocked(line))"
               :data-testid="lineTaxRateTestId(lineIndex)"
               @input="handleManualUnitPriceInput(lineIndex)"
               @keydown="handleLineCellKeydown($event, lineIndex)"
@@ -465,13 +465,13 @@
 import TradeBar from "./TradeBar.vue";
 import type { DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
-import { canLookup, manual, clearPrice, lookup, labels, sourceLocked } from "../app/trade";
+import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
 const display = ref<DisplayMode>("OWN");
 import { sumMoney } from "../app/tradeMath";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
-import { adjustedPrice } from "../app/tradeMath";
+import { validPrice, adjustedPrice } from "../app/tradeMath";
 import { type SalesUnitPriceSource } from "../services/documentApi";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 import {
@@ -505,6 +505,7 @@ import { createEntryTableTestIds, entryColumnTestIds } from "./entry-table/useEn
 export type { EntryLine, MasterOption } from "./entry-table/types";
 
 const props = withDefaults(defineProps<{
+  canOutput?: boolean;
   tradeForm?: OrderForm;
   lines: EntryLine[];
   testPrefix: string;
@@ -912,8 +913,8 @@ function applyBulkDate() {
 
 function applyBulkQty() {
   if (props.sourceFixedQuantities || !bulkQtyValue.value.trim()) return;
-  const value = Number(bulkQtyValue.value);
-  if (!Number.isFinite(value) || value < 0) {
+  const value = props.tradeForm ? bulkQtyValue.value.trim() : Number(bulkQtyValue.value);
+  if (typeof value==="string" ? !validPrice(value) : !Number.isFinite(value) || value < 0) {
     return;
   }
   const indexes = bulkTargetIndexes.value;
@@ -927,12 +928,15 @@ function applyBulkQty() {
   closeFloatingPanels();
 }
 
+let bulkController:AbortController | undefined;
+onBeforeUnmount(()=>bulkController?.abort());
 async function applyBulkPrice() {
   if (!canReadHistory()) { bulkPriceMessage.value="无历史价格查询权限"; return; }
   const session=useSessionStore();
   const context=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,props.tradeForm?.currency]);
   const before=context();
-  const targets = bulkTargetIndexes.value.map((index) => {
+  if (!props.tradeForm?.currency) { bulkPriceMessage.value="请先选择币种"; return; }
+  const targets = bulkTargetIndexes.value.filter(i=>bulkEligible(props.lines[i]) && canReadHistory(props.lines[i])).map((index) => {
     const line = props.lines[index];
     return {
       line,
@@ -962,8 +966,9 @@ async function applyBulkPrice() {
   const requestSeq = bulkPriceRequestSeq + 1;
   bulkPriceRequestSeq = requestSeq;
   emit("invalidateEntryPaste");
-  targets.forEach(({ index }) => emit("manualUnitPriceInput", index));
-  const result = await historyPrices(customerCode,props.tradeForm?.currency??"CNY",targets.map(t=>t.line)).catch(()=>undefined);
+  bulkController?.abort();
+  bulkController=new AbortController();
+  const result = await historyPrices(customerCode,props.tradeForm.currency,targets.map(t=>t.line),bulkController.signal).catch(()=>undefined);
   if (before!==context() || !canReadHistory() || requestSeq !== bulkPriceRequestSeq) return;
   if ((props.salesPriceCustomerCode || "").trim() !== customerCode
     || sourceKey !== bulkPriceSourceKey.value || operator !== bulkPriceOperator.value || factor !== bulkPriceFactor.value.trim()) {
@@ -984,7 +989,7 @@ async function applyBulkPrice() {
       currentIndex === undefined
       || String(target.line.productId ?? "") !== target.productId
       || target.line.productCode.trim() !== target.productCode
-      || target.line.unitPrice !== target.unitPrice || sourceLocked(target.line) || JSON.stringify(bucket(target.line))!==target.criteria
+      || target.line.unitPrice !== target.unitPrice || !bulkEligible(target.line) || !canReadHistory(target.line) || JSON.stringify(bucket(target.line))!==target.criteria
       || (bulkPriceManualEditSeq.get(target.line) ?? 0) !== target.manualEditSeq
     ) {
       stale += 1;
@@ -994,7 +999,7 @@ async function applyBulkPrice() {
     const source=productSources?.[sourceKey as keyof typeof productSources];
     if (!isPriceSource(source) || !source.available) return;
     const nextPrice=adjustedPrice(source.value,factor,operator);
-    if (nextPrice == null) {
+    if (nextPrice == null || nextPrice===target.line.unitPrice) {
       return;
     }
     emit("manualUnitPriceInput", currentIndex);

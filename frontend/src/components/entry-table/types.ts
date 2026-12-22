@@ -16,7 +16,7 @@ export interface EntryLine {
   sourceLineNo?: number;
   sourceDeliveryNoticeNo?: string;
   sourceDeliveryLineNo?: number;
-  qty: number;
+  qty: number | string;
   executedQty?: number;
   remainingQty?: number;
   lineCloseStatus?: string;
@@ -30,6 +30,7 @@ export interface EntryLine {
   taxIncluded?: boolean;
   priceHint?: string;
   mappingRequired?: boolean;
+  openSourcePrice?: boolean;
   unitPrice: number | string | null;
   amount?: number | string;
   taxInclusiveUnitPrice?: number | string;

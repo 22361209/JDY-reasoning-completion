@@ -1,4 +1,4 @@
-import { changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../../app/trade";
+import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../../app/trade";
 import { tradeAmounts, sumMoney } from "../../../app/tradeMath";
 import { useDraftReceipt } from "../../documents/useDraftReceipt";
 import { watch, computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
@@ -160,7 +160,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
     receipt.retry.value = null;
     accessEpoch += 1;
-    form.lines.forEach(invalidate);
     invalidateLineTargets();
     clearPendingDocumentActions();
   }, { flush: "sync" });
@@ -171,9 +170,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const canSave = computed(() => canEdit.value);
   const lifecyclePolicy = computed(() => lifecyclePolicyFor("salesOut"));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => !receipt.writing.value && isDraft.value && hasPersistedDraft.value && Boolean(form.billNo) && !locallyDirty.value && hasAction("audit"));
+  const canAudit = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.writing.value && isDraft.value && hasPersistedDraft.value && Boolean(form.billNo) && !locallyDirty.value && hasAction("audit"));
   const canReverse = computed(() => !receipt.writing.value && hasAction("reverse") && !locallyDirty.value && form.status === "AUDITED" && !form.redReverseBillNo);
-  const canRedReverse = computed(() => !receipt.writing.value && Boolean(hasAction("reverse") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canRedReverse = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.writing.value && Boolean(hasAction("reverse") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
   const canVoid = computed(() => !receipt.writing.value && Boolean(hasAction("delete") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
   const canClose = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
   const canUnclose = computed(() => !receipt.writing.value && Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus === "CLOSED"));
@@ -249,9 +248,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     form.billDate = document.billDate;
     form.partyId = undefined;
     if (form.tradeType) {
-      form.currency = normalizeDocumentCurrency(document.currency);
-      form.exchangeRate = String(document.exchangeRate ?? (form.currency === "CNY" ? "1" : ""));
-      form.fxStatus = document.fxStatus;
+      Object.assign(form,sourceFx(document));
     }
     form.department = document.department || "销售部";
     form.ownerName = document.createdByName || document.ownerName || "本地管理员";
@@ -274,7 +271,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
         sourceDeliveryNoticeNo: String(line.sourceDeliveryNoticeNo ?? ""),
         sourceDeliveryLineNo: normalizedOptionalInt(line.sourceDeliveryLineNo),
-        qty: Number(line.qty ?? 0),
+        qty: form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
         executedQty: line.shippedQty === undefined ? undefined : normalizedQty(line.shippedQty),
         remainingQty: line.remainingQty === undefined ? undefined : normalizedQty(line.remainingQty),
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
@@ -359,7 +356,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       sourceLineNo: line.sourceLineNo,
       sourceDeliveryNoticeNo: line.sourceDeliveryNoticeNo ?? draft.sourceOrderNo,
       sourceDeliveryLineNo: line.sourceDeliveryLineNo ?? line.sourceLineNo,
-      qty: normalizedQty(line.qty),
+      qty: String(line.qty ?? ""),
       ...snapshot(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -375,6 +372,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   function applySalesOrderLines(order: SalesOrderDetail["order"], lines: PendingPushLine[], loadedMessage: string) {
     if (!canEdit.value) return;
+    const issue=sourceError([order],form);
+    if (issue) {message.value=issue;return;}
     invalidateLineTargets();
     const today = new Date();
     form.sourceOrderNo = "";
@@ -399,7 +398,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
       sourceOrderNo: order.billNo,
       sourceLineNo: line.sourceLineNo,
-      qty: normalizedQty(line.remainingQty),
+      qty: String(line.remainingQty ?? ""),
       ...snapshot(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -415,6 +414,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   function appendSalesOrderLines(order: SalesOrderDetail["order"], lines: PendingPushLine[], loadedMessage: string) {
     if (!canEdit.value) return;
+    const issue=sourceError([order],form);
+    if (issue) {message.value=issue;return;}
     const today = new Date();
     if (!form.partyCode) {
       form.partyCode = order.customerCode || "";
@@ -439,7 +440,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
       sourceOrderNo: order.billNo,
       sourceLineNo: line.sourceLineNo,
-      qty: normalizedQty(line.remainingQty),
+      qty: String(line.remainingQty ?? ""),
       ...snapshot(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -497,12 +498,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!first) {
       return;
     }
-    const fx=sourceFx(first);
-    if (selectedLines.some(row=>JSON.stringify(sourceFx(row))!==JSON.stringify(fx))
-      || (form.lines.some(sourceLocked) && (form.currency!==fx.currency || form.exchangeRate!==fx.exchangeRate))) {
-      message.value="来源币种或汇率不同，请分单处理";
-      return;
-    }
+    const issue=sourceError(selectedLines,form);
+    if (issue) { message.value=issue; return false; }
     form.sourceOrderNo = "";
     form.partyCode = first.customerCode;
     form.partyName = first.customer || form.partyName || "";
@@ -511,6 +508,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     appendFormLines(selectedLines.map((line) => selectableLineToFormLine(line)));
     message.value = `已追加 ${selectedLines.length} 行发货通知剩余可出明细`;
     markDocumentDirty();
+    return true;
   }
 
   async function save(allowZeroValues = false) {
@@ -548,7 +546,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         sourceOrderNo: form.sourceOrderNo,
         partyCode: form.partyCode,
         billDate: form.billDate,
-        currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined, fxStatus: form.fxStatus,
+        currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined,
         department: form.department,
         ownerName: form.ownerName,
         remark: form.remark,
@@ -1042,6 +1040,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       } else {
         form.lines.push(line);
       }
+      const inserted = form.lines[targetIndex];
+      if (form.tradeType && inserted?.productCode && inserted.unitPrice == null && !sourceLocked(inserted)) void lookup(form,inserted);
     });
     activeSelector.value = "";
     message.value = `已粘贴 ${pastedLines.length} 行分录`;
@@ -1079,6 +1079,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function invalidateLineTargets() {
+    form.lines.forEach(invalidate);
     activeSelector.value = "";
     selectorOptions.value = [];
     selectorCursorIndex.value = 0;
@@ -1278,7 +1279,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!canEdit.value) return;
     if (form.tradeType && (type==="customer" || type==="supplier")) {
       form.partyId=undefined;
-      form.lines.forEach(line=>clearPrice(line));
+      form.lines.forEach(line=>clearPrice(line,line.priceSource==="MANUAL"));
     }
     if (type==="product") {
       const line=form.lines[lineIndexFromSelector(selectorId)];
@@ -1331,13 +1332,16 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   function selectPartyOption(option: MasterOption, selectorId = "sales-out-party") {
     if (!canEdit.value) return;
+    const defaultCurrency = option.defaultCurrencyCode ?? "CNY";
+    const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
+    if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
     form.partyCode = option.code;
     form.partyName = option.name;
     activeSelector.value = "";
     markDirty();
     if (form.tradeType) {
       form.partyId = option.id;
-      if (!form.billNo) changeCurrency(form, option.defaultCurrencyCode ?? "CNY");
+      if (prefill) changeCurrency(form, defaultCurrency);
       form.lines.forEach(line => void lookup(form,line));
     }
     focusNextAfterSelector(selectorId);
@@ -1633,7 +1637,7 @@ function salesOrderLineToPendingPushLine(line: SalesOrderDetail["lines"][number]
     sourceQty,
     executedQty,
     remainingQty,
-    qty: remainingQty,
+    qty: String(line.remainingQty ?? remainingQty),
     ...snapshot(line),
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -1661,8 +1665,8 @@ function selectableLineToFormLine(line: SelectableDeliveryNoticeLine): OrderLine
     sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
     sourceDeliveryNoticeNo: String(line.billNo ?? ""),
     sourceDeliveryLineNo: normalizedOptionalInt(line.lineNo),
-    qty: normalizedQty(line.remainingQty),
-    ...snapshot(line),
+    qty: String(line.remainingQty ?? ""),
+    ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxAmount: line.taxAmount,
@@ -1701,7 +1705,7 @@ function toDocumentLines(lines: OrderLineForm[]) {
     sourceLineNo: line.sourceLineNo,
     sourceDeliveryNoticeNo: line.sourceDeliveryNoticeNo,
     sourceDeliveryLineNo: line.sourceDeliveryLineNo,
-    qty: String(line.qty || 0),
+    qty: String(line.qty),
     ...pricePayload(line),
     customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
     customerOrderNo: String(line.customerOrderNo ?? "").trim(),
@@ -1829,7 +1833,8 @@ function parseEntryPasteRow(cells: string[], refs: EntryPasteRefs, header: Recor
   const productSpec = cellByHeader(cells, header, "spec", -1);
   const warehouseToken = cellByHeader(cells, header, "warehouseCode", header ? -1 : 1);
   const warehouseName = cellByHeader(cells, header, "warehouseName", -1);
-  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2);
+  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2) ?? "";
+  if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qtyText)) throw new Error("第"+(lineIndex+1)+"行数量无效，请输入非负数，最多六位小数");
   const priceText = cellByHeader(cells, header, "unitPrice", header ? -1 : 3);
   const productMatch = matchProduct(productToken, productName, productSpec, refs.products);
   if (!productMatch.product && !productToken && productMatch.candidates.length === 0) {
@@ -1846,7 +1851,7 @@ function parseEntryPasteRow(cells: string[], refs: EntryPasteRefs, header: Recor
     netWeight: productMatch.product?.netWeight ?? "",
     grossWeight: productMatch.product?.grossWeight ?? "",
     warehouseCode: matchedWarehouse?.code ?? (warehouseToken || "CK-001"),
-    qty: normalizedPositiveNumber(qtyText, 1),
+    qty: qtyText,
     unitPrice: priceText || null,
     priceSource: priceText ? "MANUAL" : "UNPRICED",
     lineRemark: ""
@@ -1948,10 +1953,6 @@ function normalizePasteText(value: string | undefined) {
   return String(value ?? "").replace(/原材料/g, "原料").replace(/\s+/g, "").replace(/[（）()【】[\]]/g, "").replace(/[/_.-]/g, "").toLowerCase();
 }
 
-function normalizedPositiveNumber(value: string | undefined, fallback: number) {
-  const parsed = Number(String(value ?? "").replace(/,/g, ""));
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
-}
 
 function activeEntryPasteConflict(pending: PendingEntryPaste | null) {
   if (!pending) {

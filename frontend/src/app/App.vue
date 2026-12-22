@@ -3148,6 +3148,10 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
     String(today.getMonth() + 1).padStart(2, "0"),
     String(today.getDate()).padStart(2, "0")
   ].join("-");
+  if (sourceFx(result.data.order).fxStatus==="LEGACY_UNKNOWN") {
+    formMessage.value="来源单汇率缺失，请先补齐汇率";
+    return;
+  }
   if (result.data.order.closeStatus === "CLOSED" || result.data.order.frozenStatus === "FROZEN") {
     formMessage.value = `销售订单 ${sourceBillNo} 已关闭或冻结，不能下推`;
     return;
@@ -3199,6 +3203,10 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     formMessage.value = result.message || "发货通知单详情加载失败。";
     return;
   }
+  if (sourceFx(result.data.document).fxStatus==="LEGACY_UNKNOWN") {
+    formMessage.value="来源单汇率缺失，请先补齐汇率";
+    return;
+  }
   if (result.data.document.status !== "AUDITED") {
     formMessage.value = `发货通知单 ${sourceBillNo} 未审核，不能下推销售出库`;
     return;
@@ -3223,7 +3231,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
       sourceQty: Number(line.qty ?? 0),
       executedQty: Number(line.shippedQty ?? 0),
       remainingQty: Number(line.remainingQty ?? line.qty ?? 0),
-      qty: Number(line.remainingQty ?? line.qty ?? 0),
+      qty: String(line.remainingQty ?? line.qty ?? ""),
       ...tradeSnapshot(line), priceSource:"SOURCE",
       taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
@@ -3320,6 +3328,10 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     String(today.getMonth() + 1).padStart(2, "0"),
     String(today.getDate()).padStart(2, "0")
   ].join("-");
+  if (sourceFx(result.data.document).fxStatus==="LEGACY_UNKNOWN") {
+    formMessage.value="来源单汇率缺失，请先补齐汇率";
+    return;
+  }
   if (result.data.document.closeStatus === "CLOSED" || result.data.document.frozenStatus === "FROZEN") {
     formMessage.value = `采购订单 ${sourceBillNo} 已关闭或冻结，不能下推`;
     return;
@@ -3381,7 +3393,7 @@ function toPendingPushLine(line: { lineNo?: number | string; productId?: string;
     executedQty,
     remainingQty,
     selected: false,
-    qty: remainingQty,
+    qty: String(line.remainingQty ?? remainingQty),
     ...tradeSnapshot(line), priceSource:"SOURCE", taxRate:(line as {taxRate?:string|number}).taxRate ?? 13,
     customerMaterialCode: String(line.customerMaterialCode ?? ""),
     customerOrderNo: String(line.customerOrderNo ?? ""),

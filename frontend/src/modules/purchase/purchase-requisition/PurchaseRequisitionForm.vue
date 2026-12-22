@@ -16,7 +16,9 @@
     :can-reverse="canReverse"
     :can-void="false"
     :can-delete="false"
-    :can-output="false"
+    :can-output="canOutput"
+    @print-document="tradeOutput(tradeForm,'print.pdf',canOutput)"
+    @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
     :show-create="false"
     :show-audit="true"
     :show-reverse="true"
@@ -27,8 +29,8 @@
     :show-freeze="false"
     :show-unfreeze="false"
     :show-delete="false"
-    :show-export="false"
-    :show-print="false"
+    :show-export="true"
+    :show-print="true"
     :show-push-down="true"
     :can-push-down="canPushDown"
     push-down-label="下推"
@@ -62,15 +64,11 @@
           单据状态
           <input :value="statusLabel" data-testid="purchase-requisition-status" readonly />
         </label>
-        <label>
-          版本
-          <input v-model="form.version" data-testid="purchase-requisition-version" readonly />
-        </label>
       </section>
 
       <PurchasePlanningEntryTable
         mode="requisition"
-        :lines="entryLines" :trade-form="tradeForm"
+        :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
         :active-supplier-lookup-index="activeSupplierLookupIndex"
@@ -142,10 +140,11 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  entryLines.value.forEach(invalidate);
   accessEpoch += 1;
   closeSupplierLookup(); closeSupplierSelector();
 }, { flush: "sync" });
-onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeSupplierLookup(); closeSupplierSelector(); });
+onBeforeUnmount(() => { entryLines.value.forEach(invalidate); active.value = false; accessEpoch += 1; closeSupplierLookup(); closeSupplierSelector(); });
 
 const message = ref("");
 const status = ref("DRAFT");
@@ -166,8 +165,10 @@ const form = reactive({
   department: "",
   version: ""
 });
-import { sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
+import { tradeOutput } from "../../../services/tradeOutput";
+import { invalidate, sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
+const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty);
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 
@@ -177,9 +178,9 @@ const canEdit = computed(() => isDraft.value && canCreate.value);
 const hasValidLines = computed(() => entryLines.value.length > 0
   && entryLines.value.every((line) => Boolean(line.id) && Number(line.qty) > 0));
 const canSave = computed(() => Boolean(form.billNo) && canEdit.value && hasValidLines.value);
-const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canAudit = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
 const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => canRead.value && hasDocumentPermission(session.hasPermission, "purchasePlan", "create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canPushDown = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && canRead.value && hasDocumentPermission(session.hasPermission, "purchasePlan", "create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
   closeSupplierLookup();
@@ -221,6 +222,7 @@ function removeLine(index: number) {
   }
   closeSupplierLookup();
   closeSupplierSelector();
+  invalidate(entryLines.value[index]);
   entryLines.value.splice(index, 1);
   markDirty();
 }
@@ -409,7 +411,7 @@ async function save() {
     lines: entryLines.value.map((line) => ({
       ...pricePayload(line as unknown as OrderLineForm),
       id: line.id,
-      qty: Number(line.qty),
+      qty: String(line.qty),
       supplierCode: line.supplierCode.trim()
     }))
   });
@@ -490,6 +492,7 @@ function applyDetail(detail: PurchaseRequisitionDetail) {
   form.version = text(document.version);
   status.value = text(document.status) || "DRAFT";
   const lines = Array.isArray(detail.lines) ? detail.lines.map(lineFromData) : [];
+  entryLines.value.forEach(invalidate);
   entryLines.value.splice(0, entryLines.value.length, ...lines);
 }
 
@@ -506,7 +509,7 @@ function lineFromData(line: PurchaseRequisitionLine): PurchasePlanningEntryLine 
     productName: text(line.productName),
     spec: text(line.spec),
     unit: text(line.unit),
-    qty: numberValue(line.qty),
+    qty: String(line.qty ?? ""),
     orderedQty: line.orderedQty,
     plannedQty: line.plannedQty,
     remainingQty: line.remainingQty,

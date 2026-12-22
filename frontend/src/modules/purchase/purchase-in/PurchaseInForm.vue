@@ -134,13 +134,14 @@
 </template>
 
 <script setup lang="ts">
-import { snapshot, sourceFx } from "../../../app/trade";
+import { unitText } from "../../../app/tradeMath";
+import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
-import { normalizeDocumentCurrency, type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
+import { type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
 import { sumField, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { fetchSelectablePurchaseOrderLines, type SelectablePurchaseOrderLine } from "../../../services/purchaseOrderApi";
 import { usePurchaseInDocument } from "./usePurchaseInDocument";
@@ -173,7 +174,6 @@ const document = usePurchaseInDocument({
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
 
-const hasUpstreamSource = computed(() => document.form.lines.some((line) => Boolean(line.sourceOrderNo?.trim())));
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
@@ -198,7 +198,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "returnedQty", title: "已审核退货", width: 110, visible: true },
   { key: "netReceivedQty", title: "实际净入库", width: 110, visible: true },
   { key: "pendingReviewQty", title: "历史待复核退货", width: 140, visible: true },
-  { key: "unitPrice", title: "单价", width: 100, visible: true },
+  { key: "unitPrice", title: "单价", width: 190, visible: true },
   { key: "priceTaxTotal", title: "含税金额", width: 110, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
@@ -300,6 +300,8 @@ function confirmSourceSelector() {
   const current = sourceSelector.captureContext();
   if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
+  const issue = selectedLines.length ? sourceError(selectedLines,document.form) : "";
+  if (issue) { sourceSelectorMessage.value=issue; return; }
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条采购订单明细。";
     return;
@@ -308,23 +310,12 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
-  const currencies = new Set(selectedLines.map(normalizeDocumentCurrency));
-  if (currencies.size > 1 || (hasUpstreamSource.value && !currencies.has(document.form.currency || "CNY"))) {
-    sourceSelectorMessage.value = "一张采购入库单只能选择同一币种的采购订单。";
-    return;
-  }
-  const fx = sourceFx(first);
-  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
-    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
-    document.message.value="来源币种或汇率不同，请分单处理";
-    return;
-  }
-  Object.assign(document.form,fx);
+  Object.assign(document.form,sourceFx(first));
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
   document.form.department = first.department || document.form.department || "采购部";
-  document.form.currency = normalizeDocumentCurrency(first);
+
   appendSourceLines(selectedLines.map(selectableLineToFormLine));
   sourceSelector.commitLocalAllocation();
   sourceSelector.close();
@@ -350,7 +341,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
-    qty: normalizedQty(line.remainingQty),
+    qty: String(line.remainingQty ?? ""),
     ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -376,7 +367,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     lineNo: `#${line.lineNo ?? ""}`,
     supplier: `${line.supplierCode ?? ""} ${line.supplier || ""}`.trim(),
     billDate: String(line.billDate ?? ""),
-    currency: normalizeDocumentCurrency(line),
+    currency: sourceFx(line).currency ?? "未标明",
     planDeliveryDate: String(line.planDeliveryDate || "-"),
     productCode: String(line.productCode ?? ""),
     supplierMaterialCode: String(line.supplierMaterialCode || "-"),
@@ -393,7 +384,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     returnedQty: quantityText(line.returnedQty),
     netReceivedQty: quantityText(line.netReceivedQty),
     pendingReviewQty: quantityText(line.pendingReviewQty),
-    unitPrice: formatAmount(line.unitPrice),
+    unitPrice: unitText(snapshot(line).unitPrice),
     priceTaxTotal: formatAmount(line.priceTaxTotal),
     lineRemark: String(line.lineRemark || "")
   };

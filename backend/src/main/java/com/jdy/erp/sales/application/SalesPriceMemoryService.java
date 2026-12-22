@@ -152,7 +152,7 @@ public class SalesPriceMemoryService {
 
     private void putSource(Map<String, Object> target, String key, BigDecimal price, String label, String sourceBillNo) {
         var source = new LinkedHashMap<String, Object>();
-        source.put("value", price);
+        source.put("value", price == null ? null : price.toPlainString());
         source.put("available", price != null);
         source.put("label", label);
         if (sourceBillNo != null && !sourceBillNo.isBlank()) {

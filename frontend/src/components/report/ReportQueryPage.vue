@@ -83,7 +83,7 @@
 
       <div v-if="totals[0]?.filteredMissingFxCount != null">
         筛选后本位币 · 已知金额 {{ totals[0].filteredKnownBaseNetAmount ?? '—' }}　税额 {{ totals[0].filteredKnownBaseTaxAmount ?? '—' }}
-        已知含税金额 {{ totals[0].filteredKnownBaseAmount ?? '—' }}　缺汇率 {{ totals[0].filteredMissingFxCount }} 行
+        已知含税金额 {{ totals[0].filteredKnownBaseAmount ?? '—' }}　含税合计 {{ totals[0].filteredBaseAmount ?? "—" }}　<strong v-if="Number(totals[0].filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ totals[0].filteredMissingFxCount }} 行，无法给出完整合计</strong><template v-else>缺汇率 0 行</template>
       </div>
       <div v-if="loading && !hasLoaded" class="report-state-card" data-testid="report-loading">正在按当前账套查询…</div>
       <div v-else-if="hasLoaded" ref="reportTableWrap" class="report-table-wrap">

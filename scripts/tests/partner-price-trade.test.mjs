@@ -1,17 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createRequire } from "node:module";
+import { stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 
-const ts = createRequire(new URL("../../frontend/package.json", import.meta.url))("typescript");
-function load(name, imports = {}) {
-  const text = readFileSync(new URL("../../frontend/src/app/" + name + ".ts", import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(text, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
-  });
-  const exports = {};
-  Function("exports", "require", outputText)(exports, key => imports[key]);
-  return exports;
+const read = path => readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8");
+function load(name,imports={}) {
+  const source=stripTypeScriptTypes(read("app/"+name+".ts"));
+  const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
+  const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
+  return Function("modules",code+"\nreturn {"+names.join(",")+"}")(imports);
 }
 const math = load("tradeMath");
 test("six-place price and HALF_UP for both tax bases", () => {
@@ -72,4 +69,125 @@ test("late resolve cannot overwrite manual, changed or removed lines", async () 
     assert.equal(line.unitPrice,change==="manual"?"5":null,change);
     assert.equal(line.partnerMappingId,null);
   }
+});
+test("red reversal distributes signed residuals and rates compare as decimals",()=>{
+  const row={amount:"-0.01",priceTaxTotal:"-0.01"};
+  assert.deepEqual(math.allocateFx([row,row,row],"7.4").lines.map(r=>r.amount),["-0.07","-0.07","-0.08"]);
+  assert.ok(math.sameRate("7.2","7.200000"));
+  assert.ok(!math.sameRate("7.2","7.200001"));
+});
+test("strict quantity syntax and unpriced source editing",()=>{
+  const trade=load("trade",{"./tradeMath":math,"./documentModel":{normalizeDocumentCurrency:v=>v}});
+  const line={productCode:"P",sourceOrderNo:"REQ",openSourcePrice:true,unitPrice:"1",qty:"1"};
+  const form={tradeType:"purchaseOrder",currency:"USD",exchangeRate:"7.2",lines:[line]};
+  assert.equal(trade.sourceFx({currency:null}).currency,undefined);
+  assert.ok(trade.sourceLocked(line) && !trade.priceLocked(line));
+  assert.equal(trade.sourceError([{currency:"USD",exchangeRate:"7.200000"}],form),"");
+  assert.match(trade.sourceError([{fxStatus:"LEGACY_UNKNOWN"}],form),/汇率缺失/);
+  for(const qty of ["","abc","1e-7","0.0000001","1234567890123"]){
+    line.qty=qty;
+    assert.match(trade.checkTrade(form),/数量/);
+    assert.throws(()=>load("entryPaste").parseEntryClipboard("P\tW\t"+qty+"\t2",{products:[],warehouses:[]},{fallbackWarehouseCode:""}),/数量/);
+  }
+  for(const priceSource of ["MANUAL","MAPPING","SOURCE"]) assert.equal(trade.bulkEligible({priceSource}),false);
+  assert.equal(trade.bulkEligible(line),false);
+  assert.ok(trade.bulkEligible({priceSource:"UNPRICED"}));
+});
+test("nonblocking candidate order, cancel, reselect, abort and exact reverse",async()=>{
+  const candidates=load("partnerCandidates",{vue:{shallowReactive:v=>v,toRaw:v=>v}});
+  const line={productCode:"P",productId:"id",unitPrice:"88"};
+  const form={tradeType:"salesOrder",partyId:"C",currency:"USD",lines:[line]};
+  const choice={mappingId:"m",productCode:"P",productId:"id",unitPrice:"2",isDefault:true};
+  const calls=[];
+  const trade=load("trade",{"./partnerCandidates":candidates,"../stores/session":{useSessionStore:()=>({accountSetId:{},masterDataSessionKey:{},permissionCodes:{},hasPermission:()=>true})},
+    "../services/partnerMaterialPriceApi":{partnerMaterialPriceApi:(_s,_a,signal)=>async path=>{
+      calls.push({path,signal});
+      return path.startsWith("reverse")?{found:true,candidate:choice}:{status:"MULTIPLE",candidates:[{isDefault:false},choice]};
+    }}});
+  for(const action of ["cancel","abort","select"]){
+    const wait=trade.lookup(form,line);await Promise.resolve();
+    assert.equal(candidates.pendingChoices.get(line)[0],choice);
+    assert.equal(line.unitPrice,null);
+    if(action==="abort"){trade.invalidate(line);assert.ok(calls.at(-1).signal.aborted);}
+    else candidates.answerMapping(line,action==="select"?choice:undefined);
+    await wait;
+    assert.equal(candidates.pendingChoices.size,0);
+    assert.equal(line.unitPrice,action==="select"?"2":null);
+  }
+  await trade.lookup(form,line,"  ");assert.equal(calls.length,3);
+  await trade.lookup(form,line," A-2 ");assert.match(calls.at(-1).path,/partnerCode=A-2/);
+  assert.equal(line.partnerMappingId,"m");
+});
+test("switch currency only on confirmation, corrupted preferences revert to OWN",t=>{
+  t.after(()=>{delete globalThis.window;delete globalThis.localStorage;});
+  const trade=load("trade",{"./documentModel":{normalizeDocumentCurrency:v=>v}});
+  const form={currency:"USD",exchangeRate:"7",lines:[{productCode:"P",unitPrice:"1"}]};
+  for(const accept of [false,true]){
+    globalThis.window={confirm:msg=>{assert.match(msg,/受影响行 1/);return accept;}};
+    if(trade.confirmCurrency(form)) trade.changeCurrency(form,"JPY");
+    assert.equal(form.currency,accept?"JPY":"USD");
+    assert.equal(form.exchangeRate,accept?"":"7");
+  }
+  for(const getItem of [()=>"broken",()=>{throw Error()}]){
+    globalThis.localStorage={getItem};assert.equal(load("displayMode").readMode("k"),"OWN");
+  }
+});
+test("unmapped history preserves 18 digits without master permission and never silently applies",async t=>{
+  const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{},permissionCodes:{},hasPermission:k=>k==="sales.order.read"})};
+  const history=load("historyPrice",{"../stores/session":store,"../services/tradeJson":load("../services/tradeJson")});
+  const trade=load("trade",{"../stores/session":store,"./historyPrice":history,"../services/partnerMaterialPriceApi":{partnerMaterialPriceApi:()=>null}});
+  const key=JSON.stringify(["C","P","USD",null,"","pcs",false]);
+  const line={productCode:"P",productId:"P",unit:"pcs",unitPrice:"7",priceSource:"MANUAL"};
+  const form={tradeType:"salesOrder",partyCode:"C",currency:"USD",lines:[line]};
+  const fetch=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=fetch;delete globalThis.window;});
+  globalThis.fetch=async (_url,options)=>{
+    assert.ok(options.signal);
+    assert.deepEqual(JSON.parse(options.body).lines,[{productCode:"P",unit:"pcs",taxIncluded:false}]);
+    return new Response('{"buckets":{'+JSON.stringify(key)+':{"productCode":"P","recentPrice":{"value":999999999999.123456}}}}');
+  };
+  assert.equal(history.canReadHistory({partnerMappingId:"m"}),false);
+  for(const accept of [false,true]){
+    globalThis.window={confirm:()=>accept};
+    assert.equal(!!await trade.lookup(form,line,undefined,true),accept);
+    assert.equal(line.unitPrice,accept?"999999999999.123456":"7");
+  }
+});
+test("currency groups, independent columns and unmapped fallback",()=>{
+  const summary=load("../components/list/useDataListSummary",{"../../app/tradeMath":math});
+  const groups=summary.currencyTotals([{currency:"USD",amount:"999999999999.12"},{currency:"JPY",amount:2},{currency:"USD",amount:"0.01"}]);
+  assert.deepEqual(groups.map(g=>[g.currency,g.totals.amount]),[["USD","999999999999.13"],["JPY","2.00"]]);
+  assert.equal(summary.cellValue({unitPrice:"1.123456",taxRate:0},{field:"taxInclusiveUnitPrice"}),"1.123456");
+  const {buildDefaultEntryColumns}=load("../components/entry-table/useEntryTableColumns");
+  for(const mode of ["OWN","PARTNER","BOTH"]){
+    const keys=buildDefaultEntryColumns({},mode).map(c=>c.key);
+    assert.equal(keys.includes("productCode"),mode!=="PARTNER");
+    assert.equal(keys.includes("partnerMaterialCode"),mode!=="OWN");
+  }
+  for(const path of ["components/EntryTable.vue","modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue"])
+    assert.match(read(path),/partnerMaterialCode\s*\|\|\s*["']未维护/);
+});
+test("output inherits display mode and adjustment preview handles temporary contention and null differences",async t=>{
+  let sent;
+  const fetch=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=fetch;});
+  globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok")};
+  const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{value:"S"}})};
+  const output=load("../services/tradeOutput",{"../stores/session":store});
+  const link={click(){}};
+  globalThis.document={createElement:()=>link};globalThis.window={alert:assert.fail};
+  t.after(()=>{delete globalThis.document;delete globalThis.window;});
+  t.mock.timers.enable({apis:["setTimeout"]});
+  for(const outputMode of ["OWN","BOTH","PARTNER"]){
+    await output.tradeOutput({tradeType:"purchasePlan",billNo:"P",outputMode},"print.pdf",true);
+    assert.ok(sent.url.endsWith("?displayMode="+outputMode));
+    assert.equal(sent.options.headers["X-Account-Set-Id"],"A");
+  }
+  t.mock.timers.tick(60000);
+  const dialog=read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue");
+  const condition=dialog.match(/if \(\(e as .*?\)\.status (=== 409 .*?)\) \{/)[1];
+  const clear=Function("status","error","return status "+condition);
+  assert.equal(clear(409,{value:"资料被占用，请重试"}),false);
+  assert.equal(clear(409,{value:"预览已失效"}),true);
+  assert.match(dialog,/d.difference \?\? "—"/);
 });

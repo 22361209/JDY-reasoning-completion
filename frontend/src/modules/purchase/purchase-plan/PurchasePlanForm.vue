@@ -16,7 +16,9 @@
     :can-reverse="canReverse"
     :can-void="false"
     :can-delete="canDelete"
-    :can-output="false"
+    :can-output="canOutput"
+    @print-document="tradeOutput(tradeForm,'print.pdf',canOutput)"
+    @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
     :show-create="false"
     :show-save="false"
     :show-audit="true"
@@ -28,8 +30,8 @@
     :show-freeze="false"
     :show-unfreeze="false"
     :show-delete="true"
-    :show-export="false"
-    :show-print="false"
+    :show-export="true"
+    :show-print="true"
     :show-push-down="true"
     :can-push-down="canPushDown"
     push-down-label="下推采购订单"
@@ -71,15 +73,11 @@
           单据状态
           <input :value="statusLabel" data-testid="purchase-plan-status" readonly />
         </label>
-        <label>
-          版本
-          <input v-model="form.version" data-testid="purchase-plan-version" readonly />
-        </label>
       </section>
 
       <PurchasePlanningEntryTable
         mode="plan"
-        :lines="entryLines" :trade-form="tradeForm"
+        :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="false"
         :supplier-options="[]"
         :active-supplier-lookup-index="null"
@@ -149,16 +147,18 @@ const form = reactive({
   department: "",
   version: ""
 });
-import { sourceFx, snapshot, pricePayload, lookup, clearPrice } from "../../../app/trade";
+import { tradeOutput } from "../../../services/tradeOutput";
+import { sourceFx, snapshot } from "../../../app/trade";
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
+const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty);
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 const tradeForm=reactive({tradeType:"purchasePlan", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
-const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
+const canAudit = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
 const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 const canDelete = computed(() => hasAction("delete") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
-const canPushDown = computed(() => hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED" && hasRemainingOrderQty.value);
+const canPushDown = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED" && hasRemainingOrderQty.value);
 
 function startNew() {
   message.value = "采购计划由已审核采购申请按供应商下推生成，不支持手工新增。";
@@ -275,6 +275,7 @@ function applyDetail(detail: PurchasePlanDetail) {
 }
 
 function clearDocument() {
+  Object.assign(tradeForm,{billNo:"",currency:"CNY",exchangeRate:"1",fxStatus:undefined});
   detailRequestSeq += 1;
   form.billNo = "";
   form.sourceRequisitionNo = "";
@@ -300,7 +301,7 @@ function lineFromData(line: PurchasePlanLine): PurchasePlanningEntryLine {
     productName: text(line.productName),
     spec: text(line.spec),
     unit: text(line.unit),
-    qty: numberValue(line.qty),
+    qty: String(line.qty ?? ""),
     warehouseCode: text(line.warehouseCode),
     planDeliveryDate: text(line.planDeliveryDate),
     supplierCode: form.supplierCode,

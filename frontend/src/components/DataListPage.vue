@@ -337,7 +337,7 @@
             </tr>
           </template>
           <template v-else-if="!isKitAnalysisList && !isStockReport && hasListSummary" #footer="{ cellStyle }">
-            <tr class="vxe-footer--row list-total-row" :data-testid="listSummaryRowTestId">
+            <tr v-for="group in listSummaryTotals" :key="group.currency" class="vxe-footer--row list-total-row" :data-testid="listSummaryRowTestId">
               <td
                 v-for="column in listCoreColumns"
                 :key="column.key"
@@ -346,7 +346,7 @@
                 :style="cellStyle(column)"
                 :data-testid="listSummaryCellTestId(column.key)"
               >
-                <div class="vxe-cell">{{ listSummaryFooterValue(column.key) }}</div>
+                <div class="vxe-cell">{{ listSummaryFooterValue(column.key,group) }}</div>
               </td>
             </tr>
           </template>
@@ -358,7 +358,7 @@
           <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
-            已知净采购含税金额 {{ purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—' }}　缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行</span>
+            已知净采购含税金额 {{ purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—' }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
           <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
           <select v-model.number="query.pageSize" @change="isStockReport ? reloadFromFirstPage() : submitQuery()">
             <option :value="200">200条/页</option>
@@ -500,6 +500,7 @@
 </template>
 
 <script setup lang="ts">
+import { parseTradeJson } from "../services/tradeJson";
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { columnScope } from "./table/columnScope";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
@@ -1039,6 +1040,7 @@ const columns = ref<ListColumn[]>([]);
 const visibleColumns = computed(() => columns.value.filter((column) => column.visible));
 const {
   hasListSummary,
+  listSummaryTotals,
   listSummaryRowTestId,
   listSummaryFooterValue,
   listSummaryCellTestId
@@ -1522,7 +1524,7 @@ async function reload() {
     ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters.request,
     ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
   };
-  const response = await fetchListRows(listKey, request);
+  const response = await fetchListRows(listKey, request, /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? {parseResponse:parseTradeJson} : {});
   if (listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
     || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;

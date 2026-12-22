@@ -14,7 +14,7 @@ export function entryLinePriceTaxTotal(line: EntryLine, preview = true) {
 }
 
 export function entryLineTaxInclusiveUnitPrice(line: EntryLine, preview = true) {
-  return line.unitPrice == null ? "—" : String(entryLineTaxInclusiveUnitPriceValue(line, preview));
+  return line.unitPrice == null || line.unitPrice === "" ? "—" : String(entryLineTaxInclusiveUnitPriceValue(line, preview));
 }
 
 export function entryLineAmountValue(line: EntryLine, preview = true) {

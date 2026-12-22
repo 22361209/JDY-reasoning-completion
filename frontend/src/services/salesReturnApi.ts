@@ -54,15 +54,15 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
   if (billNo && !version) {
     return { ok: false, message: "当前草稿缺少有效版本，请从列表重新打开后再保存。" };
   }
-  const requestLines: Array<{ sourceOutNo: string; sourceLineNo: number; qty: number; lineRemark: string }> = [];
+  const requestLines: Array<{ sourceOutNo: string; sourceLineNo: number; qty: string; lineRemark: string }> = [];
   for (const [index, line] of lines.entries()) {
     const sourceOutNo = String(line.sourceOrderNo ?? "").trim();
     const sourceLineNo = Number(line.sourceLineNo);
-    const qty = Number(line.qty);
+    const qty = String(line.qty);
     if (!sourceOutNo || !Number.isInteger(sourceLineNo) || sourceLineNo <= 0) {
       return { ok: false, message: `第 ${index + 1} 行缺少销售出库来源。` };
     }
-    if (!Number.isFinite(qty) || qty <= 0) {
+    if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qty) || !/[1-9]/.test(qty)) {
       return { ok: false, message: `第 ${index + 1} 行退货数量必须大于 0。` };
     }
     requestLines.push({

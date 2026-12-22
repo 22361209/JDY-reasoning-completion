@@ -164,7 +164,8 @@
 </template>
 
 <script setup lang="ts">
-import { snapshot, sourceFx } from "../../../app/trade";
+import { unitText } from "../../../app/tradeMath";
+import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
@@ -260,7 +261,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "sourceQty", title: "申请数量", width: 100, visible: true },
   { key: "receivedQty", title: "已转订单", width: 100, visible: true },
   { key: "remainingQty", title: "剩余可订", width: 110, visible: true },
-  { key: "unitPrice", title: "单价", width: 100, visible: true },
+  { key: "unitPrice", title: "单价", width: 190, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({
@@ -357,6 +358,8 @@ function confirmSourceSelector() {
   const current = sourceSelector.captureContext();
   if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
+  const issue = selectedLines.length ? sourceError(selectedLines,document.form) : "";
+  if (issue) { sourceSelectorMessage.value=issue; return; }
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条采购申请明细。";
     return;
@@ -365,13 +368,7 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
-  const fx = sourceFx(first);
-  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
-    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
-    document.message.value="来源币种或汇率不同，请分单处理";
-    return;
-  }
-  Object.assign(document.form,fx);
+  Object.assign(document.form,sourceFx(first));
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
@@ -390,6 +387,8 @@ function appendSourceLines(lines: OrderLineForm[]) {
 }
 
 function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineForm {
+  const price = snapshot(line);
+  const openSourcePrice = price.priceSource === "UNPRICED" || price.unitPrice == null || price.unitPrice === "";
   return {
     productId: String(line.productId ?? ""),
     productCode: String(line.productCode ?? ""),
@@ -402,8 +401,8 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
-    qty: normalizedQty(line.remainingQty),
-    ...snapshot(line), priceSource:"SOURCE",
+    qty: String(line.remainingQty ?? ""),
+    ...price, openSourcePrice, unitPrice:openSourcePrice ? null : price.unitPrice, priceSource:openSourcePrice ? "UNPRICED" : "SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxRate: Number(line.taxRate ?? 13),
@@ -441,7 +440,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     sourceQty: formatQty(line.sourceQty),
     receivedQty: formatQty(line.receivedQty),
     remainingQty: formatQty(line.remainingQty),
-    unitPrice: formatAmount(line.unitPrice),
+    unitPrice: unitText(snapshot(line).unitPrice),
     lineRemark: String(line.lineRemark || "")
   };
   return values[columnKey] ?? "";
