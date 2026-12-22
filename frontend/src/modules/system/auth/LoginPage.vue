@@ -68,7 +68,7 @@
         <div class="login-options">
           <label class="login-remember">
             <input v-model="auth.loginForm.rememberCredentials" type="checkbox" data-testid="login-remember" />
-            <span>记住账号密码和账套</span>
+            <span>记住账号和账套</span>
           </label>
           <button class="text-action" type="button" data-testid="forgot-password-open" @click="auth.openPasswordResetRequestDialog">忘记密码</button>
         </div>
@@ -114,6 +114,7 @@ const emit = defineEmits<{
 }>();
 
 const auth = useLoginPage();
+const rememberedCode = auth.loginForm.accountSetCode;
 
 watch(
   () => props.message,
@@ -128,8 +129,9 @@ watch(
 watch(
   () => props.accountSets,
   (accountSets) => {
-    if (!auth.loginForm.accountSetCode && accountSets.length > 0) {
-      auth.setAccountSet(accountSets[0].code);
+    const preferred = auth.loginForm.accountSetCode || rememberedCode;
+    if (!auth.loginForm.accountSetCode || !accountSets.some(item => item.code === preferred)) {
+      auth.setAccountSet(accountSets.find(item => item.code === preferred)?.code ?? accountSets[0]?.code ?? "");
     }
   },
   { immediate: true }

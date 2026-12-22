@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/lists")
+@RequestMapping("/api")
 public class ListStubController {
     private static final Set<String> PRODUCT_TEXT_COLUMNS = Set.of(
         "systemNo", "code", "barcode", "defaultWarehouseCode", "defaultSupplierCode"
@@ -56,7 +56,12 @@ public class ListStubController {
         }
     }
 
-    @GetMapping("/{listKey}")
+    @GetMapping("/system/operation-logs")
+    public Map<String,Object> operationLogs(@RequestParam(defaultValue="current") String scope) {
+        return rows("operation-log-list","","",1,200,"header","","asc","","","","","","",scope,"","","","PLAN");
+    }
+
+    @GetMapping("/lists/{listKey}")
     public Map<String, Object> rows(
         @PathVariable String listKey,
         @RequestParam(defaultValue = "") String keyword,
@@ -170,7 +175,7 @@ public class ListStubController {
         );
     }
 
-    @GetMapping("/{listKey}/export.csv")
+    @GetMapping("/lists/{listKey}/export.csv")
     public ResponseEntity<String> exportCsv(
         @PathVariable String listKey,
         @RequestParam(defaultValue = "") String keyword,
@@ -258,7 +263,7 @@ public class ListStubController {
         );
     }
 
-    @GetMapping("/operation-log-list/rows/{id}")
+    @GetMapping("/lists/operation-log-list/rows/{id}")
     public OperationLogRow operationLogDetail(
         @PathVariable String id,
         @RequestParam(defaultValue = "current") String scope

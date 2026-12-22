@@ -34,22 +34,6 @@
         "label": "支撑功能",
         "notice": "此页仅配置通知供应商，不等同业务消息预警规则已交付。仅按原有通知配置权限操作。"
       }
-    },
-    {
-      "catalogEntryId": "quick-sales-shell",
-      "disposition": "workbench_shell_entry",
-      "reason": "销售快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。",
-      "runtime": {
-        "access": "hidden"
-      }
-    },
-    {
-      "catalogEntryId": "quick-purchase-shell",
-      "disposition": "workbench_shell_entry",
-      "reason": "采购快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。",
-      "runtime": {
-        "access": "hidden"
-      }
     }
   ],
   "semantics": {

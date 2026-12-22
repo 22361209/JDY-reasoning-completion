@@ -1031,7 +1031,7 @@
     },
     {
       "id": "F080",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "收款单",
       "description": "客户收款",
       "recommendation": "要",
@@ -1044,7 +1044,7 @@
     },
     {
       "id": "F081",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "收款退款单",
       "description": "客户退款",
       "recommendation": "要",
@@ -1057,7 +1057,7 @@
     },
     {
       "id": "F082",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "付款单",
       "description": "供应商付款",
       "recommendation": "要",
@@ -1070,7 +1070,7 @@
     },
     {
       "id": "F083",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "付款退款单",
       "description": "供应商退款",
       "recommendation": "要",
@@ -1083,7 +1083,7 @@
     },
     {
       "id": "F084",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "预收款",
       "description": "客户提前付款",
       "recommendation": "看是否常用",
@@ -1096,7 +1096,7 @@
     },
     {
       "id": "F085",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "预付款",
       "description": "给供应商预付",
       "recommendation": "看是否常用",
@@ -1109,7 +1109,7 @@
     },
     {
       "id": "F086",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "其他收入/支出",
       "description": "杂项收支",
       "recommendation": "要",
@@ -1122,7 +1122,7 @@
     },
     {
       "id": "F087",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "资金转账",
       "description": "银行/现金账户互转",
       "recommendation": "要",
@@ -1135,7 +1135,7 @@
     },
     {
       "id": "F088",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "手动核销",
       "description": "应收应付和收付款匹配",
       "recommendation": "简单版",
@@ -1148,7 +1148,7 @@
     },
     {
       "id": "F089",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "自动核销",
       "description": "自动匹配收付款",
       "recommendation": "后面再说",
@@ -1161,7 +1161,7 @@
     },
     {
       "id": "F090",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "客户/供应商对账",
       "description": "对账单",
       "recommendation": "要",
@@ -1174,7 +1174,7 @@
     },
     {
       "id": "F091",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "应收应付报表",
       "description": "汇总、明细、预警",
       "recommendation": "简单版",
@@ -1187,7 +1187,7 @@
     },
     {
       "id": "F092",
-      "module": "应收应付/资金",
+      "module": "资金管理",
       "feature": "外币调汇",
       "description": "外币业务",
       "recommendation": "大概率不要",

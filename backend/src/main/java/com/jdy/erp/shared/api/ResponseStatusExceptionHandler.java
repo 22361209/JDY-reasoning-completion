@@ -32,11 +32,26 @@ public class ResponseStatusExceptionHandler {
         this.currentSessionService = currentSessionService;
     }
 
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+        org.springframework.web.servlet.NoHandlerFoundException.class})
+    public ResponseEntity<?> missing() {
+        return ResponseEntity.status(404).body(Map.of("status",404,"message","资源不存在"));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> unexpected(Exception failure) {
+        if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())
+            return ResponseEntity.status(error.getStatusCode()).body(Map.of("status",error.getStatusCode().value(),"message","请求无效"));
+        org.slf4j.LoggerFactory.getLogger(getClass()).error("请求处理失败", failure);
+        return ResponseEntity.status(500).body(Map.of("status",500,"message","服务暂时不可用"));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handle(ResponseStatusException exception, HttpServletRequest request) {
         String reason = exception.getReason() == null || exception.getReason().isBlank()
             ? exception.getStatusCode().toString()
             : exception.getReason();
+        if (exception.getStatusCode().is5xxServerError()) reason = "服务暂时不可用";
         if (shouldAudit(exception, request)) {
             operationLogFailureService.logDeclaredWriteFailureOnce(request, reason);
         }
@@ -50,7 +65,7 @@ public class ResponseStatusExceptionHandler {
 
     private boolean shouldAudit(ResponseStatusException exception, HttpServletRequest request) {
         // Payload size rejection is read-only, including the independent failure-log transaction.
-        if (exception instanceof VoidStateTooLargeException) return false;
+        if (exception instanceof VoidStateTooLargeException || com.jdy.erp.system.tenant.TenantContext.current().isEmpty()) return false;
         var status = exception.getStatusCode().value();
         if (!java.util.Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())) {
             return false;

@@ -57,7 +57,15 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         if (!currentSessionService.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
         }
-        TenantContext.setTenant(currentSessionService.currentAccountSet());
+        var account = currentSessionService.currentAccountSet();
+        String expected = request.getHeader("X-Account-Set-Id");
+        boolean write = !Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod());
+        if ((expected != null || write && request.getSession(false) != null)
+                && !String.valueOf(account.get("id")).equals(expected)) {
+            response.setHeader("X-Account-Conflict", "true");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套已切换，请刷新后重试");
+        }
+        TenantContext.setTenant(account);
         try {
             request.setAttribute("tenant.lease", registry.acquire());
         } catch (RuntimeException e) {

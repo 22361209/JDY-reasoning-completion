@@ -11,6 +11,7 @@ final class DarwinBackupDirectory implements AutoCloseable {
     private interface LibC extends Library {
         int open(String path, int flags);
         int openat(int directory, String name, int flags, Object... mode);
+        int renameat(int from, String name, int to, String target);
         int unlinkat(int directory, String name, int flags);
         int close(int fd);
         int geteuid();
@@ -18,7 +19,7 @@ final class DarwinBackupDirectory implements AutoCloseable {
     private static final LibC C = Native.load("c",LibC.class);
     private static final int DIRECTORY=0x100000, CLOEXEC=0x1000000, NOFOLLOW_ANY=0x20000000;
     private static final int NOFOLLOW=0x100, CREATE=0x200, EXCLUSIVE=0x800, READ_WRITE=2;
-    private final int fd;
+    private int fd;
 
     DarwinBackupDirectory(Path directory) throws IOException {
         fd=C.open(directory.toString(),DIRECTORY|CLOEXEC|NOFOLLOW_ANY);
@@ -48,9 +49,13 @@ final class DarwinBackupDirectory implements AutoCloseable {
         }
     }
 
+    void publish(Path name, Path target) throws IOException {
+        if (C.renameat(fd,name.toString(),fd,target.toString())!=0) throw new IOException("无法提交备份");
+    }
+
     void delete(Path name) throws IOException {
         if (C.unlinkat(fd,name.toString(),0)!=0) throw new IOException("删除失败的备份制品时出错");
     }
 
-    @Override public void close() { C.close(fd); }
+    @Override public void close() { if (fd>=0) C.close(fd); fd=-1; }
 }

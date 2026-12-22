@@ -212,10 +212,10 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         var path = "/api/master-data/productName/NAME";
         for (var request : List.of(post(path + "/reverse"), post(path + "/audit"), delete(path),
             patch(path + "/status").contentType("application/json").content("{\"status\":\"禁用\"}"))) {
-            assertThat(http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+            assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
                 .param("expectedVersion", "0")).andReturn().getResponse().getStatus()).isEqualTo(409);
         }
-        var response = http.perform(post(path + "/reverse").sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+        var response = http.perform(post(path + "/reverse").header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
             .param("expectedVersion", "1")).andReturn().getResponse();
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(mapper.readTree(response.getContentAsByteArray()).path("version").asLong()).isEqualTo(2);
@@ -232,7 +232,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             TenantContext.clear();
             registry.update("insert into sys_permission(role_id,permission_code) values (?,'inventory.stock.view')", id);
             for (var key : List.of("product-category-list", "product-name-list")) {
-                var response = http.perform(get("/api/lists/" + key).sessionAttr(CurrentSessionService.SESSION_USERNAME, user))
+                var response = http.perform(get("/api/lists/" + key).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user))
                     .andReturn().getResponse();
                 assertThat(response.getStatus()).isEqualTo(200);
                 assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("球销");
@@ -240,7 +240,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             var path = "/api/master-data/productName/NAME";
             for (var request : List.of(post("/api/master-data/productCategory"), post("/api/master-data/productName"),
                 post(path + "/audit"), post(path + "/reverse"), patch(path), put(path), patch(path + "/status"), delete(path))) {
-                assertThat(http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+                assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
                     .contentType("application/json").content("{}")).andReturn().getResponse().getStatus()).isEqualTo(403);
             }
         } finally {

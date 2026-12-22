@@ -164,6 +164,10 @@ export function useUserManagementPage(options: {
   }
 
   async function saveManagedUser() {
+    if (!managedUserForm.accountSetCodes.length) {
+      userManagementMessage.value = "请至少授权一个账套";
+      return;
+    }
     if (!options.canManage()) {
       userManagementMessage.value = "当前角色无权维护用户。";
       return;
@@ -344,6 +348,8 @@ export function useUserManagementPage(options: {
     const next = new Set(managedUserForm.accountSetCodes);
     if (checked) {
       next.add(accountSetCode);
+      managedUserForm.accountSetRoleIds[accountSetCode] =
+        managedRoles.value.find(role => role.code === managedUserForm.roleCode)?.id ?? "";
     } else {
       next.delete(accountSetCode);
       delete managedUserForm.accountSetRoleIds[accountSetCode];

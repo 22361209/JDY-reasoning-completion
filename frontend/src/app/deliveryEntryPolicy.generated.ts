@@ -336,22 +336,6 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
-  "quick-purchase-shell": {
-    "featureId": "",
-    "exposure": "exception",
-    "decision": "workbench_shell_entry",
-    "accessible": false,
-    "label": "",
-    "notice": ""
-  },
-  "quick-sales-shell": {
-    "featureId": "",
-    "exposure": "exception",
-    "decision": "workbench_shell_entry",
-    "accessible": false,
-    "label": "",
-    "notice": ""
-  },
   "role-permission-settings": {
     "featureId": "F095",
     "exposure": "published",

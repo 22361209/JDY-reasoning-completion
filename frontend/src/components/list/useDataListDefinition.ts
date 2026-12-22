@@ -763,7 +763,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "operation-log-list": {
     title: "操作日志",
-    subtitle: "关键审核、冲销、核销、生产动作写入操作日志，供追溯审计。",
+    subtitle: "关键审核、冲销、生产动作写入操作日志，供追溯审计。",
     keywordPlaceholder: "模块、动作、对象、时间",
     statuses: ["成功", "失败"],
     columns: [

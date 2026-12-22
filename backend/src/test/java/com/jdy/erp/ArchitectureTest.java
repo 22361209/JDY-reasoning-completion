@@ -30,6 +30,10 @@ class ArchitectureTest {
             String simple = owner.substring(owner.lastIndexOf('.') + 1);
             for (var dependency : type.getDirectDependenciesFromSelf()) {
                 String target = dependency.getTargetClass().getName();
+                if (java.util.Set.of("org.springframework.jdbc.datasource.DriverManagerDataSource",
+                        "org.springframework.jdbc.datasource.SingleConnectionDataSource", "java.sql.DriverManager").contains(target)
+                        && !owner.equals("com.jdy.erp.system.tenant.MaintenanceChannel"))
+                    throw new AssertionError(dependency.getDescription());
                 String infrastructure = "com.jdy.erp.system.tenant.";
                 if (target.equals(infrastructure+"MaintenanceChannel") &&
                     !owner.equals(infrastructure+"AccountLifecycle") && !owner.equals(infrastructure+"MaintenanceChannel"))

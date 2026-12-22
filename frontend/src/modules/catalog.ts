@@ -133,16 +133,6 @@ export const moduleCatalog = [
         { id: "print-template-settings", label: "打印模板", module: "系统设置", mode: "shell", permission: "system.print_template.manage" }
       ] }
     ]
-  },
-  {
-    name: "快捷应用",
-    short: "快",
-    groups: [
-      { title: "可见壳层", entries: [
-        { id: "quick-sales-shell", label: "销售快速发起", module: "快捷应用", mode: "shell" },
-        { id: "quick-purchase-shell", label: "采购快速发起", module: "快捷应用", mode: "shell" }
-      ] }
-    ]
   }
 ];
 

@@ -46,8 +46,11 @@ public class SystemShellController {
             "accounting", accountSet.get("accountingPeriod"),
             "business", accountSet.get("businessPeriod")
         );
+        String platformRole = currentSessionService.platformRoleCode();
         return Map.of(
             "authenticated", true,
+            "platformRoleCode", platformRole,
+            "isPlatformAdmin", "ADMIN".equals(platformRole),
             "user", currentSessionService.accountUser(),
             "tenant", tenant,
             "period", period,

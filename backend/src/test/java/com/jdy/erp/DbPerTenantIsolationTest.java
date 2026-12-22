@@ -90,7 +90,7 @@ class DbPerTenantIsolationTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         try {
             var a = setup("a","ADMIN");
-            var b = setup("b","WAREHOUSE");
+            var b = setup("BB","WAREHOUSE");
             exercise(a, true);
             exercise(b, false);
             verifyAccountRoles(a, b);
@@ -148,7 +148,7 @@ class DbPerTenantIsolationTest {
         var elevated=new UserManagementController.UserRequest("delegate","代理","ADMIN",null,true,null,null,null);
         rejected(403,()->users.updateUser("delegate",elevated));
         rejected(403,()->users.updateUser("clerk",elevated));
-        rejected(403,()->users.saveUserAccountSets("delegate",new UserManagementController.AccountSetGrantRequest(List.of("b"),"b",null)));
+        rejected(403,()->users.saveUserAccountSets("delegate",new UserManagementController.AccountSetGrantRequest(List.of("BB"),"BB",null)));
         for (var code : List.of("DELEGATE","ADMIN"))
             rejected(403,()->roles.saveRolePermissions(code,new com.jdy.erp.system.api.RolePermissionController.RolePermissionRequest(List.of())));
         rejected(403,()->roles.createRole(new com.jdy.erp.system.api.RolePermissionController.RoleCreateRequest(
@@ -162,7 +162,7 @@ class DbPerTenantIsolationTest {
         rejected(403,()->users.saveUserAccountSets("limited",new UserManagementController.AccountSetGrantRequest(
             List.of("a"),"a",Map.of("a",admin))));
         rejected(403,()->users.saveUserAccountSets("limited",new UserManagementController.AccountSetGrantRequest(
-            List.of("b"),"b",Map.of("b",role.toString()))));
+            List.of("BB"),"BB",Map.of("BB",role.toString()))));
         platform.update("""
             INSERT INTO sys_user_account_set(user_id,account_set_id,role_id)
             SELECT ?,?::uuid,id FROM sys_role WHERE code='WAREHOUSE'
@@ -172,16 +172,14 @@ class DbPerTenantIsolationTest {
         assertThat(delegated.get("accountSets").toString()).doesNotContain("code=b");
         assertThat(delegated.get("users").toString()).doesNotContain("accountSetCode=b");
         rejected(403,management::managedAccountSets);
-        rejected(403,()->sessions.switchAccountSet("b"));
+        rejected(403,()->sessions.switchAccountSet("BB"));
         rejected(403,()->lifecycle.takeover(actor));
         rejected(403,()->lifecycle.create(actor,key,"EVIL","EVIL","TEST","2026-01","2026-01"));
         var target=UUID.fromString(b.get("id").toString());
         for (var action : List.of("BACKUP","RESTORE","ARCHIVE","DELETE"))
             rejected(403,()->lifecycle.maintain(actor,key,target,action,null));
-        platform.update("UPDATE sys_account_set SET code='BB' WHERE code='b'");
         for (boolean enabled : List.of(true,false))
             rejected(403,()->management.setEnabled("BB",enabled,""));
-        platform.update("UPDATE sys_account_set SET code='b' WHERE code='BB'");
     }
 
     private void assertExpired(jakarta.servlet.http.HttpSession original) {
@@ -204,7 +202,7 @@ class DbPerTenantIsolationTest {
         request.setSession(null);
         bind(a);
         var finance=platform.queryForObject("SELECT id::text FROM sys_role WHERE code='FINANCE'",String.class);
-        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","b"),"a",Map.of("a",finance)));
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","BB"),"a",Map.of("a",finance)));
         assertThat(locks.status("salesOrder","OLD")).containsEntry("locked",false);
         assertExpired(old);
         bind(a,"clerk",clerk);
@@ -212,12 +210,12 @@ class DbPerTenantIsolationTest {
         old=request.getSession();
         request.setSession(null);
         bind(a);
-        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("b"),"b",null));
-        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","b"),"a",null));
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("BB"),"BB",null));
+        users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","BB"),"a",null));
         assertExpired(old);
         bind(a);
         var stale=request.getSession().getAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN);
-        sessions.switchAccountSet("b");
+        sessions.switchAccountSet("BB");
         request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN,stale);
         assertExpired(request.getSession());
         bind(a);
@@ -231,8 +229,6 @@ class DbPerTenantIsolationTest {
             UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN')
             WHERE account_set_id=?::uuid AND user_id=(SELECT id FROM sys_user WHERE username='tester')
             """,b.get("id"));
-        // Account codes in this fixture are lowercase, management normalizes to uppercase.
-        platform.update("UPDATE sys_account_set SET code='BB' WHERE code='b'");
         management.setEnabled("BB",false,"test");
         var snapshot=platform.queryForObject("SELECT jsonb_agg(to_jsonb(g) ORDER BY id)::text FROM sys_user_account_set g WHERE account_set_id=?::uuid",String.class,b.get("id"));
         for (var state:List.of("ARCHIVED","DISABLED")) {
@@ -241,7 +237,6 @@ class DbPerTenantIsolationTest {
             assertThat(platform.queryForObject("SELECT jsonb_agg(to_jsonb(g) ORDER BY id)::text FROM sys_user_account_set g WHERE account_set_id=?::uuid",String.class,b.get("id"))).isEqualTo(snapshot);
         }
         management.setEnabled("BB",true,"test");
-        platform.update("UPDATE sys_account_set SET code='b' WHERE code='BB'");
         assertExpired(old);
     }
 
@@ -256,11 +251,11 @@ class DbPerTenantIsolationTest {
             """, new PasswordHashService().encode(UUID.randomUUID().toString()), clerkToken);
         platform.update("INSERT INTO sys_user_role(user_id,role_id) SELECT id,?::uuid FROM sys_user WHERE username='clerk'", warehouse);
         users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
-            List.of("a", "b"), "a", Map.of("a", warehouse, "b", finance)));
+            List.of("a", "BB"), "a", Map.of("a", warehouse, "BB", finance)));
         users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
-            List.of("a", "b"), "a", null));
+            List.of("a", "BB"), "a", null));
         assertThatThrownBy(() -> users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
-            List.of("a","b"), "a", Map.of("b", UUID.randomUUID().toString()))))
+            List.of("a","BB"), "a", Map.of("BB", UUID.randomUUID().toString()))))
             .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode().value()).isEqualTo(400));
         bind(a, "clerk", clerkToken);
@@ -272,8 +267,9 @@ class DbPerTenantIsolationTest {
     }
 
     private Map<String,Object> setup(String code,String role) {
-        String name = "erp_t_"+code.repeat(32);
-        String secret = System.getenv("DBPT_"+code.toUpperCase(Locale.ROOT));
+        String suffix = code.substring(0,1).toLowerCase(Locale.ROOT);
+        String name = "erp_t_"+suffix.repeat(32);
+        String secret = System.getenv("DBPT_"+suffix.toUpperCase(Locale.ROOT));
         var raw = new TenantJdbc(new DriverManagerDataSource(System.getenv("JDY_DB_URL").replace("erp_platform",name),name+"_rt",secret));
         UUID id = UUID.randomUUID(), database = UUID.randomUUID();
         platform.update("""
@@ -403,7 +399,7 @@ class DbPerTenantIsolationTest {
             assertThat(db.queryForObject("SELECT prefix FROM document_number_sequence WHERE document_type='cashTransfer'",String.class)).isEqualTo("KEEP");
             assertThat(db.queryForObject("SELECT count(*) FROM cash_transfer_fact",Integer.class)).isZero();
             assertThat(db.queryForObject("SELECT count(*) FROM cash_transfer",Integer.class)).isZero();
-            assertThat(platform.queryForObject("SELECT initialized FROM sys_account_set WHERE code='b'",Boolean.class)).isTrue();
+            assertThat(platform.queryForObject("SELECT initialized FROM sys_account_set WHERE code='BB'",Boolean.class)).isTrue();
         }
         assertThat(db.queryForObject("SELECT count(*) FROM sys_operation_log WHERE account_set_code=?",Integer.class,code)).isGreaterThanOrEqualTo(2);
     }

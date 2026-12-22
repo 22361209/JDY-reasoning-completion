@@ -28,16 +28,16 @@ export function passwordPolicyRules(policy: PasswordPolicySettings, password: st
 export function useLoginPage() {
   const cachedLogin = readCachedLogin();
   const loginForm = reactive({
-    username: cachedLogin.username || "admin",
-    password: cachedLogin.password || "",
-    accountSetCode: cachedLogin.accountSetCode || "BLD-TEST",
+    username: cachedLogin.username || "",
+    password: "",
+    accountSetCode: cachedLogin.accountSetCode || "",
     rememberCredentials: cachedLogin.rememberCredentials
   });
   const loginMessage = ref("");
   const passwordResetRequestDialogOpen = ref(false);
   const passwordResetRequestMessage = ref("");
   const passwordResetRequestForm = reactive({
-    username: "admin",
+    username: "",
     contactNote: ""
   });
 
@@ -50,11 +50,11 @@ export function useLoginPage() {
       return null;
     }
     if (loginForm.rememberCredentials) {
-      cacheLogin(loginForm.username, loginForm.password, loginForm.accountSetCode, loginForm.rememberCredentials);
+      cacheLogin(loginForm.username, loginForm.accountSetCode, loginForm.rememberCredentials);
     } else {
       forgetCachedLogin();
-      loginForm.password = "";
     }
+    loginForm.password = "";
     return remoteSession;
   }
 
@@ -93,7 +93,7 @@ export function useLoginPage() {
   }
 
   function setAccountSet(accountSetCode: string) {
-    loginForm.accountSetCode = accountSetCode || loginForm.accountSetCode;
+    loginForm.accountSetCode = accountSetCode;
   }
 
   return {
@@ -185,23 +185,28 @@ function readCachedLogin() {
   try {
     const raw = localStorage.getItem(CACHED_LOGIN_KEY);
     if (!raw) {
-      return { username: "admin", password: "", accountSetCode: "BLD-TEST", rememberCredentials: true };
+      return { username: "", password: "", accountSetCode: "", rememberCredentials: false };
     }
     const payload = JSON.parse(raw) as Partial<{ username: string; password: string; accountSetCode: string; rememberCredentials: boolean }>;
+    if ("password" in payload) {
+      localStorage.removeItem(CACHED_LOGIN_KEY);
+      if (payload.rememberCredentials) cacheLogin(payload.username || "", payload.accountSetCode || "", true);
+    }
     return {
-      username: payload.username || "admin",
-      password: payload.password || "",
-      accountSetCode: payload.accountSetCode || "BLD-TEST",
-      rememberCredentials: payload.rememberCredentials !== false
+      username: payload.username || "",
+      password: "",
+      accountSetCode: payload.accountSetCode || "",
+      rememberCredentials: payload.rememberCredentials === true
     };
   } catch {
-    return { username: "admin", password: "", accountSetCode: "BLD-TEST", rememberCredentials: true };
+    forgetCachedLogin();
+    return { username: "", password: "", accountSetCode: "", rememberCredentials: false };
   }
 }
 
-function cacheLogin(username: string, password: string, accountSetCode: string, rememberCredentials: boolean) {
+function cacheLogin(username: string, accountSetCode: string, rememberCredentials: boolean) {
   try {
-    localStorage.setItem(CACHED_LOGIN_KEY, JSON.stringify({ username, password, accountSetCode, rememberCredentials }));
+    localStorage.setItem(CACHED_LOGIN_KEY, JSON.stringify({ username, accountSetCode, rememberCredentials }));
   } catch {
     // Login should not fail just because localStorage is unavailable.
   }

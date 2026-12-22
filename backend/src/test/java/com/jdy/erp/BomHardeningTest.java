@@ -284,7 +284,7 @@ class BomHardeningTest extends BomTestFixture {
         var previous = RequestContextHolder.getRequestAttributes();
         TenantContext.clear();
         try {
-            var response = http.perform(post(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+            var response = http.perform(post(path).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
                 .contentType("application/json").content(json)).andReturn().getResponse();
             assertThat(response.getStatus()).as(path + " " + response.getContentAsString()).isEqualTo(expected);
             if (expected == 200) assertThat(response.getContentAsString()).contains("\"status\":\"VOID\"");
@@ -329,7 +329,7 @@ class BomHardeningTest extends BomTestFixture {
         var previous = RequestContextHolder.getRequestAttributes();
         TenantContext.clear();
         try {
-            var response = http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+            var response = http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                 .andReturn().getResponse();
             assertThat(response.getStatus()).as(action + " " + response.getContentAsString()).isEqualTo(expected);
             if (expected == 200) {
@@ -641,7 +641,7 @@ class BomHardeningTest extends BomTestFixture {
                                     """.formatted(prefix,collision?5:6,collision?100:0,collision?2:n);
                                 TenantContext.clear();
                                 var result = http.perform(put("/api/numbering/rules/"+type)
-                                    .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                                    .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
                                     .contentType("application/json").content(body)).andReturn();
                                 var response = result.getResponse();
                                 if (collision) assertThat(result.getResolvedException()).hasMessageContaining("前缀");
@@ -888,7 +888,7 @@ class BomHardeningTest extends BomTestFixture {
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         for (String suffix : List.of("","/export.csv")) {
-            var response = http.perform(get("/api/lists/bom-list"+suffix).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+            var response = http.perform(get("/api/lists/bom-list"+suffix).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                 .andReturn().getResponse();
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentAsString()).contains("1.25");
@@ -916,13 +916,13 @@ class BomHardeningTest extends BomTestFixture {
             registry.update("insert into sys_permission(role_id,permission_code) values (?,'production.task.read')",roleId);
             String path = "/api/production/boms";
             var response = http.perform(get(path+"/current-lookup").param("productCode","P")
-                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+                .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentAsString()).contains("versionNo","P","bomId",id(b),"revision",rev(b)).doesNotContain("lines");
             for (var request : List.of(post(path),post(path+"/"+id(b)+"/audit"),get(path+"/"+id(b)),
                     post(path+"/"+id(b)+"/reverse"),post(path+"/"+id(b)+"/enable"),post(path+"/"+id(b)+"/disable"),
                     org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path+"/"+id(b))))
-                assertThat(http.perform(request.sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn()
+                assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn()
                     .getResponse().getStatus()).isEqualTo(403);
         } finally {
             registry.update("delete from sys_permission where role_id=?",roleId);

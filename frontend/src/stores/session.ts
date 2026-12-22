@@ -1,17 +1,19 @@
 import { computed, ref } from "vue";
 
-const tenantName = ref("博莱德机械测试账套");
-const accountSetCode = ref("BLD-TEST");
+const tenantName = ref("");
+const accountSetCode = ref("");
 const accountSetId = ref("");
-const accountSetEnvironment = ref("本地开发");
-const accountSetInitialized = ref(true);
-const userName = ref("本地管理员");
+const accountSetEnvironment = ref("");
+const accountSetInitialized = ref(false);
+const userName = ref("");
 const authenticatedUsername = ref("");
 const loginEpoch = ref(0);
 const masterDataSessionKey = computed(() => authenticatedUsername.value
   ? JSON.stringify([authenticatedUsername.value, loginEpoch.value]) : "");
-const userRole = ref("系统管理员");
-const userRoleCode = ref("ADMIN");
+const userRole = ref("");
+const userRoleCode = ref("");
+const isPlatformAdmin = ref(false);
+const platformRoleCode = ref("");
 const permissionCodes = ref<string[]>([]);
 
 export function useSessionStore() {
@@ -29,7 +31,7 @@ export function useSessionStore() {
     loginEpoch,
     masterDataSessionKey,
     userRole,
-    userRoleCode,
+    userRoleCode, isPlatformAdmin, platformRoleCode,
     permissionCodes,
     hasPermission,
   };

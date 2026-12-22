@@ -126,8 +126,9 @@ public class CurrentSessionService {
 
     public boolean validLockGeneration(String userId, int generation) {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            SELECT EXISTS(SELECT FROM sys_user WHERE id=?::uuid AND enabled AND session_generation=?)
-            """,Boolean.class,userId,generation));
+            SELECT EXISTS(SELECT FROM sys_user u JOIN sys_session_account_scope s ON s.user_id=u.id
+                WHERE u.id=?::uuid AND u.enabled AND u.session_generation=? AND s.account_set_id=?::uuid)
+            """,Boolean.class,userId,generation,currentAccountSetId()));
     }
 
     public int currentSessionGeneration() {

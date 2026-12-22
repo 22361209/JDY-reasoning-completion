@@ -27,7 +27,7 @@ HISTORY = 'flyway_schema_history'
 # PG16 catalog.sql records and normalized seed rows, frozen for the reviewed V1 pair.
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
-    ('platform', 'seeds'): '5889e155f8b08d248853d086ea5200c7715a093d975ab64e3978f2faeed04a6b',
+    ('platform', 'seeds'): '6eeea8baa47c9e6454fea50c7a8a2c58a33f31bc90dc138f6ed565347d8908db',
     ('tenant', 'catalog'): '0577daf2c16d73710a1be4b579e9cfafaf34e78303d18492fec014dc3b7a0613',
     ('tenant', 'seeds'): '38818539b1dc2226179799e99be0f624fbe3cee3eff945af5a32ea20b012abf0',
 }

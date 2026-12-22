@@ -20,6 +20,10 @@ public class CurrentPermissionService {
         return currentSessionService.currentRoleCode();
     }
 
+    boolean accountManager() {
+        return hasPermission(currentSessionService.accountUser().get("roleCode").toString(), "system.account_set.manage");
+    }
+
     public boolean platformAdmin() {
         return "ADMIN".equals(currentSessionService.platformRoleCode());
     }

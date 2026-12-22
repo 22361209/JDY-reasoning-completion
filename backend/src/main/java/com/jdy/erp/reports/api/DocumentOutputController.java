@@ -151,7 +151,7 @@ public class DocumentOutputController {
         }
         html.append("</tbody></table>");
         if (template.showSignature()) {
-            html.append("<section class=\"signature\"><div>制单：本地管理员</div><div>审核：</div><div>财务：</div><div>仓管：</div></section>");
+            html.append("<section class=\"signature\"><div>制单：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("createdByName", "")))).append("</div><div>审核：</div><div>财务：</div><div>仓管：</div></section>");
         }
         if (template.showSeal()) {
             html.append("<section class=\"seal\">公司章</section>");
@@ -328,7 +328,7 @@ public class DocumentOutputController {
 
     private DocumentPayload materialReturnPayload(String billNo) {
         var headers = jdbcTemplate.queryForList("""
-            SELECT r.bill_no AS "billNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
+            SELECT r.bill_no AS "billNo", COALESCE(to_jsonb(r)->>'created_by_name','') AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
                 i.bill_no AS counterparty,COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
             FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
             """,billNo);
@@ -360,7 +360,7 @@ public class DocumentOutputController {
 
     private DocumentPayload salesQuotePayload(String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    c.name AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -402,7 +402,7 @@ public class DocumentOutputController {
 
     private DocumentPayload orderPayload(String table, String lineTable, String counterpartyTable, String counterpartyAlias, String counterpartyColumn, String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    c.name AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -445,7 +445,7 @@ public class DocumentOutputController {
     private DocumentPayload stockBillPayload(String table, String lineTable, String counterpartyTable, String counterpartyAlias, String billNo, String sourceColumn) {
         var counterpartyColumn = "sales_out".equals(table) || "sales_return".equals(table) ? "customer_id" : "supplier_id";
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    c.name AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -483,7 +483,7 @@ public class DocumentOutputController {
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -520,7 +520,7 @@ public class DocumentOutputController {
 
     private DocumentPayload stockTransferPayload(String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    COALESCE(b.department, '仓储部') AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -558,7 +558,7 @@ public class DocumentOutputController {
 
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo",
+            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    '生产车间 / ' || t.bill_no AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -800,7 +800,7 @@ public class DocumentOutputController {
         }
         baseLines.add("");
         if (template.showSignature()) {
-            baseLines.add("制单：本地管理员    审核：____________");
+            baseLines.add("制单：" + payload.header().getOrDefault("createdByName", "") + "    审核：____________");
             baseLines.add("财务：____________    仓管：____________");
         }
         if (template.showSeal()) {

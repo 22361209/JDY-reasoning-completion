@@ -87,6 +87,12 @@ export function useTabStore() {
   }
 
   return {
+    resetTabsSilently() {
+      tabs.value = tabs.value.filter(tab => tab.id === "home");
+      activeTabId.value = "home";
+      pendingCloseTab.value = null;
+      overflowMessage.value = "";
+    },
     tabs,
     activeTab,
     activeTabId,

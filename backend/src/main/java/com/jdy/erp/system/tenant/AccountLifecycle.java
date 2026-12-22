@@ -54,7 +54,14 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     public void afterSingletonsInstantiated() {
         if (!ops.enabled()) return;
         ops.migrate("erp_platform");
+        db.queryForObject("SELECT 1", Integer.class);
         recover(null);
+        db.update("""
+            UPDATE sys_account_set SET status='FAILED',enabled=false
+            WHERE status IN ('PROVISIONING','MIGRATING','DRAINING') AND NOT EXISTS (
+              SELECT FROM sys_account_set_job j WHERE j.account_set_id=sys_account_set.id
+                AND j.status IN ('PENDING','RUNNING','RETRYING'))
+            """);
         for (UUID account : db.queryForList("""
              SELECT id FROM sys_account_set WHERE enabled AND status IN ('READY','MIGRATION_FAILED')
              ORDER BY code
@@ -71,7 +78,20 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                     actor,username,username,new PasswordHashService().encode(password));
                 check(db.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE code='ADMIN'",actor)==1);
             });
-            create(actor,"bootstrap-"+actor,"FIRST","首个账套","正式",java.time.YearMonth.now().toString(),java.time.YearMonth.now().toString());
+        }
+        if (username!=null && !username.isBlank() && db.queryForObject("""
+            SELECT count(*)=1 AND (SELECT count(*) FROM sys_user)=1
+              AND NOT EXISTS (SELECT FROM sys_account_set a WHERE status<>'FAILED' OR NOT EXISTS (
+                SELECT FROM sys_account_set_job j WHERE j.account_set_id=a.id AND j.job_type='CREATE'
+                  AND j.request_id LIKE 'bootstrap-'||(SELECT id::text FROM sys_user LIMIT 1)||'%'))
+            FROM sys_user WHERE username=? AND enabled
+            """,Boolean.class,username)) {
+            var actor=db.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,username);
+            int failed=db.queryForObject("SELECT count(*) FROM sys_account_set",Integer.class);
+            String period=java.time.YearMonth.now().toString();
+            var first=create(actor,"bootstrap-"+actor+"-"+failed,failed==0?"FIRST":"FIRST_"+failed,
+                "首个账套","正式",period,period);
+            check("SUCCEEDED".equals(first.get("status")));
         }
     }
 
@@ -95,16 +115,21 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 SELECT id FROM sys_account_set_job WHERE status IN ('PENDING','RUNNING','RETRYING') FOR UPDATE
                 """,UUID.class)) {
                 if (owned.contains(id)) continue;
+                cleanupInterruptedBackup(id);
+                db.update("""
+                    UPDATE sys_account_set SET status='FAILED',enabled=false WHERE status IN ('PROVISIONING','MIGRATING','DRAINING')
+                    AND id=(SELECT account_set_id FROM sys_account_set_job WHERE id=?)
+                    """,id);
                 db.update("""
                     UPDATE sys_account_set_job SET status='NEEDS_MANUAL_REVIEW',phase='NEEDS_MANUAL_REVIEW',
                       error_summary='实例中断，请核对数据库和任务现场',finished_at=now(),updated_at=now() WHERE id=?
                     """,id);
                 db.update("""
                     INSERT INTO sys_platform_operation_log(module_code,action_code,target_type,target_id,success,
-                      account_set_id,actor_type,operated_by,actor_username)
+                      account_set_id,actor_type,operated_by,actor_username,account_set_code,account_set_name,actor_display_name)
                     SELECT 'SYSTEM','REVIEW_INTERRUPTED_JOB','sys_account_set_job',j.id,true,j.account_set_id,
-                      CASE WHEN u.id IS NULL THEN 'SYSTEM' ELSE 'USER' END,u.id,u.username
-                    FROM sys_account_set_job j LEFT JOIN sys_user u ON u.id=? WHERE j.id=?
+                      CASE WHEN u.id IS NULL THEN 'SYSTEM' ELSE 'USER' END,u.id,u.username,a.code,a.name,u.display_name
+                    FROM sys_account_set_job j JOIN sys_account_set a ON a.id=j.account_set_id LEFT JOIN sys_user u ON u.id=? WHERE j.id=?
                     """,actor,id);
                 count++;
             }
@@ -140,6 +165,12 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             FROM tenant_runtime_state WHERE singleton_key
             """,Boolean.class,r.name(),r.account(),r.database(),r.code()));
         return tenant;
+    }
+
+    public void clearDisabledLocks(UUID account) {
+        var r=route(account);
+        check("DISABLED".equals(r.status()));
+        identity(r).update("DELETE FROM doc_edit_lock");
     }
 
     private void mirror(Route r) {
@@ -214,6 +245,11 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         }
         owned.add(id);
         try {
+            if (type.equals("CREATE") && request.startsWith("bootstrap-"+actor+"-")) {
+                try { execute(id,actor,account,type,argument); }
+                finally { owned.remove(id); }
+                return job(id,actor);
+            }
             executor.execute(() -> {
                 try { execute(id,actor,account,type,argument); }
                 finally { owned.remove(id); }
@@ -246,7 +282,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             if (type.equals("CREATE")) requireAdmin(actor); else authorize(actor,account);
             switch(type) {
                 case "CREATE" -> provision(r,actor,null);
-                case "BACKUP" -> backup(r,actor);
+                case "BACKUP" -> backup(r,actor,job);
                 case "RESTORE" -> {
                     verifiedBackup(account,argument);
                     guard(identity(r));
@@ -256,7 +292,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 }
                 case "ARCHIVE" -> {
                     registry.evictAndClose(account.toString());
-                    verifiedBackup(account,backup(r,actor).toString());
+                    verifiedBackup(account,backup(r,actor,job).toString());
                     check(db.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",account)==1);
                 }
                 case "DELETE" -> {
@@ -282,6 +318,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             finish(job,actor,account,type,true,"DONE");
         } catch(Exception e) {
             LOG.error("账套任务失败 {} {}",job,e.getClass().getSimpleName());
+            cleanupInterruptedBackup(job);
             db.update("UPDATE sys_account_set SET status='FAILED' WHERE id=? AND status IN ('PROVISIONING','MIGRATING')",account);
             finish(job,actor,account,type,false,e instanceof Compensated?"COMPENSATED":"NEEDS_MANUAL_REVIEW");
         }
@@ -291,9 +328,10 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         transaction.executeWithoutResult(s -> {
             db.update("""
                 INSERT INTO sys_platform_operation_log(module_code,action_code,target_type,target_id,success,operated_by,
-                  account_set_id,actor_type,actor_username,failure_reason)
-                SELECT 'SYSTEM',?,'sys_account_set',?,?,id,?,'USER',username,? FROM sys_user WHERE id=?
-                """,type+"_ACCOUNT_SET",account,ok,account,ok?null:"账套任务失败",actor);
+                  account_set_id,actor_type,actor_username,failure_reason,account_set_code,account_set_name,actor_display_name)
+                SELECT 'SYSTEM',?,'sys_account_set',?,?,u.id,?,'USER',u.username,?,a.code,a.name,u.display_name
+                FROM sys_user u JOIN sys_account_set a ON a.id=? WHERE u.id=?
+                """,type+"_ACCOUNT_SET",account,ok,account,ok?null:"账套任务失败",account,actor);
             db.update("UPDATE sys_account_set_job SET status=?,phase=?,error_summary=?,updated_at=now(),finished_at=now() WHERE id=?",
                 ok?"SUCCEEDED":"FAILED",phase,ok?null:"请运维核查任务和数据库身份",job);
         });
@@ -322,17 +360,47 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             """,String.class);
     }
 
-    private UUID backup(Route r,UUID actor) throws Exception {
+    private void cleanupInterruptedBackup(UUID job) {
+        String value=db.queryForObject("SELECT payload->>'temporary' FROM sys_account_set_job WHERE id=?",String.class,job);
+        if (value==null) return;
+        try {
+            var temporary=directory().resolve(job+".part");
+            if (temporary.toString().equals(value) && Files.isRegularFile(temporary,LinkOption.NOFOLLOW_LINKS))
+                try (var pinned=new BackupFile(temporary)) { pinned.delete(); }
+            var artifact=temporary.resolveSibling(job+".dump");
+            if (temporary.toString().equals(value) && Files.isRegularFile(artifact,LinkOption.NOFOLLOW_LINKS)
+                    && db.queryForObject("""
+                        SELECT payload->>'artifact'=? AND NOT EXISTS (
+                            SELECT FROM sys_account_set_backup WHERE artifact_location=? OR id=?)
+                        FROM sys_account_set_job WHERE id=?
+                        """,Boolean.class,artifact.toString(),artifact.toString(),job,job))
+                try (var pinned=new BackupFile(artifact)) { pinned.delete(); }
+        } catch (Exception failure) {
+            LOG.warn("备份临时文件需人工核查 {}",job);
+        }
+    }
+
+    private UUID backup(Route r,UUID actor,UUID job) throws Exception {
         identity(r);
-        var id=UUID.randomUUID();
+        var id=job;
         var file=directory().resolve(id+".dump");
+        var temporary=file.resolveSibling(job+".part");
+        check(db.update("""
+            UPDATE sys_account_set_job SET payload=payload||jsonb_build_object('temporary',?::text,'artifact',?::text)
+            WHERE id=? AND status='RUNNING'
+            """,temporary.toString(),file.toString(),job)==1);
         String manifest, digest;
         long size;
-        try (var pinned=new BackupFile(file); var channel=pinned.open(true)) {
+        try (var pinned=new BackupFile(temporary); var channel=pinned.open(true)) {
             try {
                 manifest=ops.dump(r.name(),channel,this::attachments);
                 size=channel.size();
                 digest=MaintenanceChannel.sha(channel);
+                check(size>0 && manifest.equals(attachments(identity(r))));
+                try (var read=pinned.open(false)) {
+                    check(read.size()==size && MaintenanceChannel.sha(read).equals(digest));
+                }
+                pinned.publish(file);
             } catch (Exception failure) {
                 pinned.delete();
                 throw failure;

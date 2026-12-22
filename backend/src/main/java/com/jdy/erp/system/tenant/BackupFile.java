@@ -67,6 +67,13 @@ final class BackupFile implements AutoCloseable {
             PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
     }
 
+    void publish(Path target) throws IOException {
+        verify();
+        if (!path.getParent().equals(target.getParent())) throw new IOException("备份目录不一致");
+        if (darwin!=null) darwin.publish(path.getFileName(), target.getFileName());
+        else directory.move(path.getFileName(), directory, target.getFileName());
+    }
+
     void delete() throws IOException { if (darwin!=null) darwin.delete(path.getFileName()); else directory.deleteFile(path.getFileName()); }
     @Override public void close() throws IOException { if (darwin!=null) darwin.close(); else directory.close(); }
 }

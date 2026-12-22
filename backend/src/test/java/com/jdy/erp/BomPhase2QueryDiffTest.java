@@ -92,7 +92,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         var response = http.perform(post("/api/production/boms/diff-preview").param("baseId",id(base))
-            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
+            .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
             .content("""
                 {"productCode":"P","code":"P","qty":"1.2500","lines":[{"materialCode":"Q","materialQty":"1","productQty":"1"}]}
                 """)).andReturn().getResponse();
@@ -124,7 +124,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
             registry.update("insert into sys_permission(role_id,permission_code) values (?,'inventory.stock.view')",roleId);
             String path="/api/production/boms/";
             assertThat(http.perform(post(path+"diff-preview").param("baseId",id(b))
-                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
+                .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
                 .content("{\"qty\":1,\"lines\":[{\"materialCode\":\"Q\",\"qty\":1}]}"))
                 .andReturn().getResponse().getStatus()).isEqualTo(403);
             for (String route : List.of("explosion","where-used/export.csv","where-used?scope=all",id(b)+"/diff?baseId="+id(b))) {
@@ -151,7 +151,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     private int previewStatus(String id, String json) throws Exception {
         return http.perform(post(ROOT+"diff-preview").param("baseId",id)
-            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(json))
+            .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(json))
             .andReturn().getResponse().getStatus();
     }
 

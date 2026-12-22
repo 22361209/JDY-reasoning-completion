@@ -388,8 +388,8 @@ public class SalesOutAppService {
         var redBillNo = numberingService.nextBillNo("salesOut");
         var source = sourceRows.get(0);
         var redBill = jdbcTemplate.queryForMap("""
-            INSERT INTO sales_out (bill_no, source_order_id, red_source_bill_id, customer_id, bill_date, department, status, total_amount, currency, owner_name)
-            VALUES (?, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?)
+            INSERT INTO sales_out (bill_no, source_order_id, red_source_bill_id, customer_id, bill_date, department, status, total_amount, currency, owner_name, created_by, created_by_name)
+            VALUES (?, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status, total_amount AS "totalAmount", currency
             """,
             redBillNo,
@@ -401,7 +401,8 @@ public class SalesOutAppService {
 	            BillStatus.DRAFT.name(),
 	            ((BigDecimal) source.get("total_amount")).negate(),
 	            source.get("currency"),
-	            request.ownerName() == null || request.ownerName().isBlank() ? source.get("ownerName") : request.ownerName().trim()
+	            request.ownerName() == null || request.ownerName().isBlank() ? source.get("ownerName") : request.ownerName().trim(),
+                currentSessionService.currentUserId(), currentSessionService.currentDisplayName()
 	        );
 	        var lines = redSourceLines(billNo);
 	        for (var line : lines) {

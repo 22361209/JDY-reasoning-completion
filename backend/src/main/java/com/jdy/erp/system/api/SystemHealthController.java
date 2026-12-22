@@ -34,7 +34,7 @@ public class SystemHealthController {
             "status", "UP",
             "service", "jdy-erp",
             "devBuildFingerprint", devBuildFingerprint,
-            "testInventoryAdjustmentApi", inventoryTestAdjustmentAccessPolicy.isEnabledForAccountSet("BLD-TEST"),
+            "testInventoryAdjustmentApi", inventoryTestAdjustmentAccessPolicy.isConfigured(),
             "regressionSharedAdminLoginGuard", regressionSharedAdminLoginGuard.isSharedAdminLoginGuardActive(request),
             "regressionSharedAdminLoginActiveCount", regressionSharedAdminLoginGuard.activeSharedAdminLoginCount(request),
             "time", OffsetDateTime.now().toString()

@@ -100,6 +100,9 @@ jobs:
         working-directory: backend
         run: ./mvnw -q test-compile dependency:go-offline dependency:build-classpath
 
+      - name: Verify both PG16 V1 baselines
+        run: python3 -B scripts/verify-db-per-tenant-slice1.py
+
       - name: Verify PG16 platform and tenant A/B isolation and native lifecycle
         run: python3 -B scripts/verify-db-per-tenant-slice3a.py
 

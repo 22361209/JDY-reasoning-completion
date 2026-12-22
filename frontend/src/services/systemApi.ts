@@ -4,6 +4,8 @@ export interface AnonymousSystemSession {
 
 export interface AuthenticatedSystemSession {
   authenticated: true;
+  platformRoleCode?: string;
+  isPlatformAdmin?: boolean;
   user: { name: string; username?: string; role: string; roleCode?: string; permissionCodes?: string[] };
   tenant: SystemAccountSet;
   security?: { sessionTimeoutMinutes: number; sessionMaxInactiveSeconds: number; passwordPolicy?: PasswordPolicySettings };
@@ -256,7 +258,7 @@ export interface LoginResult {
 
 export async function fetchSystemSession(): Promise<SystemSession | null> {
   try {
-    const response = await fetch("/api/system/session");
+    const response = await fetch("/api/system/session", { signal: AbortSignal.timeout(30000) });
     if (!response.ok) {
       return null;
     }
@@ -348,8 +350,9 @@ export interface AccountJob {
 export async function accountJob(path: string, payload?: object): Promise<AccountJob> {
   const response = await fetch("/api/system/account-sets" + path, payload ? {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...payload, requestId: crypto.randomUUID() })
-  } : {});
+    body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)
+  } : { signal: AbortSignal.timeout(30000) });
+  if ([403, 404].includes(response.status)) sessionStorage.removeItem("erp.account.job");
   if (!response.ok) {
     if (response.status === 401) throw new Error("请重新登录后打开账套管理查看结果。");
     if (response.status === 409) throw new Error("账套状态或任务冲突，请刷新后核对。");
@@ -720,10 +723,10 @@ function parseErrorMessage(text: string) {
 
 function defaultAccountSet(): SystemAccountSet {
   return {
-    code: "BLD-TEST",
-    name: "博莱德机械测试账套",
-    environment: "本地开发",
-    initialized: true
+    code: "",
+    name: "",
+    environment: "",
+    initialized: false
   };
 }
 

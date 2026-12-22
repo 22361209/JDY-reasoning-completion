@@ -108,6 +108,8 @@ export function useShellSession(handles: {
     session.authenticatedUsername.value = username;
     session.userName.value = remoteSession.user.name;
     session.userRole.value = remoteSession.user.role;
+    session.isPlatformAdmin.value = remoteSession.isPlatformAdmin === true;
+    session.platformRoleCode.value = remoteSession.platformRoleCode || "";
     session.userRoleCode.value = remoteSession.user.roleCode || "";
     session.permissionCodes.value = remoteSession.user.permissionCodes ?? [];
     session.tenantName.value = remoteSession.tenant.name;
@@ -183,6 +185,8 @@ export function useShellSession(handles: {
     session.userName.value = "";
     session.userRole.value = "";
     session.userRoleCode.value = "";
+    session.isPlatformAdmin.value = false;
+    session.platformRoleCode.value = "";
     session.permissionCodes.value = [];
     session.accountSetCode.value = "";
     session.accountSetId.value = "";
@@ -191,7 +195,7 @@ export function useShellSession(handles: {
     loginPageMessage.value = message;
     handles.loginPageRef.value?.clearPassword(message);
     handles.passwordChangeDialogRef.value?.resetPasswordForm();
-    tabs.activeTabId.value = "home";
+    resetWorkspace();
     void refreshPublicAccountSets(context);
     if (broadcast) {
       broadcastSessionInvalidation(reason, message);
@@ -210,7 +214,20 @@ export function useShellSession(handles: {
     }
   }
 
+  function resetWorkspace() {
+    tabs.resetTabsSilently();
+    try { sessionStorage.removeItem("erp.account.job"); } catch { /* storage unavailable */ }
+  }
+
+  function reloadAccount() {
+    advanceSessionRequestContext();
+    session.loginEpoch.value++;
+    resetWorkspace();
+    window.location.reload();
+  }
+
   function handleSessionStorageEvent(event: StorageEvent) {
+    if (event.key === "erp.account.changed" && isAuthenticated.value) return reloadAccount();
     if (event.key !== SESSION_INVALIDATION_STORAGE_KEY || !event.newValue) {
       return;
     }
@@ -235,6 +252,7 @@ export function useShellSession(handles: {
       clearLocalSession("登录状态已失效，请重新登录。", "session-expired", false);
       return;
     }
+    if (remoteSession.tenant.id !== session.accountSetId.value || remoteSession.user.username !== session.authenticatedUsername.value) return reloadAccount();
     applySystemSession(remoteSession);
   }
 
@@ -258,12 +276,23 @@ export function useShellSession(handles: {
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       // The wrapper survives shell remounts; compare the request's owner, not a captured component.
       const context = runtimeWindow.__jdySessionRequestContext;
-      const response = await runtimeWindow.__jdyOriginalFetch!(input, init);
       const rawUrl = typeof input === "string" || input instanceof URL ? String(input) : input.url;
       const url = new URL(rawUrl, window.location.origin);
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-      if (context && context === runtimeWindow.__jdySessionRequestContext && response.status === 401
-        && url.pathname.startsWith("/api/") && !publicSessionRequests.has(`${method} ${url.pathname}`)) {
+      const privateApi = url.origin === window.location.origin && url.pathname.startsWith("/api/")
+        && !publicSessionRequests.has(`${method} ${url.pathname}`);
+      if (privateApi && session.accountSetId.value) {
+        const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+        headers.set("X-Account-Set-Id", session.accountSetId.value);
+        init = { ...init, headers };
+      }
+      const response = await runtimeWindow.__jdyOriginalFetch!(input, init);
+      if (privateApi && response.status === 409 && response.headers.get("X-Account-Conflict") === "true"
+          && context === runtimeWindow.__jdySessionRequestContext) {
+        window.alert("账套已切换，请刷新后重试。");
+        reloadAccount();
+      }
+      if (privateApi && context && context === runtimeWindow.__jdySessionRequestContext && response.status === 401) {
         window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
       }
       return response;

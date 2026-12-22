@@ -55,7 +55,7 @@ public class OpeningStockService {
                    trim(to_char(o.unit_cost, 'FM9999999990.######')) AS "unitCost",
                    trim(to_char(o.amount, 'FM9999999990.00')) AS amount,
                    COALESCE(o.remark, '') AS remark,
-                   o.updated_by_name AS "updatedByName",
+                   COALESCE(o.updated_by_name, '') AS "updatedByName",
                    to_char(o.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM inv_stock_opening o
             JOIN md_product p ON p.id = o.product_id

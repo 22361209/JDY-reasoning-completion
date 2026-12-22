@@ -71,7 +71,11 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
                 if (permission.isBlank()) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限码不能为空");
                 }
-                if (!permissionService.hasPermission(permission)) {
+                boolean localMaintenance = permission.equals("system.account_set.manage") &&
+                    (request.getRequestURI().startsWith("/api/system/account-sets/current/backups")
+                    || request.getRequestURI().startsWith("/api/system/account-sets/jobs/") && "GET".equals(request.getMethod()));
+                if (!(localMaintenance ? permissionService.accountManager() || permissionService.platformAdmin()
+                        : permissionService.hasPermission(permission))) {
                     throw denied(request, "当前角色无权执行该操作：" + permission);
                 }
             }

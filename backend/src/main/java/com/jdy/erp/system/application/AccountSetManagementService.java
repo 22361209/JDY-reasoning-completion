@@ -80,21 +80,22 @@ public class AccountSetManagementService {
     private Map<String,Object> changeEnabled(String accountSetCode,boolean enabled,String reason) {
         var normalizedCode = normalizeCode(required(accountSetCode, "账套编码"));
         if (!enabled && normalizedCode.equalsIgnoreCase(currentSessionService.currentAccountSetCode())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不能禁用当前正在使用的账套，请先切换到其他账套。");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "不能禁用当前正在使用的账套，请先切换到其他账套。");
         }
         var rows = platformJdbcTemplate.queryForList("""
-            SELECT id::text AS id, code, name, enabled
-            FROM sys_account_set
-            WHERE code = ? AND NOT EXISTS (SELECT FROM sys_account_set_job j
-                WHERE j.account_set_id=sys_account_set.id AND j.status IN ('PENDING','RUNNING','RETRYING'))
-            LIMIT 1
+            SELECT id::text AS id, code, name, enabled, status, EXISTS (SELECT FROM sys_account_set_job j
+                WHERE j.account_set_id=sys_account_set.id AND j.status IN ('PENDING','RUNNING','RETRYING')) AS busy
+            FROM sys_account_set WHERE code = ? LIMIT 1
             """, normalizedCode);
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "账套不存在");
         }
         var accountSet = rows.get(0);
         lifecycle.authorize(UUID.fromString(currentSessionService.currentUserId()),UUID.fromString(accountSet.get("id").toString()));
+        if (Boolean.TRUE.equals(accountSet.get("busy")) || !(enabled ? "DISABLED" : "READY").equals(accountSet.get("status")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套有活动任务或状态不允许切换");
         if (!enabled) registry.evictAndClose(accountSet.get("id").toString());
+        lifecycle.clearDisabledLocks(UUID.fromString(accountSet.get("id").toString()));
         int changed = platformJdbcTemplate.update("""
             UPDATE sys_account_set
             SET enabled = ?, status = CASE WHEN ? THEN 'READY' ELSE 'DISABLED' END,

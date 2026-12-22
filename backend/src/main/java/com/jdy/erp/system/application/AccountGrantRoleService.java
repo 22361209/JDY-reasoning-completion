@@ -62,6 +62,7 @@ public final class AccountGrantRoleService {
 
     public boolean replace(String userId, List<String> accountSetCodes, Map<String, String> knownAccountSets,
                         String defaultAccountSetCode, String defaultRole, Map<String, String> requestedRoles) {
+        if (accountSetCodes == null || accountSetCodes.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请至少授权一个账套");
         checkTarget(userId);
         var ready = jdbcTemplate.queryForList("SELECT id::text FROM sys_account_set WHERE enabled AND status='READY' ORDER BY id FOR SHARE",String.class);
         if (!ready.containsAll(knownAccountSets.values())) throw new ResponseStatusException(HttpStatus.CONFLICT);

@@ -15,9 +15,13 @@ import org.springframework.stereotype.Component;
 @Component
 public final class MaintenanceChannel {
     private final String base, user, password;
-    public MaintenanceChannel(HikariDataSource platform,
+    public MaintenanceChannel(HikariDataSource platform, org.springframework.core.env.Environment environment,
             @Value("${JDY_MAINTENANCE_DB_USERNAME:}") String user,
             @Value("${JDY_MAINTENANCE_DB_PASSWORD:}") String password) {
+        if (user.isBlank() && !java.util.Arrays.asList(environment.getActiveProfiles()).contains("test"))
+            throw new IllegalStateException("缺少运维凭据");
+        if (!user.isBlank() && (platform.getJdbcUrl()==null || !platform.getJdbcUrl().endsWith("/erp_platform")))
+            throw new IllegalStateException("平台连接配置无效");
         base = platform.getJdbcUrl().replaceFirst("erp_platform$", "");
         this.user = user;
         this.password = password;
@@ -134,10 +138,15 @@ public final class MaintenanceChannel {
         }
         process.environment().clear();
         process.environment().put("PGPASSWORD",password);
-        process.redirectError(ProcessBuilder.Redirect.DISCARD);
         var child = process.start();
-        try {
-            var pump = java.util.concurrent.CompletableFuture.runAsync(() -> {
+        var errors = new ByteArrayOutputStream();
+        var drain = Thread.ofVirtual().start(() -> {
+            try (var stream=child.getErrorStream()) {
+                errors.write(stream.readNBytes(4096));
+                stream.transferTo(OutputStream.nullOutputStream());
+            } catch (IOException ignored) { /* process closed */ }
+        });
+        var pump = java.util.concurrent.CompletableFuture.runAsync(() -> {
                 try {
                     if (restore) {
                         try (var stdin=child.getOutputStream()) {
@@ -154,11 +163,15 @@ public final class MaintenanceChannel {
                     throw new UncheckedIOException(e);
                 }
             });
+        try {
             if (!child.waitFor(30,java.util.concurrent.TimeUnit.MINUTES) || child.exitValue()!=0)
-                throw new IOException("备份工具执行失败");
+                throw new IOException("备份工具执行失败，诊断字节数 " + errors.size());
             pump.get();
         } finally {
-            if (child.isAlive()) child.destroyForcibly().waitFor();
+            if (child.isAlive()) child.destroyForcibly();
+            child.onExit().join();
+            pump.handle((ignored, failure) -> null).join();
+            drain.join();
         }
     }
 

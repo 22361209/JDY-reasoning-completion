@@ -763,7 +763,7 @@ export const featureScope: FeatureScopeItem[] = [
   },
   {
     "id": "F086",
-    "module": "应收应付/资金",
+    "module": "资金管理",
     "feature": "其他收入/支出",
     "description": "杂项收支",
     "approval": "要",
@@ -774,7 +774,7 @@ export const featureScope: FeatureScopeItem[] = [
   },
   {
     "id": "F087",
-    "module": "应收应付/资金",
+    "module": "资金管理",
     "feature": "资金转账",
     "description": "银行/现金账户互转",
     "approval": "要",

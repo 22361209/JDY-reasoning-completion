@@ -35,6 +35,10 @@ public class InventoryTestAdjustmentAccessPolicy {
         }
     }
 
+    public boolean isConfigured() {
+        return hasOnlyAllowedActiveProfiles() && properties.enabled() && !properties.allowedAccountSetCodes().isEmpty();
+    }
+
     public boolean isEnabledForAccountSet(String accountSetCode) {
         var normalizedAccountSetCode = accountSetCode == null
             ? ""

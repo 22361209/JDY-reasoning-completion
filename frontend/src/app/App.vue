@@ -304,8 +304,9 @@
           v-else-if="tabs.activeTab.value.id === 'account-set-settings'"
           :account-sets="accountSets"
           :current-account-set-code="session.accountSetCode.value"
-          :is-admin="session.userRoleCode.value === 'ADMIN'"
+          :is-admin="session.isPlatformAdmin.value"
           :can-manage="isAdminUser"
+          :can-maintain="session.hasPermission('system.account_set.manage')"
           @account-sets-changed="replaceAccountSets"
           @account-set-switch-requested="requestAccountSetSwitch"
         />
@@ -1402,7 +1403,7 @@ const canManageRolePermissions = computed(() => session.hasPermission("system.ro
 const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
 const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
 const canManageNumberingRules = computed(() => session.hasPermission("system.numbering_rule.manage"));
-const isAdminUser = computed(() => session.userRoleCode.value === "ADMIN" || session.hasPermission("system.account_set.manage"));
+const isAdminUser = computed(() => session.isPlatformAdmin.value || session.hasPermission("system.account_set.manage"));
 const currentAccountSet = computed(() => accountSets.value.find((accountSet) => accountSet.code === session.accountSetCode.value) ?? null);
 const currentAccountSetStatus = computed(() => {
   const accountSet = currentAccountSet.value;
@@ -1892,11 +1893,31 @@ async function requestAccountSetSwitch(accountSetCode: string) {
   }
   accountSetSwitching.value = true;
   accountSetSwitchMessage.value = "";
-  const result = await switchCurrentAccountSet(accountSetCode);
-  if (result.ok) {
-    if (result.current) {
-      applyAccountSetSummary(result.current);
+  const epoch = session.loginEpoch.value;
+  for (const tab of [...tabs.tabs.value]) {
+    const type = documentTypeByFormTabId(tab.id);
+    if (type && tab.lockedObjectId && !tab.lockReadOnly) {
+      const released = await releaseDocumentLock(type, tab.lockedObjectId);
+      if (epoch !== session.loginEpoch.value) {
+        accountSetSwitching.value = false;
+        return;
+      }
+      if (!released.ok) {
+        accountSetSwitching.value = false;
+        selectedAccountSetCode.value = session.accountSetCode.value;
+        accountSetSwitchMessage.value = "编辑锁释放失败，请刷新后重试。";
+        return;
+      }
+      tab.lockedObjectId = undefined;
     }
+  }
+  const result = await switchCurrentAccountSet(accountSetCode);
+  if (epoch !== session.loginEpoch.value) {
+    accountSetSwitching.value = false;
+    return;
+  }
+  if (result.ok) {
+    try { localStorage.setItem("erp.account.changed", crypto.randomUUID()); } catch { /* focus check */ }
     reloadAfterAccountSetSwitch();
     return;
   }
@@ -1921,7 +1942,9 @@ function applyAccountSetSummary(accountSet: SystemAccountSet) {
 }
 
 function reloadAfterAccountSetSwitch() {
-  tabs.closeBusinessTabsForAccountSwitch();
+  tabs.resetTabsSilently();
+  session.loginEpoch.value++;
+  try { sessionStorage.removeItem("erp.account.job"); } catch { /* storage unavailable */ }
   tabs.activeTabId.value = "home";
   window.location.reload();
 }
@@ -2471,6 +2494,7 @@ function openMaterialDictionary(id: MaterialDictionary) {
 function canOpenEntry(entry: ShellEntry) {
   const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
   if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
+  if (canonical.id === "account-set-settings") return isAdminUser.value;
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }
 async function loadPrintTemplates() {

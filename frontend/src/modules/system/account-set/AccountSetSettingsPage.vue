@@ -6,7 +6,7 @@
           <option value="">快捷切换</option>
           <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ row.environment }}</option>
         </select>
-        <AppButton variant="primary" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">新建账套</AppButton>
+        <AppButton v-if="isAdmin" variant="primary" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">新建账套</AppButton>
       </template>
     </DocumentCommandHeader>
     <div v-if="current" class="line identity">
@@ -27,9 +27,9 @@
               <td><div class="line">
                 <AppButton size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
                   @click="switchTo(row.code)">切换进入</AppButton>
-                <AppButton v-if="row.status === 'READY' || row.status === 'DISABLED'" size="compact" :disabled="busy || !canManage || row === current"
+                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="compact" :disabled="busy || !canManage || row === current"
                   @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
-                <AppButton v-if="row.status === 'READY' || row.status === 'ARCHIVED'" size="compact"
+                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="compact"
                   :disabled="busy || !canManage || row === current" @click="maintain(row)">
                   {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
                 </AppButton>
@@ -40,7 +40,7 @@
       </div>
     </article>
 
-    <template v-if="canManage && current">
+    <template v-if="canMaintain && current">
       <details class="panel">
         <summary>运维与备份</summary>
         <h4>当前账套 · {{ target }}</h4>
@@ -64,8 +64,8 @@
           · 平台备份目录 / {{ item.backupName }}.dump
           <p>SHA256 {{ item.sha256 ? "已记录，恢复前复核" : "缺失" }}　{{ item.sha256 }}</p>
         </div>
-        <h4>全平台备份默认目录</h4>
-        <div class="line">
+        <h4 v-if="isAdmin">全平台备份默认目录</h4>
+        <div v-if="isAdmin" class="line">
           <input v-model.trim="directory" aria-label="全平台备份默认目录" :disabled="busy || !directoryLoaded" />
           <AppButton :disabled="busy || !directory || !directoryLoaded" @click="locationAction(true)">保存默认位置</AppButton>
           <AppButton :disabled="busy" @click="locationAction(false)">重新加载</AppButton>
@@ -107,7 +107,7 @@
         <label>账套名称<input v-model.trim="name" autofocus required maxlength="200" :disabled="busy" /></label>
         <fieldset :disabled="busy">
           <legend>账套用途</legend>
-          <label v-for="purpose in ['正式账套', '测试账套']" :key="purpose">
+          <label v-for="purpose in ['正式', '测试']" :key="purpose">
             <input v-model="environment" type="radio" name="environment" :value="purpose" /> {{ purpose }}
           </label>
         </fieldset>
@@ -132,7 +132,7 @@ import {
   type AccountSetBackup, type SystemAccountSet, type SystemInventoryActivation
 } from "../../../services/systemApi";
 
-const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; isAdmin: boolean }>();
+const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; canMaintain: boolean; isAdmin: boolean }>();
 const emit = defineEmits<{
   accountSetsChanged: [accountSets: SystemAccountSet[]];
   accountSetSwitchRequested: [accountSetCode: string];
@@ -161,27 +161,34 @@ const directoryLoaded = ref(false);
 const dialog = ref<HTMLDialogElement>();
 const created = ref<SystemAccountSet>();
 const name = ref("");
-const environment = ref("正式账套");
+const environment = ref("正式");
 let version = 0;
 
 const labels: Record<string, string> = {
   PROVISIONING: "准备中", MIGRATING: "迁移中", READY: "运行中", DRAINING: "排空中",
-  DISABLED: "已停用", FAILED: "迁移异常", ARCHIVED: "已归档", DELETED: "已删除",
+  DISABLED: "已停用", MIGRATION_FAILED: "迁移异常", FAILED: "任务失败", ARCHIVED: "已归档", DELETED: "已删除",
   CREATE: "建账", BACKUP: "备份", RESTORE: "恢复", ARCHIVE: "归档", DELETE: "删除",
   PENDING: "等待执行", RUNNING: "执行中", RETRYING: "正在重试"
 };
 const jobKey = "erp.account.job";
 
+let retry: { key: string; requestId: string } | undefined;
 async function follow(path: string, payload?: object) {
   const context = version;
   try {
-    let job = await accountJob(path, payload);
+    const key = JSON.stringify([path, payload]);
+    if (payload && retry?.key !== key) retry = { key, requestId: crypto.randomUUID() };
+    const deadline = Date.now() + 600000;
+    let job = await accountJob(path, payload && { ...payload, requestId: retry?.requestId });
+    if (context !== version) return { ok: false, message: "" };
     sessionStorage.setItem(jobKey, job.jobId);
     while (context === version && ["PENDING", "RUNNING", "RETRYING"].includes(job.status)) {
+      if (Date.now() >= deadline) throw new Error("任务等待超时，请刷新核对。");
       message.value = (labels[job.jobType] || "账套任务") + " · " + (labels[job.phase] || labels[job.status]);
       await new Promise(resolve => window.setTimeout(resolve, 1500));
       if (context !== version) break;
       if (job.jobType === "RESTORE" && (await fetchSystemSession())?.authenticated === false) {
+        busy.value = false;
         version++;
         window.location.reload();
         return { ok: false, message: "恢复中，请重新登录查看任务。" };
@@ -190,6 +197,7 @@ async function follow(path: string, payload?: object) {
     }
     if (context !== version) return { ok: false, message: "" };
     sessionStorage.removeItem(jobKey);
+    retry = undefined;
     const ok = job.status === "SUCCEEDED";
     const reason = job.phase === "NEEDS_MANUAL_REVIEW" ? "需人工核查，请勿重复操作" : job.errorSummary || "任务未完成";
     return { ok, id: job.accountSetId, message: (labels[job.jobType] || "账套任务") + (ok ? "成功" : "失败，" + reason) };
@@ -214,7 +222,9 @@ function state(row: SystemAccountSet) {
 
 async function refresh(context: number) {
   const [list, status, copies] = await Promise.all([
-    fetchManagedAccountSets(), fetchCurrentInventoryActivation(), fetchCurrentAccountSetBackups()
+    props.isAdmin ? fetchManagedAccountSets() : { accountSets: props.accountSets },
+    props.canMaintain ? fetchCurrentInventoryActivation() : { activation: null },
+    props.canMaintain ? fetchCurrentAccountSetBackups() : { backups: [] }
   ]);
   if (context !== version) return;
   managed.value = list.accountSets;
@@ -222,7 +232,7 @@ async function refresh(context: number) {
   backups.value = copies.backups;
   if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
   if (list.accountSets.length) emit("accountSetsChanged", list.accountSets.filter(row => row.status === "READY"));
-  if (!list.accountSets.length || !confirmed.value) {
+  if (!list.accountSets.length || (props.canMaintain && !confirmed.value)) {
     message.value += " 无法确认当前账套，请刷新。";
   }
 }
@@ -236,7 +246,7 @@ async function run(action: () => Promise<{ ok: boolean; message: string }>, refr
     const result = await action();
     if (context !== version) return;
     message.value = result.message;
-    if (refreshAfter) await refresh(context);
+    if (refreshAfter && result.ok) await refresh(context);
   } finally {
     if (context === version) busy.value = false;
   }
@@ -258,8 +268,9 @@ function locationAction(save: boolean) {
   }, false);
 }
 
-watch(() => [props.currentAccountSetCode, props.canManage], async () => {
+watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.canMaintain], async () => {
   const context = ++version;
+  retry = undefined;
   dialog.value?.close();
   managed.value = [];
   activation.value = null;
@@ -272,7 +283,7 @@ watch(() => [props.currentAccountSetCode, props.canManage], async () => {
   if (context === version && pending) await run(() => follow("/jobs/" + encodeURIComponent(pending)));
   if (context === version && confirmed.value) {
     const notice = message.value;
-    await locationAction(false);
+    if (props.isAdmin) await locationAction(false);
     if (context === version && notice) message.value = notice;
   }
 }, { immediate: true });
@@ -299,7 +310,8 @@ function toggle(row: SystemAccountSet) {
 }
 
 function backup() {
-  if (confirmed.value) void run(() => follow("/current/backups", {}));
+  const expectedAccountSetId = current.value?.id;
+  if (confirmed.value && expectedAccountSetId) void run(() => follow("/current/backups", { expectedAccountSetId }));
 }
 
 function restore() {
@@ -340,8 +352,9 @@ function cancelDialog(event: Event) {
 }
 
 function openCreate() {
+  retry = undefined;
   name.value = message.value = "";
-  environment.value = "正式账套";
+  environment.value = "正式";
   created.value = undefined;
   dialog.value?.showModal();
 }

@@ -110,11 +110,14 @@ public class AccountSetController {
     @PostMapping("/current/backups")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> backupCurrent(@RequestBody MaintenanceRequest request) {
-        if (request.expectedAccountSetId()!=null && !account().equals(request.expectedAccountSetId())) {
+        if (request.expectedAccountSetId()==null)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        var target=request.expectedAccountSetId();
+        if (!account().equals(target)) {
             accountSetMaintenanceService.authorize(actor(),request.expectedAccountSetId());
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
         }
-        return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"BACKUP",null);
+        return accountSetMaintenanceService.maintain(actor(),request.requestId(),target,"BACKUP",null);
     }
 
     @PostMapping("/current/backups/{backupName}/restore")
@@ -122,7 +125,7 @@ public class AccountSetController {
     public Map<String, Object> restoreCurrent(@PathVariable String backupName, @RequestBody MaintenanceRequest request) {
         accountSetMaintenanceService.authorize(actor(),request.expectedAccountSetId());
         if (!account().equals(request.expectedAccountSetId())) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
-        return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"RESTORE",backupName);
+        return accountSetMaintenanceService.maintain(actor(),request.requestId(),request.expectedAccountSetId(),"RESTORE",backupName);
     }
 
     private java.util.UUID actor() { return java.util.UUID.fromString(currentSessionService.currentUserId()); }

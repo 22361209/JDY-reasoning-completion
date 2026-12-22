@@ -694,11 +694,7 @@ public class UserManagementController {
         var accountSetCodes = normalizeCodes(requestedAccountSetCodes);
         var defaultAccountSetCode = requestedDefaultAccountSetCode == null ? "" : requestedDefaultAccountSetCode.trim();
         if (accountSetCodes.isEmpty()) {
-            if (!defaultAccountSetCode.isBlank()) {
-                accountSetCodes.add(defaultAccountSetCode);
-            } else {
-                accountSetCodes.add(defaultAccountSetCode(userId));
-            }
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请至少授权一个账套");
         }
         if (defaultAccountSetCode.isBlank() || !accountSetCodes.contains(defaultAccountSetCode)) {
             defaultAccountSetCode = accountSetCodes.get(0);

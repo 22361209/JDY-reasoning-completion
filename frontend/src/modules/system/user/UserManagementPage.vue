@@ -67,6 +67,10 @@
                 <select v-if="page.managedUserForm.accountSetCodes.includes(accountSet.code)"
                   v-model="page.managedUserForm.accountSetRoleIds[accountSet.code]"
                   :aria-label="accountSet.code + ' 账套角色'">
+                  <option v-if="page.managedUserForm.accountSetRoleIds[accountSet.code] && !page.managedRoles.value.some(role => role.id === page.managedUserForm.accountSetRoleIds[accountSet.code])"
+                    :value="page.managedUserForm.accountSetRoleIds[accountSet.code]" disabled>
+                    {{ page.selectedManagedUser.value?.accountSetRoles?.find(row => row.accountSetCode === accountSet.code)?.roleName }}（已停用，请重选）
+                  </option>
                   <option :value="undefined" disabled>默认使用平台角色</option>
                   <option v-for="role in page.managedRoles.value" :key="role.id" :value="role.id">{{ role.name }} / {{ role.code }}</option>
                 </select>

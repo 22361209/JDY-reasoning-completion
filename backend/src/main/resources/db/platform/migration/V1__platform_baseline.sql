@@ -665,7 +665,7 @@ INSERT INTO public.sys_permission_catalog (permission_code, module_name, permiss
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('system.account_set.manage', '系统设置', '账套管理', 12, true);
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('system.numbering_rule.manage', '系统设置', '单据编号规则', 18, true);
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('inventory.opening_stock.manage', '库存管理', '库存期初数维护', 52, true);
-INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('finance.cash_transfer.audit', '应收应付', '资金转账审核', 63, true);
+INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('finance.cash_transfer.audit', '资金管理', '资金转账审核', 63, true);
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('sales.order.read', '销售管理', '销售报价/订单读取', 10, true);
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('sales.order.create', '销售管理', '销售报价/订单录单（新增/编辑草稿）', 10, true);
 INSERT INTO public.sys_permission_catalog (permission_code, module_name, permission_name, sort_no, enabled) VALUES ('sales.order.reverse', '销售管理', '销售报价/订单反审核/红冲', 10, true);

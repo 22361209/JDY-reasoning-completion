@@ -156,8 +156,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
                 where.add("l.account_set_code = ?", tenant.accountSetCode());
             }
             case "platform" -> {
-                where.add("l.account_set_id IS NULL");
-                where.add("l.account_set_code = 'platform'");
+                where.add("(l.account_set_code = 'platform' OR l.account_set_id IS NOT NULL)");
             }
             case "historical" -> {
                 where.add("l.account_set_id IS NULL");

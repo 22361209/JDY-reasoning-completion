@@ -402,13 +402,13 @@ class OutsourcingHardeningTest {
                 registry.update("insert into sys_permission(role_id,permission_code) values (?,?)",id,"production.document."+permission);
                 if (permission.equals("read")) {
                     for (var path:List.of("pool-scraps/draft","material-returns/draft","work-orders/X/audit-and-issue","work-orders/X/close"))
-                        assertThat(http.perform(post("/api/outsourcing/"+path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                        assertThat(http.perform(post("/api/outsourcing/"+path).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                             .andReturn().getResponse().getStatus()).isEqualTo(403);
-                    assertThat(http.perform(get("/api/outsourcing/vendor-pool/summary").sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                    assertThat(http.perform(get("/api/outsourcing/vendor-pool/summary").header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                         .andReturn().getResponse().getStatus()).isEqualTo(200);
                 }
                 var request = post("/api/outsourcing/work-orders/"+w+"/void")
-                    .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                    .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
                     .contentType("application/json").content("{\"expectedVersion\":0}");
                 var result = http.perform(request).andReturn();
                 assertThat(result.getResponse().getStatus()).as("%s %s",permission,result.getResolvedException())
