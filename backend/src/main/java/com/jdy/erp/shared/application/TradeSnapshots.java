@@ -223,7 +223,7 @@ public class TradeSnapshots {
             add(ids,line.productId());
             if (line.id()!=null && kind==Kind.PURCHASE_REQUISITION)
                 ids.addAll(db.queryForList("SELECT product_id::text FROM purchase_requisition_line WHERE id::text=?",
-                    String.class,line.id()));
+                    String.class,line.id().trim()));
 
             String no=line.sourceOrderNo();
             if (no==null || no.isBlank()) no=draft.sourceOrderNo();
@@ -282,7 +282,7 @@ public class TradeSnapshots {
                 for (var row:frozen) {
                     Integer number = ((Number)row.get("line_no")).intValue();
                     if (kind==Kind.PURCHASE_REQUISITION) number = candidates.entrySet().stream()
-                        .filter(e -> row.get("id").toString().equals(e.getValue().id()))
+                        .filter(e -> row.get("id").toString().equals(Objects.toString(e.getValue().id(),"").trim()))
                         .map(Map.Entry::getKey).findFirst().orElse(null);
                     var input = candidates.get(number);
                     if (input==null || !input.partnerMappingId().equals(row.get("partner_mapping_id")) || refresh(input,row))
@@ -508,7 +508,7 @@ public class TradeSnapshots {
                 && Objects.equals(s.get("owner"),row.get("owner")) && Objects.equals(s.get("product_id"),row.get("product_id")))
                 .findFirst().orElse(null);
             Line input=draft==null ? null : kind==Kind.PURCHASE_REQUISITION
-                ? draft.lines().stream().filter(l -> row.get("id").toString().equals(l.id())).findFirst().orElseThrow()
+                ? draft.lines().stream().filter(l -> row.get("id").toString().equals(Objects.toString(l.id(),"").trim())).findFirst().orElseThrow()
                 : draft.lines().get(pending.size());
             if (input!=null && ((input.currencyCode()!=null && !currency.name().equals(input.currencyCode().trim()))
                     || (input.exchangeRate()!=null && !equal(input.exchangeRate(),fx))))

@@ -391,6 +391,32 @@ class SpecConsistencyTest {
     }
 
     @Test
+    void productionPlanSourceInRequisitionOutputs() {
+        db.update("insert into prod_bom(code,product_id) select 'B',id from md_product where code='P'");
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty) select b.id,1,p.id,1 from prod_bom b,md_product p where p.code='Q'");
+        db.update("""
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty)
+            select 'PLAN-77',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'
+            """);
+        db.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,product_code_snapshot,
+                product_name_snapshot,warehouse_id,bom_code_snapshot,bom_version_no,planned_qty)
+            select id,1,bom_id,product_id,'P','P',warehouse_id,'B',1,1 from production_plan
+            """);
+        var line = new PurchaseRequisitionAppService.GeneratedLine(str("select id from production_plan_line"),1,
+            null,0,str("select id from prod_bom_line"),"B",1,1,null,str("select id from md_product where code='Q'"),
+            "Q","Q",null,"PCS",null,null,str("select warehouse_id from production_plan"),null,"S","S",ONE,null,null);
+        var no = requisitions.createFromProductionPlan(str("select id from production_plan"),"PLAN-77",List.of(line))
+            .get("billNo").toString();
+        var type = "purchase-requisition";
+        assertThat(output.exportCsv(type,no).getBody()).contains("PLAN-77","汇率,1.000000","本位币含税合计,0.00");
+        assertThat(output.printHtml(type,no).getBody()).contains("<td>PLAN-77</td>","汇率：1.000000","本位币含税合计：0.00");
+        var pdf = new String(output.printPdf(type,no).getBody(),StandardCharsets.ISO_8859_1);
+        for (var text:List.of("源单号：PLAN-77","汇率：1.000000","本位币含税合计：0.00"))
+            assertThat(pdf).contains(HexFormat.of().withUpperCase().formatHex(text.getBytes(StandardCharsets.UTF_16BE)));
+    }
+
+    @Test
     void purchaseFxChain() {
         db.update("insert into purchase_requisition(bill_no) values ('REQ')");
         db.update("""
@@ -401,7 +427,7 @@ class SpecConsistencyTest {
         var line=tradeLine();
         line.remove("productCode");
         line.remove("warehouseCode");
-        line.put("id",str("select id from purchase_requisition_line"));
+        line.put("id"," "+str("select id from purchase_requisition_line")+" ");
         var req=bill("S",line);
         req.remove("supplierCode");
         req.remove("billDate");
@@ -566,6 +592,9 @@ class SpecConsistencyTest {
         var red=str("select bill_no from purchase_in where red_source_bill_id is not null");
         assertThat(str("select owner_name from purchase_in where red_source_bill_id is not null")).isEqualTo("测试");
         assertThat(output.exportCsv("purchase-in",red).getBody()).contains(",-3,","-3.70").doesNotContain("'-3");
+        db.update("update md_supplier set name='-12.34' where code='S'");
+        assertThat(lists.exportCsv("purchase-in-list",red,"",100,"header","","asc","","","","","","","").getBody())
+            .contains("'-12.34",",-3.70,").doesNotContain("'-3.70");
         db.update("update purchase_in set base_amount=1 where red_source_bill_id is not null");
         assertThatThrownBy(() -> receipts.audit(red)).hasMessageContaining("409");
         db.update("update purchase_in set base_amount=-(select base_amount from purchase_in where red_source_bill_id is null) where red_source_bill_id is not null");

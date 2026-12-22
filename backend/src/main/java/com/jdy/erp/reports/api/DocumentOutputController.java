@@ -61,6 +61,8 @@ public class DocumentOutputController {
         csv.append("业务日期,").append(escapeCsv(String.valueOf(payload.header().get("billDate")))).append('\n');
         if (payload.header().containsKey("currency"))
             csv.append("币种,").append(escapeCsv(String.valueOf(payload.header().get("currency")))).append('\n');
+        if (payload.mode()!=null) csv.append("汇率,").append(payload.summary("exchangeRate")).append('\n')
+            .append("本位币含税合计,").append(payload.summary("baseAmount")).append('\n');
         csv.append("状态,").append(escapeCsv(String.valueOf(payload.header().get("status")))).append('\n');
         csv.append('\n');
         var columns = payload.columns();
@@ -135,6 +137,8 @@ public class DocumentOutputController {
         }
         if (payload.header().containsKey("currency"))
             html.append("<div>币种：").append(escapeHtml(payload.header().get("currency").toString())).append("</div>");
+        if (payload.mode()!=null) html.append("<div>汇率：").append(payload.summary("exchangeRate"))
+            .append("</div><div>本位币含税合计：").append(payload.summary("baseAmount")).append("</div>");
         html.append("</section>");
         html.append("<section class=\"print-params\">")
             .append("<div>纸张：").append(escapeHtml(template.paperSize())).append("</div>")
@@ -380,6 +384,7 @@ public class DocumentOutputController {
             SELECT b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    coalesce(to_jsonb(b)->>'supplier_name_snapshot', c.name, '') AS counterparty,
                    b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
+                   b.exchange_rate AS "exchangeRate", b.base_amount AS "baseAmount",
                    coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','未维护') AS currency
             FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
             """.formatted(table, partner, partner), billNo.trim());
@@ -389,7 +394,8 @@ public class DocumentOutputController {
         var lines = jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo", coalesce(to_jsonb(l)->>'source_in_no',to_jsonb(l)->>'source_out_no',
                    to_jsonb(l)->>'source_delivery_notice_no',to_jsonb(l)->>'source_purchase_plan_no',
-                   to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no','') AS "sourceOrderNo",
+                   to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no',
+                   nullif(btrim(to_jsonb(l)->>'source_plan_no'),''),'') AS "sourceOrderNo",
                    coalesce(nullif(l.product_code_snapshot,''),p.code,'') AS "ownCode",
                    coalesce(nullif(l.product_name_snapshot,''),p.name,'') AS "ownName",
                    coalesce(nullif(trim(l.partner_material_code),''),'未维护') AS "partnerCode",
@@ -722,6 +728,8 @@ public class DocumentOutputController {
             baseLines.add("来源原单：" + redSourceBillNo);
         }
         if (payload.header().containsKey("currency")) baseLines.add("币种：" + payload.header().get("currency"));
+        if (payload.mode()!=null) baseLines.add("汇率：" + payload.summary("exchangeRate")
+            + "    本位币含税合计：" + payload.summary("baseAmount"));
         baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().get("totalAmount"));
         var columns = payload.columns();
         for (var line : payload.lines()) {
@@ -914,12 +922,16 @@ public class DocumentOutputController {
 
         String csv(Map<String,Object> line) {
             var text = value(line);
-            return numeric && text.matches("-?[0-9]+(?:\\.[0-9]+)?") ? text : escapeCsv(text);
+            return numeric && com.jdy.erp.shared.application.CsvSafety.isDecimal(text) ? text : escapeCsv(text);
         }
     }
 
     private record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode) {
         DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines) { this(header,lines,null); }
+
+        String summary(String key) {
+            return header.get(key) instanceof BigDecimal value ? value.toPlainString() : "未维护";
+        }
 
         List<Column> columns() {
             var result = new ArrayList<>(List.of(new Column("lineNo","行号",true),new Column("sourceOrderNo","源单号")));

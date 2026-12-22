@@ -208,7 +208,7 @@ public class ListStubController {
             csv.append(columns.stream()
                 .map(column -> "product-master-list".equals(listKey)
                     ? escapeProductCsv(column.field(), row.get(column.field()))
-                    : escapeCell(row.get(column.field())))
+                    : escapeCell(column.field(), row.get(column.field())))
                 .collect(java.util.stream.Collectors.joining(",")))
                 .append('\n');
         }
@@ -321,9 +321,12 @@ public class ListStubController {
         return "detail".equalsIgnoreCase(view) ? "detail" : "header";
     }
 
-    private String escapeCell(Object raw) {
+    private String escapeCell(String field, Object raw) {
         var value = raw == null ? "" : String.valueOf(raw);
-        if (!(raw instanceof Number) && com.jdy.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
+        boolean numeric = raw instanceof Number || (field.endsWith("Amount") || field.endsWith("Qty") || field.endsWith("Price")
+            || Set.of("qty", "amount", "priceTaxTotal", "onHand", "available", "taxRate", "exchangeRate").contains(field))
+            && com.jdy.erp.shared.application.CsvSafety.isDecimal(value);
+        if (!numeric && com.jdy.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
         return escapeCsv(value);
     }
 
