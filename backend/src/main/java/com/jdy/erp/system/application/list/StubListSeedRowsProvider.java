@@ -945,6 +945,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             return source("""
                 SELECT id::text AS id,
                        code,
+                       default_currency_code AS "defaultCurrencyCode",
                        name,
                        CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                        CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
@@ -1382,7 +1383,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source purchaseSummaryRows() {
         return source("""
-            WITH facts AS (
+            WITH legacy_currency AS (
+                SELECT h.id, min(i.currency) AS currency
+                FROM purchase_return h JOIN purchase_return_line r ON r.bill_id=h.id
+                LEFT JOIN purchase_in i ON i.bill_no=r.source_in_no AND i.supplier_id=h.supplier_id AND i.status='AUDITED'
+                LEFT JOIN purchase_in_line d ON d.bill_id=i.id AND d.line_no=r.source_line_no AND d.product_id=r.product_id
+                WHERE h.fx_status='LEGACY_UNKNOWN' AND h.currency_code IS NULL
+                GROUP BY h.id HAVING count(*)=count(d.id) AND count(*)=count(i.currency) AND count(DISTINCT i.currency)=1
+            ), facts AS (
                 SELECT po.supplier_id, l.product_id, po.currency, l.product_unit_snapshot AS source_unit,
                        l.qty AS ordered, q.remaining_qty,
                        q.pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
@@ -1403,13 +1411,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN purchase_in_line l ON l.bill_id = pi.id
                 WHERE pi.status = 'AUDITED'
                 UNION ALL
-                SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, l.currency_code, pi.currency, '来源币种缺失'), l.product_unit_snapshot,
+                SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, legacy.currency, '来源币种缺失'), l.product_unit_snapshot,
                        0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_amount END,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END
                 FROM purchase_return pr
                 JOIN purchase_return_line l ON l.bill_id = pr.id
-                LEFT JOIN purchase_in pi ON pr.currency_code IS NULL AND pr.fx_status='LEGACY_UNKNOWN' AND pi.bill_no = l.source_in_no AND pi.supplier_id=pr.supplier_id
+                LEFT JOIN legacy_currency legacy ON legacy.id=pr.id
                 WHERE pr.status = 'AUDITED'
             )
             SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, ''))::text AS id,
@@ -1421,7 +1429,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    SUM(remaining_qty) AS "remainingQty", SUM(pending_review_qty) AS "pendingReviewQty",
                    SUM(ordered_amount) AS "orderAmount", SUM(received_amount) AS "inAmount",
                    SUM(returned_amount) AS "returnAmount", SUM(net) AS "netPurchaseAmount",
-                   SUM(base_order) AS "knownBaseOrderAmount", SUM(base_net) AS "knownBaseNetPurchaseAmount",
+                   SUM(base_net) AS "knownBaseAmount", SUM(base_order) AS "knownBaseOrderAmount", SUM(base_net) AS "knownBaseNetPurchaseAmount",
                    SUM(missing) AS "missingFxCount"
             FROM facts f
             JOIN md_supplier s ON s.id = f.supplier_id

@@ -44,6 +44,19 @@ public class TradeSnapshots {
         boolean returns() { return this == SALES_RETURN || this == PURCHASE_RETURN; }
     }
 
+    // Jackson normally maps both an omitted property and explicit JSON null to null.
+    private static final UUID DETACH = new UUID(0, 0);
+    public static final class MappingId extends com.fasterxml.jackson.databind.JsonDeserializer<UUID> {
+        @Override public UUID getAbsentValue(com.fasterxml.jackson.databind.DeserializationContext context) { return null; }
+        @Override public UUID getNullValue(com.fasterxml.jackson.databind.DeserializationContext context) { return DETACH; }
+        @Override public UUID deserialize(com.fasterxml.jackson.core.JsonParser parser,
+                com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
+            UUID id = context.readValue(parser, UUID.class);
+            if (id == null || DETACH.equals(id)) return context.reportInputMismatch(UUID.class, "对照编号无效");
+            return id;
+        }
+    }
+
     public interface Line {
         default UUID supplierId() { return null; }
         default String supplierCode() { return null; }
@@ -53,6 +66,8 @@ public class TradeSnapshots {
         default String sourceDeliveryNoticeNo() { return null; }
         default String sourceOutNo() { return null; }
         default String sourcePurchasePlanNo() { return null; }
+        default Integer sourcePurchasePlanLineNo() { return null; }
+        default Integer sourceLineNo() { return null; }
         default String id() { return null; }
         String currencyCode();
         BigDecimal exchangeRate();
@@ -98,6 +113,7 @@ public class TradeSnapshots {
     public void lock() { FitmentWriteLock.acquire(db); }
 
     public void known(Kind kind, String billNo) {
+        billNo = billNo.trim();
         lock();
         var sources=new TreeMap<Kind,Set<String>>();
         // Read references under the advisory lock, then acquire source locks before the target.
@@ -116,6 +132,7 @@ public class TradeSnapshots {
     }
 
     private void lockKnown(Kind kind, String billNo) {
+        billNo = billNo.trim();
         var rows = db.queryForList("SELECT fx_status FROM " + kind.table + " WHERE bill_no=? FOR UPDATE",
             String.class, billNo);
         if (rows.contains("LEGACY_UNKNOWN")) throw conflict("请先补齐单据币种和汇率");
@@ -125,6 +142,22 @@ public class TradeSnapshots {
                     || !equal(decimal(line,"exchange_rate"),decimal(line,"header_rate")))
                 throw conflict("单据明细币种或汇率缺失或不一致");
         }
+    }
+
+    public void checkRed(Kind kind, String no, Object sourceId) {
+        var invalid = db.queryForList("""
+            SELECT 1 FROM %1$s r JOIN %1$s b ON b.id=?::uuid
+            JOIN %1$s_line l ON l.bill_id=r.id
+            LEFT JOIN %1$s_line s ON s.bill_id=b.id AND s.line_no=l.line_no
+            WHERE r.bill_no=? AND (s.id IS NULL OR b.base_amount IS NULL OR b.base_net_amount IS NULL
+                OR b.base_tax_amount IS NULL OR s.base_amount IS NULL OR s.base_net_amount IS NULL OR s.base_tax_amount IS NULL OR
+                (r.currency,r.exchange_rate,r.base_amount,r.base_net_amount,r.base_tax_amount,
+                 l.currency_code,l.exchange_rate,l.base_amount,l.base_net_amount,l.base_tax_amount)
+                IS DISTINCT FROM
+                (b.currency,b.exchange_rate,-b.base_amount,-b.base_net_amount,-b.base_tax_amount,
+                 s.currency_code,s.exchange_rate,-s.base_amount,-s.base_net_amount,-s.base_tax_amount))
+            """.formatted(kind.table),sourceId,no);
+        if (!invalid.isEmpty()) throw conflict("红字单币种、汇率或本位金额与原单不符");
     }
 
     public void checkRefund(Kind kind, String no) {
@@ -152,7 +185,7 @@ public class TradeSnapshots {
         if (draft == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少单据");
         if (draft.fxStatus() != null && !"KNOWN".equals(draft.fxStatus()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不能指定历史汇率状态");
-        if (draft.currency() != null) DocumentFxCalculator.rate(DocumentFxCalculator.currency(draft.currency()),draft.exchangeRate());
+        if (draft.currency() != null) DocumentFxCalculator.currency(draft.currency());
         if (draft.lines()==null || draft.lines().isEmpty() || draft.lines().stream().anyMatch(Objects::isNull))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少明细");
         lockInputs(kind,draft);
@@ -174,7 +207,8 @@ public class TradeSnapshots {
         var owners=new TreeSet<String>();
         var products=new TreeSet<String>();
         var ids=new TreeSet<String>();
-        var mappings=new TreeSet<UUID>();
+        var candidates=new LinkedHashMap<Integer,Line>();
+        int position=0;
         var sources=new TreeMap<Kind,Set<String>>();
         add(owners,kind.purchase()?draft.supplierCode():draft.customerCode());
         for (var line:draft.lines()) {
@@ -190,7 +224,7 @@ public class TradeSnapshots {
             if (line.id()!=null && kind==Kind.PURCHASE_REQUISITION)
                 ids.addAll(db.queryForList("SELECT product_id::text FROM purchase_requisition_line WHERE id::text=?",
                     String.class,line.id()));
-            if (line.partnerMappingId()!=null) mappings.add(line.partnerMappingId());
+
             String no=line.sourceOrderNo();
             if (no==null || no.isBlank()) no=draft.sourceOrderNo();
             Kind from=switch (kind) {
@@ -210,22 +244,65 @@ public class TradeSnapshots {
             if (from==Kind.PURCHASE_PLAN) no=line.sourcePurchasePlanNo();
             if (from!=null && no!=null && !no.isBlank())
                 sources.computeIfAbsent(from,k -> new TreeSet<>()).add(no.trim());
+            position++;
+            if (line.partnerMappingId()==null || DETACH.equals(line.partnerMappingId())) continue;
+            if (from!=null && no!=null && !no.isBlank()) {
+                // Only an unpriced purchase source can be priced by its destination.
+                if (kind!=Kind.PURCHASE_ORDER) continue;
+                var sourceLine=from==Kind.PURCHASE_PLAN ? line.sourcePurchasePlanLineNo() : line.sourceLineNo();
+                if (db.queryForList("SELECT 1 FROM "+from.table+"_line l JOIN "+from.table+
+                        " b ON b.id=l."+from.fk+" WHERE b.bill_no=? AND l.line_no=? AND l.price_source='UNPRICED'",
+                        no.trim(),sourceLine).isEmpty()) continue;
+            }
+            candidates.put(position,line);
         }
         String master=kind.purchase()?"md_supplier":"md_customer";
         for (var owner:owners) db.queryForList("SELECT id FROM "+master+" WHERE code=? FOR SHARE",owner);
         for (var id:ids) db.queryForList("SELECT id FROM md_product WHERE id::text=? FOR SHARE",id);
         for (var code:products) db.queryForList("SELECT id FROM md_product WHERE code=? FOR SHARE",code);
-        if (!mappings.isEmpty() && sources.isEmpty()) {
-            // An unchanged draft can be resaved without access to current prices.
-            if (draft.billNo()!=null && !draft.billNo().isBlank())
-                mappings.removeAll(db.queryForList("SELECT l.partner_mapping_id FROM "+kind.table+"_line l JOIN "+
-                    kind.table+" b ON l."+kind.fk+"=b.id WHERE b.bill_no=? AND l.partner_mapping_id IS NOT NULL",
-                    UUID.class,draft.billNo()));
+        if (!candidates.isEmpty()) {
+            String target = draft.currency();
+            if (target == null && !sources.isEmpty()) {
+                var first = sources.firstEntry();
+                var source = first.getKey();
+                target = db.queryForList("SELECT "+source.currency()+" FROM "+source.table+" WHERE bill_no=?",
+                    String.class, first.getValue().iterator().next()).stream().filter(Objects::nonNull).findFirst().orElse(null);
+            }
+            var currency = DocumentFxCalculator.currency(target).name();
+            // Frozen lines need no current price access. A changed currency or version must be checked anew.
+            if (draft.billNo()!=null && !draft.billNo().isBlank()) {
+                var owner = kind==Kind.PURCHASE_REQUISITION ? "l.supplier_id" : "b."+kind.owner();
+                var frozen = db.queryForList("""
+                    SELECT l.line_no,l.id,l.partner_mapping_id,l.price_version,l.price_source,
+                        l.product_id,p.code AS product_code,a.id AS owner_id,a.code AS owner_code
+                    FROM %s_line l JOIN %s b ON l.%s=b.id JOIN md_product p ON p.id=l.product_id
+                    JOIN %s a ON a.id=%s
+                    WHERE b.bill_no=? AND l.currency_code=? AND l.partner_mapping_id IS NOT NULL
+                    """.formatted(kind.table,kind.table,kind.fk,master,owner),draft.billNo().trim(),currency);
+                for (var row:frozen) {
+                    Integer number = ((Number)row.get("line_no")).intValue();
+                    if (kind==Kind.PURCHASE_REQUISITION) number = candidates.entrySet().stream()
+                        .filter(e -> row.get("id").toString().equals(e.getValue().id()))
+                        .map(Map.Entry::getKey).findFirst().orElse(null);
+                    var input = candidates.get(number);
+                    if (input==null || !input.partnerMappingId().equals(row.get("partner_mapping_id")) || refresh(input,row))
+                        continue;
+                    if (kind==Kind.PURCHASE_REQUISITION) {
+                        if (input.supplierId()!=null ? input.supplierId().equals(row.get("owner_id"))
+                                : Objects.equals(input.supplierCode(),row.get("owner_code"))) candidates.remove(number);
+                    } else if (Objects.equals(kind.purchase()?draft.supplierCode():draft.customerCode(),row.get("owner_code"))
+                            && (input.productId()==null || input.productId().isBlank() || row.get("product_id").toString().equals(input.productId()))
+                            && (input.productCode()==null || input.productCode().isBlank() || row.get("product_code").equals(input.productCode())))
+                        candidates.remove(number);
+                }
+            }
+            var mappings = new TreeSet<UUID>();
+            for (var line:candidates.values()) mappings.add(line.partnerMappingId());
             if (!mappings.isEmpty()) requirePriceAccess(kind);
             for (var id:mappings) db.queryForList("SELECT id FROM md_product_partner_code WHERE id=? FOR UPDATE",id);
             for (var id:mappings) db.queryForList("""
                 SELECT id FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
-                """,id,DocumentFxCalculator.currency(draft.currency()).name());
+                """,id,currency);
         }
         lockSources(sources);
     }
@@ -305,11 +382,23 @@ public class TradeSnapshots {
             source ? "SOURCE" : Objects.toString(row.get("price_source"),"MANUAL"),(Long)row.get("price_version"));
     }
 
+    private static boolean refresh(Line input, Map<String,Object> old) {
+        return "MAPPING".equals(input.priceSource()) && (!"MAPPING".equals(old.get("price_source"))
+            || !Objects.equals(input.priceVersion(),old.get("price_version")));
+    }
+
     private Price resolve(Kind kind, Map<String,Object> row, Line input, Map<String,Object> old, String currency) {
         if (input == null) return new Price(null,null,null,null,null,false,"UNPRICED",null);
         var entered = input.enteredPrice();
         boolean included = Boolean.TRUE.equals(input.taxIncluded());
-        if (old != null && Objects.equals(old.get("currency_code"),currency)
+        if (DETACH.equals(input.partnerMappingId()) && old!=null && old.get("partner_mapping_id")!=null) {
+            var prior = frozen(old,false);
+            if (input.taxIncluded()==null) included=prior.included;
+            if (equal(input.originalUnitPrice(),prior.entered) && input.unitPrice()!=null
+                    && !equal(input.unitPrice(),decimal(old,"price"))) entered=input.unitPrice();
+            return new Price(null,null,null,entered,input.taxRate()==null ? prior.rate : input.taxRate(),included,"MANUAL",null);
+        }
+        if (old != null && !refresh(input,old) && Objects.equals(old.get("currency_code"),currency)
                 && (input.partnerMappingId()==null || Objects.equals(input.partnerMappingId(),old.get("partner_mapping_id")))) {
             var prior = frozen(old,false);
             if (input.taxIncluded()==null) included=prior.included;
@@ -331,7 +420,7 @@ public class TradeSnapshots {
         }
         String code = input.partnerMaterialCode()==null ? (String)row.get("old_code") : input.partnerMaterialCode();
         String name = input.partnerMaterialName();
-        if (input.partnerMappingId()!=null) {
+        if (input.partnerMappingId()!=null && !DETACH.equals(input.partnerMappingId())) {
             requirePriceAccess(kind);
             var mappings = db.queryForList("""
                 SELECT partner_product_code,partner_product_name FROM md_product_partner_code
@@ -348,13 +437,15 @@ public class TradeSnapshots {
                     """,input.partnerMappingId(),currency,input.priceVersion());
                 if (prices.isEmpty()) throw conflict("价格无效或版本已变化");
                 var p=prices.getFirst();
+
                 if (equal(entered,decimal(p,"unit_price")) && (input.taxRate()==null || equal(input.taxRate(),decimal(p,"tax_rate")))
                         && (input.taxIncluded()==null || included==Boolean.TRUE.equals(p.get("tax_included"))))
                     return new Price(input.partnerMappingId(),code,name,entered,decimal(p,"tax_rate"),
                         Boolean.TRUE.equals(p.get("tax_included")),"MAPPING",input.priceVersion());
+                if ("MAPPING".equals(input.priceSource())) throw conflict("对照单价或税率与价格版本不一致");
             }
         } else if ("MAPPING".equals(input.priceSource()) || input.priceVersion()!=null) throw conflict("缺少价格对照");
-        return new Price(input.partnerMappingId(),code,name,entered,input.taxRate(),included,
+        return new Price(DETACH.equals(input.partnerMappingId()) ? null : input.partnerMappingId(),code,name,entered,input.taxRate(),included,
             entered==null?"UNPRICED":"HISTORY".equals(input.priceSource())?"HISTORY":"MANUAL",null);
     }
 
@@ -385,7 +476,7 @@ public class TradeSnapshots {
     public Map<String,Object> save(Kind kind, String no, Draft draft, List<Map<String,Object>> previous,
                                    Map<String,Object> response) {
         var lines=rows(kind,no);
-        var code=draft==null ? null : draft.currency();
+        var code=draft==null || draft.currency()==null ? null : draft.currency().trim();
         var fx=draft==null ? null : draft.exchangeRate();
         var refs=new HashMap<Reference,Map<String,Object>>();
         var sources=new HashMap<String,List<Map<String,Object>>>();
@@ -419,12 +510,12 @@ public class TradeSnapshots {
             Line input=draft==null ? null : kind==Kind.PURCHASE_REQUISITION
                 ? draft.lines().stream().filter(l -> row.get("id").toString().equals(l.id())).findFirst().orElseThrow()
                 : draft.lines().get(pending.size());
-            if (input!=null && ((input.currencyCode()!=null && !currency.name().equals(input.currencyCode()))
+            if (input!=null && ((input.currencyCode()!=null && !currency.name().equals(input.currencyCode().trim()))
                     || (input.exchangeRate()!=null && !equal(input.exchangeRate(),fx))))
                 throw conflict("明细币种和汇率必须与单头一致");
             var price=source==null ? resolve(kind,row,input,old,currency.name()) : frozen(source,true);
             if (source!=null && input!=null && input.partnerMappingId()!=null
-                    && !input.partnerMappingId().equals(source.get("partner_mapping_id")))
+                    && !DETACH.equals(input.partnerMappingId()) && !input.partnerMappingId().equals(source.get("partner_mapping_id")))
                 throw conflict("对照必须继承来源行");
             var facts=source!=null ? source : old!=null ? old : row;
             if (source!=null && "UNPRICED".equals(source.get("price_source")) && kind==Kind.PURCHASE_ORDER) {
@@ -488,7 +579,7 @@ public class TradeSnapshots {
     }
 
     public Map<String,Object> red(Kind kind,String sourceNo,String no,Map<String,Object> response) {
-        var source=rows(kind,sourceNo);
+        var source=rows(kind,sourceNo.trim());
         var target=rows(kind,no);
         if (target.size()!=source.size()) throw conflict("红冲行不一致");
         for (int i=0;i<target.size();i++) {
@@ -518,6 +609,7 @@ public class TradeSnapshots {
 
     @SuppressWarnings("unchecked")
     public Map<String,Object> detail(Kind kind,String no,Map<String,Object> payload) {
+        no = no.trim();
         String key=payload.containsKey("order")?"order":"document";
         var result=new LinkedHashMap<>(payload);
         result.put(key,header(kind,no,(Map<String,Object>)payload.get(key)));
@@ -543,7 +635,10 @@ public class TradeSnapshots {
             var copy=new LinkedHashMap<>(line);
             var snapshot=byNo.get(line.get("lineNo"));
             if (snapshot==null) throw conflict("明细已变更，请刷新");
-            copy.putAll(snapshot);
+            snapshot.forEach((field,value) -> {
+                if (value != null || !Set.of("productCode","productName","spec","unit").contains(field))
+                    copy.put(field,value);
+            });
             if (snapshot.get("partnerMaterialCode")!=null)
                 copy.put(kind.purchase()?"supplierMaterialCode":"customerMaterialCode",snapshot.get("partnerMaterialCode"));
             return copy;

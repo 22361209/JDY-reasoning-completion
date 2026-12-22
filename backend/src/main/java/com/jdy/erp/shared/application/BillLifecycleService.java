@@ -51,6 +51,7 @@ public class BillLifecycleService {
         "production_completion"
     );
 
+    private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final OperationLogService operationLogService;
     private final OperationLogFailureService operationLogFailureService;
@@ -58,12 +59,14 @@ public class BillLifecycleService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public BillLifecycleService(
+        TradeSnapshots snapshots,
         TenantJdbc jdbcTemplate,
         OperationLogService operationLogService,
         OperationLogFailureService operationLogFailureService,
         CurrentSessionService currentSessionService,
         InventoryTraceLifecycleService inventoryTraceLifecycleService
     ) {
+        this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.operationLogService = operationLogService;
         this.operationLogFailureService = operationLogFailureService;
@@ -162,6 +165,7 @@ public class BillLifecycleService {
 
     @TenantTransactional
     public Map<String, Object> deleteDraft(BillLifecycleTarget target, String billNo, String conflictMessage) {
+        if (target != null && ("SALES".equals(target.module()) || "PURCHASE".equals(target.module()))) snapshots.lock();
         guardTarget(target);
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, bill_no AS "billNo"
@@ -506,6 +510,7 @@ public class BillLifecycleService {
     @TenantTransactional
     public Map<String, Object> voidBill(BillLifecycleTarget target, String billNo, VoidRequest request) {
         BillLifecyclePolicy.requireVoidAllowed(target);
+        if (target != null && ("SALES".equals(target.module()) || "PURCHASE".equals(target.module()))) snapshots.lock();
         guardTarget(target);
         var username = request == null ? "" : request.username() == null ? "" : request.username().trim();
         if (username.isBlank()) {

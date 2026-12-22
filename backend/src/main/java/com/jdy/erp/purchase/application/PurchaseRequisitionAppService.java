@@ -423,7 +423,8 @@ public class PurchaseRequisitionAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
@@ -443,6 +444,7 @@ public class PurchaseRequisitionAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
@@ -482,7 +484,8 @@ public class PurchaseRequisitionAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> pushDown(String billNo) {
+    public Map<String, Object> pushDown(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
@@ -1020,7 +1023,7 @@ public class PurchaseRequisitionAppService {
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

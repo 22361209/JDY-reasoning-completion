@@ -250,6 +250,19 @@ class DbPerTenantHttpSecurityTest {
                 SELECT r.id,1,'FX',1,p.id,w.id,1,2,2 FROM purchase_return r,md_product p,md_warehouse w WHERE r.bill_no='FX' LIMIT 1
                 """);
         } finally { TenantContext.clear(); }
+        mvc.perform(get("/api/sales-returns/{no}"," FX ").session(fxUser).header(HEADER,fxId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.document.billNo").value("FX"));
+        try {
+            TenantContext.setTenant(fxAccount);
+            for (var table:List.of("sales_out","purchase_in"))
+                tenant.update("UPDATE "+table+" SET status='AUDITED' WHERE bill_no='FX'");
+        } finally { TenantContext.clear(); }
+        for (var route:List.of("sales-outs","purchase-ins"))
+            mvc.perform(post("/api/"+route+"/{no}/red-reverse"," FX ").session(fxUser).header(HEADER,fxId)
+                .contentType("application/json").content("{}")).andExpect(status().isConflict());
+        for (var route:List.of("sales-returns","purchase-returns"))
+            mvc.perform(post("/api/"+route+"/{no}/audit"," FX ").session(fxUser).header(HEADER,fxId))
+                .andExpect(status().isConflict());
         for(boolean legacy:List.of(true,false)) {
             try {
                 TenantContext.setTenant(fxAccount);
@@ -262,6 +275,59 @@ class DbPerTenantHttpSecurityTest {
                 if (legacy) result.andExpect(jsonPath("$.message").value("来源单缺少历史汇率证据，暂不能退货或红冲"));
             }
         }
+    }
+
+    @Test void tradeInputAndPriceIsolation() throws Exception {
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            tenant.update("INSERT INTO md_customer(code,name,audit_status) VALUES('FX-C','测试客户','AUDITED')");
+            tenant.update("INSERT INTO md_supplier(code,name,audit_status,default_currency_code) VALUES('FX-S','测试供应商','AUDITED','JPY')");
+            tenant.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code='CP-001'");
+            tenant.update("INSERT INTO purchase_requisition(bill_no,supplier_id,status) SELECT 'FX-REQ',id,'AUDITED' FROM md_supplier WHERE code='FX-S'");
+            tenant.update("""
+                INSERT INTO purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,unit_price,tax_rate)
+                SELECT r.id,1,p.id,w.id,3,1.234567,13 FROM purchase_requisition r,md_product p,md_warehouse w
+                WHERE r.bill_no='FX-REQ' AND p.code='CP-001' LIMIT 1
+                """);
+            tenant.update("INSERT INTO purchase_order(bill_no,supplier_id,bill_date) SELECT 'FX-PO',id,current_date FROM md_supplier WHERE code='FX-S'");
+        } finally { TenantContext.clear(); }
+        var prices="/api/sales-prices/unit-price?customerCode=FX-C&productCode=CP-001";
+        mvc.perform(get(prices).session(session)).andExpect(status().isConflict());
+        mvc.perform(get(prices).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
+        mvc.perform(get(prices).session(session).header(HEADER,id)).andExpect(status().isOk());
+        var grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code LIKE ?";
+        try {
+            platform.update(grant,false,"sales.order.read");
+            mvc.perform(get(prices).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            platform.update(grant,true,"sales.order.read");
+            platform.update(grant,false,"master.customerMaterialPrice.%");
+            for (var extra:List.of("&partnerMappingId="+UUID.randomUUID(),"&partnerCodeNorm=X"))
+                mvc.perform(get(prices+extra).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+        } finally {
+            platform.update(grant,true,"sales.order.read");
+            platform.update(grant,true,"master.customerMaterialPrice.%");
+        }
+        mvc.perform(post("/api/sales-prices/unit-price-sources").session(session).header(HEADER,id)
+            .contentType("application/json").content("""
+                {"customerCode":"FX-C","currencyCode":"JPY","lines":[{"productCode":"CP-001","partnerCodeNorm":null,"unit":""},
+                 {"productCode":"CP-001","partnerCodeNorm":"K"},{"productCode":"CP-001","taxIncluded":true}]}
+                """)).andExpect(status().isOk()).andExpect(jsonPath("$.buckets.length()").value(3));
+        for (var extra:List.of("&partnerMappingId=wrong","&currencyCode=ABC"))
+            mvc.perform(get(prices+extra).session(session).header(HEADER,id)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/documents/purchase-order/FX-PO/export.csv?displayMode=BAD").session(session).header(HEADER,id))
+            .andExpect(status().isBadRequest());
+        for (var price:List.of("1e2","-1","1.0000001","NaN","1.2.3")) {
+            mvc.perform(post("/api/purchase-orders/draft").session(session).header(HEADER,id).contentType("application/json")
+                .content("""
+                    {"supplierCode":"FX-S","billDate":"2026-12-23","lines":[{"productCode":"CP-001","qty":1,"unitPrice":%s}]}
+                    """.formatted(price))).andExpect(status().isBadRequest());
+        }
+        mvc.perform(post("/api/purchase-orders/{no}/audit"," FX-PO ").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(post("/api/purchase-requisitions/{no}/push-down"," FX-REQ ").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(get("/api/lists/purchase-requisition-source-selector").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].taxInclusiveUnitPrice").exists());
+        mvc.perform(get("/api/lists/supplier-master-selector").param("keyword","FX-S").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].defaultCurrencyCode").value("JPY"));
     }
 
     @Test void redCreator() throws Exception {

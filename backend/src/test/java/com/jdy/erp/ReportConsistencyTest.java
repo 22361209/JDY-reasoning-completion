@@ -371,11 +371,26 @@ class ReportConsistencyTest {
         assertThat(total(selected,"currency","USD","filteredMissingFxCount")).isEqualByComparingTo("2");
         assertThat(selected.path("totals").size()).isEqualTo(2);
         assertThat(total(selected,"unit","PCS","pendingReviewQty")).isEqualByComparingTo("1");
+        assertThat(page("purchase-summary-report","columnFilters",condition("knownBaseAmount","equals","77.00"))
+            .path("total").asInt()).isOne();
         db.update("UPDATE purchase_return_line SET source_in_no='MISSING' WHERE source_in_no='IN'");
         var missing = page("purchase-summary-report");
         assertThat(total(missing,"currency","来源币种缺失","netPurchaseAmount")).isEqualByComparingTo("-5.5");
         assertThat(total(missing,"currency","USD","netPurchaseAmount")).isEqualByComparingTo("11");
         assertThat(total(missing,"currency","CNY","netPurchaseAmount")).isEqualByComparingTo("0");
+        db.update("UPDATE purchase_return_line SET source_in_no='IN'");
+        db.update("INSERT INTO purchase_in(bill_no,supplier_id,bill_date,currency,status) SELECT 'ALT',supplier_id,current_date,'EUR','AUDITED' FROM purchase_in");
+        db.update("""
+            INSERT INTO purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,price_tax_total)
+            SELECT h.id,1,l.product_id,l.warehouse_id,1,5,5,5.5 FROM purchase_in h,purchase_return_line l WHERE h.bill_no='ALT'
+            """);
+        db.update("""
+            INSERT INTO purchase_return_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,price_tax_total,source_in_no,source_line_no)
+            SELECT bill_id,2,product_id,warehouse_id,1,5,5,5.5,'ALT',1 FROM purchase_return_line
+            """);
+        var mixed = page("purchase-summary-report","columnFilters",filter("currency","来源币种缺失"));
+        assertThat(mixed.path("total").asInt()).isOne();
+        assertThat(total(mixed,"currency","来源币种缺失","netPurchaseAmount")).isEqualByComparingTo("-11");
     }
 
     @Test
@@ -397,6 +412,9 @@ class ReportConsistencyTest {
         for (var key : List.of("sales-detail","sales-summary")) {
             assertThat(total(page(key,"pageSize","20"),"currency","CNY","amount")).isEqualByComparingTo(expected);
         }
+        assertThat(page("sales-detail").at("/rows/0").has("exchangeRate")).isTrue();
+        for (var key:List.of("knownBaseNetAmount","knownBaseTaxAmount","partnerMaterialCode","partnerMaterialName"))
+            assertThat(page("sales-detail").at("/rows/0").has(key)).as(key).isTrue();
         assertThat(total(page("sales-detail"),"currency","CNY","missingFxCount")).isPositive();
         assertThat(page("sales-detail").at("/totals/0/filteredBaseAmount").isNull()).isTrue();
         var match = filter("specification","多规格");

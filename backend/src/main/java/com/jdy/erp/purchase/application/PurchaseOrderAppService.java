@@ -28,6 +28,7 @@ import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import com.jdy.erp.system.tenant.TenantContext;
+import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.tenant.TenantJdbc;
 import com.jdy.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class PurchaseOrderAppService {
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_order_line", "order_id", "PURCHASE", "purchase_order");
 
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_ORDER;
+    private final CurrentSessionService currentSessionService;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
@@ -49,6 +51,7 @@ public class PurchaseOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchaseOrderAppService(
+        CurrentSessionService currentSessionService,
         TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
@@ -57,6 +60,7 @@ public class PurchaseOrderAppService {
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService
     ) {
+        this.currentSessionService = currentSessionService;
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -144,7 +148,7 @@ public class PurchaseOrderAppService {
             copy.put("downstreamDocs", downstreamPurchaseInDocs(sourceOrderId, line.get("lineNo")));
             return copy;
         }).toList();
-        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", orderRows.get(0), "lines", enrichedLines));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", orderRows.get(0), "lines", enrichedLines));
     }
 
     private List<Map<String, Object>> downstreamPurchaseInDocs(String sourceOrderId, Object sourceLineNo) {
@@ -266,6 +270,7 @@ public class PurchaseOrderAppService {
                    l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
                    l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + coalesce(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",
@@ -350,7 +355,7 @@ public class PurchaseOrderAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             currency,
-            request.ownerName(),
+            currentSessionService.currentDisplayName(),
             validationService.optionalText(request.remark())
         );
         if (orders.isEmpty()) {
@@ -401,6 +406,7 @@ public class PurchaseOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> voidBill(String billNo, BillLifecycleService.VoidRequest request) {
+        snapshots.lock();
         TenantContext.requireTenant();
         lockPurchaseOrderForAudit(billNo);
         // A draft consumes no quota. Verify source identities without applying audit quantity checks.
@@ -410,7 +416,8 @@ public class PurchaseOrderAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
@@ -439,6 +446,7 @@ public class PurchaseOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
@@ -532,7 +540,7 @@ public class PurchaseOrderAppService {
         Integer sourcePurchasePlanLineNo,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

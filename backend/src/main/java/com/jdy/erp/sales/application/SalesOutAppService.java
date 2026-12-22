@@ -201,7 +201,7 @@ public class SalesOutAppService {
             WHERE so.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines));
     }
 
     @TenantTransactional
@@ -270,7 +270,8 @@ public class SalesOutAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         var row = lifecycleService.transition(
             BILL_TABLE,
@@ -320,6 +321,7 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         var lockedSource = lockSourceHeader(billNo, "销售出库单不存在或不能反审核");
         if (!BillStatus.AUDITED.name().equals(String.valueOf(lockedSource.get("status")))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库单不存在或不能反审核");
@@ -372,15 +374,19 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        snapshots.lock();
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
+    @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售出库单可以删除");
     }
 
     @TenantTransactional
-    public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+    public Map<String, Object> redReverse(String rawBillNo, RedReverseRequest request) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
@@ -416,7 +422,7 @@ public class SalesOutAppService {
 	            BillStatus.DRAFT.name(),
 	            ((BigDecimal) source.get("total_amount")).negate(),
 	            source.get("currency"),
-	            request.ownerName() == null || request.ownerName().isBlank() ? source.get("ownerName") : request.ownerName().trim(),
+	            currentSessionService.currentDisplayName(),
                 currentSessionService.currentUserId(), currentSessionService.currentDisplayName()
 	        );
 	        var lines = redSourceLines(billNo);
@@ -683,6 +689,7 @@ public class SalesOutAppService {
 	    }
 
 	    private void validateRedLinesMatchSource(String billNo, Object redSourceBillId) {
+            snapshots.checkRed(KIND, billNo.trim(), redSourceBillId);
 	        var counts = jdbcTemplate.queryForMap("""
 	            SELECT
 	                (SELECT COUNT(*) FROM sales_out_line WHERE bill_id = ?::uuid) AS "sourceCount",
@@ -939,7 +946,7 @@ public class SalesOutAppService {
         String planDeliveryDate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

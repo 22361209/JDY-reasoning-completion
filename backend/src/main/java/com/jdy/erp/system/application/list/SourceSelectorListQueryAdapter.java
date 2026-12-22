@@ -543,6 +543,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
                    l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
                    l.unit_price AS "unitPrice",
+                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + coalesce(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",

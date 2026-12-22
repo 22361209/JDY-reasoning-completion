@@ -232,7 +232,8 @@ class SpecConsistencyTest {
         var line = new PurchaseOrderAppService.PurchaseOrderLineRequest(null, "P", "CK-001", TEN, ONE, ZERO,
             null, null, null, null, null, null, null, null, null);
         var order = purchases.saveDraft(new PurchaseOrderAppService.PurchaseOrderDraftRequest(null, "S", date,
-            null, null, "CNY", null, List.of(line))).get("billNo").toString();
+            null, "伪造", "CNY", null, List.of(line))).get("billNo").toString();
+        assertThat(str("select owner_name from purchase_order")).isEqualTo("测试");
         purchases.audit(order);
         var in = new PurchaseInAppService.PurchaseInLineRequest(null, "P", "CK-001", order, 1, TEN, ONE, ZERO, null);
         var bill = receipts.saveDraft(new PurchaseInAppService.PurchaseInDraftRequest(null, order, "S", date,
@@ -249,6 +250,9 @@ class SpecConsistencyTest {
         assertThat(output.printHtml("purchase-in",bill).getBody()).contains("蓝色-65");
         var pdf = new String(output.printPdf("purchase-in",bill).getBody(),StandardCharsets.ISO_8859_1);
         assertThat(pdf).startsWith("%PDF").contains(HexFormat.of().withUpperCase().formatHex("蓝色-65".getBytes(StandardCharsets.UTF_16BE)));
+        db.update("update purchase_in_line set product_spec_snapshot=null,product_name_snapshot=null,product_code_snapshot=null,product_unit_snapshot=null");
+        assertThat(json.valueToTree(receipts.detail(bill)).at("/lines/0/productCode").asText()).isEqualTo("P");
+        assertThat(output.exportCsv("purchase-in",bill).getBody()).contains("蓝色-65").doesNotContain("未维护");
         tenant();
         assertThat(str("select count(*) from purchase_in_line")).isEqualTo("0");
         assertThatThrownBy(() -> output.exportCsv("purchase-in",bill)).hasMessageContaining("404");
@@ -272,8 +276,17 @@ class SpecConsistencyTest {
             assertThat(html).contains("JPY","1.234567").doesNotContain("<script>");
             assertThat(pdf).startsWith("%PDF");
             var hex=HexFormat.of().withUpperCase();
+            assertThat(csv).startsWith("\ufeff").contains("汇率","0.051234","含税录入","原始单价","单位","含税单价","税率","税额","本位币含税金额").doesNotContain("P / =CODE");
+            assertThat(html).contains("本位币含税金额","0.051234","原始单价","含税单价");
+            assertThat(pdf).contains(hex.formatHex("含税金额".getBytes(StandardCharsets.UTF_16BE)));
+            for (var side:List.of("我方","对方")) {
+                boolean visible=mode==DisplayMode.BOTH || side.equals("我方")== (mode==DisplayMode.OWN);
+                assertThat(csv.contains(side+"物料编码,"+side+"物料名称")).isEqualTo(visible);
+                assertThat(html.contains("<th>"+side+"物料编码</th>")).isEqualTo(visible);
+                assertThat(pdf.contains(hex.formatHex((side+"物料编码").getBytes(StandardCharsets.UTF_16BE)))).isEqualTo(visible);
+            }
             if (mode!=DisplayMode.OWN) {
-                assertThat(csv).contains(mode==DisplayMode.PARTNER?"'=CODE":"P / =CODE");
+                assertThat(csv).contains("'=CODE");
                 assertThat(html).contains("&lt;script&gt;");
                 assertThat(pdf).contains(hex.formatHex("=CODE".getBytes(StandardCharsets.UTF_16BE)));
             } else {
@@ -299,7 +312,11 @@ class SpecConsistencyTest {
     }
 
     @Test
-    void salesFxChain() {
+    void salesFxChain() { salesFxChain(false); }
+
+    @Test void redSalesExcludedFromHistory() { salesFxChain(true); }
+
+    private void salesFxChain(boolean redCase) {
         var line=tradeLine();
         var request=bill("C",line);
         request.put("validUntil","2099-01-01");
@@ -314,7 +331,8 @@ class SpecConsistencyTest {
         request.put("exchangeRate","7");
         assertThatThrownBy(() -> orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class)))
             .hasMessageContaining("409");
-        request.put("exchangeRate","0.051234");
+        request.remove("exchangeRate");
+        request.put("currencyCode"," JPY ");
         var order=orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class))
             .get("billNo").toString();
         orders.audit(order);
@@ -335,16 +353,36 @@ class SpecConsistencyTest {
         modes("delivery-notice",notice);
         line.put("sourceDeliveryNoticeNo",notice);
         line.put("sourceDeliveryLineNo",1);
+        request.put("ownerName","伪造");
         var out=shipments.saveDraft(json.convertValue(request,SalesOutAppService.SalesOutDraftRequest.class))
             .get("billNo").toString();
+        assertThat(str("select owner_name from sales_out")).isEqualTo("测试");
         shipments.audit(out);
         modes("sales-out",out);
+        if (redCase) {
+            db.update("update sales_out_line set partner_material_code='ONLYOUT'");
+            var onlyOut=new SalesPriceMemoryService.Bucket(Currency.JPY,null,"ONLYOUT","",false);
+            assertThat(memory.unitPrice("C","P",onlyOut).get("sourceBillNo")).isEqualTo(out);
+            shipments.redReverse(out,new SalesOutAppService.RedReverseRequest(null,"2026-12-22","伪造"));
+            var red=str("select bill_no from sales_out where red_source_bill_id is not null");
+            assertThat(str("select owner_name from sales_out where red_source_bill_id is not null")).isEqualTo("测试");
+            db.update("update sales_out_line set base_tax_amount=1 where bill_id=(select id from sales_out where red_source_bill_id is not null)");
+            assertThatThrownBy(() -> shipments.audit(red)).hasMessageContaining("409");
+            db.update("""
+                update sales_out_line set base_tax_amount=base_amount-base_net_amount
+                where bill_id=(select id from sales_out where red_source_bill_id is not null)
+                """);
+            shipments.audit(red);
+            assertThat(memory.unitPrice("C","P",onlyOut).get("unitPrice")).isNull();
+            return;
+        }
         assertThat(str("select count(*) from inv_stock_txn where amount<>0")).isEqualTo("0");
         assertThat(str("select qty_on_hand::int from inv_stock_balance where product_id=(select id from md_product where code='P')")).isEqualTo("7");
         for (int i=0;i<3;i++) {
             var result=salesReturns.saveDraft(new SalesReturnAppService.SalesReturnDraftRequest(null,null,"2026-12-22",null,
                 List.of(new SalesReturnAppService.SalesReturnLineRequest(out,1,ONE,null))));
             var no=json.valueToTree(result).at("/document/billNo").asText();
+            assertThat(json.valueToTree(salesReturns.detail(" "+no+" ")).at("/document/billNo").asText()).isEqualTo(no);
             salesReturns.audit(no);
             modes("sales-return",no);
         }
@@ -378,19 +416,27 @@ class SpecConsistencyTest {
         requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
         requisitions.audit("REQ");
         modes("purchase-requisition","REQ");
+        assertThat(json.valueToTree(purchases.selectableRequisitionLines("S")).at("/lines/0/taxInclusiveUnitPrice").decimalValue())
+            .isEqualByComparingTo("1.395061");
         requisitions.pushDown("REQ");
         assertThat(str("select total_amount from purchase_plan")).isEqualTo("4.18");
         var plan=str("select bill_no from purchase_plan");
         plans.audit(plan);
         modes("purchase-plan",plan);
+        db.update("update purchase_plan_line set price_source='UNPRICED',unit_price_snapshot=0");
+        assertThatThrownBy(() -> plans.pushDownOrder(plan)).hasMessageContaining("409");
+        db.update("update purchase_plan_line set price_source='SOURCE',unit_price_snapshot=1.234567");
         var order=plans.pushDownOrder(plan).get("purchaseOrderBillNo").toString();
         purchases.audit(order);
         modes("purchase-order",order);
         var in=tradeLine();
         in.put("sourceOrderNo",order);
         in.put("sourceLineNo",1);
-        var receipt=receipts.saveDraft(json.convertValue(bill("S",in),PurchaseInAppService.PurchaseInDraftRequest.class))
+        var forged=bill("S",in);
+        forged.put("ownerName","伪造");
+        var receipt=receipts.saveDraft(json.convertValue(forged,PurchaseInAppService.PurchaseInDraftRequest.class))
             .get("billNo").toString();
+        assertThat(str("select owner_name from purchase_in")).isEqualTo("测试");
         receipts.audit(receipt);
         modes("purchase-in",receipt);
         assertThat(str("select count(*) from inv_stock_txn where amount<>0")).isEqualTo("0");
@@ -398,8 +444,9 @@ class SpecConsistencyTest {
         in.put("sourceOrderNo",receipt);
         in.put("qty","1");
         for (int i=0;i<3;i++) {
-            var no=purchaseReturns.saveDraft(json.convertValue(bill("S",in),PurchaseReturnAppService.PurchaseReturnDraftRequest.class))
+            var no=purchaseReturns.saveDraft(json.convertValue(forged,PurchaseReturnAppService.PurchaseReturnDraftRequest.class))
                 .get("billNo").toString();
+            assertThat(str("select count(*) from purchase_return where owner_name is distinct from '测试'")).isEqualTo("0");
             purchaseReturns.audit(no);
             modes("purchase-return",no);
         }
@@ -477,10 +524,12 @@ class SpecConsistencyTest {
         db.update("update md_product_partner_price set unit_price=8,version=version+1");
         assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
             .hasMessageContaining("409");
+        assertThat(output.exportCsv("sales-quote",no,DisplayMode.BOTH).getBody()).contains("1.234567","PART");
         when(session.currentRoleCode()).thenReturn("NO_PRICE");
         assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
             .hasMessageContaining("403");
         data.put("billNo",no);
+        line.remove("partnerMappingId");
         line.put("qty","10");
         quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
         var frozen=json.valueToTree(quotes.detail(no)).at("/lines/0");
@@ -490,6 +539,22 @@ class SpecConsistencyTest {
         line.put("unitPrice","2.222222");
         quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
         assertThat(str("select price_source from sales_quote_line")).isEqualTo("MANUAL");
+        line.put("partnerMappingId",mapping);
+        line.put("priceSource","MAPPING");
+        line.put("priceVersion",1);
+        line.put("unitPrice","8");
+        assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
+            .hasMessageContaining("403");
+        when(session.currentRoleCode()).thenReturn("ADMIN");
+        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        assertThat(str("select price_source from sales_quote_line where price_version=1 and original_unit_price=8")).isEqualTo("MAPPING");
+        line.put("partnerMappingId",null);
+        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        assertThat(str("""
+            select price_source from sales_quote_line where price_version is null and partner_mapping_id is null
+            and partner_material_code is null and customer_material_code is null
+            """)).isEqualTo("MANUAL");
+        assertThat(output.exportCsv("sales-quote",no,DisplayMode.PARTNER).getBody()).contains("未维护");
     }
 
     @Test
@@ -497,7 +562,14 @@ class SpecConsistencyTest {
         var data=bill("S",tradeLine());
         var no=receipts.saveDraft(json.convertValue(data,PurchaseInAppService.PurchaseInDraftRequest.class)).get("billNo").toString();
         receipts.audit(no);
-        receipts.redReverse(no,new PurchaseInAppService.RedReverseRequest(null,"2026-12-22",null));
+        receipts.redReverse(no,new PurchaseInAppService.RedReverseRequest(null,"2026-12-22","伪造"));
+        var red=str("select bill_no from purchase_in where red_source_bill_id is not null");
+        assertThat(str("select owner_name from purchase_in where red_source_bill_id is not null")).isEqualTo("测试");
+        assertThat(output.exportCsv("purchase-in",red).getBody()).contains(",-3,","-3.70").doesNotContain("'-3");
+        db.update("update purchase_in set base_amount=1 where red_source_bill_id is not null");
+        assertThatThrownBy(() -> receipts.audit(red)).hasMessageContaining("409");
+        db.update("update purchase_in set base_amount=-(select base_amount from purchase_in where red_source_bill_id is null) where red_source_bill_id is not null");
+        receipts.audit(red);
         assertThat(str("select count(*) from purchase_in_line where unit_price=1.234567")).isEqualTo("2");
         assertThat(str("select sum(base_amount)=0 and sum(price_tax_total)=0 from purchase_in_line")).isEqualTo("t");
     }
@@ -521,5 +593,61 @@ class SpecConsistencyTest {
         requisitions.pushDown("GROUP");
         assertThat(str("select count(distinct supplier_id) from purchase_plan where currency_code='EUR' and exchange_rate=7.123456"))
             .isEqualTo("2");
+    }
+
+    @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager routed;
+
+    @Test void reverseAndPushUseDistinctSessionsWithoutDeadlock() throws Exception {
+        db.update("insert into purchase_requisition(bill_no) values ('RACE')");
+        db.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty)
+            select r.id,1,p.id,w.id,1 from purchase_requisition r,md_product p,md_warehouse w
+            where p.code='P' and w.code='CK-001'
+            """);
+        var line=Map.of("id",str("select id from purchase_requisition_line"),"qty",1,"supplierCode","S","unitPrice",1);
+        var data=Map.of("billNo","RACE","version",0,"currencyCode","CNY","lines",List.of(line));
+        requisitions.saveDraft(json.convertValue(data,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
+        requisitions.audit("RACE");
+        var barrier=new java.util.concurrent.CyclicBarrier(2);
+        var sessions=java.util.concurrent.ConcurrentHashMap.<String>newKeySet();
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> requisitions.pushDown("RACE"));
+            var futures=tasks.stream().map(task -> pool.submit(() -> {
+                login();
+                TenantContext.setTenant(tenants.getFirst());
+                try {
+                    new TransactionTemplate(routed).executeWithoutResult(tx -> {
+                        sessions.add(str("select pg_backend_pid()"));
+                        try { barrier.await(10,java.util.concurrent.TimeUnit.SECONDS); }
+                        catch (Exception e) { throw new AssertionError(e); }
+                        task.run();
+                    });
+                } catch (org.springframework.web.server.ResponseStatusException e) {
+                    assertThat(e.getStatusCode().value()).isEqualTo(409);
+                    assertThat(e.getReason()).doesNotContain("40P01");
+                } finally {
+                    TenantContext.clear();
+                    RequestContextHolder.resetRequestAttributes();
+                }
+            })).toList();
+            for (var future:futures) future.get(15,java.util.concurrent.TimeUnit.SECONDS);
+        }
+        assertThat(sessions).hasSize(2);
+        assertThat(str("select status from purchase_requisition")).isEqualTo("DRAFT");
+        assertThat(str("select count(*) from purchase_plan")).isEqualTo("0");
+    }
+
+    @Test void csvPrefixesAndMultiPagePdf() {
+        var line=tradeLine();
+        line.put("partnerMaterialCode","\u00a0\ufeff=SUM(A1)");
+        line.put("partnerMaterialName","\ufeff\u00a0+X");
+        var data=bill("C",line);
+        data.put("validUntil","2099-12-31");
+        data.put("lines",Collections.nCopies(15,line));
+        var no=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)).get("billNo").toString();
+        assertThat(output.exportCsv("sales-quote",no,DisplayMode.BOTH).getBody()).contains("'\u00a0\ufeff=SUM(A1)","'\ufeff\u00a0+X");
+        var pdf=new String(output.printPdf("sales-quote",no,DisplayMode.BOTH).getBody(),StandardCharsets.ISO_8859_1);
+        assertThat(pdf).contains(HexFormat.of().withUpperCase().formatHex("行号：15".getBytes(StandardCharsets.UTF_16BE)));
+        assertThat(pdf.split("/Type /Page ").length).isGreaterThan(2);
     }
 }

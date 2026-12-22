@@ -104,4 +104,27 @@ class PartnerPriceWriterTest {
                 .isInstanceOf(ResponseStatusException.class);
         }
     }
+
+    @Test void smallTaxAndYenResiduals() {
+        var amounts = new TaxAmountCalculator().calculate(new BigDecimal("100"),new BigDecimal("0.0098"),BigDecimal.ONE,false);
+        var total = new Amount(amounts.amount(),amounts.priceTaxTotal());
+        var sum = new Amount(BigDecimal.ZERO,BigDecimal.ZERO);
+        var previous = BigDecimal.ZERO;
+        for (int part : new int[]{34,17,49}) {
+            var qty = BigDecimal.valueOf(part);
+            var refund = total.refund(BigDecimal.valueOf(100),previous,qty,sum);
+            assertThat(refund.tax()).isNotNegative();
+            assertThat(refund.net()).isNotNegative();
+            sum = sum.add(refund);
+            previous = previous.add(qty);
+        }
+        assertThat(sum).isEqualTo(total);
+        var taxed = new Amount(new BigDecimal("0.09"),new BigDecimal("0.10"));
+        var plain = new Amount(taxed.gross(),taxed.gross());
+        for (var lines:java.util.List.of(java.util.List.of(taxed,taxed),java.util.Collections.nCopies(5,plain))) {
+            var allocation = DocumentFxCalculator.allocate(lines,new BigDecimal("0.05"));
+            assertThat(allocation.lines().stream().reduce(Amount::add).orElseThrow()).isEqualTo(allocation.header());
+            assertThat(allocation.lines()).allMatch(a -> a.tax().signum()>=0 && a.net().signum()>=0);
+        }
+    }
 }

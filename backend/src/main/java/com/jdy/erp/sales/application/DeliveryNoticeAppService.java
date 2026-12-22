@@ -123,7 +123,7 @@ public class DeliveryNoticeAppService {
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "发货通知单不存在");
         }
-        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo)));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo)));
     }
 
     @TenantTransactional
@@ -176,7 +176,8 @@ public class DeliveryNoticeAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
@@ -212,6 +213,7 @@ public class DeliveryNoticeAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         if (downstreamSalesOutCount(billNo) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知单已有下游销售出库，不能反审核");
         }
@@ -313,7 +315,9 @@ public class DeliveryNoticeAppService {
             "lines", DocumentSourceProjection.projectRows("delivery-notice-source-selector", rows));
     }
 
+    @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿发货通知单可以删除");
     }
 
@@ -551,7 +555,7 @@ public class DeliveryNoticeAppService {
         String planDeliveryDate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

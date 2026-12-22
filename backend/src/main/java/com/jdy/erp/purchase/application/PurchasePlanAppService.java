@@ -121,7 +121,8 @@ public class PurchasePlanAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
@@ -141,6 +142,7 @@ public class PurchasePlanAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);
@@ -158,7 +160,8 @@ public class PurchasePlanAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> pushDownOrder(String billNo) {
+    public Map<String, Object> pushDownOrder(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
@@ -171,7 +174,7 @@ public class PurchasePlanAppService {
                    to_char(plan.bill_date, 'YYYY-MM-DD') AS "billDate",
                    COALESCE(plan.department, '采购部') AS department,
                    COALESCE(plan.owner_name, '') AS "ownerName",
-                   line.id::text AS "planLineId",
+                   line.price_source AS "priceSource", line.id::text AS "planLineId",
                    line.line_no AS "planLineNo",
                    line.product_id::text AS "productId",
                    COALESCE(line.product_code_snapshot, product.code) AS "productCode",
@@ -193,6 +196,7 @@ public class PurchasePlanAppService {
             throw conflict("采购计划没有剩余可下单数量");
         }
         for (var row : rows) {
+            if ("UNPRICED".equals(row.get("priceSource"))) throw conflict("请先补齐采购单价");
             if (row.get("warehouseCode") == null) {
                 throw conflict("采购计划第 " + row.get("planLineNo") + " 行未指定有效仓库，不能下推采购订单");
             }
@@ -216,6 +220,7 @@ public class PurchasePlanAppService {
 
     @TenantTransactional
     public Map<String, Object> deleteDraft(String billNo) {
+        snapshots.lock();
         TenantContext.requireTenant();
         var normalizedBillNo = validationService.required(billNo, "采购计划单号");
         var planReference = findPlanReference(normalizedBillNo);

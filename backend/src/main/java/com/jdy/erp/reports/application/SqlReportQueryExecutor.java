@@ -183,8 +183,12 @@ public final class SqlReportQueryExecutor {
                     CASE WHEN grouping(currency)=0 THEN SUM(amount) END AS amount,
                     CASE WHEN grouping(currency)=0 THEN SUM("taxAmount") END AS "taxAmount",
                     CASE WHEN grouping(currency)=0 THEN SUM("priceTaxTotal") END AS "priceTaxTotal",
+                    CASE WHEN grouping(currency)=0 THEN SUM("knownBaseNetAmount") END AS "knownBaseNetAmount",
+                    CASE WHEN grouping(currency)=0 THEN SUM("knownBaseTaxAmount") END AS "knownBaseTaxAmount",
                     CASE WHEN grouping(currency)=0 THEN SUM("knownBaseAmount") END AS "knownBaseAmount",
                     CASE WHEN grouping(currency)=0 THEN SUM("missingFxCount") END AS "missingFxCount",
+                    (SELECT SUM("knownBaseNetAmount") FROM selected) AS "filteredKnownBaseNetAmount",
+                    (SELECT SUM("knownBaseTaxAmount") FROM selected) AS "filteredKnownBaseTaxAmount",
                     (SELECT SUM("knownBaseAmount") FROM selected) AS "filteredKnownBaseAmount",
                     (SELECT SUM("missingFxCount") FROM selected) AS "filteredMissingFxCount",
                     (SELECT CASE WHEN SUM("missingFxCount")=0 THEN SUM("knownBaseAmount") END FROM selected) AS "filteredBaseAmount"

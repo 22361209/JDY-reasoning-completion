@@ -14,7 +14,7 @@ public final class DocumentFxCalculator {
 
     public static Currency currency(String code) {
         try {
-            return Currency.valueOf(code == null ? "CNY" : code);
+            return Currency.valueOf(code == null ? "CNY" : code.trim());
         } catch (IllegalArgumentException e) {
             throw invalid("币种无效");
         }
@@ -50,9 +50,11 @@ public final class DocumentFxCalculator {
             var cumulative = previousQty.add(qty);
             if (previousQty.signum() < 0 || qty.signum() <= 0 || cumulative.compareTo(quantity) > 0)
                 throw invalid("退货数量超出可退范围");
-            var target = cumulative.compareTo(quantity) == 0 ? this : new Amount(
-                net.multiply(cumulative).divide(quantity, 2, RoundingMode.HALF_UP),
-                gross.multiply(cumulative).divide(quantity, 2, RoundingMode.HALF_UP));
+            var targetNet = net.multiply(cumulative).divide(quantity, 2, RoundingMode.HALF_UP)
+                .max(previous.net).min(net);
+            var targetTax = tax().multiply(cumulative).divide(quantity, 2, RoundingMode.HALF_UP)
+                .max(previous.tax()).min(tax());
+            var target = cumulative.compareTo(quantity) == 0 ? this : new Amount(targetNet, targetNet.add(targetTax));
             var result = target.subtract(previous);
             if (!result.valid() || !subtract(target).valid()) throw invalid("分次退货金额超出可退范围");
             return result;
@@ -82,7 +84,24 @@ public final class DocumentFxCalculator {
                 sum = sum.subtract(converted.set(i, adjusted)).add(adjusted);
             }
         }
-        if (!header.equals(sum)) throw invalid("本位币尾差无法分配");
+        // A single line may have too little tax or net to absorb the entire difference.
+        while (!header.equals(sum)) {
+            var before = sum;
+            for (int i = lines.size() - 1; i >= 0 && !header.equals(sum); i--) {
+                if (lines.get(i).gross.signum() == 0) continue;
+                delta = header.subtract(sum);
+                var line = converted.get(i);
+                var net = line.net.add(BigDecimal.valueOf(delta.net.signum(), 2)).max(BigDecimal.ZERO);
+                var gross = line.gross.add(BigDecimal.valueOf(delta.gross.signum(), 2));
+                if (gross.compareTo(net) < 0) {
+                    if (net.compareTo(line.gross) > 0) net = line.net;
+                    if (gross.compareTo(net) < 0) gross = line.gross;
+                }
+                var adjusted = new Amount(net, gross);
+                if (adjusted.valid()) sum = sum.subtract(converted.set(i, adjusted)).add(adjusted);
+            }
+            if (sum.equals(before)) throw invalid("本位币尾差无法分配");
+        }
         return new Allocation(header, List.copyOf(converted));
     }
 }

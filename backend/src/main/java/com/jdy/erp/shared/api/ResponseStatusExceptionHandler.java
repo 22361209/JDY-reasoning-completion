@@ -32,6 +32,12 @@ public class ResponseStatusExceptionHandler {
         this.currentSessionService = currentSessionService;
     }
 
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<?> invalidInput() {
+        return ResponseEntity.badRequest().body(Map.of("status",400,"message","请求参数格式无效"));
+    }
+
     @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
         org.springframework.web.servlet.NoHandlerFoundException.class})
     public ResponseEntity<?> missing() {

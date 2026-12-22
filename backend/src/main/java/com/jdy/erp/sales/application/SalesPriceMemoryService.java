@@ -25,7 +25,31 @@ public class SalesPriceMemoryService {
     }
 
     public record Bucket(Currency currencyCode, UUID partnerMappingId, String partnerCodeNorm,
-                         String unit, boolean taxIncluded) {}
+                         String unit, boolean taxIncluded) {
+        public Bucket {
+            if (currencyCode == null) currencyCode = Currency.CNY;
+            if (partnerCodeNorm == null) partnerCodeNorm = "";
+            if (unit != null && unit.isBlank()) unit = null;
+        }
+    }
+
+    public record Batch(String customerCode, Currency currencyCode, List<Line> lines) {}
+    public record Line(String productCode, UUID partnerMappingId, String partnerCodeNorm,
+                       String unit, boolean taxIncluded) {}
+
+    @TenantTransactional(readOnly = true)
+    public Map<String,Object> batch(Batch request) {
+        var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户"));
+        var buckets = new LinkedHashMap<String,Object>();
+        for (var line:request.lines()) {
+            var code = line.productCode().trim();
+            var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
+            var row = prices(customer,product,new Bucket(request.currencyCode(),line.partnerMappingId(),
+                line.partnerCodeNorm(),line.unit(),line.taxIncluded()));
+            buckets.put(row.get("bucket").toString(),sources(code,row));
+        }
+        return Map.of("customerCode",request.customerCode().trim(),"buckets",buckets);
+    }
 
     @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPrice(String customerCode, String productCode, Bucket bucket) {
@@ -51,19 +75,24 @@ public class SalesPriceMemoryService {
                 .filter(c -> !c.isEmpty()).distinct().limit(100).toList()) {
             var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
             var row = prices(customer, product, bucket);
-            var result = new LinkedHashMap<String,Object>();
-            result.put("productCode", code);
-            putSource(result, "recentPrice", price(row.get("recent")), "最近成交价", (String)row.get("bill"));
-            putSource(result, "quotePrice", price(row.get("quote")), "最新有效报价", (String)row.get("quote_bill"));
-            putSource(result, "historyMaxPrice", price(row.get("highest")), "历史最高价", null);
-            putSource(result, "historyMinPrice", price(row.get("lowest")), "历史最低价", null);
-            putSource(result, "historyAvgPrice", rounded(price(row.get("mean"))), "历史平均价", null);
-            putSource(result, "defaultPrice", price(row.get("fallback")), "商品默认销售价", null);
-            putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
+            var result = sources(code,row);
             products.put(code, result);
             buckets.put(row.get("bucket").toString(), result);
         }
         return Map.of("customerCode", customerCode.trim(), "products", products, "buckets", buckets);
+    }
+
+    private Map<String,Object> sources(String code, Map<String,Object> row) {
+        var result = new LinkedHashMap<String,Object>();
+        result.put("productCode", code);
+        putSource(result, "recentPrice", price(row.get("recent")), "最近成交价", (String)row.get("bill"));
+        putSource(result, "quotePrice", price(row.get("quote")), "最新有效报价", (String)row.get("quote_bill"));
+        putSource(result, "historyMaxPrice", price(row.get("highest")), "历史最高价", null);
+        putSource(result, "historyMinPrice", price(row.get("lowest")), "历史最低价", null);
+        putSource(result, "historyAvgPrice", rounded(price(row.get("mean"))), "历史平均价", null);
+        putSource(result, "defaultPrice", price(row.get("fallback")), "商品默认销售价", null);
+        putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
+        return result;
     }
 
     // One predicate for every history branch, including quotes and aggregate prices.
@@ -83,9 +112,9 @@ public class SalesPriceMemoryService {
             ), deals AS (
               SELECT * FROM matches WHERE source <> 'quote'
             ), recent AS (
-              SELECT * FROM deals ORDER BY bill_date DESC, updated_at DESC, bill_no DESC,line_no DESC LIMIT 1
+              SELECT * FROM deals ORDER BY bill_date DESC, created_at DESC, bill_no DESC,line_no DESC LIMIT 1
             ), quote AS (
-              SELECT * FROM matches WHERE source='quote' ORDER BY bill_date DESC, updated_at DESC,bill_no DESC,line_no DESC LIMIT 1
+              SELECT * FROM matches WHERE source='quote' ORDER BY bill_date DESC, created_at DESC,bill_no DESC,line_no DESC LIMIT 1
             )
             SELECT jsonb_build_array(c.customer,c.product,c.currency,c.mapping,c.code,c.unit,c.included)::text bucket,
                    d.price recent, coalesce(d.source,'UNPRICED') source, d.bill_no bill, q.price quote, q.bill_no quote_bill,
@@ -109,12 +138,16 @@ public class SalesPriceMemoryService {
             SELECT b.customer_id,l.product_id,l.currency_code,l.partner_mapping_id,
                    coalesce(l.partner_material_code,l.customer_material_code,'') code,l.product_unit_snapshot,
                    coalesce(l.tax_included,false) included,coalesce(l.original_unit_price,l.unit_price) price,
-                   b.bill_no,b.bill_date,b.updated_at,l.line_no,'%s' source
+                   b.bill_no,b.bill_date,b.created_at,l.line_no,'%s' source
             FROM %s b JOIN %s_line l ON l.%s=b.id
             WHERE b.status='AUDITED' AND b.fx_status='KNOWN' AND l.fx_status='KNOWN'
               AND l.currency_code=b.%s %s
             """.formatted(source,table,table,fk,quote ? "currency_code" : "currency",
-                quote ? "AND b.enabled AND b.valid_until>=CURRENT_DATE" : "");
+                quote ? "AND b.enabled AND b.valid_until>=CURRENT_DATE" :
+                table.equals("sales_out") ? """
+                    AND b.red_source_bill_id IS NULL AND NOT EXISTS (
+                        SELECT 1 FROM sales_out red WHERE red.red_source_bill_id=b.id AND red.status='AUDITED')
+                    """ : "");
     }
 
     private void putSource(Map<String, Object> target, String key, BigDecimal price, String label, String sourceBillNo) {

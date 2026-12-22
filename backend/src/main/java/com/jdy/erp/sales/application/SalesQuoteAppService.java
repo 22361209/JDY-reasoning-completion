@@ -137,7 +137,8 @@ public class SalesQuoteAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "报价数量必须大于 0");
@@ -154,7 +155,9 @@ public class SalesQuoteAppService {
         );
     }
 
+    @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         return lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -168,7 +171,9 @@ public class SalesQuoteAppService {
         );
     }
 
+    @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售报价单可以删除");
     }
 
@@ -221,7 +226,7 @@ public class SalesQuoteAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售报价单不存在");
         }
         var lines = detailLines(billNo);
-        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", rows.get(0), "lines", lines));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", rows.get(0), "lines", lines));
     }
 
     public Map<String, Object> selectableLines(String customerCode) {
@@ -373,7 +378,7 @@ public class SalesQuoteAppService {
         String planDeliveryDate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

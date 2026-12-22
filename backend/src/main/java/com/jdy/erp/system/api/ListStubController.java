@@ -201,7 +201,6 @@ public class ListStubController {
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
         var rows = listQueryService.query(request, seedRowsProvider).rows();
         var columns = exportColumnProvider.columnsFor(listKey, rows, request);
-        boolean report = !ListExportColumnProvider.reportColumns(listKey).isEmpty();
         var csv = new StringBuilder();
         csv.append('\ufeff');
         csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
@@ -209,7 +208,7 @@ public class ListStubController {
             csv.append(columns.stream()
                 .map(column -> "product-master-list".equals(listKey)
                     ? escapeProductCsv(column.field(), row.get(column.field()))
-                    : escapeCell(row.get(column.field()), report))
+                    : escapeCell(row.get(column.field())))
                 .collect(java.util.stream.Collectors.joining(",")))
                 .append('\n');
         }
@@ -322,9 +321,9 @@ public class ListStubController {
         return "detail".equalsIgnoreCase(view) ? "detail" : "header";
     }
 
-    private String escapeCell(Object raw, boolean report) {
+    private String escapeCell(Object raw) {
         var value = raw == null ? "" : String.valueOf(raw);
-        if (report && !(raw instanceof Number) && startsProductFormula(value)) value = "'" + value;
+        if (!(raw instanceof Number) && com.jdy.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
         return escapeCsv(value);
     }
 
@@ -343,7 +342,7 @@ public class ListStubController {
             ? decimal.toPlainString() : String.valueOf(rawValue);
         var forceText = PRODUCT_TEXT_COLUMNS.contains(field);
         var numeric = PRODUCT_NUMERIC_COLUMNS.contains(field) && value.matches("[+-]?[0-9]+(?:\\.[0-9]+)?");
-        var neutralizeFormula = !numeric && startsProductFormula(value);
+        var neutralizeFormula = !numeric && com.jdy.erp.shared.application.CsvSafety.startsFormula(value);
         // Same text/apostrophe ordering as ReportCsvWriter: the apostrophe must
         // be first so trimming the force-text tab cannot reactivate a formula.
         if (forceText && !value.isEmpty()) {
@@ -358,20 +357,4 @@ public class ListStubController {
         }
         return value;
     }
-
-    private boolean startsProductFormula(String value) {
-        for (var offset = 0; offset < value.length(); offset++) {
-            var character = value.charAt(offset);
-            if (character == '\t' || character == '\r') {
-                return true;
-            }
-            if (Character.isWhitespace(character) || Character.isSpaceChar(character)
-                || Character.isISOControl(character) || character == '\ufeff') {
-                continue;
-            }
-            return character == '=' || character == '+' || character == '-' || character == '@';
-        }
-        return false;
-    }
-
 }

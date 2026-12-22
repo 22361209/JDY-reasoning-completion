@@ -17,6 +17,8 @@ public final class ReportColumnFilters {
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final Set<String> OPS = Set.of("包含", "不包含", "等于", "不等于", "以……开始", "以……结束", "为空", "不为空");
     private static final Set<String> NUMBERS = Set.of(
+        "knownBaseAmount", "knownBaseNetAmount", "knownBaseTaxAmount", "knownBaseOrderAmount",
+        "knownBaseNetPurchaseAmount", "missingFxCount", "exchangeRate",
         "qty", "orderQty", "noticeQty", "directOutQty", "executedQty", "shippedQty",
         "returnedQty", "netDeliveredQty", "unexecutedQty", "executedUnshippedQty", "amount",
         "taxAmount", "priceTaxTotal", "unitPrice", "inboundQty", "outboundQty", "qtyOnHandAfter",

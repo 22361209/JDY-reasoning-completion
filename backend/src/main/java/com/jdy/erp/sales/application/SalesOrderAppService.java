@@ -174,7 +174,8 @@ public class SalesOrderAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo, JsonNode expectedVersion) {
+    public Map<String, Object> audit(String rawBillNo, JsonNode expectedVersion) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         lockLifecycleVersion(billNo, expectedVersion);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
@@ -194,11 +195,13 @@ public class SalesOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         return reverse(billNo, null);
     }
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
+        snapshots.lock();
         lockLifecycleVersion(billNo, expectedVersion);
         var downstreamCount = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
@@ -223,7 +226,9 @@ public class SalesOrderAppService {
         );
     }
 
+    @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售订单可以删除");
     }
 
@@ -408,7 +413,7 @@ public class SalesOrderAppService {
             copy.put("downstreamDocs", downstreamSalesOutDocs(sourceOrderId, line.get("lineNo")));
             return copy;
         }).toList();
-        return snapshots.detail(KIND, billNo, Map.of("action", action, "order", orderRows.get(0), "lines", enrichedLines));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", action, "order", orderRows.get(0), "lines", enrichedLines));
     }
 
     private List<Map<String, Object>> downstreamSalesOutDocs(String sourceOrderId, Object sourceLineNo) {
@@ -505,7 +510,7 @@ public class SalesOrderAppService {
         String planDeliveryDate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

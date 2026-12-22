@@ -54,7 +54,7 @@ public class DocumentOutputController {
     public ResponseEntity<String> exportCsv(@PathVariable String documentType, @PathVariable String billNo,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
         var payload = payload(documentType, billNo, displayMode);
-        var csv = new StringBuilder();
+        var csv = new StringBuilder("\ufeff");
         csv.append("单据类型,").append(escapeCsv(title(documentType))).append('\n');
         csv.append("单据编号,").append(escapeCsv(String.valueOf(payload.header().get("billNo")))).append('\n');
         csv.append("往来单位,").append(escapeCsv(String.valueOf(payload.header().get("counterparty")))).append('\n');
@@ -63,18 +63,10 @@ public class DocumentOutputController {
             csv.append("币种,").append(escapeCsv(String.valueOf(payload.header().get("currency")))).append('\n');
         csv.append("状态,").append(escapeCsv(String.valueOf(payload.header().get("status")))).append('\n');
         csv.append('\n');
-        csv.append("行号,源单号,物料编码,物料名称,规格型号,仓库,数量,单价,金额,行备注\n");
+        var columns = payload.columns();
+        csv.append(String.join(",", columns.stream().map(Column::title).toList())).append('\n');
         for (var line : payload.lines()) {
-            csv.append(escapeCsv(String.valueOf(line.get("lineNo")))).append(',')
-                .append(escapeCsv(String.valueOf(line.getOrDefault("sourceOrderNo", "")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("productCode")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("productName")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("spec")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("warehouse")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("qty")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("unitPrice")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("amount")))).append(',')
-                .append(escapeCsv(String.valueOf(line.get("lineRemark")))).append('\n');
+            csv.append(String.join(",", columns.stream().map(c -> c.csv(line)).toList())).append('\n');
         }
         var fileName = documentType + "-" + billNo + ".csv";
         return ResponseEntity.ok()
@@ -109,7 +101,7 @@ public class DocumentOutputController {
                 h1 { font-size: 20px; margin: 0 0 18px; text-align: center; }
                 .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 18px; font-size: 12px; margin-bottom: 16px; }
                 .print-params { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; font-size: 11px; color: #64748b; }
-                table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                table { overflow-wrap: anywhere; width: 100%; border-collapse: collapse; font-size: 12px; }
                 th, td { border: 1px solid #d8e0eb; padding: 7px 8px; text-align: left; }
                 th { background: #f3f7fb; }
                 .amount { text-align: right; }
@@ -150,20 +142,15 @@ public class DocumentOutputController {
             .append("<div>边距：上").append(template.marginTopMm()).append(" / 右").append(template.marginRightMm()).append(" / 下").append(template.marginBottomMm()).append(" / 左").append(template.marginLeftMm()).append(" mm</div>")
             .append("<div>联次：").append(template.copyCount()).append("联</div>")
             .append("</section>");
-        html.append("<table><thead><tr><th>行号</th><th>源单号</th><th>物料编码</th><th>物料名称</th><th>规格型号</th><th>仓库</th><th>数量</th><th>单价</th><th>金额</th><th>行备注</th></tr></thead><tbody>");
+        var columns = payload.columns();
+        html.append("<table><thead><tr>");
+        for (var column : columns) html.append("<th>").append(column.title()).append("</th>");
+        html.append("</tr></thead><tbody>");
         for (var line : payload.lines()) {
-            html.append("<tr>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.get("lineNo")))).append("</td>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.getOrDefault("sourceOrderNo", "")))).append("</td>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.get("productCode")))).append("</td>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.get("productName")))).append("</td>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.get("spec")))).append("</td>")
-                .append("<td>").append(escapeHtml(String.valueOf(line.get("warehouse")))).append("</td>")
-                .append("<td class=\"amount\">").append(escapeHtml(String.valueOf(line.get("qty")))).append("</td>")
-                .append("<td class=\"amount\">").append(escapeHtml(String.valueOf(line.get("unitPrice")))).append("</td>")
-                .append("<td class=\"amount\">").append(escapeHtml(String.valueOf(line.get("amount")))).append("</td>")
-                .append("<td class=\"remark\">").append(escapeHtml(String.valueOf(line.get("lineRemark")))).append("</td>")
-                .append("</tr>");
+            html.append("<tr>");
+            for (var column : columns) html.append(column.numeric() ? "<td class=\"amount\">" : "<td>")
+                .append(escapeHtml(column.value(line))).append("</td>");
+            html.append("</tr>");
         }
         html.append("</tbody></table>");
         if (template.showSignature()) {
@@ -395,33 +382,32 @@ public class DocumentOutputController {
                    b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
                    coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','未维护') AS currency
             FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
-            """.formatted(table, partner, partner), billNo);
+            """.formatted(table, partner, partner), billNo.trim());
         if (header.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
+        var tax = table.equals("purchase_plan") ? "tax_rate_snapshot" : "tax_rate";
         var price = table.equals("purchase_plan") ? "unit_price_snapshot" : "unit_price";
         var lines = jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo", coalesce(to_jsonb(l)->>'source_in_no',to_jsonb(l)->>'source_out_no',
+                   to_jsonb(l)->>'source_delivery_notice_no',to_jsonb(l)->>'source_purchase_plan_no',
                    to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no','') AS "sourceOrderNo",
-                   coalesce(l.product_code_snapshot,'未维护') AS "productCode",
-                   coalesce(l.product_name_snapshot,'未维护') AS "productName",
+                   coalesce(nullif(l.product_code_snapshot,''),p.code,'') AS "ownCode",
+                   coalesce(nullif(l.product_name_snapshot,''),p.name,'') AS "ownName",
                    coalesce(nullif(trim(l.partner_material_code),''),'未维护') AS "partnerCode",
                    coalesce(nullif(trim(l.partner_material_name),''),'未维护') AS "partnerName",
-                   coalesce(l.product_spec_snapshot,'') AS spec, coalesce(l.product_unit_snapshot,'') AS unit,
-                   coalesce(l.net_weight_snapshot::text,'') AS "netWeight",
-                   coalesce(l.gross_weight_snapshot::text,'') AS "grossWeight", coalesce(w.name,'') AS warehouse,
-                   trim_scale(l.qty)::text AS qty, CASE WHEN l.price_source='UNPRICED' THEN '' ELSE coalesce(trim_scale(l.%s)::text,'') END AS "unitPrice",
-                   coalesce(l.amount::text,'') AS amount, coalesce(to_jsonb(l)->>'line_remark','') AS "lineRemark"
-            FROM %s_line l JOIN %s b ON b.id=l.%s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
+                   coalesce(l.product_spec_snapshot,p.spec,'') AS spec, coalesce(l.product_unit_snapshot,p.unit,'') AS unit,
+                   coalesce(w.name,'') AS warehouse, coalesce(trim_scale(l.qty)::text,'') AS qty,
+                   b.exchange_rate AS "exchangeRate", CASE WHEN l.tax_included THEN '是' WHEN NOT l.tax_included THEN '否' END AS "taxIncluded",
+                   trim_scale(l.original_unit_price) AS "originalUnitPrice",
+                   CASE WHEN l.price_source='UNPRICED' THEN NULL ELSE trim_scale(l.%1$s) END AS "unitPrice",
+                   CASE WHEN l.price_source='UNPRICED' THEN NULL WHEN l.tax_included THEN trim_scale(l.original_unit_price)
+                        ELSE trim_scale(round(l.%1$s*(1+coalesce(l.%2$s,0)/100),6)) END AS "taxInclusiveUnitPrice",
+                   trim_scale(l.%2$s) AS "taxRate", l.amount, l.tax_amount AS "taxAmount",
+                   l.price_tax_total AS "priceTaxTotal", l.base_amount AS "baseAmount", to_jsonb(l)->>'line_remark' AS "lineRemark"
+            FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
+            LEFT JOIN md_product p ON p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
-            """.formatted(price, table, table, fk), billNo);
-        for (var line : lines) {
-            for (var field : List.of("Code", "Name")) {
-                var key = "product" + field;
-                var other = line.get("partner" + field);
-                if (mode == DisplayMode.PARTNER) line.put(key, other);
-                if (mode == DisplayMode.BOTH) line.put(key, line.get(key) + " / " + other);
-            }
-        }
-        return new DocumentPayload(header.getFirst(), lines);
+            """.formatted(price, tax, table, fk), billNo.trim());
+        return new DocumentPayload(header.getFirst(), lines, mode);
     }
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo) {
@@ -592,16 +578,9 @@ public class DocumentOutputController {
         return response;
     }
 
-    private String escapeCsv(String value) {
+    private static String escapeCsv(String value) {
         var safe = value == null ? "" : value;
-        for (int i = 0; i < safe.length(); i++) {
-            char c = safe.charAt(i);
-            if (Character.isISOControl(c) || "=+-@".indexOf(c) >= 0) {
-                safe = "'" + safe;
-                break;
-            }
-            if (!Character.isWhitespace(c) && !Character.isSpaceChar(c) && c != 0xfeff) break;
-        }
+        if (com.jdy.erp.shared.application.CsvSafety.startsFormula(safe)) safe = "'" + safe;
         return "\"" + safe.replace("\"", "\"\"") + "\"";
     }
 
@@ -744,13 +723,11 @@ public class DocumentOutputController {
         }
         if (payload.header().containsKey("currency")) baseLines.add("币种：" + payload.header().get("currency"));
         baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().get("totalAmount"));
-        baseLines.add("行号  源单号  物料编码  物料名称 / 规格型号");
+        var columns = payload.columns();
         for (var line : payload.lines()) {
-            baseLines.add(line.get("lineNo") + "  " + line.getOrDefault("sourceOrderNo", "") + "  " + line.get("productCode") + "  " + line.get("productName") + " / " + line.get("spec"));
-            baseLines.add("    仓库：" + line.get("warehouse") + "    数量：" + line.get("qty") + "    单价：" + line.get("unitPrice") + "    金额：" + line.get("amount"));
-            var remark = String.valueOf(line.get("lineRemark"));
-            if (!remark.isBlank()) {
-                baseLines.add("    备注：" + remark);
+            for (int i=0; i<columns.size(); i+=3) {
+                var group = columns.subList(i, Math.min(i+3,columns.size()));
+                baseLines.add(String.join("    ", group.stream().map(c -> c.title()+"："+c.value(line)).toList()));
             }
         }
         baseLines.add("");
@@ -771,15 +748,32 @@ public class DocumentOutputController {
         objects.add("<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >> /FontDescriptor 5 0 R >>");
         objects.add("<< /Type /FontDescriptor /FontName /STSong-Light /Flags 4 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 700 /StemV 80 >>");
 
+        var wrapped = new ArrayList<String>();
+        int width = Math.max(1, (page.widthPt()-page.marginLeftPt()-page.marginRightPt())/12);
+        for (var text : baseLines) {
+            for (var part : text.split("\\R",-1)) {
+                int offset=0;
+                while (part.codePointCount(offset,part.length()) > width) {
+                    int end = part.offsetByCodePoints(offset,width);
+                    wrapped.add(part.substring(offset,end));
+                    offset=end;
+                }
+                wrapped.add(part.substring(offset));
+            }
+        }
+        int capacity = Math.max(1,(page.heightPt()-page.marginTopPt()-page.marginBottomPt()-30)/20);
         var pageObjectNumbers = new ArrayList<Integer>();
         for (var copy = 1; copy <= template.copyCount(); copy += 1) {
-            var content = renderPdfPageContent(title, page, baseLines, copy, template.copyCount());
-            var contentBytes = content.getBytes(StandardCharsets.US_ASCII);
-            var pageObjectNumber = objects.size() + 1;
-            var contentObjectNumber = pageObjectNumber + 1;
-            pageObjectNumbers.add(pageObjectNumber);
-            objects.add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + page.widthPt() + " " + page.heightPt() + "] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObjectNumber + " 0 R >>");
-            objects.add("<< /Length " + contentBytes.length + " >>\nstream\n" + content + "endstream");
+            for (int start=0; start<wrapped.size(); start+=capacity) {
+                var slice = wrapped.subList(start,Math.min(start+capacity,wrapped.size()));
+                var content = renderPdfPageContent(title, page, slice, copy, template.copyCount());
+                var contentBytes = content.getBytes(StandardCharsets.US_ASCII);
+                var pageObjectNumber = objects.size() + 1;
+                var contentObjectNumber = pageObjectNumber + 1;
+                pageObjectNumbers.add(pageObjectNumber);
+                objects.add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + page.widthPt() + " " + page.heightPt() + "] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObjectNumber + " 0 R >>");
+                objects.add("<< /Length " + contentBytes.length + " >>\nstream\n" + content + "endstream");
+            }
         }
 
         var kids = new StringBuilder("[");
@@ -910,7 +904,42 @@ public class DocumentOutputController {
         output.writeBytes(value.getBytes(StandardCharsets.ISO_8859_1));
     }
 
-    private record DocumentPayload(Map<String, Object> header, List<Map<String, Object>> lines) {
+    private record Column(String key, String title, boolean numeric) {
+        Column(String key, String title) { this(key,title,false); }
+
+        String value(Map<String,Object> line) {
+            var value = line.get(key);
+            return value instanceof BigDecimal number ? number.toPlainString() : java.util.Objects.toString(value,"");
+        }
+
+        String csv(Map<String,Object> line) {
+            var text = value(line);
+            return numeric && text.matches("-?[0-9]+(?:\\.[0-9]+)?") ? text : escapeCsv(text);
+        }
+    }
+
+    private record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode) {
+        DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines) { this(header,lines,null); }
+
+        List<Column> columns() {
+            var result = new ArrayList<>(List.of(new Column("lineNo","行号",true),new Column("sourceOrderNo","源单号")));
+            if (mode == null) result.addAll(List.of(new Column("productCode","物料编码"),new Column("productName","物料名称")));
+            else {
+                if (mode != DisplayMode.PARTNER)
+                    result.addAll(List.of(new Column("ownCode","我方物料编码"),new Column("ownName","我方物料名称")));
+                if (mode != DisplayMode.OWN)
+                    result.addAll(List.of(new Column("partnerCode","对方物料编码"),new Column("partnerName","对方物料名称")));
+            }
+            result.addAll(List.of(new Column("spec","规格型号"),new Column("warehouse","仓库")));
+            if (mode != null) result.addAll(List.of(new Column("unit","单位"),new Column("exchangeRate","汇率",true),
+                new Column("taxIncluded","含税录入"),new Column("originalUnitPrice","原始单价",true)));
+            result.addAll(List.of(new Column("qty","数量",true),new Column("unitPrice","单价",true),new Column("amount","金额",true)));
+            if (mode != null) result.addAll(List.of(new Column("taxInclusiveUnitPrice","含税单价",true),
+                new Column("taxRate","税率",true),new Column("taxAmount","税额",true),
+                new Column("priceTaxTotal","含税金额",true),new Column("baseAmount","本位币含税金额",true)));
+            result.add(new Column("lineRemark","行备注"));
+            return List.copyOf(result);
+        }
     }
 
     private record PrintTemplate(

@@ -80,7 +80,7 @@ public final class ReportCsvWriter {
             if (value.length() > MAX_CELL_CHARACTERS) {
                 throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "报表引出单元格超过长度限制");
             }
-            var neutralizeFormula = !numericValue && startsFormula(value);
+            var neutralizeFormula = !numericValue && com.jdy.erp.shared.application.CsvSafety.startsFormula(value);
             if (forceText && !value.isEmpty()) {
                 value = "\t" + value;
             }
@@ -103,27 +103,6 @@ public final class ReportCsvWriter {
             } else {
                 writer.write(value);
             }
-        }
-
-        private boolean startsFormula(String value) {
-            if (value.isEmpty()) {
-                return false;
-            }
-            var offset = 0;
-            while (offset < value.length()
-                && Character.isWhitespace(value.charAt(offset))
-                && value.charAt(offset) != '\t'
-                && value.charAt(offset) != '\r') {
-                offset++;
-            }
-            if (offset == value.length()) {
-                return false;
-            }
-            var first = value.charAt(offset);
-            if (first == '=' || first == '+' || first == '@' || first == '\t' || first == '\r') {
-                return true;
-            }
-            return first == '-';
         }
 
         private boolean containsControlCharacter(String value) {

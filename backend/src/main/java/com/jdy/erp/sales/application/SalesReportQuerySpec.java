@@ -45,6 +45,10 @@ public class SalesReportQuerySpec {
                line.tax_amount AS "taxAmount",
                line.price_tax_total AS "priceTaxTotal",
                CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN line.base_amount END AS "knownBaseAmount",
+               bill.exchange_rate AS "exchangeRate", line.partner_material_code AS "partnerMaterialCode",
+               line.partner_material_name AS "partnerMaterialName",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN line.base_net_amount END AS "knownBaseNetAmount",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN line.base_tax_amount END AS "knownBaseTaxAmount",
                CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' AND line.base_amount IS NOT NULL
                     THEN 0 ELSE 1 END AS "missingFxCount",
                bill.currency AS "currency"
@@ -79,6 +83,10 @@ public class SalesReportQuerySpec {
                -line.tax_amount AS "taxAmount",
                -line.price_tax_total AS "priceTaxTotal",
                CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN -line.base_amount END AS "knownBaseAmount",
+               bill.exchange_rate AS "exchangeRate", line.partner_material_code AS "partnerMaterialCode",
+               line.partner_material_name AS "partnerMaterialName",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN -line.base_net_amount END AS "knownBaseNetAmount",
+               CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' THEN -line.base_tax_amount END AS "knownBaseTaxAmount",
                CASE WHEN bill.fx_status='KNOWN' AND line.fx_status='KNOWN' AND line.base_amount IS NOT NULL
                     THEN 0 ELSE 1 END AS "missingFxCount",
                bill.currency AS "currency"
@@ -106,6 +114,7 @@ public class SalesReportQuerySpec {
                SUM("amount") AS "amount",
                SUM("taxAmount") AS "taxAmount",
                SUM("priceTaxTotal") AS "priceTaxTotal",
+               SUM("knownBaseNetAmount") AS "knownBaseNetAmount", SUM("knownBaseTaxAmount") AS "knownBaseTaxAmount",
                SUM("knownBaseAmount") AS "knownBaseAmount", SUM("missingFxCount") AS "missingFxCount"
         FROM report_fact
         WHERE ? = 'CUSTOMER'
@@ -127,6 +136,7 @@ public class SalesReportQuerySpec {
                SUM("amount") AS "amount",
                SUM("taxAmount") AS "taxAmount",
                SUM("priceTaxTotal") AS "priceTaxTotal",
+               SUM("knownBaseNetAmount") AS "knownBaseNetAmount", SUM("knownBaseTaxAmount") AS "knownBaseTaxAmount",
                SUM("knownBaseAmount") AS "knownBaseAmount", SUM("missingFxCount") AS "missingFxCount"
         FROM report_fact
         WHERE ? = 'PRODUCT_UNIT'
@@ -267,7 +277,8 @@ public class SalesReportQuerySpec {
         return salesFactBuilder("sales-detail", SIGNED_SALES_FACT_SQL)
             .columnFilters("billDate", "sourceBillNo", "documentType", "customerName", "productCode",
                 "productName", "specification", "warehouseName", "unit", "qty",
-                "unitPrice", "amount", "taxAmount", "priceTaxTotal", "currency")
+                "unitPrice", "amount", "taxAmount", "priceTaxTotal", "currency", "exchangeRate",
+                "knownBaseNetAmount","knownBaseTaxAmount","knownBaseAmount","missingFxCount","partnerMaterialCode","partnerMaterialName")
             .sortField("billDate", "billDate")
             .sortField("billNo", "billNo")
             .sortField("lineNo", "lineNo")
@@ -289,6 +300,8 @@ public class SalesReportQuerySpec {
             .totalSum("amount", "amount")
             .totalSum("taxAmount", "taxAmount")
             .totalSum("priceTaxTotal", "priceTaxTotal")
+            .totalSum("knownBaseNetAmount", "knownBaseNetAmount")
+            .totalSum("knownBaseTaxAmount", "knownBaseTaxAmount")
             .totalSum("knownBaseAmount", "knownBaseAmount")
             .totalSum("missingFxCount", "missingFxCount")
             .csvColumn("日期", "billDate", false)
@@ -307,6 +320,11 @@ public class SalesReportQuerySpec {
             .csvColumn("金额", "amount", false)
             .csvColumn("税额", "taxAmount", false)
             .csvColumn("含税金额", "priceTaxTotal", false)
+            .csvColumn("汇率", "exchangeRate", false)
+            .csvColumn("对方物料编码", "partnerMaterialCode", true)
+            .csvColumn("对方物料名称", "partnerMaterialName", true)
+            .csvColumn("已知本位币金额", "knownBaseNetAmount", false)
+            .csvColumn("已知本位币税额", "knownBaseTaxAmount", false)
             .csvColumn("已知本位币含税金额", "knownBaseAmount", false)
             .csvColumn("缺汇率行数", "missingFxCount", false)
             .csvColumn("币种", "currency", true)
@@ -348,6 +366,8 @@ public class SalesReportQuerySpec {
             .totalSum("amount", "amount")
             .totalSum("taxAmount", "taxAmount")
             .totalSum("priceTaxTotal", "priceTaxTotal")
+            .totalSum("knownBaseNetAmount", "knownBaseNetAmount")
+            .totalSum("knownBaseTaxAmount", "knownBaseTaxAmount")
             .totalSum("knownBaseAmount", "knownBaseAmount")
             .totalSum("missingFxCount", "missingFxCount")
             .csvColumn("汇总维度", "dimension", true)
@@ -361,6 +381,8 @@ public class SalesReportQuerySpec {
             .csvColumn("金额", "amount", false)
             .csvColumn("税额", "taxAmount", false)
             .csvColumn("含税金额", "priceTaxTotal", false)
+            .csvColumn("已知本位币金额", "knownBaseNetAmount", false)
+            .csvColumn("已知本位币税额", "knownBaseTaxAmount", false)
             .csvColumn("已知本位币含税金额", "knownBaseAmount", false)
             .csvColumn("缺汇率行数", "missingFxCount", false)
             .csvColumn("币种", "currency", true)

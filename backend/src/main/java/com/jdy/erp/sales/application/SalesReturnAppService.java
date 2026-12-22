@@ -144,7 +144,7 @@ public class SalesReturnAppService {
             WHERE sr.bill_no = ?
             ORDER BY line.line_no
             """, normalizedBillNo);
-        return snapshots.detail(KIND, billNo, Map.of("action", "DETAIL", "document", headers.getFirst(), "lines", lines));
+        return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", headers.getFirst(), "lines", lines));
     }
 
     @TenantTransactional
@@ -168,7 +168,8 @@ public class SalesReturnAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String rawBillNo) {
+        var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
@@ -220,6 +221,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
         if (!"AUDITED".equals(header.get("status"))) {
@@ -266,6 +268,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> deleteDraft(String billNo) {
+        snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
         if (!"DRAFT".equals(header.get("status"))) {
@@ -310,6 +313,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        snapshots.lock();
         return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request);
     }
 
@@ -939,7 +943,7 @@ public class SalesReturnAppService {
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate,
         Boolean taxIncluded,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal originalUnitPrice,
-        java.util.UUID partnerMappingId,
+        @JsonDeserialize(using=TradeSnapshots.MappingId.class) java.util.UUID partnerMappingId,
         Long mappingVersion,
         Long priceVersion,
         String priceSource,

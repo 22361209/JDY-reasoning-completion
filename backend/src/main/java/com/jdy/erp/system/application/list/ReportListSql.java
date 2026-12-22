@@ -21,6 +21,7 @@ final class ReportListSql {
                CASE WHEN grouping(currency)=0 THEN SUM("inAmount") END AS "inAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("returnAmount") END AS "returnAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("netPurchaseAmount") END AS "netPurchaseAmount",
+               CASE WHEN grouping(currency)=0 THEN SUM("knownBaseAmount") END AS "knownBaseAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("knownBaseOrderAmount") END AS "knownBaseOrderAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("knownBaseNetPurchaseAmount") END AS "knownBaseNetPurchaseAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("missingFxCount") END AS "missingFxCount",
