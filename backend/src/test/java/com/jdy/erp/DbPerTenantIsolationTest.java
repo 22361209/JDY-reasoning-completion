@@ -18,6 +18,9 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.actuate.jdbc.DataSourceHealthIndicator;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -54,6 +57,14 @@ class DbPerTenantIsolationTest {
     @Autowired HikariDataSource platformPool;
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final String token = UUID.randomUUID().toString();
+
+    @Test void platformHealthDoesNotRequireTenantContext(
+        @Autowired @Qualifier("dbHealthContributor") DataSourceHealthIndicator health,
+        @Autowired @Qualifier("dataSource") javax.sql.DataSource routing
+    ) {
+        assertThat(health.health().getStatus()).isEqualTo(Status.UP);
+        assertThatThrownBy(() -> routing.getConnection()).isInstanceOf(IllegalStateException.class);
+    }
 
     @Test void isolation() throws Exception {
         assertThat(platformPool.getMaximumPoolSize()).isEqualTo(5);
