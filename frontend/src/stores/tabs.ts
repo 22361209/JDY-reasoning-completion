@@ -8,6 +8,7 @@ export interface WorkTab {
   module: string;
   kind: WorkTabKind;
   dirty?: boolean;
+  discardOnLeave?: string;
   lockedObjectId?: string;
   lockReadOnly?: boolean;
   lockMessage?: string;
@@ -18,7 +19,19 @@ const maxTabs = 20;
 const tabs = ref<WorkTab[]>([
   { id: "home", title: "首页工作台", module: "首页工作台", kind: "home" }
 ]);
-const activeTabId = ref("home");
+const selectedId = ref("home");
+function allowLeave(next: string) {
+  const current = tabs.value.find(tab => tab.id === selectedId.value);
+  if (!current?.discardOnLeave || current.id === next) return true;
+  if (!window.confirm(current.discardOnLeave)) return false;
+  current.dirty = false;
+  current.discardOnLeave = undefined;
+  return true;
+}
+const activeTabId = computed({
+  get: () => selectedId.value,
+  set: (id: string) => { if (allowLeave(id)) selectedId.value = id; }
+});
 const overflowMessage = ref("");
 const pendingCloseTab = ref<WorkTab | null>(null);
 const beforeCloseHandlers: Array<(tab: WorkTab) => void> = [];
@@ -30,12 +43,13 @@ export function useTabStore() {
     const existing = tabs.value.find((item) => item.id === tab.id);
     if (existing) {
       activeTabId.value = existing.id;
-      return true;
+      return activeTabId.value === existing.id;
     }
     if (tabs.value.length >= maxTabs) {
       overflowMessage.value = overflowText || "已打开太多页签了，请关闭部分页签后再试！";
       return false;
     }
+    if (!allowLeave(tab.id)) return false;
     tabs.value.push(tab);
     activeTabId.value = tab.id;
     return true;

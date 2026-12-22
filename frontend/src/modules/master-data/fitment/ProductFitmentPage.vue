@@ -15,11 +15,11 @@
         <AppButton type="button" @click="reset">重置</AppButton>
       </form>
       <div class="controls">
-        <label v-for="(label,key) in issues" :key="key"><input v-model="missing" type="checkbox" :value="key" @change="load()" /> {{ label }}</label>
+        <label v-for="(label,key) in visibleIssues" :key="key"><input v-model="missing" type="checkbox" :value="key" @change="load()" /> {{ label }}</label>
         <select v-model="enabled" @change="load()">
           <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
         </select>
-        <AppButton @click="grouped = !grouped; load()">{{ grouped ? '返回总表' : 'OE 撞码分组' }}</AppButton>
+        <AppButton v-if="manage" @click="grouped = !grouped; load()">{{ grouped ? '返回总表' : 'OE 撞码分组' }}</AppButton>
         <small>缺失项匹配任一，其他条件同时满足。{{ grouped ? '显示命中组的全部物料，仅供核对。' : '' }}</small>
       </div>
       <p v-if="error || !rows.length" role="status">{{ error || (busy ? '查询中…' : '暂无结果') }}</p>
@@ -62,7 +62,11 @@ const emit = defineEmits<{ dirty: [value: boolean]; import: [type: "productVehic
 const dictionary = ref(false);
 const selected = ref<Selection>();
 const dirty = ref(false);
-const { rows, q, enabled, missing, grouped, page, error, busy, hint, load, reset, show, pin, leave, hide } = useFitment(props.account);
+const { rows, q, enabled, missing, grouped, page, error, busy, hint, load, reset, show, pin, leave, hide } = useFitment(props.account, () => props.manage);
+const visibleIssues = computed(() => Object.fromEntries(
+  Object.entries(issues).filter(([key]) => key !== "collision" || props.manage)
+));
+watch(() => props.manage, reset);
 function change(value: boolean) { dirty.value = value; emit("dirty", value); }
 function close() {
   if (dirty.value && !window.confirm("放弃未保存的适配修改？")) return false;

@@ -41,20 +41,14 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
     Result plan(String type,String mode,List<StoredRow> input,boolean commit,boolean duplicate) {
         FitmentNormalizer.require(Set.of("MERGE","ADD","REPLACE").contains(mode),"请选择导入模式");
         boolean vehicle=type.equals("productVehicle");
-        // Stabilize negative lookups (new aliases, duplicate codes and cross-product collisions too).
-        if (commit) {
-            if (vehicle) db.execute("LOCK TABLE md_vehicle_model IN SHARE MODE");
-            db.execute("LOCK TABLE md_product IN SHARE ROW EXCLUSIVE MODE");
-            db.execute(vehicle?"LOCK TABLE md_product_vehicle IN SHARE ROW EXCLUSIVE MODE":
-                "LOCK TABLE md_product_oe IN SHARE ROW EXCLUSIVE MODE");
-        }
+        if (commit) FitmentWriteLock.acquire(db);
         var rows=new ArrayList<>(input);
         var normalized=normalizer.importKeys(input.stream().map(StoredRow::payload).toList());
         String[] codes=normalized.stream().map(n->n.get("code").toString()).distinct().toArray(String[]::new);
         var products=db.queryForList("""
             SELECT id,code,upper(btrim(code)) AS k,version,enabled,audit_status FROM md_product
             WHERE upper(btrim(code))=ANY(?::text[]) ORDER BY id
-            """,(Object)codes);
+            """+(commit ? " FOR UPDATE" : ""),(Object)codes);
         var byCode=products.stream().collect(Collectors.groupingBy(p->p.get("k")));
         var ids=products.stream().map(p->p.get("id")).toArray(UUID[]::new);
         var previous=new HashMap<UUID,List<Item>>();

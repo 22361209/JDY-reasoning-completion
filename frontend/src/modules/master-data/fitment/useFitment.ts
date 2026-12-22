@@ -4,7 +4,7 @@ import { fitmentApi } from "../../../services/productFitmentApi";
 export type Product = { id: string; code: string; enabled: boolean; [key: string]: unknown };
 export const issues = { vehicle: "无车型", en: "缺英文", oe: "无 OE", collision: "OE 撞码", model: "未入字典" };
 
-export function useFitment(account: string) {
+export function useFitment(account: string, canManage: () => boolean) {
   const controller = new AbortController();
   const { request } = fitmentApi(account, "", controller.signal);
   const rows = ref<Product[]>([]);
@@ -30,9 +30,12 @@ export function useFitment(account: string) {
     error.value = "";
     page.value = next;
     busy.value = true;
-    const params = new URLSearchParams({ q: q.value.trim(), page: String(next), grouped: String(grouped.value) });
+    const params = new URLSearchParams({ q: q.value.trim(), page: String(next) });
+    if (canManage() && grouped.value) params.set("grouped", "true");
     if (enabled.value) params.set("enabled", enabled.value);
-    missing.value.forEach(key => params.append("missing", key));
+    for (const key of missing.value) {
+      if (key !== "collision" || canManage()) params.append("missing", key);
+    }
     try {
       const products = await request<Product[]>("products?" + params);
       if (generation === current) rows.value = products;

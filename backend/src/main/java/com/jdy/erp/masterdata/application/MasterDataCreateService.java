@@ -70,6 +70,7 @@ public class MasterDataCreateService {
     @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload, CreateOptions options) {
         if ("product".equals(type) && payload!=null && payload.containsKey("oeNo")) fitment.requireManage();
+        if ("product".equals(type)) FitmentWriteLock.acquire(jdbcTemplate);
         return insert(prepare(type, payload, options, true));
     }
 

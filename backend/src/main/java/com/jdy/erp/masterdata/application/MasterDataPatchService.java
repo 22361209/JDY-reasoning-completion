@@ -188,6 +188,7 @@ public class MasterDataPatchService {
 
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
+        if ("product".equals(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";

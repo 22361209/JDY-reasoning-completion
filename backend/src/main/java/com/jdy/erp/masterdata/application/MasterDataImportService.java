@@ -332,6 +332,8 @@ public final class MasterDataImportService {
         final ConfirmOutcome outcome;
         try {
             outcome = Objects.requireNonNull(transactions.execute(ignored -> confirmInTransaction(id, page, pageSize,mode,replaced,collisions)));
+        } catch (org.springframework.dao.CannotAcquireLockException busy) {
+            throw busy; // Leave the validated batch retryable after lock timeout.
         } catch (DataIntegrityViolationException | ResponseStatusException exception) {
             if (exception instanceof ResponseStatusException e && e.getStatusCode().value()!=409) throw e;
             var raced = markAfterRollback(id, true, exception);
@@ -362,6 +364,7 @@ public final class MasterDataImportService {
 
     private ConfirmOutcome confirmInTransaction(UUID id, int page, int pageSize,String mode,boolean replaced,boolean collisions) {
         var scope = currentScope();
+        jdbcTemplate.execute("SET LOCAL lock_timeout = '5s'");
         var row = ownedJob(scope, id, true);
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
         if (status == JobStatus.COMMITTED) {
@@ -379,6 +382,7 @@ public final class MasterDataImportService {
             return new ConfirmOutcome(status, view(row, List.of(), page, pageSize, 0));
         }
         var definition = definitions.require(String.valueOf(row.get("type")));
+        if ("product".equals(definition.type())) FitmentWriteLock.acquire(jdbcTemplate);
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
         if (definition.fitment()) {
             var plan=readPlan(row);

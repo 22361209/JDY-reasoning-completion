@@ -26,11 +26,16 @@ public final class ListSqlQuery {
 
     public static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, Source source, ListQueryRequest request,
                                         ListQueryContract contract, ListQuerySupport support) {
+        return query(jdbc, source, request, contract, support, false);
+    }
+
+    static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, Source source, ListQueryRequest request,
+                                 ListQueryContract contract, ListQuerySupport support, boolean allowed) {
         var columns = ListExportColumnProvider.reportColumns(request.listKey());
         if (!columns.isEmpty()) return ReportListSql.query(jdbc, source, request, contract, support, columns);
         var args = new ArrayList<Object>(source.params());
         var clauses = new ArrayList<String>();
-        boolean products = "product-master-list".equals(request.listKey());
+        boolean products = allowed && "product-master-list".equals(request.listKey());
         for (var token : support.keywordTokens(request.keyword())) {
             if (contract.keywordFields().isEmpty()) {
                 clauses.add("EXISTS (SELECT 1 FROM jsonb_each_text(normalized.row) value WHERE strpos(value.value, ?) > 0)");

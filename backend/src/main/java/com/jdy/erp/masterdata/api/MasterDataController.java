@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.jdy.erp.masterdata.application.FitmentWriteLock;
 import com.jdy.erp.masterdata.application.MasterDataCreateService;
 import com.jdy.erp.masterdata.application.MasterDataPatchService;
 import com.jdy.erp.masterdata.application.ProductReferencePrice;
@@ -392,6 +393,7 @@ public class MasterDataController {
     }
 
     private Map<String, Object> deleteProduct(String code) {
+        FitmentWriteLock.acquire(jdbcTemplate);
         var row = lockMasterData("product", code);
         if ("AUDITED".equals(row.get("audit_status"))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "已审核物料不能删除，请先反审核；已有业务往来的物料只能禁用。");

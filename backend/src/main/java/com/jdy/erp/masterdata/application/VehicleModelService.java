@@ -67,6 +67,7 @@ public class VehicleModelService {
     @TenantTransactional
     public Model create(Edit edit) {
         query.manage();
+        FitmentWriteLock.acquire(db);
         validate(edit.nameZh(),edit.nameEn(),true);
         var id=db.queryForObject("""
             INSERT INTO md_vehicle_model(name_zh,name_en,aliases,created_by,updated_by)
@@ -112,6 +113,7 @@ public class VehicleModelService {
     @TenantTransactional
     public Model edit(UUID id,Edit edit) {
         query.manage();
+        FitmentWriteLock.acquire(db);
         Model old=lock(id);
         check(Objects.equals(edit.expectedVersion(),old.version()),"车型已更新");
         String zh=edit.nameZh()==null?old.nameZh():edit.nameZh();
@@ -138,6 +140,7 @@ public class VehicleModelService {
     @TenantTransactional
     public Plan merge(Merge m,boolean apply) {
         query.manage();
+        FitmentWriteLock.acquire(db);
         require(m.source()!=null && m.target()!=null && !m.source().equals(m.target()),"请选择不同车型");
         var pair=new HashMap<UUID,Model>();
         List.of(m.source(),m.target()).stream().sorted(Comparator.comparing(UUID::toString)).forEach(id->pair.put(id,lock(id)));

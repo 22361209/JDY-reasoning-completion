@@ -10,7 +10,10 @@ function load(path, env) {
   runInNewContext(stripTypeScriptTypes(source).replace(/^import [\s\S]*?;/gm, "").replace(/^export /gm, ""), env);
 }
 
-const vue = { ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }) };
+const vue = { ref: value => ({ value }), reactive: value => value, computed: fn => ({
+  get value() { return typeof fn === "function" ? fn() : fn.get(); },
+  set value(value) { fn.set(value); }
+}) };
 
 test("login purges legacy passwords and persists only account details", async () => {
   const password = randomUUID();

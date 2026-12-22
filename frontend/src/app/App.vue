@@ -514,6 +514,7 @@
           :account="session.accountSetId.value"
           :fitment-read="session.hasPermission(fitmentPermissions.read)"
           :fitment-manage="session.hasPermission(fitmentPermissions.manage)"
+          @fitment-dirty="markRecordFitmentDirty"
           @fitment-saved="activeMasterRecord.version = $event"
           :original-code="activeMasterRecord.originalCode"
           :version="activeMasterRecord.version"
@@ -1345,6 +1346,12 @@ const activeModule = computed(() => visibleModules.find((module) => module.name 
 const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
 const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
 const fitmentSelection = ref<{ id: string; code: string }>();
+function markRecordFitmentDirty(recordId: string, value: boolean) {
+  const tab = tabs.tabs.value.find(item => item.id === recordId);
+  if (!tab || (!value && !tab.discardOnLeave)) return;
+  tab.discardOnLeave = value ? "放弃未保存的适配修改？" : undefined;
+  tab.dirty = value;
+}
 function markFitmentDirty(value: boolean) {
   if (fitmentTab.value) fitmentTab.value.dirty = value;
 }

@@ -561,3 +561,72 @@ test("fitment follows the three material entries and requires its own permission
     assert.equal(nav.hasEntryPermission(entry, code => code === permission), permission.startsWith("master.fitment."));
   assert.match(app, /fitmentTab && fitmentAllowed/);
 });
+
+test("unsaved record fitment guards the inner tab, workspace navigation and close", () => {
+  const { useTabStore } = compile(read("stores/tabs.ts"), { vue });
+  const tabs = useTabStore();
+  const original = globalThis.window;
+  let discard = false;
+  globalThis.window = { confirm: () => discard };
+  try {
+    tabs.openTab({ id: "record" });
+    const handler = app.slice(app.indexOf("function markRecordFitmentDirty"), app.indexOf("function markFitmentDirty"));
+    const guard = record.slice(record.indexOf("const showFitment"), record.indexOf("const canSeeFitment"));
+    const build = compile(`export function setup(tabs, ref) {
+      ${handler}
+      const props = { recordId: "record" };
+      const emit = (event, id, value) => markRecordFitmentDirty(id, value);
+      ${guard}
+      return { showFitment, markDraft, returnToRecord };
+    }`).setup;
+    assert.match(record, /@dirty="markDraft"/);
+    assert.match(app, /@fitment-dirty="markRecordFitmentDirty"/);
+    const page = build(tabs, vue.ref);
+    page.showFitment.value = true;
+    page.markDraft(true);
+    page.returnToRecord();
+    assert.equal(page.showFitment.value, true);
+    tabs.activeTabId.value = "home";
+    assert.equal(tabs.activeTabId.value, "record");
+    assert.equal(tabs.openTab({ id: "next" }), false);
+    tabs.requestClose("record");
+    assert.equal(tabs.pendingCloseTab.value.id, "record");
+    tabs.cancelClose();
+    discard = true;
+    page.returnToRecord();
+    assert.equal(page.showFitment.value, false);
+    assert.equal(tabs.activeTab.value.dirty, false);
+    page.markDraft(true);
+    assert.equal(tabs.openTab({ id: "next" }), true);
+    assert.equal(tabs.tabs.value.find(t => t.id === "record").dirty, false);
+  } finally {
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  }
+});
+
+test("collision inspection controls and outgoing parameters require manage", async () => {
+  const page = read("modules/master-data/fitment/ProductFitmentPage.vue");
+  assert.match(page, /v-if="manage" @click="grouped/);
+  assert.match(page, /in visibleIssues/);
+  const requests = [];
+  const { issues, useFitment } = compile(read("modules/master-data/fitment/useFitment.ts"), {
+    vue: { ...vue, onBeforeUnmount() {} },
+    "../../../services/productFitmentApi": { fitmentApi: () => ({ request(url) { requests.push(url); return []; } }) }
+  });
+  const fields = page.slice(page.indexOf("const visibleIssues"), page.indexOf("watch(() => props.manage"));
+  const visible = compile(`export function filters(computed, props, issues) {
+    ${fields}
+    return visibleIssues.value;
+  }`).filters;
+  for (const manage of [false,true]) {
+    assert.equal("collision" in visible(vue.computed, { manage }, issues), manage);
+    const state = useFitment("account", () => manage);
+    state.grouped.value = true;
+    state.missing.value = ["vehicle","collision"];
+    await state.load();
+    const query = new URLSearchParams(requests.pop().split("?")[1]);
+    assert.equal(query.has("grouped"), manage);
+    assert.deepEqual(query.getAll("missing"), manage ? ["vehicle","collision"] : ["vehicle"]);
+  }
+});

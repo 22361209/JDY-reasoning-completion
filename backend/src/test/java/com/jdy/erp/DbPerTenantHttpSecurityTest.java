@@ -385,6 +385,7 @@ class DbPerTenantHttpSecurityTest {
         var csv=mvc.perform(get(list+"/export.csv").param("keyword","alias").session(other).header(HEADER,targetId))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(csv).contains("CP-001").doesNotContain("vehicleSummary","oeSummary","新车型");
+        verifyFitmentSearch(other,targetId,grant,list);
         var permission=org.mockito.Mockito.mock(com.jdy.erp.system.security.CurrentPermissionService.class);
         org.mockito.Mockito.when(permission.hasPermission("master.fitment.read")).thenReturn(true);
         var fixtures=raw.queryForList("""
@@ -506,6 +507,20 @@ class DbPerTenantHttpSecurityTest {
             var only=h.preview(car,"MERGE",true,b+"|另一车型");
             mvc.perform(post(only+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         } finally { platform.update(general,true); }
+        String retry=h.preview(oe,"ADD",true,"FIT-SQL-19|RETRY-19|是")+"/confirm";
+        try (var gate=raw.getDataSource().getConnection(); var statement=gate.createStatement()) {
+            gate.setAutoCommit(false);
+            statement.execute("SELECT pg_advisory_xact_lock(71010,1)");
+            mvc.perform(post(retry).session(other).header(HEADER,targetId)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("稍后重试")));
+            gate.rollback();
+        }
+        mvc.perform(post(retry).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        for (var field:List.of("fitment","oeNo","brand")) {
+            String code="FIT-SQL-"+(10+field.length());
+            String job=h.preview(oe,"ADD",true,code+"|IMPORT-"+field+"|是");
+            raceFitment(raw,other,targetId,code,field,job);
+        }
         raw.update("DELETE FROM md_product WHERE id=ANY(?::uuid[])",(Object)fixtures.toArray(String[]::new));
         String root="/api/master-data/import", preview=root+"/jobs/bom/preview";
         var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));
@@ -542,5 +557,75 @@ class DbPerTenantHttpSecurityTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.vehicleSummary").value("新车型"))
             .andExpect(jsonPath("$.oeDetails").exists());
         assertThat(raw.queryForObject("select count(*) from md_import_batch where bom_summary is not null and status='COMMITTED'",Integer.class)).isOne();
+    }
+
+    private void verifyFitmentSearch(MockHttpSession session,String account,String grant,String list) throws Exception {
+        String readGrant=grant.replace("fitment.manage","fitment.read");
+        try {
+            platform.update(grant,false);
+            String products="/api/master-data/fitment/products";
+            mvc.perform(get(products).session(session).header(HEADER,account)).andExpect(status().isOk());
+            for (var request:List.of(get(products).param("grouped","true"),get(products).param("missing","collision")))
+                mvc.perform(request.session(session).header(HEADER,account)).andExpect(status().isForbidden());
+            for (boolean allowed:List.of(true,false)) {
+                platform.update(readGrant,allowed);
+                for (String term:List.of("新车型","New Car","alias","00A","00 A","CP-001")) {
+                    boolean visible=allowed || term.equals("CP-001");
+                    var result=mvc.perform(get(list).param("keyword",term).session(session).header(HEADER,account))
+                        .andExpect(status().isOk()).andReturn().getResponse();
+                    assertThat(result.getContentAsString().contains("CP-001")).as(term).isEqualTo(visible);
+                    var export=mvc.perform(get(list+"/export.csv").param("keyword",term).session(session).header(HEADER,account))
+                        .andExpect(status().isOk()).andReturn().getResponse();
+                    assertThat(export.getContentAsString().contains("CP-001")).as(term).isEqualTo(visible);
+                }
+            }
+        } finally {
+            platform.update(readGrant,true);
+            platform.update(grant,true);
+        }
+    }
+
+    private void raceFitment(org.springframework.jdbc.core.JdbcTemplate raw,MockHttpSession session,String account,
+                             String code,String field,String job) throws Exception {
+        UUID product=raw.queryForObject("SELECT id FROM md_product WHERE code=?",UUID.class,code);
+        long deadlocks=raw.queryForObject("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()",Long.class);
+        var edit=field.equals("fitment")
+            ? put("/api/master-data/fitment/products/"+product).content("{\"expectedVersion\":0,\"oes\":[{\"oeNo\":\"EDIT\"}]}")
+            : patch("/api/master-data/product/"+code).content("{\"version\":0,\"changes\":{\""+field+"\":\"EDIT\"}}");
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+             var gate=raw.getDataSource().getConnection(); var statement=gate.createStatement()) {
+            gate.setAutoCommit(false);
+            statement.execute("SELECT pg_advisory_xact_lock(71010,1)");
+            var confirm=pool.submit(()->mvc.perform(post(job+"/confirm").session(session).header(HEADER,account))
+                .andReturn().getResponse().getStatus());
+            var save=pool.submit(()->mvc.perform(edit.contentType("application/json").session(session).header(HEADER,account))
+                .andReturn().getResponse().getStatus());
+            // Prove both independent backend connections reached the gate before releasing either.
+            long end=System.nanoTime()+3_000_000_000L;
+            int waiting;
+            do {
+                Thread.sleep(25);
+                try (var r=statement.executeQuery("""
+                    SELECT count(distinct pid) FROM pg_locks WHERE locktype='advisory' AND classid=71010
+                    AND objid=1 AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted
+                    """)) { r.next(); waiting=r.getInt(1); }
+            } while (waiting<2 && System.nanoTime()<end);
+            gate.commit();
+            assertThat(waiting).as(field).isEqualTo(2);
+            int imported=confirm.get();
+            assertThat(List.of(imported,save.get())).as(field).containsExactlyInAnyOrder(200,409);
+            String expected=imported==200 ? "IMPORT-"+field : field.equals("brand") ? null : "EDIT";
+            assertThat(raw.queryForObject("SELECT oe_no FROM md_product WHERE id=?",String.class,product))
+                .as(field).isEqualTo(expected);
+            if (field.equals("brand") && imported!=200)
+                assertThat(raw.queryForObject("SELECT brand FROM md_product WHERE id=?",String.class,product)).isEqualTo("EDIT");
+        }
+        assertThat(raw.queryForObject("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()",Long.class))
+            .isEqualTo(deadlocks);
+        assertThat(raw.queryForObject("""
+            SELECT version=1 AND oe_no IS NOT DISTINCT FROM
+                (SELECT oe_no FROM md_product_oe WHERE product_id=p.id AND is_primary)
+            FROM md_product p WHERE id=?
+            """,Boolean.class,product)).isTrue();
     }
 }

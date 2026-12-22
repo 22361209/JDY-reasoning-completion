@@ -40,6 +40,7 @@ public class ProductFitmentService {
     @TenantTransactional
     public Detail save(UUID id,Change change) {
         query.manage();
+        FitmentWriteLock.acquire(db);
         require(change.expectedVersion()!=null,"请刷新物料");
         List<Row> vehicles=change.vehicles()==null?null:models.resolve(id,change.vehicles());
         var old=query.load(id,true);
@@ -116,9 +117,6 @@ public class ProductFitmentService {
         var norms=new TreeSet<>(keys.oeKeys(next));
         require(norms.size()==next.size(),"同一物料的 OE 号重复");
         var original=new HashSet<>(keys.oeKeys(old.oes()));
-        var locks=new TreeSet<>(norms);
-        locks.addAll(original);
-        for (String key:locks) db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 37))",key);
         norms.removeAll(original);
         Preview collisions=preview(old,norms);
         if (!Objects.equals(collisions.confirmation(),confirmation)) {

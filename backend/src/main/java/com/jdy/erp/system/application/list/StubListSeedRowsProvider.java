@@ -41,7 +41,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     @Override
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         var source = sourceFor(request.listKey(), request.normalizedView());
-        var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support);
+        var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
+            "product-master-list".equals(request.listKey()) && fitmentReads.allowed());
         if ("product-master-list".equals(request.listKey())) {
             var data = fitmentReads.summaries(result.rows().stream().map(r -> r.get("id").toString()).toList(),false);
             var rows = new java.util.ArrayList<Map<String,?>>();

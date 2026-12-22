@@ -42,6 +42,7 @@ public class ProductFitmentQueryService {
     @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Map<String,Object>> products(String q,List<String> missing,Boolean enabled,int page,boolean grouped) {
         read();
+        if (grouped || missing.contains("collision")) manage();
         var flags = new ArrayList<String>();
         for (var key : missing) flags.add(switch(key) {
             case "vehicle" -> "NOT EXISTS (SELECT FROM md_product_vehicle WHERE product_id=source.id)";

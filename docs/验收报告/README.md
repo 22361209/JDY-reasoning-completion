@@ -1,6 +1,6 @@
 ---
-reportCount: 360
-reportFileListSha256: 3aeb53495d905b42b71120fe80908bb3244b2d8c44db77c1520fc43f04d14f32
+reportCount: 361
+reportFileListSha256: 9eca17178677a85f6e87d0fe5f906aff937e2b263731b9f39674c81659ee82ea
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 3aeb53495d905b42b71120fe80908bb3244b2d8c44db77c1520fc43f04
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [F010 车型与 OE 适配复核](验收报告-F010-车型与OE适配复核.md)。
 
 - [M2 单据精简栏与 BOM 取号浏览器验收](验收报告-M2-单据精简栏与BOM取号浏览器端到端验收-20261221.md)。
 
