@@ -44,7 +44,7 @@ public class ResponseStatusExceptionHandler {
         return ResponseEntity.status(404).body(Map.of("status",404,"message","资源不存在"));
     }
 
-    @ExceptionHandler(org.springframework.dao.CannotAcquireLockException.class)
+    @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
     public ResponseEntity<?> locked() {
         return ResponseEntity.status(409).body(Map.of("status",409,"message","资料正在被其他操作占用，请稍后重试"));
     }

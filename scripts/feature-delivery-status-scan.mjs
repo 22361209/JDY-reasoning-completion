@@ -51,7 +51,7 @@ const expectedIds = effectiveFeatures.map((feature) => feature.id).sort();
 const actualIds = [...statusById.keys()].sort();
 assert.deepEqual(actualIds, expectedIds, "delivery status must cover every effective non-excluded feature exactly once");
 
-const states = new Set(["ready", "verified", "unverified", "not_started", "deferred"]);
+const states = new Set(["verified", "unverified", "not_started", "deferred"]);
 const levels = new Set(["A0", "A1", "A2", "A3", "A4"]);
 const exposures = new Set(["published", "hold", "hidden", "deferred"]);
 const surfaces = new Set(["catalog", "global", "shared", "none"]);
@@ -94,11 +94,7 @@ for (const id of expectedIds) {
     assert(capabilityValues.has(value), `${id}: invalid ${capability} capability ${value}`);
     capabilityCounts[capability][value] += 1;
   }
-  if (item.state === "ready") {
-    assert.equal(item.exposure, "published");
-    for (const key of capabilityKeys) assert.equal(item.capabilityChecks[key], "verified");
-  }
-  if (item.state !== "verified" && item.state !== "ready") {
+  if (item.state !== "verified") {
     for (const capability of capabilityKeys) {
       assert.notEqual(item.capabilityChecks[capability], "verified", `${id}: non-verified feature cannot claim verified ${capability} capability`);
     }
@@ -123,7 +119,7 @@ for (const id of expectedIds) {
     assert(gap.trim().length > 0, `${id}: known gap cannot be blank`);
   }
 
-  if (item.state === "verified" || item.state === "ready") {
+  if (item.state === "verified") {
     assert(item.level !== null, `${id}: verified feature must have an A0-A4 level`);
     assert(item.evidence.length > 0, `${id}: verified feature must cite an acceptance report`);
   }

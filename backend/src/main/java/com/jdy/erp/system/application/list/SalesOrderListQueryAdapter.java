@@ -305,6 +305,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> headerFilterExpressions() {
         var expressions = new LinkedHashMap<String, String>();
+        expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER));
         expressions.put("billNo", "so.bill_no");
         expressions.put("customerCode", "c.code");
@@ -333,6 +334,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> detailFilterExpressions() {
         var expressions = new LinkedHashMap<>(headerFilterExpressions());
+        expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_DETAIL));
         expressions.put("partner", "c.name");
         expressions.put("lineNo", "l.line_no::text");
@@ -360,6 +362,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> headerSortExpressions() {
         var expressions = new LinkedHashMap<String, String>();
+        expressions.put("currency", "so.currency");
         expressions.put("billNo", "so.bill_no");
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");

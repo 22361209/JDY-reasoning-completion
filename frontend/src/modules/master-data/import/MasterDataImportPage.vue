@@ -263,16 +263,23 @@
             </details>
           </div>
           <div v-else-if="partner" class="bom-groups price-lines">
+            <p v-if="!importState.currentJob.value?.rows.length">
+              {{ importState.currentJob.value?.status === 'COMMITTED' ? '已导入，可下载回执或打开资料列表。' :
+                importState.currentJob.value?.status === 'EXPIRED' ? '预检已过期，请重新上传。' : '上传并预检后查看逐行价格和资料差异。' }}
+            </p>
             <div v-for="line in importState.currentJob.value?.rows" :key="line.rowNo">
               第 {{ line.rowNo }} 行 · {{ line.businessCode }} / {{ line.payload.product }} / {{ line.payload.external }}
-              <span v-if="!line.payload.metadataChanged">{{ line.payload.name }} · 默认 {{ line.payload.preferred }}</span>
-              · {{ line.payload.kind === 'NEW' ? '新增' : line.payload.kind === 'PRICE_CHANGE' ? '调价' : line.valid ? '未变价' : '错误' }}
-              {{ line.payload.currency }} {{ line.payload.oldPrice ?? '—' }} → {{ line.payload.price }} {{ line.payload.deltaPercent }}
-              · {{ line.payload.oldTax }} → {{ line.payload.included === '是' ? '含税' : '未税' }} {{ line.payload.rate }}%
-              <span v-if="line.payload.netComparison">未税比较 {{ line.payload.netComparison }}</span>
-              <span v-if="line.payload.metadataChanged">资料变更 {{ line.payload.oldName }} → {{ line.payload.name }}，默认 {{ line.payload.oldPreferred }} → {{ line.payload.preferred }}</span>
-              <span>原因 {{ line.payload.reason }}</span>
-              <strong v-if="line.payload.requiresHighImpactConfirm === 'true'">需二次确认</strong>
+              <strong v-if="!line.valid">错误</strong>
+              <template v-else>
+                · {{ line.payload.kind === 'NEW' ? '新增' : line.payload.kind === 'PRICE_CHANGE' ? '调价' : '未变价' }}
+                {{ line.payload.currency }} <template v-if="line.payload.oldPrice">{{ line.payload.oldPrice }} → </template>{{ line.payload.price }} {{ line.payload.deltaPercent }}
+                · <template v-if="line.payload.oldTax">{{ line.payload.oldTax }} → </template>{{ line.payload.included === '是' ? '含税' : '未税' }} {{ line.payload.rate }}%
+                <span v-if="line.payload.netComparison">未税比较 {{ line.payload.netComparison }}（{{ line.payload.netDeltaPercent }}）</span>
+                <span v-if="line.payload.metadataChanged">资料变更 {{ line.payload.oldName }} → {{ line.payload.name }}，默认 {{ line.payload.oldPreferred }} → {{ line.payload.preferred }}</span>
+                <span v-else>{{ line.payload.name }} · 默认 {{ line.payload.preferred }}</span>
+                <span>原因 {{ line.payload.reason }}</span>
+                <strong v-if="line.payload.requiresHighImpactConfirm === 'true'">需二次确认</strong>
+              </template>
               <span v-for="(error,index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
             </div>
           </div>
@@ -397,7 +404,11 @@
       >
         <h3 id="master-data-import-confirm-title">确认导入{{ importState.selectedDefinition.value.label }}</h3>
         <p v-if="plan?.mode === 'REPLACE'" class="master-data-import-warning">确认按物料替换？将删除上述 {{ plan.differences.reduce((sum,d) => sum + d.removed.length,0) }} 条旧明细，再写入文件内容。此操作无法直接撤销。</p>
-        <p v-if="summary?.requiresHighImpactConfirm" class="master-data-import-warning">含涨跌幅达到 20%、零价或零价转非零的记录，确认按上述价格导入？</p>
+        <label v-if="summary?.requiresHighImpactConfirm" class="master-data-import-warning">
+          <input v-model="importState.highImpactConfirmed.value" type="checkbox" required data-testid="price-high-impact"
+            :disabled="importState.committing.value" />
+          我已核对原价或未税价涨跌达到 20%、新设零价或零价转非零的记录，确认导入
+        </label>
         <p v-if="summary">写入 {{ summary.added + summary.changed }} 条价格，修改 {{ summary.metadataChanged }} 条对照资料。</p>
         <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
@@ -413,7 +424,7 @@
           <button
             class="primary-action"
             type="button"
-            :disabled="!importState.canConfirm.value || importState.workflowState.value === 'COMMITTING'"
+            :disabled="!importState.canConfirm.value || (summary?.requiresHighImpactConfirm && !importState.highImpactConfirmed.value) || importState.workflowState.value === 'COMMITTING'"
             data-testid="master-data-import-confirm-submit"
             @click="importState.submitConfirm"
           >
@@ -471,7 +482,7 @@ const emit = defineEmits<{
 }>();
 
 const importState = useMasterDataImport({
-  initialType: props.general ? "productCategory" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : "productVehicle",
+  initialType: props.general ? "productCategory" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : props.fitmentManage ? "productVehicle" : undefined,
   canImport: () => props.canImport,
   onImported: key => emit("imported",key),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)

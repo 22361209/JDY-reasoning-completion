@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 @Service
 public record PartnerPriceImportService(TenantJdbc db) {
     public record Summary(int added,int changed,int unchanged,int errors,int metadataChanged,
-                          boolean requiresHighImpactConfirm) {}
+                          boolean requiresHighImpactConfirm) {
+        boolean effective() { return added+changed+metadataChanged>0; }
+    }
     record Plan(List<StoredRow> rows,Summary summary) {}
     private static final List<String> KEYS=List.of("code","product","external","name","preferred","currency",
         "price","included","rate","reason");
@@ -22,6 +24,10 @@ public record PartnerPriceImportService(TenantJdbc db) {
     private Map<String,String> input(StoredRow row) {
         var values=new LinkedHashMap<String,String>();
         for (var key:KEYS) values.put(key,row.payload().getOrDefault(key,"").replaceAll("(?U)^\\s+|\\s+$",""));
+        for (String key:KEYS) {
+            String raw=row.payload().get("_raw."+key);
+            if (raw!=null && !row.valid()) values.put("_raw."+key,raw);
+        }
         return values;
     }
 
@@ -47,7 +53,15 @@ public record PartnerPriceImportService(TenantJdbc db) {
             kind=taxChange || price.compareTo(before)!=0?"PRICE_CHANGE":"UNCHANGED";
             p.put("oldPrice",before.toPlainString());
             p.put("oldTax",(inc?"含税":"未税")+tax.toPlainString()+"%");
-            if (taxChange) p.put("netComparison",net(before,inc,tax).toPlainString()+" → "+net(price,included,rate).toPlainString());
+            if (taxChange) {
+                p.put("netComparison",net(before,inc,tax).toPlainString()+" → "+net(price,included,rate).toPlainString());
+                // Cross-multiply the tax divisors so rounding never decides the threshold.
+                var base=before.multiply(included?BigDecimal.ONE.add(rate.movePointLeft(2)):BigDecimal.ONE);
+                var next=price.multiply(inc?BigDecimal.ONE.add(tax.movePointLeft(2)):BigDecimal.ONE);
+                var netDelta=next.subtract(base).movePointRight(2);
+                p.put("netDeltaPercent",base.signum()==0?"不可比":netDelta.divide(base,2,RoundingMode.HALF_UP).toPlainString()+"%");
+                high|=netDelta.abs().compareTo(base.multiply(BigDecimal.valueOf(20)))>=0;
+            }
             var delta=price.subtract(before).movePointRight(2);
             p.put("deltaPercent",before.signum()==0?"不可比":delta.divide(before,4,RoundingMode.HALF_UP).toPlainString()+"%");
             high|=before.signum()==0 || delta.abs().compareTo(before.multiply(BigDecimal.valueOf(20)))>=0;
@@ -55,7 +69,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
             tag(p,"priceId",old.get("id"));
         }
         p.put("kind",kind);
-        p.put("requiresHighImpactConfirm",String.valueOf(high));
+        p.put("requiresHighImpactConfirm",String.valueOf(high && !kind.equals("UNCHANGED")));
     }
 
     private Map<String,Map<String,Object>> masters(String table,List<Map<String,String>> data,String field,String lock) {
@@ -91,7 +105,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
                 mappings.merge(List.of(owner,norm),m,(a,b)->Boolean.TRUE.equals(a.get("enabled"))?a:b);
             }
             for (var price:db.queryForList("SELECT * FROM md_product_partner_price WHERE mapping_id IN "+
-                    "(SELECT id FROM md_product_partner_code WHERE "+condition+") ORDER BY id"+lock,params.toArray()))
+                    "(SELECT id FROM md_product_partner_code WHERE "+condition+") ORDER BY mapping_id,currency_code"+lock,params.toArray()))
                 prices.put(List.of(price.get("mapping_id").toString(),price.get("currency_code").toString()),price);
         }
         var norms=db.queryForList("SELECT partner_code_norm(v) FROM unnest(ARRAY["+
@@ -153,9 +167,9 @@ public record PartnerPriceImportService(TenantJdbc db) {
                 if (wanted && current!=null && !norm.equals(current) && !unset.contains(List.of(code,product,current)))
                     error(errors,no,"preferred","已有默认编码，请在文件中明确取消原默认",p);
                 var mapping=mappings.get(List.of(p.get("_code"),norm));
-                if (mapping!=null) {
-                    if (!mapping.get("product_id").toString().equals(p.get("_product")) || !Boolean.TRUE.equals(mapping.get("enabled")))
-                        error(errors,no,"external","对方编码已绑定其他物料或已停用",p);
+                if (mapping!=null && (!mapping.get("product_id").toString().equals(p.get("_product")) || !Boolean.TRUE.equals(mapping.get("enabled"))))
+                    error(errors,no,"external","对方编码已绑定其他物料或已停用",p);
+                if (mapping!=null && errors.isEmpty()) {
                     tag(p,"mapping",mapping.get("id"));
                     tag(p,"version",mapping.get("version"));
                     p.put("oldName",Objects.toString(mapping.get("partner_product_name"),""));
@@ -163,7 +177,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
                     if (!p.get("oldName").equals(p.get("name")) || !p.get("oldPreferred").equals(p.get("preferred")))
                         p.put("metadataChanged","true");
                 }
-                classify(p,prices.getOrDefault(List.of(p.getOrDefault("_mapping",""),currency),Map.of()));
+                if (errors.isEmpty()) classify(p,prices.getOrDefault(List.of(p.getOrDefault("_mapping",""),currency),Map.of()));
             }
             if (!errors.isEmpty()) { p.put("kind","ERROR"); invalid++; }
             else {
@@ -210,7 +224,10 @@ public record PartnerPriceImportService(TenantJdbc db) {
     }
 
     private static String csv(String value,boolean code) {
+        if (value==null || value.isEmpty()) return "\"\"";
         String prefix=code || CsvSafety.startsFormula(value) || !value.isEmpty() && Character.isISOControl(value.charAt(0))?"'":"";
+        int max=32767-prefix.length();
+        if (value.length()>max) value=value.substring(0,Character.isHighSurrogate(value.charAt(max-1))?max-1:max);
         return "\""+prefix+value.replace("\"","\"\"")+"\"";
     }
 
@@ -224,7 +241,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
         };
         var out=new StringBuilder("\ufeff"+title+"编码,我方物料编码,对方编码,对方名称,是否默认,币种,单价,是否含税,税率,调价原因,行号,批次状态,结果,错误\r\n");
         for (var row:plan.rows()) {
-            for (int i=0;i<KEYS.size();i++) out.append(csv(row.payload().get(KEYS.get(i)),i<3)).append(',');
+            for (int i=0;i<KEYS.size();i++) out.append(csv(row.payload().getOrDefault("_raw."+KEYS.get(i),row.payload().get(KEYS.get(i))),i<3)).append(',');
             String result=switch (row.payload().get("kind")) {
                 case "NEW" -> "新增";
                 case "PRICE_CHANGE" -> "调价";

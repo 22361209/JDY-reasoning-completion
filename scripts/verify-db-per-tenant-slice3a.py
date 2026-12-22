@@ -126,7 +126,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=parent) as path:
         s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
         s.cid = s.run("docker", "create", "--name", "erp-dbpt-s3a-pg", "--tmpfs",
-                      "/var/lib/postgresql/data", "-p", "127.0.0.1:55441:5432",
+                      "/var/lib/postgresql/data:size=5g", "-p", "127.0.0.1:55441:5432",
                       "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
                       "-v",f"{s.OPS}:/docker-entrypoint-initdb.d/dbpt:ro",
                       "-v",f"{s.OPS}/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro",

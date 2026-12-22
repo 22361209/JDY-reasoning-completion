@@ -1237,4 +1237,26 @@ class DbPerTenantHttpSecurityTest {
             FROM md_product p WHERE id=?
             """,Boolean.class,product)).isTrue();
     }
+
+    private PriceWorkbookChecks workbook(String code) throws Exception {
+        var target=NativeFixture.create(lifecycle,platform,owner,code);
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        raw.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code IN ('CP-001','CP-002')");
+        raw.update("INSERT INTO md_customer(code,name,audit_status) VALUES('WBC','工作簿','AUDITED')");
+        var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
+            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",code));
+        var actor=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        return new PriceWorkbookChecks(mvc,actor,target.get("id").toString(),raw,platform);
+    }
+
+    @Test void workbookTax() throws Exception { workbook("WBTAX").tax(); }
+    @Test void workbookNumeric() throws Exception { workbook("WBNUMERIC").numeric(); }
+    @Test void workbookGroups() throws Exception { workbook("WBGROUPS").groups(); }
+    @Test void workbookChanges() throws Exception { workbook("WBCHANGES").changes(); }
+    @Test void workbookDrift() throws Exception { workbook("WBDRIFT").drift(); }
+    @Test void workbookConcurrency() throws Exception { workbook("WBCONCURRENCY").concurrency(); }
+    @Test void workbookPermissions() throws Exception { workbook("WBPERMISSIONS").permissions(); }
 }

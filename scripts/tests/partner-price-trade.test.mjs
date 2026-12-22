@@ -194,3 +194,25 @@ test("output inherits display mode and adjustment preview handles temporary cont
   assert.equal(clear(409,{value:"预览已失效"}),true);
   assert.match(dialog,/d.difference \?\? "—"/);
 });
+
+test("reverse filters by exact partner code and bulk count excludes locked prices",async()=>{
+  let query;
+  const trade=load("trade",{
+    "../stores/session":{useSessionStore:()=>({accountSetId:{},masterDataSessionKey:{},permissionCodes:{},hasPermission:()=>true})},
+    "../services/partnerMaterialPriceApi":{partnerMaterialPriceApi:()=>async()=>({found:false})},
+    "../services/masterCandidateApi":{fetchMasterCandidates:async(_,q)=>{query=q;return {data:{rows:[]}}}}
+  });
+  const line={productCode:"P"};
+  await trade.lookup({tradeType:"salesOrder",currency:"USD",partyCode:"001",lines:[line]},line,"001");
+  assert.deepEqual(query.columnFilters.code,{operator:"等于",value:"001"});
+  assert.equal(query.keyword,"");
+  const src=read("components/EntryTable.vue");
+  const part=src.slice(src.indexOf("const bulkTargetIndexes"),src.indexOf("const totalQty ="));
+  const count=Function("props","bulkEligible","canReadHistory",`
+    const computed=f=>f(),bulkFillColumnKey={value:'unitPrice'};
+    const table={value:{rendered:[{key:'unitPrice',bulkFillable:true}],rowVisible:(_,i)=>i!==4}};
+    ${stripTypeScriptTypes(part)}
+    return bulkTargetIndexes;`);
+  const lines=["MANUAL","MAPPING","SOURCE","UNPRICED","UNPRICED"].map(priceSource=>({productCode:"P",priceSource}));
+  assert.deepEqual(count({lines},trade.bulkEligible,()=>true),[3]);
+});

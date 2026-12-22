@@ -50,7 +50,8 @@ record PartnerImportScenarios(MockMvc mvc,MockHttpSession user,String account,Jd
         var csv=mvc.perform(get(JOB+id+"/error-receipt").session(user).header(HEADER,account))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(csv).startsWith("\ufeff").contains("'001","'@name","'=reason");
-        var stale=preview("10","UNCHANGED",false);
+        assertThat(confirm(preview("10","UNCHANGED",false),false)).isEqualTo(400);
+        var stale=preview("11","PRICE_CHANGE",false);
         var change=preview("12","PRICE_CHANGE",true);
         assertThat(confirm(change,false)).isEqualTo(400);
         assertThat(confirm(change,true)).isEqualTo(200);

@@ -985,6 +985,7 @@ public final class MasterDataImportWorkbookService {
                 if (bom.numericColumn(column) && ("b".equals(type) || "d".equals(type)))
                     bom.errorCells.add(column);
                 boolean number = type == null || "n".equals(type);
+                if (number && bom.definition.partner() && bom.numericColumn(column)) bom.numberCells.add(column);
                 var styleIndex = attribute(attributes,"s");
                 if (number && bom.numericColumn(column) && styles != null && styles.getNumCellStyles() > 0) {
                     var style = styles.getStyleAt(styleIndex == null ? 0 : Integer.parseInt(styleIndex));
@@ -1027,6 +1028,7 @@ public final class MasterDataImportWorkbookService {
                 data.errorCells.clear();
                 data.nonTextCells.clear();
                 data.dateCells.clear();
+                data.numberCells.clear();
             }
             currentRow = rowNum;
             currentCells = new TreeMap<>();
@@ -1125,6 +1127,7 @@ public final class MasterDataImportWorkbookService {
         private boolean signed;
         private final Set<Integer> textColumns = new HashSet<>();
         private final Set<Integer> nonTextCells = new HashSet<>();
+        private final Set<Integer> numberCells = new HashSet<>();
         private final Set<Integer> dateCells = new HashSet<>();
         private final Set<Integer> errorCells = new HashSet<>();
         private final Map<String,Integer> columns = new LinkedHashMap<>();
@@ -1163,7 +1166,7 @@ public final class MasterDataImportWorkbookService {
                 if (definition.bomImport()) mapHeaders();
                 return;
             }
-            if (zeroBasedRow < 2 || cells.values().stream().map(MasterDataImportWorkbookService::normalized).allMatch(String::isBlank)) {
+            if (zeroBasedRow < 2 || (!definition.partner() || errorCells.isEmpty()) && cells.values().stream().map(MasterDataImportWorkbookService::normalized).allMatch(String::isBlank)) {
                 return;
             }
             if (rows.size() >= MAX_DATA_ROWS) {
@@ -1198,6 +1201,12 @@ public final class MasterDataImportWorkbookService {
                         errors.add(new RowError(rowNo,field.key(),"DATE_CELL",field.header()+"不能使用日期或时间格式",original));
                     if (errorCells.contains(index))
                         errors.add(new RowError(rowNo,field.key(),"CELL_ERROR",field.header()+"含 Excel 错误值",original));
+                    if (definition.partner() && numberCells.contains(index) && !dateCells.contains(index) && raw.length()<=128) {
+                        try {
+                            var decimal=new BigDecimal(raw).stripTrailingZeros();
+                            if (decimal.scale()>=-12 && decimal.scale()<=6) raw=decimal.toPlainString();
+                        } catch (ArithmeticException | NumberFormatException ignored) { /* invalid literals fail the field rules */ }
+                    }
                     if (!definition.partner() && numericColumn(index) && raw.length() <= 128) {
                         try {
                             var exact = new BigDecimal(raw).stripTrailingZeros();

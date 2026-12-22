@@ -278,6 +278,7 @@ public final class MasterDataImportService {
                    valid_rows AS "validRows",
                    error_rows AS "errorRows",
                    committed_rows AS "committedRows",
+                   partner_price_plan::text AS "partnerPlan",
                    created_at AS "createdAt",
                    expires_at AS "expiresAt",
                    committed_at AS "committedAt",
@@ -344,7 +345,7 @@ public final class MasterDataImportService {
         final ConfirmOutcome outcome;
         try {
             outcome = Objects.requireNonNull(transactions.execute(ignored -> confirmInTransaction(id, page, pageSize,mode,replaced,collisions,high)));
-        } catch (org.springframework.dao.CannotAcquireLockException busy) {
+        } catch (org.springframework.dao.PessimisticLockingFailureException busy) {
             throw busy; // Leave the validated batch retryable after lock timeout.
         } catch (DataIntegrityViolationException | ResponseStatusException exception) {
             if (exception instanceof ResponseStatusException e && e.getStatusCode().value()!=409) throw e;
@@ -401,6 +402,7 @@ public final class MasterDataImportService {
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
         if (definition.partner()) {
             var expected=partnerPlan(row);
+            FitmentNormalizer.require(expected.summary().effective(),"无有效价格或资料变更，无需确认导入");
             FitmentNormalizer.require(high || !expected.summary().requiresHighImpactConfirm(),"请确认大幅调价或零价");
             var actual=prices.plan(definition.type(),storedRows,true);
             FitmentNormalizer.check(expected.equals(actual),"价格资料已变化，请重新预检");
@@ -839,6 +841,10 @@ public final class MasterDataImportService {
             scope.userId().toString(), scope.username()
         );
         if (rows.isEmpty()) {
+            if (Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                    "SELECT EXISTS(SELECT FROM md_import_batch WHERE id=? AND account_set_id=? AND partner_price_plan IS NOT NULL)",
+                    Boolean.class,id,scope.accountSetId())))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,"无权访问此导入任务");
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "导入任务不存在");
         }
         template(rows.getFirst().get("type").toString());
@@ -940,6 +946,7 @@ public final class MasterDataImportService {
                          int rowPageSize, int rowTotal, String batchError) {
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
         var expiresAt = offsetDateTime(row.get("expiresAt"));
+        var summary=status==JobStatus.EXPIRED || row.get("partnerPlan")==null?null:partnerPlan(row).summary();
         return new JobView(
             String.valueOf(row.get("id")),
             String.valueOf(row.get("type")),
@@ -952,7 +959,7 @@ public final class MasterDataImportService {
             number(row.get("validRows")),
             number(row.get("errorRows")),
             number(row.get("committedRows")),
-            status == JobStatus.VALIDATED && expiresAt.isAfter(OffsetDateTime.now()),
+            status == JobStatus.VALIDATED && expiresAt.isAfter(OffsetDateTime.now()) && (summary==null || summary.effective()),
             offsetDateTime(row.get("createdAt")),
             expiresAt,
             nullableOffsetDateTime(row.get("committedAt")),
@@ -962,7 +969,7 @@ public final class MasterDataImportService {
             rowPageSize,
             rowTotal, (String) row.get("bomSummary"), batchError,
             status==JobStatus.EXPIRED || row.get("fitmentPlan")==null?null:readPlan(row).summary(),
-            status==JobStatus.EXPIRED || row.get("partnerPlan")==null?null:partnerPlan(row).summary()
+            summary
         );
     }
 

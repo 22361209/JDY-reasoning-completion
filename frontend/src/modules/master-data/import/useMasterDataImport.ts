@@ -62,6 +62,7 @@ export function useMasterDataImport(options: {
 }) {
   const selectedType = ref<MasterDataImportType>(options.initialType ?? "productCategory");
   const mode = ref<import("../../../services/masterDataImportApi").FitmentMode>("MERGE");
+  const highImpactConfirmed = ref(false);
   const collisionsConfirmed = ref(false);
   const partner = computed(() => selectedType.value.endsWith("MaterialPrice"));
   const fitment = computed(() => selectedDefinition.value.listKey === "product-fitment");
@@ -114,6 +115,7 @@ export function useMasterDataImport(options: {
     && !busy.value);
   const canConfirm = computed(() => options.canImport()
     && (!currentJob.value?.fitment?.collisions.length || collisionsConfirmed.value)
+    && !noChanges(currentJob.value)
     && confirmStateFresh.value
     && !requestFailure.value
     && workflowState.value === "READY_TO_COMMIT"
@@ -195,6 +197,7 @@ export function useMasterDataImport(options: {
     clearExpiryTimer();
     confirmStateFresh.value = false;
     currentJob.value = null;
+    highImpactConfirmed.value = false;
     confirmDialogOpen.value = false;
     message.value = "";
     requestFailure.value = "";
@@ -295,6 +298,7 @@ export function useMasterDataImport(options: {
 
   function resetWorkspace({ preserveType = true }: { preserveType?: boolean } = {}) {
     mode.value = "MERGE";
+    highImpactConfirmed.value = false;
     collisionsConfirmed.value = false;
     workspaceSerial += 1;
     abortInteraction();
@@ -306,6 +310,7 @@ export function useMasterDataImport(options: {
     selectedFile.value = null;
     currentJob.value = null;
     workflowState.value = "EMPTY";
+    highImpactConfirmed.value = false;
     confirmDialogOpen.value = false;
     typeChangeDialogOpen.value = false;
     pendingType.value = null;
@@ -386,6 +391,7 @@ export function useMasterDataImport(options: {
       return;
     }
     mode.value = "MERGE";
+    highImpactConfirmed.value = false;
     collisionsConfirmed.value = false;
     workspaceSerial += 1;
     abortInteraction();
@@ -419,7 +425,7 @@ export function useMasterDataImport(options: {
     }
     if (updateType) selectedType.value = result.data.type;
     applyJob(result.data, { preserveDirty: dirty.value });
-    message.value = `已打开文件 ${result.data.fileName}。`;
+    message.value = noChanges(result.data) ? previewResultMessage(result.data) : `已打开文件 ${result.data.fileName}。`;
   }
 
   async function previousPreviewPage() {
@@ -433,16 +439,19 @@ export function useMasterDataImport(options: {
   }
 
   function openConfirmDialog() {
+    highImpactConfirmed.value = false;
     if (canConfirm.value) confirmDialogOpen.value = true;
   }
 
   function closeConfirmDialog() {
+    highImpactConfirmed.value = false;
     if (workflowState.value !== "COMMITTING") confirmDialogOpen.value = false;
   }
 
   async function submitConfirm() {
     const job = currentJob.value;
     if (!job || !canConfirm.value) return;
+    if (job.partnerPrice?.requiresHighImpactConfirm && !highImpactConfirmed.value) return;
     if ((job.fitment?.mode === "REPLACE" || job.partnerPrice?.requiresHighImpactConfirm) && !confirmDialogOpen.value) return;
     const contextSerial = workspaceSerial;
     const expectedType = selectedType.value;
@@ -460,11 +469,12 @@ export function useMasterDataImport(options: {
     const result = await confirmMasterDataImport(job.id, interactionController.signal, job.fitment ? {
       mode: job.fitment.mode, replaceConfirmed: String(job.fitment.mode === "REPLACE" && confirmDialogOpen.value),
       collisionsConfirmed: String(collisionsConfirmed.value)
-    } : job.partnerPrice ? {confirmHighImpact:String(job.partnerPrice.requiresHighImpactConfirm && confirmDialogOpen.value)} : undefined);
+    } : job.partnerPrice ? {confirmHighImpact:String(Boolean(job.partnerPrice.requiresHighImpactConfirm && highImpactConfirmed.value))} : undefined);
     if (serial !== interactionSerial) return;
     interactionController = null;
     if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
+      highImpactConfirmed.value = false;
       confirmDialogOpen.value = false;
       workflowState.value = result.status === 0 ? "READY_TO_COMMIT" : "PREVIEW_INVALID";
       requestFailure.value = requestFailureForStatus(result.status);
@@ -480,16 +490,22 @@ export function useMasterDataImport(options: {
           void loadRecentJobs();
           return;
         }
-        if (job.partnerPrice && result.status === 409) void loadRecentJobs();
+        if (job.partnerPrice && result.status === 409) {
+          void loadRecentJobs();
+          if (currentJob.value?.status === "STALE") fileInputKey.value++;
+          else { message.value = result.message; return; }
+        }
         message.value = failureMessage;
       }
       return;
     }
     if (result.data.id !== job.id || result.data.type !== expectedType) {
+      highImpactConfirmed.value = false;
       confirmDialogOpen.value = false;
       invalidateJobContract("确认响应与当前导入任务不一致，已停止更新页面状态。");
       return;
     }
+    highImpactConfirmed.value = false;
     confirmDialogOpen.value = false;
     applyJob(result.data, { preserveDirty: false });
     message.value = `导入已完成，成功处理 ${result.data.committedRows} 行数据。`;
@@ -538,6 +554,7 @@ export function useMasterDataImport(options: {
   }
 
   function applyJob(job: MasterDataImportJob, { preserveDirty }: { preserveDirty: boolean }) {
+    highImpactConfirmed.value = false;
     collisionsConfirmed.value = false;
     mode.value = job.fitment?.mode ?? "MERGE";
     currentJob.value = job;
@@ -623,6 +640,7 @@ export function useMasterDataImport(options: {
 
   function invalidateJobContract(contractMessage: string) {
     clearExpiryTimer();
+    highImpactConfirmed.value = false;
     confirmDialogOpen.value = false;
     confirmStateFresh.value = false;
     requestFailure.value = "SERVER_ERROR";
@@ -646,6 +664,7 @@ export function useMasterDataImport(options: {
     expiryTimer = null;
     currentTimeMs.value = Date.now();
     if (currentJob.value?.id !== jobId || workflowState.value === "COMMITTING") return;
+    highImpactConfirmed.value = false;
     confirmDialogOpen.value = false;
     confirmStateFresh.value = false;
     requestFailure.value = "JOB_EXPIRED";
@@ -664,7 +683,7 @@ export function useMasterDataImport(options: {
   }
 
   return {
-    definitions: masterDataImportDefinitions, partner, fitment, mode, collisionsConfirmed, clearSession,
+    definitions: masterDataImportDefinitions, partner, fitment, mode, highImpactConfirmed, collisionsConfirmed, clearSession,
     selectedType,
     selectedDefinition,
     selectedTemplate,
@@ -729,13 +748,20 @@ function fileFingerprint(file: File | null) {
   return file ? `${file.name}|${file.size}|${file.lastModified}` : "";
 }
 
+function noChanges(job: MasterDataImportJob | null) {
+  const plan = job?.partnerPrice;
+  return job?.status === "VALIDATED" && !!plan && plan.added + plan.changed + plan.metadataChanged === 0;
+}
+
 function workflowStateForJob(job: MasterDataImportJob): MasterDataImportWorkflowState {
   if (job.status === "COMMITTED") return "COMMITTED";
+  if (noChanges(job)) return "PREVIEW_INVALID";
   if (job.status === "VALIDATED" && job.canConfirm) return "READY_TO_COMMIT";
   return "PREVIEW_INVALID";
 }
 
 function previewResultMessage(job: MasterDataImportJob) {
+  if (noChanges(job)) return "无有效价格或资料变更，无需确认导入";
   if (job.status === "VALIDATED" && job.canConfirm) {
     return `预检通过，可确认导入 ${job.validRows} 行数据。`;
   }

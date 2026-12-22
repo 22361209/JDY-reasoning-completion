@@ -222,7 +222,7 @@
             v-show="tabs.activeTab.value.id === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partnerManage(entry.id)])"
             :revision="importRevisions[entry.id]" :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
-            @import="openMasterDataImport({listKey:entry.id})"
+            @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
         <ProductFitmentPage
@@ -1839,7 +1839,7 @@ async function startNewMaterialScrapFromPage(payload: { dirtyAlreadyConfirmed: b
   });
 }
 
-function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" }) {
+function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
   if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : "master.data.manage")) {
     return;
   }

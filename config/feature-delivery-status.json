@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T15:36:37Z",
+  "updatedAt": "2026-12-23",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -38,7 +38,6 @@
   ],
   "semantics": {
     "state": {
-      "ready": "已完成交付核验，按权限正式开放。",
       "verified": "现有验收报告足以支撑所列等级，但仍不得超出 knownGaps 声明的边界。",
       "unverified": "代码或入口可能存在，但尚未按当前标准复核；不是未开始，也不能计作已交付。",
       "not_started": "已确认尚未开始，且没有交付证据。",
@@ -492,7 +491,7 @@
     },
     {
       "id": "F020",
-      "state": "ready",
+      "state": "verified",
       "level": "A3",
       "exposure": "published",
       "surface": "catalog",
@@ -502,7 +501,8 @@
       ],
       "evidence": ["docs/验收报告/验收报告-F020-双侧物料价格.md"],
       "knownGaps": [
-        "仅维护客户和供应商的物料对照与六币种当前价，不含价格等级、缺席项删除或自动改绑。"
+        "仅维护客户和供应商的物料对照与六币种当前价，不含价格等级、缺席项删除或自动改绑。",
+        "销售报价单沿用 F021 后置策略，仅验证浏览器接口和输出。采购申请从已有草稿开始，未验证生产任务生成申请。"
       ],
       "capabilityChecks": {
         "entry": "verified",

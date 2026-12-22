@@ -15,6 +15,8 @@ public final class AccountSetMaintenanceService {
         jdbc.update("""
             UPDATE md_import_batch
             SET status = 'EXPIRED',
+                fitment_plan = CASE WHEN fitment_mode IS NOT NULL THEN '{}'::jsonb END,
+                partner_price_plan = CASE WHEN partner_price_plan IS NOT NULL THEN '{"expired":true}'::jsonb END,
                 committed_rows = 0,
                 committed_at = NULL,
                 rows_payload = '[]'::jsonb,

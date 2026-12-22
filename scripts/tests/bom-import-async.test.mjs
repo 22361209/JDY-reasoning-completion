@@ -18,9 +18,9 @@ function workflow() {
   let unmount;
   const requests = [], downloads = [];
   // Resolve even after abort to model an already consumed response delayed in the browser.
-  function deferred(method, id, signal) {
+  function deferred(method, id, signal, confirmation) {
     const { promise, resolve } = Promise.withResolvers();
-    requests.push({method, id, signal, resolve});
+    requests.push({method, id, signal, resolve, confirmation});
     return promise;
   }
   const ref = value => ({ value });
@@ -32,7 +32,7 @@ function workflow() {
     fetchMasterDataImportTemplates: async () => ({ok: true, data: []}),
     fetchMasterDataImportJobs: async () => ({ok: true, data: {jobs: []}}),
     fetchMasterDataImportJob: (id, page, size, signal) => deferred("detail",id,signal),
-    confirmMasterDataImport: (id, signal) => deferred("confirm",id,signal),
+    confirmMasterDataImport: (id, signal, confirmation) => deferred("confirm",id,signal,confirmation),
     downloadMasterDataImportErrorReceipt: (id, signal) => deferred("receipt",id,signal),
     URL: {createObjectURL: () => "blob:test", revokeObjectURL() {}},
     document: { body: {appendChild() {}}, createElement: () => ({
@@ -314,3 +314,78 @@ for (const type of ["customerMaterialPrice","supplierMaterialPrice"]) test(type+
   await pending;
   assert.deepEqual(downloads,[]);
 });
+
+const apiSource = readFileSync("frontend/src/services/masterDataImportApi.ts","utf8");
+const api = runInNewContext(stripTypeScriptTypes(apiSource.slice(apiSource.indexOf("class MasterDataImportContractError"))
+  .replace(/^export /gm,""))+"\n;({normalizeStatus,normalizeTemplates})",{...registry});
+
+test("four independent template buckets and confirmed status",()=>{
+  assert.equal(api.normalizeStatus("CONFIRMED"),"COMMITTED");
+  for(let mask=1;mask<16;mask++){
+    const expected=registry.masterDataImportDefinitions.filter(d=>mask & (d.type==="customerMaterialPrice"?1:
+      d.type==="supplierMaterialPrice"?2:d.listKey==="product-fitment"?4:8));
+    assert.deepEqual(Array.from(api.normalizeTemplates(expected),d=>d.type),expected.map(d=>d.type));
+  }
+  assert.throws(()=>api.normalizeTemplates([{type:"productVehicle"}]));
+});
+
+async function priceFlow(type,plan){
+  const ctx=workflow(), {state,requests}=ctx;
+  state.openForList(registry.masterDataImportDefinition(type).listKey,type);
+  state.selectFile({name:"price.xlsx",size:42,lastModified:72});
+  const started=state.runPreview();
+  const data={...job("batch"),type,partnerPrice:{added:0,changed:0,metadataChanged:0,...plan}};
+  requests.at(-1).resolve({ok:true,data});
+  await started;
+  return {...ctx,data};
+}
+for(const type of ["customerMaterialPrice","supplierMaterialPrice"]){
+  test(type+" high impact needs explicit consent and clears on stale",async()=>{
+    const {state,requests,data}=await priceFlow(type,{changed:1,requiresHighImpactConfirm:true});
+    state.openConfirmDialog();
+    await state.submitConfirm();
+    assert.equal(requests.length,1);
+    state.highImpactConfirmed.value=true;
+    state.closeConfirmDialog();
+    assert.equal(state.highImpactConfirmed.value,false);
+    state.openConfirmDialog();
+    state.highImpactConfirmed.value=true;
+    const key=state.fileInputKey.value;
+    const pending=state.submitConfirm();
+    assert.equal(requests.at(-1).confirmation.confirmHighImpact,"true");
+    requests.at(-1).resolve({ok:false,status:409,message:"变化"});
+    await new Promise(resolve=>setImmediate(resolve));
+    requests.at(-1).resolve({ok:true,data:{...data,status:"STALE",canConfirm:false}});
+    await pending;
+    assert.equal(state.highImpactConfirmed.value,false);
+    assert.ok(state.fileInputKey.value>key);
+    assert.equal(state.canConfirm.value,false);
+  });
+  test(type+" no changes, metadata only, receipt abort and late confirmation",async()=>{
+    const empty=await priceFlow(type,{});
+    assert.equal(empty.state.canConfirm.value,false);
+    assert.match(empty.state.message.value,/无有效价格或资料变更/);
+    for(const late of [false,true]){
+      const {state,requests,data,downloads}=await priceFlow(type,{metadataChanged:1,requiresHighImpactConfirm:false});
+      state.openConfirmDialog();
+      state.highImpactConfirmed.value=true;
+      const pending=state.submitConfirm(), req=requests.at(-1);
+      assert.equal(req.confirmation.confirmHighImpact,"false");
+      if(late)state.clearSession();
+      req.resolve({ok:true,data:{...data,status:api.normalizeStatus("CONFIRMED"),committedRows:1}});
+      await pending;
+      if(late){
+        assert(req.signal.aborted);
+        assert.equal(state.currentJob.value,null);
+        continue;
+      }
+      assert.equal(state.actualWriteCount.value,0);
+      const receipt=state.downloadErrorReceipt(), r=requests.at(-1);
+      state.clearSession();
+      r.resolve({ok:true,blob:{},fileName:"late.csv"});
+      await receipt;
+      assert(r.signal.aborted);
+      assert.deepEqual(downloads,[]);
+    }
+  });
+}
