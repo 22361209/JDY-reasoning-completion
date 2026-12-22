@@ -67,6 +67,12 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
             if (required.value().length == 0) {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限声明不能为空");
             }
+            if (required.anyOf()) {
+                if (java.util.Arrays.stream(required.value()).noneMatch(permissionService::hasPermission)) {
+                    throw denied(request, "无查看权限");
+                }
+                return true;
+            }
             for (var permission : required.value()) {
                 if (permission.isBlank()) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限码不能为空");

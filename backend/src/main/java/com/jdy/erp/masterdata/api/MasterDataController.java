@@ -371,6 +371,11 @@ public class MasterDataController {
             if (Set.of("product", "supplier").contains(type)) {
                 assertMasterDataNotReferenced(type, String.valueOf(current.get("id")), "反审核");
             } else {
+                if ("customer".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                    "SELECT EXISTS(SELECT FROM md_product_partner_code WHERE customer_id=?::uuid)",
+                    Boolean.class, current.get("id")))) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "客户已有物料对照，停用对照后仍不能反审核");
+                }
                 assertNotReferencedByProduct(type, code, "反审核");
             }
         }

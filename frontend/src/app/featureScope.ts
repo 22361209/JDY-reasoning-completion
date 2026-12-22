@@ -216,11 +216,11 @@ export const featureScope: FeatureScopeItem[] = [
     "module": "基础资料",
     "feature": "价格资料",
     "description": "客户价格、采购价格、价格等级",
-    "approval": "后面再说",
-    "decision": "later",
+    "approval": "要（用户确认阶段一）",
+    "decision": "build",
     "priority": "P2",
-    "targetVersion": "第二版",
-    "note": "报价/价格管控时再做"
+    "targetVersion": "第一版",
+    "note": "仅覆盖客户和供应商物料对照、多币当前价、审计与单据，不含价格等级。"
   },
   {
     "id": "F021",

@@ -1,6 +1,12 @@
 {
   "source": "Manual implementation interpretation after architecture review",
   "overrides": {
+    "F020": {
+      "decision": "build",
+      "targetVersion": "第一版",
+      "approval": "要（用户确认阶段一）",
+      "note": "仅覆盖客户和供应商物料对照、多币当前价、审计与单据，不含价格等级。"
+    },
     "F073": {
       "decision": "build",
       "targetVersion": "第二版",

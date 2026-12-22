@@ -1,0 +1,61 @@
+package com.jdy.erp.masterdata.application;
+
+import com.jdy.erp.system.tenant.TenantJdbc;
+import java.math.BigDecimal;
+import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+public final class PartnerPriceWriter {
+    public enum Currency { CNY, USD, EUR, HKD, JPY, GBP }
+    public record Price(BigDecimal unitPrice, Boolean taxIncluded, BigDecimal taxRate, String reason,
+                        UUID requestId, Long expectedVersion, boolean confirmZeroPrice) {
+        @com.fasterxml.jackson.annotation.JsonAnySetter
+        public void reject(String field,Object value) { throw new IllegalArgumentException(field); }
+    }
+
+    static void validate(Price p) {
+        if (p==null || p.unitPrice()==null || p.unitPrice().scale()>6 || p.unitPrice().signum()<0
+            || p.unitPrice().compareTo(BigDecimal.valueOf(1_000_000_000_000L))>=0
+            || p.unitPrice().signum()==0 && !p.confirmZeroPrice() || p.taxIncluded()==null
+            || p.taxRate()==null || p.taxRate().scale()>4 || p.taxRate().signum()<0
+            || p.taxRate().compareTo(BigDecimal.valueOf(100))>0 || p.requestId()==null
+            || p.reason()==null || p.reason().isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请检查单价、零价确认、税率和调价原因");
+    }
+
+    static void put(TenantJdbc db, UUID mapping, Currency currency, Price p, UUID actor, String name) {
+        validate(p);
+        String c=currency.name();
+        var rows=db.queryForList("""
+            SELECT * FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
+            """,mapping,c);
+        var replay=db.queryForList("""
+            SELECT (old_version IS NOT DISTINCT FROM ?::bigint AND new_unit_price=? AND new_tax_rate=?
+                AND new_tax_included=? AND reason=? AND operator_id=?) AS same
+            FROM md_partner_price_audit WHERE mapping_id=? AND currency_code=? AND request_id=?
+            """,Boolean.class,p.expectedVersion(),p.unitPrice(),p.taxRate(),p.taxIncluded(),p.reason(),actor,mapping,c,p.requestId());
+        if (!replay.isEmpty()) {
+            if (replay.getFirst()) return;
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"请求编号已用于其他调价");
+        }
+        Map<String,Object> old=rows.isEmpty()?Map.of():rows.getFirst();
+        if (!Objects.equals(p.expectedVersion(),old.get("version")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"价格已变更，请刷新");
+        if (!old.isEmpty() && p.unitPrice().compareTo((BigDecimal)old.get("unit_price"))==0
+            && p.taxRate().compareTo((BigDecimal)old.get("tax_rate"))==0
+            && p.taxIncluded().equals(old.get("tax_included"))) return;
+        db.update("""
+            INSERT INTO md_product_partner_price(mapping_id,currency_code,unit_price,tax_rate,tax_included,created_by,updated_by)
+            VALUES(?,?,?,?,?,?,?) ON CONFLICT(mapping_id,currency_code) DO UPDATE
+            SET unit_price=excluded.unit_price,tax_rate=excluded.tax_rate,tax_included=excluded.tax_included,
+                updated_by=excluded.updated_by,updated_at=now(),version=md_product_partner_price.version+1
+            """,mapping,c,p.unitPrice(),p.taxRate(),p.taxIncluded(),actor,actor);
+        db.update("""
+            INSERT INTO md_partner_price_audit(mapping_id,currency_code,source,old_unit_price,old_tax_rate,old_tax_included,
+                old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name)
+            VALUES(?,?,'MANUAL',?,?,?,?,?,?,?,?,?,?,?,?)
+            """,mapping,c,old.get("unit_price"),old.get("tax_rate"),old.get("tax_included"),p.expectedVersion(),
+            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name);
+    }
+}

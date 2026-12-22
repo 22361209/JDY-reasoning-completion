@@ -13,6 +13,10 @@ public final class TenantJdbc extends JdbcTemplate {
 
     @Override
     protected DataAccessException translateException(String task, String sql, SQLException failure) {
+        if ("PFX01".equals(failure.getSQLState())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "来源单缺少历史汇率证据，暂不能退货或红冲");
+        }
         // Spring's default SQLState translator does not classify PostgreSQL lock_timeout.
         if ("55P03".equals(failure.getSQLState())) {
             return new CannotAcquireLockException("租户资料锁等待超时", failure);

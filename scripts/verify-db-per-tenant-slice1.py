@@ -24,12 +24,12 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
-# PG16 catalog.sql records and normalized seed rows, platform V2 and tenant V4.
+# PG16 catalog.sql records and normalized seed rows, platform V3 and tenant V5.
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
-    ('platform', 'seeds'): '97b72256d066cffbb68a57feb1b7830c6faf13b972ad091e885d2a8757674ea5',
-    ('tenant', 'catalog'): '2621a12980ff41c8034bdbdb43c0feedf4337a17235a62d5dcadda6417c86a47',
-    ('tenant', 'seeds'): '38818539b1dc2226179799e99be0f624fbe3cee3eff945af5a32ea20b012abf0',
+    ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
+    ('tenant', 'catalog'): '5fdfe6b50b274608fdd5a0acadb4cc58e9dfa5b867d1b282322af506f8de7bcb',
+    ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
 }
 
 
@@ -79,11 +79,11 @@ def seeds(db):
 def check(kind, db):
     platform = kind == 'platform'
     names = tables(db)
-    assert len(names) == (17 if platform else 91)
+    assert len(names) == (17 if platform else 93)
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
-        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t'))
+        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t'))
     sequences = {f'md_{name}_system_no_seq' for name in
                  'customer employee financial_account product production_department supplier warehouse'.split()}
     assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
@@ -92,7 +92,7 @@ def check(kind, db):
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          trg_sys_user_secure_password=1) if platform else
-                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1))
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
@@ -171,15 +171,33 @@ def platform_guards(db, role, name):
           job + 'ROLLBACK;', role)
 
 
+def platform_upgrade():
+    # Separate from the empty-database path, so the V2 state is observable.
+    db = 'platform_upgrade'
+    query(ADMIN, f'CREATE DATABASE {db} OWNER {MAINT}')
+    run('java', '-cp', classpath, OPS / 'DbptFlyway.java', db, MAINT, 'platform/migration', '2',
+        PGPASSWORD=KEYS[MAINT])
+    assert query(db, "SELECT max(version) FROM flyway_schema_history", MAINT) == "2"
+    migrate(db, MAINT, 'platform/migration')
+    assert query(db, """
+        SELECT r.code,count(*) FROM sys_permission p JOIN sys_role r ON r.id=p.role_id
+        JOIN sys_permission_catalog c USING(permission_code)
+        WHERE p.enabled AND c.enabled AND c.permission_code LIKE 'master.%MaterialPrice.%'
+        GROUP BY r.code
+    """, MAINT) == 'ADMIN|4'
+    query(ADMIN, f'DROP DATABASE {db}')
+
+
 def verify():
     ops('bootstrap', ADMIN, ADMIN, KEYS[MAINT])
     assert query(ADMIN, """SELECT NOT rolsuper AND rolcreatedb AND rolcreaterole
         FROM pg_roles WHERE rolname=current_user""", MAINT) == 't'
     assert set(DB.rglob('migration/*.sql')) == {
-        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
+        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
     roles = {db: provision(db) for db in (platform, a, b, temp)}
+    platform_upgrade()
     check('platform', platform)
     check('tenant', a)
     platform_guards(platform, roles[platform], a)

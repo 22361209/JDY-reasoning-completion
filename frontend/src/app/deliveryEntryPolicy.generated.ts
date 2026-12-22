@@ -40,6 +40,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "customer-material-price": {
+    "featureId": "F020",
+    "exposure": "hold",
+    "decision": "build",
+    "accessible": false,
+    "label": "",
+    "notice": ""
+  },
   "delivery-notice-form": {
     "featureId": "F105",
     "exposure": "hold",
@@ -461,6 +469,14 @@ export const deliveryEntryPolicies = {
     "exposure": "published",
     "decision": "build",
     "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "supplier-material-price": {
+    "featureId": "F020",
+    "exposure": "hold",
+    "decision": "build",
+    "accessible": false,
     "label": "",
     "notice": ""
   },

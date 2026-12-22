@@ -22,6 +22,16 @@ class AccountSetModernizationTest {
 
     @Autowired TenantReconciliation reconciliation;
 
+    private void assertPartnerPrivileges() {
+        assertThat(tenant.queryForObject("""
+            SELECT bool_and(has_table_privilege(current_user,t,p))
+               AND NOT bool_or(has_table_privilege(current_user,t,'TRUNCATE,REFERENCES,TRIGGER'))
+               AND NOT has_table_privilege(current_user,'flyway_schema_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+            FROM unnest(array['md_product_partner_code','md_product_partner_price','md_partner_price_audit']) t
+            CROSS JOIN unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
+            """,Boolean.class)).isTrue();
+    }
+
     @Test void migrationFailureIsIsolatedAndReconciliationIsIdempotent() {
         String user="upgrade_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
@@ -122,6 +132,7 @@ class AccountSetModernizationTest {
             """,System.getenv("DBPT_WORK"));
         try {
             TenantContext.setTenant(row);
+            assertPartnerPrivileges();
             assertThat(numbers.nextBillNo("outsourcingMaterialReturn")).isEqualTo("WWTL000001");
             assertThat(numbers.nextBillNo("outsourcingPoolScrap")).isEqualTo("WWHX000001");
             String before=tenant.queryForObject("select xmin::text from tenant_runtime_state",String.class);
@@ -144,6 +155,7 @@ class AccountSetModernizationTest {
             var next=platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",id);
             assertThat(next.get("databaseId")).isNotEqualTo(row.get("databaseId"));
             TenantContext.setTenant(next);
+            assertPartnerPrivileges();
             assertThat(tenant.queryForObject("SELECT count(*) FROM doc_edit_lock",Integer.class)).isZero();
             assertThat(tenant.queryForObject("select current_database()",String.class)).isEqualTo(next.get("databaseName"));
             String key="tenant:"+id+":test";

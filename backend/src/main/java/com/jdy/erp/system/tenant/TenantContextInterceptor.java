@@ -68,7 +68,11 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         var account = currentSessionService.currentAccountSet();
         String expected = request.getHeader("X-Account-Set-Id");
         boolean write = !Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod());
-        if ((expected != null || request.getRequestURI().startsWith("/api/master-data/fitment") || request.getRequestURI().startsWith("/api/master-data/import/") || write && request.getSession(false) != null)
+        var pattern = String.valueOf(request.getAttribute(org.springframework.web.servlet.HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
+        boolean partner = pattern.startsWith("/api/master-data/customer-material-prices")
+            || pattern.startsWith("/api/master-data/supplier-material-prices");
+        if ((expected != null || partner
+                 || request.getRequestURI().startsWith("/api/master-data/fitment") || request.getRequestURI().startsWith("/api/master-data/import/") || write && request.getSession(false) != null)
                 && !String.valueOf(account.get("id")).equals(expected)) {
             response.setHeader("X-Account-Conflict", "true");
             throw new ResponseStatusException(HttpStatus.CONFLICT, "账套已切换，请刷新后重试");

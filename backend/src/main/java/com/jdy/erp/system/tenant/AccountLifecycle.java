@@ -16,7 +16,8 @@ import org.springframework.http.HttpStatus;
 
 @Service
 public class AccountLifecycle implements SmartInitializingSingleton {
-    static final String TENANT_VERSION = "4";
+    static final String PLATFORM_VERSION = "3";
+    static final String TENANT_VERSION = "5";
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final PlatformJdbc db;
     private final MaintenanceChannel ops;

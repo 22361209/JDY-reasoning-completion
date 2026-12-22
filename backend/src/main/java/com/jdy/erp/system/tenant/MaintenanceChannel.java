@@ -66,7 +66,7 @@ public final class MaintenanceChannel {
         flyway.migrate();
         var current = flyway.info().current();
         if (current == null || !current.getState().isApplied() ||
-            !(platform ? "2" : AccountLifecycle.TENANT_VERSION).equals(current.getVersion().toString()) ||
+            !(platform ? AccountLifecycle.PLATFORM_VERSION : AccountLifecycle.TENANT_VERSION).equals(current.getVersion().toString()) ||
             !current.getState().isResolved() || current.getState().isFailed()) {
             throw new IllegalStateException("迁移未到目标版本");
         }
@@ -76,14 +76,14 @@ public final class MaintenanceChannel {
     void verifyAccess(String name) {
         var role = checked(name)+"_rt";
         var db = tenant(name);
-        db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe TO "+role);
+        db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe, md_product_partner_code, md_product_partner_price, md_partner_price_audit TO "+role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))
                 AND NOT bool_or(has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
                 AND NOT has_table_privilege(?, 'flyway_schema_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-            FROM unnest(array['md_product_vehicle','md_vehicle_model','md_product_oe']) t
+            FROM unnest(array['md_product_vehicle','md_vehicle_model','md_product_oe','md_product_partner_code','md_product_partner_price','md_partner_price_audit']) t
             CROSS JOIN unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
-            """, Boolean.class,role,role,role))) throw new IllegalStateException("适配权限异常");
+            """, Boolean.class,role,role,role))) throw new IllegalStateException("租户表权限异常");
     }
 
     long create(String name) {

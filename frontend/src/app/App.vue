@@ -214,6 +214,14 @@
         </div>
       </nav>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
+        <template v-for="entry in partnerEntries" :key="entry.id">
+          <component v-if="partnerTab(entry.id) && canOpenEntry(entry)"
+            :is="entry.id === 'customer-material-price' ? CustomerMaterialPricePage : SupplierMaterialPricePage"
+            v-show="tabs.activeTab.value.id === entry.id"
+            :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partnerManage(entry.id)])"
+            :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
+            @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
+        </template>
         <ProductFitmentPage
           v-if="fitmentTab && fitmentAllowed"
           v-show="tabs.activeTab.value.id === 'product-fitment'"
@@ -246,7 +254,7 @@
           :can-manage="canManageNumberingRules"
           @dirty-change="markNumberingRuleSettingsDirty"
         />
-        <template v-if="tabs.activeTab.value.id !== 'product-fitment' && tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
+        <template v-if="!partnerEntries.some(e => e.id === tabs.activeTab.value.id) && tabs.activeTab.value.id !== 'product-fitment' && tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="tabs.activeTab.value.id" />
         <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
@@ -1071,6 +1079,8 @@ import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vu
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
+import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
+import SupplierMaterialPricePage from "../modules/master-data/partner-price/SupplierMaterialPricePage.vue";
 import ProductFitmentPage from "../modules/master-data/fitment/ProductFitmentPage.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
@@ -1343,6 +1353,20 @@ const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const visibleModules = [...typedModuleCatalog, ...typedExcludedModules];
 const activeModule = computed(() => visibleModules.find((module) => module.name === activeModuleName.value) ?? typedModuleCatalog[0]);
+const partnerEntries = computed(() => typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries))
+  .filter(e => ["customer-material-price", "supplier-material-price"].includes(e.id)));
+const partnerTab = (id: string) => tabs.tabs.value.find(tab => tab.id === id);
+const partnerManage = (id: string) => session.hasPermission(id === "customer-material-price"
+  ? "master.customerMaterialPrice.manage" : "master.supplierMaterialPrice.manage");
+function markPartnerDirty(id: string, value: boolean) {
+  const tab = partnerTab(id);
+  if (tab) tab.dirty = value;
+}
+watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, JSON.stringify(session.permissionCodes.value)], () => {
+  for (const entry of partnerEntries.value) {
+    if (partnerTab(entry.id) && !canOpenEntry(entry)) tabs.closeNow(entry.id);
+  }
+});
 const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
 const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
 const fitmentSelection = ref<{ id: string; code: string }>();

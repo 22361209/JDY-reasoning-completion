@@ -109,6 +109,8 @@ export const moduleCatalog = [
         { id: "product-name-list", label: "物料名称", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "product-category-list", label: "物料类别", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "product-fitment", label: "车型与 OE 适配", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.fitment.read", "master.fitment.manage"] },
+        { id: "customer-material-price", label: "客户物料与价格", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.customerMaterialPrice.read", "master.customerMaterialPrice.manage"] },
+        { id: "supplier-material-price", label: "供应商物料与价格", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage"] },
         { id: "unit-master-list", label: "计量单位", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "customer-master-list", label: "客户", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "supplier-master-list", label: "供应商", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },

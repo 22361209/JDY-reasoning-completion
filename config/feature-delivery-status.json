@@ -491,22 +491,25 @@
     },
     {
       "id": "F020",
-      "state": "deferred",
-      "level": null,
-      "exposure": "deferred",
-      "surface": "none",
-      "catalogEntryIds": [],
+      "state": "unverified",
+      "level": "A0",
+      "exposure": "hold",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "customer-material-price",
+        "supplier-material-price"
+      ],
       "evidence": [],
       "knownGaps": [
-        "有效范围为 后置，当前批次不计入交付。"
+        "仅供受控验收，横向比价、批量调价与单据联动尚未交付。"
       ],
       "capabilityChecks": {
-        "entry": "not_applicable",
+        "entry": "unverified",
         "backend": "unverified",
         "permission": "unverified",
         "auditLog": "unverified",
         "automation": "unverified",
-        "browser": "not_applicable"
+        "browser": "unverified"
       }
     },
     {

@@ -19,10 +19,10 @@ class OutsourcingBaselineIT {
         var db=new com.jdy.erp.system.tenant.TenantJdbc(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();
         var flyway = Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration").load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(4);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(5);
         assertThat(flyway.info().applied()).extracting(m -> m.getScript())
-            .containsExactly("V1__tenant_baseline.sql","V2__bom_import.sql","V3__product_vehicle_oe.sql","V4__product_fitment_import.sql");
-        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("4");
+            .containsExactly("V1__tenant_baseline.sql","V2__bom_import.sql","V3__product_vehicle_oe.sql","V4__product_fitment_import.sql","V5__partner_material_price.sql");
+        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("5");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
         var account = db.queryForMap("""

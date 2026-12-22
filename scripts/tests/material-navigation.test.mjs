@@ -705,3 +705,20 @@ test("fitment aborts superseded pages and outstanding requests on account unmoun
   assert.ok(signals.every(s => s.aborted));
   assert.equal(state.error.value, "");
 });
+
+test("partner material pages use separate permissions and remain held", () => {
+  const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries.slice(4, 6);
+  const generated = compile(read("app/deliveryEntryPolicy.generated.ts"));
+  const policy = compile(read("app/deliveryEntryPolicy.ts"), { "./deliveryEntryPolicy.generated": generated });
+  for (const [index, side] of ["customer", "supplier"].entries()) {
+    const entry = entries[index];
+    assert.equal(entry.id, side + "-material-price");
+    assert.equal(entry.mode, "shell");
+    for (const permission of ["master.customerMaterialPrice.read", "master.customerMaterialPrice.manage",
+      "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage", "master.data.manage", ""]) {
+      assert.equal(nav.hasEntryPermission(entry, key => key === permission), permission.startsWith("master." + side + "MaterialPrice."));
+    }
+    assert.equal(policy.deliveryPolicyForEntry(entry.id).exposure, "hold");
+    assert.equal(policy.isDeliveryEntryAccessible(entry.id), false);
+  }
+});
