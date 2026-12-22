@@ -2,12 +2,12 @@ export type Side = "customer" | "supplier";
 export type Choice = { id: string; code: string; name: string };
 export type Price = { currency_code: string; unit_price: string; tax_rate: number; tax_included: boolean; version: number };
 export type Mapping = {
-  id: string; partner_name: string; product_code: string; product_name: string;
+  id: string; spec: string | null; partner_name: string; product_code: string; product_name: string;
   partner_product_code: string; partner_product_name: string | null; remark: string | null; enabled: boolean;
   is_default: boolean; version: number; prices: Price[];
 };
 export type Audit = {
-  cursor: string; operated_at: string; operator_name: string; reason: string; source: string; currency_code: string;
+  batch_id: string | null; batch_no: string | null; partner_product_code: string; cursor: string; operated_at: string; operator_name: string; reason: string; source: string; currency_code: string;
   old_unit_price: string | null; new_unit_price: string; old_tax_rate: number | null; new_tax_rate: number;
   old_tax_included: boolean | null; new_tax_included: boolean;
 };
@@ -35,13 +35,24 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     };
     let result;
     try { result = JSON.parse(text); }
-    catch { throw new Error(messages[response.status] || "服务响应异常，请稍后重试"); }
+    catch { throw Object.assign(new Error(messages[response.status] || "服务响应异常，请稍后重试"), {status: response.status}); }
     if (!response.ok) {
       const safeConflicts = ["重复对方编码", "重复默认映射", "停用对照不能设为默认", "对照已停用",
         "往来方或物料不存在、未审核或已停用", "资料被占用，请重试", "价格已变更，请刷新", "对照已变更，请刷新"];
       if (response.status === 409 && safeConflicts.includes(result?.message)) throw new Error(result.message);
-      throw new Error(messages[response.status] || "服务暂时不可用，请稍后重试");
+      throw Object.assign(new Error(messages[response.status] || "服务暂时不可用，请稍后重试"), {status: response.status});
     }
     return result;
   };
 }
+
+export const currencies = ["CNY", "USD", "EUR", "HKD", "JPY", "GBP"];
+export type CompareRow = {
+  mappingId: string; partnerName: string; partnerProductCode: string; unit: string;
+  unitPrice: string | null; taxRate: number; taxIncluded: boolean; priceMissing: boolean; normalizedComparePrice?: string;
+};
+export type Preview = {
+  previewDigest: string;
+  details: { mappingId: string; expectedVersion: number; code: string; partner: string; oldPrice: string;
+    newPrice: string; difference: string; percent: string | null; unchanged: boolean }[];
+};

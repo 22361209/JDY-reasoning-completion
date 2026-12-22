@@ -18,14 +18,14 @@ class PartnerPriceWriterTest {
     @ValueSource(strings={"-1", "0", "0.0000001", "1000000000000"})
     void rejectInvalidOrUnconfirmedPrice(String value) {
         assertThatThrownBy(() -> PartnerPriceWriter.validate(price(value, "13", false)))
-            .isInstanceOf(ResponseStatusException.class);
+            .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
     }
 
     @ParameterizedTest
     @ValueSource(strings={"-0.01", "100.0001", "1.12345"})
     void rejectInvalidRate(String rate) {
         assertThatThrownBy(() -> PartnerPriceWriter.validate(price("1", rate, false)))
-            .isInstanceOf(ResponseStatusException.class);
+            .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
     }
 
     @ParameterizedTest
@@ -39,5 +39,12 @@ class PartnerPriceWriterTest {
     @Test void acceptBoundaries() {
         PartnerPriceWriter.validate(price("0","0",true));
         PartnerPriceWriter.validate(price("999999999999.999999","100.0000",false));
+    }
+    @ParameterizedTest
+    @ValueSource(strings={"1e2","1E-6","\"+10\"","\" 1\"","\"NaN\"","\"Infinity\"","0","\"-0.00\""})
+    void rejectInvalidDeltaToken(String token) {
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        assertThatThrownBy(()->mapper.readValue("{\"delta\":"+token+"}",PartnerAdjustment.Preview.class))
+            .isInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
     }
 }

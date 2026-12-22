@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
+import { currencies, partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
+
+import PartnerPriceGrid from "./PartnerPriceGrid.vue";
+import PartnerPriceCompareTab from "./PartnerPriceCompareTab.vue";
+import PartnerPriceAdjustmentDialog from "./PartnerPriceAdjustmentDialog.vue";
+import PartnerPriceAuditDrawer from "./PartnerPriceAuditDrawer.vue";
 
 const props = defineProps<{ side: Side; account: string; manage: boolean }>();
 const emit = defineEmits<{ dirty: [value: boolean] }>();
@@ -10,10 +15,23 @@ const query = ref(""), enabled = ref(""), page = ref(1), error = ref(""), saving
 const partner = ref(""), product = ref(""), code = ref(""), name = ref(""), remark = ref("");
 const mode = ref<"new" | "price" | "edit" | "audit" | "">("");
 const current = ref<Mapping>();
-const currencies = ["CNY", "USD", "EUR", "HKD", "JPY", "GBP"];
 const currency = ref("CNY"), amount = ref(""), rate = ref("13"), included = ref(false), zero = ref(false), reason = ref("");
 const more = ref(false);
-const sourceLabels: Record<string, string> = { MANUAL: "手工", BATCH: "批量调价", IMPORT: "Excel 导入" };
+const selected = ref<string[]>([]), compare = ref(false), adjusting = ref(false);
+const owners = ref<Choice[]>([]), filter = ref(""), search = ref(""), batch = ref("");
+const sidebar = readChannel();
+function findOwners() {
+  void sidebar.get<Choice[]>("options?products=false&q=" + encodeURIComponent(search.value), list => owners.value = list);
+}
+function choose(id: string) {
+  filter.value = id;
+  void load(1);
+}
+function saved(id: string) {
+  adjusting.value = false;
+  batch.value = id;
+  void load(page.value,true);
+}
 const isZeroDecimal = (v: string) => /^0+(?:\.0+)?$/.test(v.trim());
 type DraftPrice = { unitPrice: string; taxRate: string; taxIncluded: boolean; reason: string; confirmZeroPrice: boolean };
 const initial = ref<(DraftPrice & { currency: string; key: string })[]>([]);
@@ -67,7 +85,7 @@ const choosing = computed(() => partnerRead.loading.value || productRead.loading
 const writes = new AbortController();
 const request = partnerMaterialPriceApi(props.side, props.account, writes.signal);
 function cancelReads() {
-  for (const channel of [listRead, partnerRead, productRead, auditRead]) channel.cancel();
+  for (const channel of [sidebar, listRead, partnerRead, productRead, auditRead]) channel.cancel();
 }
 onBeforeUnmount(() => { cancelReads(); writes.abort(); emit("dirty", false); });
 
@@ -75,6 +93,9 @@ function load(n: number, saved = false) {
   if (saving.value && !saved) return;
   error.value = "";
   const params = new URLSearchParams({ q: query.value, page: String(n) });
+  selected.value = [];
+  rows.value = [];
+  if (filter.value) params.set("partnerId",filter.value);
   if (enabled.value) params.set("enabled", enabled.value);
   return listRead.get<Mapping[]>("mappings?" + params, data => {
     rows.value = data;
@@ -82,7 +103,7 @@ function load(n: number, saved = false) {
   }, saved ? "保存已成功，列表刷新失败，请勿重复提交" : "");
 }
 function clearDrawer() {
-  cancelReads();
+  for (const channel of [partnerRead, productRead, auditRead]) channel.cancel();
   mode.value = "";
   original.value = "";
   error.value = "";
@@ -162,13 +183,13 @@ async function write(action: () => Promise<unknown>, another = false, targetPage
   if (!props.manage || saving.value) return;
   saving.value = true;
   error.value = "";
-  cancelReads();
+  for (const channel of [listRead,partnerRead,productRead,auditRead]) channel.cancel();
   try {
     try { await action(); }
     catch (e) { if (!writes.signal.aborted) error.value = message(e); return; }
     if (writes.signal.aborted) return;
     requests.clear();
-    if (mode.value === "new") query.value = enabled.value = "";
+    if (mode.value === "new") { query.value = enabled.value = ""; filter.value = partner.value; }
     if (another) {
       code.value = name.value = remark.value = "";
       initial.value = [];
@@ -203,22 +224,40 @@ function patch(row: Mapping, change: { enabled?: boolean; isDefault?: boolean; p
   if (change.enabled === false && !window.confirm("确定停用此对照吗？停用将清除默认设置，仍不能解除主档反审核限制。")) return;
   void write(() => request("mappings/" + row.id, "PATCH", { expectedVersion: row.version, ...change }), false, page.value);
 }
-function audit(row: Mapping, cursor = "") {
+function audit(row?: Mapping) {
   if (!discard()) return;
-  if (!cursor) { clearDrawer(); history.value = []; more.value = false; }
-  error.value = "";
+  clearDrawer();
   current.value = row;
   mode.value = "audit";
-  void auditRead.get<Audit[]>("audit?mappingId=" + row.id + (cursor ? "&cursor=" + cursor : ""), list => {
+}
+function queryAudit(params: string) {
+  const q = new URLSearchParams(params);
+  if (current.value) q.set("mappingId", current.value.id);
+  if (!q.has("cursor")) { history.value = []; more.value = false; }
+  error.value = "";
+  void auditRead.get<Audit[]>("audit?" + q, list => {
     history.value.push(...list);
     more.value = list.length === 50;
   });
 }
+findOwners();
 void load(1);
 </script>
 
 <template>
   <section class="partner-page">
+    <nav :inert="adjusting || !!mode || saving">
+      <button :class="{primary:!compare}" @click="compare=false">按{{ owner }}维护</button>
+      <button :class="{primary:compare}" @click="compare=true">按物料比价</button>
+    </nav>
+    <PartnerPriceCompareTab v-if="compare" :side="side" :account="account" />
+    <div v-else class="maintenance" :inert="adjusting || !!mode || saving">
+    <aside>
+      <input v-model="search" :placeholder="'搜索'+owner" @input="findOwners">
+      <button :class="{primary:!filter}" @click="choose('')">全部往来方</button>
+      <button v-for="o in owners" :key="o.id" :class="{primary:filter===o.id}" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
+    </aside>
+    <div style="min-width:0">
     <header>
       <strong>{{ owner }}物料与价格</strong>
       <small v-if="!manage">只读，仅可查询和查看审计</small>
@@ -227,35 +266,28 @@ void load(1);
       </select>
       <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
       <button :disabled="saving" @click="load(1)">查询</button>
-      <button class="primary" :disabled="!manage || saving" @click="create">新建对照</button>
+      <button v-if="manage" class="primary" :disabled="saving" @click="create">新建对照</button>
+      <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
+      <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
     </header>
     <p v-if="error && !mode" role="alert">{{ error }}</p>
-    <div class="grid">
-      <table>
-        <thead><tr><th>{{ owner }}</th><th>我方物料</th><th>对方编码及名称</th><th>当前单价</th><th>状态</th><th>操作</th></tr></thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.partner_name }}</td><td>{{ row.product_code }} · {{ row.product_name }}</td>
-            <td>{{ row.partner_product_code }} {{ row.partner_product_name }}</td>
-            <td><div v-for="p in row.prices" :key="p.currency_code">{{ p.currency_code }} {{ p.unit_price }} · {{ p.tax_included ? "含税" : "未税" }} {{ p.tax_rate }}%</div>{{ row.prices.length ? "" : "未定价" }}</td>
-            <td>{{ row.is_default ? "默认" : row.enabled ? "启用" : "停用" }}</td>
-            <td>
-              <button v-if="manage" :disabled="saving" @click="edit(row)">编辑</button>
-              <button :disabled="!manage || saving || !row.enabled" @click="price(row)">调价</button>
-              <button :disabled="!manage || saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</button>
-              <button :disabled="!manage || saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</button>
-              <button :disabled="saving" @click="audit(row)">审计</button>
-            </td>
-          </tr>
-          <tr v-if="!rows.length"><td colspan="6">{{ loading ? "加载中…" : "暂无对照" }}</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <PartnerPriceGrid v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
+      <template v-if="manage">
+        <button :disabled="saving" @click="edit(row)">编辑</button>
+        <button :disabled="saving || !row.enabled" @click="price(row)">调价</button>
+        <button :disabled="saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</button>
+        <button :disabled="saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</button>
+      </template>
+      <button :disabled="saving" @click="audit(row)">审计</button>
+    </PartnerPriceGrid>
     <footer><button :disabled="saving || page === 1" @click="load(page - 1)">上一页</button> 第 {{ page }} 页
       <button :disabled="saving || rows.length < 50" @click="load(page + 1)">下一页</button></footer>
-    <div v-if="mode" class="shade">
+    </div></div>
+    <PartnerPriceAdjustmentDialog v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
+      @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
+    <div v-if="mode" class="shade" role="dialog" aria-modal="true">
       <form novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
-        <strong>{{ mode === "new" ? "新建对照" : (mode === "audit" ? "价格审计 · " : mode === "edit" ? "编辑 · " : "调价 · ") + current?.partner_product_code }}</strong>
+        <strong>{{ mode === "new" ? "新建对照" : (mode === "audit" ? "价格审计 · " : mode === "edit" ? "编辑 · " : "调价 · ") + (current?.partner_product_code ?? "批次") }}</strong>
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">
         <template v-if="mode === 'new'">
           <input :placeholder="'搜索' + owner + '后按回车'" @keydown.enter.prevent="options(false, ($event.target as HTMLInputElement).value)">
@@ -290,16 +322,7 @@ void load(1);
           <textarea v-model="remark" placeholder="备注" />
         </template>
         </fieldset>
-        <template v-else>
-          <p v-if="auditLoading" role="status">加载中…</p>
-          <p v-if="!auditLoading && !history.length && !error">暂无调价记录</p>
-          <article v-for="a in history" :key="a.cursor">
-            {{ new Date(a.operated_at).toLocaleString() }} · {{ a.operator_name }} · {{ Object.hasOwn(sourceLabels, a.source) ? sourceLabels[a.source] : "其他" }}<br>
-            {{ a.currency_code }} {{ a.old_unit_price === null ? "未定价" : a.old_unit_price + (a.old_tax_included ? " 含税 " : " 未税 ") + a.old_tax_rate + "%" }}
-            → {{ a.new_unit_price }} {{ a.new_tax_included ? "含税" : "未税" }} {{ a.new_tax_rate }}%<br>{{ a.reason }}
-          </article>
-          <button v-if="more && current" :disabled="auditLoading" type="button" @click="audit(current, history[history.length - 1].cursor)">更早记录</button>
-        </template>
+        <PartnerPriceAuditDrawer v-else :history="history" :batch="current ? '' : batch" :loading="auditLoading" :more="more" :error="error" @query="queryAudit" />
         <p v-if="error" role="alert">{{ error }}</p>
         <footer>
           <button type="button" :disabled="saving" @click="close">关闭</button>
@@ -311,8 +334,16 @@ void load(1);
   </section>
 </template>
 
-<style scoped>
-.partner-page { position:relative; padding:18px; background:white; min-width:0; height:100%; overflow:auto; font-size:14px; color:#23364b }
+<style>
+.partner-page {
+.maintenance { display:grid; grid-template-columns:260px minmax(0,1fr); gap:16px }
+aside { display:flex; flex-direction:column; gap:6px; padding:12px; background:#f3f7fc; overflow:auto; max-height:70vh; box-sizing:border-box }
+aside button { text-align:left; overflow-wrap:anywhere }
+nav { display:flex; gap:8px; margin-bottom:12px }
+header { flex-wrap:wrap }
+input,select { box-sizing:border-box }
+
+& { position:relative; padding:18px; background:white; min-width:0; height:100%; overflow:auto; font-size:14px; color:#23364b }
 header,footer { display:flex; align-items:center; gap:10px; padding:12px 0 }
 header strong { margin-right:18px }
 button,input,select { font:inherit; padding:6px 10px; background:white; color:inherit; border:1px solid #d1dbe6; border-radius:4px; max-width:100% }
@@ -320,19 +351,16 @@ button { cursor:pointer; color:#1569b4 }
 .primary { background:#166cbe; color:white; border-color:#166cbe }
 button:disabled { opacity:.48; cursor:default }
 .grid { overflow:auto }
-table { table-layout:fixed; min-width:1100px; width:100%; border-collapse:collapse; text-align:left }
+table { white-space:nowrap; width:100%; border-collapse:collapse; text-align:left }
 td,th,article { padding:12px 8px; border-bottom:1px solid #e3eaf0; overflow-wrap:anywhere }
 th { background:#f2f6fa; white-space:nowrap }
-th:nth-child(4) { width:25% }
-td:nth-child(4) { white-space:nowrap; font-variant-numeric:tabular-nums }
-th:nth-child(5) { width:7% }
-th:last-child { width:29% }
 td button { margin:2px; padding:5px 7px }
-.shade { position:absolute; inset:0; display:flex; justify-content:flex-end; background:#10243a33; z-index:3 }
-fieldset { display:flex; gap:10px; flex-wrap:wrap; border:1px solid #d1dbe6; border-radius:6px }
+.shade { position:fixed; inset:0; display:flex; justify-content:flex-end; background:#10243a33; z-index:1000 }
+fieldset { min-width:0; display:flex; gap:10px; flex-wrap:wrap; border:1px solid #d1dbe6; border-radius:6px }
 fieldset:not(.body) input:not([type=checkbox]) { width:130px }
 fieldset.body { border:0; padding:0; margin:0; flex-direction:column; flex-wrap:nowrap; min-width:0 }
 textarea { font:inherit; min-height:72px; padding:8px; border:1px solid #d1dbe6; border-radius:4px }
-form { width:min(460px,100%); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:24px; background:white; box-shadow:-4px 0 20px #10243a15 }
+form { box-sizing:border-box; width:min(460px,100%); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:24px; background:white; box-shadow:-4px 0 20px #10243a15 }
 [role=alert] { color:#ae2d23 }
+}
 </style>

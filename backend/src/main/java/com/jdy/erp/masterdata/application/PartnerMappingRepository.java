@@ -44,7 +44,7 @@ public abstract class PartnerMappingRepository {
         read();
         var rows = db.queryForList("""
             SELECT m.id,m.product_id,m.partner_id,m.partner_product_code,m.partner_product_name,m.remark,
-                m.is_default,m.enabled,m.version,p.code product_code,p.name product_name,b.code partner_code,b.name partner_name
+                m.is_default,m.enabled,m.version,p.spec,p.code product_code,p.name product_name,b.code partner_code,b.name partner_name
             FROM md_product_partner_code m JOIN md_product p ON p.id=m.product_id JOIN %s b ON b.id=m.partner_id
             WHERE m.partner_type=? AND (?::uuid IS NULL OR m.partner_id=?)
               AND (?::uuid IS NULL OR m.product_id=?) AND (?::boolean IS NULL OR m.enabled=?)
@@ -61,9 +61,47 @@ public abstract class PartnerMappingRepository {
         return rows;
     }
 
-    public List<Map<String,Object>> audit(UUID mapping,String currency,UUID cursor) {
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Object resolve(UUID partnerId,UUID productId,PartnerPriceWriter.Currency currencyCode) {
         read();
-        return PartnerPriceAuditQuery.read(db,side,mapping,currency,cursor);
+        var resolver=new PartnerPriceResolver(db,table,side);
+        var rows=resolver.lookup(partnerId,productId,null,currencyCode.name(),"EXCLUDED","ASC",1,1);
+        return Map.of("status",rows.isEmpty()?"NONE":rows.size()==1?"UNIQUE":"MULTIPLE","candidates",rows);
+    }
+
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Object reverse(UUID partnerId,String partnerCode,PartnerPriceWriter.Currency currencyCode) {
+        read();
+        var resolver=new PartnerPriceResolver(db,table,side);
+        var rows=resolver.lookup(partnerId,null,partnerCode,currencyCode.name(),"EXCLUDED","ASC",1,1);
+        return rows.isEmpty()?Map.of("found",false):Map.of("found",true,"candidate",rows.getFirst());
+    }
+
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Object compare(UUID productId,PartnerPriceWriter.Currency currencyCode,String taxBasis,String sortDir,int page,int size) {
+        read();
+        var resolver=new PartnerPriceResolver(db,table,side);
+        return resolver.lookup(null,productId,null,currencyCode.name(),taxBasis,sortDir,page,size);
+    }
+
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Object audit(UUID mappingId,String currencyCode,UUID cursor,UUID batchId,String source,java.time.LocalDate fromDate,java.time.LocalDate toDate) {
+        read();
+        return PartnerPriceAuditQuery.read(db,side,mappingId,currencyCode,cursor,batchId,source,fromDate,toDate);
+    }
+
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Object preview(PartnerAdjustment.Preview input) {
+        permissions.requirePermission(prefix+"manage");
+        return new PartnerAdjustment(db,table,side,session.currentAccountSetId(),UUID.fromString(session.currentUserId())).plan(input,false);
+    }
+
+    @com.jdy.erp.system.tenant.TenantTransactional
+    public Object confirm(PartnerAdjustment.Confirm input) {
+        permissions.requirePermission(prefix+"manage");
+        var account=session.currentAccountSetId();
+        var name=session.currentUsername();
+        return Map.of("batchId",write(actor->new PartnerAdjustment(db,table,side,account,actor).confirm(input,name)));
     }
 
     private Map<String,Object> find(UUID id) {

@@ -291,7 +291,7 @@ class DbPerTenantHttpSecurityTest {
         """;
 
     private void partnerWrite(MockHttpSession user,String account,String path,String body,int expected) throws Exception {
-        var req=path.endsWith("/mappings")?post(path):path.contains("/prices/")?put(path):patch(path);
+        var req=path.endsWith("/mappings")||path.contains("/adjustments/")?post(path):path.contains("/prices/")?put(path):patch(path);
         mvc.perform(req.session(user).header(HEADER,account).contentType("application/json").content(body))
             .andExpect(status().is(expected));
     }
@@ -323,7 +323,11 @@ class DbPerTenantHttpSecurityTest {
             partnerWrite(user,account,item,enable,409);
             raw.update("UPDATE "+table+" SET audit_status='AUDITED' WHERE id=?",id);
         }
+        String resolve=api+"/resolve?currencyCode=CNY&partnerId="+partner+"&productId="+product;
+        mvc.perform(get(resolve).session(user).header(HEADER,account)).andExpect(jsonPath("$.status").value("NONE"));
         partnerWrite(user,account,item,enable,200);
+        mvc.perform(get(resolve).session(user).header(HEADER,account)).andExpect(jsonPath("$.status").value("UNIQUE"))
+            .andExpect(jsonPath("$.candidates[0].priceMissing").value(true));
         for (String table:List.of("md_"+side,"md_product")) {
             var id=table.equals("md_product")?product:partner;
             raw.update("UPDATE "+table+" SET audit_status='DRAFT' WHERE id=?",id);
@@ -368,6 +372,39 @@ class DbPerTenantHttpSecurityTest {
         mvc.perform(get(api+"/audit?mappingId="+mapping+"&currencyCode=").session(user).header(HEADER,account))
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         mvc.perform(get(mappings)).andExpect(status().isUnauthorized());
+        mvc.perform(get(resolve).session(user).header(HEADER,account)).andExpect(jsonPath("$.status").value("MULTIPLE"))
+            .andExpect(jsonPath("$.candidates.length()").value(2)).andExpect(jsonPath("$.candidates[0].isDefault").value(true));
+        String rev=api+"/reverse?currencyCode=CNY&partnerId="+partner;
+        mvc.perform(get(rev).param("partnerCode","　AbC ").session(user).header(HEADER,account)).andExpect(jsonPath("$.found").value(true));
+        mvc.perform(get(rev).param("partnerCode","ab").session(user).header(HEADER,account)).andExpect(jsonPath("$.found").value(false));
+        String compare="/compare?currencyCode=CNY&productId="+product;
+        mvc.perform(get(api+compare+"&sortDir=DESC").session(user).header(HEADER,account))
+            .andExpect(jsonPath("$[0].normalizedComparePrice").value("0.994209"))
+            .andExpect(jsonPath("$[1].priceMissing").value(true));
+        mvc.perform(get(opposite+compare).session(user).header(HEADER,account))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(mapping.toString()))));
+        String preview=api+"/adjustments/preview",confirm=api+"/adjustments/confirm";
+        String params="""
+            {"mappingIds":["%s"],"currencyCode":"CNY","expectedTaxIncluded":true,"mode":"PERCENT","delta":"-100","reason":"test"
+            """.formatted(mapping).trim();
+        partnerWrite(user,account,preview,params+"}",400);
+        String approved=params+",\"confirmZeroPrice\":true";
+        var result=mvc.perform(post(preview).session(user).header(HEADER,account).contentType("application/json").content(approved+"}"))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        String digest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getContentAsByteArray()).get("previewDigest").asText();
+        UUID key=UUID.randomUUID();
+        String body=approved+"""
+            ,"previewDigest":"%s","requestId":"%s","targets":[{"mappingId":"%s","expectedVersion":0}]}
+            """.formatted(digest,key,mapping);
+        partnerWrite(user,account,confirm,body.replace("Version\":0","Version\":1"),409);
+        partnerWrite(user,account,confirm,body,200);
+        partnerWrite(user,account,confirm,body,200);
+        partnerWrite(user,account,confirm,body.replace("test","other"),409);
+        partnerWrite(user,account,confirm,body.replace(key.toString(),UUID.randomUUID().toString()),409);
+        UUID batch=raw.queryForObject("SELECT batch_id FROM md_partner_price_audit WHERE request_id=?",UUID.class,key);
+        mvc.perform(get(api+"/audit?source=BATCH&fromDate=2000-01-01&toDate=2099-01-01&batchId="+batch).session(user).header(HEADER,account))
+            .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].new_unit_price").value("0.000000"));
+        exerciseBatchRace(raw,user,account,api,mapping,second,product);
         // Only one of these transactions may commit.
         var race=raw.queryForObject("INSERT INTO md_"+side+"(code,name,audit_status) VALUES('RACE','RACE','AUDITED') RETURNING id",UUID.class);
         try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
@@ -385,6 +422,46 @@ class DbPerTenantHttpSecurityTest {
             assertThat(List.of(reverse.get(),add.get())).containsExactlyInAnyOrder(200,409);
             assertThat(raw.queryForObject("SELECT count(*) FROM md_"+side+" p JOIN md_product_partner_code m ON p.id=m.partner_id WHERE p.audit_status='DRAFT'",Integer.class)).isZero();
         }
+    }
+
+    private void exerciseBatchRace(org.springframework.jdbc.core.JdbcTemplate raw,MockHttpSession user,String account,
+            String api,UUID mapping,UUID second,UUID product) throws Exception {
+        String preview=api+"/adjustments/preview",confirm=api+"/adjustments/confirm";
+        String item=api+"/mappings/"+second+"/prices/CNY";
+        partnerWrite(user,account,item,PRICE_BODY.formatted(UUID.randomUUID()),200);
+        String params="""
+            {"mappingIds":["%s","%s"],"currencyCode":"CNY","expectedTaxIncluded":true,"mode":"FIXED","delta":"1","reason":"race"
+            """.formatted(mapping,second).trim();
+        partnerWrite(user,account,preview,params+",\"operatorId\":1}",400);
+        var response=mvc.perform(post(preview).session(user).header(HEADER,account).contentType("application/json").content(params+"}"))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        var digest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray()).get("previewDigest").asText();
+        String body=params+"""
+            ,"previewDigest":"%s","requestId":"%s","targets":[{"mappingId":"%s","expectedVersion":1},{"mappingId":"%s","expectedVersion":0}]}
+            """.formatted(digest,UUID.randomUUID(),mapping,second);
+        String manual=PRICE_BODY.formatted(UUID.randomUUID()).replace("1.123456","7").replace("{","{\"expectedVersion\":0,");
+        var barrier=new java.util.concurrent.CyclicBarrier(2);
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var batch=pool.submit(()->{
+                barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(post(confirm).session(user).header(HEADER,account).contentType("application/json").content(body))
+                    .andReturn().getResponse().getStatus();
+            });
+            var direct=pool.submit(()->{
+                barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(put(item).session(user).header(HEADER,account).contentType("application/json").content(manual))
+                    .andReturn().getResponse().getStatus();
+            });
+            assertThat(List.of(batch.get(),direct.get())).containsExactlyInAnyOrder(200,409);
+            assertThat(raw.queryForObject("SELECT version FROM md_product_partner_price WHERE mapping_id=? AND currency_code='CNY'",
+                Long.class,mapping)).isEqualTo(batch.get()==200?2L:1L);
+            assertThat(raw.queryForObject("SELECT count(*) FROM md_partner_price_audit WHERE source='BATCH' AND reason='race' AND mapping_id IN (?,?)",
+                Integer.class,mapping,second)).isEqualTo(batch.get()==200?2:0);
+        }
+        partnerWrite(user,account,api+"/mappings/"+second+"/prices/GBP",
+            PRICE_BODY.formatted(UUID.randomUUID()).replace("true","false").replace("1.123456","10"),200);
+        mvc.perform(get(api+"/compare?currencyCode=GBP&taxBasis=INCLUDED&productId="+product).session(user).header(HEADER,account))
+            .andExpect(jsonPath("$[0].normalizedComparePrice").value("11.300000")).andExpect(jsonPath("$[1].priceMissing").value(true));
     }
 
     @Test void partnerPermissionsAndLocking() throws Exception {

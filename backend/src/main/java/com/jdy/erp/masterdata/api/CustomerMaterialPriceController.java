@@ -1,9 +1,10 @@
 package com.jdy.erp.masterdata.api;
 
 import com.jdy.erp.masterdata.application.CustomerMaterialPriceService;
-import com.jdy.erp.masterdata.application.PartnerPriceWriter;
 import com.jdy.erp.system.security.RequirePermission;
 import java.util.*;
+import com.jdy.erp.masterdata.application.PartnerAdjustment;
+import com.jdy.erp.masterdata.application.PartnerPriceWriter;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,6 +21,13 @@ public class CustomerMaterialPriceController {
     @ResponseStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
     public Map<String,String> invalidInput() { return Map.of("message","字段或参数格式无效"); }
 
+    @ModelAttribute
+    void rejectClientContext(jakarta.servlet.http.HttpServletRequest request) {
+        for(String field:List.of("partnerType","side","accountSetId","operator","operatorId","operatorName","tenantId"))
+            if(request.getParameterMap().containsKey(field))
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"不允许指定身份或账套");
+    }
+
     @GetMapping("/options")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public List<Map<String,Object>> options(@RequestParam boolean products,@RequestParam(defaultValue="") String q) {
@@ -34,12 +42,52 @@ public class CustomerMaterialPriceController {
         return service.mappings(partnerId,productId,enabled,q,page);
     }
 
+    @GetMapping("/resolve")
+    @RequirePermission(value={READ,MANAGE},anyOf=true)
+    public Object resolve(@RequestParam UUID partnerId,
+        @RequestParam UUID productId,
+        @RequestParam PartnerPriceWriter.Currency currencyCode) {
+        return service.resolve(partnerId,productId,currencyCode);
+    }
+
+    @GetMapping("/reverse")
+    @RequirePermission(value={READ,MANAGE},anyOf=true)
+    public Object reverse(@RequestParam UUID partnerId,
+        @RequestParam String partnerCode,
+        @RequestParam PartnerPriceWriter.Currency currencyCode) {
+        return service.reverse(partnerId,partnerCode,currencyCode);
+    }
+
+    @GetMapping("/compare")
+    @RequirePermission(value={READ,MANAGE},anyOf=true)
+    public Object compare(@RequestParam UUID productId,
+        @RequestParam PartnerPriceWriter.Currency currencyCode,
+        @RequestParam(defaultValue="EXCLUDED") String taxBasis,
+        @RequestParam(defaultValue="ASC") String sortDir,
+        @RequestParam(defaultValue="1") int page,
+        @RequestParam(defaultValue="50") int size) {
+        return service.compare(productId,currencyCode,taxBasis,sortDir,page,size);
+    }
+
     @GetMapping("/audit")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
-    public List<Map<String,Object>> audit(@RequestParam UUID mappingId,@RequestParam(required=false) String currencyCode,
-        @RequestParam(required=false) UUID cursor) {
-        return service.audit(mappingId,currencyCode,cursor);
+    public Object audit(@RequestParam(required=false) UUID mappingId,
+        @RequestParam(required=false) String currencyCode,
+        @RequestParam(required=false) UUID cursor,
+        @RequestParam(required=false) UUID batchId,
+        @RequestParam(required=false) String source,
+        @RequestParam(required=false) java.time.LocalDate fromDate,
+        @RequestParam(required=false) java.time.LocalDate toDate) {
+        return service.audit(mappingId,currencyCode,cursor,batchId,source,fromDate,toDate);
     }
+
+    @PostMapping("/adjustments/preview")
+    @RequirePermission(MANAGE)
+    public Object preview(@RequestBody PartnerAdjustment.Preview input) { return service.preview(input); }
+
+    @PostMapping("/adjustments/confirm")
+    @RequirePermission(MANAGE)
+    public Object confirm(@RequestBody PartnerAdjustment.Confirm input) { return service.confirm(input); }
 
     @PostMapping("/mappings")
     @RequirePermission(MANAGE)
