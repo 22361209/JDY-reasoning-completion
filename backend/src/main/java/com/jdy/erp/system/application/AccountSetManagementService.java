@@ -71,6 +71,44 @@ public class AccountSetManagementService {
         return rows.stream().map(AccountSetView::external).toList();
     }
 
+    public record RenameRequest(String name, UUID expectedAccountSetId, Long expectedVersion) {}
+
+    @com.jdy.erp.system.tenant.PlatformTransactional
+    public Map<String, Object> rename(String code, RenameRequest request) {
+        UUID actor = UUID.fromString(currentSessionService.currentUserId());
+        lifecycle.requireAdmin(actor);
+        String name = required(request.name(), "账套名称");
+        if (name.codePointCount(0, name.length()) > 200)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "账套名称不能超过200字");
+        UUID id = request.expectedAccountSetId();
+        var conflict = new ResponseStatusException(HttpStatus.CONFLICT, "账套已变化或有维护任务，请刷新后重试");
+        var names = platformJdbcTemplate.queryForList("""
+            SELECT name FROM sys_account_set WHERE code=? AND id=? AND version=?
+              AND status IN ('READY','DISABLED') FOR UPDATE
+            """, String.class, code, id, request.expectedVersion());
+        if (names.isEmpty()) throw conflict;
+        UUID current = UUID.fromString(currentSessionService.currentAccountSetId());
+        if (!current.equals(id)) lifecycle.authorize(actor, current);
+        lifecycle.authorize(actor, id);
+        // The foreign key on jobs takes a key-share lock. Check in a fresh snapshot after locking.
+        if (platformJdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_account_set_job WHERE account_set_id=?
+                AND status IN ('PENDING','RUNNING','RETRYING'))
+            """, Boolean.class, id)) throw conflict;
+        String before = names.getFirst();
+        if (!before.equals(name)) {
+            if (platformJdbcTemplate.update("""
+                UPDATE sys_account_set SET name=?, updated_at=now(), version=version+1
+                WHERE code=? AND id=? AND version=? AND status IN ('READY','DISABLED')
+                """, name, code, id, request.expectedVersion()) != 1) throw conflict;
+            logAccountSetOperation("UPDATE_ACCOUNT_SET_NAME", id.toString(), code,
+                OperationLogCommand.state(OperationLogCommand.StateField.DISPLAY_NAME, before),
+                OperationLogCommand.state(OperationLogCommand.StateField.DISPLAY_NAME, name), "修改账套名称");
+        }
+        return visibleAccounts().stream().filter(row -> id.toString().equals(row.get("id")))
+            .findFirst().orElseThrow(() -> conflict);
+    }
+
     public Map<String, Object> setEnabled(String accountSetCode, boolean enabled, String reason) {
         synchronized (lifecycle) {
             return changeEnabled(accountSetCode,enabled,reason);

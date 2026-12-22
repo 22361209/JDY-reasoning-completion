@@ -136,8 +136,7 @@ public class SystemShellController {
                 "生产管理",
                 "委外管理",
                 "基础资料",
-                "系统设置",
-                "快捷应用"
+                "系统设置"
             ),
             "excluded", List.of("老板参谋", "客户经营", "协同助手", "自定义中心")
         );

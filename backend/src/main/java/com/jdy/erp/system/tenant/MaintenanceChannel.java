@@ -32,6 +32,20 @@ public final class MaintenanceChannel {
 
     boolean enabled() { return !user.isBlank(); }
 
+    // Only emit known diagnostic fragments. Unknown text may contain arbitrary SQL or credentials.
+    static String diagnostic(byte[] bytes) {
+        String input = new String(bytes, 0, Math.min(bytes.length, 4096), java.nio.charset.StandardCharsets.UTF_8)
+            .toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        var fragments = new StringJoiner(" | ");
+        for (String phrase : List.of("password authentication failed", "connection refused", "permission denied",
+                "no space left on device", "connection timed out", "server closed the connection unexpectedly",
+                "unsupported version", "unexpected end of file", "could not execute query",
+                "could not write to output file", "could not read from input file", "broken pipe")) {
+            if (input.contains(phrase) && fragments.length() + phrase.length() + 3 <= 200) fragments.add(phrase);
+        }
+        return fragments.length() == 0 ? "未识别的工具错误" : fragments.toString();
+    }
+
     static String checked(String name) {
         if (!name.matches("erp_t_[0-9a-f]{32}")) throw new IllegalArgumentException();
         return name;
@@ -164,8 +178,12 @@ public final class MaintenanceChannel {
                 }
             });
         try {
-            if (!child.waitFor(30,java.util.concurrent.TimeUnit.MINUTES) || child.exitValue()!=0)
-                throw new IOException("备份工具执行失败，诊断字节数 " + errors.size());
+            if (!child.waitFor(30,java.util.concurrent.TimeUnit.MINUTES))
+                throw new IOException("备份工具执行超时");
+            if (child.exitValue()!=0) {
+                drain.join();
+                throw new IOException("备份工具执行失败，退出码 " + child.exitValue() + "，" + diagnostic(errors.toByteArray()));
+            }
             pump.get();
         } finally {
             if (child.isAlive()) child.destroyForcibly();

@@ -19,6 +19,7 @@ export interface PublicAccountSetChoice {
 }
 
 export interface SystemAccountSet extends PublicAccountSetChoice {
+  version?: number;
   id?: string;
   environment: string;
   status?: string;
@@ -374,6 +375,24 @@ export async function fetchManagedAccountSets(): Promise<AccountSetPayload> {
     };
   } catch {
     return { accountSets: [], current: defaultAccountSet() };
+  }
+}
+
+export async function renameAccountSet(row: SystemAccountSet, name: string) {
+  try {
+    const response = await fetch(`/api/system/account-sets/${encodeURIComponent(row.code)}/name`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, expectedAccountSetId: row.id, expectedVersion: row.version })
+    });
+    if (!response.ok) {
+      const message = response.status === 409 ? "账套已变化或有维护任务，请取消并刷新后重试。"
+        : response.status === 400 ? "请输入 1 至 200 字的账套名称。" : "修改失败，请确认账套权限。";
+      return { ok: false, message, status: response.status };
+    }
+    return { ok: true, message: "账套名称已保存。", status: response.status, account: await response.json() as SystemAccountSet };
+  } catch {
+    return { ok: false, status: 0, message: "无法确认修改结果，请刷新核对。" };
   }
 }
 

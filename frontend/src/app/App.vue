@@ -305,6 +305,7 @@
           :account-sets="accountSets"
           :current-account-set-code="session.accountSetCode.value"
           :is-admin="session.isPlatformAdmin.value"
+          :tenant-admin="session.userRoleCode.value === 'ADMIN'"
           :can-manage="isAdminUser"
           :can-maintain="session.hasPermission('system.account_set.manage')"
           @account-sets-changed="replaceAccountSets"
@@ -1844,6 +1845,7 @@ function switchAccountSetFromMenu() {
 }
 
 function replaceAccountSets(nextAccountSets: SystemAccountSet[]) {
+  shellSession.invalidateAccountRefresh();
   accountSets.value = nextAccountSets.filter(row => row.status === "READY");
   const current = nextAccountSets.find((accountSet) => accountSet.code === session.accountSetCode.value);
   if (current) {

@@ -57,6 +57,7 @@ export function useShellSession(handles: {
   const loginPageMessage = ref("");
   let sessionRequestContext = {};
   let sessionVerificationRequest = 0;
+  let accountRefreshEpoch = 0;
   const endingSession = ref(false);
   let sessionTransitionPending = false;
   let disposed = false;
@@ -170,8 +171,8 @@ export function useShellSession(handles: {
     clearLocalSession("密码已修改，请使用新密码重新登录。", "password-changed");
   }
 
-  function handleSessionExpired() {
-    clearLocalSession("登录已过期，请重新登录。", "session-expired");
+  function handleSessionExpired(event: Event) {
+    void verifyActiveSession(event);
   }
 
   function clearLocalSession(message: string, reason: SessionInvalidationReason = "session-expired", broadcast = true) {
@@ -240,20 +241,29 @@ export function useShellSession(handles: {
     }
   }
 
-  async function verifyActiveSession() {
+  async function verifyActiveSession(event?: Event) {
     if (disposed || !isAuthenticated.value || sessionTransitionPending) {
       return;
     }
     const context = sessionRequestContext;
     const request = ++sessionVerificationRequest;
+    const epoch = accountRefreshEpoch;
     const remoteSession = await fetchSystemSession();
     if (!isCurrentSessionRequest(context) || request !== sessionVerificationRequest) return;
-    if (!remoteSession?.authenticated) {
-      clearLocalSession("登录状态已失效，请重新登录。", "session-expired", false);
+    if (!remoteSession) return;
+    if (!remoteSession.authenticated) {
+      clearLocalSession("登录状态已失效，请重新登录。", "session-expired", event?.type === SESSION_EXPIRED_EVENT);
       return;
     }
     if (remoteSession.tenant.id !== session.accountSetId.value || remoteSession.user.username !== session.authenticatedUsername.value) return reloadAccount();
+    if (epoch !== accountRefreshEpoch) return;
     applySystemSession(remoteSession);
+    const result = await fetchAccountSets();
+    if (isCurrentSessionRequest(context) && request === sessionVerificationRequest && epoch === accountRefreshEpoch && result.accountSets.length) {
+      accountSets.value = result.accountSets.filter(row => row.status === "READY");
+      const current = accountSets.value.find(row => row.id === session.accountSetId.value);
+      if (current) session.tenantName.value = current.name;
+    }
   }
 
   function sessionInvalidationMessage(reason?: SessionInvalidationReason) {
@@ -300,6 +310,7 @@ export function useShellSession(handles: {
   }
 
   return {
+    invalidateAccountRefresh() { accountRefreshEpoch++; },
     activePasswordPolicy,
     loginAccountSets,
     accountSets,

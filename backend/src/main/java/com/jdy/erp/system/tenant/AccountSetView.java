@@ -8,7 +8,7 @@ public final class AccountSetView {
 
     public static final String SELECT = """
             SELECT a.id::text AS id,
-                   a.code,
+                   a.code, a.version,
                    a.name,
                    a.environment,
                    COALESCE(a.database_name, '') AS "databaseName",

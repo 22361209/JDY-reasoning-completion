@@ -25,6 +25,8 @@
               <td>{{ labels[row.status || ""] || "待确认" }}</td>
               <td>{{ state(row) }}</td>
               <td><div class="line">
+                <AppButton v-if="isAdmin && canMaintain && (row.status === 'READY' || row.status === 'DISABLED')"
+                  size="compact" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
                 <AppButton size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
                   @click="switchTo(row.code)">切换进入</AppButton>
                 <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="compact" :disabled="busy || !canManage || row === current"
@@ -94,8 +96,17 @@
     </template>
 
     <dialog ref="dialog" aria-labelledby="create-title" @cancel="cancelDialog">
-      <h3 id="create-title">{{ created ? "账套已创建" : "新建账套" }}</h3>
-      <template v-if="created">
+      <h3 id="create-title">{{ editing ? "修改账套名称" : created ? "账套已创建" : "新建账套" }}</h3>
+      <form v-if="editing" @submit.prevent="saveName">
+        <p>账套编码　{{ editing.code }}</p>
+        <label>账套名称<input v-model="name" autofocus required :disabled="busy" /></label>
+        <p v-if="!validName">请输入 1 至 200 字的账套名称。</p>
+        <div class="line">
+          <AppButton :disabled="busy" @click="dialog?.close()">取消</AppButton>
+          <AppButton type="submit" variant="primary" :loading="busy" :disabled="busy || !validName">保存</AppButton>
+        </div>
+      </form>
+      <template v-else-if="created">
         <p><strong>{{ created.name }}</strong> / {{ created.code }}</p>
         <p>留在当前账套不会撤销建账，稍后可从列表切换。</p>
         <div class="line">
@@ -122,17 +133,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import {
-  activateCurrentInventory, accountJob, fetchSystemSession, backupLocationSettings,
+  renameAccountSet, fetchAccountSets, activateCurrentInventory, accountJob, fetchSystemSession, backupLocationSettings,
   fetchCurrentAccountSetBackups, fetchCurrentInventoryActivation, fetchManagedAccountSets,
   initializeCurrentAccountSet, repairLockedInitialization, setAccountSetEnabled,
   type AccountSetBackup, type SystemAccountSet, type SystemInventoryActivation
 } from "../../../services/systemApi";
 
-const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; canMaintain: boolean; isAdmin: boolean }>();
+const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; canMaintain: boolean; isAdmin: boolean; tenantAdmin: boolean }>();
 const emit = defineEmits<{
   accountSetsChanged: [accountSets: SystemAccountSet[]];
   accountSetSwitchRequested: [accountSetCode: string];
@@ -140,14 +151,14 @@ const emit = defineEmits<{
 const managed = ref<SystemAccountSet[]>([]);
 const rows = computed(() => managed.value.length ? managed.value : props.accountSets);
 const current = computed(() => rows.value.find(row => row.code === props.currentAccountSetCode));
-const choices = computed(() => rows.value.filter(row => row !== current.value && row.status === "READY"));
+const choices = computed(() => props.accountSets.filter(row => row.code !== props.currentAccountSetCode && row.status === "READY"));
 const target = computed(() => current.value?.name + " / " + props.currentAccountSetCode);
 const activation = ref<SystemInventoryActivation | null>(null);
 const confirmed = computed(() => !!current.value?.id && current.value.id === activation.value?.accountSetId
   && activation.value.accountSetCode === props.currentAccountSetCode);
 const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
 const resetWarning = "编号规则将保留。勾选清空业务数据会删除单据、库存和资金转账记录";
-const canRepair = computed(() => props.isAdmin && confirmed.value && activation.value?.state === "LOCKED"
+const canRepair = computed(() => props.canMaintain && props.tenantAdmin && confirmed.value && activation.value?.state === "LOCKED"
   && current.value?.openingState === "LOCKED" && current.value.initialized === false);
 const canReset = computed(() => open.value && current.value?.canInitialize === true);
 const busy = ref(false);
@@ -221,17 +232,18 @@ function state(row: SystemAccountSet) {
 }
 
 async function refresh(context: number) {
-  const [list, status, copies] = await Promise.all([
+  const [list, status, copies, authorized] = await Promise.all([
     props.isAdmin ? fetchManagedAccountSets() : { accountSets: props.accountSets },
     props.canMaintain ? fetchCurrentInventoryActivation() : { activation: null },
-    props.canMaintain ? fetchCurrentAccountSetBackups() : { backups: [] }
+    props.canMaintain ? fetchCurrentAccountSetBackups() : { backups: [] },
+    fetchAccountSets()
   ]);
   if (context !== version) return;
   managed.value = list.accountSets;
   activation.value = status.activation;
   backups.value = copies.backups;
   if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
-  if (list.accountSets.length) emit("accountSetsChanged", list.accountSets.filter(row => row.status === "READY"));
+  if (authorized.accountSets.length) emit("accountSetsChanged", authorized.accountSets.filter(row => row.status === "READY"));
   if (!list.accountSets.length || (props.canMaintain && !confirmed.value)) {
     message.value += " 无法确认当前账套，请刷新。";
   }
@@ -267,6 +279,16 @@ function locationAction(save: boolean) {
     return result;
   }, false);
 }
+
+// Focus refreshes the authorized projection. Keep open forms pinned to their original version.
+watch(() => props.accountSets, authorized => {
+  const byId = new Map(authorized.map(row => [row.id, row]));
+  managed.value = managed.value.map(row => {
+    const fresh = byId.get(row.id);
+    return fresh && fresh.version != null && fresh.version >= (row.version ?? 0)
+      ? { ...row, name: fresh.name, version: fresh.version } : row;
+  });
+});
 
 watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.canMaintain], async () => {
   const context = ++version;
@@ -351,7 +373,37 @@ function cancelDialog(event: Event) {
   if (busy.value) event.preventDefault();
 }
 
+const editing = ref<SystemAccountSet>();
+const validName = computed(() => !!name.value.trim() && Array.from(name.value.trim()).length <= 200);
+
+function openRename(row: SystemAccountSet) {
+  editing.value = row;
+  name.value = row.name;
+  message.value = "";
+  void nextTick(() => {
+    dialog.value?.showModal();
+    dialog.value?.querySelector("input")?.select();
+  });
+}
+
+function saveName() {
+  const row = editing.value;
+  if (!row || !validName.value) return;
+  const context = version;
+  return run(async () => {
+    const result = await renameAccountSet(row, name.value.trim());
+    if (context === version && result.account) {
+      const updated = result.account;
+      managed.value = rows.value.map(item => item.id === updated.id ? updated : item);
+      emit("accountSetsChanged", props.accountSets.map(item => item.id === updated.id ? updated : item));
+      dialog.value?.close();
+    }
+    return result;
+  });
+}
+
 function openCreate() {
+  editing.value = undefined;
   retry = undefined;
   name.value = message.value = "";
   environment.value = "正式";
@@ -384,11 +436,16 @@ summary { cursor: pointer; }
 details details { margin-top: 20px; }
 details details summary { font-size: inherit; }
 .scroll { overflow: auto; }
-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-th, td, .resource { text-align: left; border-bottom: 1px solid var(--erp-color-border-subtle); padding: 12px; overflow-wrap: anywhere; }
+.accounts table { table-layout: auto; min-width: 840px; width: 100%; border-collapse: collapse; margin-top: 12px; }
+.accounts th, .accounts td, .resource { text-align: left; border-bottom: 1px solid var(--erp-color-border-subtle); padding: 12px; overflow-wrap: anywhere; }
 th, .active { background: var(--erp-color-surface-subtle); }
 th, p { color: var(--erp-color-text-secondary); }
-td:last-child { min-width: 300px; }
+th { white-space: nowrap; }
+.accounts td:first-child { min-width: 160px; max-width: 340px; white-space: normal; }
+.accounts td:last-child { min-width: 360px; width: 36%; }
+select[aria-label="快捷切换账套"] { max-width: 240px; }
+.identity, .accounts strong { overflow-wrap: anywhere; max-width: 100%; }
+dialog input:not([type]) { width: 100%; box-sizing: border-box; margin-block: 8px 16px; }
 select, input:not([type]) { min-height: 34px; border: 1px solid var(--erp-color-border); padding: 0 10px; border-radius: 6px; max-width: 100%; }
 .panel input { flex: 1; }
 .danger { border-left: 4px solid var(--erp-color-danger); }

@@ -608,6 +608,7 @@
 .home-head h2, .home-board h3 { margin: 0; }
 .home-head h2 { font-size: 23px; }
 .home-board h3 { font-size: 16px; margin-top: 6px; }
+.home-head p { overflow-wrap: anywhere; }
 .home-head p, .home-empty {
   margin: 5px 0 0;
   font-size: 13px;

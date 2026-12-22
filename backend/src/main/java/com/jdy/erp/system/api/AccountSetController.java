@@ -69,6 +69,13 @@ public class AccountSetController {
         );
     }
 
+    @PatchMapping("/{accountSetCode}/name")
+    @RequirePermission("system.account_set.manage")
+    public Map<String, Object> rename(@PathVariable String accountSetCode,
+            @RequestBody AccountSetManagementService.RenameRequest request) {
+        return accountSetManagementService.rename(accountSetCode, request);
+    }
+
     @PatchMapping("/{accountSetCode}/enabled")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> setEnabled(@PathVariable String accountSetCode, @RequestBody AccountSetEnabledRequest request) {

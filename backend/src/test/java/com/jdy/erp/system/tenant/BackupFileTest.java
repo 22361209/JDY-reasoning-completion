@@ -5,6 +5,17 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 
 class BackupFileTest {
+    @Test void boundedDiagnostic() {
+        String input="pg_dump: PostgreSQL://actor:private@host/db PGPASSWORD=hidden\r\nPermission\tdenied";
+        assertThat(MaintenanceChannel.diagnostic(input.getBytes())).isEqualTo("permission denied");
+        assertThat(MaintenanceChannel.diagnostic(("x".repeat(4096)+"connection refused").getBytes()))
+            .isEqualTo("未识别的工具错误");
+        assertThat(MaintenanceChannel.diagnostic(("x".repeat(4078)+"connection refused").getBytes()))
+            .isEqualTo("connection refused");
+        assertThat(MaintenanceChannel.diagnostic(("connection refused ".repeat(300)).getBytes()))
+            .isEqualTo("connection refused");
+    }
+
     @Test void exclusiveCreationReadOnlyAndPermissions() throws Exception {
         var dir=Files.createTempDirectory(Path.of(System.getenv("DBPT_WORK")),"secure");
         var target=dir.resolve("target");

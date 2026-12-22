@@ -29,6 +29,8 @@ class DbPerTenantHttpSecurityTest {
     @Autowired PlatformJdbc platform;
     @Autowired TenantJdbc tenant;
     @Autowired AccountLifecycle lifecycle;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.jdy.erp.shared.application.OperationLogService audit;
     MockMvc mvc;
     MockHttpSession session;
     String id;
@@ -43,6 +45,95 @@ class DbPerTenantHttpSecurityTest {
             "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","FIRST"));
         session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions rename(String code, String target, long version,
+            String name, String header) throws Exception {
+        var request = patch("/api/system/account-sets/"+code+"/name").session(session)
+            .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper()
+                .writeValueAsString(Map.of("expectedAccountSetId",target,"expectedVersion",version,"name",name)));
+        if (header != null) request.header(HEADER,header);
+        return mvc.perform(request);
+    }
+
+    @Test void renameContract() throws Exception {
+        String identity = """
+            SELECT code,database_name,a.database_id,route_version,c.runtime_username
+            FROM sys_account_set a JOIN sys_account_set_db_credential c ON c.account_set_id=a.id
+            WHERE a.id=?::uuid
+            """;
+        var route = platform.queryForMap(identity,id);
+        long v=platform.queryForObject("SELECT version FROM sys_account_set WHERE id=?::uuid",Long.class,id);
+        String old=platform.queryForObject("SELECT name FROM sys_account_set WHERE id=?::uuid",String.class,id);
+        String wrong=UUID.randomUUID().toString();
+        rename("FIRST",id,v,"x",null).andExpect(status().isConflict());
+        rename("FIRST",id,v,"x",wrong).andExpect(status().isConflict());
+        rename("FIRST",wrong,v,"x",id).andExpect(status().isConflict());
+        rename("FIRST",id,v,"   ",id).andExpect(status().isBadRequest());
+        rename("FIRST",id,v,"名".repeat(201),id).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/system/navigation").session(session))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("快捷应用"))));
+        String path="/api/system/account-sets";
+        try {
+            rename("FIRST",id,v,"  新名称 ",id).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value((int)v+1)).andExpect(jsonPath("$.name").value("新名称"));
+            rename("FIRST",id,v,"x",id).andExpect(status().isConflict());
+            rename("FIRST",id,v+1," 新名称 ",id).andExpect(status().isOk()).andExpect(jsonPath("$.version").value((int)v+1));
+            mvc.perform(get(path+"/manage").session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountSets[?(@.code=='FIRST')].version").value(org.hamcrest.Matchers.hasItem((int)v+1)));
+            mvc.perform(get(path).session(session)).andExpect(jsonPath("$.current.name").value("新名称"))
+                .andExpect(jsonPath("$.accountSets[?(@.code=='FIRST')].name").value(org.hamcrest.Matchers.hasItem("新名称")));
+            mvc.perform(get("/api/system/session").session(session)).andExpect(jsonPath("$.tenant.name").value("新名称"));
+            var choices=mvc.perform(get(path)).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+            boolean seen=false;
+            for (var item : new com.fasterxml.jackson.databind.ObjectMapper().readTree(choices).get("accountSets")) {
+                assertThat(item.size()).isEqualTo(2);
+                if (item.path("code").asText().equals("FIRST")) {
+                    seen=true;
+                    assertThat(item.path("name").asText()).isEqualTo("新名称");
+                }
+            }
+            assertThat(seen).isTrue();
+            assertThat(platform.queryForMap(identity,id)).isEqualTo(route);
+            assertThat(platform.queryForList("""
+                SELECT before_state->>'displayName' AS old,after_state->>'displayName' AS new
+                FROM sys_platform_operation_log WHERE action_code='UPDATE_ACCOUNT_SET_NAME' AND target_id=?::uuid
+                """,id)).containsExactly(Map.of("old",old,"new","新名称"));
+            org.mockito.Mockito.doThrow(new IllegalStateException("audit unavailable"))
+                .when(audit).logPlatform(org.mockito.ArgumentMatchers.any());
+            rename("FIRST",id,v+1,"拒绝",id).andExpect(status().is5xxServerError());
+            assertThat(platform.queryForMap("SELECT name,version FROM sys_account_set WHERE id=?::uuid",id))
+                .containsEntry("name","新名称").containsEntry("version",v+1);
+        } finally { platform.update("UPDATE sys_account_set SET name=? WHERE id=?::uuid",old,id); }
+    }
+
+    @Test void renameTargetGuards() throws Exception {
+        var target=NativeFixture.create(lifecycle,platform,owner,"RNTEST");
+        String other=target.get("id").toString();
+        long v=((Number)target.get("version")).longValue();
+        String grant="UPDATE sys_user_account_set SET enabled=? WHERE account_set_id=?::uuid";
+        platform.update(grant,false,other);
+        try { rename("RNTEST",other,v,"x",id).andExpect(status().isForbidden()); }
+        finally { platform.update(grant,true,other); }
+        var job=UUID.randomUUID();
+        platform.update("INSERT INTO sys_account_set_job(id,request_id,account_set_id,job_type,phase) VALUES (?,?,?::uuid,'BACKUP','PENDING')",
+            job,job.toString(),other);
+        try {
+            rename("RNTEST",other,v,"x",id).andExpect(status().isConflict());
+            platform.update("UPDATE sys_account_set_job SET status='RUNNING' WHERE id=?",job);
+            rename("RNTEST",other,v,"x",id).andExpect(status().isConflict());
+        } finally { platform.update("DELETE FROM sys_account_set_job WHERE id=?",job); }
+        platform.update("UPDATE sys_account_set SET status='FAILED',enabled=false WHERE id=?::uuid",other);
+        rename("RNTEST",other,v,"x",id).andExpect(status().isConflict());
+        platform.update("UPDATE sys_account_set SET status='DISABLED' WHERE id=?::uuid",other);
+        rename("RNTEST",other,v,"x",id).andExpect(status().isOk());
+        var roles="UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE account_set_id=?::uuid AND user_id=(SELECT id FROM sys_user WHERE username=?)";
+        platform.update(roles,"WAREHOUSE",id,owner);
+        try {
+            rename("RNTEST",other,v+1,"y",id).andExpect(status().isForbidden());
+            mvc.perform(post("/api/system/account-sets/current/repair-locked-initialization").session(session)
+                .header(HEADER,id).contentType("application/json").content("{}")).andExpect(status().isForbidden());
+        } finally { platform.update(roles,"ADMIN",id,owner); }
     }
 
     @Test void wrongAndAbsentAccount() throws Exception {
@@ -70,6 +161,7 @@ class DbPerTenantHttpSecurityTest {
         var sql="UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE user_id=(SELECT id FROM sys_user WHERE username=?)";
         try {
             platform.update(sql,"WAREHOUSE",owner);
+            rename("FIRST",id,0,"x",id).andExpect(status().isForbidden());
             mvc.perform(get("/api/system/backup-location").session(session)).andExpect(status().isForbidden());
         } finally { platform.update(sql,"ADMIN",owner); }
     }

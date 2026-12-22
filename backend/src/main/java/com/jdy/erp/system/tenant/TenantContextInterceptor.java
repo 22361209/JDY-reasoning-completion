@@ -51,6 +51,14 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             return true;
         }
         if (isPlatformPath(request.getRequestURI())) {
+            if (request.getRequestURI().matches("/api/system/account-sets/[^/]+/name")) {
+                if (!currentSessionService.isAuthenticated())
+                    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
+                if (!currentSessionService.currentAccountSet().get("id").toString().equals(request.getHeader("X-Account-Set-Id"))) {
+                    response.setHeader("X-Account-Conflict", "true");
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "账套已切换，请刷新后重试");
+                }
+            }
             TenantContext.setPlatform();
             return true;
         }
@@ -92,7 +100,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
 
     boolean isPlatformPath(String requestUri) {
         return requestUri.equals("/api/system/account-sets/manage")
-            || requestUri.matches("/api/system/account-sets/[^/]+/enabled")
+            || requestUri.matches("/api/system/account-sets/[^/]+/(enabled|name)")
             || requestUri.startsWith("/api/system/account-sets/current/backups")
             || requestUri.startsWith("/api/system/account-sets/jobs/")
             || requestUri.equals("/api/system/account-sets/maintenance")
