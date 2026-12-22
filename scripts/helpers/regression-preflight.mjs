@@ -52,8 +52,6 @@ const approvedRegressionLocalModulePaths = new Set([
   "frontend/node_modules/typescript/lib/typescript.js",
   "scripts/helpers/a126-fixture-cleanup.mjs",
   "scripts/helpers/a208-current-browser.mjs",
-  "scripts/helpers/current-migration-head.mjs",
-  "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
   "scripts/helpers/password-hash.mjs",
   "scripts/helpers/regression-auth.mjs",
   "scripts/helpers/regression-fixture-ledger.mjs",
@@ -68,9 +66,6 @@ const restrictedRegressionLocalModuleImporters = new Map([
   ])],
   ["scripts/helpers/regression-health-request.mjs", new Set([
     "scripts/a196-password-migration-regression.mjs"
-  ])],
-  ["scripts/helpers/legacy-backup-material-return-compatibility.mjs", new Set([
-    "scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"
   ])],
   ["scripts/helpers/a208-current-browser.mjs", new Set(["scripts/a153-6e-closure-regression.mjs"])],
   ["scripts/helpers/a126-fixture-cleanup.mjs", new Set([

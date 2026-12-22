@@ -43,7 +43,7 @@
 | `backend/src/main/java/com/jdy/erp/**/controller` | HTTP API 层 | 不写业务规则，只做请求入口和返回 |
 | `backend/src/main/java/com/jdy/erp/**/application` | 应用服务 | 单据保存、审核、删除、状态机编排优先放这里 |
 | `backend/src/main/java/com/jdy/erp/**/domain` | 领域规则 | 可复用业务判断、状态规则放这里 |
-| `backend/src/main/resources/db/migration` | Flyway 迁移 | 表结构变更必须进迁移，不手工改库后失踪 |
+| `backend/src/main/resources/db/platform/migration`（17 表）和 `backend/src/main/resources/db/tenant/migration`（每账套 88 表） | Flyway 迁移 | 表结构变更必须进迁移，不手工改库后失踪 |
 | `frontend/` | Vue 3 前端 | 正式产品前端，不用后台管理页冒充 |
 | `frontend/src/app` | 应用外壳、全局模型 | `featureScope.ts` 是生成物，不能手改 |
 | `frontend/src/components` | 共享组件 | 表格、单据、弹窗等复用能力优先沉淀到这里 |

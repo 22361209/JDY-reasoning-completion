@@ -70,7 +70,7 @@ def verify(work):
     for letter in "ab":
         env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]
     if sys.argv[1:] == ["--drill"]:
-        s.run("java","-cp",s.classpath,java,"erp_platform",s.MAINT,"platform/migration","latest",
+        s.run("java","-cp",s.classpath,java,"erp_platform",s.MAINT,"platform/migration",
               PGPASSWORD=s.KEYS[s.MAINT])
         tenant = "erp_t_"+"a"*32
         ids = s.query(tenant,"INSERT INTO tenant_runtime_state(database_id,account_set_id,account_set_code) "
@@ -81,9 +81,9 @@ def verify(work):
             drawing_file_data='[{"name":"check.txt","type":"text/plain","size":3,"data":"data:text/plain;base64,YWJj"}]'
             WHERE code='CP-001'""",s.MAINT)
         return drill(work)
-    s.query("postgres","CREATE DATABASE upgrade OWNER erp_maintenance")
+    s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(JDY_MAINTENANCE_DB_USERNAME=s.MAINT, JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
-               JDY_DISPOSABLE_UPGRADE_URL="jdbc:postgresql://127.0.0.1:55441/upgrade",
+               DBPT_OUTSOURCING_URL="jdbc:postgresql://127.0.0.1:55441/outsourcing_baseline",
                JDY_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), JDY_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32), DBPT_WORK=str(work))
     for name in ("pg_dump", "pg_restore"):
         wrapper = work / name
@@ -102,7 +102,7 @@ def verify(work):
             old.unlink()
         subprocess.run([s.ROOT/"scripts/backend-test.sh"],env=env,cwd=s.ROOT,check=True)
         suites = {
-            "ArchitectureTest", "BackupFileTest", "DbPerTenantIsolationTest", "OutsourcingUpgradeIT", "JdyErpApplicationTests",
+            "ArchitectureTest", "BackupFileTest", "DbPerTenantIsolationTest", "OutsourcingBaselineIT", "JdyErpApplicationTests",
             "SystemHealthControllerTest", "RegressionOwnedRuntimeContextTest", "ArapCutTest", "ErpTestRebuildTest",
             "AccountSetModernizationTest", "AccountTargetTest", "ReportConsistencyTest", "SpecConsistencyTest",
             "OutsourcingHardeningTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",

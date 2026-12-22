@@ -970,17 +970,9 @@ function normalizedDockerInvocation(argv) {
   };
 }
 
-function flywayInvocationIsAllowed(argv) {
-  if ((argv.length !== 5 && argv.length !== 6)
-    || argv[0] !== "org.flywaydb:flyway-maven-plugin:11.7.2:migrate"
-    || !trustedRegExpTest(/^-Dflyway\.url=jdbc:postgresql:\/\/(?:127\.0\.0\.1|localhost):5432\/[a-z][a-z0-9_]{0,62}$/, argv[1])
-    || !trustedRegExpTest(/^-Dflyway\.user=[A-Za-z0-9_.-]{1,80}$/, argv[2])
-    || !trustedStringStartsWith(argv[3], "-Dflyway.password=")
-    || argv[3].length > 240
-    || argv[4] !== `-Dflyway.locations=filesystem:${trustedPathJoin(workspaceRoot, "backend/src/main/resources/db/migration")}`) {
-    return false;
-  }
-  return argv.length === 5 || trustedRegExpTest(/^-Dflyway\.target=[0-9]{1,6}$/, argv[5]);
+function flywayInvocationIsAllowed() {
+  // The historical single-database Maven CLI has no supported target.
+  return false;
 }
 
 function gitInvocationIsAllowed(argv) {

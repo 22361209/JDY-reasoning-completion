@@ -42,6 +42,8 @@ GRANT TRUNCATE ON TABLE
     stock_count_gain_line, stock_count_gain, stock_count_loss_line,
     stock_count_loss
     TO :"runtime";
+\else
+REVOKE DELETE, UPDATE, TRUNCATE ON public.retired_route FROM :"runtime";
 \endif
 GRANT CONNECT ON DATABASE :"db" TO :"runtime";
 COMMIT;

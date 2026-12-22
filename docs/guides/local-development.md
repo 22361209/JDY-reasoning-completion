@@ -22,14 +22,15 @@ status: current
 项目脚本会自动使用 Homebrew OpenJDK 21，不要求把 Java 写进全局 shell 配置：
 
 ```bash
-./scripts/backend-test.sh
-./scripts/dev-up.sh
+source scripts/java-env.sh
+ensure_project_java
+python3 -B scripts/verify-db-per-tenant-slice3a.py
 ```
 
 脚本入口：
 
 - `scripts/java-env.sh`：统一解析并导出项目级 `JAVA_HOME/PATH`。
-- `scripts/backend-test.sh` 默认只选择[后端工程检查](test-execution-policy.md#保留的工程检查)，避免旧编译产物参与。
+- `scripts/backend-test.sh` 由切片 3A 脚本在专用 PG16 和 Redis 就绪后调用，逐套检查新生成的测试报告。
 - `scripts/dev-up.sh`：启动后端时复用同一套项目级 Java 规则。
 
 验证本机 JDK：
@@ -80,26 +81,26 @@ A207—A224使用`./scripts/dev-up.sh --isolated`，由`python3 scripts/erp-isol
 
 ```bash
 cd "/Users/linzhenyue/Projects/JDY 推理补完/infra"
-# 启动前在当前终端导出 JDY_DB_PASSWORD。若使用私有 .env，请存放在仓库外并先导出变量。
+# 仅新环境。先按 README 导出全部六项初始化变量，禁止复用单库卷。
 docker compose up -d postgres redis
 ```
 
 默认连接：
 
 ```text
-PostgreSQL: 127.0.0.1:5432 / jdy_erp / jdy / JDY_DB_PASSWORD
+PostgreSQL: 127.0.0.1:5432 / erp_platform / erp_platform_runtime / JDY_DB_PASSWORD
 Redis: localhost:6379
 ```
 
 ## 容器开发
 
-需要 Docker Compose v2、BuildKit、Git 和 curl。先按 README 在私有环境导出 `JDY_DB_PASSWORD`，已有开发卷需与原口令一致。以下命令在仓库根目录执行，停止前保留环境变量。查看配置只用 `config --quiet`，完整配置会展开口令。
+需要 Docker Compose v2、BuildKit、Git 和 curl。先按 README 在私有环境导出全部初始化变量，已有开发卷需与原口令一致。以下命令在仓库根目录执行，停止前保留环境变量。查看配置只用 `config --quiet`，完整配置会展开口令。
 
 ```bash
 ./scripts/dev-container-up.sh
 docker compose -f infra/docker-compose.yml --profile apps ps
 ./scripts/dev-container-down.sh
-unset JDY_DB_PASSWORD
+unset JDY_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_INIT_DB_PASSWORD JDY_TENANT_CREDENTIAL_KEY JDY_BOOTSTRAP_ADMIN JDY_BOOTSTRAP_PASSWORD
 ```
 
 - 默认 Compose 只启动 PostgreSQL 和 Redis。应用脚本启用 `apps`，四个端口 5432、6379、8080、5173 均仅发布至 127.0.0.1。访问 http://127.0.0.1:5173/ 。默认账号检查和换密要求见 README。
@@ -108,6 +109,8 @@ unset JDY_DB_PASSWORD
 - 脚本核对启动时的后端构建指纹、仅限 BLD-TEST 的造数能力和前端就绪状态。热更新后指纹仍代表启动时的输入。失败后检查服务状态并用专用停止脚本清理。
 
 ## 后端
+
+宿主机启动还须导出 `JDY_MAINTENANCE_DB_USERNAME=erp_maintenance`，Compose 已配置该角色。
 
 运行：
 
@@ -127,7 +130,7 @@ curl http://127.0.0.1:8080/actuator/health
 
 - 后端使用 Spring Boot 3.5.15、Java 21、Maven Wrapper。
 - 第一版 Redis 用于登录态/会话和平台级密码找回限流，不缓存库存、单据、资金等业务结果。
-- Flyway 会自动执行 `backend/src/main/resources/db/migration` 下的迁移。
+- Flyway 会自动执行 `backend/src/main/resources/db/platform/migration`（17 表）和 `backend/src/main/resources/db/tenant/migration`（每账套 88 表）下的迁移。
 - `scripts/dev-up.sh` 是本地开发入口，会显式使用 `local` profile，并且只为 `BLD-TEST` 开启受控库存造数能力。启动前脚本对当前 workspace 路径及 backend 构建输入计算确定性 fingerprint，通过 `JDY_DEV_BUILD_FINGERPRINT` 注入后由 `/api/system/health` 的 `devBuildFingerprint` 回传。复用 8080 时 fingerprint 必须与当前工作区及源码完全一致，且 `testInventoryAdjustmentApi` 必须为 `true`；默认或外部启动的 fingerprint 为空，旧构建、跨工作区进程和生产式配置都会被拒绝复用。
 - 复用 5173 时，脚本会通过监听进程的 cwd 核对它属于当前 `frontend/`；另一个工作区的 Vite 进程会被拒绝，当前工作区内由 Vite 热更新的进程可继续复用。
 - 该库存能力不是生产功能。应用默认配置始终是 `enabled=false`、测试账套 allowlist 为空；生产部署不得设置 local/test/regression profile，也不得开放 `/api/inventory/adjustments`。管理员权限本身不能绕过环境、开关和账套门禁。

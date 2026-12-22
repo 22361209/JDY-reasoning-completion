@@ -257,23 +257,23 @@ const classifyHistoricalFlyway = runInNewContext(`${flywayClassifierSource}\nfly
 const a136FlywayArguments = [
   "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
   `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${a136Database}`,
-  "-Dflyway.user=jdy", "-Dflyway.password=contract-only",
-  `-Dflyway.locations=filesystem:${path.join(rootDir, "backend/src/main/resources/db/migration")}`
+  "-Dflyway.user=jdy", "-Dflyway.password=",
+  `-Dflyway.locations=filesystem:${path.join(rootDir, "backend/src/main/resources/db/tenant/migration")}`
 ];
 let a136FlywayPolicyCases = 0;
 for (const target of [96, 97]) {
-  assert.equal(classifyHistoricalFlyway([...a136FlywayArguments, `-Dflyway.target=${target}`]), true);
+  assert.equal(classifyHistoricalFlyway([...a136FlywayArguments, `-Dflyway.target=${target}`]), false);
   a136FlywayPolicyCases += 1;
 }
 for (const argv of [
   ["compile", ...a136FlywayArguments],
-  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a136FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/migration"],
+  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a136FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/platform/migration"],
   [...a136FlywayArguments, "-Dflyway.target=$(touch /tmp/forbidden)"],
   [...a136FlywayArguments, "-Dflyway.target=96", "-Dflyway.target=97"],
   [...a136FlywayArguments.slice(0, 4), "-Dflyway.locations=filesystem:/tmp/other-migrations"],
   ["exec:java", ...a136FlywayArguments.slice(1)]
 ]) {
-  assert.equal(classifyHistoricalFlyway(argv), false, "A136 uses the existing fixed historical CLI shape");
+  assert.equal(classifyHistoricalFlyway(argv), false, "A136 Flyway CLI is retired");
   a136FlywayPolicyCases += 1;
 }
 
@@ -335,9 +335,9 @@ let a196FlywayPolicyCases = 0;
 const a196FlywayArguments = [...a136FlywayArguments];
 a196FlywayArguments[1] = `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${a196Database}`;
 for (const argv of [
-  ["-o", "compile", "org.flywaydb:flyway-maven-plugin:11.7.2:migrate", "-Dflyway.locations=classpath:db/migration"],
+  ["-o", "compile", "org.flywaydb:flyway-maven-plugin:11.7.2:migrate", "-Dflyway.locations=classpath:db/platform/migration"],
   ["compile", ...a196FlywayArguments],
-  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a196FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/migration"],
+  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a196FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/platform/migration"],
   ["exec:java", ...a196FlywayArguments.slice(1)],
   ["dependency:build-classpath"],
   [...a196FlywayArguments, "-Dflyway.target=96", "-Dflyway.target=97"]

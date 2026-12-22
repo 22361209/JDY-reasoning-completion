@@ -14,7 +14,7 @@ if [[ "$#" -eq 0 ]]; then
   # Restrict discovery so an existing target/ cannot re-run retired classes.
   : "${JDY_DB_URL:?Set JDY_DB_URL to an isolated PostgreSQL test instance}"
   [[ "$JDY_DB_URL" == jdbc:postgresql://127.0.0.1:55441/erp_platform && -n "${DBPT_A:-}" ]] || exit 2
-  set -- -Dtest=ArchitectureTest,BackupFileTest,DbPerTenantIsolationTest,OutsourcingUpgradeIT,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest,ArapCutTest,ErpTestRebuildTest,AccountSetModernizationTest,AccountTargetTest,ReportConsistencyTest,SpecConsistencyTest,OutsourcingHardeningTest,BomHardeningTest,BomPhase2QueryDiffTest,ProductPresetGovernanceTest test
+  set -- -Dtest=ArchitectureTest,BackupFileTest,DbPerTenantIsolationTest,OutsourcingBaselineIT,JdyErpApplicationTests,SystemHealthControllerTest,RegressionOwnedRuntimeContextTest,ArapCutTest,ErpTestRebuildTest,AccountSetModernizationTest,AccountTargetTest,ReportConsistencyTest,SpecConsistencyTest,OutsourcingHardeningTest,BomHardeningTest,BomPhase2QueryDiffTest,ProductPresetGovernanceTest test
 fi
 
 # A226 resolves the exact cached distribution before resource setup. Executing

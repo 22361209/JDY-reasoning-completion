@@ -1214,7 +1214,7 @@ for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a20
 assertA208Blocked("owned-account helper cannot be re-exported by another helper", "scripts/helpers/contract-owned-account-proxy.mjs",
   'export * from "./regression-owned-account-set-fixture.mjs";', "audited static regression module set");
 adversarialCases += 1;
-const backupCompatibilityImport = 'import { inspectLegacyBackups } from "./helpers/legacy-backup-material-return-compatibility.mjs";';
+const backupCompatibilityImport = 'import { inspectLegacyBackups } from "./helpers/unapproved-backup-helper.mjs";';
 const healthRequestImport = 'import { readClosedLoopbackHealth } from "./helpers/regression-health-request.mjs";';
 assert.deepEqual(classify("scripts/helpers/regression-health-request.mjs",
   await readFile(path.join(rootDir, "scripts/helpers/regression-health-request.mjs"), "utf8")).violations, [],
@@ -1231,7 +1231,7 @@ for (const script of [a208EntryScript, a136EntryScript, "scripts/a141-other-migr
   adversarialCases += 1;
 }
 assertA208Blocked("backup compatibility cannot be re-exported through another helper", "scripts/helpers/contract-backup-proxy.mjs",
-  'export * from "./legacy-backup-material-return-compatibility.mjs";', "audited static regression module set");
+  'export * from "./unapproved-backup-helper.mjs";', "audited static regression module set");
 adversarialCases += 1;
 for (const helper of a208Helpers) {
   const dependency = `import "./helpers/${helper}.mjs";`;

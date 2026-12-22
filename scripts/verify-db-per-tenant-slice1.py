@@ -1,5 +1,6 @@
 """Run with Java 21, Maven wrapper cache, Python 3.10+, local Docker and postgres:16."""
-import difflib
+import hashlib
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,8 @@ OPS = ROOT / 'scripts/dbpt'
 DB = ROOT / 'backend/src/main/resources/db'
 PLATFORM = set("""sys_user sys_role sys_user_role sys_permission sys_permission_catalog
 sys_password_reset_request sys_setting sys_notification_outbox sys_account_set
-sys_user_account_set sys_account_set_backup sys_session_account_scope""".split())
+sys_user_account_set sys_account_set_backup sys_session_account_scope sys_account_set_db_credential
+sys_account_set_job sys_platform_operation_log retired_route employee_audit_pending""".split())
 RETIRED = set("""ar_receivable ar_receipt ar_receipt_fund_line ar_receipt_allocation
 ap_payable ap_payment ap_payment_fund_line ap_payment_allocation sales_return_finance_allocation
 outsourcing_surface_process sys_tenant_managed_table sys_outbox_event""".split())
@@ -22,6 +24,13 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
+# PG16 catalog.sql records and normalized seed rows, frozen for the reviewed V1 pair.
+EXPECTED = {
+    ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
+    ('platform', 'seeds'): '5889e155f8b08d248853d086ea5200c7715a093d975ab64e3978f2faeed04a6b',
+    ('tenant', 'catalog'): '0577daf2c16d73710a1be4b579e9cfafaf34e78303d18492fec014dc3b7a0613',
+    ('tenant', 'seeds'): '38818539b1dc2226179799e99be0f624fbe3cee3eff945af5a32ea20b012abf0',
+}
 
 
 def run(*args, sql='', denied=None, **env):
@@ -46,31 +55,6 @@ def tables(db):
     return set(query(db, "SELECT tablename FROM pg_tables WHERE schemaname='public'").split()) - {HISTORY}
 
 
-def oracle(kind):
-    """Only the enumerated removals and explicit delta SQL may differ from legacy."""
-    db = 'expected_' + kind
-    query(ADMIN, f'CREATE DATABASE {db} TEMPLATE legacy_ref; REVOKE ALL ON DATABASE {db} FROM PUBLIC;')
-    old = tables(db)
-    assert PLATFORM | RETIRED <= old and len(old) == 111
-    business = old - PLATFORM - RETIRED
-    drop = RETIRED | (business if kind == 'platform' else PLATFORM)
-    functions = ('fill_product_material_snapshot_attrs(), reject_vendor_pool_mutation()'
-                 if kind == 'platform' else 'jdy_require_secure_user_password()')
-    # No CASCADE. An unexpected dependency across the boundary must fail.
-    query(db, (OPS / f'{kind}-delta.sql').read_text() + f"""
-        DROP TABLE {','.join(sorted(drop))};
-        DROP FUNCTION {functions}, jdy_sync_tenant_schema(text,boolean),
-            jdy_sync_tenant_schema_v98(text,boolean);
-    """)
-    return db
-
-
-def compare(expected, actual):
-    diff = list(difflib.unified_diff(sorted(expected), sorted(actual), n=0))
-    if diff:
-        raise RuntimeError('\n'.join(diff[:16]))
-
-
 def seeds(db):
     # Compare every row, resolving generated UUID references by stable master codes.
     rows = query(db, ' UNION ALL '.join(
@@ -93,16 +77,30 @@ def seeds(db):
 
 
 def check(kind, db):
-    ref = oracle(kind)
-    assert len(tables(db)) == (15 if kind == 'platform' else 88)
-    assert not tables(db) & RETIRED
+    platform = kind == 'platform'
+    names = tables(db)
+    assert len(names) == (17 if platform else 88)
+    assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
+    assert names.isdisjoint(RETIRED)
+    assert query(db, "SELECT version,type,script,success FROM flyway_schema_history") == (
+        f'1|SQL|V1__{kind}_baseline.sql|t')
+    sequences = {f'md_{name}_system_no_seq' for name in
+                 'customer employee financial_account product production_department supplier warehouse'.split()}
+    assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
+    triggers = query(db, """SELECT tgname FROM pg_trigger WHERE NOT tgisinternal
+        AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace)
+        AND tgenabled='O'""").split()
+    assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
+                                         trg_sys_user_secure_password=1) if platform else
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
     assert ('trg_sys_user_secure_password' in actual) == (kind == 'platform')
     assert ('jdy_require_secure_user_password' in actual) == (kind == 'platform')
-    compare(query(ref, catalog).splitlines(), actual.splitlines())
-    compare(seeds(ref), seeds(db))
+    for label, values in [('catalog', actual.splitlines()), ('seeds', seeds(db))]:
+        digest = hashlib.sha256('\n'.join(sorted(values)).encode()).hexdigest()
+        assert digest == EXPECTED[kind, label], (kind, label, digest)
     print(kind, 'catalog and seeds OK', len(actual.splitlines()), 'objects')
 
 
@@ -160,9 +158,12 @@ def platform_guards(db, role, name):
         INSERT INTO sys_account_set(code,name,database_name,database_id,attachment_prefix,redis_key_prefix)
         VALUES ('probe','probe','{name}',gen_random_uuid(),'probe','probe');
     """
-    query(db, setup + 'DELETE FROM sys_account_set;', role, 'Database identity must be retained')
+    query(db, setup + 'DELETE FROM sys_account_set;', role, 'Retain identity')
     query(db, setup + 'UPDATE sys_account_set SET database_id=gen_random_uuid();',
-          role, 'Database identity must be retained')
+          role, 'Invalid route change')
+    for operation in ('DELETE FROM', 'UPDATE', 'TRUNCATE'):
+        suffix = ' SET database_id=gen_random_uuid()' if operation == 'UPDATE' else ''
+        query(db, operation + ' retired_route' + suffix, role, 'permission denied')
     job = """INSERT INTO sys_account_set_job(account_set_id,request_id,job_type,phase)
              SELECT id,gen_random_uuid()::text,'BACKUP','START' FROM sys_account_set;"""
     query(db, setup + job + job, role, 'uq_active_job')
@@ -174,10 +175,8 @@ def verify():
     ops('bootstrap', ADMIN, ADMIN, KEYS[MAINT])
     assert query(ADMIN, """SELECT NOT rolsuper AND rolcreatedb AND rolcreaterole
         FROM pg_roles WHERE rolname=current_user""", MAINT) == 't'
-    query(ADMIN, 'CREATE DATABASE legacy_ref; REVOKE ALL ON DATABASE legacy_ref FROM PUBLIC;')
-    migrate('legacy_ref', ADMIN, 'migration')
-    assert query('legacy_ref', """SELECT count(*),max(version::int),bool_and(success),
-        bool_or(version='124' AND type='JDBC') FROM flyway_schema_history""") == '131|133|t|t'
+    assert set(DB.rglob('migration/*.sql')) == {
+        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
     roles = {db: provision(db) for db in (platform, a, b, temp)}

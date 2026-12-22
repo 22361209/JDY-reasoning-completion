@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const migrationDir = path.join(root, "backend/src/main/resources/db/migration");
+const migrationDir = path.join(root, "backend/src/main/resources/db");
 const javaRoot = path.join(root, "backend/src/main/java/com/jdy/erp");
-const outPath = path.join(root, "verification/a119-0-architecture-inventory.json");
+const outPath = path.resolve(process.argv[2] || "verification/runs/dbpt/inventory/current.json");
 
 function walk(dir, predicate = () => true) {
   const result = [];
@@ -34,36 +34,10 @@ function moduleFromFile(file) {
   return first || "unknown";
 }
 
-function classifyTable(name) {
-  const platformCore = new Set([
-    "sys_account_set",
-    "sys_user",
-    "sys_role",
-    "sys_user_role",
-    "sys_permission",
-    "sys_permission_catalog",
-    "sys_password_reset_request",
-    "sys_setting"
-  ]);
-  const tenantSystem = new Set([
-    "document_number_sequence",
-    "doc_edit_lock",
-    "sys_list_filter_preset",
-    "sys_operation_log",
-    "sys_outbox_event",
-    "sys_notification_outbox",
-    "sys_print_template"
-  ]);
-  if (platformCore.has(name)) {
-    return "platform";
-  }
-  if (tenantSystem.has(name)) {
-    return "tenant-system";
-  }
-  if (/^(md_|inv_|sales_|purchase_|delivery_notice|stock_|other_stock_|prod_|production_|outsourcing_|ar_|ap_)/.test(name)) {
-    return "tenant-business";
-  }
-  return "needs-review";
+function classifyTable(file, name) {
+  if (path.relative(migrationDir, file).split(path.sep)[0] === "platform") return "platform";
+  return /^(sys_|tenant_runtime_state$|document_number_sequence$|doc_edit_lock$)/.test(name)
+    ? "tenant-system" : "tenant-business";
 }
 
 function tableModule(name) {
@@ -110,26 +84,20 @@ function extractStringLiteralArgs(annotationText) {
   return "";
 }
 
-const migrationFiles = fs.readdirSync(migrationDir)
-  .filter((name) => name.endsWith(".sql"))
-  .sort((a, b) => {
-    const av = Number((a.match(/^V(\d+)/) || [])[1] || 0);
-    const bv = Number((b.match(/^V(\d+)/) || [])[1] || 0);
-    return av - bv || a.localeCompare(b);
-  })
-  .map((name) => path.join(migrationDir, name));
-
-const migrationText = migrationFiles.map((file) => `\n-- ${path.basename(file)}\n${read(file)}`).join("\n");
+const migrationFiles = ["platform", "tenant"].flatMap((kind) =>
+  walk(path.join(migrationDir, kind, "migration"), (name) => name.endsWith(".sql")).sort()
+);
+const migrationText = migrationFiles.map((file) => `\n-- ${path.basename(file)}\n${read(file)}`).join("\n").replace(/\bpublic\./gi, "");
 const tableMap = new Map();
 for (const file of migrationFiles) {
-  const text = read(file);
+  const text = read(file).replace(/\bpublic\./gi, "");
   for (const match of text.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-zA-Z_][\w]*)/gi)) {
     const name = match[1];
     if (!tableMap.has(name)) {
       tableMap.set(name, {
         name,
         module: tableModule(name),
-        targetOwner: classifyTable(name),
+        targetOwner: classifyTable(file, name),
         createdIn: path.basename(file),
         accountSetScopedToday: false,
         notes: []
@@ -144,10 +112,10 @@ for (const table of tableMap.values()) {
   const createBlock = migrationText.match(createPattern)?.[0] || "";
   table.accountSetScopedToday = /account_set_id/i.test(createBlock) || alterPattern.test(migrationText);
   if (table.targetOwner === "tenant-business" && !table.accountSetScopedToday) {
-    table.notes.push("tenant table not account_set scoped in current single-db transition");
+    table.notes.push("tenant scope enforced by database routing");
   }
   if (table.targetOwner === "platform" && table.accountSetScopedToday) {
-    table.notes.push("platform table currently references account_set; revisit during platform split");
+    table.notes.push("platform table references account_set");
   }
 }
 
