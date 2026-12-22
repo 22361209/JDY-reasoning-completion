@@ -74,6 +74,16 @@ public class NumberingService {
 
     @TenantTransactional
     public String nextBillNo(String documentType) {
+        return allocate(documentType, 1).getFirst();
+    }
+
+    @TenantTransactional
+    public List<String> nextBomNumbers(int count) {
+        if (count < 1 || count > 5000) throw new IllegalArgumentException("BOM 数量超出范围");
+        return allocate("bom", count);
+    }
+
+    private List<String> allocate(String documentType, int count) {
         TenantContext.requireTenant();
         var rule = ruleFor(documentType);
         var accountSetId = numberingScopeId();
@@ -97,10 +107,10 @@ public class NumberingService {
         var safeHighWater = Math.max(persisted.lastNumber(), Math.max(documentHighWater,
             crossTypeHighWater(rule, persisted.prefix(), persisted.width())));
         var maximum = maximumForWidth(persisted.width());
-        if (safeHighWater >= maximum) {
+        if (safeHighWater > maximum - count) {
             throw conflict("当前单据编号已达到 " + persisted.width() + " 位流水上限，请先调整规则");
         }
-        var next = safeHighWater + 1;
+        var next = safeHighWater + count;
         jdbcTemplate.update("""
             UPDATE document_number_sequence
             SET last_number = ?,
@@ -108,7 +118,8 @@ public class NumberingService {
                 updated_at = now()
             WHERE id = ?::uuid
             """, next, persisted.id().toString());
-        return persisted.prefix() + String.format(Locale.ROOT, "%0" + persisted.width() + "d", next);
+        return java.util.stream.LongStream.rangeClosed(safeHighWater + 1, next)
+            .mapToObj(n -> persisted.prefix() + String.format(Locale.ROOT, "%0" + persisted.width() + "d", n)).toList();
     }
 
     @TenantTransactional(readOnly = true)

@@ -95,6 +95,8 @@ public class BomDiffService {
     }
 
     private static void validate(BomRequest draft) {
+        if (draft.lines() == null || draft.lines().isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"BOM 至少需要一条子件明细");
         if (draft.lines().size() > BomIntegrity.MAX_NODES)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"BOM 预览最多 500 行");
         limit(36,draft.id());

@@ -129,6 +129,23 @@ export function useMasterDataImport(options: {
     return job?.status === "COMMITTED" ? job.committedRows : 0;
   });
   const previewRows = computed<MasterDataImportPreviewDisplayRow[]>(() => flattenPreviewRows(currentJob.value?.rows ?? []));
+  const bomGroups = computed(() => {
+    const groups = new Map<string, MasterDataImportRow[]>();
+    for (const row of currentJob.value?.rows ?? []) {
+      const lines = groups.get(row.businessCode) ?? [];
+      lines.push(row);
+      groups.set(row.businessCode, lines);
+    }
+    return Array.from(groups, ([code, lines]) => {
+      // CODE_TYPE rows can omit next even when other lines resolve the parent.
+      const versions = new Set(lines.map(line => line.payload.next).filter(Boolean));
+      return {
+        code, lines, next: versions.size === 1 ? versions.values().next().value : undefined,
+        errors: lines.filter(line => !line.valid).length,
+        warnings: lines.filter(line => line.payload.warning).length
+      };
+    });
+  });
   const previewPage = computed(() => currentJob.value?.rowPage ?? 1);
   const previewPageSize = computed(() => currentJob.value?.rowPageSize ?? PREVIEW_PAGE_SIZE);
   const previewTotal = computed(() => currentJob.value?.rowTotal ?? 0);
@@ -153,11 +170,7 @@ export function useMasterDataImport(options: {
   void loadTemplates();
   void loadRecentJobs();
 
-  onBeforeUnmount(() => {
-    workspaceSerial += 1;
-    clearExpiryTimer();
-    abortAll();
-  });
+  onBeforeUnmount(clearSession);
 
   function setDirty(value: boolean) {
     if (dirty.value === value) return;
@@ -170,6 +183,7 @@ export function useMasterDataImport(options: {
     abortInteraction();
     abortJobRequest();
     abortReceiptRequest();
+    abortTemplateDownload();
     clearExpiryTimer();
     confirmStateFresh.value = false;
     currentJob.value = null;
@@ -302,6 +316,10 @@ export function useMasterDataImport(options: {
     templateDownloading.value = false;
     if (result.aborted) return;
     if (!result.ok || !result.blob) {
+      if (result.status === 0 || result.status >= 500) {
+        message.value = "下载失败，请重试。" + (result.message || "");
+        return;
+      }
       requestFailure.value = requestFailureForStatus(result.status);
       message.value = result.message;
       return;
@@ -363,6 +381,7 @@ export function useMasterDataImport(options: {
     const expectedType = selectedType.value;
     abortJobRequest();
     abortReceiptRequest();
+    abortTemplateDownload();
     clearExpiryTimer();
     confirmStateFresh.value = false;
     jobController = new AbortController();
@@ -427,18 +446,24 @@ export function useMasterDataImport(options: {
     interactionController = null;
     if (result.aborted) return;
     if (!result.ok || !result.data) {
+      if (result.status === 401) {
+        clearSession();
+        requestFailure.value = "AUTH_REQUIRED";
+        message.value = result.message;
+        return;
+      }
       confirmDialogOpen.value = false;
       workflowState.value = result.status === 0 ? "READY_TO_COMMIT" : "PREVIEW_INVALID";
       requestFailure.value = requestFailureForStatus(result.status);
       const failureMessage = result.message;
       message.value = failureMessage;
-      if (![401, 403, 404].includes(result.status)) {
+      if (![403, 404].includes(result.status)) {
         await loadJob(job.id, 1);
         if (!workspaceContextMatches(contextSerial, job.id, expectedType, expectedFingerprint)) {
           return;
         }
         if (currentJob.value?.status === "COMMITTED") {
-          message.value = `导入已完成，成功新增 ${currentJob.value.committedRows} 条草稿。`;
+          message.value = `导入已完成，成功新增 ${currentJob.value.committedRows} 行数据。`;
           void loadRecentJobs();
           return;
         }
@@ -453,7 +478,7 @@ export function useMasterDataImport(options: {
     }
     confirmDialogOpen.value = false;
     applyJob(result.data, { preserveDirty: false });
-    message.value = `导入已完成，成功新增 ${result.data.committedRows} 条草稿。`;
+    message.value = `导入已完成，成功新增 ${result.data.committedRows} 行数据。`;
     void loadRecentJobs();
   }
 
@@ -473,6 +498,10 @@ export function useMasterDataImport(options: {
     receiptDownloading.value = false;
     if (result.aborted) return;
     if (!result.ok || !result.blob) {
+      if (result.status === 0 || result.status >= 500) {
+        message.value = "下载失败，请重试。" + (result.message || "");
+        return;
+      }
       requestFailure.value = requestFailureForStatus(result.status);
       message.value = result.message;
       if ([401, 403, 404, 410].includes(result.status)) {
@@ -538,11 +567,11 @@ export function useMasterDataImport(options: {
     templateDownloading.value = false;
   }
 
-  function abortAll() {
-    abortInteraction();
-    abortJobRequest();
-    abortReceiptRequest();
-    abortTemplateDownload();
+  function clearSession() {
+    resetWorkspace();
+    recentJobs.value = [];
+    recentLoading.value = false;
+    recentMessage.value = "";
     templateSerial += 1;
     recentSerial += 1;
     templateController?.abort();
@@ -621,6 +650,7 @@ export function useMasterDataImport(options: {
     currentJob,
     recentJobs,
     previewRows,
+    bomGroups,
     previewPage,
     previewTotal,
     actualWriteCount,
@@ -680,8 +710,9 @@ function workflowStateForJob(job: MasterDataImportJob): MasterDataImportWorkflow
 
 function previewResultMessage(job: MasterDataImportJob) {
   if (job.status === "VALIDATED" && job.canConfirm) {
-    return `预检通过，可确认新增 ${job.validRows} 条草稿。`;
+    return `预检通过，可确认新增 ${job.validRows} 行数据。`;
   }
+  if (job.status === "INVALID" && job.bomSummary) return "预检未通过，请查看下方错误明细。";
   if (job.status === "INVALID") return `预检发现 ${job.errorRows} 个错误行，本批将写入 0 条。`;
   if (job.status === "STALE") return "基础资料已变化，本批不可确认，请重新上传并预检。";
   if (job.status === "EXPIRED") return "预检任务已过期，请重新上传并预检。";
@@ -698,7 +729,9 @@ function flattenPreviewRows(rows: MasterDataImportRow[]) {
         businessCode: row.businessCode,
         field: "",
         errorCode: "",
-        message: "可导入",
+        message: row.payload.next
+          ? [row.payload.warning, `V${row.payload.next} · 子件 ${row.payload.child} · 用量 ${row.payload.qty} · 仓库 ${row.payload.resolved}`].filter(Boolean).join(" / ")
+          : "可导入",
         value: "",
         valid: true
       }];

@@ -42,6 +42,8 @@ export interface MasterDataImportJob {
   validRows: number;
   errorRows: number;
   committedRows: number;
+  bomSummary?: string;
+  batchError?: string;
   canConfirm: boolean;
   createdAt: string;
   expiresAt: string;
@@ -352,6 +354,8 @@ function normalizeJob(raw: unknown): MasterDataImportJob {
     totalRows,
     validRows,
     errorRows,
+    bomSummary: firstString(item, ["bomSummary"]),
+    batchError: firstString(item, ["batchError"]),
     committedRows: firstNumber(item, ["committedRows", "committedCount", "createdCount", "insertedCount"], 0),
     canConfirm: firstBoolean(item, ["canConfirm"], false),
     createdAt: firstString(item, ["createdAt"]),

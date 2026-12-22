@@ -11,6 +11,17 @@ const api = read("services/productionApi.ts");
 const list = read("components/DataListPage.vue");
 const plan = read("modules/production/production-plan/ProductionPlanForm.vue");
 
+test("BOM import shows the server summary once and keeps error rows in the statistics card", () => {
+  const page = read("modules/master-data/import/MasterDataImportPage.vue");
+  assert.match(page, /{{ importState\.currentJob\.value\.bomSummary }}\s*<\/p>/);
+  assert.match(page, /data-testid="master-data-import-summary-errors">\s*<span>错误行<\/span>\s*<strong>{{ importState\.currentJob\.value\?\.errorRows \?\? 0 }}/);
+});
+
+test("BOM group headings use the resolved group version or the explicit empty state", () => {
+  const page = read("modules/master-data/import/MasterDataImportPage.vue");
+  assert.match(page, /<span v-if="group\.next"> · V{{ group\.next }}<\/span>\s*<span v-else> · 版本无法确定<\/span>/);
+});
+
 function handlers(source, names, state) {
   for (const name of names) {
     const start = source.search(new RegExp("^(?:export )?(?:async )?function " + name + "\\(", "m"));
@@ -295,4 +306,17 @@ test("BOM 新建和复制不预取或携带编码，首存回填，修改只传�
   assert.equal(s.calls[1].id,"copy");
   assert.equal(s.calls[1].expectedRevision,"new");
   for (const payload of s.calls) assert.ok(!("code" in payload));
+});
+
+test("empty BOM details retain edits and show a validation message without saving", async () => {
+  const s = windowState();
+  handlers(form, ["save"], s);
+  Object.assign(s.form, { productCode: "P", bomCategory: "总成" });
+  const original = structuredClone(s.form);
+  await s.save();
+  assert.deepEqual(s.form, original);
+  assert.equal(s.hasError.value, true);
+  assert.match(s.message.value, /子件/);
+  assert.equal(s.calls.length, 0);
+  assert.equal(s.writing.value, false);
 });

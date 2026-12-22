@@ -228,4 +228,77 @@ class DbPerTenantHttpSecurityTest {
             .withUserConfiguration(MaintenanceChannel.class)
             .run(app -> assertThat(app.getStartupFailure()).hasRootCauseMessage("缺少运维凭据"));
     }
+
+    @Test void importSecurityAndDisabledUpgrade() throws Exception {
+        var target = NativeFixture.create(lifecycle,platform,owner,"BOMUP");
+        var name = target.get("databaseName").toString();
+        var targetId = target.get("id").toString();
+        String toggle="/api/system/account-sets/BOMUP/enabled";
+        mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
+            .andExpect(status().isOk());
+        var raw = new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",name),System.getenv("JDY_MAINTENANCE_DB_USERNAME"),
+            System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        raw.execute("""
+            ALTER TABLE md_import_batch DROP COLUMN bom_summary, DROP CONSTRAINT ck_md_import_batch_type,
+              ADD CONSTRAINT ck_md_import_batch_type CHECK (import_type IN ('product','productCategory','unit','customer',
+                'supplier','warehouse','employee','financialAccount','productName'));
+            DELETE FROM flyway_schema_history WHERE version='2'
+            """);
+        platform.update("UPDATE sys_account_set SET migration_version='1' WHERE code='BOMUP'");
+        lifecycle.afterSingletonsInstantiated();
+        assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2'",Integer.class)).isZero();
+        // Leftover index forces a real transactional migration failure.
+        mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+            .andExpect(status().isConflict());
+        assertThat(platform.queryForObject("select status from sys_account_set where code='BOMUP'",String.class)).isEqualTo("DISABLED");
+        raw.execute("DROP INDEX idx_import_committed_hash");
+        var barrier = new java.util.concurrent.CyclicBarrier(2);
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> enable = () -> {
+                barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+                    .andReturn().getResponse().getStatus();
+            };
+            var a=executor.submit(enable);
+            var b=executor.submit(enable);
+            assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("2");
+        assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
+        assertThat(raw.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname='ck_md_import_batch_type'",String.class)).contains("bomUpgrade","'bom'");
+        raw.update("update md_product set is_produce=true,default_warehouse_id=w.id,default_warehouse_code=w.code from md_warehouse w where w.code='CK-001'");
+        var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
+            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","BOMUP"));
+        var other=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        String root="/api/master-data/import", preview=root+"/jobs/bom/preview";
+        var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));
+        var file=new org.springframework.mock.web.MockMultipartFile("file","test.xlsx","application/octet-stream",bytes);
+        mvc.perform(multipart(preview).file(file)).andExpect(status().isUnauthorized());
+        mvc.perform(post(root+"/jobs/"+UUID.randomUUID()+"/confirm")).andExpect(status().isUnauthorized());
+        var result=mvc.perform(multipart(preview).file(file).session(other).header(HEADER,targetId))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.canConfirm").value(true)).andReturn();
+        var batch=new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsByteArray()).path("id").asText();
+        String job=root+"/jobs/"+batch;
+        mvc.perform(post("/api/system/account-sets/current").session(other).header(HEADER,targetId)
+            .contentType("application/json").content("{\"accountSetCode\":\"FIRST\"}")).andExpect(status().isOk());
+        mvc.perform(get(job).session(other).header(HEADER,id)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/system/account-sets/current").session(other).header(HEADER,id)
+            .contentType("application/json").content("{\"accountSetCode\":\"BOMUP\"}")).andExpect(status().isOk());
+        for (var path : List.of(root+"/templates",root+"/templates/bom",root+"/jobs",job,job+"/error-receipt")) {
+            mvc.perform(get(path)).andExpect(status().isUnauthorized());
+            mvc.perform(get(path).session(other)).andExpect(status().isConflict());
+            mvc.perform(get(path).session(other).header(HEADER,id)).andExpect(status().isConflict());
+        }
+        var sql="UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE account_set_id=(SELECT id FROM sys_account_set WHERE code='BOMUP') AND user_id=(SELECT id FROM sys_user WHERE username=?)";
+        try {
+            platform.update(sql,"WAREHOUSE",owner);
+            mvc.perform(multipart(preview).file(file).session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            mvc.perform(post(job+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            mvc.perform(get(job+"/error-receipt").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+        } finally { platform.update(sql,"ADMIN",owner); }
+        mvc.perform(post(job+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("select count(*) from md_import_batch where bom_summary is not null and status='COMMITTED'",Integer.class)).isOne();
+    }
 }

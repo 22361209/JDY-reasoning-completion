@@ -321,7 +321,7 @@ public class MaterialIssueAppService {
                    COALESCE(s.line_remark_snapshot, '') AS "lineRemark"
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
-            LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
+            LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id AND w.enabled AND w.audit_status='AUDITED'
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid
@@ -331,8 +331,8 @@ public class MaterialIssueAppService {
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有剩余可领子件");
         }
-        if (lines.stream().anyMatch(line -> line.get("warehouseCode") == null || validationService.optionalText(String.valueOf(line.get("warehouseCode"))) == null)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "子件发料仓库未配置");
+        for (var line : lines) if (validationService.optionalText((String) line.get("warehouseCode")) == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + line.get("lineNo") + " 行子件发料仓库缺失、停用或未审核");
         }
         return Map.of(
             "action", "PREVIEW",
@@ -360,6 +360,13 @@ public class MaterialIssueAppService {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产领料单不存在、非草稿或来源任务不能领料");
 	        }
 	        var issue = issueRows.get(0);
+            var invalidWarehouse = jdbcTemplate.queryForList("""
+                SELECT l.line_no FROM production_material_issue_line l
+                LEFT JOIN md_warehouse w ON w.id=l.warehouse_id AND w.enabled AND w.audit_status='AUDITED'
+                WHERE l.issue_id=?::uuid AND w.id IS NULL ORDER BY l.line_no LIMIT 1
+                """,Integer.class,issue.get("id"));
+            if (!invalidWarehouse.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "第 " + invalidWarehouse.getFirst() + " 行领料仓库缺失、停用或未审核");
             quantities.lockExecutableTask(issue.get("taskId"));
             quantities.assertIssueDelta(issue.get("id"), issue.get("taskId"), BigDecimal.ONE);
 	        if (isRedBill(issue)) {
@@ -446,6 +453,7 @@ public class MaterialIssueAppService {
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse snapshot_warehouse ON snapshot_warehouse.id = s.issue_warehouse_id
+                AND snapshot_warehouse.enabled AND snapshot_warehouse.audit_status='AUDITED'
             WHERE s.task_id = ?::uuid
             ORDER BY s.line_no
             """, taskId);
@@ -492,7 +500,7 @@ public class MaterialIssueAppService {
                     warehouseCode = validationService.optionalText(String.valueOf(line.get("snapshotWarehouseCode")));
                 }
                 if (warehouseCode == null) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "子件发料仓库未配置");
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + line.get("lineNo") + " 行子件发料仓库缺失、停用或未审核");
                 }
                 var warehouseId = lookupService.lookupEnabledId("md_warehouse", warehouseCode, "领料仓库");
                 insertIssueLine(

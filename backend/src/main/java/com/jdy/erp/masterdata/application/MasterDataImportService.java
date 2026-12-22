@@ -25,6 +25,7 @@ import com.jdy.erp.masterdata.application.MasterDataImportDefinitionRegistry.Imp
 import com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.ParsedRow;
 import com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.ReceiptError;
 import com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.RowError;
+import com.jdy.erp.production.application.BomImportService;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.security.CurrentSessionService;
@@ -51,6 +52,7 @@ public final class MasterDataImportService {
     private static final TypeReference<List<StoredRow>> STORED_ROWS_TYPE = new TypeReference<>() {
     };
 
+    private final BomImportService bomImport;
     private final TenantJdbc jdbcTemplate;
     private final MasterDataImportDefinitionRegistry definitions;
     private final MasterDataImportWorkbookService workbookService;
@@ -62,6 +64,7 @@ public final class MasterDataImportService {
 
     public MasterDataImportService(
         TenantJdbc jdbcTemplate,
+        BomImportService bomImport,
         MasterDataImportDefinitionRegistry definitions,
         MasterDataImportWorkbookService workbookService,
         MasterDataCreateService createService,
@@ -70,6 +73,7 @@ public final class MasterDataImportService {
         ObjectMapper objectMapper,
         @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager") PlatformTransactionManager transactionManager
     ) {
+        this.bomImport = bomImport;
         this.jdbcTemplate = jdbcTemplate;
         this.definitions = definitions;
         this.workbookService = workbookService;
@@ -116,7 +120,7 @@ public final class MasterDataImportService {
             definition.title(),
             MasterDataImportDefinitionRegistry.TEMPLATE_VERSION,
             definition.fileName(),
-            "仅新增，确认后保存为草稿；任一错误整批不写入",
+            definition.bomImport() ? "每张母件整表建草稿，审核后生效" : "仅新增，确认后保存为草稿；任一错误整批不写入",
             MasterDataImportDefinitionRegistry.MAX_DATA_ROWS,
             MasterDataImportDefinitionRegistry.MAX_FILE_BYTES,
             "/api/master-data/import/templates/" + definition.type()
@@ -144,7 +148,7 @@ public final class MasterDataImportService {
         var validated = validateRows(definition, parsed.rows().stream().map(StoredRow::from).toList(), false);
         var validRows = (int) validated.stream().filter(StoredRow::valid).count();
         var errorRows = validated.size() - validRows;
-        var status = errorRows == 0 ? JobStatus.VALIDATED : JobStatus.INVALID;
+        var status = errorRows == 0 && batchError(validated) == null ? JobStatus.VALIDATED : JobStatus.INVALID;
         var serializedRows = writeRows(validated);
         var jobId = Objects.requireNonNull(transactions.execute(ignored -> {
             var id = jdbcTemplate.queryForObject("""
@@ -179,6 +183,13 @@ public final class MasterDataImportService {
                 serializedRows
             );
             var batchId = UUID.fromString(id);
+            if (definition.bomImport()) {
+                var duplicate = jdbcTemplate.queryForObject("""
+                    SELECT EXISTS(SELECT 1 FROM md_import_batch
+                    WHERE account_set_id=? AND file_sha256=? AND status='COMMITTED')
+                    """,Boolean.class,scope.accountSetId(),parsed.sha256());
+                saveBomSummary(batchId,definition,validated,duplicate);
+            }
             operationLogService.logCurrent(OperationLogCommand.success(
                 "MASTER_DATA",
                 "PREVIEW_MASTER_DATA_IMPORT",
@@ -193,7 +204,7 @@ public final class MasterDataImportService {
                     OperationLogCommand.StateField.SOURCE_COUNT, validated.size(),
                     OperationLogCommand.StateField.VERSION, 0
                 ),
-                summaryReason(definition.type(), validated.size(), errorRows, parsed.sha256())
+                summaryReason(definition.type(), validated.size(), errorRows, parsed.sha256()) + auditParents(definition,validated)
             ));
             return batchId;
         }));
@@ -230,7 +241,7 @@ public final class MasterDataImportService {
                    created_at AS "createdAt",
                    expires_at AS "expiresAt",
                    committed_at AS "committedAt",
-                   version
+                   version, bom_summary AS "bomSummary"
             FROM md_import_batch
             WHERE account_set_id = ?::uuid
               AND account_set_code = ?
@@ -253,10 +264,7 @@ public final class MasterDataImportService {
         expireOwned(scope, id);
         var row = ownedJob(scope, id, false);
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
-        var offset = boundedOffset(page, pageSize, storedRows.size());
-        var end = Math.min(offset + pageSize, storedRows.size());
-        var rows = storedRows.subList(offset, end).stream().map(StoredRow::view).toList();
-        return view(row, rows, page, pageSize, storedRows.size());
+        return pageView(row, storedRows, page, pageSize);
     }
 
     public Receipt errorReceipt(String jobId) {
@@ -269,6 +277,11 @@ public final class MasterDataImportService {
             throw new ResponseStatusException(HttpStatus.GONE, "预检任务已过期，请重新上传并预检");
         }
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
+        var definition = definitions.require(String.valueOf(row.get("type")));
+        if (definition.bomImport()) {
+            var parsed = storedRows.stream().map(r -> new ParsedRow(r.rowNo,r.payload,r.errors)).toList();
+            return new Receipt("bom-" + id + ".xlsx",workbookService.bomReceipt(definition,parsed));
+        }
         var errors = storedRows.stream().flatMap(stored -> stored.errors().stream().map(error -> new ReceiptError(
             error.rowNo(),
             stored.payload().get("code"),
@@ -335,9 +348,11 @@ public final class MasterDataImportService {
         }
         var definition = definitions.require(String.valueOf(row.get("type")));
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
-        var validated = validateRows(definition, storedRows, true);
+        var validated = definition.bomImport()
+            ? processBom(definition, storedRows, true)
+            : validateRows(definition, storedRows, true);
         var errorRows = (int) validated.stream().filter(stored -> !stored.valid()).count();
-        if (errorRows > 0) {
+        if (errorRows > 0 || batchError(validated) != null) {
             var validRows = validated.size() - errorRows;
             jdbcTemplate.update("""
                 UPDATE md_import_batch
@@ -351,11 +366,11 @@ public final class MasterDataImportService {
                     version = version + 1
                 WHERE id = ?::uuid
                 """, validRows, errorRows, writeRows(validated), id.toString());
+            if (definition.bomImport()) saveBomSummary(id,definition,validated,duplicateWarning(row));
             var stale = ownedJob(scope, id, false);
-            var visibleRows = pageRows(validated, page, pageSize);
-            return new ConfirmOutcome(JobStatus.STALE, view(stale, visibleRows, page, pageSize, validated.size()));
+            return new ConfirmOutcome(JobStatus.STALE, pageView(stale, validated, page, pageSize));
         }
-        for (var stored : stableCreateOrder(definition, validated)) {
+        if (!definition.bomImport()) for (var stored : stableCreateOrder(definition, validated)) {
             createService.create(definition.type(), stored.payload(), CreateOptions.importStrict(definition.defaults()));
         }
         jdbcTemplate.update("""
@@ -393,7 +408,7 @@ public final class MasterDataImportService {
                 validated.size(),
                 0,
                 String.valueOf(row.get("fileSha256"))
-            )
+            ) + auditParents(definition,validated)
         ));
         var committed = ownedJob(scope, id, false);
         return new ConfirmOutcome(JobStatus.COMMITTED, view(committed, List.of(), page, pageSize, 0));
@@ -413,7 +428,7 @@ public final class MasterDataImportService {
             if (stale) {
                 var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
                 var validated = validateRows(definitions.require(String.valueOf(row.get("type"))), storedRows, true);
-                if (validated.stream().allMatch(StoredRow::valid) && !validated.isEmpty()) {
+                if (batchError(validated) == null && validated.stream().allMatch(StoredRow::valid) && !validated.isEmpty()) {
                     var first = validated.getFirst();
                     validated = replaceFirst(validated, first.withError(new RowError(
                         first.rowNo(), "code", "CONFIRM_CONFLICT", "确认时资料已变化，请重新预检", first.payload().get("code")
@@ -431,8 +446,10 @@ public final class MasterDataImportService {
                         version = version + 1
                     WHERE id = ?::uuid
                     """, validated.size() - errorRows, errorRows, writeRows(validated), id.toString());
+                var definition = definitions.require(String.valueOf(row.get("type")));
+                if (definition.bomImport()) saveBomSummary(id,definition,validated,duplicateWarning(row));
                 var updated = ownedJob(scope, id, false);
-                return new ConfirmOutcome(JobStatus.STALE, view(updated, pageRows(validated, 1, DEFAULT_ROW_PAGE_SIZE), 1, DEFAULT_ROW_PAGE_SIZE, validated.size()));
+                return new ConfirmOutcome(JobStatus.STALE, pageView(updated, validated, 1, DEFAULT_ROW_PAGE_SIZE));
             }
             jdbcTemplate.update("""
                 UPDATE md_import_batch
@@ -448,11 +465,19 @@ public final class MasterDataImportService {
         }));
     }
 
+    private List<StoredRow> processBom(ImportDefinition definition, List<StoredRow> rows, boolean commit) {
+        var parsed = rows.stream().map(r -> new ParsedRow(r.rowNo, r.payload, r.errors)).toList();
+        return bomImport.process(parsed, definition.type().equals("bomUpgrade"), commit)
+            .stream().map(StoredRow::from).toList();
+    }
+
     private List<StoredRow> validateRows(
         ImportDefinition definition,
         List<StoredRow> inputRows,
         boolean confirming
     ) {
+        // This path also runs after a rollback. It must never issue numbers or create drafts.
+        if (definition.bomImport()) return processBom(definition, inputRows, false);
         var rows = inputRows.stream().sorted(Comparator.comparingInt(StoredRow::rowNo)).map(MutableRow::new).toList();
         if ("productName".equals(definition.type())) {
             rows.forEach(row -> row.payload.put("code", normalized(row.payload.get("name"))));
@@ -706,7 +731,7 @@ public final class MasterDataImportService {
                    created_at AS "createdAt",
                    expires_at AS "expiresAt",
                    committed_at AS "committedAt",
-                   version
+                   version, bom_summary AS "bomSummary"
             FROM md_import_batch
             WHERE id = ?::uuid
               AND account_set_id = ?::uuid
@@ -788,6 +813,11 @@ public final class MasterDataImportService {
         int rowPageSize,
         int rowTotal
     ) {
+        return view(row, rows, rowPage, rowPageSize, rowTotal, null);
+    }
+
+    private JobView view(Map<String,Object> row, List<JobRowView> rows, int rowPage,
+                         int rowPageSize, int rowTotal, String batchError) {
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
         var expiresAt = offsetDateTime(row.get("expiresAt"));
         return new JobView(
@@ -810,14 +840,28 @@ public final class MasterDataImportService {
             rows,
             rowPage,
             rowPageSize,
-            rowTotal
+            rowTotal, (String) row.get("bomSummary"), batchError
         );
     }
 
-    private List<JobRowView> pageRows(List<StoredRow> rows, int page, int pageSize) {
+    private static String batchError(List<StoredRow> rows) {
+        return rows.isEmpty() ? null : rows.getFirst().payload().get("_batchError");
+    }
+
+    private JobView pageView(Map<String,Object> job, List<StoredRow> rows, int page, int pageSize) {
+        if (definitions.require(String.valueOf(job.get("type"))).bomImport()) {
+            var groups = new LinkedHashMap<String,List<StoredRow>>();
+            for (var row : rows) groups.computeIfAbsent(row.payload.getOrDefault("code",""), key -> new ArrayList<>()).add(row);
+            var unassigned = groups.remove("");
+            var visible = new ArrayList<JobRowView>();
+            if (page == 1 && unassigned != null) unassigned.stream().map(StoredRow::view).forEach(visible::add);
+            groups.values().stream().skip(pageOffset(page,pageSize)).limit(pageSize)
+                .flatMap(List::stream).map(StoredRow::view).forEach(visible::add);
+            return view(job, visible, page, pageSize, groups.size(), batchError(rows));
+        }
         var offset = boundedOffset(page, pageSize, rows.size());
         var end = Math.min(offset + pageSize, rows.size());
-        return rows.subList(offset, end).stream().map(StoredRow::view).toList();
+        return view(job, rows.subList(offset,end).stream().map(StoredRow::view).toList(), page, pageSize, rows.size());
     }
 
     private List<StoredRow> readRows(String json) {
@@ -835,8 +879,22 @@ public final class MasterDataImportService {
 
     private String writeRows(List<StoredRow> rows) {
         try {
+            // Count encoded bytes before allocating the full JSON string (escaping and original values
+            // can be larger than the input). The sink never retains the serialized batch.
+            objectMapper.writeValue(new java.io.OutputStream() {
+                private long remaining = MasterDataImportDefinitionRegistry.MAX_EXPANDED_BYTES;
+
+                @Override public void write(int value) { charge(1); }
+                @Override public void write(byte[] bytes, int offset, int length) { charge(length); }
+
+                private void charge(int length) {
+                    if ((remaining -= length) < 0)
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "预检内容超过 50 MiB，请拆分文件");
+                }
+            }, rows);
             return objectMapper.writeValueAsString(rows);
-        } catch (JsonProcessingException exception) {
+        } catch (java.io.IOException exception) {
+            if (exception.getCause() instanceof ResponseStatusException limit) throw limit;
             throw new IllegalStateException("导入任务行快照无法序列化", exception);
         }
     }
@@ -889,8 +947,38 @@ public final class MasterDataImportService {
         return reason.length() > 300 ? reason.substring(0, 300) : reason;
     }
 
+    private static final String DUPLICATE_WARNING = " ⚠ 同一文件已在本账套导入，请勿重复建单";
+
+    private boolean duplicateWarning(Map<String,Object> row) {
+        return String.valueOf(row.get("bomSummary")).contains(DUPLICATE_WARNING);
+    }
+
+    private void saveBomSummary(UUID id, ImportDefinition definition, List<StoredRow> rows, boolean duplicate) {
+        var parents = parentCount(rows);
+        var created = parentCount(rows.stream().filter(r -> "1".equals(r.payload.get("next"))).toList());
+        var upgrades = definition.type().equals("bomUpgrade")
+            ? parentCount(rows.stream().filter(r -> r.payload.containsKey("next") && !"1".equals(r.payload.get("next"))).toList())
+            : 0;
+        var warnings = rows.stream().filter(r -> r.payload.containsKey("warning")).count();
+        var batch = batchError(rows);
+        var errors = rows.stream().filter(r -> !r.valid()).count() + (batch == null ? 0 : 1);
+        var summary = "母件 " + parents + " · 新建 " + created + " · 升版 " + upgrades
+            + " · 告警 " + (warnings + (duplicate ? 1 : 0)) + " · 错误 " + errors
+            + (duplicate ? DUPLICATE_WARNING : "") + (batch == null ? "" : " ⚠ 批次错误");
+        jdbcTemplate.update("UPDATE md_import_batch SET bom_summary=? WHERE id=?",summary,id);
+    }
+
+    private long parentCount(List<StoredRow> rows) {
+        return rows.stream().map(r -> r.payload.get("code")).filter(code -> code != null && !code.isBlank()).distinct().count();
+    }
+
+    private String auditParents(ImportDefinition definition, List<StoredRow> rows) {
+        return definition.bomImport() ? "; parents=" + parentCount(rows) : "";
+    }
+
     private String summaryReason(String type, int rows, int errors, String sha256) {
-        var digestPrefix = sha256 == null ? "unknown" : sha256.substring(0, Math.min(12, sha256.length()));
+        var digestPrefix = sha256 == null ? "unknown" : definitions.require(type).bomImport()
+            ? sha256 : sha256.substring(0, Math.min(12, sha256.length()));
         return "type=" + type + "; rows=" + rows + "; errors=" + errors + "; sha256=" + digestPrefix;
     }
 
@@ -1014,7 +1102,7 @@ public final class MasterDataImportService {
         List<JobRowView> rows,
         int rowPage,
         int rowPageSize,
-        int rowTotal
+        int rowTotal, String bomSummary, String batchError
     ) {
         public JobView {
             rows = List.copyOf(rows);
@@ -1063,7 +1151,9 @@ public final class MasterDataImportService {
         }
 
         JobRowView view() {
-            return new JobRowView(rowNo, payload.getOrDefault("code", ""), valid(), payload, errors);
+            var visible = new LinkedHashMap<>(payload);
+            visible.keySet().removeIf(key -> key.startsWith("_"));
+            return new JobRowView(rowNo, payload.getOrDefault("code", ""), valid(), visible, errors);
         }
     }
 

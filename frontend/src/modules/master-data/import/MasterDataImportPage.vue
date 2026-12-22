@@ -64,7 +64,8 @@
 
           <div class="master-data-import-hints" data-testid="master-data-import-limit-hint">
             <span><strong>.xlsx / 10 MiB / 5,000 行</strong>，文件限制以后端校验为准</span>
-            <span><strong>只新增</strong>，不更新、不覆盖、不跳过错误行</span>
+            <span v-if="importState.selectedType.value.startsWith('bom')">母件、子件和发料仓库编码请用文本格式，导入时统一转为大写。不允许公式，请粘贴为值。每行填写一个直接子件，按母件整表建草稿。仓库留空取物料默认仓，已有草稿不能升版。</span>
+            <span v-else><strong>只新增</strong>，不更新、不覆盖、不跳过错误行</span>
             <span><strong>导入后为草稿</strong>，不会自动审核</span>
             <span><strong>整批原子</strong>，任一失败全部回滚</span>
             <span v-if="['productName', 'product'].includes(importState.selectedType.value)" data-testid="master-data-import-product-name-hint"><strong>先名称，后物料</strong>：物料名称必填、备注可选；名称导入后须显式审核，才能用于物料导入。</span>
@@ -133,6 +134,9 @@
             <small v-if="importState.currentJob.value?.expiresAt">有效期至 {{ formatDateTime(importState.currentJob.value.expiresAt) }}</small>
           </div>
 
+          <p v-if="importState.currentJob.value?.bomSummary" :class="{ 'master-data-import-warning': importState.currentJob.value.bomSummary.includes('⚠') }">
+            {{ importState.currentJob.value.bomSummary }}
+          </p>
           <div class="master-data-import-summary">
             <div data-testid="master-data-import-summary-total">
               <span>总行数</span>
@@ -182,7 +186,8 @@
             data-testid="master-data-import-result"
           >
             <strong>导入完成</strong>
-            <span>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
+            <span v-if="importState.currentJob.value.bomSummary">已写入 {{ importState.currentJob.value.committedRows }} 行 BOM 明细，请到 BOM 维护核对并审核。</span>
+            <span v-else>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
             <button
               type="button"
               :disabled="!canImport"
@@ -200,9 +205,33 @@
               <h3>行预览与错误</h3>
               <p>Excel 行号与字段错误均来自服务端预检结果。</p>
             </div>
-            <span v-if="importState.currentJob.value">第 {{ importState.previewPage.value }} 页 / 共 {{ importState.previewTotal.value }} 行</span>
+            <span v-if="importState.currentJob.value">第 {{ importState.previewPage.value }} 页 / 共 {{ importState.previewTotal.value }} {{ importState.currentJob.value.type.startsWith("bom") ? "组" : "行" }}</span>
           </div>
-          <div class="master-data-import-table-wrap">
+          <div v-if="importState.currentJob.value?.type.startsWith('bom')" class="bom-groups"
+            :key="importState.currentJob.value.id + '-' + importState.previewPage.value">
+            <p v-if="importState.currentJob.value.batchError" class="master-data-import-warning" data-testid="bom-batch-error">
+              {{ importState.currentJob.value.batchError }}
+            </p>
+            <p v-if="!importState.bomGroups.value.length">
+              {{ importState.currentJob.value.status === "COMMITTED" ? "已导入，请打开 BOM 维护查看草稿。" :
+                importState.currentJob.value.status === "EXPIRED" ? "预检已过期，请重新上传。" :
+                importState.currentJob.value.status === "FAILED" ? "导入失败，请重新预检。" : "暂无可预览的明细。" }}
+            </p>
+            <details v-for="group in importState.bomGroups.value" :key="group.code">
+              <summary>
+                <strong>{{ group.code || '缺少母件编码' }}</strong>
+                <span v-if="group.next"> · V{{ group.next }}</span>
+                <span v-else> · 版本无法确定</span>
+                · {{ group.lines.length }} 行 · 错误 {{ group.errors }} · 告警 {{ group.warnings }}
+              </summary>
+              <div v-for="line in group.lines" :key="line.rowNo">
+                第 {{ line.rowNo }} 行 · 子件 {{ line.payload.child }} · 用量 {{ line.payload.qty }} · 仓库 {{ line.payload.resolved || '未指定' }}
+                <span v-if="line.payload.warning" class="master-data-import-warning">{{ line.payload.warning }}</span>
+                <span v-for="(error, index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
+              </div>
+            </details>
+          </div>
+          <div v-else class="master-data-import-table-wrap">
             <TableCore
               :key="importState.currentJob.value?.id"
               kind="list"
@@ -316,7 +345,7 @@
         @keydown="handleConfirmDialogKeydown"
       >
         <h3 id="master-data-import-confirm-title">确认导入{{ importState.selectedDefinition.value.label }}</h3>
-        <p id="master-data-import-confirm-description">将新增 {{ importState.currentJob.value?.validRows ?? 0 }} 条草稿，任一失败整批回滚。</p>
+        <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将写入 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
         <div class="dialog-actions">
           <button
@@ -363,7 +392,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import type { MasterDataImportJobStatus } from "../../../services/masterDataImportApi";
@@ -410,6 +439,7 @@ defineExpose({
   notifyNavigationBlocked: importState.notifyNavigationBlocked
 });
 
+onBeforeUnmount(() => emit("committingChange", false));
 watch(importState.committing, async (committing) => {
   emit("committingChange", committing);
   if (committing) {
@@ -576,3 +606,10 @@ function formatDateTime(value: string) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
 }
 </script>
+
+<style scoped>
+.bom-groups { max-height: 360px; overflow: auto; overflow-wrap: anywhere; }
+.bom-groups summary { padding: 8px; cursor: pointer; background: #f3f7fb; border-bottom: 1px solid #dae3ed; }
+.bom-groups details div { padding: 6px 24px; }
+.bom-groups span { margin-left: 8px; }
+</style>

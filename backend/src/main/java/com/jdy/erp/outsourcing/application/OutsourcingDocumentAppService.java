@@ -126,6 +126,11 @@ public class OutsourcingDocumentAppService {
             JOIN outsourcing_work_order w ON w.id=l.work_order_id
             WHERE w.bill_no=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED' AND b.product_id=l.product_id
             """,billNo)!=1) throw bad("加工单物料清单已失效，请重新保存草稿");
+        var warehouses = jdbcTemplate.queryForList("""
+            SELECT warehouse_id::text FROM outsourcing_work_order_line WHERE work_order_id=?::uuid
+            UNION SELECT warehouse_id::text FROM outsourcing_work_order_component WHERE work_order_id=?::uuid
+            """,String.class,locked.get("id"),locked.get("id"));
+        requireWarehouses(warehouses.toArray(String[]::new));
         return transition("outsourcing_work_order", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_WORK_ORDER");
     }
 
@@ -305,7 +310,8 @@ public class OutsourcingDocumentAppService {
         jdbcTemplate.update("UPDATE outsourcing_material_issue SET pool_posted=? WHERE bill_no=?", true, billNo);
         for (var line : lines) {
             positive((BigDecimal) line.get("qty"), "发料数量");
-            warehouse(line.get("warehouse_id"));
+            if (!warehouse(line.get("warehouse_id")).equals(line.get("warehouseCode")))
+                throw bad("委外仓库编码缺失或已变化，请核对仓库");
             postInventory(issue, line, ((BigDecimal) line.get("qty")).negate(), "OUTSOURCING_ISSUE", "OUTSOURCING_MATERIAL_ISSUE", PostingAction.AUDIT);
             int changed = jdbcTemplate.update("""
                 UPDATE outsourcing_work_order_component
@@ -432,7 +438,7 @@ public class OutsourcingDocumentAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"历史发料尚未入池，请先核实期初在制并入池，或改选其他供料方式");
         var receipt = transition("outsourcing_receipt", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_RECEIPT");
         var lines = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
+            SELECT id::text AS id, warehouse_id,
                    source_work_order_line_id::text AS "sourceLineId",
                    product_code_snapshot AS "productCode",
                    warehouse_code_snapshot AS "warehouseCode",
@@ -443,6 +449,8 @@ public class OutsourcingDocumentAppService {
             """, receipt.get("id"));
         if (lines.isEmpty()) throw conflict();
         for (var line : lines) {
+            if (!warehouse(line.get("warehouse_id")).equals(line.get("warehouseCode")))
+                throw bad("委外仓库编码缺失或已变化，请核对仓库");
             positive((BigDecimal) line.get("qty"), "入库数量");
 
             int changed = jdbcTemplate.update("""
@@ -925,6 +933,7 @@ public class OutsourcingDocumentAppService {
         if (warehouseId == null || "null".equals(warehouseId) || warehouseCode == null || "null".equals(warehouseCode)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "母件缺少默认仓库，无法生成委外入库仓库");
         }
+        warehouse(warehouseId);
         jdbcTemplate.update("""
             INSERT INTO outsourcing_work_order_line (
                 work_order_id, line_no, product_id, product_code_snapshot, product_name_snapshot,
@@ -982,7 +991,16 @@ public class OutsourcingDocumentAppService {
         if (components.stream().anyMatch(row -> row.get("warehouseId") == null || row.get("warehouseCode") == null)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 子件缺少默认发料仓库");
         }
+        var ids = components.stream().map(c -> c.get("warehouseId").toString()).distinct().toArray(String[]::new);
+        requireWarehouses(ids);
         return components;
+    }
+
+    private void requireWarehouses(String[] ids) {
+        if (ids.length == 0 || jdbcTemplate.queryForList("""
+            SELECT id FROM md_warehouse WHERE id=ANY(?::uuid[]) AND enabled AND audit_status='AUDITED'
+            ORDER BY id FOR SHARE
+            """,(Object)ids).size() != ids.length) throw bad("委外仓库缺失、停用或未审核");
     }
 
     private void insertWorkOrderComponents(String workOrderId, Map<String,Object> bom, BigDecimal qty) {
@@ -1558,6 +1576,7 @@ public class OutsourcingDocumentAppService {
             UNION SELECT material_id,warehouse_id FROM outsourcing_receipt_consumption WHERE receipt_id=? AND actual_qty>0
             ORDER BY 1,2
             """,head.get("id"),head.get("id"))) {
+            if (key.get("warehouse_id") == null) throw bad("委外入库或倒冲发料仓库未配置");
             Object[] args={key.get("product_id"),key.get("warehouse_id")};
             jdbcTemplate.update("""
                 INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)

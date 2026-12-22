@@ -134,7 +134,7 @@ public final class MasterDataImportWorkbookService {
             throw error;
         } catch (IOException | OpenXML4JException | SAXException | RuntimeException error) {
             if (isZipBomb(error)) {
-                throw payloadTooLarge("Excel 解压内容超出安全上限");
+                throw badRequest("Excel 解压内容超出安全上限");
             }
             throw badRequest("无法解析 Excel 文件，文件可能已损坏或格式不正确");
         } finally {
@@ -156,6 +156,47 @@ public final class MasterDataImportWorkbookService {
     /**
      * Creates a formula-free .xlsx receipt. The supplied list may combine parser and live database validation errors.
      */
+    byte[] bomReceipt(MasterDataImportDefinitionRegistry.ImportDefinition definition, List<ParsedRow> rows) {
+        var book = new SXSSFWorkbook(50);
+        try (book; var output = new ByteArrayOutputStream()) {
+            var style = textStyle(book);
+            var sheet = book.createSheet("BOM 回执");
+            sheet.createRow(0).createCell(0).setCellValue("BOM_IMPORT_V1");
+            var header = sheet.createRow(1);
+            var labels = new LinkedHashMap<String,String>();
+            for (var field : definition.fields()) labels.put(field.key(),field.header());
+            var metadata = rows.isEmpty() ? Map.<String,String>of() : rows.getFirst().payload();
+            if (metadata.containsKey("_batchError"))
+                setTextCell(sheet.getRow(0),1,metadata.get("_batchError"),style);
+            var keys = metadata.containsKey("_columns")
+                ? List.of(metadata.get("_columns").split(",", -1)) : List.copyOf(labels.keySet());
+            var titles = new ArrayList<String>();
+            for (var key : keys) titles.add(metadata.getOrDefault("_header."+key, labels.getOrDefault(key,"")));
+            titles.addAll(List.of("Excel 原行号","解析仓库","告警","错误字段及原因"));
+            for (int i=0;i<titles.size();i++) {
+                setTextCell(header,i,titles.get(i),style);
+                sheet.setColumnWidth(i,256*(i == titles.size()-1 ? 72 : 20));
+            }
+            for (var source : rows) {
+                var row = sheet.createRow(source.rowNo()-1);
+                int i=0;
+                for (var key : keys) setTextCell(row,i++,source.payload().getOrDefault("_raw."+key, source.payload().get(key)),style);
+                row.createCell(i++).setCellValue(source.rowNo());
+                setTextCell(row,i++,source.payload().get("resolved"),style);
+                setTextCell(row,i++,source.payload().get("warning"),style);
+                setTextCell(row,i,source.errors().stream()
+                    .map(e -> labels.getOrDefault(e.field(),e.field()) + "：" + e.message())
+                    .collect(java.util.stream.Collectors.joining("；")),style);
+            }
+            book.write(output);
+            return output.toByteArray();
+        } catch (IOException ex) {
+            throw new IllegalStateException("生成 BOM 回执失败",ex);
+        } finally {
+            book.dispose();
+        }
+    }
+
     public byte[] createErrorReceipt(String type, List<ReceiptError> errors) {
         var definition = definitions.require(type);
         var stableErrors = errors == null
@@ -222,10 +263,14 @@ public final class MasterDataImportWorkbookService {
         try (var pkg = OPCPackage.open(path.toFile(), PackageAccess.READ)) {
             var reader = new XSSFReader(pkg, true);
             var workbookSheets = readWorkbookSheets(reader);
-            validateWorkbookSheets(workbookSheets);
+            if (definition.bomImport()) {
+                if (workbookSheets.size() != 1 || !DATA_SHEET.equals(workbookSheets.getFirst().name()))
+                    throw badRequest("BOM 仅允许一个导入数据工作表");
+            } else validateWorkbookSheets(workbookSheets);
 
             Styles styles = reader.getStylesTable();
-            SharedStrings sharedStrings = reader.getSharedStringsTable();
+            SharedStrings sharedStrings = new LimitedStrings(pkg);
+            var budget = new CellBudget();
             var formatter = new DataFormatter(Locale.ROOT, false, false);
             var iterator = reader.getSheetIterator();
             DataSheetHandler dataHandler = null;
@@ -248,11 +293,17 @@ public final class MasterDataImportWorkbookService {
                     } else {
                         handler = new DiscardingSheetHandler();
                     }
+                    handler.budget = budget;
                     var protectedSheet = parseSheet(sheetInput, styles, sharedStrings, formatter, handler);
                     if (META_SHEET.equals(sheetName) && !protectedSheet) {
                         throw badRequest("__meta sheet 必须受保护");
                     }
                 }
+            }
+            if (definition.bomImport() && dataHandler != null) {
+                if (!dataHandler.signed) throw badRequest("请使用 BOM_IMPORT_V1 模板");
+                dataHandler.validateHeaders();
+                return dataHandler.rows();
             }
             if (!parsedNames.equals(REQUIRED_SHEETS) || dataHandler == null || metaHandler == null) {
                 throw badRequest("工作簿 sheet 结构不完整");
@@ -271,7 +322,7 @@ public final class MasterDataImportWorkbookService {
         BaseSheetHandler handler
     ) throws IOException, SAXException {
         XMLReader parser = newXmlReader();
-        var guard = new FormulaAndProtectionGuard(parser);
+        var guard = new FormulaAndProtectionGuard(parser, handler, styles);
         guard.setContentHandler(new XSSFSheetXMLHandler(styles, sharedStrings, handler, formatter, false));
         guard.parse(new InputSource(new BufferedInputStream(input)));
         return guard.protectedSheet();
@@ -385,6 +436,7 @@ public final class MasterDataImportWorkbookService {
         try (var zip = new ZipSecureFile(path.toFile())) {
             Enumeration<ZipArchiveEntry> entries = zip.getEntries();
             while (entries.hasMoreElements()) {
+                if (names.size() >= 1024) throw badRequest("工作簿 ZIP 部件超过 1024 个");
                 var entry = entries.nextElement();
                 var name = entry.getName();
                 validateEntryName(name);
@@ -411,7 +463,7 @@ public final class MasterDataImportWorkbookService {
                         entryExpanded += read;
                         expanded += read;
                         if (expanded > MAX_EXPANDED_BYTES) {
-                            throw payloadTooLarge("Excel 解压内容不能超过 50 MiB");
+                            throw badRequest("Excel 解压内容不能超过 50 MiB");
                         }
                         if (captured != null) {
                             if (entryExpanded > MAX_XML_CONTROL_PART_BYTES) {
@@ -420,6 +472,7 @@ public final class MasterDataImportWorkbookService {
                             captured.write(buffer, 0, read);
                         }
                     }
+                    if (entryExpanded != entry.getSize()) throw badRequest("Excel ZIP 部件大小与实际内容不符");
                 }
                 if (captured != null) {
                     controlParts.put(name, captured.toByteArray());
@@ -521,6 +574,11 @@ public final class MasterDataImportWorkbookService {
     private static void setTextCell(org.apache.poi.ss.usermodel.Row row, int column, String value, CellStyle style) {
         var cell = row.createCell(column);
         cell.setCellStyle(style);
+        if (value != null && value.length() > MAX_CELL_CHARACTERS) {
+            int end = MAX_CELL_CHARACTERS - 1;
+            if (Character.isHighSurrogate(value.charAt(end-1))) end--;
+            value = value.substring(0,end) + "…";
+        }
         cell.setCellValue(value == null ? "" : value);
     }
 
@@ -578,6 +636,10 @@ public final class MasterDataImportWorkbookService {
             }
         }
         return null;
+    }
+
+    public static String bomCode(String value) {
+        return normalized(value).toUpperCase(Locale.ROOT);
     }
 
     private static String normalized(String value) {
@@ -759,19 +821,123 @@ public final class MasterDataImportWorkbookService {
         }
     }
 
+    // POI reads the table during its constructor. Check counts before it can size its list.
+    private static final class LimitedStrings extends org.apache.poi.xssf.eventusermodel.ReadOnlySharedStringsTable {
+        private long characters;
+        private int entries;
+        private int length;
+        private boolean inText;
+
+        LimitedStrings(OPCPackage pkg) throws IOException, SAXException {
+            super(pkg, false);
+        }
+
+        @Override
+        public void startElement(String uri, String local, String qName, Attributes attrs) throws SAXException {
+            String tag = xmlName(local,qName);
+            int limit = (MAX_DATA_ROWS + 100) * MAX_COLUMNS;
+            if ("sst".equals(tag)) {
+                String declared = attribute(attrs,"uniqueCount");
+                if (declared != null && Long.parseLong(declared) > limit) throw badRequest("共享字符串数量超限");
+            }
+            if ("t".equals(tag)) inText = true;
+            if ("si".equals(tag)) {
+                if (++entries > limit) throw badRequest("共享字符串数量超限");
+                length = 0;
+            }
+            super.startElement(uri,local,qName,attrs);
+        }
+
+        @Override
+        public void endElement(String uri, String local, String qName) throws SAXException {
+            if ("t".equals(xmlName(local,qName))) inText = false;
+            super.endElement(uri,local,qName);
+        }
+
+        @Override
+        public void characters(char[] ch, int start, int count) throws SAXException {
+            if ((characters += count) > MAX_EXPANDED_BYTES || (inText && (length += count) > MAX_CELL_CHARACTERS))
+                throw badRequest("共享字符串内容超限");
+            super.characters(ch,start,count);
+        }
+    }
+
+    private static final class CellBudget {
+        private long remaining = MAX_EXPANDED_BYTES;
+        void consume(String value) {
+            // Charge every reference, including repeated values and discarded sheets.
+            remaining -= value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            if (remaining < 0) throw badRequest("Excel 展开后的单元格内容超过 50 MiB");
+        }
+    }
+
     private static final class FormulaAndProtectionGuard extends XMLFilterImpl {
         private boolean protectedSheet;
 
-        private FormulaAndProtectionGuard(XMLReader parent) {
+        private final DataSheetHandler bom;
+        private String codeReference;
+        private int cellLength;
+        private boolean inValue;
+
+        @Override
+        public void characters(char[] ch, int start, int length) throws SAXException {
+            if (inValue && (cellLength += length) > MAX_CELL_CHARACTERS)
+                throw badRequest("Excel 单元格不能超过 32,767 个字符");
+            super.characters(ch,start,length);
+        }
+
+        @Override
+        public void endElement(String uri, String localName, String qName) throws SAXException {
+            inValue = false;
+            super.endElement(uri,localName,qName);
+        }
+
+        private final Styles styles;
+
+        private FormulaAndProtectionGuard(XMLReader parent, BaseSheetHandler handler, Styles styles) {
             super(parent);
+            this.styles = styles;
+            bom = handler instanceof DataSheetHandler data && data.definition.bomImport() ? data : null;
         }
 
         @Override
         public void startElement(String uri, String localName, String qName, Attributes attributes)
             throws SAXException {
             var name = xmlName(localName, qName);
+            if ("c".equals(name)) cellLength = 0;
+            inValue = "v".equals(name) || "t".equals(name);
             if ("f".equals(name)) {
-                throw new SAXException("工作簿不允许公式");
+                if (codeReference != null) throw badRequest(codeReference + " 编码不允许公式，请设为文本格式并粘贴为值");
+                throw badRequest("工作簿不允许公式，请先粘贴为值再上传");
+            }
+            if (bom != null && "c".equals(name)) {
+                var ref = new CellReference(attribute(attributes,"r"));
+                int column = ref.getCol();
+                var type = attribute(attributes,"t");
+                codeReference = bom.textColumns.contains(column) ? ref.formatAsString() : null;
+                if (codeReference != null && !"s".equals(type) && !"inlineStr".equals(type) && !"str".equals(type))
+                    bom.nonTextCells.add(column);
+                if ("e".equals(type)) bom.errorCells.add(column);
+                if (bom.numericColumn(column) && ("b".equals(type) || "d".equals(type)))
+                    bom.errorCells.add(column);
+                boolean number = type == null || "n".equals(type);
+                var styleIndex = attribute(attributes,"s");
+                if (number && bom.numericColumn(column) && styles != null && styles.getNumCellStyles() > 0) {
+                    var style = styles.getStyleAt(styleIndex == null ? 0 : Integer.parseInt(styleIndex));
+                    if (style == null) throw badRequest("Excel 数字格式无效");
+                    int format = style.getDataFormat();
+                    // East Asian built-in dates may not have a format string in styles.xml.
+                    if ((format >= 27 && format <= 36) || (format >= 50 && format <= 58)
+                            || org.apache.poi.ss.usermodel.DateUtil.isADateFormat(format,style.getDataFormatString()))
+                        bom.dateCells.add(column);
+                }
+                if (bom.nonTextCells.contains(column) || bom.errorCells.contains(column) || (number && bom.numericColumn(column))) {
+                    // Pass the original <v> to the event handler without double conversion or number formatting.
+                    var raw = new org.xml.sax.helpers.AttributesImpl(attributes);
+                    if (type == null) raw.addAttribute("", "t", "t", "CDATA", "str");
+                    else raw.setValue(raw.getIndex("t"),"str");
+                    attributes = raw;
+                }
             }
             if ("sheetProtection".equals(name)) {
                 protectedSheet = "1".equals(attribute(attributes, "sheet"))
@@ -786,11 +952,18 @@ public final class MasterDataImportWorkbookService {
     }
 
     private abstract static class BaseSheetHandler implements XSSFSheetXMLHandler.SheetContentsHandler {
+        private CellBudget budget;
         private int currentRow = -1;
         private Map<Integer, String> currentCells = Map.of();
 
         @Override
         public final void startRow(int rowNum) {
+            if (rowNum <= currentRow || rowNum >= 1048576) throw badRequest("Excel 行号重复或超出范围");
+            if (this instanceof DataSheetHandler data) {
+                data.errorCells.clear();
+                data.nonTextCells.clear();
+                data.dateCells.clear();
+            }
             currentRow = rowNum;
             currentCells = new TreeMap<>();
         }
@@ -810,13 +983,15 @@ public final class MasterDataImportWorkbookService {
                 throw badRequest("Excel 工作簿不能超过 64 列");
             }
             var value = formattedValue == null ? "" : formattedValue;
-            if (value.indexOf('\u0000') >= 0) {
-                throw badRequest("Excel 单元格包含不支持的空字符");
+            if (value.chars().anyMatch(c -> c < 32 && c != '\t' && c != '\n' && c != '\r')) {
+                throw badRequest("Excel 单元格包含非法控制字符");
             }
             if (value.length() > MAX_CELL_CHARACTERS) {
                 throw badRequest("Excel 单元格不能超过 32,767 个字符");
             }
-            currentCells.put(column, value);
+            budget.consume(value);
+            if (column < 0 || new CellReference(cellReference).getRow() != currentRow
+                    || currentCells.put(column,value) != null) throw badRequest("单元格位置重复或行号不符");
         }
 
         @Override
@@ -883,6 +1058,29 @@ public final class MasterDataImportWorkbookService {
     private static final class DataSheetHandler extends BaseSheetHandler {
         private final MasterDataImportDefinitionRegistry.ImportDefinition definition;
         private final List<ParsedRow> rows = new ArrayList<>();
+        private boolean signed;
+        private final Set<Integer> textColumns = new HashSet<>();
+        private final Set<Integer> nonTextCells = new HashSet<>();
+        private final Set<Integer> dateCells = new HashSet<>();
+        private final Set<Integer> errorCells = new HashSet<>();
+        private final Map<String,Integer> columns = new LinkedHashMap<>();
+
+        private boolean numericColumn(int col) {
+            return List.of("qty","base","line").stream().anyMatch(key -> Objects.equals(columns.get(key),col));
+        }
+
+        private void mapHeaders() {
+            for (var field : definition.fields()) {
+                for (var entry : headerCells.entrySet()) {
+                    if (!field.workbookHeader().equals(normalized(entry.getValue()))) continue;
+                    if (field.textOnly()) textColumns.add(entry.getKey());
+                    if (columns.put(field.key(),entry.getKey()) != null) throw badRequest("Excel 表头包含重复列");
+                }
+                if (field.required() && !columns.containsKey(field.key())) throw badRequest("缺少表头：" + field.header());
+            }
+            if (headerCells.entrySet().stream().anyMatch(e -> !columns.containsValue(e.getKey()) && !normalized(e.getValue()).isEmpty()))
+                throw badRequest("Excel 表头包含未知列，禁止填写版本或审核状态");
+        }
         private Map<Integer, String> headerCells = Map.of();
 
         private DataSheetHandler(MasterDataImportDefinitionRegistry.ImportDefinition definition) {
@@ -891,8 +1089,11 @@ public final class MasterDataImportWorkbookService {
 
         @Override
         protected void acceptRow(int zeroBasedRow, Map<Integer, String> cells) {
+            if (zeroBasedRow < 2 && !errorCells.isEmpty()) throw badRequest("模板签名或表头含错误值");
+            if (zeroBasedRow == 0) signed = "BOM_IMPORT_V1".equals(cells.get(0));
             if (zeroBasedRow == 1) {
                 headerCells = Map.copyOf(cells);
+                if (definition.bomImport()) mapHeaders();
                 return;
             }
             if (zeroBasedRow < 2 || cells.values().stream().map(MasterDataImportWorkbookService::normalized).allMatch(String::isBlank)) {
@@ -902,7 +1103,7 @@ public final class MasterDataImportWorkbookService {
                 throw payloadTooLarge("Excel 非空数据行不能超过 5,000 行");
             }
             cells.entrySet().stream()
-                .filter(entry -> entry.getKey() >= definition.fields().size())
+                .filter(entry -> definition.bomImport() ? !columns.containsValue(entry.getKey()) : entry.getKey() >= definition.fields().size())
                 .filter(entry -> !normalized(entry.getValue()).isBlank())
                 .findFirst()
                 .ifPresent(entry -> {
@@ -914,7 +1115,30 @@ public final class MasterDataImportWorkbookService {
             var errors = new ArrayList<RowError>();
             for (int column = 0; column < definition.fields().size(); column++) {
                 var field = definition.fields().get(column);
-                var raw = normalized(cells.get(column));
+                int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : column;
+                var original = cells.getOrDefault(index,"");
+                var raw = normalized(original);
+                if (definition.bomImport()) {
+                    // Keep the original value for the receipt only. Never use a display format as a key.
+                    if (nonTextCells.contains(index) && (!raw.isBlank() || errorCells.contains(index))) {
+                        payload.put("_raw."+field.key(),original);
+                        errors.add(new RowError(rowNo,field.key(),"CODE_TYPE",
+                            new CellReference(zeroBasedRow,index).formatAsString()+" "+field.header()+"请设为文本格式并重新输入",original));
+                        continue;
+                    }
+                    if (field.textOnly()) raw = bomCode(original);
+                    if (dateCells.contains(index) && !raw.isBlank())
+                        errors.add(new RowError(rowNo,field.key(),"DATE_CELL",field.header()+"不能使用日期或时间格式",original));
+                    if (errorCells.contains(index))
+                        errors.add(new RowError(rowNo,field.key(),"CELL_ERROR",field.header()+"含 Excel 错误值",original));
+                    if (numericColumn(index) && raw.length() <= 128) {
+                        try {
+                            var exact = new BigDecimal(raw).stripTrailingZeros();
+                            if (exact.scale() >= -14 && exact.scale() <= 4) raw = exact.toPlainString();
+                        } catch (NumberFormatException ignored) { /* field validation below */ }
+                    }
+                    if (raw.isBlank() || !original.equals(raw)) payload.put("_raw."+field.key(),original);
+                }
                 if (raw.isBlank()) {
                     raw = field.defaultValue();
                 }
@@ -925,13 +1149,28 @@ public final class MasterDataImportWorkbookService {
                     continue;
                 }
                 var normalizedField = normalizeField(rowNo, field, raw, errors);
+                if (definition.bomImport() && !original.equals(normalizedField)) payload.put("_raw."+field.key(),original);
                 payload.put(field.key(), normalizedField);
             }
+            if (definition.bomImport() && rows.isEmpty()) {
+                var order = new String[Collections.max(columns.values())+1];
+                java.util.Arrays.fill(order,"");
+                columns.forEach((key,index) -> {
+                    order[index] = key;
+                    payload.put("_header."+key,headerCells.get(index));
+                });
+                payload.put("_columns",String.join(",",order));
+            }
+
             definition.hiddenDefaults().forEach(payload::putIfAbsent);
             rows.add(new ParsedRow(rowNo, payload, errors));
         }
 
         private void validateHeaders() {
+            if (definition.bomImport()) {
+                if (columns.isEmpty()) throw badRequest("缺少 BOM 表头");
+                return;
+            }
             var expected = definition.headers();
             var actual = new ArrayList<String>(expected.size());
             for (int column = 0; column < expected.size(); column++) {

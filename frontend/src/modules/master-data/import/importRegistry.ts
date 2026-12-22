@@ -1,4 +1,6 @@
 export const masterDataImportDefinitions = [
+  { type: "bom", listKey: "bom-list", label: "BOM 仅新增" },
+  { type: "bomUpgrade", listKey: "bom-list", label: "BOM 新增或自动升版" },
   { type: "productCategory", listKey: "product-category-list", label: "物料类别" },
   { type: "unit", listKey: "unit-master-list", label: "计量单位" },
   { type: "customer", listKey: "customer-master-list", label: "客户" },
@@ -16,7 +18,7 @@ const definitionByType = new Map<MasterDataImportType, typeof masterDataImportDe
   masterDataImportDefinitions.map((definition) => [definition.type, definition] as const)
 );
 const definitionByListKey = new Map<string, typeof masterDataImportDefinitions[number]>(
-  masterDataImportDefinitions.map((definition) => [definition.listKey, definition] as const)
+  masterDataImportDefinitions.filter(definition => definition.type !== "bomUpgrade").map((definition) => [definition.listKey, definition] as const)
 );
 
 export const masterDataImportListKeys: ReadonlySet<string> = new Set(

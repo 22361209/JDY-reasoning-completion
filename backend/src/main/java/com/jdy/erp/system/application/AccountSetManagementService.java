@@ -133,7 +133,7 @@ public class AccountSetManagementService {
         if (Boolean.TRUE.equals(accountSet.get("busy")) || !(enabled ? "DISABLED" : "READY").equals(accountSet.get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "账套有活动任务或状态不允许切换");
         if (!enabled) registry.evictAndClose(accountSet.get("id").toString());
-        lifecycle.clearDisabledLocks(UUID.fromString(accountSet.get("id").toString()));
+        lifecycle.prepareDisabledAccount(UUID.fromString(accountSet.get("id").toString()),enabled);
         int changed = platformJdbcTemplate.update("""
             UPDATE sys_account_set
             SET enabled = ?, status = CASE WHEN ? THEN 'READY' ELSE 'DISABLED' END,

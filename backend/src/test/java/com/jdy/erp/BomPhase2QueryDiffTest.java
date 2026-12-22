@@ -33,8 +33,8 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     @Test void paths() {
         db.update("""
-            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status)
-            select 'Z','=危险','PCS',unit_id,product_category_id,'AUDITED' from md_product where code='P'
+            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,default_warehouse_id,default_warehouse_code)
+            select 'Z','=危险','PCS',unit_id,product_category_id,'AUDITED',default_warehouse_id,default_warehouse_code from md_product where code='P'
             """);
         audit(app.saveBom(new BomRequest(null,null,null,"R",BigDecimal.valueOf(125,2),null,null,List.of(line("Z",ONE,null)))));
         audit(app.saveBom(new BomRequest(null,null,null,"Q",BigDecimal.valueOf(125,2),null,null,List.of(line("R",ONE,null)))));
@@ -268,8 +268,8 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     @Test void diamond() {
         db.update("""
-            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status)
-            select 'D','D','PCS',unit_id,product_category_id,'AUDITED' from md_product where code='P'
+            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,default_warehouse_id,default_warehouse_code)
+            select 'D','D','PCS',unit_id,product_category_id,'AUDITED',default_warehouse_id,default_warehouse_code from md_product where code='P'
             """);
         audit(save("Q","D",2));
         audit(save("R","D",3));

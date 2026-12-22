@@ -904,6 +904,202 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(app.currentBom("P")).isEmpty();
         assertThat(save("P","Q",2)).containsEntry("versionNo",1);
     }
+    @Autowired com.jdy.erp.masterdata.application.MasterDataImportService imports;
+
+    static byte[] workbook(java.util.function.Consumer<org.apache.poi.xssf.usermodel.XSSFSheet> fill) throws Exception {
+        try (var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+             var out = new java.io.ByteArrayOutputStream()) {
+            var sheet = book.createSheet("导入数据");
+            sheet.createRow(0).createCell(0).setCellValue("BOM_IMPORT_V1");
+            var header = sheet.createRow(1);
+            header.createCell(0).setCellValue("*子件用量");
+            header.createCell(2).setCellValue("*子件编码");
+            header.createCell(3).setCellValue("备注");
+            header.createCell(4).setCellValue("*母件编码");
+            fill.accept(sheet);
+            book.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    static void importLine(org.apache.poi.xssf.usermodel.XSSFSheet sheet, int index, String parent, String child, String qty, String text) {
+        var row = sheet.createRow(index);
+        var cell = row.createCell(0);
+        cell.setCellValue(1);
+        cell.getCTCell().setV(qty);
+        var style = sheet.getWorkbook().createCellStyle();
+        style.setDataFormat((short)4);
+        cell.setCellStyle(style);
+        row.createCell(2).setCellValue(child);
+        row.createCell(3).setCellValue(text);
+        row.createCell(4).setCellValue(parent);
+    }
+
+    @Test void workbookPrecisionAndGroups() throws Exception {
+        var bytes = workbook(sheet -> {
+            importLine(sheet,2,"P","Q","1.23456","ERROR:文本");
+            importLine(sheet,5,"Q","R","1.2345E3","真实值");
+            importLine(sheet,6,"P","R","99999999999999.9999","上限");
+            importLine(sheet,7,"R","P","100000000000000","越界");
+        });
+        var job = imports.preview("bom","test.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,1);
+        assertThat(job.rowTotal()).isEqualTo(3);
+        assertThat(job.errorRows()).isEqualTo(2);
+        assertThat(job.rows()).extracting(r -> r.rowNo()).containsExactly(3,7);
+        assertThat(job.rows().getFirst().errors()).singleElement().satisfies(e -> assertThat(e.field()).isEqualTo("qty"));
+        assertThat(job.rows().getLast().payload()).containsEntry("qty","99999999999999.9999");
+        assertThat(imports.get(job.id(),2,1).rows().getFirst().payload()).containsEntry("qty","1234.5");
+        try (var receipt = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(imports.errorReceipt(job.id()).bytes()))) {
+            var sheet = receipt.getSheetAt(0);
+            assertThat(sheet.getRow(1).getCell(0).toString()).isEqualTo("*子件用量");
+            assertThat(sheet.getRow(2).getCell(0).toString()).isEqualTo("1.23456");
+            assertThat(sheet.getRow(2).getCell(3).toString()).isEqualTo("ERROR:文本");
+            assertThat(sheet.getRow(2).getCell(8).toString()).contains("子件用量");
+            assertThat((Object) sheet.getRow(3)).isNull();
+            assertThat(sheet.getRow(5).getCell(0).toString()).isEqualTo("1.2345E3");
+        }
+        var loop = workbook(sheet -> {
+            importLine(sheet,2,"P","Q","1","上级");
+            importLine(sheet,3,"Q","R","1","环");
+            importLine(sheet,4,"R","Q","1","环");
+        });
+        var errors = imports.preview("bom","cycle.xlsx",loop.length,new java.io.ByteArrayInputStream(loop),1,100);
+        assertThat(errors.rows().getLast().errors().getFirst().message()).contains("循环","Q","R");
+    }
+
+    @Test void cycleOnlyMarksItsEdges() throws Exception {
+        var bytes = workbook(sheet -> {
+            importLine(sheet,2,"P","Q","1","上级");
+            importLine(sheet,3,"Q","R","1","环");
+            importLine(sheet,4,"R","Q","1","环");
+        });
+        var job = imports.preview("bom","cycle.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.errorRows()).isEqualTo(2);
+        assertThat(job.rows().getFirst().valid()).isTrue();
+        assertThat(job.rows().getLast().errors().getFirst().message()).contains("Q → R → Q");
+    }
+
+    @Test void cycleSkipsUnrelatedSibling() throws Exception {
+        var bytes = workbook(sheet -> {
+            importLine(sheet,2,"Q","P","1","无关");
+            importLine(sheet,3,"Q","R","1","环");
+            importLine(sheet,4,"R","Q","1","环");
+        });
+        var job = imports.preview("bom","sibling.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.rows().stream().filter(r -> !r.valid()).map(r -> r.rowNo())).containsExactly(4,5);
+        assertThat(job.canConfirm()).isFalse();
+    }
+
+    @Test void ancestorOverflowIsBatchError() throws Exception {
+        var bytes = workbook(sheet -> importLine(sheet,2,"Q","R","1","子件"));
+        var before = imports.preview("bom","before.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(before.canConfirm()).isTrue();
+        db.update("insert into prod_bom(code,product_id) select 'ROOT',id from md_product where code='P'");
+        db.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty)
+            select b.id,n,p.id,1 from prod_bom b,md_product p,generate_series(1,500) n
+            where b.code='ROOT' and p.code='Q'
+            """);
+        rejects(409, () -> imports.confirm(before.id(),1,10));
+        var stale = imports.get(before.id(),1,10);
+        assertThat(stale.status()).isEqualTo("STALE");
+        assertThat(stale.batchError()).contains("批次错误","上级","500");
+        var job = imports.preview("bom","after.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.status()).isEqualTo("INVALID");
+        assertThat(job.canConfirm()).isFalse();
+        assertThat(job.errorRows()).isZero();
+        assertThat(job.rows().getFirst().errors()).isEmpty();
+        assertThat(job.bomSummary()).contains("错误 1","批次错误").doesNotContain("检查路径");
+        assertThat(job.batchError()).contains("批次错误","上级","500","检查路径 P → Q → R","导入行 3");
+        try (var receipt = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(imports.errorReceipt(job.id()).bytes()))) {
+            assertThat(receipt.getSheetAt(0).getRow(0).getCell(1).toString()).contains("批次错误","P → Q → R","导入行 3");
+            assertThat(receipt.getSheetAt(0).getRow(2).getCell(8).toString()).isEmpty();
+        }
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("1");
+    }
+
+    @Test void originalTemplatesAndNumericInputs() throws Exception {
+        var registry = new com.jdy.erp.masterdata.application.MasterDataImportDefinitionRegistry();
+        var parser = new com.jdy.erp.masterdata.application.MasterDataImportWorkbookService(registry);
+        for (var def : registry.all()) {
+            if (def.bomImport()) continue;
+            try (var input = getClass().getResourceAsStream("/" + def.resourcePath())) {
+                var bytes = input.readAllBytes();
+                assertThat(parser.parse(def,def.fileName(),bytes.length,new java.io.ByteArrayInputStream(bytes)).type())
+                    .isEqualTo(def.type());
+            }
+        }
+        var numeric = workbook(sheet -> {
+            importLine(sheet,2,"P","Q","1234","整数");
+            importLine(sheet,3,"P","R","1e-4","下限");
+            importLine(sheet,4,"Q","R","1e-5","小数超限");
+            importLine(sheet,5,"R","P","NaN","非法");
+            importLine(sheet,6,"R","Q","1e99999999","异常指数");
+        });
+        var result = parser.parse("bom","values.xlsx",numeric.length,new java.io.ByteArrayInputStream(numeric));
+        assertThat(result.rows().getFirst().payload()).containsEntry("qty","1234");
+        assertThat(result.rows().get(1).payload()).containsEntry("qty","0.0001");
+        assertThat(result.rows().subList(2,5)).allSatisfy(row -> assertThat(row.errors()).isNotEmpty());
+    }
+
+    @Test void sharedStringsBudget() throws Exception {
+        var bytes = workbook(sheet -> {
+            String repeated = "大".repeat(32767);
+            for (int i=2;i<550;i++) sheet.createRow(i).createCell(3).setCellValue(repeated);
+        });
+        rejects(400, () -> imports.preview("bom","big.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10));
+        assertThat(str("select count(*) from md_import_batch")).isEqualTo("0");
+    }
+
+    @Test void importSharedDraftAndRejectExistingDraft() throws Exception {
+        byte[] bytes;
+        try (var in = getClass().getResourceAsStream("/master-data-import/bom.xlsx");
+             var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(in);
+             var out = new java.io.ByteArrayOutputStream()) {
+            for (int i=0;i<2;i++) {
+                var row = book.getSheetAt(0).createRow(2+i);
+                row.createCell(0).setCellValue(i==0 ? "P" : "Q");
+                row.createCell(1).setCellValue("R");
+                row.createCell(2).setCellValue(1);
+            }
+            book.write(out);
+            bytes = out.toByteArray();
+        }
+        var job = imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
+        assertThat(job.canConfirm()).isTrue();
+        assertThat(job.rows().getFirst().payload()).containsEntry("resolved","CK-001");
+        db.update("insert into document_number_sequence(document_type,prefix,width,last_number,enabled) values ('bom','BOM',6,0,false)");
+        try {
+            rejects(409, () -> imports.confirm(job.id(),1,100));
+            assertThat(imports.get(job.id(),1,100).status()).isEqualTo("STALE");
+            assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        } finally {
+            db.update("update document_number_sequence set enabled=true where document_type='bom'");
+        }
+        var retry = imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
+        for (int i=0;i<2;i++) assertThat(imports.confirm(retry.id(),1,100).status()).isEqualTo("COMMITTED");
+        assertThat(str("select count(*) from prod_bom where audit_status='DRAFT' and not is_current")).isEqualTo("2");
+        assertThat(str("select count(*) from prod_bom_line where child_bom_id is null")).isEqualTo("2");
+        var stale = imports.preview("bomUpgrade","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
+        assertThat(stale.errorRows()).isEqualTo(2);
+    }
+
+    @Test void emptyBomAndMissingWarehouse() throws Exception {
+        rejects(400, () -> app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of())));
+        db.update("UPDATE md_product SET default_warehouse_id=NULL,default_warehouse_code=NULL WHERE code='Q'");
+        var draft = save("P","Q",1);
+        rejects(400, () -> audit(draft));
+        assertThat(str("select audit_status from prod_bom")).isEqualTo("DRAFT");
+        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.isAuthenticated()).thenReturn(true);
+        TenantContext.clear();
+        var response = http.perform(post("/api/production/boms").contentType("application/json")
+            .content("{\"productCode\":\"P\",\"qty\":1,\"lines\":[]}")
+            .header("X-Account-Set-Id",session.currentAccountSet().get("id"))
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+        assertThat(response.getStatus()).isEqualTo(400);
+    }
+
     @Test void planner() throws Exception {
         var b = audit(save("P","Q",1));
         var role = "PLAN_" + UUID.randomUUID();
@@ -914,6 +1110,9 @@ class BomHardeningTest extends BomTestFixture {
         try {
             TenantContext.clear();
             registry.update("insert into sys_permission(role_id,permission_code) values (?,'production.task.read')",roleId);
+            assertThat(http.perform(get("/api/master-data/import/templates")
+                .header("X-Account-Set-Id",session.currentAccountSet().get("id"))
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse().getStatus()).isEqualTo(403);
             String path = "/api/production/boms";
             var response = http.perform(get(path+"/current-lookup").param("productCode","P")
                 .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
@@ -1069,5 +1268,494 @@ class BomHardeningTest extends BomTestFixture {
         var updated = app.saveBom(json.treeToValue(payload,BomRequest.class));
         assertThat(updated).containsEntry("qtyText",exact);
         assertThat(updated.get("lines").toString()).contains("materialQtyText="+exact,"unitQtyText="+exact);
+    }
+
+    private com.jdy.erp.masterdata.application.MasterDataImportService.JobView previewBom(byte[] bytes) {
+        return imports.preview("bom","test.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
+    }
+
+    @Test void dateFormatsAndEmptyErrors() throws Exception {
+        var bytes=workbook(sheet -> {
+            int i=2;
+            for (var type : List.of("e","b","d")) {
+                for (boolean empty : List.of(false,true)) {
+                    var cell=sheet.createRow(i++).createCell(0).getCTCell();
+                    cell.setT(org.openxmlformats.schemas.spreadsheetml.x2006.main.STCellType.Enum.forString(type));
+                    if (empty) cell.setV("");
+                }
+            }
+            importLine(sheet,i++,"P","Q","1.2E1","=1+2");
+            for (var fmt : List.of("m/d/yy","yyyy-mm-dd","yyyy年m月d日","0.00E+00")) {
+                importLine(sheet,i,"P","Q","46378",fmt);
+                var cell=sheet.getRow(i++).getCell(0);
+                cell.getCellStyle().setDataFormat(sheet.getWorkbook().createDataFormat().getFormat(fmt));
+                if (fmt.contains("-")) cell.getCTCell().unsetT();
+            }
+            importLine(sheet,i,"Q","R","1","异常");
+            sheet.getRow(i).getCell(0).setCellErrorValue(org.apache.poi.ss.usermodel.FormulaError.DIV0.getCode());
+        });
+        var job=previewBom(bytes);
+        assertThat(job.totalRows()).isEqualTo(6);
+        assertThat(job.errorRows()).isEqualTo(4);
+        assertThat(job.rows().getFirst().rowNo()).isEqualTo(9);
+        assertThat(job.rows().getFirst().valid()).isTrue();
+        for (var row : job.rows().subList(1,4)) assertThat(row.errors().toString()).contains("DATE_CELL","qty");
+        assertThat(job.rows().get(4).valid()).isTrue();
+        assertThat(job.rows().getLast().errors().toString()).contains("CELL_ERROR","#DIV/0!");
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        try (var receipt=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(imports.errorReceipt(job.id()).bytes()))) {
+            var text=receipt.getSheetAt(0).getRow(8).getCell(3);
+            assertThat(text.getStringCellValue()).isEqualTo("=1+2");
+            assertThat(text.getCellStyle().getDataFormatString()).isEqualTo("@");
+        }
+    }
+
+    @Test void excelLimitsAndFormula() throws Exception {
+        var parser=new com.jdy.erp.masterdata.application.MasterDataImportWorkbookService(
+            new com.jdy.erp.masterdata.application.MasterDataImportDefinitionRegistry());
+        var formula=workbook(s -> s.createRow(2).createCell(0).setCellFormula("1/0"));
+        rejects(400,()->previewBom(formula));
+        var wide=workbook(s -> s.createRow(2).createCell(64).setCellValue("x"));
+        rejects(400,()->previewBom(wide));
+        for (int n : List.of(5000,5001)) {
+            var bytes=workbook(s -> {
+                s.getRow(1).createCell(63).setCellValue("行号");
+                for(int i=0;i<n;i++) {
+                    var row=s.createRow(i+2);
+                    row.createCell(0).setCellValue(1);
+                    row.createCell(2).setCellValue("Q");
+                    row.createCell(4).setCellValue("P"+i);
+                    row.createCell(63).setCellValue(1);
+                }
+            });
+            if (n==5001) rejects(413,()->previewBom(bytes));
+            else {
+                var size=10*1024*1024;
+                var padded=new byte[size];
+                System.arraycopy(bytes,0,padded,0,bytes.length);
+                // Insert padding before the central directory and update its EOCD offset.
+                var buffer=java.nio.ByteBuffer.wrap(padded).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                int offset=buffer.getInt(bytes.length-6);
+                Arrays.fill(padded,offset,size,(byte)0);
+                System.arraycopy(bytes,offset,padded,offset+size-bytes.length,bytes.length-offset);
+                buffer.putInt(size-6,offset+size-bytes.length);
+                assertThat(parser.parse("bom","limit.xlsx",size,new java.io.ByteArrayInputStream(padded)).rows()).hasSize(5000);
+                rejects(413,()->previewBom(Arrays.copyOf(padded,size+1)));
+            }
+        }
+        var out=new java.io.ByteArrayOutputStream();
+        try(var zip=new java.util.zip.ZipOutputStream(out)) {
+            for(int i=0;i<1025;i++) zip.putNextEntry(new java.util.zip.ZipEntry("a"+i+".xml"));
+        }
+        assertThatThrownBy(()->previewBom(out.toByteArray())).hasMessageContaining("1024");
+        assertThat(str("select count(*) from md_import_batch")).isEqualTo("0");
+    }
+
+    @Test void textOnlyBomCodes() throws Exception {
+        db.update("insert into md_warehouse(code,name,audit_status) values ('12','W12','AUDITED'),('0012','W0012','AUDITED')");
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,default_warehouse_id)
+            select x,x,'PCS',unit_id,product_category_id,true,'AUDITED',default_warehouse_id
+            from md_product,unnest(array['12','0012']) x where code='P'
+            """);
+        var invalid=previewBom(workbook(s -> {
+            s.getRow(1).createCell(1).setCellValue("发料仓库编码");
+            int n=2;
+            for (var format : List.of("0000","0.00E+00","yyyy-mm-dd","boolean","error")) {
+                importLine(s,n,"P","Q","1","");
+                var row=s.getRow(n++);
+                row.createCell(1);
+                for(int col : List.of(4,2,1)) {
+                    var cell=row.getCell(col);
+                    if(format.equals("boolean")) cell.setCellValue(true);
+                    else if(format.equals("error")) cell.setCellErrorValue(org.apache.poi.ss.usermodel.FormulaError.DIV0.getCode());
+                    else {
+                        cell.setCellValue(12);
+                        cell.getCTCell().setV("12");
+                        if(col==2) cell.getCTCell().unsetT();
+                        var style=s.getWorkbook().createCellStyle();
+                        style.setDataFormat(s.getWorkbook().createDataFormat().getFormat(format));
+                        cell.setCellStyle(style);
+                    }
+                }
+            }
+            importLine(s,n,"P","Q","1","合法同行");
+        }));
+        assertThat(invalid.errorRows()).isEqualTo(5);
+        for(var row:invalid.rows().subList(0,5)) {
+            assertThat(row.errors()).extracting(e->e.field()).containsExactlyInAnyOrder("code","child","warehouse");
+            assertThat(row.errors()).allSatisfy(e->assertThat(e.message()).contains("请设为文本格式"));
+            assertThat(row.payload()).doesNotContainKeys("code","child","warehouse","resolved");
+        }
+        try(var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(imports.errorReceipt(invalid.id()).bytes()))) {
+            var sheet=book.getSheetAt(0);
+            for(int col:List.of(1,2,4)) {
+                for(int row=2;row<=4;row++) assertThat(sheet.getRow(row).getCell(col).getStringCellValue()).isEqualTo("12");
+                assertThat(sheet.getRow(5).getCell(col).getStringCellValue()).isEqualTo("1");
+                assertThat(sheet.getRow(6).getCell(col).getStringCellValue()).isEqualTo("#DIV/0!");
+            }
+            assertThat(sheet.getRow(2).getCell(8).toString()).contains("B3","C3","E3","请设为文本格式");
+        }
+        rejects(409,()->imports.confirm(invalid.id(),1,10));
+        for (int index : List.of(1,2,4)) {
+            var single=previewBom(workbook(s -> {
+                s.getRow(1).createCell(1).setCellValue("发料仓库编码");
+                importLine(s,2,"P","Q","1","");
+                var cell=s.getRow(2).createCell(index);
+                cell.setCellValue(12);
+                var style=s.getWorkbook().createCellStyle();
+                style.setDataFormat(s.getWorkbook().createDataFormat().getFormat("0000"));
+                cell.setCellStyle(style);
+            }));
+            assertThat(single.canConfirm()).isFalse();
+            assertThat(single.rows().getFirst().errors()).singleElement().satisfies(e->assertThat(e.code()).isEqualTo("CODE_TYPE"));
+            assertThat(single.rows().getFirst().payload()).doesNotContainKey("resolved");
+        }
+        var formula=workbook(s -> {
+            importLine(s,2,"P","Q","1","");
+            s.getRow(2).getCell(4).setCellFormula("6*2");
+        });
+        assertThatThrownBy(()->previewBom(formula)).hasMessageContaining("400").hasMessageContaining("E3").hasMessageContaining("请设为文本格式");
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        assertThat(str("select count(*) from prod_bom_line")).isEqualTo("0");
+        assertThat(str("select count(*) from md_import_batch where status='COMMITTED'")).isEqualTo("0");
+        var valid=previewBom(workbook(s -> {
+            s.getRow(1).createCell(1).setCellValue("发料仓库编码");
+            importLine(s,2," 0012 ","R","1","");
+            importLine(s,3,"12","R","2","");
+            importLine(s,4,"P","0012","3","");
+            importLine(s,5,"Q"," 12 ","4","");
+            s.getRow(2).createCell(1).setCellValue("0012");
+            s.getRow(3).createCell(1).setCellValue(" 12 ");
+            s.getRow(4).createCell(1).setBlank();
+        }));
+        assertThat(imports.confirm(valid.id(),1,10).status()).isEqualTo("COMMITTED");
+        assertThat(db.queryForList("""
+            select p.code||'/'||c.code||'/'||w.code from prod_bom b join prod_bom_line l on l.bom_id=b.id
+            join md_product p on p.id=b.product_id join md_product c on c.id=l.material_id
+            join md_warehouse w on w.id=l.issue_warehouse_id order by l.qty
+            """,String.class)).containsExactly("0012/R/0012","12/R/12","P/0012/CK-001","Q/12/CK-001");
+    }
+
+    private String historicalSnapshots() {
+        return str("""
+            select jsonb_build_array(to_jsonb(t),to_jsonb(s),to_jsonb(w),to_jsonb(c))::text
+            from production_task t join production_task_material_snapshot s on s.task_id=t.id
+            join outsourcing_work_order_line w on w.bom_id=t.bom_id
+            join outsourcing_work_order_component c on c.work_order_id=w.work_order_id
+            join prod_bom_line l on l.bom_id=t.bom_id and l.id=s.source_bom_line_id and l.id=c.source_bom_line_id
+            where t.bom_version_no=1 and w.bom_version_no=1
+            """);
+    }
+
+    @Test void upgradePreservesHistoricalSnapshots() throws Exception {
+        audit(save("P","Q",1));
+        app.createTask(new TaskRequest(null,null,"P","CK-001",ONE));
+        outside.saveWorkOrder(new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null,"VENDOR_POOL"));
+        var snapshots=historicalSnapshots();
+        var oldHeader=str("select to_jsonb(b)::text from prod_bom b");
+        var oldLine=str("select to_jsonb(l)::text from prod_bom_line l");
+        // A retired higher version must not be reused just because V1 is still current.
+        db.update("""
+            insert into prod_bom(code,product_id,version_no,enabled,is_current,audit_status)
+            select 'P-HISTORY',id,4,false,false,'AUDITED' from md_product where code='P'
+            """);
+        var bytes=workbook(s -> importLine(s,2,"P","R","2.1234","新版"));
+        var job=imports.preview("bomUpgrade","upgrade.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(imports.confirm(job.id(),1,10).status()).isEqualTo("COMMITTED");
+        assertThat(str("select to_jsonb(b)::text from prod_bom b where version_no=1 and is_current")).isEqualTo(oldHeader);
+        assertThat(str("select to_jsonb(l)::text from prod_bom_line l join prod_bom b on l.bom_id=b.id where version_no=1")).isEqualTo(oldLine);
+        var draft=str("""
+            select b.id from prod_bom b join prod_bom_line l on b.id=l.bom_id join md_product p on p.id=l.material_id
+            where b.version_no=5 and b.audit_status='DRAFT' and not b.is_current and l.line_no=1 and p.code='R'
+            and l.unit_qty=2.1234 and l.material_qty=2.1234 and l.issue_warehouse_code='CK-001'
+            and l.line_remark='新版' and l.child_bom_id is null
+            """);
+        assertThat(str("select count(*) from prod_bom_line")).isEqualTo("2");
+        app.auditBom(draft,new BomAuditRequest(rev(app.bomDetail(draft)),true,"P-HISTORY","4"));
+        assertThat(str("select id from prod_bom where is_current and enabled and audit_status='AUDITED'")).isEqualTo(draft);
+        assertThat(str("select to_jsonb(l)::text from prod_bom_line l join prod_bom b on l.bom_id=b.id where version_no=1 and not is_current")).isEqualTo(oldLine);
+        assertThat(historicalSnapshots()).isEqualTo(snapshots);
+    }
+
+    @Test void concurrentImportAndImplicitDag() throws Exception {
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,default_warehouse_id)
+            select 'S','S','PCS',unit_id,product_category_id,true,'AUDITED',default_warehouse_id from md_product where code='P'
+            """);
+        var job=previewBom(workbook(s -> {
+            importLine(s,2,"P","Q","1","");
+            importLine(s,3,"S","Q","2","");
+            importLine(s,4,"Q","R","3","");
+        }));
+        parallel(i -> assertThat(imports.confirm(job.id(),1,10).status()).isEqualTo("COMMITTED"));
+        assertThat(str("select count(*) from sys_operation_log where action_code='CONFIRM_MASTER_DATA_IMPORT'")).isEqualTo("1");
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("3");
+        assertThat(str("select count(*) from prod_bom_line where child_bom_id is null")).isEqualTo("3");
+        for(var code:List.of("Q","P","S")) {
+            var id=str("select b.id from prod_bom b join md_product p on p.id=b.product_id where p.code='"+code+"'");
+            audit(app.bomDetail(id));
+            if(!code.equals("Q")) assertThat(queries.query(false,id,null,null,"current",ONE).nodes())
+                .extracting(n -> n.get("linkType")).containsExactly("IMPLICIT","LEAF");
+        }
+        var swap=workbook(s -> {
+            importLine(s,2,"Q","P","1","");
+            importLine(s,3,"P","R","1","");
+        });
+        assertThat(previewBom(swap).bomSummary()).contains("升版 0");
+        var upgrade=imports.preview("bomUpgrade","swap.xlsx",swap.length,new java.io.ByteArrayInputStream(swap),1,10);
+        assertThat(upgrade.canConfirm()).isTrue();
+        assertThat(imports.confirm(upgrade.id(),1,10).status()).isEqualTo("COMMITTED");
+        assertThat(str("select count(*) from prod_bom where version_no=2 and audit_status='DRAFT' and not is_current")).isEqualTo("2");
+    }
+
+    @Test void historicNonProducerAndDepth() throws Exception {
+        db.update("insert into prod_bom(code,product_id) select 'HIST',id from md_product where code='Q'");
+        db.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty)
+            select b.id,n,p.id,1 from prod_bom b,md_product p,generate_series(1,500) n
+            where b.code='HIST' and p.code='R'
+            """);
+        var bytes=workbook(s -> importLine(s,2,"P","Q","2",""));
+        assertThat(previewBom(bytes).canConfirm()).isFalse();
+        db.update("update md_product set is_produce=false where code='Q'");
+        assertThat(previewBom(bytes).canConfirm()).isTrue();
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,default_warehouse_id)
+            select 'N'||n,'N'||n,'PCS',unit_id,product_category_id,true,'AUDITED',default_warehouse_id
+            from md_product,generate_series(1,22) n where code='P'
+            """);
+        for(int n:List.of(20,21)) {
+            var job=previewBom(workbook(s -> {
+                for(int i=1;i<=n;i++) importLine(s,i+1,"N"+i,"N"+(i+1),"1","");
+            }));
+            assertThat(job.canConfirm()).isEqualTo(n==20);
+            if(n==21) assertThat(job.batchError()).contains("N1 → N2","20层");
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings={"name='new'","unit='new'","enabled=false","default_warehouse_id=null","warehouse","draft","active"})
+    void staleImport(String change) throws Exception {
+        var job=previewBom(workbook(s -> importLine(s,2,"P","Q","1","")));
+        assertThat(job.canConfirm()).isTrue();
+        switch(change) {
+            case "warehouse" -> db.update("update md_warehouse set enabled=false where code='CK-001'");
+            case "draft" -> save("P","R",1);
+            case "active" -> audit(save("P","R",1));
+            default -> db.update("update md_product set "+change+" where code='Q'");
+        }
+        rejects(409,()->imports.confirm(job.id(),1,10));
+        var stale=imports.get(job.id(),1,10);
+        assertThat(stale.status()).isEqualTo("STALE");
+        assertThat(stale.errorRows()).isOne();
+        assertThat(stale.bomSummary()).contains("错误 1","升版 0");
+        assertThat(imports.list(1,10).jobs().getFirst().bomSummary()).isEqualTo(stale.bomSummary());
+        assertThat(str("select count(*) from prod_bom_line where material_id=(select id from md_product where code='Q')")).isEqualTo("0");
+    }
+
+    @Test void issueWarehouseAndEmptyDiff() throws Exception {
+        rejects(400,()->differences.compare(null,null,new BomRequest(null,null,null,"P",ONE,null,null,List.of())));
+        audit(save("P","Q",1));
+        db.update("insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status) select 'T',b.id,b.product_id,w.id,1,'AUDITED' from prod_bom b,md_warehouse w where w.code='CK-001'");
+        db.update("insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty) select t.id,1,p.id,1,1 from production_task t,md_product p where p.code='Q'");
+        rejects(400,()->issues.previewFromTask("T"));
+        rejects(400,()->issues.issue("T",null));
+        assertThat(str("select count(*) from production_material_issue")).isEqualTo("0");
+        db.update("update production_task_material_snapshot set issue_warehouse_id=(select id from md_warehouse where code='CK-001')");
+        issues.issue("T",null);
+        var bill=str("select bill_no from production_material_issue");
+        db.update("update md_warehouse set enabled=false where code='CK-001'");
+        rejects(400,()->issues.previewFromTask("T"));
+        rejects(400,()->issues.issue("T",null));
+        assertThat(issues.detail(bill).toString()).contains("CK-001");
+        rejects(400,()->issues.audit(bill));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("0");
+    }
+
+    @Test void missingCodeAndControlCharacters() throws Exception {
+        var job=previewBom(workbook(s -> importLine(s,2,"","Q","1","文字\t换行\n")));
+        assertThat(job.bomSummary()).contains("母件 0","新建 0","升版 0","错误 1");
+        assertThat(job.canConfirm()).isFalse();
+        assertThat(job.rowTotal()).isZero();
+        var original=workbook(s -> importLine(s,2,"P","Q","1","CONTROL"));
+        // XSSFWorkbook sanitizes illegal characters on write. Inject one in the actual XML.
+        var output=new java.io.ByteArrayOutputStream();
+        try(var input=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(original));
+            var zip=new java.util.zip.ZipOutputStream(output)) {
+            for(var entry=input.getNextEntry();entry!=null;entry=input.getNextEntry()) {
+                zip.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
+                var data=input.readAllBytes();
+                if(entry.getName().equals("xl/sharedStrings.xml"))
+                    data=new String(data,java.nio.charset.StandardCharsets.UTF_8).replace("CONTROL","非法"+(char)1)
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                zip.write(data);
+            }
+        }
+        rejects(400,()->previewBom(output.toByteArray()));
+    }
+    private void caseMasters() {
+        db.update("insert into md_warehouse(code,name,audit_status) values ('wh-i','Depot','AUDITED')");
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,
+                default_warehouse_id,default_warehouse_code)
+            select x,x||'Mixed',p.unit,p.unit_id,p.product_category_id,true,'AUDITED',w.id,w.code
+            from md_product p cross join md_warehouse w cross join unnest(array['a01','Ab01','i02','straße']) x
+            where p.code='P' and w.code='wh-i'
+            """);
+    }
+
+    private byte[] mixedCodes() throws Exception {
+        return workbook(s -> {
+            var header=s.getRow(1);
+            header.createCell(1).setCellValue("发料仓库编码");
+            header.createCell(5).setCellValue("母件名称");
+            header.createCell(6).setCellValue("子件名称");
+            header.createCell(7).setCellValue("BOM 分类");
+            var parents=List.of(" a01 ","A01","a01","aB01","AB01");
+            var children=List.of("i02","I02","i02","sTraße","STRASSE");
+            var warehouses=List.of(" wh-i ","Wh-I","CK-001","WH-I","");
+            for(int j=0;j<parents.size();j++) {
+                importLine(s,j+2,parents.get(j),children.get(j),"1.2345","MixEd"+j);
+                var row=s.getRow(j+2);
+                row.createCell(1).setCellValue(warehouses.get(j));
+                row.createCell(5).setCellValue(j<3?"a01Mixed":"Ab01Mixed");
+                row.createCell(6).setCellValue(j<3?"i02Mixed":"straßeMixed");
+                row.createCell(7).setCellValue("PartType");
+            }
+        });
+    }
+
+    @Test void rootLocaleCodesAndLegacyMasters() throws Exception {
+        caseMasters();
+        var bytes=mixedCodes();
+        var original=Locale.getDefault();
+        com.jdy.erp.masterdata.application.MasterDataImportService.JobView job;
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            job=previewBom(bytes);
+        } finally {
+            Locale.setDefault(original);
+        }
+        assertThat(job.canConfirm()).as(job.rows().toString()).isTrue();
+        assertThat(job.rowTotal()).isEqualTo(2);
+        assertThat(job.bomSummary()).contains("母件 2","新建 2","告警 3");
+        assertThat(job.rows()).extracting(r -> r.businessCode()).containsExactly("A01","A01","A01","AB01","AB01");
+        assertThat(job.rows().getFirst().payload()).containsEntry("warehouse","WH-I").containsEntry("child","I02")
+            .containsEntry("name","a01Mixed").containsEntry("childName","i02Mixed").containsEntry("remark","MixEd0");
+        assertThat(job.rows().getLast().payload()).containsEntry("resolved","WH-I").containsEntry("child","STRASSE");
+        for(int n=0;n<2;n++) assertThat(imports.confirm(job.id(),1,10).status()).isEqualTo("COMMITTED");
+        assertThat(str("select count(*) from prod_bom where bom_category='PartType'")).isEqualTo("2");
+        assertThat(db.queryForList("""
+            select p.code||'/'||c.code||'/'||w.code||'/'||l.line_remark
+            from prod_bom b join md_product p on p.id=b.product_id
+            join prod_bom_line l on l.bom_id=b.id join md_product c on c.id=l.material_id
+            join md_warehouse w on w.id=l.issue_warehouse_id and w.code=l.issue_warehouse_code
+            where l.unit_qty=1.2345 order by l.line_remark
+            """,String.class)).containsExactly("a01/i02/wh-i/MixEd0","a01/i02/wh-i/MixEd1","a01/i02/CK-001/MixEd2",
+                "Ab01/straße/wh-i/MixEd3","Ab01/straße/wh-i/MixEd4");
+        var next=workbook(s -> importLine(s,2," A01 ","r","1","vTwo"));
+        var rejected=imports.preview("bomUpgrade","upgrade.xlsx",next.length,new java.io.ByteArrayInputStream(next),1,10);
+        assertThat(rejected.rows().getFirst().errors().toString()).contains("草稿");
+        var id=str("select b.id from prod_bom b join md_product p on p.id=b.product_id where p.code='a01'");
+        audit(app.bomDetail(id));
+        assertThat(previewBom(next).canConfirm()).isFalse();
+        var upgrade=imports.preview("bomUpgrade","upgrade.xlsx",next.length,new java.io.ByteArrayInputStream(next),1,10);
+        assertThat(upgrade.bomSummary()).contains("升版 1");
+        assertThat(imports.confirm(upgrade.id(),1,10).status()).isEqualTo("COMMITTED");
+        assertThat(str("""
+            select p.code from prod_bom b join md_product p on p.id=b.product_id
+            where b.version_no=2 and b.audit_status='DRAFT' and not b.is_current
+            """)).isEqualTo("a01");
+    }
+
+    @Test void normalizedDuplicateAndGraph() throws Exception {
+        caseMasters();
+        var duplicate=previewBom(workbook(s -> {
+            s.getRow(1).createCell(1).setCellValue("发料仓库编码");
+            importLine(s,2,"A01","I02","1","same");
+            importLine(s,3," a01 ","i02","1","same");
+            s.getRow(3).createCell(1).setCellValue(" Wh-i ");
+        }));
+        assertThat(duplicate.rowTotal()).isOne();
+        assertThat(duplicate.rows().getLast().errors().toString()).contains("重复");
+        try(var receipt=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(imports.errorReceipt(duplicate.id()).bytes()))) {
+            var row=receipt.getSheetAt(0).getRow(3);
+            assertThat(row.getCell(4).getStringCellValue()).isEqualTo(" a01 ");
+            assertThat(row.getCell(2).getStringCellValue()).isEqualTo("i02");
+            assertThat(row.getCell(1).getStringCellValue()).isEqualTo(" Wh-i ");
+        }
+        var head=previewBom(workbook(s -> {
+            s.getRow(1).createCell(1).setCellValue("BOM 分类");
+            s.getRow(1).createCell(5).setCellValue("母件名称");
+            importLine(s,2,"A01","Q","1","");
+            importLine(s,3,"a01","R","1","");
+            s.getRow(2).createCell(1).setCellValue("Ab");
+            s.getRow(3).createCell(1).setCellValue("AB");
+            s.getRow(2).createCell(5).setCellValue("a01Mixed");
+            s.getRow(3).createCell(5).setCellValue("A01MIXED");
+        }));
+        assertThat(head.rows().getLast().errors().toString()).contains("分类不一致","名称与物料主档不一致");
+        var self=previewBom(workbook(s -> importLine(s,2,"a01","A01","1","")));
+        assertThat(self.rows().getFirst().errors().toString()).contains("A01 → A01");
+        audit(save("a01","Ab01",1));
+        var loop=previewBom(workbook(s -> importLine(s,2,"aB01","A01","1","")));
+        assertThat(loop.rows().getFirst().errors().toString()).contains("AB01 → A01 → AB01");
+    }
+
+    @ParameterizedTest @ValueSource(strings={"bom","bomUpgrade"})
+    void onlyResolvableParentsHaveVersions(String type) throws Exception {
+        caseMasters();
+        audit(save("P","R",1));
+        save("Q","R",1);
+        var bytes=workbook(s -> {
+            importLine(s,2,"a01","i02","1","");
+            importLine(s,3,"missing","R","1","");
+            importLine(s,4,"P","R","1","");
+            importLine(s,5,"Q","R","1","");
+        });
+        var job=imports.preview(type,"mixed.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.status()).isEqualTo("INVALID");
+        var upgrade=type.equals("bomUpgrade");
+        assertThat(job.bomSummary()).contains("母件 4 · 新建 1 · 升版 "+(upgrade?1:0));
+        assertThat(job.rows()).extracting(row -> row.payload().get("next"))
+            .containsExactly("1",null,upgrade?"2":null,null);
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("2");
+    }
+
+    @ParameterizedTest @ValueSource(strings={"code","child","warehouse","default"})
+    void ambiguousMasterStopsConfirmation(String field) throws Exception {
+        caseMasters();
+        var bytes=workbook(s -> {
+            s.getRow(1).createCell(1).setCellValue("发料仓库编码");
+            importLine(s,2,"A01","i02","1","");
+            if (!field.equals("default")) s.getRow(2).createCell(1).setCellValue("wh-I");
+        });
+        var before=previewBom(bytes);
+        assertThat(before.canConfirm()).isTrue();
+        if(field.equals("warehouse") || field.equals("default"))
+            db.update("insert into md_warehouse(code,name,audit_status) values ('WH-I','Other','AUDITED')");
+        else db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,enabled)
+            select ?,'Other',unit,unit_id,product_category_id,true,'AUDITED',false from md_product where code='P'
+            """,field.equals("code")?"A01":"I02");
+        rejects(409,()->imports.confirm(before.id(),1,10));
+        var stale=imports.get(before.id(),1,10);
+        assertThat(stale.status()).isEqualTo("STALE");
+        var invalid=previewBom(bytes);
+        assertThat(invalid.status()).isEqualTo("INVALID");
+        for(var job:List.of(stale,invalid)) {
+            if (field.equals("code")) {
+                assertThat(job.bomSummary()).contains("母件 1 · 新建 0 · 升版 0");
+                assertThat(job.rows().getFirst().payload()).doesNotContainKey("next");
+            } else {
+                assertThat(job.bomSummary()).contains("母件 1 · 新建 1 · 升版 0");
+                assertThat(job.rows().getFirst().payload()).containsEntry("next","1");
+            }
+            assertThat(job.canConfirm()).isFalse();
+            assertThat(job.rows().getFirst().errors()).anyMatch(e -> e.field().equals(field.equals("default")?"warehouse":field)
+                && e.message().contains("编码大小写归一后歧义"));
+        }
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        assertThat(str("select count(*) from prod_bom_line")).isEqualTo("0");
     }
 }

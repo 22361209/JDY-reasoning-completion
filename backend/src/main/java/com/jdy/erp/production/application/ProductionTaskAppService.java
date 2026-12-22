@@ -55,6 +55,8 @@ public class ProductionTaskAppService {
     @TenantTransactional
     public Map<String, Object> saveBom(BomRequest request) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
+        if (request.lines() == null || request.lines().isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 至少需要一条子件明细");
         var productCode = validationService.required(request.productCode(), "母件编码");
         if (request.id() == null && validationService.optionalText(request.code()) != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 编码由系统在首次保存时自动生成");
@@ -307,6 +309,13 @@ public class ProductionTaskAppService {
         if (lineCount == null || lineCount == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 至少需要一条子件明细");
         }
+        var missing = jdbcTemplate.queryForList("""
+            SELECT l.line_no FROM prod_bom_line l
+            LEFT JOIN md_warehouse w ON w.id=l.issue_warehouse_id AND w.enabled AND w.audit_status='AUDITED'
+            WHERE l.bom_id=?::uuid AND w.id IS NULL ORDER BY l.line_no LIMIT 1
+            """, Integer.class, bomId);
+        if (!missing.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            "第 " + missing.getFirst() + " 行发料仓库缺失、停用或未审核，请补齐后审核");
         enforceBomAuditPreview(bom, bomId, request);
         jdbcTemplate.update("""
             UPDATE prod_bom
@@ -2343,11 +2352,7 @@ public class ProductionTaskAppService {
     }
 
     public record BomRequest(String id, String expectedRevision, String code, String productCode, BigDecimal qty, String bomCategory, String remark, List<BomLineRequest> lines) {
-        public BomRequest {
-            if (lines == null || lines.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 至少需要一条物料");
-            }
-        }
+
     }
 
     public record BomAuditRequest(String expectedRevision, Boolean confirmNewVersion, String latestBomCode, String latestVersionNo) {

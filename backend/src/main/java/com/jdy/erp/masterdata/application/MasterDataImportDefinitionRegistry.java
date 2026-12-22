@@ -158,6 +158,23 @@ public final class MasterDataImportDefinitionRegistry {
             ),
             Map.of()
         ));
+        var bomFields = List.of(
+            text("code", "母件编码", true, 80, true),
+            text("child", "子件编码", true, 80, true),
+            decimal("qty", "子件用量", true, 18, 4, null),
+            decimal("base", "母件基准数量", false, 18, 4, "1"),
+            text("name", "母件名称", false, 200, false),
+            text("childName", "子件名称", false, 200, false),
+            integer("line", "行号", false, null),
+            enumeration("method", "发料方式", false, Set.of("按单领料", "倒冲领料", "不领料"), "按单领料"),
+            text("warehouse", "发料仓库编码", false, 80, true),
+            text("category", "BOM 分类", false, 120, false),
+            text("remark", "备注", false, MAX_CELL_CHARACTERS, false),
+            text("unit", "子件单位", false, 40, false),
+            text("parentUnit", "母件单位", false, 40, false)
+        );
+        register(ordered, definition("bom", "BOM 仅新增", "bom.xlsx", bomFields, Map.of()));
+        register(ordered, definition("bomUpgrade", "BOM 新增或自动升版", "bom.xlsx", bomFields, Map.of()));
         definitions = Collections.unmodifiableMap(ordered);
     }
 
@@ -276,6 +293,10 @@ public final class MasterDataImportDefinitionRegistry {
                     throw new IllegalArgumentException("导入定义包含重复字段或表头: " + type);
                 }
             }
+        }
+
+        public boolean bomImport() {
+            return type.equals("bom") || type.equals("bomUpgrade");
         }
 
         public String resourcePath() {

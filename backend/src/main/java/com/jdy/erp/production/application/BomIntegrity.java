@@ -57,6 +57,25 @@ public final class BomIntegrity {
         if (!invalid.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,
             "第 " + invalid.getFirst() + " 行子件 BOM 版本失效，请重新选择");
 
+        validateGraph(db, candidate, Map.of());
+    }
+
+    record ImportEdge(String child, boolean expandable, int rowNo) {}
+
+    static final class GraphError extends ResponseStatusException {
+        final List<String> path;
+        final List<Integer> sourceRows;
+        final Set<Integer> rows;
+
+        GraphError(ResponseStatusException cause, List<String> path, Set<Integer> rows, List<Integer> sourceRows) {
+            super(HttpStatus.CONFLICT, cause.getReason(), cause);
+            this.path = path;
+            this.sourceRows = sourceRows;
+            this.rows = rows;
+        }
+    }
+
+    static void validateGraph(TenantJdbc db, String candidate, Map<String,List<ImportEdge>> replacements) {
         var current = new HashMap<String,String>();
         var edges = new HashMap<String,List<Edge>>();
         var products = new HashMap<String,String>();
@@ -70,11 +89,18 @@ public final class BomIntegrity {
                 String id = rs.getString(1), product = rs.getString(2);
                 products.put(id, product);
                 if (rs.getBoolean(3)) current.put(product, id);
-                if (rs.getBoolean(6) || rs.getString(5) != null || product.equals(rs.getString(4))) {
-                    edges.computeIfAbsent(id, k -> new ArrayList<>()).add(new Edge(rs.getString(4), rs.getString(5)));
+                if (rs.getString(4) != null) {
+                    edges.computeIfAbsent(id, k -> new ArrayList<>()).add(new Edge(rs.getString(4), rs.getString(5), rs.getBoolean(6), 0));
                 }
             }, candidate);
-        current.put(products.get(candidate), candidate);
+        if (candidate != null) current.put(products.get(candidate), candidate);
+        replacements.forEach((product, children) -> {
+            String key = "draft:" + product;
+            products.put(key, product);
+            current.put(product, key);
+            edges.put(key, children.stream().map(child -> new Edge(child.child(), null, child.expandable(), child.rowNo())).toList());
+        });
+        var active = new HashSet<>(current.values());
         // Recheck affected ancestors too: their total depth/size can increase on implicit switches.
         var parents = new HashMap<String,Set<String>>();
         edges.forEach((id, lines) -> lines.forEach(line -> {
@@ -83,27 +109,64 @@ public final class BomIntegrity {
         }));
         var queue = new ArrayDeque<String>();
         var seen = new HashSet<String>();
-        queue.add(candidate);
+        if (candidate != null) queue.add(candidate);
+        replacements.keySet().forEach(key -> queue.add(current.get(key)));
         while (!queue.isEmpty()) {
             var id = queue.remove();
             if (!seen.add(id)) continue;
-            if (current.containsValue(id)) visit(id, current, products, edges, new HashSet<>(), new int[1]);
+            if (active.contains(id)) {
+                var path = new LinkedHashSet<String>();
+                var trace = new ArrayList<Edge>();
+                var importedPath = new ArrayList<Edge>();
+                try {
+                    visit(id, current, products, edges, path, new int[2], trace, importedPath);
+                } catch (ResponseStatusException failure) {
+                    if (candidate != null || failure instanceof GraphError) throw failure;
+                    // A size/depth limit applies to the entire expansion, not the last row visited.
+                    // A previously expanded imported branch can have unwound before an ancestor crosses 500.
+                    var branch = trace.stream().anyMatch(edge -> edge.rowNo() > 0) || importedPath.isEmpty()
+                        ? trace : importedPath;
+                    var nodes = new ArrayList<String>();
+                    nodes.add(products.get(id));
+                    branch.forEach(edge -> nodes.add(edge.product()));
+                    var sourceRows = branch.stream().map(Edge::rowNo).filter(row -> row > 0).toList();
+                    throw new GraphError(failure, nodes, Set.of(), sourceRows);
+                }
+            }
             queue.addAll(parents.getOrDefault(id, Set.of()));
         }
     }
 
-    private record Edge(String product, String explicit) {
-        String target(Map<String,String> current) { return explicit == null ? current.get(product) : explicit; }
+    private record Edge(String product, String explicit, boolean expandable, int rowNo) {
+        String target(Map<String,String> current) { return explicit != null ? explicit : expandable ? current.get(product) : null; }
     }
 
     private static void visit(String id, Map<String,String> current, Map<String,String> products,
-                              Map<String,List<Edge>> edges, Set<String> path, int[] count) {
+                              Map<String,List<Edge>> edges, Set<String> path, int[] count, List<Edge> trace,
+                              List<Edge> importedPath) {
         var product = products.get(id);
         enter(product, path, count);
         for (var edge : edges.getOrDefault(id, List.of())) {
-            if (path.contains(edge.product())) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 存在循环引用");
+            trace.add(edge);
+            if (edge.rowNo() > 0 && trace.size() > importedPath.size()) {
+                importedPath.clear();
+                importedPath.addAll(trace);
+            }
+            if (++count[1] > MAX_NODES) throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM 超过500个节点");
+            if (path.contains(edge.product())) {
+                var nodes = new ArrayList<>(path);
+                int start = nodes.indexOf(edge.product());
+                var rows = new HashSet<Integer>();
+                for (var step : trace.subList(start, trace.size())) {
+                    if (step.rowNo() > 0) rows.add(step.rowNo());
+                }
+                nodes.add(edge.product());
+                throw new GraphError(new ResponseStatusException(HttpStatus.CONFLICT, "BOM 存在循环引用"),
+                    List.copyOf(nodes.subList(start,nodes.size())), rows, List.of());
+            }
             var target = edge.target(current);
-            if (target != null) visit(target, current, products, edges, path, count);
+            if (target != null) visit(target, current, products, edges, path, count, trace, importedPath);
+            trace.removeLast();
         }
         path.remove(product);
     }

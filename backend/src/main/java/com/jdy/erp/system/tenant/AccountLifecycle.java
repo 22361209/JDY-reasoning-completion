@@ -143,6 +143,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             identity(route);
             ops.migrate(route.name());
             mirror(route);
+            db.update("UPDATE sys_account_set SET migration_version='2' WHERE id=? AND migration_version IS DISTINCT FROM '2'",account);
             db.update("UPDATE sys_account_set SET status='READY' WHERE id=? AND status='MIGRATION_FAILED' AND enabled",account);
         } catch (RuntimeException failure) {
             db.update("UPDATE sys_account_set SET status='MIGRATION_FAILED' WHERE id=? AND status='READY'",account);
@@ -167,10 +168,24 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         return tenant;
     }
 
-    public void clearDisabledLocks(UUID account) {
+    public void prepareDisabledAccount(UUID account, boolean enabling) {
         var r=route(account);
         check("DISABLED".equals(r.status()));
-        identity(r).update("DELETE FROM doc_edit_lock");
+        var tenant = identity(r);
+        if (enabling) {
+            try {
+                ops.migrate(r.name());
+                mirror(r);
+                check(db.update("""
+                    UPDATE sys_account_set SET migration_version='2'
+                    WHERE id=? AND database_id=? AND status='DISABLED' AND route_version=?
+                    """,account,r.database(),r.version()) == 1);
+            } catch (RuntimeException failure) {
+                LOG.error("重新启用前迁移失败 {} {}",account,failure.getClass().getSimpleName());
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"账套迁移未完成，仍保持停用，请检查后重试");
+            }
+        }
+        tenant.update("DELETE FROM doc_edit_lock");
     }
 
     private void mirror(Route r) {
@@ -490,7 +505,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             }
             check(db.update("""
                 UPDATE sys_account_set SET database_id=?,database_name=?,status='READY',enabled=true,
-                  route_version=route_version+1,migration_version='1'
+                  route_version=route_version+1,migration_version='2'
                 WHERE id=? AND database_id=? AND status=? AND NOT inventory_opening_locked
                 """,database,target,account,r.database(),backup==null?"MIGRATING":"DISABLED")==1);
             db.update("""

@@ -215,6 +215,7 @@
       </nav>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
         <MasterDataImportPage
+          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])"
           v-if="hasMasterDataImportTab"
           v-show="tabs.activeTab.value.id === masterDataImportTabId"
           ref="masterDataImportPageRef"
@@ -1817,6 +1818,12 @@ function openMasterDataImportTargetList(listKey: string) {
   }
   const definition = masterDataImportDefinitionForList(listKey);
   if (!definition) {
+    return;
+  }
+  if (definition.listKey === "bom-list") {
+    const entry = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries))
+      .find(item => item.id === definition.listKey);
+    if (entry) void openEntry(entry);
     return;
   }
   tabs.openTab({
