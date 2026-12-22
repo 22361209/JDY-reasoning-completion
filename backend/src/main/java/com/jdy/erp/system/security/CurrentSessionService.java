@@ -104,6 +104,13 @@ public class CurrentSessionService {
             session.invalidate();
             return null;
         }
+        if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_session_account_scope s JOIN sys_user u ON u.id=s.user_id
+              WHERE s.session_token=?::uuid AND u.username=?)
+            """,Boolean.class,sessionToken.toString(),normalizedUsername))) {
+            session.invalidate();
+            return null;
+        }
         applySessionTimeout(session);
         return normalizedUsername;
     }
@@ -244,6 +251,7 @@ public class CurrentSessionService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
         }
         var scopeToken = platformTransactions.execute(ignored -> {
+            lockReadyRoute(accountSet);
             var rotatedScopeToken = rotatePersistedAccountScope(session, userId, accountSet);
             logSetting("SWITCH_ACCOUNT_SET", "account_set=" + accountSet.get("code"));
             return rotatedScopeToken;
@@ -253,6 +261,14 @@ public class CurrentSessionService {
         }
         // The database row is the security authority. Publish the request snapshot only after commit.
         setSessionAccountSet(session, accountSet, scopeToken);
+    }
+
+    private void lockReadyRoute(Map<String,Object> account) {
+        if (jdbcTemplate.queryForList("""
+            SELECT id FROM sys_account_set WHERE id=?::uuid AND database_id=?::uuid AND route_version=?
+              AND status='READY' AND enabled FOR SHARE
+            """,account.get("id"),account.get("databaseId"),account.get("routeVersion")).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"账套状态已变化，请重新登录");
     }
 
     private String optionalCurrentAccountSetId() {
@@ -383,6 +399,7 @@ public class CurrentSessionService {
         var accountSet = resolveLoginAccountSet(accountSetCode, userId);
         var scopeToken = UUID.randomUUID().toString();
         platformTransactions.executeWithoutResult(ignored -> {
+            lockReadyRoute(accountSet);
             if (singleActiveSession) {
                 var updated = jdbcTemplate.update("""
                     UPDATE sys_user

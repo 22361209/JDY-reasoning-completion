@@ -279,7 +279,7 @@ class ApplicationProcessTests(unittest.TestCase):
         environment = module.clean_environment(source)
         self.assertEqual(environment["SPRING_DATASOURCE_PASSWORD"], source["JDY_DB_PASSWORD"])
         self.assertNotIn("poison", environment.values())
-        self.assertEqual(environment["SPRING_DATASOURCE_URL"], "jdbc:postgresql://127.0.0.1:5432/jdy_erp")
+        self.assertEqual(environment["SPRING_DATASOURCE_URL"], "jdbc:postgresql://127.0.0.1:5432/erp_platform")
         self.assertEqual(environment["SPRING_DATA_REDIS_HOST"], "127.0.0.1")
         self.assertEqual(environment["JDY_API_BASE"], "http://127.0.0.1:8080")
         self.assertEqual(environment["MAVEN_SKIP_RC"], "true")

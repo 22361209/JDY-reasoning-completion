@@ -41,6 +41,11 @@ test("container development preserves source mounts and dependency caches", () =
   assert(compose.includes("../backend/src:/workspace/src:ro"));
   assert.equal(compose.match(/profiles: \["apps"\]/g)?.length, 2);
   assert.equal(compose.match(/: \$\{JDY_DB_PASSWORD:\?/g)?.length, 2);
+  for (const key of ["JDY_INIT_DB_PASSWORD", "JDY_MAINTENANCE_DB_PASSWORD", "JDY_TENANT_CREDENTIAL_KEY"])
+    assert(compose.includes(key + ":?"));
+  assert(compose.includes("JDY_DB_USERNAME: erp_platform_runtime"));
+  assert(compose.includes("JDY_MAINTENANCE_DB_USERNAME: erp_maintenance"));
+  assert(compose.includes("postgres:5432/erp_platform"));
   for (const script of [up, down, backendEntrypoint]) assert(script.includes("Set JDY_DB_PASSWORD"));
   assert(frontendDockerfile.includes("--mount=type=cache,target=/root/.npm npm ci"));
   assert(backendDockerfile.includes("--mount=type=cache,target=/root/.m2"));
@@ -57,7 +62,8 @@ test("backend hot reload is scoped to the container profile", () => {
   assert(backendEntrypoint.includes("find src/main -type f -newer"));
   assert(backendEntrypoint.includes("./mvnw -q -Pcontainer-dev compile"));
   assert(backendDockerfile.includes('CMD ["./container-dev.sh"]'));
-  assert(backendDockerfile.startsWith("FROM eclipse-temurin:21-jdk-jammy\n"));
+  assert(backendDockerfile.startsWith("FROM eclipse-temurin:21-jdk-noble\n"));
+  assert(backendDockerfile.includes("postgresql-client-16"));
   assert(frontendDockerfile.startsWith("FROM node:22-bookworm-slim\n"));
 });
 

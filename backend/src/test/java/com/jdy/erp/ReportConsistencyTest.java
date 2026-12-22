@@ -26,9 +26,11 @@ import org.springframework.web.context.request.*;
 
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
 class ReportConsistencyTest {
-    @Autowired JdbcTemplate db;
+    @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
+    @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
+    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
-    JdbcTemplate registry;
+    com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
@@ -47,11 +49,11 @@ class ReportConsistencyTest {
     @BeforeEach
     void setup() {
         login();
-        db.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
-        when(session.currentUserId()).thenReturn(db.queryForObject("select id from sys_user where username=?", String.class, user));
+        when(session.currentUserId()).thenReturn(registry.queryForObject("select id from sys_user where username=?", String.class, user));
         when(session.currentAccountSetId()).thenAnswer(i -> TenantContext.requireTenant().accountSetId());
         tenant();
     }
@@ -59,45 +61,33 @@ class ReportConsistencyTest {
     void tenant() {
         TenantContext.clear();
         var name = "reports_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        var tx = new TransactionTemplate(platform);
-        var info = tx.execute(status -> {
-            var registered = registry.queryForMap("""
-                insert into public.sys_account_set(code, name, schema_name, database_name, initialized)
-                values (?, ?, ?, current_database(), true)
-                returning id::text as id, code, name, schema_name as "schemaName", database_name as "databaseName"
-                """, name, name, name);
-            org.junit.jupiter.api.Assumptions.abort("Legacy schema fixture pending database conversion");
-            return registered;
-        });
+        var info = NativeFixture.create(nativeLifecycle,registry,user,name);
         tenants.add(info);
         TenantContext.setTenant(info);
-        assertThat(str("select current_schema()")).isEqualTo(name);
+        assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
+        db.update("update tenant_runtime_state set initialized=true");
+        registry.update("update sys_account_set set initialized=true where id=?::uuid",info.get("id"));
+        db.update("delete from inv_safety_stock_setting");
+        db.update("delete from md_product");
         db.update("insert into md_customer(code, name, audit_status) values ('C', 'C', 'AUDITED')");
         db.update("insert into md_supplier(code, name, audit_status) values ('S', 'S', 'AUDITED')");
         db.update("""
             insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
             select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
             from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
-            where u.code='PCS' and c.code='RAW'
+            where u.code='PCS' and c.code='YCL'
             """);
         db.update("""
-            insert into inv_stock_balance(account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
-            select ?::uuid, p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
-            """, scopes.currentScopeId("inventory"));
+            insert into inv_stock_balance( product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            select p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
+            """);
     }
 
     @AfterEach
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        new TransactionTemplate(platform).executeWithoutResult(status -> {
-            for (var info : tenants) {
-                assertThat(registry.update("delete from public.sys_account_set where id=?::uuid and schema_name=?",
-                    info.get("id"), info.get("schemaName"))).isOne();
-                registry.execute("drop schema " + info.get("schemaName") + " cascade");
-            }
-            registry.update("delete from sys_user where username=?", user);
-        });
+        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }
@@ -198,10 +188,10 @@ class ReportConsistencyTest {
             FROM md_product CROSS JOIN generate_series(1,?) n WHERE code='P'
             """, count);
         db.update("""
-            INSERT INTO inv_stock_balance(account_set_id,product_id,warehouse_id,qty_on_hand,qty_available)
-            SELECT ?::uuid,p.id,w.id,2.125,2.125 FROM md_product p, md_warehouse w
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available)
+            SELECT p.id,w.id,2.125,2.125 FROM md_product p, md_warehouse w
             WHERE p.code LIKE 'Z%' AND w.code='CK-001'
-            """, scopes.currentScopeId("inventory"));
+            """);
         db.update("""
             INSERT INTO inv_safety_stock_setting(product_id,warehouse_id,safety_qty)
             SELECT p.id,w.id,20 FROM md_product p, md_warehouse w WHERE p.code LIKE 'Z%' AND w.code='CK-001'
@@ -215,9 +205,9 @@ class ReportConsistencyTest {
     void facts(int count) {
         products(count);
         db.update("""
-            INSERT INTO inv_stock_txn(account_set_id, product_id, warehouse_id, qty_delta, txn_type,
+            INSERT INTO inv_stock_txn( product_id, warehouse_id, qty_delta, txn_type,
                 source_bill_type,source_bill_id,source_bill_no,trace_quality,posting_action)
-            SELECT account_set_id,p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT'
+            SELECT p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT'
             FROM inv_stock_balance b JOIN md_product p ON b.product_id=p.id WHERE p.code LIKE 'Z%'
             """);
         for (var table : List.of("sales_order", "sales_out")) {

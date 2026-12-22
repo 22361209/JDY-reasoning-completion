@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AccountSetManagementService {
+    private final com.jdy.erp.system.tenant.AccountLifecycle lifecycle;
     private final PlatformJdbc platformJdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final TenantDataSourceRegistry registry;
@@ -25,22 +26,30 @@ public class AccountSetManagementService {
 
     public AccountSetManagementService(
         @Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate,
-        CurrentSessionService currentSessionService,
+        com.jdy.erp.system.tenant.AccountLifecycle lifecycle, CurrentSessionService currentSessionService,
         TenantDataSourceRegistry registry,
         OperationLogService operationLogService
     ) {
         this.platformJdbcTemplate = platformJdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.registry = registry;
+        this.lifecycle = lifecycle;
         this.operationLogService = operationLogService;
     }
 
     public Map<String, Object> createAccountSet(AccountSetCreateRequest request) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "原生建库流程尚未启用");
+        var period = java.time.YearMonth.now().toString();
+        if (required(request.name(),"账套名称").length()>200 || optionalText(request.environment(),"正式").length()>80)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"名称或环境过长");
+        return lifecycle.create(UUID.fromString(currentSessionService.currentUserId()),request.requestId(),
+            normalizeCode(optionalText(request.code(),"AS"+UUID.randomUUID().toString().substring(0,12))),
+            required(request.name(),"账套名称"),optionalText(request.environment(),"正式"),
+            validPeriod(optionalText(request.accountingPeriod(),period)),
+            validPeriod(optionalText(request.businessPeriod(),period)));
     }
 
     public List<Map<String, Object>> accountSets() {
-        return currentSessionService.availableAccountSets();
+        return currentSessionService.availableAccountSets().stream().map(AccountSetView::external).toList();
     }
 
     public List<Map<String, Object>> managedAccountSets() {
@@ -49,10 +58,16 @@ public class AccountSetManagementService {
             FROM sys_account_set a ORDER BY a.created_at, a.code
             """);
         rows.forEach(AccountSetView::describe);
-        return rows;
+        return rows.stream().map(AccountSetView::external).toList();
     }
 
     public Map<String, Object> setEnabled(String accountSetCode, boolean enabled, String reason) {
+        synchronized (lifecycle) {
+            return changeEnabled(accountSetCode,enabled,reason);
+        }
+    }
+
+    private Map<String,Object> changeEnabled(String accountSetCode,boolean enabled,String reason) {
         var normalizedCode = normalizeCode(required(accountSetCode, "账套编码"));
         if (!enabled && normalizedCode.equalsIgnoreCase(currentSessionService.currentAccountSetCode())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不能禁用当前正在使用的账套，请先切换到其他账套。");
@@ -60,7 +75,8 @@ public class AccountSetManagementService {
         var rows = platformJdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, enabled
             FROM sys_account_set
-            WHERE code = ?
+            WHERE code = ? AND NOT EXISTS (SELECT FROM sys_account_set_job j
+                WHERE j.account_set_id=sys_account_set.id AND j.status IN ('PENDING','RUNNING','RETRYING'))
             LIMIT 1
             """, normalizedCode);
         if (rows.isEmpty()) {
@@ -128,6 +144,12 @@ public class AccountSetManagementService {
         return normalized.isBlank() ? defaultValue : normalized;
     }
 
+    private String validPeriod(String value) {
+        if (!value.matches("[0-9]{4}-(0[1-9]|1[0-2])"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"期间格式应为 YYYY-MM");
+        return value;
+    }
+
     private String normalizeCode(String code) {
         var normalized = code.toUpperCase(Locale.ROOT);
         if (!normalized.matches("[A-Z0-9_-]{2,40}")) {
@@ -136,23 +158,6 @@ public class AccountSetManagementService {
         return normalized;
     }
 
-    public record AccountSetCreateRequest(
-        String code,
-        String name,
-        String environment,
-        String databaseName,
-        String schemaName,
-        String attachmentPrefix,
-        String redisKeyPrefix,
-        String accountingPeriod,
-        String businessPeriod,
-        String attachmentDir,
-        String redisPrefix
-    ) {
-        public AccountSetCreateRequest(String code, String name, String environment, String databaseName,
-            String schemaName, String attachmentPrefix, String redisKeyPrefix, String accountingPeriod, String businessPeriod) {
-            this(code, name, environment, databaseName, schemaName, attachmentPrefix, redisKeyPrefix,
-                accountingPeriod, businessPeriod, null, null);
-        }
-    }
+    public record AccountSetCreateRequest(String requestId,String code,String name,String environment,
+        String accountingPeriod,String businessPeriod) {}
 }

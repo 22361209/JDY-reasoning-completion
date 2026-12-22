@@ -1,8 +1,9 @@
 package com.jdy.erp.system.api;
 
 import java.util.Map;
+import com.jdy.erp.system.tenant.AccountSetView;
 
-import com.jdy.erp.system.application.AccountSetMaintenanceService;
+import com.jdy.erp.system.tenant.AccountLifecycle;
 import com.jdy.erp.system.application.AccountSetManagementService;
 import com.jdy.erp.system.application.AccountSetInitializationService;
 import com.jdy.erp.system.application.AccountSetInventoryActivationService;
@@ -24,14 +25,14 @@ public class AccountSetController {
     private final CurrentSessionService currentSessionService;
     private final AccountSetInitializationService initializationService;
     private final AccountSetManagementService accountSetManagementService;
-    private final AccountSetMaintenanceService accountSetMaintenanceService;
+    private final AccountLifecycle accountSetMaintenanceService;
     private final AccountSetInventoryActivationService activationService;
 
     public AccountSetController(
         CurrentSessionService currentSessionService,
         AccountSetInitializationService initializationService,
         AccountSetManagementService accountSetManagementService,
-        AccountSetMaintenanceService accountSetMaintenanceService,
+        AccountLifecycle accountSetMaintenanceService,
         AccountSetInventoryActivationService activationService
     ) {
         this.currentSessionService = currentSessionService;
@@ -43,14 +44,14 @@ public class AccountSetController {
 
     @GetMapping("/current")
     public Map<String, Object> current() {
-        return Map.of("current", currentSessionService.currentAccountSet());
+        return Map.of("current", AccountSetView.external(currentSessionService.currentAccountSet()));
     }
 
     @PostMapping("/current")
     @WriteAccess(Policy.SWITCH_AUTHORIZED_ACCOUNT_SET)
     public Map<String, Object> switchCurrent(@RequestBody SwitchAccountSetRequest request) {
         currentSessionService.switchAccountSet(request.accountSetCode());
-        return Map.of("current", currentSessionService.currentAccountSet());
+        return Map.of("current", AccountSetView.external(currentSessionService.currentAccountSet()));
     }
 
     @PostMapping
@@ -64,7 +65,7 @@ public class AccountSetController {
     public Map<String, Object> managedAccountSets() {
         return Map.of(
             "accountSets", accountSetManagementService.managedAccountSets(),
-            "current", currentSessionService.currentAccountSet()
+            "current", AccountSetView.external(currentSessionService.currentAccountSet())
         );
     }
 
@@ -102,19 +103,40 @@ public class AccountSetController {
     @GetMapping("/current/backups")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> currentBackups() {
-        return Map.of("backups", accountSetMaintenanceService.currentBackups());
+        return Map.of("backups", accountSetMaintenanceService.backups(account()));
     }
 
     @PostMapping("/current/backups")
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> backupCurrent() {
-        return accountSetMaintenanceService.backupCurrentAccountSet();
+    public Map<String, Object> backupCurrent(@RequestBody MaintenanceRequest request) {
+        return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"BACKUP",null);
     }
 
     @PostMapping("/current/backups/{backupName}/restore")
     @RequirePermission("system.account_set.manage")
-    public Map<String, Object> restoreCurrent(@PathVariable String backupName, @RequestBody(required = false) AccountTarget request) {
-        return accountSetMaintenanceService.restoreCurrentAccountSet(backupName, request == null ? null : request.expectedAccountSetId());
+    public Map<String, Object> restoreCurrent(@PathVariable String backupName, @RequestBody MaintenanceRequest request) {
+        if (!account().equals(request.expectedAccountSetId())) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
+        return accountSetMaintenanceService.maintain(actor(),request.requestId(),account(),"RESTORE",backupName);
+    }
+
+    private java.util.UUID actor() { return java.util.UUID.fromString(currentSessionService.currentUserId()); }
+    private java.util.UUID account() { return java.util.UUID.fromString(currentSessionService.currentAccountSetId()); }
+
+    public record MaintenanceRequest(String requestId,java.util.UUID expectedAccountSetId,String action,String confirmCode) {}
+
+    @GetMapping("/jobs/{id}")
+    @RequirePermission("system.account_set.manage")
+    public Map<String,Object> job(@PathVariable java.util.UUID id) {
+        return accountSetMaintenanceService.job(id,actor());
+    }
+
+    @PostMapping("/maintenance")
+    @RequirePermission("system.account_set.manage")
+    public Map<String,Object> maintenance(@RequestBody MaintenanceRequest request) {
+        if (!java.util.Set.of("ARCHIVE","DELETE").contains(request.action()) || account().equals(request.expectedAccountSetId()))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT);
+        return accountSetMaintenanceService.maintain(actor(),request.requestId(),request.expectedAccountSetId(),
+            request.action(),request.confirmCode());
     }
 
     public record SwitchAccountSetRequest(String accountSetCode) {

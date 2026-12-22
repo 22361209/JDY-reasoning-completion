@@ -33,9 +33,11 @@ import org.springframework.web.context.request.*;
 @org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class OutsourcingHardeningTest {
     @Autowired org.springframework.test.web.servlet.MockMvc http;
-    @Autowired JdbcTemplate db;
+    @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
+    @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
+    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
-    JdbcTemplate registry;
+    com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
@@ -54,11 +56,11 @@ class OutsourcingHardeningTest {
     @BeforeEach
     void setup() {
         login();
-        db.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
-        when(session.currentUserId()).thenReturn(db.queryForObject("select id from sys_user where username=?", String.class, user));
+        when(session.currentUserId()).thenReturn(registry.queryForObject("select id from sys_user where username=?", String.class, user));
         when(session.currentAccountSetId()).thenAnswer(i -> TenantContext.requireTenant().accountSetId());
         tenant();
     }
@@ -66,45 +68,33 @@ class OutsourcingHardeningTest {
     void tenant() {
         TenantContext.clear();
         var name = "outs_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        var tx = new TransactionTemplate(platform);
-        var info = tx.execute(status -> {
-            var registered = registry.queryForMap("""
-                insert into public.sys_account_set(code, name, schema_name, database_name, initialized)
-                values (?, ?, ?, current_database(), true)
-                returning id::text as id, code, name, schema_name as "schemaName", database_name as "databaseName"
-                """, name, name, name);
-            org.junit.jupiter.api.Assumptions.abort("Legacy schema fixture pending database conversion");
-            return registered;
-        });
+        var info = NativeFixture.create(nativeLifecycle,registry,user,name);
         tenants.add(info);
         TenantContext.setTenant(info);
-        assertThat(str("select current_schema()")).isEqualTo(name);
+        assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
+        db.update("update tenant_runtime_state set initialized=true");
+        registry.update("update sys_account_set set initialized=true where id=?::uuid",info.get("id"));
+        db.update("delete from inv_safety_stock_setting");
+        db.update("delete from md_product");
         db.update("insert into md_customer(code, name, audit_status) values ('C', 'C', 'AUDITED')");
         db.update("insert into md_supplier(code, name, audit_status) values ('S', 'S', 'AUDITED')");
         db.update("""
             insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
             select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
             from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
-            where u.code='PCS' and c.code='RAW'
+            where u.code='PCS' and c.code='YCL'
             """);
         db.update("""
-            insert into inv_stock_balance(account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
-            select ?::uuid, p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
-            """, scopes.currentScopeId("inventory"));
+            insert into inv_stock_balance( product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            select p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
+            """);
     }
 
     @AfterEach
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        new TransactionTemplate(platform).executeWithoutResult(status -> {
-            for (var info : tenants) {
-                assertThat(registry.update("delete from public.sys_account_set where id=?::uuid and schema_name=?",
-                    info.get("id"), info.get("schemaName"))).isOne();
-                registry.execute("drop schema " + info.get("schemaName") + " cascade");
-            }
-            registry.update("delete from sys_user where username=?", user);
-        });
+        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }
@@ -657,76 +647,6 @@ class OutsourcingHardeningTest {
 
     @Autowired com.jdy.erp.production.api.ProductionController production;
     @Autowired com.jdy.erp.shared.api.ResponseStatusExceptionHandler errors;
-
-    @Test void publicAliasCannotReadOrPost() throws Exception {
-        var mvc=MockMvcBuilders.standaloneSetup(production).setControllerAdvice(errors).build();
-        var owner=registry.queryForMap("""
-            select id,code,schema_name as "schemaName",database_name as "databaseName" from sys_account_set where code='BLD-TEST'
-            """);
-        TenantContext.setTenant(owner);
-        var material=registry.queryForObject("select id from md_product order by code limit 1",UUID.class);
-        var supplier=registry.queryForObject("select id from md_supplier order by code limit 1",UUID.class);
-        String bill="CHECK-"+UUID.randomUUID();
-        boolean inserted=false;
-        try {
-            new TransactionTemplate(platform).executeWithoutResult(status -> {
-                registry.update("insert into outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance,total_opening_qty) values (?,?,7,7)",supplier,material);
-                for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return")) {
-                    var head=registry.queryForObject("insert into "+table+"(bill_no,supplier_id,created_by) values (?,?,?) returning id",UUID.class,bill,supplier,user);
-                    if (table.endsWith("scrap"))
-                        registry.update("insert into outsourcing_pool_scrap_line(document_id,line_no,material_id,qty,reason) values (?,1,?,2,'test')",head,material);
-                    else registry.update("insert into outsourcing_material_return_line(document_id,line_no,material_id,qty,warehouse_id) select ?,1,?,2,id from md_warehouse limit 1",head,material);
-                }
-            });
-            inserted=true;
-            var bom=registry.queryForObject("insert into prod_bom(code,product_id,audit_status,is_current,version_no) values (?,?,'AUDITED',false,9999) returning id",
-                UUID.class,bill,material);
-            var order=registry.queryForObject("insert into outsourcing_work_order(bill_no,supplier_id,status) values (?,?,'VOID') returning id",UUID.class,bill,supplier);
-            registry.update("insert into outsourcing_work_order_line(work_order_id,line_no,product_id,bom_id,qty) values (?,1,?,?,1)",order,material,bom);
-            var revision=registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION+" from prod_bom b where id=?",String.class,bom);
-            var path="/api/production/boms/"+bom;
-            assertThat(controller.list("summary",Map.of("materialId",material.toString()))).containsEntry("total",1L);
-            for (String schema:List.of("","public")) {
-                var alias=registry.queryForMap("""
-                    insert into sys_account_set(code,name,schema_name,database_name,initialized) values (?,?,?,current_database(),true)
-                    returning id,code,schema_name as "schemaName", database_name as "databaseName"
-                    """,user,user,schema);
-                try {
-                    TenantContext.setTenant(alias);
-                    assertThat(numbers.listRules().toString()).doesNotContain("outsourcing").contains("salesOrder");
-                    var zero=com.fasterxml.jackson.databind.node.IntNode.valueOf(0);
-                    fails(409,()->numbers.saveRule("outsourcingIssue","XYZ",6,zero,true,zero));
-                    for (var request:List.of(post(path+"/reverse"),org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path))) {
-                        var response=mvc.perform(request.contentType("application/json").content("{\"expectedRevision\":\""+revision+"\"}"))
-                            .andReturn().getResponse();
-                        assertThat(response.getStatus()).isEqualTo(409);
-                        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
-                            .contains("当前账套未独占业务空间").doesNotContain("引用",bill,"作废","草稿","VOID","DRAFT","已审核");
-                    }
-                    for (String kind:List.of("summary","txns","material-returns","pool-scraps"))
-                        fails(409,()->controller.list(kind,Map.of()));
-                    for (String kind:List.of("summary","material-returns")) fails(409,()->controller.csv(kind,Map.of(),new org.springframework.mock.web.MockHttpServletResponse()));
-                    for (boolean scrap:List.of(false,true)) {
-                        fails(409,()->service.settlementDetail(scrap,bill));
-                        fails(409,()->service.settle(scrap,bill,0L,"audit"));
-                        fails(409,()->service.saveSettlement(scrap,null,null));
-                    }
-                    assertThat(str("select qty_balance::int from outsourcing_vendor_pool_balance")).isEqualTo("7");
-                    assertThat(str("select count(*) from outsourcing_vendor_pool_txn")).isEqualTo("0");
-                } finally {
-                    TenantContext.setTenant(owner);
-                    registry.update("delete from sys_account_set where id=?",alias.get("id"));
-                }
-            }
-        } finally {
-            for (String table:List.of("outsourcing_pool_scrap","outsourcing_material_return"))
-                registry.update("delete from "+table+" where bill_no=? and created_by=?",bill,user);
-            registry.update("delete from outsourcing_work_order where bill_no=?",bill);
-            registry.update("delete from prod_bom where code=?",bill);
-            if (inserted) registry.update("delete from outsourcing_vendor_pool_balance where supplier_id=? and material_id=? and qty_balance=7",supplier,material);
-            TenantContext.setTenant(tenants.getFirst());
-        }
-    }
 
     @Test void closedOrderFreezesBothReversals() {
         var w=order();

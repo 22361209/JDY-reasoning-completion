@@ -55,9 +55,11 @@ import org.springframework.web.context.request.*;
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
 abstract class BomTestFixture {
     @Autowired org.springframework.test.web.servlet.MockMvc http;
-    @Autowired JdbcTemplate db;
+    @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
+    @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
+    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
-    JdbcTemplate registry;
+    com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
@@ -76,11 +78,11 @@ abstract class BomTestFixture {
     @BeforeEach
     void setup() {
         login();
-        db.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
-        when(session.currentUserId()).thenReturn(db.queryForObject("select id from sys_user where username=?", String.class, user));
+        when(session.currentUserId()).thenReturn(registry.queryForObject("select id from sys_user where username=?", String.class, user));
         when(session.currentAccountSetId()).thenAnswer(i -> TenantContext.requireTenant().accountSetId());
         tenant();
     }
@@ -88,32 +90,27 @@ abstract class BomTestFixture {
     void tenant() {
         TenantContext.clear();
         var name = "tenant_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        var tx = new TransactionTemplate(platform);
-        var info = tx.execute(status -> {
-            var registered = registry.queryForMap("""
-                insert into public.sys_account_set(code, name, schema_name, database_name, initialized)
-                values (?, ?, ?, current_database(), true)
-                returning id::text as id, code, name, schema_name as "schemaName", database_name as "databaseName"
-                """, name, name, name);
-            org.junit.jupiter.api.Assumptions.abort("Legacy schema fixture pending database conversion");
-            return registered;
-        });
+        var info = NativeFixture.create(nativeLifecycle,registry,user,name);
         tenants.add(info);
         TenantContext.setTenant(info);
-        assertThat(str("select current_schema()")).isEqualTo(name);
+        assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
+        db.update("update tenant_runtime_state set initialized=true");
+        registry.update("update sys_account_set set initialized=true where id=?::uuid",info.get("id"));
         assertThat(str("show server_version_num")).startsWith("16");
+        db.update("delete from inv_safety_stock_setting");
+        db.update("delete from md_product");
         db.update("insert into md_customer(code, name, audit_status) values ('C', 'C', 'AUDITED')");
         db.update("insert into md_supplier(code, name, audit_status) values ('S', 'S', 'AUDITED')");
         db.update("""
             insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
             select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
             from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
-            where u.code='PCS' and c.code='RAW'
+            where u.code='PCS' and c.code='YCL'
             """);
         db.update("""
-            insert into inv_stock_balance(account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
-            select ?::uuid, p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
-            """, scopes.currentScopeId("inventory"));
+            insert into inv_stock_balance( product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            select p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
+            """);
         db.update("update md_product set is_produce=true, default_warehouse_id=w.id, default_warehouse_code=w.code from md_warehouse w where w.code='CK-001'");
     }
 
@@ -121,14 +118,7 @@ abstract class BomTestFixture {
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        new TransactionTemplate(platform).executeWithoutResult(status -> {
-            for (var info : tenants) {
-                assertThat(registry.update("delete from public.sys_account_set where id=?::uuid and schema_name=?",
-                    info.get("id"), info.get("schemaName"))).isOne();
-                registry.execute("drop schema " + info.get("schemaName") + " cascade");
-            }
-            registry.update("delete from sys_user where username=?", user);
-        });
+        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }
@@ -173,9 +163,9 @@ class BomHardeningTest extends BomTestFixture {
     void virtualBomRuleDoesNotBlockExistingNumbers(String type, String old) {
         // Reproduce V133 before any BOM rule exists, without using the new configuration guard.
         db.update("""
-            insert into document_number_sequence(account_set_id,document_type,prefix,width,last_number)
-            values (?::uuid,?,?,?,0)
-            """, scopes.currentScopeId("numbering"),type,old,9-old.length());
+            insert into document_number_sequence(document_type,prefix,width,last_number)
+            values (?,?,?,0) on conflict(document_type) do update set prefix=excluded.prefix,width=excluded.width
+            """, type,old,9-old.length());
         assertThat(numbers.nextBillNo(type)).isEqualTo("BOM000001");
         assertThatThrownBy(() -> app.saveBom(newDraft(null,"Q")))
             .isInstanceOfSatisfying(ResponseStatusException.class, e -> {
@@ -263,7 +253,7 @@ class BomHardeningTest extends BomTestFixture {
     @Autowired com.jdy.erp.production.application.BomQueryService queries;
     @Autowired com.jdy.erp.production.application.BomDiffService differences;
 
-    @Autowired PlatformTransactionManager routed;
+    @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager routed;
     @Autowired PurchaseOrderAppService orders;
     @Autowired PurchaseInAppService receipts;
     @Autowired com.jdy.erp.shared.application.DocumentLockService locks;
@@ -278,95 +268,6 @@ class BomHardeningTest extends BomTestFixture {
             assertThat(e.getStatusCode().value()).isEqualTo(409);
             assertThat(e.getReason()).contains("未独占业务空间").doesNotContain("至少","87","SECRET");
         });
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings={"public",""})
-    void sharedAliasCannotProbeNumbersOrUseProductionSources(String schema) {
-        var alias = registry.queryForMap("""
-            insert into sys_account_set(code,name,schema_name,database_name,initialized)
-            values (?,?,?,current_database(),true)
-            returning id,code,name,schema_name as "schemaName",database_name as "databaseName"
-            """,user,user,schema);
-        try {
-            TenantContext.setTenant(alias);
-            new TransactionTemplate(routed).executeWithoutResult(tx -> {
-                tx.setRollbackOnly();
-                var bom = db.queryForObject("""
-                    insert into prod_bom(code,product_id,audit_status,is_current,version_no)
-                    select 'OLD000087',id,'AUDITED',false,9876 from md_product order by id limit 1 returning id
-                    """,UUID.class);
-                db.update("""
-                    insert into sys_operation_log(module_code,action_code,target_type,target_no,before_state,success,actor_type,account_set_id)
-                    select module,action,kind,num,state::jsonb,true,'SYSTEM',a.id from sys_account_set a cross join (values
-                      ('PRODUCTION','DELETE_BOM','prod_bom','DEL000087',null),
-                      ('SYSTEM','UPDATE_NUMBERING_RULE','NUMBERING_RULE','bom','{"prefix":"RET","width":6,"lastNumber":87}')
-                    ) h(module,action,kind,num,state) where a.code='BLD-TEST'
-                    """);
-                db.update("""
-                    insert into document_number_sequence(account_set_id,document_type,prefix,width,last_number)
-                    values (?::uuid,'salesOrder','OLD',6,0)
-                    """,alias.get("id"));
-                for (String prefix : List.of("OLD","DEL","RET","UNUSED")) {
-                    scopeConflict(() -> configure("salesOrder",prefix,6,0));
-                    db.update("update document_number_sequence set prefix=? where account_set_id=?::uuid and document_type='salesOrder'",
-                        prefix,alias.get("id"));
-                    scopeConflict(() -> numbers.assignBillNo("salesOrder",null));
-                }
-                assertThat(db.queryForObject("select last_number from document_number_sequence where account_set_id=?::uuid and document_type='salesOrder'",
-                    Long.class,alias.get("id"))).isZero();
-                db.update("""
-                    insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
-                    select 'SECRET-PLAN',b.id,b.product_id,w.id,1,'DRAFT' from prod_bom b,md_warehouse w where b.id=? limit 1
-                    """,bom);
-                db.update("""
-                    insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status)
-                    select 'SECRET-TASK',b.id,b.product_id,w.id,1,'DRAFT' from prod_bom b,md_warehouse w where b.id=? limit 1
-                    """,bom);
-                db.update("""
-                    insert into purchase_requisition(bill_no,source_plan_id,source_plan_no)
-                    select 'SECRET-REQ',id,bill_no from production_plan where bill_no='SECRET-PLAN'
-                    """);
-                assertThat(db.update("""
-                    insert into purchase_requisition_line(requisition_id,line_no,product_id,qty,source_bom_code_snapshot,source_bom_version_no)
-                    select r.id,1,b.product_id,1,b.code,b.version_no from purchase_requisition r,prod_bom b
-                    where r.bill_no='SECRET-REQ' and b.id=?
-                    """,bom)).isOne();
-                enableHttp(alias);
-                assertSourceOrderProtected();
-                scopeConflict(() -> requisitions.detail("SECRET-REQ"));
-                scopeConflict(() -> requisitions.audit("SECRET-REQ"));
-                scopeConflict(() -> requisitions.reverse("SECRET-REQ"));
-                scopeConflict(() -> requisitions.pushDown("SECRET-REQ"));
-                scopeConflict(() -> numbers.assignBillNo("productionTask","SECRET-TASK"));
-                for (String type : List.of("purchaseIn","purchaseReturn","purchaseOrder","productionTask","materialIssue","materialReturn","materialScrap","productIn")) {
-                    scopeConflict(() -> locks.status(type,"SECRET-TASK"));
-                    scopeConflict(() -> locks.acquire(type,"SECRET-TASK"));
-                    scopeConflict(() -> locks.override(type,"SECRET-TASK"));
-                    scopeConflict(() -> locks.assertWritable(type,"SECRET-TASK"));
-                    scopeConflict(() -> locks.release(type,"SECRET-TASK"));
-                    scopeConflict(() -> locks.releaseIfOwned(type,"SECRET-TASK"));
-                }
-                scopeConflict(() -> app.auditPlan("SECRET-PLAN"));
-                scopeConflict(() -> app.auditTask("SECRET-TASK"));
-                assertThat(db.update("update production_plan set status='AUDITED' where bill_no='SECRET-PLAN' and status='DRAFT'")).isOne();
-                assertThat(db.update("update production_task set status='AUDITED' where bill_no='SECRET-TASK' and status='DRAFT'")).isOne();
-                scopeConflict(() -> app.reversePlan("SECRET-PLAN"));
-                scopeConflict(() -> app.reverseTask("SECRET-TASK"));
-                scopeConflict(() -> app.pushDownPlan("SECRET-PLAN"));
-                scopeConflict(() -> lifecycle.unclose("productionTask","SECRET-TASK",null));
-                scopeConflict(() -> lifecycle.unfreezeLine("productionTask","SECRET-TASK",1,null));
-                scopeConflict(() -> issues.previewFromTask("SECRET-TASK"));
-                scopeConflict(() -> completions.complete("SECRET-TASK",null));
-                var req = new ListQueryRequest("kit-analysis-list","","",1,20,"header","","","","","","","","","","","","",false,"TASK");
-                scopeConflict(() -> kits.query(req,contracts.contractFor(req.listKey(),"header"),support,lists));
-                assertThat(str("select status from production_task where bill_no='SECRET-TASK'")).isEqualTo("AUDITED");
-                assertThat(str("select status from production_plan where bill_no='SECRET-PLAN'")).isEqualTo("AUDITED");
-            });
-        } finally {
-            TenantContext.clear();
-            assertThat(registry.update("delete from sys_account_set where id=? and code=?",alias.get("id"),user)).isOne();
-        }
     }
 
     @Autowired PurchaseReturnAppService returns;
@@ -668,28 +569,6 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(str("select last_number from document_number_sequence where document_type='purchaseReturn'")).isEqualTo("10");
     }
 
-    @Test void exclusivePublicAndDisabledBlankAlias() {
-        var owner = registry.queryForMap("""
-            select id,code,name,schema_name as "schemaName",database_name as "databaseName"
-            from sys_account_set where code='BLD-TEST'
-            """);
-        TenantContext.setTenant(owner);
-        new TransactionTemplate(routed).executeWithoutResult(tx -> {
-            tx.setRollbackOnly();
-            assertThat(str("select current_schema()")).isEqualTo("public");
-            db.update("update md_product set is_purchase=true,is_inventory=true where code='CP-001'");
-            var plain = new PurchaseInLineRequest(null,"CP-001","CK-001",null,null,ONE,ONE,ZERO,null);
-            var receipt = receipts.saveDraft(new PurchaseInDraftRequest(null,null,"GYS-001","2026-12-21",null,null,List.of(plain)));
-            receipts.audit(receipt.get("billNo").toString());
-            db.update("""
-                insert into sys_account_set(code,name,schema_name,database_name,initialized,enabled)
-                values (?,?,'',current_database(),true,false)
-                """,user,user);
-            scopeConflict(() -> numbers.nextBillNo("purchaseIn"));
-            scopeConflict(() -> returns.detail("ABSENT"));
-        });
-    }
-
     @Test void exclusiveFlowsAndSalesVersion() {
         var plain = new PurchaseInLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null);
         var receipt = receipts.saveDraft(new PurchaseInDraftRequest(null,null,"S","2026-12-21",null,null,List.of(plain)));
@@ -876,72 +755,6 @@ class BomHardeningTest extends BomTestFixture {
             "2026-12-21",null,null,List.of(clearSource))));
         assertThat(db.queryForObject("select source_requisition_no from purchase_order_line where id=? and order_id=?",
             String.class,lineId,order.get("id"))).isEqualTo("SECRET-REQ");
-    }
-
-    @Test void sharedPublicSchemaCannotIssueOrDeleteAcrossAliases() {
-        var owner = registry.queryForMap("""
-            select id,code,name,schema_name as "schemaName",database_name as "databaseName"
-            from sys_account_set where code='BLD-TEST'
-            """);
-        TenantContext.setTenant(owner);
-        var code = "SHARED-" + UUID.randomUUID();
-        var bom = registry.queryForObject("""
-            insert into prod_bom(code,product_id,audit_status,is_current,version_no)
-            select ?,id,'DRAFT',false,9999 from md_product order by id limit 1 returning id
-            """,UUID.class,code);
-        try {
-            var revision = registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION
-                +" from prod_bom b where id=?",String.class,bom);
-            for (var schema : List.of("public","")) {
-                var alias = registry.queryForMap("""
-                    insert into sys_account_set(code,name,schema_name,database_name,initialized)
-                    values (?,?,?,current_database(),true)
-                    returning id,code,name,schema_name as "schemaName",database_name as "databaseName"
-                    """,user,user,schema);
-                try {
-                    for (var account : List.of(owner,alias)) {
-                        TenantContext.setTenant(account);
-                        assertThat(numbers.listRules()).noneMatch(row -> "bom".equals(row.get("documentType")));
-                        rejects(409, () -> numbers.nextBillNo("bom"));
-                        rejects(409, () -> numbers.saveRule("bom","X",6,LongNode.valueOf(0),true,LongNode.valueOf(0)));
-                        rejects(409, () -> app.saveBom(newDraft(null,"Q")));
-                        String key = bom.toString();
-                        rejects(409, () -> app.deleteBom(key,revision));
-                        rejects(409, () -> app.auditBom(key,new BomAuditRequest(revision,false,null,null)));
-                        rejects(409, () -> app.bomDetail(key));
-                        rejects(409, () -> app.bomAuditPreview(key));
-                        rejects(409, () -> app.currentBom("P"));
-                        for (String list : List.of("purchase-summary-report","purchase-in-list","purchase-return-list","purchase-requisition-list","purchase-plan-list","purchase-order-form-list","bom-list","production-plan-list","production-task-list",
-                                "production-task-form-list","task-track-report","kit-analysis-list")) {
-                            rejects(409, () -> lists.seedRows(list,"header",20));
-                        }
-                        for (String source : List.of("sales-order-source-selector","delivery-notice-source-selector","purchase-in-source-selector","purchase-requisition-source-selector","purchase-order-source-selector","production-task-source-selector","product-in-task-source-selector")) {
-                            var request = new ListQueryRequest(source,"","",1,20,"detail","","","","","","","","","","","",false);
-                            var contract = contracts.contractFor(source,"detail");
-                            rejects(409, () -> selector.query(request,contract,support,lists));
-                        }
-                        rejects(409, () -> app.planDetail("PLAN"));
-                        rejects(409, () -> app.taskDetail("TASK"));
-                        rejects(409, () -> app.kitAnalysis("PLAN"));
-                        rejects(409, () -> queries.query(false,key,null,null,"current",ONE));
-                        rejects(409, () -> differences.compare(key,key,null));
-                        registry.update("update prod_bom set audit_status='AUDITED' where id=?",bom);
-                        var audited = registry.queryForObject("select "+com.jdy.erp.production.application.BomIntegrity.REVISION
-                            +" from prod_bom b where id=?",String.class,bom);
-                        rejects(409, () -> app.reverseBom(key,audited));
-                        for (boolean enabled : List.of(true,false))
-                            rejects(409, () -> app.setBomEnabled(key,audited,enabled));
-                        assertThat(registry.update("update prod_bom set audit_status='DRAFT' where id=? and audit_status='AUDITED'",bom)).isOne();
-                    }
-                    assertThat(str("select count(*) from document_number_sequence where document_type='bom'")).isEqualTo("0");
-                } finally {
-                    TenantContext.setTenant(owner);
-                    registry.update("delete from sys_account_set where id=?",alias.get("id"));
-                }
-            }
-        } finally {
-            assertThat(registry.update("delete from prod_bom where id=? and code=?",bom,code)).isOne();
-        }
     }
 
     @Test void firstSaveAssignsCodeOnce() {

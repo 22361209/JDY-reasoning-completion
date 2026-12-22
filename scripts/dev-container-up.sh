@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+: "${JDY_INIT_DB_PASSWORD:?}" "${JDY_MAINTENANCE_DB_PASSWORD:?}" "${JDY_TENANT_CREDENTIAL_KEY:?}"
+export JDY_MAINTENANCE_DB_USERNAME=erp_maintenance
 
 if [[ -z "${JDY_DB_PASSWORD:-}" || ! "$JDY_DB_PASSWORD" =~ [^[:space:]] ]]; then
   printf 'Set JDY_DB_PASSWORD in your private environment.\n' >&2

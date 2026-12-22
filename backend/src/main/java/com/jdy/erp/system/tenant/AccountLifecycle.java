@@ -1,0 +1,375 @@
+package com.jdy.erp.system.tenant;
+
+import com.jdy.erp.system.application.AccountSetMaintenanceService;
+import com.jdy.erp.system.application.BackupLocationService;
+import com.jdy.erp.system.security.PasswordHashService;
+import java.nio.file.*;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.*;
+import java.util.concurrent.*;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+
+@Service
+public class AccountLifecycle implements SmartInitializingSingleton {
+    private final org.springframework.data.redis.core.StringRedisTemplate redis;
+    private final PlatformJdbc db;
+    private final MaintenanceChannel ops;
+    private final TenantCredentialCipher cipher;
+    private final TenantDataSourceRegistry registry;
+    private final BackupLocationService locations;
+    private final TransactionTemplate transaction;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AccountLifecycle.class);
+
+    public AccountLifecycle(PlatformJdbc db, MaintenanceChannel ops, TenantCredentialCipher cipher,
+            TenantDataSourceRegistry registry, BackupLocationService locations,
+            org.springframework.data.redis.core.StringRedisTemplate redis,
+            @Qualifier("platformTransactionManager") PlatformTransactionManager manager) {
+        this.db=db;
+        this.redis=redis;
+        this.ops=ops;
+        this.cipher=cipher;
+        this.registry=registry;
+        this.locations=locations;
+        this.transaction=new TransactionTemplate(manager);
+    }
+
+    @jakarta.annotation.PreDestroy
+    void close() { executor.close(); }
+
+    private static void check(boolean ok) {
+        if (!ok) throw new ResponseStatusException(HttpStatus.CONFLICT,"账套身份、授权或状态不符合要求");
+    }
+
+    private static String name(UUID database) { return "erp_t_"+database.toString().replace("-",""); }
+
+    // Before the web server and @Scheduled workers can access an empty platform.
+    @Override
+    public void afterSingletonsInstantiated() {
+        if (!ops.enabled()) return;
+        ops.migrate("erp_platform");
+        for (UUID account : db.queryForList("""
+             SELECT id FROM sys_account_set WHERE enabled AND status IN ('READY','MIGRATION_FAILED')
+             ORDER BY code
+             """,UUID.class)) upgrade(account);
+        String username=System.getenv("JDY_BOOTSTRAP_ADMIN");
+        if (username!=null && !username.isBlank() && db.queryForObject("SELECT count(*) FROM sys_user",Long.class)==0) {
+            String password=System.getenv("JDY_BOOTSTRAP_PASSWORD");
+            check(username.matches("[A-Za-z][A-Za-z0-9_-]{3,63}") &&
+                !Set.of("admin","warehouse","finance").contains(username.toLowerCase(Locale.ROOT))
+                && password!=null && password.strip().length()>=20 && password.chars().distinct().count()>=10);
+            var actor=UUID.randomUUID();
+            transaction.executeWithoutResult(s -> {
+                db.update("INSERT INTO sys_user(id,username,display_name,password_hash) VALUES (?,?,?,?)",
+                    actor,username,username,new PasswordHashService().encode(password));
+                check(db.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE code='ADMIN'",actor)==1);
+            });
+            create(actor,"bootstrap-"+actor,"FIRST","首个账套","正式",java.time.YearMonth.now().toString(),java.time.YearMonth.now().toString());
+        }
+    }
+
+    void upgrade(UUID account) {
+        try {
+            var route=route(account);
+            identity(route);
+            ops.migrate(route.name());
+            mirror(route);
+            db.update("UPDATE sys_account_set SET status='READY' WHERE id=? AND status='MIGRATION_FAILED' AND enabled",account);
+        } catch (RuntimeException failure) {
+            db.update("UPDATE sys_account_set SET status='MIGRATION_FAILED' WHERE id=? AND status='READY'",account);
+            LOG.error("账套升级失败 {} {}",account,failure.getClass().getSimpleName());
+        }
+    }
+
+    private record Route(UUID account,UUID database,String name,String code,String status,long version) {}
+
+    private Route route(UUID id) {
+        return db.queryForObject("SELECT * FROM sys_account_set WHERE id=?", (r,i) ->
+            new Route(id,r.getObject("database_id",UUID.class),MaintenanceChannel.checked(r.getString("database_name")),
+                r.getString("code"),r.getString("status"),r.getLong("route_version")),id);
+    }
+
+    private TenantJdbc identity(Route r) {
+        var tenant=ops.tenant(r.name());
+        check(tenant.queryForObject("""
+            SELECT current_database()=? AND account_set_id=? AND database_id=? AND account_set_code=?
+            FROM tenant_runtime_state WHERE singleton_key
+            """,Boolean.class,r.name(),r.account(),r.database(),r.code()));
+        return tenant;
+    }
+
+    private void mirror(Route r) {
+        var row=identity(r).queryForMap("SELECT * FROM tenant_runtime_state WHERE singleton_key");
+        check(db.update("""
+            UPDATE sys_account_set SET initialized=?,initialized_at=?,inventory_opening_locked=?,
+             inventory_opening_locked_at=?,inventory_opening_lock_reason=?
+            WHERE id=? AND database_id=? AND (NOT inventory_opening_locked OR ?)
+            """,row.get("initialized"),row.get("initialized_at"),row.get("inventory_opening_locked"),
+            row.get("inventory_opening_locked_at"),row.get("inventory_opening_lock_reason"),r.account(),r.database(),
+            row.get("inventory_opening_locked"))==1);
+    }
+
+    public Map<String,Object> job(UUID id, UUID actor) {
+        var rows=db.queryForList("""
+            SELECT id AS "jobId",account_set_id AS "accountSetId",job_type AS "jobType",phase,status,
+              error_summary AS "errorSummary",updated_at AS "updatedAt"
+            FROM sys_account_set_job WHERE id=? AND payload->>'actor'=?
+            """,id,actor.toString());
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"任务不存在");
+        return rows.getFirst();
+    }
+
+    public Map<String,Object> create(UUID actor,String request,String code,String label,String environment,String accounting,String business) {
+        var id=UUID.randomUUID();
+        var database=UUID.randomUUID();
+        return submit(actor,request,id,"CREATE",null,() -> db.update("""
+            INSERT INTO sys_account_set(id,code,name,environment,database_id,database_name,attachment_prefix,
+              redis_key_prefix,accounting_period,business_period,enabled)
+            VALUES (?,?,?,?,?,?,?,?,?,?,false)
+            """,id,code,label,environment,database,name(database),"account-sets/"+id,"tenant:"+id,accounting,business));
+    }
+
+    public Map<String,Object> maintain(UUID actor,String request,UUID id,String type,String argument) {
+        check(Set.of("BACKUP","RESTORE","ARCHIVE","DELETE").contains(type));
+        return submit(actor,request,id,type,argument,() -> {
+            var r=route(id);
+            check(("DELETE".equals(type) ? "ARCHIVED" : "READY").equals(r.status()));
+            if (type.equals("DELETE") || type.equals("ARCHIVE")) check(r.code().equals(argument));
+            authorize(actor,id);
+        });
+    }
+
+    private void authorize(UUID actor,UUID account) {
+        check(db.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user_account_set a JOIN sys_user u ON u.id=a.user_id
+              JOIN sys_role r ON r.id=a.role_id AND r.enabled
+              JOIN sys_permission p ON p.role_id=a.role_id
+              JOIN sys_permission_catalog c ON c.permission_code=p.permission_code AND c.enabled WHERE a.user_id=? AND a.account_set_id=?
+              AND p.permission_code='system.account_set.manage' AND p.enabled AND a.enabled AND u.enabled)
+            """,Boolean.class,actor,account));
+    }
+
+    private synchronized Map<String,Object> submit(UUID actor,String request,UUID account,String type,String argument,Runnable prepare) {
+        check(ops.enabled() && request!=null && request.matches("[a-zA-Z0-9_-]{8,120}"));
+        var existing=db.queryForList("SELECT id FROM sys_account_set_job WHERE request_id=? AND job_type=? AND (?='CREATE' OR account_set_id=?)",
+            UUID.class,request,type,type,account);
+        if (!existing.isEmpty()) return job(existing.getFirst(),actor);
+        UUID id=UUID.randomUUID();
+        try {
+            transaction.executeWithoutResult(s -> {
+                prepare.run();
+                db.update("""
+                INSERT INTO sys_account_set_job(id,request_id,account_set_id,job_type,phase,payload)
+                VALUES (?,?,?,?,'PENDING',jsonb_build_object('actor',?::text))
+                """,id,request,account,type,actor);
+            });
+        } catch (org.springframework.dao.DuplicateKeyException conflict) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"编码、请求编号重复或存在活动任务");
+        }
+        executor.execute(() -> execute(id,actor,account,type,argument));
+        return job(id,actor);
+    }
+
+    private static final class Compensated extends RuntimeException {}
+
+    private void clearKeys(UUID account) {
+        String prefix="tenant:"+account+":";
+        var options=org.springframework.data.redis.core.ScanOptions.scanOptions().match(prefix+"*").count(200).build();
+        try (var cursor=redis.scan(options)) {
+            while (cursor.hasNext()) {
+                var key=cursor.next();
+                check(key.startsWith(prefix));
+                redis.unlink(key);
+            }
+        }
+    }
+
+    private void execute(UUID job,UUID actor,UUID account,String type,String argument) {
+        try {
+            check(db.update("UPDATE sys_account_set_job SET status='RUNNING',started_at=now(),phase=? WHERE id=? AND status='PENDING'",type,job)==1);
+            var r=route(account);
+            if (!type.equals("CREATE")) authorize(actor,account);
+            switch(type) {
+                case "CREATE" -> provision(r,actor,null);
+                case "BACKUP" -> backup(r,actor);
+                case "RESTORE" -> {
+                    verifiedBackup(account,argument);
+                    guard(identity(r));
+                    registry.evictAndClose(account.toString());
+                    guard(identity(r));
+                    provision(r,actor,argument);
+                }
+                case "ARCHIVE" -> {
+                    registry.evictAndClose(account.toString());
+                    verifiedBackup(account,backup(r,actor).toString());
+                    check(db.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",account)==1);
+                }
+                case "DELETE" -> {
+                    check(r.status().equals("ARCHIVED") && r.code().equals(argument) && name(r.database()).equals(r.name()));
+                    identity(r);
+                    authorize(actor,account);
+                    check(db.queryForObject("""
+                        SELECT EXISTS(SELECT FROM sys_account_set a JOIN sys_account_set_db_credential c
+                          ON c.account_set_id=a.id AND c.database_id=a.database_id
+                          WHERE a.id=? AND a.status='ARCHIVED' AND a.database_id=? AND a.database_name=?
+                            AND a.redis_key_prefix=? AND a.attachment_prefix=? AND c.runtime_username=a.database_name||'_rt')
+                        """,Boolean.class,account,r.database(),r.name(),"tenant:"+account,"account-sets/"+account));
+                    // Product attachments are embedded in md_product and disappear with the database.
+                    clearKeys(account);
+                    ops.drop(r.name());
+                    transaction.executeWithoutResult(s -> {
+                        db.update("DELETE FROM sys_account_set_db_credential WHERE account_set_id=?",account);
+                        db.update("UPDATE sys_account_set SET status='DELETED' WHERE id=?",account);
+                    });
+                }
+                default -> throw new IllegalArgumentException();
+            }
+            finish(job,actor,account,type,true,"DONE");
+        } catch(Exception e) {
+            LOG.error("账套任务失败 {} {}",job,e.getClass().getSimpleName());
+            db.update("UPDATE sys_account_set SET status='FAILED' WHERE id=? AND status IN ('PROVISIONING','MIGRATING')",account);
+            finish(job,actor,account,type,false,e instanceof Compensated?"COMPENSATED":"NEEDS_MANUAL_REVIEW");
+        }
+    }
+
+    private void finish(UUID job,UUID actor,UUID account,String type,boolean ok,String phase) {
+        transaction.executeWithoutResult(s -> {
+            db.update("""
+                INSERT INTO sys_platform_operation_log(module_code,action_code,target_type,target_id,success,operated_by,
+                  account_set_id,actor_type,actor_username,failure_reason)
+                SELECT 'SYSTEM',?,'sys_account_set',?,?,id,?,'USER',username,? FROM sys_user WHERE id=?
+                """,type+"_ACCOUNT_SET",account,ok,account,ok?null:"账套任务失败",actor);
+            db.update("UPDATE sys_account_set_job SET status=?,phase=?,error_summary=?,updated_at=now(),finished_at=now() WHERE id=?",
+                ok?"SUCCEEDED":"FAILED",phase,ok?null:"请运维核查任务和数据库身份",job);
+        });
+    }
+
+    private void guard(TenantJdbc tenant) {
+        check(tenant.queryForObject("""
+            SELECT NOT inventory_opening_locked AND first_formal_stock_at IS NULL AND NOT EXISTS(
+              SELECT FROM inv_stock_txn WHERE trace_quality IS DISTINCT FROM 'TEST'
+              AND (txn_type IS DISTINCT FROM 'OPENING_STOCK' OR source_bill_type IS DISTINCT FROM 'OPENING_STOCK'))
+            FROM tenant_runtime_state WHERE singleton_key
+            """,Boolean.class));
+    }
+
+    private Path directory() {
+        return Path.of(BackupLocationService.validateDirectory(locations.settings().get("directory").toString()));
+    }
+
+    private String attachments(TenantJdbc tenant) {
+        return tenant.queryForObject("""
+            SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.id,'kind',v.kind,'index',a.idx,
+                'name',a.item->>'name','sha256',encode(sha256(decode(split_part(a.item->>'data',',',2),'base64')),'hex'))
+                ORDER BY p.id,v.kind,a.idx),'[]')::text
+            FROM md_product p CROSS JOIN LATERAL (VALUES ('drawing',p.drawing_file_data),('image',p.image_file_data)) v(kind,raw)
+            CROSS JOIN LATERAL jsonb_array_elements(coalesce(nullif(v.raw,''),'[]')::jsonb) WITH ORDINALITY a(item,idx)
+            """,String.class);
+    }
+
+    private UUID backup(Route r,UUID actor) throws Exception {
+        identity(r);
+        var id=UUID.randomUUID();
+        var file=Files.createFile(directory().resolve(id+".dump"),
+            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        String manifest;
+        try {
+            manifest=ops.dump(r.name(),file,this::attachments);
+        } catch (Exception failure) {
+            Files.deleteIfExists(file);
+            throw failure;
+        }
+        db.update("""
+            INSERT INTO sys_account_set_backup(id,account_set_id,account_set_code,account_set_name,backup_name,
+                created_by,artifact_location,size_bytes,sha256,format_version,attachment_manifest,source_database_id)
+            SELECT ?,id,code,name,?,?,?,?,?,'PG16',?::jsonb,database_id FROM sys_account_set WHERE id=?
+            """,id,id.toString(),actor,file.toString(),Files.size(file),MaintenanceChannel.sha(file),manifest,r.account());
+        return id;
+    }
+
+    public List<Map<String,Object>> backups(UUID account) {
+        return db.queryForList("""
+            SELECT backup_name AS "backupName",size_bytes AS "sizeBytes",sha256,created_at AS "createdAt",
+             restored_at AS "restoredAt" FROM sys_account_set_backup WHERE account_set_id=? ORDER BY created_at DESC
+            """,account);
+    }
+
+    private Map<String,Object> verifiedBackup(UUID account,String backup) throws Exception {
+        var row=db.queryForMap("""
+            SELECT artifact_location,sha256,attachment_manifest::text AS manifest,source_database_id
+            FROM sys_account_set_backup WHERE account_set_id=? AND id=? AND backup_name=? AND format_version='PG16'
+            """,account,UUID.fromString(backup),backup);
+        var file=directory().resolve(UUID.fromString(backup)+".dump");
+        check(file.toString().equals(row.get("artifact_location")) && MaintenanceChannel.sha(file).equals(row.get("sha256")));
+        return row;
+    }
+
+    private void provision(Route r,UUID actor,String backup) throws Exception {
+        UUID account=r.account();
+        UUID database=backup==null?r.database():UUID.randomUUID();
+        String target=name(database);
+        if (backup==null) check(r.status().equals("PROVISIONING") && target.equals(r.name()));
+        check(db.update("""
+            UPDATE sys_account_set_job SET phase='PROVISIONING',updated_at=now(),
+                payload=payload||jsonb_build_object('target',?::text)
+            WHERE account_set_id=? AND status='RUNNING'
+            """,database,account)==1);
+        long oid=ops.create(target);
+        db.update("UPDATE sys_account_set_job SET phase='MIGRATING',updated_at=now() WHERE account_set_id=? AND status='RUNNING'",account);
+        var tenant=ops.tenant(target);
+        if (backup==null) {
+            check(db.update("UPDATE sys_account_set SET status='MIGRATING' WHERE id=? AND status='PROVISIONING'",account)==1);
+            try {
+                ops.migrate(target);
+            } catch (RuntimeException ex) {
+                if (ops.compensate(target,oid)) throw new Compensated();
+                throw ex;
+            }
+            tenant.update("INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code) VALUES (?,?,?)",
+                account,database,r.code());
+        } else {
+            var row=verifiedBackup(account,backup);
+            ops.restore(target,Path.of(row.get("artifact_location").toString()));
+            ops.migrate(target);
+            check(attachments(tenant).equals(row.get("manifest")));
+            guard(tenant);
+            check(tenant.update("""
+                UPDATE tenant_runtime_state SET database_id=? WHERE account_set_id=? AND database_id=? AND account_set_code=?
+                """,database,account,row.get("source_database_id"),r.code())==1);
+            AccountSetMaintenanceService.reconcileAfterRestore(tenant);
+        }
+        var secret=ops.grant(target);
+        var encrypted=cipher.encrypt(secret,database.toString());
+        transaction.executeWithoutResult(s -> {
+            if (backup!=null) {
+                db.update("DELETE FROM sys_account_set_db_credential WHERE account_set_id=?",account);
+                db.update("UPDATE sys_account_set_backup SET restored_at=now(),restored_by=? WHERE account_set_id=? AND backup_name=?",
+                    actor,account,backup);
+            } else {
+                check(db.update("""
+                    INSERT INTO sys_user_account_set(user_id,account_set_id,role_id)
+                    SELECT ?,?,ur.role_id FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id
+                    JOIN sys_permission p ON p.role_id=r.id JOIN sys_user u ON u.id=ur.user_id
+                    WHERE ur.user_id=? AND u.enabled AND r.enabled AND p.enabled AND p.permission_code='system.account_set.manage'
+                    ORDER BY (r.code='ADMIN') DESC,r.code LIMIT 1
+                    """,actor,account,actor)==1);
+            }
+            check(db.update("""
+                UPDATE sys_account_set SET database_id=?,database_name=?,status='READY',enabled=true,
+                  route_version=route_version+1,migration_version='1'
+                WHERE id=? AND database_id=? AND status=? AND NOT inventory_opening_locked
+                """,database,target,account,r.database(),backup==null?"MIGRATING":"DISABLED")==1);
+            db.update("""
+                INSERT INTO sys_account_set_db_credential(account_set_id,database_id,runtime_username,password_ciphertext,key_version)
+                VALUES (?,?,?,?,1)
+                """,account,database,target+"_rt",encrypted);
+            mirror(route(account));
+        });
+    }
+}

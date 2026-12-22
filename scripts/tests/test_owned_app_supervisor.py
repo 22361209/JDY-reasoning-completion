@@ -128,7 +128,7 @@ class OwnedSupervisorTests(unittest.TestCase):
             "-Dmaven.test.skip=true", f"-Djdy.build.directory={RUN_ROOT}/build",
             f"-Dspring-boot.run.jvmArguments=-Djava.io.tmpdir=../verification/runs/A227-03/{RUN_ID}/tmp", "spring-boot:run"])
         self.assertEqual(environment["SERVER_ADDRESS"], "127.0.0.1")
-        self.assertEqual(environment["JDY_DB_URL"], "jdbc:postgresql://127.0.0.1:15433/jdy_erp")
+        self.assertEqual(environment["JDY_DB_URL"], "jdbc:postgresql://127.0.0.1:15433/erp_platform")
         self.assertEqual(environment["JDY_REDIS_PORT"], "16380")
         self.assertEqual(environment["SPRING_DATA_REDIS_DATABASE"], "0")
         self.assertEqual(environment["TMPDIR"], str(RUN_ROOT / "tmp"))

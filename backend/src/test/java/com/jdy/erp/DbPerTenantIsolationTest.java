@@ -24,7 +24,7 @@ import org.springframework.web.context.request.*;
 import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest(properties={"spring.session.store-type=none","spring.flyway.enabled=false"})
-@EnabledIfEnvironmentVariable(named="JDY_DB_URL", matches="jdbc:postgresql://127[.]0[.]0[.]1:55440/erp_platform")
+@EnabledIfEnvironmentVariable(named="JDY_DB_URL", matches="jdbc:postgresql://127[.]0[.]0[.]1:5544[01]/erp_platform")
 class DbPerTenantIsolationTest {
     @Autowired com.jdy.erp.system.application.AccountSetInitializationService initialization;
     @Autowired PlatformJdbc platform;
@@ -64,7 +64,7 @@ class DbPerTenantIsolationTest {
             """, new PasswordHashService().encode(UUID.randomUUID().toString()), token);
         platform.update("""
             INSERT INTO sys_user_role(user_id,role_id)
-            SELECT u.id,r.id FROM sys_user u,sys_role r WHERE r.code='ADMIN'
+            SELECT u.id,r.id FROM sys_user u,sys_role r WHERE u.username='tester' AND r.code='ADMIN'
             """);
         var session = request.getSession();
         session.setAttribute(CurrentSessionService.SESSION_USERNAME,"tester");
@@ -81,7 +81,7 @@ class DbPerTenantIsolationTest {
             assertThat(platform.queryForObject("SELECT to_regclass('sys_operation_log') IS NULL",Boolean.class)).isTrue();
             logs.logPlatform(OperationLogCommand.success("SYSTEM","CHECK","sys_user",null,null,
                 OperationLogCommand.ActorMode.SYSTEM,null,Map.of(),Map.of(),"check"));
-            assertThat(platform.queryForObject("SELECT count(*) FROM sys_platform_operation_log",Integer.class)).isOne();
+            assertThat(platform.queryForObject("SELECT count(*) FROM sys_platform_operation_log WHERE action_code='CHECK'",Integer.class)).isOne();
             platform.update("UPDATE sys_user_account_set SET enabled=false WHERE account_set_id=?::uuid",a.get("id"));
             assertThatThrownBy(sessions::currentAccountSet).isInstanceOf(RuntimeException.class);
             assertThatThrownBy(permissions::currentRoleCode).isInstanceOf(RuntimeException.class);
@@ -94,6 +94,7 @@ class DbPerTenantIsolationTest {
                 assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
                 lease.close();
                 drain.get(10, java.util.concurrent.TimeUnit.SECONDS);
+                assertThat(sessions.isAuthenticated()).isFalse();
             }
             assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
             assertThat(platform.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE usename=?",Integer.class,
@@ -107,7 +108,7 @@ class DbPerTenantIsolationTest {
     private Map<String,Object> setup(String code,String role) {
         String name = "erp_t_"+code.repeat(32);
         String secret = System.getenv("DBPT_"+code.toUpperCase(Locale.ROOT));
-        var raw = new TenantJdbc(new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:55440/"+name,name+"_rt",secret));
+        var raw = new TenantJdbc(new DriverManagerDataSource(System.getenv("JDY_DB_URL").replace("erp_platform",name),name+"_rt",secret));
         UUID id = UUID.randomUUID(), database = UUID.randomUUID();
         platform.update("""
             INSERT INTO sys_account_set(id,code,name,database_name,database_id,status,attachment_prefix,redis_key_prefix)
@@ -119,7 +120,7 @@ class DbPerTenantIsolationTest {
             """,id,database,name+"_rt",cipher.encrypt(secret,database.toString()));
         platform.update("""
             INSERT INTO sys_user_account_set(user_id,account_set_id,role_id)
-            SELECT u.id,?,r.id FROM sys_user u,sys_role r WHERE r.code=?
+            SELECT u.id,?,r.id FROM sys_user u,sys_role r WHERE u.username='tester' AND r.code=?
             """,id,role);
         raw.update("INSERT INTO tenant_runtime_state(database_id,account_set_id,account_set_code,initialized) VALUES (?,?,?,TRUE)",
             UUID.randomUUID(),id,code);
@@ -140,6 +141,13 @@ class DbPerTenantIsolationTest {
     }
 
     private void bind(Map<String,Object> row) {
+        var scope=UUID.randomUUID();
+        platform.update("""
+            INSERT INTO sys_session_account_scope(session_token,user_id,account_set_id,scope_token)
+            SELECT ?::uuid,id,?::uuid,? FROM sys_user WHERE username='tester'
+            ON CONFLICT(session_token) DO UPDATE SET account_set_id=excluded.account_set_id,scope_token=excluded.scope_token
+            """,token,row.get("id"),scope);
+        request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN,scope.toString());
         request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_ID,row.get("id"));
         TenantContext.setTenant(sessions.currentAccountSet());
     }

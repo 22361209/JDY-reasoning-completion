@@ -1,5 +1,6 @@
 """Safety tests use an in-memory Docker engine; no real daemon or database is touched."""
 import copy
+import secrets
 import importlib.util
 import json
 from pathlib import Path
@@ -98,7 +99,10 @@ class FakeDocker:
                 "image": spec["image"], "imageId": "sha256:" + "b" * 64,
                 "privileged": False, "pidMode": "", "networkMode": network_id,
                 "ports": {f"{spec['port']}/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(spec["port"])}]},
-                "mounts": [{"Type": "volume", "Name": mount["source"], "Destination": mount["target"], "RW": True}],
+                "mounts": [{"Type": "volume", "Name": mount["source"], "Destination": mount["target"], "RW": True}] + [
+                    {"Type": "bind", "Source": entry["source"], "Destination": entry["target"], "RW": False}
+                    for entry in (dict(x.split("=", 1) for x in arg.split(",") if "=" in x)
+                                  for arg in self.options(args, "--mount")[1:])],
                 "networks": {network["name"]: {"NetworkID": ""}},
             }
         elif action == "start":
@@ -129,7 +133,9 @@ class FakeDocker:
 
 class RuntimeSafetyTests(unittest.TestCase):
     def setUp(self):
-        credentials = patch.dict("os.environ", JDY_DB_PASSWORD="memory-only-test")
+        credentials = patch.dict("os.environ", JDY_DB_PASSWORD=secrets.token_hex(32),
+                                 JDY_INIT_DB_PASSWORD=secrets.token_hex(32),
+                                 JDY_MAINTENANCE_DB_PASSWORD=secrets.token_hex(32))
         credentials.start()
         self.addCleanup(credentials.stop)
         self.temp = tempfile.TemporaryDirectory()

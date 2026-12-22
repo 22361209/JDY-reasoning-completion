@@ -3,15 +3,19 @@ services:
     image: postgres:16
     container_name: jdy-erp-postgres
     environment:
-      POSTGRES_DB: jdy_erp
-      POSTGRES_USER: jdy
-      POSTGRES_PASSWORD: ${JDY_DB_PASSWORD:?Set JDY_DB_PASSWORD in your local environment}
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${JDY_INIT_DB_PASSWORD:?Set JDY_INIT_DB_PASSWORD}
+      JDY_DB_PASSWORD: ${JDY_DB_PASSWORD:?Set JDY_DB_PASSWORD}
+      JDY_MAINTENANCE_DB_PASSWORD: ${JDY_MAINTENANCE_DB_PASSWORD:?Set JDY_MAINTENANCE_DB_PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - jdy_postgres_data:/var/lib/postgresql/data
+      - ../scripts/dbpt:/docker-entrypoint-initdb.d/dbpt:ro
+      - ../scripts/dbpt/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - erp_dbpt_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jdy -d jdy_erp"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,8 +42,13 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       SERVER_ADDRESS: "0.0.0.0"
-      JDY_DB_URL: jdbc:postgresql://postgres:5432/jdy_erp
-      JDY_DB_USERNAME: jdy
+      JDY_DB_URL: jdbc:postgresql://postgres:5432/erp_platform
+      JDY_DB_USERNAME: erp_platform_runtime
+      JDY_MAINTENANCE_DB_USERNAME: erp_maintenance
+      JDY_MAINTENANCE_DB_PASSWORD: ${JDY_MAINTENANCE_DB_PASSWORD:?Set JDY_MAINTENANCE_DB_PASSWORD}
+      JDY_TENANT_CREDENTIAL_KEY: ${JDY_TENANT_CREDENTIAL_KEY:?Set JDY_TENANT_CREDENTIAL_KEY}
+      JDY_BOOTSTRAP_ADMIN: ${JDY_BOOTSTRAP_ADMIN:-}
+      JDY_BOOTSTRAP_PASSWORD: ${JDY_BOOTSTRAP_PASSWORD:-}
       JDY_DB_PASSWORD: ${JDY_DB_PASSWORD:?Set JDY_DB_PASSWORD in your local environment}
       JDY_REDIS_HOST: redis
       JDY_REDIS_PORT: 6379
@@ -90,4 +99,4 @@ services:
     stop_grace_period: 10s
 
 volumes:
-  jdy_postgres_data:
+  erp_dbpt_postgres_data:

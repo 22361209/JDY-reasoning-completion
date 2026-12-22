@@ -224,9 +224,9 @@ class Postgres:
         return Postgres(self.container, database, self.user)
 
     def identity(self):
-        return json.loads(self.sql("SELECT json_build_object('systemIdentifier',system_identifier::text,"
+        return json.loads(self.other('postgres').sql("SELECT json_build_object('systemIdentifier',system_identifier::text,"
                                    "'serverVersion',current_setting('server_version_num')::integer,"
-                                   "'database',current_database()) FROM pg_control_system();"))
+                                   "'database'," + literal(self.database) + ") FROM pg_control_system();"))
 
     @contextmanager
     def snapshot(self):
@@ -258,27 +258,33 @@ class Postgres:
             process.stdout.close()
 
 
-def check_migrations(migrations):
+def check_migrations(migrations, mode):
+    require(mode in ('platform', 'tenant'), 'Invalid database mode')
     expected = set()
-    for directory, suffix in [('backend/src/main/resources/db/migration', '.sql'),
-                              ('backend/src/main/java/db/migration', '.java')]:
-        for path in (ROOT / directory).glob('V*' + suffix):
-            match = re.fullmatch(r'V([0-9]+(?:_[0-9]+)*)__.+', path.stem)
-            require(bool(match), 'Unsupported migration filename')
-            script = path.name if suffix == '.sql' else 'db.migration.' + path.stem
-            expected.add((match[1].replace('_', '.'), script))
+    for path in (ROOT / 'backend/src/main/resources/db' / mode / 'migration').glob('V*.sql'):
+        match = re.fullmatch(r'V([0-9]+(?:_[0-9]+)*)__.+', path.stem)
+        require(bool(match), 'Unsupported migration filename')
+        expected.add((match[1].replace('_', '.'), path.name))
     actual = {(row['version'], row['script']) for row in migrations if row['success']}
-    require(actual == expected and len(actual) == len(migrations), 'Database migration versions do not match this application')
+    require(expected and actual == expected and len(actual) == len(migrations),
+            'Database migration versions do not match this application')
 
 
 def inventory(query):
-    accounts = json.loads(query("SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'code',code,'schema',schema_name,'database',database_name) "
-                                "ORDER BY code),'[]') FROM public.sys_account_set;"))
+    mode = query("SELECT CASE WHEN to_regclass('public.sys_account_set') IS NOT NULL AND "
+                 "to_regclass('public.tenant_runtime_state') IS NULL THEN 'platform' "
+                 "WHEN to_regclass('public.sys_account_set') IS NULL AND "
+                 "to_regclass('public.tenant_runtime_state') IS NOT NULL THEN 'tenant' ELSE 'unknown' END;")
+    require(mode in ('platform','tenant'), 'Ambiguous database identity')
+    source = ('SELECT id,code,database_id FROM public.sys_account_set' if mode == 'platform' else
+              'SELECT account_set_id id,account_set_code code,database_id FROM public.tenant_runtime_state')
+    accounts = json.loads(query("SELECT coalesce(jsonb_agg(to_jsonb(a) ORDER BY code),'[]') FROM (" + source + ") a;"))
+    require(mode == 'platform' or len(accounts) == 1, 'Tenant identity missing')
     migrations = json.loads(query("SELECT coalesce(jsonb_agg(jsonb_build_object('version',version,'script',script,"
                                   "'checksum',checksum,'success',success) ORDER BY installed_rank),'[]') "
                                   "FROM public.flyway_schema_history;"))
     require(migrations and all(row['success'] for row in migrations), 'Unsuccessful or missing database migrations')
-    check_migrations(migrations)
+    check_migrations(migrations, mode)
     tables = json.loads(query("SELECT coalesce(jsonb_agg(jsonb_build_object('schema',schemaname,'table',tablename) "
                              "ORDER BY schemaname,tablename),'[]') FROM pg_tables "
                              "WHERE schemaname NOT IN ('pg_catalog','information_schema') "
@@ -289,7 +295,7 @@ def inventory(query):
                                    "md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),''))) "
                                    f'FROM {relation} t;'))
         table.update(summary)
-    return {'accountSets': accounts, 'migrations': migrations, 'tables': tables}
+    return {'mode': mode, 'accountSets': accounts, 'migrations': migrations, 'tables': tables}
 
 
 def attachment_rows(query, catalog):
@@ -341,8 +347,8 @@ def backup(pg, destination):
             # BEGIN timestamp is a conservative recovery point, never later than snapshot acquisition.
             snapshot_time = query("SELECT transaction_timestamp()::text;")
             catalog = inventory(query)
-            require(all(not account['database'] or account['database'] == pg.database for account in catalog['accountSets']),
-                    'Backup does not support account sets routed to other databases')
+            require((pg.database == 'erp_platform' if catalog['mode'] == 'platform'
+                     else re.fullmatch(r'erp_t_[0-9a-f]{32}', pg.database)), 'Database mode/name mismatch')
             attachments = []
             for item, data in attachment_rows(query, catalog):
                 filename = 'attachments/' + item['sha256']
@@ -359,7 +365,7 @@ def backup(pg, destination):
         write_private(staging / 'attachments.json', canonical(attachments))
         manifest = {'format': FORMAT, 'source': identity, 'snapshotAt': snapshot_time,
                     'applicationFingerprint': fingerprint, 'application': application, 'inventory': catalog,
-                    'scope': 'entire ERP database; embedded attachments; platform identities and grants; no Redis or cluster roles',
+                    'scope': catalog['mode'] + ' database including embedded attachments, excluding Redis and cluster roles',
                     'backupSeconds': round(time.monotonic() - start, 3), 'files': {}}
         for path in sorted(staging.rglob('*')):
             if path.is_file():
@@ -402,7 +408,7 @@ def verify(directory, require_current=True):
     require(manifest['source']['serverVersion'] // 10000 == 16, 'Incompatible PostgreSQL version')
     require(timestamp(manifest['snapshotAt']) <= datetime.now(timezone.utc), 'Future backup timestamp')
     if require_current:
-        check_migrations(manifest['inventory']['migrations'])
+        check_migrations(manifest['inventory']['migrations'], manifest['inventory']['mode'])
     require(set(manifest['files']) == actual - {'manifest.json', 'COMPLETE'}, 'Missing or unexpected backup files')
     for name, item in manifest['files'].items():
         require(name in ('database.dump', 'attachments.json') or re.fullmatch('attachments/[0-9a-f]{64}', name)
@@ -512,6 +518,7 @@ def backup_destination(pg, explicit_directory):
     if explicit_directory is not None:
         return explicit_directory
     # The UI and CLI share one platform setting in the explicitly selected source DB.
+    require(pg.database == 'erp_platform', 'Tenant backup requires an explicit private directory')
     value = pg.sql("SELECT setting_value FROM public.sys_setting WHERE setting_key='backup.default_directory';")
     require(bool(value), 'No default backup directory configured; set it in account-set settings or pass --directory')
     return Path(value)

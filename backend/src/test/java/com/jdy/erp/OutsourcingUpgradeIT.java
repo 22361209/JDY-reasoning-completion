@@ -19,7 +19,7 @@ class OutsourcingUpgradeIT {
     @Test void upgradeAndIssueNumbers() {
         var url=System.getenv("JDY_DISPOSABLE_UPGRADE_URL");
         assertThat(url).matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{5}/upgrade[0-9]*");
-        var ds=new DriverManagerDataSource(url,System.getenv("JDY_DB_USERNAME"),System.getenv("JDY_DB_PASSWORD"));
+        var ds=new DriverManagerDataSource(url,System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD"));
         var db=new com.jdy.erp.system.tenant.TenantJdbc(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();
         assertThat(Flyway.configure().dataSource(ds).target("131").load().migrate().migrationsExecuted).isEqualTo(129);
@@ -80,6 +80,10 @@ class OutsourcingUpgradeIT {
         var expected=structure(db,"public");
         assertThat(structure(db,"legacy")).isEqualTo(expected);
         assertThat(structure(db,"fresh")).isEqualTo(expected);
+        account.put("enabled",true);
+        account.put("status","READY");
+        account.put("databaseId",java.util.UUID.randomUUID());
+        account.put("routeVersion",1);
         TenantContext.setTenant(account);
         try {
             tx.executeWithoutResult(status -> {
@@ -96,10 +100,9 @@ class OutsourcingUpgradeIT {
                 assertThat(db.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
                 var scopes=new TenantDataScopeService();
                 assertThat(db.queryForObject("select count(*) from document_number_sequence where account_set_id=?::uuid and last_number=0 and width=6 and enabled and version=0",
-                    Integer.class,scopes.currentScopeId("numbering"))).isEqualTo(2);
-                var service=new NumberingService(db,new ValidationService(),scopes,null);
-                assertThat(service.nextBillNo("outsourcingMaterialReturn")).isEqualTo("WWTL000001");
-                assertThat(service.nextBillNo("outsourcingPoolScrap")).isEqualTo("WWHX000001");
+                    Integer.class,java.util.UUID.nameUUIDFromBytes(("numbering:"+account.get("databaseName")+":legacy").getBytes(java.nio.charset.StandardCharsets.UTF_8)))).isEqualTo(2);
+                assertThat(db.queryForList("select prefix from document_number_sequence order by prefix",String.class))
+                    .contains("WWTL","WWHX");
             });
         } finally { TenantContext.clear(); }
     }

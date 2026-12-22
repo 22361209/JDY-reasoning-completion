@@ -61,7 +61,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.audit("productName", "N", 0L);
         master.create("productCategory", Map.of("code", "A", "name", "球销"));
         master.audit("productCategory", "A", null);
-        var pending = preview("RAW", "球销");
+        var pending = preview("YCL", "球销");
         assertThat(pending.validRows()).isEqualTo(2);
         assertThat(pending.rows().getLast().payload()).containsEntry("category", "球销")
             .containsEntry("categoryId", str("select id from md_product_category where code='A'"))

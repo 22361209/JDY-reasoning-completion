@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+: "${JDY_INIT_DB_PASSWORD:?}" "${JDY_MAINTENANCE_DB_PASSWORD:?}" "${JDY_TENANT_CREDENTIAL_KEY:?}"
+export JDY_MAINTENANCE_DB_USERNAME=erp_maintenance
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
@@ -33,8 +35,8 @@ if [[ "${1:-}" == "--isolated" ]]; then
   ISOLATED_RUNTIME=true
   # The isolated containers use the canonical regression ports with fresh volumes.
   # Do not inherit a developer shell's connection to another database.
-  export JDY_DB_URL="jdbc:postgresql://127.0.0.1:5432/jdy_erp"
-  export JDY_DB_USERNAME="jdy"
+  export JDY_DB_URL="jdbc:postgresql://127.0.0.1:5432/erp_platform"
+  export JDY_DB_USERNAME="erp_platform_runtime"
   export JDY_REDIS_HOST="127.0.0.1" JDY_REDIS_PORT="6379"
   export JDY_SERVER_PORT="8080" JDY_WEB_PORT="5173"
   export JDY_API_BASE="http://127.0.0.1:8080"
@@ -301,6 +303,6 @@ BACKEND_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$BACKEND
 
 ensure_docker_deps
 start_backend
-unset JDY_DB_PASSWORD JDY_REGRESSION_ADMIN_PASSWORD
+unset JDY_INIT_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_TENANT_CREDENTIAL_KEY JDY_BOOTSTRAP_PASSWORD JDY_DB_PASSWORD JDY_REGRESSION_ADMIN_PASSWORD
 start_frontend
 print_summary

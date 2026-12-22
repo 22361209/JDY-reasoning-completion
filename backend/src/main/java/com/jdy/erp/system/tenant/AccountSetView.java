@@ -22,6 +22,12 @@ public final class AccountSetView {
                    a.inventory_opening_locked AS locked
             """;
 
+    public static Map<String,Object> external(Map<String,Object> row) {
+        var result = new java.util.LinkedHashMap<>(row);
+        result.keySet().removeAll(java.util.Set.of("databaseName","databaseId","attachmentPrefix","redisKeyPrefix","routeVersion"));
+        return result;
+    }
+
     public static Map<String, Object> describe(Map<String, Object> row) {
         boolean locked = Boolean.TRUE.equals(row.remove("locked"));
         var reason = locked ? (Boolean.TRUE.equals(row.get("initialized")) ? "已正式启用，禁止重置"

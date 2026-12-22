@@ -46,12 +46,15 @@ def clean_environment(source, role="backend"):
         password = source.get("JDY_DB_PASSWORD", "")
         require(password.strip(), "Set JDY_DB_PASSWORD before backend startup (see README.md)")
         secrets = {"JDY_DB_PASSWORD": password, "SPRING_DATASOURCE_PASSWORD": password}
+        secrets.update({key: source[key] for key in ("JDY_MAINTENANCE_DB_PASSWORD","JDY_TENANT_CREDENTIAL_KEY",
+                        "JDY_BOOTSTRAP_ADMIN","JDY_BOOTSTRAP_PASSWORD") if key in source})
+        secrets["JDY_MAINTENANCE_DB_USERNAME"] = "erp_maintenance"
     return {
         **secrets,
         "HOME": source["HOME"], "PATH": source["PATH"], "JAVA_HOME": source["JAVA_HOME"],
         "LANG": "C", "LC_ALL": "C", "MAVEN_SKIP_RC": "true",
-        "JDY_DB_URL": "jdbc:postgresql://127.0.0.1:5432/jdy_erp", "JDY_DB_USERNAME": "jdy",
-        "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5432/jdy_erp", "SPRING_DATASOURCE_USERNAME": "jdy",
+        "JDY_DB_URL": "jdbc:postgresql://127.0.0.1:5432/erp_platform", "JDY_DB_USERNAME": "erp_platform_runtime",
+        "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5432/erp_platform", "SPRING_DATASOURCE_USERNAME": "erp_platform_runtime",
         "JDY_REDIS_HOST": "127.0.0.1", "JDY_REDIS_PORT": "6379",
         "SPRING_DATA_REDIS_HOST": "127.0.0.1", "SPRING_DATA_REDIS_PORT": "6379", "SERVER_PORT": "8080",
         "JDY_SERVER_PORT": "8080", "JDY_WEB_PORT": "5173", "JDY_API_BASE": "http://127.0.0.1:8080",
@@ -518,7 +521,7 @@ def owned_command_environment(value, run_root):
         return [tools["nodeExecutable"], str(ROOT / "scripts/helpers/regression-owned-vite.mjs")], environment
     temporary = f"../verification/runs/{OWNED_SCOPE}/{value['runId']}/tmp"
     environment.update({"JAVA_HOME": tools["javaHome"], "MAVEN_SKIP_RC": "true", "MAVEN_OPTS": f"-Djava.io.tmpdir={temporary}",
-        "JDY_DB_URL": f"jdbc:postgresql://127.0.0.1:{ports['postgres']}/jdy_erp", "JDY_DB_USERNAME": "jdy",
+        "JDY_DB_URL": f"jdbc:postgresql://127.0.0.1:{ports['postgres']}/erp_platform", "JDY_DB_USERNAME": "erp_platform_runtime",
         "JDY_DB_PASSWORD": value["password"], "JDY_REDIS_HOST": "127.0.0.1", "JDY_REDIS_PORT": str(ports["redis"]),
         "SPRING_DATA_REDIS_DATABASE": "0",
         "JDY_SERVER_PORT": str(ports["api"]), "SERVER_PORT": str(ports["api"]), "SERVER_ADDRESS": "127.0.0.1",

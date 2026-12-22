@@ -102,6 +102,7 @@ public final class TenantDataSourceRegistry {
             UPDATE sys_account_set SET status='DRAINING', route_version=route_version+1
             WHERE id=?::uuid AND status='READY'
             """, id) != 1) throw new IllegalStateException("无法排空账套");
+        platform.update("DELETE FROM sys_session_account_scope WHERE account_set_id=?::uuid",id);
         var write = lock(id).writeLock();
         write.lock();
         try {

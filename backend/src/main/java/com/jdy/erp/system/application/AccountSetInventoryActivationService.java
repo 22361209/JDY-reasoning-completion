@@ -194,7 +194,8 @@ public class AccountSetInventoryActivationService {
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
             new org.springframework.transaction.support.TransactionSynchronization() {
                 public void afterCommit() {
-                    platform.update("""
+                    try {
+                        platform.update("""
                         UPDATE sys_account_set SET initialized=?, initialized_at=?, inventory_opening_locked=?,
                             inventory_opening_locked_at=?, inventory_opening_lock_reason=?, version=version+1
                         WHERE id=?::uuid AND database_id=?::uuid AND route_version=?
@@ -202,6 +203,10 @@ public class AccountSetInventoryActivationService {
                         """, state.get("initialized"), state.get("initialized_at"), state.get("inventory_opening_locked"),
                         state.get("inventory_opening_locked_at"), state.get("inventory_opening_lock_reason"),
                         route.accountSetId(), route.databaseId(), route.routeVersion(), state.get("inventory_opening_locked"));
+                    } catch (org.springframework.dao.DataAccessException ex) {
+                        org.slf4j.LoggerFactory.getLogger(AccountSetInventoryActivationService.class)
+                            .warn("期初锁已提交，等待平台对账 {}",route.accountSetId());
+                    }
                 }
             });
     }

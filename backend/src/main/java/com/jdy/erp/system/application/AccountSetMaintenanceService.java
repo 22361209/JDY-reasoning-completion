@@ -1,44 +1,16 @@
 package com.jdy.erp.system.application;
 
-import java.util.*;
-import com.jdy.erp.system.tenant.TenantContext;
 import com.jdy.erp.system.tenant.TenantJdbc;
-import com.jdy.erp.system.tenant.TenantTransactional;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
-@Service
-public class AccountSetMaintenanceService {
-    private final TenantJdbc jdbc;
-    public AccountSetMaintenanceService(TenantJdbc jdbc) {
-        this.jdbc = jdbc;
+public final class AccountSetMaintenanceService {
+    private AccountSetMaintenanceService() {}
+
+    public static void reconcileAfterRestore(TenantJdbc jdbc) {
+        expireRestoredImportBatches(jdbc);
+        recalculatePurchasePlanReservations(jdbc);
     }
 
-    public List<Map<String,Object>> currentBackups() {
-        throw unavailable();
-    }
-
-    public Map<String,Object> backupCurrentAccountSet() {
-        throw unavailable();
-    }
-
-    public Map<String,Object> restoreCurrentAccountSet(String backupName, String expectedAccountSetId) {
-        throw unavailable();
-    }
-
-    private ResponseStatusException unavailable() {
-        return new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "原生数据库备份恢复尚未启用");
-    }
-
-    @TenantTransactional
-    public void reconcileAfterRestore() {
-        TenantContext.requireTenant();
-        expireRestoredImportBatches();
-        recalculatePurchasePlanReservations();
-    }
-
-    private void expireRestoredImportBatches() {
+    private static void expireRestoredImportBatches(TenantJdbc jdbc) {
         jdbc.update("""
             UPDATE md_import_batch
             SET status = 'EXPIRED',
@@ -52,7 +24,7 @@ public class AccountSetMaintenanceService {
             """);
     }
 
-    private void recalculatePurchasePlanReservations() {
+    private static void recalculatePurchasePlanReservations(TenantJdbc jdbc) {
         jdbc.update("""
             UPDATE purchase_requisition_line source_line
             SET planned_qty = COALESCE((

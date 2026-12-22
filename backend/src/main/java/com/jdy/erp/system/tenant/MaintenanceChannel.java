@@ -1,0 +1,155 @@
+package com.jdy.erp.system.tenant;
+
+import com.zaxxer.hikari.HikariDataSource;
+import java.io.*;
+import java.net.URI;
+import java.nio.file.*;
+import java.security.*;
+import java.util.*;
+import org.flywaydb.core.Flyway;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.stereotype.Component;
+
+@Component
+public final class MaintenanceChannel {
+    private final String base, user, password;
+    public MaintenanceChannel(HikariDataSource platform,
+            @Value("${JDY_MAINTENANCE_DB_USERNAME:}") String user,
+            @Value("${JDY_MAINTENANCE_DB_PASSWORD:}") String password) {
+        base = platform.getJdbcUrl().replaceFirst("erp_platform$", "");
+        this.user = user;
+        this.password = password;
+        if (!user.isBlank() && (!user.equals("erp_maintenance") || password.isBlank()
+                || user.equals(platform.getUsername()) || password.equals(platform.getPassword())))
+            throw new IllegalArgumentException("运维凭据必须独立");
+    }
+
+    boolean enabled() { return !user.isBlank(); }
+
+    static String checked(String name) {
+        if (!name.matches("erp_t_[0-9a-f]{32}")) throw new IllegalArgumentException();
+        return name;
+    }
+
+    private DriverManagerDataSource source(String name) {
+        if (!enabled()) throw new IllegalStateException("缺少运维账号");
+        return new DriverManagerDataSource(base+name,user,password);
+    }
+
+    TenantJdbc tenant(String name) { return new TenantJdbc(source(checked(name))); }
+
+    public void migrate(String name) {
+        boolean platform = name.equals("erp_platform");
+        Flyway.configure().dataSource(source(platform ? name : checked(name)))
+            .locations("classpath:db/"+(platform ? "platform" : "tenant")+"/migration")
+            .cleanDisabled(true).load().migrate();
+    }
+
+    long create(String name) {
+        var admin = new PlatformJdbc(source("postgres"));
+        admin.execute("CREATE DATABASE "+checked(name)+" TEMPLATE template0 ALLOW_CONNECTIONS false");
+        admin.execute("REVOKE ALL ON DATABASE "+name+" FROM PUBLIC");
+        admin.execute("ALTER DATABASE "+name+" ALLOW_CONNECTIONS true");
+        return admin.queryForObject("SELECT oid::bigint FROM pg_database WHERE datname=? AND datdba=current_user::regrole",Long.class,name);
+    }
+
+    // Only called before any grants or restore. Never drop a pre-existing or populated database.
+    boolean compensate(String name,long oid) {
+        var admin=new PlatformJdbc(source("postgres"));
+        if (!tenant(name).queryForObject("""
+            SELECT NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema')
+            """,Boolean.class)) return false;
+        if (!admin.queryForObject("""
+            SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole
+              AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid)
+              AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=?))
+            """,Boolean.class,name,oid,name+"_rt")) return false;
+        admin.execute("DROP DATABASE "+checked(name));
+        return true;
+    }
+
+    String grant(String name) throws IOException {
+        byte[] bytes = new byte[36];
+        new SecureRandom().nextBytes(bytes);
+        String secret = Base64.getEncoder().encodeToString(bytes);
+        String role = checked(name)+"_rt";
+        var sql = new ClassPathResource("db/tenant-grants.sql").getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
+            .replace(":\"runtime\"",role).replace(":\"db\"",name);
+        try (var connection = source(name).getConnection(); var statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            statement.execute("CREATE ROLE "+role+" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '"+secret+"'");
+            statement.execute(sql);
+            connection.commit();
+        } catch (java.sql.SQLException ex) {
+            throw new IllegalStateException("授权失败 "+ex.getSQLState());
+        }
+        return secret;
+    }
+
+    void drop(String name) {
+        var admin = new PlatformJdbc(source("postgres"));
+        var role = checked(name)+"_rt";
+        if (!Boolean.TRUE.equals(admin.queryForObject("""
+            SELECT count(*)=1 FROM pg_database d JOIN pg_roles r ON r.rolname=?
+            WHERE d.datname=? AND pg_get_userbyid(d.datdba)=current_user
+              AND NOT r.rolsuper AND NOT r.rolcreatedb AND NOT r.rolcreaterole
+              AND has_database_privilege(r.oid,d.oid,'CONNECT')
+            """, Boolean.class,role,name))) throw new IllegalStateException();
+        admin.execute("ALTER DATABASE "+name+" ALLOW_CONNECTIONS false");
+        admin.execute("DROP DATABASE "+name+" WITH (FORCE)");
+        admin.execute("DROP ROLE "+role);
+    }
+
+    String dump(String name, Path file, java.util.function.Function<TenantJdbc,String> manifest) throws Exception {
+        try (var connection=source(checked(name)).getConnection()) {
+            connection.setReadOnly(true);
+            connection.setTransactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ);
+            connection.setAutoCommit(false);
+            try {
+                var snapshot=new TenantJdbc(new org.springframework.jdbc.datasource.SingleConnectionDataSource(connection,true));
+                String token=snapshot.queryForObject("SELECT pg_export_snapshot()",String.class);
+                String result=manifest.apply(snapshot);
+                archive(name,file,token);
+                return result;
+            } finally {
+                connection.rollback();
+            }
+        }
+    }
+
+    void restore(String name,Path file) throws Exception { archive(name,file,null); }
+
+    private void archive(String name, Path file, String snapshot) throws Exception {
+        boolean restore=snapshot==null;
+        URI uri = URI.create(base.substring(5));
+        var process = new ProcessBuilder(restore ? "pg_restore" : "pg_dump","-w","-h",uri.getHost(),
+            "-p",String.valueOf(uri.getPort()<0 ? 5432 : uri.getPort()),"-U",user,"-d",checked(name),
+            "--no-owner","--no-acl", restore ? "--exit-on-error" : "-Fc");
+        if (restore) process.redirectInput(file.toFile());
+        else {
+            process.command().add("--snapshot="+snapshot);
+            process.redirectOutput(file.toFile());
+        }
+        process.environment().clear();
+        process.environment().put("PGPASSWORD",password);
+        process.redirectError(ProcessBuilder.Redirect.DISCARD);
+        var child = process.start();
+        try {
+            if (!child.waitFor(30,java.util.concurrent.TimeUnit.MINUTES) || child.exitValue()!=0)
+                throw new IOException("备份工具执行失败");
+        } finally {
+            if (child.isAlive()) child.destroyForcibly().waitFor();
+        }
+    }
+
+    static String sha(Path path) throws Exception {
+        var digest = MessageDigest.getInstance("SHA-256");
+        try (var in = new DigestInputStream(Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS),digest)) {
+            in.transferTo(OutputStream.nullOutputStream());
+        }
+        return HexFormat.of().formatHex(digest.digest());
+    }
+}

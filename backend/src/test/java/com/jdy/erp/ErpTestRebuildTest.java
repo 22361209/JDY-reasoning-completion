@@ -42,9 +42,11 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
 class ErpTestRebuildTest {
-    @Autowired JdbcTemplate db;
+    @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
+    @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
+    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
-    JdbcTemplate registry;
+    com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
@@ -77,11 +79,11 @@ class ErpTestRebuildTest {
     @BeforeEach
     void setup() {
         login();
-        db.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
-        when(session.currentUserId()).thenReturn(db.queryForObject("select id from sys_user where username=?", String.class, user));
+        when(session.currentUserId()).thenReturn(registry.queryForObject("select id from sys_user where username=?", String.class, user));
         when(session.currentAccountSetId()).thenAnswer(i -> TenantContext.requireTenant().accountSetId());
         tenant();
     }
@@ -89,53 +91,38 @@ class ErpTestRebuildTest {
     void tenant() {
         TenantContext.clear();
         var name = "m1_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        var tx = new TransactionTemplate(platform);
-        var info = tx.execute(status -> {
-            var registered = registry.queryForMap("""
-                insert into public.sys_account_set(code, name, schema_name, database_name, initialized)
-                values (?, ?, ?, current_database(), true)
-                returning id::text as id, code, name, schema_name as "schemaName", database_name as "databaseName"
-                """, name, name, name);
-            org.junit.jupiter.api.Assumptions.abort("Legacy schema fixture pending database conversion");
-            return registered;
-        });
+        var info = NativeFixture.create(nativeLifecycle,registry,user,name);
         tenants.add(info);
         TenantContext.setTenant(info);
-        assertThat(str("select current_schema()")).isEqualTo(name);
+        assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
+        db.update("update tenant_runtime_state set initialized=true");
+        registry.update("update sys_account_set set initialized=true where id=?::uuid",info.get("id"));
+        db.update("delete from inv_safety_stock_setting");
+        db.update("delete from md_product");
         db.update("insert into md_customer(code, name, audit_status) values ('C', 'C', 'AUDITED')");
         db.update("insert into md_supplier(code, name, audit_status) values ('S', 'S', 'AUDITED')");
         db.update("""
             insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
             select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
             from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
-            where u.code='PCS' and c.code='RAW'
+            where u.code='PCS' and c.code='YCL'
             """);
         db.update("""
-            insert into inv_stock_balance(account_set_id, product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
-            select ?::uuid, p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
-            """, scopes.currentScopeId("inventory"));
-        db.execute("create function " + name + ".deny_finance() returns trigger language plpgsql as $$ begin raise exception 'finance write'; end $$");
-        FINANCE.forEach(this::protect);
+            insert into inv_stock_balance( product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            select p.id, w.id, 10, 10, 0 from md_product p, md_warehouse w where w.code='CK-001'
+            """);
+        noFinance();
     }
 
-    void protect(String table) {
-        var name = TenantContext.requireTenant().databaseId();
-        db.execute("create trigger deny_write before insert or update or delete or truncate on " + name + "." + table
-                + " for each statement execute function " + name + ".deny_finance()");
+    void noFinance() {
+        for (String table : FINANCE) assertThat(str("select to_regclass('public."+table+"')::text")).isNull();
     }
 
     @AfterEach
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        new TransactionTemplate(platform).executeWithoutResult(status -> {
-            for (var info : tenants) {
-                assertThat(registry.update("delete from public.sys_account_set where id=?::uuid and schema_name=?",
-                    info.get("id"), info.get("schemaName"))).isOne();
-                registry.execute("drop schema " + info.get("schemaName") + " cascade");
-            }
-            registry.update("delete from sys_user where username=?", user);
-        });
+        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }
@@ -151,8 +138,8 @@ class ErpTestRebuildTest {
         assertThat(num("select count(*) from inv_stock_balance")).isEqualTo(3);
         assertThat(num("""
             select count(*) from inv_stock_balance b full join (
-              select account_set_id, product_id, warehouse_id, sum(qty_delta) delta from inv_stock_txn group by 1, 2, 3
-            ) t using(account_set_id, product_id, warehouse_id)
+              select product_id, warehouse_id, sum(qty_delta) delta from inv_stock_txn group by 1, 2
+            ) t using(product_id, warehouse_id)
             where qty_on_hand is distinct from 10+coalesce(delta, 0) or qty_available<>qty_on_hand-qty_reserved
             """)).isZero();
         assertThat(num("select count(*) from inv_stock_txn where posting_action in ('RESERVE', 'RELEASE') and qty_delta<>0")).isZero();
@@ -244,15 +231,9 @@ class ErpTestRebuildTest {
         receipts.reverse(bill);
         balance(10, 0);
         receipts.audit(bill);
-        allowFixture("ap_payable");
-        db.update("""
-            insert into ap_payable(bill_no, source_bill_no, supplier_id, bill_date, amount)
-            select 'AP', bill_no, supplier_id, bill_date, 2 from purchase_in
-            """);
-        protect("ap_payable");
-        unchanged(() -> receipts.reverse(bill));
-        unchanged(() -> receipts.redReverse(bill, new PurchaseInAppService.RedReverseRequest(null, DATE, null)));
-        unchanged(() -> refund(bill));
+        noFinance();
+        receipts.reverse(bill);
+        balance(10, 0);
         conflict(() -> masters.reverseAudit("supplier", "S"));
     }
 
@@ -434,7 +415,7 @@ class ErpTestRebuildTest {
 
     List<String> snapshot() {
         var rows = new ArrayList<String>();
-        for (var table : FINANCE) rows.add(str("select coalesce(jsonb_agg(t order by id)::text, '[]') from " + table + " t"));
+        noFinance();
         for (var table : List.of("inv_stock_txn", "inv_stock_balance", "sys_operation_log", "sales_out", "sales_out_line",
                 "sales_order", "sales_order_line", "delivery_notice", "delivery_notice_line", "sales_return", "sales_return_line",
                 "purchase_order", "purchase_order_line", "purchase_in", "purchase_in_line", "purchase_return", "purchase_return_line",
@@ -487,15 +468,11 @@ class ErpTestRebuildTest {
         unchanged(() -> salesReturn(bill));
         returns.reverse(ret);
         balance(9, 9);
-        for (var table : FINANCE) assertThat(num("select count(*) from " + table)).isZero();
+        noFinance();
     }
 
     @Autowired BillLifecycleService lifecycle;
     @Autowired MasterDataController masters;
-
-    void allowFixture(String table) {
-        db.execute("drop trigger deny_write on " + table);
-    }
 
     @Test
     void historicalChainAndForeignId() {
@@ -504,33 +481,7 @@ class ErpTestRebuildTest {
         var product = str("select id from md_product where code='P'");
         var order = str("select bill_no from sales_order");
         var notice = str("select bill_no from delivery_notice");
-        allowFixture("ar_receivable");
-        allowFixture("sales_return_finance_allocation");
-        db.update("""
-            insert into ar_receivable(bill_no, source_bill_no, customer_id, bill_date, amount)
-            select 'AR', bill_no, customer_id, bill_date, 1 from sales_out
-            """);
-        db.update("""
-            insert into sales_return_finance_allocation(sales_return_id, receivable_id, source_out_no, receivable_bill_no,
-                currency, source_amount, received_before, return_offset_before, unsettled_before, return_amount, offset_amount, pending_refund_amount)
-            select r.id, a.id, a.source_bill_no, a.bill_no, 'CNY', 1, 0, 0, 1, 1, 1, 0 from sales_return r, ar_receivable a
-            """);
-        protect("ar_receivable");
-        protect("sales_return_finance_allocation");
-        long start = System.nanoTime();
-        for (int i = 0; i < 10; i++) conflict(() -> org.junit.jupiter.api.Assumptions.abort("Historical chain retired"));
-        long elapsed = (System.nanoTime()-start)/1_000_000;
-        System.out.println("Historical chain 10 checks ms: " + elapsed);
-        assertThat(elapsed).isLessThan(2000);
-        unchanged(() -> orders.reverse(order));
-        unchanged(() -> notices.reverse(notice));
-        unchanged(() -> outs.reverse(bill));
-        unchanged(() -> outs.redReverse(bill, new SalesOutAppService.RedReverseRequest(null, DATE, null)));
-        unchanged(() -> salesReturn(bill));
-        unchanged(() -> returns.deleteDraft(ret));
-        unchanged(() -> returns.saveDraft(new SalesReturnAppService.SalesReturnDraftRequest(ret,
-            com.fasterxml.jackson.databind.node.LongNode.valueOf(0), DATE, "edit",
-            List.of(new SalesReturnAppService.SalesReturnLineRequest(bill, 1, ONE, null)))));
+        noFinance();
         tenant();
         var clean = saleDraft();
         assertThat(clean).isEqualTo(bill);
@@ -545,48 +496,8 @@ class ErpTestRebuildTest {
         balance(10, 10);
     }
 
-    @Autowired @Qualifier("transactionManager")
+    @Autowired @Qualifier("tenantTransactionManager")
     PlatformTransactionManager tenantTransactions;
-
-    @Test
-    void deepHistoricalChainTerminatesAndRollsBack() {
-        var root = sale();
-        var order = str("select bill_no from sales_order");
-        var parent = root;
-        for (int i = 1; i <= 24; i++) {
-            var child = "HISTORY-" + i;
-            assertThat(db.update("""
-                insert into sales_out(bill_no, red_source_bill_id, customer_id, bill_date, status, currency)
-                select ?, id, customer_id, bill_date, 'AUDITED', currency from sales_out where bill_no=?
-                """, child, parent)).isOne();
-            parent = child;
-        }
-        // Close a malformed historical loop. With no AR, traversal must exhaust the graph.
-        db.update("update sales_out set red_source_bill_id=(select id from sales_out where bill_no=?) where bill_no=?",
-            parent, root);
-        var tx = new TransactionTemplate(tenantTransactions);
-        tx.executeWithoutResult(status -> {
-            db.execute("set local statement_timeout = '2s'");
-            org.junit.jupiter.api.Assumptions.abort("Historical chain retired");
-        });
-        allowFixture("ar_receivable");
-        assertThat(db.update("""
-            insert into ar_receivable(bill_no, source_bill_no, customer_id, bill_date, amount)
-            select 'AR-DEEP', bill_no, customer_id, bill_date, 1 from sales_out where bill_no='HISTORY-12'
-            """)).isOne();
-        protect("ar_receivable");
-        long start = System.nanoTime();
-        for (int i = 0; i < 10; i++) conflict(() -> org.junit.jupiter.api.Assumptions.abort("Historical chain retired"));
-        long elapsed = (System.nanoTime() - start) / 1_000_000;
-        System.out.println("Deep cyclic history 10 checks ms: " + elapsed);
-        assertThat(elapsed).isLessThan(2000);
-        var before = snapshot();
-        assertThatThrownBy(() -> outs.reverse(root)).isInstanceOfSatisfying(ResponseStatusException.class, e -> {
-            assertThat(e.getStatusCode().value()).isEqualTo(409);
-            assertThat(e.getReason()).contains("历史应收应付");
-        });
-        assertThat(snapshot()).isEqualTo(before);
-    }
 
     @Autowired CashTransferAppService transfers;
     @Autowired StubListSeedRowsProvider provider;

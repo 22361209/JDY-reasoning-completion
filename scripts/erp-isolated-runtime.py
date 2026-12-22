@@ -249,6 +249,13 @@ class Runtime:
         require(actual["ports"] == {f"{spec['port']}/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(spec["port"])}]},
                 "Container port bindings changed")
         mounts = actual["mounts"]
+        if service == "postgres":
+            binds = [m for m in mounts if m["Type"] == "bind"]
+            expected = {(str(self.root / "scripts/dbpt"), "/docker-entrypoint-initdb.d/dbpt", False),
+                        (str(self.root / "scripts/dbpt/init.sh"), "/docker-entrypoint-initdb.d/01-init.sh", False)}
+            require(len(binds) == 2 and {(m["Source"], m["Destination"], m["RW"]) for m in binds} == expected,
+                    "Unexpected init scripts")
+            mounts = [m for m in mounts if m["Type"] != "bind"]
         require(len(mounts) == 1 and mounts[0].get("Type") == "volume"
                 and mounts[0].get("Name") == self.state["volumes"][service]["name"]
                 and mounts[0].get("Destination") == spec["destination"] and mounts[0].get("RW") is True,
@@ -296,6 +303,7 @@ class Runtime:
 
     def prepare(self):
         password = os.environ.get("JDY_DB_PASSWORD", "")
+        require(all(os.environ.get(k,"").strip() for k in ("JDY_INIT_DB_PASSWORD","JDY_MAINTENANCE_DB_PASSWORD")), "Missing database credentials")
         require(password.strip(), "Set JDY_DB_PASSWORD before prepare (see README.md)")
         if self.load():
             require(self.state["phase"] == "ready" and self.state["pending"] is None,
@@ -350,9 +358,13 @@ class Runtime:
                          "--health-interval", "2s", "--health-timeout", "5s", "--health-retries", "30"]
             env_extra = None
             if service == "postgres":
-                arguments += ["--env", "POSTGRES_USER=jdy", "--env", "POSTGRES_DB=jdy_erp", "--env", "POSTGRES_PASSWORD",
-                              "--health-cmd", "pg_isready -U jdy -d jdy_erp", spec["image"]]
-                env_extra = {"POSTGRES_PASSWORD": password}
+                arguments += ["--env", "POSTGRES_USER=postgres", "--env", "POSTGRES_DB=postgres",
+                              "--env", "JDY_DB_PASSWORD", "--env", "JDY_MAINTENANCE_DB_PASSWORD",
+                              "--mount", f"type=bind,source={self.root}/scripts/dbpt,target=/docker-entrypoint-initdb.d/dbpt,readonly",
+                              "--mount", f"type=bind,source={self.root}/scripts/dbpt/init.sh,target=/docker-entrypoint-initdb.d/01-init.sh,readonly", "--env", "POSTGRES_PASSWORD",
+                              "--health-cmd", "pg_isready -h 127.0.0.1 -U postgres -d postgres", spec["image"]]
+                env_extra = {"POSTGRES_PASSWORD": os.environ["JDY_INIT_DB_PASSWORD"], "JDY_DB_PASSWORD": password,
+                             "JDY_MAINTENANCE_DB_PASSWORD": os.environ["JDY_MAINTENANCE_DB_PASSWORD"]}
             else:
                 arguments += ["--health-cmd", "redis-cli ping", spec["image"], "redis-server", "--save", "", "--appendonly", "no"]
             def capture(r=record):

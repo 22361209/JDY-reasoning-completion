@@ -96,20 +96,15 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Check backend architecture, startup, identity, AR/AP and ERP-TEST-REBUILD
-        env:
-          JDY_DB_URL: jdbc:postgresql://localhost:5432/jdy_erp
-          JDY_DB_USERNAME: jdy
-          JDY_REDIS_HOST: localhost
-          JDY_REDIS_PORT: 6379
-        shell: bash
-        run: |
-          export JDY_DB_PASSWORD="$(openssl rand -hex 32)"
-          echo "::add-mask::$JDY_DB_PASSWORD"
-          compose=(docker compose -p "ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f infra/docker-compose.yml)
-          trap '"${compose[@]}" down -v' EXIT
-          "${compose[@]}" up -d --wait --wait-timeout 120
-          ./scripts/backend-test.sh
+      - name: Build backend and resolve test dependencies
+        working-directory: backend
+        run: ./mvnw -q test-compile dependency:go-offline dependency:build-classpath
+
+      - name: Verify PG16 platform and tenant A/B isolation and native lifecycle
+        run: python3 -B scripts/verify-db-per-tenant-slice3a.py
+
+      - name: Rehearse platform and tenant backups on a separate PG16 cluster
+        run: python3 -B scripts/verify-db-per-tenant-slice3a.py --drill
 
       - name: Require executed transaction and AR/AP suites
         run: |

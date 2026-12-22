@@ -2,6 +2,7 @@ package com.jdy.erp.system.api;
 
 import java.util.List;
 import java.util.Map;
+import com.jdy.erp.system.tenant.AccountSetView;
 
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.security.PasswordPolicy;
@@ -33,15 +34,12 @@ public class SystemShellController {
         if (!currentSessionService.isAuthenticated()) {
             return Map.of("authenticated", false);
         }
-        var accountSet = currentSessionService.currentAccountSet();
+        var accountSet = AccountSetView.external(currentSessionService.currentAccountSet());
         var tenant = Map.of(
             "id", accountSet.get("id"),
             "code", accountSet.get("code"),
             "name", accountSet.get("name"),
             "environment", accountSet.get("environment"),
-            "databaseName", accountSet.get("databaseName"),
-            "attachmentPrefix", accountSet.get("attachmentPrefix"),
-            "redisKeyPrefix", accountSet.get("redisKeyPrefix"),
             "initialized", accountSet.get("initialized")
         );
         var period = Map.of(
@@ -95,8 +93,8 @@ public class SystemShellController {
             return Map.of("accountSets", publicChoices);
         }
         return Map.of(
-            "accountSets", currentSessionService.availableAccountSets(),
-            "current", currentSessionService.currentAccountSet()
+            "accountSets", currentSessionService.availableAccountSets().stream().map(AccountSetView::external).toList(),
+            "current", AccountSetView.external(currentSessionService.currentAccountSet())
         );
     }
 
@@ -116,7 +114,7 @@ public class SystemShellController {
 
     @GetMapping("/period")
     public Map<String, Object> period() {
-        var account = currentSessionService.currentAccountSet();
+        var account = AccountSetView.external(currentSessionService.currentAccountSet());
         return Map.of(
             "accountingPeriod", account.get("accountingPeriod"),
             "businessPeriod", account.get("businessPeriod"),

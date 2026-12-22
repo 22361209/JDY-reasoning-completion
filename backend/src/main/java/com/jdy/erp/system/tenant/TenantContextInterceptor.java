@@ -84,6 +84,9 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
     boolean isPlatformPath(String requestUri) {
         return requestUri.equals("/api/system/account-sets/manage")
             || requestUri.matches("/api/system/account-sets/[^/]+/enabled")
+            || requestUri.startsWith("/api/system/account-sets/current/backups")
+            || requestUri.startsWith("/api/system/account-sets/jobs/")
+            || requestUri.equals("/api/system/account-sets/maintenance")
             || PLATFORM_EXACT_PATHS.contains(requestUri) || PLATFORM_PREFIXES.stream().anyMatch(path -> requestUri.equals(path) || requestUri.startsWith(path + "/"));
     }
 }

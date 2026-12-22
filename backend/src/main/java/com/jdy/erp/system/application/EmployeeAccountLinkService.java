@@ -185,15 +185,10 @@ public class EmployeeAccountLinkService {
             Map.of(),
             "employeeCode=" + loggedEmployeeCode
         );
-        operationLogService.logPlatform(command);
-        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
-            new org.springframework.transaction.support.TransactionSynchronization() {
-                public void afterCommit() {
-                    operationLogService.logTenant(new OperationLogService.TenantTarget(
-                        UUID.fromString(tenant.accountSetId()), tenant.accountSetCode(),
-                        tenant.accountSetName(), tenant.databaseId()), command);
-                }
-            });
+        UUID logId = operationLogService.logPlatform(command);
+        platformJdbcTemplate.update("""
+            INSERT INTO employee_audit_pending(log_id,account_set_id,database_id) VALUES (?,?::uuid,?::uuid)
+            """,logId,tenant.accountSetId(),tenant.databaseId());
         return currentAccountLinks(tenant, scopeToken);
     }
 

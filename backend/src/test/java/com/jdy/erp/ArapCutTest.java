@@ -20,7 +20,24 @@ import com.jdy.erp.system.security.CurrentPermissionService;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.boot.test.context.SpringBootTest
 class ArapCutTest {
+    @org.springframework.beans.factory.annotation.Autowired com.jdy.erp.system.tenant.PlatformJdbc platform;
+
+    @Test void noRetiredPermissionsOrTables() {
+        assertEquals(0,platform.queryForObject("select count(*) from sys_permission_catalog where permission_code in ('finance.settle','finance.report.view')",Integer.class));
+        var actor="arap_"+java.util.UUID.randomUUID();
+        platform.update("insert into sys_user(username,display_name,password_hash) values (?,?,'{disabled}')",actor,actor);
+        var info=NativeFixture.create(lifecycle,platform,actor,actor);
+        com.jdy.erp.system.tenant.TenantContext.setTenant(info);
+        try {
+            assertEquals(0,tenant.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename ~ '^(ar|ap)_'",Integer.class));
+            assertNotNull(tenant.queryForObject("select to_regclass('cash_transfer')::text",String.class));
+        } finally { com.jdy.erp.system.tenant.TenantContext.clear(); }
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired com.jdy.erp.system.tenant.AccountLifecycle lifecycle;
+    @org.springframework.beans.factory.annotation.Autowired com.jdy.erp.system.tenant.TenantJdbc tenant;
     @Test
     void controllerRoutes() throws Exception {
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
@@ -49,7 +66,7 @@ class ArapCutTest {
 
     @Test
     void permissionsAndLists() {
-        var permissions = new CurrentPermissionService(null, null);
+        var permissions = new CurrentPermissionService(platform, org.mockito.Mockito.mock(com.jdy.erp.system.security.CurrentSessionService.class));
         assertFalse(permissions.hasPermission("finance.settle"));
         assertFalse(permissions.hasPermission("finance.report.view"));
         var policy = new DocumentPermissionPolicy(permissions);

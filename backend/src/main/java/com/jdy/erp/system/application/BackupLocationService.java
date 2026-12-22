@@ -54,7 +54,7 @@ public class BackupLocationService {
         return Map.of("directory", normalized, "message", "完整备份文件默认位置已保存。");
     }
 
-    static String validateDirectory(String value) {
+    public static String validateDirectory(String value) {
         if (value == null || value.isBlank() || value.length() > 2048 || value.chars().anyMatch(Character::isISOControl)) {
             throw invalid("请填写服务器上的备份目录绝对路径（不超过2048字符）");
         }
