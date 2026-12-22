@@ -5,6 +5,10 @@ import java.util.*;
 
 final class PartnerPriceAuditQuery {
     static List<Map<String,Object>> read(TenantJdbc db,String side,UUID mapping,String currency,UUID cursor) {
+        if (!Boolean.TRUE.equals(db.queryForObject(
+            "SELECT EXISTS(SELECT FROM md_product_partner_code WHERE id=? AND partner_type=?)",Boolean.class,mapping,side)))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"对照不存在");
+        if (currency!=null && currency.isBlank()) currency=null;
         return db.queryForList("""
             SELECT a.id AS cursor,a.currency_code,a.source,a.old_unit_price::text,a.old_tax_rate,a.old_tax_included,
                 a.new_unit_price::text,a.new_tax_rate,a.new_tax_included,a.reason,a.operator_name,a.operated_at

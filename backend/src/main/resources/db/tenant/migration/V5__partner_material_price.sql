@@ -55,6 +55,7 @@ CREATE TABLE md_partner_price_audit (
  new_unit_price numeric(18,6) NOT NULL, new_tax_included boolean NOT NULL, new_tax_rate numeric(9,4) NOT NULL,
  old_version bigint, new_version bigint NOT NULL,
  reason text NOT NULL CHECK(btrim(reason)<>''), batch_id uuid, request_id uuid NOT NULL,
+ confirm_zero_price boolean NOT NULL DEFAULT false,
  operator_id uuid NOT NULL, operator_name varchar(200) NOT NULL,
  operated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  FOREIGN KEY(mapping_id,currency_code) REFERENCES md_product_partner_price(mapping_id,currency_code),
@@ -65,6 +66,7 @@ CREATE TABLE md_partner_price_audit (
  CHECK((num_nonnulls(old_unit_price,old_tax_included,old_tax_rate,old_version)=0 AND new_version=0)
  OR (num_nonnulls(old_unit_price,old_tax_included,old_tax_rate,old_version)=4 AND new_version=old_version+1 AND old_version>=0))
 );
+CREATE UNIQUE INDEX partner_audit_manual_request ON md_partner_price_audit(request_id) WHERE source='MANUAL';
 CREATE INDEX partner_audit_time ON md_partner_price_audit(mapping_id,currency_code,operated_at DESC,id);
 CREATE INDEX partner_audit_batch ON md_partner_price_audit(batch_id,operated_at DESC) WHERE batch_id IS NOT NULL;
 
@@ -155,8 +157,8 @@ UPDATE sales_order_line d SET currency_code=h.currency FROM sales_order h WHERE 
 UPDATE sales_order_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE sales_order h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM sales_order_line WHERE order_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM sales_order_line WHERE order_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM sales_order_line WHERE order_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM sales_order_line WHERE order_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE delivery_notice, delivery_notice_line IN ACCESS EXCLUSIVE MODE;
@@ -203,8 +205,8 @@ UPDATE delivery_notice_line d SET currency_code=h.currency FROM delivery_notice 
 UPDATE delivery_notice_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE delivery_notice h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM delivery_notice_line WHERE bill_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM delivery_notice_line WHERE bill_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM delivery_notice_line WHERE bill_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM delivery_notice_line WHERE bill_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE sales_out, sales_out_line IN ACCESS EXCLUSIVE MODE;
@@ -251,8 +253,8 @@ UPDATE sales_out_line d SET currency_code=h.currency FROM sales_out h WHERE d.bi
 UPDATE sales_out_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE sales_out h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM sales_out_line WHERE bill_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM sales_out_line WHERE bill_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM sales_out_line WHERE bill_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM sales_out_line WHERE bill_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE sales_return, sales_return_line IN ACCESS EXCLUSIVE MODE;
@@ -298,8 +300,8 @@ UPDATE sales_return_line d SET currency_code=h.currency FROM sales_return h WHER
 UPDATE sales_return_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE sales_return h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM sales_return_line WHERE bill_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM sales_return_line WHERE bill_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM sales_return_line WHERE bill_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM sales_return_line WHERE bill_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE purchase_requisition, purchase_requisition_line IN ACCESS EXCLUSIVE MODE;
@@ -409,8 +411,8 @@ UPDATE purchase_order_line d SET currency_code=h.currency FROM purchase_order h 
 UPDATE purchase_order_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE purchase_order h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM purchase_order_line WHERE order_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM purchase_order_line WHERE order_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM purchase_order_line WHERE order_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM purchase_order_line WHERE order_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE purchase_in, purchase_in_line IN ACCESS EXCLUSIVE MODE;
@@ -456,8 +458,8 @@ UPDATE purchase_in_line d SET currency_code=h.currency FROM purchase_in h WHERE 
 UPDATE purchase_in_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE purchase_in h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM purchase_in_line WHERE bill_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM purchase_in_line WHERE bill_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM purchase_in_line WHERE bill_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM purchase_in_line WHERE bill_id=h.id)
  WHERE currency='CNY';
 
 LOCK TABLE purchase_return, purchase_return_line IN ACCESS EXCLUSIVE MODE;
@@ -510,8 +512,8 @@ UPDATE purchase_return_line d SET currency_code=h.currency_code FROM purchase_re
 UPDATE purchase_return_line SET exchange_rate=1,fx_status='KNOWN',base_amount=price_tax_total,
  base_net_amount=amount,base_tax_amount=tax_amount WHERE currency_code='CNY';
 UPDATE purchase_return h SET exchange_rate=1,fx_status='KNOWN',base_amount=total_amount,
- base_net_amount=(SELECT sum(amount) FROM purchase_return_line WHERE bill_id=h.id),
- base_tax_amount=(SELECT sum(tax_amount) FROM purchase_return_line WHERE bill_id=h.id)
+ base_net_amount=(SELECT coalesce(sum(amount),0) FROM purchase_return_line WHERE bill_id=h.id),
+ base_tax_amount=(SELECT coalesce(sum(tax_amount),0) FROM purchase_return_line WHERE bill_id=h.id)
  WHERE currency_code='CNY';
 
 -- Rows present before V5 are distinguishable from inserts by the transitional writers.

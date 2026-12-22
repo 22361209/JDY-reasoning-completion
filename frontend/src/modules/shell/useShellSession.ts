@@ -68,6 +68,7 @@ export function useShellSession(handles: {
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.addEventListener("storage", handleSessionStorageEvent);
     window.addEventListener("focus", verifyActiveSession);
+    window.addEventListener("partner-permission-refresh", verifyActiveSession);
     const remoteSession = await fetchSystemSession();
     if (!isCurrentSessionRequest(context)) return;
     if (remoteSession?.authenticated) {
@@ -88,6 +89,7 @@ export function useShellSession(handles: {
     window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.removeEventListener("storage", handleSessionStorageEvent);
     window.removeEventListener("focus", verifyActiveSession);
+    window.removeEventListener("partner-permission-refresh", verifyActiveSession);
   });
 
   function advanceSessionRequestContext() {

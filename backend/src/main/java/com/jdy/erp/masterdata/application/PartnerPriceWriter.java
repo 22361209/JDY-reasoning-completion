@@ -2,14 +2,31 @@ package com.jdy.erp.masterdata.application;
 
 import com.jdy.erp.system.tenant.TenantJdbc;
 import java.math.BigDecimal;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class PartnerPriceWriter {
     public enum Currency { CNY, USD, EUR, HKD, JPY, GBP }
-    public record Price(BigDecimal unitPrice, Boolean taxIncluded, BigDecimal taxRate, String reason,
+    // Validate the JSON token before BigDecimal can erase an exponent or leading sign.
+    public static final class DecimalLiteral extends JsonDeserializer<BigDecimal> {
+        @Override public BigDecimal deserialize(JsonParser parser, DeserializationContext context) throws java.io.IOException {
+            String value=parser.getText();
+            String pattern="taxRate".equals(parser.currentName()) ? "[0-9]{1,3}(\\.[0-9]{1,4})?" : "[0-9]{1,12}(\\.[0-9]{1,6})?";
+            if (!value.matches(pattern)) throw JsonMappingException.from(parser,"请输入普通十进制数");
+            return new BigDecimal(value);
+        }
+    }
+
+    public record Price(@JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice, Boolean taxIncluded,
+                        @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate, String reason,
                         UUID requestId, Long expectedVersion, boolean confirmZeroPrice) {
+        public Price {
+            if (reason!=null) reason=reason.replaceAll("(?U)^\\s+|\\s+$","");
+        }
         @com.fasterxml.jackson.annotation.JsonAnySetter
         public void reject(String field,Object value) { throw new IllegalArgumentException(field); }
     }
@@ -31,12 +48,14 @@ public final class PartnerPriceWriter {
             SELECT * FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
             """,mapping,c);
         var replay=db.queryForList("""
-            SELECT (old_version IS NOT DISTINCT FROM ?::bigint AND new_unit_price=? AND new_tax_rate=?
-                AND new_tax_included=? AND reason=? AND operator_id=?) AS same
-            FROM md_partner_price_audit WHERE mapping_id=? AND currency_code=? AND request_id=?
-            """,Boolean.class,p.expectedVersion(),p.unitPrice(),p.taxRate(),p.taxIncluded(),p.reason(),actor,mapping,c,p.requestId());
+            SELECT (mapping_id=? AND currency_code=? AND source='MANUAL'
+                AND old_version IS NOT DISTINCT FROM ?::bigint AND new_unit_price=? AND new_tax_rate=?
+                AND new_tax_included=? AND reason=? AND operator_id=? AND confirm_zero_price=?) AS same
+            FROM md_partner_price_audit WHERE request_id=?
+            """,Boolean.class,mapping,c,p.expectedVersion(),p.unitPrice(),p.taxRate(),p.taxIncluded(),p.reason(),
+            actor,p.confirmZeroPrice(),p.requestId());
         if (!replay.isEmpty()) {
-            if (replay.getFirst()) return;
+            if (replay.size()==1 && replay.getFirst()) return;
             throw new ResponseStatusException(HttpStatus.CONFLICT,"请求编号已用于其他调价");
         }
         Map<String,Object> old=rows.isEmpty()?Map.of():rows.getFirst();
@@ -53,9 +72,9 @@ public final class PartnerPriceWriter {
             """,mapping,c,p.unitPrice(),p.taxRate(),p.taxIncluded(),actor,actor);
         db.update("""
             INSERT INTO md_partner_price_audit(mapping_id,currency_code,source,old_unit_price,old_tax_rate,old_tax_included,
-                old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name)
-            VALUES(?,?,'MANUAL',?,?,?,?,?,?,?,?,?,?,?,?)
+                old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name,confirm_zero_price)
+            VALUES(?,?,'MANUAL',?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,mapping,c,old.get("unit_price"),old.get("tax_rate"),old.get("tax_included"),p.expectedVersion(),
-            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name);
+            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name,p.confirmZeroPrice());
     }
 }

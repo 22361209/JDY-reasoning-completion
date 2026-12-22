@@ -214,6 +214,8 @@
         </div>
       </nav>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
+        <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === tabs.activeTab.value.id && canOpenEntry(e))"
+          :entry-id="tabs.activeTab.value.id" />
         <template v-for="entry in partnerEntries" :key="entry.id">
           <component v-if="partnerTab(entry.id) && canOpenEntry(entry)"
             :is="entry.id === 'customer-material-price' ? CustomerMaterialPricePage : SupplierMaterialPricePage"
@@ -1362,7 +1364,14 @@ function markPartnerDirty(id: string, value: boolean) {
   const tab = partnerTab(id);
   if (tab) tab.dirty = value;
 }
-watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, JSON.stringify(session.permissionCodes.value)], () => {
+watch(() => [session.accountSetId.value, session.masterDataSessionKey.value,
+  ...partnerEntries.value.map(entry => partnerManage(entry.id))], (next, previous) => {
+  partnerEntries.value.forEach((entry, index) => {
+    if (next[0] !== previous[0] || next[1] !== previous[1] || next[index + 2] !== previous[index + 2])
+      markPartnerDirty(entry.id, false);
+  });
+}, { flush: "sync" });
+watch(() => JSON.stringify(session.permissionCodes.value), () => {
   for (const entry of partnerEntries.value) {
     if (partnerTab(entry.id) && !canOpenEntry(entry)) tabs.closeNow(entry.id);
   }

@@ -713,6 +713,9 @@ test("partner material pages use separate permissions and remain held", () => {
   for (const [index, side] of ["customer", "supplier"].entries()) {
     const entry = entries[index];
     assert.equal(entry.id, side + "-material-price");
+    assert.equal(entry.label, index ? "供应商物料与价格" : "客户物料与价格");
+    assert.ok(read("modules/shell/homeNavigation.ts").includes('"' + entry.id + '"'));
+    assert.match(app, /partnerManage\(entry.id\)[\s\S]*markPartnerDirty\(entry.id, false\)/);
     assert.equal(entry.mode, "shell");
     for (const permission of ["master.customerMaterialPrice.read", "master.customerMaterialPrice.manage",
       "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage", "master.data.manage", ""]) {

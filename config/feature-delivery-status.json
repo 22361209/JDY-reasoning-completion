@@ -501,7 +501,7 @@
       ],
       "evidence": [],
       "knownGaps": [
-        "仅供受控验收，横向比价、批量调价与单据联动尚未交付。"
+        "仅供受控验收，横向比价、批量调价、单据联动与双 Excel 导入尚未交付。"
       ],
       "capabilityChecks": {
         "entry": "unverified",

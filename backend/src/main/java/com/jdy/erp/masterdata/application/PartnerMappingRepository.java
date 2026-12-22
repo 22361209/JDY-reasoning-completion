@@ -35,9 +35,11 @@ public abstract class PartnerMappingRepository {
     public List<Map<String,Object>> options(boolean products,String q) {
         read();
         return db.queryForList("SELECT id,code,name FROM "+(products?"md_product":table)+
-            " WHERE enabled AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100",q);
+            " WHERE enabled AND audit_status='AUDITED' AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100",q);
     }
 
+    @com.jdy.erp.system.tenant.TenantTransactional(readOnly=true,
+        isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Map<String,Object>> mappings(UUID partner,UUID product,Boolean enabled,String q,int page) {
         read();
         var rows = db.queryForList("""
@@ -76,7 +78,7 @@ public abstract class PartnerMappingRepository {
             PartnerWriteLock.acquire(db);
             return action.apply(actor);
         } catch (DuplicateKeyException ex) {
-            var message=ex.getMostSpecificCause().getMessage();
+            var message=Objects.toString(ex.getMostSpecificCause().getMessage(),"");
             throw new ResponseStatusException(HttpStatus.CONFLICT,message.contains("partner_default")?"重复默认映射":
                 message.contains("partner_active_code")?"重复对方编码":"重复请求");
         } catch (PessimisticLockingFailureException ex) {
@@ -92,6 +94,8 @@ public abstract class PartnerMappingRepository {
             UUID partner=create?owner:(UUID)old.get("partner_id");
             UUID product=create?item:(UUID)old.get("product_id");
             boolean active=create || (enabled==null?(boolean)old.get("enabled"):enabled);
+            if (!active && Boolean.TRUE.equals(preferred))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"停用对照不能设为默认");
             boolean primary=active && (preferred==null?Boolean.TRUE.equals(old.get("is_default")):preferred);
             if (partner==null || product==null || create && (code==null || code.length()>120 ||
                 Boolean.TRUE.equals(db.queryForObject("SELECT partner_code_norm(?)=''",Boolean.class,code)))

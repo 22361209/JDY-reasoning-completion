@@ -28,6 +28,14 @@ class PartnerPriceWriterTest {
             .isInstanceOf(ResponseStatusException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings={"1e2","1E-6","\"+10\"","\" 1\"","\"NaN\"","\"Infinity\""})
+    void rejectNonDecimalTokens(String token) {
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        assertThatThrownBy(()->mapper.readValue("{\"unitPrice\":"+token+"}",PartnerPriceWriter.Price.class))
+            .isInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
+    }
+
     @Test void acceptBoundaries() {
         PartnerPriceWriter.validate(price("0","0",true));
         PartnerPriceWriter.validate(price("999999999999.999999","100.0000",false));

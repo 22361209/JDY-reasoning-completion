@@ -3,23 +3,45 @@ export type Choice = { id: string; code: string; name: string };
 export type Price = { currency_code: string; unit_price: string; tax_rate: number; tax_included: boolean; version: number };
 export type Mapping = {
   id: string; partner_name: string; product_code: string; product_name: string;
-  partner_product_code: string; partner_product_name: string; enabled: boolean;
+  partner_product_code: string; partner_product_name: string | null; remark: string | null; enabled: boolean;
   is_default: boolean; version: number; prices: Price[];
 };
 export type Audit = {
   cursor: string; operated_at: string; operator_name: string; reason: string; source: string; currency_code: string;
-  old_unit_price: string | null; new_unit_price: string; old_tax_rate: number; new_tax_rate: number;
-  old_tax_included: boolean; new_tax_included: boolean;
+  old_unit_price: string | null; new_unit_price: string; old_tax_rate: number | null; new_tax_rate: number;
+  old_tax_included: boolean | null; new_tax_included: boolean;
 };
 
 export function partnerMaterialPriceApi(side: Side, account: string, signal: AbortSignal) {
   return async function request<T>(path: string, method = "GET", data?: unknown): Promise<T> {
-    const response = await fetch("/api/master-data/" + side + "-material-prices/" + path, {
-      method, signal, headers: { "Content-Type": "application/json", "X-Account-Set-Id": account },
-      body: data ? JSON.stringify(data) : undefined
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || result.detail || "操作失败，请刷新后重试");
+    let response: Response;
+    let text: string;
+    try {
+      response = await fetch("/api/master-data/" + side + "-material-prices/" + path, {
+        method, signal, headers: { "Content-Type": "application/json", "X-Account-Set-Id": account },
+        body: data ? JSON.stringify(data) : undefined
+      });
+      text = await response.text();
+    } catch {
+      throw new Error("网络连接异常，请检查网络后重试");
+    }
+    if (response.status === 403 && !signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"));
+    const messages: Record<number, string> = {
+      400: "输入内容有误，请检查编码、单价、税率和原因",
+      401: "登录已失效，请重新登录",
+      403: "当前账号无权执行此操作，正在刷新权限",
+      404: "对照不存在或已不可见，请刷新列表",
+      409: "资料已变化或存在冲突，请刷新后重试"
+    };
+    let result;
+    try { result = JSON.parse(text); }
+    catch { throw new Error(messages[response.status] || "服务响应异常，请稍后重试"); }
+    if (!response.ok) {
+      const safeConflicts = ["重复对方编码", "重复默认映射", "停用对照不能设为默认", "对照已停用",
+        "往来方或物料不存在、未审核或已停用", "资料被占用，请重试", "价格已变更，请刷新", "对照已变更，请刷新"];
+      if (response.status === 409 && safeConflicts.includes(result?.message)) throw new Error(result.message);
+      throw new Error(messages[response.status] || "服务暂时不可用，请稍后重试");
+    }
     return result;
   };
 }
