@@ -40,6 +40,7 @@ export function useUserManagementPage(options: {
     roleCode: "WAREHOUSE",
     enabled: true,
     accountSetCodes: [] as string[],
+    accountSetRoleIds: {} as Record<string, string>,
     defaultAccountSetCode: ""
   });
   const selectedManagedUser = computed(() => managedUsers.value.find((user) => user.username === selectedManagedUsername.value) ?? null);
@@ -109,6 +110,7 @@ export function useUserManagementPage(options: {
     managedUserForm.displayName = user.displayName;
     managedUserForm.roleCode = user.roleCode;
     managedUserForm.enabled = user.enabled;
+    managedUserForm.accountSetRoleIds = Object.fromEntries((user.accountSetRoles ?? []).map(row => [row.accountSetCode, row.roleId]));
     managedUserForm.accountSetCodes = splitAccountSetCodes(user.accountSetCodes);
     managedUserForm.defaultAccountSetCode = user.defaultAccountSetCode || managedUserForm.accountSetCodes[0] || managedAccountSets.value[0]?.code || "";
     managedUserPassword.value = "";
@@ -151,6 +153,7 @@ export function useUserManagementPage(options: {
     const defaultAccountSetCode = currentAccountSetCode
       || managedAccountSets.value[0]?.code
       || "";
+    managedUserForm.accountSetRoleIds = {};
     managedUserForm.accountSetCodes = defaultAccountSetCode ? [defaultAccountSetCode] : [];
     managedUserForm.defaultAccountSetCode = managedUserForm.accountSetCodes[0] ?? "";
     managedUserPassword.value = "";
@@ -171,6 +174,7 @@ export function useUserManagementPage(options: {
         displayName: managedUserForm.displayName,
         roleCode: managedUserForm.roleCode,
         enabled: managedUserForm.enabled,
+        accountSetRoleIds: managedUserForm.accountSetRoleIds,
         accountSetCodes: managedUserForm.accountSetCodes,
         defaultAccountSetCode: managedUserForm.defaultAccountSetCode
       });
@@ -342,6 +346,7 @@ export function useUserManagementPage(options: {
       next.add(accountSetCode);
     } else {
       next.delete(accountSetCode);
+      delete managedUserForm.accountSetRoleIds[accountSetCode];
     }
     managedUserForm.accountSetCodes = Array.from(next);
     if (!managedUserForm.accountSetCodes.includes(managedUserForm.defaultAccountSetCode)) {

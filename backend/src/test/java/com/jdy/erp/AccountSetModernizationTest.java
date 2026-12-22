@@ -60,6 +60,8 @@ class AccountSetModernizationTest {
             new org.springframework.web.context.request.ServletRequestAttributes(request));
         try {
             TenantContext.setPlatform();
+            org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(30)).until(() ->
+                platform.queryForObject("SELECT EXISTS(SELECT 1 FROM sys_account_set WHERE code='FIRST' AND status='READY')", Boolean.class));
             var session=shell.login(new com.jdy.erp.system.api.SystemShellController.LoginRequest(
                 System.getenv("JDY_BOOTSTRAP_ADMIN"),System.getenv("JDY_BOOTSTRAP_PASSWORD"),"FIRST"));
             assertThat(session).containsEntry("authenticated",true);

@@ -19,10 +19,7 @@ export interface PublicAccountSetChoice {
 export interface SystemAccountSet extends PublicAccountSetChoice {
   id?: string;
   environment: string;
-  databaseName?: string;
-  schemaName?: string;
-  attachmentPrefix?: string;
-  redisKeyPrefix?: string;
+  status?: string;
   enabled?: boolean;
   initialized?: boolean;
   openingState?: "OPEN" | "LOCKED";
@@ -53,14 +50,9 @@ export const inventoryActivationReasonLabels = {
 } satisfies Record<NonNullable<SystemInventoryActivation["lockReason"]>, string>;
 
 export interface AccountSetBackup {
-  id: string;
   backupName: string;
-  backupSchemaName: string;
-  accountSetCode: string;
-  accountSetName: string;
-  attachmentPrefix: string;
-  tableCount: number;
-  rowCount: number;
+  sizeBytes: number;
+  sha256: string;
   createdAt: string;
   restoredAt?: string;
 }
@@ -81,6 +73,7 @@ export interface ManagedUser extends SystemUser {
   id: string;
   enabled: boolean;
   accountSetCodes?: string;
+  accountSetRoles?: { accountSetCode: string; roleId: string; roleCode: string; roleName: string }[];
   defaultAccountSetCode?: string;
   failedLoginCount?: number;
   locked?: boolean;
@@ -118,6 +111,7 @@ export interface CurrentAccountEmployeeLinksResult {
 }
 
 export interface ManagedRole {
+  id: string;
   code: string;
   name: string;
   enabled: boolean;
@@ -342,31 +336,26 @@ export async function switchCurrentAccountSet(accountSetCode: string): Promise<{
   }
 }
 
-export async function createAccountSet(payload: {
-  name: string;
-  environment: string;
-}): Promise<{ ok: boolean; status: number; message: string; accountSet: SystemAccountSet | null; accountSets: SystemAccountSet[] }> {
-  try {
-    const response = await fetch("/api/system/account-sets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) {
-      const text = await response.text();
-      return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套创建失败。", accountSet: null, accountSets: [] };
-    }
-    const result = await response.json() as { message?: string; accountSet?: SystemAccountSet; accountSets?: SystemAccountSet[] };
-    return {
-      ok: true,
-      status: response.status,
-      message: result.message || "账套已创建。",
-      accountSet: result.accountSet ?? null,
-      accountSets: result.accountSets ?? []
-    };
-  } catch {
-    return { ok: false, status: 0, message: "账套创建失败。", accountSet: null, accountSets: [] };
+export interface AccountJob {
+  jobId: string;
+  accountSetId: string;
+  jobType: string;
+  phase: string;
+  status: string;
+  errorSummary?: string;
+}
+
+export async function accountJob(path: string, payload?: object): Promise<AccountJob> {
+  const response = await fetch("/api/system/account-sets" + path, payload ? {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, requestId: crypto.randomUUID() })
+  } : {});
+  if (!response.ok) {
+    if (response.status === 401) throw new Error("请重新登录后打开账套管理查看结果。");
+    if (response.status === 409) throw new Error("账套状态或任务冲突，请刷新后核对。");
+    throw new Error("任务请求失败，请核对权限、账套状态及备份设置。");
   }
+  return response.json();
 }
 
 export async function fetchManagedAccountSets(): Promise<AccountSetPayload> {
@@ -500,36 +489,6 @@ export async function fetchCurrentAccountSetBackups(): Promise<{ ok: boolean; st
   }
 }
 
-export async function backupCurrentAccountSet(): Promise<{ ok: boolean; status: number; message: string; backup: AccountSetBackup | null; backups: AccountSetBackup[] }> {
-  try {
-    const response = await fetch("/api/system/account-sets/current/backups", { method: "POST" });
-    if (!response.ok) {
-      const text = await response.text();
-      return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套备份失败。", backup: null, backups: [] };
-    }
-    const result = await response.json() as { message?: string; backup?: AccountSetBackup; backups?: AccountSetBackup[] };
-    return { ok: true, status: response.status, message: result.message || "当前账套已备份。", backup: result.backup ?? null, backups: result.backups ?? [] };
-  } catch {
-    return { ok: false, status: 0, message: "账套备份失败。", backup: null, backups: [] };
-  }
-}
-
-export async function restoreCurrentAccountSetBackup(backupName: string, expectedAccountSetId: string): Promise<{ ok: boolean; status: number; message: string; backup: AccountSetBackup | null; backups: AccountSetBackup[] }> {
-  try {
-    const response = await fetch(`/api/system/account-sets/current/backups/${encodeURIComponent(backupName)}/restore`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expectedAccountSetId })
-    });
-    if (!response.ok) {
-      const text = await response.text();
-      return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套恢复失败。", backup: null, backups: [] };
-    }
-    const result = await response.json() as { message?: string; backup?: AccountSetBackup; backups?: AccountSetBackup[] };
-    return { ok: true, status: response.status, message: result.message || "当前账套已恢复。", backup: result.backup ?? null, backups: result.backups ?? [] };
-  } catch {
-    return { ok: false, status: 0, message: "账套恢复失败。", backup: null, backups: [] };
-  }
-}
-
 export async function logoutSystemUser(): Promise<boolean> {
   try {
     const response = await fetch("/api/system/logout", { method: "POST" });
@@ -640,6 +599,7 @@ export async function createManagedUser(payload: {
   password: string;
   enabled: boolean;
   accountSetCodes: string[];
+  accountSetRoleIds: Record<string, string>;
   defaultAccountSetCode: string;
 }): Promise<ManagedUsersResult> {
   return writeManagedUser("/api/system/managed-users", "POST", payload);
@@ -650,6 +610,7 @@ export async function updateManagedUser(username: string, payload: {
   roleCode: string;
   enabled: boolean;
   accountSetCodes: string[];
+  accountSetRoleIds: Record<string, string>;
   defaultAccountSetCode: string;
 }): Promise<ManagedUsersResult> {
   return writeManagedUser(`/api/system/managed-users/${encodeURIComponent(username)}`, "PUT", payload);

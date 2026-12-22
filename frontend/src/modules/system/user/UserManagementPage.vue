@@ -35,7 +35,7 @@
             <input v-model="page.managedUserForm.displayName" data-testid="managed-user-display-name" />
           </label>
           <label>
-            <span>角色</span>
+            <span>平台角色</span>
             <select v-model="page.managedUserForm.roleCode" data-testid="managed-user-role">
               <option v-for="role in page.managedRoles.value" :key="role.code" :value="role.code">{{ role.name }} / {{ role.code }}</option>
             </select>
@@ -50,20 +50,27 @@
               <span>{{ page.managedUserForm.accountSetCodes.length }} 个</span>
             </div>
             <div class="account-set-grant-grid">
-              <label
+              <div
                 v-for="accountSet in page.managedAccountSets.value"
                 :key="accountSet.code"
                 class="account-set-grant-row"
               >
                 <input
                   type="checkbox"
+                  :aria-label="accountSet.name"
                   :checked="page.managedUserForm.accountSetCodes.includes(accountSet.code)"
                   :data-testid="`managed-user-account-set-${accountSet.code}`"
                   @change="page.toggleAccountSetGrant(accountSet.code, ($event.target as HTMLInputElement).checked)"
                 />
                 <span>{{ accountSet.name }}</span>
                 <em>{{ accountSet.code }}</em>
-              </label>
+                <select v-if="page.managedUserForm.accountSetCodes.includes(accountSet.code)"
+                  v-model="page.managedUserForm.accountSetRoleIds[accountSet.code]"
+                  :aria-label="accountSet.code + ' 账套角色'">
+                  <option :value="undefined" disabled>默认使用平台角色</option>
+                  <option v-for="role in page.managedRoles.value" :key="role.id" :value="role.id">{{ role.name }} / {{ role.code }}</option>
+                </select>
+              </div>
             </div>
             <label>
               <span>默认账套</span>
@@ -295,6 +302,10 @@ async function startCreateManagedUser() {
 </script>
 
 <style scoped>
+.account-set-grant-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.account-set-grant-grid .account-set-grant-row { display: grid; grid-template-columns: 18px 1fr auto; }
+.account-set-grant-row select { grid-column: 2 / -1; width: 100%; min-height: 34px; }
+
 .role-permission-page {
   height: 100%;
   min-height: 0;

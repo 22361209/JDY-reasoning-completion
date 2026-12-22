@@ -20,15 +20,19 @@
           <thead><tr><th>账套名称</th><th>用途</th><th>访问状态</th><th>期初状态</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="row in rows" :key="row.code" :class="{ active: row === current }">
-              <td><strong>{{ row.name }}</strong> <small v-if="row === current">当前</small></td>
+              <td><strong>{{ row.name }}</strong> · {{ row.code }} <small v-if="row === current">当前</small></td>
               <td>{{ row.environment }}</td>
-              <td>{{ row.enabled === false ? "已停用" : "已启用" }}</td>
+              <td>{{ labels[row.status || ""] || "待确认" }}</td>
               <td>{{ state(row) }}</td>
               <td><div class="line">
-                <AppButton size="compact" :disabled="busy || !canManage || row === current || row.enabled === false"
+                <AppButton size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
                   @click="switchTo(row.code)">切换进入</AppButton>
-                <AppButton size="compact" :disabled="busy || !canManage || row === current"
-                  @click="toggle(row)">{{ row.enabled === false ? "启用" : "停用" }}</AppButton>
+                <AppButton v-if="row.status === 'READY' || row.status === 'DISABLED'" size="compact" :disabled="busy || !canManage || row === current"
+                  @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
+                <AppButton v-if="row.status === 'READY' || row.status === 'ARCHIVED'" size="compact"
+                  :disabled="busy || !canManage || row === current" @click="maintain(row)">
+                  {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
+                </AppButton>
               </div></td>
             </tr>
           </tbody>
@@ -48,27 +52,24 @@
           <AppButton :disabled="busy || !confirmed" @click="backup">备份当前账套</AppButton>
           <select v-model="backupName" aria-label="选择备份" :disabled="busy">
             <option value="">选择备份</option>
-            <option v-for="item in backups" :key="item.id" :value="item.backupName">
-              {{ item.backupName }} · {{ item.createdAt }} · {{ item.rowCount }} 行
+            <option v-for="item in backups" :key="item.backupName" :value="item.backupName">
+              {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
             </option>
           </select>
           <AppButton :disabled="busy || !backupName || !open || !current.canInitialize" @click="restore">恢复所选备份</AppButton>
         </div>
-        <p v-if="!open || !current.canInitialize">仅期初开放且有独立数据空间的账套可覆盖恢复。</p>
+        <p>当前账套或备份已锁定期初、有正式库存时禁止覆盖恢复。恢复期间会退出登录，请重新登录后查看任务。</p>
+        <div v-for="item in backups" :key="item.backupName" class="resource">
+          {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
+          · 平台备份目录 / {{ item.backupName }}.dump
+          <p>SHA256 {{ item.sha256 ? "已记录，恢复前复核" : "缺失" }}　{{ item.sha256 }}</p>
+        </div>
         <h4>全平台备份默认目录</h4>
         <div class="line">
           <input v-model.trim="directory" aria-label="全平台备份默认目录" :disabled="busy || !directoryLoaded" />
           <AppButton :disabled="busy || !directory || !directoryLoaded" @click="locationAction(true)">保存默认位置</AppButton>
           <AppButton :disabled="busy" @click="locationAction(false)">重新加载</AppButton>
         </div>
-        <details>
-          <summary>技术与资源信息</summary>
-          <div v-for="row in rows" :key="row.code" class="resource">
-            <strong>{{ row.name }} / {{ row.code }}</strong>
-            <p>tenant_schema　{{ row.schemaName || "—" }}　附件目录　{{ row.attachmentPrefix || "—" }}　Redis 前缀　{{ row.redisKeyPrefix || "—" }}</p>
-            <p v-if="!row.initialized && row.openingState === 'LOCKED'" class="warning">{{ row.cannotInitializeReason }}</p>
-          </div>
-        </details>
       </details>
 
       <article class="danger">
@@ -125,9 +126,9 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import {
-  activateCurrentInventory, backupCurrentAccountSet, backupLocationSettings, createAccountSet,
+  activateCurrentInventory, accountJob, fetchSystemSession, backupLocationSettings,
   fetchCurrentAccountSetBackups, fetchCurrentInventoryActivation, fetchManagedAccountSets,
-  initializeCurrentAccountSet, repairLockedInitialization, restoreCurrentAccountSetBackup, setAccountSetEnabled,
+  initializeCurrentAccountSet, repairLockedInitialization, setAccountSetEnabled,
   type AccountSetBackup, type SystemAccountSet, type SystemInventoryActivation
 } from "../../../services/systemApi";
 
@@ -139,13 +140,13 @@ const emit = defineEmits<{
 const managed = ref<SystemAccountSet[]>([]);
 const rows = computed(() => managed.value.length ? managed.value : props.accountSets);
 const current = computed(() => rows.value.find(row => row.code === props.currentAccountSetCode));
-const choices = computed(() => rows.value.filter(row => row !== current.value && row.enabled !== false));
+const choices = computed(() => rows.value.filter(row => row !== current.value && row.status === "READY"));
 const target = computed(() => current.value?.name + " / " + props.currentAccountSetCode);
 const activation = ref<SystemInventoryActivation | null>(null);
 const confirmed = computed(() => !!current.value?.id && current.value.id === activation.value?.accountSetId
   && activation.value.accountSetCode === props.currentAccountSetCode);
 const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
-const resetWarning = "即使不勾选清空业务数据，也会将所有单据编号规则与流水重置为系统默认（自定义前缀、位宽及启停配置将被清除）";
+const resetWarning = "编号规则将保留。勾选清空业务数据会删除单据、库存和资金转账记录";
 const canRepair = computed(() => props.isAdmin && confirmed.value && activation.value?.state === "LOCKED"
   && current.value?.openingState === "LOCKED" && current.value.initialized === false);
 const canReset = computed(() => open.value && current.value?.canInitialize === true);
@@ -163,6 +164,49 @@ const name = ref("");
 const environment = ref("正式账套");
 let version = 0;
 
+const labels: Record<string, string> = {
+  PROVISIONING: "准备中", MIGRATING: "迁移中", READY: "运行中", DRAINING: "排空中",
+  DISABLED: "已停用", FAILED: "迁移异常", ARCHIVED: "已归档", DELETED: "已删除",
+  CREATE: "建账", BACKUP: "备份", RESTORE: "恢复", ARCHIVE: "归档", DELETE: "删除",
+  PENDING: "等待执行", RUNNING: "执行中", RETRYING: "正在重试"
+};
+const jobKey = "erp.account.job";
+
+async function follow(path: string, payload?: object) {
+  const context = version;
+  try {
+    let job = await accountJob(path, payload);
+    sessionStorage.setItem(jobKey, job.jobId);
+    while (context === version && ["PENDING", "RUNNING", "RETRYING"].includes(job.status)) {
+      message.value = (labels[job.jobType] || "账套任务") + " · " + (labels[job.phase] || labels[job.status]);
+      await new Promise(resolve => window.setTimeout(resolve, 1500));
+      if (context !== version) break;
+      if (job.jobType === "RESTORE" && (await fetchSystemSession())?.authenticated === false) {
+        version++;
+        window.location.reload();
+        return { ok: false, message: "恢复中，请重新登录查看任务。" };
+      }
+      job = await accountJob("/jobs/" + encodeURIComponent(job.jobId));
+    }
+    if (context !== version) return { ok: false, message: "" };
+    sessionStorage.removeItem(jobKey);
+    const ok = job.status === "SUCCEEDED";
+    const reason = job.phase === "NEEDS_MANUAL_REVIEW" ? "需人工核查，请勿重复操作" : job.errorSummary || "任务未完成";
+    return { ok, id: job.accountSetId, message: (labels[job.jobType] || "账套任务") + (ok ? "成功" : "失败，" + reason) };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error && /^[请账任]/.test(error.message) ? error.message : "连接中断，请刷新核对任务结果。" };
+  }
+}
+
+function maintain(row: SystemAccountSet) {
+  const remove = row.status === "ARCHIVED";
+  const warning = remove ? "删除后无法撤销，保留备份和审计记录。" : "归档前将备份，归档后无法登录。";
+  if (!row.id || !window.confirm(row.name + " · " + warning)) return;
+  const confirmCode = window.prompt("请输入账套编码 " + row.code + " 确认操作");
+  if (confirmCode !== row.code) return;
+  void run(() => follow("/maintenance", { action: remove ? "DELETE" : "ARCHIVE", expectedAccountSetId: row.id, confirmCode }));
+}
+
 function state(row: SystemAccountSet) {
   const value = row === current.value && confirmed.value ? activation.value?.state : row.openingState;
   return value === "LOCKED" ? "已正式启用" : value === "OPEN" ? "期初开放" : "待确认";
@@ -177,7 +221,7 @@ async function refresh(context: number) {
   activation.value = status.activation;
   backups.value = copies.backups;
   if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
-  if (list.accountSets.length) emit("accountSetsChanged", list.accountSets.filter(row => row.enabled !== false));
+  if (list.accountSets.length) emit("accountSetsChanged", list.accountSets.filter(row => row.status === "READY"));
   if (!list.accountSets.length || !confirmed.value) {
     message.value += " 无法确认当前账套，请刷新。";
   }
@@ -223,14 +267,20 @@ watch(() => [props.currentAccountSetCode, props.canManage], async () => {
   backups.value = [];
   busy.value = clearBusinessData.value = directoryLoaded.value = false;
   if (!props.canManage) return;
+  const pending = sessionStorage.getItem(jobKey);
   await reload();
-  if (context === version && confirmed.value) await locationAction(false);
+  if (context === version && pending) await run(() => follow("/jobs/" + encodeURIComponent(pending)));
+  if (context === version && confirmed.value) {
+    const notice = message.value;
+    await locationAction(false);
+    if (context === version && notice) message.value = notice;
+  }
 }, { immediate: true });
 
 onBeforeUnmount(() => { version++; });
 
 function switchTo(code: string) {
-  if (!code || busy.value || !props.canManage || code === props.currentAccountSetCode) return;
+  if (!choices.value.some(row => row.code === code) || busy.value || !props.canManage || code === props.currentAccountSetCode) return;
   dialog.value?.close();
   emit("accountSetSwitchRequested", code);
 }
@@ -242,20 +292,22 @@ function quickSwitch(event: Event) {
 }
 
 function toggle(row: SystemAccountSet) {
-  const enable = row.enabled === false;
+  const enable = row.status === 'DISABLED';
   if (row !== current.value && window.confirm("确定" + (enable ? "启用" : "停用") + "账套「" + row.name + " / " + row.code + "」？")) {
     void run(() => setAccountSetEnabled(row.code, enable));
   }
 }
 
 function backup() {
-  if (confirmed.value) void run(backupCurrentAccountSet);
+  if (confirmed.value) void run(() => follow("/current/backups", {}));
 }
 
 function restore() {
   const id = current.value?.id;
   if (id && open.value && backupName.value && window.confirm("将覆盖 " + target.value + " 的现有数据。确定恢复备份「" + backupName.value + "」？")) {
-    void run(() => restoreCurrentAccountSetBackup(backupName.value, id));
+    if (window.prompt("输入当前账套编码确认覆盖，期初已锁定时禁止恢复") === props.currentAccountSetCode) {
+      void run(() => follow("/current/backups/" + encodeURIComponent(backupName.value) + "/restore", { expectedAccountSetId: id }));
+    }
   }
 }
 
@@ -298,10 +350,13 @@ function create() {
   if (!name.value || created.value) return;
   const context = version;
   void run(async () => {
-    const result = await createAccountSet({ name: name.value, environment: environment.value });
-    if (context === version && result.ok && result.accountSet) created.value = result.accountSet;
+    const result = await follow("", { name: name.value, environment: environment.value });
+    if (context === version && result.ok) {
+      await refresh(context);
+      if (context === version) created.value = managed.value.find(row => row.id === result.id && row.status === "READY");
+    }
     return result;
-  });
+  }, false);
 }
 </script>
 
@@ -320,7 +375,7 @@ table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 th, td, .resource { text-align: left; border-bottom: 1px solid var(--erp-color-border-subtle); padding: 12px; overflow-wrap: anywhere; }
 th, .active { background: var(--erp-color-surface-subtle); }
 th, p { color: var(--erp-color-text-secondary); }
-td:last-child { min-width: 180px; }
+td:last-child { min-width: 300px; }
 select, input:not([type]) { min-height: 34px; border: 1px solid var(--erp-color-border); padding: 0 10px; border-radius: 6px; max-width: 100%; }
 .panel input { flex: 1; }
 .danger { border-left: 4px solid var(--erp-color-danger); }

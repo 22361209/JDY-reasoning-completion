@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.system.application.AccountGrantRoleService;
 import com.jdy.erp.system.application.EmployeeAccountLinkService;
 import com.jdy.erp.system.application.NotificationProviderService;
 import com.jdy.erp.system.application.PasswordResetRequestService;
@@ -44,6 +45,7 @@ public class UserManagementController {
     );
 
     private final PlatformJdbc jdbcTemplate;
+    private final AccountGrantRoleService accountRoles;
     private final CurrentSessionService currentSessionService;
     private final PasswordPolicy passwordPolicy;
     private final PasswordHashService passwordHashService;
@@ -64,6 +66,7 @@ public class UserManagementController {
         PasswordHashService passwordHashService
     ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.accountRoles = new AccountGrantRoleService(jdbcTemplate);
         this.currentSessionService = currentSessionService;
         this.passwordPolicy = passwordPolicy;
         this.passwordHashService = passwordHashService;
@@ -302,7 +305,7 @@ public class UserManagementController {
                 VALUES (?::uuid, ?::uuid)
                 """, user.get("id"), roleId);
             userId = String.valueOf(user.get("id"));
-            saveUserAccountSetGrants(userId, username, request.accountSetCodes(), request.defaultAccountSetCode());
+            saveUserAccountSetGrants(userId, username, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
         } catch (DuplicateKeyException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "用户名已存在");
         }
@@ -333,8 +336,8 @@ public class UserManagementController {
             INSERT INTO sys_user_role (user_id, role_id)
             VALUES (?::uuid, ?::uuid)
             """, userId, roleId);
-        if (request.accountSetCodes() != null || request.defaultAccountSetCode() != null) {
-            saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode());
+        if (request.accountSetCodes() != null || request.defaultAccountSetCode() != null || request.accountSetRoleIds() != null) {
+            saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
         }
         logUserChange("UPDATE_USER", userId, normalizedUsername, beforeState, userAuditState(userId));
         return managedUsers();
@@ -347,7 +350,7 @@ public class UserManagementController {
         var normalizedUsername = required(username, "用户名");
         var userId = userId(normalizedUsername);
         var beforeState = userAuditState(userId);
-        saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode());
+        saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
         logSuccess(
             "SYSTEM", "SAVE_USER_ACCOUNT_SETS", "sys_user", userId, normalizedUsername,
             beforeState, userAuditState(userId), null
@@ -540,7 +543,7 @@ public class UserManagementController {
     }
 
     private List<Map<String, Object>> userRows() {
-        return jdbcTemplate.queryForList("""
+        var users = jdbcTemplate.queryForList("""
             SELECT u.id::text AS id,
                    u.username,
                    u.display_name AS "displayName",
@@ -573,6 +576,16 @@ public class UserManagementController {
                      u.last_session_replaced_at, default_account_set.code
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username
             """);
+        var grants = jdbcTemplate.queryForList("""
+            SELECT g.user_id::text AS "userId", a.code AS "accountSetCode",
+                   r.id::text AS "roleId", r.code AS "roleCode", r.name AS "roleName"
+            FROM sys_user_account_set g
+            JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled
+            JOIN sys_role r ON r.id=g.role_id
+            WHERE g.enabled ORDER BY a.code
+            """).stream().collect(java.util.stream.Collectors.groupingBy(row -> row.get("userId")));
+        users.forEach(user -> user.put("accountSetRoles", grants.getOrDefault(user.get("id"), List.of())));
+        return users;
     }
 
     private List<Map<String, Object>> passwordResetRequestRows() {
@@ -629,7 +642,7 @@ public class UserManagementController {
 
     private List<Map<String, Object>> roleRows() {
         return jdbcTemplate.queryForList("""
-            SELECT code, name, enabled
+            SELECT id::text AS id, code, name, enabled
             FROM sys_role
             WHERE enabled = TRUE
             ORDER BY CASE code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, code
@@ -654,7 +667,7 @@ public class UserManagementController {
         String userId,
         String username,
         List<String> requestedAccountSetCodes,
-        String requestedDefaultAccountSetCode
+        String requestedDefaultAccountSetCode, Map<String, String> requestedRoles
     ) {
         var accountSetCodes = normalizeCodes(requestedAccountSetCodes);
         var defaultAccountSetCode = requestedDefaultAccountSetCode == null ? "" : requestedDefaultAccountSetCode.trim();
@@ -676,26 +689,8 @@ public class UserManagementController {
         if (defaultAccountSetId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "默认账套必须在授权账套范围内");
         }
-        var roleCode = roleCodeOfUser(userId);
-        jdbcTemplate.update("""
-            UPDATE sys_user_account_set
-            SET enabled = FALSE,
-                is_default = FALSE,
-                updated_at = now(),
-                version = version + 1
-            WHERE user_id = ?::uuid
-            """, userId);
-        for (var accountSetCode : accountSetCodes) {
-            jdbcTemplate.update("""
-                INSERT INTO sys_user_account_set (user_id, account_set_id, role_code, role_id, is_default, enabled)
-                VALUES (?::uuid, ?::uuid, ?, (SELECT id FROM sys_role WHERE code=? AND enabled), ?, TRUE)
-                ON CONFLICT (user_id, account_set_id) DO UPDATE
-                SET is_default = EXCLUDED.is_default,
-                    enabled = TRUE,
-                    updated_at = now(),
-                    version = sys_user_account_set.version + 1
-                """, userId, knownAccountSets.get(accountSetCode), "ADMIN".equals(roleCode) ? "ADMIN" : "MEMBER", roleCode, accountSetCode.equals(defaultAccountSetCode));
-        }
+        accountRoles.replace(userId, accountSetCodes, knownAccountSets, defaultAccountSetCode,
+            roleCodeOfUser(userId), requestedRoles);
         unlinkEmployeesFromRevokedGrants(userId, username);
         jdbcTemplate.update("""
             UPDATE sys_user
@@ -989,11 +984,11 @@ public class UserManagementController {
         String password,
         Boolean enabled,
         List<String> accountSetCodes,
-        String defaultAccountSetCode
+        String defaultAccountSetCode, Map<String, String> accountSetRoleIds
     ) {
     }
 
-    public record AccountSetGrantRequest(List<String> accountSetCodes, String defaultAccountSetCode) {
+    public record AccountSetGrantRequest(List<String> accountSetCodes, String defaultAccountSetCode, Map<String, String> accountSetRoleIds) {
     }
 
     public record PasswordRequest(String password) {

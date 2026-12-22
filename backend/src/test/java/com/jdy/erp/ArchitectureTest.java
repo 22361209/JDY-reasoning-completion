@@ -20,7 +20,7 @@ class ArchitectureTest {
             "RolePermissionController", "PasswordResetRequestService", "NotificationRetryService",
             "BackupLocationService", "NotificationProviderService", "RegressionFixtureController",
             "CurrentSessionService", "CurrentPermissionService", "PasswordPolicy",
-            "OperationActorProvider", "AccountSetManagementService");
+            "OperationActorProvider", "AccountSetManagementService", "AccountGrantRoleService");
         // Explicit boundaries for auditing, list dispatch, employee linking and lifecycle mirroring.
         var bridges = java.util.Set.of("OperationLogService", "OperationLogFailureService",
             "OperationLogListQueryAdapter", "EmployeeAccountLinkService", "StubListSeedRowsProvider",

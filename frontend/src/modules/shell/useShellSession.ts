@@ -57,6 +57,7 @@ export function useShellSession(handles: {
   const loginPageMessage = ref("");
   let sessionRequestContext = {};
   let sessionVerificationRequest = 0;
+  const endingSession = ref(false);
   let sessionTransitionPending = false;
   let disposed = false;
 
@@ -134,7 +135,7 @@ export function useShellSession(handles: {
 
   async function refreshAuthorizedAccountSets(context: object) {
     const result = await fetchAccountSets();
-    if (isCurrentSessionRequest(context)) accountSets.value = result.accountSets;
+    if (isCurrentSessionRequest(context)) accountSets.value = result.accountSets.filter(row => row.status === "READY");
   }
 
   async function refreshPublicAccountSets(context: object) {
@@ -147,6 +148,7 @@ export function useShellSession(handles: {
     const context = advanceSessionRequestContext();
     sessionTransitionPending = true;
     // Stop any old master-data queue before the server changes this session.
+    endingSession.value = true;
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
     await logoutSystemUser();
@@ -158,6 +160,7 @@ export function useShellSession(handles: {
     if (disposed) return;
     const context = advanceSessionRequestContext();
     sessionTransitionPending = true;
+    endingSession.value = true;
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
     await logoutSystemUser();
@@ -173,6 +176,7 @@ export function useShellSession(handles: {
     if (disposed) return;
     const context = advanceSessionRequestContext();
     sessionTransitionPending = false;
+    endingSession.value = false;
     isAuthenticated.value = false;
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
@@ -271,6 +275,7 @@ export function useShellSession(handles: {
     loginAccountSets,
     accountSets,
     isAuthenticated,
+    endingSession,
     loginPageMessage,
     handleLoginSuccess,
     logoutCurrentUser,

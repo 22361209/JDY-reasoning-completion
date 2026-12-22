@@ -1,5 +1,6 @@
 package com.jdy.erp;
 
+import com.jdy.erp.system.api.UserManagementController;
 import java.util.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +32,7 @@ class DbPerTenantIsolationTest {
     @Autowired TenantJdbc db;
     @Autowired TenantDataSourceRegistry routes;
     @Autowired TenantCredentialCipher cipher;
+    @Autowired UserManagementController users;
     @Autowired CurrentPermissionService permissions;
     @Autowired CurrentSessionService sessions;
     @Autowired NumberingService numbers;
@@ -76,6 +78,7 @@ class DbPerTenantIsolationTest {
             var b = setup("b","WAREHOUSE");
             exercise(a, true);
             exercise(b, false);
+            verifyAccountRoles(a, b);
             bind(a);
             assertThat(db.queryForObject("SELECT remark FROM prod_bom WHERE code='BOM000001'",String.class)).isEqualTo("a");
             assertThat(platform.queryForObject("SELECT to_regclass('sys_operation_log') IS NULL",Boolean.class)).isTrue();
@@ -103,6 +106,32 @@ class DbPerTenantIsolationTest {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
         }
+    }
+
+    private void verifyAccountRoles(Map<String,Object> a, Map<String,Object> b) {
+        bind(a);
+        var warehouse = platform.queryForObject("SELECT id::text FROM sys_role WHERE code='WAREHOUSE'", String.class);
+        var finance = platform.queryForObject("SELECT id::text FROM sys_role WHERE code='FINANCE'", String.class);
+        var clerkToken = UUID.randomUUID().toString();
+        platform.update("""
+            INSERT INTO sys_user(username,display_name,password_hash,active_session_token)
+            VALUES ('clerk','仓管',?,?)
+            """, new PasswordHashService().encode(UUID.randomUUID().toString()), clerkToken);
+        platform.update("INSERT INTO sys_user_role(user_id,role_id) SELECT id,?::uuid FROM sys_user WHERE username='clerk'", warehouse);
+        users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
+            List.of("a", "b"), "a", Map.of("a", warehouse, "b", finance)));
+        users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
+            List.of("a", "b"), "a", null));
+        assertThatThrownBy(() -> users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
+            List.of("a","b"), "a", Map.of("b", UUID.randomUUID().toString()))))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                error -> assertThat(error.getStatusCode().value()).isEqualTo(400));
+        bind(a, "clerk", clerkToken);
+        permissions.requirePermission("inventory.stock.view");
+        bind(b, "clerk", clerkToken);
+        assertThatThrownBy(() -> permissions.requirePermission("inventory.stock.view"))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                error -> assertThat(error.getStatusCode().value()).isEqualTo(403));
     }
 
     private Map<String,Object> setup(String code,String role) {
@@ -141,12 +170,18 @@ class DbPerTenantIsolationTest {
     }
 
     private void bind(Map<String,Object> row) {
+        bind(row, "tester", token);
+    }
+
+    private void bind(Map<String,Object> row, String username, String sessionToken) {
+        request.getSession().setAttribute(CurrentSessionService.SESSION_USERNAME, username);
+        request.getSession().setAttribute(CurrentSessionService.SESSION_TOKEN, sessionToken);
         var scope=UUID.randomUUID();
         platform.update("""
             INSERT INTO sys_session_account_scope(session_token,user_id,account_set_id,scope_token)
-            SELECT ?::uuid,id,?::uuid,? FROM sys_user WHERE username='tester'
+            SELECT ?::uuid,id,?::uuid,? FROM sys_user WHERE username=?
             ON CONFLICT(session_token) DO UPDATE SET account_set_id=excluded.account_set_id,scope_token=excluded.scope_token
-            """,token,row.get("id"),scope);
+            """,sessionToken,row.get("id"),scope,username);
         request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN,scope.toString());
         request.getSession().setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_ID,row.get("id"));
         TenantContext.setTenant(sessions.currentAccountSet());

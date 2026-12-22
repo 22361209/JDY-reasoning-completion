@@ -1,5 +1,6 @@
 <template>
-  <LoginPage v-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
+  <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
+  <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
   <div
     v-else
     class="erp-shell"
@@ -72,13 +73,13 @@
             <ShellIcon name="展开" :size="15" />
           </summary>
           <div class="global-menu account-menu">
-            <div v-if="isAdminUser" class="account-menu__section">
+            <div v-if="isAdminUser || accountSets.length > 1" class="account-menu__section">
               <strong>账套</strong>
               <select v-model="selectedAccountSetCode" data-testid="account-menu-account-set" aria-label="选择账套">
                 <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">{{ accountSet.name }}</option>
               </select>
               <button type="button" data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
-              <button type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
+              <button v-if="isAdminUser" type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
               <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
             </div>
             <button type="button" data-testid="session-password-change" @click="closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()"><ShellIcon name="密码" :size="16" />修改密码</button>
@@ -166,7 +167,7 @@
                 type="button"
                 class="tenant-menu__row"
                 :class="{ active: accountSet.code === session.accountSetCode.value }"
-                :disabled="accountSet.code === session.accountSetCode.value || accountSetSwitching"
+                :disabled="accountSet.status !== 'READY' || accountSet.code === session.accountSetCode.value || accountSetSwitching"
                 :data-testid="`tenant-switch-${accountSet.code}`"
                 @click="requestAccountSetSwitch(accountSet.code)"
               >
@@ -1842,7 +1843,7 @@ function switchAccountSetFromMenu() {
 }
 
 function replaceAccountSets(nextAccountSets: SystemAccountSet[]) {
-  accountSets.value = nextAccountSets;
+  accountSets.value = nextAccountSets.filter(row => row.status === "READY");
   const current = nextAccountSets.find((accountSet) => accountSet.code === session.accountSetCode.value);
   if (current) {
     applyAccountSetSummary(current);
@@ -1876,6 +1877,7 @@ async function requestAccountSetSwitch(accountSetCode: string) {
     return;
   }
   const target = accountSets.value.find((accountSet) => accountSet.code === accountSetCode);
+  if (target?.status !== "READY") return;
   const targetName = target?.name || accountSetCode;
   const dirtyTabs = tabs.tabs.value.filter((tab) => tab.id !== "home" && tab.dirty);
   const dirtySummary = dirtyTabs.slice(0, 5).map((tab) => tab.title).join("、");
