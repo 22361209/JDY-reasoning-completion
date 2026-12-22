@@ -66,7 +66,7 @@ public final class MaintenanceChannel {
         flyway.migrate();
         var current = flyway.info().current();
         if (current == null || !current.getState().isApplied() ||
-            !(platform ? "2" : "3").equals(current.getVersion().toString()) ||
+            !(platform ? "2" : AccountLifecycle.TENANT_VERSION).equals(current.getVersion().toString()) ||
             !current.getState().isResolved() || current.getState().isFailed()) {
             throw new IllegalStateException("迁移未到目标版本");
         }

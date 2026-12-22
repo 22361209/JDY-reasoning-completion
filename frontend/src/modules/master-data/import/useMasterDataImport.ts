@@ -56,9 +56,14 @@ const PREVIEW_PAGE_SIZE = 100;
 
 export function useMasterDataImport(options: {
   canImport: () => boolean;
+  initialType?: MasterDataImportType;
+  onImported?: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
-  const selectedType = ref<MasterDataImportType>("productCategory");
+  const selectedType = ref<MasterDataImportType>(options.initialType ?? "productCategory");
+  const mode = ref<import("../../../services/masterDataImportApi").FitmentMode>("MERGE");
+  const collisionsConfirmed = ref(false);
+  const fitment = computed(() => selectedDefinition.value.listKey === "product-fitment");
   const templates = ref<MasterDataImportTemplate[]>([]);
   const selectedFile = shallowRef<File | null>(null);
   const fileInputKey = ref(0);
@@ -107,6 +112,7 @@ export function useMasterDataImport(options: {
     && Boolean(selectedFile.value)
     && !busy.value);
   const canConfirm = computed(() => options.canImport()
+    && (!currentJob.value?.fitment?.collisions.length || collisionsConfirmed.value)
     && confirmStateFresh.value
     && !requestFailure.value
     && workflowState.value === "READY_TO_COMMIT"
@@ -190,6 +196,7 @@ export function useMasterDataImport(options: {
     confirmDialogOpen.value = false;
     message.value = "";
     requestFailure.value = "";
+    collisionsConfirmed.value = false;
     selectedFile.value = file;
     if (!file) {
       workflowState.value = "EMPTY";
@@ -224,13 +231,13 @@ export function useMasterDataImport(options: {
     requestFailure.value = "";
     message.value = "正在上传并执行服务端预检……";
     const fingerprint = fileFingerprint(file);
-    const result = await previewMasterDataImport(selectedType.value, file, interactionController.signal);
+    const result = await previewMasterDataImport(selectedType.value, file, interactionController.signal, fitment.value ? mode.value : undefined);
     if (serial !== interactionSerial
       || contextSerial !== workspaceSerial
       || requestedType !== selectedType.value
       || fingerprint !== fileFingerprint(selectedFile.value)) return;
     interactionController = null;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
       workflowState.value = [400, 413].includes(result.status) ? "FILE_REJECTED" : "FILE_READY";
       requestFailure.value = requestFailureForStatus(result.status);
@@ -272,17 +279,21 @@ export function useMasterDataImport(options: {
     pendingType.value = null;
   }
 
-  function openForList(listKey: string) {
-    const definition = masterDataImportDefinitionForList(listKey);
+  function openForList(listKey: string, type?: MasterDataImportType) {
+    const definition = masterDataImportDefinitionForList(listKey,type);
     if (definition) requestTypeChange(definition.type);
   }
 
   function applyType(type: MasterDataImportType) {
     resetWorkspace({ preserveType: false });
     selectedType.value = type;
+    recentJobs.value = [];
+    void loadRecentJobs();
   }
 
   function resetWorkspace({ preserveType = true }: { preserveType?: boolean } = {}) {
+    mode.value = "MERGE";
+    collisionsConfirmed.value = false;
     workspaceSerial += 1;
     abortInteraction();
     abortJobRequest();
@@ -314,7 +325,7 @@ export function useMasterDataImport(options: {
     if (serial !== templateDownloadSerial) return;
     templateDownloadController = null;
     templateDownloading.value = false;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.blob) {
       if (result.status === 0 || result.status >= 500) {
         message.value = "下载失败，请重试。" + (result.message || "");
@@ -336,7 +347,7 @@ export function useMasterDataImport(options: {
     const result = await fetchMasterDataImportTemplates(templateController.signal);
     if (serial !== templateSerial) return;
     templateController = null;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
       requestFailure.value = requestFailureForStatus(result.status);
       message.value = result.message;
@@ -351,11 +362,11 @@ export function useMasterDataImport(options: {
     const serial = ++recentSerial;
     recentLoading.value = true;
     recentMessage.value = "";
-    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal);
+    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal, fitment.value ? selectedType.value : undefined);
     if (serial !== recentSerial) return;
     recentController = null;
     recentLoading.value = false;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
       recentMessage.value = result.message;
       return;
@@ -372,6 +383,8 @@ export function useMasterDataImport(options: {
       recentMessage.value = "请先重置当前文件与预检结果。";
       return;
     }
+    mode.value = "MERGE";
+    collisionsConfirmed.value = false;
     workspaceSerial += 1;
     abortInteraction();
     await loadJob(job.id, 1, { updateType: true });
@@ -392,7 +405,7 @@ export function useMasterDataImport(options: {
     if (serial !== jobSerial) return;
     jobController = null;
     jobLoading.value = false;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
       requestFailure.value = requestFailureForStatus(result.status);
       message.value = result.message;
@@ -404,7 +417,7 @@ export function useMasterDataImport(options: {
     }
     if (updateType) selectedType.value = result.data.type;
     applyJob(result.data, { preserveDirty: dirty.value });
-    message.value = `已打开导入任务 ${result.data.id}。`;
+    message.value = `已打开文件 ${result.data.fileName}。`;
   }
 
   async function previousPreviewPage() {
@@ -428,6 +441,7 @@ export function useMasterDataImport(options: {
   async function submitConfirm() {
     const job = currentJob.value;
     if (!job || !canConfirm.value) return;
+    if (job.fitment?.mode === "REPLACE" && !confirmDialogOpen.value) return;
     const contextSerial = workspaceSerial;
     const expectedType = selectedType.value;
     const expectedFingerprint = fileFingerprint(selectedFile.value);
@@ -441,17 +455,14 @@ export function useMasterDataImport(options: {
     confirmStateFresh.value = false;
     requestFailure.value = "";
     message.value = "正在原子确认导入……";
-    const result = await confirmMasterDataImport(job.id, interactionController.signal);
+    const result = await confirmMasterDataImport(job.id, interactionController.signal, job.fitment ? {
+      mode: job.fitment.mode, replaceConfirmed: String(job.fitment.mode === "REPLACE" && confirmDialogOpen.value),
+      collisionsConfirmed: String(collisionsConfirmed.value)
+    } : undefined);
     if (serial !== interactionSerial) return;
     interactionController = null;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.data) {
-      if (result.status === 401) {
-        clearSession();
-        requestFailure.value = "AUTH_REQUIRED";
-        message.value = result.message;
-        return;
-      }
       confirmDialogOpen.value = false;
       workflowState.value = result.status === 0 ? "READY_TO_COMMIT" : "PREVIEW_INVALID";
       requestFailure.value = requestFailureForStatus(result.status);
@@ -463,7 +474,7 @@ export function useMasterDataImport(options: {
           return;
         }
         if (currentJob.value?.status === "COMMITTED") {
-          message.value = `导入已完成，成功新增 ${currentJob.value.committedRows} 行数据。`;
+          message.value = `导入已完成，成功处理 ${currentJob.value.committedRows} 行数据。`;
           void loadRecentJobs();
           return;
         }
@@ -478,7 +489,7 @@ export function useMasterDataImport(options: {
     }
     confirmDialogOpen.value = false;
     applyJob(result.data, { preserveDirty: false });
-    message.value = `导入已完成，成功新增 ${result.data.committedRows} 行数据。`;
+    message.value = `导入已完成，成功处理 ${result.data.committedRows} 行数据。`;
     void loadRecentJobs();
   }
 
@@ -496,7 +507,7 @@ export function useMasterDataImport(options: {
     if (serial !== receiptSerial) return;
     receiptController = null;
     receiptDownloading.value = false;
-    if (result.aborted) return;
+    if (result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.blob) {
       if (result.status === 0 || result.status >= 500) {
         message.value = "下载失败，请重试。" + (result.message || "");
@@ -524,7 +535,10 @@ export function useMasterDataImport(options: {
   }
 
   function applyJob(job: MasterDataImportJob, { preserveDirty }: { preserveDirty: boolean }) {
+    collisionsConfirmed.value = false;
+    mode.value = job.fitment?.mode ?? "MERGE";
     currentJob.value = job;
+    if (job.fitment && job.status === "COMMITTED") options.onImported?.();
     workflowState.value = workflowStateForJob(job);
     requestFailure.value = "";
     confirmStateFresh.value = true;
@@ -567,8 +581,17 @@ export function useMasterDataImport(options: {
     templateDownloading.value = false;
   }
 
+  function lostAccess(result: { status: number; accountConflict?: boolean }) {
+    if (![401,403].includes(result.status) && !result.accountConflict && options.canImport()) return false;
+    clearSession();
+    message.value = "登录、账套或权限已变化，请重新打开导入页。";
+    return true;
+  }
+
   function clearSession() {
-    resetWorkspace();
+    resetWorkspace({ preserveType: false });
+    selectedType.value = options.initialType ?? "productCategory";
+    templates.value = [];
     recentJobs.value = [];
     recentLoading.value = false;
     recentMessage.value = "";
@@ -637,7 +660,7 @@ export function useMasterDataImport(options: {
   }
 
   return {
-    definitions: masterDataImportDefinitions,
+    definitions: masterDataImportDefinitions, fitment, mode, collisionsConfirmed, clearSession,
     selectedType,
     selectedDefinition,
     selectedTemplate,
@@ -710,7 +733,7 @@ function workflowStateForJob(job: MasterDataImportJob): MasterDataImportWorkflow
 
 function previewResultMessage(job: MasterDataImportJob) {
   if (job.status === "VALIDATED" && job.canConfirm) {
-    return `预检通过，可确认新增 ${job.validRows} 行数据。`;
+    return `预检通过，可确认导入 ${job.validRows} 行数据。`;
   }
   if (job.status === "INVALID" && job.bomSummary) return "预检未通过，请查看下方错误明细。";
   if (job.status === "INVALID") return `预检发现 ${job.errorRows} 个错误行，本批将写入 0 条。`;

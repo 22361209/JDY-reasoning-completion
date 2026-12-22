@@ -1,6 +1,8 @@
 export const masterDataImportDefinitions = [
   { type: "bom", listKey: "bom-list", label: "BOM 仅新增" },
   { type: "bomUpgrade", listKey: "bom-list", label: "BOM 新增或自动升版" },
+  { type: "productVehicle", listKey: "product-fitment", label: "适配车型" },
+  { type: "productOe", listKey: "product-fitment", label: "OE 互换码" },
   { type: "productCategory", listKey: "product-category-list", label: "物料类别" },
   { type: "unit", listKey: "unit-master-list", label: "计量单位" },
   { type: "customer", listKey: "customer-master-list", label: "客户" },
@@ -18,7 +20,7 @@ const definitionByType = new Map<MasterDataImportType, typeof masterDataImportDe
   masterDataImportDefinitions.map((definition) => [definition.type, definition] as const)
 );
 const definitionByListKey = new Map<string, typeof masterDataImportDefinitions[number]>(
-  masterDataImportDefinitions.filter(definition => definition.type !== "bomUpgrade").map((definition) => [definition.listKey, definition] as const)
+  masterDataImportDefinitions.filter(definition => definition.type !== "bomUpgrade" && definition.listKey !== "product-fitment").map((definition) => [definition.listKey, definition] as const)
 );
 
 export const masterDataImportListKeys: ReadonlySet<string> = new Set(
@@ -33,7 +35,11 @@ export function masterDataImportDefinition(type: MasterDataImportType) {
   return definitionByType.get(type) ?? masterDataImportDefinitions[0];
 }
 
-export function masterDataImportDefinitionForList(listKey: string) {
+export function masterDataImportDefinitionForList(listKey: string, type?: MasterDataImportType) {
+  if (type) {
+    const definition = definitionByType.get(type);
+    return definition?.listKey === listKey ? definition : null;
+  }
   return definitionByListKey.get(listKey) ?? null;
 }
 

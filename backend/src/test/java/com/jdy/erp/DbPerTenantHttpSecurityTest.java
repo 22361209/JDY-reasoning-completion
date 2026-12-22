@@ -245,7 +245,7 @@ class DbPerTenantHttpSecurityTest {
         var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
-        for (String version:List.of("1","2")) {
+        for (String version:List.of("1","2","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version).cleanDisabled(false).load();
             old.clean();
@@ -254,15 +254,20 @@ class DbPerTenantHttpSecurityTest {
                 identity.get("account_set_id"),identity.get("database_id"));
             raw.execute(grants);
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
-            raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
+            if (version.equals("3")) {
+                raw.update("DELETE FROM md_product_oe WHERE product_id=(SELECT id FROM md_product WHERE code='CP-001')");
+                raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
+                raw.update("INSERT INTO md_product_oe(product_id,oe_no,is_primary) SELECT id,oe_no,true FROM md_product WHERE code='CP-001'");
+            }
+            else raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
             platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
             lifecycle.afterSingletonsInstantiated();
-            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='3'",Integer.class)).isZero();
-            raw.execute("CREATE TABLE md_product_oe(blocker int)");
+            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='4'",Integer.class)).isZero();
+            raw.execute("ALTER TABLE md_import_batch ADD COLUMN fitment_plan int");
             mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                 .andExpect(status().isConflict());
             assertThat(platform.queryForObject("select status from sys_account_set where code='BOMUP'",String.class)).isEqualTo("DISABLED");
-            raw.execute("DROP TABLE md_product_oe");
+            raw.execute("ALTER TABLE md_import_batch DROP COLUMN fitment_plan");
             var barrier = new java.util.concurrent.CyclicBarrier(2);
             try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
                 java.util.concurrent.Callable<Integer> enable = () -> {
@@ -274,19 +279,19 @@ class DbPerTenantHttpSecurityTest {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("3");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("4");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
-            for (String table:List.of("md_product_oe","md_vehicle_model","md_product_vehicle")) {
+            for (String table:List.of("md_import_batch","md_product_oe","md_vehicle_model","md_product_vehicle")) {
                 for (String perm:List.of("SELECT","INSERT","UPDATE","DELETE","TRUNCATE")) {
                     assertThat(raw.queryForObject("SELECT has_table_privilege(?,?,?)",Boolean.class,runtime,table,perm))
-                        .isEqualTo(!perm.equals("TRUNCATE"));
+                        .isEqualTo(table.equals("md_import_batch") || !perm.equals("TRUNCATE"));
                 }
             }
-            if (version.equals("1")) mvc.perform(patch(toggle).session(session).contentType("application/json")
+            if (!version.equals("3")) mvc.perform(patch(toggle).session(session).contentType("application/json")
                 .content("{\"enabled\":false}")).andExpect(status().isOk());
         }
-        assertThat(raw.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname='ck_md_import_batch_type'",String.class)).contains("bomUpgrade","'bom'");
+        assertThat(raw.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname='ck_md_import_batch_type'",String.class)).contains("productVehicle","productOe","bomUpgrade","'bom'");
         raw.update("update md_product set is_produce=true,default_warehouse_id=w.id,default_warehouse_code=w.code from md_warehouse w where w.code='CK-001'");
         var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
             "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","BOMUP"));
@@ -402,6 +407,105 @@ class DbPerTenantHttpSecurityTest {
             org.mockito.Mockito.verify(jdbc,org.mockito.Mockito.times(2)).queryForList(
                 org.mockito.ArgumentMatchers.contains("ANY(?::uuid[]) GROUP BY product_id"),org.mockito.ArgumentMatchers.any(Object[].class));
         }
+        raw.update("UPDATE md_product SET enabled=true WHERE code LIKE 'FIT-SQL-%'");
+        String api="/api/master-data/import/";
+        class Harness {
+            final Map<List<String>,org.springframework.mock.web.MockMultipartFile> files=new HashMap<>();
+            org.springframework.mock.web.MockMultipartFile book(String type,String... lines) throws Exception {
+                try (var stream=getClass().getResourceAsStream("/master-data-import/"+type+".xlsx");
+                     var workbook=new org.apache.poi.xssf.usermodel.XSSFWorkbook(stream);
+                     var out=new java.io.ByteArrayOutputStream()) {
+                    var sheet=workbook.getSheet("导入数据");
+                    int i=2;
+                    for (var line:lines) {
+                        var row=sheet.createRow(i++);
+                        int j=0;
+                        for (var value:line.split("\\|",-1)) {
+                            var cell=row.createCell(j++);
+                            if (value.equals("#formula")) cell.setCellFormula("1+1");
+                            else if (value.equals("#number")) cell.setCellValue(123);
+                            else cell.setCellValue(value);
+                        }
+                    }
+                    workbook.write(out);
+                    return new org.springframework.mock.web.MockMultipartFile("file","test.xlsx","application/octet-stream",out.toByteArray());
+                }
+            }
+            String preview(String type,String mode,boolean ok,String... lines) throws Exception {
+                var key=List.of(type,String.join("\n",lines));
+                if (!files.containsKey(key)) files.put(key,book(type,lines));
+                var response=mvc.perform(multipart(api+"jobs/"+type+"/preview").file(files.get(key))
+                    .param("mode",mode).session(other).header(HEADER,targetId))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.canConfirm").value(ok)).andReturn().getResponse();
+                return api+"jobs/"+new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray()).get("id").asText();
+            }
+        }
+        var h=new Harness();
+        String oe="productOe",car="productVehicle",a="FIT-SQL-1",b="FIT-SQL-2";
+        var add=h.preview(oe,"ADD",true," fit-Sql-1 |001-a|是","FIT-SQL-2|001A");
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no_norm='001A'",Integer.class)).isZero();
+        mvc.perform(post(add+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
+        for (int n=0;n<2;n++) mvc.perform(post(add+"/confirm").param("collisionsConfirmed","true")
+            .session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT oe_no FROM md_product WHERE code=?",String.class,a)).isEqualTo("001-a");
+        var repeated=h.preview(oe,"ADD",false," fit-Sql-1 |001-a|是","FIT-SQL-2|001A");
+        mvc.perform(get(repeated).session(other).header(HEADER,targetId)).andExpect(jsonPath("$.fitment.duplicate").value(true));
+        h.preview(oe,"ADD",false,a+"|001A");
+        h.preview(oe,"MERGE",false,a+"|002",a+"|00-2");
+        h.preview(oe,"MERGE",false,b+"|003|是",b+"|004|是");
+        raw.update("UPDATE md_product SET enabled=false WHERE code=?",b);
+        h.preview(oe,"MERGE",false,b+"|003");
+        raw.update("UPDATE md_product SET enabled=true WHERE code=?",b);
+        var bad=h.preview(oe,"MERGE",false,a+"|#number","=TEST|009");
+        var receipt=mvc.perform(get(bad+"/error-receipt").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        try (var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(receipt.getContentAsByteArray()))) {
+            assertThat(book.getSheetAt(0).getRow(3).getCell(1).getCellType()).isEqualTo(org.apache.poi.ss.usermodel.CellType.STRING);
+        }
+        for (var lines:List.of(new String[0],new String[]{a+"|#formula"}))
+            mvc.perform(multipart(api+"jobs/productOe/preview").file(h.book(oe,lines)).param("mode","REPLACE")
+                .session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
+        var replace=h.preview(oe,"REPLACE",true,a+"|000B");
+        mvc.perform(post(replace+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
+        mvc.perform(post(replace+"/confirm").param("replaceConfirmed","true").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        var oeMerge=h.preview(oe,"MERGE",true,a+"|000b|||补录",a+"|NEW");
+        mvc.perform(post(oeMerge+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT remark FROM md_product_oe WHERE oe_no='000B' AND is_primary",String.class)).isEqualTo("补录");
+        assertThat(raw.queryForObject("SELECT oe_no FROM md_product WHERE code=?",String.class,a)).isEqualTo("000B");
+        var stale=h.preview(oe,"MERGE",true,a+"|000C");
+        raw.update("UPDATE md_product SET version=version+1 WHERE code=?",a);
+        mvc.perform(post(stale+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
+        raw.update("INSERT INTO md_vehicle_model(name_zh,name_en) VALUES ('样车','Sample')");
+        var model=h.preview(car,"MERGE",true,a+"|样车");
+        raw.update("UPDATE md_vehicle_model SET version=version+1 WHERE name_en='Sample'");
+        mvc.perform(post(model+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
+        for (var path:List.of(stale,model)) mvc.perform(get(path).session(other).header(HEADER,targetId))
+            .andExpect(jsonPath("$.status").value("STALE"));
+        var cars=h.preview(car,"MERGE",true,a+"|样车|Other",b+"|未知车",a+"||Sample");
+        mvc.perform(get(cars).session(other).header(HEADER,targetId)).andExpect(jsonPath("$.fitment.warnings.length()").value(2));
+        mvc.perform(post(cars+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_vehicle WHERE name_zh='未知车' AND model_id IS NULL",Integer.class)).isOne();
+        try {
+            platform.update(grant,false);
+            for (var type:List.of(oe,car)) {
+                var path=type.equals(car)?cars:add;
+                for (var req:List.of(get(api+"templates/"+type),get(api+"jobs").param("type",type),get(path),
+                    get(path+"/error-receipt"),post(path+"/confirm"),multipart(api+"jobs/"+type+"/preview").file(h.book(type))))
+                    mvc.perform(req.session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            }
+            for (String type:List.of("product","productCategory","unit","customer","supplier","warehouse","employee",
+                "financialAccount","productName","bom","bomUpgrade"))
+                mvc.perform(get(api+"templates/"+type).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        } finally { platform.update(grant,true); }
+        String general=grant.replace("master.fitment.manage","master.data.manage");
+        try {
+            platform.update(general,false);
+            mvc.perform(get(api+"templates/productOe").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+            mvc.perform(get(api+"jobs").param("type",car).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+            mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            var only=h.preview(car,"MERGE",true,b+"|另一车型");
+            mvc.perform(post(only+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        } finally { platform.update(general,true); }
         raw.update("DELETE FROM md_product WHERE id=ANY(?::uuid[])",(Object)fixtures.toArray(String[]::new));
         String root="/api/master-data/import", preview=root+"/jobs/bom/preview";
         var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));

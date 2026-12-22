@@ -158,6 +158,19 @@ public final class MasterDataImportDefinitionRegistry {
             ),
             Map.of()
         ));
+        for (boolean vehicle : List.of(true,false)) {
+            String type = vehicle ? "productVehicle" : "productOe";
+            var fields = new java.util.ArrayList<FieldDefinition>();
+            fields.add(text("code","物料编码",true,80,true));
+            if (vehicle) {
+                fields.add(text("nameZh","中文车型",false,160,false));
+                fields.add(text("nameEn","英文车型",false,160,false));
+            } else fields.add(text("oeNo","OE 号",true,120,true));
+            fields.add(enumeration("primary",vehicle?"主车型（是/否）":"主 OE（是/否）",false,Set.of("是","否"),"否"));
+            fields.add(integer("sortNo","排序",false,"0"));
+            fields.add(text("remark","备注",false,500,false));
+            register(ordered,definition(type,vehicle?"适配车型":"OE 互换码",type+".xlsx",fields,Map.of()));
+        }
         var bomFields = List.of(
             text("code", "母件编码", true, 80, true),
             text("child", "子件编码", true, 80, true),
@@ -295,6 +308,10 @@ public final class MasterDataImportDefinitionRegistry {
             }
         }
 
+        public boolean fitment() {
+            return type.equals("productVehicle") || type.equals("productOe");
+        }
+
         public boolean bomImport() {
             return type.equals("bom") || type.equals("bomUpgrade");
         }
@@ -304,6 +321,7 @@ public final class MasterDataImportDefinitionRegistry {
         }
 
         public List<String> headers() {
+            if (fitment()) return fields.stream().map(f -> f.header()+(f.required()?"*":"")).toList();
             return fields.stream().map(FieldDefinition::workbookHeader).toList();
         }
 

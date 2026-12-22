@@ -30,7 +30,15 @@ export interface MasterDataImportRow {
   errors: MasterDataImportError[];
 }
 
+export type FitmentMode = "ADD" | "MERGE" | "REPLACE";
 export interface MasterDataImportJob {
+  fitment?: {
+    mode: FitmentMode;
+    duplicate: boolean;
+    differences: Array<{code: string; added: string[]; changed: string[]; removed: string[]; oldMain: string; newMain: string}>;
+    warnings: string[];
+    collisions: string[];
+  };
   id: string;
   type: MasterDataImportType;
   templateVersion: number;
@@ -68,6 +76,7 @@ export interface MasterDataImportApiResult<T> {
   message: string;
   data: T | null;
   aborted: boolean;
+  accountConflict?: boolean;
 }
 
 export interface MasterDataImportDownloadResult {
@@ -77,6 +86,7 @@ export interface MasterDataImportDownloadResult {
   blob: Blob | null;
   fileName: string;
   aborted: boolean;
+  accountConflict?: boolean;
 }
 
 class MasterDataImportContractError extends Error {
@@ -106,9 +116,10 @@ export async function downloadMasterDataImportTemplate(
 export async function previewMasterDataImport(
   type: MasterDataImportType,
   file: File,
-  signal?: AbortSignal
+  signal?: AbortSignal, mode?: FitmentMode
 ): Promise<MasterDataImportApiResult<MasterDataImportJob>> {
   const body = new FormData();
+  if (mode) body.append("mode", mode);
   body.append("file", file, file.name);
   return requestJson(
     `/api/master-data/import/jobs/${encodeURIComponent(type)}/preview`,
@@ -121,9 +132,10 @@ export async function previewMasterDataImport(
 export async function fetchMasterDataImportJobs(
   page = 1,
   pageSize = 20,
-  signal?: AbortSignal
+  signal?: AbortSignal, type?: MasterDataImportType
 ): Promise<MasterDataImportApiResult<MasterDataImportJobPage>> {
   const search = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (type) search.set("type",type);
   return requestJson(
     `/api/master-data/import/jobs?${search.toString()}`,
     { signal },
@@ -149,10 +161,10 @@ export async function fetchMasterDataImportJob(
 
 export async function confirmMasterDataImport(
   jobId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal, confirmation?: Record<string,string>
 ): Promise<MasterDataImportApiResult<MasterDataImportJob>> {
   return requestJson(
-    `/api/master-data/import/jobs/${encodeURIComponent(jobId)}/confirm`,
+    `/api/master-data/import/jobs/${encodeURIComponent(jobId)}/confirm${confirmation ? "?"+new URLSearchParams(confirmation) : ""}`,
     { method: "POST", signal },
     normalizeJobEnvelope,
     "确认导入失败。"
@@ -166,7 +178,7 @@ export async function downloadMasterDataImportErrorReceipt(
   return requestDownload(
     `/api/master-data/import/jobs/${encodeURIComponent(jobId)}/error-receipt`,
     { signal },
-    `master-data-import-${jobId}-errors.xlsx`,
+    "导入回执.xlsx",
     "错误回执下载失败。"
   );
 }
@@ -184,6 +196,7 @@ async function requestJson<T>(
       return {
         ok: false,
         status: response.status,
+        accountConflict: response.headers.get("X-Account-Conflict") === "true",
         message: responseErrorMessage(response.status, raw, fallbackMessage),
         data: null,
         aborted: false
@@ -226,6 +239,7 @@ async function requestDownload(
       return {
         ok: false,
         status: response.status,
+        accountConflict: response.headers.get("X-Account-Conflict") === "true",
         message: responseErrorMessage(response.status, raw, fallbackMessage),
         blob: null,
         fileName: "",
@@ -291,7 +305,9 @@ function normalizeTemplates(raw: unknown): MasterDataImportTemplate[] {
       description: firstString(item, ["description", "note"])
     }];
   });
-  const expectedTypes = new Set(masterDataImportDefinitions.map((definition) => definition.type));
+  const scopes = new Set(normalized.map(item => masterDataImportDefinitions.find(d => d.type === item.type)?.listKey === "product-fitment"));
+  if (!scopes.size) throw new MasterDataImportContractError("missing templates");
+  const expectedTypes = new Set(masterDataImportDefinitions.filter(d => scopes.has(d.listKey === "product-fitment")).map(d => d.type));
   const actualTypes = new Set(normalized.map((template) => template.type));
   if (normalized.length !== expectedTypes.size || actualTypes.size !== expectedTypes.size) {
     throw new MasterDataImportContractError("template metadata set mismatch");
@@ -354,6 +370,7 @@ function normalizeJob(raw: unknown): MasterDataImportJob {
     totalRows,
     validRows,
     errorRows,
+    fitment: item.fitment as MasterDataImportJob["fitment"],
     bomSummary: firstString(item, ["bomSummary"]),
     batchError: firstString(item, ["batchError"]),
     committedRows: firstNumber(item, ["committedRows", "committedCount", "createdCount", "insertedCount"], 0),

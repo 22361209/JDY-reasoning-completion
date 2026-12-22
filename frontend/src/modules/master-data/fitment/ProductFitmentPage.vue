@@ -3,6 +3,8 @@
     <div class="controls">
       <AppButton :variant="!dictionary ? 'primary' : 'default'" @click="switchTab(false)">适配总表</AppButton>
       <AppButton :variant="dictionary ? 'primary' : 'default'" @click="switchTab(true)">车型字典</AppButton>
+      <AppButton v-if="manage" :disabled="dirty" @click="emit('import','productVehicle')">导入适配车型</AppButton>
+      <AppButton v-if="manage" :disabled="dirty" @click="emit('import','productOe')">导入 OE 互换码</AppButton>
       <span v-if="!manage">仅有查看权限，维护请联系管理员。</span>
     </div>
     <VehicleDictionary v-if="dictionary" :account="account" :manage="manage" @dirty="change" />
@@ -56,7 +58,7 @@ import { issues, useFitment } from "./useFitment";
 
 type Selection = { id: string; code: string };
 const props = defineProps<{ account: string; manage: boolean; selection?: Selection }>();
-const emit = defineEmits<{ dirty: [value: boolean] }>();
+const emit = defineEmits<{ dirty: [value: boolean]; import: [type: "productVehicle" | "productOe"] }>();
 const dictionary = ref(false);
 const selected = ref<Selection>();
 const dirty = ref(false);
@@ -84,6 +86,7 @@ const columns = computed(() => {
   fields.push(["enabled","状态",130],["action","操作",110]);
   return fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 });
+defineExpose({ refresh: () => load(page.value) });
 void load();
 </script>
 <style scoped>

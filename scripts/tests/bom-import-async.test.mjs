@@ -218,3 +218,71 @@ test("STALE detail after a confirm conflict clears the old group version", async
   assert.equal(state.canConfirm.value, false);
   assert.equal(state.actualWriteCount.value, 0);
 });
+
+test("fitment requires an explicit type even with a shared list key", () => {
+  assert.equal(registry.masterDataImportDefinitionForList("product-fitment"), null);
+  assert.equal(registry.masterDataImportDefinitionForList("bom-list").type, "bom");
+  for (const type of ["productVehicle","productOe"]) {
+    assert.equal(registry.masterDataImportDefinitionForList("product-fitment",type).type, type);
+    assert.equal(registry.masterDataImportDefinitionForList("bom-list",type), null);
+  }
+});
+
+test("fitment confirmation is single flight and late results cannot cross sessions", async () => {
+  const {state,requests} = workflow();
+  state.openForList("product-fitment","productOe");
+  state.mode.value = "REPLACE";
+  state.selectFile({name:"oe.xlsx",size:20,lastModified:1});
+  assert.equal(state.mode.value,"REPLACE");
+  const preview = state.runPreview();
+  const data = {...job("oe"),type:"productOe",fitment:{mode:"REPLACE",collisions:["001"]}};
+  requests.at(-1).resolve({ok:true,data});
+  await preview;
+  assert.equal(state.canConfirm.value,false);
+  state.collisionsConfirmed.value = true;
+  state.openConfirmDialog();
+  const pending = state.submitConfirm();
+  await state.submitConfirm();
+  assert.deepEqual(requests.map(r=>r.method),["preview","confirm"]);
+  state.clearSession();
+  assert.ok(requests.at(-1).signal.aborted);
+  requests.at(-1).resolve({ok:true,data:{...data,status:"COMMITTED"}});
+  await pending;
+  assert.equal(state.currentJob.value,null);
+  assert.equal(state.selectedFile.value,null);
+  assert.equal(state.confirmDialogOpen.value,false);
+  assert.equal(state.collisionsConfirmed.value,false);
+  assert.equal(state.mode.value,"MERGE");
+});
+
+test("clearing a fitment session discards its pending receipt", async () => {
+  const {state,requests,downloads,unmount} = workflow();
+  const batch = {...job("cars"),type:"productVehicle",fitment:{mode:"MERGE",collisions:[]}};
+  const load = state.openRecentJob(batch);
+  requests.at(-1).resolve({ok:true,data:batch});
+  await load;
+  const pending = state.downloadErrorReceipt();
+  unmount();
+  assert.ok(requests.at(-1).signal.aborted);
+  requests.at(-1).resolve({ok:true,blob:{},fileName:"old.xlsx"});
+  await pending;
+  assert.deepEqual(downloads,[]);
+  assert.equal(state.currentJob.value,null);
+});
+
+for (const failure of [{status:403},{status:409,accountConflict:true}]) {
+  test("receipt access loss clears preview and cancels template "+failure.status, async () => {
+    const {state,open,requests,downloads} = workflow();
+    await open("A");
+    const template = state.downloadTemplate();
+    const download = requests.at(-1);
+    const receipt = state.downloadErrorReceipt();
+    requests.at(-1).resolve({ok:false,...failure});
+    await receipt;
+    assert.equal(state.currentJob.value,null);
+    assert.equal(download.signal.aborted,true);
+    download.resolve({ok:true,blob:{},fileName:"late.xlsx"});
+    await template;
+    assert.deepEqual(downloads,[]);
+  });
+}

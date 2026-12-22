@@ -8,7 +8,7 @@ import com.jdy.erp.masterdata.application.MasterDataImportService;
 import com.jdy.erp.masterdata.application.MasterDataImportService.JobPage;
 import com.jdy.erp.masterdata.application.MasterDataImportService.JobView;
 import com.jdy.erp.masterdata.application.MasterDataImportService.TemplateView;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.system.security.WriteAccess;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -30,7 +30,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/master-data/import")
-@RequirePermission("master.data.manage")
 public class MasterDataImportController {
     private static final MediaType XLSX = MediaType.parseMediaType(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -64,10 +63,12 @@ public class MasterDataImportController {
         value = "/jobs/{type}/preview",
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
+    @WriteAccess(WriteAccess.Policy.PREVIEW_IMPORT)
     @ResponseStatus(HttpStatus.CREATED)
     public JobView preview(
         @PathVariable String type,
         @RequestPart("file") MultipartFile file,
+        @RequestParam(defaultValue = "MERGE") String mode,
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "100") int pageSize
     ) {
@@ -78,7 +79,7 @@ public class MasterDataImportController {
                 file.getSize(),
                 input,
                 page,
-                pageSize
+                pageSize, mode
             );
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无法读取上传的 Excel 文件");
@@ -87,10 +88,11 @@ public class MasterDataImportController {
 
     @GetMapping("/jobs")
     public JobPage jobs(
+        @RequestParam(required=false) String type,
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "20") int pageSize
     ) {
-        return importService.list(page, pageSize);
+        return importService.list(page, pageSize, type);
     }
 
     @GetMapping("/jobs/{jobId}")
@@ -113,12 +115,16 @@ public class MasterDataImportController {
     }
 
     @PostMapping("/jobs/{jobId}/confirm")
+    @WriteAccess(WriteAccess.Policy.CONFIRM_IMPORT)
     public JobView confirm(
+        @RequestParam(required=false) String mode,
+        @RequestParam(defaultValue="false") boolean replaceConfirmed,
+        @RequestParam(defaultValue="false") boolean collisionsConfirmed,
         @PathVariable String jobId,
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "100") int pageSize
     ) {
-        return importService.confirm(jobId, page, pageSize);
+        return importService.confirm(jobId, page, pageSize, mode, replaceConfirmed, collisionsConfirmed);
     }
 
     private String attachment(String fileName) {

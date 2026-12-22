@@ -26,6 +26,8 @@ public @interface WriteAccess {
         CHANGE_OWN_PASSWORD(Mode.AUTHENTICATED, RequestMethod.PUT, "/api/system/password"),
         SWITCH_AUTHORIZED_ACCOUNT_SET(Mode.AUTHENTICATED, RequestMethod.POST, "/api/system/account-sets/current"),
         RELEASE_OWN_DOCUMENT_LOCK(Mode.AUTHENTICATED, RequestMethod.DELETE, "/api/document-locks/{type}/{billNo}"),
+        PREVIEW_IMPORT(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/master-data/import/jobs/{type}/preview"),
+        CONFIRM_IMPORT(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/master-data/import/jobs/{jobId}/confirm"),
         PREVIEW_BOM_DIFF(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/production/boms/diff-preview"),
         SAVE_LIST_PRESET(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/list-presets/{listKey}"),
         DELETE_LIST_PRESET(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.DELETE, "/api/list-presets/{listKey}/{id}");

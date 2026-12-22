@@ -221,16 +221,21 @@
           :account="session.accountSetId.value"
           :manage="session.hasPermission(fitmentPermissions.manage)"
           :selection="fitmentSelection"
+          ref="fitmentPage"
+          @import="type => openMasterDataImport({listKey:'product-fitment', type})"
           @dirty="markFitmentDirty"
         />
         <MasterDataImportPage
-          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])"
-          v-if="hasMasterDataImportTab"
+          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess])"
+          v-if="hasMasterDataImportTab && importAccess.some(Boolean)"
           v-show="tabs.activeTab.value.id === masterDataImportTabId"
           ref="masterDataImportPageRef"
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
-          :can-import="session.hasPermission('master.data.manage')"
+          :general="importAccess[0]"
+          :fitment-manage="importAccess[1]"
+          :can-import="importAccess.some(Boolean)"
+          @imported="fitmentPage?.refresh()"
           @committing-change="masterDataImportCommitting = $event"
           @dirty-change="markMasterDataImportDirty"
           @open-list="openMasterDataImportTargetList"
@@ -1279,7 +1284,7 @@ const loginPageRef = ref<InstanceType<typeof LoginPage> | null>(null);
 const passwordChangeDialogRef = ref<InstanceType<typeof PasswordChangeDialog> | null>(null);
 const shellSession = useShellSession({ loginPageRef, passwordChangeDialogRef });
 function protectDirtyTabsOnRefresh(event: BeforeUnloadEvent) {
-  if (!tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
+  if (!masterDataImportCommitting.value && !tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
     return;
   }
   event.preventDefault();
@@ -1293,7 +1298,10 @@ const accountSets = shellSession.accountSets;
 const isAuthenticated = shellSession.isAuthenticated;
 const loginPageMessage = shellSession.loginPageMessage;
 const handleLoginSuccess = shellSession.handleLoginSuccess;
-const logoutCurrentUser = shellSession.logoutCurrentUser;
+function logoutCurrentUser() {
+  if (masterDataImportCommitting.value) return notifyMasterDataImportNavigationBlocked();
+  return shellSession.logoutCurrentUser();
+}
 const handlePasswordChanged = shellSession.handlePasswordChanged;
 const keyword = ref("");
 const pendingTodosByList = reactive<Record<string, PendingTodoContext>>({});
@@ -1351,6 +1359,16 @@ async function openFitment(row: Record<string, unknown>) {
   await openEntry(entry);
   if (fitmentTab.value && !fitmentTab.value.dirty) fitmentSelection.value = { id: String(row.id), code: String(row.code) };
 }
+const fitmentPage = ref<InstanceType<typeof ProductFitmentPage> | null>(null);
+const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage)]);
+watch([session.loginEpoch, session.accountSetId, session.masterDataSessionKey, isAuthenticated, () => importAccess.value.join()], () => {
+  masterDataImportPageRef.value?.clearSession();
+  masterDataImportCommitting.value = false;
+  if (!importAccess.value.some(Boolean)) tabs.closeNow(masterDataImportTabId);
+}, { flush: "sync" });
+watch(tabs.activeTabId, id => {
+  if (masterDataImportCommitting.value && id !== masterDataImportTabId) notifyMasterDataImportNavigationBlocked();
+}, { flush: "sync" });
 const hasMasterDataImportTab = computed(() => tabs.tabs.value.some((tab) => tab.id === masterDataImportTabId));
 const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) => tab.id === numberingRuleSettingsTabId));
 const activeEntryGroups = computed(() => activeModule.value.groups
@@ -1772,11 +1790,11 @@ async function startNewMaterialScrapFromPage(payload: { dirtyAlreadyConfirmed: b
   });
 }
 
-function openMasterDataImport(payload: { listKey: string }) {
-  if (!session.hasPermission("master.data.manage")) {
+function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" }) {
+  if (!session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : "master.data.manage")) {
     return;
   }
-  const definition = masterDataImportDefinitionForList(payload.listKey);
+  const definition = masterDataImportDefinitionForList(payload.listKey,payload.type);
   if (!definition) {
     return;
   }
@@ -1792,7 +1810,7 @@ function openMasterDataImport(payload: { listKey: string }) {
   }
   activeModuleName.value = "基础资料";
   modulePanelOpen.value = false;
-  void nextTick(() => masterDataImportPageRef.value?.openForList(payload.listKey));
+  void nextTick(() => masterDataImportPageRef.value?.openForList(payload.listKey,payload.type));
 }
 
 function requestTabClose(tabId: string) {
@@ -1847,6 +1865,11 @@ function notifyMasterDataImportNavigationBlocked() {
 }
 
 function openMasterDataImportTargetList(listKey: string) {
+  if (listKey === "product-fitment" && fitmentAllowed.value) {
+    const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === listKey);
+    if (entry) void openEntry(entry);
+    return;
+  }
   if (!session.hasPermission("master.data.manage")) {
     return;
   }
@@ -1935,6 +1958,7 @@ async function requestAccountSetSwitch(accountSetCode: string) {
     return;
   }
   accountSetSwitching.value = true;
+  masterDataImportPageRef.value?.clearSession();
   accountSetSwitchMessage.value = "";
   const epoch = session.loginEpoch.value;
   for (const tab of [...tabs.tabs.value]) {

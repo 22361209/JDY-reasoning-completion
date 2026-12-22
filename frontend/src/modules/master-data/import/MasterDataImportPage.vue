@@ -2,7 +2,7 @@
   <section ref="pageRef" class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
     <DocumentCommandHeader
       title="Excel 导入"
-      subtitle="使用预置模板批量新增基础资料；预检不会写入业务资料，确认成功后统一保存为草稿。"
+      subtitle="请使用预置模板，预检不会写入业务资料。"
       show-subtitle
       :status-label="importState.statusLabel.value"
       :status-class="importState.statusTone.value"
@@ -50,12 +50,17 @@
                 data-testid="master-data-import-type"
                 @change="handleTypeChange"
               >
-                <option v-for="definition in importState.definitions" :key="definition.type" :value="definition.type">
+                <option v-for="definition in available" :key="definition.type" :value="definition.type">
                   {{ definition.label }}
                 </option>
               </select>
             </label>
-            <div class="master-data-import-template-meta">
+            <label v-if="special">导入方式
+              <select v-model="importState.mode.value" :disabled="importState.busy.value || !!importState.currentJob.value" data-testid="fitment-mode">
+                <option value="MERGE">增量补录</option><option value="ADD">仅新增</option><option value="REPLACE">按物料替换</option>
+              </select>
+            </label>
+            <div v-else class="master-data-import-template-meta">
               <span>模板版本</span>
               <strong>{{ importState.selectedTemplate.value ? `v${importState.selectedTemplate.value.templateVersion}` : "未加载" }}</strong>
               <small>{{ importState.selectedTemplate.value?.description || `${importState.selectedDefinition.value.label}预置模板` }}</small>
@@ -65,8 +70,9 @@
           <div class="master-data-import-hints" data-testid="master-data-import-limit-hint">
             <span><strong>.xlsx / 10 MiB / 5,000 行</strong>，文件限制以后端校验为准</span>
             <span v-if="importState.selectedType.value.startsWith('bom')">母件、子件和发料仓库编码请用文本格式，导入时统一转为大写。不允许公式，请粘贴为值。每行填写一个直接子件，按母件整表建草稿。仓库留空取物料默认仓，已有草稿不能升版。</span>
+            <span v-else-if="special">物料编码和 OE 号请填文本，车型中英文至少填一项。增量只补空缺，替换只影响文件内物料的同类明细。</span>
             <span v-else><strong>只新增</strong>，不更新、不覆盖、不跳过错误行</span>
-            <span><strong>导入后为草稿</strong>，不会自动审核</span>
+            <span v-if="!special"><strong>导入后为草稿</strong>，不会自动审核</span>
             <span><strong>整批原子</strong>，任一失败全部回滚</span>
             <span v-if="['productName', 'product'].includes(importState.selectedType.value)" data-testid="master-data-import-product-name-hint"><strong>先名称，后物料</strong>：物料名称必填、备注可选；名称导入后须显式审核，才能用于物料导入。</span>
           </div>
@@ -128,12 +134,24 @@
           <div class="master-data-import-card__head">
             <div>
               <h3>预检摘要</h3>
-              <p v-if="importState.currentJob.value">任务 {{ importState.currentJob.value.id }}</p>
+              <p v-if="importState.currentJob.value">{{ importState.currentJob.value.fileName }}</p>
               <p v-else>上传后由服务端返回真实计数与可确认状态。</p>
             </div>
             <small v-if="importState.currentJob.value?.expiresAt">有效期至 {{ formatDateTime(importState.currentJob.value.expiresAt) }}</small>
           </div>
 
+          <div v-if="plan" class="bom-groups">
+            <p v-if="plan.duplicate" class="master-data-import-warning">同一文件已在本账套导入，请核对后再确认。</p>
+            <p v-for="warning in plan.warnings" :key="warning" class="master-data-import-warning">{{ warning }}</p>
+            <details v-for="d in plan.differences" :key="d.code" :open="plan.mode === 'REPLACE'">
+              <summary>{{ d.code }} · 新增 {{ d.added.length }}，补录 {{ d.changed.length }}，删除 {{ d.removed.length }} · 主条 {{ d.oldMain }} → {{ d.newMain }}</summary>
+              <div v-if="d.removed.length">删除 {{ d.removed.join('、') }}</div>
+              <div v-if="d.added.length">新增 {{ d.added.join('、') }}</div>
+              <div v-if="d.changed.length">补录 {{ d.changed.join('、') }}</div>
+            </details>
+            <p v-for="item in plan.collisions" :key="item" class="master-data-import-warning">撞码 {{ item }}</p>
+            <label v-if="plan.collisions.length && importState.currentJob.value?.canConfirm"><input type="checkbox" v-model="importState.collisionsConfirmed.value" />已核对以上跨物料撞码，确认保留</label>
+          </div>
           <p v-if="importState.currentJob.value?.bomSummary" :class="{ 'master-data-import-warning': importState.currentJob.value.bomSummary.includes('⚠') }">
             {{ importState.currentJob.value.bomSummary }}
           </p>
@@ -187,6 +205,7 @@
           >
             <strong>导入完成</strong>
             <span v-if="importState.currentJob.value.bomSummary">已写入 {{ importState.currentJob.value.committedRows }} 行 BOM 明细，请到 BOM 维护核对并审核。</span>
+            <span v-else-if="special">适配资料已更新，可在适配总表核对。</span>
             <span v-else>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
             <button
               type="button"
@@ -236,6 +255,12 @@
                 <span v-for="(error, index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
               </div>
             </details>
+          </div>
+          <div v-else-if="special" class="bom-groups">
+            <div v-for="line in importState.currentJob.value?.rows" :key="line.rowNo">
+              第 {{ line.rowNo }} 行 · {{ line.businessCode }} {{ line.payload.nameZh }} {{ line.payload.nameEn }} {{ line.payload.oeNo }}
+              <span v-for="(error,index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }} {{ error.value }}</span>
+            </div>
           </div>
           <div v-else class="master-data-import-table-wrap">
             <TableCore
@@ -316,7 +341,7 @@
           >
             <span>
               <strong>{{ definitionLabel(job.type) }}</strong>
-              <small>{{ job.fileName || job.id }}</small>
+              <small>{{ job.fileName || "导入文件" }}</small>
             </span>
             <span>
               <em :class="`is-${jobStatusTone(job.status)}`">{{ jobStatusLabel(job.status) }}</em>
@@ -351,6 +376,7 @@
         @keydown="handleConfirmDialogKeydown"
       >
         <h3 id="master-data-import-confirm-title">确认导入{{ importState.selectedDefinition.value.label }}</h3>
+        <p v-if="plan?.mode === 'REPLACE'" class="master-data-import-warning">确认按物料替换？将删除上述 {{ plan.differences.reduce((sum,d) => sum + d.removed.length,0) }} 条旧明细，再写入文件内容。此操作无法直接撤销。</p>
         <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将写入 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
         <div class="dialog-actions">
@@ -369,7 +395,7 @@
             data-testid="master-data-import-confirm-submit"
             @click="importState.submitConfirm"
           >
-            {{ importState.workflowState.value === "COMMITTING" ? "正在导入…" : "确认并原子写入" }}
+            {{ importState.workflowState.value === "COMMITTING" ? "正在导入…" : plan?.mode === "REPLACE" ? "确认替换" : "确认写入" }}
           </button>
         </div>
       </div>
@@ -398,7 +424,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import type { MasterDataImportJobStatus } from "../../../services/masterDataImportApi";
@@ -409,18 +435,26 @@ const props = defineProps<{
   tenantName: string;
   accountSetCode: string;
   canImport: boolean;
+  general: boolean;
+  fitmentManage: boolean;
 }>();
 
 const emit = defineEmits<{
+  imported: [];
   dirtyChange: [dirty: boolean];
   committingChange: [committing: boolean];
   openList: [listKey: string];
 }>();
 
 const importState = useMasterDataImport({
+  initialType: props.general ? "productCategory" : "productVehicle",
   canImport: () => props.canImport,
+  onImported: () => emit("imported"),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)
 });
+const special = importState.fitment;
+const plan = computed(() => importState.currentJob.value?.fitment);
+const available = computed(() => importState.definitions.filter(d => d.listKey === "product-fitment" ? props.fitmentManage : props.general));
 const pageRef = ref<HTMLElement | null>(null);
 const confirmDialogRef = ref<HTMLElement | null>(null);
 const confirmCancelRef = ref<HTMLButtonElement | null>(null);
@@ -441,6 +475,7 @@ const previewColumns: TableCoreColumn[] = [
 ];
 
 defineExpose({
+  clearSession: importState.clearSession,
   openForList: importState.openForList,
   notifyNavigationBlocked: importState.notifyNavigationBlocked
 });
@@ -452,7 +487,7 @@ watch(importState.committing, async (committing) => {
     await nextTick();
     if (importState.committing.value) confirmDialogRef.value?.focus();
   }
-}, { immediate: true });
+}, { immediate: true, flush: "sync" });
 
 watch(importState.confirmDialogOpen, async (open, wasOpen) => {
   if (open) {

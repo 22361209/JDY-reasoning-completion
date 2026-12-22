@@ -18,6 +18,15 @@ public record FitmentNormalizer(TenantJdbc db) {
         return key;
     }
 
+    List<Map<String,Object>> importKeys(List<Map<String,String>> rows) {
+        java.util.function.Function<String,String[]> field=k->rows.stream()
+            .map(r->r.getOrDefault(k,"")).toArray(String[]::new);
+        return db.queryForList("""
+            SELECT upper(btrim(c)) AS code,vehicle_key_v1(z) AS z,vehicle_key_v1(e) AS e,oe_key_v1(o) AS oe
+            FROM unnest(?::text[],?::text[],?::text[],?::text[]) WITH ORDINALITY t(c,z,e,o,n) ORDER BY n
+            """,field.apply("code"),field.apply("nameZh"),field.apply("nameEn"),field.apply("oeNo"));
+    }
+
     List<String> oeKeys(List<ProductFitmentQueryService.Row> rows) {
         if (rows.isEmpty()) return List.of();
         var input=rows.stream().map(ProductFitmentQueryService.Row::oeNo).toArray(String[]::new);

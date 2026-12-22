@@ -197,6 +197,66 @@ public final class MasterDataImportWorkbookService {
         }
     }
 
+    byte[] fitmentReceipt(MasterDataImportDefinitionRegistry.ImportDefinition definition,
+                          List<MasterDataImportService.StoredRow> rows,FitmentImportService.Summary plan) {
+        var book=new SXSSFWorkbook(100);
+        try (book; var out=new ByteArrayOutputStream()) {
+            var sheet=book.createSheet("预检回执");
+            var style=textStyle(book);
+            var header=sheet.createRow(1);
+            sheet.createFreezePane(0,2);
+            var labels=new LinkedHashMap<String,String>();
+            definition.fields().forEach(f->labels.put(f.key(),f.header()));
+            var columns=new ArrayList<>(List.of("原行号","物料编码","字段","原值","问题与修正建议"));
+            columns.addAll(labels.values());
+            for (int i=0;i<columns.size();i++) {
+                sheet.setColumnWidth(i,(i==4?52:22)*256);
+                setTextCell(header,i,columns.get(i),headerStyle(book));
+            }
+            int line=2;
+            for (var source:rows) {
+                var data=source.payload();
+                for (int i=0;i<Math.max(1,source.errors().size());i++) {
+                    var row=sheet.createRow(line++);
+                    row.createCell(0).setCellValue(source.rowNo());
+                    setTextCell(row,1,data.getOrDefault("_raw.code",data.get("code")),style);
+                    if (!source.valid()) {
+                        var err=source.errors().get(i);
+                        setTextCell(row,2,labels.getOrDefault(err.field(),"明细"),style);
+                        setTextCell(row,3,err.value(),style);
+                        setTextCell(row,4,err.message()+"，请修正后重新预检",style);
+                    }
+                    int col=5;
+                    for (String key:labels.keySet()) setTextCell(row,col++,data.getOrDefault("_raw."+key,data.get(key)),style);
+                }
+            }
+            var summary=book.createSheet("物料差异与提醒");
+            summary.setDefaultColumnWidth(32);
+            int n=0;
+            for (var diff:plan.differences()) {
+                var row=summary.createRow(n++);
+                setTextCell(row,0,diff.code(),style);
+                setTextCell(row,1,"主条 "+diff.oldMain()+" → "+diff.newMain(),style);
+                for (var entry:List.of(Map.entry("新增",diff.added()),Map.entry("补录",diff.changed()),Map.entry("删除",diff.removed()))) {
+                    for (String value:entry.getValue()) {
+                        row=summary.createRow(n++);
+                        setTextCell(row,0,diff.code(),style);
+                        setTextCell(row,1,entry.getKey(),style);
+                        setTextCell(row,2,value,style);
+                    }
+                }
+            }
+            for (var warning:plan.warnings()) setTextCell(summary.createRow(n++),0,warning,style);
+            for (var collision:plan.collisions()) setTextCell(summary.createRow(n++),0,"撞码 "+collision,style);
+            book.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("生成适配回执失败",e);
+        } finally {
+            book.dispose();
+        }
+    }
+
     public byte[] createErrorReceipt(String type, List<ReceiptError> errors) {
         var definition = definitions.require(type);
         var stableErrors = errors == null
@@ -310,7 +370,7 @@ public final class MasterDataImportWorkbookService {
             }
             dataHandler.validateHeaders();
             metaHandler.validate(definition);
-            return addDuplicateCodeErrors(dataHandler.rows());
+            return definition.fitment() ? dataHandler.rows() : addDuplicateCodeErrors(dataHandler.rows());
         }
     }
 
@@ -897,7 +957,7 @@ public final class MasterDataImportWorkbookService {
         private FormulaAndProtectionGuard(XMLReader parent, BaseSheetHandler handler, Styles styles) {
             super(parent);
             this.styles = styles;
-            bom = handler instanceof DataSheetHandler data && data.definition.bomImport() ? data : null;
+            bom = handler instanceof DataSheetHandler data && (data.definition.bomImport() || data.definition.fitment()) ? data : null;
         }
 
         @Override
@@ -1085,6 +1145,8 @@ public final class MasterDataImportWorkbookService {
 
         private DataSheetHandler(MasterDataImportDefinitionRegistry.ImportDefinition definition) {
             this.definition = definition;
+            if (definition.fitment()) for (int i=0;i<definition.fields().size();i++)
+                if (definition.fields().get(i).textOnly()) textColumns.add(i);
         }
 
         @Override
@@ -1118,7 +1180,7 @@ public final class MasterDataImportWorkbookService {
                 int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : column;
                 var original = cells.getOrDefault(index,"");
                 var raw = normalized(original);
-                if (definition.bomImport()) {
+                if (definition.bomImport() || definition.fitment()) {
                     // Keep the original value for the receipt only. Never use a display format as a key.
                     if (nonTextCells.contains(index) && (!raw.isBlank() || errorCells.contains(index))) {
                         payload.put("_raw."+field.key(),original);
@@ -1126,7 +1188,7 @@ public final class MasterDataImportWorkbookService {
                             new CellReference(zeroBasedRow,index).formatAsString()+" "+field.header()+"请设为文本格式并重新输入",original));
                         continue;
                     }
-                    if (field.textOnly()) raw = bomCode(original);
+                    if (definition.bomImport() && field.textOnly()) raw = bomCode(original);
                     if (dateCells.contains(index) && !raw.isBlank())
                         errors.add(new RowError(rowNo,field.key(),"DATE_CELL",field.header()+"不能使用日期或时间格式",original));
                     if (errorCells.contains(index))
