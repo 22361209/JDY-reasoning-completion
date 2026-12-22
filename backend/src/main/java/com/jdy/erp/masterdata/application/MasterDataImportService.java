@@ -857,6 +857,7 @@ public final class MasterDataImportService {
             if (page == 1 && unassigned != null) unassigned.stream().map(StoredRow::view).forEach(visible::add);
             groups.values().stream().skip(pageOffset(page,pageSize)).limit(pageSize)
                 .flatMap(List::stream).map(StoredRow::view).forEach(visible::add);
+            bomImport.decoratePreview(visible.stream().map(JobRowView::payload).toList());
             return view(job, visible, page, pageSize, groups.size(), batchError(rows));
         }
         var offset = boundedOffset(page, pageSize, rows.size());

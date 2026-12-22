@@ -57,3 +57,13 @@ test("held entries retain their delivery status and deferred reports stay absent
   }
   assert.doesNotMatch(read("frontend/src/modules/catalog.ts"), /委外报表|库龄|足缺料|outsourcing-report|inventory-aging/);
 });
+
+test("fitment search preserves product export contract", () => {
+  const sql = read(backend + "ListSqlQuery.java");
+  assert.match(sql, /"product-master-list".equals\(request.listKey\(\)\)/);
+  assert.match(sql, /FitmentReads.VEHICLE/);
+  assert.match(sql, /FitmentReads.OE/);
+  assert.doesNotMatch(exportsSource, /vehicleSummary|oeSummary/);
+  assert.doesNotMatch(exportsSource, /oeNo/);
+  assert.match(read(backend + "StubListSeedRowsProvider.java"), /AS "oeNo"/);
+});

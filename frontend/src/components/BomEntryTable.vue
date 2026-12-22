@@ -74,7 +74,9 @@
           <em v-if="filteredMaterialOptions(line.materialCode).length === 0">没有匹配物料</em>
         </span>
       </span>
-      <span v-else-if="column.key === 'materialName'" class="entry-cell-value">{{ line.materialName }}</span>
+      <span v-else-if="column.key === 'materialName'" :title="fitments?.[line.materialCode]?.details" class="entry-cell-value">
+        {{ [line.materialName,fitments?.[line.materialCode]?.summary].filter(Boolean).join(' · ') }}
+      </span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <input v-else-if="column.key === 'productQty'" v-model.trim="line.productQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
@@ -144,6 +146,7 @@ export interface BomMaterialOption {
 }
 
 const props = defineProps<{
+  fitments?: Record<string, { summary: string; details: string }>;
   lines: BomEntryLine[];
   isDraft: boolean;
 }>();

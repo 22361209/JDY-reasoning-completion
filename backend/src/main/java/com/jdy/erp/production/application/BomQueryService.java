@@ -1,4 +1,5 @@
 package com.jdy.erp.production.application;
+import com.jdy.erp.masterdata.application.FitmentReads;
 
 import java.math.*;
 import com.jdy.erp.system.security.CurrentPermissionService;
@@ -12,11 +13,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @TenantTransactional(readOnly = true)
 public class BomQueryService {
+    private final FitmentReads fitmentReads;
     private final TenantJdbc db;
 
     private final CurrentPermissionService permissions;
 
-    public BomQueryService(TenantJdbc db, CurrentPermissionService permissions) {
+    public BomQueryService(TenantJdbc db, CurrentPermissionService permissions, FitmentReads fitmentReads) {
+        this.fitmentReads = fitmentReads;
         this.db = db;
         this.permissions = permissions;
     }
@@ -92,6 +95,10 @@ public class BomQueryService {
                 : resolve("select id from prod_bom where id=?::uuid", uuid(bom));
             walk.visit(resolve("select product_id from prod_bom where id=?::uuid", id), id, "", demand);
         }
+        var products = new java.util.ArrayList<>(walk.nodes);
+        products.addAll(walk.leaves.values());
+        products.addAll(walk.totals.values());
+        fitmentReads.enrich(products);
         return new Result(walk.nodes, walk.leaves.values(), walk.totals.values(), walk.direct);
     }
 

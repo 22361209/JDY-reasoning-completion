@@ -1,4 +1,5 @@
 package com.jdy.erp.production.application;
+import com.jdy.erp.masterdata.application.FitmentReads;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -32,6 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductionTaskAppService {
+    private final FitmentReads fitmentReads;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ProductSnapshotService productSnapshotService;
@@ -41,7 +43,8 @@ public class ProductionTaskAppService {
     private final CurrentSessionService currentSessionService;
     private final PurchaseRequisitionAppService purchaseRequisitionAppService;
 
-    public ProductionTaskAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService) {
+    public ProductionTaskAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService, FitmentReads fitmentReads) {
+        this.fitmentReads = fitmentReads;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.productSnapshotService = productSnapshotService;
@@ -477,6 +480,7 @@ public class ProductionTaskAppService {
         var lines = jdbcTemplate.queryForList("""
             SELECT l.id::text AS id,
                    l.line_no AS "lineNo",
+                   material.id::text AS "productId",
                    material.code AS "materialCode",
                    material.name AS "materialName",
                    COALESCE(material.spec, '') AS spec,
@@ -500,6 +504,9 @@ public class ProductionTaskAppService {
             ORDER BY l.line_no
             """, bomId);
         var result = new LinkedHashMap<String, Object>(header);
+        var products = new java.util.ArrayList<>(lines);
+        products.add(result);
+        fitmentReads.enrich(products);
         result.put("qtyText", ((BigDecimal) header.get("qty")).toPlainString());
         for (var line : lines) {
             for (var key : List.of("productQty", "materialQty", "unitQty", "fixedLossQty", "lossRate")) {

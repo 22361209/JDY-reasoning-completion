@@ -550,3 +550,14 @@ test("record lookup passes the selected category identity through App create and
     assert.equal(target.form.categoryId, "");
   }
 });
+
+test("fitment follows the three material entries and requires its own permission", () => {
+  const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries;
+  assert.deepEqual(entries.slice(0,4).map(e => e.id), ["product-master-list","product-name-list","product-category-list","product-fitment"]);
+  const entry = entries[3];
+  assert.equal(nav.showInNavigation(entry.id), true);
+  assert.equal(entry.mode, "shell");
+  for (const permission of ["master.fitment.read","master.fitment.manage","master.data.manage",""])
+    assert.equal(nav.hasEntryPermission(entry, code => code === permission), permission.startsWith("master.fitment."));
+  assert.match(app, /fitmentTab && fitmentAllowed/);
+});

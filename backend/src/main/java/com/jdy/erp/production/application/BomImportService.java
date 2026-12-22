@@ -1,4 +1,5 @@
 package com.jdy.erp.production.application;
+import com.jdy.erp.masterdata.application.FitmentReads;
 
 import static com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.bomCode;
 
@@ -16,11 +17,13 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class BomImportService {
+    private final FitmentReads fitmentReads;
     private final TenantJdbc db;
     private final NumberingService numbering;
     private final CurrentSessionService session;
 
-    public BomImportService(TenantJdbc db, NumberingService numbering, CurrentSessionService session) {
+    public BomImportService(TenantJdbc db, NumberingService numbering, CurrentSessionService session, FitmentReads fitmentReads) {
+        this.fitmentReads = fitmentReads;
         this.db = db;
         this.numbering = numbering;
         this.session = session;
@@ -60,6 +63,20 @@ public class BomImportService {
         });
         ambiguous.forEach(matches::remove);
         return matches;
+    }
+
+    public void decoratePreview(List<Map<String,String>> rows) {
+        if (!fitmentReads.allowed()) return;
+        var codes = new HashSet<String>();
+        for (var row : rows) for (String field : List.of("code","child"))
+            codes.add(row.getOrDefault(field,""));
+        codes.remove("");
+        var ids = candidates("SELECT id,code FROM md_product " + CANDIDATES,codes,new HashSet<>());
+        var data = fitmentReads.summaries(ids.values().stream().map(UUID::toString).toList(),true);
+        for (var row : rows) for (String field : List.of("code","child")) {
+            var item = data.get(String.valueOf(ids.get(row.get(field))));
+            if (item!=null) item.forEach((key,value) -> row.put(field+"_"+key,value.toString()));
+        }
     }
 
     // A confirming call participates in the import batch's tenant transaction.

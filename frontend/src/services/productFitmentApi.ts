@@ -38,6 +38,7 @@ export function fitmentApi(account: string, id: string, signal: AbortSignal) {
   }
   const product = "products/" + encodeURIComponent(id);
   return {
+    request,
     load: () => request<Fitment>(product),
     suggest: (q: string) => request<Model[]>("models?q=" + encodeURIComponent(q)),
     preview: (data: Fitment) => request<{ sources: { code: string }[]; confirmation?: string }>(

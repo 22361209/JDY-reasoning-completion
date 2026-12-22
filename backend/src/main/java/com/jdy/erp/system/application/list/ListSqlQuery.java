@@ -1,4 +1,5 @@
 package com.jdy.erp.system.application.list;
+import com.jdy.erp.masterdata.application.FitmentReads;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +30,7 @@ public final class ListSqlQuery {
         if (!columns.isEmpty()) return ReportListSql.query(jdbc, source, request, contract, support, columns);
         var args = new ArrayList<Object>(source.params());
         var clauses = new ArrayList<String>();
+        boolean products = "product-master-list".equals(request.listKey());
         for (var token : support.keywordTokens(request.keyword())) {
             if (contract.keywordFields().isEmpty()) {
                 clauses.add("EXISTS (SELECT 1 FROM jsonb_each_text(normalized.row) value WHERE strpos(value.value, ?) > 0)");
@@ -40,6 +42,17 @@ public final class ListSqlQuery {
                 }
                 clauses.add("(" + String.join(" OR ", fields) + ")");
             }
+            if (products) {
+                var original = clauses.removeLast();
+                clauses.add("(" + original + " OR " + FitmentReads.VEHICLE + " OR " + FitmentReads.OE + ")");
+                args.addAll(java.util.Collections.nCopies(4,token));
+            }
+        }
+        if (products && clauses.size()>1) {
+            var words = String.join(" AND ",clauses);
+            clauses.clear();
+            clauses.add("((" + words + ") OR " + FitmentReads.OE + ")");
+            args.add(request.keyword());
         }
         if (support.hasText(contract.dateField())) {
             if (support.hasText(request.dateFrom())) {

@@ -338,7 +338,24 @@ class DbPerTenantHttpSecurityTest {
         merge.put("target",mapper.readTree(targetModel).get("id").asText());
         merge.put("source",raw.queryForObject("select id::text from md_vehicle_model where name_en='Camry'",String.class));
         merge.put("sourceVersion",0).put("targetVersion",0);
+        raw.update("""
+            INSERT INTO md_product_vehicle(product_id,model_id,name_zh,name_en)
+            SELECT p.id,m.id,m.name_zh,m.name_en FROM md_product p,md_vehicle_model m
+            WHERE p.code='CP-001' AND m.name_en='New Car'
+            """);
         var plan=mvc.perform(post(models+"/merge-preview").session(other).header(HEADER,targetId).contentType("application/json")
+            .content(merge.toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(mapper.readTree(plan).path("duplicates").asInt()).isEqualTo(1);
+        merge.put("confirmation",mapper.readTree(plan).get("confirmation").asText());
+        raw.update("UPDATE md_product SET enabled=false WHERE code='CP-001'");
+        mvc.perform(post(models+"/merge").session(other).header(HEADER,targetId).contentType("application/json")
+            .content(merge.toString())).andExpect(status().isConflict());
+        raw.update("UPDATE md_product SET enabled=true,version=version+1 WHERE code='CP-001'");
+        mvc.perform(post(models+"/merge").session(other).header(HEADER,targetId).contentType("application/json")
+            .content(merge.toString())).andExpect(status().isConflict());
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_vehicle",Integer.class)).isEqualTo(2);
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_vehicle_model WHERE enabled AND version=0",Integer.class)).isEqualTo(2);
+        plan=mvc.perform(post(models+"/merge-preview").session(other).header(HEADER,targetId).contentType("application/json")
             .content(merge.toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         merge.put("confirmation",mapper.readTree(plan).get("confirmation").asText());
         mvc.perform(post(models+"/merge").session(other).header(HEADER,targetId).contentType("application/json")
@@ -346,12 +363,53 @@ class DbPerTenantHttpSecurityTest {
         assertThat(raw.queryForObject("SELECT name_en FROM md_product_vehicle WHERE is_primary",String.class)).isEqualTo("New Car");
         mvc.perform(get(models).param("q","camry").session(other).header(HEADER,targetId)).andExpect(status().isOk())
             .andExpect(jsonPath("$[0].nameEn").value("New Car"));
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_vehicle",Integer.class)).isEqualTo(1);
+        assertThat(raw.queryForObject("SELECT version FROM md_product WHERE code='CP-001'",Long.class)).isEqualTo(4L);
+        mvc.perform(get("/api/master-data/fitment/details").param("ids",fit.substring(fit.lastIndexOf('/')+1))
+            .session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(get("/api/master-data/fitment/products").param("q","alias").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("CP-001"));
+        String list="/api/lists/product-master-list";
+        for (String term : java.util.List.of("新车型","new car","alias","00B","00 B","Camry")) {
+            mvc.perform(get(list).param("keyword",term).session(other).header(HEADER,targetId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rows[?(@.code=='CP-001')].oeNo").value(
+                    org.hamcrest.Matchers.hasItem("００Ｂ")));
+        }
+        mvc.perform(get(list).param("keyword","---///").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        var csv=mvc.perform(get(list+"/export.csv").param("keyword","alias").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(csv).contains("CP-001").doesNotContain("vehicleSummary","oeSummary","新车型");
+        var permission=org.mockito.Mockito.mock(com.jdy.erp.system.security.CurrentPermissionService.class);
+        org.mockito.Mockito.when(permission.hasPermission("master.fitment.read")).thenReturn(true);
+        var fixtures=raw.queryForList("""
+            INSERT INTO md_product(code,name,unit,product_category_id,unit_id)
+            SELECT 'FIT-SQL-'||n,p.name,p.unit,p.product_category_id,p.unit_id
+            FROM md_product p CROSS JOIN generate_series(1,199) n WHERE p.code='CP-001' RETURNING id::text
+            """,String.class);
+        raw.update("""
+            INSERT INTO md_product_vehicle(product_id,name_zh,is_primary)
+            SELECT unnest(?::uuid[]),'新车型',true
+            """,(Object)fixtures.toArray(String[]::new));
+        for (int size : new int[]{1,20,200}) {
+            var jdbc=org.mockito.Mockito.spy(new com.jdy.erp.system.tenant.TenantJdbc(raw.getDataSource()));
+            var ids=new java.util.ArrayList<String>();
+            ids.add(fit.substring(fit.lastIndexOf('/')+1));
+            ids.addAll(fixtures.subList(0,size-1));
+            var dataSet=new com.jdy.erp.masterdata.application.FitmentReads(jdbc,permission).summaries(ids,false);
+            assertThat(dataSet).hasSize(size);
+            assertThat(dataSet.get(ids.getFirst())).containsEntry("vehicleSummary","新车型");
+            org.mockito.Mockito.verify(jdbc,org.mockito.Mockito.times(2)).queryForList(
+                org.mockito.ArgumentMatchers.contains("ANY(?::uuid[]) GROUP BY product_id"),org.mockito.ArgumentMatchers.any(Object[].class));
+        }
+        raw.update("DELETE FROM md_product WHERE id=ANY(?::uuid[])",(Object)fixtures.toArray(String[]::new));
         String root="/api/master-data/import", preview=root+"/jobs/bom/preview";
         var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));
         var file=new org.springframework.mock.web.MockMultipartFile("file","test.xlsx","application/octet-stream",bytes);
         mvc.perform(multipart(preview).file(file)).andExpect(status().isUnauthorized());
         mvc.perform(post(root+"/jobs/"+UUID.randomUUID()+"/confirm")).andExpect(status().isUnauthorized());
         var result=mvc.perform(multipart(preview).file(file).session(other).header(HEADER,targetId))
+            .andExpect(jsonPath("$.rows[0].payload.code_vehicleSummary").value("新车型"))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.canConfirm").value(true)).andReturn();
         var batch=new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsByteArray()).path("id").asText();
         String job=root+"/jobs/"+batch;
@@ -375,6 +433,10 @@ class DbPerTenantHttpSecurityTest {
             mvc.perform(get(job+"/error-receipt").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
         } finally { platform.update(sql,"ADMIN",owner); }
         mvc.perform(post(job+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        String bomId=raw.queryForObject("SELECT id::text FROM prod_bom",String.class);
+        mvc.perform(get("/api/production/boms/"+bomId).session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.vehicleSummary").value("新车型"))
+            .andExpect(jsonPath("$.oeDetails").exists());
         assertThat(raw.queryForObject("select count(*) from md_import_batch where bom_summary is not null and status='COMMITTED'",Integer.class)).isOne();
     }
 }

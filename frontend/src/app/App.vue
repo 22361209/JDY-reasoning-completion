@@ -214,6 +214,15 @@
         </div>
       </nav>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
+        <ProductFitmentPage
+          v-if="fitmentTab && fitmentAllowed"
+          v-show="tabs.activeTab.value.id === 'product-fitment'"
+          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.hasPermission(fitmentPermissions.manage)])"
+          :account="session.accountSetId.value"
+          :manage="session.hasPermission(fitmentPermissions.manage)"
+          :selection="fitmentSelection"
+          @dirty="markFitmentDirty"
+        />
         <MasterDataImportPage
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])"
           v-if="hasMasterDataImportTab"
@@ -232,7 +241,7 @@
           :can-manage="canManageNumberingRules"
           @dirty-change="markNumberingRuleSettingsDirty"
         />
-        <template v-if="tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
+        <template v-if="tabs.activeTab.value.id !== 'product-fitment' && tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="tabs.activeTab.value.id" />
         <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
@@ -470,6 +479,7 @@
         <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
         <DataListPage
+          @open-fitment="openFitment"
           @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
@@ -1055,6 +1065,7 @@ import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vu
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
+import ProductFitmentPage from "../modules/master-data/fitment/ProductFitmentPage.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
@@ -1323,6 +1334,23 @@ const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const visibleModules = [...typedModuleCatalog, ...typedExcludedModules];
 const activeModule = computed(() => visibleModules.find((module) => module.name === activeModuleName.value) ?? typedModuleCatalog[0]);
+const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
+const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
+const fitmentSelection = ref<{ id: string; code: string }>();
+function markFitmentDirty(value: boolean) {
+  if (fitmentTab.value) fitmentTab.value.dirty = value;
+}
+watch([fitmentTab, fitmentAllowed, session.accountSetId, session.masterDataSessionKey, () => session.hasPermission(fitmentPermissions.manage)], () => {
+  fitmentSelection.value = undefined;
+  markFitmentDirty(false);
+  if (!fitmentAllowed.value && fitmentTab.value) tabs.closeNow("product-fitment");
+});
+async function openFitment(row: Record<string, unknown>) {
+  const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === "product-fitment");
+  if (!entry || !fitmentAllowed.value) return;
+  await openEntry(entry);
+  if (fitmentTab.value && !fitmentTab.value.dirty) fitmentSelection.value = { id: String(row.id), code: String(row.code) };
+}
 const hasMasterDataImportTab = computed(() => tabs.tabs.value.some((tab) => tab.id === masterDataImportTabId));
 const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) => tab.id === numberingRuleSettingsTabId));
 const activeEntryGroups = computed(() => activeModule.value.groups

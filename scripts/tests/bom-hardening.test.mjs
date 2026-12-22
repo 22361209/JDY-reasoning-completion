@@ -251,6 +251,7 @@ test("editing during create preserves identity and retries as an update", async 
 test("detail decimal strings survive JSON parsing and resave", async () => {
   const s = editable();
   s.crypto = globalThis.crypto;
+  s.fitments = { value: {} };
   handlers(form,["applyBomData","applyIdentity","lineFromData","decimalText"],s);
   const exact = "10000000000000.0001";
   s.fetchBomDetail = async () => ({ok:true,data:JSON.parse(JSON.stringify({

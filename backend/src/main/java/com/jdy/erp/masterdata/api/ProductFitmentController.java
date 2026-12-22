@@ -18,6 +18,21 @@ public class ProductFitmentController {
         this.service=service;
     }
 
+    @GetMapping("/products")
+    public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q,
+        @RequestParam(defaultValue="") List<String> missing, @RequestParam(required=false) Boolean enabled,
+        @RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="false") boolean grouped) {
+        return query.products(q,missing,enabled,page,grouped);
+    }
+
+    @GetMapping("/details")
+    public Map<String,Map<String,Object>> details(@RequestParam List<UUID> ids) {
+        return query.details(ids);
+    }
+
+    @GetMapping("/dictionary")
+    public List<Map<String,Object>> dictionary() { return query.dictionary(); }
+
     @GetMapping("/products/{id}")
     public Detail detail(@PathVariable UUID id) { return query.detail(id); }
 

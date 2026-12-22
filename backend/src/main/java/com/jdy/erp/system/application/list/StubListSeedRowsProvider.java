@@ -1,4 +1,5 @@
 package com.jdy.erp.system.application.list;
+import com.jdy.erp.masterdata.application.FitmentReads;
 
 import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
 
@@ -15,11 +16,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class StubListSeedRowsProvider implements ListSeedRowsProvider {
+    private final FitmentReads fitmentReads;
     private final TenantJdbc jdbcTemplate;
 
     private final PlatformJdbc platform;
 
-    public StubListSeedRowsProvider(TenantJdbc jdbcTemplate, PlatformJdbc platform) {
+    public StubListSeedRowsProvider(TenantJdbc jdbcTemplate, PlatformJdbc platform, FitmentReads fitmentReads) {
+        this.fitmentReads = fitmentReads;
         this.jdbcTemplate = jdbcTemplate;
         this.platform = platform;
     }
@@ -39,6 +42,17 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         var source = sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support);
+        if ("product-master-list".equals(request.listKey())) {
+            var data = fitmentReads.summaries(result.rows().stream().map(r -> r.get("id").toString()).toList(),false);
+            var rows = new java.util.ArrayList<Map<String,?>>();
+            for (var row : result.rows()) {
+                var item = new java.util.LinkedHashMap<String,Object>(row);
+                item.putAll(data.getOrDefault(row.get("id"),Map.of()));
+                rows.add(item);
+            }
+            return new ListQueryResult(result.page(),result.pageSize(),result.view(),result.sortField(),
+                result.sortOrder(),result.total(),result.snapshotToken(),rows,result.totals());
+        }
         if (!ListExportColumnProvider.reportColumns(request.listKey()).isEmpty()) return result;
         return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
             result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows());

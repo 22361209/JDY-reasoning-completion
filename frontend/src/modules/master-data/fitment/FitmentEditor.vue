@@ -50,17 +50,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { fitmentApi, type Fitment, type FitmentRow, type Model } from "../../../services/productFitmentApi";
 
 const props = defineProps<{ account: string; product: string; manage: boolean }>();
-const emit = defineEmits<{ saved: [version: number] }>();
+const emit = defineEmits<{ saved: [version: number]; dirty: [value: boolean] }>();
 const controller = new AbortController();
 const api = fitmentApi(props.account, props.product, controller.signal);
 const kinds = ["vehicles", "oes"] as const;
 type Kind = typeof kinds[number];
 let baseline: Fitment;
 const draft = ref<Fitment>();
+watch(draft, value => emit("dirty", JSON.stringify(value) !== JSON.stringify(baseline)), { deep: true });
 const editable = computed(() => draft.value?.enabled && props.manage);
 const busy = ref(false);
 const error = ref("");

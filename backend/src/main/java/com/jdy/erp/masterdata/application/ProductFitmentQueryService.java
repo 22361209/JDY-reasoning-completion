@@ -14,10 +14,66 @@ public class ProductFitmentQueryService {
     final CurrentPermissionService permissions;
     final FitmentNormalizer keys;
 
-    public ProductFitmentQueryService(TenantJdbc db,CurrentPermissionService permissions,FitmentNormalizer keys) {
+    public ProductFitmentQueryService(TenantJdbc db,CurrentPermissionService permissions,FitmentNormalizer keys, FitmentReads reads) {
+        this.reads = reads;
         this.db=db;
         this.permissions=permissions;
         this.keys=keys;
+    }
+
+    private final FitmentReads reads;
+
+    public Map<String,Map<String,Object>> details(List<UUID> ids) {
+        read();
+        require(ids.size()<=500,"请缩小查询范围");
+        return reads.summaries(ids.stream().map(UUID::toString).toList(),true);
+    }
+
+    public List<Map<String,Object>> dictionary() {
+        read();
+        return db.queryForList("""
+            SELECT m.id,m.name_zh AS "nameZh",m.name_en AS "nameEn",m.enabled,m.version,
+                   array_to_string(m.aliases,', ') AS aliases,count(v.id) AS uses
+            FROM md_vehicle_model m LEFT JOIN md_product_vehicle v ON v.model_id=m.id
+            GROUP BY m.id ORDER BY m.zh_key,m.en_key
+            """);
+    }
+
+    @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<Map<String,Object>> products(String q,List<String> missing,Boolean enabled,int page,boolean grouped) {
+        read();
+        var flags = new ArrayList<String>();
+        for (var key : missing) flags.add(switch(key) {
+            case "vehicle" -> "NOT EXISTS (SELECT FROM md_product_vehicle WHERE product_id=source.id)";
+            case "en" -> "EXISTS (SELECT FROM md_product_vehicle WHERE product_id=source.id AND en_key='')";
+            case "oe" -> "NOT EXISTS (SELECT FROM md_product_oe WHERE product_id=source.id)";
+            case "model" -> "EXISTS (SELECT FROM md_product_vehicle WHERE product_id=source.id AND model_id IS NULL)";
+            case "collision" -> "EXISTS (SELECT FROM md_product_oe JOIN collisions USING(oe_no_norm) WHERE product_id=source.id)";
+            default -> "FALSE";
+        });
+        String sql = """
+            WITH collisions AS (SELECT oe_no_norm FROM md_product_oe GROUP BY oe_no_norm HAVING count(*)>1),
+            matches AS (SELECT source.id FROM md_product source WHERE (?::boolean IS NULL OR source.enabled=?)
+            AND (strpos(lower(source.code),lower(?))>0 OR strpos(lower(source.name),lower(?))>0 OR
+            """ + FitmentReads.VEHICLE+" OR "+FitmentReads.OE+") AND ("+
+            (flags.isEmpty()?"TRUE":String.join(" OR ",flags))+")) ";
+        sql += grouped ? """
+            , groups AS (SELECT DISTINCT oe_no_norm FROM collisions JOIN md_product_oe USING(oe_no_norm)
+                JOIN matches ON matches.id=product_id ORDER BY oe_no_norm LIMIT 20 OFFSET ?)
+            SELECT p.id,p.code,p.name,p.spec,p.enabled,o.oe_no AS original,
+                dense_rank() OVER (ORDER BY oe_no_norm) AS bucket
+            FROM groups JOIN md_product_oe o USING(oe_no_norm) JOIN md_product p ON p.id=o.product_id
+            ORDER BY oe_no_norm,p.code
+            """ : """
+            SELECT p.id,p.code,p.name,p.spec,p.enabled,v.name_en AS "nameEn"
+            FROM matches JOIN md_product p USING(id)
+            LEFT JOIN md_product_vehicle v ON v.product_id=p.id AND v.is_primary
+            ORDER BY p.code,p.id LIMIT 20 OFFSET ?
+            """;
+        var rows=db.queryForList(sql,enabled,enabled,q,q,q,q,q,q,20L*Math.max(0L,(long)page-1));
+        var data=reads.summaries(rows.stream().map(r->r.get("id").toString()).toList(),false);
+        for (var row:rows) row.putAll(data.getOrDefault(row.get("id").toString(),Map.of()));
+        return rows;
     }
 
     void manage() { permissions.requirePermission("master.fitment.manage"); }

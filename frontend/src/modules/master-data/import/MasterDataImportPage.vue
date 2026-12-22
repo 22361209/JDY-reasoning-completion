@@ -226,6 +226,12 @@
               </summary>
               <div v-for="line in group.lines" :key="line.rowNo">
                 第 {{ line.rowNo }} 行 · 子件 {{ line.payload.child }} · 用量 {{ line.payload.qty }} · 仓库 {{ line.payload.resolved || '未指定' }}
+                <span v-for="field in ['code','child']" :key="field"
+                  :title="[line.payload[field+'_vehicleDetails'],line.payload[field+'_oeDetails']].filter(Boolean).join('\n')">
+                  <template v-if="line.payload[field+'_vehicleSummary'] || line.payload[field+'_oeSummary']">
+                    · {{ field === 'code' ? '母件' : '子件' }}适配 {{ line.payload[field+'_vehicleSummary'] }} {{ line.payload[field+'_oeSummary'] }}
+                  </template>
+                </span>
                 <span v-if="line.payload.warning" class="master-data-import-warning">{{ line.payload.warning }}</span>
                 <span v-for="(error, index) in line.errors" :key="index" class="master-data-import-warning">{{ error.message }}</span>
               </div>

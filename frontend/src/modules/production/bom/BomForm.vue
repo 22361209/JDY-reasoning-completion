@@ -150,7 +150,11 @@
             <template #cell="{row,column}">{{ row[column.key] || '—' }}</template>
           </TableCore>
         </div>
+        <div v-if="fitments[form.productCode]?.summary" :title="fitments[form.productCode]?.details" tabindex="0">
+          母件适配 · {{ fitments[form.productCode]?.summary }}
+        </div>
         <BomEntryTable
+          :fitments="fitments"
           :lines="form.lines"
           :is-draft="!isAudited && !writing"
           @mark-dirty="markDirty"
@@ -681,6 +685,7 @@ function applyIdentity(data: Record<string, unknown>) {
   form.isCurrent = Boolean(data.isCurrent);
 }
 
+const fitments = ref<Record<string, { summary: string; details: string }>>({});
 function applyBomData(data: Record<string, unknown>) {
   applyIdentity(data);
   form.bomCategory = text(data.bomCategory);
@@ -692,6 +697,10 @@ function applyBomData(data: Record<string, unknown>) {
   form.qty = decimalText(data, "qty", "1");
   form.remark = text(data.remark);
   const lines = Array.isArray(data.lines) ? data.lines as Record<string, unknown>[] : [];
+  fitments.value = Object.fromEntries([data,...lines].map(row => [text(row.materialCode || row.productCode), {
+    summary: [row.vehicleSummary,row.oeSummary].filter(Boolean).join(" · "),
+    details: [row.vehicleDetails,row.oeDetails].filter(Boolean).join("\n")
+  }]));
   form.lines.splice(0, form.lines.length, ...(lines.length ? lines.map(lineFromData) : [blankLine()]));
 }
 

@@ -107,3 +107,12 @@ test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
   assert(actionBar.includes('v-if="moreActions.length"'));
   assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
 });
+
+test("fitment uses the shared grid and a viewport-limited drawer", async () => {
+  const base = "frontend/src/modules/master-data/fitment/";
+  for (const file of ["ProductFitmentPage.vue","VehicleDictionary.vue"])
+    assert.match(await read(base + file), /<TableCore\b/);
+  const page = await read(base + "ProductFitmentPage.vue");
+  assert.match(page, /min-width:340px/);
+  assert.match(page, /min\(860px,100vw\)/);
+});

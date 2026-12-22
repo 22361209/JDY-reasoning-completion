@@ -31,6 +31,8 @@
           <span v-else>· </span>
         </span>
         {{ display(column.key,row[column.key]) }}
+        <span v-if="['productName','childProductName','name'].includes(column.key)"
+          :title="fitment(row,column.key).details">{{ fitment(row,column.key).label }}</span>
       </template>
     </TableCore>
   </section>
@@ -85,6 +87,13 @@ const hidden = computed(() => {
   }
   return result;
 });
+function fitment(row: CellRow,key: string) {
+  const item = (key === "childProductName" ? row.childFitment : row) as CellRow | undefined;
+  return {
+    label: [item?.vehicleSummary,item?.oeSummary].filter(Boolean).join(" · "),
+    details: [item?.vehicleDetails,item?.oeDetails].filter(Boolean).join("\n")
+  };
+}
 function display(key:string, value:CellRow[string]) {
   if (typeof value === "boolean") return value ? "是" : "否";
   if (key === "status") return value === "AUDITED" ? "已审核" : "草稿";

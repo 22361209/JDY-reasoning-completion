@@ -262,7 +262,8 @@
       "catalogEntryIds": [
         "product-master-list",
         "product-name-list",
-        "product-category-list"
+        "product-category-list",
+        "product-fitment"
       ],
       "evidence": [
         "docs/验收报告/验收报告-D-真实主数据第一批-20260623.md",
@@ -274,6 +275,7 @@
         "docs/验收报告/验收报告-A213-批量失败恢复与名称字典导入-20261004.md"
       ],
       "knownGaps": [
+        "适配专页提供车型字典、合并和 OE 反查，尚无适配批量导入，原验收等级不覆盖新增能力。",
         "不含条码、多单位换算、附件版本管理、复杂分类或客户/供应商对账。"
       ],
       "capabilityChecks": {
