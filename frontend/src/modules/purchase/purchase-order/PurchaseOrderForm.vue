@@ -117,18 +117,6 @@
           @click="emit('requestOpenPurchasePlan', billNo)"
         >{{ billNo }}</button>
       </span>
-      <label class="currency-field">
-        <span>币种</span>
-        <select
-          v-model="document.form.currency"
-          :disabled="locked || !document.canEdit.value"
-          data-testid="purchase-order-currency"
-          @change="document.markDirty"
-        >
-          <option value="CNY">人民币 / CNY</option>
-          <option value="USD">美元 / USD</option>
-        </select>
-      </label>
       <div class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
         <p>订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。</p>
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
@@ -176,6 +164,7 @@
 </template>
 
 <script setup lang="ts">
+import { snapshot, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
@@ -376,6 +365,13 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
+  const fx = sourceFx(first);
+  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
+    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
+    document.message.value="来源币种或汇率不同，请分单处理";
+    return;
+  }
+  Object.assign(document.form,fx);
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
@@ -407,7 +403,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
     qty: normalizedQty(line.remainingQty),
-    unitPrice: Number(line.unitPrice ?? 0),
+    ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxRate: Number(line.taxRate ?? 13),
@@ -500,7 +496,7 @@ function isBlankOrStarterLine(line: OrderLineForm | undefined) {
   const hasSource = Boolean(line.sourceOrderNo || line.sourceLineNo);
   const hasText = [line.productName, line.spec, line.lineRemark].some((value) => String(value ?? "").trim());
   const isStarter = !hasSource && String(line.productCode ?? "") === "CP-001" && String(line.warehouseCode ?? "") === "CK-001";
-  const isBlank = !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice) === 0;
+  const isBlank = !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice ?? 0) === 0;
   return isStarter || isBlank;
 }
 

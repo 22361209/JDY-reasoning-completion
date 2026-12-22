@@ -104,18 +104,6 @@
     @add-line="document.addLine"
   >
     <template #sourceActions>
-      <label class="currency-field">
-        <span>币种{{ hasUpstreamSource ? '（继承采购订单）' : '' }}</span>
-        <select
-          v-model="document.form.currency"
-          :disabled="locked || !document.canEdit.value || hasUpstreamSource"
-          data-testid="purchase-in-currency"
-          @change="document.markDirty"
-        >
-          <option value="CNY">人民币 / CNY</option>
-          <option value="USD">美元 / USD</option>
-        </select>
-      </label>
     </template>
   </DocumentForm>
   <SourceSelectorDialog
@@ -146,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { snapshot, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -324,6 +313,13 @@ function confirmSourceSelector() {
     sourceSelectorMessage.value = "一张采购入库单只能选择同一币种的采购订单。";
     return;
   }
+  const fx = sourceFx(first);
+  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
+    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
+    document.message.value="来源币种或汇率不同，请分单处理";
+    return;
+  }
+  Object.assign(document.form,fx);
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
@@ -355,7 +351,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: normalizedQty(line.remainingQty),
-    unitPrice: Number(line.unitPrice ?? 0),
+    ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxRate: Number(line.taxRate ?? 13),
@@ -458,7 +454,7 @@ function isBlankOrStarterLine(line: OrderLineForm | undefined) {
   const hasSource = Boolean(line.sourceOrderNo || line.sourceLineNo);
   const hasText = [line.productName, line.spec, line.lineRemark].some((value) => String(value ?? "").trim());
   const isStarter = !hasSource && String(line.productCode ?? "") === "CP-001" && String(line.warehouseCode ?? "") === "CK-001";
-  const isBlank = !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice) === 0;
+  const isBlank = !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice ?? 0) === 0;
   return isStarter || isBlank;
 }
 
@@ -477,7 +473,7 @@ function applyPushDownDraft(draft: {
   billDate: string;
   department: string;
   ownerName: string;
-  currency?: "CNY" | "USD";
+  currency?: import("../../../services/partnerMaterialPriceApi").CurrencyCode;
   lines: PendingPushLine[];
 }) {
   document.applyInboundPushDownDraft(draft);

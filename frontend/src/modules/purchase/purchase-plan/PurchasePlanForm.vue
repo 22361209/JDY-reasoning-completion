@@ -79,7 +79,7 @@
 
       <PurchasePlanningEntryTable
         mode="plan"
-        :lines="entryLines"
+        :lines="entryLines" :trade-form="tradeForm"
         :is-draft="false"
         :supplier-options="[]"
         :active-supplier-lookup-index="null"
@@ -149,7 +149,10 @@ const form = reactive({
   department: "",
   version: ""
 });
+import { sourceFx, snapshot, pricePayload, lookup, clearPrice } from "../../../app/trade";
+import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
+const tradeForm=reactive({tradeType:"purchasePlan", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
@@ -257,6 +260,7 @@ function applyLifecycleResult(
 function applyDetail(detail: PurchasePlanDetail) {
   const document = detail.document;
   form.billNo = text(document.billNo);
+  Object.assign(tradeForm,sourceFx(document),{billNo:form.billNo});
   form.sourceRequisitionNo = text(document.sourceRequisitionNo);
   form.supplierCode = text(document.supplierCode);
   form.supplierName = text(document.supplierName);
@@ -287,6 +291,7 @@ function clearDocument() {
 
 function lineFromData(line: PurchasePlanLine): PurchasePlanningEntryLine {
   return {
+    ...line, ...snapshot(line),
     localId: text(line.id) || crypto.randomUUID(),
     id: text(line.id),
     lineNo: line.lineNo,

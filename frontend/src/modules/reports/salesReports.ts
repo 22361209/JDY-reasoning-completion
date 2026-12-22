@@ -1,9 +1,7 @@
 import type { ReportDefinition, ReportSourceDrillDefinition } from "./reportTypes";
 
-const currencies = [
-  { value: "CNY", label: "CNY" },
-  { value: "USD", label: "USD" }
-];
+import { currencies as codes } from "../../services/partnerMaterialPriceApi";
+const currencies = codes.map(value => ({value,label:value}));
 
 const commonFilters: ReportDefinition["filters"] = [
   { parameter: "billNo", label: "单号", placeholder: "输入完整或部分单号" },
@@ -59,8 +57,8 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       }
     ],
     totals: {
-      groupKeys: ["currency"],
-      valueKeys: ["amount", "taxAmount", "priceTaxTotal"]
+      groupKeys: ["currency", "unit"],
+      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseAmount", "missingFxCount"]
     },
     columns: [
       { key: "billDate", title: "日期", width: 120, minWidth: 104, fixed: "left", configurable: false, sortField: "billDate", format: "date" },
@@ -73,10 +71,15 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "warehouseName", title: "仓库", width: 150, minWidth: 112, sortField: "warehouseName" },
       { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center" },
       { key: "qty", title: "数量", width: 110, minWidth: 92, align: "right", sortField: "qty", format: "quantity" },
+      { key: "exchangeRate", title: "汇率", width: 160, minWidth: 110 },
+      { key: "partnerMaterialCode", title: "对方物料编码", width: 160, minWidth: 110 },
+      { key: "partnerMaterialName", title: "对方物料名称", width: 160, minWidth: 110 },
       { key: "unitPrice", title: "单价", width: 116, minWidth: 96, align: "right", format: "decimal" },
       { key: "amount", title: "金额", width: 122, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },
       { key: "priceTaxTotal", title: "含税金额", width: 126, minWidth: 104, align: "right", sortField: "priceTaxTotal", format: "decimal" },
+      { key: "knownBaseAmount", title: "已知本位币含税金额", width: 178, minWidth: 150, align: "right" },
+      { key: "missingFxCount", title: "缺汇率行数", width: 120, minWidth: 100, align: "right" },
       { key: "currency", title: "币种", width: 82, minWidth: 70, align: "center", sortField: "currency" }
     ]
   },
@@ -113,8 +116,8 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       }
     ],
     totals: {
-      groupKeys: ["dimension", "currency"],
-      valueKeys: ["amount", "taxAmount", "priceTaxTotal"]
+      groupKeys: ["dimension", "currency", "unit"],
+      valueKeys: ["qty", "amount", "taxAmount", "priceTaxTotal", "knownBaseAmount", "missingFxCount"]
     },
     columns: [
       { key: "dimension", title: "汇总维度", width: 112, minWidth: 96, fixed: "left", configurable: false, sortField: "dimension" },
@@ -127,6 +130,8 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "amount", title: "金额", width: 124, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },
       { key: "priceTaxTotal", title: "含税金额", width: 128, minWidth: 104, align: "right", sortField: "priceTaxTotal", format: "decimal" },
+      { key: "knownBaseAmount", title: "已知本位币含税金额", width: 178, minWidth: 150, align: "right" },
+      { key: "missingFxCount", title: "缺汇率行数", width: 120, minWidth: 100, align: "right" },
       { key: "currency", title: "币种", width: 82, minWidth: 70, align: "center", sortField: "currency" }
     ]
   },

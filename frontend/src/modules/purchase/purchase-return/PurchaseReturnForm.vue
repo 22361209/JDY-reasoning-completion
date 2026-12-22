@@ -160,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+import { snapshot, sourceFx } from "../../../app/trade";
 import { computed } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -329,6 +330,13 @@ function confirmSourceSelector() {
   if (!first) {
     return;
   }
+  const fx = sourceFx(first);
+  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
+    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
+    document.message.value="来源币种或汇率不同，请分单处理";
+    return;
+  }
+  Object.assign(document.form,fx);
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
@@ -359,7 +367,7 @@ function selectableLineToFormLine(line: SelectablePurchaseInLine): OrderLineForm
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: normalizedQty(line.remainingQty),
-    unitPrice: Number(line.unitPrice ?? 0),
+    ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxRate: Number(line.taxRate ?? 13),
@@ -442,7 +450,7 @@ function isBlankOrStarterLine(line: OrderLineForm | undefined) {
   }
   const hasSource = Boolean(line.sourceOrderNo || line.sourceLineNo);
   const hasText = [line.productName, line.spec, line.lineRemark].some((value) => String(value ?? "").trim());
-  return !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice) === 0;
+  return !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice ?? 0) === 0;
 }
 
 async function loadByBillNo(billNo: string) {

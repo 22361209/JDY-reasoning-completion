@@ -21,7 +21,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     billPrefix: "CGTH",
     defaultDepartment: "采购部",
     defaultPartyCode: "",
-    defaultUnitPrice: 72,
+    defaultUnitPrice: null,
     showTaxColumns: true,
     sourceTraceType: "purchaseIn",
     reversible: true,

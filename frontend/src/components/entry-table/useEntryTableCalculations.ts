@@ -1,20 +1,20 @@
-import { taxAmounts } from "../../app/taxAmounts";
+import { tradeAmounts, money } from "../../app/tradeMath";
 import type { EntryLine, MasterOption } from "./types";
 
 export function entryLineAmount(line: EntryLine, preview = true) {
-  return formatEntryPrice(entryLineAmountValue(line, preview));
+  return line.unitPrice==null || line.unitPrice==="" ? "—" : formatEntryPrice(entryLineAmountValue(line, preview));
 }
 
 export function entryLineTaxAmount(line: EntryLine, preview = true) {
-  return formatEntryPrice(entryLineTaxAmountValue(line, preview));
+  return line.unitPrice==null || line.unitPrice==="" ? "—" : formatEntryPrice(entryLineTaxAmountValue(line, preview));
 }
 
 export function entryLinePriceTaxTotal(line: EntryLine, preview = true) {
-  return formatEntryPrice(entryLinePriceTaxTotalValue(line, preview));
+  return line.unitPrice==null || line.unitPrice==="" ? "—" : formatEntryPrice(entryLinePriceTaxTotalValue(line, preview));
 }
 
 export function entryLineTaxInclusiveUnitPrice(line: EntryLine, preview = true) {
-  return formatEntryPrice(entryLineTaxInclusiveUnitPriceValue(line, preview));
+  return line.unitPrice == null ? "—" : String(entryLineTaxInclusiveUnitPriceValue(line, preview));
 }
 
 export function entryLineAmountValue(line: EntryLine, preview = true) {
@@ -37,26 +37,15 @@ export function entryLineTaxInclusiveUnitPriceValue(line: EntryLine, preview = t
   if (persisted !== undefined) {
     return persisted;
   }
-  const qty = Number(line.qty || 0);
-  const priceTaxTotal = entryLinePriceTaxTotalValue(line, preview);
-  if (!qty || !Number.isFinite(qty)) {
-    const unitPrice = Number(line.unitPrice || 0);
-    const taxRate = Number(line.taxRate ?? 0);
-    return unitPrice * (1 + taxRate / 100);
-  }
-  return priceTaxTotal / qty;
+  return taxForEntryLine(line).taxInclusiveUnitPrice;
 }
 
 export function taxForEntryLine(line: EntryLine) {
-  return taxAmounts(line.qty, line.unitPrice, line.taxRate);
+  return tradeAmounts(line.qty, line.unitPrice, line.taxRate, line.taxIncluded);
 }
 
 function numericOrUndefined(value: number | string | undefined) {
-  if (value === undefined || value === null || String(value).trim() === "") {
-    return undefined;
-  }
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : undefined;
+  return value == null || value === "" ? undefined : String(value);
 }
 
 export function entryLineExecutedQty(line: EntryLine) {
@@ -84,11 +73,7 @@ export function formatEntryQty(value: number | string | undefined) {
 }
 
 export function formatEntryPrice(value: number | string | undefined) {
-  const price = Number(value ?? 0);
-  if (!Number.isFinite(price)) {
-    return "0.00";
-  }
-  return price.toFixed(2);
+  return money(value);
 }
 
 export function formatOptionalWeight(value: number | string | undefined) {

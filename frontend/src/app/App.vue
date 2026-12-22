@@ -1026,6 +1026,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { snapshot as tradeSnapshot, sourceFx } from "./trade";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
 import "../styles/shell.css";
 import ShellBrand from "../modules/shell/ShellBrand.vue";
@@ -3175,7 +3176,7 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
     partyCode: result.data.order.customerCode || "",
     partyName: result.data.order.customer || "",
     billDate: dateText,
-    currency: normalizeDocumentCurrency(result.data.order),
+    ...sourceFx(result.data.order),
     department: result.data.order.department || "销售部",
     ownerName: session.userName.value || result.data.order.ownerName || "本地管理员",
     lines
@@ -3223,8 +3224,8 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
       executedQty: Number(line.shippedQty ?? 0),
       remainingQty: Number(line.remainingQty ?? line.qty ?? 0),
       qty: Number(line.remainingQty ?? line.qty ?? 0),
-      unitPrice: Number(line.unitPrice ?? 0),
-      taxRate: Number(line.taxRate ?? 13),
+      ...tradeSnapshot(line), priceSource:"SOURCE",
+      taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
       planDeliveryDate: String(line.planDeliveryDate ?? "")
     }))
@@ -3249,7 +3250,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     partyCode: result.data.document.customerCode || "",
     partyName: result.data.document.customer || "",
     billDate: dateText,
-    currency: normalizeDocumentCurrency(result.data.document.currency),
+    ...sourceFx(result.data.document),
     department: result.data.document.department || "销售部",
     ownerName: session.userName.value || result.data.document.ownerName || "本地管理员",
     lines
@@ -3346,7 +3347,7 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     sourceOrderNo: sourceBillNo,
     partyCode: result.data.document.supplierCode || "",
     billDate: dateText,
-    currency: normalizeDocumentCurrency(result.data.document.currency),
+    ...sourceFx(result.data.document),
     department: result.data.document.department || "采购部",
     ownerName: session.userName.value || result.data.document.ownerName || "本地管理员",
     lines
@@ -3381,7 +3382,7 @@ function toPendingPushLine(line: { lineNo?: number | string; productId?: string;
     remainingQty,
     selected: false,
     qty: remainingQty,
-    unitPrice: Number(line.unitPrice ?? 0),
+    ...tradeSnapshot(line), priceSource:"SOURCE", taxRate:(line as {taxRate?:string|number}).taxRate ?? 13,
     customerMaterialCode: String(line.customerMaterialCode ?? ""),
     customerOrderNo: String(line.customerOrderNo ?? ""),
     lineRemark: String(line.lineRemark ?? ""),

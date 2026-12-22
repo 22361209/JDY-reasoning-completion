@@ -14,7 +14,7 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
     billPrefix: "CGDD",
     defaultDepartment: "采购部",
     defaultPartyCode: "",
-    defaultUnitPrice: 72,
+    defaultUnitPrice: null,
     reversible: true,
     showSupplierMaterialCodeColumn: true,
     showTaxColumns: true,

@@ -16,6 +16,13 @@ function section(src, from, to) {
 function run(src, state) {
   return runInNewContext(stripTypeScriptTypes(src.replace(/^export /gm,"")),state);
 }
+const tradeDependencies = [
+  read("services/tradeJson.ts"),
+  read("app/tradeMath.ts"),
+  section(read("services/partnerMaterialPriceApi.ts"),"const codes =","export type CompareRow"),
+  section(read("app/documentModel.ts"),"export function normalizeDocumentCurrency","export interface PendingPushLine"),
+  read("app/trade.ts").replace(/^import .*$/gm,"")
+].join("\n");
 const shared = read("modules/documents/useDocumentModule.ts");
 const cash = read("modules/finance/CashTransferForm.vue");
 const api = read("services/documentApi.ts");
@@ -74,7 +81,7 @@ function draft(type) {
     section(api,"export async function saveDocumentDraft","export async function fetchSalesUnitPriceQuote"),
     section(api,"function toBackendPayload","async function callDocumentLock"),
     section(api,"async function readDocumentErrorMessage","function normalizeDocumentDetail"),
-    section(shared,"function normalizeDocumentVersion","function isSalesPriceMemoryEnabled"),
+    tradeDependencies, section(shared,"function normalizeDocumentVersion","function normalizeDownstreamDocs"),
     section(shared,"function isOlderSalesDetail","function acceptOpenedDetail"),
     section(shared,"function saveSuccessMessage","function mergeLineRemark"),
     section(source,"async function save(","async function audit()")
@@ -408,7 +415,7 @@ function mountSalesWindows() {
   const receipt=read("modules/documents/useDraftReceipt.ts");
   run([
     receipt.slice(receipt.indexOf("export function useDraftReceipt")),
-    shared.slice(shared.indexOf("type DocumentModuleSnapshot")),
+    tradeDependencies, shared.slice(shared.indexOf("type DocumentModuleSnapshot")),
     read("app/App.vue").split("\n").find(line=>line.startsWith("watch(session.masterDataSessionKey, clearDocumentSessionState")),
     "globalThis.records=salesRecoveries;globalThis.snapshots=documentModuleSnapshots;"
   ].join("\n"),vm);

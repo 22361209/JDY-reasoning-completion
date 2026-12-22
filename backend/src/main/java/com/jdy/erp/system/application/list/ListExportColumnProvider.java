@@ -31,6 +31,9 @@ public class ListExportColumnProvider {
                 new ListExportColumn("knownBaseAmount", "已知本位币净采购金额"),
                 new ListExportColumn("knownBaseOrderAmount", "已知本位币订单含税金额"),
                 new ListExportColumn("knownBaseNetPurchaseAmount", "已知本位币净采购含税金额"),
+                new ListExportColumn("exchangeRates", "汇率"),
+                new ListExportColumn("partnerMaterialCode", "对方物料编码"),
+                new ListExportColumn("partnerMaterialName", "对方物料名称"),
                 new ListExportColumn("missingFxCount", "缺汇率行数"));
             case "inventory-query-list" -> List.of(
                 new ListExportColumn("code", "物料编码"),

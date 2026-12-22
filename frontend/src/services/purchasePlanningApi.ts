@@ -1,3 +1,4 @@
+import { parseTradeJson } from "./tradeJson";
 export interface PurchasePlanningResult<T> {
   ok: boolean;
   status: number;
@@ -57,6 +58,7 @@ export interface PurchaseRequisitionDetail {
 }
 
 export interface PurchaseRequisitionDraftPayload {
+  currency?:string; exchangeRate?:string;
   billNo: string;
   version?: number;
   lines: Array<{
@@ -240,7 +242,7 @@ function parseResponse<T>(raw: string): T | Record<string, unknown> | undefined 
     return undefined;
   }
   try {
-    return JSON.parse(raw) as T;
+    return parseTradeJson(raw) as T;
   } catch {
     return undefined;
   }

@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { currencies } from "../services/partnerMaterialPriceApi";
+import { useSessionStore } from "../stores/session";
+import { modes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
+import type { OrderForm } from "../app/documentModel";
+import { allocateFx, tradeAmounts } from "../app/tradeMath";
+import { changeCurrency, lookup, sourceLocked } from "../app/trade";
+const props=defineProps<{form:OrderForm; editable:boolean}>();
+const emit=defineEmits<{dirty:[]; mode:[DisplayMode]}>();
+const session=useSessionStore();
+const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
+const mode=ref<DisplayMode>("OWN");
+const output=ref<DisplayMode>("OWN");
+function select(value:DisplayMode, persist=true) {
+  output.value=mode.value=value;
+  props.form.outputMode=value;
+  emit("mode",value);
+  if (persist) try { localStorage.setItem(key.value,value); } catch { /* private browsing */ }
+}
+watch(key,k=>select(readMode(k),false),{immediate:true});
+watch(output,value=>{props.form.outputMode=value;});
+watch(()=>props.form.billNo,()=>{output.value=mode.value;});
+const locked=computed(()=>!props.editable || Boolean(props.form.sourceOrderNo) || props.form.lines.some(sourceLocked));
+const base=computed(()=>allocateFx(props.form.lines.map(l=>
+  !props.editable && l.amount!=null && l.priceTaxTotal!=null
+    ? {amount:l.amount,priceTaxTotal:l.priceTaxTotal}
+    : tradeAmounts(l.qty,l.unitPrice,l.taxRate,l.taxIncluded)
+),props.form.exchangeRate)?.header);
+function change(event:Event) {
+  const input=event.target as HTMLSelectElement;
+  const form=props.form;
+  const affected=form.lines.flatMap((l,i)=>l.productCode || l.unitPrice!=null ? [i+1] : []);
+  if (locked.value || (affected.length && !window.confirm("换币将重新查价并清除手工价，请重新录入。受影响行 "+affected.join("、")+"。确认换币？"))) {
+    input.value=form.currency ?? "CNY";
+    return;
+  }
+  changeCurrency(form,input.value);
+  form.lines.forEach(l=>void lookup(form,l));
+  emit("dirty");
+}
+function url(path:string) {
+  const type=props.form.tradeType!.replace(/[A-Z]/g,v=>"-"+v.toLowerCase());
+  return "/api/documents/"+type+"/"+encodeURIComponent(props.form.billNo)+"/"+path+"?displayMode="+output.value;
+}
+</script>
+<template>
+  <div class="trade-bar">
+    <label>币种 <select :value="form.currency" :disabled="locked" @change="change"><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
+    <label>汇率 <input v-model="form.exchangeRate" :readonly="locked || form.currency==='CNY'" inputmode="decimal" placeholder="请输入正汇率" @input="emit('dirty')"></label>
+    <strong v-if="form.fxStatus==='LEGACY_UNKNOWN'">汇率缺失，补齐前暂停退冲</strong>
+    <span v-else-if="base">本位币参考 · 金额 {{ base.amount }}　税额 {{ base.taxAmount }}　含税金额 {{ base.priceTaxTotal }}</span>
+    <div><button v-for="(title,k) in modes" :key="k" type="button" :aria-pressed="mode===k" @click="select(k)">{{ title }}</button></div>
+    <template v-if="form.billNo">
+      <label>打印导出 <select v-model="output"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}</option></select></label>
+      <a v-for="path in ['print.html','print.pdf','export.csv']" :key="path" target="_blank" rel="noopener" :href="url(path)">{{ path.split('.')[1].toUpperCase() }}</a>
+    </template>
+  </div>
+</template>
+<style scoped>
+.trade-bar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;font-size:13px;min-width:0}
+.trade-bar input {width:110px}
+.trade-bar button,.trade-bar select,.trade-bar input {border:1px solid #cad6e1;background:white;padding:4px 8px;border-radius:4px}
+.trade-bar button[aria-pressed=true] {background:#1767ba;color:white}
+.trade-bar strong {color:#ad4508}
+</style>

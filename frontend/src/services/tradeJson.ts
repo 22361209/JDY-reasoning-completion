@@ -1,0 +1,9 @@
+// Preserve the original token before JSON.parse rounds large decimal amounts.
+const decimals = new Set(["unitPrice","originalUnitPrice","taxInclusiveUnitPrice","taxRate",
+  "exchangeRate","amount","taxAmount","priceTaxTotal","baseAmount","baseNetAmount","baseTaxAmount"]);
+export function parseTradeJson(text:string) {
+  return JSON.parse(text,(key:string,value:unknown,context?:{source?:string}) => {
+    if (typeof value!=="number" || !decimals.has(key)) return value;
+    return context?.source ?? String(value);
+  });
+}

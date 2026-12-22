@@ -357,6 +357,8 @@
           <span v-else-if="pageFilterLabels" data-testid="list-result-count">服务端共 {{ total }} 条，本页显示 {{ displayedRows.length }} / {{ rows.length }} 条</span>
           <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
+          <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
+            已知净采购含税金额 {{ purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—' }}　缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行</span>
           <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
           <select v-model.number="query.pageSize" @change="isStockReport ? reloadFromFirstPage() : submitQuery()">
             <option :value="200">200条/页</option>
@@ -647,6 +649,7 @@ const columnFilterSnapshots = reactive<Record<string, Record<string, TableColumn
 const columnPreferenceVersion = "v3";
 const isStockReport = computed(() => ["purchase-summary-report", "inventory-query-list", "stock-alert-list"].includes(props.listKey));
 const reportTotals = ref<Record<string, string | number>[]>([]);
+const purchaseBase=computed(()=>reportTotals.value.find(g=>g.filteredMissingFxCount!=null));
 const appliedReport = ref<import("../services/listApi").ListQuery | null>(null);
 const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";

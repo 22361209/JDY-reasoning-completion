@@ -14,7 +14,7 @@ export function useSalesOrderDocument(options: Parameters<typeof useDocumentModu
     billPrefix: "XSDD",
     defaultDepartment: "销售部",
     defaultPartyCode: "",
-    defaultUnitPrice: 86,
+    defaultUnitPrice: null,
     showTaxColumns: true,
     showStockColumns: true,
     executionQtyLabel: "已出库数量",

@@ -1,3 +1,4 @@
+import { parseTradeJson } from "./tradeJson";
 import type { SourceSelectorQueryChange } from "../components/SourceSelectorDialog.vue";
 import type { OrderForm, OrderLineForm } from "../app/documentModel";
 import { fetchSourceSelectorRows } from "./sourceSelectorListApi";
@@ -8,7 +9,7 @@ export interface SelectableSalesOutLine {
   customerCode: string;
   customer: string;
   billDate: string;
-  currency: "CNY" | "USD" | string;
+  currency: string;
   department?: string;
   ownerName?: string;
   productId?: string;
@@ -131,7 +132,7 @@ function parseJson(text: string): unknown {
     return undefined;
   }
   try {
-    return JSON.parse(text);
+    return parseTradeJson(text);
   } catch {
     return undefined;
   }

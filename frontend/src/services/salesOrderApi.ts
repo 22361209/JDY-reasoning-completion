@@ -1,3 +1,4 @@
+import { parseTradeJson } from "./tradeJson";
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
 export interface SalesOrderDraftPayload {
@@ -182,7 +183,7 @@ async function callSalesOrder(url: string, method: string): Promise<{ ok: boolea
     if (!response.ok) {
       return { ok: false, message: "销售订单操作失败，请确认单据已保存。" };
     }
-    return { ok: true, message: "", data: await response.json() };
+    return { ok: true, message: "", data: parseTradeJson(await response.text()) };
   } catch {
     return { ok: false, message: "网络异常，销售订单操作失败。" };
   }

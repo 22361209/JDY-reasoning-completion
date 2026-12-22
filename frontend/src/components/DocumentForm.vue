@@ -145,6 +145,7 @@
         <h3>{{ entrySectionTitle }}</h3>
       </section>
       <EntryTable
+        :trade-form="form.tradeType ? (form as OrderForm) : undefined"
         :lines="form.lines"
         :test-prefix="testPrefix"
         :is-draft="canEdit && isDraft && !locked && !form.redSourceBillNo"
@@ -250,7 +251,9 @@ import type { ProductSelection } from "../services/masterCandidateApi";
 
 const retryDraft = inject(retryDraftKey, null);
 
+import type { OrderForm } from "../app/documentModel";
 interface DocumentFormState {
+  tradeType?: string;
   billNo: string;
   sourceOrderNo?: string;
   redReverseBillNo?: string;

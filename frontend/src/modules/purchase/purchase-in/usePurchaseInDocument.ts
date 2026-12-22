@@ -14,7 +14,7 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
     billPrefix: "CGRK",
     defaultDepartment: "采购部",
     defaultPartyCode: "",
-    defaultUnitPrice: 72,
+    defaultUnitPrice: null,
     showTaxColumns: true,
     sourceTraceType: "purchaseOrder",
     reversible: true,

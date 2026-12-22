@@ -3,6 +3,7 @@ import type { EntryPasteConflict, EntryPasteRefs, MasterOption, OrderLineForm } 
 export function masterRowToOption(row: Record<string, unknown>): MasterOption {
   return {
     id: row.id ? String(row.id) : undefined,
+    defaultCurrencyCode: String(row.defaultCurrencyCode ?? "CNY"),
     code: String(row.code ?? ""),
     name: String(row.name ?? ""),
     spec: row.spec ? String(row.spec) : "",
@@ -51,7 +52,7 @@ export function entryClipboardLookupTerms(text: string) {
 export function parseEntryClipboard(
   text: string,
   refs: EntryPasteRefs,
-  options: { fallbackWarehouseCode: string; defaultUnitPrice: number }
+  options: { fallbackWarehouseCode: string; defaultUnitPrice?: number | null }
 ): { lines: OrderLineForm[]; conflicts: EntryPasteConflict[] } {
   const rows = text
     .split(/\r?\n/)
@@ -83,7 +84,7 @@ function parseEntryPasteRow(
   refs: EntryPasteRefs,
   header: Record<string, number> | null,
   lineIndex: number,
-  options: { fallbackWarehouseCode: string; defaultUnitPrice: number }
+  options: { fallbackWarehouseCode: string; defaultUnitPrice?: number | null }
 ): { line: OrderLineForm; conflict?: EntryPasteConflict } | null {
   const productToken = cellByHeader(cells, header, "productCode", header ? -1 : 0);
   const productName = cellByHeader(cells, header, "productName", header ? -1 : 0);
@@ -96,6 +97,7 @@ function parseEntryPasteRow(
   if (!productMatch.product && !productToken && productMatch.candidates.length === 0) {
     return null;
   }
+  if (priceText && !/^\d{1,12}(?:\.\d{1,6})?$/.test(priceText)) throw new Error(`第${lineIndex+1}行单价无效，请输入非负数，最多六位小数`);
   const matchedWarehouse = matchMasterOption(warehouseToken || warehouseName, refs.warehouses);
   const line: OrderLineForm = {
     productId: productMatch.product?.id ?? "",
@@ -107,7 +109,8 @@ function parseEntryPasteRow(
     grossWeight: productMatch.product?.grossWeight ?? "",
     warehouseCode: matchedWarehouse?.code ?? (warehouseToken || options.fallbackWarehouseCode),
     qty: normalizedPositiveNumber(qtyText, 1),
-    unitPrice: normalizedPositiveNumber(priceText, options.defaultUnitPrice),
+    unitPrice: priceText || null,
+    priceSource: priceText ? "MANUAL" : "UNPRICED",
     lineRemark: ""
   };
   if (productMatch.candidates.length > 0) {

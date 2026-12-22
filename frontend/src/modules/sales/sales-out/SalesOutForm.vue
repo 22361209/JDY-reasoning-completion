@@ -117,13 +117,6 @@
     @add-line="document.addLine"
   >
     <template #sourceActions>
-      <label class="currency-field">
-        <span>币种（继承发货通知）</span>
-        <select :value="document.form.currency || 'CNY'" disabled data-testid="sales-out-currency">
-          <option value="CNY">人民币 / CNY</option>
-          <option value="USD">美元 / USD</option>
-        </select>
-      </label>
     </template>
   </DocumentForm>
 

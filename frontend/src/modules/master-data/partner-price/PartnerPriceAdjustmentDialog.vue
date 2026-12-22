@@ -49,7 +49,7 @@ async function run() {
     }
   } catch (e) {
     error.value = (e as Error).message;
-    if ((e as {status?:number}).status === 409) {
+    if ((e as {status?:number}).status === 409 && error.value !== "资料被占用，请重试") {
       preview.value = undefined;
       form.confirmZeroPrice = false;
       error.value = "资料已变化，请重新预览";
@@ -74,7 +74,7 @@ async function run() {
         <tbody><tr v-for="d in preview.details" :key="d.mappingId"><td>{{ d.partner }} / {{ d.code }}</td>
           <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : d.taxRate+"%" }}</td>
           <td>{{ d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价" }}</td>
-          <td>{{ d.oldPrice ?? "—" }} → {{ d.newPrice ?? "—" }}</td><td>{{ d.unchanged ? "未变更" : d.difference }}</td>
+          <td>{{ d.oldPrice ?? "—" }} → {{ d.newPrice ?? "—" }}</td><td>{{ d.unchanged ? "未变更" : d.difference ?? "—" }}</td>
           <td>{{ d.percent === null ? (d.oldZero ? "原价为零，不可比" : "—") : d.percent+"%" }}</td></tr></tbody></table></div>
     </template>
     <p v-if="error" role="alert">{{ error }}</p>

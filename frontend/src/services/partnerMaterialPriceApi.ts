@@ -47,7 +47,9 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
   };
 }
 
-export const currencies = ["CNY", "USD", "EUR", "HKD", "JPY", "GBP"];
+const codes = ["CNY", "USD", "EUR", "HKD", "JPY", "GBP"] as const;
+export type CurrencyCode = typeof codes[number];
+export const currencies: string[] = [...codes];
 export type CompareRow = {
   mappingId: string; partnerName: string; partnerProductCode: string; unit: string;
   unitPrice: string | null; taxRate: number | null; taxIncluded: boolean | null; priceMissing: boolean; normalizedComparePrice?: string | null;

@@ -1,4 +1,5 @@
 <template>
+  <TradeBar :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
@@ -40,6 +41,16 @@
       </span>
       <span v-else-if="column.key === 'sourceBomLineNo'" class="entry-cell-value number-text">
         {{ displayValue(line.sourceBomLineNo) }}
+      </span>
+      <template v-else-if="column.key==='partnerMaterialCode'">
+        <input v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护"
+          @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value);emit('markDirty')" />
+        <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
+      </template>
+      <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
+      <input v-else-if="column.key==='unitPrice'" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <span v-else-if="column.key==='priceSource'">{{ line.priceHint || labels[line.priceSource || 'UNPRICED'] }}
+        <button v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</button>
       </span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
@@ -130,6 +141,13 @@ import TableCore, { type TableCoreColumn } from "../../../components/table/Table
 
 export interface PurchasePlanningEntryLine {
   localId: string;
+  productId?: string;
+  supplierId?: string;
+  partnerMaterialCode?:string;
+  partnerMaterialName?:string;
+  unitPrice?:string|number|null;
+  taxRate?:string|number;
+  priceSource?:string;
   id: string;
   lineNo: number | string;
   sourceRequisitionLineNo?: number | string;
@@ -151,6 +169,7 @@ export interface PurchasePlanningEntryLine {
 }
 
 const props = defineProps<{
+  tradeForm: OrderForm;
   mode: "requisition" | "plan";
   lines: PurchasePlanningEntryLine[];
   isDraft: boolean;
@@ -175,6 +194,11 @@ const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 const mode = computed(() => props.mode);
 const testPrefix = computed(() => props.mode === "requisition" ? "purchase-requisition" : "purchase-plan");
+import TradeBar from "../../../components/TradeBar.vue";
+import type { OrderForm } from "../../../app/documentModel";
+import { labels, manual, canLookup, lookup, clearPrice } from "../../../app/trade";
+import { ref as modeRef } from "vue";
+const display=modeRef("OWN");
 const planningColumns = computed(() => defaultColumns(props.mode).map(column => ({
   ...column, ...entryColumnTestIds(testPrefix.value, column.key)
 })));
@@ -210,6 +234,11 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
         ]
       : [])
   ];
+  const index=common.findIndex(c=>c.key==="productCode");
+  if (display.value!=="OWN") common.splice(index,display.value==="PARTNER"?2:0,
+    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:true},
+    {key:"partnerMaterialName",title:"对方名称",width:170,visible:true});
+  common.push({key:"unitPrice",title:"单价",width:154,visible:true},{key:"priceSource",title:"价格来源",width:210,visible:true});
   return common;
 }
 
@@ -240,6 +269,7 @@ function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, 
     sourceLevel: line.sourceLevel,
     sourceBomCode: line.sourceBomCode,
     sourceBomLineNo: line.sourceBomLineNo,
+    partnerMaterialCode:line.partnerMaterialCode,partnerMaterialName:line.partnerMaterialName,unitPrice:line.unitPrice??"",priceSource:labels[line.priceSource??"UNPRICED"],
     productCode: line.productCode,
     productName: line.productName,
     spec: line.spec,

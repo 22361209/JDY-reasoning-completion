@@ -1,3 +1,4 @@
+import { currencies } from "../services/partnerMaterialPriceApi";
 import type { DownstreamDocumentRef, PrintTemplateConfig } from "../services/documentApi";
 
 export interface MasterOption {
@@ -26,6 +27,7 @@ export interface EntryPasteConflict {
 }
 
 export interface OrderLineForm {
+  supplierId?: string;
   lineId?: string;
   lineNo?: number;
   productId?: string;
@@ -73,10 +75,19 @@ export interface OrderLineForm {
   availableNoticeQty?: number;
   lineCloseStatus?: "OPEN" | "CLOSED" | string;
   lineFrozenStatus?: "NORMAL" | "FROZEN" | string;
-  unitPrice: number;
+  partnerMappingId?: string | null;
+  partnerMaterialCode?: string;
+  partnerMaterialName?: string;
+  mappingVersion?: number;
+  priceVersion?: number | null;
+  priceSource?: string;
+  taxIncluded?: boolean;
+  priceHint?: string;
+  mappingRequired?: boolean;
+  unitPrice: number | string | null;
   amount?: number | string;
   taxInclusiveUnitPrice?: number | string;
-  taxRate?: number;
+  taxRate?: number | string;
   taxAmount?: number | string;
   priceTaxTotal?: number | string;
   lineRemark?: string;
@@ -133,6 +144,11 @@ export interface OrderForm {
   partyName?: string;
   billDate: string;
   currency?: DocumentCurrency;
+  exchangeRate?: string;
+  fxStatus?: string;
+  partyId?: string;
+  tradeType?: string;
+  outputMode?: import("./displayMode").DisplayMode;
   department: string;
   ownerName: string;
   remark?: string;
@@ -157,13 +173,12 @@ export interface OrderForm {
   lines: OrderLineForm[];
 }
 
-export type DocumentCurrency = "CNY" | "USD";
+export type DocumentCurrency = import("../services/partnerMaterialPriceApi").CurrencyCode;
 
 export function normalizeDocumentCurrency(value: unknown): DocumentCurrency {
-  if (value && typeof value === "object" && "currency" in value) {
-    return String((value as { currency?: unknown }).currency ?? "CNY").toUpperCase() === "USD" ? "USD" : "CNY";
-  }
-  return String(value ?? "CNY").toUpperCase() === "USD" ? "USD" : "CNY";
+  const raw = value && typeof value === "object" && "currency" in value ? value.currency : value;
+  const code = String(raw ?? "").toUpperCase();
+  return currencies.includes(code) ? code as DocumentCurrency : "CNY";
 }
 
 export interface PendingPushLine extends OrderLineForm {
@@ -225,7 +240,7 @@ export const initialSalesOrderForm: OrderForm = {
   department: "销售部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 20, unitPrice: 86, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 20, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialSalesQuoteForm: OrderForm = {
@@ -236,7 +251,7 @@ export const initialSalesQuoteForm: OrderForm = {
   department: "销售部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 0, unitPrice: 86, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseOrderForm: OrderForm = {
@@ -247,7 +262,7 @@ export const initialPurchaseOrderForm: OrderForm = {
   department: "采购部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 50, unitPrice: 72, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 50, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseInForm: OrderForm = {
@@ -259,7 +274,7 @@ export const initialPurchaseInForm: OrderForm = {
   department: "采购部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 10, unitPrice: 72, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 10, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseReturnForm: OrderForm = {
@@ -295,7 +310,7 @@ export const initialSalesOutForm: OrderForm = {
   department: "销售部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: 86, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialDeliveryNoticeForm: OrderForm = {
@@ -307,7 +322,7 @@ export const initialDeliveryNoticeForm: OrderForm = {
   department: "销售部",
   ownerName: "本地管理员",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: 86, taxRate: 13 }]
+  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialMaterialIssueForm: OrderForm = {

@@ -14,7 +14,7 @@ export function useDeliveryNoticeDocument(options: Parameters<typeof useDocument
     billPrefix: "FHTZD",
     defaultDepartment: "销售部",
     defaultPartyCode: "",
-    defaultUnitPrice: 86,
+    defaultUnitPrice: null,
     showTaxColumns: true,
     showStockColumns: true,
     sourceTraceType: "salesOrder",

@@ -70,7 +70,7 @@
 
       <PurchasePlanningEntryTable
         mode="requisition"
-        :lines="entryLines"
+        :lines="entryLines" :trade-form="tradeForm"
         :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
         :active-supplier-lookup-index="activeSupplierLookupIndex"
@@ -166,7 +166,10 @@ const form = reactive({
   department: "",
   version: ""
 });
+import { sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
+import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
+const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => status.value === "DRAFT");
@@ -264,6 +267,8 @@ function applySupplierOption(option: MasterOption, index: number) {
   closeSupplierLookup();
   line.supplierCode = text(option.code);
   line.supplierName = text(option.name);
+  line.supplierId = option.id;
+  void lookup(tradeForm,line as unknown as OrderLineForm);
   markDirty();
   return true;
 }
@@ -274,6 +279,8 @@ function handleSupplierInput(keyword: string, index: number) {
   if (!line || !isDraft.value) {
     return;
   }
+  clearPrice(line as unknown as OrderLineForm);
+  line.supplierId=undefined;
   line.supplierName = "";
   markDirty();
   void searchSupplierOptions(keyword, index);
@@ -393,10 +400,14 @@ async function save() {
     message.value = "采购申请必须保留至少一行，且申请数量必须大于 0。";
     return;
   }
+  const invalid=checkTrade(tradeForm);
+  if (invalid) { message.value=invalid; return; }
   const result = await savePurchaseRequisitionDraft({
     billNo: form.billNo,
+    currency:tradeForm.currency, exchangeRate:tradeForm.exchangeRate,
     version: optionalNumber(form.version),
     lines: entryLines.value.map((line) => ({
+      ...pricePayload(line as unknown as OrderLineForm),
       id: line.id,
       qty: Number(line.qty),
       supplierCode: line.supplierCode.trim()
@@ -472,6 +483,7 @@ function applyLifecycleResult(
 function applyDetail(detail: PurchaseRequisitionDetail) {
   const document = detail.document;
   form.billNo = text(document.billNo);
+  Object.assign(tradeForm,sourceFx(document),{billNo:form.billNo});
   form.sourcePlanNo = text(document.sourcePlanNo);
   form.billDate = text(document.billDate);
   form.department = text(document.department);
@@ -483,6 +495,7 @@ function applyDetail(detail: PurchaseRequisitionDetail) {
 
 function lineFromData(line: PurchaseRequisitionLine): PurchasePlanningEntryLine {
   return {
+    ...line, ...snapshot(line),
     localId: text(line.id) || crypto.randomUUID(),
     id: text(line.id),
     lineNo: line.lineNo,

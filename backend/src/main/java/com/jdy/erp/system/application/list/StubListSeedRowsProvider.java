@@ -1397,7 +1397,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        0 AS returned, 0 AS returned_amount, 0 AS net,
                        CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END AS base_order,
                        NULL::numeric AS base_net,
-                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END AS missing
+                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END AS missing,
+                       l.exchange_rate AS fx, l.partner_material_code AS partner_code, l.partner_material_name AS partner_name
                 FROM purchase_order po
                 JOIN purchase_order_line l ON l.order_id = po.id
                 JOIN (%s) q ON q.order_line_id = l.id
@@ -1406,7 +1407,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT pi.supplier_id, l.product_id, pi.currency, l.product_unit_snapshot,
                        0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END,
-                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
+                       l.exchange_rate, l.partner_material_code, l.partner_material_name
                 FROM purchase_in pi
                 JOIN purchase_in_line l ON l.bill_id = pi.id
                 WHERE pi.status = 'AUDITED'
@@ -1414,7 +1416,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, legacy.currency, '来源币种缺失'), l.product_unit_snapshot,
                        0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_amount END,
-                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
+                       l.exchange_rate, l.partner_material_code, l.partner_material_name
                 FROM purchase_return pr
                 JOIN purchase_return_line l ON l.bill_id = pr.id
                 LEFT JOIN legacy_currency legacy ON legacy.id=pr.id
@@ -1424,6 +1427,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    s.code AS "supplierCode", s.name AS supplier,
                    p.code AS "productCode", p.name AS "productName", COALESCE(p.spec, '') AS spec,
                    COALESCE(f.source_unit, p.unit, '') AS unit, f.currency,
+                   string_agg(DISTINCT COALESCE(f.fx::text,'汇率缺失'), '、' ORDER BY COALESCE(f.fx::text,'汇率缺失')) AS "exchangeRates",
+                   string_agg(DISTINCT COALESCE(NULLIF(f.partner_code,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_code,''),'未维护')) AS "partnerMaterialCode",
+                   string_agg(DISTINCT COALESCE(NULLIF(f.partner_name,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_name,''),'未维护')) AS "partnerMaterialName",
                    p.net_weight AS "netWeight", p.gross_weight AS "grossWeight",
                    SUM(ordered) AS "orderQty", SUM(received) AS "inQty", SUM(returned) AS "returnQty",
                    SUM(remaining_qty) AS "remainingQty", SUM(pending_review_qty) AS "pendingReviewQty",

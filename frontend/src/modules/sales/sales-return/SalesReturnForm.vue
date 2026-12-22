@@ -79,14 +79,6 @@
     @remove-line="removeSourceLine"
   >
     <template #sourceActions>
-      <label class="currency-field">
-        <span>币种（来源继承）</span>
-        <select :value="document.form.currency || ''" disabled data-testid="sales-return-currency">
-          <option value="">选源后继承</option>
-          <option value="CNY">人民币 / CNY</option>
-          <option value="USD">美元 / USD</option>
-        </select>
-      </label>
     </template>
   </DocumentForm>
 
@@ -119,6 +111,8 @@
 </template>
 
 <script setup lang="ts">
+import { currencies } from "../../../services/partnerMaterialPriceApi";
+import { snapshot, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
@@ -270,15 +264,15 @@ function confirmSourceSelector() {
     sourceSelectorMessage.value = "一张销售退货单只能选择同一客户的销售出库单。";
     return;
   }
-  const currencies = new Set(selectedLines.map(sourceCurrency).filter((currency): currency is "CNY" | "USD" => Boolean(currency)));
+  const currencies = new Set(selectedLines.map(sourceCurrency).filter((currency): currency is import("../../../services/partnerMaterialPriceApi").CurrencyCode => Boolean(currency)));
   if (currencies.size !== 1 || selectedLines.some((line) => !sourceCurrency(line))) {
-    sourceSelectorMessage.value = "销售退货来源币种必须唯一且只能是 CNY 或 USD。";
+    sourceSelectorMessage.value = "销售退货来源币种必须有效且一致。";
     return;
   }
   const customerCode = [...customerCodes][0] ?? "";
   const currency = [...currencies][0];
   if ((document.form.partyCode && document.form.partyCode !== customerCode)
-    || (document.form.currency && document.form.currency !== currency)) {
+    || (document.form.lines.length && document.form.currency && document.form.currency !== currency)) {
     sourceSelectorMessage.value = "新增来源必须与当前销售退货单保持同一客户、同一币种。";
     return;
   }
@@ -286,6 +280,13 @@ function confirmSourceSelector() {
   if (!first || !currency) {
     return;
   }
+  const fx = sourceFx(first);
+  if (selectedLines.some(row => JSON.stringify(sourceFx(row)) !== JSON.stringify(fx))
+    || (document.form.lines.some(l=>l.sourceOrderNo) && (document.form.currency !== fx.currency || document.form.exchangeRate !== fx.exchangeRate))) {
+    document.message.value="来源币种或汇率不同，请分单处理";
+    return;
+  }
+  Object.assign(document.form,fx);
   document.form.partyCode = customerCode;
   document.form.partyName = String(first.customer ?? "");
   document.form.currency = currency;
@@ -325,7 +326,7 @@ function selectableLineToFormLine(line: SelectableSalesOutLine): OrderLineForm {
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: normalizedQty(line.remainingQty),
-    unitPrice: normalizedQty(line.unitPrice),
+    ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxRate: normalizedQty(line.taxRate ?? 13),
@@ -366,7 +367,7 @@ function sourceLineKey(billNo: unknown, lineNo: unknown) {
 
 function sourceCurrency(line: SelectableSalesOutLine) {
   const value = String(line.currency ?? "").trim().toUpperCase();
-  return value === "CNY" || value === "USD" ? value : undefined;
+  return currencies.includes(value) ? sourceFx(line).currency : undefined;
 }
 
 function formatSourceSelectorCell(row: unknown, columnKey: string) {

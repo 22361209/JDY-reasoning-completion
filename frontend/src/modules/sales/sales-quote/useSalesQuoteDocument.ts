@@ -14,7 +14,7 @@ export function useSalesQuoteDocument(options: Parameters<typeof useDocumentModu
     billPrefix: "XSBJ",
     defaultDepartment: "销售部",
     defaultPartyCode: "",
-    defaultUnitPrice: 86,
+    defaultUnitPrice: null,
     showTaxColumns: true,
     reversible: true,
     allowDraftDelete: true,

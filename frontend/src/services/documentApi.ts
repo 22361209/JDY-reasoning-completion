@@ -1,3 +1,4 @@
+import { parseTradeJson } from "./tradeJson";
 interface DocumentDraftPayload {
   billNo: string;
   documentId?: string;
@@ -6,7 +7,9 @@ interface DocumentDraftPayload {
   sourceOrderNo?: string;
   partyCode: string;
   billDate: string;
-  currency?: "CNY" | "USD";
+  exchangeRate?: string;
+  fxStatus?: string;
+  currency?: import("./partnerMaterialPriceApi").CurrencyCode;
   department: string;
   ownerName: string;
   remark?: string;
@@ -33,9 +36,9 @@ interface DocumentDraftPayload {
 	    customerMaterialCode?: string;
 	    supplierMaterialCode?: string;
 	    customerOrderNo?: string;
-	    qty: number;
-    unitPrice: number;
-    taxRate?: number;
+	    qty: number | string;
+    unitPrice: number | string | null;
+    taxRate?: number | string;
     lineRemark?: string;
     planDeliveryDate?: string;
   }>;
@@ -177,7 +180,9 @@ export interface DocumentDetail {
     customer?: string;
     supplier?: string;
     billDate: string;
-    currency?: "CNY" | "USD" | string;
+    exchangeRate?: string;
+    fxStatus?: string;
+    currency?: string;
     department?: string;
     ownerName?: string;
     createdByName?: string;
@@ -469,9 +474,9 @@ export async function redReverseDocument(type: DocumentType, billNo: string, pay
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", payload);
 }
 
-export async function exportDocument(type: OutputDocumentType, billNo: string) {
+export async function exportDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
   const outputType = outputTypeByDocumentType[type];
-  return callTextDocument(`/api/documents/${outputType}/${encodeURIComponent(billNo)}/export.csv`, `${outputType}-${billNo}.csv`);
+  return callTextDocument(`/api/documents/${outputType}/${encodeURIComponent(billNo)}/export.csv${displayMode ? "?displayMode="+displayMode : ""}`, `${outputType}-${billNo}.csv`);
 }
 
 export function downloadDocumentCsv(data: string, filename: string): void {
@@ -493,8 +498,8 @@ export function downloadDocumentCsv(data: string, filename: string): void {
   }
 }
 
-export async function printDocument(type: OutputDocumentType, billNo: string) {
-  return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf`);
+export async function printDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
+  return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf${displayMode ? "?displayMode="+displayMode : ""}`);
 }
 
 export async function fetchPrintTemplates(): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
@@ -527,7 +532,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     } : {}),
     sourceOrderNo: payload.sourceOrderNo,
     billDate: payload.billDate,
-    ...(payload.currency ? { currency: payload.currency } : {}),
+    ...(payload.currency ? { currency: payload.currency, exchangeRate: payload.exchangeRate, fxStatus: payload.fxStatus } : {}),
     department: payload.department,
     ownerName: payload.ownerName,
     remark: payload.remark,
@@ -550,7 +555,7 @@ async function callDocument(url: string, method: string, body?: unknown): Promis
     if (!response.ok) {
       return { ok: false, message: await readDocumentErrorMessage(response) };
     }
-    return { ok: true, message: "", data: await response.json() };
+    return { ok: true, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
   } catch {
     return { ok: false, message: "网络异常，单据操作失败。" };
   }

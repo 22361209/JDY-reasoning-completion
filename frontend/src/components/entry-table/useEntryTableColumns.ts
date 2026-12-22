@@ -31,7 +31,7 @@ export const bulkPriceSourceOptions = [
   { key: "costPrice", label: "成本价" }
 ] as const;
 
-export function buildDefaultEntryColumns(options: EntryColumnOptions): EntryColumn[] {
+export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 76, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
     { key: "productCode", title: "物料编码", width: 128, visible: true },
@@ -41,7 +41,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions): EntryColu
     { key: "warehouse", title: "仓库", width: 108, visible: true, bulkFillable: true },
     { key: "targetWarehouse", title: "目标仓库", width: 112, visible: Boolean(options.showTargetWarehouseColumn) },
     { key: "qty", title: options.qtyLabel || "数量", width: 94, visible: true, numeric: true, bulkFillable: true },
-    { key: "unitPrice", title: "单价", width: 102, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: Boolean(options.enableSalesPriceBulk) },
+    { key: "unitPrice", title: "单价", width: 148, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: Boolean(options.enableSalesPriceBulk) },
     { key: "taxRate", title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "amount", title: "金额", width: 106, visible: options.showPriceAmountColumns !== false, numeric: true },
     { key: "planDeliveryDate", title: "预计交期", width: 130, visible: Boolean(options.showPlanDeliveryDateColumn), bulkFillable: true },
@@ -65,6 +65,12 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions): EntryColu
     { key: "netWeight", title: "净重", width: 88, visible: true, numeric: true },
     { key: "grossWeight", title: "毛重", width: 88, visible: true, numeric: true }
   ];
+  if (display) {
+    columns.splice(3,0,{key:"priceSource",title:"价格来源",width:250,visible:true});
+    if (display !== "OWN") columns.splice(1,display === "PARTNER" ? 2 : 0,
+      {key:"partnerMaterialCode",title:"对方编码",width:176,visible:true},
+      {key:"partnerMaterialName",title:"对方名称",width:174,visible:true});
+  }
   const requiredVisibleKeys = new Set(options.requiredVisibleColumnKeys ?? []);
   return columns.map((column) => requiredVisibleKeys.has(column.key)
     ? { ...column, visible: true, visibilityLocked: true }

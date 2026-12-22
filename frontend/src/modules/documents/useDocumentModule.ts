@@ -1,3 +1,6 @@
+import { normalizeDocumentCurrency } from "../../app/documentModel";
+import { changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
+import { tradeAmounts, sumMoney } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption, parseEntryClipboard } from "../../app/entryPaste";
@@ -5,7 +8,6 @@ import {
   documentLifecycleStatusLabel,
   lifecyclePolicyFor
 } from "../../app/documentLifecyclePolicy";
-import { taxAmounts } from "../../app/taxAmounts";
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../app/documentPermissions";
 import {
   zeroReasonOptions,
@@ -31,7 +33,6 @@ import {
   downloadDocumentCsv,
   exportDocument,
   fetchDocumentDetail,
-  fetchSalesUnitPriceQuote,
   lifecycleDocument,
   lifecycleLine,
   printDocument,
@@ -60,7 +61,7 @@ export interface DocumentModuleOptions {
   billPrefix: string;
   defaultDepartment: string;
   defaultPartyCode: string;
-  defaultUnitPrice: number;
+  defaultUnitPrice: number | null;
   showTargetWarehouseColumn?: boolean;
   showSupplierMaterialCodeColumn?: boolean;
   executionQtyLabel?: string;
@@ -113,9 +114,9 @@ type PreparedEntryLines = {
     sourceIssueLineId?: string;
     sourceLineNo?: number;
     sourceOrderNo?: string;
-    qty: number;
-    unitPrice: number;
-    taxRate?: number;
+    qty: number | string;
+    unitPrice: number | string | null;
+    taxRate?: number | string;
     lineRemark: string;
     planDeliveryDate?: string;
     sourceDeliveryNoticeNo?: string;
@@ -215,6 +216,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     ...(usesStockCountProtocol ? { expectedAccountSetId: session.accountSetId.value } : {}),
     lines: config.initialForm.lines.map((line) => ({ ...line }))
   });
+  if (/^(sales|purchase|deliveryNotice)/.test(config.documentType)) form.tradeType = config.documentType;
+  if (form.tradeType) { form.currency ??= "CNY"; form.exchangeRate = "1"; }
+
   const message = ref("");
   const receipt = useDraftReceipt(message);
   const batchWarehouseCode = ref("CK-001");
@@ -254,8 +258,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const voidPassword = ref("");
   let selectorRequestSeq = 0;
   let entryPasteRequestSeq = 0;
-  let priceRequestSeq = 0;
-  const linePriceRequestSeq = new WeakMap<OrderLineForm, number>();
 
   const isDraft = computed(() => form.status === "DRAFT");
   const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
@@ -314,7 +316,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const priceAmountColumnCount = computed(() => config.showPriceAmountColumns === false ? 0 : 2);
   const entryTableColspan = computed(() => 7 + priceAmountColumnCount.value + (showSourceLineColumn.value ? 1 : 0) + executionColumnCount.value + stockColumnCount.value + (showTargetWarehouseColumn.value ? 1 : 0) + (showPlanDeliveryDateColumn.value ? 2 : 0));
   const entryTotalColspan = computed(() => entryTableColspan.value - 1);
-  const totalAmount = computed(() => form.lines.reduce((sum, line) => sum + taxAmounts(line.qty, line.unitPrice, line.taxRate).priceTaxTotal, 0).toFixed(2));
+  const totalAmount = computed(() => sumMoney(form.lines.map(line => tradeAmounts(line.qty,line.unitPrice,line.taxRate,line.taxIncluded).priceTaxTotal)));
   const masterSelectorDialogLabel = computed(() => masterSelectorLabel(masterSelectorDialogType.value));
   const masterSelectorDialogTitle = computed(() => `选择${masterSelectorDialogLabel.value}`);
   const masterSelectorDialogOptions = computed(() => masterOptionsForType(masterSelectorDialogType.value));
@@ -395,7 +397,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.hasDownstream = false;
     }
     form.sourceOrderNo = config.sourceTraceType ? "" : undefined;
-    form.currency = config.initialForm.currency;
+    form.partyId = undefined;
+    form.fxStatus = undefined;
+    form.exchangeRate = "1";
+    form.currency = form.tradeType ? "CNY" : config.initialForm.currency;
     form.redReverseBillNo = undefined;
     form.redSourceBillNo = undefined;
     form.partyCode = "";
@@ -444,11 +449,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.partyName = config.partyKind === "supplier" ? document.supplier || "" : document.customer || "";
     }
     form.billDate = document.billDate;
-    form.currency = document.currency === "USD"
-      ? "USD"
-      : document.currency === "CNY"
-        ? "CNY"
-        : config.initialForm.currency;
+    form.partyId = undefined;
+    if (form.tradeType) {
+      form.currency = normalizeDocumentCurrency(document.currency);
+      form.exchangeRate = String(document.exchangeRate ?? (form.currency === "CNY" ? "1" : ""));
+      form.fxStatus = document.fxStatus;
+    }
     form.department = document.department || config.defaultDepartment;
     form.ownerName = document.createdByName || document.ownerName || "本地管理员";
     form.remark = document.remark || "";
@@ -510,10 +516,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         availableNoticeQty: documentLineAvailableNoticeQty(line),
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
-        unitPrice: Number(line.unitPrice ?? 0),
+        ...snapshot(line),
         amount: line.amount,
         taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
-        taxRate: Number(line.taxRate ?? 13),
+        taxRate: line.taxRate ?? 13,
         taxAmount: line.taxAmount,
         priceTaxTotal: line.priceTaxTotal,
         stockOnHand: line.stockOnHand,
@@ -647,7 +653,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     partyCode: string;
     partyName?: string;
     billDate: string;
-    currency?: "CNY" | "USD";
+    currency?: import("../../services/partnerMaterialPriceApi").CurrencyCode;
     department: string;
     ownerName: string;
     lines: PendingPushLine[];
@@ -664,7 +670,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.partyCode = draft.partyCode;
     form.partyName = draft.partyName || "";
     form.billDate = draft.billDate;
-    form.currency = draft.currency ?? "CNY";
+    Object.assign(form,sourceFx(draft),{partyId:undefined});
     form.department = draft.department;
     form.ownerName = draft.ownerName;
     form.remark = "";
@@ -687,8 +693,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
 	      qty: normalizedQty(line.qty),
-      unitPrice: Number(line.unitPrice ?? 0),
-      taxRate: Number(line.taxRate ?? 13),
+      ...snapshot(line),
+      taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
       planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument()
     }));
@@ -723,6 +729,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = "报价有效期不能为空。";
       return;
     }
+    const invalid = checkTrade(form);
+    if (invalid) { message.value = invalid; return; }
     const preparedLines = prepareEntryLinesForSave(form.lines);
     if (!preparedLines.ok) {
       message.value = preparedLines.message;
@@ -754,7 +762,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             sourceOrderNo: form.sourceOrderNo,
             partyCode: form.partyCode,
             billDate: form.billDate,
-            currency: form.currency,
+            currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined, fxStatus: form.fxStatus,
             department: form.department,
             ownerName: form.ownerName,
             remark: form.remark,
@@ -1134,7 +1142,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const isCurrent = captureStockCountRequest("read", false);
     const billNo = form.billNo;
-    const result = await exportDocument(config.outputType, billNo);
+    const result = await exportDocument(config.outputType, billNo, form.outputMode);
     if (!isCurrent() || !canOutput.value || form.billNo !== billNo) return;
     if (!result.ok || result.data === undefined || !result.filename) {
       message.value = result.message || "单据引出失败，请重试。";
@@ -1154,7 +1162,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     const isCurrent = captureStockCountRequest("read", false);
-    const result = await printDocument(config.outputType, form.billNo);
+    const result = await printDocument(config.outputType, form.billNo, form.outputMode);
     if (!isCurrent() || !canOutput.value) {
       if (result.ok && result.data?.startsWith("blob:")) URL.revokeObjectURL(result.data);
       return;
@@ -1237,7 +1245,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!line) {
       return;
     }
-    linePriceRequestSeq.set(line, (linePriceRequestSeq.get(line) ?? 0) + 1);
+    invalidate(line);
   }
 
   function addLine() {
@@ -1383,13 +1391,18 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = candidates.message;
       return;
     }
-    const pasteResult = parseEntryClipboard(text, candidates.refs, {
+    let pasteResult;
+    try { pasteResult = parseEntryClipboard(text, candidates.refs, {
       fallbackWarehouseCode: batchWarehouseCode.value.trim() || "CK-001",
       defaultUnitPrice: config.defaultUnitPrice
     });
+    } catch (e) { message.value = (e as Error).message; return; }
     if (pasteResult.lines.length === 0) {
       message.value = "未识别到可粘贴的分录。";
       return;
+    }
+    if (!form.tradeType) {
+      for (const line of pasteResult.lines) line.unitPrice ??= config.defaultUnitPrice;
     }
     const targets = resolveTargets(form.lines, pasteResult.lines.length);
     if (!targets.ok) {
@@ -1408,6 +1421,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   function applyPastedEntryLines(indexes: number[], pastedLines: OrderLineForm[]) {
     if (!canEdit.value) return;
     invalidateLineTargets();
+    if (form.tradeType && indexes.some(i => form.lines[i] && sourceLocked(form.lines[i]))) {
+      message.value = "来源行请直接调整数量，禁止粘贴覆盖来源价";
+      return;
+    }
     pastedLines.forEach((line, offset) => {
       const targetIndex = indexes[offset];
       if (targetIndex < form.lines.length) {
@@ -1424,6 +1441,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function handleMasterInput(type: string, keywordValue: string, selectorId: string) {
     if (!canEdit.value) return;
+    if (form.tradeType && (type==="customer" || type==="supplier")) {
+      form.partyId=undefined;
+      form.lines.forEach(line=>clearPrice(line));
+    }
+
     if (type === "organization" && config.partyKind === "organization") {
       applyConfiguredParty();
       void searchMasterOptions(type, "", selectorId);
@@ -1432,6 +1454,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (type === "product") {
       const line = form.lines[lineIndexFromSelector(selectorId)];
       if (line) {
+        if (form.tradeType) clearPrice(line);
         line.productId = "";
       }
     }
@@ -1564,7 +1587,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.partyName = selectedOption.name;
     activeSelector.value = "";
     markDirty();
-    void refreshSalesLinePrices();
+    if (form.tradeType) {
+      form.partyId = selectedOption.id;
+      if (!form.billNo) changeCurrency(form, selectedOption.defaultCurrencyCode ?? "CNY");
+      form.lines.forEach(line => void lookup(form,line));
+    }
     focusNextAfterSelector(selectorId);
   }
 
@@ -1626,43 +1653,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     line.grossWeight = option.grossWeight ?? "";
     activeSelector.value = "";
     markDirty();
-    void refreshSalesLinePrice(lineIndex);
+    void lookup(form,line);
     focusNextAfterSelector(selectorId);
-  }
-
-  async function refreshSalesLinePrices() {
-    if (!isSalesPriceMemoryEnabled(config) || !canEdit.value) {
-      return;
-    }
-    const requestSeq = priceRequestSeq + 1;
-    priceRequestSeq = requestSeq;
-    await Promise.all(form.lines.map((_, index) => refreshSalesLinePrice(index, requestSeq)));
-  }
-
-  async function refreshSalesLinePrice(lineIndex: number, requestSeq = priceRequestSeq) {
-    if (!isSalesPriceMemoryEnabled(config) || !canEdit.value) {
-      return;
-    }
-    const line = form.lines[lineIndex];
-    const customerCode = form.partyCode.trim();
-    const productCode = line?.productCode.trim();
-    if (!line || !customerCode || !productCode) {
-      return;
-    }
-    const lineRequestSeq = (linePriceRequestSeq.get(line) ?? 0) + 1;
-    linePriceRequestSeq.set(line, lineRequestSeq);
-    const isCurrent = captureStockCountRequest("create", false);
-    const result = await fetchSalesUnitPriceQuote(customerCode, productCode);
-    if (!isCurrent() || !canEdit.value) return;
-    if (requestSeq !== priceRequestSeq || linePriceRequestSeq.get(line) !== lineRequestSeq || !result.ok || !result.data) {
-      return;
-    }
-    const currentLineIndex = form.lines.indexOf(line);
-    if (currentLineIndex < 0 || line.productCode.trim() !== productCode || form.partyCode.trim() !== customerCode) {
-      return;
-    }
-    line.unitPrice = Number(result.data.unitPrice ?? 0);
-    markDocumentDirty();
   }
 
   function cancelZeroEntrySave() {
@@ -1762,7 +1754,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function invalidateLineTargets() {
-    priceRequestSeq += 1;
+    form.lines.forEach(invalidate);
     draggingLineIndex.value = null;
     activeSelector.value = "";
     selectorOptions.value = [];
@@ -2088,7 +2080,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         warehouseCode,
       targetWarehouseCode: config.showTargetWarehouseColumn ? config.defaultTargetWarehouseCode ?? "CK-002" : undefined,
       qty: 0,
-      unitPrice: 0,
+      unitPrice: form.tradeType ? null : 0,
       taxRate: 13,
       lineRemark: "",
       customerMaterialCode: "",
@@ -2108,7 +2100,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       warehouseCode: "",
       targetWarehouseCode: config.showTargetWarehouseColumn ? "" : undefined,
       qty: 0,
-      unitPrice: 0,
+      unitPrice: form.tradeType ? null : 0,
       taxRate: 13,
       lineRemark: "",
       customerMaterialCode: "",
@@ -2215,9 +2207,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
-        qty: Number(line.qty || 0),
-        unitPrice: Number(line.unitPrice || 0),
-        taxRate: Number(line.taxRate ?? 13),
+        qty: form.tradeType ? String(line.qty || 0) : Number(line.qty || 0),
+        ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined
       })),
@@ -2273,9 +2264,6 @@ function normalizeDocumentVersion(value: unknown) {
   return /^(0|[1-9]\d*)$/.test(normalized) ? normalized : undefined;
 }
 
-function isSalesPriceMemoryEnabled(config: DocumentModuleOptions) {
-  return config.documentType === "salesOrder" && config.partyKind === "customer";
-}
 
 function normalizeDownstreamDocs(docs: DownstreamDocumentRef[] | undefined) {
   if (!Array.isArray(docs)) {
@@ -2397,7 +2385,7 @@ function isBlankEntryLine(line: OrderLineForm) {
     && !String(line.spec ?? "").trim()
     && !String(line.lineRemark ?? "").trim()
     && normalizedQty(line.qty) === 0
-    && normalizedQty(line.unitPrice) === 0;
+    && normalizedQty(line.unitPrice ?? 0) === 0;
 }
 
 function entryLineProductCode(line: OrderLineForm) {
@@ -2416,7 +2404,7 @@ function zeroEntryWarnings(lines: OrderLineForm[], allowZeroQty = false): ZeroEn
   return lines
     .map((line, index) => {
       const qty = normalizedQty(line.qty);
-      const unitPrice = normalizedQty(line.unitPrice);
+      const unitPrice = normalizedQty(line.unitPrice ?? 0);
       const reasons = [
         qty === 0 && !allowZeroQty ? "数量为 0" : "",
         unitPrice === 0 ? "单价为 0" : ""

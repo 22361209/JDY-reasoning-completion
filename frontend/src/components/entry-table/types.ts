@@ -21,10 +21,19 @@ export interface EntryLine {
   remainingQty?: number;
   lineCloseStatus?: string;
   lineFrozenStatus?: string;
-  unitPrice: number;
+  partnerMappingId?: string | null;
+  partnerMaterialCode?: string;
+  partnerMaterialName?: string;
+  mappingVersion?: number;
+  priceVersion?: number | null;
+  priceSource?: string;
+  taxIncluded?: boolean;
+  priceHint?: string;
+  mappingRequired?: boolean;
+  unitPrice: number | string | null;
   amount?: number | string;
   taxInclusiveUnitPrice?: number | string;
-  taxRate?: number;
+  taxRate?: number | string;
   taxAmount?: number | string;
   priceTaxTotal?: number | string;
   lineRemark?: string;
@@ -49,6 +58,7 @@ export interface MasterOption {
 }
 
 export type EntryColumnKey =
+  | "partnerMaterialCode" | "partnerMaterialName" | "priceSource"
   | "rowNo"
   | "partyCode"
   | "customerMaterialCode"
