@@ -38,7 +38,10 @@ public class MasterDataCreateService {
 
     private final TenantJdbc jdbcTemplate;
 
-    public MasterDataCreateService(TenantJdbc jdbcTemplate) {
+    private final ProductFitmentService fitment;
+
+    public MasterDataCreateService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
+        this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -66,6 +69,7 @@ public class MasterDataCreateService {
 
     @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload, CreateOptions options) {
+        if ("product".equals(type) && payload!=null && payload.containsKey("oeNo")) fitment.requireManage();
         return insert(prepare(type, payload, options, true));
     }
 
@@ -299,7 +303,7 @@ public class MasterDataCreateService {
         var defaultWarehouse = reference(values, "defaultWarehouse");
         var defaultSupplier = reference(values, "defaultSupplier");
         var defaultWorkshop = reference(values, "defaultWorkshop");
-        return jdbcTemplate.queryForMap("""
+        var created = jdbcTemplate.queryForMap("""
             INSERT INTO md_product (
                 code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight, gross_weight,
                 oe_no, position_name, surface_treatment,
@@ -328,7 +332,7 @@ public class MasterDataCreateService {
             unit.id(),
             values.get("netWeight"),
             values.get("grossWeight"),
-            optional(payload, "oeNo"),
+            null,
             optional(payload, "positionName"),
             optional(payload, "surfaceTreatment"),
             values.get("isPurchase"),
@@ -366,6 +370,9 @@ public class MasterDataCreateService {
             optional(payload, "imageFileData"),
             validated.enabled()
         );
+        if (payload.containsKey("oeNo")) fitment.legacy(java.util.UUID.fromString(created.get("id").toString()),
+            payload.get("oeNo"),payload.get("fitmentConfirmation"));
+        return created;
     }
 
     private Map<String, Object> insertProductName(ValidatedCreate validated) {

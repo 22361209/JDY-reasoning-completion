@@ -69,6 +69,7 @@ public record OperationLogCommand(
         AMOUNT("amount"),
         CURRENCY("currency"),
         VERSION("version"),
+        PRIMARY_OE("primaryOe"), PRIMARY_VEHICLE("primaryVehicle"), ADDED("added"), REMOVED("removed"), MODEL_MAPPING("modelMapping"),
         SOURCE_COUNT("sourceCount"),
         QUANTITY("quantity"),
         ACCOUNT_COUNT("accountCount"),

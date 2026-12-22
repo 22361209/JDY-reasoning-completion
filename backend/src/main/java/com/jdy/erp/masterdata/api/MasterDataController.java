@@ -144,7 +144,8 @@ public class MasterDataController {
     @TenantTransactional
     public Map<String, Object> patch(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
         var request = patchRequest(requestBody);
-        var result = masterDataPatchService.patch(type, code, request.version(), request.changes());
+        var result = masterDataPatchService.patch(type, code, request.version(), request.changes(),
+            requestBody.path("fitmentConfirmation").textValue());
         var state = OperationLogCommand.state(
             OperationLogCommand.StateField.AUDIT_STATUS, result.auditStatus(),
             OperationLogCommand.StateField.ENABLED, result.enabled()
@@ -567,6 +568,8 @@ public class MasterDataController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求体必须为 JSON 对象");
         }
         requestBody.fieldNames().forEachRemaining(field -> {
+            if ("fitmentConfirmation".equals(field) && requestBody.path("changes").has("oeNo") &&
+                requestBody.path(field).isTextual()) return;
             if (!Set.of("version", "changes").contains(field)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求外层不允许字段: " + field);
             }

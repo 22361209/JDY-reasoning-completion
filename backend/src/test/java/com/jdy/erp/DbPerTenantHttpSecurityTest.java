@@ -239,39 +239,113 @@ class DbPerTenantHttpSecurityTest {
         var raw = new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
             System.getenv("JDY_DB_URL").replace("erp_platform",name),System.getenv("JDY_MAINTENANCE_DB_USERNAME"),
             System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
-        raw.execute("""
-            ALTER TABLE md_import_batch DROP COLUMN bom_summary, DROP CONSTRAINT ck_md_import_batch_type,
-              ADD CONSTRAINT ck_md_import_batch_type CHECK (import_type IN ('product','productCategory','unit','customer',
-                'supplier','warehouse','employee','financialAccount','productName'));
-            DELETE FROM flyway_schema_history WHERE version='2'
-            """);
-        platform.update("UPDATE sys_account_set SET migration_version='1' WHERE code='BOMUP'");
-        lifecycle.afterSingletonsInstantiated();
-        assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2'",Integer.class)).isZero();
-        // Leftover index forces a real transactional migration failure.
-        mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
-            .andExpect(status().isConflict());
-        assertThat(platform.queryForObject("select status from sys_account_set where code='BOMUP'",String.class)).isEqualTo("DISABLED");
-        raw.execute("DROP INDEX idx_import_committed_hash");
-        var barrier = new java.util.concurrent.CyclicBarrier(2);
-        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Integer> enable = () -> {
-                barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
-                return mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
-                    .andReturn().getResponse().getStatus();
-            };
-            var a=executor.submit(enable);
-            var b=executor.submit(enable);
-            assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
+        var identity=raw.queryForMap("SELECT * FROM tenant_runtime_state");
+        var runtime=name+"_rt";
+        assertThat(name).matches("erp_t_[0-9a-f]{32}");
+        var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
+            .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
+            .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
+        for (String version:List.of("1","2")) {
+            var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
+                .locations("classpath:db/tenant/migration").target(version).cleanDisabled(false).load();
+            old.clean();
+            old.migrate();
+            raw.update("INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code) VALUES (?,?,'BOMUP')",
+                identity.get("account_set_id"),identity.get("database_id"));
+            raw.execute(grants);
+            raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
+            raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
+            platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
+            lifecycle.afterSingletonsInstantiated();
+            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='3'",Integer.class)).isZero();
+            raw.execute("CREATE TABLE md_product_oe(blocker int)");
+            mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+                .andExpect(status().isConflict());
+            assertThat(platform.queryForObject("select status from sys_account_set where code='BOMUP'",String.class)).isEqualTo("DISABLED");
+            raw.execute("DROP TABLE md_product_oe");
+            var barrier = new java.util.concurrent.CyclicBarrier(2);
+            try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                java.util.concurrent.Callable<Integer> enable = () -> {
+                    barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                    return mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+                        .andReturn().getResponse().getStatus();
+                };
+                var a=executor.submit(enable);
+                var b=executor.submit(enable);
+                assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
+            }
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("3");
+            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
+            assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
+            for (String table:List.of("md_product_oe","md_vehicle_model","md_product_vehicle")) {
+                for (String perm:List.of("SELECT","INSERT","UPDATE","DELETE","TRUNCATE")) {
+                    assertThat(raw.queryForObject("SELECT has_table_privilege(?,?,?)",Boolean.class,runtime,table,perm))
+                        .isEqualTo(!perm.equals("TRUNCATE"));
+                }
+            }
+            if (version.equals("1")) mvc.perform(patch(toggle).session(session).contentType("application/json")
+                .content("{\"enabled\":false}")).andExpect(status().isOk());
         }
-        assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("2");
-        assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
         assertThat(raw.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname='ck_md_import_batch_type'",String.class)).contains("bomUpgrade","'bom'");
         raw.update("update md_product set is_produce=true,default_warehouse_id=w.id,default_warehouse_code=w.code from md_warehouse w where w.code='CK-001'");
         var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
             "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","BOMUP"));
         var other=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
+        mvc.perform(get(fit)).andExpect(status().isUnauthorized());
+        mvc.perform(get(fit).session(other)).andExpect(status().isConflict()).andExpect(header().string("X-Account-Conflict","true"));
+        mvc.perform(get(fit).session(other).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(get(fit).session(other).header(HEADER,targetId)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.oes[0].oeNo").value("００ab-12 / 3.4"));
+        assertThat(platform.queryForObject("select count(*) from sys_permission_catalog where permission_code like 'master.fitment.%' and enabled",Integer.class)).isEqualTo(2);
+        raw.update("update md_product set enabled=true where code='CP-001'");
+        String data="""
+            {"expectedVersion":0,"vehicles":[{"nameZh":"凯美瑞","nameEn":"Camry","createModel":true}],
+             "oes":[{"oeNo":"00-A"},{"oeNo":"00-B","sortNo":1}]}
+            """;
+        mvc.perform(put(fit).session(other).header(HEADER,targetId).contentType("application/json").content(data))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1))
+            .andExpect(jsonPath("$.oes[0].primary").value(true));
+        mvc.perform(put(fit).session(other).header(HEADER,targetId).contentType("application/json").content(data))
+            .andExpect(status().isConflict());
+        String patchUrl="/api/master-data/product/CP-001";
+        String promote="{\"version\":1,\"changes\":{\"oeNo\":\"００Ｂ\"}}";
+        String grant="UPDATE sys_permission SET enabled=? WHERE permission_code='master.fitment.manage' AND role_id=(SELECT id FROM sys_role WHERE code='ADMIN')";
+        try {
+            platform.update(grant,false);
+            mvc.perform(put(fit).session(other).header(HEADER,targetId).contentType("application/json").content(data))
+                .andExpect(status().isForbidden());
+            mvc.perform(patch(patchUrl).session(other).header(HEADER,targetId).contentType("application/json").content(promote))
+                .andExpect(status().isForbidden());
+            mvc.perform(post("/api/master-data/product").session(other).header(HEADER,targetId).contentType("application/json")
+                .content("{\"oeNo\":null}")).andExpect(status().isForbidden());
+        } finally { platform.update(grant,true); }
+        mvc.perform(patch(patchUrl).session(other).header(HEADER,targetId).contentType("application/json").content(promote))
+            .andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT oe_no FROM md_product WHERE code='CP-001' AND version=2",String.class)).isEqualTo("００Ｂ");
+        assertThat(raw.queryForObject("SELECT count(*) FROM sys_operation_log WHERE action_code='UPDATE_FITMENT' AND operated_by IS NOT NULL AND account_set_id=?::uuid",Integer.class,targetId)).isEqualTo(2);
+        raw.update("UPDATE md_product SET enabled=false WHERE code='CP-001'");
+        mvc.perform(put(fit).session(other).header(HEADER,targetId).contentType("application/json")
+            .content("{\"expectedVersion\":2,\"oes\":[]}")).andExpect(status().isConflict());
+        raw.update("UPDATE md_product SET enabled=true WHERE code='CP-001'");
+        String models="/api/master-data/fitment/models";
+        String targetModel=mvc.perform(post(models).session(other).header(HEADER,targetId).contentType("application/json")
+            .content("{\"nameZh\":\"新车型\",\"nameEn\":\"New Car\",\"aliases\":[\"alias\"]}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        var merge=mapper.createObjectNode();
+        merge.put("target",mapper.readTree(targetModel).get("id").asText());
+        merge.put("source",raw.queryForObject("select id::text from md_vehicle_model where name_en='Camry'",String.class));
+        merge.put("sourceVersion",0).put("targetVersion",0);
+        var plan=mvc.perform(post(models+"/merge-preview").session(other).header(HEADER,targetId).contentType("application/json")
+            .content(merge.toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        merge.put("confirmation",mapper.readTree(plan).get("confirmation").asText());
+        mvc.perform(post(models+"/merge").session(other).header(HEADER,targetId).contentType("application/json")
+            .content(merge.toString())).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT name_en FROM md_product_vehicle WHERE is_primary",String.class)).isEqualTo("New Car");
+        mvc.perform(get(models).param("q","camry").session(other).header(HEADER,targetId)).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].nameEn").value("New Car"));
         String root="/api/master-data/import", preview=root+"/jobs/bom/preview";
         var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));
         var file=new org.springframework.mock.web.MockMultipartFile("file","test.xlsx","application/octet-stream",bytes);
@@ -284,6 +358,7 @@ class DbPerTenantHttpSecurityTest {
         mvc.perform(post("/api/system/account-sets/current").session(other).header(HEADER,targetId)
             .contentType("application/json").content("{\"accountSetCode\":\"FIRST\"}")).andExpect(status().isOk());
         mvc.perform(get(job).session(other).header(HEADER,id)).andExpect(status().isNotFound());
+        mvc.perform(get(fit).session(other).header(HEADER,id)).andExpect(status().isOk()).andExpect(jsonPath("$.oes").isEmpty());
         mvc.perform(post("/api/system/account-sets/current").session(other).header(HEADER,id)
             .contentType("application/json").content("{\"accountSetCode\":\"BOMUP\"}")).andExpect(status().isOk());
         for (var path : List.of(root+"/templates",root+"/templates/bom",root+"/jobs",job,job+"/error-receipt")) {
@@ -294,6 +369,7 @@ class DbPerTenantHttpSecurityTest {
         var sql="UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE account_set_id=(SELECT id FROM sys_account_set WHERE code='BOMUP') AND user_id=(SELECT id FROM sys_user WHERE username=?)";
         try {
             platform.update(sql,"WAREHOUSE",owner);
+            mvc.perform(get(fit).session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
             mvc.perform(multipart(preview).file(file).session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
             mvc.perform(post(job+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
             mvc.perform(get(job+"/error-receipt").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());

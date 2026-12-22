@@ -495,6 +495,11 @@
         <MasterDataRecordPage
           v-else-if="activeMasterRecord"
           :record-id="activeMasterRecord.id"
+          :product-id="activeMasterRecord.productId"
+          :account="session.accountSetId.value"
+          :fitment-read="session.hasPermission(fitmentPermissions.read)"
+          :fitment-manage="session.hasPermission(fitmentPermissions.manage)"
+          @fitment-saved="activeMasterRecord.version = $event"
           :original-code="activeMasterRecord.originalCode"
           :version="activeMasterRecord.version"
           :saving="activeMasterRecord.saving"
@@ -1050,7 +1055,7 @@ import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vu
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
-import { masterDataDefinitions } from "../modules/master-data/registry";
+import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
 import { masterDataImportDefinitionForList } from "../modules/master-data/import/importRegistry";
@@ -1142,6 +1147,7 @@ interface MasterRecordState {
   title: string;
   editing: boolean;
   readOnly: boolean;
+  productId: string;
   originalCode: string;
   version: number | null;
   sparsePatch: boolean;
@@ -3392,6 +3398,7 @@ function openMasterRecord(
     title,
     editing,
     readOnly,
+    productId: persisted ? String(payload.row?.id ?? "") : "",
     originalCode: persisted ? code : "",
     version,
     sparsePatch: requiresVersion,
@@ -3656,6 +3663,7 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   }
   mergeMasterDataResponse(record, savedRow);
   record.attachmentDirtyGroups = [];
+  record.productId = String(savedRow.id ?? record.productId);
   record.originalCode = savedCode;
   record.editing = true;
   record.readOnly = false;

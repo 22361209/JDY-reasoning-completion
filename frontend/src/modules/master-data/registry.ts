@@ -14,6 +14,8 @@ import { employeeMasterFields } from "./employee/fields";
 import { financialAccountMasterFields } from "./financial-account/fields";
 import type { MasterDataDefinition } from "./types";
 
+export const fitmentPermissions = { read: "master.fitment.read", manage: "master.fitment.manage" } as const;
+
 const MASTER_DATA_MAINTAIN_PERMISSION = "master.data.manage";
 
 const employeeDefinition: Omit<MasterDataDefinition, "listKey"> = {

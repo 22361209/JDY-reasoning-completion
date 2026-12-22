@@ -141,9 +141,10 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         try {
             var route=route(account);
             identity(route);
-            ops.migrate(route.name());
+            var version=ops.migrate(route.name());
+            verifyRuntime(route);
             mirror(route);
-            db.update("UPDATE sys_account_set SET migration_version='2' WHERE id=? AND migration_version IS DISTINCT FROM '2'",account);
+            db.update("UPDATE sys_account_set SET migration_version=? WHERE id=? AND migration_version IS DISTINCT FROM ?",version,account,version);
             db.update("UPDATE sys_account_set SET status='READY' WHERE id=? AND status='MIGRATION_FAILED' AND enabled",account);
         } catch (RuntimeException failure) {
             db.update("UPDATE sys_account_set SET status='MIGRATION_FAILED' WHERE id=? AND status='READY'",account);
@@ -157,6 +158,14 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         return db.queryForObject("SELECT * FROM sys_account_set WHERE id=?", (r,i) ->
             new Route(id,r.getObject("database_id",UUID.class),MaintenanceChannel.checked(r.getString("database_name")),
                 r.getString("code"),r.getString("status"),r.getLong("route_version")),id);
+    }
+
+    private void verifyRuntime(Route r) {
+        check(db.queryForObject("""
+            SELECT count(*)=1 FROM sys_account_set_db_credential
+            WHERE account_set_id=? AND database_id=? AND runtime_username=?
+            """,Boolean.class,r.account(),r.database(),r.name()+"_rt"));
+        ops.verifyAccess(r.name());
     }
 
     private TenantJdbc identity(Route r) {
@@ -174,12 +183,13 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         var tenant = identity(r);
         if (enabling) {
             try {
-                ops.migrate(r.name());
+                var version=ops.migrate(r.name());
+                verifyRuntime(r);
                 mirror(r);
                 check(db.update("""
-                    UPDATE sys_account_set SET migration_version='2'
+                    UPDATE sys_account_set SET migration_version=?
                     WHERE id=? AND database_id=? AND status='DISABLED' AND route_version=?
-                    """,account,r.database(),r.version()) == 1);
+                    """,version,account,r.database(),r.version()) == 1);
             } catch (RuntimeException failure) {
                 LOG.error("重新启用前迁移失败 {} {}",account,failure.getClass().getSimpleName());
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"账套迁移未完成，仍保持停用，请检查后重试");
@@ -462,10 +472,11 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         long oid=ops.create(target);
         db.update("UPDATE sys_account_set_job SET phase='MIGRATING',updated_at=now() WHERE account_set_id=? AND status='RUNNING'",account);
         var tenant=ops.tenant(target);
+        final String version;
         if (backup==null) {
             check(db.update("UPDATE sys_account_set SET status='MIGRATING' WHERE id=? AND status='PROVISIONING'",account)==1);
             try {
-                ops.migrate(target);
+                version=ops.migrate(target);
             } catch (RuntimeException ex) {
                 if (ops.compensate(target,oid)) throw new Compensated();
                 throw ex;
@@ -478,7 +489,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 check(MaintenanceChannel.sha(channel).equals(row.get("sha256")));
                 ops.restore(target,channel);
             }
-            ops.migrate(target);
+            version=ops.migrate(target);
             check(attachments(tenant).equals(row.get("manifest")));
             guard(tenant);
             check(tenant.update("""
@@ -487,6 +498,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             AccountSetMaintenanceService.reconcileAfterRestore(tenant);
         }
         var secret=ops.grant(target);
+        ops.verifyAccess(target);
         var encrypted=cipher.encrypt(secret,database.toString());
         transaction.executeWithoutResult(s -> {
             if (backup!=null) {
@@ -505,9 +517,9 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             }
             check(db.update("""
                 UPDATE sys_account_set SET database_id=?,database_name=?,status='READY',enabled=true,
-                  route_version=route_version+1,migration_version='2'
+                  route_version=route_version+1,migration_version=?
                 WHERE id=? AND database_id=? AND status=? AND NOT inventory_opening_locked
-                """,database,target,account,r.database(),backup==null?"MIGRATING":"DISABLED")==1);
+                """,database,target,version,account,r.database(),backup==null?"MIGRATING":"DISABLED")==1);
             db.update("""
                 INSERT INTO sys_account_set_db_credential(account_set_id,database_id,runtime_username,password_ciphertext,key_version)
                 VALUES (?,?,?,?,1)

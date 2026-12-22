@@ -1,5 +1,14 @@
 <template>
   <section class="master-record-page" :class="pageClasses" data-testid="master-record-page">
+    <nav v-if="canSeeFitment" class="fitment-tabs">
+      <button type="button" :class="{selected: !showFitment}" @click="showFitment = false">物料资料</button>
+      <button type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
+      <span v-if="dirtyHint && dirty">请先保存或放弃主档修改。</span>
+    </nav>
+    <FitmentEditor v-if="canSeeFitment && showFitment" :key="account + productId"
+      :product="productId" :account="account" :manage="fitmentManage"
+      @saved="emit('fitmentSaved', $event)" />
+    <template v-else>
     <DocumentCommandHeader
       :title="`${pageModeTitle}${title}`"
       :show-subtitle="false"
@@ -116,11 +125,13 @@
       </div>
     </div>
 
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
+import FitmentEditor from "./fitment/FitmentEditor.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
@@ -151,6 +162,10 @@ interface LookupOption {
 }
 
 const props = defineProps<{
+  productId: string;
+  account: string;
+  fitmentRead: boolean;
+  fitmentManage: boolean;
   recordId: string;
   originalCode?: string;
   version?: number | null;
@@ -175,7 +190,20 @@ const props = defineProps<{
   error: string;
 }>();
 
+const showFitment = ref(false);
+const dirtyHint = ref(false);
+const canSeeFitment = computed(() => props.persisted && props.masterType === "product" && props.productId
+  && props.account && (props.fitmentRead || props.fitmentManage));
+function openFitment() {
+  dirtyHint.value = props.dirty;
+  if (!props.dirty && !props.saving && !props.statusUpdating) showFitment.value = true;
+}
+watch(() => [props.recordId, props.account, props.fitmentManage, props.fitmentRead], () => {
+  showFitment.value = false;
+  dirtyHint.value = false;
+});
 const emit = defineEmits<{
+  fitmentSaved: [version: number];
   cancel: [];
   newRecord: [];
   save: [];
@@ -352,6 +380,7 @@ function isLookupField(field: MasterDataField) {
 }
 
 async function loadLookupOptions() {
+  if (props.masterType === "product" && !props.canMaintain) return;
   const lookupFields = props.fields.filter((field) => field.lookup);
   await Promise.all(lookupFields.map((field) => queryLookupOptions(field, "", {
     showLoading: true,
@@ -1083,4 +1112,11 @@ watch(
   color: #284b6c;
   line-height: 1.6;
 }
+</style>
+
+<style scoped>
+.fitment-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
+.fitment-tabs button { background: transparent; padding: 12px 6px; border: 0; border-bottom: 2px solid transparent; }
+.fitment-tabs .selected { color: #1762ba; border-color: currentColor; font-weight: 600; }
+.fitment-tabs span { color: #99510b; }
 </style>

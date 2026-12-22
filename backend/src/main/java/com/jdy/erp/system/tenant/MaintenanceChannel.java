@@ -58,11 +58,32 @@ public final class MaintenanceChannel {
 
     TenantJdbc tenant(String name) { return new TenantJdbc(source(checked(name))); }
 
-    public void migrate(String name) {
+    public String migrate(String name) {
         boolean platform = name.equals("erp_platform");
-        Flyway.configure().dataSource(source(platform ? name : checked(name)))
+        var flyway=Flyway.configure().dataSource(source(platform ? name : checked(name)))
             .locations("classpath:db/"+(platform ? "platform" : "tenant")+"/migration")
-            .cleanDisabled(true).load().migrate();
+            .cleanDisabled(true).load();
+        flyway.migrate();
+        var current = flyway.info().current();
+        if (current == null || !current.getState().isApplied() ||
+            !(platform ? "2" : "3").equals(current.getVersion().toString()) ||
+            !current.getState().isResolved() || current.getState().isFailed()) {
+            throw new IllegalStateException("迁移未到目标版本");
+        }
+        return current.getVersion().toString();
+    }
+
+    void verifyAccess(String name) {
+        var role = checked(name)+"_rt";
+        var db = tenant(name);
+        db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe TO "+role);
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT bool_and(has_table_privilege(?, t, p))
+                AND NOT bool_or(has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
+                AND NOT has_table_privilege(?, 'flyway_schema_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+            FROM unnest(array['md_product_vehicle','md_vehicle_model','md_product_oe']) t
+            CROSS JOIN unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
+            """, Boolean.class,role,role,role))) throw new IllegalStateException("适配权限异常");
     }
 
     long create(String name) {

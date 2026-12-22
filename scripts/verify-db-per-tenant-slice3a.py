@@ -102,7 +102,7 @@ def verify(work):
             old.unlink()
         subprocess.run([s.ROOT/"scripts/backend-test.sh"],env=env,cwd=s.ROOT,check=True)
         suites = {
-            "ArchitectureTest", "BackupFileTest", "DbPerTenantHttpSecurityTest", "DbPerTenantIsolationTest", "OutsourcingBaselineIT", "JdyErpApplicationTests",
+            "ProductFitmentTest", "ArchitectureTest", "BackupFileTest", "DbPerTenantHttpSecurityTest", "DbPerTenantIsolationTest", "OutsourcingBaselineIT", "JdyErpApplicationTests",
             "SystemHealthControllerTest", "RegressionOwnedRuntimeContextTest", "ArapCutTest", "ErpTestRebuildTest",
             "AccountSetModernizationTest", "AccountTargetTest", "ReportConsistencyTest", "SpecConsistencyTest",
             "OutsourcingHardeningTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",

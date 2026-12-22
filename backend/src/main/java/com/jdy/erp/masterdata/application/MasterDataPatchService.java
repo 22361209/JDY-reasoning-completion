@@ -151,12 +151,20 @@ public class MasterDataPatchService {
 
     private final TenantJdbc jdbcTemplate;
 
-    public MasterDataPatchService(TenantJdbc jdbcTemplate) {
+    private final ProductFitmentService fitment;
+
+    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
+        this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
 
     @TenantTransactional
     public PatchResult patch(String type, String code, long expectedVersion, Map<String, JsonNode> changes) {
+        return patch(type,code,expectedVersion,changes,null);
+    }
+
+    @TenantTransactional
+    public PatchResult patch(String type,String code,long expectedVersion,Map<String,JsonNode> changes,String confirmation) {
         var definition = DEFINITIONS.get(type);
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -178,6 +186,8 @@ public class MasterDataPatchService {
             }
         }
 
+        boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
+        if (hasOe) fitment.requireManage();
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";
@@ -202,7 +212,7 @@ public class MasterDataPatchService {
         }
         if ("product".equals(type) && "AUDITED".equals(auditStatus)) {
             var protectedFields = changes.keySet().stream()
-                .filter(field -> !AUDITED_PRODUCT_MAINTENANCE_FIELDS.contains(field))
+                .filter(field -> !"oeNo".equals(field) && !AUDITED_PRODUCT_MAINTENANCE_FIELDS.contains(field))
                 .sorted()
                 .toList();
             if (!protectedFields.isEmpty()) {
@@ -237,6 +247,11 @@ public class MasterDataPatchService {
             assignments.add(new Assignment("product_category_id = ?::uuid", category.id()));
         }
         changes.forEach((field, node) -> {
+            if (hasOe && "oeNo".equals(field)) {
+                if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("OE 号必须为文本");
+                fitment.legacy(UUID.fromString(current.get("id").toString()),node==null?null:node.textValue(),confirmation);
+                return;
+            }
             if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) return;
             // Category ordering is optional in the form; clearing it keeps the established zero default.
             if ("productCategory".equals(type) && "sortNo".equals(field) && (node == null || node.isNull())) {
