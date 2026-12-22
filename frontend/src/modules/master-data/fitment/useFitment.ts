@@ -20,10 +20,18 @@ export function useFitment(account: string, canManage: () => boolean) {
   let generation = 0;
   let active = "";
   let pinned = false;
-  onBeforeUnmount(() => controller.abort());
+  let loadController: AbortController | undefined;
+  onBeforeUnmount(() => {
+    generation++;
+    loadController?.abort();
+    controller.abort();
+  });
 
   async function load(next = 1) {
     const current = ++generation;
+    loadController?.abort();
+    loadController = new AbortController();
+    const query = fitmentApi(account, "", loadController.signal);
     batch = undefined;
     rows.value = [];
     hide();
@@ -37,10 +45,10 @@ export function useFitment(account: string, canManage: () => boolean) {
       if (key !== "collision" || canManage()) params.append("missing", key);
     }
     try {
-      const products = await request<Product[]>("products?" + params);
+      const products = await query.request<Product[]>("products?" + params);
       if (generation === current) rows.value = products;
-    } catch {
-      if (generation === current) error.value = "查询失败，请刷新后重试。";
+    } catch (cause) {
+      if (generation === current && (cause as Error)?.name !== "AbortError") error.value = "查询失败，请刷新后重试。";
     } finally {
       if (generation === current) busy.value = false;
     }

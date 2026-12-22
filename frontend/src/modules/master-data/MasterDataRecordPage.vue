@@ -205,6 +205,7 @@ function returnToRecord() {
 const canSeeFitment = computed(() => props.persisted && props.masterType === "product" && props.productId
   && props.account && (props.fitmentRead || props.fitmentManage));
 function openFitment() {
+  if (showFitment.value) return;
   dirtyHint.value = props.dirty;
   if (!props.dirty && !props.saving && !props.statusUpdating) showFitment.value = true;
 }

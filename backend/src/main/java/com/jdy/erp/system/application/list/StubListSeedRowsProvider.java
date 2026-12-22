@@ -44,9 +44,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
             "product-master-list".equals(request.listKey()) && fitmentReads.allowed());
         if ("product-master-list".equals(request.listKey())) {
-            var data = fitmentReads.summaries(result.rows().stream().map(r -> r.get("id").toString()).toList(),false);
+            var baseRows = source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows();
+            var data = fitmentReads.summaries(baseRows.stream().map(r -> r.get("id").toString()).toList(),false);
             var rows = new java.util.ArrayList<Map<String,?>>();
-            for (var row : result.rows()) {
+            for (var row : baseRows) {
                 var item = new java.util.LinkedHashMap<String,Object>(row);
                 item.putAll(data.getOrDefault(row.get("id"),Map.of()));
                 rows.add(item);

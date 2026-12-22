@@ -37,7 +37,9 @@ public class FitmentReads {
         for (String kind : List.of("vehicle","oe")) {
             boolean vehicle = kind.equals("vehicle");
             String label = vehicle ? "coalesce(nullif(name_zh,''),name_en)" : "oe_no";
-            String detail = vehicle ? "concat_ws(' / ',name_zh,name_en,remark)" : "concat_ws(' / ',oe_no,remark)";
+            String detail = vehicle
+                ? "concat_ws(' / ',nullif(btrim(name_zh),''),nullif(btrim(name_en),''),nullif(btrim(remark),''))"
+                : "concat_ws(' / ',nullif(btrim(oe_no),''),nullif(btrim(remark),''))";
             String sql = """
                 SELECT product_id, count(*) AS n, max(%s) FILTER (WHERE is_primary) AS label,
                        %s AS details

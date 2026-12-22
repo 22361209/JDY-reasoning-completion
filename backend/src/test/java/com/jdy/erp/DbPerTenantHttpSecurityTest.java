@@ -247,9 +247,18 @@ class DbPerTenantHttpSecurityTest {
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
         for (String version:List.of("1","2","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
-                .locations("classpath:db/tenant/migration").target(version).cleanDisabled(false).load();
+                .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
             old.migrate();
+            if (version.equals("3")) {
+                raw.update("""
+                    INSERT INTO md_product(code,name,unit,product_category_id,unit_id,audit_status,oe_no)
+                    SELECT 'FIT-OLD',name,unit,product_category_id,unit_id,'AUDITED','OLD-1'
+                    FROM md_product WHERE code='CP-001'
+                    """);
+                org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
+                    .locations("classpath:db/tenant/migration").target("3").load().migrate();
+            }
             raw.update("INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code) VALUES (?,?,'BOMUP')",
                 identity.get("account_set_id"),identity.get("database_id"));
             raw.execute(grants);
@@ -297,6 +306,15 @@ class DbPerTenantHttpSecurityTest {
             "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","BOMUP"));
         var other=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        assertThat(raw.queryForList("""
+            SELECT conrelid::regclass::text FROM pg_constraint
+            WHERE confrelid='md_product'::regclass AND confdeltype='c'
+            """,String.class)).containsExactlyInAnyOrder("md_product_vehicle","md_product_oe");
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isOne();
+        String legacy="/api/master-data/product/FIT-OLD";
+        mvc.perform(post(legacy+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(delete(legacy).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isZero();
         String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
         mvc.perform(get(fit)).andExpect(status().isUnauthorized());
         mvc.perform(get(fit).session(other)).andExpect(status().isConflict()).andExpect(header().string("X-Account-Conflict","true"));
@@ -385,6 +403,11 @@ class DbPerTenantHttpSecurityTest {
         var csv=mvc.perform(get(list+"/export.csv").param("keyword","alias").session(other).header(HEADER,targetId))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(csv).contains("CP-001").doesNotContain("vehicleSummary","oeSummary","新车型");
+        mvc.perform(get(list).param("keyword","CP-001").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].closeStatusLabel").value("未关闭"))
+            .andExpect(jsonPath("$.rows[0].frozenStatusLabel").value("未冻结"))
+            .andExpect(jsonPath("$.rows[0].voidStatus").value("未作废"))
+            .andExpect(jsonPath("$.rows[0].vehicleSummary").value("新车型"));
         verifyFitmentSearch(other,targetId,grant,list);
         var permission=org.mockito.Mockito.mock(com.jdy.erp.system.security.CurrentPermissionService.class);
         org.mockito.Mockito.when(permission.hasPermission("master.fitment.read")).thenReturn(true);
@@ -507,6 +530,14 @@ class DbPerTenantHttpSecurityTest {
             var only=h.preview(car,"MERGE",true,b+"|另一车型");
             mvc.perform(post(only+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         } finally { platform.update(general,true); }
+        String single=h.preview(car,"ADD",true,"FIT-SQL-99|卡罗拉");
+        mvc.perform(post(single+"/confirm").param("mode","MERGE").session(other).header(HEADER,targetId))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get(single).session(other).header(HEADER,targetId)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("VALIDATED"));
+        mvc.perform(post(single+"/confirm").param("mode","ADD").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMMITTED"));
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_vehicle WHERE name_zh='卡罗拉' AND name_en IS NULL AND remark IS NULL",Integer.class)).isOne();
         String retry=h.preview(oe,"ADD",true,"FIT-SQL-19|RETRY-19|是")+"/confirm";
         try (var gate=raw.getDataSource().getConnection(); var statement=gate.createStatement()) {
             gate.setAutoCommit(false);
@@ -516,6 +547,21 @@ class DbPerTenantHttpSecurityTest {
             gate.rollback();
         }
         mvc.perform(post(retry).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        var pid=raw.queryForObject("SELECT id FROM md_product WHERE code='FIT-SQL-19'",UUID.class);
+        raw.update("UPDATE md_product_vehicle SET name_en=' ',remark='  ' WHERE product_id=?",pid);
+        mvc.perform(get("/api/master-data/fitment/details").param("ids",pid.toString()).session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$['"+pid+"'].vehicleDetails").value("新车型"))
+            .andExpect(jsonPath("$['"+pid+"'].oeDetails").value("RETRY-19"));
+        String product="/api/master-data/product/FIT-SQL-19";
+        raw.update("UPDATE md_product SET audit_status='AUDITED' WHERE id=?",pid);
+        raw.update("INSERT INTO sales_order(bill_no,customer_id,bill_date) SELECT 'FIT-ORDER',id,current_date FROM md_customer LIMIT 1");
+        raw.update("INSERT INTO sales_order_line(order_id,line_no,product_id,qty,unit_price,amount) SELECT id,1,?,1,1,1 FROM sales_order WHERE bill_no='FIT-ORDER'",pid);
+        mvc.perform(post(product+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
+        raw.update("DELETE FROM sales_order WHERE bill_no='FIT-ORDER'");
+        mvc.perform(post(product+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(delete(product).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        for (String table:List.of("md_product_vehicle","md_product_oe"))
+            assertThat(raw.queryForObject("SELECT count(*) FROM "+table+" WHERE product_id=?",Integer.class,pid)).isZero();
         for (var field:List.of("fitment","oeNo","brand")) {
             String code="FIT-SQL-"+(10+field.length());
             String job=h.preview(oe,"ADD",true,code+"|IMPORT-"+field+"|是");
@@ -552,6 +598,7 @@ class DbPerTenantHttpSecurityTest {
             mvc.perform(get(job+"/error-receipt").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
         } finally { platform.update(sql,"ADMIN",owner); }
         mvc.perform(post(job+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(post(patchUrl+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
         String bomId=raw.queryForObject("SELECT id::text FROM prod_bom",String.class);
         mvc.perform(get("/api/production/boms/"+bomId).session(other).header(HEADER,targetId))
             .andExpect(status().isOk()).andExpect(jsonPath("$.vehicleSummary").value("新车型"))

@@ -145,6 +145,7 @@ function confirmShared(sources: {code: string}[]) {
 }
 
 async function save(confirmation?: string): Promise<void> {
+  error.value = "";
   cancel();
   busy.value = true;
   try {

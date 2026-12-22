@@ -438,6 +438,8 @@ public class MasterDataController {
               ON parent_attribute.attrelid = parent.oid
              AND parent_attribute.attnum = parent_key.attnum
             WHERE constraint_row.contype = 'f'
+              AND (constraint_row.confdeltype <> 'c' OR parent.relname <> 'md_product'
+                   OR child.relname NOT IN ('md_product_vehicle', 'md_product_oe'))
               AND child_namespace.nspname = current_schema()
               AND parent_namespace.nspname = current_schema()
               AND parent.relname = ?

@@ -630,3 +630,78 @@ test("collision inspection controls and outgoing parameters require manage", asy
     assert.deepEqual(query.getAll("missing"), manage ? ["vehicle","collision"] : ["vehicle"]);
   }
 });
+
+test("active fitment tab ignores dirty state from its own editor", () => {
+  const open = record.slice(record.indexOf("function openFitment"), record.indexOf("watch(", record.indexOf("function openFitment")));
+  const { activate } = compile(`export function activate(showFitment, dirtyHint) {
+    const props = { dirty: true };
+    ${open}
+    openFitment();
+  }`);
+  for (const active of [true, false]) {
+    const hint = vue.ref(false);
+    activate(vue.ref(active), hint);
+    assert.equal(hint.value, !active);
+  }
+});
+
+test("vehicle dictionary serializes submits and reports refresh errors separately", async () => {
+  const source = read("modules/master-data/fitment/VehicleDictionary.vue");
+  const form = source.slice(source.indexOf("<form"), source.indexOf("</form>"));
+  assert.equal(form.match(/<input :disabled="busy"/g)?.length, 3);
+  const { setup } = compile(`export function setup(ref, request) {
+    const controller = new AbortController();
+    const [busy,error,source,target,plan,draft,models] = [false,"",null,null,null,{},[]].map(v => ref(v));
+    ${source.slice(source.indexOf("function cancel"), source.indexOf("function merge"))}
+    return { submit, save, refresh, busy, error };
+  }`);
+  const paths = [];
+  const state = setup(vue.ref, async path => {
+    paths.push(path);
+    if (path === "dictionary") throw new Error();
+  });
+  state.save();
+  state.save();
+  await state.submit("", {});
+  await state.refresh();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(paths, ["models", "dictionary"]);
+  assert.match(state.error.value, /读取失败/);
+  assert.equal(state.busy.value, false);
+});
+
+test("cancelled collision preview clears the previous error", async () => {
+  const source = read("modules/master-data/fitment/FitmentEditor.vue");
+  const { attempt } = compile(`export async function attempt(ref) {
+    const error = ref("上次失败"), busy = ref(false), draft = ref({});
+    const controller = new AbortController(), cancel = () => {}, confirmShared = () => false;
+    const api = { preview: async () => ({ sources: [{}] }) };
+    ${source.slice(source.indexOf("async function save"), source.indexOf("</script>"))}
+    await save();
+    return error.value;
+  }`);
+  assert.equal(await attempt(vue.ref), "");
+});
+
+test("fitment aborts superseded pages and outstanding requests on account unmount", async () => {
+  let unmount;
+  const signals = [];
+  const { useFitment } = compile(read("modules/master-data/fitment/useFitment.ts"), {
+    vue: { ...vue, onBeforeUnmount(fn) { unmount = fn; } },
+    "../../../services/productFitmentApi": { fitmentApi(_, __, signal) {
+      signals.push(signal);
+      return { request: () => new Promise((_, reject) =>
+        signal.addEventListener("abort", () => reject(new DOMException("", "AbortError")))) };
+    } }
+  });
+  const state = useFitment("account", () => true);
+  const first = state.load();
+  const second = state.load(2);
+  assert.deepEqual(signals.map(s => s.aborted), [false, true, false]);
+  await first;
+  assert.equal(state.busy.value, true);
+  unmount();
+  await second;
+  assert.ok(signals.every(s => s.aborted));
+  assert.equal(state.error.value, "");
+});

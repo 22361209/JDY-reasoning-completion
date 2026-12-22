@@ -1,13 +1,13 @@
 <template>
   <div class="controls">
-    <input v-model="keyword" placeholder="搜索车型或别名" />
+    <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
     <AppButton v-if="manage" :disabled="busy || !!draft || !!source" @click="edit()">新建车型</AppButton>
     <AppButton :disabled="busy" @click="reload">刷新</AppButton>
   </div>
   <form v-if="draft && manage" class="controls" @submit.prevent="save">
-    <input v-model.trim="draft.nameZh" required maxlength="160" placeholder="中文车型" />
-    <input v-model.trim="draft.nameEn" required maxlength="160" placeholder="英文车型" />
-    <input v-model="draft.aliases" placeholder="别名，逗号分隔" />
+    <input :disabled="busy" v-model.trim="draft.nameZh" required maxlength="160" placeholder="中文车型" />
+    <input :disabled="busy" v-model.trim="draft.nameEn" required maxlength="160" placeholder="英文车型" />
+    <input :disabled="busy" v-model="draft.aliases" placeholder="别名，逗号分隔" />
     <AppButton :disabled="busy" variant="primary" type="submit">保存车型</AppButton>
     <AppButton type="button" :disabled="busy" @click="cancel">取消</AppButton>
   </form>
@@ -80,29 +80,37 @@ function reload() {
   if ((!draft.value && !source.value) || window.confirm("放弃当前修改并刷新车型字典？")) void refresh();
 }
 async function refresh() {
+  if (busy.value) return;
   busy.value = true;
   cancel();
   try { models.value = await request<Model[]>("dictionary"); }
-  catch { error.value = "车型读取失败，请刷新。"; }
+  catch (cause) { if ((cause as Error)?.name !== "AbortError") error.value = "车型读取失败，请刷新。"; }
   finally { busy.value = false; }
 }
 async function submit(path: string, body: unknown, method = "POST") {
+  if (busy.value) return;
   busy.value = true;
   error.value = "";
   try {
     const result = await request<Plan>("models" + path, body, method);
-    if (path === "/merge-preview") plan.value = result;
-    else await refresh();
-  } catch {
+    if (path === "/merge-preview") {
+      plan.value = result;
+      return;
+    }
+  } catch (cause) {
+    if ((cause as Error)?.name === "AbortError") return;
     plan.value = undefined;
     error.value = "操作失败，请检查重名、停用引用或并发修改，刷新后重试。";
+    return;
   } finally { busy.value = false; }
+  if (!controller.signal.aborted) await refresh();
 }
 function toggle(row: Model) {
   void submit("/" + row.id, { enabled: !row.enabled, expectedVersion: row.version }, "PATCH");
 }
 function save() {
-  const row = draft.value!;
+  if (busy.value || !draft.value) return;
+  const row = draft.value;
   void submit(row.id ? "/" + row.id : "", {
     nameZh: row.nameZh, nameEn: row.nameEn, aliases: (row.aliases || "").split(/[,，]/), expectedVersion: row.version
   }, row.id ? "PATCH" : "POST");

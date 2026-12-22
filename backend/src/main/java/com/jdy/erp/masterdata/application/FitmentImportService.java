@@ -187,13 +187,13 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
             for (Item r:g.after) {
                 if (r.id!=null && g.before.contains(r)) continue;
                 if (r.id!=null) {
-                    String update="UPDATE "+table+" SET version=version+1,updated_by=?,updated_at=now(),remark=?,is_primary=?";
-                    if (vehicle) db.update(update+",model_id=?,name_zh=?,name_en=? WHERE id=?",actor,r.remark,r.primary,r.model,r.zh,r.en,r.id);
+                    String update="UPDATE "+table+" SET version=version+1,updated_by=?,updated_at=now(),remark=nullif(btrim(?),''),is_primary=?";
+                    if (vehicle) db.update(update+",model_id=?,name_zh=nullif(btrim(?),''),name_en=nullif(btrim(?),'') WHERE id=?",actor,r.remark,r.primary,r.model,r.zh,r.en,r.id);
                     else db.update(update+" WHERE id=?",actor,r.remark,r.primary,r.id);
                 } else {
                     String insert="INSERT INTO "+table+"(product_id,is_primary,sort_no,remark,created_by,updated_by,";
-                    if (vehicle) db.update(insert+"model_id,name_zh,name_en) VALUES (?,?,?,?,?,?,?,?,?)",g.id,r.primary,r.sort,r.remark,actor,actor,r.model,r.zh,r.en);
-                    else db.update(insert+"oe_no) VALUES (?,?,?,?,?,?,?)",g.id,r.primary,r.sort,r.remark,actor,actor,r.oe);
+                    if (vehicle) db.update(insert+"model_id,name_zh,name_en) VALUES (?,?,?,nullif(btrim(?),''),?,?,?,nullif(btrim(?),''),nullif(btrim(?),''))",g.id,r.primary,r.sort,r.remark,actor,actor,r.model,r.zh,r.en);
+                    else db.update(insert+"oe_no) VALUES (?,?,?,nullif(btrim(?),''),?,?,?)",g.id,r.primary,r.sort,r.remark,actor,actor,r.oe);
                 }
             }
             FitmentNormalizer.check(db.update("""

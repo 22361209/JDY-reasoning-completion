@@ -366,6 +366,7 @@ public final class MasterDataImportService {
         var scope = currentScope();
         jdbcTemplate.execute("SET LOCAL lock_timeout = '5s'");
         var row = ownedJob(scope, id, true);
+        FitmentNormalizer.require(mode == null || mode.equals(row.get("fitmentMode")), "导入方式与预检不一致");
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
         if (status == JobStatus.COMMITTED) {
             return new ConfirmOutcome(status, view(row, List.of(), page, pageSize, 0));
@@ -389,8 +390,7 @@ public final class MasterDataImportService {
             var summary=plan.summary();
             FitmentNormalizer.require(!summary.mode().equals("REPLACE") || replaced,"请明确确认按物料替换");
             FitmentNormalizer.require(summary.collisions().isEmpty() || collisions,"请确认跨物料撞码");
-            FitmentNormalizer.check(summary.mode().equals(row.get("fitmentMode")) &&
-                (mode==null || mode.equals(summary.mode())),"导入方式已变化");
+            FitmentNormalizer.check(summary.mode().equals(row.get("fitmentMode")),"导入方式已变化");
             var actual=fitment.plan(definition.type(),summary.mode(),storedRows,true,summary.duplicate());
             FitmentNormalizer.check(actual.rows().stream().allMatch(StoredRow::valid) && plan.equals(actual.plan()),"预检已失效");
             fitment.apply(actual.plan(),scope.userId());
