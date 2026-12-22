@@ -21,7 +21,7 @@ watch([source,currencyCode,batchId,fromDate,toDate], () => load(), { immediate: 
   </fieldset>
   <p v-if="loading">加载中…</p><p v-else-if="!history.length && !error">暂无调价记录</p>
   <article v-for="a in history" :key="a.cursor">
-    {{ new Date(a.operated_at).toLocaleString() }} · {{ a.operator_name }} · {{ labels[a.source] }} · {{ a.partner_product_code }}
+    {{ new Date(a.operated_at).toLocaleString() }} · {{ a.operator_name }} · {{ Object.hasOwn(labels,a.source) ? labels[a.source] : "其他" }} · {{ a.partner_product_code }}
     <button type="button" v-if="a.batch_id" @click="batchId=a.batch_id">{{ a.batch_no }}</button><br>
     {{ a.currency_code }} {{ a.old_unit_price === null ? "未定价" : a.old_unit_price + (a.old_tax_included ? " 含税 " : " 未税 ") + a.old_tax_rate + "%" }}
     → {{ a.new_unit_price }} {{ a.new_tax_included ? "含税" : "未税" }} {{ a.new_tax_rate }}%<br>{{ a.reason }}

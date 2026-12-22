@@ -4,12 +4,15 @@ import { currencies, partnerMaterialPriceApi, type Preview, type Side } from "..
 const props = defineProps<{ ids: string[]; side: Side; account: string }>();
 const emit = defineEmits<{ close: []; saved: [batch: string]; dirty: [value: boolean] }>();
 const form = reactive({ currencyCode: "CNY", expectedTaxIncluded: false, mode: "PERCENT", delta: "", reason: "", confirmZeroPrice: false });
-const signature = computed(() => JSON.stringify(form)), initial = signature.value;
+const signature = computed(() => JSON.stringify([form.currencyCode,form.expectedTaxIncluded,form.mode,form.delta,form.reason]));
+const initial = signature.value;
+const cannotConfirm = computed(() => !!preview.value && (!preview.value.canConfirm ||
+  preview.value.blockedCount > 0 || !preview.value.changedCount || (preview.value.hasZeroPriceTarget && !form.confirmZeroPrice)));
 const saving = ref(false), error = ref(""), preview = ref<Preview>();
 const dirty = computed(() => signature.value !== initial || saving.value);
 watch(dirty, v => emit("dirty",v));
-watch(signature, () => { preview.value = undefined; error.value = ""; });
-watch(() => [form.delta, form.currencyCode, form.mode, form.expectedTaxIncluded, form.reason], () => form.confirmZeroPrice = false);
+watch(signature, () => { preview.value = undefined; error.value = ""; form.confirmZeroPrice = false; });
+
 const controller = new AbortController();
 const request = partnerMaterialPriceApi(props.side,props.account,controller.signal);
 onBeforeUnmount(() => { controller.abort(); emit("dirty",false); });
@@ -18,15 +21,23 @@ function close() {
 }
 let last = "", requestId = "";
 async function run() {
-  if (saving.value) return;
-  if (!form.reason.trim() || !/^-?[0-9]{1,32}(\.[0-9]{1,32})?$/.test(form.delta) || /^-?0+(\.0+)?$/.test(form.delta)) {
+  if (saving.value || cannotConfirm.value) return;
+  if (!form.reason.trim() || !/^-?[0-9]{1,12}(\.[0-9]{1,6})?$/.test(form.delta) || /^-?0+(\.0+)?$/.test(form.delta)) {
     error.value = "请输入非零调价幅度和原因"; return;
   }
-  const body = { ...form, reason: form.reason.trim(), mappingIds: props.ids };
+  if (form.mode === "PERCENT" && form.delta.startsWith("-")) {
+    const [whole, fraction = ""] = form.delta.slice(1).split(".");
+    if (BigInt(whole) > 100n || (BigInt(whole) === 100n && /[1-9]/.test(fraction))) {
+      error.value = "降幅不能超过 100%"; return;
+    }
+  }
+  const body = { ...form, confirmZeroPrice: !!preview.value?.hasZeroPriceTarget && form.confirmZeroPrice, reason: form.reason.trim(), mappingIds: props.ids };
   saving.value = true;
   error.value = "";
   try {
     if (!preview.value) {
+      last = requestId = "";
+      form.confirmZeroPrice = false;
       preview.value = await request<Preview>("adjustments/preview","POST",body);
     } else {
       const payload = { ...body, previewDigest: preview.value.previewDigest,
@@ -40,6 +51,7 @@ async function run() {
     error.value = (e as Error).message;
     if ((e as {status?:number}).status === 409) {
       preview.value = undefined;
+      form.confirmZeroPrice = false;
       error.value = "资料已变化，请重新预览";
     } else if ((e as {status?:number}).status === 400) error.value = "请核对所选行的币种、税口径、调价幅度和零价确认";
   } finally { saving.value = false; }
@@ -54,17 +66,19 @@ async function run() {
       <select v-model="form.mode"><option value="PERCENT">百分比 (%)</option><option value="FIXED">固定差额</option></select>
       <input v-model="form.delta" placeholder="幅度，降价填负数">
       <input v-model="form.reason" placeholder="调价原因">
-      <label><input type="checkbox" v-model="form.confirmZeroPrice">确认零价</label>
+      <label v-if="preview?.hasZeroPriceTarget"><input required type="checkbox" v-model="form.confirmZeroPrice">确认零价</label>
     </fieldset>
     <template v-if="preview">
-      <strong>预览 · 未变更 {{ preview.details.filter(d => d.unchanged).length }} 条</strong>
-      <div class="grid"><table><thead><tr><th>往来方 / 对方码</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
+      <strong>预览 · 变更 {{ preview.changedCount }} 条 · 未变更 {{ preview.unchangedCount }} 条 · 阻断 {{ preview.blockedCount }} 条</strong>
+      <div class="grid"><table><thead><tr><th>往来方 / 对方码</th><th>币种 / 税口径 / 税率</th><th>状态及原因</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
         <tbody><tr v-for="d in preview.details" :key="d.mappingId"><td>{{ d.partner }} / {{ d.code }}</td>
-          <td>{{ d.oldPrice }} → {{ d.newPrice }}</td><td>{{ d.unchanged ? "未变更" : d.difference }}</td>
-          <td>{{ d.percent === null ? "原价为零，不可比" : d.percent+"%" }}</td></tr></tbody></table></div>
+          <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : d.taxRate+"%" }}</td>
+          <td>{{ d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价" }}</td>
+          <td>{{ d.oldPrice ?? "—" }} → {{ d.newPrice ?? "—" }}</td><td>{{ d.unchanged ? "未变更" : d.difference }}</td>
+          <td>{{ d.percent === null ? (d.oldZero ? "原价为零，不可比" : "—") : d.percent+"%" }}</td></tr></tbody></table></div>
     </template>
     <p v-if="error" role="alert">{{ error }}</p>
     <footer><button type="button" :disabled="saving" @click="close">关闭</button>
-      <button class="primary" type="button" :disabled="saving" @click="run">{{ preview ? "确认调价" : "生成预览" }}</button></footer>
+      <button class="primary" type="button" :disabled="saving || cannotConfirm" @click="run">{{ preview ? "确认调价" : "生成预览" }}</button></footer>
   </form></div>
 </template>

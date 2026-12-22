@@ -20,6 +20,7 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             throw new ResponseStatusException(BAD_REQUEST,"对方编码不能为空");
         if(!Set.of("EXCLUDED","INCLUDED").contains(basis)||!Set.of("ASC","DESC").contains(order)||page<1||size<1||size>500)
             throw new ResponseStatusException(BAD_REQUEST,"比价参数错误");
+        if(partner==null) return compare(product,currency,basis,order,page,size);
         var rows=db.queryForList("""
             SELECT m.id "mappingId",m.version "mappingVersion",m.partner_product_code "partnerProductCode",
               m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",
@@ -30,8 +31,8 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             WHERE m.partner_type=? AND m.enabled AND b.enabled AND b.audit_status='AUDITED' AND p.enabled AND p.audit_status='AUDITED'
               AND (?::uuid IS NULL OR m.partner_id=?) AND (?::uuid IS NULL OR m.product_id=?)
               AND (?::text IS NULL OR m.partner_code_norm=partner_code_norm(?))
-            ORDER BY %s m.partner_code_norm,m.id
-            """.formatted(table,partner==null?"":"m.is_default DESC,"),currency,side,partner,partner,product,product,code,code);
+            ORDER BY m.is_default DESC,m.partner_code_norm,m.id
+            """.formatted(table),currency,side,partner,partner,product,product,code,code);
         for(var row:rows) {
             var price=(BigDecimal)row.get("unitPrice");
             row.put("currencyCode",currency);
@@ -46,10 +47,29 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             row.put("includedPrice",gross.toPlainString());
             row.put("normalizedComparePrice",(basis.equals("INCLUDED")?gross:net).toPlainString());
         }
-        if(partner!=null) return rows;
-        Comparator<BigDecimal> cmp=order.equals("ASC")?Comparator.naturalOrder():Comparator.reverseOrder();
-        return rows.stream().sorted(Comparator.comparing(r->r.get("normalizedComparePrice")==null?null:
-            new BigDecimal((String)r.get("normalizedComparePrice")),Comparator.nullsLast(cmp)))
-            .skip((page-1L)*size).limit(size).toList();
+        return rows;
+    }
+
+    private List<Map<String,Object>> compare(UUID product,String currency,String basis,String order,int page,int size) {
+        // Force enough fractional digits before division to avoid double rounding near half a micro-unit.
+        return db.queryForList("""
+            SELECT m.id "mappingId",m.version "mappingVersion",m.partner_product_code "partnerProductCode",
+              m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",
+              p.id "productId",p.code "productCode",p.name "productName",p.unit,p.spec,
+              r.version "priceVersion",?::text "currencyCode",r.unit_price::text "unitPrice",
+              r.tax_rate "taxRate",r.tax_included "taxIncluded",r.unit_price IS NULL "priceMissing",
+              prices.net::text "excludedPrice",prices.gross::text "includedPrice",ranking.amount::text "normalizedComparePrice"
+            FROM md_product_partner_code m JOIN %s b ON b.id=m.partner_id JOIN md_product p ON p.id=m.product_id
+            LEFT JOIN md_product_partner_price r ON r.mapping_id=m.id AND r.currency_code=?
+            CROSS JOIN LATERAL (SELECT
+              CASE WHEN r.tax_included THEN ROUND(r.unit_price::numeric(40,25)*100/(100+r.tax_rate),6)
+                ELSE r.unit_price END net,
+              CASE WHEN r.tax_included THEN r.unit_price ELSE ROUND(r.unit_price*(100+r.tax_rate)*0.01,6) END gross
+            ) prices
+            CROSS JOIN LATERAL (SELECT CASE WHEN ? THEN prices.gross ELSE prices.net END amount) ranking
+            WHERE m.partner_type=? AND m.product_id=? AND m.enabled AND b.enabled AND b.audit_status='AUDITED'
+              AND p.enabled AND p.audit_status='AUDITED'
+            ORDER BY ranking.amount %s NULLS LAST,m.partner_code_norm ASC,m.id ASC LIMIT ? OFFSET ?
+            """.formatted(table,order.equals("ASC")?"ASC":"DESC"),currency,currency,basis.equals("INCLUDED"),side,product,size,(page-1L)*size);
     }
 }

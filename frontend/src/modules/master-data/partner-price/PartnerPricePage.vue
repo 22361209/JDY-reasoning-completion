@@ -19,8 +19,18 @@ const currency = ref("CNY"), amount = ref(""), rate = ref("13"), included = ref(
 const more = ref(false);
 const selected = ref<string[]>([]), compare = ref(false), adjusting = ref(false);
 const owners = ref<Choice[]>([]), filter = ref(""), search = ref(""), batch = ref("");
-const sidebar = readChannel();
+const wholeBatch = ref(false);
+const sidebarError = ref("");
+const sidebar = readChannel(sidebarError);
+const sidebarLoading = sidebar.loading;
+watch(compare, active => {
+  error.value = sidebarError.value = "";
+  if (active) { listRead.cancel(); sidebar.cancel(); }
+  else { findOwners(); void load(page.value); }
+});
 function findOwners() {
+  sidebarError.value = "";
+  owners.value = [];
   void sidebar.get<Choice[]>("options?products=false&q=" + encodeURIComponent(search.value), list => owners.value = list);
 }
 function choose(id: string) {
@@ -54,7 +64,7 @@ watch(isDirty, value => emit("dirty", value));
 const discard = () => !saving.value && (!isDirty.value || window.confirm("尚有未保存的修改，确定放弃吗？"));
 const message = (e: unknown) => e instanceof Error ? e.message : "操作失败，请重试";
 
-function readChannel() {
+function readChannel(failure = error) {
   let serial = 0;
   let controller: AbortController | undefined;
   const loading = ref(false);
@@ -72,7 +82,7 @@ function readChannel() {
       const data = await partnerMaterialPriceApi(props.side, props.account, controller.signal)<T>(path);
       if (revision === serial) apply(data);
     } catch (e) {
-      if (revision === serial) error.value = failed || message(e);
+      if (revision === serial) failure.value = failed || message(e);
     } finally {
       if (revision === serial) loading.value = false;
     }
@@ -232,7 +242,8 @@ function audit(row?: Mapping) {
 }
 function queryAudit(params: string) {
   const q = new URLSearchParams(params);
-  if (current.value) q.set("mappingId", current.value.id);
+  wholeBatch.value = q.has("batchId");
+  if (current.value && !q.has("batchId")) q.set("mappingId", current.value.id);
   if (!q.has("cursor")) { history.value = []; more.value = false; }
   error.value = "";
   void auditRead.get<Audit[]>("audit?" + q, list => {
@@ -255,6 +266,9 @@ void load(1);
     <aside>
       <input v-model="search" :placeholder="'搜索'+owner" @input="findOwners">
       <button :class="{primary:!filter}" @click="choose('')">全部往来方</button>
+      <p v-if="sidebarLoading" role="status">加载中…</p>
+      <p v-else-if="sidebarError" role="alert">{{ sidebarError }}</p>
+      <p v-else-if="!owners.length">暂无往来方</p>
       <button v-for="o in owners" :key="o.id" :class="{primary:filter===o.id}" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
     </aside>
     <div style="min-width:0">
@@ -287,7 +301,7 @@ void load(1);
       @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
     <div v-if="mode" class="shade" role="dialog" aria-modal="true">
       <form novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
-        <strong>{{ mode === "new" ? "新建对照" : (mode === "audit" ? "价格审计 · " : mode === "edit" ? "编辑 · " : "调价 · ") + (current?.partner_product_code ?? "批次") }}</strong>
+        <strong>{{ mode === "new" ? "新建对照" : (mode === "audit" ? "价格审计 · " : mode === "edit" ? "编辑 · " : "调价 · ") + (mode === "audit" && wholeBatch ? "整批" : current?.partner_product_code ?? "批次") }}</strong>
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">
         <template v-if="mode === 'new'">
           <input :placeholder="'搜索' + owner + '后按回车'" @keydown.enter.prevent="options(false, ($event.target as HTMLInputElement).value)">

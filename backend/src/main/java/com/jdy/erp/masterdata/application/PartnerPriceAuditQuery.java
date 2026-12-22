@@ -9,12 +9,15 @@ import static org.springframework.http.HttpStatus.*;
 final class PartnerPriceAuditQuery {
     static List<Map<String,Object>> read(TenantJdbc db,String side,UUID mapping,String currency,UUID cursor,
             UUID batch,String source,LocalDate from,LocalDate to) {
+        if(source!=null && source.isEmpty()) source=null;
+        if(currency!=null && currency.isEmpty()) currency=null;
+        if(currency!=null && !Set.of("CNY","USD","EUR","HKD","JPY","GBP").contains(currency))
+            throw new ResponseStatusException(BAD_REQUEST,"币种无效");
         if(source!=null && !Set.of("MANUAL","BATCH","IMPORT").contains(source) || from!=null && to!=null && from.isAfter(to))
             throw new ResponseStatusException(BAD_REQUEST,"筛选条件无效");
         if(mapping!=null && !Boolean.TRUE.equals(db.queryForObject(
             "SELECT EXISTS(SELECT FROM md_product_partner_code WHERE id=? AND partner_type=?)",Boolean.class,mapping,side)))
             throw new ResponseStatusException(NOT_FOUND,"对照不存在");
-        if(currency!=null && currency.isBlank()) currency=null;
         return db.queryForList("""
             SELECT a.id AS cursor,a.currency_code,a.source,a.old_unit_price::text,a.old_tax_rate,a.old_tax_included,
                 a.new_unit_price::text,a.new_tax_rate,a.new_tax_included,a.reason,a.operator_name,a.operated_at,

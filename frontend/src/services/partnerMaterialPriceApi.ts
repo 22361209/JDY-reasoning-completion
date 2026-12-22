@@ -27,7 +27,8 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     }
     if (response.status === 403 && !signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"));
     const messages: Record<number, string> = {
-      400: "输入内容有误，请检查编码、单价、税率和原因",
+      400: path.startsWith("audit?") ? "请检查审计日期范围、来源与币种" :
+        path.startsWith("adjustments/") ? "请核对调价目标、幅度、原因和零价确认" : "输入内容有误，请检查编码、单价、税率和原因",
       401: "登录已失效，请重新登录",
       403: "当前账号无权执行此操作，正在刷新权限",
       404: "对照不存在或已不可见，请刷新列表",
@@ -39,7 +40,7 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     if (!response.ok) {
       const safeConflicts = ["重复对方编码", "重复默认映射", "停用对照不能设为默认", "对照已停用",
         "往来方或物料不存在、未审核或已停用", "资料被占用，请重试", "价格已变更，请刷新", "对照已变更，请刷新"];
-      if (response.status === 409 && safeConflicts.includes(result?.message)) throw new Error(result.message);
+      if (response.status === 409 && safeConflicts.includes(result?.message)) throw Object.assign(new Error(result.message), { status: response.status });
       throw Object.assign(new Error(messages[response.status] || "服务暂时不可用，请稍后重试"), {status: response.status});
     }
     return result;
@@ -49,10 +50,20 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
 export const currencies = ["CNY", "USD", "EUR", "HKD", "JPY", "GBP"];
 export type CompareRow = {
   mappingId: string; partnerName: string; partnerProductCode: string; unit: string;
-  unitPrice: string | null; taxRate: number; taxIncluded: boolean; priceMissing: boolean; normalizedComparePrice?: string;
+  unitPrice: string | null; taxRate: number | null; taxIncluded: boolean | null; priceMissing: boolean; normalizedComparePrice?: string | null;
 };
+export type PriceCandidate = CompareRow & {
+  mappingVersion: number; priceVersion: number | null; productId: string; productCode: string; productName: string;
+  partnerId: string; partnerProductName: string | null; spec: string | null; isDefault: boolean;
+  excludedPrice?: string; includedPrice?: string; currencyCode: string;
+};
+export type ResolveResult = { status: "NONE" | "UNIQUE" | "MULTIPLE"; candidates: PriceCandidate[] };
+export type ReverseResult = { found: false } | { found: true; candidate: PriceCandidate };
 export type Preview = {
-  previewDigest: string;
-  details: { mappingId: string; expectedVersion: number; code: string; partner: string; oldPrice: string;
-    newPrice: string; difference: string; percent: string | null; unchanged: boolean }[];
+  previewDigest: string; hasZeroPriceTarget: boolean; blockedCount: number; changedCount: number;
+  unchangedCount: number; canConfirm: boolean;
+  details: { mappingId: string; expectedVersion: number | null; code: string; partner: string;
+    currencyCode: string; taxRate: number | null; taxIncluded: boolean | null;
+    oldPrice: string | null; newPrice: string | null; difference: string | null; percent: string | null;
+    oldZero: boolean; unchanged: boolean; status: "BLOCKED" | "UNCHANGED" | "CHANGED"; blockReason: string | null }[];
 };

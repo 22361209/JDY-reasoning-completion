@@ -36,6 +36,16 @@ class PartnerPriceWriterTest {
             .isInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings={"0.0000001","1.1234567","1000000000000"})
+    void rejectOutOfRangeDelta(String delta) {
+        var service=new PartnerAdjustment(null,"md_customer","CUSTOMER","test",UUID.randomUUID());
+        var input=new PartnerAdjustment.Preview(java.util.List.of(UUID.randomUUID()),PartnerPriceWriter.Currency.CNY,
+            true,"FIXED",delta,"test",false);
+        assertThatThrownBy(()->service.plan(input,false)).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+    }
+
     @Test void acceptBoundaries() {
         PartnerPriceWriter.validate(price("0","0",true));
         PartnerPriceWriter.validate(price("999999999999.999999","100.0000",false));

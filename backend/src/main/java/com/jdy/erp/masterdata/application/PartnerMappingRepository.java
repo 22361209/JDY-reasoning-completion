@@ -99,6 +99,7 @@ public abstract class PartnerMappingRepository {
     @com.jdy.erp.system.tenant.TenantTransactional
     public Object confirm(PartnerAdjustment.Confirm input) {
         permissions.requirePermission(prefix+"manage");
+        PartnerAdjustment.validateConfirm(input);
         var account=session.currentAccountSetId();
         var name=session.currentUsername();
         return Map.of("batchId",write(actor->new PartnerAdjustment(db,table,side,account,actor).confirm(input,name)));
