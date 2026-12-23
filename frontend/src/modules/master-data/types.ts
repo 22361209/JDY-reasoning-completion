@@ -8,6 +8,8 @@ export interface MasterDataFieldCondition {
 }
 
 export interface MasterDataField extends FieldDefinition {
+  nonNegativeInteger?: boolean;
+  requiredWhenEditing?: boolean;
   visibleWhen?: MasterDataFieldCondition;
   requiredWhen?: MasterDataFieldCondition;
   clearWhenHidden?: boolean;

@@ -358,7 +358,7 @@ function isFieldVisible(field: MasterDataField) {
 }
 
 function isFieldRequired(field: MasterDataField) {
-  return Boolean(field.required || (field.requiredWhen && conditionMatches(field.requiredWhen)));
+  return Boolean(field.required || (props.editing && field.requiredWhenEditing) || (field.requiredWhen && conditionMatches(field.requiredWhen)));
 }
 
 function clearInactiveFields() {
@@ -1029,6 +1029,14 @@ async function requestSave() {
   if (missingField) {
     localError.value = `${missingField.label}不能为空。`;
     return;
+  }
+  for (const field of props.fields) {
+    if (!field.nonNegativeInteger || !isFieldVisible(field) || isFieldDisabled(field)) continue;
+    const value = String(props.form[field.name] ?? "").trim();
+    if (value && (!/^\+?\d+$/.test(value) || Number(value) > 2147483647)) {
+      localError.value = `${field.label}必须为非负整数。`;
+      return;
+    }
   }
   const validationSeq = saveValidationSeq + 1;
   saveValidationSeq = validationSeq;
