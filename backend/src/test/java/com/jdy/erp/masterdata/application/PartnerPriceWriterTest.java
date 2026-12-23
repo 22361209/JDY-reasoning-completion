@@ -67,15 +67,29 @@ class PartnerPriceWriterTest {
                 String expected = raw.replace(edge, "");
                 if (expected.length() > 1000) {
                     assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
-                        .isInstanceOf(com.jdy.erp.shared.application.OperationReason.TooLong.class);
+                        .isInstanceOfSatisfying(com.jdy.erp.shared.application.OperationReason.TooLong.class,
+                            e -> assertThat(e.getReason()).isEqualTo("原因不能超过1000字"));
                 } else if (expected.isEmpty() || raw.equals("\u200b") || raw.equals("\ufeff")) {
                     assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
                         .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
                 } else assertThat(PartnerPriceWriter.validate(price)).isEqualTo(expected);
             }
         }
-        for (String code : new String[]{null, "", "cny", "XXX"}) {
+        for (String code : new String[]{null, "", "cny", " CNY ", "XXX"}) {
             assertThatThrownBy(() -> PartnerPriceRules.currency(code)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test void unicodeBoundaries() {
+        assertThat(MasterCodePolicy.importInternal(null)).isEmpty();
+        assertThat(MasterCodePolicy.invalidImportCode(null)).isTrue();
+        String inside = "A" + " ".repeat(32765) + "B";
+        assertThat(MasterCodePolicy.importInternal(inside)).isEqualTo(inside);
+        assertThat(MasterCodePolicy.importInternal("\u0085\u00a0\u3000a-1\u2003\t")).isEqualTo("a-1");
+        for (String reason : new String[]{null, "\u200c", "\u200d"}) {
+            assertThatThrownBy(() -> PartnerPriceRules.requiredReason(reason))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                    e -> assertThat(e.getReason()).isEqualTo("调价原因不能为空"));
         }
     }
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
-import { currencies, partnerMaterialPriceApi, type Preview, type Side } from "../../../services/partnerMaterialPriceApi";
+import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Preview, type Side } from "../../../services/partnerMaterialPriceApi";
 const props = defineProps<{ ids: string[]; side: Side; account: string }>();
 const emit = defineEmits<{ close: []; saved: [batch: string]; dirty: [value: boolean] }>();
 const form = reactive({ currencyCode: "CNY", expectedTaxIncluded: false, mode: "PERCENT", delta: "", reason: "", confirmZeroPrice: false });
 const signature = computed(() => JSON.stringify([form.currencyCode,form.expectedTaxIncluded,form.mode,form.delta,form.reason]));
 const initial = signature.value;
+const saving = ref(false), error = ref(""), preview = ref<Preview>();
 const cannotConfirm = computed(() => !!preview.value && (!preview.value.canConfirm ||
   preview.value.blockedCount > 0 || !preview.value.changedCount || (preview.value.hasZeroPriceTarget && !form.confirmZeroPrice)));
-const saving = ref(false), error = ref(""), preview = ref<Preview>();
 const dirty = computed(() => signature.value !== initial || saving.value);
 watch(dirty, v => emit("dirty",v));
 watch(signature, () => { preview.value = undefined; error.value = ""; form.confirmZeroPrice = false; });
@@ -22,8 +22,11 @@ function close() {
 let last = "", requestId = "";
 async function run() {
   if (saving.value || cannotConfirm.value) return;
-  if (!form.reason.trim() || !/^-?[0-9]{1,12}(\.[0-9]{1,6})?$/.test(form.delta) || /^-?0+(\.0+)?$/.test(form.delta)) {
-    error.value = "请输入非零调价幅度和原因"; return;
+  let reason: string;
+  try { reason = priceReason(form.reason); }
+  catch (e) { error.value = (e as Error).message; return; }
+  if (!/^-?[0-9]{1,12}(\.[0-9]{1,6})?$/.test(form.delta) || /^-?0+(\.0+)?$/.test(form.delta)) {
+    error.value = "请输入非零调价幅度"; return;
   }
   if (form.mode === "PERCENT" && form.delta.startsWith("-")) {
     const [whole, fraction = ""] = form.delta.slice(1).split(".");
@@ -31,7 +34,7 @@ async function run() {
       error.value = "降幅不能超过 100%"; return;
     }
   }
-  const body = { ...form, confirmZeroPrice: !!preview.value?.hasZeroPriceTarget && form.confirmZeroPrice, reason: form.reason.trim(), mappingIds: props.ids };
+  const body = { ...form, confirmZeroPrice: !!preview.value?.hasZeroPriceTarget && form.confirmZeroPrice, reason, mappingIds: props.ids };
   saving.value = true;
   error.value = "";
   try {
@@ -53,7 +56,7 @@ async function run() {
       preview.value = undefined;
       form.confirmZeroPrice = false;
       error.value = "资料已变化，请重新预览";
-    } else if ((e as {status?:number}).status === 400) error.value = "请核对所选行的币种、税口径、调价幅度和零价确认";
+    }
   } finally { saving.value = false; }
 }
 </script>
@@ -65,7 +68,7 @@ async function run() {
       <select v-model="form.expectedTaxIncluded"><option :value="false">未税</option><option :value="true">含税</option></select>
       <select v-model="form.mode"><option value="PERCENT">百分比 (%)</option><option value="FIXED">固定差额</option></select>
       <input v-model="form.delta" placeholder="幅度，降价填负数">
-      <input v-model="form.reason" placeholder="调价原因">
+      <input v-model="form.reason" placeholder="调价原因" maxlength="1000" @paste="error = reasonPasteError($event)">
       <label v-if="preview?.hasZeroPriceTarget"><input required type="checkbox" v-model="form.confirmZeroPrice">确认零价</label>
     </fieldset>
     <template v-if="preview">

@@ -14,13 +14,25 @@ final class MasterCodePolicy {
 
     // Workbook cells already passed text-only checks. Keep their case, punctuation and leading zeros.
     static String importInternal(String value) {
-        return value.replaceAll("(?U)^\\s+|\\s+$", "");
+        return stripUnicodeWhitespace(value);
+    }
+
+    private static boolean whitespace(char c) {
+        return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == 0x85;
+    }
+
+    static String stripUnicodeWhitespace(String value) {
+        if (value == null) return "";
+        int start = 0, end = value.length();
+        while (start < end && whitespace(value.charAt(start))) start++;
+        while (end > start && whitespace(value.charAt(end - 1))) end--;
+        return value.substring(start, end);
     }
 
     private static final Pattern EXPONENT = Pattern.compile("(?i)[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)e[+-]?[0-9]+");
 
     static boolean invalidImportCode(String value) {
-        return value.isBlank() || EXPONENT.matcher(value).matches();
+        return value == null || value.isBlank() || EXPONENT.matcher(value).matches();
     }
 
     static String externalKey(TenantJdbc db, String code) {

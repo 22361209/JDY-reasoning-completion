@@ -29,7 +29,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
                 case "code", "product" -> MasterCodePolicy.importInternal(value);
                 case "reason" -> value; // Validate per row, not while streaming the file.
                 // Preserve workbook trimming for external text too. Only externalKeys computes its matching key.
-                default -> value.replaceAll("(?U)^\\s+|\\s+$", "");
+                default -> MasterCodePolicy.stripUnicodeWhitespace(value);
             });
         }
         for (String key:KEYS) {
@@ -152,11 +152,14 @@ public record PartnerPriceImportService(TenantJdbc db) {
                 error(errors,no,"price","单价须为非负数，整数最多12位、小数最多6位",p);
             if (!PartnerPriceRules.rateLiteral(p.get("rate")) || !PartnerPriceRules.validRate(new BigDecimal(p.get("rate"))))
                 error(errors,no,"rate","税率须为0至100，最多4位小数",p);
-            try {
-                p.put("reason", PartnerPriceRules.requiredReason(p.get("reason")));
-            } catch (ResponseStatusException invalidReason) {
-                p.put("_raw.reason", rows.get(i).payload().getOrDefault("_raw.reason", p.get("reason")));
-                error(errors,no,"reason",invalidReason.getReason(),p);
+            if (errors.stream().noneMatch(e -> "reason".equals(e.field())
+                    && ("REQUIRED".equals(e.code()) || "CELL_ERROR".equals(e.code())))) {
+                try {
+                    p.put("reason", PartnerPriceRules.requiredReason(p.get("reason")));
+                } catch (ResponseStatusException invalidReason) {
+                    p.put("_raw.reason", rows.get(i).payload().getOrDefault("_raw.reason", p.get("reason")));
+                    error(errors,no,"reason",invalidReason.getReason(),p);
+                }
             }
             if (currencies.get(List.of(code,norm,currency))>1) error(errors,no,"currency","同一对照币种重复",p);
             if (metadata.get(List.of(code,norm)).size()>1) error(errors,no,"external","同一编码的物料、名称或默认设置冲突",p);

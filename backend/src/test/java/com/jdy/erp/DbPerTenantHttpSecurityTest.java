@@ -1667,7 +1667,7 @@ class DbPerTenantHttpSecurityTest {
         var invalid = w.preview(PriceWorkbookChecks.line("BAD1","1",9,""), PriceWorkbookChecks.line("BAD2","1",9,"\u200b"),
             PriceWorkbookChecks.line("BAD3","1",9,"x".repeat(1001)), PriceWorkbookChecks.line("OK","1"));
         assertThat(invalid.path("errorRows").asInt()).as(invalid.toString()).isEqualTo(3);
-        for (int i=0;i<3;i++) assertThat(invalid.path("rows").get(i).path("errors").findValuesAsText("field")).contains("reason");
+        for (int i=0;i<3;i++) assertThat(invalid.path("rows").get(i).path("errors").findValuesAsText("field")).containsOnlyOnce("reason");
         assertThat(w.confirm(invalid,true)).isEqualTo(400);
         var csv = mvc.perform(get(PriceWorkbookChecks.JOB+w.id(invalid)+"/error-receipt").session(user).header(HEADER,account))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -1684,6 +1684,12 @@ class DbPerTenantHttpSecurityTest {
             partnerWrite(user,account,price,manual.put("reason",bad).toString(),400);
             partnerWrite(user,account,preview,batch.put("reason",bad).toString(),400);
         }
+        String failures = "SELECT count(*) FROM sys_operation_log WHERE NOT success";
+        var count = db.queryForObject(failures,Long.class);
+        mvc.perform(put(price).session(user).header(HEADER,account).contentType("application/json")
+            .content(manual.put("reason","x".repeat(1001)).toString())).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("原因不能超过1000字"));
+        assertThat(db.queryForObject(failures,Long.class)).isEqualTo(count);
         var ids = db.queryForMap("SELECT partner_id,product_id FROM md_product_partner_code WHERE id=?",mapping);
         manual.remove("expectedVersion");
         partnerWrite(user,account,api+"/mappings",json.writeValueAsString(Map.of("partnerId",ids.get("partner_id"),
@@ -1707,6 +1713,10 @@ class DbPerTenantHttpSecurityTest {
         assertThat(w.snapshot()).isEqualTo(before);
         partnerWrite(user,account,confirm,batch.put("reason","批量").toString(),200);
         partnerWrite(user,account,confirm,batch.put("reason",edge+"批量").toString(),200);
+        before = w.snapshot();
+        partnerWrite(user,account,confirm,batch.put("requestId",manualId.toString()).toString(),409);
+        partnerWrite(user,account,price,manual.put("requestId",batchRequest.toString()).put("expectedVersion",2).toString(),409);
+        assertThat(w.snapshot()).isEqualTo(before);
         var actor = platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner);
         var rows = db.queryForList("SELECT * FROM md_partner_price_audit WHERE mapping_id=? ORDER BY new_version",mapping);
         assertThat(rows).hasSize(3);
