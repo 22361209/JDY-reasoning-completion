@@ -542,6 +542,13 @@ export async function printDocument(type: OutputDocumentType, billNo: string, di
   return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf${displayMode ? "?displayMode="+displayMode : ""}`);
 }
 
+export async function fetchPrintTemplateRoles(): Promise<string[]> {
+  const result = await callDocument("/api/system/print-template-roles", "GET");
+  return result.ok && Array.isArray(result.data)
+    ? result.data.filter((code): code is string => typeof code === "string" && !!code.trim())
+    : [];
+}
+
 export async function fetchPrintTemplates(): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
   const result = await callDocument("/api/documents/print-templates", "GET");
   if (!result.ok || !Array.isArray(result.data)) {

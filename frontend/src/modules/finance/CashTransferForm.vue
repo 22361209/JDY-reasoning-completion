@@ -193,8 +193,8 @@ async function mutate(action: "draft" | "audit" | "reverse", success: string) {
   busy.value = true;
   try {
     const result = action === "draft"
-      ? await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark })
-      : await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/${action}`, "POST");
+      ? await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, expectedVersion: form.billNo ? form.version : null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark })
+      : await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/${action}`, "POST", { expectedVersion: form.version });
     if (request !== epoch) return;
     if (!result.ok) { message.value = result.message; return; }
     form.billNo = String(result.data?.billNo ?? form.billNo);
@@ -232,11 +232,16 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   try {
     const response = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
     const data = await response.json().catch(() => null);
-    const message = response.ok
-      ? ""
-      : response.status >= 500
-        ? "资金转账处理失败，请刷新单据后重试。"
-        : String(data?.message ?? data?.error ?? "资金转账处理失败，请刷新单据后重试。");
+    if (response.status === 401 || response.status === 403) {
+      return { ok: false, message: response.status === 401 ? "登录已失效，请重新登录。" : "当前用户无权执行此操作。" };
+    }
+    const detail = [data?.message, data?.reason]
+      .find(value => typeof value === "string" && value.trim() && !/<[^>]*>/.test(value))?.trim();
+    if (response.status === 409 && (!detail || detail.includes("转账单版本"))) {
+      return { ok: false, message: "转账单版本冲突，当前输入已保留，请先复制修改内容，再刷新核对。" };
+    }
+    const fallback = "资金转账处理失败，请刷新单据后重试。";
+    const message = response.ok ? "" : response.status >= 500 ? fallback : detail || fallback;
     return { ok: response.ok, data, message };
   } catch {
     return { ok: false, message: "网络异常，请稍后重试。" };

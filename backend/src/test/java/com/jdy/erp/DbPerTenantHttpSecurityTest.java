@@ -64,6 +64,153 @@ class DbPerTenantHttpSecurityTest {
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
     }
 
+    private org.springframework.jdbc.core.JdbcTemplate openProbe(String prefix) throws Exception {
+        String code=prefix+UUID.randomUUID().toString().substring(0,8);
+        var target=NativeFixture.create(lifecycle,platform,owner,code);
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        id=target.get("id").toString();
+        raw.update("update tenant_runtime_state set initialized=true");
+        platform.update("update sys_account_set set initialized=true where id=?::uuid",id);
+        var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
+            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",code));
+        session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        return raw;
+    }
+
+    @Test void transferEditLock() throws Exception {
+        var raw=openProbe("CASHLOCK");
+        raw.update("insert into md_financial_account(code,name,account_type,audit_status) values ('A','A','CASH','AUDITED'),('B','B','CASH','AUDITED')");
+        var ids=raw.queryForList("select id::text from md_financial_account order by code",String.class);
+        String draft="/api/cash-transfers/draft";
+        String data="""
+            {"sourceAccountId":"%s","targetAccountId":"%s","billDate":"%s","amount":1}
+            """.formatted(ids.getFirst(),ids.getLast(),java.time.LocalDate.now()).trim();
+        var receipt=purchasePost(draft,data,201);
+        String bill=receipt.path("billNo").asText();
+        String edit=data.substring(0,data.length()-1)+",\"billNo\":\""+bill+"\",\"expectedVersion\":0}";
+        String lock="/api/document-locks/cashTransfer/"+bill+"/acquire";
+        var holder=platform.queryForMap("insert into sys_user(username,display_name,password_hash) select ?,'锁测试',password_hash from sys_user where username=? returning id,session_generation","lock_"+UUID.randomUUID(),owner);
+        var scope=UUID.randomUUID();
+        try {
+            platform.update("insert into sys_session_account_scope(session_token,user_id,account_set_id,scope_token) values(?,?,?::uuid,?)",scope,holder.get("id"),id,UUID.randomUUID());
+            for (int v=0;v<3;v++) {
+                String path=switch(v) {
+                    case 0 -> draft;
+                    case 1 -> "/api/cash-transfers/"+bill+"/audit";
+                    default -> "/api/cash-transfers/"+bill+"/reverse";
+                };
+                String body=v==0?edit:"{\"expectedVersion\":"+v+"}";
+                raw.update("""
+                    insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at,holder_generation)
+                    values ('cashTransfer',?,?,'other','锁测试',now()+interval '1 hour',?)
+                    """,bill,holder.get("id"),holder.get("session_generation"));
+                var before=raw.queryForMap("select status,version,amount from cash_transfer");
+                var facts=raw.queryForList("select * from cash_transfer_fact order by id");
+                Runnable unchanged = () -> {
+                    assertThat(raw.queryForMap("select status,version,amount from cash_transfer")).isEqualTo(before);
+                    assertThat(raw.queryForList("select * from cash_transfer_fact order by id")).isEqualTo(facts);
+                };
+                purchasePost(path,body,423);
+                unchanged.run();
+                raw.update("delete from doc_edit_lock where holder_user_id=?",holder.get("id"));
+                for (String invalid : List.of("null","99",v+".9",v+".0","\"1.0\"","\"01\"","\"0"+v+"\"",
+                        "true","-1","\"9223372036854775808\"",String.valueOf(v-1))) {
+                    purchasePost(path,body.replace(":"+v+"}",":"+invalid+"}"),409);
+                    unchanged.run();
+                }
+                if (v>0) {
+                    purchasePost(path,"{}",409);
+                    unchanged.run();
+                    purchasePost(path+"?expectedVersion="+v,body,409);
+                    unchanged.run();
+                }
+                purchasePost(lock,"{}",200);
+                assertThat(purchasePost(path,body,v==0?201:200).path("version").asInt()).isEqualTo(v+1);
+                assertThat(raw.queryForObject("select count(*) from doc_edit_lock",Integer.class)).isZero();
+            }
+            concurrentTransfer(draft,edit.replace("\"expectedVersion\":0","\"expectedVersion\":3"),201);
+            concurrentTransfer("/api/cash-transfers/"+bill+"/audit","{\"expectedVersion\":4}",200);
+            assertThat(raw.queryForObject("select count(*) from cash_transfer_fact where posting_version=5",Integer.class)).isEqualTo(2);
+        } finally {
+            platform.update("delete from sys_session_account_scope where session_token=?",scope);
+            platform.update("delete from sys_user where id=?",holder.get("id"));
+        }
+    }
+
+    private void concurrentTransfer(String path,String body,int success) throws Exception {
+        var gate=new java.util.concurrent.CyclicBarrier(2);
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> call=()->{
+                gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+                    .content(body)).andReturn().getResponse().getStatus();
+            };
+            var results=pool.invokeAll(List.of(call,call),30,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(List.of(results.getFirst().get(),results.getLast().get())).containsExactlyInAnyOrder(success,409);
+        }
+    }
+
+    @Test void printRoleScope() throws Exception {
+        String list="/api/documents/print-templates";
+        String config="/api/documents/sales-order/print-template";
+        mvc.perform(get(list)).andExpect(status().isUnauthorized());
+        String roles="/api/system/print-template-roles";
+        mvc.perform(get(roles)).andExpect(status().isUnauthorized());
+        openProbe("PRINTROLE");
+        String account=id;
+        String grant="update sys_user_account_set set role_id=(select id from sys_role where code=?) where account_set_id=?::uuid";
+        String permission="system.print_template.manage";
+        String toggle="update sys_permission set enabled=? where permission_code=? and role_id=(select id from sys_role where code='ADMIN')";
+        var adminEnabled=platform.queryForObject("select enabled from sys_permission where permission_code=? and role_id=(select id from sys_role where code='ADMIN')",Boolean.class,permission);
+        platform.update("insert into sys_role(code,name) values ('PRINT_QA','打印管理'),('SALES','销售')");
+        try {
+            platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,?,true from sys_role where code='PRINT_QA'",permission);
+            platform.update(grant,"PRINT_QA",id);
+            platform.update("insert into sys_role(code,name,enabled) values ('PRINT_DISABLED','停用',false)");
+            for (String endpoint:List.of(roles,list)) {
+                mvc.perform(get(endpoint).session(session)).andExpect(status().isOk());
+                mvc.perform(get(endpoint).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
+            }
+            mvc.perform(get(roles).session(session).header(HEADER,id))
+                .andExpect(jsonPath("$").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("PRINT_DISABLED"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(org.hamcrest.Matchers.hasItem("SALES")));
+            for (String role:List.of("ADMIN","SALES")) {
+                var body="""
+                    {"templateCode":"QA%s","templateName":"测试","roleCode":"%s","isDefault":true}
+                    """.formatted(role,role);
+                mvc.perform(put(config).session(session).header(HEADER,id).contentType("application/json").content(body))
+                    .andExpect(status().isOk());
+            }
+            mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QAADMIN")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QASALES")));
+            platform.update(grant,"SALES",id);
+            mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QAADMIN"))));
+            mvc.perform(get(config).session(session).header(HEADER,id)).andExpect(jsonPath("$.templateCode").value("QASALES"));
+            platform.update(grant,"ADMIN",id);
+            platform.update(toggle,false,permission);
+            mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QASALES"))));
+            platform.update("update sys_user_account_set set enabled=false where account_set_id=?::uuid",id);
+            mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().is4xxClientError());
+        } finally {
+            platform.update(toggle,adminEnabled,permission);
+            platform.update(grant,"ADMIN",account);
+            platform.update("update sys_user_account_set set enabled=true where account_set_id=?::uuid",account);
+            platform.update("delete from sys_permission where role_id=(select id from sys_role where code='PRINT_QA')");
+            platform.update("delete from sys_role where code in ('PRINT_QA','SALES','PRINT_DISABLED')");
+        }
+        openProbe("PRINTOTHER");
+        mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QASALES"))));
+    }
+
     private org.springframework.test.web.servlet.ResultActions rename(String code, String target, long version,
             String name, String header) throws Exception {
         var request = patch("/api/system/account-sets/"+code+"/name").session(session)

@@ -1,6 +1,10 @@
 package com.jdy.erp.finance.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.jdy.erp.finance.application.CashTransferAppService;
 import com.jdy.erp.finance.application.CashTransferAppService.CashTransferDraftRequest;
@@ -42,15 +46,31 @@ public class CashTransferController {
         return result;
     }
 
+    private static JsonNode lifecycleVersion(JsonNode body, String query) {
+        if (body != null && (!body.isObject() || (body.has("expectedVersion") && query != null))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "转账单版本参数无效");
+        }
+        if (query != null) return TextNode.valueOf(query);
+        return body == null ? null : body.get("expectedVersion");
+    }
+
     @PostMapping("/{billNo}/audit")
     @RequirePermission("finance.cash_transfer.audit")
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo,
+            @RequestBody(required = false) JsonNode body, @RequestParam(required = false) String expectedVersion) {
+        lockService.assertWritable("cashTransfer", billNo);
+        var result = appService.audit(billNo, lifecycleVersion(body, expectedVersion));
+        lockService.releaseIfOwned("cashTransfer", billNo);
+        return result;
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequirePermission("finance.cash_transfer.audit")
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo,
+            @RequestBody(required = false) JsonNode body, @RequestParam(required = false) String expectedVersion) {
+        lockService.assertWritable("cashTransfer", billNo);
+        var result = appService.reverse(billNo, lifecycleVersion(body, expectedVersion));
+        lockService.releaseIfOwned("cashTransfer", billNo);
+        return result;
     }
 }
