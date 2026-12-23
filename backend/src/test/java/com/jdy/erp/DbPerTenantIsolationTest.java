@@ -381,8 +381,8 @@ class DbPerTenantIsolationTest {
             SELECT ?,current_date,a.id,b.id,'CNY',10 FROM md_financial_account a,md_financial_account b
             WHERE a.code='F1' AND b.code='F2'
             """,no);
-        transfers.audit(no);
-        transfers.reverse(no);
+        transfers.audit(no, com.fasterxml.jackson.databind.node.IntNode.valueOf(0));
+        transfers.reverse(no, com.fasterxml.jackson.databind.node.IntNode.valueOf(1));
         assertThat(db.queryForList("SELECT sum(amount_delta) FROM cash_transfer_fact GROUP BY account_id",BigDecimal.class))
             .hasSize(2).allMatch(value -> value.signum()==0);
         if (admin) {

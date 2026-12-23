@@ -84,7 +84,8 @@ public class DocumentPermissionPolicy {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "编辑锁需要读取及至少一个写动作权限");
         }
         // The transfer endpoints use a single permission for reading and posting.
-        if ("cashTransfer".equals(documentType) && (action == DocumentAction.READ || action == DocumentAction.AUDIT)) {
+        if ("cashTransfer".equals(documentType) && (action == DocumentAction.READ || action == DocumentAction.CREATE
+                || action == DocumentAction.AUDIT || action == DocumentAction.REVERSE)) {
             return "finance.cash_transfer.audit";
         }
         return permission + switch (action) {

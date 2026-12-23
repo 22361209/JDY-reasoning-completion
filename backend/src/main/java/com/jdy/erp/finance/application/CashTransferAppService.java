@@ -1,6 +1,7 @@
 package com.jdy.erp.finance.application;
 
 import java.math.BigDecimal;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -70,11 +71,13 @@ public class CashTransferAppService {
     public Map<String, Object> saveDraft(CashTransferDraftRequest request) {
         var billNo = numberingService.assignBillNo("cashTransfer", request.billNo());
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
+        Long expected = null;
         if (request.billNo() != null && !request.billNo().isBlank()) {
             var draft = lockedTransfer(billNo, BillStatus.DRAFT, "转账单已变更，请刷新后重试");
-            if (!draft.get("version").equals(request.expectedVersion())) {
-                throw conflict("转账单版本已变更，请刷新后重试");
-            }
+            checkVersion(draft, request.expectedVersion());
+            expected = ((Number) draft.get("version")).longValue();
+        } else if (request.expectedVersion() != null && !request.expectedVersion().isNull()) {
+            throw conflict("新转账单不应指定版本");
         }
         var accounts = lockAccounts(request.sourceAccountId(), request.targetAccountId(), false);
         var source = accounts.source();
@@ -96,7 +99,8 @@ public class CashTransferAppService {
                 version = cash_transfer.version + 1
             WHERE cash_transfer.status = 'DRAFT' AND cash_transfer.version = ?
             RETURNING id::text AS id, bill_no AS "billNo", status, version
-            """, billNo, billDate, source.id(), target.id(), currency, amount, validationService.optionalText(request.remark()), request.expectedVersion());
+            """, billNo, billDate, source.id(), target.id(), currency, amount, validationService.optionalText(request.remark()),
+            expected);
         if (rows.isEmpty()) {
             throw conflict("只有草稿资金转账单可以覆盖保存");
         }
@@ -104,8 +108,9 @@ public class CashTransferAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String billNo, JsonNode expectedVersion) {
         var transfer = lockedTransfer(billNo, BillStatus.DRAFT, "资金转账单不存在或已审核");
+        checkVersion(transfer, expectedVersion);
         var accounts = lockAccounts(transfer.get("sourceAccountId").toString(), transfer.get("targetAccountId").toString(), true);
         var source = accounts.source();
         var target = accounts.target();
@@ -127,8 +132,9 @@ public class CashTransferAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
         var transfer = lockedTransfer(billNo, BillStatus.AUDITED, "资金转账单不存在或不能反审核");
+        checkVersion(transfer, expectedVersion);
         var accounts = lockAccounts(transfer.get("sourceAccountId").toString(), transfer.get("targetAccountId").toString(), false);
         var source = accounts.source();
         var target = accounts.target();
@@ -144,6 +150,14 @@ public class CashTransferAppService {
             "REVERSE", postingVersion(result), true
         );
         return result;
+    }
+
+    private void checkVersion(Map<String, Object> transfer, JsonNode version) {
+        // Canonical decimal form also excludes signs, fractions, overflow and leading zeroes.
+        if (version == null || !(version.isIntegralNumber() || version.isTextual())
+                || !transfer.get("version").toString().equals(version.asText())) {
+            throw conflict("转账单版本已变更，请刷新后重试");
+        }
     }
 
     private Map<String, Object> lockedTransfer(String billNo, BillStatus status, String message) {
@@ -269,6 +283,6 @@ public class CashTransferAppService {
         String targetAccountId,
         BigDecimal amount,
         String remark,
-        Long expectedVersion
+        JsonNode expectedVersion
     ) { }
 }

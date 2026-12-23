@@ -12,6 +12,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class DocumentLockGuardInterceptor implements HandlerInterceptor {
     private static final Map<String, String> API_PREFIX_TO_TYPE = Map.ofEntries(
+        Map.entry("/api/cash-transfers/", "cashTransfer"),
         Map.entry("/api/sales-orders/", "salesOrder"),
         Map.entry("/api/sales-outs/", "salesOut"),
         Map.entry("/api/sales-returns/", "salesReturn"),

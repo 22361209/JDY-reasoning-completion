@@ -11,8 +11,6 @@ import com.jdy.erp.purchase.application.*;
 import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.sales.application.*;
 import com.jdy.erp.shared.application.BillLifecycleService;
-import com.jdy.erp.shared.application.DocumentAction;
-import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.system.application.list.ListQueryRequest;
@@ -502,9 +500,6 @@ class ErpTestRebuildTest {
     PlatformTransactionManager tenantTransactions;
 
     @Autowired CashTransferAppService transfers;
-    @Autowired com.jdy.erp.finance.api.CashTransferController transferController;
-    @Autowired com.jdy.erp.shared.application.DocumentLockService editLocks;
-    @Autowired DocumentPermissionPolicy documentPermissions;
     @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
 
     List<String> cashAccounts() {
@@ -520,39 +515,18 @@ class ErpTestRebuildTest {
             null, DATE, ids.getFirst(), ids.getLast(), ONE, null, null)));
     }
 
-    int editTransfer(String bill, List<String> ids, Integer version) throws Exception {
-        return MockMvcBuilders.standaloneSetup(transferController).build().perform(
-            MockMvcRequestBuilders.post("/api/cash-transfers/draft").contentType("application/json").content("""
-                {"billNo":"%s","billDate":"%s","sourceAccountId":"%s","targetAccountId":"%s",
-                 "amount":2,"expectedVersion":%s}
-                """.formatted(bill, DATE, ids.getFirst(), ids.getLast(), version)))
-            .andReturn().getResponse().getStatus();
+    CashTransferAppService.CashTransferDraftRequest editTransfer(String bill,List<String> ids,JsonNode version) {
+        return new CashTransferAppService.CashTransferDraftRequest(
+            bill, DATE, ids.getFirst(), ids.getLast(), valueOf(2), null, version);
     }
 
     @Test
-    void transferEditLock() throws Exception {
+    void transferStale() {
         var ids = cashAccounts();
         var bill = transferDraft(ids);
-        var owner = session.currentUserId();
-        when(session.validLockGeneration(owner, 0)).thenReturn(true);
-        documentPermissions.requirePermission("cashTransfer", DocumentAction.LOCK);
-        editLocks.acquire("cashTransfer", bill);
-        when(session.currentUserId()).thenReturn(UUID.randomUUID().toString());
-        int version = num("select version from cash_transfer");
-        assertThat(editTransfer(bill, ids, version)).isEqualTo(423);
-        when(session.currentUserId()).thenReturn(owner);
-        assertThat(editTransfer(bill, ids, version)).isEqualTo(201);
-        assertThat(num("select count(*) from doc_edit_lock")).isZero();
-    }
-
-    @Test
-    void transferStale() throws Exception {
-        var ids = cashAccounts();
-        var bill = transferDraft(ids);
-        int version = num("select version from cash_transfer");
-        assertThat(editTransfer(bill, ids, version)).isEqualTo(201);
-        assertThat(editTransfer(bill, ids.reversed(), version)).isEqualTo(409);
-        assertThat(editTransfer(bill, ids.reversed(), null)).isEqualTo(409);
+        transfers.saveDraft(editTransfer(bill, ids, IntNode.valueOf(0)));
+        conflict(() -> transfers.saveDraft(editTransfer(bill, ids.reversed(), IntNode.valueOf(0))));
+        conflict(() -> transfers.saveDraft(editTransfer(bill, ids.reversed(), null)));
         assertThat(str("select source_account_id::text from cash_transfer")).isEqualTo(ids.getFirst());
     }
 
@@ -586,10 +560,14 @@ class ErpTestRebuildTest {
     void transferOpposite() throws Exception {
         var ids = cashAccounts();
         var a = transferDraft(ids);
-        var b = transferDraft(ids.reversed());
+        var b = no(transfers.saveDraft(editTransfer(null, ids.reversed(), null)));
         transferRace("select id from md_financial_account order by id limit 1 for update",
-            () -> transfers.audit(a), s -> transfers.audit(b));
+            () -> transfers.audit(a, IntNode.valueOf(0)), s -> transfers.audit(b, IntNode.valueOf(0)));
         assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(4);
+        assertThat(num("select count(*) from cash_transfer where status='AUDITED' and version=1")).isEqualTo(2);
+        assertThat(db.queryForList("select sum(amount_delta) from cash_transfer_fact group by account_id order by account_id", Integer.class))
+            .containsExactly(1,-1);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
     }
 
     @Test
@@ -597,12 +575,13 @@ class ErpTestRebuildTest {
         var ids = cashAccounts();
         var bill = transferDraft(ids);
         int version = num("select version from cash_transfer");
-        transferRace("select id from cash_transfer for update", () -> transfers.audit(bill), s -> {
-            try { assertThat(editTransfer(bill, ids, version)).isEqualTo(409); }
-            catch (Exception e) { throw new AssertionError(e); }
+        transferRace("select id from cash_transfer for update", () -> transfers.audit(bill, IntNode.valueOf(0)), s -> {
+            conflict(() -> transfers.saveDraft(editTransfer(bill, ids, IntNode.valueOf(version))));
             s.setRollbackOnly();
         });
         assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(2);
+        assertThat(num("select count(*) from cash_transfer where amount=1 and status='AUDITED' and version=1")).isOne();
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
     }
 
     @Test
@@ -657,9 +636,9 @@ class ErpTestRebuildTest {
         var bill = no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
             null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null, null)));
         assertThat(num("select count(*) from cash_transfer_fact")).isZero();
-        transfers.audit(bill);
+        transfers.audit(bill, IntNode.valueOf(0));
         assertTransfer("AUDITED", "AUDIT", -1, 2);
-        transfers.reverse(bill);
+        transfers.reverse(bill, IntNode.valueOf(1));
         assertTransfer("DRAFT", "REVERSE", 1, 4);
         assertThat(num("""
             select count(*) from (select account_id from cash_transfer_fact

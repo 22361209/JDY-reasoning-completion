@@ -13,6 +13,7 @@ import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.system.security.RequirePermission;
 import com.jdy.erp.system.security.CurrentSessionService;
+import com.jdy.erp.system.security.CurrentPermissionService;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -33,6 +34,7 @@ import org.springframework.http.HttpStatus;
 @RequestMapping("/api/documents")
 public class DocumentOutputController {
     private final CurrentSessionService session;
+    private final CurrentPermissionService permissionService;
 
     private final TenantJdbc jdbcTemplate;
     private final DocumentPermissionPolicy documentPermissionPolicy;
@@ -40,8 +42,10 @@ public class DocumentOutputController {
     public DocumentOutputController(
         TenantJdbc jdbcTemplate,
         DocumentPermissionPolicy documentPermissionPolicy,
-        CurrentSessionService session
+        CurrentSessionService session,
+        CurrentPermissionService permissionService
     ) {
+        this.permissionService = permissionService;
         this.session = session;
         this.jdbcTemplate = jdbcTemplate;
         this.documentPermissionPolicy = documentPermissionPolicy;
@@ -208,14 +212,14 @@ public class DocumentOutputController {
                    enabled
             FROM sys_print_template
             WHERE enabled = TRUE
-              AND (role_code IS NULL OR role_code = ? OR ? = 'ADMIN')
+              AND (? OR role_code IS NULL OR role_code = ?)
             ORDER BY document_type,
                      CASE WHEN role_code = ? AND is_default THEN 0
                           WHEN role_code IS NULL AND is_default THEN 1
                           WHEN role_code = ? THEN 2
                           WHEN role_code IS NULL THEN 3 ELSE 4 END,
                      updated_at DESC, template_code
-            """, role, role, role, role);
+            """, permissionService.hasPermission("system.print_template.manage"), role, role, role);
         return rows.stream()
             .filter(row -> documentTypes.contains(String.valueOf(row.get("documentType"))))
             .map(row -> templateResponse(String.valueOf(row.get("documentType")), templateFromRow(row)))
