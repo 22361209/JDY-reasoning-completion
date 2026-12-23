@@ -39,6 +39,7 @@ import {
   redReverseDocument,
   reverseDocument,
   saveDocumentDraft,
+  type PurchaseDraftRetry,
   voidDocumentHardened,
   type DocumentDetail,
   type DocumentType,
@@ -129,6 +130,7 @@ type PreparedEntryLines = {
 };
 
 type DocumentModuleSnapshot = {
+  purchaseRetry?: PurchaseDraftRetry;
   form: OrderForm;
   hasPersistedDraft: boolean;
   dirty: boolean;
@@ -203,6 +205,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     };
   }
   const purchase = config.saveType?.startsWith("purchase");
+  let purchaseRetry: PurchaseDraftRetry | undefined = purchase ? {} : undefined;
   function syncPurchaseReceipt(data: unknown) {
     const saved = data as {version?: unknown; id?: string} | undefined;
     form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
@@ -381,6 +384,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   });
 
   watch(stockCountSessionKey, () => {
+    if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -389,6 +393,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }, { flush: "sync" });
 
   watch(() => JSON.stringify(session.permissionCodes.value), () => {
+    if (purchase && !canCreate.value) purchaseRetry = {};
     clearConflict();
     invalidateStockCountContext();
     invalidateLineTargets();
@@ -411,6 +416,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function resetToEmptyDocument() {
+    if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -457,7 +463,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
     const document = detail.document;
+    const previousBillNo = form.billNo;
     form.billNo = document.billNo;
+    if (purchase && previousBillNo !== form.billNo) purchaseRetry = {};
     form.version = normalizeDocumentVersion(document.version);
     if (purchase) form.documentId = document.id;
     if (usesStockCountProtocol) {
@@ -699,6 +707,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
     invalidateLineTargets();
+    if (purchase) purchaseRetry = {};
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = undefined;
@@ -806,7 +815,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             remark: form.remark,
             validUntil: form.validUntil,
             lines: preparedLines.documentLines
-          });
+          }, purchaseRetry);
       if (!isCurrent()) return false;
       if (!result.ok) {
         message.value = purchase ? mutationError(result) : result.message;
@@ -821,6 +830,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       const changed = submitted !== JSON.stringify(form);
       form.billNo = billNo;
+      if (purchaseRetry) purchaseRetry.pending = undefined;
       form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
       form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
       if ((purchase || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
@@ -2185,6 +2195,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function snapshotState(): DocumentModuleSnapshot {
     return {
+      purchaseRetry: purchaseRetry?.pending ? { pending: { ...purchaseRetry.pending } } : undefined,
       form: plainClone(form),
       hasPersistedDraft: hasPersistedDraft.value,
       dirty: hasUnsavedChanges.value,
@@ -2211,6 +2222,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         ...snapshot.form,
         lines: snapshot.form.lines.map((line) => ({ ...line }))
       });
+    }
+    if (purchase) {
+      const pending = snapshot.purchaseRetry?.pending;
+      purchaseRetry = canCreate.value && pending ? { pending: { ...pending } } : {};
     }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();

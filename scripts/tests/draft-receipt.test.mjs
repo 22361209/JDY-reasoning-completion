@@ -62,7 +62,8 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
-    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:false, usesStockCountProtocol:false,
+    purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
+    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
     captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
     prepareEntryLinesForSave:lines=>({ok:true,formLines:lines,documentLines:lines}),
@@ -1060,4 +1061,117 @@ test("退货复核被拒后旧令牌立即失效，重新确认前必须刷新�
   assert.equal(calls.length,1);
   assert.equal(calls[0][1].expectedVersion,7);
   assert.equal(calls[0][1].snapshotToken,"prior");
+});
+
+const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+function purchaseDraft(type, snapshots = new Map()) {
+  const s = draft(type);
+  if (type === "purchaseReturn") s.crypto = {getRandomValues:crypto.getRandomValues.bind(crypto)};
+  Object.assign(s, {
+    canRead:ref(true), canCreate:ref(true), stockCountDisposed:ref(false), stockCountContextRevision:ref(0),
+    protectsResponseContext:false, hasDocumentPermission:()=>s.canCreate.value, runtime:{userName:()=>"test"},
+    documentModuleSnapshots:snapshots, hasUnsavedChanges:ref(true), plainClone:structuredClone,
+    batchWarehouseCode:ref(""), batchPlanDeliveryDate:ref(""), highlightedSourceBillNo:ref(""), highlightedSourceLineNo:ref(null),
+    applyConfiguredParty:noop, clearConflict:noop, clearPendingDocumentActions:noop, resumeSalesOrder:noop,
+    markDocumentDirty:noop, todayText:()=>"2026-12-24", blankLine:()=>({}), defaultLine:()=>({}),
+    onMounted:fn=>{s.mount=fn;}, onBeforeUnmount:fn=>{s.unmount=fn;},
+    watch:(key,fn)=>{s[key===s.stockCountSessionKey ? "sessionChanged" : "permissionsChanged"]=fn;}
+  });
+  s.config.initialForm = {};
+  run([
+    section(shared,"function invalidateStockCountContext","const purchase ="),
+    section(shared,"onMounted(() => {","watch(\n    () => config.partyOptions"),
+    section(shared,"function resetToEmptyDocument","async function loadByBillNo"),
+    section(shared,"function applyInboundPushDownDraft","async function save("),
+    section(shared,"function snapshotState()","function prepareEntryLinesForSave")
+  ].join("\n"),s);
+  s.mount();
+  s.fetch = async (_,options) => {
+    const body = JSON.parse(options.body);
+    s.posts.push(body);
+    return s.respond(body);
+  };
+  return s;
+}
+
+for (const type of ["purchaseOrder","purchaseIn","purchaseReturn"]) {
+  for (const committed of [true,false]) {
+    test(type + (committed ? " 已提交丢回执后修改内容，同键冲突" : " 未提交断网后修改内容，同键执行"), async () => {
+      const s = purchaseDraft(type);
+      const rows = new Map();
+      s.respond = body => {
+        const prior = rows.get(body.requestId);
+        if (prior && JSON.stringify(prior) !== JSON.stringify(body)) {
+          return Response.json({message:"请求编号已用于不同内容"}, {status:409});
+        }
+        if (committed || s.posts.length > 1) rows.set(body.requestId,body);
+        if (s.posts.length === 1) throw Error("offline");
+        return Response.json({billNo:"A1"},{status:201});
+      };
+      await s.save();
+      s.form.remark = "changed";
+      s.form.lines[0].qty = 3;
+      await s.save();
+      assert.equal(s.posts.length,2);
+      for (const body of s.posts) assert.match(body.requestId,uuidV4);
+      assert.equal(s.posts[0].requestId,s.posts[1].requestId);
+      assert.equal(rows.size,1);
+      assert.equal(rows.get(s.posts[0].requestId).remark,committed ? undefined : "changed");
+      assert.equal(s.form.billNo,committed ? "" : "A1");
+      if (committed) assert.match(s.message.value,/请求编号已用于不同内容/);
+      assert.equal(s.purchaseRetry.pending,undefined);
+    });
+  }
+
+  test(type + " 在途保存后卸载，迟到成功不消费，回切重试复用请求号", async () => {
+    const snapshots = new Map();
+    const s = purchaseDraft(type,snapshots);
+    const gate = Promise.withResolvers();
+    s.respond = () => gate.promise;
+    const saving = s.save();
+    s.unmount();
+    const snapshot = [...snapshots.values()][0];
+    assert.notEqual(snapshot.purchaseRetry,s.purchaseRetry);
+    assert.notEqual(snapshot.purchaseRetry.pending,s.purchaseRetry.pending);
+    gate.resolve(Response.json({billNo:"A1"},{status:201}));
+    await saving;
+    assert.equal(s.form.billNo,"");
+    assert.equal(s.purchaseRetry.pending.requestId,s.posts[0].requestId);
+    const restored = purchaseDraft(type,snapshots);
+    assert.notEqual(restored.purchaseRetry,snapshot.purchaseRetry);
+    assert.notEqual(restored.purchaseRetry.pending,snapshot.purchaseRetry.pending);
+    restored.respond = () => Response.json({billNo:"A1",replayed:true},{status:200});
+    await restored.save();
+    for (const body of [...s.posts,...restored.posts]) assert.match(body.requestId,uuidV4);
+    assert.equal(restored.posts[0].requestId,s.posts[0].requestId);
+    assert.equal(restored.form.billNo,"A1");
+    assert.equal(restored.purchaseRetry.pending,undefined);
+    assert.equal(snapshot.purchaseRetry.pending.requestId,s.posts[0].requestId);
+  });
+}
+
+test("采购未知结果保留至确定拒绝，新建、切单、推单、切账套、失权清理", async () => {
+  const s = purchaseDraft("purchaseIn");
+  for (const status of [503,408,400]) {
+    s.respond = () => Response.json({}, {status});
+    await s.save();
+  }
+  assert.equal(new Set(s.posts.map(p=>p.requestId)).size,1);
+  assert.equal(s.purchaseRetry.pending,undefined);
+  assert.equal(s.snapshotState().purchaseRetry,undefined);
+  s.respond = () => { throw Error("offline"); };
+  for (const reset of [
+    () => s.resetToEmptyDocument(),
+    () => s.applyInboundPushDownDraft({billNo:"",lines:[],sourceOrderNo:"P1"}),
+    () => {s.stockCountSessionKey.value="two";s.sessionChanged();},
+    () => s.fillFromDetail({document:{billNo:"A2"},lines:[]}),
+    () => {s.permissionsChanged();assert.ok(s.purchaseRetry.pending);s.canCreate.value=false;s.permissionsChanged();}
+  ]) {
+    await s.save();
+    assert.ok(s.purchaseRetry.pending);
+    reset();
+    assert.equal(s.purchaseRetry.pending,undefined);
+  }
+  for (const body of s.posts) assert.match(body.requestId,uuidV4);
+  assert.equal(new Set(s.posts.map(p=>p.requestId)).size,6);
 });

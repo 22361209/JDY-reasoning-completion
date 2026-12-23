@@ -81,6 +81,12 @@ for (const event of ["storage", "focus", "conflict", "expired", "restore", "logo
       return;
     }
     if (event === "rename") {
+      for (const path of ["purchase-requisitions/R1", "production/boms/B2/diff?baseId=B1",
+        "production/boms/explosion", "production/boms/where-used",
+        "production/boms/explosion/export.csv", "production/boms/where-used/export.csv"]) {
+        await window.fetch("/api/" + path);
+        assert.equal(headers.get("X-Account-Set-Id"), "A", path);
+      }
       remote.tenant.name = "新名称";
       await listeners.focus();
       assert.equal(session.tenantName.value, "新名称");

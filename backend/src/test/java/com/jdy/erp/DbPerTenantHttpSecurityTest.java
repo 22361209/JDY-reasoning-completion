@@ -381,6 +381,11 @@ class DbPerTenantHttpSecurityTest {
         assertThat(purchasePost(manual,body,200).path("document").path("id")).isEqualTo(doc.path("id"));
         purchasePost(manual,body.replace("S2-A","S2-B"),409);
         var path=base+doc.path("billNo").asText();
+        mvc.perform(get(path).session(session)).andExpect(status().isConflict())
+            .andExpect(header().string("X-Account-Conflict", "true"));
+        mvc.perform(get(path).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict())
+            .andExpect(header().string("X-Account-Conflict", "true"));
+        mvc.perform(get(path).session(session).header(HEADER,id)).andExpect(status().isOk());
         var identity=Map.of("id",doc.path("id").asText(),"expectedVersion",doc.path("version").asLong());
         var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
         assertThat(doc.path("ownerName").asText()).isNotBlank();
