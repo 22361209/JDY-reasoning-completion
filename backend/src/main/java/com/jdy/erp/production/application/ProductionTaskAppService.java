@@ -769,10 +769,10 @@ public class ProductionTaskAppService {
             SELECT line.id::text AS id,
                    line.line_no AS "lineNo", line.priority, line.source_sales_order_id AS "sourceSalesOrderId",
                    line.source_sales_order_no AS "sourceSalesOrderNo", line.source_sales_order_line_id AS "sourceSalesOrderLineId",
-                   sale.line_no AS "sourceLine", sale.qty-COALESCE((
+                   sale.line_no AS "sourceLine", (sale.qty-COALESCE((
                        SELECT sum(x.planned_qty) FROM production_plan_line x JOIN production_plan h ON h.id=x.plan_id
                        WHERE x.source_sales_order_line_id=sale.id AND h.id<>plan.id AND h.status<>'VOID'
-                   ),0) AS "allocatableQty",
+                   ),0))::text AS "allocatableQty",
                    line.plan_delivery_date AS "needDate", line.plan_delivery_date AS "dueDate",
                    line.product_id::text AS "productId",
                    {display:line.product_code_snapshot} AS "productCode",
@@ -788,14 +788,14 @@ public class ProductionTaskAppService {
                    {display:line.warehouse_name_snapshot} AS "warehouseName",
                    COALESCE(line.warehouse_code_snapshot,'') AS "warehouseCode",
                    COALESCE(line.department_code, '') AS "departmentCode",
-                   line.planned_qty AS qty,
+                   line.planned_qty::text AS qty,
                    to_char(line.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
-                   COALESCE(line.in_progress_qty, 0) AS "inProgressQty",
+                   COALESCE(line.in_progress_qty, 0)::text AS "inProgressQty",
                    line.expand_multilevel_tasks AS "expandMultilevelTasks",
                    line.generate_purchase_requisition AS "generatePurchaseRequisition",
                    COALESCE(line.line_remark, '') AS "lineRemark",
-                   COALESCE(task_qty.assigned_qty, 0) AS "assignedQty",
-                   GREATEST(line.planned_qty - COALESCE(task_qty.assigned_qty, 0), 0) AS "remainingQty"
+                   COALESCE(task_qty.assigned_qty, 0)::text AS "assignedQty",
+                   GREATEST(line.planned_qty - COALESCE(task_qty.assigned_qty, 0), 0)::text AS "remainingQty"
             FROM production_plan plan
             JOIN production_plan_line line ON line.plan_id = plan.id
             LEFT JOIN sales_order_line sale ON sale.id=line.source_sales_order_line_id
@@ -1808,7 +1808,8 @@ public class ProductionTaskAppService {
                 resolved.get("lineRemark"),line.sourceSalesOrderId(),line.sourceSalesOrderNo(),line.sourceSalesOrderLineId(),line.priority()
             );
         }
-        jdbcTemplate.update("UPDATE production_plan SET plan_reason=? WHERE id=?::uuid",request.planReason(),planId);
+        jdbcTemplate.update("UPDATE production_plan SET plan_reason=? WHERE id=?::uuid",
+            "SELF".equals(sourceType) ? com.jdy.erp.shared.application.OperationReason.clean(request.planReason()) : null,planId);
         jdbcTemplate.update("DELETE FROM production_plan_line WHERE plan_id = ?::uuid AND line_no >= ?", planId, lineNo);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_PLAN", "production_plan",
@@ -2429,15 +2430,16 @@ public class ProductionTaskAppService {
                    COALESCE(l.unit_qty,l.qty) AS "unitQty", l.loss_rate AS "lossRate",
                    l.fixed_loss_qty AS "fixedLossQty", t.id AS task_id, l.line_no, l.material_id,
                    p.code, p.name, p.spec, p.unit, p.net_weight, p.gross_weight,
-                   t.bom_code_snapshot, t.bom_version_no,
+                   t.bom_code_snapshot, t.bom_version_no, %s revision, l.issue_strategy,
                    COALESCE(l.issue_warehouse_id,p.default_warehouse_id) AS warehouse_id,
                    COALESCE(l.issue_warehouse_code,w.code) AS warehouse_code,
                    COALESCE(l.issue_method,'按单领料') AS issue_method, l.line_remark
             FROM production_task t JOIN prod_bom_line l ON l.bom_id=t.bom_id
+            JOIN prod_bom b ON b.id=t.bom_id
             JOIN md_product p ON p.id=l.material_id
             LEFT JOIN md_warehouse w ON w.id=COALESCE(l.issue_warehouse_id,p.default_warehouse_id)
             WHERE t.id=?::uuid ORDER BY l.line_no
-            """, taskId);
+            """.formatted(BomIntegrity.REVISION), taskId);
         var bindings = new ArrayList<Object[]>();
         for (var line : lines) {
             var basis = usage(line);
@@ -2450,7 +2452,8 @@ public class ProductionTaskAppService {
                 basis.approximate() ? null : new BigDecimal(basis.ratio().numerator()),
                 basis.approximate() ? null : new BigDecimal(basis.ratio().denominator()),
                 line.get("fixedLossQty"), line.get("lossRate"), line.get("warehouse_id"),
-                line.get("warehouse_code"), line.get("issue_method"), line.get("line_remark")});
+                line.get("warehouse_code"), line.get("issue_method"), line.get("line_remark"),
+                line.get("revision"), line.get("issue_strategy")});
         }
         jdbcTemplate.update("DELETE FROM production_task_material_snapshot WHERE task_id = ?::uuid", taskId);
         jdbcTemplate.batchUpdate("""
@@ -2461,9 +2464,9 @@ public class ProductionTaskAppService {
                 bom_code_snapshot, bom_version_no, unit_qty, required_qty,
                 qty_numerator, qty_denominator, fixed_loss_qty, loss_rate,
                 issue_warehouse_id, issue_warehouse_code_snapshot, issue_method_snapshot,
-                line_remark_snapshot
+                line_remark_snapshot, bom_revision, issue_strategy
             )
-            VALUES (?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?)
+            VALUES (?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?)
             """, bindings);
     }
 

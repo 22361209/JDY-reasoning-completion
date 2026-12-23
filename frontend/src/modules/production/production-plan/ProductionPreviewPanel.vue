@@ -12,8 +12,10 @@
           <td v-for="(_,key) in labels" :key="key" :class="{warn:key==='late' && Number(row.late)>0}">
             {{ row[key] ?? '—' }}
           </td>
-          <td><input v-if="row.adjustable" aria-label="凑模释放量" inputmode="decimal"
-            :value="overrides[row.path] ?? row.releaseQty" @input="edit(row.path,$event)" />
+          <td><template v-if="row.adjustable"><input aria-label="凑模释放量" inputmode="decimal"
+            :value="releaseValue(row)" @input="edit(row.path,$event)" />
+            最少 {{ row.minReleaseQty }}
+            <button type="button" @click="restore(row.path)">恢复净缺口</button></template>
             <span v-else>—</span></td><td>{{ row.projectedSurplus }}</td>
         </tr></tbody>
       </table>
@@ -25,17 +27,20 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { previewPlanNetting } from "../../../services/productionApi";
 const props=defineProps<{planId:string}>();
-const labels={depth:"层级",productCode:"物料",warehouse:"仓库",unit:"单位",needDate:"交期",requiredQty:"需求",pendingDraftOccupation:"待审任务",
+const labels={depth:"层级",productCode:"物料",warehouse:"仓库",unit:"单位",needDate:"交期",requiredQty:"需求",pendingDraftOccupation:"前序草稿实占",
   stock:"现货分配",outsourcingDraft:"委外草稿占用",purchase:"在途分配",wip:"在制分配",late:"晚到未计",
   soft:"请购软覆盖",draftRequisition:"待审请购",decoupled:"已覆盖",netGap:"净缺口"};
-type Preview={rows:Array<Record<string,string>&{path:string}>, businessDate:string,affectedCount:number,
+type PreviewRow=Partial<Record<keyof typeof labels,string|number>> & {
+  path:string; adjustable:boolean; releaseQty:string; minReleaseQty:string; projectedSurplus:string;
+};
+type Preview={rows:PreviewRow[], businessDate:string,affectedCount:number,
   requisitionStatus:string,anomalies:string[]};
 const result=ref<Preview>();
 const previewToken=ref("");
 const busy=ref(false);
 const error=ref("");
 const overrides=ref<Record<string,string>>({});
-const slot=computed(()=>result.value?.requisitionStatus==="NONE"?"未占用":result.value?.requisitionStatus==="DRAFT"?"草稿占用":"已审占用");
+const slot=computed(()=>result.value?.requisitionStatus==="NONE"?"未占用":result.value?.requisitionStatus==="DRAFT"?"草稿占用":result.value?.requisitionStatus==="AUDITED"?"已审占用":"待核");
 let generation=0;
 function invalidate() {
   generation++;
@@ -51,15 +56,21 @@ function clear() {
 function edit(path:string,event:Event) {
   invalidate();
   const value=(event.target as HTMLInputElement).value.trim();
-  if (value) overrides.value[path]=value;
-  else delete overrides.value[path];
+  overrides.value[path]=value;
+}
+function releaseValue(row:PreviewRow) {
+  return Object.prototype.hasOwnProperty.call(overrides.value,row.path) ? overrides.value[row.path] : row.minReleaseQty;
+}
+function restore(path:string) {
+  invalidate();
+  delete overrides.value[path];
 }
 async function run() {
   if (busy.value) return;
   invalidate();
   const epoch=generation;
   busy.value=true;
-  const response=await previewPlanNetting(props.planId,{...overrides.value});
+  const response=await previewPlanNetting(props.planId,Object.fromEntries(Object.entries(overrides.value).filter(([,v])=>v!=="")));
   if (epoch!==generation) return;
   busy.value=false;
   if (!response.ok || !response.data) {

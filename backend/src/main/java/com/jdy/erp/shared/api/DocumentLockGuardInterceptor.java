@@ -47,7 +47,10 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
             return true;
         }
         var path = request.getRequestURI();
-        if ("POST".equals(method) && "/api/production/plans/netting-preview".equals(path)) return true;
+        if (handler instanceof org.springframework.web.method.HandlerMethod endpoint
+                && endpoint.getMethod().getName().equals("preview") && "POST".equals(method)
+                && ("/api/production/plans/netting-preview".equals(path)
+                    || "/api/production/plans/netting-preview/".equals(path))) return true;
         if (path.startsWith("/api/document-locks/")) {
             return true;
         }

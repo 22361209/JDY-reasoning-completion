@@ -60,14 +60,14 @@ final class ProductionGraph {
         UUID plan=tasks.isEmpty() ? null : (UUID)tasks.getFirst().get("plan_id");
         var plans=db.queryForList("SELECT id FROM production_plan WHERE id=?::uuid OR bill_no=? ORDER BY id",UUID.class,plan,planNo);
         var incoming = body.findValues("sourceSalesOrderLineId").stream()
-            .filter(JsonNode::isTextual).map(JsonNode::asText).filter(id->id.matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"))
+            .filter(JsonNode::isTextual).map(JsonNode::asText).filter(id->id.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"))
             .collect(java.util.stream.Collectors.joining(","));
         db.queryForList("""
-            SELECT s.id FROM sales_order_line s
+            SELECT s.id FROM sales_order_line s JOIN sales_order o ON o.id=s.order_id
             WHERE s.id=ANY(string_to_array(?,',')::uuid[])
                OR EXISTS (SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
                    WHERE l.source_sales_order_line_id=s.id AND (p.id=?::uuid OR p.bill_no=?))
-            ORDER BY s.id FOR UPDATE OF s
+            ORDER BY o.id,s.id FOR SHARE OF o FOR UPDATE OF s
             """,incoming,plan,planNo);
         for (UUID id:plans) {
             db.queryForList("SELECT id FROM production_plan WHERE id=? FOR UPDATE",id);

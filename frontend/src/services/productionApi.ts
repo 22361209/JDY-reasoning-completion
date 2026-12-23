@@ -49,7 +49,7 @@ export interface ProductionPlanPayload {
   productCode?: string;
   bomCode?: string;
   warehouseCode?: string;
-  qty?: number;
+  qty?: string;
   sourceType?: string;
   departmentCode?: string;
   planDeliveryDate?: string;
@@ -68,7 +68,7 @@ export interface ProductionPlanLinePayload {
   productCode: string;
   bomCode?: string;
   warehouseCode?: string;
-  qty: number;
+  qty: string;
   departmentCode?: string;
   planDeliveryDate?: string;
   expandMultilevelTasks?: boolean;

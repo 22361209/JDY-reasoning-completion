@@ -15,7 +15,7 @@ public class ProductionPlanSourceQuery {
     private static final String SQL = """
         SELECT s.id::text AS "sourceSalesOrderId", s.bill_no AS "sourceSalesOrderNo",
           l.id::text AS "sourceSalesOrderLineId", l.line_no AS "lineNo", p.id::text AS "productId",
-          p.code AS "productCode", l.product_name_snapshot AS "productName", p.unit,
+          p.code AS "productCode", l.product_name_snapshot AS "productName", l.product_spec_snapshot AS spec, p.unit,
           l.plan_delivery_date AS "needDate", l.qty-COALESCE(a.used,0) AS "allocatableQty"
         FROM sales_order s JOIN sales_order_line l ON l.order_id=s.id JOIN md_product p ON p.id=l.product_id
         LEFT JOIN LATERAL (
@@ -34,6 +34,7 @@ public class ProductionPlanSourceQuery {
             ) t WHERE "allocatableQty">0 AND position(lower(?) in lower(concat_ws(' ',"sourceSalesOrderNo","productCode","productName")))>0
             ORDER BY "needDate","sourceSalesOrderNo","lineNo","sourceSalesOrderLineId" LIMIT ? OFFSET ?
             """,(Object)null,keyword.strip(),size+1,(long)(page-1)*size);
+        rows.forEach(row->row.put("allocatableQty",((BigDecimal)row.get("allocatableQty")).toPlainString()));
         return Map.of("rows",rows.stream().limit(size).toList(),"hasNext",rows.size()>size);
     }
 
@@ -48,14 +49,14 @@ public class ProductionPlanSourceQuery {
                 continue;
             }
             if (id==null || line.sourceSalesOrderNo()==null || line.sourceSalesOrderId()==null) throw invalid();
-            if (!id.matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")) throw invalid();
+            if (!id.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")) throw invalid();
             var rows=db.queryForList(SQL+" AND l.id=?::uuid",no,id);
             var target=resolved.get(i);
             if (rows.isEmpty() || !line.sourceSalesOrderNo().equals(rows.getFirst().get("sourceSalesOrderNo"))
-                || !line.sourceSalesOrderId().equals(rows.getFirst().get("sourceSalesOrderId"))
+                || !line.sourceSalesOrderId().equalsIgnoreCase((String)rows.getFirst().get("sourceSalesOrderId"))
                 || !Objects.equals(target.get("productId"),rows.getFirst().get("productId"))
                 || !Objects.equals(target.get("unit"),rows.getFirst().get("unit"))
-                || sums.merge(id,line.qty(),BigDecimal::add).compareTo((BigDecimal)rows.getFirst().get("allocatableQty"))>0)
+                || sums.merge(id.toLowerCase(Locale.ROOT),line.qty(),BigDecimal::add).compareTo((BigDecimal)rows.getFirst().get("allocatableQty"))>0)
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"销售来源已变化或分配量超过剩余数量");
         }
     }

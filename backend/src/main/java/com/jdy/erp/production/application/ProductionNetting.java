@@ -24,6 +24,13 @@ final class ProductionNetting {
     private final Map<Object,Map<String,Object>> products=new HashMap<>(),warehouses=new HashMap<>();
     private final List<Map<String,Object>> rows=new ArrayList<>();
     private final Set<String> anomalies=new LinkedHashSet<>();
+    private final Map<Key,Fraction> draftUsage=new HashMap<>();
+    private final Map<Object,Map<String,Object>> headers=new HashMap<>();
+    private final Map<Object,Set<String>> issues=new LinkedHashMap<>();
+    private final Set<Object> touched=new HashSet<>();
+    private void issue(Object product,String message) {
+        issues.computeIfAbsent(product,k->new LinkedHashSet<>()).add(message);
+    }
     private final Set<Key> targetKeys=new HashSet<>();
     private final Map<Key,Set<String>> peers=new HashMap<>();
     private final Map<String,Fraction> quantities=new TreeMap<>();
@@ -58,19 +65,24 @@ final class ProductionNetting {
         supply.warehouses().forEach(w->warehouses.put(w.get("id"),w));
         demand.edges().forEach(e->byEdge.put(e.get("edge"),e));
         demand.edges().forEach(e->edges.computeIfAbsent(e.get("id"),k->new ArrayList<>()).add(e));
-        if (!supply.warnings().isEmpty()) anomalies.add("采购订单有预警，未计入");
+        demand.headers().forEach(h->headers.put(h.get("id"),h));
+        supply.warnings().forEach(w->issue(w.get("product_id"),"采购订单有预警，未计入"));
         for (var s:supply.rows()) {
             var k=new Key(tenant,s.get("product_id"),s.get("warehouse_id"),s.get("unit"));
             var kind=s.get("kind").toString();
             var arrival=date(s.get("plan_delivery_date"));
-            if (!usable(k)) { anomalies.add("物料、单位或仓库用途无效"); continue; }
+            if (!usable(k)) { issue(k.product,"物料、单位或仓库用途无效"); continue; }
             var lots=pool.computeIfAbsent(k,x->new ArrayList<>());
             if ("stock".equals(kind)) lots.add(new Lot("outsourcingDraft",null,of((BigDecimal)s.get("occupied"))));
-            if (!Set.of("stock","draftRequisition").contains(kind) && (arrival==null || arrival.isBefore(today))) {
-                anomalies.add("供给缺日期或已逾期"); continue;
+            if ("wip".equals(kind) && !Boolean.TRUE.equals(s.get("stamping"))) {
+                issue(k.product,"在制车间非冲压或未配置，未计入");
+                continue;
             }
             if (s.containsKey("valid") && !Boolean.TRUE.equals(s.get("valid"))) {
-                anomalies.add("wip".equals(kind)?"在制缺主料、用量无效或循环":"请购供应商、定价或汇率待核"); continue;
+                issue(k.product,"wip".equals(kind)?"在制缺主料、用量无效或循环":"请购供应商、定价或汇率待核"); continue;
+            }
+            if (!Set.of("stock","draftRequisition").contains(kind) && (arrival==null || arrival.isBefore(today))) {
+                issue(k.product,"供给缺日期或已逾期"); continue;
             }
             lots.add(new Lot(kind,arrival,of((BigDecimal)s.get("qty"))));
         }
@@ -81,17 +93,28 @@ final class ProductionNetting {
             root=r;
             selected=target.equals(String.valueOf(r.get("plan_id")));
             found|=selected;
-            if (r.get("product_id")==null) { anomalies.add("任务缺冻结快照"); continue; }
+            if (selected) touched.add(r.get("product_id"));
+            if (r.get("product_id")==null) {
+                if (selected) anomalies.add("任务缺冻结快照");
+                continue;
+            }
             var qty=(BigDecimal)r.get("qty");
-            if (qty.signum()<0) { anomalies.add("根任务超计划"); continue; }
+            if (qty.signum()<0) { issue(r.get("product_id"),"根任务超计划"); continue; }
+            if (!"PLAN".equals(r.get("kind")) && r.get("bom_revision")==null)
+                issue(r.get("product_id"),"历史任务缺 BOM 修订号，未展开下层");
             if (qty.signum()==0) continue;
             var path=r.get("id").toString();
             if ("PLAN".equals(r.get("kind"))) {
-                var lines=edges.get(r.get("bom_id"));
-                if (lines==null || !Objects.equals(lines.getFirst().get("product_id"),r.get("product_id"))
-                    || !Objects.equals(lines.getFirst().get("version_no"),r.get("bom_version_no"))
-                    || r.get("bom_revision")!=null && !r.get("bom_revision").equals(lines.getFirst().get("revision"))) {
-                    anomalies.add("计划 BOM 缺失或已换版"); continue;
+                var finished=new Key(tenant,r.get("product_id"),r.get("warehouse_id"),r.get("unit"));
+                if (!usable(finished) || !Boolean.TRUE.equals(products.get(finished.product).get("is_produce"))) {
+                    issue(finished.product,"计划成品、单位或完工仓不可用");
+                    continue;
+                }
+                var header=headers.get(r.get("bom_id"));
+                if (header==null || !Objects.equals(header.get("product_id"),r.get("product_id"))
+                    || !Objects.equals(header.get("version_no"),r.get("bom_version_no"))
+                    || r.get("bom_revision")!=null && !r.get("bom_revision").equals(header.get("revision"))) {
+                    issue(finished.product,"计划 BOM 缺失或已换版"); continue;
                 }
                 expand(r.get("bom_id"),of(qty),path);
             } else {
@@ -103,6 +126,7 @@ final class ProductionNetting {
             }
         }
         if (!found || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
+        issues.forEach((product,messages)->{ if (touched.contains(product)) anomalies.addAll(messages); });
         var affected=new HashSet<String>();
         for (Key k:targetKeys) affected.addAll(peers.getOrDefault(k,Set.of()));
         var slot=demand.slots().stream().filter(s->target.equals(String.valueOf(s.get("source_plan_id"))))
@@ -113,29 +137,31 @@ final class ProductionNetting {
     Map<String,Fraction> pathQuantities() { return quantities; }
 
     private void expand(Object bom,Fraction release,String path) {
-        if (ancestors.size()>=32 || !ancestors.add(bom)) { anomalies.add("BOM 循环或超深"); return; }
-        if (!edges.containsKey(bom)) anomalies.add("子件 BOM 缺失");
+        var product=headers.get(bom).get("product_id");
+        if (ancestors.size()>=20 || !ancestors.add(product)) { issue(product,"BOM 循环或超深"); return; }
         for (var e:edges.getOrDefault(bom,List.of())) {
             var basis=usage((BigDecimal)e.get("material_qty"),(BigDecimal)e.get("product_qty"),(BigDecimal)e.get("legacy"),
                 (BigDecimal)e.get("qty_numerator"),(BigDecimal)e.get("qty_denominator"));
             var qty=basis.required(release,(BigDecimal)e.get("loss_rate"),(BigDecimal)e.get("fixed_loss_qty"));
             var child=e.get("child");
-            if (e.get("child_bom_id")!=null && (child==null || e.get("child_bom_version_no")!=null
+            boolean fixed=e.get("child_bom_id")!=null || e.get("child_bom_version_no")!=null || e.get("child_bom_code_snapshot")!=null;
+            if (fixed && (child==null || e.get("child_bom_version_no")!=null
                     && !e.get("child_bom_version_no").equals(e.get("child_version")))) {
-                anomalies.add("固定子件版本无效"); child=null;
+                issue(product,"固定子件版本无效"); child=null;
             }
             allocate(new Key(tenant,e.get("material_id"),e.get("warehouse_id"),e.get("unit")),qty,
                 path+"/"+e.get("edge"),child,Boolean.TRUE.equals(e.get("stamping")));
         }
-        ancestors.remove(bom);
+        ancestors.remove(product);
     }
 
     private void allocate(Key key,Fraction need,String path,Object child,boolean stamping) {
         if (quantities.size()>=50000) throw new IllegalStateException("队列过大");
         quantities.put(path,need);
-        if (!usable(key)) anomalies.add("需求仓库、物料或单位待核");
+        if (selected) touched.add(key.product);
+        if (!usable(key)) issue(key.product,"需求仓库、物料或单位待核");
         var due=date(root.get("need_date"));
-        if (due==null) anomalies.add("需求交期未定，仅分配现货");
+        if (due==null) issue(key.product,"需求交期未定，仅分配现货");
         var amounts=new TreeMap<String,Fraction>();
         var gap=need;
         for (var lot:pool.getOrDefault(key,List.of())) {
@@ -151,6 +177,8 @@ final class ProductionNetting {
             }
             amounts.merge(kind,take,Fraction::plus);
         }
+        var priorDraft=draftUsage.getOrDefault(key,ZERO);
+        if ("DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
         var release=gap;
         boolean adjustable=child!=null && stamping && compare(gap,ZERO)>0;
         if (selected && adjustable && overrides.containsKey(path)) {
@@ -168,8 +196,11 @@ final class ProductionNetting {
             row.put("unit",key.unit);
             row.put("needDate",due==null?"":due.toString());
             row.put("requiredQty",need.display().toPlainString());
-            row.put("pendingDraftOccupation","DRAFT".equals(root.get("kind"))?need.display().toPlainString():"0.0000");
+            row.put("pendingDraftOccupation",priorDraft.display().toPlainString());
             amounts.forEach((k,v)->row.put(k,v.display().toPlainString()));
+            var units=gap.numerator().multiply(java.math.BigInteger.valueOf(10000)).divideAndRemainder(gap.denominator());
+            var minimum=units[1].signum()==0 ? units[0] : units[0].add(java.math.BigInteger.ONE);
+            row.put("minReleaseQty",new BigDecimal(minimum,4).toPlainString());
             row.put("netGap",gap.display().toPlainString());
             row.put("decoupled",minus(need,gap).display().toPlainString());
             row.put("adjustable",adjustable);

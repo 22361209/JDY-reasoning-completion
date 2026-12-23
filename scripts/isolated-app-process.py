@@ -46,7 +46,7 @@ def clean_environment(source, role="backend"):
         password = source.get("JDY_DB_PASSWORD", "")
         require(password.strip(), "Set JDY_DB_PASSWORD before backend startup (see README.md)")
         secrets = {"JDY_DB_PASSWORD": password, "SPRING_DATASOURCE_PASSWORD": password}
-        secrets.update({key: source[key] for key in ("JDY_MAINTENANCE_DB_PASSWORD","JDY_TENANT_CREDENTIAL_KEY",
+        secrets.update({key: source[key] for key in ("JDY_MAINTENANCE_DB_PASSWORD","JDY_TENANT_CREDENTIAL_KEY","JDY_PRODUCTION_PREVIEW_KEY",
                         "JDY_BOOTSTRAP_ADMIN","JDY_BOOTSTRAP_PASSWORD") if key in source})
         secrets["JDY_MAINTENANCE_DB_USERNAME"] = "erp_maintenance"
     return {

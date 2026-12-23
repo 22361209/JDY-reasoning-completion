@@ -5,65 +5,156 @@ import {runInNewContext} from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 
-const read=path=>readFileSync(path,"utf8");
+const read=path=>readFileSync(path,"utf8").replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,"");
 const dir="frontend/src/modules/production/production-plan/";
 const form=read(dir+"ProductionPlanForm.vue");
 const panel=read(dir+"ProductionPreviewPanel.vue");
+const table=read("frontend/src/components/ProductionPlanEntryTable.vue");
 const api=read("frontend/src/services/productionApi.ts");
+function between(src,start,end) {
+  const from=src.indexOf(start);
+  assert.ok(from>=0,start);
+  const to=src.indexOf(end,from+start.length);
+  assert.ok(to>=0,end);
+  return src.slice(from,to+end.length);
+}
 function load(src,names,state) {
   for (const name of names) {
-    const start=src.indexOf("function "+name+"(");
-    assert.ok(start>=0,name);
-    const code=src.slice(src.lastIndexOf("\n",start)+1,src.indexOf("\n}",start)+2);
-    runInNewContext(stripTypeScriptTypes(code.replace(/^export /,"")),state);
+    const prefix=src.includes("async function "+name+"(")?"async ":"";
+    const code=between(src,prefix+"function "+name+"(","\n}");
+    runInNewContext(stripTypeScriptTypes(code),state);
   }
 }
-test("preview posts raw overrides without acquiring a write key",async()=>{
+const ref=value=>({value});
+test("preview never acquires or sends a write key",async()=>{
   let sent;
   const state={productionResponse,productionAttempt(){assert.fail("write attempt");},
-    fetch:async(url,options)=>{sent=JSON.parse(options.body);return Response.json({previewToken:"test"});}};
+    fetch:async(url,options)=>{sent={url,...options};return Response.json({previewToken:"test"});}};
   load(api,["requestJson","previewPlanNetting"],state);
   assert.equal((await state.previewPlanNetting("p",{a:"2000"})).ok,true);
-  assert.deepEqual(sent,{targetPlanId:"p",releaseOverrides:{a:"2000"}});
+  assert.equal(sent.method,"POST");
+  assert.doesNotMatch(sent.url+JSON.stringify(sent.headers),/request[-_]?id/i);
+  assert.deepEqual(JSON.parse(sent.body),{targetPlanId:"p",releaseOverrides:{a:"2000"}});
+  for(const reason of ["  ","失败 10000000-0000-0000-0000-000000000000"])
+    assert.equal((await productionResponse(Response.json({reason},{status:400}),"/")).message,"生产单据处理失败。");
 });
-test("preview drops late results, resets overrides on switch and invalidates edited releases",async()=>{
-  const deferred=Promise.withResolvers();
-  const s={generation:0,props:{planId:"p"},previewToken:{value:"old"},busy:{value:false},error:{},result:{},
-    overrides:{value:{}},previewPlanNetting:()=>deferred.promise};
-  load(panel,["invalidate","clear","edit","run"],s);
-  const pending=s.run();
-  s.clear();
-  deferred.resolve({ok:true,data:{previewToken:"late"}});
-  await pending;
-  assert.equal(s.result.value,undefined);
-  assert.equal(s.previewToken.value,"");
-  s.previewToken.value="old";
-  s.edit("edge",{target:{value:"2000"}});
-  assert.equal(s.previewToken.value,"");
-  assert.equal(s.overrides.value.edge,"2000");
-  s.clear();
-  assert.equal(Object.keys(s.overrides.value).length,0);
-  assert.match(form,/!dirty && canRead/);
-  assert.match(form,/permissionCodes[^]*?planId.value=""/);
-  for(const vue of [form,panel]) {
-    const watch=vue.indexOf("watch(");
-    assert.ok(watch>0);
-    assert.doesNotMatch(vue.slice(watch),/^const \w+\s*=\s*(?:ref|computed|reactive)[<(]/m);
+test("panel invalidates in-flight edits and A/B/A switches, clears all failure states",async()=>{
+  const s={generation:0,props:{planId:"A"},previewToken:ref("old"),busy:ref(false),error:ref(""),result:ref(),
+    overrides:ref({}),watch(get,fn){s.change=fn;}};
+  load(panel,["invalidate","clear","edit","restore","releaseValue","run"],s);
+  runInNewContext(between(panel,"watch(",";"),s);
+  const row={path:"edge",minReleaseQty:"800.0000",projectedSurplus:"1200.0000"};
+  const edit=value=>s.edit(row.path,{target:{value}});
+  for (const action of [()=>edit("2000"),()=>{for(const id of ["B","A"]) {s.props.planId=id;s.change();}}]) {
+    const deferred=Promise.withResolvers();
+    s.previewPlanNetting=()=>deferred.promise;
+    const pending=s.run();
+    action();
+    deferred.resolve({ok:true,data:{previewToken:"late"}});
+    await pending;
+    assert.equal(s.result.value,undefined);
+    assert.equal(s.previewToken.value,"");
+  }
+  let sent;
+  s.previewPlanNetting=async(_,body)=>{sent=body;return {ok:true,data:{previewToken:"signed",rows:[row,{requiredQty:"751.0000"}]}};};
+  edit("2000");
+  await s.run();
+  assert.equal(sent.edge,"2000");
+  assert.equal(s.result.value.rows[1].requiredQty,"751.0000");
+  edit("");
+  assert.equal(s.releaseValue(row),"");
+  await s.run();
+  assert.equal(Object.keys(sent).length,0);
+  s.restore(row.path);
+  assert.equal(s.releaseValue(row),"800.0000");
+  for(const status of [400,409,503]) {
+    s.previewToken.value="old"; s.result.value={rows:[row]};
+    s.previewPlanNetting=async()=>({ok:false,status,message:"失败"});
+    await s.run();
+    assert.equal(s.result.value,undefined);
+    assert.equal(s.previewToken.value,"");
+    assert.equal(s.error.value,"失败");
   }
 });
-test("display uses server quantities, including partial decoupling and unavailable surplus",()=>{
-  const need=2000n,stock=1200n,release=2000n;
-  assert.equal(need-stock,800n);
-  assert.equal(release*3755n/10000n,751n);
-  assert.equal(release-(need-stock),1200n);
-  for(const key of ["netGap","decoupled","releaseQty","projectedSurplus","pendingDraftOccupation","late","soft"])
-    assert.ok(panel.includes(key));
-  assert.doesNotMatch(panel,/确认落单|生成|pushDown|createProduction|requestId/);
+test("plan source selection preserves entries and drops stale work on permission and account changes",async()=>{
+  const noop=()=>{};
+  const s={entryLines:ref([{localId:"a",priority:8,warehouseCode:"W",departmentCode:"D",lineRemark:"note",sourceSalesOrderLineId:"old"}]),
+    requestedLines:ref([]),form:{sourceType:"SELF",planReason:"why"},window:{confirm:()=>false},
+    canSales:ref(true),canEdit:ref(true),sourceIndex:ref(0),sourceEpoch:0,sourceDialog:ref(),sourceLocalId:ref("a"),
+    sourceRows:ref([]),sourceKeyword:ref(""),sourceNotice:ref(""),hasNext:ref(true),sourcePage:ref(1),picking:ref(false),
+    accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
+    productApplyRequestSeq:new Map(),markDirty:noop,blankLine:()=>({lineRemark:""}),openSources:noop,text:String,
+    todayText:()=>"today",emit:noop,resetProductionInteraction:noop,planId:ref("a"),legacySales:ref(false),
+    expectedVersion:ref(),status:ref("AUDITED"),signers:ref(),historyReference:ref(),saving:ref(false),
+    props:{dirty:false},hasAction:()=>true,computed:fn=>fn,watch(get,fn){s.reset=fn;s.keys=get;},
+    session:{masterDataSessionKey:ref("session"),accountSetId:ref("a"),accountSetCode:ref("code"),permissionCodes:ref(["read"])}};
+  load(form,["changeSource","pickSource","searchSources","closeSources"],s);
+  const change={target:{value:"SALES"}};
+  s.changeSource(change);
+  assert.equal(change.target.value,"SELF");
+  const row={productCode:"P",allocatableQty:"99999999999999.1234",sourceSalesOrderLineId:"new"};
+  await s.pickSource(row);
+  assert.equal(s.entryLines.value[0].sourceSalesOrderLineId,"old");
+  s.window.confirm=()=>true;
+  s.resolveCurrentBom=async()=>({ok:true,bom:{}});
+  await s.pickSource(row);
+  assert.equal(s.entryLines.value[0].qty,row.allocatableQty);
+  assert.equal(s.entryLines.value[0].lineRemark,"note");
+  assert.equal(s.entryLines.value[0].priority,8);
+  s.fetchPlanSalesSources=async()=>({ok:false,message:"failed"});
+  s.hasNext.value=true;
+  await s.searchSources(2);
+  assert.equal(s.sourcePage.value,1);
+  assert.equal(s.hasNext.value,true);
+  s.form.billNo="plan"; s.form.sourceType="SALES";
+  const canPush=runInNewContext(between(form,"const canPushDown", ";")+"canPushDown",s);
+  assert.equal(canPush(),false);
+  s.legacySales.value=true;
+  assert.equal(canPush(),true);
+  const watch=between(form,"watch(() => [session.",'flush: "sync" });');
+  assert.match(watch,/permissionCodes[^]*?planId.value=""/);
+  runInNewContext(watch,s);
+  assert.deepEqual(Array.from(s.keys()),["session","a","code","read"]);
+  const deferred=Promise.withResolvers();
+  s.resolveCurrentBom=()=>deferred.promise;
+  const pending=s.pickSource(row);
+  s.reset();
+  deferred.resolve({ok:true,bom:{}});
+  await pending;
+  assert.equal(s.planId.value,"");
+  assert.equal(s.entryLines.value[0].sourceSalesOrderLineId,undefined);
+  s.form.sourceType="SELF"; s.changeSource({target:{value:"SALES"}});
+  assert.equal(s.form.sourceType,"SALES");
+});
+test("plan saves exact quantity and keeps dirty draft on conflict",async()=>{
+  let sent;
+  const line={productId:"p",productCode:"P",bomCode:"B",warehouseCode:"W",departmentCode:"D",qty:"99999999999999.1234",
+    planDeliveryDate:"2026-12-01",lineRemark:"note"};
+  const s={canSave:ref(true),accessEpoch:1,requestedLines:ref([line]),saving:ref(false),form:{billNo:"p",warehouseCode:"",departmentCode:""},
+    expectedVersion:ref("2"),accessStillCurrent:()=>true,versionConflict:ref(false),hasError:ref(false),message:ref(""),
+    createProductionPlan:async body=>{sent=body;return {ok:false,status:409,versionConflict:true,message:"冲突"};},
+    emit:()=>assert.fail("draft cleared")};
+  load(form,["save"],s);
+  await s.save();
+  assert.equal(sent.lines[0].qty,line.qty);
+  assert.equal(s.versionConflict.value,true);
+  assert.equal(s.requestedLines.value[0],line);
+  assert.equal(s.message.value,"冲突");
+});
+test("production views keep UUIDs internal and all state above watchers",()=>{
+  for(const vue of [form,panel,table]) {
+    const script=between(vue,"<script setup","</script>");
+    const watch=script.search(/\bwatch(?:Effect)?\s*\(/);
+    if (watch>=0) assert.doesNotMatch(script.slice(watch),/^(?:const|let)\s/m);
+    const template=between(vue,"<template>","<script setup");
+    assert.doesNotMatch(template,/\{\{[^}]*\b(?:\w*Id|uuid|path|previewToken)\b|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
+  }
+  assert.match(form,/!dirty && canRead/);
+  assert.doesNotMatch(panel,/确认落单|生成|下推|pushDown|(?:create|save|audit|submit|confirm)\w*\(|requestId|postJson|fetch\s*\(/i);
   const root="backend/src/main/java/com/jdy/erp/";
   const sql=read(root+"purchase/application/PurchaseOrderExecutionQuery.java");
   assert.match(sql,/warning=''/);
   assert.match(sql,/source_executable AND NOT q.invalid_basis/);
-  for (const src of [sql,read(root+"production/application/ProductionSupplyQuery.java"),read(root+"production/application/ProductionPlanSourceQuery.java")]) {
+  for (const src of [sql,read(root+"production/application/ProductionSupplyQuery.java"),read(root+"production/application/ProductionPlanSourceQuery.java")])
     assert.doesNotMatch(src,/warning\s+is\s+null|(?:warehouse|w)\.name\s*(?:like|=|~)/i);
-  }
 });

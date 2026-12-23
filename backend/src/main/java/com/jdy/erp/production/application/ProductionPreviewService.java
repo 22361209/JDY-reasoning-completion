@@ -25,15 +25,23 @@ public class ProductionPreviewService {
     private static final byte[] LOCAL=new byte[32];
     static { new SecureRandom().nextBytes(LOCAL); }
 
+    @org.springframework.beans.factory.annotation.Autowired
     public ProductionPreviewService(ProductionDemandQuery demands,ProductionSupplyQuery supplies,CurrentSessionService session,
-            ObjectMapper mapper,@org.springframework.beans.factory.annotation.Value("${JDY_PRODUCTION_PREVIEW_KEY:}") String configured) {
+            ObjectMapper mapper,@org.springframework.beans.factory.annotation.Value("${jdy.production-preview-key:}") String configured) {
+        this(demands,supplies,session,mapper,configured,
+            org.springframework.util.ClassUtils.isPresent("org.junit.jupiter.api.Test",ProductionPreviewService.class.getClassLoader()));
+    }
+
+    ProductionPreviewService(ProductionDemandQuery demands,ProductionSupplyQuery supplies,CurrentSessionService session,
+            ObjectMapper mapper,String configured,boolean test) {
         this.demands=demands;
         this.supplies=supplies;
         this.session=session;
         json=mapper.copy().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
             .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
-        boolean test=org.springframework.util.ClassUtils.isPresent("org.junit.jupiter.api.Test",getClass().getClassLoader());
-        key=configured.isBlank()?(test?LOCAL:null):configured.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (configured.isBlank() && !test)
+            org.slf4j.LoggerFactory.getLogger(ProductionPreviewService.class).error("未配置 JDY_PRODUCTION_PREVIEW_KEY，生产试算不可用");
+        key=configured.isBlank()?(test?LOCAL:null):Base64.getDecoder().decode(configured);
         if (key!=null && key.length<32) throw new IllegalArgumentException("试算签名配置长度不足");
     }
 
@@ -53,21 +61,25 @@ public class ProductionPreviewService {
         var tenant=TenantContext.requireTenant().accountSetId();
         var now=Instant.now();
         var today=LocalDate.ofInstant(now,ZoneId.of("Asia/Shanghai"));
-        var target=body.path("targetPlanId").asText();
-        if (!target.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}") || body.has("requestId")
+        var target=body.path("targetPlanId").asText().toLowerCase(Locale.ROOT);
+        if (!target.matches("[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}") || body.has("requestId")
                 || body.has("options") && !body.get("options").isObject()
                 || body.has("releaseOverrides") && !body.get("releaseOverrides").isObject()) throw invalid();
         var overrides=new TreeMap<String,BigDecimal>();
         body.path("releaseOverrides").fields().forEachRemaining(e->{
             String qty=e.getValue().asText();
             if (!qty.matches("[0-9]{1,14}([.][0-9]{1,4})?") || new BigDecimal(qty).signum()<=0) throw invalid();
-            overrides.put(e.getKey(),new BigDecimal(qty).stripTrailingZeros());
+            overrides.put(e.getKey().toLowerCase(Locale.ROOT),new BigDecimal(qty).stripTrailingZeros());
         });
-        var demand=demands.load();
-        var supply=supplies.load();
+        ProductionDemandQuery.Demand demand;
+        ProductionSupplyQuery.Supply supply;
         var engine=new ProductionNetting(tenant,target,overrides);
         Map<String,Object> result;
-        try { result=new LinkedHashMap<>(engine.run(demand,supply,today)); }
+        try {
+            demand=demands.load();
+            supply=supplies.load();
+            result=new LinkedHashMap<>(engine.run(demand,supply,today));
+        }
         catch (BomQuantityPolicy.InvalidQuantity | IllegalStateException ex) { throw conflict(); }
         catch (IllegalArgumentException ex) { throw invalid(); }
         long expires=now.getEpochSecond()/60*60+300;

@@ -10,8 +10,15 @@ public class ProductionDemandQuery {
     private final TenantJdbc db;
     public ProductionDemandQuery(TenantJdbc db) { this.db=db; }
 
-    record Demand(List<Map<String,Object>> queue,List<Map<String,Object>> edges,List<Map<String,Object>> slots) {}
+    static final String STAMPING = "d.code='CY' AND d.enabled AND d.audit_status='AUDITED'";
+    private static final String HEADERS = """
+        SELECT b.id,b.product_id,b.version_no,b.is_current,%s revision
+        FROM prod_bom b WHERE b.enabled AND b.audit_status='AUDITED'
+        """.formatted(BomIntegrity.REVISION);
 
+    record Demand(List<Map<String,Object>> headers,List<Map<String,Object>> queue,List<Map<String,Object>> edges,List<Map<String,Object>> slots) {}
+
+    /** V2 uses delivery date (nulls last), bill, line, kind and id. Priority is informational only. */
     Demand load() {
         var queue=db.queryForList("""
             WITH roots AS (
@@ -30,7 +37,7 @@ public class ProductionDemandQuery {
             SELECT t.plan_id,t.bill_no,coalesce(m.line_no,0),coalesce(m.id,t.id),coalesce(t.due_date,l.plan_delivery_date),
               CASE WHEN t.status='DRAFT' THEN 'DRAFT' ELSE 'TASK' END,
               greatest(m.required_qty-m.issued_qty,0),NULL,m.product_id,m.issue_warehouse_id,m.product_unit_snapshot,
-              t.version,m.bom_revision,m.bom_version_no,
+              t.version,coalesce(m.bom_revision,t.bom_revision),m.bom_version_no,
               EXISTS(SELECT FROM production_task c WHERE c.parent_task_id=t.id AND c.status<>'VOID'
                 AND c.source_bom_line_id=m.source_bom_line_id),0,m.source_bom_line_id,m.required_qty,m.issued_qty
             FROM production_task t LEFT JOIN production_task_material_snapshot m ON m.task_id=t.id
@@ -41,23 +48,26 @@ public class ProductionDemandQuery {
             """);
         var edges=db.queryForList("""
             WITH headers AS MATERIALIZED (
-              SELECT b.id,b.product_id,b.version_no,b.is_current,%s revision
-              FROM prod_bom b WHERE b.enabled AND b.audit_status='AUDITED'
+              %s
             )
             SELECT b.*,l.id edge,l.material_id,coalesce(l.issue_warehouse_id,p.default_warehouse_id) warehouse_id,
               l.material_qty,l.product_qty,coalesce(l.unit_qty,l.qty) legacy,l.qty_numerator,l.qty_denominator,
-              l.loss_rate,l.fixed_loss_qty,l.child_bom_id,c.id child,l.child_bom_version_no,c.version_no child_version,
-              d.code='CY' stamping,p.unit,p.code
+              l.loss_rate,l.fixed_loss_qty,l.child_bom_id,c.id child,l.child_bom_version_no,l.child_bom_code_snapshot,c.version_no child_version,
+              (%s) stamping,p.unit,p.code
             FROM headers b JOIN prod_bom_line l ON l.bom_id=b.id
             JOIN md_product p ON p.id=l.material_id
             LEFT JOIN md_production_department d ON d.id=p.default_workshop_id AND d.enabled AND d.audit_status='AUDITED'
             LEFT JOIN headers c ON c.product_id=l.material_id AND
-              (c.id=l.child_bom_id OR (l.child_bom_id IS NULL AND c.is_current))
+              (c.id=l.child_bom_id OR (l.child_bom_id IS NULL AND l.child_bom_version_no IS NULL
+                AND l.child_bom_code_snapshot IS NULL AND p.is_produce AND c.is_current))
             WHERE l.issue_strategy<>'COMMON' ORDER BY b.id,l.line_no,l.id
-            """.formatted(BomIntegrity.REVISION));
-        return new Demand(queue,edges,db.queryForList("""
-            SELECT source_plan_id,status,version,id FROM purchase_requisition
-            WHERE source_plan_id IS NOT NULL AND status<>'VOID' ORDER BY id
+            """.formatted(HEADERS,STAMPING));
+        return new Demand(db.queryForList(HEADERS+" ORDER BY b.id"),queue,edges,db.queryForList("""
+            SELECT DISTINCT link.source_plan_id,r.status,r.version,r.id FROM purchase_requisition r
+            LEFT JOIN purchase_requisition_line l ON l.requisition_id=r.id
+            LEFT JOIN production_plan_line p ON p.id=l.source_plan_line_id
+            CROSS JOIN LATERAL (VALUES (r.source_plan_id),(l.source_plan_id),(p.plan_id)) link(source_plan_id)
+            WHERE link.source_plan_id IS NOT NULL AND r.status<>'VOID' ORDER BY r.id,link.source_plan_id
             """));
     }
 }

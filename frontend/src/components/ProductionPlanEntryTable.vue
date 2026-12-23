@@ -46,7 +46,7 @@
         </span>
       </span>
       <span v-else-if="column.key === 'source'">
-        <button v-if="sales && isDraft" type="button" @click="emit('pickSource',rowIndex)">选销售行</button>
+        <button v-if="sales && isDraft" :disabled="!canSales" :title="canSales ? undefined : '需要销售订单查看权限'" type="button" @click="emit('pickSource',rowIndex)">选销售行</button>
         {{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
         {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}
       </span>
@@ -119,12 +119,10 @@
       />
       <input
         v-else-if="column.key === 'qty'"
-        v-model.number="line.qty"
+        v-model="line.qty"
         :disabled="!isDraft"
         :data-testid="`production-plan-qty-${rowIndex + 1}`"
-        type="number"
-        min="0"
-        step="1"
+        type="text" inputmode="decimal" maxlength="19"
         @input="emit('markDirty')"
       />
       <input
@@ -194,7 +192,7 @@ export interface ProductionPlanEntryLine {
   unit: string;
   warehouseCode: string;
   departmentCode: string;
-  qty: number;
+  qty: string;
   planDeliveryDate: string;
   inProgressQty: string;
   assignedQty: string;
@@ -206,6 +204,7 @@ export interface ProductionPlanEntryLine {
 
 const props = defineProps<{
   sales?: boolean;
+  canSales?: boolean;
   lines: ProductionPlanEntryLine[];
   isDraft: boolean;
   productOptions: MasterOption[];
@@ -243,7 +242,7 @@ function insertLineAfter(index: number) {
 const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "source", title: "销售来源", width: 260, minWidth: 160, visible: true },
-  { key: "priority", title: "优先级", width: 80, minWidth: 72, visible: true },
+  { key: "priority", title: "参考优先级（试算按交期排队）", width: 238, minWidth: 72, visible: true },
   { key: "productCode", title: "母件物料编码", width: 220, minWidth: 180, visible: true },
   { key: "productName", title: "物料名称", width: 170, minWidth: 96, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },

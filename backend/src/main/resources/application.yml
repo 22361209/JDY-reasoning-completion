@@ -49,6 +49,7 @@ management:
         enabled: true
 
 jdy:
+  production-preview-key: ${JDY_PRODUCTION_PREVIEW_KEY:}
   dev:
     build-fingerprint: ${JDY_DEV_BUILD_FINGERPRINT:}
   security:

@@ -178,7 +178,7 @@ public class ProductionController {
     @RequireDocumentPermission(type="productionPlan",action=DocumentAction.READ)
     public ResponseEntity<Map<String,Object>> preview(@RequestBody JsonNode body) {
         try {
-            return ResponseEntity.ok(body.has("previewToken")
+            return ResponseEntity.ok(body.path("previewToken").isTextual()
                 ? previews.verifyPreviewToken(body,body.path("previewToken").asText()) : previews.preview(body));
         } catch (ResponseStatusException ex) {
             var status=ex.getStatusCode();
@@ -193,6 +193,10 @@ public class ProductionController {
     @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createPlan(@RequestBody JsonNode body) {
+        for (var qty:body.findValues("qty")) {
+            if (!qty.asText().matches("[0-9]{1,14}([.][0-9]{1,4})?"))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划数量最多四位小数，整数最多十四位");
+        }
         var request = writes.parse(body, PlanRequest.class);
         if ("SALES".equals(request.sourceType()==null?"":request.sourceType().strip())) {
             permissions.requirePermission("production.task.read");
