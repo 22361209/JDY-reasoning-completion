@@ -45,7 +45,7 @@ public class PurchaseWriteCoordinator {
     public JsonNode body(String raw) {
         try {
             if (raw == null) throw invalid();
-            return json.reader().with(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+            return json.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).with(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
                 .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw);
         } catch (java.io.IOException e) { throw invalid(); }
     }
@@ -80,6 +80,20 @@ public class PurchaseWriteCoordinator {
         if (!node.asText().matches("0|[1-9][0-9]{0,18}")) throw invalid();
         try { return Long.valueOf(node.asText()); }
         catch (NumberFormatException e) { throw invalid(); }
+    }
+
+    private static JsonNode canonical(JsonNode node) {
+        if (node.isArray()) {
+            var array=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+            node.forEach(child->array.add(canonical(child)));
+            return array;
+        }
+        if (!node.isObject()) return node;
+        var object=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        var keys=new TreeSet<String>();
+        node.fieldNames().forEachRemaining(keys::add);
+        for (String key:keys) object.set(key,canonical(node.get(key)));
+        return object;
     }
 
     public static String digest(ObjectNode body, String scope) {
@@ -121,7 +135,14 @@ public class PurchaseWriteCoordinator {
         if (doc==Doc.purchasePlan) throw conflict("采购计划只读");
         enter(db);
         String no=billNo==null?"":billNo.trim();
-        boolean create=no.isEmpty() && action.equals("SAVE") && doc!=Doc.purchaseRequisition;
+        boolean manual=doc==Doc.purchaseRequisition && action.equals("MANUAL");
+        boolean create=manual || no.isEmpty() && action.equals("SAVE") && doc!=Doc.purchaseRequisition;
+        boolean transfer=doc==Doc.purchaseRequisition && (action.equals("ORDERS") || action.equals("PREVIEW"));
+        if (transfer) {
+            permissions.requirePermission("purchaseOrder", DocumentAction.READ);
+            permissions.requirePermission("purchaseOrder", DocumentAction.CREATE);
+        }
+        if ((manual || action.equals("ORDERS")) && !body.hasNonNull("requestId")) throw invalid();
         var idText=body.path("documentId").asText(body.path("id").asText(""));
         if (body.hasNonNull("id") && !idText.equals(body.get("id").asText())
                 || body.hasNonNull("billNo") && !no.equals(body.get("billNo").asText().trim())) throw invalid();
@@ -137,7 +158,7 @@ public class PurchaseWriteCoordinator {
         };
         if (reason.length()>1000 && !(action.equals("VOID") && doc==Doc.purchaseReturn)) throw invalid();
         var cmd=new PurchaseAudit.Command(action,body.hasNonNull("requestId")?uuid(body.get("requestId").asText()):null,
-            digest(body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,UUID.randomUUID());
+            digest(manual || transfer?(ObjectNode)canonical(body):body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,UUID.randomUUID());
         var replay=audit.replay(cmd,doc.table);
         if (replay!=null) return replay;
         lockGraph(no,body);
@@ -153,6 +174,7 @@ public class PurchaseWriteCoordinator {
             if (lineNo!=null && db.queryForList("SELECT id FROM "+doc.table+"_line WHERE "+doc.fk+
                     "=? AND line_no=? AND id=?",id,lineNo,uuid(body.path("lineId").asText())).isEmpty())
                 throw conflict("单据行已被替换");
+            if (action.equals("PREVIEW")) return write.get();
             if (db.update("UPDATE "+doc.table+" SET version=version WHERE id=? AND version=? AND status=?",id,expectedVersion,before.get("status"))!=1)
                 throw conflict("单据已变化，请刷新");
         }
@@ -167,7 +189,7 @@ public class PurchaseWriteCoordinator {
             return result;
         },()->{
             String target=create ? String.valueOf(result.get("billNo")):no;
-            if (!create && !action.equals("DELETE"))
+            if (!create && !transfer && !action.equals("DELETE"))
                 db.update("UPDATE "+doc.table+" SET version=version+1,updated_at=now() WHERE id=? AND version=?",id,expectedVersion);
             var after=state(doc,target);
             if (after.isEmpty() && !action.equals("DELETE")) throw conflict("写入后单据不存在");
@@ -284,6 +306,12 @@ public class PurchaseWriteCoordinator {
                 SELECT source_plan_id FROM purchase_requisition WHERE bill_no=ANY(?))
             ORDER BY id FOR UPDATE
             """,(Object)numbers);
+        db.queryForList("""
+            SELECT id FROM production_task WHERE id IN (
+                SELECT l.source_task_id FROM purchase_requisition_line l JOIN purchase_requisition r
+                ON r.id=l.requisition_id WHERE r.bill_no=ANY(?))
+            ORDER BY id FOR UPDATE
+            """,(Object)numbers);
         for (var kind:Doc.values()) {
             var order=kind==Doc.purchaseIn?"(red_source_bill_id IS NOT NULL),id":"id";
             db.queryForList("SELECT id FROM "+kind.table+" WHERE bill_no=ANY(?) ORDER BY "+order+" FOR UPDATE",(Object)numbers);
@@ -317,7 +345,7 @@ public class PurchaseWriteCoordinator {
                 Map.entry("md_warehouse",warehouses))) {
             String field=entry.getKey().substring(3)+"_id";
             var union=new StringJoiner(" UNION ALL ");
-            for (var kind:Doc.values()) union.add("SELECT "+(field.equals("supplier_id")?"b.":"l.")+field+
+            for (var kind:Doc.values()) union.add("SELECT "+(field.equals("supplier_id") && kind!=Doc.purchaseRequisition?"b.":"l.")+field+
                 " FROM "+kind.table+" b JOIN "+kind.table+"_line l ON l."+kind.fk+"=b.id WHERE b.bill_no=ANY(?)");
             db.queryForList("SELECT id FROM "+entry.getKey()+" WHERE code=ANY(?) OR id IN ("+union+") ORDER BY id FOR SHARE",
                 entry.getValue().toArray(String[]::new),numbers,numbers,numbers,numbers,numbers);

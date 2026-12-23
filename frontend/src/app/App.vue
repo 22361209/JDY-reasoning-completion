@@ -694,6 +694,7 @@
         <PurchaseRequisitionForm
           v-else-if="tabs.activeTab.value.id === purchaseRequisitionTabId"
           ref="purchaseRequisitionFormRef"
+          @open-order="billNo => openDocumentFromList({type:'purchaseOrder',row:{billNo}})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
@@ -2185,7 +2186,7 @@ function createListRecordTarget(listKey: string) {
         const billNo = row?.billNo == null ? "" : String(row.billNo);
         if (billNo) {
           void purchaseRequisitionFormRef.value?.loadDocument(billNo);
-        }
+        } else purchaseRequisitionFormRef.value?.startNew();
       }
     };
   }

@@ -252,6 +252,11 @@ public class PurchaseOrderAppService {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT pr.bill_no AS "billNo", pr.version, l.id::text AS "sourceRequisitionLineId",
+                   l.id AS "requisitionLineId",pr.version AS "requisitionVersion",l.unit_price IS NULL AS "unpriced",
+                   l.supplier_id AS "supplierId",l.warehouse_id AS "warehouseId",
+                   coalesce((SELECT sum(d.qty) FROM purchase_order_line d JOIN purchase_order o ON o.id=d.order_id
+                     WHERE o.status='DRAFT' AND (d.source_requisition_line_id=l.id OR
+                       (d.source_requisition_no=pr.bill_no AND d.source_requisition_line_no=l.line_no))),0) AS "inFlightDraftQty",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
                    COALESCE(l.supplier_name_snapshot, pr.supplier_name_snapshot, s.name) AS supplier,
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -289,8 +294,8 @@ public class PurchaseOrderAppService {
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE s.code = ?
               AND pr.status = ? AND pr.source_type <> 'LEGACY_UNKNOWN'
-              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 JOIN purchase_plan_line pl ON pl.plan_id=p0.id
-                WHERE p0.retired_at IS NULL AND (pl.source_requisition_line_id=l.id OR
+              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 LEFT JOIN purchase_plan_line pl ON pl.plan_id=p0.id
+                WHERE p0.retired_at IS NULL AND (p0.source_requisition_id=pr.id OR p0.source_requisition_no=pr.bill_no OR pl.source_requisition_line_id=l.id OR
                   (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
@@ -336,13 +341,25 @@ public class PurchaseOrderAppService {
                 WHERE r.bill_no=? AND l.line_no=? AND l.id=? AND l.product_id=?::uuid
                   AND coalesce(l.supplier_id,r.supplier_id)=?::uuid AND r.status='AUDITED'
                   AND r.source_type <> 'LEGACY_UNKNOWN' AND l.line_close_status='OPEN'
-                  AND (l.warehouse_id IS NULL OR l.warehouse_id=(SELECT id FROM md_warehouse WHERE code=?))
-                  AND l.line_frozen_status='NORMAL' AND l.qty-coalesce(l.ordered_qty,0)-coalesce(l.planned_qty,0)>=?
+                  AND l.warehouse_id IS NOT DISTINCT FROM (SELECT id FROM md_warehouse WHERE code=?)
+                  AND l.unit_price IS NOT NULL AND l.price_source <> 'UNPRICED'
+                  AND r.fx_status='KNOWN' AND l.fx_status='KNOWN'
+                  AND l.currency_code=r.currency_code AND l.exchange_rate=r.exchange_rate
+                  AND coalesce(l.original_unit_price,l.unit_price)=?
+                  AND l.tax_rate=? AND l.tax_included=?
+                  AND l.product_unit_snapshot IS NOT DISTINCT FROM ?
+                  AND r.currency_code=? AND r.exchange_rate=?
+                  AND l.line_frozen_status='NORMAL' AND l.qty-coalesce((SELECT sum(ol.qty) FROM purchase_order_line ol JOIN purchase_order po
+                    ON po.id=ol.order_id WHERE po.status='AUDITED' AND (ol.source_requisition_line_id=l.id OR
+                    (ol.source_requisition_line_id IS NULL AND ol.source_requisition_no=r.bill_no
+                     AND ol.source_requisition_line_no=l.line_no))),0)-coalesce(l.planned_qty,0)>=?
                   AND NOT EXISTS (SELECT 1 FROM purchase_plan p JOIN purchase_plan_line pl ON pl.plan_id=p.id
                     WHERE p.retired_at IS NULL AND (pl.source_requisition_line_id=l.id
                       OR (pl.source_requisition_no=r.bill_no AND pl.source_requisition_line_no=l.line_no)))
                 """, line.sourceOrderNo().trim(), line.sourceLineNo(), line.sourceRequisitionLineId(),
-                products.get(i).id(), supplierId, line.warehouseCode(),
+                products.get(i).id(), supplierId, line.warehouseCode(),line.enteredPrice(),line.taxRate(),
+                Boolean.TRUE.equals(line.taxIncluded()),products.get(i).unit(),currency,
+                request.exchangeRate()==null && "CNY".equals(currency)?BigDecimal.ONE:request.exchangeRate(),
                 totals.merge(line.sourceRequisitionLineId(),line.qty(),BigDecimal::add));
             if (matches.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "请购来源已变化，请重新选源");
         }
@@ -395,7 +412,8 @@ public class PurchaseOrderAppService {
         var lineNo = 1;
         for (var line : request.lines()) {
             var product = products.get(lineNo - 1);
-            var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
+            var warehouseId = line.sourceRequisitionLineId()!=null && validationService.optionalText(line.warehouseCode())==null
+                ? null : lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
                 INSERT INTO purchase_order_line (order_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, supplier_material_code, source_requisition_no, source_requisition_line_no, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark, plan_delivery_date, source_requisition_line_id)
@@ -422,7 +440,37 @@ public class PurchaseOrderAppService {
             );
             lineNo += 1;
         }
-        return snapshots.save(KIND, billNo, request, previous, order);
+        var result=snapshots.save(KIND, billNo, request, previous, order);
+        verifyRequisition(billNo);
+        return result;
+    }
+
+    private void verifyRequisition(String billNo) {
+        if (!jdbcTemplate.queryForList("""
+            SELECT 1 FROM purchase_order o JOIN purchase_order_line l ON l.order_id=o.id
+            LEFT JOIN purchase_requisition r ON r.bill_no=l.source_requisition_no
+            LEFT JOIN purchase_requisition_line rl ON rl.requisition_id=r.id AND rl.line_no=l.source_requisition_line_no
+            WHERE o.bill_no=? AND l.source_requisition_no IS NOT NULL AND
+              (rl.id IS NULL OR r.source_type='LEGACY_UNKNOWN' OR rl.product_id<>l.product_id
+               OR r.status<>'AUDITED' OR rl.line_close_status<>'OPEN' OR rl.line_frozen_status<>'NORMAL'
+               OR rl.product_unit_snapshot IS DISTINCT FROM l.product_unit_snapshot
+               OR rl.warehouse_id IS DISTINCT FROM l.warehouse_id
+               OR r.currency_code<>o.currency OR r.exchange_rate IS DISTINCT FROM o.exchange_rate
+               OR r.fx_status<>'KNOWN' OR rl.fx_status<>'KNOWN' OR rl.unit_price IS NULL
+               OR rl.currency_code<>l.currency_code OR rl.exchange_rate IS DISTINCT FROM l.exchange_rate
+               OR rl.partner_mapping_id IS DISTINCT FROM l.partner_mapping_id
+               OR rl.partner_material_code IS DISTINCT FROM l.partner_material_code
+               OR rl.partner_material_name IS DISTINCT FROM l.partner_material_name
+               OR rl.price_version IS DISTINCT FROM l.price_version
+               OR rl.original_unit_price IS DISTINCT FROM l.original_unit_price
+               OR rl.tax_rate IS DISTINCT FROM l.tax_rate OR rl.tax_included IS DISTINCT FROM l.tax_included
+               OR EXISTS(SELECT FROM purchase_plan p LEFT JOIN purchase_plan_line pl ON p.id=pl.plan_id
+                   WHERE p.retired_at IS NULL AND (p.source_requisition_id=r.id OR p.source_requisition_no=r.bill_no
+                   OR pl.source_requisition_line_id=rl.id OR pl.source_requisition_no=r.bill_no))
+               OR coalesce(rl.supplier_id,r.supplier_id) IS DISTINCT FROM o.supplier_id
+               OR (l.source_requisition_line_id IS NOT NULL AND l.source_requisition_line_id<>rl.id))
+            """,billNo).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"请购来源不一致，请重新选源");
     }
 
     @TenantTransactional
@@ -454,16 +502,7 @@ public class PurchaseOrderAppService {
         PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, normalizedBillNo));
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, normalizedBillNo, Capability.PURCHASE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, normalizedBillNo, "采购订单数量必须大于 0");
-        if (!jdbcTemplate.queryForList("""
-            SELECT 1 FROM purchase_order o JOIN purchase_order_line l ON l.order_id=o.id
-            LEFT JOIN purchase_requisition r ON r.bill_no=l.source_requisition_no
-            LEFT JOIN purchase_requisition_line rl ON rl.requisition_id=r.id AND rl.line_no=l.source_requisition_line_no
-            WHERE o.bill_no=? AND l.source_requisition_no IS NOT NULL AND
-              (rl.id IS NULL OR r.source_type='LEGACY_UNKNOWN' OR rl.product_id<>l.product_id
-               OR coalesce(rl.supplier_id,r.supplier_id) IS DISTINCT FROM o.supplier_id
-               OR (l.source_requisition_line_id IS NOT NULL AND l.source_requisition_line_id<>rl.id))
-            """,normalizedBillNo).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"请购来源不一致，请重新选源");
+        verifyRequisition(normalizedBillNo);
         var demands = purchaseRequisitionDemands(normalizedBillNo);
         var lockedSources = lockPurchaseRequisitionSources(demands);
         refreshAndGuardPurchaseRequisitionQuantities(lockedSources, normalizedBillNo);
@@ -491,6 +530,7 @@ public class PurchaseOrderAppService {
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
         PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, normalizedBillNo));
         requireNoActivePurchaseIn(normalizedBillNo);
+        verifyRequisition(normalizedBillNo);
         var requisitionSources = lockPurchaseRequisitionSources(purchaseRequisitionDemands(normalizedBillNo));
         var row = lifecycleService.transition(
             BILL_TABLE,
@@ -848,9 +888,9 @@ public class PurchaseOrderAppService {
             JOIN purchase_order po ON po.id = po_line.order_id
             WHERE po.status = 'AUDITED'
               AND po.bill_no <> ?
-              AND po_line.source_requisition_no = ?
-              AND po_line.source_requisition_line_no = ?
-            """, BigDecimal.class, currentBillNo, demand.sourceBillNo(), demand.sourceLineNo());
+              AND (po_line.source_requisition_line_id=?::uuid OR (po_line.source_requisition_line_id IS NULL
+              AND po_line.source_requisition_no = ? AND po_line.source_requisition_line_no = ?))
+            """, BigDecimal.class, currentBillNo, source.id(), demand.sourceBillNo(), demand.sourceLineNo());
         var orderedQty = authoritativeOrderedQty == null ? BigDecimal.ZERO : authoritativeOrderedQty;
         var refreshed = jdbcTemplate.update("""
             UPDATE purchase_requisition_line

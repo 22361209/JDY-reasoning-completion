@@ -314,6 +314,115 @@ class DbPerTenantHttpSecurityTest {
             """)).andExpect(status().isOk()).andExpect(jsonPath("$.buckets.*.recentPrice.value").value(org.hamcrest.Matchers.contains("999999999999.123456")));
     }
 
+    private com.fasterxml.jackson.databind.JsonNode purchasePost(String path,String body,int expected) throws Exception {
+        var response=mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content(body)).andExpect(status().is(expected)).andReturn().getResponse();
+        return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
+    }
+
+    @Test void requisitionConversion() throws Exception {
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            tenant.update("INSERT INTO md_supplier(code,name,audit_status) VALUES('S2-A','甲','AUDITED'),('S2-B','乙','AUDITED')");
+            tenant.update("UPDATE md_product SET enabled=true,audit_status='AUDITED',is_purchase=true WHERE code='CP-001'");
+        } finally { TenantContext.clear(); }
+        var base="/api/purchase-requisitions/";
+        var manual=base+"manual";
+        var body="""
+            {"requestId":"%s","currency":"CNY","exchangeRate":"1","lines":[
+             {"productCode":"CP-001","qty":"1","supplierCode":"S2-A","unitPrice":"0"},
+             {"productCode":"CP-001","qty":"2","supplierCode":"S2-B","unitPrice":"5"},
+             {"productCode":"CP-001","qty":"3"}]}
+            """.formatted(UUID.randomUUID());
+        mvc.perform(post(manual).session(session).contentType("application/json").content(body)).andExpect(status().isConflict());
+        mvc.perform(post(manual).session(session).header(HEADER,UUID.randomUUID()).contentType("application/json")
+            .content(body)).andExpect(status().isConflict());
+        purchasePost(manual,body.replace("CNY","CNY\" , \"currency\":\"USD"),400);
+        String access="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code LIKE 'master.supplierMaterialPrice.%'";
+        try {
+            platform.update(access,false);
+            var probe=new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
+            ((com.fasterxml.jackson.databind.node.ObjectNode)probe.at("/lines/0")).put("partnerMappingId",UUID.randomUUID().toString()).put("mappingVersion",0);
+            purchasePost(manual,probe.toString(),403);
+        } finally { platform.update(access,true); }
+        var created=purchasePost(manual,body,200);
+        var doc=created.path("document");
+        assertThat(doc.path("sourceType").asText()).isEqualTo("MANUAL");
+        assertThat(doc.path("unpricedLineCount").asInt()).isOne();
+        assertThat(purchasePost(manual,body,200).path("document").path("id")).isEqualTo(doc.path("id"));
+        purchasePost(manual,body.replace("S2-A","S2-B"),409);
+        var path=base+doc.path("billNo").asText();
+        var identity=Map.of("id",doc.path("id").asText(),"expectedVersion",doc.path("version").asLong());
+        var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        var audited=purchasePost(path+"/audit",mapper.writeValueAsString(identity),200);
+        var request=mapper.createObjectNode().put("id",doc.path("id").asText())
+            .put("expectedVersion",audited.path("document").path("version").asLong()).put("allRemaining",true);
+        var preview=purchasePost(path+"/orders/preview",request.toString(),200);
+        assertThat(preview.path("groups").size()).isEqualTo(2);
+        assertThat(preview.path("blockers").get(0).path("reasons").size()).isEqualTo(2);
+        request.put("requestId",UUID.randomUUID().toString());
+        purchasePost(path+"/orders",request.toString(),409);
+        request.remove("allRemaining");
+        var picks=request.putArray("lines");
+        for(int i=0;i<2;i++) picks.addObject().put("lineId",created.path("lines").get(i).path("id").asText()).put("qty",1);
+        var orderPath=path+"/orders";
+        String grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
+        try {
+            platform.update(grant,false,"purchase.order.create");
+            purchasePost(orderPath,request.toString(),403);
+        } finally { platform.update(grant,true,"purchase.order.create"); }
+        var count=new java.util.concurrent.atomic.AtomicInteger();
+        org.mockito.Mockito.doAnswer(invocation->{
+            com.jdy.erp.shared.application.OperationLogCommand cmd=invocation.getArgument(0);
+            if ("purchase_order".equals(cmd.targetType()) && count.incrementAndGet()==2)
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"第二组失败");
+            return invocation.callRealMethod();
+        }).when(audit).logCurrent(org.mockito.ArgumentMatchers.any());
+        purchasePost(orderPath,request.toString(),409);
+        assertThat(count.get()).isEqualTo(2);
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            assertThat(tenant.queryForObject("SELECT count(*) FROM purchase_order_line WHERE source_requisition_no=?",
+                Integer.class,doc.path("billNo").asText())).isZero();
+            assertThat(tenant.queryForObject("SELECT count(*) FROM sys_operation_log WHERE after_state->>'requestId'=?",
+                Integer.class,request.path("requestId").asText())).isZero();
+        } finally { TenantContext.clear(); }
+        var result=purchasePost(orderPath,request.toString(),200);
+        assertThat(result.path("orders").size()).isEqualTo(2);
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            assertThat(tenant.queryForObject("""
+                SELECT count(*) FROM sys_operation_log a JOIN sys_operation_log c
+                    ON c.after_state->>'correlationId'=a.after_state->>'correlationId'
+                WHERE a.after_state->>'requestId'=? AND a.action_code='ORDERS' AND c.target_type='purchase_order'
+                    AND jsonb_array_length(a.after_state::jsonb->'resultIds')=2
+                """,Integer.class,request.path("requestId").asText())).isEqualTo(2);
+        } finally { TenantContext.clear(); }
+        assertThat(purchasePost(orderPath,request.toString(),200).path("orders")).isEqualTo(result.path("orders"));
+        request.put("requestId",UUID.randomUUID().toString());
+        purchasePost(orderPath,request.toString(),409);
+        var second=purchasePost(orderPath,request.put("confirmDrafts",true).toString(),200);
+        purchasePost(path+"/reverse",mapper.writeValueAsString(Map.of("id",doc.path("id").asText(),
+            "expectedVersion",request.path("expectedVersion").asLong())),409);
+        var barrier=new java.util.concurrent.CyclicBarrier(2);
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var futures=new java.util.ArrayList<java.util.concurrent.Future<Integer>>();
+            for(var batch:List.of(result,second)) {
+                var po=batch.path("orders").get(0);
+                if (!po.path("lines").get(0).path("lineId").equals(picks.get(0).path("lineId"))) po=batch.path("orders").get(1);
+                var selected=po;
+                futures.add(pool.submit(()->{
+                    barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                    return mvc.perform(post("/api/purchase-orders/"+selected.path("billNo").asText()+"/audit")
+                        .session(session).header(HEADER,id).contentType("application/json").content(mapper.writeValueAsString(
+                        Map.of("id",selected.path("id").asText(),"expectedVersion",selected.path("version").asLong()))))
+                        .andReturn().getResponse().getStatus();
+                }));
+            }
+            assertThat(List.of(futures.get(0).get(),futures.get(1).get())).containsExactlyInAnyOrder(200,409);
+        }
+    }
+
     @Test void tradeInputAndPriceIsolation() throws Exception {
         String orderId;
         try {

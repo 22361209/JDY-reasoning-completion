@@ -519,6 +519,85 @@ class BomHardeningTest extends BomTestFixture {
             (UUID)row.get("id"),(Long)row.get("version"),row.get("digest").toString(),"历史核查",UUID.randomUUID().toString(),UUID.randomUUID());
     }
 
+    private String newAuditedRequest() {
+        var payload=Map.of("currencyCode","CNY","exchangeRate","1","lines",List.of(
+            Map.of("productCode","P","supplierCode","S","warehouseCode","CK-001","qty",1,"unitPrice",1,"taxRate",0)));
+        String no=requisitions.saveDraft(mapper.convertValue(payload,
+            com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class))
+            .get("billNo").toString();
+        requisitions.audit(no);
+        return no;
+    }
+
+    private PurchaseOrderDraftRequest sourcedDraft(String order,String request) {
+        var source=db.queryForMap("""
+            SELECT l.id FROM purchase_requisition_line l JOIN purchase_requisition r
+            ON r.id=l.requisition_id WHERE r.bill_no=?
+            """,request);
+        var line=Map.of("productCode","P","warehouseCode","CK-001","qty",1,"unitPrice",1,"taxRate",0,
+            "sourceOrderNo",request,"sourceLineNo",1,"sourceRequisitionLineId",source.get("id"));
+        return mapper.convertValue(Map.of("billNo",order,"supplierCode","S","billDate","2026-12-23",
+            "currencyCode","CNY","exchangeRate",1,"lines",List.of(line)),PurchaseOrderDraftRequest.class);
+    }
+
+    @Test void swapRequisitionAndAuditCompeteOnSameOrder() throws Exception {
+        enableHttp(tenants.getFirst());
+        var first=newAuditedRequest();
+        var next=newAuditedRequest();
+        var no=orders.saveDraft(sourcedDraft("",first)).get("billNo").toString();
+        var edit=sourcedDraft(no,next);
+        var identity=mapper.createObjectNode().put("documentId",str("select id from purchase_order")).put("expectedVersion",0);
+        var save=identity.deepCopy();
+        save.putArray("lines").addObject().put("sourceOrderNo",next).put("sourceVersion",1)
+            .put("sourceRequisitionLineId",edit.lines().getFirst().sourceRequisitionLineId().toString());
+        var gate=new CyclicBarrier(2);
+        var pids=ConcurrentHashMap.<String>newKeySet();
+        var results=new ConcurrentLinkedQueue<Integer>();
+        parallel(i->{
+            try {
+                new TransactionTemplate(routed).executeWithoutResult(tx->{
+                    pids.add(str("select pg_backend_pid()"));
+                    try { gate.await(10,TimeUnit.SECONDS); }
+                    catch(Exception ex) { throw new AssertionError(ex); }
+                    if (i==0) purchaseWrites.execute("purchaseOrder",no,"SAVE",null,save,()->orders.saveDraft(edit));
+                    else purchaseWrites.execute("purchaseOrder",no,"AUDIT",null,identity,()->orders.audit(no));
+                });
+                results.add(200);
+            } catch(ResponseStatusException ex) { results.add(ex.getStatusCode().value()); }
+        });
+        assertThat(pids).hasSize(2);
+        assertThat(results).containsExactlyInAnyOrder(200,409);
+        assertThat(str("select status||':'||source_requisition_no from purchase_order join purchase_order_line on order_id=purchase_order.id"))
+            .isIn("AUDITED:"+first,"DRAFT:"+next);
+        assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
+    }
+
+    @Autowired com.jdy.erp.purchase.application.RequisitionOrders conversion;
+
+    @Test void previewRejectsLegacyFxAndPlansAndAuditRejectsChangedSupplier() {
+        var no=newAuditedRequest();
+        var order=orders.saveDraft(sourcedDraft("",no)).get("billNo").toString();
+        db.update("insert into md_supplier(code,name,audit_status) values ('CHANGED','CHANGED','AUDITED')");
+        // Simulate stale data from before the active draft guard was introduced.
+        db.update("update purchase_requisition_line set supplier_id=(select id from md_supplier where code='CHANGED')");
+        rejects(409,()->orders.audit(order));
+        db.update("""
+            insert into purchase_plan(bill_no,source_requisition_id,source_requisition_no,supplier_id,
+                supplier_code_snapshot,supplier_name_snapshot,status)
+            select 'PLAN',id,bill_no,supplier_id,'S','S','AUDITED' from purchase_requisition
+            """);
+        db.update("""
+            update purchase_requisition set fx_status='LEGACY_UNKNOWN',exchange_rate=null,
+                base_amount=null,base_net_amount=null,base_tax_amount=null
+            """);
+        var pick=new com.jdy.erp.purchase.application.RequisitionOrders.Pick(
+            UUID.fromString(str("select id from purchase_requisition_line")),valueOf(2));
+        var selection=new com.jdy.erp.purchase.application.RequisitionOrders.Selection(false,List.of(pick),false);
+        assertThat(conversion.convert(no,selection,true).get("blockers").toString())
+            .contains("汇率不明","超过余量","旧采购计划");
+        rejects(409,()->conversion.convert(no,selection,false));
+    }
+
     @Test void sameVersionAcrossTwoPurchaseConnections() throws Exception {
         enableHttp(tenants.getFirst());
         var no=purchaseOrder(1);
@@ -1369,6 +1448,41 @@ class BomHardeningTest extends BomTestFixture {
         rejects(409, () -> app.setBomEnabled(id(original),rev(disabled),true));
         var replacement = audit(parent(second));
         assertThat(replacement.get("lines").toString()).contains("childBomId="+id(second),"childBomVersionNo=2");
+    }
+
+    @Test void concurrentProductionPurchaseAndVoidRetry() throws Exception {
+        db.update("update md_product set is_produce=false where code='Q'");
+        audit(save("P","Q",1));
+        var bom=app.currentBom("P");
+        var line=new PlanLineRequest(str("select id from md_product where code='P'"),"P","P","CK-001",
+            ONE,null,null,false,true,null,(Integer)bom.get("versionNo"),(String)bom.get("bomId"),(String)bom.get("revision"));
+        app.createPlan(new PlanRequest(null,null,null,null,null,null,null,null,List.of(line)));
+        var no=str("select bill_no from production_plan");
+        app.auditPlan(no);
+        var pids=ConcurrentHashMap.<String>newKeySet();
+        var start=new CyclicBarrier(2);
+        var conflicts=new java.util.concurrent.atomic.AtomicInteger();
+        parallel(i->{
+            try {
+                new TransactionTemplate(routed).executeWithoutResult(tx->{
+                    pids.add(str("select pg_backend_pid()"));
+                    try { start.await(10,TimeUnit.SECONDS); }
+                    catch(Exception e) { throw new AssertionError(e); }
+                    app.pushDownPlan(no);
+                });
+            } catch(ResponseStatusException e) {
+                assertThat(e.getStatusCode().value()).isEqualTo(409);
+                conflicts.incrementAndGet();
+            }
+        });
+        assertThat(pids).hasSize(2);
+        assertThat(conflicts.get()).isOne();
+        var original=str("select bill_no from purchase_requisition");
+        requisitions.voidBill(original,"采购需求重算");
+        app.pushDownPlan(no);
+        assertThat(str("select count(*) from production_task")).isEqualTo("1");
+        assertThat(str("select count(*) from purchase_requisition where status<>'VOID'")).isEqualTo("1");
+        assertThat(str("select count(*) from purchase_requisition where status='VOID'")).isEqualTo("1");
     }
 
     @Test void planRejectsSameCodeDrift() {

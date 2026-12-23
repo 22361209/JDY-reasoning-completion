@@ -387,6 +387,8 @@ function confirmSourceSelector() {
     sourceSelectorMessage.value = "请至少勾选一条采购申请明细。";
     return;
   }
+  if (selectedLines.some(row => Number(row.inFlightDraftQty)>0)
+      && !window.confirm("所选请购行存在在途采购订单草稿，仍要引入吗？")) return;
   const first = selectedLines[0];
   if (!first) {
     return;

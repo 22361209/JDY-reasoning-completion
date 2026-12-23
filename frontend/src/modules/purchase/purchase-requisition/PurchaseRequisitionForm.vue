@@ -61,8 +61,16 @@
         </label>
       </section>
 
+      <div>
+        <button v-if="manual && canEdit" @click="selectReplacement(-1)">添加物料</button>
+        <label>备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
+        已定价小计 {{ amounts.subtotal }} · 待定价 {{ amounts.missing }} 行
+        <button v-if="canConvert" @click="converting=true">生成采购订单</button>
+        <button v-if="canRetire" @click="retire(true)">作废</button>
+        <button v-if="canRetire && manual" @click="retire(false)">删除</button>
+      </div>
       <PurchasePlanningEntryTable
-        mode="requisition"
+        mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
         :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
@@ -80,6 +88,10 @@
     </div>
   </StandardDocument>
 
+  <RequisitionConversion v-if="converting && canConvert" :no="form.billNo" :id="form.documentId"
+    :version="form.version" :lines="entryLines" @close="converting=false" @open="emit('openOrder',$event)" />
+  <MasterSelectorDialog :open="productOpen" type="product" product-selection="purchase" title="选择采购物料"
+    label="物料 / 车型 / OE" keyword="" @close="productOpen=false" @select="addProduct" />
   <MasterSelectorDialog
     :open="supplierSelectorOpen"
     type="supplier"
@@ -95,9 +107,12 @@
 </template>
 
 <script setup lang="ts">
+import RequisitionConversion from "./RequisitionConversion.vue";
+import { retireRequest } from "../../../services/purchasePlanningApi";
+import { validEntry, summary, canGenerate, retryKey } from "../../../app/requisition";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
@@ -121,6 +136,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  openOrder:[billNo:string];
   markDirty: [];
   clearDirty: [];
   showExisting: [];
@@ -128,6 +144,11 @@ const emit = defineEmits<{
 
 const session = useSessionStore();
 const active = ref(true);
+const productOpen=ref(false);
+const converting=ref(false);
+const manual=ref(false);
+const busy=ref(false);
+const requestKey=retryKey();
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
 let accessEpoch = 0;
@@ -139,6 +160,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
   entryLines.value.forEach(invalidate);
+  converting.value=productOpen.value=false;
   accessEpoch += 1;
   closeSupplierLookup(); closeSupplierSelector();
 }, { flush: "sync" });
@@ -162,7 +184,7 @@ const form = reactive({
   sourcePlanNo: "",
   billDate: "",
   department: "",
-  documentId: "", version: ""
+  documentId: "", version: "", remark:""
 });
 import { tradeOutput } from "../../../services/tradeOutput";
 import { invalidate, sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
@@ -173,17 +195,65 @@ const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"C
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => !legacyUnknown.value && status.value === "DRAFT");
-const canEdit = computed(() => isDraft.value && canCreate.value);
+const canEdit = computed(() => isDraft.value && canCreate.value && !busy.value);
+const canConvert=computed(()=>canGenerate(canRead.value,canCreate.value,
+  manual.value?"MANUAL":legacyUnknown.value?"LEGACY_UNKNOWN":"PRODUCTION_PLAN",status.value,props.dirty));
+const canRetire=computed(()=>hasAction("delete") && isDraft.value && !!form.billNo && !props.dirty && !busy.value);
+const amounts=computed(()=>summary(entryLines.value));
 const hasValidLines = computed(() => entryLines.value.length > 0
-  && entryLines.value.every((line) => Boolean(line.id) && Number(line.qty) > 0));
-const canSave = computed(() => Boolean(form.billNo) && canEdit.value && hasValidLines.value);
+  && entryLines.value.every(line=>validEntry(line,manual.value)));
+const canSave = computed(() => (manual.value || Boolean(form.billNo)) && canEdit.value && hasValidLines.value);
 const canAudit = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
 const canReverse = computed(() => !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
   closeSupplierLookup();
   closeSupplierSelector();
-  message.value = "采购申请由已审核生产计划下推生成，不支持手工新增。";
+  if(!canCreate.value) return;
+  ++accessEpoch;
+  entryLines.value.forEach(invalidate);
+  entryLines.value=[];
+  Object.assign(form,{billNo:"",documentId:"",version:"",sourcePlanNo:"",department:"",billDate:"",remark:""});
+  Object.assign(tradeForm,{billNo:"",currency:"CNY",exchangeRate:"1",fxStatus:"KNOWN"});
+  manual.value=true;
+  status.value="DRAFT";
+  legacyUnknown.value=false;
+  converting.value=productOpen.value=false;
+  markDirty();
+}
+
+let replacement=-1;
+function selectReplacement(index:number) {
+  replacement=index;
+  productOpen.value=true;
+}
+function addProduct(option:MasterOption) {
+  if (!canEdit.value || !manual.value) return;
+  productOpen.value=false;
+  const current=entryLines.value[replacement];
+  if (current) {
+    Object.assign(current,{productId:option.id,productCode:option.code,productName:option.name,
+      spec:option.spec||"",unit:option.unit||""});
+    clearPrice(current as unknown as OrderLineForm);
+    if(current.supplierId) void lookup(tradeForm,current as unknown as OrderLineForm);
+  } else entryLines.value.push({localId:crypto.randomUUID(),id:"",lineNo:entryLines.value.length+1,
+    productId:option.id,productCode:option.code,productName:option.name,spec:option.spec||"",unit:option.unit||"",
+    qty:"1",warehouseCode:"",planDeliveryDate:"",supplierCode:"",supplierName:"",unitPrice:null,taxRate:"13"});
+  markDirty();
+}
+
+async function retire(voided:boolean) {
+  if(!canRetire.value) return;
+  const reason=voided?window.prompt("请输入作废原因")?.trim():undefined;
+  if(voided?!reason:!window.confirm("确认删除此手工草稿？")) return;
+  const epoch=accessEpoch;
+  busy.value=true;
+  const res=await retireRequest(form.billNo,form.documentId,form.version,reason);
+  busy.value=false;
+  if(!accessStillCurrent(epoch,"delete")) return;
+  if(!res.ok) message.value=res.message;
+  else if(voided) await loadDocument(form.billNo);
+  else { status.value="DELETED"; emit("showExisting"); }
 }
 
 async function loadDocument(billNo: string) {
@@ -209,6 +279,7 @@ async function loadDocument(billNo: string) {
 
 function markDirty() {
   if (!canEdit.value) return;
+  requestKey.reset();
   emit("markDirty");
   message.value = "";
 }
@@ -393,7 +464,7 @@ function isEligibleSupplierOption(option: MasterOption) {
 async function save() {
   if (!canSave.value) return;
   const requestEpoch = accessEpoch;
-  if (!form.billNo || !isDraft.value) {
+  if (!isDraft.value) {
     return;
   }
   if (!hasValidLines.value) {
@@ -402,17 +473,24 @@ async function save() {
   }
   const invalid=checkTrade(tradeForm);
   if (invalid) { message.value=invalid; return; }
+  busy.value=true;
   const result = await savePurchaseRequisitionDraft({
+    requestId:form.billNo?undefined:requestKey.get(),remark:form.remark,
     billNo: form.billNo,
     currency:tradeForm.currency, exchangeRate:tradeForm.exchangeRate,
     documentId: form.documentId, expectedVersion: optionalNumber(form.version),
     lines: entryLines.value.map((line) => ({
       ...pricePayload(line as unknown as OrderLineForm),
-      id: line.id,
+      ...(!form.billNo?{priceSource:undefined}:{}),
+      id: line.id||undefined,
+      productId:manual.value?line.productId:undefined,productCode:manual.value?line.productCode:undefined,
+      warehouseCode:line.warehouseCode,needDate:line.needDate||null,planDeliveryDate:line.planDeliveryDate||null,
+      lineRemark:line.lineRemark,supplierId:line.supplierId||undefined,
       qty: String(line.qty),
       supplierCode: line.supplierCode.trim()
     }))
   });
+  busy.value=false;
   if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请保存失败。";
@@ -460,7 +538,10 @@ function applyLifecycleResult(
 
 function applyDetail(detail: PurchaseRequisitionDetail) {
   const document = detail.document;
-  legacyUnknown.value = document.sourceType === "LEGACY_UNKNOWN";
+  converting.value=productOpen.value=false;
+  manual.value=document.sourceType==="MANUAL";
+  form.remark=document.remark||"";
+  legacyUnknown.value = !manual.value && document.sourceType!=="PRODUCTION_PLAN";
   form.billNo = text(document.billNo);
   Object.assign(tradeForm,sourceFx(document),{billNo:form.billNo});
   form.sourcePlanNo = text(document.sourcePlanNo);
@@ -499,6 +580,7 @@ function lineFromData(line: PurchaseRequisitionLine): PurchasePlanningEntryLine 
 }
 
 function backendStatusLabel(value: string) {
+  if (value==="VOID") return "已作废";
   if (value === "AUDITED") {
     return "已审核";
   }
@@ -525,11 +607,7 @@ function text(value: unknown) {
   return value == null ? "" : String(value);
 }
 
-onMounted(() => {
-  if (!form.billNo) {
-    startNew();
-  }
-});
+
 
 defineExpose({ startNew, loadDocument });
 </script>

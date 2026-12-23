@@ -7,6 +7,7 @@ export interface PurchasePlanningResult<T> {
 }
 
 export interface PurchaseRequisitionDocument {
+  remark?:string;
   sourceType?: "PRODUCTION_PLAN" | "MANUAL" | "LEGACY_UNKNOWN";
   id?: string;
   billNo: string;
@@ -21,6 +22,7 @@ export interface PurchaseRequisitionDocument {
 }
 
 export interface PurchaseRequisitionLine {
+  sourceLimit?:string; needDate?:string; lineRemark?:string;
   id: string;
   lineNo: number | string;
   sourcePlanId?: string;
@@ -59,12 +61,12 @@ export interface PurchaseRequisitionDetail {
 }
 
 export interface PurchaseRequisitionDraftPayload {
-  currency?:string; exchangeRate?:string;
+  currency?:string; exchangeRate?:string; remark?:string; requestId?:string;
   billNo: string;
   expectedVersion?: number;
   documentId: string;
   lines: Array<{
-    id: string;
+    id?: string;
     qty: number | string;
     supplierCode: string;
   }>;
@@ -126,7 +128,27 @@ export function fetchPurchaseRequisitionDetail(billNo: string) {
 }
 
 export function savePurchaseRequisitionDraft(payload: PurchaseRequisitionDraftPayload) {
-  return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/draft", "POST", payload);
+  if (payload.billNo) return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/draft", "POST", payload);
+  const {currency,exchangeRate,remark,requestId,lines}=payload;
+  return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/manual","POST",
+    {currency,exchangeRate,remark,requestId,lines});
+}
+
+export interface Conversion {
+  groups?: Array<{key:{currencyCode:string;exchangeRate:string};supplierName:string;supplierCode:string;
+    lines:Array<{sourceLineNo:number;qty:string}>;total:string}>;
+  blockers?: Array<{lineNo:number;reasons:string[]}>;
+  drafts?: Array<{lineNo:number;billNo:string;qty:string}>;
+  orders?: Array<{billNo:string;id:string}>;
+}
+export function convertOrders(no:string,payload:object,preview:boolean,signal:AbortSignal) {
+  return requestJson<Conversion>(`/api/purchase-requisitions/${encodeURIComponent(no)}/orders${preview?"/preview":""}`,
+    "POST",payload,signal);
+}
+
+export function retireRequest(no:string,id:string,expectedVersion:string,reason?:string) {
+  return requestJson<object>(`/api/purchase-requisitions/${encodeURIComponent(no)}${reason?"/void":""}`,
+    reason?"POST":"DELETE",{id,expectedVersion,reason});
 }
 
 export function auditPurchaseRequisition(billNo: string, documentId: string, expectedVersion: string) {

@@ -393,6 +393,14 @@ public class TradeSnapshots {
         if (input == null) return new Price(null,null,null,null,null,false,"UNPRICED",null);
         var entered = input.enteredPrice();
         boolean included = Boolean.TRUE.equals(input.taxIncluded());
+        if (kind==Kind.PURCHASE_REQUISITION && entered==null && "UNPRICED".equals(input.priceSource())
+                && old!=null && (input.partnerMappingId()==null || DETACH.equals(input.partnerMappingId())
+                    || input.partnerMappingId().equals(old.get("partner_mapping_id")))) {
+            boolean keep=!DETACH.equals(input.partnerMappingId()) && currency.equals(old.get("currency_code"));
+            return new Price(keep?(UUID)old.get("partner_mapping_id"):null,
+                keep?(String)old.get("partner_material_code"):null,keep?(String)old.get("partner_material_name"):null,
+                null,null,included,"UNPRICED",null);
+        }
         if (DETACH.equals(input.partnerMappingId()) && old!=null && old.get("partner_mapping_id")!=null) {
             var prior = frozen(old,false);
             if (input.taxIncluded()==null) included=prior.included;

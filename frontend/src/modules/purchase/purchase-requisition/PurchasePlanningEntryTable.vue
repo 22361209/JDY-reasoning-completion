@@ -48,7 +48,7 @@
         <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
-      <input v-else-if="column.key==='unitPrice'" placeholder="未取价" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <input v-else-if="column.key==='unitPrice'" placeholder="待定价" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
       <button v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
       <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
       <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
@@ -56,13 +56,15 @@
         <button v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
         <button v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</button>
       </span>
+      <button v-else-if="column.key === 'productCode' && manualEntry && isDraft" title="更换物料"
+        @click="emit('replaceProduct',rowIndex)">{{ line.productCode }}</button>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <input
         v-else-if="column.key === 'qty' && mode === 'requisition'"
-        v-model="line.qty"
+        v-model="line.qty" :max="line.sourceLimit" :title="line.sourceLimit ? '来源上限 '+line.sourceLimit : ''"
         :disabled="!isDraft"
         :data-testid="`purchase-requisition-qty-${rowIndex + 1}`"
         inputmode="decimal"
@@ -82,6 +84,11 @@
       <span v-else-if="column.key === 'remainingQty'" class="entry-cell-value number-text">
         {{ displayValue(line.remainingQty) }}
       </span>
+      <input v-else-if="isDraft && mode==='requisition' && column.key==='warehouseCode'" v-model="line.warehouseCode" @input="emit('markDirty')" />
+      <input v-else-if="mode==='requisition' && column.key==='planDeliveryDate'" type="date" v-model="line.planDeliveryDate" :disabled="!isDraft" @input="emit('markDirty')" />
+      <input v-else-if="column.key==='needDate'" type="date" v-model="line.needDate" :disabled="!isDraft" @input="emit('markDirty')" />
+      <input v-else-if="column.key==='lineRemark'" v-model="line.lineRemark" maxlength="200" :disabled="!isDraft" @input="emit('markDirty')" />
+      <span v-else-if="column.key==='sourceLimit'">{{ line.sourceLimit }}</span>
       <span v-else-if="column.key === 'warehouseCode'" class="entry-cell-value">{{ line.warehouseCode }}</span>
       <span v-else-if="column.key === 'planDeliveryDate'" class="entry-cell-value">{{ line.planDeliveryDate }}</span>
       <span v-else-if="column.key === 'supplierCode'" class="master-selector in-cell">
@@ -146,6 +153,7 @@ import { entryColumnTestIds } from "../../../components/entry-table/useEntryTabl
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 
 export interface PurchasePlanningEntryLine {
+  sourceLimit?:string; needDate?:string; lineRemark?:string;
   localId: string;
   productId?: string;
   supplierId?: string;
@@ -177,6 +185,7 @@ export interface PurchasePlanningEntryLine {
 }
 
 const props = defineProps<{
+  manualEntry?:boolean;
   canOutput:boolean;
   tradeForm: OrderForm;
   mode: "requisition" | "plan";
@@ -189,6 +198,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   markDirty: [];
+  replaceProduct:[index:number];
   removeLine: [index: number];
   openSupplierSelector: [index: number];
   searchSupplierOptions: [keyword: string, index: number];
@@ -229,6 +239,9 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
     { key: "qty", title: currentMode === "requisition" ? "申请数量" : "历史数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
     ...(currentMode === "requisition"
       ? [
+          { key: "sourceLimit", title: "来源上限", width: 98, visible: true },
+          { key: "needDate", title: "需求日期", width: 148, visible: true },
+          { key: "lineRemark", title: "行备注", width: 150, visible: true },
           { key: "plannedQty", title: "历史占用数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
           { key: "remainingQty", title: "剩余可订", width: 118, minWidth: 100, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
           { key: "orderedQty", title: "已转订数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" }

@@ -1048,6 +1048,7 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
+    ...(props.listKey === "purchase-requisition-list" ? { label: "新建采购请购" } : {}),
     visible: supportsCreateCurrentList.value && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
     enabled: canMaintainCurrentList.value,
     testId: "list-create"
@@ -2428,6 +2429,7 @@ function openCreateDialog() {
 }
 
 function canCreateListRecord(listKey: string) {
+  if (listKey === "purchase-requisition-list") return hasListDocumentAction("create");
   return [
     "bom-list",
     "production-plan-list",

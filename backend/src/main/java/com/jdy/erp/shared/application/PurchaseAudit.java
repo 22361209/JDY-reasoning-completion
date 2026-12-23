@@ -64,7 +64,8 @@ public class PurchaseAudit {
         if (cmd.requestId() == null) return null;
         var rows = db.queryForList("""
             SELECT coalesce(b.bill_no,a.target_no) AS "billNo", b.id::text AS id, b.version, b.status,
-                   a.after_state->>'payloadHash' AS hash
+                   a.after_state->>'payloadHash' AS hash,
+                   array_to_string(ARRAY(SELECT jsonb_array_elements_text(a.after_state::jsonb->'resultIds')),',') AS ids
             FROM sys_operation_log a LEFT JOIN %s b ON b.id=CASE WHEN a.action_code='RED_REVERSE'
                 THEN (a.after_state->'resultIds'->>0)::uuid ELSE a.target_id END
             WHERE a.account_set_id=?::uuid AND a.operated_by=?::uuid AND a.module_code='PURCHASE'
@@ -77,8 +78,29 @@ public class PurchaseAudit {
         if (cmd.action().equals("DELETE"))
             return Map.of("billNo",result.get("billNo"),"status","DELETED","replayed",true);
         if (result.get("id")==null) throw PurchaseWriteCoordinator.conflict("请求已处理，原单据已失效");
+        var ids=result.remove("ids");
+        if ("ORDERS".equals(cmd.action())) {
+            result.put("orders",orderResults(Arrays.asList(ids.toString().split(","))));
+        }
         result.put("replayed",true);
         return result;
+    }
+
+    public List<Map<String,Object>> orderResults(List<String> ids) {
+        var orders=new ArrayList<Map<String,Object>>();
+        for (String key:ids) {
+            var rows=db.queryForList("""
+                SELECT id::text AS id,bill_no AS "billNo",version FROM purchase_order WHERE id=?::uuid
+                """,key);
+            if (rows.size()!=1) throw PurchaseWriteCoordinator.conflict("转单结果已删除，请刷新");
+            var order=new LinkedHashMap<>(rows.getFirst());
+            order.put("lines",db.queryForList("""
+                SELECT id,line_no AS "lineNo",source_requisition_line_id AS "lineId",qty
+                FROM purchase_order_line WHERE order_id=?::uuid ORDER BY line_no
+                """,key));
+            orders.add(order);
+        }
+        return orders;
     }
 
     public Map<String,Object> record(Command cmd, String table, Map<String,Object> before,
@@ -125,6 +147,7 @@ public class PurchaseAudit {
         boolean red=cmd.action().equals("RED_REVERSE");
         var meta=metadata(cmd,after,target.get("version"),red ? result.get("id") : id,state);
         // A legacy void reason may already consume the entire 8 KiB after-state allowance.
+        if ("ORDERS".equals(cmd.action())) meta.put(RESULT_IDS,result.remove("resultIds"));
         if (compactVoid(cmd,state)) {
             old.put(CORRELATION_ID,cmd.correlationId());
         } else state.putAll(meta);

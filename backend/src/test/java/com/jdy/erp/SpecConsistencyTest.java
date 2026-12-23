@@ -644,7 +644,11 @@ class SpecConsistencyTest {
             direct.put("sourceOrderNo","RACE");
             direct.put("sourceRequisitionLineId",line.get("id"));
             direct.put("sourceLineNo",1);
-            var draft=json.convertValue(bill("S",direct),PurchaseOrderAppService.PurchaseOrderDraftRequest.class);
+            direct.put("unitPrice",1);
+            var matching=bill("S",direct);
+            matching.put("currencyCode","CNY");
+            matching.put("exchangeRate","1");
+            var draft=json.convertValue(matching,PurchaseOrderAppService.PurchaseOrderDraftRequest.class);
             var conflicts=new java.util.concurrent.atomic.AtomicInteger();
             var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> purchases.saveDraft(draft));
             var futures=tasks.stream().map(task -> pool.submit(() -> {

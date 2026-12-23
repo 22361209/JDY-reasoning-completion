@@ -95,10 +95,10 @@ public class PurchaseRequisitionAppService {
                    line.line_no AS "sourceLineNo"
             FROM purchase_requisition requisition
             LEFT JOIN purchase_requisition_line line ON line.requisition_id = requisition.id
-            WHERE line.source_task_id IN (%s)
+            WHERE requisition.status <> 'VOID' AND (line.source_task_id IN (%s)
                OR (line.source_task_id IS NULL AND line.source_plan_line_id = ?::uuid)
                OR (line.source_task_id IS NULL AND line.source_plan_line_id IS NULL
-                   AND requisition.source_plan_id = ?::uuid)
+                   AND requisition.source_plan_id = ?::uuid))
             ORDER BY requisition.bill_no, line.line_no
             """.formatted(placeholders), arguments.toArray());
         for (var row : rows) {
@@ -257,7 +257,9 @@ public class PurchaseRequisitionAppService {
         var headers = jdbcTemplate.queryForList("""
             SELECT requisition.id::text AS id,
                    requisition.bill_no AS "billNo",
-                   requisition.source_type AS "sourceType",
+                   requisition.source_type AS "sourceType", requisition.remark,
+                   (SELECT count(*) FROM purchase_requisition_line x WHERE x.requisition_id=requisition.id
+                       AND x.unit_price IS NULL) AS "unpricedLineCount",
                    requisition.source_plan_id::text AS "sourcePlanId",
                    requisition.source_plan_no AS "sourcePlanNo",
                    requisition.supplier_id::text AS "supplierId",
@@ -284,7 +286,10 @@ public class PurchaseRequisitionAppService {
                    plan_line.line_no AS "sourcePlanLineNo",
                    line.source_plan_no AS "sourcePlanNo",
                    line.source_task_id::text AS "sourceTaskId",
-                   line.source_level AS "sourceLevel",
+                   line.source_level AS "sourceLevel", line.need_date AS "needDate", line.line_remark AS "lineRemark",
+                   CASE WHEN requisition.source_type='PRODUCTION_PLAN' THEN coalesce((
+                       SELECT (a.after_state->>'quantityDelta')::numeric FROM sys_operation_log a
+                       WHERE a.target_id=line.id AND a.action_code='SOURCE_LIMIT' LIMIT 1),line.qty) END AS "sourceLimit",
                    line.source_bom_line_id::text AS "sourceBomLineId",
                    line.source_bom_code_snapshot AS "sourceBomCode",
                    line.source_bom_version_no AS "sourceBomVersionNo",
@@ -298,7 +303,7 @@ public class PurchaseRequisitionAppService {
                    COALESCE(line.net_weight_snapshot, product.net_weight) AS "netWeight",
                    COALESCE(line.gross_weight_snapshot, product.gross_weight) AS "grossWeight",
                    line.warehouse_id::text AS "warehouseId",
-                   warehouse.code AS "warehouseCode",
+                   COALESCE(line.warehouse_code_snapshot,warehouse.code) AS "warehouseCode",
                    line.supplier_id::text AS "supplierId",
                    COALESCE(line.supplier_code_snapshot, supplier.code) AS "supplierCode",
                    COALESCE(line.supplier_name_snapshot, supplier.name) AS "supplierName",
@@ -333,16 +338,18 @@ public class PurchaseRequisitionAppService {
         if (request == null || request.lines() == null || request.lines().isEmpty()) {
             throw badRequest("采购申请至少需要保留一条分录");
         }
-        var billNo = validationService.required(request.billNo(), "采购申请单号");
-        if (request.version() == null || request.version() < 0) {
-            throw badRequest("version 不能为空或小于 0");
-        }
-        var header = lockRequisition(billNo);
-        requireStatus(header, BillStatus.DRAFT, "只有草稿采购申请可以修改");
-        if (numberValue(header.get("version")).longValue() != request.version()) {
-            throw conflict("采购申请已被其他操作修改，请刷新后重试");
-        }
-
+        boolean create=request.billNo()==null;
+        String billNo=create ? numberingService.nextBillNo("purchaseRequisition")
+            : validationService.required(request.billNo(),"请购单号");
+        if (create) jdbcTemplate.update("""
+            INSERT INTO purchase_requisition(source_type,bill_no,status) VALUES ('MANUAL',?,'DRAFT')
+            """,billNo);
+        var header=lockRequisition(billNo);
+        boolean manual="MANUAL".equals(header.get("source_type"));
+        requireStatus(header,BillStatus.DRAFT,"只有草稿可保存");
+        long version=numberValue(header.get("version")).longValue();
+        if (!create && (request.version()==null || request.version()!=version)) throw conflict("请购版本已变化");
+        guardDownstream(header);
         var currentLines = lockRequisitionLines(header.get("id"));
         var currentById = new LinkedHashMap<String, Map<String, Object>>();
         for (var line : currentLines) {
@@ -351,32 +358,54 @@ public class PurchaseRequisitionAppService {
 
         var requestedIds = new HashSet<String>();
         var changes = new ArrayList<DraftLineChange>();
-        var requestLineNo = 1;
-        for (var line : request.lines()) {
-            if (line == null) {
-                throw badRequest("第 " + requestLineNo + " 行不能为空");
+        var inputs=new ArrayList<PurchaseRequisitionLineDraftRequest>();
+        int next=currentLines.stream().mapToInt(l->((Number)l.get("lineNo")).intValue()).max().orElse(0);
+        for (var line:request.lines()) {
+            var qty=validationService.positive(line.qty(),"请购数量");
+            if (qty.stripTrailingZeros().scale()>4 || line.lineRemark()!=null && line.lineRemark().length()>200)
+                throw badRequest("数量最多四位小数，行备注最多200字");
+            boolean added=line.id()==null;
+            String id=added?UUID.randomUUID().toString():requiredUuid(line.id(),"行标识");
+            var current=currentById.get(id);
+            if (!requestedIds.add(id) || added && !manual || !added && current==null)
+                throw badRequest("分录重复或不属于当前请购");
+            if (!manual && (line.productId()!=null || line.productCode()!=null))
+                throw badRequest("生产来源不可替换");
+            var product=productSnapshotService.resolveForReference(manual && (added || line.productId()!=null || line.productCode()!=null)
+                ?line.productId():current.get("productId").toString(),
+                manual?line.productCode():null,"物料",Capability.PURCHASE);
+            var warehouse=line.warehouseCode()==null && current!=null ? (String)current.get("warehouseId") :
+                validationService.optionalText(line.warehouseCode())==null ? null :
+                lookupService.lookupEnabledId("md_warehouse",line.warehouseCode(),"仓库");
+            var supplier=resolveDraftSupplier(line);
+            if (added) jdbcTemplate.update("""
+                INSERT INTO purchase_requisition_line(id,requisition_id,line_no,product_id,qty,source_level)
+                VALUES (?::uuid,?::uuid,?,?::uuid,?,0)
+                """,id,header.get("id"),++next,product.id(),qty);
+            if (manual) {
+                jdbcTemplate.update("""
+                    UPDATE purchase_requisition_line SET product_id=?::uuid, product_code_snapshot=?,
+                        product_name_snapshot=?, product_spec_snapshot=?, product_unit_snapshot=?,
+                        net_weight_snapshot=?, gross_weight_snapshot=?,supplier_material_code=NULL WHERE id=?::uuid
+                    """,product.id(),product.code(),product.name(),product.spec(),product.unit(),
+                    product.netWeight(),product.grossWeight(),id);
+            } else {
+                var limits=jdbcTemplate.queryForList("""
+                    SELECT (after_state->>'quantityDelta')::numeric FROM sys_operation_log
+                    WHERE target_id=?::uuid AND action_code='SOURCE_LIMIT'
+                    """,BigDecimal.class,id);
+                var limit=limits.isEmpty()?decimalValue(current.get("qty")):limits.getFirst();
+                if (qty.compareTo(limit)>0) throw conflict("数量超过生产来源上限 "+limit);
+                if (limits.isEmpty()) logs.logCurrent(OperationLogCommand.success("PURCHASE","SOURCE_LIMIT",
+                    "purchase_requisition_line",UUID.fromString(id),billNo+"/"+current.get("lineNo"),Map.of(),
+                    OperationLogCommand.state(QUANTITY_DELTA,limit)));
             }
-            var id = requiredUuid(line.id(), "第 " + requestLineNo + " 行主键");
-            if (!requestedIds.add(id)) {
-                throw badRequest("采购申请分录不能重复");
-            }
-            var current = currentById.get(id);
-            if (current == null) {
-                throw badRequest("草稿不支持新增或替换采购申请分录");
-            }
-            productSnapshotService.resolveForReference(String.valueOf(current.get("productId")), null,
-                "第 " + current.get("lineNo") + " 行物料", Capability.PURCHASE);
-            var qty = validationService.positive(line.qty(), "第 " + current.get("lineNo") + " 行数量");
-            var occupied = decimalValue(current.get("orderedQty")).add(decimalValue(current.get("plannedQty")));
-            if (qty.compareTo(occupied) < 0) {
-                throw conflict("第 " + current.get("lineNo") + " 行数量不能小于已占用数量 " + occupied.stripTrailingZeros().toPlainString());
-            }
-            changes.add(new DraftLineChange(
-                id,
-                qty,
-                resolveDraftSupplier(line)
-            ));
-            requestLineNo += 1;
+            jdbcTemplate.update("""
+                UPDATE purchase_requisition_line SET warehouse_id=?::uuid,need_date=?,plan_delivery_date=?,
+                line_remark=? WHERE id=?::uuid
+                """,warehouse,line.needDate(),line.planDeliveryDate(),line.lineRemark(),id);
+            changes.add(new DraftLineChange(id,qty,supplier));
+            inputs.add(line.identified(id));
         }
 
         for (var current : currentLines) {
@@ -425,22 +454,24 @@ public class PurchaseRequisitionAppService {
                 supplier_code_snapshot = ?,
                 supplier_name_snapshot = ?,
                 updated_at = now(),
-                version = version + 1
+                version = version + ?, remark = ?
             WHERE id = ?::uuid
               AND status = 'DRAFT'
               AND version = ?
             """,
             commonSupplier.id(),
             commonSupplier.code(),
-            commonSupplier.name(),
-            header.get("id"),
-            request.version()
+            commonSupplier.name(), create?0:1, request.remark(),
+            header.get("id"), version
         );
         if (updated != 1) {
             throw conflict("采购申请已被其他操作修改，本次保存已回滚");
         }
-        snapshots.save(KIND, billNo, request, previous, header);
-        return detail(billNo);
+        snapshots.save(KIND,billNo,new PurchaseRequisitionDraftRequest(billNo,version,inputs,request.currency(),
+            request.exchangeRate(),request.fxStatus(),request.remark()),previous,header);
+        var response=new LinkedHashMap<>(detail(billNo));
+        response.put("billNo",billNo);
+        return response;
     }
 
     @TenantTransactional
@@ -518,12 +549,15 @@ public class PurchaseRequisitionAppService {
         var header=lockRequisition(billNo);
         guardDownstream(header);
         requireStatus(header,BillStatus.DRAFT,"仅可删除草稿");
+        if (!"MANUAL".equals(header.get("source_type"))) throw conflict("生产请购请作废保留来源");
         if (!jdbcTemplate.queryForList("""
-                SELECT 1 FROM purchase_plan WHERE source_requisition_id=?::uuid
+                SELECT 1 FROM purchase_plan p LEFT JOIN purchase_plan_line pl ON p.id=pl.plan_id
+                WHERE p.source_requisition_id=?::uuid OR p.source_requisition_no=? OR pl.source_requisition_no=?
+                    OR pl.source_requisition_line_id IN (SELECT id FROM purchase_requisition_line WHERE requisition_id=?::uuid)
                 UNION ALL SELECT 1 FROM purchase_requisition_line l JOIN purchase_order_line o
                     ON o.source_requisition_line_id=l.id OR o.source_requisition_no=?
                     WHERE l.requisition_id=?::uuid
-                """,header.get("id"),billNo,header.get("id")).isEmpty())
+                """,header.get("id"),billNo,billNo,header.get("id"),billNo,header.get("id")).isEmpty())
             throw conflict("存在历史引用，请改用作废");
         jdbcTemplate.update("DELETE FROM purchase_requisition WHERE id=?::uuid",header.get("id"));
         return Map.of("billNo",billNo,"status","DELETED");
@@ -711,7 +745,7 @@ public class PurchaseRequisitionAppService {
         return jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    line_no AS "lineNo",
-                   product_id::text AS "productId",
+                   product_id::text AS "productId", warehouse_id::text AS "warehouseId",
                    qty,
                    COALESCE(ordered_qty, 0) AS "orderedQty",
                    COALESCE(planned_qty, 0) AS "plannedQty"
@@ -877,12 +911,12 @@ public class PurchaseRequisitionAppService {
         List<PurchaseRequisitionLineDraftRequest> lines,
         @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus, String remark
     ) implements TradeSnapshots.Draft {
         public PurchaseRequisitionDraftRequest(String billNo,
                 Long version,
                 List<PurchaseRequisitionLineDraftRequest> lines) {
-            this(billNo, version, lines, null, null, null);
+            this(billNo, version, lines, null, null, null, null);
         }
 
         public PurchaseRequisitionDraftRequest {
@@ -909,14 +943,21 @@ public class PurchaseRequisitionAppService {
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
         String fxStatus,
-        java.util.UUID supplierId
+        java.util.UUID supplierId, String productId, String productCode, String warehouseCode,
+        LocalDate needDate, LocalDate planDeliveryDate, String lineRemark
     ) implements TradeSnapshots.Line {
         public PurchaseRequisitionLineDraftRequest(String id,
                 BigDecimal qty,
                 String supplierCode) {
-            this(id, qty, supplierCode, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(id, qty, supplierCode, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
 
+        PurchaseRequisitionLineDraftRequest identified(String key) {
+            return new PurchaseRequisitionLineDraftRequest(key,qty,supplierCode,unitPrice,taxRate,taxIncluded,
+                originalUnitPrice,partnerMappingId,mappingVersion,priceVersion,priceSource,partnerMaterialCode,
+                partnerMaterialName,currencyCode,exchangeRate,fxStatus,supplierId,productId,productCode,
+                warehouseCode,needDate,planDeliveryDate,lineRemark);
+        }
     }
 
     private record SupplierSnapshot(String id, String code, String name) {

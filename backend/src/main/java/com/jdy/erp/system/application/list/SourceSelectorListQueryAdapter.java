@@ -519,6 +519,11 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     private SourceQuerySpec purchaseRequisitionSpec() {
         return new SourceQuerySpec("""
             SELECT pr.bill_no AS "billNo", pr.version, l.id::text AS "sourceRequisitionLineId",
+                   l.id AS "requisitionLineId",pr.version AS "requisitionVersion",l.unit_price IS NULL AS "unpriced",
+                   l.supplier_id AS "supplierId",l.warehouse_id AS "warehouseId",
+                   coalesce((SELECT sum(d.qty) FROM purchase_order_line d JOIN purchase_order o ON o.id=d.order_id
+                     WHERE o.status='DRAFT' AND (d.source_requisition_line_id=l.id OR
+                       (d.source_requisition_no=pr.bill_no AND d.source_requisition_line_no=l.line_no))),0) AS "inFlightDraftQty",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
                    COALESCE(l.supplier_name_snapshot, pr.supplier_name_snapshot, s.name) AS supplier,
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -555,14 +560,14 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE pr.status = 'AUDITED' AND pr.source_type <> 'LEGACY_UNKNOWN'
-              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 JOIN purchase_plan_line pl ON pl.plan_id=p0.id
-                WHERE p0.retired_at IS NULL AND (pl.source_requisition_line_id=l.id OR
+              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 LEFT JOIN purchase_plan_line pl ON pl.plan_id=p0.id
+                WHERE p0.retired_at IS NULL AND (p0.source_requisition_id=pr.id OR p0.source_requisition_no=pr.bill_no OR pl.source_requisition_line_id=l.id OR
                   (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty - COALESCE(l.ordered_qty, 0) - COALESCE(l.planned_qty, 0)) > 0
             """, List.of(), sourceFields(
-                "billNo", "version", "sourceRequisitionLineId", "supplierCode", "supplier", "billDate", "department", "ownerName",
+                "billNo", "version", "sourceRequisitionLineId", "requisitionLineId", "requisitionVersion", "unpriced", "inFlightDraftQty", "supplierId", "warehouseId", "supplierCode", "supplier", "billDate", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "supplierMaterialCode",
                 "unitPrice", "taxInclusiveUnitPrice", "taxRate", "taxAmount", "priceTaxTotal", "lineRemark", "planDeliveryDate"

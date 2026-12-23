@@ -813,16 +813,29 @@ public class ProductionTaskAppService {
         com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbcTemplate);
         BomIntegrity.beginReference(jdbcTemplate);
         var sources = resolveAvailablePlanSources(planNo);
+        boolean retry=Boolean.TRUE.equals(sources.getFirst().get("retryPurchase"));
         var explosions = sources.stream().map(this::buildPlanExplosion).toList();
         var tasks = new ArrayList<Map<String, Object>>();
         var taskIdsByPath = new LinkedHashMap<String, String>();
-        for (var explosion : explosions) {
+        if (retry) {
+            var existing=jdbcTemplate.queryForList("""
+                SELECT id,plan_line_id,bom_path FROM production_task
+                WHERE plan_id=?::uuid AND status<>'VOID' ORDER BY id FOR UPDATE
+                """,sources.getFirst().get("planId"));
+            for (var task:existing) {
+                var key=taskPathKey(String.valueOf(task.get("plan_line_id")),String.valueOf(task.get("bom_path")));
+                if (taskIdsByPath.put(key,String.valueOf(task.get("id")))!=null)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"生产任务路径重复，请核对原计划");
+            }
+        } else for (var explosion : explosions) {
             persistExplosionTasks(explosion.root(), null, null, tasks, taskIdsByPath);
         }
         var purchaseLines = new ArrayList<GeneratedLine>();
         for (var explosion : explosions) {
             for (var demand : explosion.purchaseDemands()) {
-                purchaseLines.add(generatedPurchaseLine(demand, taskIdsByPath.get(taskPathKey(demand.planLineId(), demand.ownerTaskPath()))));
+                var taskId=taskIdsByPath.get(taskPathKey(demand.planLineId(),demand.ownerTaskPath()));
+                if (retry && taskId==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"生产任务已变化，请核对原计划");
+                purchaseLines.add(generatedPurchaseLine(demand,taskId));
             }
         }
         var purchaseRequisition = purchaseRequisitionAppService.createFromProductionPlan(
@@ -1365,6 +1378,16 @@ public class ProductionTaskAppService {
             available.add(source);
         }
         if (available.isEmpty()) {
+            var history=jdbcTemplate.queryForList("""
+                SELECT status FROM purchase_requisition WHERE source_plan_id=?::uuid ORDER BY id FOR UPDATE
+                """,sources.getFirst().get("planId"));
+            if (!history.isEmpty() && history.stream().allMatch(r->"VOID".equals(r.get("status")))) {
+                for (var source:sources) {
+                    source.put("retryPurchase",true);
+                    source.put("taskQty",source.get("plannedQty"));
+                }
+                return sources;
+            }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产计划已全部分解为生产任务");
         }
         return available;
@@ -1786,7 +1809,7 @@ public class ProductionTaskAppService {
                 SELECT 1
                 FROM purchase_requisition requisition
                 JOIN production_plan plan ON plan.id = requisition.source_plan_id
-                WHERE plan.bill_no = ?
+                WHERE plan.bill_no = ? AND requisition.status <> 'VOID'
             ) refs
             """, Integer.class, planNo, planNo);
         if (count != null && count > 0) {
