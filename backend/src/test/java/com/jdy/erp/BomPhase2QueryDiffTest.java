@@ -17,6 +17,35 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
     @Autowired BomQueryService query;
     @Autowired BomDiffService diff;
 
+    private BomRequest fraction(int n, int d) {
+        return new BomRequest(null,null,null,"P",ONE,null,null,List.of(
+            new BomLineRequest("Q",valueOf(n),valueOf(d),valueOf(n),null,null,null,ZERO,ZERO,null)));
+    }
+
+    @Test void exactDifferences() {
+        var base = app.saveBom(fraction(1,3));
+        assertThat(diff.compare(id(base),null,fraction(2,6)).toString()).contains("UNCHANGED");
+        assertThat(diff.compare(id(base),null,fraction(3333,10000)).toString()).contains("MODIFIED");
+    }
+
+    @Test void repeatedThirdsRoundAfterMerge() {
+        var third = fraction(1,3).lines().getFirst();
+        var root = audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,
+            List.of(third,third,third))));
+        var result = query.query(false,id(root),null,null,"current",ONE);
+        assertThat(result.leafSummary()).singleElement().satisfies(row ->
+            assertThat(row).containsEntry("appearCount",3).containsEntry("totalQtyText","1.0000"));
+    }
+
+    @Test void recursiveLoss() {
+        audit(save("Q","R",10000));
+        var root = audit(save("P","Q",1));
+        db.update("update prod_bom_line set loss_rate=0.004 where bom_id=?::uuid",id(root));
+        var result = query.query(false,id(root),null,null,"current",ONE);
+        assertThat(result.leafSummary().iterator().next()).containsEntry("totalQtyText","10000.4000");
+        assertThat(query.query(true,null,null,"R","current",ONE).nodes()).hasSize(2);
+    }
+
     @Test void differences() {
         var base = app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,
             List.of(line("Q",ONE,null),line("R",ONE,null))));

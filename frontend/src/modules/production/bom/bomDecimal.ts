@@ -7,21 +7,27 @@ export function scaled(value: string | number, integers = 14): bigint | null {
   return BigInt(whole || "0") * 10000n + BigInt(fraction.slice(0, 4).padEnd(4, "0"));
 }
 
+// Display boundary only. Never feed this rounded text back into demand or loss calculations.
+function display(numerator: bigint, denominator: bigint): string {
+  const result = (numerator * 10000n + denominator / 2n) / denominator;
+  return String(result / 10000n) + "." + String(result % 10000n).padStart(4, "0");
+}
+
 export function unitQuantity(material: string | number, product: string | number): string {
   const m = scaled(material);
   const p = scaled(product);
   if (!m || !p) return "0";
-  const result = (m * 10000n + p / 2n) / p;
-  return String(result / 10000n) + "." + String(result % 10000n).padStart(4, "0");
+  return display(m, p);
 }
 
 export function lossUsage(line: { materialQty: string | number; productQty: string | number; fixedLossQty: string | number; lossRate: string | number }) {
-  const unit = scaled(unitQuantity(line.materialQty, line.productQty));
+  const m = scaled(line.materialQty);
+  const p = scaled(line.productQty);
   const rate = scaled(line.lossRate, 5);
   const fixed = scaled(line.fixedLossQty);
-  if (!unit || fixed === null || rate === null) return "—";
-  const value = unit + fixed + (unit * rate + 500000n) / 1000000n;
-  return String(value / 10000n) + "." + String(value % 10000n).padStart(4, "0");
+  if (!m || !p || fixed === null || rate === null) return "—";
+  // Rates are percentages scaled by 10^4, fixed quantities are scaled by 10^4.
+  return display(m * (1000000n + rate) + fixed * p * 100n, p * 1000000n);
 }
 
 export function duplicateCodes(lines: { materialCode: string }[]) {

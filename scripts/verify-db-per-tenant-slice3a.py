@@ -105,7 +105,7 @@ def verify(work):
             "PartnerPriceWriterTest", "ProductFitmentTest", "ArchitectureTest", "BackupFileTest", "DbPerTenantHttpSecurityTest", "DbPerTenantIsolationTest", "OutsourcingBaselineIT", "JdyErpApplicationTests",
             "SystemHealthControllerTest", "RegressionOwnedRuntimeContextTest", "ArapCutTest", "ErpTestRebuildTest",
             "AccountSetModernizationTest", "AccountTargetTest", "ReportConsistencyTest", "SpecConsistencyTest",
-            "OutsourcingHardeningTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",
+            "OutsourcingHardeningTest", "BomHardeningTest", "BomQuantityPolicyTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",
         }
         for suite in suites:
             report,=(backend/"target/surefire-reports").glob("TEST-*."+suite+".xml")

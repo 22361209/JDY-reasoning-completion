@@ -441,6 +441,15 @@ class ErpTestRebuildTest {
             """);
     }
 
+    @Test void taskBomReferenceKeepsHistoricalCode() {
+        productionFixture();
+        db.update("update production_task set bom_code_snapshot='B'");
+        db.update("update prod_bom set code='RENAMED'");
+        var product = (Map<?,?>) productionTasks.taskDetail("TASK").get("productInfo");
+        assertThat(product.get("bomCode")).isEqualTo("B");
+        assertThat(product.get("currentBomCode")).isEqualTo("RENAMED");
+    }
+
     @Test void productionRequestsRace() throws Exception {
         productionFixture();
         var gate=new CyclicBarrier(2);

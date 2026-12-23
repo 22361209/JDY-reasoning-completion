@@ -1,6 +1,9 @@
 package com.jdy.erp.production.application;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.LinkedHashMap;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import com.jdy.erp.system.tenant.TenantJdbc;
@@ -11,27 +14,20 @@ public final class ProductionKitQuery {
     private ProductionKitQuery() { }
 
     public static List<Map<String, Object>> rows(TenantJdbc jdbc, String planNo, boolean list) {
-        return jdbc.queryForList(sql(list), planNo, planNo, list);
-    }
-
-    public static String sql(boolean list) {
-        return ProductionSnapshotSql.read("""
+        var rows = jdbc.queryForList(ProductionSnapshotSql.read("""
             WITH demand AS (
                 SELECT pl.id AS plan_id, pl.bill_no, pl.updated_at,
                        material.id AS material_id, material.code AS material_code,
                        material.name AS material_name, COALESCE(material.spec, '') AS spec,
                        COALESCE(material.unit, '') AS unit,
                        COALESCE(s.issue_warehouse_id, material.default_warehouse_id) AS warehouse_id,
-                       string_agg(DISTINCT finished.name,'、' ORDER BY finished.name) AS current_product_name,
-                       MIN(plan_line.line_no) AS plan_line_no, MIN(s.line_no) AS line_no,
-                       string_agg(DISTINCT {display:plan_line.bom_code_snapshot}, '、' ORDER BY {display:plan_line.bom_code_snapshot}) AS bom_code,
-                       string_agg(DISTINCT {display:plan_line.product_code_snapshot}, '、'
-                           ORDER BY {display:plan_line.product_code_snapshot}) AS product_code,
-                       string_agg(DISTINCT {display:plan_line.product_name_snapshot}, '、'
-                           ORDER BY {display:plan_line.product_name_snapshot}) AS product_name,
-                       SUM(COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty
-                           + COALESCE(s.fixed_loss_qty, 0)
-                           + COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty * COALESCE(s.loss_rate, 0) / 100) AS required_qty
+                       finished.name AS current_product_name,
+                       plan_line.line_no AS plan_line_no, s.line_no AS line_no,
+                       {display:plan_line.bom_code_snapshot} AS bom_code,
+                       {display:plan_line.product_code_snapshot} AS product_code,
+                       {display:plan_line.product_name_snapshot} AS product_name,
+                       plan_line.planned_qty, s.material_qty, s.product_qty, s.qty_numerator, s.qty_denominator,
+                       COALESCE(s.unit_qty,s.qty) AS "unitQty", s.loss_rate AS "lossRate", s.fixed_loss_qty AS "fixedLossQty"
                 FROM production_plan pl
                 JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
                 JOIN prod_bom b ON b.id = plan_line.bom_id
@@ -39,9 +35,6 @@ public final class ProductionKitQuery {
                 JOIN prod_bom_line s ON s.bom_id = b.id
                 JOIN md_product material ON material.id = s.material_id
                 WHERE (?::text IS NULL OR pl.bill_no = ?) AND (NOT ? OR pl.status = 'AUDITED')
-                GROUP BY pl.id, pl.bill_no, pl.updated_at, material.id, material.code,
-                         material.name, material.spec, material.unit,
-                         COALESCE(s.issue_warehouse_id, material.default_warehouse_id)
             ), stock AS (
                 SELECT balance.product_id, balance.warehouse_id, SUM(balance.qty_available) AS available_qty
                 FROM inv_stock_balance balance
@@ -50,7 +43,6 @@ public final class ProductionKitQuery {
                 GROUP BY balance.product_id, balance.warehouse_id
             ), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
-                       GREATEST(required_qty - COALESCE(stock.available_qty, 0), 0) AS shortage_qty,
                        COALESCE(warehouse.code, '') AS warehouse_code,
                        COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name, warehouse.name AS current_warehouse_name, material_name AS current_material_name
                 FROM demand
@@ -64,16 +56,65 @@ public final class ProductionKitQuery {
                    current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
                    current_warehouse_name AS "currentWarehouseName", material_code AS "materialCode", material_name AS "materialName",
                    spec, unit, warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
-                   %s AS "requiredQty", %s AS "availableQty", %s AS "shortageQty",
-                   CASE WHEN shortage_qty = 0 THEN '齐套' ELSE '缺料' END AS status
+                   planned_qty, material_qty, product_qty, qty_numerator, qty_denominator,
+                   "unitQty", "lossRate", "fixedLossQty", available_qty AS "availableQty"
             FROM analysis
             ORDER BY updated_at DESC, bill_no, material_code, warehouse_code, material_id, warehouse_id
-            """).formatted(quantity("required_qty", list), quantity("available_qty", list), quantity("shortage_qty", list));
+            """), planNo, planNo, list);
+        var groups = new LinkedHashMap<String, Group>();
+        for (var row : rows) groups.computeIfAbsent((String) row.get("id"), key -> new Group(row)).add(row);
+        return groups.values().stream().map(Group::result).toList();
     }
 
-    private static String quantity(String column, boolean formatted) {
-        return formatted ? "trim(to_char(" + column + ", 'FM9999999990.####'))" : column;
+    private static final class Group {
+        private final Map<String,Object> result;
+        private final Map<String,java.util.Set<String>> names = new LinkedHashMap<>();
+        private BomQuantityPolicy.Fraction total = BomQuantityPolicy.of(BigDecimal.ZERO);
+
+        Group(Map<String,Object> first) {
+            result = new LinkedHashMap<>(first);
+            for (String key : List.of("bomCode","productCode","planProductCode","productName","currentProductName"))
+                names.put(key,new java.util.TreeSet<>());
+            for (String key : List.of("planned_qty","material_qty","product_qty","qty_numerator","qty_denominator",
+                    "unitQty","lossRate","fixedLossQty")) result.remove(key);
+        }
+
+        void add(Map<String,Object> row) {
+            var parent = BomQuantityPolicy.of((BigDecimal) row.get("planned_qty"));
+            var basis = BomQueryService.usage(row);
+            total = total.plus(basis.required(parent, (BigDecimal) row.get("lossRate"), (BigDecimal) row.get("fixedLossQty")));
+            names.forEach((key,values) -> values.add((String) row.get(key)));
+            for (String key : List.of("planLineNo","lineNo"))
+                result.merge(key,row.get(key),(a,b) -> Math.min(((Number)a).intValue(),((Number)b).intValue()));
+        }
+
+        Map<String,Object> result() {
+            names.forEach((key,values) -> result.put(key,String.join("、",values)));
+            var required = BomQueryService.executionQuantity(total);
+            var shortage = required.subtract((BigDecimal) result.get("availableQty")).max(BigDecimal.ZERO);
+            result.put("requiredQty",required);
+            result.put("shortageQty",shortage);
+            result.put("status",shortage.signum()==0 ? "齐套" : "缺料");
+            return result;
+        }
     }
+
+    // Preserve the SQL paging/filter contract with one bound parameter, never interpolate business data.
+    public static String listPayload(TenantJdbc jdbc) {
+        try {
+            return new ObjectMapper().writeValueAsString(rows(jdbc,null,true));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("无法生成齐套列表",e);
+        }
+    }
+
+    public static final String LIST_SQL = """
+        SELECT * FROM jsonb_to_recordset(?::jsonb) AS kit(id text, "planNo" text, "planLineNo" integer,
+            "lineNo" integer, "bomCode" text, "productCode" text, "planProductCode" text, "productName" text,
+            "currentProductName" text, "currentMaterialName" text, "currentWarehouseName" text,
+            "materialCode" text, "materialName" text, spec text, unit text, "issueWarehouseCode" text,
+            "issueWarehouse" text, "requiredQty" text, "availableQty" text, "shortageQty" text, status text)
+        """;
 
     /** Call inside the same read-only repeatable-read transaction as taskSql. */
     public static void validateTaskData(TenantJdbc jdbc) {

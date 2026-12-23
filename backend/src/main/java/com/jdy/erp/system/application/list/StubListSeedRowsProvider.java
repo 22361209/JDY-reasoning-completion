@@ -1820,7 +1820,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source kitAnalysisRows() {
-        return source(ProductionKitQuery.sql(true), null, null, true);
+        return source(ProductionKitQuery.LIST_SQL, ProductionKitQuery.listPayload(jdbcTemplate));
     }
 
     private ListSqlQuery.Source materialIssueRows() {

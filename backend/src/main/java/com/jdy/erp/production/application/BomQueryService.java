@@ -48,7 +48,7 @@ public class BomQueryService {
                m.id::text as "childProductId", m.code as "childProductCode",
                m.name as "childProductName", coalesce(m.spec,'') as "childProductSpec", m.unit,
                l.line_no as "lineNo", coalesce(l.unit_qty,l.qty) as usage,
-               coalesce(l.material_qty,l.qty) as amount, l.product_qty as yield_qty,
+               l.material_qty, l.qty_numerator, l.qty_denominator, coalesce(l.material_qty,l.qty) as amount, l.product_qty as yield_qty,
                l.loss_rate as loss, l.fixed_loss_qty as fixed, coalesce(l.line_remark,'') as "lineRemark",
                %s as explicit, %s as valid_child, c.id::text as "childBomId",
                c.code as "childBomCode", c.version_no as "childBomVersion"
@@ -61,10 +61,24 @@ public class BomQueryService {
          where
         """.formatted(EXPLICIT, VALID_CHILD);
 
-    static String text(BigDecimal n) { return n.setScale(4, RoundingMode.HALF_UP).toPlainString(); }
-    static BigDecimal required(BigDecimal base, BigDecimal fixed, BigDecimal rate) {
-        return base.add(fixed).add(base.multiply(rate).movePointLeft(2)).setScale(4, RoundingMode.HALF_UP);
+    static BigDecimal executionQuantity(BomQuantityPolicy.Fraction demand) {
+        try {
+            return demand.quantity();
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage());
+        }
     }
+
+    static BomQuantityPolicy.Usage usage(Map<String, Object> row) {
+        try {
+            return BomQuantityPolicy.usage((BigDecimal) row.get("material_qty"), (BigDecimal) row.get("product_qty"),
+                (BigDecimal) row.get("unitQty"), (BigDecimal) row.get("qty_numerator"), (BigDecimal) row.get("qty_denominator"));
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage());
+        }
+    }
+
+    static String text(BigDecimal n) { return BomQuantityPolicy.of(n).display().toPlainString(); }
 
     private String resolve(String sql, String key) {
         if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请选择物料或 BOM");
@@ -77,6 +91,14 @@ public class BomQueryService {
                          Collection<Map<String,Object>> allSummary, List<Map<String,Object>> directParents) {}
 
     public Result query(boolean reverse, String bom, String product, String code, String scope, BigDecimal demand) {
+        try {
+            return expand(reverse,bom,product,code,scope,demand);
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,ex.getMessage());
+        }
+    }
+
+    private Result expand(boolean reverse, String bom, String product, String code, String scope, BigDecimal demand) {
         BomIntegrity.beginReference(db);
         if (!Set.of("current","all").contains(scope) || demand.signum() <= 0 || demand.scale() > 4
             || demand.scale() < -14 || demand.precision() - demand.scale() > 14)
@@ -89,15 +111,19 @@ public class BomQueryService {
         if (reverse) {
             String id = product == null ? resolve("select product_id from prod_bom where id=?::uuid", uuid(bom))
                 : resolve("select id from md_product where id=?::uuid", uuid(product));
-            walk.visit(id, null, "", demand);
+            walk.visit(id, null, "", BomQuantityPolicy.of(demand));
         } else {
             String id = bom == null ? resolve("select b.id from prod_bom b where product_id=?::uuid and "+ACTIVE, uuid(product))
                 : resolve("select id from prod_bom where id=?::uuid", uuid(bom));
-            walk.visit(resolve("select product_id from prod_bom where id=?::uuid", id), id, "", demand);
+            walk.visit(resolve("select product_id from prod_bom where id=?::uuid", id), id, "", BomQuantityPolicy.of(demand));
         }
         var products = new java.util.ArrayList<>(walk.nodes);
         products.addAll(walk.leaves.values());
         products.addAll(walk.totals.values());
+        for (var productRow : products) {
+            if (productRow.get("totalQtyText") instanceof BomQuantityPolicy.Fraction sum)
+                productRow.put("totalQtyText", executionQuantity(sum).toPlainString());
+        }
         fitmentReads.enrich(products);
         return new Result(walk.nodes, walk.leaves.values(), walk.totals.values(), walk.direct);
     }
@@ -121,7 +147,7 @@ public class BomQueryService {
             this.includeHistoricalParents = includeHistoricalParents;
         }
 
-        void visit(String product, String bom, String prefix, BigDecimal demand) {
+        void visit(String product, String bom, String prefix, BomQuantityPolicy.Fraction demand) {
             // In reverse the target is a material, not a parent BOM level.
             if (reverse && bom == null) path.add(product);
             else BomIntegrity.enter(product, path, count, reverse ? 1 : 0);
@@ -149,13 +175,17 @@ public class BomQueryService {
                 var usage = (BigDecimal) row.remove("usage");
                 var fixed = (BigDecimal) row.remove("fixed");
                 var loss = (BigDecimal) row.remove("loss");
-                var qty = required(usage.multiply(demand), fixed, loss);
+                var basis = BomQuantityPolicy.usage((BigDecimal) row.remove("material_qty"),
+                    (BigDecimal) row.get("yield_qty"), usage, (BigDecimal) row.remove("qty_numerator"),
+                    (BigDecimal) row.remove("qty_denominator"));
+                var qty = basis.required(demand, loss, fixed);
+                row.put("approximate", basis.approximate());
                 row.put("qtyText",text((BigDecimal) row.remove("amount")));
                 row.put("productQtyText",text((BigDecimal) row.remove("yield_qty")));
                 row.put("lossRateText",text(loss));
                 row.put("fixedLossQtyText",text(fixed));
-                row.put("unitUsageText",text(usage));
-                row.put("extendedQtyText",text(qty));
+                row.put("unitUsageText",basis.ratio().display().toPlainString());
+                row.put("extendedQtyText",qty.display().toPlainString());
                 nodes.add(row);
                 if (reverse) {
                     if (path.size()==1) direct.add(row);
@@ -169,7 +199,7 @@ public class BomQueryService {
             path.remove(product);
         }
 
-        void add(Map<String,Map<String,Object>> target, String id, Map<String,Object> row, BigDecimal qty) {
+        void add(Map<String,Map<String,Object>> target, String id, Map<String,Object> row, BomQuantityPolicy.Fraction qty) {
             var entry = target.computeIfAbsent(id, key -> {
                 var result = new LinkedHashMap<String,Object>();
                 result.put("productId",key);
@@ -180,7 +210,7 @@ public class BomQueryService {
                 return result;
             });
             entry.merge("appearCount",1,(a,b) -> (int)a+1);
-            entry.merge("totalQtyText",text(qty),(a,b) -> text(new BigDecimal(a.toString()).add(qty)));
+            entry.merge("totalQtyText", qty, (a,b) -> ((BomQuantityPolicy.Fraction) a).plus(qty));
         }
     }
 }

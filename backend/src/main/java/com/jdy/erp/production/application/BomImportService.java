@@ -10,7 +10,6 @@ import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.tenant.TenantJdbc;
 import com.jdy.erp.system.tenant.TenantTransactional;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 import org.springframework.stereotype.Service;
 
@@ -203,11 +202,20 @@ public class BomImportService {
                 var yieldQty = new BigDecimal(base);
                 if (yieldQty.signum() <= 0) error.accept("base","母件基准数量必须大于零");
                 else {
-                    var unit = qty.divide(yieldQty,4,RoundingMode.HALF_UP);
+                    BomQuantityPolicy.Fraction ratio;
+                    try {
+                        ratio = BomQuantityPolicy.usage(qty,yieldQty,null,null,null).ratio();
+                    } catch (BomQuantityPolicy.InvalidQuantity ex) {
+                        error.accept("qty",ex.getMessage());
+                        result.add(new ParsedRow(row.rowNo(),p,errors));
+                        continue;
+                    }
+                    var unit = ratio.display();
                     if (unit.signum() <= 0 || unit.precision() > 18) error.accept("qty","单位用量须大于零且符合 14 位整数、4 位小数");
                     graph.computeIfAbsent(parent.id.toString(), k -> new ArrayList<>()).add(new BomIntegrity.ImportEdge(material.id.toString(),material.produce,row.rowNo()));
                     lines.add(new Object[]{group.id,number,material.id,unit,yieldQty,qty,unit,p.get("method"),
-                        resolved.id,resolved.code,p.get("remark")});
+                        resolved.id,resolved.code,p.get("remark"),
+                        new BigDecimal(ratio.numerator()),new BigDecimal(ratio.denominator())});
                 }
             }
             result.add(new ParsedRow(row.rowNo(),p,errors));
@@ -254,7 +262,8 @@ public class BomImportService {
                 """, headers);
             db.batchUpdate("""
                 INSERT INTO prod_bom_line(bom_id,line_no,material_id,qty,product_qty,material_qty,unit_qty,
-                    issue_method,issue_warehouse_id,issue_warehouse_code,line_remark) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                    issue_method,issue_warehouse_id,issue_warehouse_code,line_remark,qty_numerator,qty_denominator)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """, lines);
         }
         return result;

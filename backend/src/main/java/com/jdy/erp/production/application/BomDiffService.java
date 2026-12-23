@@ -28,7 +28,15 @@ public class BomDiffService {
 
     record Line(String materialCode, String qtyText, String productQtyText, String unitUsageText,
                 String lossRateText, String fixedLossQtyText, String childBomCode, Integer childBomVersion,
-                String lineRemark, String issueMethod, String issueWarehouseCode) {}
+                String lineRemark, String issueMethod, String issueWarehouseCode, @com.fasterxml.jackson.annotation.JsonIgnore BomQuantityPolicy.Fraction ratio) {
+        boolean equivalent(Line other) {
+            return materialCode.equals(other.materialCode) && ratio.equals(other.ratio)
+                && fixedLossQtyText.equals(other.fixedLossQtyText) && lossRateText.equals(other.lossRateText)
+                && childBomCode.equals(other.childBomCode) && Objects.equals(childBomVersion,other.childBomVersion)
+                && lineRemark.equals(other.lineRemark) && issueMethod.equals(other.issueMethod)
+                && issueWarehouseCode.equals(other.issueWarehouseCode);
+        }
+    }
     record Snapshot(Map<String,String> header, List<Line> lines) {}
     record Change(String type, Line before, Line after) {}
 
@@ -54,7 +62,11 @@ public class BomDiffService {
         var unmatched = new ArrayList<Line>();
         var changes = new ArrayList<Change>();
         for (var line : base.lines) {
-            if (remaining.remove(line)) changes.add(new Change("UNCHANGED",line,line));
+            var equivalent = remaining.stream().filter(line::equivalent).findFirst().orElse(null);
+            if (equivalent != null) {
+                remaining.remove(equivalent);
+                changes.add(new Change("UNCHANGED",line,equivalent));
+            }
             else unmatched.add(line);
         }
         for (var line : unmatched) {
@@ -78,7 +90,10 @@ public class BomDiffService {
             rows.stream().map(l -> new Line(clean(l.get("materialCode")),decimal(l.get("materialQty")),
                 decimal(l.get("productQty")),decimal(l.get("unitQty")),decimal(l.get("lossRate")),
                 decimal(l.get("fixedLossQty")),clean(l.get("childBomCode")),(Integer)l.get("childBomVersionNo"),
-                clean(l.get("lineRemark")),clean(l.get("issueMethod")),clean(l.get("issueWarehouseCode")))).toList());
+                clean(l.get("lineRemark")),clean(l.get("issueMethod")),clean(l.get("issueWarehouseCode")),
+                BomQuantityPolicy.usage(Boolean.TRUE.equals(l.get("missingBasis")) ? null : (BigDecimal) l.get("materialQty"),
+                    (BigDecimal) l.get("productQty"), (BigDecimal) l.get("unitQty"), (BigDecimal) l.get("qtyNumerator"),
+                    (BigDecimal) l.get("qtyDenominator")).ratio())).toList());
     }
 
     private BigDecimal number(BigDecimal n, boolean positive) {
@@ -126,11 +141,12 @@ public class BomDiffService {
             draft.lines().stream().map(l -> {
                 var amount = number(l.materialQty()==null ? l.qty() : l.materialQty(),true);
                 var output = l.productQty()==null ? base : number(l.productQty(),true);
-                return new Line(clean(l.materialCode()),text(amount),text(output),text(amount.divide(output,4,RoundingMode.HALF_UP)),
+                var ratio = l.ratio(amount,output);
+                return new Line(clean(l.materialCode()),text(amount),text(output),text(ratio.display()),
                     text(number(l.lossRate(),false)),text(number(l.fixedLossQty(),false)),clean(l.childBomCode()),
                     l.childBomVersionNo(),clean(l.lineRemark()),clean(l.issueMethod()).isEmpty() ? "按单领料" : clean(l.issueMethod()),
                     clean(l.issueWarehouseCode()).isEmpty() ? defaults.getOrDefault(clean(l.materialCode()),"")
-                        : clean(l.issueWarehouseCode()));
+                        : clean(l.issueWarehouseCode()),ratio);
             }).toList());
     }
 }

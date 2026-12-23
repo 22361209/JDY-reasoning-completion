@@ -1433,6 +1433,7 @@ class BomHardeningTest extends BomTestFixture {
         for (int i=0;i<2;i++) assertThat(imports.confirm(retry.id(),1,100).status()).isEqualTo("COMMITTED");
         assertThat(str("select count(*) from prod_bom where audit_status='DRAFT' and not is_current")).isEqualTo("2");
         assertThat(str("select count(*) from prod_bom_line where child_bom_id is null")).isEqualTo("2");
+        assertThat(str("select count(*) from prod_bom_line where qty_numerator=1 and qty_denominator=1")).isEqualTo("2");
         var stale = imports.preview("bomUpgrade","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
         assertThat(stale.errorRows()).isEqualTo(2);
     }
@@ -1601,6 +1602,34 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(str("select count(*) from production_task")).isEqualTo("1");
         assertThat(str("select count(*) from purchase_requisition where status<>'VOID'")).isEqualTo("1");
         assertThat(str("select count(*) from purchase_requisition where status='VOID'")).isEqualTo("1");
+    }
+
+    @Autowired com.jdy.erp.system.application.list.StubListSeedRowsProvider listRows;
+
+    @Test void exactMaintenanceKitAndSnapshot() {
+        var three = valueOf(3);
+        var invalid = new BomLineRequest("Q",ONE,three,ONE,null,null,null,ZERO,ZERO,null,null,null,null,ONE,TEN);
+        rejects(400, () -> app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(invalid))));
+        assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+        var line = new BomLineRequest("Q",ONE,three,ONE,null,null,null,ZERO,ZERO,null);
+        var saved = app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line)));
+        db.update("update prod_bom set code='P'");
+        audit(app.bomDetail(id(saved)));
+        assertThat(str("select qty_numerator||'/'||qty_denominator from prod_bom_line")).isEqualTo("1/3");
+        var plan = app.createPlan(planFor(app.currentBom("P")));
+        var no = plan.get("billNo").toString();
+        db.update("update production_plan_line set planned_qty=3");
+        app.auditPlan(no);
+        var detail = com.jdy.erp.production.application.ProductionKitQuery.rows(db,no,false).getFirst();
+        assertThat(detail.get("requiredQty").toString()).isEqualTo("1.0000");
+        assertThat(listRows.seedRows("kit-analysis-list","header",10).getFirst().get("requiredQty")).isEqualTo("1.0000");
+        app.createTask(new TaskRequest(null,null,"P","CK-001",three));
+        assertThat(str("select required_qty from production_task_material_snapshot")).isEqualTo("1.0000");
+        db.update("update production_task set policy_version=1");
+        db.update("update prod_bom_line set loss_rate=20");
+        var task = str("select bill_no from production_task");
+        rejects(409, () -> app.createTask(new TaskRequest(task,null,"P","CK-001",TEN)));
+        assertThat(str("select required_qty from production_task_material_snapshot")).isEqualTo("1.0000");
     }
 
     @Test void planRejectsSameCodeDrift() {

@@ -1,8 +1,10 @@
 package com.jdy.erp.production.application;
 import com.jdy.erp.masterdata.application.FitmentReads;
+import com.jdy.erp.production.application.BomQuantityPolicy.Fraction;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import static com.jdy.erp.production.application.BomQueryService.executionQuantity;
+import static com.jdy.erp.production.application.BomQueryService.usage;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -146,7 +148,8 @@ public class ProductionTaskAppService {
             checkScale(materialQty, "材料用量", 14);
             checkScale(line.fixedLossQty(), "固定损耗", 14);
             checkScale(line.lossRate(), "损耗率", 5);
-            var unitQty = positive(materialQty.divide(productQty, 4, RoundingMode.HALF_UP), "四位小数单位用量");
+            var ratio = line.ratio(materialQty, productQty);
+            var unitQty = positive(ratio.display(), "四位小数单位用量");
             checkScale(unitQty, "单位用量", 14);
             var issueWarehouseCode = validationService.optionalText(line.issueWarehouseCode());
             var issueWarehouseId = issueWarehouseCode == null
@@ -173,9 +176,9 @@ public class ProductionTaskAppService {
                     bom_id, line_no, material_id, qty, product_qty, material_qty, unit_qty,
                     issue_method, issue_warehouse_id, issue_warehouse_code, fixed_loss_qty,
                     loss_rate, child_bom_id, child_bom_code_snapshot, child_bom_version_no,
-                    line_remark
+                    line_remark, qty_numerator, qty_denominator
                 )
-                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?)
+                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?)
                 """,
                 bomId,
                 lineNo,
@@ -192,7 +195,8 @@ public class ProductionTaskAppService {
                 childBom.get("id"),
                 childBom.get("code"),
                 childBom.get("versionNo"),
-                validationService.optionalText(line.lineRemark())
+                validationService.optionalText(line.lineRemark()),
+                new BigDecimal(ratio.numerator()), new BigDecimal(ratio.denominator())
             );
             lineNo += 1;
         }
@@ -500,6 +504,9 @@ public class ProductionTaskAppService {
                    COALESCE(material.spec, '') AS spec,
                    COALESCE(material.unit, '') AS unit,
                    l.product_qty AS "productQty",
+                   l.qty_numerator AS "qtyNumerator", l.qty_denominator AS "qtyDenominator",
+                   (l.material_qty IS NULL) AS "missingBasis",
+                   (l.material_qty IS NULL AND l.qty_numerator IS NULL) AS approximate,
                    COALESCE(l.material_qty, l.qty) AS "materialQty",
                    COALESCE(l.unit_qty, l.qty) AS "unitQty",
                    l.issue_method AS "issueMethod",
@@ -1060,9 +1067,9 @@ public class ProductionTaskAppService {
                 product_line_remark_snapshot,
                 warehouse_id, department_code, bom_code_snapshot, bom_version_no,
                 qty, status, source_kind, parent_task_id, root_task_id,
-                source_bom_line_id, source_level, bom_path
+                source_bom_line_id, source_level, bom_path, policy_version
             )
-            VALUES (COALESCE(?::uuid, gen_random_uuid()), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?)
+            VALUES (COALESCE(?::uuid, gen_random_uuid()), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?, 2)
             ON CONFLICT (bill_no) DO UPDATE
             SET plan_id = EXCLUDED.plan_id,
                 plan_line_id = EXCLUDED.plan_line_id,
@@ -1164,7 +1171,8 @@ public class ProductionTaskAppService {
             jdbcTemplate.update("UPDATE production_task SET root_task_id = ?::uuid WHERE id = ?::uuid", taskId, taskId);
         }
         if (!Boolean.TRUE.equals(source.get("preserveMaterialSnapshot"))) {
-            rebuildTaskMaterialSnapshot(taskId);
+            rebuildTaskMaterialSnapshot(taskId, source.get("exactRelease") instanceof Fraction exact
+                ? exact : BomQuantityPolicy.of((BigDecimal) source.get("taskQty")));
         }
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_TASK", "production_task",
@@ -1227,10 +1235,11 @@ public class ProductionTaskAppService {
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
-                   {display:t.bom_code_snapshot} AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode", {current:b.code:currentBomCode},
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
+            LEFT JOIN prod_bom b ON b.id=t.bom_id
             LEFT JOIN production_plan_line plan_line
               ON plan_line.id = t.plan_line_id
              AND t.source_kind = 'PLAN_ROOT'
@@ -2041,13 +2050,14 @@ public class ProductionTaskAppService {
         if (bomLines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM " + node.source.get("bomCode") + " 没有有效分录，不能下推");
         }
-        var parentQty = (BigDecimal) node.source.get("taskQty");
+        var parentQty = node.source.get("exactRelease") instanceof Fraction exact
+            ? exact : BomQuantityPolicy.of((BigDecimal) node.source.get("taskQty"));
         for (var line : bomLines) {
             var materialCode = String.valueOf(line.get("productCode"));
             if (!Boolean.TRUE.equals(line.get("productEnabled")) || !"AUDITED".equals(String.valueOf(line.get("productAuditStatus")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM " + node.source.get("bomCode") + " 的子件 " + materialCode + " 未审核或已禁用");
             }
-            var requiredQty = requiredBomLineQty(line, parentQty);
+            var demand = usage(line).required(parentQty, (BigDecimal) line.get("lossRate"), (BigDecimal) line.get("fixedLossQty"));
             var isProduce = Boolean.TRUE.equals(line.get("isProduce"));
             var isPurchase = Boolean.TRUE.equals(line.get("isPurchase"));
             if (isProduce) {
@@ -2080,7 +2090,8 @@ public class ProductionTaskAppService {
                 childSource.put("departmentCode", line.get("completionDepartmentCode"));
                 childSource.put("bomCode", childBom.get("bomCode"));
                 childSource.put("bomVersionNo", childBom.get("bomVersionNo"));
-                childSource.put("taskQty", requiredQty);
+                if (expandTasks) childSource.put("taskQty", executionQuantity(demand));
+                childSource.put("exactRelease", demand);
                 childSource.put("planDeliveryDateValue", node.source.get("planDeliveryDateValue"));
                 childSource.put("sourceKind", "BOM_CHILD");
                 childSource.put("sourceLevel", level + 1);
@@ -2131,7 +2142,7 @@ public class ProductionTaskAppService {
                 nullableText(line.get("supplierId")),
                 nullableText(line.get("supplierCode")),
                 nullableText(line.get("supplierName")),
-                requiredQty,
+                executionQuantity(demand),
                 dateValue(node.source.get("planDeliveryDateValue")),
                 nullableText(node.source.get("departmentCode"))
             ));
@@ -2166,6 +2177,7 @@ public class ProductionTaskAppService {
         return jdbcTemplate.queryForList("""
             SELECT line.id::text AS "sourceBomLineId",
                    line.line_no AS "lineNo",
+                   line.material_qty, line.product_qty, line.qty_numerator, line.qty_denominator,
                    COALESCE(line.unit_qty, line.qty) AS "unitQty",
                    COALESCE(line.fixed_loss_qty, 0) AS "fixedLossQty",
                    COALESCE(line.loss_rate, 0) AS "lossRate",
@@ -2236,14 +2248,6 @@ public class ProductionTaskAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "自制子件 " + line.get("productCode") + " 关联的子 BOM 母件不一致");
         }
         return childBom;
-    }
-
-    private BigDecimal requiredBomLineQty(Map<String, Object> line, BigDecimal parentQty) {
-        var unitQty = (BigDecimal) line.get("unitQty");
-        var fixedLoss = (BigDecimal) line.get("fixedLossQty");
-        var lossRate = (BigDecimal) line.get("lossRate");
-        var base = unitQty.multiply(parentQty);
-        return base.add(fixedLoss).add(base.multiply(lossRate).divide(new BigDecimal("100"), 8, RoundingMode.HALF_UP));
     }
 
     private void persistExplosionTasks(
@@ -2353,44 +2357,57 @@ public class ProductionTaskAppService {
     ) {
     }
 
-    private void rebuildTaskMaterialSnapshot(String taskId) {
+    // New tasks use quantity policy 2. The upsert never changes an existing policy version.
+    private void rebuildTaskMaterialSnapshot(String taskId, Fraction parent) {
+        // Never replace frozen V1 facts, including on a reversed task edited as a draft.
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT policy_version=1 AND EXISTS (
+                SELECT FROM production_task_material_snapshot WHERE task_id=t.id)
+            FROM production_task t WHERE id=?::uuid
+            """, Boolean.class, taskId))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "旧版任务已冻结用料，不能修改数量或 BOM");
+        }
+        var lines = jdbcTemplate.queryForList("""
+            SELECT l.id, l.material_qty, l.product_qty, l.qty_numerator, l.qty_denominator,
+                   COALESCE(l.unit_qty,l.qty) AS "unitQty", l.loss_rate AS "lossRate",
+                   l.fixed_loss_qty AS "fixedLossQty", t.id AS task_id, l.line_no, l.material_id,
+                   p.code, p.name, p.spec, p.unit, p.net_weight, p.gross_weight,
+                   t.bom_code_snapshot, t.bom_version_no,
+                   COALESCE(l.issue_warehouse_id,p.default_warehouse_id) AS warehouse_id,
+                   COALESCE(l.issue_warehouse_code,w.code) AS warehouse_code,
+                   COALESCE(l.issue_method,'按单领料') AS issue_method, l.line_remark
+            FROM production_task t JOIN prod_bom_line l ON l.bom_id=t.bom_id
+            JOIN md_product p ON p.id=l.material_id
+            LEFT JOIN md_warehouse w ON w.id=COALESCE(l.issue_warehouse_id,p.default_warehouse_id)
+            WHERE t.id=?::uuid ORDER BY l.line_no
+            """, taskId);
+        var bindings = new ArrayList<Object[]>();
+        for (var line : lines) {
+            var basis = usage(line);
+            var required = basis.required(parent, (BigDecimal) line.get("lossRate"), (BigDecimal) line.get("fixedLossQty"));
+            bindings.add(new Object[]{
+                line.get("task_id"), line.get("line_no"), line.get("id"), line.get("material_id"),
+                line.get("code"), line.get("name"), line.get("spec"), line.get("unit"),
+                line.get("net_weight"), line.get("gross_weight"), line.get("bom_code_snapshot"),
+                line.get("bom_version_no"), line.get("unitQty"), executionQuantity(required),
+                basis.approximate() ? null : new BigDecimal(basis.ratio().numerator()),
+                basis.approximate() ? null : new BigDecimal(basis.ratio().denominator()),
+                line.get("fixedLossQty"), line.get("lossRate"), line.get("warehouse_id"),
+                line.get("warehouse_code"), line.get("issue_method"), line.get("line_remark")});
+        }
         jdbcTemplate.update("DELETE FROM production_task_material_snapshot WHERE task_id = ?::uuid", taskId);
-        jdbcTemplate.update("""
+        jdbcTemplate.batchUpdate("""
             INSERT INTO production_task_material_snapshot (
                 task_id, line_no, source_bom_line_id, product_id,
                 product_code_snapshot, product_name_snapshot, product_spec_snapshot,
                 product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot,
                 bom_code_snapshot, bom_version_no, unit_qty, required_qty,
+                qty_numerator, qty_denominator, fixed_loss_qty, loss_rate,
                 issue_warehouse_id, issue_warehouse_code_snapshot, issue_method_snapshot,
                 line_remark_snapshot
             )
-            SELECT t.id,
-                   l.line_no,
-                   l.id,
-                   l.material_id,
-                   p.code,
-                   p.name,
-                   p.spec,
-                   p.unit,
-                   p.net_weight,
-                   p.gross_weight,
-                   t.bom_code_snapshot,
-                   t.bom_version_no,
-                   COALESCE(l.unit_qty, l.qty),
-                   (COALESCE(l.unit_qty, l.qty) * t.qty)
-                       + COALESCE(l.fixed_loss_qty, 0)
-                       + ((COALESCE(l.unit_qty, l.qty) * t.qty) * COALESCE(l.loss_rate, 0) / 100),
-                   COALESCE(l.issue_warehouse_id, p.default_warehouse_id),
-                   COALESCE(l.issue_warehouse_code, warehouse.code),
-                   COALESCE(l.issue_method, '按单领料'),
-                   l.line_remark
-            FROM production_task t
-            JOIN prod_bom_line l ON l.bom_id = t.bom_id
-            JOIN md_product p ON p.id = l.material_id
-            LEFT JOIN md_warehouse warehouse ON warehouse.id = COALESCE(l.issue_warehouse_id, p.default_warehouse_id)
-            WHERE t.id = ?::uuid
-            ORDER BY l.line_no
-            """, taskId);
+            VALUES (?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?)
+            """, bindings);
     }
 
     private BigDecimal positive(BigDecimal value, String label) {
@@ -2430,8 +2447,25 @@ public class ProductionTaskAppService {
         String childBomCode,
         String lineRemark,
         String childBomId,
-        @com.fasterxml.jackson.annotation.JsonAlias("expectedChildBomVersion") Integer childBomVersionNo
+        @com.fasterxml.jackson.annotation.JsonAlias("expectedChildBomVersion") Integer childBomVersionNo,
+        @com.fasterxml.jackson.annotation.JsonAlias("numerator") BigDecimal qtyNumerator,
+        @com.fasterxml.jackson.annotation.JsonAlias("denominator") BigDecimal qtyDenominator
     ) {
+        Fraction ratio(BigDecimal amount, BigDecimal output) {
+            try {
+                return BomQuantityPolicy.usage(amount, output, null, qtyNumerator, qtyDenominator).ratio();
+            } catch (BomQuantityPolicy.InvalidQuantity ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
+            }
+        }
+
+        public BomLineRequest(String materialCode, BigDecimal qty, BigDecimal productQty, BigDecimal materialQty,
+                BigDecimal unitQty, String issueMethod, String issueWarehouseCode, BigDecimal fixedLossQty,
+                BigDecimal lossRate, String childBomCode, String lineRemark, String childBomId, Integer childBomVersionNo) {
+            this(materialCode, qty, productQty, materialQty, unitQty, issueMethod, issueWarehouseCode, fixedLossQty,
+                lossRate, childBomCode, lineRemark, childBomId, childBomVersionNo, null, null);
+        }
+
         public BomLineRequest(
             String materialCode,
             BigDecimal qty,
