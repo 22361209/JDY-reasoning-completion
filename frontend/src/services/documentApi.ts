@@ -371,9 +371,34 @@ export async function submitStockCountRecount(billNo: string, payload: StockCoun
   return callDocument(`/api/stock-counts/${encodeURIComponent(billNo)}/recount`, "POST", payload);
 }
 
-export async function saveDocumentDraft(type: DocumentType, payload: DocumentDraftPayload) {
+export interface PurchaseDraftRetry {
+  pending?: { fingerprint: string; requestId: string };
+}
+
+export async function saveDocumentDraft(type: DocumentType, payload: DocumentDraftPayload, retry?: PurchaseDraftRetry) {
   const body = toBackendPayload(type, payload);
-  return callDocument(`${endpointByType[type]}/draft`, "POST", body);
+  const url = `${endpointByType[type]}/draft`;
+  if (!type.startsWith("purchase")) return callDocument(url, "POST", body);
+
+  const fingerprint = JSON.stringify([type, body]);
+  const intent = retry?.pending?.fingerprint === fingerprint
+    ? retry.pending : { fingerprint, requestId: purchaseRequestId() };
+  if (retry) retry.pending = intent;
+  const result = await callDocument(url, "POST", { ...body, requestId: intent.requestId });
+  // A timeout can arrive after commit. Only a definitive response settles this attempt.
+  if (retry?.pending === intent && (result.ok || (result.status >= 400 && result.status < 500 && result.status !== 408))) {
+    retry.pending = undefined;
+  }
+  return result;
+}
+
+// LAN HTTP origins may expose getRandomValues but not randomUUID.
+function purchaseRequestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes, (b, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function fetchSalesUnitPriceQuote(customerCode: string, productCode: string): Promise<{ ok: boolean; message: string; data?: SalesUnitPriceQuote }> {
@@ -536,7 +561,6 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   }
   const base = {
     billNo: payload.billNo,
-    ...(type.startsWith("purchase") && globalThis.crypto?.randomUUID ? { requestId: globalThis.crypto.randomUUID() } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (type === "salesOrder" && payload.billNo) ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {

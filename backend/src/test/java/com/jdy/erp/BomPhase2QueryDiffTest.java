@@ -128,7 +128,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
                 .content("{\"qty\":1,\"lines\":[{\"materialCode\":\"Q\",\"qty\":1}]}"))
                 .andReturn().getResponse().getStatus()).isEqualTo(403);
             for (String route : List.of("explosion","where-used/export.csv","where-used?scope=all",id(b)+"/diff?baseId="+id(b))) {
-                var response = http.perform(get(path+route).param("productCode","P").sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                var response = http.perform(get(path+route).header("X-Account-Set-Id",session.currentAccountSet().get("id")).param("productCode","P").sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                     .andReturn().getResponse();
                 assertThat(response.getStatus()).as(route).isEqualTo(route.contains("?") ? 403 : 200);
             }
@@ -153,6 +153,22 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         return http.perform(post(ROOT+"diff-preview").param("baseId",id)
             .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json").content(json))
             .andReturn().getResponse().getStatus();
+    }
+
+    @Test void queryAccountHeaders() throws Exception {
+        var key = id(audit(save("P","Q",1)));
+        authenticated();
+        for (String route : List.of(key+"/diff?baseId="+key, "explosion?bomId="+key,
+            "explosion/export.csv?bomId="+key, "where-used?productCode=Q", "where-used/export.csv?productCode=Q")) {
+            for (String header : List.of("", UUID.randomUUID().toString(), session.currentAccountSet().get("id").toString())) {
+                var request = get(ROOT+route).sessionAttr(CurrentSessionService.SESSION_USERNAME,user);
+                if (!header.isEmpty()) request.header("X-Account-Set-Id",header);
+                var response = http.perform(request).andReturn().getResponse();
+                boolean current = header.equals(session.currentAccountSet().get("id").toString());
+                assertThat(response.getStatus()).as(route).isEqualTo(current ? 200 : 409);
+                if (!current) assertThat(response.getHeader("X-Account-Conflict")).isEqualTo("true");
+            }
+        }
     }
 
     @Test void anonymous() throws Exception {
@@ -196,7 +212,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
                 int status = key.equals(active) ? 200 : 403;
                 for (String route : List.of("explosion?bomId="+key,"explosion/export.csv?bomId="+key,
                     key+"/diff?baseId="+active,active+"/diff?baseId="+key)) {
-                    var response = http.perform(get(ROOT+route).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                    var response = http.perform(get(ROOT+route).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
                         .andReturn().getResponse();
                     assertThat(response.getStatus()).as(route).isEqualTo(status);
                     assertThat(response.getContentAsString()).doesNotContain("revision");
@@ -204,7 +220,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
                 assertThat(previewStatus(key,DRAFT)).isEqualTo(status);
                 assertThat(previewStatus(active,DRAFT.replace("{\"qty\"","{\"id\":\""+key+"\",\"qty\""))).isEqualTo(status);
             }
-            assertThat(http.perform(get(ROOT+"where-used/export.csv").param("scope","all").param("productCode","Q")
+            assertThat(http.perform(get(ROOT+"where-used/export.csv").header("X-Account-Set-Id",session.currentAccountSet().get("id")).param("scope","all").param("productCode","Q")
                 .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse().getStatus()).isEqualTo(403);
         } finally {
             registry.update("delete from sys_permission where role_id=?",roleId);
@@ -236,7 +252,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         try {
             for (String root : roots) {
                 for (String route : List.of("explosion","explosion/export.csv")) {
-                    var response = http.perform(get(ROOT+route).param("bomId",root)
+                    var response = http.perform(get(ROOT+route).header("X-Account-Set-Id",session.currentAccountSet().get("id")).param("bomId",root)
                         .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
                     assertThat(response.getStatus()).as("%s %s",route,root).isEqualTo(status);
                     if (status == 200) assertThat(response.getContentAsString()).contains("EXPLICIT");

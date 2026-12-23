@@ -62,7 +62,8 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
-    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:false, usesStockCountProtocol:false,
+    purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
+    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
     captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
     prepareEntryLinesForSave:lines=>({ok:true,formLines:lines,documentLines:lines}),
@@ -1061,3 +1062,25 @@ test("退货复核被拒后旧令牌立即失效，重新确认前必须刷新�
   assert.equal(calls[0][1].expectedVersion,7);
   assert.equal(calls[0][1].snapshotToken,"prior");
 });
+
+for (const type of ["purchaseOrder","purchaseIn","purchaseReturn"]) {
+  test(type + " 未知结果重试复用请求号，变更或结清后换号", async () => {
+    const s = draft(type);
+    if (type === "purchaseReturn") s.crypto = {getRandomValues:crypto.getRandomValues.bind(crypto)};
+    const ids = [];
+    for (const status of [0, 503, 408, 409, 0, 0, 201, 400]) {
+      s.fetch = async (_, options) => {
+        ids.push(JSON.parse(options.body).requestId);
+        if (!status) throw Error("offline");
+        return Response.json({billNo:"A1"}, {status});
+      };
+      if (ids.length === 5) s.form.remark = "changed";
+      if (ids.length === 7) s.form.billNo = "";
+      await s.save();
+    }
+    assert.match(ids[0], /^[a-f0-9-]{36}$/);
+    assert.equal(new Set(ids.slice(0,4)).size,1);
+    assert.equal(ids[5],ids[6]);
+    assert.equal(new Set(ids).size,4);
+  });
+}

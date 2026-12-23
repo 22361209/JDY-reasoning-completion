@@ -39,6 +39,7 @@ import {
   redReverseDocument,
   reverseDocument,
   saveDocumentDraft,
+  type PurchaseDraftRetry,
   voidDocumentHardened,
   type DocumentDetail,
   type DocumentType,
@@ -129,6 +130,7 @@ type PreparedEntryLines = {
 };
 
 type DocumentModuleSnapshot = {
+  purchaseRetry?: PurchaseDraftRetry;
   form: OrderForm;
   hasPersistedDraft: boolean;
   dirty: boolean;
@@ -203,6 +205,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     };
   }
   const purchase = config.saveType?.startsWith("purchase");
+  let purchaseRetry: PurchaseDraftRetry | undefined = purchase ? {} : undefined;
   function syncPurchaseReceipt(data: unknown) {
     const saved = data as {version?: unknown; id?: string} | undefined;
     form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
@@ -381,6 +384,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   });
 
   watch(stockCountSessionKey, () => {
+    if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -411,6 +415,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function resetToEmptyDocument() {
+    if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -457,7 +462,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
     const document = detail.document;
+    const previousBillNo = form.billNo;
     form.billNo = document.billNo;
+    if (purchase && previousBillNo !== form.billNo) purchaseRetry = {};
     form.version = normalizeDocumentVersion(document.version);
     if (purchase) form.documentId = document.id;
     if (usesStockCountProtocol) {
@@ -699,6 +706,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
     invalidateLineTargets();
+    if (purchase) purchaseRetry = {};
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = undefined;
@@ -806,7 +814,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             remark: form.remark,
             validUntil: form.validUntil,
             lines: preparedLines.documentLines
-          });
+          }, purchaseRetry);
       if (!isCurrent()) return false;
       if (!result.ok) {
         message.value = purchase ? mutationError(result) : result.message;
@@ -2185,6 +2193,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function snapshotState(): DocumentModuleSnapshot {
     return {
+      purchaseRetry,
       form: plainClone(form),
       hasPersistedDraft: hasPersistedDraft.value,
       dirty: hasUnsavedChanges.value,
@@ -2212,6 +2221,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lines: snapshot.form.lines.map((line) => ({ ...line }))
       });
     }
+    if (purchase) purchaseRetry = snapshot.purchaseRetry ?? {};
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = purchase ? "" : snapshot.message;

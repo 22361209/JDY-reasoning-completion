@@ -37,6 +37,12 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         "/api/system/password-reset-requests"
     );
 
+    private static final Set<String> BOM_QUERY_PATHS = Set.of(
+        "/api/production/boms/{id}/diff",
+        "/api/production/boms/explosion", "/api/production/boms/explosion/export.csv",
+        "/api/production/boms/where-used", "/api/production/boms/where-used/export.csv"
+    );
+
     private final TenantDataSourceRegistry registry;
     private final CurrentSessionService currentSessionService;
 
@@ -72,7 +78,8 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         boolean partner = pattern.startsWith("/api/sales-prices/")
             || pattern.startsWith("/api/master-data/customer-material-prices")
             || pattern.startsWith("/api/master-data/supplier-material-prices");
-        if ((expected != null || partner || pattern.startsWith("/api/lists/purchase-order-tracking")
+        if ((expected != null || partner || BOM_QUERY_PATHS.contains(pattern)
+                || pattern.startsWith("/api/lists/purchase-order-tracking")
                 || (request.getAttribute(org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
                     instanceof java.util.Map<?,?> variables && Set.of("purchase-order-tracking","purchase-summary-report").contains(String.valueOf(variables.get("listKey")))) || pattern.startsWith("/api/purchase-requisitions/") || pattern.startsWith("/api/purchase-legacy")
                  || pattern.startsWith("/api/purchase-plans/") || pattern.startsWith("/api/purchase-orders/")
