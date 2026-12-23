@@ -12,6 +12,7 @@ import java.util.Map;
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -31,15 +32,17 @@ import org.springframework.http.HttpStatus;
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentOutputController {
-    private static final String CURRENT_ROLE_CODE = "ADMIN";
+    private final CurrentSessionService session;
 
     private final TenantJdbc jdbcTemplate;
     private final DocumentPermissionPolicy documentPermissionPolicy;
 
     public DocumentOutputController(
         TenantJdbc jdbcTemplate,
-        DocumentPermissionPolicy documentPermissionPolicy
+        DocumentPermissionPolicy documentPermissionPolicy,
+        CurrentSessionService session
     ) {
+        this.session = session;
         this.jdbcTemplate = jdbcTemplate;
         this.documentPermissionPolicy = documentPermissionPolicy;
     }
@@ -182,6 +185,7 @@ public class DocumentOutputController {
 
     @GetMapping("/print-templates")
     public List<Map<String, Object>> printTemplates() {
+        var role = session.currentRoleCode();
         var documentTypes = supportedDocumentTypes().stream().filter(type -> !"purchase-plan".equals(type)).toList();
         var rows = jdbcTemplate.queryForList("""
             SELECT document_type AS "documentType",
@@ -204,11 +208,14 @@ public class DocumentOutputController {
                    enabled
             FROM sys_print_template
             WHERE enabled = TRUE
+              AND (role_code IS NULL OR role_code = ? OR ? = 'ADMIN')
             ORDER BY document_type,
-                     CASE WHEN role_code = ? THEN 0 WHEN role_code IS NULL THEN 1 ELSE 2 END,
-                     is_default DESC,
-                     template_name
-            """, CURRENT_ROLE_CODE);
+                     CASE WHEN role_code = ? AND is_default THEN 0
+                          WHEN role_code IS NULL AND is_default THEN 1
+                          WHEN role_code = ? THEN 2
+                          WHEN role_code IS NULL THEN 3 ELSE 4 END,
+                     updated_at DESC, template_code
+            """, role, role, role, role);
         return rows.stream()
             .filter(row -> documentTypes.contains(String.valueOf(row.get("documentType"))))
             .map(row -> templateResponse(String.valueOf(row.get("documentType")), templateFromRow(row)))
@@ -600,6 +607,7 @@ public class DocumentOutputController {
     }
 
     private PrintTemplate printTemplate(String documentType) {
+        var role = session.currentRoleCode();
         var rows = jdbcTemplate.queryForList("""
             SELECT template_code AS "templateCode",
                    template_name AS "templateName",
@@ -621,6 +629,7 @@ public class DocumentOutputController {
             FROM sys_print_template
             WHERE document_type = ?
               AND enabled = TRUE
+              AND (role_code IS NULL OR role_code = ?)
             ORDER BY
               CASE
                 WHEN role_code = ? AND is_default THEN 0
@@ -628,9 +637,9 @@ public class DocumentOutputController {
                 WHEN role_code = ? THEN 2
                 ELSE 3
               END,
-              updated_at DESC
+              updated_at DESC, template_code
             LIMIT 1
-            """, documentType, CURRENT_ROLE_CODE, CURRENT_ROLE_CODE);
+            """, documentType, role, role, role);
         if (rows.isEmpty()) {
             return new PrintTemplate(
                 "STANDARD",

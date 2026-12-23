@@ -193,7 +193,7 @@ async function mutate(action: "draft" | "audit" | "reverse", success: string) {
   busy.value = true;
   try {
     const result = action === "draft"
-      ? await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark })
+      ? await call("/api/cash-transfers/draft", "POST", { billNo: form.billNo || null, expectedVersion: form.billNo ? form.version : null, billDate: form.billDate, sourceAccountId: form.sourceAccountId, targetAccountId: form.targetAccountId, amount: form.amount, remark: form.remark })
       : await call(`/api/cash-transfers/${encodeURIComponent(form.billNo)}/${action}`, "POST");
     if (request !== epoch) return;
     if (!result.ok) { message.value = result.message; return; }
@@ -232,6 +232,9 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   try {
     const response = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
     const data = await response.json().catch(() => null);
+    if (response.status === 409 && url.endsWith("/draft") && form.billNo) {
+      return { ok: false, message: "保存冲突，可能已有其他人修改或审核。当前输入已保留，请先复制修改内容，再刷新核对。" };
+    }
     const message = response.ok
       ? ""
       : response.status >= 500

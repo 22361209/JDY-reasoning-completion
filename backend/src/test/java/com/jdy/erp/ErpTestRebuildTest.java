@@ -11,6 +11,8 @@ import com.jdy.erp.purchase.application.*;
 import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.sales.application.*;
 import com.jdy.erp.shared.application.BillLifecycleService;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.system.application.list.ListQueryRequest;
@@ -500,6 +502,127 @@ class ErpTestRebuildTest {
     PlatformTransactionManager tenantTransactions;
 
     @Autowired CashTransferAppService transfers;
+    @Autowired com.jdy.erp.finance.api.CashTransferController transferController;
+    @Autowired com.jdy.erp.shared.application.DocumentLockService editLocks;
+    @Autowired DocumentPermissionPolicy documentPermissions;
+    @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
+
+    List<String> cashAccounts() {
+        db.update("""
+            insert into md_financial_account(code,name,account_type,audit_status)
+            values ('A','A','CASH','AUDITED'),('B','B','CASH','AUDITED')
+            """);
+        return db.queryForList("select id::text from md_financial_account order by id", String.class);
+    }
+
+    String transferDraft(List<String> ids) {
+        return no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
+            null, DATE, ids.getFirst(), ids.getLast(), ONE, null, null)));
+    }
+
+    int editTransfer(String bill, List<String> ids, Integer version) throws Exception {
+        return MockMvcBuilders.standaloneSetup(transferController).build().perform(
+            MockMvcRequestBuilders.post("/api/cash-transfers/draft").contentType("application/json").content("""
+                {"billNo":"%s","billDate":"%s","sourceAccountId":"%s","targetAccountId":"%s",
+                 "amount":2,"expectedVersion":%s}
+                """.formatted(bill, DATE, ids.getFirst(), ids.getLast(), version)))
+            .andReturn().getResponse().getStatus();
+    }
+
+    @Test
+    void transferEditLock() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        var owner = session.currentUserId();
+        when(session.validLockGeneration(owner, 0)).thenReturn(true);
+        documentPermissions.requirePermission("cashTransfer", DocumentAction.LOCK);
+        editLocks.acquire("cashTransfer", bill);
+        when(session.currentUserId()).thenReturn(UUID.randomUUID().toString());
+        int version = num("select version from cash_transfer");
+        assertThat(editTransfer(bill, ids, version)).isEqualTo(423);
+        when(session.currentUserId()).thenReturn(owner);
+        assertThat(editTransfer(bill, ids, version)).isEqualTo(201);
+        assertThat(num("select count(*) from doc_edit_lock")).isZero();
+    }
+
+    @Test
+    void transferStale() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        int version = num("select version from cash_transfer");
+        assertThat(editTransfer(bill, ids, version)).isEqualTo(201);
+        assertThat(editTransfer(bill, ids.reversed(), version)).isEqualTo(409);
+        assertThat(editTransfer(bill, ids.reversed(), null)).isEqualTo(409);
+        assertThat(str("select source_account_id::text from cash_transfer")).isEqualTo(ids.getFirst());
+    }
+
+    // Hold the first resource until the other transaction actually queues behind it.
+    void transferRace(String firstLock, Runnable first, java.util.function.Consumer<org.springframework.transaction.TransactionStatus> second) throws Exception {
+        var ready = new CountDownLatch(1);
+        var otherPid = new CompletableFuture<Integer>();
+        var tx = new TransactionTemplate(tenantTransactions);
+        var results = race(() -> tx.executeWithoutResult(s -> {
+            int pid = num("select pg_backend_pid()");
+            db.queryForList(firstLock);
+            ready.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+            int other = otherPid.orTimeout(5, TimeUnit.SECONDS).join();
+            assertThat(other).isNotEqualTo(pid);
+            while (!db.queryForObject("select pg_backend_pid() = any(pg_blocking_pids(?))", Boolean.class, other)) {
+                if (System.nanoTime() > deadline) throw new AssertionError("No lock wait");
+                try { Thread.sleep(10); } catch (InterruptedException e) { throw new AssertionError(e); }
+            }
+            first.run();
+        }), () -> tx.executeWithoutResult(s -> {
+            otherPid.complete(num("select pg_backend_pid()"));
+            try { assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue(); }
+            catch (InterruptedException e) { throw new AssertionError(e); }
+            second.accept(s);
+        }));
+        assertThat(results).containsExactly(200, 200);
+    }
+
+    @Test
+    void transferOpposite() throws Exception {
+        var ids = cashAccounts();
+        var a = transferDraft(ids);
+        var b = transferDraft(ids.reversed());
+        transferRace("select id from md_financial_account order by id limit 1 for update",
+            () -> transfers.audit(a), s -> transfers.audit(b));
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(4);
+    }
+
+    @Test
+    void transferSaveAudit() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        int version = num("select version from cash_transfer");
+        transferRace("select id from cash_transfer for update", () -> transfers.audit(bill), s -> {
+            try { assertThat(editTransfer(bill, ids, version)).isEqualTo(409); }
+            catch (Exception e) { throw new AssertionError(e); }
+            s.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(2);
+    }
+
+    @Test
+    void printTemplateBySessionRole() {
+        db.update("""
+            insert into sys_print_template(document_type,template_code,template_name,company_name,role_code,is_default)
+            values ('sales-order','ADM','Admin','','ADMIN',true),('sales-order','BIZ','Business','','SALES',true)
+            """);
+        for (var entry : Map.of("ADMIN","ADM","SALES","BIZ","OTHER","STANDARD").entrySet()) {
+            when(session.currentRoleCode()).thenReturn(entry.getKey());
+            assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", entry.getValue());
+            assertThat(output.printTemplates().stream().filter(row -> "sales-order".equals(row.get("documentType")))
+                .findFirst().orElseThrow()).containsEntry("templateCode", entry.getValue());
+        }
+        when(session.currentRoleCode()).thenReturn("OTHER");
+        db.update("update sys_print_template set enabled=false where document_type='sales-order' and role_code is null");
+        assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", "STANDARD");
+        assertThat(output.printTemplates()).noneMatch(row -> "sales-order".equals(row.get("documentType")));
+    }
+
     @Autowired StubListSeedRowsProvider provider;
     @Autowired ListQueryService lists;
     @Autowired CurrentPermissionService permissions;
@@ -532,7 +655,7 @@ class ErpTestRebuildTest {
         var accounts = provider.seedRows("financial-account-settlement-selector", "header", 10);
         assertThat(accounts).hasSize(2);
         var bill = no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
-            null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null)));
+            null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null, null)));
         assertThat(num("select count(*) from cash_transfer_fact")).isZero();
         transfers.audit(bill);
         assertTransfer("AUDITED", "AUDIT", -1, 2);

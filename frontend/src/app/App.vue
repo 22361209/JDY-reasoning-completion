@@ -2602,7 +2602,8 @@ async function loadPrintTemplates() {
     return;
   }
   printTemplates.value = result.data;
-  const current = preferredPrintTemplate(result.data.filter((template) => template.documentType === printTemplateForm.documentType)) ?? result.data[0];
+  const current = preferredPrintTemplate(result.data.filter((template) => template.documentType === printTemplateForm.documentType))
+    ?? result.data.find(item => !item.roleCode || item.roleCode === session.userRoleCode.value);
   if (current && !printTemplateEdited.value) {
     applyPrintTemplateToForm(current);
   }
@@ -2610,8 +2611,7 @@ async function loadPrintTemplates() {
 }
 function selectPrintTemplate(documentType: string, templateCode?: string) {
   const template = printTemplates.value.find((item) => item.documentType === documentType && item.templateCode === templateCode)
-    ?? preferredPrintTemplate(printTemplates.value.filter((item) => item.documentType === documentType))
-    ?? printTemplates.value.find((item) => item.documentType === documentType);
+    ?? preferredPrintTemplate(printTemplates.value.filter((item) => item.documentType === documentType));
   if (template) {
     printTemplateEdited.value = false;
     applyPrintTemplateToForm(template);
@@ -2718,10 +2718,10 @@ function upsertPrintTemplate(saved: PrintTemplateConfig) {
   printTemplates.value = [...others, saved];
 }
 function preferredPrintTemplate(templates: PrintTemplateConfig[]) {
-  return templates.find((template) => template.isDefault && template.roleCode === "ADMIN")
+  return templates.find((template) => template.isDefault && template.roleCode === session.userRoleCode.value)
     ?? templates.find((template) => template.isDefault && !template.roleCode)
-    ?? templates.find((template) => template.roleCode === "ADMIN")
-    ?? templates[0];
+    ?? templates.find((template) => template.roleCode === session.userRoleCode.value)
+    ?? templates.find((template) => !template.roleCode);
 }
 function closeNavigation() {
   modulePanelOpen.value = false;

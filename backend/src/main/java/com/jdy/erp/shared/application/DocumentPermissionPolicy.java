@@ -29,6 +29,7 @@ public class DocumentPermissionPolicy {
         Map.entry("productIn", "production.document"),
         Map.entry("otherStockIn", "inventory.other_stock_in"),
         Map.entry("otherStockOut", "inventory.other_stock_out"),
+        Map.entry("cashTransfer", "finance.cash_transfer"),
         Map.entry("stockTransfer", "inventory.stock_transfer"),
         Map.entry("stockCount", "inventory.stock_count"),
         Map.entry("stockCountGain", "inventory.stock_count_gain"),
@@ -81,6 +82,10 @@ public class DocumentPermissionPolicy {
         requireAction(action);
         if (action == DocumentAction.LOCK) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "编辑锁需要读取及至少一个写动作权限");
+        }
+        // The transfer endpoints use a single permission for reading and posting.
+        if ("cashTransfer".equals(documentType) && (action == DocumentAction.READ || action == DocumentAction.AUDIT)) {
+            return "finance.cash_transfer.audit";
         }
         return permission + switch (action) {
             case READ -> ".read";

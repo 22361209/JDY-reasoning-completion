@@ -70,8 +70,15 @@ public class CashTransferAppService {
     public Map<String, Object> saveDraft(CashTransferDraftRequest request) {
         var billNo = numberingService.assignBillNo("cashTransfer", request.billNo());
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
-        var source = account(request.sourceAccountId(), "转出账户", false);
-        var target = account(request.targetAccountId(), "转入账户", false);
+        if (request.billNo() != null && !request.billNo().isBlank()) {
+            var draft = lockedTransfer(billNo, BillStatus.DRAFT, "转账单已变更，请刷新后重试");
+            if (!draft.get("version").equals(request.expectedVersion())) {
+                throw conflict("转账单版本已变更，请刷新后重试");
+            }
+        }
+        var accounts = lockAccounts(request.sourceAccountId(), request.targetAccountId(), false);
+        var source = accounts.source();
+        var target = accounts.target();
         var currency = requireSameCurrency(source, target);
         var amount = nonNegative(request.amount());
         var rows = jdbcTemplate.queryForList("""
@@ -87,9 +94,9 @@ public class CashTransferAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = cash_transfer.version + 1
-            WHERE cash_transfer.status = 'DRAFT'
+            WHERE cash_transfer.status = 'DRAFT' AND cash_transfer.version = ?
             RETURNING id::text AS id, bill_no AS "billNo", status, version
-            """, billNo, billDate, source.id(), target.id(), currency, amount, validationService.optionalText(request.remark()));
+            """, billNo, billDate, source.id(), target.id(), currency, amount, validationService.optionalText(request.remark()), request.expectedVersion());
         if (rows.isEmpty()) {
             throw conflict("只有草稿资金转账单可以覆盖保存");
         }
@@ -99,8 +106,9 @@ public class CashTransferAppService {
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         var transfer = lockedTransfer(billNo, BillStatus.DRAFT, "资金转账单不存在或已审核");
-        var source = account(String.valueOf(transfer.get("sourceAccountId")), "转出账户", true);
-        var target = account(String.valueOf(transfer.get("targetAccountId")), "转入账户", true);
+        var accounts = lockAccounts(transfer.get("sourceAccountId").toString(), transfer.get("targetAccountId").toString(), true);
+        var source = accounts.source();
+        var target = accounts.target();
         var currency = requireSameCurrency(source, target);
         if (!currency.equals(String.valueOf(transfer.get("currency")))) {
             throw conflict("资金转账单币种与账户币种不一致");
@@ -121,8 +129,9 @@ public class CashTransferAppService {
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         var transfer = lockedTransfer(billNo, BillStatus.AUDITED, "资金转账单不存在或不能反审核");
-        var source = account(String.valueOf(transfer.get("sourceAccountId")), "转出账户", false);
-        var target = account(String.valueOf(transfer.get("targetAccountId")), "转入账户", false);
+        var accounts = lockAccounts(transfer.get("sourceAccountId").toString(), transfer.get("targetAccountId").toString(), false);
+        var source = accounts.source();
+        var target = accounts.target();
         var currency = requireSameCurrency(source, target);
         var amount = positive(decimal(transfer.get("amount")), "转账金额");
         var result = lifecycleService.transition(
@@ -143,7 +152,7 @@ public class CashTransferAppService {
                    source_account_id::text AS "sourceAccountId",
                    target_account_id::text AS "targetAccountId",
                    currency,
-                   amount
+                   amount, version
             FROM cash_transfer
             WHERE bill_no = ? AND status = ?
             FOR UPDATE
@@ -152,13 +161,28 @@ public class CashTransferAppService {
         return rows.getFirst();
     }
 
-    private Account account(String rawId, String label, boolean requireEnabledAudited) {
-        UUID id;
+    private record Accounts(Account source, Account target) { }
+
+    private Accounts lockAccounts(String source, String target, boolean requireAudited) {
+        var from = accountId(source, "转出账户");
+        var to = accountId(target, "转入账户");
+        if (from.equals(to)) throw badRequest("转出账户和转入账户不能相同");
+        if (from.toString().compareTo(to.toString()) < 0) {
+            return new Accounts(account(from, "转出账户", requireAudited), account(to, "转入账户", requireAudited));
+        }
+        var lockedTarget = account(to, "转入账户", requireAudited);
+        return new Accounts(account(from, "转出账户", requireAudited), lockedTarget);
+    }
+
+    private UUID accountId(String rawId, String label) {
         try {
-            id = UUID.fromString(validationService.required(rawId, label));
+            return UUID.fromString(validationService.required(rawId, label));
         } catch (IllegalArgumentException exception) {
             throw badRequest(label + "不是有效账户");
         }
+    }
+
+    private Account account(UUID id, String label, boolean requireEnabledAudited) {
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, currency, enabled, audit_status AS "auditStatus"
             FROM md_financial_account
@@ -174,7 +198,6 @@ public class CashTransferAppService {
     }
 
     private String requireSameCurrency(Account source, Account target) {
-        if (source.id().equals(target.id())) throw badRequest("转出账户和转入账户不能相同");
         if (!source.currency().equals(target.currency())) throw conflict("资金转账只允许同币种账户");
         if (!List.of("CNY", "USD").contains(source.currency())) throw conflict("资金账户币种只允许 CNY 或 USD");
         return source.currency();
@@ -245,6 +268,7 @@ public class CashTransferAppService {
         String sourceAccountId,
         String targetAccountId,
         BigDecimal amount,
-        String remark
+        String remark,
+        Long expectedVersion
     ) { }
 }
