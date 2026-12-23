@@ -26,6 +26,76 @@ class ProductPresetGovernanceTest extends BomTestFixture {
     @Autowired StubListSeedRowsProvider rows;
     @Autowired ObjectMapper mapper;
 
+    @Test void unitTemplateUsesTheSameIntegerContract() throws Exception {
+        try (var input = getClass().getResourceAsStream("/master-data-import/unit.xlsx");
+             var book = new XSSFWorkbook(input); var output = new ByteArrayOutputStream()) {
+            var sheet = book.getSheet("导入数据");
+            sheet.createRow(2).createCell(0).setCellValue("U04DEFAULT");
+            var invalid = List.of("-1", "1.5", "2147483648", "abc");
+            for (int i = 0; i < invalid.size(); i++) {
+                var row = sheet.createRow(3 + i);
+                row.createCell(0).setCellValue("U04BAD" + i);
+                row.createCell(1).setCellValue(invalid.get(i));
+            }
+            book.write(output);
+            var job = imports.preview("unit", "unit.xlsx", output.size(),
+                new ByteArrayInputStream(output.toByteArray()), 1, 20);
+            assertThat(job.validRows()).isOne();
+            assertThat(job.errorRows()).isEqualTo(invalid.size());
+            assertThat(job.rows().getFirst().payload()).containsEntry("decimalPlaces", "0").containsEntry("sortNo", "0");
+        }
+    }
+
+    @Test void unitAndCategoryIntegerContracts() throws Exception {
+        var created = master.create("unit", Map.of("code", "U04", "decimalPlaces", "", "sortNo", ""));
+        assertThat(created).containsEntry("decimalPlaces", 0).containsEntry("sortNo", 0).containsEntry("remark", "");
+        assertThat(master.create("unit", Map.of("code", "U04B", "decimalPlaces", "2", "sortNo", "7", "remark", "测试")))
+            .containsEntry("decimalPlaces", 2).containsEntry("sortNo", 7).containsEntry("remark", "测试");
+        assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("0");
+        for (var bad : List.of("-1", "1.5", "2147483648", "abc")) {
+            rejects(400, () -> master.create("unit", Map.of("code", "BAD", "decimalPlaces", bad)));
+        }
+        for (var bad : List.of("null", "-1", "1.5", "2147483648", "true", "\"2\"")) {
+            rejects(400, () -> master.patch("unit", "U04", mapper.readTree(
+                "{\"version\":0,\"changes\":{\"decimalPlaces\":" + bad + "}}")));
+        }
+        for (var key : List.of("code", "status", "systemNo", "unknown", "sortNo")) {
+            var change = mapper.createObjectNode().put("version", 0);
+            change.putObject("changes").putNull(key);
+            rejects(400, () -> master.patch("unit", "U04", change));
+        }
+        master.patch("unit", "U04", mapper.readTree("""
+            {"version":0,"changes":{"decimalPlaces":3}}
+            """));
+        assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("3");
+        master.create("productCategory", Map.of("code", "CAT04", "name", "测试排序", "sortNo", " "));
+        assertThat(str("select sort_no from md_product_category where code='CAT04'")).isEqualTo("0");
+        master.patch("productCategory", "CAT04", mapper.readTree("""
+            {"version":0,"changes":{"sortNo":9}}
+            """));
+        master.patch("productCategory", "CAT04", mapper.readTree("""
+            {"version":1,"changes":{"sortNo":null}}
+            """));
+        assertThat(str("select sort_no from md_product_category where code='CAT04'")).isEqualTo("0");
+    }
+
+    @Test void referencedDictionaryAndProductChangesRemainProtected() throws Exception {
+        presets();
+        product("MAT04");
+        rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
+            {"version":1,"changes":{"name":"非法改名"}}
+            """)));
+        rejects(409, () -> master.delete("productName", "NAME", 1L));
+        rejects(409, () -> master.reverseAudit("productName", "NAME", 1L));
+        rejects(409, () -> master.patch("product", "MAT04", mapper.readTree("""
+            {"version":0,"changes":{"name":"未登记"}}
+            """)));
+        rejects(400, () -> master.patch("product", "MAT04", mapper.readTree("""
+            {"version":0,"changes":{"categoryCode":"NO_SUCH_CATEGORY"}}
+            """)));
+        assertThat(str("select name from md_product where code='MAT04'")).isEqualTo("球销");
+    }
+
     void presets() {
         master.create("productCategory", Map.of("code", "CAT", "name", "球销"));
         master.audit("productCategory", "CAT", null);

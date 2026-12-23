@@ -26,62 +26,10 @@ public final class MasterDataImportDefinitionRegistry {
 
     public MasterDataImportDefinitionRegistry() {
         var ordered = new LinkedHashMap<String, ImportDefinition>();
-        register(ordered, definition(
-            "productCategory", "物料类别", "product-category.xlsx",
-            List.of(
-                text("code", "类别编码", true, 80, true),
-                text("name", "类别名称", true, 120, false),
-                text("parentCode", "上级类别编码", false, 80, true),
-                integer("sortNo", "排序", false, "0"),
-                enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
-            ),
-            Map.of()
-        ));
-        register(ordered, definition(
-            "unit", "计量单位", "unit.xlsx",
-            List.of(
-                text("code", "单位名称/编码", true, 80, true),
-                integer("decimalPlaces", "数量小数位", false, "0"),
-                integer("sortNo", "排序", false, "0"),
-                enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
-            ),
-            Map.of()
-        ));
-        register(ordered, definition(
-            "customer", "客户", "customer.xlsx",
-            List.of(
-                text("code", "客户编码", true, 80, true),
-                text("name", "客户名称", true, 200, false),
-                text("contact", "联系人", false, 120, false),
-                text("phone", "电话", false, 80, true),
-                text("region", "地区", false, 160, false),
-                text("address", "地址", false, 300, false),
-                enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false),
-                enumeration("defaultCurrencyCode", "默认币种", false,
-                    java.util.Arrays.stream(com.jdy.erp.shared.application.DocumentFxCalculator.Currency.values())
-                        .map(Enum::name).collect(java.util.stream.Collectors.toSet()), "CNY")
-            ),
-            Map.of()
-        ));
-        register(ordered, definition(
-            "supplier", "供应商", "supplier.xlsx",
-            List.of(
-                text("code", "供应商编码", true, 80, true),
-                text("name", "供应商名称", true, 200, false),
-                text("contact", "联系人", false, 120, false),
-                text("phone", "电话", false, 80, true),
-                text("address", "地址", false, 300, false),
-                enumeration("status", "状态", false, Set.of("启用", "禁用"), "启用"),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false),
-                enumeration("defaultCurrencyCode", "默认币种", false,
-                    java.util.Arrays.stream(com.jdy.erp.shared.application.DocumentFxCalculator.Currency.values())
-                        .map(Enum::name).collect(java.util.stream.Collectors.toSet()), "CNY")
-            ),
-            Map.of()
-        ));
+        register(ordered, MasterDataFields.importDefinition("productCategory"));
+        register(ordered, MasterDataFields.importDefinition("unit"));
+        register(ordered, MasterDataFields.importDefinition("customer"));
+        register(ordered, MasterDataFields.importDefinition("supplier"));
         register(ordered, definition(
             "warehouse", "仓库", "warehouse.xlsx",
             List.of(
@@ -127,43 +75,8 @@ public final class MasterDataImportDefinitionRegistry {
             ),
             Map.of()
         ));
-        register(ordered, definition(
-            "product", "物料", "product.xlsx",
-            List.of(
-                text("code", "物料编码", true, 80, true),
-                text("name", "物料名称", true, 200, false),
-                text("category", "物料类别编码", true, 80, true),
-                text("spec", "规格型号", false, 200, false),
-                text("unit", "计量单位编码", true, 40, true),
-                decimal("netWeight", "净重", false, 18, 2, null),
-                decimal("grossWeight", "毛重", false, 18, 2, null),
-                text("surfaceTreatment", "表面处理", false, 120, false),
-                bool("isSale", "可销售", false, "是"),
-                bool("isPurchase", "可采购", false, "否"),
-                bool("isInventory", "可库存", false, "是"),
-                bool("isProduce", "可自制", false, "是"),
-                bool("isSubcontract", "可委外", false, "否"),
-                decimal("purchasePrice", "采购价", false, 18, 6, null),
-                decimal("costPrice", "参考成本", false, 18, 6, null),
-                decimal("minSalePrice", "最低销售价", false, 18, 6, null),
-                decimal("taxRate", "税率(%)", false, 8, 4, "13"),
-                decimal("minStockQty", "最低库存数量", false, 18, 4, null),
-                decimal("safetyStockQty", "安全库存数量", false, 18, 4, null),
-                decimal("maxStockQty", "最高库存数量", false, 18, 4, null),
-                text("defaultWorkshop", "默认生产车间编码", false, 80, true),
-                text("defaultWarehouseCode", "默认仓库编码", false, 80, true),
-                text("defaultSupplierCode", "默认供应商编码", false, 80, true)
-            ),
-            Map.of("productType", "普通", "issueMethod", "按单领料")
-        ));
-        register(ordered, definition(
-            "productName", "物料名称", "product-name.xlsx",
-            List.of(
-                text("name", "物料名称", true, 200, false),
-                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
-            ),
-            Map.of()
-        ));
+        register(ordered, MasterDataFields.importDefinition("product"));
+        register(ordered, MasterDataFields.importDefinition("productName"));
         for (boolean customer : List.of(true,false)) {
             String type = customer ? "customerMaterialPrice" : "supplierMaterialPrice";
             String label = customer ? "客户" : "供应商";
@@ -220,7 +133,7 @@ public final class MasterDataImportDefinitionRegistry {
         return definition;
     }
 
-    private static ImportDefinition definition(
+    static ImportDefinition definition(
         String type,
         String title,
         String fileName,
@@ -236,7 +149,7 @@ public final class MasterDataImportDefinitionRegistry {
         }
     }
 
-    private static FieldDefinition text(
+    static FieldDefinition text(
         String key,
         String header,
         boolean required,
@@ -246,11 +159,11 @@ public final class MasterDataImportDefinitionRegistry {
         return new FieldDefinition(key, header, required, FieldKind.TEXT, Set.of(), null, maxLength, 0, 0, textOnly);
     }
 
-    private static FieldDefinition integer(String key, String header, boolean required, String defaultValue) {
+    static FieldDefinition integer(String key, String header, boolean required, String defaultValue) {
         return new FieldDefinition(key, header, required, FieldKind.INTEGER, Set.of(), defaultValue, 0, 10, 0, false);
     }
 
-    private static FieldDefinition decimal(
+    static FieldDefinition decimal(
         String key,
         String header,
         boolean required,
@@ -261,13 +174,13 @@ public final class MasterDataImportDefinitionRegistry {
         return new FieldDefinition(key, header, required, FieldKind.DECIMAL, Set.of(), defaultValue, 0, precision, scale, false);
     }
 
-    private static FieldDefinition bool(String key, String header, boolean required, String defaultValue) {
+    static FieldDefinition bool(String key, String header, boolean required, String defaultValue) {
         return new FieldDefinition(
             key, header, required, FieldKind.BOOLEAN, Set.of("是", "否", "true", "false"), defaultValue, 0, 0, 0, false
         );
     }
 
-    private static FieldDefinition enumeration(
+    static FieldDefinition enumeration(
         String key,
         String header,
         boolean required,

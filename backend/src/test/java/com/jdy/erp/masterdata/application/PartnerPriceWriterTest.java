@@ -51,6 +51,48 @@ class PartnerPriceWriterTest {
             e->assertThat(e.getStatusCode().value()).isEqualTo(400));
     }
 
+    @Test void customerAndSupplierReasonsAreValidatedAfterBinding() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String edge = "\u200b\u0085\ufeff\u00a0\u0085\u200b";
+        String interior = "调\u200b价";
+        for (String raw : java.util.List.of("", "\u200b", "\ufeff", edge, edge + interior + edge,
+                "字".repeat(1000), "字".repeat(1001), edge + "😀".repeat(500) + edge, "😀".repeat(500) + "x")) {
+            var json = mapper.writeValueAsString(java.util.Map.of("prices", java.util.Map.of("USD",
+                java.util.Map.of("unitPrice","999999999999.999999","taxRate","100.0000","taxIncluded",true,
+                    "reason",raw,"requestId",UUID.randomUUID()))));
+            var customer = mapper.readValue(json, CustomerMaterialPriceService.Create.class);
+            var supplier = mapper.readValue(json, SupplierMaterialPriceService.Create.class);
+            for (var price : java.util.List.of(customer.prices().get(Currency.USD), supplier.prices().get(Currency.USD))) {
+                assertThat(price.reason()).isEqualTo(raw);
+                String expected = raw.replace(edge, "");
+                if (expected.length() > 1000) {
+                    assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
+                        .isInstanceOfSatisfying(com.jdy.erp.shared.application.OperationReason.TooLong.class,
+                            e -> assertThat(e.getReason()).isEqualTo("原因不能超过1000字"));
+                } else if (expected.isEmpty() || raw.equals("\u200b") || raw.equals("\ufeff")) {
+                    assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
+                        .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+                } else assertThat(PartnerPriceWriter.validate(price)).isEqualTo(expected);
+            }
+        }
+        for (String code : new String[]{null, "", "cny", " CNY ", "XXX"}) {
+            assertThatThrownBy(() -> PartnerPriceRules.currency(code)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test void unicodeBoundaries() {
+        assertThat(MasterCodePolicy.importInternal(null)).isEmpty();
+        assertThat(MasterCodePolicy.invalidImportCode(null)).isTrue();
+        String inside = "A" + " ".repeat(32765) + "B";
+        assertThat(MasterCodePolicy.importInternal(inside)).isEqualTo(inside);
+        assertThat(MasterCodePolicy.importInternal("\u0085\u00a0\u3000a-1\u2003\t")).isEqualTo("a-1");
+        for (String reason : new String[]{null, "\u200c", "\u200d"}) {
+            assertThatThrownBy(() -> PartnerPriceRules.requiredReason(reason))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                    e -> assertThat(e.getReason()).isEqualTo("调价原因不能为空"));
+        }
+    }
+
     @Test void acceptBoundaries() {
         PartnerPriceWriter.validate(price("0","0",true));
         PartnerPriceWriter.validate(price("999999999999.999999","100.0000",false));

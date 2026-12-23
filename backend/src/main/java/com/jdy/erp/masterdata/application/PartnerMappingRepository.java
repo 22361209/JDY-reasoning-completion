@@ -139,7 +139,7 @@ public abstract class PartnerMappingRepository {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"停用对照不能设为默认");
             boolean primary=active && (preferred==null?Boolean.TRUE.equals(old.get("is_default")):preferred);
             if (partner==null || product==null || create && (code==null || code.length()>120 ||
-                Boolean.TRUE.equals(db.queryForObject("SELECT partner_code_norm(?)=''",Boolean.class,code)))
+                MasterCodePolicy.externalKey(db, code).isEmpty())
                 || name!=null && name.length()>240)
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请检查往来方、物料和对方编码、名称");
             PartnerWriteLock.group(db,side,partner,product,active);

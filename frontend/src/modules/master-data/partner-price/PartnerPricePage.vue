@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { currencies, partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
+import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
 
 import PartnerPriceGrid from "./PartnerPriceGrid.vue";
 import PartnerPriceCompareTab from "./PartnerPriceCompareTab.vue";
@@ -179,11 +179,10 @@ const requests = new Map<string, { signature: string; id: string }>();
 function priceBody(key: string, line: DraftPrice, expectedVersion: number | null, context: string) {
   if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(line.unitPrice)) throw new Error("单价最多 12 位整数、6 位小数");
   if (!/^(?:100(?:\.0{1,4})?|\d{1,2}(?:\.\d{1,4})?)$/.test(line.taxRate)) throw new Error("税率须在 0 到 100 之间，最多 4 位小数");
-  if (!line.reason.trim()) throw new Error("请填写调价原因");
   const confirmZeroPrice = isZeroDecimal(line.unitPrice) && line.confirmZeroPrice;
   if (isZeroDecimal(line.unitPrice) && !confirmZeroPrice) throw new Error("请确认零价");
   const body = { unitPrice: line.unitPrice, taxRate: line.taxRate, taxIncluded: line.taxIncluded,
-    reason: line.reason.trim(), confirmZeroPrice, expectedVersion };
+    reason: priceReason(line.reason), confirmZeroPrice, expectedVersion };
   const signature = JSON.stringify([context, body]);
   const cached = requests.get(key);
   const requestId = cached?.signature === signature ? cached.id : crypto.randomUUID();
@@ -320,7 +319,7 @@ void load(1);
             <input v-model="line.unitPrice" @input="line.confirmZeroPrice = false" required :placeholder="line.taxIncluded ? '含税单价' : '单价'" pattern="[0-9]{1,12}(\.[0-9]{1,6})?">
             <label>税率（%） <input v-model="line.taxRate" required pattern="[0-9]{1,3}(\.[0-9]{1,4})?"></label>
             <label v-if="isZeroDecimal(line.unitPrice)"><input v-model="line.confirmZeroPrice" type="checkbox" required> 确认零价</label>
-            <input v-model="line.reason" required placeholder="调价原因">
+            <input v-model="line.reason" required placeholder="调价原因" maxlength="1000" @paste="error = reasonPasteError($event)">
             <button type="button" @click="initial.splice(index, 1)">移除</button>
           </fieldset>
           <button v-if="initial.length < currencies.length" type="button" @click="initial.push(initialPrice())">添加币种价格</button>
@@ -331,7 +330,7 @@ void load(1);
           <label><input v-model="included" type="checkbox"> 含税</label>
           <label>税率（%） <input v-model="rate" required pattern="[0-9]{1,3}(\.[0-9]{1,4})?"></label>
           <label v-if="isZeroDecimal(amount)"><input v-model="zero" type="checkbox" required> 确认零价</label>
-          <input v-model="reason" required placeholder="调价原因">
+          <input v-model="reason" required placeholder="调价原因" maxlength="1000" @paste="error = reasonPasteError($event)">
         </template>
         <template v-else-if="mode === 'edit'">
           <input v-model="name" maxlength="240" placeholder="对方名称">

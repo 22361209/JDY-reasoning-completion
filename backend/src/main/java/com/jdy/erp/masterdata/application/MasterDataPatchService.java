@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
+import static com.jdy.erp.masterdata.application.MasterDataFields.*;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,138 +21,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MasterDataPatchService {
-    private static final Set<String> CATEGORY_FIELDS = Set.of("category", "categoryId", "categoryCode");
-    private static final Set<String> AUDITED_PRODUCT_MAINTENANCE_FIELDS = Set.of(
-        "defaultSalePrice", "costPrice", "minSalePrice", "purchasePrice", "maxPurchasePrice",
-        "subcontractPrice", "wholesalePrice", "retailPrice",
-        "defaultWarehouseCode", "defaultSupplierCode",
-        "minStockQty", "safetyStockQty", "maxStockQty",
-        "drawingFileName", "drawingFileData", "imageFileNames", "imageFileData"
-    );
-
-    private static final Map<String, MasterDefinition> DEFINITIONS = Map.of(
-        "product", new MasterDefinition("md_product", Map.ofEntries(
-            Map.entry("name", requiredText("name", "物料名称", 200)),
-            Map.entry("shortName", optionalText("short_name", "物料简称", 120)),
-            Map.entry("barcode", optionalText("barcode", "条码", 120)),
-            Map.entry("brand", optionalText("brand", "品牌", 120)),
-            Map.entry("spec", optionalText("spec", "规格型号", 200)),
-            Map.entry("productType", requiredText("product_type", "物料类型", 80)),
-            Map.entry("unit", requiredReference("unit", "unit_id", "md_unit", "计量单位", ReferenceDisplay.CODE)),
-            Map.entry("netWeight", optionalDecimal("net_weight", "净重")),
-            Map.entry("grossWeight", optionalDecimal("gross_weight", "毛重")),
-            Map.entry("oeNo", optionalText("oe_no", "OE 号", 120)),
-            Map.entry("positionName", optionalText("position_name", "位置", 120)),
-            Map.entry("surfaceTreatment", optionalText("surface_treatment", "表面处理", 120)),
-            Map.entry("isPurchase", requiredBoolean("is_purchase", "可采购")),
-            Map.entry("isSale", requiredBoolean("is_sale", "可销售")),
-            Map.entry("isInventory", requiredBoolean("is_inventory", "可库存")),
-            Map.entry("isProduce", requiredBoolean("is_produce", "可自制")),
-            Map.entry("isSubcontract", requiredBoolean("is_subcontract", "可委外")),
-            Map.entry("defaultWarehouseCode", optionalReference("default_warehouse_code", "default_warehouse_id", "md_warehouse", "默认仓库", ReferenceDisplay.CODE)),
-            Map.entry("defaultWorkshop", optionalReference("default_workshop", "default_workshop_id", "md_production_department", "默认生产车间", ReferenceDisplay.NAME)),
-            Map.entry("saleUnit", optionalText("sale_unit", "销售单位", 80)),
-            Map.entry("purchaseUnit", optionalText("purchase_unit", "采购单位", 80)),
-            Map.entry("bomUnit", optionalText("bom_unit", "BOM 单位", 80)),
-            Map.entry("defaultSupplierCode", optionalReference("default_supplier_code", "default_supplier_id", "md_supplier", "默认供应商", ReferenceDisplay.CODE)),
-            Map.entry("issueWarehouseCode", optionalText("issue_warehouse_code", "发料仓库", 80)),
-            Map.entry("issueMethod", requiredText("issue_method", "发料方式", 80)),
-            Map.entry("taxRate", requiredDecimal("tax_rate", "税率")),
-            Map.entry("defaultSalePrice", optionalDecimal("default_sale_price", "默认销售价")),
-            Map.entry("costPrice", optionalReferencePrice("cost_price", "参考成本")),
-            Map.entry("minSalePrice", optionalReferencePrice("min_sale_price", "最低销售价")),
-            Map.entry("purchasePrice", optionalReferencePrice("purchase_price", "采购价")),
-            Map.entry("maxPurchasePrice", optionalDecimal("max_purchase_price", "最高采购价")),
-            Map.entry("subcontractPrice", optionalDecimal("subcontract_price", "委外价")),
-            Map.entry("wholesalePrice", optionalDecimal("wholesale_price", "批发价")),
-            Map.entry("retailPrice", optionalDecimal("retail_price", "零售价")),
-            Map.entry("minStockQty", optionalDecimal("min_stock_qty", "最低库存数量")),
-            Map.entry("safetyStockQty", optionalDecimal("safety_stock_qty", "安全库存数量")),
-            Map.entry("maxStockQty", optionalDecimal("max_stock_qty", "最高库存数量")),
-            Map.entry("remark", optionalText("remark", "备注", 0)),
-            Map.entry("drawingFileName", optionalText("drawing_file_name", "图纸名称", 255)),
-            Map.entry("drawingFileData", optionalRawText("drawing_file_data", "图纸内容")),
-            Map.entry("imageFileNames", optionalText("image_file_names", "图片名称", 0)),
-            Map.entry("imageFileData", optionalRawText("image_file_data", "图片内容"))
-        )),
-        "customer", new MasterDefinition("md_customer", Map.ofEntries(
-            Map.entry("name", requiredText("name", "客户名称", 200)),
-            Map.entry("shortName", optionalText("short_name", "客户简称", 120)),
-            Map.entry("defaultCurrencyCode", requiredText("default_currency_code", "默认币种", 3)),
-            Map.entry("customerLevel", requiredText("customer_level", "客户等级", 80)),
-            Map.entry("contact", optionalText("contact", "联系人", 120)),
-            Map.entry("phone", optionalText("phone", "电话", 80)),
-            Map.entry("region", optionalText("region", "地区", 160)),
-            Map.entry("taxNo", optionalText("tax_no", "税号", 120)),
-            Map.entry("address", optionalText("address", "地址", 300)),
-            Map.entry("creditLimit", optionalDecimal("credit_limit", "信用额度")),
-            Map.entry("settlementMethod", requiredText("settlement_method", "结算方式", 80)),
-            Map.entry("ownerName", optionalText("owner_name", "负责人", 120)),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "supplier", new MasterDefinition("md_supplier", Map.ofEntries(
-            Map.entry("name", requiredText("name", "供应商名称", 200)),
-            Map.entry("shortName", optionalText("short_name", "供应商简称", 120)),
-            Map.entry("defaultCurrencyCode", requiredText("default_currency_code", "默认币种", 3)),
-            Map.entry("supplierLevel", requiredText("supplier_level", "供应商等级", 80)),
-            Map.entry("contact", optionalText("contact", "联系人", 120)),
-            Map.entry("phone", optionalText("phone", "电话", 80)),
-            Map.entry("taxNo", optionalText("tax_no", "税号", 120)),
-            Map.entry("address", optionalText("address", "地址", 300)),
-            Map.entry("bankAccount", optionalText("bank_account", "银行账户", 200)),
-            Map.entry("settlementMethod", requiredText("settlement_method", "结算方式", 80)),
-            Map.entry("ownerName", optionalText("owner_name", "负责人", 120)),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "warehouse", new MasterDefinition("md_warehouse", Map.ofEntries(
-            Map.entry("name", requiredText("name", "仓库名称", 200)),
-            Map.entry("warehouseType", requiredText("warehouse_type", "仓库类型", 80)),
-            Map.entry("manager", optionalText("manager", "仓管员", 120)),
-            Map.entry("phone", optionalText("phone", "电话", 80)),
-            Map.entry("address", optionalText("address", "地址", 300)),
-            Map.entry("stockPolicy", stockPolicy("allow_negative_stock", "负库存策略")),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "productName", new MasterDefinition("md_product_name", Map.of(
-            "name", requiredText("name", "物料名称", 200),
-            "remark", optionalText("remark", "备注", 0)
-        )),
-        "productCategory", new MasterDefinition("md_product_category", Map.ofEntries(
-            Map.entry("name", requiredText("name", "类别名称", 120)),
-            Map.entry("parentCode", optionalText("parent_code", "上级类别", 80)),
-            Map.entry("sortNo", requiredInteger("sort_no", "排序")),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "unit", new MasterDefinition("md_unit", Map.ofEntries(
-            Map.entry("name", requiredText("name", "单位名称", 120)),
-            Map.entry("decimalPlaces", requiredInteger("decimal_places", "数量小数位")),
-            Map.entry("sortNo", requiredInteger("sort_no", "排序")),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "productionDepartment", new MasterDefinition("md_production_department", Map.ofEntries(
-            Map.entry("name", requiredText("name", "部门名称", 200)),
-            Map.entry("manager", optionalText("manager", "负责人", 120)),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "employee", new MasterDefinition("md_employee", Map.ofEntries(
-            Map.entry("name", requiredText("name", "员工姓名", 200)),
-            Map.entry("position", optionalText("position", "岗位", 120)),
-            Map.entry("department", optionalText("department", "部门", 160)),
-            Map.entry("phone", optionalText("phone", "手机", 80)),
-            Map.entry("email", optionalText("email", "邮箱", 200)),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        )),
-        "financialAccount", new MasterDefinition("md_financial_account", Map.ofEntries(
-            Map.entry("name", requiredText("name", "账户名称", 200)),
-            Map.entry("accountType", accountType("account_type", "账户类型")),
-            Map.entry("bankName", optionalText("bank_name", "开户行", 200)),
-            Map.entry("accountNo", optionalText("account_no", "账号", 120)),
-            Map.entry("accountHolder", optionalText("account_holder", "户名", 200)),
-            Map.entry("currency", currency("currency", "币种")),
-            Map.entry("remark", optionalText("remark", "备注", 0))
-        ))
-    );
-
     private final TenantJdbc jdbcTemplate;
 
     private final ProductFitmentService fitment;
@@ -171,7 +41,7 @@ public class MasterDataPatchService {
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
-        var normalizedCode = code == null ? "" : code.trim();
+        var normalizedCode = MasterCodePolicy.internal(code);
         if (normalizedCode.isBlank()) {
             throw badRequest("主数据编码不能为空");
         }
@@ -182,8 +52,7 @@ public class MasterDataPatchService {
             throw badRequest("changes 至少包含一个字段");
         }
         for (var field : changes.keySet()) {
-            if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) continue;
-            if (!definition.fields().containsKey(field)) {
+            if (!definition.patchable(field)) {
                 throw badRequest("不允许更新字段: " + field);
             }
         }
@@ -259,12 +128,7 @@ public class MasterDataPatchService {
                 return;
             }
             if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) return;
-            // Category ordering is optional in the form; clearing it keeps the established zero default.
-            if ("productCategory".equals(type) && "sortNo".equals(field) && (node == null || node.isNull())) {
-                assignments.add(new Assignment("sort_no = ?", 0));
-            } else {
-                addAssignment(assignments, definition.fields().get(field), node);
-            }
+            addAssignment(assignments, definition.fields().get(field), node);
         });
 
         var clauses = new ArrayList<String>();
@@ -346,27 +210,12 @@ public class MasterDataPatchService {
         }
     }
 
-    // Caller holds the name row FOR UPDATE, which serializes this check with product writes.
     public void requireUnusedProductName(String code) {
-        if (!jdbcTemplate.queryForList("""
-            SELECT 1 FROM md_product p JOIN md_product_name n ON n.name = p.name
-            WHERE n.code = ? LIMIT 1
-            """, code).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "该名称已被物料使用，不能改名、反审核、禁用或删除");
-        }
+        ProductPresetRules.requireUnusedProductName(jdbcTemplate, code);
     }
 
     public void requireProductPresets(String code) {
-        if (jdbcTemplate.queryForList("""
-            SELECT p.id FROM md_product p
-            JOIN md_product_category c ON c.id = p.product_category_id AND c.name = p.category
-            JOIN md_product_name n ON n.name = p.name
-            WHERE p.code = ? AND c.enabled AND c.audit_status = 'AUDITED'
-              AND n.enabled AND n.audit_status = 'AUDITED'
-            FOR SHARE OF c, n
-            """, code).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "请重新选择已审核且启用的物料类别和物料名称");
-        }
+        ProductPresetRules.requireProductPresets(jdbcTemplate, code);
     }
 
     private String enumAfterChange(
@@ -631,6 +480,7 @@ public class MasterDataPatchService {
 
     private Object scalarValue(JsonNode node, FieldSpec spec) {
         if (node == null || node.isNull()) {
+            if (spec.resetOnNull()) return spec.integerDefault();
             if (!spec.nullable()) {
                 throw badRequest(spec.label() + "不能为 null");
             }
@@ -651,7 +501,7 @@ public class MasterDataPatchService {
                 // only insignificant numeric zeros; exact string inputs stay strict.
                 yield ProductReferencePrice.validate(node.decimalValue().stripTrailingZeros(), spec.label());
             }
-            case INTEGER -> integerValue(node, spec.label());
+            case INTEGER -> spec.patchInteger(node);
             case BOOLEAN -> {
                 if (!node.isBoolean()) {
                     throw badRequest(spec.label() + "必须为布尔值");
@@ -713,17 +563,6 @@ public class MasterDataPatchService {
         return value;
     }
 
-    private int integerValue(JsonNode node, String label) {
-        if (!node.isIntegralNumber() || !node.canConvertToInt()) {
-            throw badRequest(label + "必须为非负整数");
-        }
-        var value = node.intValue();
-        if (value < 0) {
-            throw badRequest(label + "不能小于 0");
-        }
-        return value;
-    }
-
     private ReferenceValue referenceValue(JsonNode node, FieldSpec spec) {
         if (node == null || node.isNull()) {
             if (!spec.nullable()) {
@@ -770,70 +609,6 @@ public class MasterDataPatchService {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 
-    private static FieldSpec requiredText(String column, String label, int maxLength) {
-        return new FieldSpec(column, label, ValueType.TEXT, false, maxLength, null);
-    }
-
-    private static FieldSpec optionalText(String column, String label, int maxLength) {
-        return new FieldSpec(column, label, ValueType.TEXT, true, maxLength, null);
-    }
-
-    private static FieldSpec optionalRawText(String column, String label) {
-        return new FieldSpec(column, label, ValueType.RAW_TEXT, true, 0, null);
-    }
-
-    private static FieldSpec requiredDecimal(String column, String label) {
-        return new FieldSpec(column, label, ValueType.DECIMAL, false, 0, null);
-    }
-
-    private static FieldSpec optionalDecimal(String column, String label) {
-        return new FieldSpec(column, label, ValueType.DECIMAL, true, 0, null);
-    }
-
-    private static FieldSpec optionalReferencePrice(String column, String label) {
-        return new FieldSpec(column, label, ValueType.REFERENCE_PRICE, true, 0, null);
-    }
-
-    private static FieldSpec requiredInteger(String column, String label) {
-        return new FieldSpec(column, label, ValueType.INTEGER, false, 0, null);
-    }
-
-    private static FieldSpec requiredBoolean(String column, String label) {
-        return new FieldSpec(column, label, ValueType.BOOLEAN, false, 0, null);
-    }
-
-    private static FieldSpec stockPolicy(String column, String label) {
-        return new FieldSpec(column, label, ValueType.STOCK_POLICY, false, 0, null);
-    }
-
-    private static FieldSpec accountType(String column, String label) {
-        return new FieldSpec(column, label, ValueType.ACCOUNT_TYPE, false, 0, null);
-    }
-
-    private static FieldSpec currency(String column, String label) {
-        return new FieldSpec(column, label, ValueType.CURRENCY, false, 0, null);
-    }
-
-    private static FieldSpec requiredReference(
-        String displayColumn,
-        String idColumn,
-        String table,
-        String label,
-        ReferenceDisplay display
-    ) {
-        return new FieldSpec(displayColumn, label, ValueType.REFERENCE, false, 0, new ReferenceSpec(table, idColumn, display));
-    }
-
-    private static FieldSpec optionalReference(
-        String displayColumn,
-        String idColumn,
-        String table,
-        String label,
-        ReferenceDisplay display
-    ) {
-        return new FieldSpec(displayColumn, label, ValueType.REFERENCE, true, 0, new ReferenceSpec(table, idColumn, display));
-    }
-
     public record PatchResult(
         Map<String, Object> body,
         UUID id,
@@ -851,22 +626,6 @@ public class MasterDataPatchService {
         }
     }
 
-    private record MasterDefinition(String table, Map<String, FieldSpec> fields) {
-    }
-
-    private record FieldSpec(
-        String column,
-        String label,
-        ValueType type,
-        boolean nullable,
-        int maxLength,
-        ReferenceSpec reference
-    ) {
-    }
-
-    private record ReferenceSpec(String table, String idColumn, ReferenceDisplay display) {
-    }
-
     private record Assignment(String expression, Object value) {
     }
 
@@ -874,23 +633,5 @@ public class MasterDataPatchService {
         static ReferenceValue empty() {
             return new ReferenceValue(null, null);
         }
-    }
-
-    private enum ValueType {
-        TEXT,
-        RAW_TEXT,
-        DECIMAL,
-        REFERENCE_PRICE,
-        INTEGER,
-        BOOLEAN,
-        STOCK_POLICY,
-        ACCOUNT_TYPE,
-        CURRENCY,
-        REFERENCE
-    }
-
-    private enum ReferenceDisplay {
-        CODE,
-        NAME
     }
 }

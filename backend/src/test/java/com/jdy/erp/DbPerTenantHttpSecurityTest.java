@@ -58,9 +58,13 @@ class DbPerTenantHttpSecurityTest {
         assertThat(System.getenv("JDY_DB_URL")).isEqualTo("jdbc:postgresql://127.0.0.1:55441/erp_platform");
         mvc=MockMvcBuilders.webAppContextSetup(context).build();
         id=platform.queryForObject("SELECT id::text FROM sys_account_set WHERE code='FIRST'",String.class);
+        session=loginAccount("FIRST");
+    }
+
+    private MockHttpSession loginAccount(String accountCode) throws Exception {
         var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
-            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","FIRST"));
-        session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
+            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",accountCode));
+        return (MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
     }
 
@@ -1563,6 +1567,9 @@ class DbPerTenantHttpSecurityTest {
         }
         var h=new Harness();
         String oe="productOe",car="productVehicle",a="FIT-SQL-1",b="FIT-SQL-2";
+        raw.update("UPDATE md_product SET code=? WHERE code=?",a.toLowerCase(Locale.ROOT),b);
+        h.preview(oe,"ADD",false,a+"|AMBIGUOUS");
+        raw.update("UPDATE md_product SET code=? WHERE code=?",b,a.toLowerCase(Locale.ROOT));
         var add=h.preview(oe,"ADD",true," fit-Sql-1 |001-a|是","FIT-SQL-2|001A");
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no_norm='001A'",Integer.class)).isZero();
         mvc.perform(post(add+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
@@ -1780,11 +1787,115 @@ class DbPerTenantHttpSecurityTest {
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         raw.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code IN ('CP-001','CP-002')");
         raw.update("INSERT INTO md_customer(code,name,audit_status) VALUES('WBC','工作簿','AUDITED')");
-        var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
-            "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",code));
-        var actor=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
-            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
-        return new PriceWorkbookChecks(mvc,actor,target.get("id").toString(),raw,platform);
+        return new PriceWorkbookChecks(mvc,loginAccount(code),target.get("id").toString(),raw,platform);
+    }
+
+    @Test void partnerCodeAndAuditContract() throws Exception {
+        var w = workbook("U2PRICE");
+        var db = w.db();
+        var json = PriceWorkbookChecks.JSON;
+        var user = w.user();
+        String account = w.account(), api = "/api/master-data/customer-material-prices";
+        for (String code : List.of("a","A","A-1","A1","Ａ１","001","1","\u00a0A","\u3000A","\u2003A","\u200bA")) {
+            mvc.perform(post("/api/master-data/unit").session(user).header(HEADER,account).contentType("application/json")
+                .content(json.writeValueAsString(Map.of("code","\t" + code + " ")))).andExpect(status().isCreated());
+            assertThat(db.queryForObject("SELECT code FROM md_unit WHERE code=?",String.class,code)).isEqualTo(code);
+        }
+        partnerWrite(user,account,"/api/master-data/unit/a","{\"version\":0,\"changes\":{\"decimalPlaces\":3}}",200);
+        assertThat(db.queryForList("SELECT decimal_places FROM md_unit WHERE code IN ('a','A') ORDER BY decimal_places",
+            Integer.class)).containsExactly(0,3);
+        assertThat(db.queryForObject("SELECT oe_key_v1('ａ-１')",String.class)).isEqualTo("A1");
+        assertThat(db.queryForObject("SELECT vehicle_key_v1('ａ-１')",String.class)).isEqualTo("A-1");
+        for (String code : List.of("A-1","A1","Ａ１","001","\u2003A","\u200bA")) {
+            assertThat(db.queryForObject("SELECT partner_code_norm(?)",String.class,"\t\u00a0"+code+"\u3000")).isEqualTo(code);
+        }
+
+        String edge = "\u200b\u0085\ufeff";
+        var job = w.preview(PriceWorkbookChecks.line("\u0085A-1\u0085","1",9,edge+"导入"+edge));
+        w.save(job);
+        var mapping = db.queryForObject("SELECT id FROM md_product_partner_code WHERE partner_product_code='A-1'",UUID.class);
+        String price = api+"/mappings/"+mapping+"/prices/CNY";
+        String before = w.snapshot();
+        var invalid = w.preview(PriceWorkbookChecks.line("BAD1","1",9,""), PriceWorkbookChecks.line("BAD2","1",9,"\u200b"),
+            PriceWorkbookChecks.line("BAD3","1",9,"x".repeat(1001)), PriceWorkbookChecks.line("OK","1"));
+        assertThat(invalid.path("errorRows").asInt()).as(invalid.toString()).isEqualTo(3);
+        for (int i=0;i<3;i++) assertThat(invalid.path("rows").get(i).path("errors").findValuesAsText("field")).containsOnlyOnce("reason");
+        assertThat(w.confirm(invalid,true)).isEqualTo(400);
+        var csv = mvc.perform(get(PriceWorkbookChecks.JOB+w.id(invalid)+"/error-receipt").session(user).header(HEADER,account))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv).contains("\u200b","x".repeat(1001));
+
+        var manualId = UUID.randomUUID();
+        var manual = json.createObjectNode().put("expectedVersion",0).put("unitPrice","2").put("taxIncluded",true)
+            .put("taxRate","13").put("requestId",manualId.toString());
+        var batch = json.createObjectNode().put("currencyCode","CNY").put("expectedTaxIncluded",true)
+            .put("mode","FIXED").put("delta","1");
+        batch.putArray("mappingIds").add(mapping.toString());
+        String preview = api+"/adjustments/preview", confirm = api+"/adjustments/confirm";
+        for (String bad : List.of("", "\u200b", edge, "x".repeat(1001))) {
+            partnerWrite(user,account,price,manual.put("reason",bad).toString(),400);
+            partnerWrite(user,account,preview,batch.put("reason",bad).toString(),400);
+        }
+        String failures = "SELECT count(*) FROM sys_operation_log WHERE NOT success";
+        var count = db.queryForObject(failures,Long.class);
+        mvc.perform(put(price).session(user).header(HEADER,account).contentType("application/json")
+            .content(manual.put("reason","x".repeat(1001)).toString())).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("原因不能超过1000字"));
+        assertThat(db.queryForObject(failures,Long.class)).isEqualTo(count);
+        var ids = db.queryForMap("SELECT partner_id,product_id FROM md_product_partner_code WHERE id=?",mapping);
+        manual.remove("expectedVersion");
+        partnerWrite(user,account,api+"/mappings",json.writeValueAsString(Map.of("partnerId",ids.get("partner_id"),
+            "productId",ids.get("product_id"),"partnerProductCode","ROLLBACK","prices",Map.of("USD",manual))),400);
+        assertThat(w.snapshot()).isEqualTo(before);
+        manual.put("expectedVersion",0);
+        partnerWrite(user,account,price,manual.put("reason",edge+"手工"+edge).toString(),200);
+        partnerWrite(user,account,price,manual.put("reason","手工").toString(),200);
+        manual.put("requestId",UUID.randomUUID().toString());
+        partnerWrite(user,account,price,manual.toString(),409);
+        before = w.snapshot();
+        partnerWrite(user,account,price,manual.put("expectedVersion",1).toString(),200);
+        assertThat(w.snapshot()).isEqualTo(before);
+
+        var plan = json.readTree(mvc.perform(post(preview).session(user).header(HEADER,account).contentType("application/json")
+            .content(batch.put("reason",edge+"批量"+edge).toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        var batchRequest = UUID.randomUUID();
+        batch.put("requestId",batchRequest.toString()).put("previewDigest",plan.get("previewDigest").asText());
+        batch.putArray("targets").addObject().put("mappingId",mapping.toString()).put("expectedVersion",1);
+        partnerWrite(user,account,confirm,batch.put("reason","\u200b").toString(),400);
+        assertThat(w.snapshot()).isEqualTo(before);
+        partnerWrite(user,account,confirm,batch.put("reason","批量").toString(),200);
+        partnerWrite(user,account,confirm,batch.put("reason",edge+"批量").toString(),200);
+        before = w.snapshot();
+        partnerWrite(user,account,confirm,batch.put("requestId",manualId.toString()).toString(),409);
+        partnerWrite(user,account,price,manual.put("requestId",batchRequest.toString()).put("expectedVersion",2).toString(),409);
+        assertThat(w.snapshot()).isEqualTo(before);
+        var actor = platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner);
+        var rows = db.queryForList("SELECT * FROM md_partner_price_audit WHERE mapping_id=? ORDER BY new_version",mapping);
+        assertThat(rows).hasSize(3);
+        for (int i=0;i<3;i++) {
+            var row = rows.get(i);
+            assertThat(row).containsEntry("mapping_id",mapping).containsEntry("currency_code","CNY")
+                .containsEntry("source",List.of("IMPORT","MANUAL","BATCH").get(i))
+                .containsEntry("reason",List.of("导入","手工","批量").get(i))
+                .containsEntry("operator_id",actor).containsEntry("operator_name",owner).containsEntry("confirm_zero_price",false)
+                .containsEntry("old_version",i==0?null:i-1L).containsEntry("new_version",(long)i)
+                .containsEntry("old_tax_included",i==0?null:true).containsEntry("new_tax_included",true)
+                .containsEntry("old_unit_price",i==0?null:java.math.BigDecimal.valueOf(i).setScale(6))
+                .containsEntry("new_unit_price",java.math.BigDecimal.valueOf(i+1).setScale(6))
+                .containsEntry("old_tax_rate",i==0?null:new java.math.BigDecimal("13.0000"))
+                .containsEntry("new_tax_rate",new java.math.BigDecimal("13.0000"));
+            if (i==0) assertThat(row.get("request_id")).isInstanceOf(UUID.class);
+            else assertThat(row.get("request_id")).isEqualTo(i==1?manualId:batchRequest);
+            if (i==2) assertThat(row.get("batch_id")).isInstanceOf(UUID.class);
+            else assertThat(row.get("batch_id")).isEqualTo(i==0?UUID.fromString(w.id(job)):null);
+        }
+        for (var currency : com.jdy.erp.shared.application.DocumentFxCalculator.Currency.values()) {
+            mvc.perform(get(api+"/audit").param("currencyCode",currency.name()).session(user).header(HEADER,account))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(currency.name().equals("CNY")?3:0));
+        }
+        // Logging into U2PRICE invalidated the original FIRST session. Check isolation with a live login.
+        var first = loginAccount("FIRST");
+        mvc.perform(get(api+"/audit?mappingId="+mapping).session(first).header(HEADER,id)).andExpect(status().isNotFound());
     }
 
     @Test void workbookTax() throws Exception { workbook("WBTAX").tax(); }

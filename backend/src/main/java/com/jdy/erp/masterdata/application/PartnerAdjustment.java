@@ -26,7 +26,9 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
         }
     }
     static boolean validDelta(String value) {
-        return value!=null && value.matches("-?[0-9]{1,12}(\\.[0-9]{1,6})?") && new BigDecimal(value).signum()!=0;
+        if (value == null) return false;
+        var magnitude = value.startsWith("-") ? value.substring(1) : value;
+        return PartnerPriceRules.priceLiteral(magnitude) && new BigDecimal(magnitude).signum() != 0;
     }
     public static final class Flag extends JsonDeserializer<Boolean> {
         @Override public Boolean deserialize(JsonParser parser,DeserializationContext context) throws java.io.IOException {
@@ -66,11 +68,8 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
         validateIds(p.mappingIds);
         return p.mappingIds.stream().sorted(Comparator.comparing(UUID::toString)).toList();
     }
-    private String reason(Preview p) {
-        return Objects.toString(p.reason,"").replaceAll("(?U)^\\s+|\\s+$","");
-    }
-    private String signature(Preview p) {
-        return hash(account,actor,side,ids(p),p.currencyCode,p.expectedTaxIncluded,p.mode,p.delta,reason(p));
+    private String signature(Preview p, String reason) {
+        return hash(account,actor,side,ids(p),p.currencyCode,p.expectedTaxIncluded,p.mode,p.delta,reason);
     }
     private void lock(UUID[] keys) {
         for(String master:List.of(table,"md_product")) {
@@ -82,11 +81,14 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
         db.queryForList("SELECT id FROM md_product_partner_code WHERE partner_type=? AND id=ANY(?::uuid[]) ORDER BY id FOR UPDATE",side,keys);
     }
     Plan plan(Preview p,boolean locked) {
+        return plan(p, locked, PartnerPriceRules.requiredReason(p.reason));
+    }
+    private Plan plan(Preview p, boolean locked, String reason) {
         var keys=ids(p).toArray(UUID[]::new);
         check(p.currencyCode!=null && p.expectedTaxIncluded!=null && ("PERCENT".equals(p.mode)||"FIXED".equals(p.mode))
-            && validDelta(p.delta) && !reason(p).isEmpty(),false);
+            && validDelta(p.delta),false);
         var delta=new BigDecimal(p.delta);
-        check(delta.scale()<=6 && delta.abs().compareTo(BigDecimal.TEN.pow(12))<0 &&
+        check(PartnerPriceRules.validPrice(delta.abs()) &&
             (!p.mode.equals("PERCENT") || delta.compareTo(BigDecimal.valueOf(-100))>=0),false);
         if(locked) {
             lock(keys);
@@ -112,9 +114,9 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
             String block=old==null?"缺少该币种基价":!p.expectedTaxIncluded.equals(included)?"税口径不符":null;
             BigDecimal next=null,diff=null;
             if(block==null) {
-                next=old.add(p.mode.equals("FIXED")?delta:old.multiply(delta.movePointLeft(2))).setScale(6,RoundingMode.HALF_UP);
+                next=old.add(p.mode.equals("FIXED")?delta:old.multiply(delta.movePointLeft(2))).setScale(PartnerPriceRules.SCALE,RoundingMode.HALF_UP);
                 if(next.signum()<0) block="调价后为负价";
-                else if(next.precision()>18) block="调价后超出单价上限";
+                else if(!PartnerPriceRules.validPrice(next)) block="调价后超出单价上限";
                 diff=next.subtract(old);
             }
             boolean same=block==null && diff.signum()==0;
@@ -127,7 +129,7 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
                 old!=null && old.signum()==0,same,block!=null?"BLOCKED":same?"UNCHANGED":"CHANGED",
                 same?"价格未变化":block,p.currencyCode.name(),included,(BigDecimal)row.get("tax_rate"),(long)row.get("mv")));
         }
-        return new Plan(hash(signature(p),details),details,zero,changed,unchanged,blocked,changed>0 && blocked==0);
+        return new Plan(hash(signature(p, reason),details),details,zero,changed,unchanged,blocked,changed>0 && blocked==0);
     }
     private static String decimal(BigDecimal amount) { return amount==null?null:amount.toPlainString(); }
 
@@ -139,19 +141,20 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
     }
     UUID confirm(Confirm c,String username) {
         var p=new Preview(c.mappingIds,c.currencyCode,c.expectedTaxIncluded,c.mode,c.delta,c.reason,c.confirmZeroPrice);
+        String reason = PartnerPriceRules.requiredReason(c.reason);
         var targets=c.targets.stream().sorted(Comparator.comparing(t->t.mappingId.toString())).toList();
         // Persist the confirmation fingerprint in batch_id, including unchanged targets.
-        var bytes=ByteBuffer.wrap(HexFormat.of().parseHex(hash(signature(p),Boolean.TRUE.equals(c.confirmZeroPrice),c.requestId,c.previewDigest,targets)));
+        var bytes=ByteBuffer.wrap(HexFormat.of().parseHex(hash(signature(p, reason),Boolean.TRUE.equals(c.confirmZeroPrice),c.requestId,c.previewDigest,targets)));
         var batch=new UUID(bytes.getLong(),bytes.getLong());
         var prior=db.queryForList("""
-            SELECT a.source='BATCH' AND a.operator_id=? AND m.partner_type=? AND a.batch_id=?
+            SELECT a.source=? AND a.operator_id=? AND m.partner_type=? AND a.batch_id=?
             FROM md_partner_price_audit a JOIN md_product_partner_code m ON m.id=a.mapping_id WHERE a.request_id=?
-            """,Boolean.class,actor,side,batch,c.requestId);
+            """,Boolean.class,PartnerPriceRules.AuditSource.BATCH.name(),actor,side,batch,c.requestId);
         if(!prior.isEmpty()) {
             check(prior.stream().allMatch(Boolean.TRUE::equals),true);
             return batch;
         }
-        var plan=plan(p,true);
+        var plan=plan(p,true,reason);
         check(plan.previewDigest.equals(c.previewDigest),true);
         check(plan.canConfirm && plan.hasZeroPriceTarget==Boolean.TRUE.equals(c.confirmZeroPrice),false);
         check(plan.details.stream().map(d->new Target(d.mappingId,d.expectedVersion)).toList().equals(targets),true);
@@ -161,13 +164,10 @@ public record PartnerAdjustment(TenantJdbc db,String table,String side,String ac
                 UPDATE md_product_partner_price SET unit_price=?,version=version+1,updated_by=?,updated_at=now()
                 WHERE mapping_id=? AND currency_code=? AND version=?
                 """,new BigDecimal(d.newPrice),actor,d.mappingId,p.currencyCode.name(),d.expectedVersion)==1,true);
-            db.update("""
-                INSERT INTO md_partner_price_audit(mapping_id,currency_code,source,old_unit_price,old_tax_rate,old_tax_included,
-                  old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name,
-                  confirm_zero_price,batch_id) VALUES(?,?,'BATCH',?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,d.mappingId,p.currencyCode.name(),new BigDecimal(d.oldPrice),d.taxRate,p.expectedTaxIncluded,d.expectedVersion,
-                new BigDecimal(d.newPrice),d.taxRate,p.expectedTaxIncluded,d.expectedVersion+1,reason(p),c.requestId,actor,username,
-                new BigDecimal(d.newPrice).signum()==0,batch);
+            PartnerPriceWriter.appendAudit(db, new PartnerPriceWriter.Audit(d.mappingId, p.currencyCode,
+                PartnerPriceRules.AuditSource.BATCH, new BigDecimal(d.oldPrice), d.taxRate, p.expectedTaxIncluded,
+                d.expectedVersion, new BigDecimal(d.newPrice), d.taxRate, p.expectedTaxIncluded, d.expectedVersion+1,
+                reason, c.requestId, actor, username, new BigDecimal(d.newPrice).signum()==0, batch));
         }
         return batch;
     }
