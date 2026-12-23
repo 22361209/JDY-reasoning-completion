@@ -35,8 +35,12 @@ test("preview never acquires or sends a write key",async()=>{
   assert.equal(sent.method,"POST");
   assert.doesNotMatch(sent.url+JSON.stringify(sent.headers),/request[-_]?id/i);
   assert.deepEqual(JSON.parse(sent.body),{targetPlanId:"p",releaseOverrides:{a:"2000"}});
-  for(const reason of ["  ","失败 10000000-0000-0000-0000-000000000000"])
+  for(const reason of ["  ","409 CONFLICT","400 BAD_REQUEST","  Bad Request  ","Conflict","Forbidden","Unauthorized",
+    "NOT FOUND","Service Unavailable","Internal Server Error","Method Not Allowed","Locked","Unprocessable Entity",
+    "404 Not Found","409","失败 10000000-0000-0000-0000-000000000000"])
     assert.equal((await productionResponse(Response.json({reason},{status:400}),"/")).message,"生产单据处理失败。");
+  for(const message of ["订单已关闭，请重新选源","Conflict 需核对","物料 409 已停用","BOM Locked 已解除"])
+    assert.equal((await productionResponse(Response.json({message},{status:409}),"/")).message,message);
 });
 test("panel invalidates in-flight edits and A/B/A switches, clears all failure states",async()=>{
   const s={generation:0,props:{planId:"A"},previewToken:ref("old"),busy:ref(false),error:ref(""),result:ref(),

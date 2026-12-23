@@ -1,6 +1,7 @@
 package com.jdy.erp.shared.api;
 
 import java.util.Map;
+import org.springframework.web.method.HandlerMethod;
 import java.util.regex.Pattern;
 
 import com.jdy.erp.shared.application.DocumentLockService;
@@ -42,13 +43,13 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if (!(handler instanceof HandlerMethod endpoint)) return true;
         var method = request.getMethod();
         if ("GET".equalsIgnoreCase(method) || "OPTIONS".equalsIgnoreCase(method)) {
             return true;
         }
         var path = request.getRequestURI();
-        if (handler instanceof org.springframework.web.method.HandlerMethod endpoint
-                && endpoint.getMethod().getName().equals("preview") && "POST".equals(method)
+        if (endpoint.getMethod().getName().equals("preview") && "POST".equals(method)
                 && ("/api/production/plans/netting-preview".equals(path)
                     || "/api/production/plans/netting-preview/".equals(path))) return true;
         if (path.startsWith("/api/document-locks/")) {

@@ -100,9 +100,9 @@ final class ProductionNetting {
             }
             var qty=(BigDecimal)r.get("qty");
             if (qty.signum()<0) { issue(r.get("product_id"),"根任务超计划"); continue; }
+            if (qty.signum()==0) continue;
             if (!"PLAN".equals(r.get("kind")) && r.get("bom_revision")==null)
                 issue(r.get("product_id"),"历史任务缺 BOM 修订号，未展开下层");
-            if (qty.signum()==0) continue;
             var path=r.get("id").toString();
             if ("PLAN".equals(r.get("kind"))) {
                 var finished=new Key(tenant,r.get("product_id"),r.get("warehouse_id"),r.get("unit"));
@@ -178,7 +178,7 @@ final class ProductionNetting {
             amounts.merge(kind,take,Fraction::plus);
         }
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
-        if ("DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
+        if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
         var release=gap;
         boolean adjustable=child!=null && stamping && compare(gap,ZERO)>0;
         if (selected && adjustable && overrides.containsKey(path)) {

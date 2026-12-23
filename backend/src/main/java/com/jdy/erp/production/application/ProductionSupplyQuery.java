@@ -83,7 +83,7 @@ public class ProductionSupplyQuery {
             FROM production_task t LEFT JOIN md_production_department d ON d.id=t.workshop_id
               OR (t.workshop_id IS NULL AND d.code=t.department_code)
             LEFT JOIN issued i ON i.task_id=t.id LEFT JOIN scrap s ON s.task_id=t.id
-            WHERE t.status='AUDITED'
+            WHERE t.status='AUDITED' AND t.qty>t.completed_qty+coalesce(s.discarded,0)
               AND t.close_status='OPEN' AND t.frozen_status='NORMAL' ORDER BY t.id,i.id
             """.formatted(ProductionDemandQuery.STAMPING));
         var graph=new HashMap<Object,Set<Object>>();

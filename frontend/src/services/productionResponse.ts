@@ -14,7 +14,8 @@ export async function productionResponse(response: Response, path: string) {
     if (status === 409 && data.code === "PRODUCTION_VERSION_CONFLICT")
       return failure("版本冲突，已保留当前编辑。请对照新版后决定是否重载。",true);
     const message = data.reason ?? data.message ?? data.detail;
-    const safe = typeof message === "string" && message.trim()
+    const httpStatus = /^(?:\d{3}(?:\s+[a-z_]+)?|(?:\d{3}\s+)?(?:Bad Request|Conflict|Forbidden|Unauthorized|Not Found|Service Unavailable|Internal Server Error|Method Not Allowed|Locked|Unprocessable (?:Entity|Content)|Bad Gateway|Gateway Timeout|Request Timeout|Too Many Requests|Unsupported Media Type|Not Acceptable|Gone|Precondition Failed|Payload Too Large|Not Implemented))$/i;
+    const safe = typeof message === "string" && message.trim() && !httpStatus.test(message.trim())
       && !/<[^>]*>|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(message) ? message.trim() : "生产单据处理失败。";
     return failure(status === 409 && path.startsWith("/api/production/boms") ? "BOM 操作冲突，请刷新核对。" + safe : safe);
   } catch { return invalid; }

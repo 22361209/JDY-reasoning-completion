@@ -126,15 +126,42 @@ class ProductionPreviewTest {
         var push=json.createObjectNode().put("expectedVersion",((Number)plan.get("version")).longValue()).put("requestId",UUID.randomUUID().toString());
         call(PLANS+"/"+no+"/push-down",push,409);
         call(PLANS+"/"+no+"/tasks",line.deepCopy().setAll(push),409);
+        platform.update("insert into sys_role(code,name) values ('MRVIEW','生产只读和反审')");
+        platform.update("""
+            insert into sys_user(username,display_name,password_hash)
+            select 'mrviewer','限权',password_hash from sys_user where username=?
+            """,owner);
+        platform.update("""
+            insert into sys_permission(role_id,permission_code)
+            select id,unnest(array['sales.order.read']) from sys_role where code='MRVIEW'
+            """);
+        platform.update("""
+            insert into sys_user_role select u.id,r.id from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
+            """);
+        platform.update("""
+            insert into sys_user_account_set(user_id,account_set_id,role_id,is_default)
+            select u.id,?::uuid,r.id,true from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
+            """,id);
+        var reduced=((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(login)).put("username","mrviewer");
+        var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         raw.update("""
             insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at)
-            values ('productionPlan','netting-preview',gen_random_uuid(),'fixture','fixture',now()-interval '1 hour')
+            values ('productionPlan','TEST-EXPIRED',gen_random_uuid(),'fixture','fixture',now()-interval '1 hour')
             """);
         var request=json.createObjectNode().put("targetPlanId",plan.get("id").toString());
+        var viewer=platform.queryForMap("""
+            select u.id,u.session_generation from sys_user u join sys_session_account_scope s on s.user_id=u.id
+            where u.username='mrviewer' and s.account_set_id=?::uuid
+            """,id);
         raw.update("""
-            insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at)
-            values ('productionPlan','TEST-ACTIVE',gen_random_uuid(),'fixture','fixture',now()+interval '1 hour')
-            """);
+            insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_generation,holder_username,holder_display_name,expires_at)
+            values ('productionPlan','netting-preview',?,?,'mrviewer','限权',now()+interval '1 hour')
+            """,viewer.get("id"),viewer.get("session_generation"));
+        var trailing=mvc.perform(post(PREVIEW+"/").session(session).header(HEADER,id).contentType("application/json")
+            .content(request.toString())).andReturn().getResponse();
+        assertThat(trailing.getStatus()).isIn(404,405);
+        assertThat(raw.queryForObject("select count(*) from doc_edit_lock",Integer.class)).isEqualTo(2);
         for (String header:List.of("",UUID.randomUUID().toString())) {
             var attempt=post(PREVIEW).session(session).contentType("application/json").content(request.toString());
             if (!header.isEmpty()) attempt.header(HEADER,header);
@@ -143,6 +170,9 @@ class ProductionPreviewTest {
         String before=facts(raw);
         var initial=call(PREVIEW,request,200);
         call(PREVIEW,request.deepCopy().putNull("previewToken"),200);
+        for (JsonNode invalid:List.of(json.getNodeFactory().numberNode(1),json.getNodeFactory().booleanNode(false),
+                json.createObjectNode(),json.createArrayNode()))
+            call(PREVIEW,request.deepCopy().set("previewToken",invalid),400);
         var rows=initial.path("rows");
         assertThat(rows.size()).isEqualTo(2);
         assertThat(rows.get(0).path("netGap").asText()).isEqualTo("800.0000");
@@ -226,6 +256,9 @@ class ProductionPreviewTest {
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-B')");
         assertThat(call(PREVIEW,request,200).get("anomalies").toString()).contains("循环");
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-C')");
+        raw.update("update production_task_material_snapshot set issued_qty=required_qty");
+        raw.update("update production_task set department_code='HJ',completed_qty=qty where bill_no='PRIVATE-WIP'");
+        assertThat(call(PREVIEW,request,200).path("anomalies").size()).isZero();
         raw.update("update production_task set status='VOID' where bill_no='PRIVATE-WIP'");
         raw.execute("""
             insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_unit_snapshot,due_date,department_code)
@@ -254,27 +287,20 @@ class ProductionPreviewTest {
         assertThat(soft.get("rows").get(0).get("netGap").asText()).isEqualTo("801.0000");
         assertThat(soft.path("anomalies").toString()).contains("修订号");
         assertThat(call(PREVIEW,request,200).path("rows").get(0).path("pendingDraftOccupation").asText()).isEqualTo("1.0000");
+        raw.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_unit_snapshot,due_date,department_code,plan_id)
+            select 'SELECTED-DRAFT',bom_id,product_id,warehouse_id,2,'DRAFT',product_unit_snapshot,current_date+2,'HJ',?::uuid
+            from production_task where bill_no='PRIVATE-DRAFT'
+            """,plan.get("id"));
+        raw.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issue_warehouse_id,product_unit_snapshot)
+            select t.id,n,p.id,1,1,p.default_warehouse_id,p.unit from production_task t,md_product p,generate_series(1,2) n
+            where p.code='MR-B' and t.bill_no='SELECTED-DRAFT'
+            """);
+        var same=call(PREVIEW,request,200).path("rows");
+        for (int i=0;i<3;i++) assertThat(same.get(i).path("pendingDraftOccupation").asText()).isEqualTo("1.0000");
         raw.update("update production_task_material_snapshot set issue_strategy='COMMON'");
         assertThat(call(PREVIEW,request,200).path("rows").get(0).path("netGap").asText()).isEqualTo("800.0000");
-        platform.update("insert into sys_role(code,name) values ('MRVIEW','生产只读和反审')");
-        platform.update("""
-            insert into sys_user(username,display_name,password_hash)
-            select 'mrviewer','限权',password_hash from sys_user where username=?
-            """,owner);
-        platform.update("""
-            insert into sys_permission(role_id,permission_code)
-            select id,unnest(array['sales.order.read']) from sys_role where code='MRVIEW'
-            """);
-        platform.update("""
-            insert into sys_user_role select u.id,r.id from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
-            """);
-        platform.update("""
-            insert into sys_user_account_set(user_id,account_set_id,role_id,is_default)
-            select u.id,?::uuid,r.id,true from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
-            """,id);
-        var reduced=((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(login)).put("username","mrviewer");
-        var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
-            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         mvc.perform(post(PREVIEW).session(limited).header(HEADER,id).contentType("application/json")
             .content(request.toString())).andExpect(status().isForbidden());
         assertThat(raw.queryForObject("select count(*) from sys_operation_log where action_code='WRITE_DENIED'",Integer.class)).isPositive();
@@ -374,6 +400,8 @@ class ProductionPreviewTest {
             join production_plan h on h.id=l.plan_id where h.status<>'VOID' and (o.status<>'AUDITED' or o.close_status<>'OPEN')
             """,Integer.class)).isZero();
 
+        closeRace(raw,first,true);
+        closeRace(raw,first,false);
         raw.update("update production_plan_line set planned_qty=1,bom_revision=null where plan_id=?::uuid",plan.get("id"));
         raw.update("update inv_stock_balance set qty_available=0");
         raw.update("update prod_bom_line set material_qty=1,product_qty=3 where bom_id=(select id from prod_bom where code='MR-A')");
@@ -384,6 +412,76 @@ class ProductionPreviewTest {
         var common=call(PREVIEW,request,200);
         assertThat(common.path("rows").size()).isZero();
         assertThat(common.path("anomalies").toString()).doesNotContain("计划 BOM 缺失或已换版");
+    }
+
+    private void closeRace(org.springframework.jdbc.core.JdbcTemplate raw,JsonNode template,boolean closeFirst) throws Exception {
+        String no=closeFirst?"MR-CLOSE-FIRST":"MR-SAVE-FIRST";
+        raw.update("insert into sales_order(bill_no,customer_id,status,bill_date) select ?,id,'AUDITED',current_date from md_customer limit 1",no);
+        var source=raw.queryForMap("""
+            insert into sales_order_line(order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,
+              product_unit_snapshot,qty,unit_price,amount,plan_delivery_date)
+            select o.id,1,p.id,p.code,p.name,p.unit,2000,1,2000,current_date+3 from sales_order o,md_product p
+            where p.code='MR-A' and o.bill_no=? returning order_id,id
+            """,no);
+        var body=(com.fasterxml.jackson.databind.node.ObjectNode)template.deepCopy();
+        body.put("requestId",UUID.randomUUID().toString());
+        ((com.fasterxml.jackson.databind.node.ObjectNode)body.at("/lines/0")).put("sourceSalesOrderNo",no)
+            .put("sourceSalesOrderId",source.get("order_id").toString()).put("sourceSalesOrderLineId",source.get("id").toString());
+        Callable<Integer> save=()->mvc.perform(post(PLANS).session(session).header(HEADER,id)
+            .contentType("application/json").content(body.toString())).andReturn().getResponse().getStatus();
+        Callable<Integer> close=()->mvc.perform(post("/api/document-lifecycle/salesOrder/"+no+"/close")
+            .session(session).header(HEADER,id).contentType("application/json")
+            .content(json.createObjectNode().put("reason","行锁并发").toString())).andReturn().getResponse().getStatus();
+        String stats="select deadlocks from pg_stat_database where datname=current_database()";
+        long before=raw.queryForObject(stats,Long.class);
+        var pool=Executors.newFixedThreadPool(2);
+        try (var gate=Objects.requireNonNull(raw.getDataSource()).getConnection();
+             var lock=gate.prepareStatement("select id,pg_backend_pid() from sales_order where bill_no=? for update")) {
+            gate.setAutoCommit(false);
+            lock.setString(1,no);
+            int holder;
+            try (var rs=lock.executeQuery()) {
+                assertThat(rs.next()).isTrue();
+                holder=rs.getInt(2);
+            }
+            Future<Integer> first,second;
+            try {
+                first=pool.submit(closeFirst?close:save);
+                int leader=waiters(raw,holder,1).getFirst();
+                second=pool.submit(closeFirst?save:close);
+                var both=waiters(raw,holder,2);
+                assertThat(both).contains(leader).doesNotHaveDuplicates().doesNotContain(holder);
+            } finally { gate.rollback(); }
+            int a=first.get(10,TimeUnit.SECONDS),b=second.get(10,TimeUnit.SECONDS);
+            assertThat(closeFirst?a:b).isEqualTo(200);
+            assertThat(closeFirst?b:a).isEqualTo(closeFirst?409:201);
+        } finally { pool.shutdownNow(); }
+        assertThat(raw.queryForObject(stats,Long.class)-before).isZero();
+        assertThat(raw.queryForMap("select status,close_status from sales_order where bill_no=?",no))
+            .containsEntry("status","AUDITED").containsEntry("close_status","CLOSED");
+        assertThat(raw.queryForObject("select count(*) from production_plan_line where source_sales_order_line_id=?",
+            Integer.class,source.get("id"))).isEqualTo(closeFirst?0:1);
+    }
+
+    // PostgreSQL queues the second tuple waiter behind the first transaction waiter.
+    private List<Integer> waiters(org.springframework.jdbc.core.JdbcTemplate raw,int holder,int expected) throws Exception {
+        for (int i=0;i<150;i++) {
+            var ids=raw.queryForList("""
+                with recursive blocked(pid) as (
+                    select ?::int union
+                    select a.pid from pg_stat_activity a join blocked b on b.pid=any(pg_blocking_pids(a.pid))
+                    where a.datname=current_database()
+                )
+                select pid from blocked b where pid<>? and exists (
+                    select from pg_locks l where l.pid=b.pid and not l.granted
+                    and (l.locktype='transactionid' or (l.locktype='tuple' and l.relation='sales_order'::regclass)))
+                and exists (select from pg_locks l where l.pid=b.pid and l.relation='sales_order'::regclass
+                    and l.mode in ('RowShareLock','RowExclusiveLock') and l.granted)
+                """,Integer.class,holder,holder);
+            if (ids.size()==expected) return ids;
+            Thread.sleep(20);
+        }
+        throw new AssertionError("未观察到销售头行锁等待会话数 "+expected);
     }
 
     private String facts(org.springframework.jdbc.core.JdbcTemplate raw) {

@@ -178,8 +178,9 @@ public class ProductionController {
     @RequireDocumentPermission(type="productionPlan",action=DocumentAction.READ)
     public ResponseEntity<Map<String,Object>> preview(@RequestBody JsonNode body) {
         try {
-            return ResponseEntity.ok(body.path("previewToken").isTextual()
-                ? previews.verifyPreviewToken(body,body.path("previewToken").asText()) : previews.preview(body));
+            if (!body.hasNonNull("previewToken")) return ResponseEntity.ok(previews.preview(body));
+            if (!body.path("previewToken").isTextual()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            return ResponseEntity.ok(previews.verifyPreviewToken(body,body.path("previewToken").asText()));
         } catch (ResponseStatusException ex) {
             var status=ex.getStatusCode();
             if (status.value()!=400 && status.value()!=409) throw ex;

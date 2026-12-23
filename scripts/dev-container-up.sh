@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+: "${JDY_PRODUCTION_PREVIEW_KEY:?JDY_PRODUCTION_PREVIEW_KEY must be set}"
 : "${JDY_INIT_DB_PASSWORD:?}" "${JDY_MAINTENANCE_DB_PASSWORD:?}" "${JDY_TENANT_CREDENTIAL_KEY:?}"
 export JDY_MAINTENANCE_DB_USERNAME=erp_maintenance
 
