@@ -31,7 +31,7 @@ test("编号占位覆盖两种共享头和独立表单，复制支持拒绝授�
   const head = read("components/DocumentForm.vue");
   assert.equal(head.match(/label: "单据编号", placeholder: "保存后自动生成"/g).length,2);
   assert.match(head, /BillNumberCopy v-if="field.name === 'billNo'"/);
-  for (const file of ["finance/CashTransfer","outsourcing/OutsourcingDocument","purchase/purchase-plan/PurchasePlan",
+  for (const file of ["finance/CashTransfer","outsourcing/OutsourcingDocument",
     "purchase/purchase-requisition/PurchaseRequisition","production/material-scrap/MaterialScrap",
     "production/production-plan/ProductionPlan","production/production-task/ProductionTask"]) {
     const form = read("modules/" + file + "Form.vue");
@@ -62,7 +62,7 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
-    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), usesStockCountProtocol:false,
+    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:false, usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
     captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
     prepareEntryLinesForSave:lines=>({ok:true,formLines:lines,documentLines:lines}),
@@ -345,7 +345,7 @@ function salesLifecycle() {
     }
   });
   run([
-    section(shared,"function lifecycleMutation()", "const form = reactive"),
+    section(shared,"function lifecycleMutation(", "const form = reactive"),
     section(api,"export async function auditDocument","export async function fetchDocumentDetail"),
     section(api,"export async function reverseDocument","export async function deleteDocument"),
     section(shared,"async function audit()", "function openRiskyAction("),
@@ -673,4 +673,12 @@ test("销售订单保存回执 v2 拒绝旧详情 v1，重试可接受 v2",async
   s.fetchDocumentDetail=async()=>({ok:true,data:orderDetail(2)});
   assert.ok(await s.receipt.retry.value());
   assert.ok(s.filled);
+});
+
+test("退役采购计划仅有历史详情和关闭按钮", () => {
+  const plan = read("modules/purchase/purchase-plan/PurchasePlanForm.vue");
+  assert.match(plan, /fetchPurchasePlanDetail/);
+  assert.match(plan, /历史只读/);
+  assert.equal(plan.match(/<button/g)?.length, 1);
+  assert.doesNotMatch(plan, /StandardDocument|keydown|saveDraft/);
 });

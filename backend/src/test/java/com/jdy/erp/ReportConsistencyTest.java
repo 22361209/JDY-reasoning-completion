@@ -163,7 +163,19 @@ class ReportConsistencyTest {
     void postingTimeRoundTrip() throws Exception {
         facts();
         String key = "inventory-movement-detail";
-        db.update("UPDATE inv_stock_txn SET occurred_at='2024-01-01 16:23:45.987654+00' WHERE source_bill_no='Z00001'");
+        for (var sql : List.of("UPDATE inv_stock_txn SET amount=0", "DELETE FROM inv_stock_txn",
+                "UPDATE inv_stock_txn SET source_bill_type='OTHER'")) {
+            assertThatThrownBy(() -> db.update(sql + " WHERE source_bill_no='Z00001'"))
+                .hasMessageContaining("Purchase stock history is immutable");
+        }
+        for (var cost : List.of("0,null", "null,1")) {
+            assertThatThrownBy(() -> db.update("""
+                INSERT INTO inv_stock_txn(product_id,warehouse_id,qty_delta,txn_type,source_bill_type,
+                    source_bill_id,trace_quality,posting_action,unit_cost,amount)
+                SELECT product_id,warehouse_id,-1,'OUT','PURCHASE_RETURN',gen_random_uuid(),'LEGACY','AUDIT',
+                """ + cost + " FROM inv_stock_txn WHERE source_bill_no='Z00001'"))
+                .hasMessageContaining("quantity-only");
+        }
         var row = page(key,"sourceBillNo","Z00001").path("rows").get(0);
         var display = row.path("occurredAt").asText();
         assertThat(display).isEqualTo("2024-01-02 00:23:45");
@@ -206,8 +218,9 @@ class ReportConsistencyTest {
         products(count);
         db.update("""
             INSERT INTO inv_stock_txn( product_id, warehouse_id, qty_delta, txn_type,
-                source_bill_type,source_bill_id,source_bill_no,trace_quality,posting_action)
-            SELECT p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT'
+                source_bill_type,source_bill_id,source_bill_no,trace_quality,posting_action,occurred_at)
+            SELECT p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT',
+                CASE WHEN p.code='Z00001' THEN '2024-01-01 16:23:45.987654+00'::timestamptz ELSE now() END
             FROM inv_stock_balance b JOIN md_product p ON b.product_id=p.id WHERE p.code LIKE 'Z%'
             """);
         for (var table : List.of("sales_order", "sales_out")) {

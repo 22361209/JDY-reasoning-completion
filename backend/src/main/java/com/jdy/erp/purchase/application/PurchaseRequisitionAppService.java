@@ -1,6 +1,11 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import com.jdy.erp.shared.application.OperationLogCommand;
+import com.jdy.erp.shared.application.OperationLogService;
+import static com.jdy.erp.shared.application.OperationLogCommand.StateField.*;
+import com.jdy.erp.shared.application.DocumentPermissionPolicy;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.TradeSnapshots;
 import com.jdy.erp.shared.application.DocumentFxCalculator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -35,6 +40,7 @@ public class PurchaseRequisitionAppService {
         "purchase_requisition", "purchase_requisition_line", "requisition_id", "PURCHASE", "purchase_requisition");
 
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_REQUISITION;
+    private final OperationLogService logs;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
@@ -42,13 +48,18 @@ public class PurchaseRequisitionAppService {
     private final NumberingService numberingService;
     private final ProductSnapshotService productSnapshotService;
 
+    private final DocumentPermissionPolicy permissions;
+
     public PurchaseRequisitionAppService(
-        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
+        DocumentPermissionPolicy permissions,
+        OperationLogService logs, TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         NumberingService numberingService,
         ProductSnapshotService productSnapshotService
     ) {
+        this.permissions = permissions;
+        this.logs = logs;
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -132,7 +143,7 @@ public class PurchaseRequisitionAppService {
         var existing = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM purchase_requisition
-            WHERE source_plan_id = ?::uuid
+            WHERE source_plan_id = ?::uuid AND status <> 'VOID'
             """, Integer.class, normalizedPlanId);
         if (existing != null && existing > 0) {
             throw conflict("生产计划已生成采购申请，不能重复下推");
@@ -152,11 +163,11 @@ public class PurchaseRequisitionAppService {
         var billNo = numberingService.nextBillNo("purchaseRequisition");
         var header = jdbcTemplate.queryForMap("""
             INSERT INTO purchase_requisition (
-                bill_no, source_plan_id, source_plan_no, supplier_id,
+                source_type, bill_no, source_plan_id, source_plan_no, supplier_id,
                 supplier_code_snapshot, supplier_name_snapshot, bill_date,
                 department, status, total_amount, owner_name
             )
-            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, CURRENT_DATE, ?, ?, 0, ?)
+            VALUES ('PRODUCTION_PLAN', ?, ?::uuid, ?, ?::uuid, ?, ?, CURRENT_DATE, ?, ?, 0, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status
             """,
             billNo,
@@ -221,6 +232,11 @@ public class PurchaseRequisitionAppService {
         var totalQty = resolvedLines.stream()
             .map(ResolvedGeneratedLine::qty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        logs.logCurrent(OperationLogCommand.success("PURCHASE","GENERATE","purchase_requisition",
+            java.util.UUID.fromString(requisitionId.toString()),billNo,Map.of(),
+            OperationLogCommand.state(VERSION,0,STATUS,"DRAFT",CHANGE_REASON,"生产计划生成请购",
+                LINE_COUNT,resolvedLines.size(),SOURCE_NOS,List.of(normalizedPlanNo),
+                QUANTITY_DELTA,totalQty,CORRELATION_ID,java.util.UUID.randomUUID())));
         var summary = new LinkedHashMap<String, Object>();
         summary.put("id", requisitionId);
         summary.put("billNo", billNo);
@@ -241,6 +257,7 @@ public class PurchaseRequisitionAppService {
         var headers = jdbcTemplate.queryForList("""
             SELECT requisition.id::text AS id,
                    requisition.bill_no AS "billNo",
+                   requisition.source_type AS "sourceType",
                    requisition.source_plan_id::text AS "sourcePlanId",
                    requisition.source_plan_no AS "sourcePlanNo",
                    requisition.supplier_id::text AS "supplierId",
@@ -371,6 +388,10 @@ public class PurchaseRequisitionAppService {
             if (occupied.compareTo(BigDecimal.ZERO) > 0) {
                 throw conflict("第 " + current.get("lineNo") + " 行已被下游占用，不能删除");
             }
+            if (!jdbcTemplate.queryForList("""
+                    SELECT 1 FROM purchase_plan_line WHERE source_requisition_line_id=?::uuid
+                    UNION ALL SELECT 1 FROM purchase_order_line WHERE source_requisition_line_id=?::uuid
+                    """,id,id).isEmpty()) throw conflict("明细存在历史引用，不能删除");
             jdbcTemplate.update("""
                 DELETE FROM purchase_requisition_line
                 WHERE id = ?::uuid
@@ -450,27 +471,7 @@ public class PurchaseRequisitionAppService {
         var header = lockRequisition(normalizedBillNo);
         requireStatus(header, BillStatus.AUDITED, "只有已审核且未下推的采购申请可以反审核");
         lockRequisitionLines(header.get("id"));
-        var downstream = jdbcTemplate.queryForObject("""
-            SELECT
-                (SELECT COUNT(*)
-                 FROM purchase_plan
-                 WHERE source_requisition_id = ?::uuid
-                   AND status = 'AUDITED')
-                +
-                (SELECT COUNT(*)
-                 FROM purchase_order_line order_line
-                 JOIN purchase_order po ON po.id = order_line.order_id
-                 WHERE po.status = 'AUDITED'
-                   AND order_line.source_requisition_no = ?)
-            """, Integer.class, header.get("id"), normalizedBillNo);
-        if (downstream != null && downstream > 0) {
-            throw conflict("采购申请已有采购计划或采购订单占用，不能反审核");
-        }
-        jdbcTemplate.update("""
-            DELETE FROM purchase_plan
-            WHERE source_requisition_id = ?::uuid
-              AND status = 'DRAFT'
-            """, header.get("id"));
+        guardDownstream(header);
         jdbcTemplate.update("""
             UPDATE purchase_requisition_line
             SET ordered_qty = 0,
@@ -483,187 +484,61 @@ public class PurchaseRequisitionAppService {
         return detail(normalizedBillNo);
     }
 
-    @TenantTransactional
-    public Map<String, Object> pushDown(String rawBillNo) {
-        var billNo = rawBillNo.trim();
-        snapshots.known(KIND, billNo);
-        TenantContext.requireTenant();
-        var normalizedBillNo = validationService.required(billNo, "采购申请单号");
-        var header = lockRequisition(normalizedBillNo);
-        requireStatus(header, BillStatus.AUDITED, "只有已审核采购申请可以下推采购计划");
-        lockRequisitionLines(header.get("id"));
-
-        var rows = jdbcTemplate.queryForList("""
-            SELECT line.id::text AS id,
-                   line.line_no AS "lineNo",
-                   line.product_id::text AS "productId",
-                   COALESCE(line.product_code_snapshot, product.code) AS "productCode",
-                   COALESCE(line.product_name_snapshot, product.name) AS "productName",
-                   COALESCE(line.product_spec_snapshot, product.spec, '') AS spec,
-                   COALESCE(line.product_unit_snapshot, product.unit, '') AS unit,
-                   COALESCE(line.net_weight_snapshot, product.net_weight) AS "netWeight",
-                   COALESCE(line.gross_weight_snapshot, product.gross_weight) AS "grossWeight",
-                   line.warehouse_id::text AS "warehouseId",
-                   line.supplier_id::text AS "supplierId",
-                   supplier.code AS "supplierCode",
-                   supplier.name AS "supplierName",
-                   line.currency_code AS "currencyCode", line.exchange_rate AS "exchangeRate",
-                   supplier.enabled AS "supplierEnabled",
-                   supplier.audit_status AS "supplierAuditStatus",
-                   line.qty,
-                   COALESCE(line.ordered_qty, 0) AS "orderedQty",
-                   COALESCE(line.planned_qty, 0) AS "plannedQty",
-                   COALESCE(line.unit_price, 0) AS "unitPrice",
-                   COALESCE(line.tax_rate, 13) AS "taxRate",
-                   line.plan_delivery_date AS "planDeliveryDateValue"
-            FROM purchase_requisition_line line
-            JOIN md_product product ON product.id = line.product_id
-            LEFT JOIN md_supplier supplier ON supplier.id = line.supplier_id
-            WHERE line.requisition_id = ?::uuid
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM purchase_plan_line existing_plan_line
-                  WHERE existing_plan_line.source_requisition_line_id = line.id
-              )
-            ORDER BY line.line_no
+    private void guardDownstream(Map<String,Object> header) {
+        var blockers = jdbcTemplate.queryForList("""
+            WITH req AS (SELECT id, bill_no FROM purchase_requisition WHERE id = ?::uuid),
+            detail AS (SELECT l.id FROM purchase_requisition_line l JOIN req ON l.requisition_id=req.id),
+            plans AS (
+                SELECT DISTINCT p.id, p.bill_no, p.retired_at FROM purchase_plan p
+                LEFT JOIN purchase_plan_line l ON l.plan_id=p.id CROSS JOIN req
+                WHERE p.source_requisition_id=req.id OR p.source_requisition_no=req.bill_no
+                   OR l.source_requisition_no=req.bill_no OR l.source_requisition_line_id IN (SELECT id FROM detail)
+            )
+            SELECT bill_no FROM plans WHERE retired_at IS NULL
+            UNION
+            SELECT o.bill_no FROM purchase_order o JOIN purchase_order_line l ON l.order_id=o.id CROSS JOIN req
+            WHERE o.status <> 'VOID' AND (l.source_requisition_no=req.bill_no
+                OR l.source_requisition_line_id IN (SELECT id FROM detail)
+                OR l.source_purchase_plan_id IN (SELECT id FROM plans)
+                OR l.source_purchase_plan_no IN (SELECT bill_no FROM plans)
+                OR l.source_purchase_plan_line_id IN (SELECT id FROM purchase_plan_line WHERE plan_id IN (SELECT id FROM plans)))
+            ORDER BY bill_no
             """, header.get("id"));
-        if (rows.isEmpty()) {
-            throw conflict("采购申请没有未生成计划的剩余可下推数量");
+        if (!blockers.isEmpty()) {
+            var numbers = permissions.hasPermission("purchaseOrder", DocumentAction.READ)
+                && permissions.hasPermission("purchasePlan", DocumentAction.READ)
+                ? blockers.stream().map(row -> row.get("bill_no").toString()).toList().toString() : "";
+            throw conflict("已有采购计划或订单引用" + numbers + "，请先处理下游订单或联系账套管理员退役旧计划");
         }
+    }
 
-        var positiveLines = new ArrayList<PushDownLine>();
-        var missingSuppliers = new ArrayList<String>();
-        for (var row : rows) {
-            var remaining = decimalValue(row.get("qty"))
-                .subtract(decimalValue(row.get("orderedQty")))
-                .subtract(decimalValue(row.get("plannedQty")));
-            if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-            var validSupplier = row.get("supplierId") != null
-                && Boolean.TRUE.equals(row.get("supplierEnabled"))
-                && "AUDITED".equals(String.valueOf(row.get("supplierAuditStatus")));
-            if (!validSupplier) {
-                missingSuppliers.add("第 " + row.get("lineNo") + " 行（" + row.get("productCode") + "）");
-                continue;
-            }
-            positiveLines.add(new PushDownLine(row, remaining));
-        }
-        if (!missingSuppliers.isEmpty()) {
-            throw conflict(String.join("、", missingSuppliers) + " 缺少已审核启用的供应商，不能下推");
-        }
-        if (positiveLines.isEmpty()) {
-            throw conflict("采购申请没有未生成计划的剩余可下推数量");
-        }
-        positiveLines.stream().map(PushDownLine::productId).distinct().sorted().forEach(productId ->
-            productSnapshotService.resolveForReference(productId, null, "采购计划物料", Capability.PURCHASE));
+    @TenantTransactional
+    public Map<String,Object> delete(String billNo) {
+        snapshots.lock();
+        var header=lockRequisition(billNo);
+        guardDownstream(header);
+        requireStatus(header,BillStatus.DRAFT,"仅可删除草稿");
+        if (!jdbcTemplate.queryForList("""
+                SELECT 1 FROM purchase_plan WHERE source_requisition_id=?::uuid
+                UNION ALL SELECT 1 FROM purchase_requisition_line l JOIN purchase_order_line o
+                    ON o.source_requisition_line_id=l.id OR o.source_requisition_no=?
+                    WHERE l.requisition_id=?::uuid
+                """,header.get("id"),billNo,header.get("id")).isEmpty())
+            throw conflict("存在历史引用，请改用作废");
+        jdbcTemplate.update("DELETE FROM purchase_requisition WHERE id=?::uuid",header.get("id"));
+        return Map.of("billNo",billNo,"status","DELETED");
+    }
 
-        record PlanGroup(String supplierId,String currency,BigDecimal rate) {}
-        var grouped = new LinkedHashMap<PlanGroup, List<PushDownLine>>();
-        for (var line : positiveLines) {
-            var key=new PlanGroup(line.supplierId(),(String)line.row().get("currencyCode"),(BigDecimal)line.row().get("exchangeRate"));
-            grouped.computeIfAbsent(key, ignored -> new ArrayList<>()).add(line);
-        }
-
-        var plans = new ArrayList<Map<String, Object>>();
-        try {
-            for (var entry : grouped.entrySet()) {
-                var supplierLines = entry.getValue();
-                var first = supplierLines.get(0);
-                var planNo = numberingService.nextBillNo("purchasePlan");
-                var plan = jdbcTemplate.queryForMap("""
-                    INSERT INTO purchase_plan (
-                        bill_no, source_requisition_id, source_requisition_no,
-                        supplier_id, supplier_code_snapshot, supplier_name_snapshot,
-                        bill_date, department, status, owner_name
-                    )
-                    VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?::date, ?, ?, ?)
-                    RETURNING id::text AS id, bill_no AS "billNo", status
-                    """,
-                    planNo,
-                    header.get("id"),
-                    normalizedBillNo,
-                    first.supplierId(),
-                    first.supplierCode(),
-                    first.supplierName(),
-                    header.get("billDate"),
-                    header.get("department"),
-                    BillStatus.DRAFT.name(),
-                    header.get("ownerName")
-                );
-
-                var planId = String.valueOf(plan.get("id"));
-                var lineNo = 1;
-                var totalQty = BigDecimal.ZERO;
-                for (var line : supplierLines) {
-                    jdbcTemplate.update("""
-                        INSERT INTO purchase_plan_line (
-                            plan_id, line_no, source_requisition_line_id,
-                            source_requisition_no, source_requisition_line_no,
-                            product_id, product_code_snapshot, product_name_snapshot,
-                            product_spec_snapshot, product_unit_snapshot,
-                            net_weight_snapshot, gross_weight_snapshot, warehouse_id,
-                            qty, unit_price_snapshot, tax_rate_snapshot, plan_delivery_date
-                        )
-                        VALUES (
-                            ?::uuid, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?,
-                            ?::uuid, ?, ?, ?, ?::date
-                        )
-                        """,
-                        planId,
-                        lineNo,
-                        line.id(),
-                        normalizedBillNo,
-                        line.sourceLineNo(),
-                        line.productId(),
-                        line.productCode(),
-                        line.productName(),
-                        line.spec(),
-                        line.unit(),
-                        line.netWeight(),
-                        line.grossWeight(),
-                        line.warehouseId(),
-                        line.remainingQty(),
-                        line.unitPrice(),
-                        line.taxRate(),
-                        line.planDeliveryDate()
-                    );
-                    totalQty = totalQty.add(line.remainingQty());
-                    lineNo += 1;
-                }
-
-                snapshots.save(TradeSnapshots.Kind.PURCHASE_PLAN, planNo, null, List.of(), plan);
-                var summary = new LinkedHashMap<String, Object>();
-                summary.put("id", planId);
-                summary.put("billNo", planNo);
-                summary.put("sourceRequisitionNo", normalizedBillNo);
-                summary.put("supplierId", first.supplierId());
-                summary.put("supplierCode", first.supplierCode());
-                summary.put("supplierName", first.supplierName());
-                summary.put("status", BillStatus.DRAFT.name());
-                summary.put("lineCount", supplierLines.size());
-                summary.put("totalQty", totalQty);
-                plans.add(summary);
-            }
-        } catch (DataIntegrityViolationException exception) {
-            throw conflict("采购申请已被并发下推或来源占用已变化，本次下推已全部回滚");
-        }
-
-        var headerUpdated = jdbcTemplate.update("""
-            UPDATE purchase_requisition
-            SET updated_at = now(),
-                version = version + 1
-            WHERE id = ?::uuid
-              AND status = 'AUDITED'
-              AND version = ?
-            """, header.get("id"), numberValue(header.get("version")).longValue());
-        if (headerUpdated != 1) {
-            throw conflict("采购申请已被并发修改，本次下推已全部回滚");
-        }
-        return Map.of(
-            "requisitionNo", normalizedBillNo,
-            "purchasePlans", plans
-        );
+    @TenantTransactional
+    public Map<String,Object> voidBill(String billNo,String reason) {
+        snapshots.lock();
+        var header=lockRequisition(billNo);
+        guardDownstream(header);
+        requireStatus(header,BillStatus.DRAFT,"请先反审核");
+        return jdbcTemplate.queryForMap("""
+            UPDATE purchase_requisition SET status='VOID',void_reason=?,voided_at=now(),updated_at=now(),version=version+1
+            WHERE id=?::uuid RETURNING bill_no AS "billNo",status,version
+            """,validationService.required(reason,"作废原因"),header.get("id"));
     }
 
     private ResolvedGeneratedLine resolveGeneratedLine(String planId, int lineNo, GeneratedLine line) {
@@ -818,7 +693,7 @@ public class PurchaseRequisitionAppService {
                    bill_date AS "billDate",
                    department,
                    owner_name AS "ownerName",
-                   status,
+                   status, source_type,
                    version
             FROM purchase_requisition
             WHERE bill_no = ?
@@ -827,6 +702,8 @@ public class PurchaseRequisitionAppService {
         if (rows.isEmpty()) {
             throw notFound("采购申请不存在");
         }
+        if ("LEGACY_UNKNOWN".equals(rows.getFirst().get("source_type")))
+            throw conflict("历史请购来源不明，仅可查询");
         return rows.get(0);
     }
 
@@ -996,7 +873,7 @@ public class PurchaseRequisitionAppService {
 
     public record PurchaseRequisitionDraftRequest(
         String billNo,
-        Long version,
+        @com.fasterxml.jackson.annotation.JsonAlias("expectedVersion") Long version,
         List<PurchaseRequisitionLineDraftRequest> lines,
         @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
@@ -1073,69 +950,4 @@ public class PurchaseRequisitionAppService {
     private record DraftLineChange(String id, BigDecimal qty, SupplierSnapshot supplier) {
     }
 
-    private record PushDownLine(Map<String, Object> row, BigDecimal remainingQty) {
-        String id() {
-            return String.valueOf(row.get("id"));
-        }
-
-        Integer sourceLineNo() {
-            return ((Number) row.get("lineNo")).intValue();
-        }
-
-        String productId() {
-            return String.valueOf(row.get("productId"));
-        }
-
-        String productCode() {
-            return String.valueOf(row.get("productCode"));
-        }
-
-        String productName() {
-            return String.valueOf(row.get("productName"));
-        }
-
-        String spec() {
-            return row.get("spec") == null ? null : String.valueOf(row.get("spec"));
-        }
-
-        String unit() {
-            return row.get("unit") == null ? null : String.valueOf(row.get("unit"));
-        }
-
-        Object netWeight() {
-            return row.get("netWeight");
-        }
-
-        Object grossWeight() {
-            return row.get("grossWeight");
-        }
-
-        String warehouseId() {
-            return row.get("warehouseId") == null ? null : String.valueOf(row.get("warehouseId"));
-        }
-
-        String supplierId() {
-            return String.valueOf(row.get("supplierId"));
-        }
-
-        String supplierCode() {
-            return String.valueOf(row.get("supplierCode"));
-        }
-
-        String supplierName() {
-            return String.valueOf(row.get("supplierName"));
-        }
-
-        BigDecimal unitPrice() {
-            return decimalValue(row.get("unitPrice"));
-        }
-
-        BigDecimal taxRate() {
-            return decimalValue(row.get("taxRate"));
-        }
-
-        Object planDeliveryDate() {
-            return row.get("planDeliveryDateValue");
-        }
-    }
 }

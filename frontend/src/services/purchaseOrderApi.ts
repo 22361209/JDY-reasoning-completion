@@ -1,6 +1,8 @@
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
 export interface SelectablePurchaseOrderLine {
+  sourceRequisitionLineId?: string;
+  version?: number;
   billNo: string;
   supplierCode: string;
   supplier?: string;

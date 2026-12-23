@@ -725,3 +725,9 @@ test("partner material pages use separate permissions and are published", () => 
     assert.equal(policy.isDeliveryEntryAccessible(entry.id), true);
   }
 });
+
+test("采购计划不再注册常规入口，仅订单来源可打开抽屉", () => {
+  for (const text of [app, list, read("modules/catalog.ts"), read("modules/shell/homeNavigation.ts")])
+    assert.doesNotMatch(text, /purchase-plan-(list|form)/);
+  assert.match(read("modules/purchase/purchase-order/PurchaseOrderForm.vue"), /<PurchasePlanForm v-if="historyPlan/);
+});

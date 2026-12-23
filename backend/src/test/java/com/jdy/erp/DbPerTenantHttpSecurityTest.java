@@ -223,6 +223,7 @@ class DbPerTenantHttpSecurityTest {
     }
 
     @Test void legacyFxHttpGuards() throws Exception {
+        String receiptBody,returnBody;
         var fxAccount=NativeFixture.create(lifecycle,platform,owner,"FXTEST");
         var fxId=fxAccount.get("id").toString();
         var login=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
@@ -256,12 +257,15 @@ class DbPerTenantHttpSecurityTest {
             TenantContext.setTenant(fxAccount);
             for (var table:List.of("sales_out","purchase_in"))
                 tenant.update("UPDATE "+table+" SET status='AUDITED' WHERE bill_no='FX'");
+            receiptBody=tenant.queryForObject("SELECT json_build_object('id',id,'expectedVersion',version)::text FROM purchase_in WHERE bill_no='FX'",String.class);
+            returnBody=tenant.queryForObject("SELECT json_build_object('id',id,'expectedVersion',version)::text FROM purchase_return WHERE bill_no='FX'",String.class);
         } finally { TenantContext.clear(); }
         for (var route:List.of("sales-outs","purchase-ins"))
             mvc.perform(post("/api/"+route+"/{no}/red-reverse"," FX ").session(fxUser).header(HEADER,fxId)
-                .contentType("application/json").content("{}")).andExpect(status().isConflict());
+                .contentType("application/json").content(route.equals("purchase-ins")?receiptBody:"{}")).andExpect(status().isConflict());
         for (var route:List.of("sales-returns","purchase-returns"))
-            mvc.perform(post("/api/"+route+"/{no}/audit"," FX ").session(fxUser).header(HEADER,fxId))
+            mvc.perform(post("/api/"+route+"/{no}/audit"," FX ").session(fxUser).header(HEADER,fxId)
+                .contentType("application/json").content(route.equals("purchase-returns")?returnBody:"{}"))
                 .andExpect(status().isConflict());
         for(boolean legacy:List.of(true,false)) {
             try {
@@ -311,18 +315,19 @@ class DbPerTenantHttpSecurityTest {
     }
 
     @Test void tradeInputAndPriceIsolation() throws Exception {
+        String orderId;
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
             tenant.update("INSERT INTO md_customer(code,name,audit_status) VALUES('FX-C','测试客户','AUDITED')");
             tenant.update("INSERT INTO md_supplier(code,name,audit_status,default_currency_code) VALUES('FX-S','测试供应商','AUDITED','JPY')");
             tenant.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code='CP-001'");
-            tenant.update("INSERT INTO purchase_requisition(bill_no,supplier_id,status) SELECT 'FX-REQ',id,'AUDITED' FROM md_supplier WHERE code='FX-S'");
+            tenant.update("INSERT INTO purchase_requisition(source_type,bill_no,supplier_id,status) SELECT 'MANUAL','FX-REQ',id,'AUDITED' FROM md_supplier WHERE code='FX-S'");
             tenant.update("""
                 INSERT INTO purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,unit_price,tax_rate)
                 SELECT r.id,1,p.id,w.id,3,1.234567,13 FROM purchase_requisition r,md_product p,md_warehouse w
                 WHERE r.bill_no='FX-REQ' AND p.code='CP-001' LIMIT 1
                 """);
-            tenant.update("INSERT INTO purchase_order(bill_no,supplier_id,bill_date) SELECT 'FX-PO',id,current_date FROM md_supplier WHERE code='FX-S'");
+            orderId=tenant.queryForObject("INSERT INTO purchase_order(bill_no,supplier_id,bill_date) SELECT 'FX-PO',id,current_date FROM md_supplier WHERE code='FX-S' RETURNING id",String.class);
         } finally { TenantContext.clear(); }
         var prices="/api/sales-prices/unit-price?customerCode=FX-C&productCode=CP-001";
         mvc.perform(get(prices).session(session)).andExpect(status().isConflict());
@@ -355,8 +360,11 @@ class DbPerTenantHttpSecurityTest {
                     {"supplierCode":"FX-S","billDate":"2026-12-23","lines":[{"productCode":"CP-001","qty":1,"unitPrice":%s}]}
                     """.formatted(price))).andExpect(status().isBadRequest());
         }
-        mvc.perform(post("/api/purchase-orders/{no}/audit"," FX-PO ").session(session).header(HEADER,id)).andExpect(status().isConflict());
-        mvc.perform(post("/api/purchase-requisitions/{no}/push-down"," FX-REQ ").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(post("/api/purchase-orders/{no}/audit"," FX-PO ").session(session).header(HEADER,id)).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/purchase-orders/{no}/audit"," FX-PO ").session(session).header(HEADER,id)
+            .contentType("application/json").content("{\"documentId\":\""+orderId+"\",\"expectedVersion\":0}"))
+            .andExpect(status().isConflict());
+        mvc.perform(post("/api/purchase-requisitions/{no}/push-down"," FX-REQ ").session(session).header(HEADER,id)).andExpect(status().isGone());
         mvc.perform(get("/api/lists/purchase-requisition-source-selector").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].taxInclusiveUnitPrice").exists());
         mvc.perform(get("/api/lists/supplier-master-selector").param("keyword","FX-S").session(session).header(HEADER,id))
@@ -813,7 +821,7 @@ class DbPerTenantHttpSecurityTest {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("6");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("7");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             for (String table:List.of("md_import_batch","md_product_oe","md_vehicle_model","md_product_vehicle","md_product_partner_code","md_product_partner_price","md_partner_price_audit")) {

@@ -320,14 +320,6 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
-  "purchase-plan-list": {
-    "featureId": "F032",
-    "exposure": "published",
-    "decision": "build",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
   "purchase-requisition-list": {
     "featureId": "F031",
     "exposure": "published",

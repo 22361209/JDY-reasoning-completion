@@ -114,7 +114,7 @@
           class="source-line-link"
           type="button"
           :data-testid="`purchase-order-open-source-plan-${billNo}`"
-          @click="emit('requestOpenPurchasePlan', billNo)"
+          @click="historyPlan = billNo"
         >{{ billNo }}</button>
       </span>
       <div class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
@@ -160,10 +160,16 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
+  <PurchasePlanForm v-if="historyPlan && hasPermission('purchase.order.read')" :key="historyPlan"
+    :bill-no="historyPlan" @close="historyPlan = ''" />
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+    type="purchaseOrder" :bill-no="document.form.billNo" :version="document.form.version"
+    @reload="loadByBillNo(document.form.billNo)" />
 </template>
 
 <script setup lang="ts">
+import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
@@ -195,7 +201,6 @@ const emit = defineEmits<{
   showExisting: [];
   overrideLock: [];
   requestOpenDocument: [payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null }];
-  requestOpenPurchasePlan: [billNo: string];
 }>();
 
 const document = usePurchaseOrderDocument({
@@ -206,6 +211,8 @@ const document = usePurchaseOrderDocument({
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
 
+import PurchasePlanForm from "../purchase-plan/PurchasePlanForm.vue";
+const historyPlan = ref("");
 const sourcePurchasePlanNos = computed(() => Array.from(new Set(
   document.form.lines
     .map((line) => String(line.sourcePurchasePlanNo ?? "").trim())
@@ -398,7 +405,9 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     netWeight: line.netWeight ?? "",
     grossWeight: line.grossWeight ?? "",
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    sourceRequisitionLineId: line.sourceRequisitionLineId,
     sourceOrderNo: String(line.billNo ?? ""),
+    sourceVersion: line.version,
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
     qty: String(line.remainingQty ?? ""),

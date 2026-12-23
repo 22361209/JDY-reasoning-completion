@@ -518,7 +518,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec purchaseRequisitionSpec() {
         return new SourceQuerySpec("""
-            SELECT pr.bill_no AS "billNo",
+            SELECT pr.bill_no AS "billNo", pr.version, l.id::text AS "sourceRequisitionLineId",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
                    COALESCE(l.supplier_name_snapshot, pr.supplier_name_snapshot, s.name) AS supplier,
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -554,12 +554,15 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN md_supplier s ON s.id = COALESCE(l.supplier_id, pr.supplier_id)
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            WHERE pr.status = 'AUDITED'
+            WHERE pr.status = 'AUDITED' AND pr.source_type <> 'LEGACY_UNKNOWN'
+              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 JOIN purchase_plan_line pl ON pl.plan_id=p0.id
+                WHERE p0.retired_at IS NULL AND (pl.source_requisition_line_id=l.id OR
+                  (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty - COALESCE(l.ordered_qty, 0) - COALESCE(l.planned_qty, 0)) > 0
             """, List.of(), sourceFields(
-                "billNo", "supplierCode", "supplier", "billDate", "department", "ownerName",
+                "billNo", "version", "sourceRequisitionLineId", "supplierCode", "supplier", "billDate", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "supplierMaterialCode",
                 "unitPrice", "taxInclusiveUnitPrice", "taxRate", "taxAmount", "priceTaxTotal", "lineRemark", "planDeliveryDate"
@@ -568,7 +571,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec purchaseOrderSpec() {
         return new SourceQuerySpec("""
-            SELECT po.bill_no AS "billNo",
+            SELECT po.bill_no AS "billNo", po.version,
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(po.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -619,7 +622,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND l.line_frozen_status = 'NORMAL'
               AND q.remaining_qty > 0 AND NOT q.invalid_basis
             """.formatted(PurchaseReceiptQuantityQuery.sql()), List.of(), sourceFields(
-                "billNo", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
+                "billNo", "version", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty", "lineCloseStatus",
                 "lineFrozenStatus", "supplierMaterialCode", "unitPrice", "taxInclusiveUnitPrice", "taxRate", "taxAmount",
@@ -629,7 +632,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec purchaseInSpec() {
         return new SourceQuerySpec("""
-            SELECT pi.bill_no AS "billNo",
+            SELECT pi.bill_no AS "billNo", pi.version,
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(pi.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -668,7 +671,10 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 SELECT source_in_no, source_line_no, SUM(qty) AS returned_qty
                 FROM purchase_return_line prl
                 JOIN purchase_return pr ON pr.id = prl.bill_id
-                WHERE pr.status = 'AUDITED'
+                WHERE pr.status = 'AUDITED' AND pr.source_type <> 'LEGACY_UNKNOWN'
+              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 JOIN purchase_plan_line pl ON pl.plan_id=p0.id
+                WHERE p0.retired_at IS NULL AND (pl.source_requisition_line_id=l.id OR
+                  (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
                 GROUP BY source_in_no, source_line_no
             ) returned ON returned.source_in_no = pi.bill_no AND returned.source_line_no = l.line_no
             WHERE pi.status = 'AUDITED'
@@ -677,7 +683,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                               WHERE red.red_source_bill_id = pi.id AND red.status <> 'VOID')
               AND GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) > 0
             """, List.of(), sourceFields(
-                "billNo", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
+                "billNo", "version", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "returnedQty", "remainingQty", "unitPrice", "taxInclusiveUnitPrice", "taxRate",
                 "taxAmount", "priceTaxTotal", "lineRemark"

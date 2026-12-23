@@ -60,6 +60,7 @@ public class TradeSnapshots {
     public interface Line {
         default UUID supplierId() { return null; }
         default String supplierCode() { return null; }
+        default String warehouseCode() { return null; }
         default String productId() { return null; }
         default String productCode() { return null; }
         default String sourceOrderNo() { return null; }
@@ -110,7 +111,7 @@ public class TradeSnapshots {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
     }
 
-    public void lock() { FitmentWriteLock.acquire(db); }
+    public void lock() { PurchaseWriteCoordinator.enter(db); }
 
     public void known(Kind kind, String billNo) {
         billNo = billNo.trim();
@@ -204,6 +205,7 @@ public class TradeSnapshots {
     }
 
     private void lockInputs(Kind kind,Draft draft) {
+        var warehouses=new TreeSet<String>();
         var owners=new TreeSet<String>();
         var products=new TreeSet<String>();
         var ids=new TreeSet<String>();
@@ -219,6 +221,7 @@ public class TradeSnapshots {
             add(owners,line.supplierCode());
             if (line.supplierId()!=null)
                 owners.addAll(db.queryForList("SELECT code FROM md_supplier WHERE id=?",String.class,line.supplierId()));
+            if (kind.purchase()) add(warehouses,line.warehouseCode());
             add(products,line.productCode());
             add(ids,line.productId());
             if (line.id()!=null && kind==Kind.PURCHASE_REQUISITION)
@@ -232,8 +235,7 @@ public class TradeSnapshots {
                 case DELIVERY_NOTICE -> Kind.SALES_ORDER;
                 case SALES_OUT -> Kind.DELIVERY_NOTICE;
                 case SALES_RETURN -> Kind.SALES_OUT;
-                case PURCHASE_ORDER -> line.sourcePurchasePlanNo()!=null && !line.sourcePurchasePlanNo().isBlank()
-                    ? Kind.PURCHASE_PLAN:Kind.PURCHASE_REQUISITION;
+                case PURCHASE_ORDER -> Kind.PURCHASE_REQUISITION;
                 case PURCHASE_IN -> Kind.PURCHASE_ORDER;
                 case PURCHASE_RETURN -> Kind.PURCHASE_IN;
                 default -> null;
@@ -241,7 +243,6 @@ public class TradeSnapshots {
             if (kind==Kind.SALES_RETURN) no=line.sourceOutNo();
             if (kind==Kind.SALES_OUT && line.sourceDeliveryNoticeNo()!=null && !line.sourceDeliveryNoticeNo().isBlank())
                 no=line.sourceDeliveryNoticeNo();
-            if (from==Kind.PURCHASE_PLAN) no=line.sourcePurchasePlanNo();
             if (from!=null && no!=null && !no.isBlank())
                 sources.computeIfAbsent(from,k -> new TreeSet<>()).add(no.trim());
             position++;
@@ -249,7 +250,7 @@ public class TradeSnapshots {
             if (from!=null && no!=null && !no.isBlank()) {
                 // Only an unpriced purchase source can be priced by its destination.
                 if (kind!=Kind.PURCHASE_ORDER) continue;
-                var sourceLine=from==Kind.PURCHASE_PLAN ? line.sourcePurchasePlanLineNo() : line.sourceLineNo();
+                var sourceLine=line.sourceLineNo();
                 if (db.queryForList("SELECT 1 FROM "+from.table+"_line l JOIN "+from.table+
                         " b ON b.id=l."+from.fk+" WHERE b.bill_no=? AND l.line_no=? AND l.price_source='UNPRICED'",
                         no.trim(),sourceLine).isEmpty()) continue;
@@ -260,6 +261,7 @@ public class TradeSnapshots {
         for (var owner:owners) db.queryForList("SELECT id FROM "+master+" WHERE code=? FOR SHARE",owner);
         for (var id:ids) db.queryForList("SELECT id FROM md_product WHERE id::text=? FOR SHARE",id);
         for (var code:products) db.queryForList("SELECT id FROM md_product WHERE code=? FOR SHARE",code);
+        for (var code:warehouses) db.queryForList("SELECT id FROM md_warehouse WHERE code=? FOR SHARE",code);
         if (!candidates.isEmpty()) {
             String target = draft.currency();
             if (target == null && !sources.isEmpty()) {
@@ -475,6 +477,7 @@ public class TradeSnapshots {
 
     public Map<String,Object> save(Kind kind, String no, Draft draft, List<Map<String,Object>> previous,
                                    Map<String,Object> response) {
+        if (kind == Kind.PURCHASE_PLAN) throw conflict("采购计划已退役");
         var lines=rows(kind,no);
         var code=draft==null || draft.currency()==null ? null : draft.currency().trim();
         var fx=draft==null ? null : draft.exchangeRate();
@@ -550,6 +553,7 @@ public class TradeSnapshots {
         db.update("UPDATE "+kind.table+" SET "+kind.currency()+"=?,exchange_rate=?,fx_status='KNOWN',"+
             "total_amount=?,base_amount=?,base_net_amount=?,base_tax_amount=? WHERE bill_no=?",
             currency.name(),fx,total.gross(),baseTotal.gross(),baseTotal.net(),baseTotal.tax(),no);
+        if (kind.purchase()) capturePurchase(kind, no, lines, refs);
         return header(kind,no,response);
     }
 
@@ -578,6 +582,52 @@ public class TradeSnapshots {
         db.update(sql+" WHERE id=?",args.toArray());
     }
 
+    private void capturePurchase(Kind kind, String no, List<Map<String,Object>> lines,
+                                 Map<Reference,Map<String,Object>> sources) {
+        if (kind == Kind.PURCHASE_REQUISITION) {
+            for (String table : List.of("purchase_requisition", "purchase_requisition_line")) {
+                String condition = table.equals(kind.table) ? "bill_no=?" :
+                    "requisition_id=(SELECT id FROM purchase_requisition WHERE bill_no=?)";
+                db.update("UPDATE "+table+" SET supplier_snapshot_origin=CASE WHEN supplier_id IS NULL "+
+                    "THEN 'NOT_APPLICABLE' WHEN supplier_code_snapshot IS NULL OR supplier_name_snapshot IS NULL "+
+                    "THEN 'LEGACY_UNKNOWN' ELSE 'CAPTURED' END WHERE "+condition,no);
+            }
+        } else if (sources.isEmpty()) {
+            db.update("UPDATE "+kind.table+" b SET supplier_code_snapshot=s.code,supplier_name_snapshot=s.name,"+
+                "supplier_snapshot_origin='CAPTURED' FROM md_supplier s WHERE b.supplier_id=s.id AND b.bill_no=?",no);
+        } else {
+            var inherited = new HashSet<List<String>>();
+            for (var entry : sources.entrySet()) {
+                var ref = entry.getKey();
+                var src = ref.kind == Kind.PURCHASE_REQUISITION ? entry.getValue() :
+                    db.queryForMap("SELECT supplier_code_snapshot,supplier_name_snapshot FROM "+ref.kind.table+
+                        " WHERE bill_no=?",ref.no);
+                inherited.add(Arrays.asList((String)src.get("supplier_code_snapshot"),(String)src.get("supplier_name_snapshot")));
+            }
+            var pair = inherited.size()==1 ? inherited.iterator().next() : Arrays.<String>asList(null,null);
+            db.update("UPDATE "+kind.table+" SET supplier_code_snapshot=?,supplier_name_snapshot=?,"+
+                "supplier_snapshot_origin=? WHERE bill_no=?",pair.get(0),pair.get(1),
+                pair.contains(null) ? "LEGACY_UNKNOWN" : "INHERITED",no);
+        }
+        for (var line : lines) {
+            var src = sources.get(reference(kind,line));
+            Object warehouse = line.get("warehouse_id");
+            if (warehouse == null) {
+                db.update("UPDATE "+kind.table+"_line SET warehouse_snapshot_origin='NOT_APPLICABLE',"+
+                    "warehouse_code_snapshot=NULL,warehouse_name_snapshot=NULL WHERE id=?",line.get("id"));
+            } else if (src != null && warehouse.equals(src.get("warehouse_id"))) {
+                var code = src.get("warehouse_code_snapshot");
+                var name = src.get("warehouse_name_snapshot");
+                db.update("UPDATE "+kind.table+"_line SET warehouse_code_snapshot=?,warehouse_name_snapshot=?,"+
+                    "warehouse_snapshot_origin=? WHERE id=?",code,name,
+                    code==null || name==null ? "LEGACY_UNKNOWN":"INHERITED",line.get("id"));
+            } else {
+                db.update("UPDATE "+kind.table+"_line l SET warehouse_code_snapshot=w.code,warehouse_name_snapshot=w.name,"+
+                    "warehouse_snapshot_origin='CAPTURED' FROM md_warehouse w WHERE l.warehouse_id=w.id AND l.id=?",line.get("id"));
+            }
+        }
+    }
+
     public Map<String,Object> red(Kind kind,String sourceNo,String no,Map<String,Object> response) {
         var source=rows(kind,sourceNo.trim());
         var target=rows(kind,no);
@@ -594,11 +644,28 @@ public class TradeSnapshots {
                 base_net_amount=-s.base_net_amount,base_tax_amount=-s.base_tax_amount
             FROM %s s WHERE r.bill_no=? AND s.id=r.red_source_bill_id
             """.formatted(kind.table,kind.table),no);
+        if (kind == Kind.PURCHASE_IN) {
+            db.update("""
+                UPDATE purchase_in r SET supplier_code_snapshot=s.supplier_code_snapshot,
+                    supplier_name_snapshot=s.supplier_name_snapshot,supplier_snapshot_origin=CASE
+                    WHEN s.supplier_code_snapshot IS NULL OR s.supplier_name_snapshot IS NULL THEN 'LEGACY_UNKNOWN'
+                    ELSE 'INHERITED' END FROM purchase_in s WHERE r.red_source_bill_id=s.id AND r.bill_no=?
+                """,no);
+            db.update("""
+                UPDATE purchase_in_line l SET warehouse_code_snapshot=s.warehouse_code_snapshot,
+                    warehouse_name_snapshot=s.warehouse_name_snapshot,warehouse_snapshot_origin=CASE
+                    WHEN s.warehouse_code_snapshot IS NULL OR s.warehouse_name_snapshot IS NULL THEN 'LEGACY_UNKNOWN'
+                    ELSE 'INHERITED' END FROM purchase_in r JOIN purchase_in_line s ON s.bill_id=r.red_source_bill_id
+                    WHERE l.bill_id=r.id AND l.line_no=s.line_no AND r.bill_no=?
+                """,no);
+        }
         return header(kind,no,response);
     }
 
     private Map<String,Object> header(Kind kind,String no,Map<String,Object> original) {
         var result=new LinkedHashMap<>(original);
+        if (kind.purchase()) result.putAll(db.queryForMap(
+            "SELECT id::text AS id,version FROM "+kind.table+" WHERE bill_no=?",no));
         result.putAll(db.queryForMap("""
             SELECT %s AS currency,%s AS "currencyCode",exchange_rate AS "exchangeRate",fx_status AS "fxStatus",
                    total_amount AS "totalAmount",base_amount AS "baseAmount",base_net_amount AS "baseNetAmount",
@@ -615,7 +682,7 @@ public class TradeSnapshots {
         result.put(key,header(kind,no,(Map<String,Object>)payload.get(key)));
         var lines=(List<Map<String,Object>>)payload.get("lines");
         var data=db.queryForList("""
-            SELECT l.line_no AS "lineNo",l.currency_code AS currency,l.currency_code AS "currencyCode",
+            SELECT l.id::text AS "lineId",l.line_no AS "lineNo",l.currency_code AS currency,l.currency_code AS "currencyCode",
                 l.exchange_rate AS "exchangeRate",l.fx_status AS "fxStatus",l.base_amount AS "baseAmount",
                 l.base_net_amount AS "baseNetAmount",l.base_tax_amount AS "baseTaxAmount",
                 l.partner_mapping_id AS "partnerMappingId",l.partner_material_code AS "partnerMaterialCode",

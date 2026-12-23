@@ -281,6 +281,18 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     private void purchasePost(String path, String json, int expected) {
+        if (!path.endsWith("/draft")) {
+            TenantContext.setTenant(session.currentAccountSet());
+            var parts=path.split("/");
+            var table=switch(parts[parts.length-3]) {
+                case "purchaseOrder" -> "purchase_order";
+                case "purchaseIn", "purchase-ins" -> "purchase_in";
+                case "purchaseReturn" -> "purchase_return";
+                default -> throw new AssertionError(path);
+            };
+            var row=db.queryForMap("SELECT id,version FROM "+table+" WHERE bill_no=?",parts[parts.length-2]);
+            json="{\"documentId\":\""+row.get("id")+"\",\"expectedVersion\":"+row.get("version")+","+json.substring(1);
+        }
         var previous = RequestContextHolder.getRequestAttributes();
         TenantContext.clear();
         try {
@@ -417,7 +429,7 @@ class BomHardeningTest extends BomTestFixture {
 
     @Test void completePlanIdentityMustMatchItsRealLine() throws Exception {
         enableHttp(tenants.getFirst());
-        db.update("insert into purchase_requisition(bill_no,supplier_id) select 'REQ',id from md_supplier where code='S'");
+        db.update("insert into purchase_requisition(source_type,bill_no,supplier_id) select 'MANUAL','REQ',id from md_supplier where code='S'");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,qty)
             select r.id,1,p.id,2 from purchase_requisition r,md_product p where p.code='P'
@@ -438,18 +450,139 @@ class BomHardeningTest extends BomTestFixture {
         rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)));
         db.update("update purchase_plan set currency_code='CNY',exchange_rate=1,fx_status='KNOWN' where bill_no='PLAN'");
         db.update("update purchase_plan_line set currency_code='CNY',exchange_rate=1,fx_status='KNOWN' where id=?::uuid",lineId);
-        var no = orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)).get("billNo").toString();
-        orders.saveDraft(planOrder(no,id,lineId,"PLAN",1));
+        rejects(409, () -> orders.saveDraft(planOrder(null,id,lineId,"PLAN",1)));
+        assertThat(purchasePlans.detail("PLAN")).containsKey("lines");
+        var no = orders.saveDraft(planOrder(null,null,null,null,null)).get("billNo").toString();
         validOrderLocks(no);
-        orders.audit(no);
-        orders.reverse(no);
-        db.update("update purchase_order_line set source_purchase_plan_line_no=2");
+        db.update("""
+            update purchase_order_line set source_purchase_plan_id=?::uuid,source_purchase_plan_line_id=?::uuid,
+                source_purchase_plan_no='PLAN',source_purchase_plan_line_no=1
+            """,id,lineId);
+        rejects(409, () -> orders.saveDraft(planOrder(no,null,null,null,null)));
+        rejects(409, () -> orders.audit(no));
         genericVoid("purchaseOrder",no,409);
-        db.update("update purchase_order_line set source_purchase_plan_line_no=1");
-        db.update("update purchase_plan set status='DRAFT'");
-        rejects(409, () -> purchasePlans.deleteDraft("PLAN"));
-        genericVoid("purchaseOrder",no,200);
-        purchasePlans.deleteDraft("PLAN");
+        var previous = RequestContextHolder.getRequestAttributes();
+        TenantContext.clear();
+        try {
+            for (var request : List.of(post("/api/purchase-plans"),post("/api/purchase-plans/draft"),
+                    post("/api/purchase-plans/PLAN/audit"),post("/api/purchase-plans/PLAN/reverse"),
+                    post("/api/purchase-plans/PLAN/push-down-order"),delete("/api/purchase-plans/PLAN"),
+                    post("/api/purchase-requisitions/REQ/push-down"))) {
+                var response = http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id"))
+                    .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+                assertThat(response.getStatus()).isEqualTo(410);
+                assertThat(response.getContentAsString()).contains("PURCHASE_PLAN_RETIRED");
+            }
+        } finally {
+            TenantContext.setTenant(tenants.getFirst());
+            RequestContextHolder.setRequestAttributes(previous);
+        }
+        assertThat(str("select count(*) from purchase_plan")).isEqualTo("1");
+        db.update("update purchase_requisition set status='AUDITED' where bill_no='REQ'");
+        rejects(409,()->requisitions.reverse("REQ"));
+        rejects(409,()->requisitions.delete("REQ"));
+        rejects(409,()->requisitions.voidBill("REQ","test"));
+        db.update("update purchase_order_line set source_purchase_plan_no='LOST',source_purchase_plan_line_id=null");
+        var stale = cleanupRequest("ORDER");
+        db.update("update purchase_order set version=version+1");
+        rejects(409,()->legacy.cleanup(stale));
+        legacy.cleanup(cleanupRequest("ORDER"));
+        assertThat(str("select status from purchase_order")).isEqualTo("VOID");
+        rejects(409,()->requisitions.reverse("REQ"));
+        legacy.cleanup(cleanupRequest("PLAN"));
+        assertThat(str("select count(*) from purchase_plan where retired_at is not null and status='AUDITED'")).isEqualTo("1");
+        assertThat(str("select count(*) from sys_operation_log where action_code in ('RETIRE_PLAN','VOID_LEGACY_ORDER')")).isEqualTo("2");
+        var draft=purchaseOrder(1);
+        db.update("""
+            update purchase_order_line set source_requisition_no='REQ',source_requisition_line_no=1
+            where order_id=(select id from purchase_order where bill_no=?)
+            """,draft);
+        rejects(409,()->requisitions.reverse("REQ"));
+        db.update("update purchase_requisition set status='DRAFT'");
+        rejects(409,()->requisitions.delete("REQ"));
+        rejects(409,()->requisitions.voidBill("REQ","test"));
+    }
+
+    @Autowired com.jdy.erp.purchase.application.LegacyPurchaseCleanupService legacy;
+    @Autowired com.jdy.erp.shared.application.PurchaseWriteCoordinator purchaseWrites;
+
+    private com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup cleanupRequest(String kind) {
+        var row=legacy.preview(1).stream().filter(r->kind.equals(r.get("kind"))).findFirst().orElseThrow();
+        return new com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup(kind,
+            (UUID)row.get("id"),(Long)row.get("version"),row.get("digest").toString(),"历史核查",UUID.randomUUID().toString());
+    }
+
+    @Test void sameVersionAcrossTwoPurchaseConnections() throws Exception {
+        enableHttp(tenants.getFirst());
+        var no=purchaseOrder(1);
+        var body=mapper.createObjectNode().put("documentId",str("select id from purchase_order")).put("expectedVersion",0);
+        var barrier=new CyclicBarrier(2);
+        var pids=ConcurrentHashMap.<String>newKeySet();
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            Callable<Integer> update=()->{
+                TenantContext.setTenant(tenants.getFirst());
+                login();
+                try {
+                    return new TransactionTemplate(routed).execute(tx->{
+                        pids.add(str("select pg_backend_pid()"));
+                        try { barrier.await(10,TimeUnit.SECONDS); }
+                        catch (Exception ex) { throw new IllegalStateException(ex); }
+                        purchaseWrites.execute("purchaseOrder",no,"SAVE",null,body,
+                            ()->orders.saveDraft(planOrder(no,null,null,null,null)));
+                        return 200;
+                    });
+                } catch (ResponseStatusException ex) { return ex.getStatusCode().value(); }
+                finally { TenantContext.clear(); RequestContextHolder.resetRequestAttributes(); }
+            };
+            var first=pool.submit(update);
+            var second=pool.submit(update);
+            assertThat(List.of(first.get(20,TimeUnit.SECONDS),second.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(pids).hasSize(2);
+        assertThat(str("select version from purchase_order")).isEqualTo("1");
+        assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
+    }
+
+    @Test void commandReplayAndLogInsertFailureAreAtomic() {
+        enableHttp(tenants.getFirst());
+        var body=mapper.createObjectNode().put("requestId",UUID.randomUUID().toString());
+        var first=purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,
+            ()->orders.saveDraft(planOrder(null,null,null,null,null)));
+        var again=purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,()->{ throw new AssertionError(); });
+        assertThat(again).containsEntry("replayed",true).containsEntry("id",first.get("id"));
+        rejects(409,()->purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body.deepCopy().put("currency","USD"),Map::of));
+        var id=UUID.randomUUID().toString();
+        body.put("requestId",id);
+        assertThatThrownBy(()->purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,()->{
+            var result=orders.saveDraft(planOrder(null,null,null,null,null));
+            db.update("""
+                INSERT INTO sys_operation_log(module_code,action_code,target_type,success,account_set_id,
+                    operated_by,actor_type,actor_username,after_state)
+                SELECT module_code,action_code,target_type,success,account_set_id,operated_by,actor_type,
+                    actor_username,jsonb_build_object('requestId',?::text) FROM sys_operation_log
+                WHERE action_code='SAVE' AND module_code='PURCHASE' AND after_state->>'requestId' IS NOT NULL LIMIT 1
+                """,id);
+            return result;
+        })).hasRootCauseInstanceOf(org.postgresql.util.PSQLException.class)
+            .hasStackTraceContaining("purchase_command_request");
+        assertThat(str("select count(*) from purchase_order")).isEqualTo("1");
+        assertThat(str("select count(*) from sys_operation_log where after_state->>'requestId' is not null")).isEqualTo("1");
+    }
+
+    @Test void receiptLineReplacementKeepsEveryPostedField() {
+        enableHttp(tenants.getFirst());
+        var no=receiptDraft(null);
+        receipts.audit(no);
+        receipts.reverse(no);
+        var sql="select jsonb_agg(to_jsonb(t) order by t.id)::text from inv_stock_txn t";
+        var original=str(sql);
+        var old=str("select id from purchase_in_line");
+        assertThat(original).contains(old);
+        var line=new PurchaseInLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null);
+        receipts.saveDraft(new PurchaseInDraftRequest(no,null,"S","2026-12-21",null,null,List.of(line)));
+        assertThat(str("select id from purchase_in_line")).isNotEqualTo(old);
+        assertThat(str(sql)).isEqualTo(original);
+        rejects(409,()->receipts.delete(no));
     }
 
     @Test void returnVoidChecksSerializedUtf8BeforeAnyWrite() throws Exception {
@@ -527,16 +660,20 @@ class BomHardeningTest extends BomTestFixture {
         receipts.audit(forReturn);
         var body = """
             {"supplierCode":"S","billDate":"2026-12-21","lines":[{"productCode":"P","warehouseCode":"CK-001",
-            "sourceOrderNo":"%s","sourceLineNo":1,"qty":1,"unitPrice":1,"taxRate":0}]}
+            "sourceOrderNo":"%s","sourceVersion":%s,"sourceLineNo":1,"qty":1,"unitPrice":1,"taxRate":0}]}
             """;
-        purchasePost("/api/purchase-ins/draft",body.formatted("MISSING"),409);
-        purchasePost("/api/purchase-returns/draft",body.formatted("MISSING"),409);
+        purchasePost("/api/purchase-ins/draft",body.formatted("MISSING",0),409);
+        purchasePost("/api/purchase-returns/draft",body.formatted("MISSING",0),409);
         var original = new ArrayList<String>();
         for (int i=0;i<rounds;i++) {
             var receipt = receiptDraft(order);
             receipts.audit(receipt);
             original.add(receipt);
         }
+        var orderVersion=str("select version from purchase_order");
+        var receiptVersion=str("select version from purchase_in where bill_no='"+forReturn+"'");
+        purchasePost("/api/purchase-ins/draft",body.formatted(order,"null"),400);
+        purchasePost("/api/purchase-ins/draft",body.formatted(order,9999),409);
         long start = System.nanoTime();
         try (var pool = Executors.newFixedThreadPool(3)) {
             for (var receipt : original) {
@@ -546,9 +683,9 @@ class BomHardeningTest extends BomTestFixture {
                     try {
                         barrier.await(5,TimeUnit.SECONDS);
                         switch (worker) {
-                            case 0 -> purchasePost("/api/purchase-ins/draft",body.formatted(order),201);
+                            case 0 -> purchasePost("/api/purchase-ins/draft",body.formatted(order,orderVersion),201);
                             case 1 -> purchasePost("/api/purchase-ins/"+receipt+"/red-reverse","{\"billDate\":\"2026-12-21\"}",201);
-                            case 2 -> purchasePost("/api/purchase-returns/draft",body.formatted(forReturn),201);
+                            case 2 -> purchasePost("/api/purchase-returns/draft",body.formatted(forReturn,receiptVersion),201);
                         }
                     } finally {
                         TenantContext.clear();

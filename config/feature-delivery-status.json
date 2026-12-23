@@ -679,31 +679,6 @@
       }
     },
     {
-      "id": "F032",
-      "state": "verified",
-      "level": "A3",
-      "exposure": "published",
-      "surface": "catalog",
-      "catalogEntryIds": [
-        "purchase-plan-list"
-      ],
-      "evidence": [
-        "docs/验收报告/验收报告-A170-多层生产任务与采购规划-20260802.md",
-        "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md"
-      ],
-      "knownGaps": [
-        "A176 已验证采购计划按剩余数量生成采购订单、订单审核占用与反审核释放；采购计划成功操作日志仍未完成 A4 专项验收，完整 MRP、成本和财务扩展不在范围内。"
-      ],
-      "capabilityChecks": {
-        "entry": "verified",
-        "backend": "verified",
-        "permission": "verified",
-        "auditLog": "unverified",
-        "automation": "verified",
-        "browser": "verified"
-      }
-    },
-    {
       "id": "F033",
       "state": "verified",
       "level": "A3",

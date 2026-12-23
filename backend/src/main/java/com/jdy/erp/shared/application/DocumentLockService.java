@@ -227,6 +227,7 @@ public class DocumentLockService {
     }
 
     private void guardPurchaseOrderSources(String documentType, String billNo) {
+        if (documentType.startsWith("purchase")) PurchaseWriteCoordinator.enter(jdbcTemplate);
         if (!"purchaseOrder".equals(documentType)) return;
         // Serialize with draft line replacement. Release must remain possible even for damaged sources.
         var number = billNo.trim();

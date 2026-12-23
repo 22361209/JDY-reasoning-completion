@@ -46,17 +46,7 @@ public record PurchaseOrderPlanSource(String planId, String lineId, String planN
     }
 
     public static void lock(TenantJdbc db, List<PurchaseOrderPlanSource> sources) {
-        for (var source : sources.stream().sorted(Comparator.comparing(PurchaseOrderPlanSource::planNo)
-                .thenComparingInt(PurchaseOrderPlanSource::lineNo)).toList()) {
-            var rows = db.queryForList("""
-                SELECT l.id FROM purchase_plan p JOIN purchase_plan_line l ON l.plan_id=p.id
-                WHERE p.id=?::uuid AND p.bill_no=? AND l.id=?::uuid AND l.line_no=?
-                  AND p.supplier_id=?::uuid AND l.product_id=?::uuid
-                FOR UPDATE OF p,l
-                """, source.planId(), source.planNo(), source.lineId(), source.lineNo(),
-                source.supplierId(), source.productId());
-            if (rows.size() != 1) throw conflict("采购计划来源、供应商或物料不一致");
-        }
+        if (!sources.isEmpty()) throw conflict("采购计划来源订单仅可查询，请联系账套管理员处理");
     }
 
     private static ResponseStatusException conflict(String reason) {

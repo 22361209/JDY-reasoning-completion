@@ -418,7 +418,7 @@ class SpecConsistencyTest {
 
     @Test
     void purchaseFxChain() {
-        db.update("insert into purchase_requisition(bill_no) values ('REQ')");
+        db.update("insert into purchase_requisition(source_type,bill_no) values ('MANUAL','REQ')");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
             select r.id,1,p.id,w.id,3,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w
@@ -444,15 +444,14 @@ class SpecConsistencyTest {
         modes("purchase-requisition","REQ");
         assertThat(json.valueToTree(purchases.selectableRequisitionLines("S")).at("/lines/0/taxInclusiveUnitPrice").decimalValue())
             .isEqualByComparingTo("1.395061");
-        requisitions.pushDown("REQ");
-        assertThat(str("select total_amount from purchase_plan")).isEqualTo("4.18");
-        var plan=str("select bill_no from purchase_plan");
-        plans.audit(plan);
-        modes("purchase-plan",plan);
-        db.update("update purchase_plan_line set price_source='UNPRICED',unit_price_snapshot=0");
-        assertThatThrownBy(() -> plans.pushDownOrder(plan)).hasMessageContaining("409");
-        db.update("update purchase_plan_line set price_source='SOURCE',unit_price_snapshot=1.234567");
-        var order=plans.pushDownOrder(plan).get("purchaseOrderBillNo").toString();
+        var direct=tradeLine();
+        direct.put("sourceOrderNo","REQ");
+        direct.put("sourceRequisitionLineId",str("select id from purchase_requisition_line"));
+        direct.put("sourceLineNo",1);
+        var order=purchases.saveDraft(json.convertValue(bill("S",direct),PurchaseOrderAppService.PurchaseOrderDraftRequest.class))
+            .get("billNo").toString();
+        assertThatThrownBy(() -> requisitions.reverse("REQ")).hasMessageContaining("409");
+        assertThat(str("select count(*) from purchase_plan")).isEqualTo("0");
         purchases.audit(order);
         modes("purchase-order",order);
         var in=tradeLine();
@@ -606,7 +605,7 @@ class SpecConsistencyTest {
     @Test
     void requisitionGroupsBySupplierAndFrozenRate() {
         db.update("insert into md_supplier(code,name,audit_status) values ('S2','S2','AUDITED')");
-        db.update("insert into purchase_requisition(bill_no) values ('GROUP')");
+        db.update("insert into purchase_requisition(source_type,bill_no) values ('MANUAL','GROUP')");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
             select r.id,n,p.id,w.id,1,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w,generate_series(1,2) n
@@ -619,15 +618,15 @@ class SpecConsistencyTest {
         var req=Map.of("billNo","GROUP","version",0,"currency","EUR","exchangeRate","7.123456","lines",lines);
         requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
         requisitions.audit("GROUP");
-        requisitions.pushDown("GROUP");
-        assertThat(str("select count(distinct supplier_id) from purchase_plan where currency_code='EUR' and exchange_rate=7.123456"))
+        assertThat(str("select count(*) from purchase_plan")).isEqualTo("0");
+        assertThat(str("select count(distinct supplier_id) from purchase_requisition_line where currency_code='EUR' and exchange_rate=7.123456"))
             .isEqualTo("2");
     }
 
     @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager routed;
 
     @Test void reverseAndPushUseDistinctSessionsWithoutDeadlock() throws Exception {
-        db.update("insert into purchase_requisition(bill_no) values ('RACE')");
+        db.update("insert into purchase_requisition(source_type,bill_no) values ('MANUAL','RACE')");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty)
             select r.id,1,p.id,w.id,1 from purchase_requisition r,md_product p,md_warehouse w
@@ -640,7 +639,7 @@ class SpecConsistencyTest {
         var barrier=new java.util.concurrent.CyclicBarrier(2);
         var sessions=java.util.concurrent.ConcurrentHashMap.<String>newKeySet();
         try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> requisitions.pushDown("RACE"));
+            var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> requisitions.reverse("RACE"));
             var futures=tasks.stream().map(task -> pool.submit(() -> {
                 login();
                 TenantContext.setTenant(tenants.getFirst());

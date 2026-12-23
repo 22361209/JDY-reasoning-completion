@@ -137,7 +137,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
       try {
         error.value = "";
         const result = await reviewPurchaseReturnReplenishment(current.billNo, {
-          expectedVersion: current.expectedVersion, snapshotToken, reason: reason.value.trim()
+          documentId: current.billId, expectedVersion: current.expectedVersion, snapshotToken, reason: reason.value.trim()
         });
         if (disposed || seq !== requestSeq || context !== requestContext.value) return;
         // Any uncertain or rejected submission requires a fresh server preview before another confirmation.

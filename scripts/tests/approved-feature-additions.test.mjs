@@ -14,7 +14,7 @@ test("explicit additions leave original identities, exclusions and effective dec
   const baseline = derive([]);
   assert.deepEqual(planned.slice(0, baseline.length), baseline);
   assert.deepEqual(planned.filter(f => f.decision === "exclude").map(f => f.id),
-    ["F019", "F025", "F026", "F027", "F030", "F036", "F037", "F050", "F051", "F053", "F054",
+    ["F019", "F025", "F026", "F027", "F030", "F032", "F036", "F037", "F050", "F051", "F053", "F054",
      "F080", "F081", "F082", "F083", "F084", "F085", "F088", "F089", "F090", "F091", "F092", "F100"]);
   for (const [id, name, related] of [["F105", "发货通知单", "F023"], ["F106", "委外产品报废单", "F075"]]) {
     const feature = planned.find(f => f.id === id);

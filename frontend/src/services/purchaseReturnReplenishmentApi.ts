@@ -44,7 +44,7 @@ export function fetchPurchaseReturnReplenishment(billNo: string, signal?: AbortS
 
 export function reviewPurchaseReturnReplenishment(
   billNo: string,
-  body: { expectedVersion: number; snapshotToken: string; reason: string },
+  body: { documentId: string; expectedVersion: number; snapshotToken: string; reason: string },
   signal?: AbortSignal
 ) {
   return request(billNo, "replenishment-review", "POST", body, signal);

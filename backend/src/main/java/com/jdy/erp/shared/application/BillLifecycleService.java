@@ -246,7 +246,7 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "CLOSE", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
-        if (!isSalesOrderTarget(target)) {
+        if (!isSalesOrderTarget(target) && !"purchase_order".equals(target.headerTable())) {
             jdbcTemplate.update("""
                 UPDATE %s
                 SET line_close_status = 'CLOSED',
@@ -308,7 +308,7 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "UNCLOSE", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
-        if (!isSalesOrderTarget(target)) {
+        if (!isSalesOrderTarget(target) && !"purchase_order".equals(target.headerTable())) {
             jdbcTemplate.update("""
                 UPDATE %s
                 SET line_close_status = 'OPEN',
@@ -353,7 +353,7 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "FREEZE", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
-        jdbcTemplate.update("""
+        if (!"purchase_order".equals(target.headerTable())) jdbcTemplate.update("""
             UPDATE %s
             SET line_frozen_status = 'FROZEN',
                 line_frozen_reason = COALESCE(line_frozen_reason, ?)
@@ -397,7 +397,7 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "UNFREEZE", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
-        jdbcTemplate.update("""
+        if (!"purchase_order".equals(target.headerTable())) jdbcTemplate.update("""
             UPDATE %s
             SET line_frozen_status = 'NORMAL',
                 line_frozen_reason = ?
@@ -441,7 +441,7 @@ public class BillLifecycleService {
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据行不存在");
         }
-        syncHeaderCloseStatus(target, header, reason);
+        if (!"purchase_order".equals(target.headerTable())) syncHeaderCloseStatus(target, header, reason);
         var result = header(target, billNo);
         logLifecycleSuccess(
             target.module(),
@@ -1210,6 +1210,7 @@ public class BillLifecycleService {
     }
 
     private void guardTarget(BillLifecycleTarget target) {
+        if ("PURCHASE".equals(target.module())) PurchaseWriteCoordinator.enter(jdbcTemplate);
         guardTable(target.headerTable());
         if (!BILL_TABLES.contains(target.headerTable()) || target.lineTable().isBlank() || target.lineOwnerColumn().isBlank()) {
             throw new IllegalArgumentException("Unsupported bill lifecycle target");

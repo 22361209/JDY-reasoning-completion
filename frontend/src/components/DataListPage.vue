@@ -802,7 +802,6 @@ const auditPermissionByListKey: Partial<Record<string, string>> = {
   "sales-out-form-list": "sales.out.audit",
   "sales-return-form-list": "sales.out.audit",
   "purchase-requisition-list": "purchase.order.audit",
-  "purchase-plan-list": "purchase.order.audit",
   "purchase-order-form-list": "purchase.order.audit",
   "purchase-in-list": "purchase.in.audit",
   "purchase-in-form-list": "purchase.in.audit",
@@ -826,7 +825,6 @@ const documentPermissionTypeByListKey: Readonly<Record<string, string>> = {
   "sales-out-form-list": "salesOut",
   "sales-return-form-list": "salesReturn",
   "purchase-requisition-list": "purchaseRequisition",
-  "purchase-plan-list": "purchasePlan",
   "purchase-order-form-list": "purchaseOrder",
   "purchase-in-list": "purchaseIn",
   "purchase-in-form-list": "purchaseIn",
@@ -2237,6 +2235,12 @@ function closePendingAction() {
   pendingActionMessage.value = "";
 }
 
+function purchaseMutation(type: string, billNo: string) {
+  if (!type.startsWith("purchase")) return undefined;
+  const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
+  return { documentId: String(row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
+}
+
 async function submitBatchAudit() {
   if (!canBatchAudit.value) return;
   const context = masterListContext();
@@ -2246,7 +2250,7 @@ async function submitBatchAudit() {
     batchMessage.value = "请选择可审核的草稿单据。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => auditDocument(type, billNo)));
+  const results = await Promise.all(targets.map((billNo) => auditDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
@@ -2267,7 +2271,7 @@ async function submitBatchReverse() {
     batchMessage.value = "请选择已审核单据再反审核。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => reverseDocument(type, billNo)));
+  const results = await Promise.all(targets.map((billNo) => reverseDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
@@ -2293,7 +2297,7 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
     return;
   }
   const reason = reasonInput || `列表批量${action}`;
-  const results = await Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason)));
+  const results = await Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
@@ -2316,7 +2320,7 @@ async function submitBatchVoid(reason: string, username: string, password: strin
     username,
     password
   };
-  const results = await Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload)));
+  const results = await Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
@@ -2341,7 +2345,7 @@ async function submitBatchDelete() {
     batchMessage.value = "请选择可删除的草稿单据。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => deleteDocument(type, billNo)));
+  const results = await Promise.all(targets.map((billNo) => deleteDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
@@ -2438,7 +2442,6 @@ function canCreateListRecord(listKey: string) {
 function canOpenListRecord(listKey: string) {
   return [
     "purchase-requisition-list",
-    "purchase-plan-list",
     "production-plan-list",
     "production-task-form-list",
     "outsourcing-work-order-list",

@@ -1,6 +1,8 @@
 package com.jdy.erp.shared.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.shared.application.PurchaseWriteCoordinator;
 
 import com.jdy.erp.purchase.application.PurchaseInAppService;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService;
@@ -23,6 +25,7 @@ import org.springframework.http.HttpStatus;
 @RequestMapping("/api/document-lifecycle")
 @RequireDocumentPermission(action = DocumentAction.AUDIT)
 public class BillLifecycleController {
+    private final PurchaseWriteCoordinator writes;
     private static final Map<String, BillLifecycleTarget> TARGETS = Map.ofEntries(
         Map.entry("salesQuote", new BillLifecycleTarget("sales_quote", "sales_quote_line", "quote_id", "SALES", "sales_quote")),
         Map.entry("salesOrder", new BillLifecycleTarget("sales_order", "sales_order_line", "order_id", "SALES", "sales_order")),
@@ -51,8 +54,9 @@ public class BillLifecycleController {
     private final PurchaseReturnAppService returns;
     private final PurchaseOrderAppService orders;
 
-    public BillLifecycleController(BillLifecycleService lifecycleService, PurchaseInAppService receipts,
+    public BillLifecycleController(PurchaseWriteCoordinator writes, BillLifecycleService lifecycleService, PurchaseInAppService receipts,
                                    PurchaseReturnAppService returns, PurchaseOrderAppService orders) {
+        this.writes = writes;
         this.lifecycleService = lifecycleService;
         this.receipts = receipts;
         this.returns = returns;
@@ -60,54 +64,117 @@ public class BillLifecycleController {
     }
 
     @PostMapping("/{type}/{billNo}/close")
-    public Map<String, Object> close(@PathVariable String type, @PathVariable String billNo, @RequestBody ReasonRequest request) {
-        return lifecycleService.closeBill(target(type), billNo, request.reason());
+    public Map<String, Object> close(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.closeBill(target(type), billNo, request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "CLOSE", null, body, () -> {
+            return lifecycleService.closeBill(target(type), billNo, request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/unclose")
-    public Map<String, Object> unclose(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) ReasonRequest request) {
-        return lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason());
+    public Map<String, Object> unclose(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "UNCLOSE", null, body, () -> {
+            return lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/freeze")
-    public Map<String, Object> freeze(@PathVariable String type, @PathVariable String billNo, @RequestBody ReasonRequest request) {
-        return lifecycleService.freezeBill(target(type), billNo, request.reason());
+    public Map<String, Object> freeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.freezeBill(target(type), billNo, request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "FREEZE", null, body, () -> {
+            return lifecycleService.freezeBill(target(type), billNo, request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/unfreeze")
-    public Map<String, Object> unfreeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) ReasonRequest request) {
-        return lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason());
+    public Map<String, Object> unfreeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "UNFREEZE", null, body, () -> {
+            return lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/void")
     @RequireDocumentPermission(action = DocumentAction.DELETE)
-    public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody VoidRequest request) {
-        return switch (type) {
-            case "purchaseIn" -> receipts.voidBill(billNo, request);
-            case "purchaseReturn" -> returns.voidBill(billNo, request);
-            case "purchaseOrder" -> orders.voidBill(billNo, request);
-            default -> lifecycleService.voidBill(target(type), billNo, request);
-        };
+    public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, VoidRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.voidBill(target(type), billNo, request);
+        }
+        target(type);
+        return writes.execute(type, billNo, "VOID", null, body, () -> {
+            return switch (type) {
+                case "purchaseIn" -> receipts.voidBill(billNo, request);
+                case "purchaseReturn" -> returns.voidBill(billNo, request);
+                case "purchaseOrder" -> orders.voidBill(billNo, request);
+                default -> lifecycleService.voidBill(target(type), billNo, request);
+            };
+        });
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/close")
-    public Map<String, Object> closeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody ReasonRequest request) {
-        return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
+    public Map<String, Object> closeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "LINE_CLOSE", lineNo, body, () -> {
+            return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/unclose")
-    public Map<String, Object> uncloseLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) ReasonRequest request) {
-        return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+    public Map<String, Object> uncloseLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
+        var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "LINE_UNCLOSE", lineNo, body, () -> {
+            return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/freeze")
-    public Map<String, Object> freezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody ReasonRequest request) {
-        return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
+    public Map<String, Object> freezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "LINE_FREEZE", lineNo, body, () -> {
+            return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
+        });
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/unfreeze")
-    public Map<String, Object> unfreezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) ReasonRequest request) {
-        return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+    public Map<String, Object> unfreezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
+        var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (!type.startsWith("purchase")) {
+            return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+        }
+        target(type);
+        return writes.execute(type, billNo, "LINE_UNFREEZE", lineNo, body, () -> {
+            return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
+        });
     }
 
     private BillLifecycleTarget target(String type) {

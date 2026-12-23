@@ -27,27 +27,41 @@ public class PurchasePlanController {
         return appService.detail(billNo);
     }
 
+    static org.springframework.web.server.ResponseStatusException retired() {
+        return new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.GONE, "采购已精简为四环，请从已审请购生成订单");
+    }
+
+    @RequestMapping(path = {"", "/draft", "/{billNo}", "/{billNo}/save"},
+        method = {org.springframework.web.bind.annotation.RequestMethod.POST,
+            org.springframework.web.bind.annotation.RequestMethod.PUT,
+            org.springframework.web.bind.annotation.RequestMethod.PATCH})
+    @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.CREATE)
+    public void save() {
+        throw retired();
+    }
+
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+        throw retired();
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+        throw retired();
     }
 
     @PostMapping("/{billNo}/push-down-order")
     @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.CREATE)
     public Map<String, Object> pushDownOrder(@PathVariable String billNo) {
-        return appService.pushDownOrder(billNo);
+        throw retired();
     }
 
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.DELETE)
     public Map<String, Object> deleteDraft(@PathVariable String billNo) {
-        return appService.deleteDraft(billNo);
+        throw retired();
     }
 }

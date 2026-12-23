@@ -1,5 +1,5 @@
 const tradeLists=new Set(["sales-order-form-list","sales-quote-form-list","sales-out-list","sales-out-form-list","delivery-notice-form-list","sales-return-form-list",
-  "purchase-requisition-list","purchase-plan-list","purchase-order-form-list","purchase-in-list","purchase-in-form-list","purchase-return-form-list"]);
+  "purchase-requisition-list","purchase-order-form-list","purchase-in-list","purchase-in-form-list","purchase-return-form-list"]);
 const currencyColumn=():ListColumn=>({field:"currency",title:"币种",width:92,visible:true});
 
 import { computed } from "vue";
@@ -143,7 +143,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-requisition-list": {
     title: "采购申请单列表",
-    subtitle: "采购申请由生产计划下推生成，可逐行维护数量和供应商，再按供应商下推采购计划。",
+    subtitle: "采购申请由生产计划下推生成，可逐行维护数量和供应商，审核后可用于采购订单选源。",
     keywordPlaceholder: "申请单号、生产计划、供应商",
     statuses: ["草稿", "已审核"],
     columns: [
@@ -156,22 +156,6 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "totalQty", title: "申请数量", width: 110, align: "right", visible: true },
       { field: "plannedQty", title: "已计划数量", width: 120, align: "right", visible: true },
       { field: "remainingQty", title: "待计划数量", width: 120, align: "right", visible: true },
-      { field: "status", title: "状态", width: 100, visible: true }
-    ]
-  },
-  "purchase-plan-list": {
-    title: "采购计划单列表",
-    subtitle: "采购计划由已审核采购申请按供应商分组生成。",
-    keywordPlaceholder: "计划单号、采购申请、供应商",
-    statuses: ["草稿", "已审核"],
-    columns: [
-      { field: "billNo", title: "计划单号", width: 150, fixed: "left", visible: true },
-      { field: "sourceRequisitionNo", title: "来源采购申请", width: 170, visible: true },
-      { field: "supplierCode", title: "供应商编码", width: 130, visible: true },
-      { field: "supplier", title: "供应商名称", width: 220, visible: true },
-      { field: "billDate", title: "单据日期", width: 130, visible: true },
-      { field: "lineCount", title: "分录数", width: 90, align: "right", visible: true },
-      { field: "totalQty", title: "计划数量", width: 110, align: "right", visible: true },
       { field: "status", title: "状态", width: 100, visible: true }
     ]
   },

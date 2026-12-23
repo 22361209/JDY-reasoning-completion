@@ -1,6 +1,8 @@
 package com.jdy.erp.purchase.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.shared.application.PurchaseWriteCoordinator;
 
 import com.jdy.erp.purchase.application.PurchaseReturnAppService;
 import com.jdy.erp.purchase.application.PurchaseReturnAppService.PurchaseReturnDraftRequest;
@@ -23,10 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/purchase-returns")
 public class PurchaseReturnController {
+    private final PurchaseWriteCoordinator writes;
     private final PurchaseReturnAppService appService;
     private final DocumentLockService lockService;
 
-    public PurchaseReturnController(PurchaseReturnAppService appService, DocumentLockService lockService) {
+    public PurchaseReturnController(PurchaseWriteCoordinator writes, PurchaseReturnAppService appService, DocumentLockService lockService) {
+        this.writes = writes;
         this.appService = appService;
         this.lockService = lockService;
     }
@@ -51,43 +55,58 @@ public class PurchaseReturnController {
 
     @PostMapping("/{billNo}/replenishment-review")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.AUDIT)
-    public Map<String, Object> reviewReplenishment(@PathVariable String billNo,
-                                                 @RequestBody ReplenishmentReviewRequest request) {
-        lockService.assertWritable("purchaseReturn", billNo);
-        return appService.reviewReplenishment(billNo, request);
+    public Map<String, Object> reviewReplenishment(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReplenishmentReviewRequest.class);
+        return writes.execute("purchaseReturn", billNo, "REVIEW_REPLENISHMENT", null, body, () -> {
+            lockService.assertWritable("purchaseReturn", billNo);
+            return appService.reviewReplenishment(billNo, request);
+        });
     }
 
     @PostMapping("/draft")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.CREATE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> saveDraft(@RequestBody PurchaseReturnDraftRequest request) {
-        lockService.assertWritable("purchaseReturn", request.billNo());
-        var result = appService.saveDraft(request);
-        lockService.releaseIfOwned("purchaseReturn", String.valueOf(result.getOrDefault("billNo", request.billNo())));
-        return result;
+    public Map<String, Object> saveDraft(@RequestBody String raw, jakarta.servlet.http.HttpServletResponse response) {
+        var body = writes.body(raw);
+        var request = writes.parse(raw, PurchaseReturnDraftRequest.class);
+        if (request.billNo() == null || request.billNo().isBlank()) response.setStatus(HttpStatus.CREATED.value());
+        return writes.execute("purchaseReturn", request.billNo(), "SAVE", null, body, () -> {
+            lockService.assertWritable("purchaseReturn", request.billNo());
+            var result = appService.saveDraft(request);
+            lockService.releaseIfOwned("purchaseReturn", String.valueOf(result.getOrDefault("billNo", request.billNo())));
+            return result;
+        });
     }
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseReturn", billNo, "AUDIT", null, body, () -> {
+            return appService.audit(billNo);
+        });
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseReturn", billNo, "REVERSE", null, body, () -> {
+            return appService.reverse(billNo);
+        });
     }
 
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.DELETE)
-    public Map<String, Object> delete(@PathVariable String billNo) {
-        return appService.delete(billNo);
+    public Map<String, Object> delete(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseReturn", billNo, "DELETE", null, body, () -> {
+            return appService.delete(billNo);
+        });
     }
 
     @PostMapping("/{billNo}/void")
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.DELETE)
-    public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
-        return appService.voidBill(billNo, request);
+    public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, VoidRequest.class);
+        return writes.execute("purchaseReturn", billNo, "VOID", null, body, () -> {
+            return appService.voidBill(billNo, request);
+        });
     }
 }

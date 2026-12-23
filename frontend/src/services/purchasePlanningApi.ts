@@ -7,6 +7,7 @@ export interface PurchasePlanningResult<T> {
 }
 
 export interface PurchaseRequisitionDocument {
+  sourceType?: "PRODUCTION_PLAN" | "MANUAL" | "LEGACY_UNKNOWN";
   id?: string;
   billNo: string;
   sourcePlanId?: string;
@@ -60,29 +61,13 @@ export interface PurchaseRequisitionDetail {
 export interface PurchaseRequisitionDraftPayload {
   currency?:string; exchangeRate?:string;
   billNo: string;
-  version?: number;
+  expectedVersion?: number;
+  documentId: string;
   lines: Array<{
     id: string;
     qty: number | string;
     supplierCode: string;
   }>;
-}
-
-export interface PurchasePlanSummary {
-  id?: string;
-  billNo: string;
-  sourceRequisitionNo?: string;
-  supplierId?: string;
-  supplierCode?: string;
-  supplierName?: string;
-  status?: string;
-  lineCount?: number | string;
-  totalQty?: number | string;
-}
-
-export interface PurchaseRequisitionPushDownResult {
-  requisitionNo?: string;
-  purchasePlans: PurchasePlanSummary[];
 }
 
 export interface PurchasePlanDocument {
@@ -144,27 +129,19 @@ export function savePurchaseRequisitionDraft(payload: PurchaseRequisitionDraftPa
   return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/draft", "POST", payload);
 }
 
-export function auditPurchaseRequisition(billNo: string) {
+export function auditPurchaseRequisition(billNo: string, documentId: string, expectedVersion: string) {
   return requestJson<PurchaseRequisitionDetail>(
     `/api/purchase-requisitions/${encodeURIComponent(billNo)}/audit`,
     "POST",
-    {}
+    { documentId, expectedVersion }
   );
 }
 
-export function reversePurchaseRequisition(billNo: string) {
+export function reversePurchaseRequisition(billNo: string, documentId: string, expectedVersion: string) {
   return requestJson<PurchaseRequisitionDetail>(
     `/api/purchase-requisitions/${encodeURIComponent(billNo)}/reverse`,
     "POST",
-    {}
-  );
-}
-
-export function pushDownPurchaseRequisition(billNo: string) {
-  return requestJson<PurchaseRequisitionPushDownResult>(
-    `/api/purchase-requisitions/${encodeURIComponent(billNo)}/push-down`,
-    "POST",
-    {}
+    { documentId, expectedVersion }
   );
 }
 
@@ -172,37 +149,6 @@ export function fetchPurchasePlanDetail(billNo: string) {
   return requestJson<PurchasePlanDetail>(
     `/api/purchase-plans/${encodeURIComponent(billNo)}`,
     "GET"
-  );
-}
-
-export function auditPurchasePlan(billNo: string) {
-  return requestJson<PurchasePlanDetail>(
-    `/api/purchase-plans/${encodeURIComponent(billNo)}/audit`,
-    "POST",
-    {}
-  );
-}
-
-export function reversePurchasePlan(billNo: string) {
-  return requestJson<PurchasePlanDetail>(
-    `/api/purchase-plans/${encodeURIComponent(billNo)}/reverse`,
-    "POST",
-    {}
-  );
-}
-
-export function pushDownPurchaseOrder(billNo: string) {
-  return requestJson<{ purchaseOrderBillNo: string }>(
-    `/api/purchase-plans/${encodeURIComponent(billNo)}/push-down-order`,
-    "POST",
-    {}
-  );
-}
-
-export function deletePurchasePlanDraft(billNo: string) {
-  return requestJson<{ billNo: string; status: string }>(
-    `/api/purchase-plans/${encodeURIComponent(billNo)}`,
-    "DELETE"
   );
 }
 
@@ -219,7 +165,7 @@ async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", p
       return {
         ok: false,
         status: response.status,
-        message: readErrorMessage(data, raw, response.status)
+        message: (response.status === 409 ? "操作冲突，已保留当前内容。" : "") + readErrorMessage(data, raw, response.status)
       };
     }
     return {

@@ -34,7 +34,7 @@ public final class AccountSetMaintenanceService {
                     SELECT SUM(plan_line.qty)
                     FROM purchase_plan_line plan_line
                     JOIN purchase_plan plan ON plan.id = plan_line.plan_id
-                    WHERE plan.status = 'AUDITED'
+                    WHERE plan.status = 'AUDITED' AND plan.retired_at IS NULL
                       AND plan_line.source_requisition_line_id = source_line.id
                 ), 0),
                 updated_at = now()
@@ -42,7 +42,7 @@ public final class AccountSetMaintenanceService {
                     SELECT SUM(plan_line.qty)
                     FROM purchase_plan_line plan_line
                     JOIN purchase_plan plan ON plan.id = plan_line.plan_id
-                    WHERE plan.status = 'AUDITED'
+                    WHERE plan.status = 'AUDITED' AND plan.retired_at IS NULL
                       AND plan_line.source_requisition_line_id = source_line.id
                 ), 0)
             """);

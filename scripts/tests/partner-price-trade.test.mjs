@@ -216,3 +216,9 @@ test("reverse filters by exact partner code and bulk count excludes locked price
   const lines=["MANUAL","MAPPING","SOURCE","UNPRICED","UNPRICED"].map(priceSource=>({productCode:"P",priceSource}));
   assert.deepEqual(count({lines},trade.bulkEligible,()=>true),[3]);
 });
+
+test("历史采购计划保留查询并移除下推和写入封装", () => {
+  const api = read("services/purchasePlanningApi.ts");
+  assert.match(api, /fetchPurchasePlanDetail/);
+  assert.doesNotMatch(api, /pushDown|auditPurchasePlan|reversePurchasePlan|deletePurchasePlan/);
+});

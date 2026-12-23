@@ -74,6 +74,8 @@ public class NumberingService {
 
     @TenantTransactional
     public String nextBillNo(String documentType) {
+        if ("purchasePlan".equals(documentType)) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.GONE, "采购计划已退役");
         return allocate(documentType, 1).getFirst();
     }
 
@@ -183,6 +185,8 @@ public class NumberingService {
 
     @TenantTransactional
     public String assignBillNo(String documentType, String requestedBillNo) {
+        if ("purchasePlan".equals(documentType)) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.GONE, "采购计划已退役");
         var requested = validationService.optionalText(requestedBillNo);
         if (requested == null) {
             return nextBillNo(documentType);

@@ -672,7 +672,6 @@
           @show-existing="tabs.activeTabId.value = purchaseOrderTabId"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
-          @request-open-purchase-plan="openPurchasePlanFromPurchaseOrder"
         />
         <PurchaseInForm
           v-else-if="tabs.activeTab.value.id === purchaseInTabId"
@@ -700,16 +699,6 @@
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
           @show-existing="tabs.activeTabId.value = 'purchase-requisition-list'"
-        />
-        <PurchasePlanForm
-          v-else-if="tabs.activeTab.value.id === purchasePlanTabId"
-          ref="purchasePlanFormRef"
-          :title="tabs.activeTab.value.title"
-          :dirty="Boolean(tabs.activeTab.value.dirty)"
-          @mark-dirty="markActiveDirty"
-          @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = 'purchase-plan-list'"
-          @push-down-purchase-order="openPurchaseOrderFromPurchasePlan"
         />
         <CashTransferForm
           v-else-if="tabs.activeTab.value.id === cashTransferTabId"
@@ -1071,7 +1060,6 @@ import VendorPool from "../modules/outsourcing/VendorPool.vue";
 import OutsourcingDocumentForm from "../modules/outsourcing/OutsourcingDocumentForm.vue";
 import PurchaseInForm from "../modules/purchase/purchase-in/PurchaseInForm.vue";
 import PurchaseOrderForm from "../modules/purchase/purchase-order/PurchaseOrderForm.vue";
-import PurchasePlanForm from "../modules/purchase/purchase-plan/PurchasePlanForm.vue";
 import PurchaseRequisitionForm from "../modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue";
 import PurchaseReturnForm from "../modules/purchase/purchase-return/PurchaseReturnForm.vue";
 import SalesQuoteForm from "../modules/sales/sales-quote/SalesQuoteForm.vue";
@@ -1208,7 +1196,6 @@ const deliveryNoticeTabId = "delivery-notice-form";
 const purchaseOrderTabId = "purchase-order-form";
 const purchaseInTabId = "purchase-in-form";
 const purchaseRequisitionTabId = "purchase-requisition-form";
-const purchasePlanTabId = "purchase-plan-form";
 const cashTransferTabId = "cash-transfer-form";
 const purchaseReturnTabId = "purchase-return-form";
 const materialIssueTabId = "material-issue-form";
@@ -1265,7 +1252,6 @@ const salesReturnFormRef = ref<InstanceType<typeof SalesReturnForm> | null>(null
 const purchaseOrderFormRef = ref<InstanceType<typeof PurchaseOrderForm> | null>(null);
 const purchaseInFormRef = ref<InstanceType<typeof PurchaseInForm> | null>(null);
 const purchaseRequisitionFormRef = ref<InstanceType<typeof PurchaseRequisitionForm> | null>(null);
-const purchasePlanFormRef = ref<InstanceType<typeof PurchasePlanForm> | null>(null);
 const cashTransferFormRef = ref<InstanceType<typeof CashTransferForm> | null>(null);
 const purchaseReturnFormRef = ref<InstanceType<typeof PurchaseReturnForm> | null>(null);
 const materialIssueFormRef = ref<InstanceType<typeof MaterialIssueForm> | null>(null);
@@ -1527,7 +1513,6 @@ function documentPermissionTypeByTabId(tabId: string): string {
   if (existing) return existing;
   const special: Record<string, string> = {
     "purchase-requisition-form": "purchaseRequisition", "purchase-requisition-list": "purchaseRequisition",
-    "purchase-plan-form": "purchasePlan", "purchase-plan-list": "purchasePlan",
     "production-plan-form": "productionPlan", "production-plan-list": "productionPlan",
     "production-task-form": "productionTask", "production-task-form-list": "productionTask",
     "outsourcing-work-order-form": "outsourcingWorkOrder", "outsourcing-work-order-list": "outsourcingWorkOrder",
@@ -2200,19 +2185,6 @@ function createListRecordTarget(listKey: string) {
         const billNo = row?.billNo == null ? "" : String(row.billNo);
         if (billNo) {
           void purchaseRequisitionFormRef.value?.loadDocument(billNo);
-        }
-      }
-    };
-  }
-  if (listKey === "purchase-plan-list") {
-    return {
-      tabId: purchasePlanTabId,
-      title: "采购计划单",
-      module: "采购管理",
-      open: (row?: Record<string, unknown>) => {
-        const billNo = row?.billNo == null ? "" : String(row.billNo);
-        if (billNo) {
-          void purchasePlanFormRef.value?.loadDocument(billNo);
         }
       }
     };
@@ -2902,7 +2874,7 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
     dirty: false,
     lockedObjectId: billNo
   });
-  await applyDocumentLock(target.tabId, payload.type, billNo, current);
+  await applyDocumentLock(target.tabId, payload.type, billNo, current, result.data);
     if (!current()) return;
   activeModuleName.value = target.module;
   await nextTick();
@@ -2985,7 +2957,7 @@ async function openDocumentFromModule(
     }
     return false;
   }
-  await applyDocumentLock(target.tabId, payload.type, payload.billNo, current);
+  await applyDocumentLock(target.tabId, payload.type, payload.billNo, current, result.data);
     if (!current()) return;
   activeModuleName.value = target.module;
   await nextTick();
@@ -3058,8 +3030,17 @@ function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; ti
   }
 }
 
-async function applyDocumentLock(tabId: string, type: OpenableDocumentType, billNo: string, isCurrent = captureDocumentAccess(type)) {
+async function applyDocumentLock(tabId: string, type: OpenableDocumentType, billNo: string, isCurrent = captureDocumentAccess(type), detail?: DocumentDetail) {
   if (!isCurrent()) return false;
+  if (type === "purchaseOrder" && detail?.lines.some(line => line.sourcePurchasePlanId ||
+      line.sourcePurchasePlanLineId || line.sourcePurchasePlanNo || line.sourcePurchasePlanLineNo != null)) {
+    const tab = tabs.tabs.value.find(item => item.id === tabId);
+    if (!tab) return false;
+    tab.lockReadOnly = true;
+    tab.lockCanOverride = false;
+    tab.lockMessage = "历史采购计划来源订单仅可查询";
+    return true;
+  }
   const writable = hasDocumentPermission(session.hasPermission, type, "lock");
   const ownerContext = JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value]);
   const acquireKey = JSON.stringify([ownerContext, type, billNo]);
@@ -3273,48 +3254,6 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
   });
   formMessage.value = `已由发货通知单 ${sourceBillNo} 生成销售出库单草稿`;
 }
-async function openPurchaseOrderFromPurchasePlan(billNo: string) {
-  const current = captureDocumentAccess("purchaseOrder", "read", "purchaseOrder");
-  if (!current()) return;
-  if (!billNo) {
-    return;
-  }
-  tabs.openTab({
-    id: purchaseOrderTabId,
-    title: "采购订单",
-    module: "采购管理",
-    kind: "form",
-    dirty: false
-  });
-  activeModuleName.value = "采购管理";
-  await nextTick();
-  if (!current()) return;
-  await purchaseOrderFormRef.value?.loadByBillNo(billNo);
-  formMessage.value = `已打开由采购计划生成的采购订单草稿 ${billNo}`;
-}
-
-async function openPurchasePlanFromPurchaseOrder(billNo: string) {
-  const current = captureDocumentAccess("purchasePlan", "read", "purchasePlan");
-  if (!current()) return;
-  if (!billNo) {
-    return;
-  }
-  tabs.openTab({
-    id: purchasePlanTabId,
-    title: "采购计划单",
-    module: "采购管理",
-    kind: "form",
-    dirty: false
-  });
-  activeModuleName.value = "采购管理";
-  await nextTick();
-  if (!current()) return;
-  const opened = await purchasePlanFormRef.value?.loadDocument(billNo);
-  if (opened) {
-    formMessage.value = `已追溯打开来源采购计划 ${billNo}`;
-  }
-}
-
 async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
   const sourceCurrent = captureDocumentAccess("purchaseOrder");
   const targetCurrent = captureDocumentAccess("purchaseIn", "create", "purchaseIn");
@@ -3344,9 +3283,10 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     formMessage.value = `采购订单 ${sourceBillNo} 已关闭或冻结，不能下推`;
     return;
   }
+  const sourceVersion = result.data.document.version;
   const lines = result.data.lines
     .filter((line) => line.lineCloseStatus !== "CLOSED" && line.lineFrozenStatus !== "FROZEN")
-    .map((line) => ({ ...toPendingPushLine(line, "receivedQty"), sourceOrderNo: sourceBillNo }))
+    .map((line) => ({ ...toPendingPushLine(line, "receivedQty"), sourceOrderNo: sourceBillNo, sourceVersion }))
     .filter((line) => line.remainingQty > 0);
   if (lines.length === 0) {
     formMessage.value = `${"采购"}${"订单"} ${sourceBillNo} 已无剩余可入数量`;

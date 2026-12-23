@@ -1,6 +1,7 @@
 package com.jdy.erp.purchase.application;
 
 import java.math.BigDecimal;
+import static com.jdy.erp.shared.application.OperationLogCommand.StateField.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -52,7 +53,7 @@ public class PurchaseReceiptQuantityService {
                                 Map<String, Map<String, Object>> orderLines) {}
 
     public LockedContext lockReceipt(String billNo) {
-        TenantContext.requireTenant();
+        com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbc);
         var initial = snapshot("purchase_in", "purchase_in_line", billNo);
         var receiptNos = new TreeSet<String>(); receiptNos.add(billNo);
         var redSource = initial.get("redSourceBillId");
@@ -72,7 +73,7 @@ public class PurchaseReceiptQuantityService {
     }
 
     private LockedContext lockReturn(String billNo, List<String> requested) {
-        TenantContext.requireTenant();
+        com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbc);
         var initial = snapshot("purchase_return", "purchase_return_line", billNo);
         var receiptNos = new TreeSet<>(requested);
         var storedLines = rawLines("purchase_return_line", initial.get("id"));
@@ -99,7 +100,7 @@ public class PurchaseReceiptQuantityService {
 
     /** Draft saves use the same source locks before acquiring their own header. */
     public Object lockReturnDraft(String billNo, List<String> requested) {
-        TenantContext.requireTenant();
+        com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbc);
         if (billNo != null) {
             try {
                 return lockReturn(billNo, requested).header().get("id");
@@ -125,7 +126,7 @@ public class PurchaseReceiptQuantityService {
 
     public Object lockReceiptDraft(String billNo, PurchaseInAppService.PurchaseInDraftRequest request,
                                    String supplierId, List<ProductSnapshot> products) {
-        TenantContext.requireTenant();
+        com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbc);
         var requested = new ArrayList<OrderSource>();
         var expectedProducts = new LinkedHashMap<Integer, OrderSource>();
         int index = 0;
@@ -273,12 +274,20 @@ public class PurchaseReceiptQuantityService {
             if (changed != 1) throw conflict("采购订单累计数量已变化，请重试");
         }
         for (var order : orders) {
-            jdbc.update("""
+            var updated=jdbc.queryForMap("""
                 UPDATE purchase_order SET in_status=CASE
                   WHEN NOT EXISTS (SELECT 1 FROM purchase_order_line WHERE order_id=?::uuid AND received_qty>0) THEN 'NOT_IN'
                   WHEN NOT EXISTS (SELECT 1 FROM purchase_order_line WHERE order_id=?::uuid AND received_qty<qty) THEN 'ALL_IN'
                   ELSE 'PART_IN' END, version=version+1, updated_at=now() WHERE id=?::uuid
+                RETURNING bill_no,version
                 """, order, order, order);
+            long version=(Long)updated.get("version");
+            var delta=deltas.entrySet().stream()
+                .filter(e->order.equals(text(context.orderLines().get(e.getKey()).get("orderId"))))
+                .map(Map.Entry::getValue).reduce(BigDecimal.ZERO,BigDecimal::add);
+            logs.logCurrent(OperationLogCommand.success("PURCHASE","UPDATE_RECEIVED","purchase_order",
+                UUID.fromString(order),updated.get("bill_no").toString(),OperationLogCommand.state(VERSION,version-1),
+                OperationLogCommand.state(VERSION,version,QUANTITY_DELTA,delta,CHANGE_REASON,"收退货重算已收数量")));
         }
     }
 

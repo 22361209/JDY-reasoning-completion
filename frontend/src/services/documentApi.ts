@@ -25,6 +25,8 @@ interface DocumentDraftPayload {
     warehouseCode: string;
     targetWarehouseCode?: string;
     sourceOrderNo?: string;
+    sourceVersion?: string | number;
+    sourceRequisitionLineId?: string;
     sourcePurchasePlanId?: string;
     sourcePurchasePlanLineId?: string;
     sourcePurchasePlanNo?: string;
@@ -216,6 +218,8 @@ export interface DocumentDetail {
     sourceOrderNo?: string;
     sourceOutNo?: string;
     sourceLineNo?: number | string;
+    sourceVersion?: string | number;
+    sourceRequisitionLineId?: string;
     sourcePurchasePlanId?: string;
     sourcePurchasePlanLineId?: string;
     sourcePurchasePlanNo?: string;
@@ -416,7 +420,7 @@ export async function fetchStockCountBookQuantity(
   return { ok: true, message: "", data: result.data as StockCountBookQuantity };
 }
 
-export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string };
+export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; lineId?: string };
 
 export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation);
@@ -450,28 +454,28 @@ export async function reverseDocument(type: DocumentType, billNo: string, mutati
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/reverse`, "POST", mutation);
 }
 
-export async function deleteDocument(type: DocumentType, billNo: string) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}`, "DELETE");
+export async function deleteDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}`, "DELETE", mutation);
 }
 
 export async function voidDocument(type: DocumentType, billNo: string) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/void`, "POST");
 }
 
-export async function lifecycleDocument(type: DocumentType, billNo: string, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string) {
-  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/${action}`, "POST", { reason });
+export async function lifecycleDocument(type: DocumentType, billNo: string, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation) {
+  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/${action}`, "POST", { ...mutation, reason });
 }
 
-export async function lifecycleLine(type: DocumentType, billNo: string, lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string) {
-  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/lines/${encodeURIComponent(String(lineNo))}/${action}`, "POST", { reason });
+export async function lifecycleLine(type: DocumentType, billNo: string, lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation) {
+  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/lines/${encodeURIComponent(String(lineNo))}/${action}`, "POST", { ...mutation, reason });
 }
 
-export async function voidDocumentHardened(type: DocumentType, billNo: string, payload: { reason: string; username: string; password: string }) {
-  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/void`, "POST", payload);
+export async function voidDocumentHardened(type: DocumentType, billNo: string, payload: { reason: string; username: string; password: string }, mutation?: LifecycleMutation) {
+  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/void`, "POST", { ...mutation, ...payload });
 }
 
-export async function redReverseDocument(type: DocumentType, billNo: string, payload: { redBillNo?: string; billDate: string; ownerName: string }) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", payload);
+export async function redReverseDocument(type: DocumentType, billNo: string, payload: { redBillNo?: string; billDate: string; ownerName: string }, mutation?: LifecycleMutation) {
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", { ...mutation, ...payload });
 }
 
 export async function exportDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
@@ -524,6 +528,8 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   }
   const base = {
     billNo: payload.billNo,
+    ...(type.startsWith("purchase") && globalThis.crypto?.randomUUID ? { requestId: globalThis.crypto.randomUUID() } : {}),
+    ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (type === "salesOrder" && payload.billNo) ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {
       documentId: payload.documentId,
@@ -553,7 +559,8 @@ async function callDocument(url: string, method: string, body?: unknown): Promis
       body: body ? JSON.stringify(body) : undefined
     });
     if (!response.ok) {
-      return { ok: false, message: await readDocumentErrorMessage(response) };
+      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
+      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
     }
     return { ok: true, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
   } catch {
@@ -653,7 +660,8 @@ async function callTextDocument(url: string, fallbackFilename: string): Promise<
     const {response,current} = await fetchOutput(url);
     if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
-      return { ok: false, message: await readDocumentErrorMessage(response) };
+      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
+      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
     }
     return { ok: true, message: "", data: await response.text(), filename: documentCsvFilename(response.headers.get("Content-Disposition"), fallbackFilename) };
   } catch {
@@ -666,7 +674,8 @@ async function callBlobDocument(url: string): Promise<{ ok: boolean; message: st
     const {response,current} = await fetchOutput(url);
     if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
-      return { ok: false, message: await readDocumentErrorMessage(response) };
+      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
+      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
     }
     const blob = await response.blob();
     return { ok: true, message: "", data: URL.createObjectURL(blob) };

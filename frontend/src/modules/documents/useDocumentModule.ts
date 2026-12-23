@@ -202,7 +202,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return true;
     };
   }
-  function lifecycleMutation(): LifecycleMutation | undefined {
+  const purchase = config.saveType?.startsWith("purchase");
+  function lifecycleMutation(lineNo?: number): LifecycleMutation | undefined {
+    if (purchase) return { documentId: form.documentId, expectedVersion: form.version ?? "",
+      lineId: lineNo == null ? undefined : form.lines[lineNo - 1]?.lineId };
     if (config.saveType === "salesOrder") return { expectedVersion: form.version ?? "" };
     if (!usesStockCountProtocol) return undefined;
     return {
@@ -389,6 +392,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.billDate = todayText();
     form.billNo = "";
     form.version = undefined;
+    if (purchase) form.documentId = undefined;
     receipt.needsDetail.value = false;
     if (usesStockCountProtocol) {
       stockCountFormSessionKey = stockCountSessionKey.value;
@@ -429,6 +433,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const document = detail.document;
     form.billNo = document.billNo;
     form.version = normalizeDocumentVersion(document.version);
+    if (purchase) form.documentId = document.id;
     if (usesStockCountProtocol) {
       stockCountFormSessionKey = stockCountSessionKey.value;
       form.documentId = document.id;
@@ -484,6 +489,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
         sourceIssueLineId: line.sourceIssueLineId,
         sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
+        ...(purchase ? { lineId: line.lineId } : {}),
+        sourceRequisitionLineId: line.sourceRequisitionLineId,
+        sourceVersion: line.sourceVersion,
         sourcePurchasePlanId: String(line.sourcePurchasePlanId ?? ""),
         sourcePurchasePlanLineId: String(line.sourcePurchasePlanLineId ?? ""),
         sourcePurchasePlanNo: String(line.sourcePurchasePlanNo ?? ""),
@@ -687,7 +695,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
 	      sourceOrderNo: draft.sourceOrderNo,
       sourceIssueLineId: line.sourceIssueLineId,
-	      sourceLineNo: line.sourceLineNo,
+      sourceVersion: line.sourceVersion,
+      sourceLineNo: line.sourceLineNo,
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
@@ -752,6 +761,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         ? await config.saveDraft(form, preparedLines.formLines)
         : await saveDocumentDraft(config.saveType, {
             billNo: form.billNo,
+            ...(purchase && form.billNo ? { documentId: form.documentId, version: form.version } : {}),
             ...(config.saveType === "salesOrder" && form.billNo ? { version: form.version } : {}),
             ...(usesStockCountProtocol ? {
               documentId: form.documentId,
@@ -783,7 +793,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.billNo = billNo;
       form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
       form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
-      if (usesStockCountProtocol && saved?.id) form.documentId = String(saved.id);
+      if ((purchase || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
       hasPersistedDraft.value = true;
       receipt.retry.value = null;
       if (changed) {
@@ -1023,7 +1033,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest("delete");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      const result = await deleteDocument(saveType, deletedBillNo);
+      const result = await deleteDocument(saveType, deletedBillNo, lifecycleMutation());
       if (!isCurrent()) return;
       if (!result.ok) {
         message.value = result.message || "删除失败。";
@@ -1088,11 +1098,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           reason,
           username: voidUsername.value.trim(),
           password: voidPassword.value
-        });
+        }, lifecycleMutation());
       } else if (lineNo != null) {
-        request = lifecycleLine(saveType, form.billNo, lineNo, action, reason);
+        request = lifecycleLine(saveType, form.billNo, lineNo, action, reason, lifecycleMutation(lineNo));
       } else {
-        request = lifecycleDocument(saveType, form.billNo, action, reason);
+        request = lifecycleDocument(saveType, form.billNo, action, reason, lifecycleMutation());
       }
       const result = await trackLifecycle(request);
       if (!isCurrent()) return;
@@ -1121,7 +1131,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const result = await redReverseDocument(saveType, form.billNo, {
         billDate: form.billDate,
         ownerName: form.ownerName
-      });
+      }, lifecycleMutation());
       if (!isCurrent()) return;
       const saved = result.data as { billNo?: unknown } | undefined;
       const generatedBillNo = String(saved?.billNo ?? "");
@@ -2203,11 +2213,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         targetWarehouseCode: config.showTargetWarehouseColumn ? entryLineTargetWarehouseCode(line) : undefined,
         sourceIssueLineId: line.sourceIssueLineId,
         sourceLineNo: line.sourceLineNo,
+        sourceRequisitionLineId: line.sourceRequisitionLineId,
+        sourceVersion: line.sourceVersion,
         sourceOrderNo: line.sourceOrderNo,
-        sourcePurchasePlanId: line.sourcePurchasePlanId,
-        sourcePurchasePlanLineId: line.sourcePurchasePlanLineId,
-        sourcePurchasePlanNo: line.sourcePurchasePlanNo,
-        sourcePurchasePlanLineNo: line.sourcePurchasePlanLineNo,
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),

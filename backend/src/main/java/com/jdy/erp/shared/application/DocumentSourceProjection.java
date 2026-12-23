@@ -31,12 +31,15 @@ public final class DocumentSourceProjection {
             "sourceQty", "shippedQty", "remainingQty", "customerMaterialCode", "customerOrderNo", "planDeliveryDate",
             "stockOnHand", "stockReserved", "stockAvailable", "stockInTransit")),
         Map.entry("purchase-order-source-selector", lineFields(
+            "version",
             "supplierCode", "supplier", "billDate", "currency", "department", "planDeliveryDate", "supplierMaterialCode",
             "sourceQty", "receivedQty", "remainingQty", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty")),
         Map.entry("purchase-requisition-source-selector", lineFields(
+            "version", "sourceRequisitionLineId",
             "supplierCode", "supplier", "billDate", "department", "planDeliveryDate", "supplierMaterialCode",
             "sourceQty", "receivedQty", "remainingQty")),
         Map.entry("purchase-in-source-selector", lineFields(
+            "version",
             "supplierCode", "supplier", "billDate", "department", "sourceQty", "returnedQty", "remainingQty")),
         Map.entry("sales-out-return-source-selector", lineFields(
             "sourceOutNo", "sourceLineNo", "sourceOutLineId", "customerId", "customerCode", "customer",

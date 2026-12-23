@@ -131,9 +131,13 @@
     @reset-columns="resetSourceColumns"
   />
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+    type="purchaseIn" :bill-no="document.form.billNo" :version="document.form.version"
+    @reload="loadByBillNo(document.form.billNo)" />
 </template>
 
 <script setup lang="ts">
+import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
@@ -340,6 +344,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     grossWeight: line.grossWeight ?? "",
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
     sourceOrderNo: String(line.billNo ?? ""),
+    sourceVersion: line.version,
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: String(line.remainingQty ?? ""),
     ...snapshot(line), priceSource:"SOURCE",

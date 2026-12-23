@@ -19,7 +19,6 @@ public class ListStubStateGuard {
         Map.entry("sales-out-list", "salesOut"), Map.entry("sales-out-form-list", "salesOut"),
         Map.entry("sales-return-form-list", "salesReturn"),
         Map.entry("purchase-requisition-list", "purchaseRequisition"),
-        Map.entry("purchase-plan-list", "purchasePlan"),
         Map.entry("purchase-order-form-list", "purchaseOrder"),
         Map.entry("purchase-in-list", "purchaseIn"), Map.entry("purchase-in-form-list", "purchaseIn"),
         Map.entry("purchase-return-list", "purchaseReturn"), Map.entry("purchase-return-form-list", "purchaseReturn"),

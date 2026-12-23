@@ -10,9 +10,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
+import com.jdy.erp.inventory.application.InventoryPostingService;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
-import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
 import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
@@ -73,7 +73,6 @@ public class PurchaseReturnAppService {
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final ProductSnapshotService productSnapshotService;
-    private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseReturnAppService(
@@ -86,7 +85,6 @@ public class PurchaseReturnAppService {
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService,
         PurchaseReceiptQuantityService receiptQuantities
     ) {
         this.currentSessionService = currentSessionService;
@@ -99,7 +97,6 @@ public class PurchaseReturnAppService {
         this.numberingService = numberingService;
         this.taxAmountCalculator = taxAmountCalculator;
         this.productSnapshotService = productSnapshotService;
-        this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
         this.receiptQuantities = receiptQuantities;
     }
 
@@ -129,6 +126,7 @@ public class PurchaseReturnAppService {
         var lines = jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo",
                    l.source_in_no AS "sourceOrderNo",
+                   (SELECT src.version FROM purchase_in src WHERE src.bill_no=l.source_in_no) AS "sourceVersion",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
@@ -166,7 +164,7 @@ public class PurchaseReturnAppService {
     public Map<String, Object> selectableLines(String supplierCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT pi.bill_no AS "billNo",
+            SELECT pi.bill_no AS "billNo", pi.version,
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(pi.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -271,7 +269,6 @@ public class PurchaseReturnAppService {
         var bill = bills.getFirst();
         var billId = bill.get("id");
         receiptQuantities.preservePolicyBeforeDraftReplacement(billId);
-        inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_RETURN", billId);
         jdbcTemplate.update("DELETE FROM purchase_return_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.lines());
         return snapshots.save(KIND, billNo, request, previous, bill);
@@ -306,6 +303,7 @@ public class PurchaseReturnAppService {
             "采购退货单不存在或已审核"
         );
         receiptQuantities.applyDeltas(context, deltas);
+        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, false);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_RETURN", PostingAction.AUDIT));
         }
@@ -333,6 +331,7 @@ public class PurchaseReturnAppService {
             "采购退货单不存在或不能反审核"
         );
         receiptQuantities.applyDeltas(context, deltas);
+        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, false);
         for (var line : postingLines(billNo)) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_RETURN_REVERSE", PostingAction.REVERSE));
         }
@@ -402,7 +401,7 @@ public class PurchaseReturnAppService {
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN purchase_return pr ON pr.id = l.bill_id
             WHERE pr.bill_no = ?
-            ORDER BY l.line_no
+            ORDER BY l.product_id, l.warehouse_id, l.id
             """, billNo);
     }
 
@@ -527,10 +526,11 @@ public class PurchaseReturnAppService {
     public Map<String, Object> reviewReplenishment(String billNo, ReplenishmentReviewRequest request) {
         TenantContext.requireTenant();
         if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少复核内容");
+        if (request.expectedVersion()==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少版本");
         return receiptQuantities.review(billNo, request.expectedVersion(), request.snapshotToken(), request.reason());
     }
 
-    public record ReplenishmentReviewRequest(long expectedVersion, String snapshotToken, String reason) {}
+    public record ReplenishmentReviewRequest(Long expectedVersion, String snapshotToken, String reason) {}
 
     public record PurchaseReturnDraftRequest(
         String billNo,

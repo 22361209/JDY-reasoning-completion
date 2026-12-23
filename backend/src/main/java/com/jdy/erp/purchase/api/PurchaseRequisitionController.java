@@ -1,6 +1,8 @@
 package com.jdy.erp.purchase.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.shared.application.PurchaseWriteCoordinator;
 
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService;
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest;
@@ -18,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/purchase-requisitions")
 public class PurchaseRequisitionController {
+    private final PurchaseWriteCoordinator writes;
     private final PurchaseRequisitionAppService appService;
 
-    public PurchaseRequisitionController(PurchaseRequisitionAppService appService) {
+    public PurchaseRequisitionController(PurchaseWriteCoordinator writes, PurchaseRequisitionAppService appService) {
+        this.writes = writes;
         this.appService = appService;
     }
 
@@ -32,27 +36,54 @@ public class PurchaseRequisitionController {
 
     @PostMapping("/draft")
     @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.CREATE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> saveDraft(@RequestBody PurchaseRequisitionDraftRequest request) {
-        return appService.saveDraft(request);
+    public Map<String, Object> saveDraft(@RequestBody String raw, jakarta.servlet.http.HttpServletResponse response) {
+        var body = writes.body(raw);
+        var request = writes.parse(raw, PurchaseRequisitionDraftRequest.class);
+        if (request.billNo() == null || request.billNo().isBlank()) response.setStatus(HttpStatus.CREATED.value());
+        return writes.execute("purchaseRequisition", request.billNo(), "SAVE", null, body, () -> {
+            return appService.saveDraft(request);
+        });
     }
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseRequisition", billNo, "AUDIT", null, body, () -> {
+            return appService.audit(billNo);
+        });
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseRequisition", billNo, "REVERSE", null, body, () -> {
+            return appService.reverse(billNo);
+        });
     }
 
     @PostMapping("/{billNo}/push-down")
     @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushDown(@PathVariable String billNo) {
-        return appService.pushDown(billNo);
+        throw PurchasePlanController.retired();
     }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/{billNo}")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.DELETE)
+    public Map<String, Object> delete(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseRequisition", billNo, "DELETE", null, body, () -> {
+            return appService.delete(billNo);
+        });
+    }
+
+    @PostMapping("/{billNo}/void")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.DELETE)
+    public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        var request = writes.parse(body, ReasonRequest.class);
+        return writes.execute("purchaseRequisition", billNo, "VOID", null, body, () -> {
+            return appService.voidBill(billNo, request.reason());
+        });
+    }
+
+    public record ReasonRequest(String reason) {}
 }

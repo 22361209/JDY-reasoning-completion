@@ -810,7 +810,7 @@ public class ProductionTaskAppService {
     @TenantTransactional
     public Map<String, Object> pushDownPlan(String planNo) {
         // This transaction can create a purchase requisition after exploding the plan.
-        com.jdy.erp.masterdata.application.FitmentWriteLock.acquire(jdbcTemplate);
+        com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(jdbcTemplate);
         BomIntegrity.beginReference(jdbcTemplate);
         var sources = resolveAvailablePlanSources(planNo);
         var explosions = sources.stream().map(this::buildPlanExplosion).toList();

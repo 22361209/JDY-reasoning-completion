@@ -12,9 +12,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.jdy.erp.inventory.application.InventoryPostingService;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
-import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineQuantityDemand;
@@ -81,7 +81,6 @@ public class PurchaseInAppService {
     private final TaxAmountCalculator taxAmountCalculator;
     private final ProductSnapshotService productSnapshotService;
     private final RedReverseGuardService redReverseGuardService;
-    private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseInAppService(
@@ -96,7 +95,6 @@ public class PurchaseInAppService {
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService,
         RedReverseGuardService redReverseGuardService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService,
         PurchaseReceiptQuantityService receiptQuantities
     ) {
         this.currentSessionService = currentSessionService;
@@ -111,7 +109,6 @@ public class PurchaseInAppService {
         this.taxAmountCalculator = taxAmountCalculator;
         this.productSnapshotService = productSnapshotService;
         this.redReverseGuardService = redReverseGuardService;
-        this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
         this.receiptQuantities = receiptQuantities;
     }
 
@@ -153,6 +150,7 @@ public class PurchaseInAppService {
         var lines = jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
+                   (SELECT src.version FROM purchase_order src WHERE src.bill_no=l.source_order_no) AS "sourceVersion",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
@@ -242,7 +240,6 @@ public class PurchaseInAppService {
         }
         var bill = bills.getFirst();
         var billId = bill.get("id");
-        inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_IN", billId);
         jdbcTemplate.update("DELETE FROM purchase_in_line WHERE bill_id = ?::uuid", billId);
         insertLines("purchase_in_line", "bill_id", billId, request.sourceOrderNo(), request.lines(), products, warehouses);
         return snapshots.save(KIND, billNo, request, previous, bill);
@@ -285,6 +282,7 @@ public class PurchaseInAppService {
             return auditRedBill(row, billNo);
         }
         var lines = postingLines(billNo);
+        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, true);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_IN", PostingAction.AUDIT));
         }
@@ -317,6 +315,7 @@ public class PurchaseInAppService {
             return reverseRedBill(row, billNo);
         }
 	        var lines = postingLines(billNo);
+        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, true);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_IN_REVERSE", PostingAction.REVERSE));
         }
@@ -448,6 +447,7 @@ public class PurchaseInAppService {
 	        validateRedSourceStillAudited(row.get("redSourceBillId"));
 	        validateRedLinesMatchSource(billNo, row.get("redSourceBillId"));
 	        var lines = postingLines(billNo);
+	        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, true);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty.negate(), "PURCHASE_IN_RED", PostingAction.RED_AUDIT));
@@ -463,6 +463,7 @@ public class PurchaseInAppService {
 
 	    private Map<String, Object> reverseRedBill(Map<String, Object> row, String billNo) {
 	        var lines = postingLines(billNo);
+	        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, true);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty, "PURCHASE_IN_RED_REVERSE", PostingAction.RED_REVERSE));
@@ -517,7 +518,7 @@ public class PurchaseInAppService {
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN purchase_in pi ON pi.id = l.bill_id
             WHERE pi.bill_no = ?
-            ORDER BY l.line_no
+            ORDER BY l.product_id, l.warehouse_id, l.id
             """, billNo);
     }
 

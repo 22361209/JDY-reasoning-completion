@@ -157,9 +157,13 @@
     @confirm="document.confirmReplenishment"
     @open-document="openReplenishmentSource"
   />
+  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+    type="purchaseReturn" :bill-no="document.form.billNo" :version="document.form.version"
+    @reload="loadByBillNo(document.form.billNo)" />
 </template>
 
 <script setup lang="ts">
+import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed } from "vue";
@@ -362,6 +366,7 @@ function selectableLineToFormLine(line: SelectablePurchaseInLine): OrderLineForm
     grossWeight: line.grossWeight ?? "",
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
     sourceOrderNo: String(line.billNo ?? ""),
+    sourceVersion: line.version,
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: String(line.remainingQty ?? ""),
     ...snapshot(line), priceSource:"SOURCE",

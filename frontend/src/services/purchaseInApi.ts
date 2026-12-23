@@ -1,6 +1,7 @@
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
 export interface SelectablePurchaseInLine {
+  version?: number | string;
   billNo: string;
   supplierCode: string;
   supplier?: string;

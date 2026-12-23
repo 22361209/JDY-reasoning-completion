@@ -42,6 +42,8 @@ export interface OrderLineForm {
   sourceOrderNo?: string;
   sourceIssueLineId?: string;
   sourceLineNo?: number;
+  sourceRequisitionLineId?: string;
+  sourceVersion?: string | number;
   sourcePurchasePlanId?: string;
   sourcePurchasePlanLineId?: string;
   sourcePurchasePlanNo?: string;

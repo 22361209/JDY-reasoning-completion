@@ -48,7 +48,6 @@ public class ListQueryContractRegistry {
         "product-name-list",
         "production-department-list",
         "purchase-requisition-list",
-        "purchase-plan-list",
         "other-in-list",
         "other-in-form-list",
         "other-out-list",
@@ -185,8 +184,6 @@ public class ListQueryContractRegistry {
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "supplierCode", "supplier", "partner", "productCode", "productName", "spec", "sourceBillNo", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "purchase-requisition-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourcePlanNo", "suppliers"), "billDate", "row", normalizedView, "default", true);
-            case "purchase-plan-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceRequisitionNo", "supplierCode", "supplier"), "billDate", "row", normalizedView, "default", true);
             case "inventory-query-list", "stock-alert-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("code", "name", "productCode", "productName", "spec", "warehouse", "warehouseCode", "warehouseName", "status"), "", "row", normalizedView, "default", true);
             case "purchase-summary-report" ->

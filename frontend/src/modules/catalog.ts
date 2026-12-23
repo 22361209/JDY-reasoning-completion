@@ -25,7 +25,6 @@ export const moduleCatalog = [
     groups: [
       { title: "采购业务", entries: [
         { id: "purchase-requisition-list", label: "采购申请单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.read" },
-        { id: "purchase-plan-list", label: "采购计划单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.read" },
         { id: "purchase-order-form", label: "采购订单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.order.read" },
         { id: "purchase-in-form", label: "采购入库单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.in.read" },
         { id: "purchase-return-form", label: "采购退货单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.return.read" }

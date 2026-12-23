@@ -36,6 +36,7 @@ public final class OperationLogService {
 
     public UUID logCurrent(OperationLogCommand success) {
         requireSuccess(success);
+        if (PurchaseAudit.collect(success)) return null;
         return writeCurrent(success);
     }
 

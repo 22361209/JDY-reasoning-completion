@@ -1,6 +1,8 @@
 package com.jdy.erp.purchase.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.shared.application.PurchaseWriteCoordinator;
 
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService;
@@ -20,10 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/purchase-orders")
 public class PurchaseOrderController {
+    private final PurchaseWriteCoordinator writes;
     private final PurchaseOrderAppService appService;
     private final DocumentLockService lockService;
 
-    public PurchaseOrderController(PurchaseOrderAppService appService, DocumentLockService lockService) {
+    public PurchaseOrderController(PurchaseWriteCoordinator writes, PurchaseOrderAppService appService, DocumentLockService lockService) {
+        this.writes = writes;
         this.appService = appService;
         this.lockService = lockService;
     }
@@ -48,23 +52,39 @@ public class PurchaseOrderController {
 
     @PostMapping("/draft")
     @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.CREATE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> saveDraft(@RequestBody PurchaseOrderDraftRequest request) {
-        lockService.assertWritable("purchaseOrder", request.billNo());
-        var result = appService.saveDraft(request);
-        lockService.releaseIfOwned("purchaseOrder", String.valueOf(result.getOrDefault("billNo", request.billNo())));
-        return result;
+    public Map<String, Object> saveDraft(@RequestBody String raw, jakarta.servlet.http.HttpServletResponse response) {
+        var body = writes.body(raw);
+        var request = writes.parse(raw, PurchaseOrderDraftRequest.class);
+        if (request.billNo() == null || request.billNo().isBlank()) response.setStatus(HttpStatus.CREATED.value());
+        return writes.execute("purchaseOrder", request.billNo(), "SAVE", null, body, () -> {
+            lockService.assertWritable("purchaseOrder", request.billNo());
+            var result = appService.saveDraft(request);
+            lockService.releaseIfOwned("purchaseOrder", String.valueOf(result.getOrDefault("billNo", request.billNo())));
+            return result;
+        });
     }
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseOrder", billNo, "AUDIT", null, body, () -> {
+            return appService.audit(billNo);
+        });
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseOrder", billNo, "REVERSE", null, body, () -> {
+            return appService.reverse(billNo);
+        });
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/{billNo}")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.DELETE)
+    public Map<String, Object> delete(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        return writes.execute("purchaseOrder", billNo, "DELETE", null, body, () -> {
+            return appService.delete(billNo);
+        });
     }
 }

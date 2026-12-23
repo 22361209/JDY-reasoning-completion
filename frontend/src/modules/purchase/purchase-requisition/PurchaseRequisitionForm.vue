@@ -31,15 +31,10 @@
     :show-delete="false"
     :show-export="true"
     :show-print="true"
-    :show-push-down="true"
-    :can-push-down="canPushDown"
-    push-down-label="下推"
-    push-down-test-id="purchase-requisition-push-down"
     data-testid="purchase-requisition-form"
     @save="save"
     @audit="audit"
     @reverse="reverse"
-    @push-down="pushDown"
   >
     <div class="form-layout purchase-requisition-form">
       <section class="form-head-fields purchase-requisition-fields">
@@ -94,9 +89,13 @@
     @close="closeSupplierSelector"
     @select="selectSupplier"
   />
+  <PurchaseConflict v-if="message.startsWith('操作冲突') && form.billNo"
+    type="purchaseRequisition" :bill-no="form.billNo" :version="form.version"
+    @reload="loadDocument(form.billNo)" />
 </template>
 
 <script setup lang="ts">
+import PurchaseConflict from "../PurchaseConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
@@ -106,7 +105,6 @@ import { fetchListRows } from "../../../services/listApi";
 import {
   auditPurchaseRequisition,
   fetchPurchaseRequisitionDetail,
-  pushDownPurchaseRequisition,
   reversePurchaseRequisition,
   savePurchaseRequisitionDraft,
   type PurchaseRequisitionDetail,
@@ -148,6 +146,7 @@ onBeforeUnmount(() => { entryLines.value.forEach(invalidate); active.value = fal
 
 const message = ref("");
 const status = ref("DRAFT");
+const legacyUnknown = ref(false);
 const supplierSelectorOpen = ref(false);
 const supplierSelectorLineIndex = ref<number | null>(null);
 const supplierSelectorKeyword = ref("");
@@ -163,7 +162,7 @@ const form = reactive({
   sourcePlanNo: "",
   billDate: "",
   department: "",
-  version: ""
+  documentId: "", version: ""
 });
 import { tradeOutput } from "../../../services/tradeOutput";
 import { invalidate, sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
@@ -173,14 +172,13 @@ const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
-const isDraft = computed(() => status.value === "DRAFT");
+const isDraft = computed(() => !legacyUnknown.value && status.value === "DRAFT");
 const canEdit = computed(() => isDraft.value && canCreate.value);
 const hasValidLines = computed(() => entryLines.value.length > 0
   && entryLines.value.every((line) => Boolean(line.id) && Number(line.qty) > 0));
 const canSave = computed(() => Boolean(form.billNo) && canEdit.value && hasValidLines.value);
 const canAudit = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && canRead.value && hasDocumentPermission(session.hasPermission, "purchasePlan", "create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canReverse = computed(() => !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
   closeSupplierLookup();
@@ -407,7 +405,7 @@ async function save() {
   const result = await savePurchaseRequisitionDraft({
     billNo: form.billNo,
     currency:tradeForm.currency, exchangeRate:tradeForm.exchangeRate,
-    version: optionalNumber(form.version),
+    documentId: form.documentId, expectedVersion: optionalNumber(form.version),
     lines: entryLines.value.map((line) => ({
       ...pricePayload(line as unknown as OrderLineForm),
       id: line.id,
@@ -431,7 +429,7 @@ async function audit() {
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
-  const result = await auditPurchaseRequisition(form.billNo);
+  const result = await auditPurchaseRequisition(form.billNo, form.documentId, form.version);
   if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "采购申请已审核");
 }
@@ -442,31 +440,9 @@ async function reverse() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const result = await reversePurchaseRequisition(form.billNo);
+  const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "采购申请已反审核，状态回到草稿");
-}
-
-async function pushDown() {
-  if (!canPushDown.value) return;
-  const requestEpoch = accessEpoch;
-  if (!form.billNo || props.dirty || status.value !== "AUDITED") {
-    return;
-  }
-  const billNo = form.billNo;
-  const result = await pushDownPurchaseRequisition(billNo);
-  if (!accessStillCurrent(requestEpoch, "create")) return;
-  if (!result.ok || !result.data) {
-    message.value = result.message || "采购申请下推失败。";
-    return;
-  }
-  const purchasePlans = Array.isArray(result.data.purchasePlans) ? result.data.purchasePlans : [];
-  const planNumbers = purchasePlans.map((plan) => text(plan.billNo)).filter(Boolean);
-  const successMessage = `已按供应商下推采购计划 ${purchasePlans.length} 张${planNumbers.length ? `（${planNumbers.join("、")}）` : ""}`;
-  const refreshEpoch = accessEpoch + 1;
-  const refreshed = await loadDocument(billNo);
-  if (!accessStillCurrent(refreshEpoch)) return;
-  message.value = refreshed ? successMessage : `${successMessage}；详情刷新失败，请重新打开本单。`;
 }
 
 function applyLifecycleResult(
@@ -484,11 +460,13 @@ function applyLifecycleResult(
 
 function applyDetail(detail: PurchaseRequisitionDetail) {
   const document = detail.document;
+  legacyUnknown.value = document.sourceType === "LEGACY_UNKNOWN";
   form.billNo = text(document.billNo);
   Object.assign(tradeForm,sourceFx(document),{billNo:form.billNo});
   form.sourcePlanNo = text(document.sourcePlanNo);
   form.billDate = text(document.billDate);
   form.department = text(document.department);
+  form.documentId = text(document.id);
   form.version = text(document.version);
   status.value = text(document.status) || "DRAFT";
   const lines = Array.isArray(detail.lines) ? detail.lines.map(lineFromData) : [];

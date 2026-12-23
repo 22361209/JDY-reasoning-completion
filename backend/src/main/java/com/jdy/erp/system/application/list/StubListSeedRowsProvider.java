@@ -70,7 +70,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source sourceFor(String listKey, String view) {
         if (List.of("purchase-summary-report", "purchase-in-list", "purchase-in-form-list",
-                "purchase-return-list", "purchase-return-form-list", "purchase-requisition-list", "purchase-plan-list", "purchase-order-form-list", "material-issue-list",
+                "purchase-return-list", "purchase-return-form-list", "purchase-requisition-list", "purchase-order-form-list", "material-issue-list",
                 "material-issue-form-list", "product-in-list", "product-in-form-list",
                 "bom-list", "production-plan-list", "kit-analysis-list", "production-task-list",
                 "production-task-form-list", "task-track-report").contains(listKey)) {
@@ -103,7 +103,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "production-department-list" -> realProductionDepartmentRows();
             case "sales-quote-form-list" -> salesQuoteRows();
             case "purchase-requisition-list" -> purchaseRequisitionRows();
-            case "purchase-plan-list" -> purchasePlanRows();
             case "purchase-order-form-list" -> purchaseOrderRows();
             case "delivery-notice-form-list" -> deliveryNoticeRows();
             case "purchase-in-list", "purchase-in-form-list" -> purchaseInRows();
@@ -1151,7 +1150,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source purchaseRequisitionRows() {
         return source("""
-            SELECT pr.id::text AS id,
+            SELECT pr.id::text AS id, pr.version,
                    pr.bill_no AS "billNo",
                    pr.currency_code AS currency, pr.total_amount AS "totalAmount", pr.currency_code AS "currencyCode", pr.exchange_rate AS "exchangeRate", pr.fx_status AS "fxStatus",
                    pr.base_amount AS "baseAmount", pr.base_net_amount AS "baseNetAmount", pr.base_tax_amount AS "baseTaxAmount",
@@ -1177,33 +1176,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private ListSqlQuery.Source purchasePlanRows() {
-        return source("""
-            SELECT plan.id::text AS id,
-                   plan.bill_no AS "billNo",
-                   plan.currency_code AS currency, plan.total_amount AS "totalAmount", plan.currency_code AS "currencyCode", plan.exchange_rate AS "exchangeRate", plan.fx_status AS "fxStatus",
-                   plan.base_amount AS "baseAmount", plan.base_net_amount AS "baseNetAmount", plan.base_tax_amount AS "baseTaxAmount",
-                   plan.source_requisition_no AS "sourceRequisitionNo",
-                   COALESCE(plan.supplier_code_snapshot, supplier.code) AS "supplierCode",
-                   COALESCE(plan.supplier_name_snapshot, supplier.name) AS supplier,
-                   to_char(plan.bill_date, 'YYYY-MM-DD') AS "billDate",
-                   COUNT(line.id) AS "lineCount",
-                   trim(to_char(COALESCE(SUM(line.qty), 0), 'FM9999999990.####')) AS "totalQty",
-                   plan.status AS "statusCode",
-                   CASE WHEN plan.status = 'DRAFT' THEN '草稿' ELSE '已审核' END AS status
-            FROM purchase_plan plan
-            JOIN md_supplier supplier ON supplier.id = plan.supplier_id
-            JOIN purchase_plan_line line ON line.plan_id = plan.id
-            GROUP BY plan.id, plan.bill_no, plan.source_requisition_no,
-                     plan.supplier_code_snapshot, plan.supplier_name_snapshot,
-                     supplier.code, supplier.name, plan.bill_date, plan.status, plan.updated_at
-            ORDER BY plan.updated_at DESC
-            """);
-    }
-
     private ListSqlQuery.Source purchaseOrderRows() {
         return source("""
-            SELECT po.id::text AS id,
+            SELECT po.id::text AS id, po.version,
                    po.bill_no AS "billNo",
                    po.currency AS "currencyCode", po.exchange_rate AS "exchangeRate", po.fx_status AS "fxStatus",
                    po.base_amount AS "baseAmount", po.base_net_amount AS "baseNetAmount", po.base_tax_amount AS "baseTaxAmount",
@@ -1294,7 +1269,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source purchaseInRows() {
         return source("""
-            SELECT pi.id::text AS id,
+            SELECT pi.id::text AS id, pi.version,
                    pi.bill_no AS "billNo",
                    pi.currency AS "currencyCode", pi.exchange_rate AS "exchangeRate", pi.fx_status AS "fxStatus",
                    pi.base_amount AS "baseAmount", pi.base_net_amount AS "baseNetAmount", pi.base_tax_amount AS "baseTaxAmount",
@@ -1337,7 +1312,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source purchaseReturnRows() {
         return source("""
-            SELECT pr.id::text AS id,
+            SELECT pr.id::text AS id, pr.version,
                    pr.bill_no AS "billNo",
                    pr.currency_code AS currency, pr.currency_code AS "currencyCode", pr.exchange_rate AS "exchangeRate", pr.fx_status AS "fxStatus",
                    pr.base_amount AS "baseAmount", pr.base_net_amount AS "baseNetAmount", pr.base_tax_amount AS "baseTaxAmount",

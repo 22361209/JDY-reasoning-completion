@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FileBlob, SpreadsheetFile } from "@oai/artifact-tool";
 import {
   deriveEffectiveFeatureScope,
   readJsonFile,
@@ -11,77 +10,80 @@ import {
 const rootDir = import.meta.dirname;
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const unknownArgs = args.filter((arg) => arg !== "--dry-run");
+const unknownArgs = args.filter((arg) => arg !== "--dry-run" && arg !== "--from-approved");
 if (unknownArgs.length > 0) {
-  throw new Error(`未知参数：${unknownArgs.join(", ")}。仅支持 --dry-run。`);
+  throw new Error(`未知参数：${unknownArgs.join(", ")}。仅支持 --dry-run 和 --from-approved。`);
 }
 const workbookPath = path.join(rootDir, "outputs/jdy-feature-approval/JDY复刻功能审批表.xlsx");
 const approvedScopePath = path.join(rootDir, "config/approved-feature-scope.json");
 const implementationOverridesPath = path.join(rootDir, "config/implementation-overrides.json");
 const effectiveScopePath = path.join(rootDir, "config/effective-feature-scope.json");
-const input = await FileBlob.load(workbookPath);
-const workbook = await SpreadsheetFile.importXlsx(input);
-const sheet = workbook.worksheets.getItem("功能审批");
-const values = sheet.getUsedRange().values;
-const headers = values[0];
-const requiredHeaders = [
-  "模块",
-  "功能",
-  "功能说明",
-  "我的建议",
-  "你的审批",
-  "优先级",
-  "建议版本",
-  "备注",
-  "推理补完方式",
-];
-const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
-if (missingHeaders.length > 0) {
-  throw new Error(`功能审批工作表缺少列：${missingHeaders.join(", ")}`);
-}
-const duplicateHeaders = headers.filter((header, index) => (
-  header && headers.indexOf(header) !== index
-));
-if (duplicateHeaders.length > 0) {
-  throw new Error(`功能审批工作表存在重复列：${[...new Set(duplicateHeaders)].join(", ")}`);
-}
-
-const records = values
-  .slice(1)
-  .filter((row) => row[0] && row[1])
-  .map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
-
-const approvalRank = {
-  "要": "build",
-  "简单版": "simple",
-  "后面重点做": "build",
-  "可选": "optional",
-  "后面再说": "later",
-  "不要": "exclude",
-  "大概率不要": "exclude",
-  "不建议做": "exclude",
-};
-
 const implementationOverrides = await readJsonFile(implementationOverridesPath, "实施 overrides");
 
-const candidateFeatures = records.map((item) => ({
-  module: item["模块"],
-  feature: item["功能"],
-  description: item["功能说明"],
-  recommendation: item["我的建议"],
-  approval: item["你的审批"] || item["我的建议"],
-  decision: approvalRank[item["你的审批"]] || approvalRank[item["我的建议"]] || "conditional",
-  priority: item["优先级"],
-  targetVersion: item["建议版本"],
-  note: item["备注"],
-  inferenceMode: item["推理补完方式"],
-}));
+async function workbookFeatures() {
+  const { FileBlob, SpreadsheetFile } = await import("@oai/artifact-tool");
+  const input = await FileBlob.load(workbookPath);
+  const workbook = await SpreadsheetFile.importXlsx(input);
+  const sheet = workbook.worksheets.getItem("功能审批");
+  const values = sheet.getUsedRange().values;
+  const headers = values[0];
+  const requiredHeaders = [
+    "模块",
+    "功能",
+    "功能说明",
+    "我的建议",
+    "你的审批",
+    "优先级",
+    "建议版本",
+    "备注",
+    "推理补完方式",
+  ];
+  const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
+  if (missingHeaders.length > 0) {
+    throw new Error(`功能审批工作表缺少列：${missingHeaders.join(", ")}`);
+  }
+  const duplicateHeaders = headers.filter((header, index) => (
+    header && headers.indexOf(header) !== index
+  ));
+  if (duplicateHeaders.length > 0) {
+    throw new Error(`功能审批工作表存在重复列：${[...new Set(duplicateHeaders)].join(", ")}`);
+  }
+
+  const records = values
+    .slice(1)
+    .filter((row) => row[0] && row[1])
+    .map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
+
+  const approvalRank = {
+    "要": "build",
+    "简单版": "simple",
+    "后面重点做": "build",
+    "可选": "optional",
+    "后面再说": "later",
+    "不要": "exclude",
+    "大概率不要": "exclude",
+    "不建议做": "exclude",
+  };
+
+  return records.map((item) => ({
+    module: item["模块"],
+    feature: item["功能"],
+    description: item["功能说明"],
+    recommendation: item["我的建议"],
+    approval: item["你的审批"] || item["我的建议"],
+    decision: approvalRank[item["你的审批"]] || approvalRank[item["我的建议"]] || "conditional",
+    priority: item["优先级"],
+    targetVersion: item["建议版本"],
+    note: item["备注"],
+    inferenceMode: item["推理补完方式"],
+  }));
+}
 
 // 现有 approved scope 是 F ID 的身份注册表；没有它就不允许按行号静默重建 ID。
 const existingApprovedScope = await readJsonFile(approvedScopePath, "现有原始审批范围");
-const normalized = reconcileApprovedFeatureIds({
+const normalized = args.includes("--from-approved") ? existingApprovedScope.features : reconcileApprovedFeatureIds({
   existingFeatures: existingApprovedScope.features,
-  candidateFeatures,
+  candidateFeatures: await workbookFeatures(),
 });
 const approvedScopeChanged = (
   JSON.stringify(existingApprovedScope.features) !== JSON.stringify(normalized)
