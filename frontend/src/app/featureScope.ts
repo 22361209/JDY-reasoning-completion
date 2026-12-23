@@ -297,7 +297,7 @@ export const featureScope: FeatureScopeItem[] = [
     "decision": "build",
     "priority": "P2",
     "targetVersion": "第一版",
-    "note": "保留生产计划按行生成采购申请，四环方案另规划手工请购入口，待后续切片开放。"
+    "note": "手工备库和生产计划均可发起请购，审核后按供应商分组直转采购订单。"
   },
   {
     "id": "F033",
@@ -308,7 +308,7 @@ export const featureScope: FeatureScopeItem[] = [
     "decision": "build",
     "priority": "P0",
     "targetVersion": "第一版",
-    "note": "采购订单可直接选择已审请购，分组转单与执行跟踪待后续切片开放。"
+    "note": "已审请购分组直转采购订单，按订单行跟踪收退、补货复核、关冻和待收，支持分组统计与全量导出。"
   },
   {
     "id": "F034",

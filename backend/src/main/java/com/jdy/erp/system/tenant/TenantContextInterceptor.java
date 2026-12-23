@@ -72,7 +72,9 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         boolean partner = pattern.startsWith("/api/sales-prices/")
             || pattern.startsWith("/api/master-data/customer-material-prices")
             || pattern.startsWith("/api/master-data/supplier-material-prices");
-        if ((expected != null || partner || pattern.startsWith("/api/purchase-requisitions/") || pattern.startsWith("/api/purchase-legacy")
+        if ((expected != null || partner || pattern.startsWith("/api/lists/purchase-order-tracking")
+                || (request.getAttribute(org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
+                    instanceof java.util.Map<?,?> variables && "purchase-order-tracking".equals(variables.get("listKey"))) || pattern.startsWith("/api/purchase-requisitions/") || pattern.startsWith("/api/purchase-legacy")
                  || pattern.startsWith("/api/purchase-plans/") || pattern.startsWith("/api/purchase-orders/")
                  || pattern.startsWith("/api/purchase-ins/") || pattern.startsWith("/api/purchase-returns/")
                  || request.getRequestURI().startsWith("/api/master-data/fitment") || request.getRequestURI().startsWith("/api/master-data/import/") || write && request.getSession(false) != null)

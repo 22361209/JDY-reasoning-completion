@@ -1,5 +1,10 @@
 <template>
-  <div class="data-list-page" :data-testid="`list-page-${listKey}`">
+  <OrderTracking v-if="listKey === 'purchase-order-tracking' && !masterContextSwitching && session.hasPermission('purchase.order.read')"
+    :key="JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,session.hasPermission('purchase.order.audit'),session.hasPermission('purchase.in.create')])"
+    :columns="definition.columns" @order="row => emit('openDocument',{type:'purchaseOrder',row})"
+    @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
+    @receive="row => emit('pushDownPurchaseIn',row)" />
+  <div v-else-if="listKey !== 'purchase-order-tracking'" class="data-list-page" :data-testid="`list-page-${listKey}`">
     <div class="business-head list-head">
       <div>
         <h2>{{ definition.title }}</h2>
@@ -538,6 +543,7 @@ import {
 import { useMasterDataMaintenance } from "../modules/master-data/useMasterDataMaintenance";
 import { isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import { masterDataImportListKeys } from "../modules/master-data/import/importRegistry";
+import OrderTracking from "../modules/purchase/OrderTracking.vue";
 import { useSessionStore } from "../stores/session";
 import { hasDocumentPermission, type DocumentPermissionAction } from "../app/documentPermissions";
 import { useDataListDefinition, type KitAnalysisMode, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
@@ -1392,6 +1398,7 @@ watch(listContext, () => {
 }, { flush: "sync" });
 
 async function loadCurrentList() {
+  if (props.listKey === "purchase-order-tracking") return;
   if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
   loadDetailViewPreference();
   resetColumns();

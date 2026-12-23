@@ -10,3 +10,8 @@ export function readMode(key:string):DisplayMode {
   } catch { /* storage disabled */ }
   return "OWN";
 }
+
+export function trackingFieldVisible(field:string, mode:DisplayMode) {
+  if (mode === "OWN") return !field.startsWith("partnerMaterial");
+  return mode !== "PARTNER" || !["productCode","productName","currentProduct","spec"].includes(field);
+}

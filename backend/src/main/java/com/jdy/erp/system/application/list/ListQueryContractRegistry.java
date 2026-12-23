@@ -186,6 +186,8 @@ public class ListQueryContractRegistry {
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourcePlanNo", "suppliers"), "billDate", "row", normalizedView, "default", true);
             case "inventory-query-list", "stock-alert-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("code", "name", "productCode", "productName", "spec", "warehouse", "warehouseCode", "warehouseName", "status"), "", "row", normalizedView, "default", true);
+            case "purchase-order-tracking" ->
+                new ListQueryContract(listKey, normalizedView, List.of("billNo","sourceBillNo","productCode","productName","supplier","partnerMaterialCode","partnerMaterialName"), "billDate", "row", normalizedView, listKey, true);
             case "purchase-summary-report" ->
                 new ListQueryContract(listKey, normalizedView, List.of("supplierCode", "supplier", "productCode", "productName", "spec"), "", "row", normalizedView, "default", true);
             case "stock-count-list", "stock-count-form-list" ->

@@ -1,6 +1,13 @@
 package com.jdy.erp.shared.application;
 
 public final class CsvSafety {
+    public static String cell(Object raw) {
+        var value = raw == null ? "" : raw instanceof java.math.BigDecimal decimal
+            ? decimal.stripTrailingZeros().toPlainString() : raw.toString();
+        if (!(raw instanceof Number) && startsFormula(value)) value = "'" + value;
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
     private CsvSafety() {}
 
     public static boolean isDecimal(String value) {

@@ -24,6 +24,8 @@ public class ListQuerySupport {
         var allowed = java.util.Set.of("keyword", "page", "pageSize", "status", "view", "sortField",
             "sortOrder", "columnFilters", "scope");
         params.forEach((name, values) -> {
+            if (PurchaseOrderTrackingQuery.KEY.equals(key) && name.equals("displayMode") && values.length==1
+                && java.util.Set.of("OWN","PARTNER","BOTH").contains(values[0])) return;
             if (!allowed.contains(name) || values.length != 1
                 || ("view".equals(name) && !java.util.Set.of("header", "detail").contains(values[0]))
                 || ("scope".equals(name) && !"current".equals(values[0]))

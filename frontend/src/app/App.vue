@@ -1540,7 +1540,7 @@ const activeDocumentReadAllowed = computed(() => {
   const delivery = deliveryPolicyForEntry(id);
   if (delivery && !delivery.accessible) return false;
   const reportTypes: Record<string, string> = {
-    "purchase-summary-report": "purchaseOrder", "kit-analysis-list": "productionTask", "task-track-report": "productionTask"
+    "purchase-order-tracking": "purchaseOrder", "purchase-summary-report": "purchaseOrder", "kit-analysis-list": "productionTask", "task-track-report": "productionTask"
   };
   const type = documentPermissionTypeByTabId(tabs.activeTab.value.id) || reportTypes[tabs.activeTab.value.id];
   return !type || hasDocumentPermission(session.hasPermission, type, "read");
@@ -1677,7 +1677,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   const effectiveEntry = documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
   activeModuleName.value = effectiveEntry.module;
   const isQuery = effectiveEntry.mode === "list" || effectiveEntry.mode === "report";
-  const id = effectiveEntry.mode === "list" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
+  const id = effectiveEntry.mode === "list" && effectiveEntry.id !== "purchase-order-tracking" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
   if (effectiveEntry.mode === "form" && id === materialScrapTabId) {
     const replacement = await openNewMaterialScrapDocument({
       title: effectiveEntry.label,
@@ -3295,7 +3295,13 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     return;
   }
   const sourceVersion = result.data.document.version;
+  if (row.orderLineId && (row.orderId !== result.data.document.id || String(row.version) !== String(sourceVersion)
+    || !result.data.lines.some(line => line.lineId === row.orderLineId))) {
+    formMessage.value = "订单或订单行已变更，请刷新执行跟踪后重新选择";
+    return;
+  }
   const lines = result.data.lines
+    .filter(line => !row.orderLineId || line.lineId === row.orderLineId)
     .filter((line) => line.lineCloseStatus !== "CLOSED" && line.lineFrozenStatus !== "FROZEN")
     .map((line) => ({ ...toPendingPushLine(line, "receivedQty"), sourceOrderNo: sourceBillNo, sourceVersion }))
     .filter((line) => line.remainingQty > 0);

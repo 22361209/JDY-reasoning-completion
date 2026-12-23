@@ -731,3 +731,89 @@ test("采购计划不再注册常规入口，仅订单来源可打开抽屉", ()
     assert.doesNotMatch(text, /purchase-plan-(list|form)/);
   assert.match(read("modules/purchase/purchase-order/PurchaseOrderForm.vue"), /<PurchasePlanForm v-if="historyPlan/);
 });
+
+test("采购跟踪受订单读取权控制，可经列表搜索但不注册新建表单", () => {
+  const entry = moduleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === "purchase-order-tracking");
+  assert.equal(entry.mode, "list");
+  assert.equal(nav.hasEntryPermission(entry, p => p === "purchase.in.create"), false);
+  const home = compile(read("modules/shell/homeNavigation.ts"), {
+    "../../components/list/useDataListDefinition": { hasDataListDefinition: key => key === entry.id },
+    "../reports/reportRegistry": { isRegisteredReportEntry: () => false }
+  });
+  const search = grant => home.searchHomeNavigation([{name:"采购",groups:[{entries:[entry]}]}], "订单执行", item =>
+    nav.hasEntryPermission(item, permission => permission === grant));
+  assert.deepEqual(search("purchase.order.read")[0].entries,[entry]);
+  assert.deepEqual(search("purchase.order.audit"),[]);
+  assert.equal(home.isImplementedHomeEntry({...entry,mode:"form"}),false);
+  assert.match(read("modules/purchase/OrderTracking.vue"), /<PurchasePlanForm v-if="history"/);
+});
+
+test("跟踪三种物料显示模式均保留数量、单位和币种", () => {
+  const { trackingFieldVisible } = compile(read("app/displayMode.ts"));
+  const fields = ["productCode","partnerMaterialCode","remainingQty","unit","currency"];
+  const visible = mode => fields.filter(field => trackingFieldVisible(field,mode));
+  assert.deepEqual(visible("BOTH"),fields);
+  assert.deepEqual(visible("OWN"),["productCode",...fields.slice(2)]);
+  assert.deepEqual(visible("PARTNER"),fields.slice(1));
+});
+
+test("执行跟踪空页保留分组、旧版操作保留筛选和输入，权限失效清空", async () => {
+  const source = read("modules/purchase/OrderTracking.vue").split('<script setup lang="ts">')[1].split("</script>")[0];
+  const totals=[{unit:"未知单位",orderQty:"5"},{currency:"USD",amount:"8"},{currency:"CNY",amount:"7"}];
+  const requests=[];
+  const component=compile(`
+    const defineProps=()=>({columns:[]}),defineEmits=()=>()=>{};
+    const fetch=(...args:any[])=>transport(...args);
+    import {transport} from "mock";
+    ${source}
+    export {rows,totals,load,changeLine,filters,reason,message,selected};
+  `, {
+    mock:{transport:async (url,options)=>{
+      requests.push([url,options]);
+      return requests.length===1 ? Response.json({rows:[],total:4,totals}) : new Response("",{status:requests.length===2?409:403});
+    }},
+    vue:{...vue,onMounted:()=>{},onBeforeUnmount:()=>{}},
+    "../../stores/session":{useSessionStore:()=>({accountSetId:vue.ref("a"),authenticatedUsername:vue.ref("user")})},
+    "../../app/displayMode":compile(read("app/displayMode.ts"))
+  });
+  await component.load(9);
+  assert.deepEqual(component.totals.value,totals);
+  component.filters.material="料号";
+  component.reason.value="原因";
+  const row={orderId:"o",orderLineId:"l",version:"4",billNo:"PO",lineNo:"3"};
+  await component.changeLine(row);
+  assert.deepEqual(JSON.parse(requests[1][1].body),{documentId:"o",lineId:"l",expectedVersion:"4",reason:"原因"});
+  assert.match(component.message.value,/刷新/);
+  assert.equal(component.reason.value,"原因");
+  assert.equal(component.filters.material,"料号");
+  await component.changeLine(row);
+  assert.deepEqual(component.totals.value,[]);
+  assert.equal(component.filters.material,undefined);
+});
+
+test("跟踪下载保留服务端防公式转义、负数、引号和跨行文本", async () => {
+  const source = read("modules/purchase/OrderTracking.vue").split('<script setup lang="ts">')[1].split("</script>")[0];
+  const csv = "\ufeff\"' \ufeff=2\",\"'@name\",\"'+1\",\"'-2\",\"-2\",\"a\"\"b\nc\"\r\n";
+  const urls=[];
+  let saved;
+  const component=compile(`
+    const defineProps=()=>({columns:[]}),defineEmits=()=>()=>{};
+    import {fetch,document,URL,setTimeout} from "transport";
+    ${source}
+    export {download,mode};
+  `, {
+    transport:{
+      fetch:async url=>{urls.push(url);return new Response(csv,{headers:{"Content-Type":"text/csv"}});},
+      document:{createElement:()=>({click(){}})},URL:{createObjectURL:blob=>{saved=blob;return "blob:local";}},setTimeout:()=>{}
+    },
+    vue:{...vue,onMounted:()=>{},onBeforeUnmount:()=>{}},
+    "../../stores/session":{useSessionStore:()=>({accountSetId:vue.ref("a"),authenticatedUsername:vue.ref("user")})},
+    "../../app/displayMode":compile(read("app/displayMode.ts"))
+  });
+  component.mode.value="PARTNER";
+  await Promise.all([component.download(),component.download()]);
+  assert.equal(urls.length,1);
+  assert.match(urls[0],/displayMode=PARTNER/);
+  assert.doesNotMatch(urls[0],/pageSize/);
+  assert.deepEqual(Buffer.from(await saved.arrayBuffer()),Buffer.from(csv));
+});

@@ -55,6 +55,21 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             return new ListQueryResult(result.page(),result.pageSize(),result.view(),result.sortField(),
                 result.sortOrder(),result.total(),result.snapshotToken(),rows,result.totals());
         }
+        // Only numeric SQL projections may become signed CSV numbers. Keep the
+        // list JSON decimal strings and supplier-controlled text unchanged.
+        if (request.exportMode() && List.of("purchase-in-list","purchase-in-form-list").contains(request.listKey())) {
+            var typed = new java.util.ArrayList<Map<String,?>>();
+            for (var row : result.rows()) {
+                var copy = new java.util.LinkedHashMap<String,Object>(row);
+                for (String field : List.of("qty","amount","priceTaxTotal","unitPrice","taxInclusiveUnitPrice","taxAmount")) {
+                    if (copy.get(field) instanceof String text && com.jdy.erp.shared.application.CsvSafety.isDecimal(text))
+                        copy.put(field,new java.math.BigDecimal(text));
+                }
+                typed.add(copy);
+            }
+            return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
+                result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(typed) : typed);
+        }
         if (!ListExportColumnProvider.reportColumns(request.listKey()).isEmpty()) return result;
         return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
             result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows());
@@ -1373,7 +1388,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END AS base_order,
                        NULL::numeric AS base_net,
                        CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END AS missing,
-                       l.exchange_rate AS fx, l.partner_material_code AS partner_code, l.partner_material_name AS partner_name
+                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END AS fx, l.partner_material_code AS partner_code, l.partner_material_name AS partner_name,
+                       po.supplier_code_snapshot, po.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_order po
                 JOIN purchase_order_line l ON l.order_id = po.id
                 JOIN (%s) q ON q.order_line_id = l.id
@@ -1383,7 +1399,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
-                       l.exchange_rate, l.partner_material_code, l.partner_material_name
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
+                       pi.supplier_code_snapshot, pi.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_in pi
                 JOIN purchase_in_line l ON l.bill_id = pi.id
                 WHERE pi.status = 'AUDITED'
@@ -1392,17 +1409,21 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_amount END,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
-                       l.exchange_rate, l.partner_material_code, l.partner_material_name
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
+                       pr.supplier_code_snapshot, pr.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_return pr
                 JOIN purchase_return_line l ON l.bill_id = pr.id
                 LEFT JOIN legacy_currency legacy ON legacy.id=pr.id
                 WHERE pr.status = 'AUDITED'
             )
             SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, ''))::text AS id,
-                   s.code AS "supplierCode", s.name AS supplier,
-                   p.code AS "productCode", p.name AS "productName", COALESCE(p.spec, '') AS spec,
+                   s.name AS "currentSupplier", p.name AS "currentProduct", p.code AS "currentCode",
+                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存'),'、') AS "supplierCode",
+                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存'),'、') AS supplier,
+                   string_agg(DISTINCT coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存'),'、') AS "productCode",
+                   string_agg(DISTINCT coalesce(nullif(trim(f.product_name_snapshot),''),'历史未留存'),'、') AS "productName", COALESCE(p.spec, '') AS spec,
                    COALESCE(f.source_unit, p.unit, '') AS unit, f.currency,
-                   string_agg(DISTINCT COALESCE(f.fx::text,'汇率缺失'), '、' ORDER BY COALESCE(f.fx::text,'汇率缺失')) AS "exchangeRates",
+                   string_agg(DISTINCT COALESCE(f.fx::text,'缺汇率，未折算'), '、' ORDER BY COALESCE(f.fx::text,'缺汇率，未折算')) AS "exchangeRates",
                    string_agg(DISTINCT COALESCE(NULLIF(f.partner_code,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_code,''),'未维护')) AS "partnerMaterialCode",
                    string_agg(DISTINCT COALESCE(NULLIF(f.partner_name,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_name,''),'未维护')) AS "partnerMaterialName",
                    p.net_weight AS "netWeight", p.gross_weight AS "grossWeight",

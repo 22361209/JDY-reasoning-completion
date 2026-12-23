@@ -1,6 +1,8 @@
 package com.jdy.erp;
 
 import com.jdy.erp.system.tenant.*;
+import com.jdy.erp.system.application.list.PurchaseOrderTrackingQuery;
+import com.jdy.erp.system.application.list.ListQueryRequest;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -2049,5 +2051,134 @@ class DbPerTenantHttpSecurityTest {
         purchasePost(ret+"draft",f.draft(f.line(in,blocked,1,1,w)),409);
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn where unit_cost is not null or amount<>0",Integer.class)).isZero();
         assertThat(raw.queryForObject("select deadlocks from pg_stat_database where datname=current_database()",Integer.class)).isZero();
+
+        String tracking="/api/lists/purchase-order-tracking";
+        for (var path:List.of(tracking,tracking+"/export.csv")) {
+            mvc.perform(get(path).session(session)).andExpect(status().isConflict());
+            mvc.perform(get(path).session(session).header(HEADER,other)).andExpect(status().isConflict());
+        }
+        var tracked=f.audited(po,f.draft(plain,plain,plain));
+        var six=f.audited(in,f.draft(f.line(po,tracked,1,6,w)));
+        var four=f.audited(in,f.draft(f.line(po,tracked,1,4,w)));
+        var correction=f.act(in,four,"red-reverse",201);
+        f.act(in,correction,"audit",200);
+        var two=f.audited(ret,f.draft(f.line(in,six,1,2,w)));
+        raw.update("update purchase_return set replenishment_basis=null where bill_no=?",two);
+        raw.update("update purchase_order_line set received_qty=6,plan_delivery_date=current_date-1 where order_id=(select id from purchase_order where bill_no=?) and line_no=1",tracked);
+        class Tracking {
+            void check(int pending,int remaining) throws Exception {
+                mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",tracked)
+                    .param("pageSize","1").param("sortField","lineNo"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(3))
+                    .andExpect(jsonPath("$.rows[0].grossReceivedQty").value("6"))
+                    .andExpect(jsonPath("$.rows[0].returnedQty").value("2"))
+                    .andExpect(jsonPath("$.rows[0].netReceivedQty").value("4"))
+                    .andExpect(jsonPath("$.rows[0].pendingReviewQty").value(""+pending))
+                    .andExpect(jsonPath("$.rows[0].remainingQty").value(""+remaining))
+                    .andExpect(jsonPath("$.rows[0].overdue").value(remaining==0?"否":"是"));
+            }
+        }
+        var trackingCheck=new Tracking();
+        trackingCheck.check(2,4);
+        var confirm=mvc.perform(get(ret+two+"/replenishment-preview").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        var confirmBody=f.command(ret,two);
+        confirmBody.set("snapshotToken",json.readTree(confirm.getContentAsByteArray()).required("snapshotToken"));
+        purchasePost(ret+two+"/replenishment-review",confirmBody.toString(),200);
+        trackingCheck.check(0,6);
+        f.act(life,tracked,"freeze",200);
+        trackingCheck.check(0,0);
+        mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",tracked)
+            .param("page","5").param("pageSize","1")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows").isEmpty()).andExpect(jsonPath("$.totals[0].orders").value(1))
+            .andExpect(jsonPath("$.totals[0].matched").value(3));
+        var csv=mvc.perform(get(tracking+"/export.csv").session(session).header(HEADER,id)
+            .param("keyword",tracked).param("pageSize","1")).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv.lines().filter(line->line.contains(tracked)).count()).isEqualTo(3);
+        assertThat(csv).contains("全部合计","单位合计","币种合计","未约定");
+
+        String readGrant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='purchase.order.read'";
+        try {
+            platform.update(readGrant,false);
+            for (var path:List.of(tracking,tracking+"/export.csv"))
+                mvc.perform(get(path).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+        } finally { platform.update(readGrant,true); }
+
+        var staleLine=f.command(po,tracked).put("lineId",raw.queryForObject(
+            "select id from purchase_order_line where order_id=(select id from purchase_order where bill_no=?) and line_no=1",String.class,tracked));
+        f.act(life,tracked,"unfreeze",200);
+        purchasePost(life+tracked+"/lines/1/close",staleLine.toString(),409);
+        var incoming=f.save(in,f.draft(f.line(po,tracked,1,1,w)));
+        var incoming2=f.save(in,f.draft(f.line(po,tracked,2,1,w)));
+        var request=new ListQueryRequest("purchase-order-tracking",tracked,"",1,1,"header","lineNo","asc",
+            "","","","","","","current","","",false);
+        var manager=context.getBean("tenantTransactionManager",org.springframework.transaction.PlatformTransactionManager.class);
+        var queue=new ArrayDeque<>(List.of(incoming,incoming2));
+        var intercepted=org.mockito.Mockito.spy(tenant);
+        org.mockito.Mockito.doAnswer(call->{
+            Object result=call.callRealMethod();
+            if (((String)call.getArgument(0)).contains("GROUP BY GROUPING SETS") && !queue.isEmpty()) {
+                var nextReceipt=queue.remove();
+                try(var executor=java.util.concurrent.Executors.newSingleThreadExecutor()) {
+                    executor.submit(()->f.act(in,nextReceipt,"audit",200)).get(15,java.util.concurrent.TimeUnit.SECONDS);
+                }
+            }
+            return result;
+        }).when(intercepted).queryForList(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(Object[].class));
+        var trackingQuery=new PurchaseOrderTrackingQuery(intercepted,manager);
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='S3FIX'"));
+            var stable=trackingQuery.query(request,null,null,null);
+            assertThat(stable.rows().getFirst().get("remainingQty").toString()).isEqualTo("6");
+            assertThat(stable.totals().stream().filter(g->"单位合计".equals(g.get("billNo"))).findFirst().orElseThrow()
+                .get("remainingQty").toString()).isEqualTo("26");
+            var output=new java.io.ByteArrayOutputStream();
+            trackingQuery.export(request,"BOTH",output);
+            assertThat(queue).isEmpty();
+            var records=output.toString(java.nio.charset.StandardCharsets.UTF_8).lines().toList();
+            assertThat(records.get(2).split(",")[3]).isEqualTo(com.jdy.erp.shared.application.CsvSafety.cell(10));
+            assertThat(records.stream().filter(r0->r0.contains("单位合计")).findFirst().orElseThrow().split(",")[3]).isEqualTo(com.jdy.erp.shared.application.CsvSafety.cell(25));
+            assertThatThrownBy(()->trackingQuery.export(request,"OWN",new java.io.OutputStream(){
+                public void write(int value) throws java.io.IOException { throw new java.io.IOException("disconnect"); }
+            })).isInstanceOf(java.io.UncheckedIOException.class);
+            assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.hasResource(tenant.getDataSource())).isFalse();
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            assertThat(trackingQuery.query(request,null,null,null).rows().stream()
+                .anyMatch(item->staleLine.path("id").asText().equals(item.get("orderId").toString()))).isFalse();
+        } finally { TenantContext.clear(); }
+
+        var fxOrder=f.audited(po,foreign);
+        String historic=raw.queryForObject("select supplier_name_snapshot from purchase_order where bill_no=?",String.class,tracked);
+        raw.update("update md_supplier set name='改名后的供应商' where code='GYS-001'");
+        raw.update("update purchase_order set supplier_name_snapshot=null,fx_status='LEGACY_UNKNOWN',exchange_rate=null,"
+            +"base_amount=null,base_net_amount=null,base_tax_amount=null where bill_no=?",fxOrder);
+        raw.update("update purchase_order_line set product_unit_snapshot=case line_no when 1 then '箱' when 2 then ' ' else '只' end "
+            +"where order_id=(select id from purchase_order where bill_no=?)",tracked);
+        var groups=mvc.perform(get(tracking).session(session).header(HEADER,id).param("page","999").param("pageSize","1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows").isEmpty()).andReturn().getResponse();
+        var summaryGroups=json.readTree(groups.getContentAsByteArray()).required("totals");
+        assertThat(summaryGroups.toString()).contains("未知单位","箱","只","USD","CNY");
+        assertThat(summaryGroups.get(0).path("missingFxOrders").asInt()).isPositive();
+        mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",fxOrder))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].exchangeRate").value("缺汇率，未折算"))
+            .andExpect(jsonPath("$.rows[0].supplier").value("历史未留存"))
+            .andExpect(jsonPath("$.rows[0].overdue").value("否"))
+            .andExpect(jsonPath("$.totals[0].baseAmount").doesNotExist());
+        mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",tracked))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].supplier").value(historic))
+            .andExpect(jsonPath("$.rows[0].currentSupplier").value("改名后的供应商"));
+        var report=mvc.perform(get("/api/lists/purchase-summary-report").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(json.readTree(report.getContentAsByteArray()).toString())
+            .contains(historic,"改名后的供应商","历史未留存","缺汇率，未折算");
+    }
+
+    @Test void trackingCsvSafety() {
+        for (var prefix:List.of(" ","\uFEFF","\u0001","\t","\r\n"))
+            for (var formula:List.of("=1","+2","-3","@a"))
+                assertThat(com.jdy.erp.shared.application.CsvSafety.cell(prefix+formula)).startsWith("\"'");
+        assertThat(com.jdy.erp.shared.application.CsvSafety.cell(-3)).isEqualTo("\"-3\"");
+        assertThat(com.jdy.erp.shared.application.CsvSafety.cell("a\"\nb")).isEqualTo("\"a\"\"\nb\"");
     }
 }

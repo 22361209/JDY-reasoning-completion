@@ -175,6 +175,24 @@ public class ListStubController {
         );
     }
 
+    @GetMapping("/lists/purchase-order-tracking/export.csv")
+    public void trackingCsv(@RequestParam(defaultValue="") String keyword,
+            @RequestParam(defaultValue="") String status,
+            @RequestParam(defaultValue="") String columnFilters,
+            @RequestParam(defaultValue="") String sortField,
+            @RequestParam(defaultValue="asc") String sortOrder,
+            @RequestParam(defaultValue="BOTH") String displayMode,
+            jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
+        var key = "purchase-order-tracking";
+        stateGuard.assertExportable(key, "current");
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase-order-tracking.csv");
+        validateReport(key);
+        var request = listQueryRequest(key,keyword,status,1,1,"header",sortField,sortOrder,columnFilters,
+            "","","","","","current","","","",true,"PLAN");
+        listQueryService.exportTracking(request,displayMode,response.getOutputStream());
+    }
+
     @GetMapping("/lists/{listKey}/export.csv")
     public ResponseEntity<String> exportCsv(
         @PathVariable String listKey,
@@ -323,9 +341,7 @@ public class ListStubController {
 
     private String escapeCell(String field, Object raw) {
         var value = raw == null ? "" : String.valueOf(raw);
-        boolean numeric = raw instanceof Number || (field.endsWith("Amount") || field.endsWith("Qty") || field.endsWith("Price")
-            || Set.of("qty", "amount", "priceTaxTotal", "onHand", "available", "taxRate", "exchangeRate").contains(field))
-            && com.jdy.erp.shared.application.CsvSafety.isDecimal(value);
+        boolean numeric = raw instanceof Number;
         if (!numeric && com.jdy.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
         return escapeCsv(value);
     }

@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { modes, preferenceKey, readMode, trackingFieldVisible } from "../../app/displayMode";
+import { useSessionStore } from "../../stores/session";
+import type { ListColumn } from "../../components/list/useDataListDefinition";
+import PurchasePlanForm from "./purchase-plan/PurchasePlanForm.vue";
+
+type Row = Record<string,string>;
+const props = defineProps<{columns: ListColumn[]}>();
+const emit = defineEmits<{order:[Row]; requisition:[string]; receive:[Row]}>();
+const session = useSessionStore();
+const account = session.accountSetId.value;
+const preference = preferenceKey(session.authenticatedUsername.value, account, "purchaseOrder");
+const mode = ref(readMode(preference));
+const visible = computed(()=>props.columns.filter(c=>trackingFieldVisible(c.field,mode.value)));
+const details = computed(()=>visible.value.filter(c=>!["matched","orders","missingFxCount","missingFxOrders"].includes(c.field)));
+const textFields = {supplier:"供应商",material:"物料或对方料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
+const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
+const labels:Row = {OPEN:"开放",CLOSED:"关闭",NORMAL:"正常",FROZEN:"冻结"};
+const choices = {
+  status:["执行态","作废","草稿","订单关闭","行关闭","冻结","异常","未收","部分收","已收齐"],
+  overdue:["逾期","是","否"], closeStatus:["订单关闭","OPEN","CLOSED"], lineCloseStatus:["行关闭","OPEN","CLOSED"],
+  frozenStatus:["订单冻结","NORMAL","FROZEN"],lineFrozenStatus:["行冻结","NORMAL","FROZEN"]
+};
+const filters = reactive<Row>({});
+const rows = ref<Row[]>([]), totals = ref<Row[]>([]);
+const page = ref(1), total = ref(0), pageSize = ref(20);
+const busy = ref(false), message = ref(""), history = ref("");
+const reason = ref(""), selected = ref<Row>();
+const controller = new AbortController();
+const path = "/api/lists/purchase-order-tracking";
+let query = {columnFilters:"{}",sortField:"billNo",sortOrder:"asc"};
+function remember() {
+  try { localStorage.setItem(preference,mode.value); } catch { /* private browsing */ }
+}
+function clear() {
+  rows.value=[]; totals.value=[]; total.value=0; history.value=""; selected.value=undefined; reason.value="";
+  for (const key in filters) delete filters[key];
+}
+onBeforeUnmount(()=>{controller.abort(); clear();});
+async function request(url:string,body?:object) {
+  const result=await fetch(url,{signal:controller.signal,method:body?"POST":"GET",
+    headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if (result.status===403 || result.headers.get("X-Account-Conflict")) {
+    clear(); controller.abort(); message.value="账套或权限已变化，请重新打开"; throw Error();
+  }
+  if (result.status===409) message.value="当前版本或执行条件已变化，请刷新并核对后再操作";
+  if (!result.ok) throw Error();
+  return result;
+}
+async function run(action:()=>Promise<void>) {
+  if (busy.value || controller.signal.aborted) return;
+  busy.value=true; message.value="";
+  try { await action(); }
+  catch { if (!message.value) message.value="操作未完成，请核对条件并刷新重试"; }
+  finally { busy.value=false; }
+}
+async function load(index:number,next=query) {
+  const result=await request(path+"?"+new URLSearchParams({...next,page:String(index),pageSize:String(pageSize.value)}));
+  const data=await result.json();
+  if (controller.signal.aborted) return;
+  rows.value=data.rows; totals.value=data.totals; total.value=data.total; page.value=index; query=next;
+}
+function search() { return run(()=>load(1,{...query,columnFilters:JSON.stringify(filters)})); }
+function sort(field:string) {
+  return run(()=>load(1,{...query,sortField:field,sortOrder:query.sortField===field && query.sortOrder==="asc"?"desc":"asc"}));
+}
+function download() {
+  return run(async()=>{
+    const result=await request(path+"/export.csv?"+new URLSearchParams({...query,displayMode:mode.value}));
+    const blob=await result.blob();
+    if (controller.signal.aborted || !blob.type.startsWith("text/csv")) throw Error();
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(blob); link.download="采购订单执行跟踪.csv"; link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  });
+}
+function changeLine(row:Row) {
+  return run(async()=>{
+    const action=row.lineCloseStatus==="CLOSED"?"unclose":"close";
+    await request("/api/document-lifecycle/purchaseOrder/"+encodeURIComponent(row.billNo)+"/lines/"+row.lineNo+"/"+action,
+      {documentId:row.orderId,lineId:row.orderLineId,expectedVersion:row.version,reason:reason.value.trim()});
+    selected.value=undefined; reason.value="";
+    clear();
+    Object.assign(filters,JSON.parse(query.columnFilters));
+    await load(page.value);
+  });
+}
+function cell(row:Row,field:string) {
+  if (["closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus"].includes(field)) return labels[row[field]];
+  return row[field] ?? "—";
+}
+onMounted(search);
+</script>
+
+<template>
+  <section class="tracking" data-testid="list-page-purchase-order-tracking">
+    <header><h2>采购订单执行跟踪</h2>
+      <select v-model="mode" aria-label="物料显示" @change="remember"><option v-for="(name,key) in modes" :key :value="key">{{ name }}</option></select>
+      <button :disabled="busy" @click="download">导出全部 CSV</button>
+      <small>导出按已查询条件读取最新数据，有变动请刷新核对。</small>
+    </header>
+    <form @submit.prevent="search">
+      <input v-for="(title,key) in textFields" :key v-model.trim="filters[key]" :placeholder="title" :aria-label="title">
+      <select v-for="(items,key) in choices" :key v-model="filters[key]" :aria-label="items[0]">
+        <option :value="undefined">{{ items[0] }}</option>
+        <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
+      </select>
+      <label v-for="(title,key) in dates" :key>{{ title }} <input v-model="filters[key]" type="date"></label>
+      <button :disabled="busy">查询</button>
+      <button type="button" :disabled="busy" @click="clear();search()">重置</button>
+    </form>
+    <strong v-if="message" role="alert">{{ message }}</strong>
+    <form v-if="selected" @submit.prevent="changeLine(selected)">
+      {{ selected.billNo }} 第 {{ selected.lineNo }} 行
+      <input v-model="reason" placeholder="操作原因" required>
+      <button :disabled="busy || !reason.trim()">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
+      <button type="button" @click="selected=undefined">取消</button>
+    </form>
+    <div class="grid">
+      <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
+        <tbody><tr v-for="r in rows" :key="r.orderLineId">
+          <td>
+            <button v-if="session.hasPermission('purchase.in.create')" :disabled="busy || !(Number(r.remainingQty)>0)"
+              :title="r.warning || r.status" @click="emit('receive',r)">收货</button>
+            <button v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
+              :disabled="busy || r.closeStatus==='CLOSED' || r.frozenStatus==='FROZEN' || (r.lineFrozenStatus==='FROZEN' && r.lineCloseStatus!=='CLOSED')"
+              @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</button>
+          </td>
+          <td v-for="c in details" :key="c.field">
+            <button v-if="c.field==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
+            <button v-else-if="c.field==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
+            <button v-else-if="c.field==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
+            <mark v-else-if="(c.field==='pendingReviewQty' && Number(r.pendingReviewQty)>0) || ['CLOSED','FROZEN'].includes(r[c.field])">{{ cell(r,c.field) }}</mark>
+            <template v-else>{{ cell(r,c.field) }}</template>
+          </td>
+        </tr></tbody>
+      </table>
+      <p v-if="!rows.length">{{ busy?'查询中…':'暂无匹配订单行' }}</p>
+    </div>
+    <footer>
+      <div v-for="(group,i) in totals" :key="i">
+        <b>{{ group.billNo }} {{ group.currency || group.unit }}</b>
+        <template v-for="c in visible" :key="c.field">
+          <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ cell(group,c.field) }}</span>
+        </template>
+      </div>
+    </footer>
+    <header>共 {{ total }} 行
+      <select v-model.number="pageSize" :disabled="busy" @change="search"><option v-for="n in [1,10,20,50,100]" :key="n" :value="n">{{ n }} 行/页</option></select>
+      <button :disabled="busy || page<=1" @click="run(()=>load(page-1))">上一页</button>{{ page }}
+      <button :disabled="busy || page*pageSize>=total" @click="run(()=>load(page+1))">下一页</button>
+    </header>
+    <PurchasePlanForm v-if="history" :bill-no="history" @close="history=''" />
+  </section>
+</template>
+
+<style scoped>
+.tracking{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;min-width:0;overflow:auto;padding:14px;background:white;font-size:13px}
+header,form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2{font-size:18px;margin:0 12px 0 0}
+input,select,button{border:1px solid #cdd8e3;border-radius:4px;padding:5px 8px;background:white;color:inherit}
+input{width:136px}
+button,th{cursor:pointer;color:#1168a6}
+button:disabled{opacity:.45;cursor:default}
+.grid{overflow:auto;scroll-padding-left:160px;flex:1;min-height:140px}
+table{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;white-space:nowrap}
+td,th{height:auto;padding:7px 10px;border-bottom:1px solid #e2e8ef;text-align:left;background:white}
+th{position:sticky;top:0;background:#edf5fc;z-index:1}
+td:first-child,th:first-child{position:sticky;left:0;box-shadow:2px 0 3px #20304010}
+th:first-child{z-index:2}
+footer{max-height:126px;overflow:auto;background:#f4f8fc;padding:8px;line-height:24px}
+footer span{margin-left:14px;display:inline-block}
+strong{color:#ae3411}
+mark{background:#ffedd3;padding:3px}
+</style>

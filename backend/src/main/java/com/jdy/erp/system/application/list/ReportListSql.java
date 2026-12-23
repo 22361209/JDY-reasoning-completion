@@ -66,7 +66,7 @@ final class ReportListSql {
             clauses.add("(" + String.join(" OR ", alternatives) + ")");
         }
         String order = switch (request.listKey()) {
-            case PURCHASE -> "\"supplierCode\", \"productCode\", currency, id";
+            case PURCHASE -> "\"supplierCode\", \"productCode\", \"currentCode\", currency, id";
             case "stock-alert-list" -> "CASE WHEN status='低于安全库存' THEN 0 ELSE 1 END, \"productCode\", \"warehouseCode\", id";
             default -> "code, warehouse, id";
         };

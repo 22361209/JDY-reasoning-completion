@@ -664,16 +664,17 @@
         "purchase-requisition-list"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A170-多层生产任务与采购规划-20260802.md"
+        "docs/验收报告/验收报告-A170-多层生产任务与采购规划-20260802.md",
+        "docs/验收报告/验收报告-S4-采购执行跟踪-20261223.md"
       ],
       "knownGaps": [
-        "采购申请成功操作日志尚未完成 A4 专项验收；失败审计由统一异常链保留。"
+        "手工与生产请购已验证，成功日志抽查通过，未做失败日志全场景验收。"
       ],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
         "permission": "verified",
-        "auditLog": "unverified",
+        "auditLog": "verified",
         "automation": "verified",
         "browser": "verified"
       }
@@ -685,16 +686,18 @@
       "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
-        "purchase-order-form"
+        "purchase-order-form",
+        "purchase-order-tracking"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A100-采购下推收尾-20260626.md",
         "docs/验收报告/验收报告-A105-状态机-20260626.md",
         "docs/验收报告/验收报告-A162-P0-2采购订单入库退货发布闭环-20260716.md",
-        "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md"
+        "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md",
+        "docs/验收报告/验收报告-S4-采购执行跟踪-20261223.md"
       ],
       "knownGaps": [
-        "A176 已补齐采购计划来源、价格/税率快照、剩余量校验、订单反审核释放和来源回链；采购预测、供应商绩效、成本核算、预付款及跨币种结算仍不在范围内。"
+        "已验证直转、行级跟踪与分组导出。历史采购计划仅供追溯，不含预测、绩效及跨币结算。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -718,10 +721,11 @@
         "docs/验收报告/验收报告-A2-采购出入库业务闭环-20260624.md",
         "docs/验收报告/验收报告-A85-财务过账接审核-20260625.md",
         "docs/验收报告/验收报告-A162-P0-2采购订单入库退货发布闭环-20260716.md",
-        "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md"
+        "docs/验收报告/验收报告-A176-采购计划到采购订单闭环与UAT缺陷收口-20260809.md",
+        "docs/验收报告/验收报告-S4-采购执行跟踪-20261223.md"
       ],
       "knownGaps": [
-        "历史证据中的应付过账已退出，M1 保留数量、库存与单据生命周期，待隔离环境复验。"
+        "已验证分批蓝收、独立红冲与带源收货。库存仅记数量，不生成应付或采购成本。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -744,10 +748,11 @@
       "evidence": [
         "docs/验收报告/验收报告-A105-状态机-20260626.md",
         "docs/验收报告/验收报告-A124-L-单据生命周期统一规则-20260630.md",
-        "docs/验收报告/验收报告-A162-P0-2采购订单入库退货发布闭环-20260716.md"
+        "docs/验收报告/验收报告-A162-P0-2采购订单入库退货发布闭环-20260716.md",
+        "docs/验收报告/验收报告-S4-采购执行跟踪-20261223.md"
       ],
       "knownGaps": [
-        "历史证据中的应付过账已退出，M1 保留数量、库存与单据生命周期，待隔离环境复验。"
+        "已验证部分退货和历史补货复核。未复核不释放补货额度，不生成应付。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -808,17 +813,18 @@
         "purchase-summary-report"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A119-完整多账套架构迁移-20260630.md"
+        "docs/验收报告/验收报告-A119-完整多账套架构迁移-20260630.md",
+        "docs/验收报告/验收报告-S4-采购执行跟踪-20261223.md"
       ],
       "knownGaps": [
-        "采购汇总与账套隔离已有证据；报表筛选、导出和大数据量反馈尚未单独达到 A4。"
+        "保持供应商、物料、币种和单位汇总粒度，已复验历史名、现名及缺率提示，未进行 A4 大数据量专项验收。"
       ],
       "capabilityChecks": {
         "entry": "verified",
         "backend": "verified",
-        "permission": "unverified",
+        "permission": "verified",
         "auditLog": "unverified",
-        "automation": "unverified",
+        "automation": "verified",
         "browser": "verified"
       }
     },

@@ -23,6 +23,10 @@ public class ListQueryService {
         this.adapters = adapters.stream().collect(Collectors.toMap(ListQueryAdapter::key, Function.identity()));
     }
 
+    public void exportTracking(ListQueryRequest request, String mode, java.io.OutputStream output) {
+        ((PurchaseOrderTrackingQuery) adapters.get(PurchaseOrderTrackingQuery.KEY)).export(request, mode, output);
+    }
+
     public ListQueryResult query(ListQueryRequest request, ListSeedRowsProvider seedRowsProvider) {
         var contract = contractRegistry.contractFor(request.listKey(), request.normalizedView());
         var adapter = adapters.get(contract.adapterKey());

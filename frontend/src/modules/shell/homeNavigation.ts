@@ -27,6 +27,7 @@ export const implementedShellEntryIds = new Set([
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "notification-provider-settings"
 ]);
 
+// purchase-order-tracking is discovered through the list definition only.
 const implementedFormEntryIds = new Set([
   "sales-quote-form", "sales-order-form", "delivery-notice-form", "sales-out-form", "sales-return-form",
   "purchase-requisition-form", "purchase-order-form", "purchase-in-form", "purchase-return-form",
@@ -41,7 +42,7 @@ export function isImplementedHomeEntry(entry: HomeNavigationEntry): boolean {
   if (entry.mode === "form") return implementedFormEntryIds.has(entry.id);
   if (entry.mode === "report" && isRegisteredReportEntry(entry.id)) return true;
   if (entry.mode !== "list" && entry.mode !== "report") return false;
-  const listKey = entry.mode === "list" && !entry.id.endsWith("-list") && !entry.id.endsWith("-report") ? `${entry.id}-list` : entry.id;
+  const listKey = entry.mode === "list" && entry.id !== "purchase-order-tracking" && !entry.id.endsWith("-list") && !entry.id.endsWith("-report") ? `${entry.id}-list` : entry.id;
   return hasDataListDefinition(listKey);
 }
 
