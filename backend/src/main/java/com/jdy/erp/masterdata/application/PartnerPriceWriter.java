@@ -1,6 +1,7 @@
 package com.jdy.erp.masterdata.application;
 
 import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+import com.jdy.erp.masterdata.application.PartnerPriceRules.AuditSource;
 
 import com.jdy.erp.system.tenant.TenantJdbc;
 import java.math.BigDecimal;
@@ -16,8 +17,9 @@ public final class PartnerPriceWriter {
     public static final class DecimalLiteral extends JsonDeserializer<BigDecimal> {
         @Override public BigDecimal deserialize(JsonParser parser, DeserializationContext context) throws java.io.IOException {
             String value=parser.getText();
-            String pattern="taxRate".equals(parser.currentName()) ? "[0-9]{1,3}(\\.[0-9]{1,4})?" : "[0-9]{1,12}(\\.[0-9]{1,6})?";
-            if (!value.matches(pattern)) throw JsonMappingException.from(parser,"请输入普通十进制数");
+            boolean valid = "taxRate".equals(parser.currentName())
+                ? PartnerPriceRules.rateLiteral(value) : PartnerPriceRules.priceLiteral(value);
+            if (!valid) throw JsonMappingException.from(parser,"请输入普通十进制数");
             return new BigDecimal(value);
         }
     }
@@ -25,21 +27,16 @@ public final class PartnerPriceWriter {
     public record Price(@JsonDeserialize(using=DecimalLiteral.class) BigDecimal unitPrice, Boolean taxIncluded,
                         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal taxRate, String reason,
                         UUID requestId, Long expectedVersion, boolean confirmZeroPrice) {
-        public Price {
-            if (reason!=null) reason=reason.replaceAll("(?U)^\\s+|\\s+$","");
-        }
         @com.fasterxml.jackson.annotation.JsonAnySetter
         public void reject(String field,Object value) { throw new IllegalArgumentException(field); }
     }
 
-    static void validate(Price p) {
-        if (p==null || p.unitPrice()==null || p.unitPrice().scale()>6 || p.unitPrice().signum()<0
-            || p.unitPrice().compareTo(BigDecimal.valueOf(1_000_000_000_000L))>=0
+    static String validate(Price p) {
+        if (p==null || !PartnerPriceRules.validPrice(p.unitPrice())
             || p.unitPrice().signum()==0 && !p.confirmZeroPrice() || p.taxIncluded()==null
-            || p.taxRate()==null || p.taxRate().scale()>4 || p.taxRate().signum()<0
-            || p.taxRate().compareTo(BigDecimal.valueOf(100))>0 || p.requestId()==null
-            || p.reason()==null || p.reason().isBlank())
+            || !PartnerPriceRules.validRate(p.taxRate()) || p.requestId()==null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请检查单价、零价确认、税率和调价原因");
+        return PartnerPriceRules.requiredReason(p.reason());
     }
 
     static void put(TenantJdbc db, UUID mapping, Currency currency, Price p, UUID actor, String name) {
@@ -47,17 +44,17 @@ public final class PartnerPriceWriter {
     }
 
     static void put(TenantJdbc db, UUID mapping, Currency currency, Price p, UUID actor, String name, UUID batch) {
-        validate(p);
+        String reason = validate(p);
         String c=currency.name();
         var rows=db.queryForList("""
             SELECT * FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
             """,mapping,c);
         var replay=db.queryForList("""
-            SELECT (mapping_id=? AND currency_code=? AND source='MANUAL'
+            SELECT (mapping_id=? AND currency_code=? AND source=?
                 AND old_version IS NOT DISTINCT FROM ?::bigint AND new_unit_price=? AND new_tax_rate=?
                 AND new_tax_included=? AND reason=? AND operator_id=? AND confirm_zero_price=?) AS same
             FROM md_partner_price_audit WHERE request_id=?
-            """,Boolean.class,mapping,c,p.expectedVersion(),p.unitPrice(),p.taxRate(),p.taxIncluded(),p.reason(),
+            """,Boolean.class,mapping,c,AuditSource.MANUAL.name(),p.expectedVersion(),p.unitPrice(),p.taxRate(),p.taxIncluded(),reason,
             actor,p.confirmZeroPrice(),p.requestId());
         if (!replay.isEmpty()) {
             if (replay.size()==1 && replay.getFirst()) return;
@@ -75,11 +72,23 @@ public final class PartnerPriceWriter {
             SET unit_price=excluded.unit_price,tax_rate=excluded.tax_rate,tax_included=excluded.tax_included,
                 updated_by=excluded.updated_by,updated_at=now(),version=md_product_partner_price.version+1
             """,mapping,c,p.unitPrice(),p.taxRate(),p.taxIncluded(),actor,actor);
+        appendAudit(db, new Audit(mapping, currency, batch == null ? AuditSource.MANUAL : AuditSource.IMPORT,
+            (BigDecimal) old.get("unit_price"), (BigDecimal) old.get("tax_rate"), (Boolean) old.get("tax_included"),
+            p.expectedVersion(), p.unitPrice(), p.taxRate(), p.taxIncluded(), old.isEmpty() ? 0 : p.expectedVersion()+1,
+            reason, p.requestId(), actor, name, p.confirmZeroPrice(), batch));
+    }
+
+    record Audit(UUID mapping, Currency currency, AuditSource source,
+                 BigDecimal oldPrice, BigDecimal oldRate, Boolean oldIncluded, Long oldVersion,
+                 BigDecimal newPrice, BigDecimal newRate, boolean newIncluded, long newVersion,
+                 String reason, UUID request, UUID actor, String username, boolean zeroConfirmed, UUID batch) {}
+
+    static void appendAudit(TenantJdbc db, Audit a) {
         db.update("""
             INSERT INTO md_partner_price_audit(mapping_id,currency_code,source,old_unit_price,old_tax_rate,old_tax_included,
                 old_version,new_unit_price,new_tax_rate,new_tax_included,new_version,reason,request_id,operator_id,operator_name,confirm_zero_price,batch_id)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,mapping,c,batch==null?"MANUAL":"IMPORT",old.get("unit_price"),old.get("tax_rate"),old.get("tax_included"),p.expectedVersion(),
-            p.unitPrice(),p.taxRate(),p.taxIncluded(),old.isEmpty()?0:p.expectedVersion()+1,p.reason(),p.requestId(),actor,name,p.confirmZeroPrice(),batch);
+            """, a.mapping, a.currency.name(), a.source.name(), a.oldPrice, a.oldRate, a.oldIncluded, a.oldVersion,
+            a.newPrice, a.newRate, a.newIncluded, a.newVersion, a.reason, a.request, a.actor, a.username, a.zeroConfirmed, a.batch);
     }
 }

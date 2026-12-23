@@ -41,7 +41,7 @@ public class MasterDataPatchService {
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
-        var normalizedCode = code == null ? "" : code.trim();
+        var normalizedCode = MasterCodePolicy.internal(code);
         if (normalizedCode.isBlank()) {
             throw badRequest("主数据编码不能为空");
         }

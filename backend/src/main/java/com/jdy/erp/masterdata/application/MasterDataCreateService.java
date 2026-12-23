@@ -76,7 +76,8 @@ public class MasterDataCreateService {
             effectivePayload.put("defaultCurrencyCode", com.jdy.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
         }
-        var code = required(effectivePayload, "code");
+        var code = MasterCodePolicy.internal(effectivePayload.get("code"));
+        if (code.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "code is required");
         var name = "unit".equals(type)
             ? valueOrDefault(effectivePayload, "name", code).trim()
             : required(effectivePayload, "name");

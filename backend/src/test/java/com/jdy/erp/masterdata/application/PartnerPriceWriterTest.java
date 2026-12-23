@@ -51,6 +51,34 @@ class PartnerPriceWriterTest {
             e->assertThat(e.getStatusCode().value()).isEqualTo(400));
     }
 
+    @Test void customerAndSupplierReasonsAreValidatedAfterBinding() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String edge = "\u200b\u0085\ufeff\u00a0\u0085\u200b";
+        String interior = "调\u200b价";
+        for (String raw : java.util.List.of("", "\u200b", "\ufeff", edge, edge + interior + edge,
+                "字".repeat(1000), "字".repeat(1001), edge + "😀".repeat(500) + edge, "😀".repeat(500) + "x")) {
+            var json = mapper.writeValueAsString(java.util.Map.of("prices", java.util.Map.of("USD",
+                java.util.Map.of("unitPrice","999999999999.999999","taxRate","100.0000","taxIncluded",true,
+                    "reason",raw,"requestId",UUID.randomUUID()))));
+            var customer = mapper.readValue(json, CustomerMaterialPriceService.Create.class);
+            var supplier = mapper.readValue(json, SupplierMaterialPriceService.Create.class);
+            for (var price : java.util.List.of(customer.prices().get(Currency.USD), supplier.prices().get(Currency.USD))) {
+                assertThat(price.reason()).isEqualTo(raw);
+                String expected = raw.replace(edge, "");
+                if (expected.length() > 1000) {
+                    assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
+                        .isInstanceOf(com.jdy.erp.shared.application.OperationReason.TooLong.class);
+                } else if (expected.isEmpty() || raw.equals("\u200b") || raw.equals("\ufeff")) {
+                    assertThatThrownBy(() -> PartnerPriceWriter.validate(price))
+                        .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+                } else assertThat(PartnerPriceWriter.validate(price)).isEqualTo(expected);
+            }
+        }
+        for (String code : new String[]{null, "", "cny", "XXX"}) {
+            assertThatThrownBy(() -> PartnerPriceRules.currency(code)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
     @Test void acceptBoundaries() {
         PartnerPriceWriter.validate(price("0","0",true));
         PartnerPriceWriter.validate(price("999999999999.999999","100.0000",false));
