@@ -57,11 +57,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         }
         // Only numeric SQL projections may become signed CSV numbers. Keep the
         // list JSON decimal strings and supplier-controlled text unchanged.
-        if (request.exportMode() && List.of("purchase-in-list","purchase-in-form-list").contains(request.listKey())) {
+        if (request.exportMode() && List.of("purchase-in-list","purchase-in-form-list",
+                "sales-out-list","sales-out-form-list","stock-count-list","stock-count-form-list").contains(request.listKey())) {
             var typed = new java.util.ArrayList<Map<String,?>>();
             for (var row : result.rows()) {
                 var copy = new java.util.LinkedHashMap<String,Object>(row);
-                for (String field : List.of("qty","amount","priceTaxTotal","unitPrice","taxInclusiveUnitPrice","taxAmount")) {
+                for (String field : List.of("qty","amount","priceTaxTotal","unitPrice","taxInclusiveUnitPrice","taxAmount",
+                        "diffQty","diffAmount","systemQty","countedQty","baseAmount","baseNetAmount","baseTaxAmount")) {
                     if (copy.get(field) instanceof String text && com.jdy.erp.shared.application.CsvSafety.isDecimal(text))
                         copy.put(field,new java.math.BigDecimal(text));
                 }
@@ -179,7 +181,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(trim(to_char(COALESCE(line.gross_weight_snapshot, product.gross_weight), 'FM9999999990.00')), '') AS "grossWeight",
                    trim(to_char(line.system_qty, 'FM9999999990.####')) AS "systemQty",
                    trim(to_char(line.counted_qty, 'FM9999999990.####')) AS "countedQty",
-                   trim(to_char(line.diff_qty, 'FM9999999990.####')) AS "diffQty"
+                   trim_scale(line.diff_qty)::text AS "diffQty"
             FROM stock_count b
             JOIN LATERAL (
                 SELECT candidate.*
@@ -1381,48 +1383,48 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE h.fx_status='LEGACY_UNKNOWN' AND h.currency_code IS NULL
                 GROUP BY h.id HAVING count(*)=count(d.id) AND count(*)=count(i.currency) AND count(DISTINCT i.currency)=1
             ), facts AS (
-                SELECT po.supplier_id, l.product_id, po.currency, l.product_unit_snapshot AS source_unit,
-                       l.qty AS ordered, q.remaining_qty,
-                       q.pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
+                SELECT po.supplier_id, l.product_id, po.currency, NULLIF(trim(l.product_unit_snapshot),'') AS source_unit,
+                       l.qty AS ordered, q."remainingQty" AS remaining_qty,
+                       q."pendingReviewQty" AS pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
                        0 AS returned, 0 AS returned_amount, 0 AS net,
-                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END AS base_order,
+                       q."baseAmount" AS base_order,
                        NULL::numeric AS base_net,
-                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END AS missing,
-                       CASE WHEN po.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END AS fx, l.partner_material_code AS partner_code, l.partner_material_name AS partner_name,
+                       CASE WHEN q."exchangeRate" IS NULL THEN 1 ELSE 0 END AS missing,
+                       q."exchangeRate" AS fx, l.partner_material_code AS partner_code, l.partner_material_name AS partner_name,
                        po.supplier_code_snapshot, po.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_order po
                 JOIN purchase_order_line l ON l.order_id = po.id
-                JOIN (%s) q ON q.order_line_id = l.id
+                JOIN (%s) q ON q."orderLineId" = l.id
                 WHERE po.status = 'AUDITED'
                 UNION ALL
-                SELECT pi.supplier_id, l.product_id, pi.currency, l.product_unit_snapshot,
+                SELECT pi.supplier_id, l.product_id, pi.currency, NULLIF(trim(l.product_unit_snapshot),''),
                        0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
-                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.base_amount END,
-                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
-                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.base_amount END,
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
+                       CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
                        pi.supplier_code_snapshot, pi.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_in pi
                 JOIN purchase_in_line l ON l.bill_id = pi.id
                 WHERE pi.status = 'AUDITED'
                 UNION ALL
-                SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, legacy.currency, '来源币种缺失'), l.product_unit_snapshot,
+                SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, legacy.currency, '来源币种缺失'), NULLIF(trim(l.product_unit_snapshot),''),
                        0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
-                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_amount END,
-                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
-                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN -l.base_amount END,
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
+                       CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
                        pr.supplier_code_snapshot, pr.supplier_name_snapshot, l.product_code_snapshot, l.product_name_snapshot
                 FROM purchase_return pr
                 JOIN purchase_return_line l ON l.bill_id = pr.id
                 LEFT JOIN legacy_currency legacy ON legacy.id=pr.id
                 WHERE pr.status = 'AUDITED'
             )
-            SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, ''))::text AS id,
+            SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, '未知单位'))::text AS id,
                    s.name AS "currentSupplier", p.name AS "currentProduct", p.code AS "currentCode",
-                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存'),'、') AS "supplierCode",
-                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存'),'、') AS supplier,
-                   string_agg(DISTINCT coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存'),'、') AS "productCode",
-                   string_agg(DISTINCT coalesce(nullif(trim(f.product_name_snapshot),''),'历史未留存'),'、') AS "productName", COALESCE(p.spec, '') AS spec,
-                   COALESCE(f.source_unit, p.unit, '') AS unit, f.currency,
+                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存')) AS "supplierCode",
+                   string_agg(DISTINCT coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存')) AS supplier,
+                   string_agg(DISTINCT coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存')) AS "productCode",
+                   string_agg(DISTINCT coalesce(nullif(trim(f.product_name_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.product_name_snapshot),''),'历史未留存')) AS "productName", COALESCE(p.spec, '') AS spec,
+                   COALESCE(f.source_unit, '未知单位') AS unit, f.currency,
                    string_agg(DISTINCT COALESCE(f.fx::text,'缺汇率，未折算'), '、' ORDER BY COALESCE(f.fx::text,'缺汇率，未折算')) AS "exchangeRates",
                    string_agg(DISTINCT COALESCE(NULLIF(f.partner_code,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_code,''),'未维护')) AS "partnerMaterialCode",
                    string_agg(DISTINCT COALESCE(NULLIF(f.partner_name,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_name,''),'未维护')) AS "partnerMaterialName",
@@ -1436,9 +1438,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM facts f
             JOIN md_supplier s ON s.id = f.supplier_id
             JOIN md_product p ON p.id = f.product_id
-            GROUP BY s.id, p.id, f.currency, COALESCE(f.source_unit, p.unit, '')
+            GROUP BY s.id, p.id, f.currency, COALESCE(f.source_unit, '未知单位')
             ORDER BY s.code, p.code, f.currency
-            """.formatted(PurchaseReceiptQuantityQuery.sql()));
+            """.formatted(PurchaseOrderTrackingQuery.executionSql()));
     }
 
     private ListSqlQuery.Source salesOutRows() {

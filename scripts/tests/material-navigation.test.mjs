@@ -735,6 +735,8 @@ test("采购计划不再注册常规入口，仅订单来源可打开抽屉", ()
 test("采购跟踪受订单读取权控制，可经列表搜索但不注册新建表单", () => {
   const entry = moduleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === "purchase-order-tracking");
   assert.equal(entry.mode, "list");
+  assert.match(list, /pushDownPurchaseIn',row,notify/);
+  assert.match(read("modules/purchase/OrderTracking.vue"), /<PurchasePlanForm v-if="history" :key="history"/);
   assert.equal(nav.hasEntryPermission(entry, p => p === "purchase.in.create"), false);
   const home = compile(read("modules/shell/homeNavigation.ts"), {
     "../../components/list/useDataListDefinition": { hasDataListDefinition: key => key === entry.id },

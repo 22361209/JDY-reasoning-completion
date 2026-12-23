@@ -3265,7 +3265,11 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
   });
   formMessage.value = `已由发货通知单 ${sourceBillNo} 生成销售出库单草稿`;
 }
-async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
+async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>, notify?: (text:string)=>void) {
+  function blocked(text:string) {
+    if (notify) notify(text);
+    else formMessage.value=text;
+  }
   const sourceCurrent = captureDocumentAccess("purchaseOrder");
   const targetCurrent = captureDocumentAccess("purchaseIn", "create", "purchaseIn");
   const current = () => sourceCurrent() && targetCurrent();
@@ -3274,12 +3278,13 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
   if (!sourceBillNo) {
     return;
   }
-  const result = await fetchDocumentDetail("purchaseOrder", sourceBillNo);
+  const result = await fetchDocumentDetail("purchaseOrder", sourceBillNo).catch(()=>null);
   if (!current()) return;
-  if (!result.ok || !result.data) {
-    formMessage.value = result.message || `${"采购"}${"订单"}详情加载失败。`;
+  if (!result?.ok || !result.data) {
+    blocked("采购订单详情加载失败，请刷新重试");
     return;
   }
+  if (result.data.document.status !== "AUDITED") return blocked("订单未审核或已作废，不能收货");
   const today = new Date();
   const dateText = [
     today.getFullYear(),
@@ -3287,17 +3292,17 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     String(today.getDate()).padStart(2, "0")
   ].join("-");
   if (sourceFx(result.data.document).fxStatus==="LEGACY_UNKNOWN") {
-    formMessage.value="来源单汇率缺失，请先补齐汇率";
+    blocked("来源单汇率缺失，请先补齐汇率");
     return;
   }
   if (result.data.document.closeStatus === "CLOSED" || result.data.document.frozenStatus === "FROZEN") {
-    formMessage.value = `采购订单 ${sourceBillNo} 已关闭或冻结，不能下推`;
+    blocked("采购订单已关闭或冻结，不能下推");
     return;
   }
   const sourceVersion = result.data.document.version;
   if (row.orderLineId && (row.orderId !== result.data.document.id || String(row.version) !== String(sourceVersion)
     || !result.data.lines.some(line => line.lineId === row.orderLineId))) {
-    formMessage.value = "订单或订单行已变更，请刷新执行跟踪后重新选择";
+    blocked("订单或订单行已变更，请刷新执行跟踪后重新选择");
     return;
   }
   const lines = result.data.lines
@@ -3306,20 +3311,24 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
     .map((line) => ({ ...toPendingPushLine(line, "receivedQty"), sourceOrderNo: sourceBillNo, sourceVersion }))
     .filter((line) => line.remainingQty > 0);
   if (lines.length === 0) {
-    formMessage.value = `${"采购"}${"订单"} ${sourceBillNo} 已无剩余可入数量`;
+    blocked("订单行已关闭、冻结或无剩余可入数量");
     return;
   }
-  tabs.openTab({
+  if (!confirmDirtyTabReplacement(purchaseInTabId, "继续会替换当前入库草稿")) return;
+  const opened=tabs.openTab({
     id: purchaseInTabId,
     title: "采购入库单",
     module: "采购管理",
     kind: "form",
     dirty: true
   });
+  if (!opened) return blocked("无法打开采购入库单，请检查未保存内容或关闭部分页签（上限 20 个）");
   activeModuleName.value = "采购管理";
   await nextTick();
   if (!current()) return;
-  purchaseInFormRef.value?.applyPushDownDraft({
+  if (tabs.activeTabId.value !== purchaseInTabId || !purchaseInFormRef.value)
+    return blocked("入库页签未就绪，请重新选择订单行");
+  purchaseInFormRef.value.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
     partyCode: result.data.document.supplierCode || "",

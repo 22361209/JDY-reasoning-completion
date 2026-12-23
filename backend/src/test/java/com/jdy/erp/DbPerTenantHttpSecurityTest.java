@@ -2053,9 +2053,22 @@ class DbPerTenantHttpSecurityTest {
         assertThat(raw.queryForObject("select deadlocks from pg_stat_database where datname=current_database()",Integer.class)).isZero();
 
         String tracking="/api/lists/purchase-order-tracking";
-        for (var path:List.of(tracking,tracking+"/export.csv")) {
+        for (var path:List.of(tracking,tracking+"/export.csv","/api/lists/purchase-summary-report","/api/lists/purchase-summary-report/export.csv")) {
             mvc.perform(get(path).session(session)).andExpect(status().isConflict());
             mvc.perform(get(path).session(session).header(HEADER,other)).andExpect(status().isConflict());
+        }
+        for (var path:List.of(tracking,tracking+"/export.csv")) {
+            for (var invalid:List.of(Map.of("displayMode","BAD"), Map.of("columnFilters","{"),
+                    Map.of("columnFilters","{\"unknown\":\"x\"}"),Map.of("columnFilters","{\"billDateFrom\":\"2026-02-30\"}"),
+                    Map.of("columnFilters","{\"planDeliveryDateTo\":\"+10000-01-01\"}"),
+                    Map.of("columnFilters","{\"billDateFrom\":\"0000-01-01\"}"),Map.of("sortField","bad"),
+                    Map.of("sortField","lineNo","sortOrder","invalid"))) {
+                var invalidGet=get(path).session(session).header(HEADER,id);
+                invalid.forEach(invalidGet::param);
+                mvc.perform(invalidGet).andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith("application/json"))
+                    .andExpect(header().doesNotExist("Content-Disposition")).andExpect(jsonPath("$.status").value(400));
+            }
         }
         var tracked=f.audited(po,f.draft(plain,plain,plain));
         var six=f.audited(in,f.draft(f.line(po,tracked,1,6,w)));
@@ -2101,7 +2114,7 @@ class DbPerTenantHttpSecurityTest {
         String readGrant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='purchase.order.read'";
         try {
             platform.update(readGrant,false);
-            for (var path:List.of(tracking,tracking+"/export.csv"))
+            for (var path:List.of(tracking,tracking+"/export.csv","/api/lists/purchase-summary-report","/api/lists/purchase-summary-report/export.csv"))
                 mvc.perform(get(path).session(session).header(HEADER,id)).andExpect(status().isForbidden());
         } finally { platform.update(readGrant,true); }
 
@@ -2110,6 +2123,18 @@ class DbPerTenantHttpSecurityTest {
         f.act(life,tracked,"unfreeze",200);
         purchasePost(life+tracked+"/lines/1/close",staleLine.toString(),409);
         var incoming=f.save(in,f.draft(f.line(po,tracked,1,1,w)));
+        String updatePermission="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
+        var closeLine=f.command(po,tracked);
+        closeLine.set("lineId",staleLine.get("lineId"));
+        for (String grantName:List.of("purchase.in.create","purchase.order.audit","purchase.in.read")) {
+            try {
+                platform.update(updatePermission,false,grantName);
+                if (grantName.equals("purchase.in.create")) purchasePost(in+"draft",f.draft(plain),403);
+                else if (grantName.equals("purchase.order.audit")) purchasePost(life+tracked+"/lines/1/close",closeLine.toString(),403);
+                else assertThat(purchasePost(life+tracked+"/lines/1/close",closeLine.toString(),409).path("message").asText())
+                    .contains("草稿入库单").doesNotContain(incoming);
+            } finally { platform.update(updatePermission,true,grantName); }
+        }
         var incoming2=f.save(in,f.draft(f.line(po,tracked,2,1,w)));
         var request=new ListQueryRequest("purchase-order-tracking",tracked,"",1,1,"header","lineNo","asc",
             "","","","","","","current","","",false);
@@ -2158,7 +2183,7 @@ class DbPerTenantHttpSecurityTest {
         var groups=mvc.perform(get(tracking).session(session).header(HEADER,id).param("page","999").param("pageSize","1"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.rows").isEmpty()).andReturn().getResponse();
         var summaryGroups=json.readTree(groups.getContentAsByteArray()).required("totals");
-        assertThat(summaryGroups.toString()).contains("未知单位","箱","只","USD","CNY");
+        assertThat(summaryGroups.get(0).path("matched").asInt()).isGreaterThan(3);
         assertThat(summaryGroups.get(0).path("missingFxOrders").asInt()).isPositive();
         mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",fxOrder))
             .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].exchangeRate").value("缺汇率，未折算"))
@@ -2172,6 +2197,103 @@ class DbPerTenantHttpSecurityTest {
             .andExpect(status().isOk()).andReturn().getResponse();
         assertThat(json.readTree(report.getContentAsByteArray()).toString())
             .contains(historic,"改名后的供应商","历史未留存","缺汇率，未折算");
+
+        class Pages {
+            com.fasterxml.jackson.databind.JsonNode read(String keyword,int page) throws Exception {
+                return json.readTree(mvc.perform(get(tracking).session(session).header(HEADER,id)
+                    .param("keyword",keyword).param("page",""+page).param("pageSize","150")
+                    .param("sortField","lineNo").param("sortOrder","ASC")).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsByteArray());
+            }
+        }
+        var pages=new Pages();
+        var none=pages.read("absent-fixture",1);
+        assertThat(none.path("total").asInt()).isZero();
+        assertThat(none.at("/totals/0/matched").asInt(-1)).isZero();
+        assertThat(none.at("/totals/0/orders").asInt(-1)).isZero();
+        assertThat(none.at("/totals/0/baseAmount").isNull()).isTrue();
+        assertThat(pages.read(fxOrder,1).at("/rows/0/remainingQty").asText()).isEqualTo("0");
+        raw.update("""
+            INSERT INTO purchase_order_line
+            SELECT (jsonb_populate_record(NULL::purchase_order_line,to_jsonb(l) ||
+              jsonb_build_object('id',gen_random_uuid(),'line_no',1000+n,'received_qty',0,
+                'product_name_snapshot','S4BULK'))).*
+            FROM purchase_order_line l JOIN purchase_order o ON o.id=l.order_id
+            CROSS JOIN generate_series(1,150) n WHERE o.bill_no IN (?,?) AND l.line_no=1
+            """,tracked,fxOrder);
+        raw.update("""
+            UPDATE purchase_order_line l SET product_unit_snapshot=case when o.currency='USD' then ' ' else '箱' end
+            FROM purchase_order o WHERE o.id=l.order_id AND l.product_name_snapshot='S4BULK'
+            """);
+        var first=pages.read("S4BULK",1);
+        var second=pages.read("S4BULK",2);
+        var beyond=pages.read("S4BULK",3);
+        assertThat(first.path("rows").size()).isEqualTo(150);
+        assertThat(second.path("rows").size()).isEqualTo(150);
+        assertThat(beyond.path("rows").size()).isZero();
+        var totals=first.required("totals");
+        assertThat(second.required("totals")).isEqualTo(totals);
+        assertThat(beyond.required("totals")).isEqualTo(totals);
+        assertThat(totals.size()).isEqualTo(5);
+        assertThat(totals.get(0).path("matched").asInt()).isEqualTo(300);
+        assertThat(totals.get(0).path("orders").asInt()).isEqualTo(2);
+        assertThat(totals.get(0).path("missingFxCount").asInt()).isEqualTo(150);
+        assertThat(totals.get(0).path("missingFxOrders").asInt()).isOne();
+        assertThat(totals.get(1).path("unit").asText()).isEqualTo("箱");
+        assertThat(totals.get(2).path("unit").asText()).isEqualTo("未知单位");
+        assertThat(totals.get(3).path("currency").asText()).isEqualTo("CNY");
+        assertThat(totals.get(4).path("currency").asText()).isEqualTo("USD");
+        for(int k=1;k<=2;k++) {
+            assertThat(totals.get(k).path("orderQty").asText()).isEqualTo("1500");
+            assertThat(totals.get(k).path("remainingQty").asText()).isEqualTo(k==1?"1500":"0");
+            assertThat(totals.get(k+2).path("amount").asText()).isEqualTo("3000");
+        }
+        var reconciled=json.readTree(mvc.perform(get("/api/lists/purchase-summary-report").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        int matchedGroups=0;
+        for (var group:reconciled.required("rows")) {
+            if (!group.path("productName").asText().contains("S4BULK")) continue;
+            matchedGroups++;
+            boolean unknown=group.path("currency").asText().equals("USD");
+            assertThat(group.path("unit").asText()).isEqualTo(unknown?"未知单位":"箱");
+            assertThat(group.path("remainingQty").asInt()).isEqualTo(unknown?0:1505);
+            if(unknown) {
+                assertThat(group.path("missingFxCount").asInt()).isEqualTo(150);
+                assertThat(group.path("knownBaseOrderAmount").isNull()).isTrue();
+            }
+        }
+        assertThat(matchedGroups).isEqualTo(2);
+        for (String mode:List.of("OWN","PARTNER","BOTH")) {
+            var body=mvc.perform(get(tracking+"/export.csv").session(session).header(HEADER,id)
+                .param("displayMode",mode).param("pageSize","1").param("keyword","S4BULK"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            var records=body.lines().toList();
+            assertThat(records.size()).isEqualTo(306);
+            assertThat(records.getFirst()).startsWith("\ufeff");
+            assertThat(records.getFirst().contains("对方料号")).isEqualTo(!mode.equals("OWN"));
+            assertThat(records.getFirst().contains("物料编码")).isEqualTo(!mode.equals("PARTNER"));
+            for(int k=0;k<5;k++) assertThat(records.get(301+k)).contains(totals.get(k).path("billNo").asText());
+        }
+        var bulk=new ListQueryRequest("purchase-order-tracking","S4BULK","",1,1,"header","lineNo","asc",
+            "","","","","","","current","","",true);
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='S3FIX'"));
+            var sink=new java.io.OutputStream() {
+                int count;
+                boolean inCursor;
+                public void write(int value) throws java.io.IOException {
+                    if (++count==20000) {
+                        inCursor=StackWalker.getInstance().walk(frames->frames.anyMatch(frame->
+                            frame.getClassName().contains("JdbcTemplate") && frame.getMethodName().equals("query")));
+                        throw new java.io.IOException("cursor disconnected");
+                    }
+                }
+            };
+            assertThatThrownBy(()->trackingQuery.export(bulk,"BOTH",sink)).isInstanceOf(java.io.UncheckedIOException.class);
+            assertThat(sink.inCursor).isTrue();
+            assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.hasResource(tenant.getDataSource())).isFalse();
+            assertThat(tenant.queryForObject("select 1",Integer.class)).isOne();
+        } finally { TenantContext.clear(); }
     }
 
     @Test void trackingCsvSafety() {

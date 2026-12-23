@@ -23,8 +23,8 @@ public class ListQueryService {
         this.adapters = adapters.stream().collect(Collectors.toMap(ListQueryAdapter::key, Function.identity()));
     }
 
-    public void exportTracking(ListQueryRequest request, String mode, java.io.OutputStream output) {
-        ((PurchaseOrderTrackingQuery) adapters.get(PurchaseOrderTrackingQuery.KEY)).export(request, mode, output);
+    public java.util.function.Consumer<java.io.OutputStream> prepareTrackingExport(ListQueryRequest request, String mode) {
+        return ((PurchaseOrderTrackingQuery) adapters.get(PurchaseOrderTrackingQuery.KEY)).prepareExport(request, mode);
     }
 
     public ListQueryResult query(ListQueryRequest request, ListSeedRowsProvider seedRowsProvider) {

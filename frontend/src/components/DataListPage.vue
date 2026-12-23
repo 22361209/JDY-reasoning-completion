@@ -3,7 +3,7 @@
     :key="JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,session.hasPermission('purchase.order.audit'),session.hasPermission('purchase.in.create')])"
     :columns="definition.columns" @order="row => emit('openDocument',{type:'purchaseOrder',row})"
     @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
-    @receive="row => emit('pushDownPurchaseIn',row)" />
+    @receive="(row,notify) => emit('pushDownPurchaseIn',row,notify)" />
   <div v-else-if="listKey !== 'purchase-order-tracking'" class="data-list-page" :data-testid="`list-page-${listKey}`">
     <div class="business-head list-head">
       <div>
@@ -582,7 +582,7 @@ const emit = defineEmits<{
   openDictionary: [id: MaterialDictionary];
   productFilters: [filters: ProductFilters];
   pushDownSalesOut: [row: Record<string, unknown>];
-  pushDownPurchaseIn: [row: Record<string, unknown>];
+  pushDownPurchaseIn: [row: Record<string, unknown>, notify?: (text:string)=>void];
   openDocument: [payload: { type: OpenableDocumentType; row: Record<string, unknown> }];
   createDocument: [payload: { type: OpenableDocumentType }];
   createListRecord: [payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }];

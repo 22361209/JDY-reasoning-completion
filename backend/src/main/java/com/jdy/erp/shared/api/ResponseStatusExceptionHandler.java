@@ -76,7 +76,7 @@ public class ResponseStatusExceptionHandler {
         if (exception instanceof com.jdy.erp.shared.application.PurchasePlanRetired) {
             body.put("code", "PURCHASE_PLAN_RETIRED");
         }
-        return ResponseEntity.status(exception.getStatusCode()).body(body);
+        return ResponseEntity.status(exception.getStatusCode()).contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body);
     }
 
     private boolean shouldAudit(ResponseStatusException exception, HttpServletRequest request) {

@@ -23,7 +23,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
     static final String KEY = "purchase-order-tracking";
     private static final List<ListExportColumn> COLUMNS = ListExportColumnProvider.reportColumns(KEY);
-    private static final String SOURCE = """
+    private static final ObjectMapper JSON = new ObjectMapper()
+        .enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+        .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final String EXECUTION = """
         WITH quantities AS (
         """ + PurchaseReceiptQuantityQuery.sql() + """
         ), facts AS (
@@ -63,8 +66,12 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
                 AND NOT EXISTS (SELECT 1 FROM purchase_requisition_line rl WHERE rl.requisition_id=r.id
                   AND rl.line_no=l.source_requisition_line_no AND rl.product_id=l.product_id
                   AND (l.source_requisition_line_id IS NULL OR rl.id=l.source_requisition_line_id))
-                OR (l.source_purchase_plan_no IS NOT NULL OR l.source_purchase_plan_id IS NOT NULL)
-                AND (plan.id IS NULL OR (l.source_purchase_plan_id IS NOT NULL AND l.source_purchase_plan_id<>plan.id))
+                OR (l.source_purchase_plan_no IS NOT NULL OR l.source_purchase_plan_id IS NOT NULL
+                    OR l.source_purchase_plan_line_no IS NOT NULL OR l.source_purchase_plan_line_id IS NOT NULL)
+                AND NOT EXISTS (SELECT 1 FROM purchase_plan_line pl WHERE pl.plan_id=plan.id
+                    AND (l.source_purchase_plan_id IS NULL OR plan.id=l.source_purchase_plan_id)
+                    AND pl.line_no=l.source_purchase_plan_line_no AND pl.product_id=l.product_id
+                    AND (l.source_purchase_plan_line_id IS NULL OR pl.id=l.source_purchase_plan_line_id))
                 OR EXISTS (SELECT 1 FROM purchase_in i JOIN purchase_in_line il ON il.bill_id=i.id
                   WHERE i.status='AUDITED' AND (i.source_order_id=po.id OR il.source_order_no=po.bill_no)
                     AND ((i.source_order_id IS NOT NULL AND i.source_order_id<>po.id)
@@ -89,7 +96,15 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
               WHEN warning<>'' THEN '异常' WHEN "effectiveQty"=0 THEN '未收'
               WHEN "effectiveQty"<"orderQty" THEN '部分收' ELSE '已收齐' END AS status
           FROM facts
-        ), tracking AS (
+        )
+        """;
+
+    static String executionSql() {
+        return EXECUTION + " SELECT * FROM execution";
+    }
+
+    private static final String SOURCE = EXECUTION + """
+        , tracking AS (
           SELECT *, CASE WHEN (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Shanghai')::date>"planDeliveryDate"
             AND "remainingQty">0 THEN '是' ELSE '否' END AS overdue FROM execution
         ), filtered AS (SELECT * FROM tracking WHERE true
@@ -115,7 +130,7 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
             CASE WHEN grouping(unit)=1 THEN sum("baseNetAmount") END AS "baseNetAmount",
             CASE WHEN grouping(unit)=1 THEN sum("baseAmount") END AS "baseAmount"
         FROM filtered GROUP BY GROUPING SETS ((),(unit),(currency))
-        ORDER BY grouping(unit) + grouping(currency) DESC, unit,currency
+        ORDER BY grouping(unit) + grouping(currency) DESC, grouping(unit), unit,currency
         """;
     private final TenantJdbc jdbc;
     private final TransactionTemplate snapshot;
@@ -134,15 +149,15 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,"跟踪查询参数无效");
     }
     private static Plan plan(ListQueryRequest request) {
+        var direction=request.sortOrder().toLowerCase(Locale.ROOT);
         var sort=request.sortField().isBlank()?"billNo":request.sortField();
         if (COLUMNS.stream().limit(COLUMNS.size()-4).noneMatch(c->c.field().equals(sort))
-            || !Set.of("asc","desc").contains(request.sortOrder()) || request.page()<1
+            || !Set.of("asc","desc").contains(direction) || request.page()<1
             || request.pageSize()<1 || request.pageSize()>1000) throw invalid();
         var args=new ArrayList<Object>();
         var sql=new StringBuilder(SOURCE);
         try {
-            var node=new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(request.columnFiltersJson().isBlank()?"{}":request.columnFiltersJson());
+            var node=JSON.readTree(request.columnFiltersJson().isBlank()?"{}":request.columnFiltersJson());
             if (!node.isObject()) throw invalid();
             var fields=node.fields();
             while (fields.hasNext()) {
@@ -152,8 +167,13 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
                 if (value.isEmpty()) continue;
                 if (Set.of("billDateFrom","billDateTo","planDeliveryDateFrom","planDeliveryDateTo").contains(field)) {
                     sql.append(" AND \"").append(field.replaceFirst("(From|To)$","")).append(field.endsWith("From")?"\">=?":"\"<=?");
-                    args.add(java.time.LocalDate.parse(value));
-                } else if (Set.of("status","closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus","overdue","currency").contains(field)) {
+                    var date=java.time.LocalDate.parse(value);
+                    if (date.getYear()<1 || date.getYear()>9999) throw invalid();
+                    args.add(date);
+                } else if ("currency".equals(field)) {
+                    sql.append(" AND upper(currency)=upper(?)");
+                    args.add(value);
+                } else if (Set.of("status","closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus","overdue").contains(field)) {
                     sql.append(" AND \"").append(field).append("\"=?");
                     args.add(value);
                 } else {
@@ -177,7 +197,7 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
             sql.append(" AND strpos(lower(concat_ws(' ',\"billNo\",\"sourceBillNo\",supplier,\"productCode\",\"productName\",\"partnerMaterialCode\",\"partnerMaterialName\")),lower(?))>0");
             args.add(request.keyword());
         }
-        return new Plan(sql.append(") ").toString(),"SELECT * FROM filtered ORDER BY \""+sort+"\" "+request.sortOrder()+",\"orderId\",\"orderLineId\"",args);
+        return new Plan(sql.append(") ").toString(),"SELECT * FROM filtered ORDER BY \""+sort+"\" "+direction+",\"orderId\",\"orderLineId\"",args);
     }
 
     private static Map<String,?> display(Map<String,Object> row, boolean page) {
@@ -207,10 +227,10 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
     }
 
     public void export(ListQueryRequest request,String mode,OutputStream output) {
-        snapshot.executeWithoutResult(tx -> stream(request,mode,output));
+        prepareExport(request,mode).accept(output);
     }
 
-    private void stream(ListQueryRequest request,String mode,OutputStream output) {
+    public java.util.function.Consumer<OutputStream> prepareExport(ListQueryRequest request,String mode) {
         if (!Set.of("OWN","BOTH","PARTNER").contains(mode)) throw invalid();
         var plan=plan(request);
         var columns=COLUMNS.stream().filter(c->switch(mode) {
@@ -218,6 +238,10 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
             case "PARTNER" -> !Set.of("productCode","productName","currentProduct","spec").contains(c.field());
             default -> true;
         }).toList();
+        return output -> snapshot.executeWithoutResult(tx -> stream(plan,columns,output));
+    }
+
+    private void stream(Plan plan,List<ListExportColumn> columns,OutputStream output) {
         var totals=jdbc.queryForList(plan.sql+TOTALS,plan.args.toArray());
         var out=new BufferedWriter(new OutputStreamWriter(output,StandardCharsets.UTF_8));
         try {

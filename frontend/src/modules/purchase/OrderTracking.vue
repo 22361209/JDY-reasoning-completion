@@ -7,7 +7,7 @@ import PurchasePlanForm from "./purchase-plan/PurchasePlanForm.vue";
 
 type Row = Record<string,string>;
 const props = defineProps<{columns: ListColumn[]}>();
-const emit = defineEmits<{order:[Row]; requisition:[string]; receive:[Row]}>();
+const emit = defineEmits<{order:[Row]; requisition:[string]; receive:[Row,(text:string)=>void]}>();
 const session = useSessionStore();
 const account = session.accountSetId.value;
 const preference = preferenceKey(session.authenticatedUsername.value, account, "purchaseOrder");
@@ -35,16 +35,37 @@ function remember() {
 }
 function clear() {
   rows.value=[]; totals.value=[]; total.value=0; history.value=""; selected.value=undefined; reason.value="";
+  query={columnFilters:"{}",sortField:"billNo",sortOrder:"asc"}; page.value=1;
   for (const key in filters) delete filters[key];
 }
-onBeforeUnmount(()=>{controller.abort(); clear();});
+const downloads = new Map<string, ReturnType<typeof setTimeout>>();
+function releaseDownloads() {
+  for (const [url,timer] of downloads) {
+    clearTimeout(timer);
+    URL.revokeObjectURL(url);
+  }
+  downloads.clear();
+}
+onBeforeUnmount(()=>{controller.abort(); releaseDownloads(); clear();});
+async function conflict(result:Response) {
+  const fallback="当前执行条件已变化，请刷新并核对后再操作";
+  try {
+    if (!result.headers.get("Content-Type")?.includes("application/json")) return fallback;
+    const body=await result.json();
+    if (body.code==="PURCHASE_VERSION_CONFLICT") return "订单版本已变化，请刷新并核对后再操作";
+    const text=body.message;
+    if (typeof text==="string" && text.length<=300 && /^[一-龥]/u.test(text)
+      && !/[<>\r\n]|https?:|exception|password|token|sql|stack|secret/i.test(text)) return text;
+  } catch { /* Never render a proxy error page. */ }
+  return fallback;
+}
 async function request(url:string,body?:object) {
   const result=await fetch(url,{signal:controller.signal,method:body?"POST":"GET",
     headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
-  if (result.status===403 || result.headers.get("X-Account-Conflict")) {
-    clear(); controller.abort(); message.value="账套或权限已变化，请重新打开"; throw Error();
+  if (result.status===401 || result.status===403 || result.headers.get("X-Account-Conflict")) {
+    clear(); releaseDownloads(); controller.abort(); message.value=result.status===401?"登录已失效，请重新登录":"账套或权限已变化，请重新打开"; throw Error();
   }
-  if (result.status===409) message.value="当前版本或执行条件已变化，请刷新并核对后再操作";
+  if (result.status===409) message.value=await conflict(result);
   if (!result.ok) throw Error();
   return result;
 }
@@ -56,12 +77,15 @@ async function run(action:()=>Promise<void>) {
   finally { busy.value=false; }
 }
 async function load(index:number,next=query) {
+  selected.value=undefined; reason.value="";
   const result=await request(path+"?"+new URLSearchParams({...next,page:String(index),pageSize:String(pageSize.value)}));
   const data=await result.json();
   if (controller.signal.aborted) return;
   rows.value=data.rows; totals.value=data.totals; total.value=data.total; page.value=index; query=next;
 }
-function search() { return run(()=>load(1,{...query,columnFilters:JSON.stringify(filters)})); }
+function search() {
+  if (filters.currency) filters.currency=filters.currency.toUpperCase();
+  return run(()=>load(1,{...query,columnFilters:JSON.stringify(filters)})); }
 function sort(field:string) {
   return run(()=>load(1,{...query,sortField:field,sortOrder:query.sortField===field && query.sortOrder==="asc"?"desc":"asc"}));
 }
@@ -69,10 +93,15 @@ function download() {
   return run(async()=>{
     const result=await request(path+"/export.csv?"+new URLSearchParams({...query,displayMode:mode.value}));
     const blob=await result.blob();
-    if (controller.signal.aborted || !blob.type.startsWith("text/csv")) throw Error();
+    if (controller.signal.aborted || blob.type.split(";")[0] !== "text/csv") throw Error();
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(blob); link.download="采购订单执行跟踪.csv"; link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    const url=URL.createObjectURL(blob);
+    try {
+      link.href=url; link.download="采购订单执行跟踪.csv"; link.click();
+    } finally {
+      if (controller.signal.aborted) URL.revokeObjectURL(url);
+      else downloads.set(url,setTimeout(()=>{URL.revokeObjectURL(url); downloads.delete(url);},1000));
+    }
   });
 }
 function changeLine(row:Row) {
@@ -80,11 +109,24 @@ function changeLine(row:Row) {
     const action=row.lineCloseStatus==="CLOSED"?"unclose":"close";
     await request("/api/document-lifecycle/purchaseOrder/"+encodeURIComponent(row.billNo)+"/lines/"+row.lineNo+"/"+action,
       {documentId:row.orderId,lineId:row.orderLineId,expectedVersion:row.version,reason:reason.value.trim()});
-    selected.value=undefined; reason.value="";
-    clear();
-    Object.assign(filters,JSON.parse(query.columnFilters));
+    if (controller.signal.aborted) return;
     await load(page.value);
   });
+}
+function receiveReason(row:Row) {
+  if (busy.value) return "正在处理，请稍候";
+  if (["作废","草稿","订单关闭","行关闭","冻结"].includes(row.status)) return row.status+"，不能收货";
+  return row.warning || (Number(row.remainingQty)>0 ? "" : "无待收数量");
+}
+function lineReason(row:Row) {
+  if (busy.value) return "正在处理，请稍候";
+  if (row.closeStatus==="CLOSED") return "订单已关闭";
+  if (row.frozenStatus==="FROZEN" || (row.lineFrozenStatus==="FROZEN" && row.lineCloseStatus!=="CLOSED")) return "订单或订单行已冻结";
+  return "";
+}
+function receive(row:Row) {
+  message.value="";
+  emit("receive",row,text=>{if (!controller.signal.aborted) message.value=text;});
 }
 function cell(row:Row,field:string) {
   if (["closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus"].includes(field)) return labels[row[field]];
@@ -97,7 +139,7 @@ onMounted(search);
   <section class="tracking" data-testid="list-page-purchase-order-tracking">
     <header><h2>采购订单执行跟踪</h2>
       <select v-model="mode" aria-label="物料显示" @change="remember"><option v-for="(name,key) in modes" :key :value="key">{{ name }}</option></select>
-      <button :disabled="busy" @click="download">导出全部 CSV</button>
+      <button :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="download">导出全部 CSV</button>
       <small>导出按已查询条件读取最新数据，有变动请刷新核对。</small>
     </header>
     <form @submit.prevent="search">
@@ -107,24 +149,24 @@ onMounted(search);
         <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
       </select>
       <label v-for="(title,key) in dates" :key>{{ title }} <input v-model="filters[key]" type="date"></label>
-      <button :disabled="busy">查询</button>
-      <button type="button" :disabled="busy" @click="clear();search()">重置</button>
+      <button :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
+      <button type="button" :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="clear();search()">重置</button>
     </form>
     <strong v-if="message" role="alert">{{ message }}</strong>
     <form v-if="selected" @submit.prevent="changeLine(selected)">
       {{ selected.billNo }} 第 {{ selected.lineNo }} 行
       <input v-model="reason" placeholder="操作原因" required>
-      <button :disabled="busy || !reason.trim()">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
+      <button :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
       <button type="button" @click="selected=undefined">取消</button>
     </form>
     <div class="grid">
       <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
         <tbody><tr v-for="r in rows" :key="r.orderLineId">
           <td>
-            <button v-if="session.hasPermission('purchase.in.create')" :disabled="busy || !(Number(r.remainingQty)>0)"
-              :title="r.warning || r.status" @click="emit('receive',r)">收货</button>
+            <button v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
+              :title="receiveReason(r)" @click="receive(r)">收货</button>
             <button v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
-              :disabled="busy || r.closeStatus==='CLOSED' || r.frozenStatus==='FROZEN' || (r.lineFrozenStatus==='FROZEN' && r.lineCloseStatus!=='CLOSED')"
+              :disabled="!!lineReason(r)" :title="lineReason(r)"
               @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</button>
           </td>
           <td v-for="c in details" :key="c.field">
@@ -142,16 +184,16 @@ onMounted(search);
       <div v-for="(group,i) in totals" :key="i">
         <b>{{ group.billNo }} {{ group.currency || group.unit }}</b>
         <template v-for="c in visible" :key="c.field">
-          <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ cell(group,c.field) }}</span>
+          <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ group[c.field] ?? '' }}</span>
         </template>
       </div>
     </footer>
     <header>共 {{ total }} 行
-      <select v-model.number="pageSize" :disabled="busy" @change="search"><option v-for="n in [1,10,20,50,100]" :key="n" :value="n">{{ n }} 行/页</option></select>
-      <button :disabled="busy || page<=1" @click="run(()=>load(page-1))">上一页</button>{{ page }}
-      <button :disabled="busy || page*pageSize>=total" @click="run(()=>load(page+1))">下一页</button>
+      <select v-model.number="pageSize" :disabled="busy" :title="busy?'正在处理，请稍候':''" @change="search"><option v-for="n in [1,10,20,50,100]" :key="n" :value="n">{{ n }} 行/页</option></select>
+      <button :disabled="busy || page<=1" :title="busy?'正在处理，请稍候':page<=1?'已是第一页':''" @click="run(()=>load(page-1))">上一页</button>{{ page }}
+      <button :disabled="busy || page*pageSize>=total" :title="busy?'正在处理，请稍候':page*pageSize>=total?'已是最后一页':''" @click="run(()=>load(page+1))">下一页</button>
     </header>
-    <PurchasePlanForm v-if="history" :bill-no="history" @close="history=''" />
+    <PurchasePlanForm v-if="history" :key="history" :bill-no="history" @close="history=''" />
   </section>
 </template>
 

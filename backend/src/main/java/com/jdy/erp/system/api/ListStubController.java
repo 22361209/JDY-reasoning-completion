@@ -185,12 +185,21 @@ public class ListStubController {
             jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
         var key = "purchase-order-tracking";
         stateGuard.assertExportable(key, "current");
-        response.setContentType("text/csv;charset=UTF-8");
-        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase-order-tracking.csv");
         validateReport(key);
         var request = listQueryRequest(key,keyword,status,1,1,"header",sortField,sortOrder,columnFilters,
             "","","","","","current","","","",true,"PLAN");
-        listQueryService.exportTracking(request,displayMode,response.getOutputStream());
+        var writer = listQueryService.prepareTrackingExport(request,displayMode);
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase-order-tracking.csv");
+        try {
+            writer.accept(response.getOutputStream());
+        } catch (java.io.UncheckedIOException | java.io.IOException failure) {
+            if (!response.isCommitted()) {
+                response.reset();
+                throw failure;
+            }
+            // A disconnected client cannot receive a second response.
+        }
     }
 
     @GetMapping("/lists/{listKey}/export.csv")

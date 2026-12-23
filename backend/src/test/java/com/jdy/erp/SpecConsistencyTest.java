@@ -314,6 +314,17 @@ class SpecConsistencyTest {
     @Test
     void salesFxChain() { salesFxChain(false); }
 
+    @Test void negativeCountDifferenceAndText() {
+        db.update("insert into stock_count(bill_no,bill_date,department) values('SC-N',current_date,'-12.34')");
+        db.update("""
+            insert into stock_count_line(bill_id,line_no,product_id,warehouse_id,system_qty,counted_qty,diff_qty)
+            select h.id,1,p.id,w.id,8,5.5,-2.5 from stock_count h,md_product p,md_warehouse w
+            where h.bill_no='SC-N' and p.code='P' and w.code='CK-001'
+            """);
+        assertThat(lists.exportCsv("stock-count-list","SC-N","",100,"header","","asc","","","","","","","").getBody())
+            .contains("'-12.34",",-2.5").doesNotContain("'-2.5");
+    }
+
     @Test void redSalesExcludedFromHistory() { salesFxChain(true); }
 
     private void salesFxChain(boolean redCase) {
@@ -365,6 +376,10 @@ class SpecConsistencyTest {
             assertThat(memory.unitPrice("C","P",onlyOut).get("sourceBillNo")).isEqualTo(out);
             shipments.redReverse(out,new SalesOutAppService.RedReverseRequest(null,"2026-12-22","伪造"));
             var red=str("select bill_no from sales_out where red_source_bill_id is not null");
+            var signed=str("select total_amount from sales_out where red_source_bill_id is not null");
+            assertThat(signed).startsWith("-");
+            assertThat(lists.exportCsv("sales-out-list",red,"",100,"header","","asc","","","","","","","").getBody())
+                .contains(","+signed).doesNotContain("'"+signed);
             assertThat(str("select owner_name from sales_out where red_source_bill_id is not null")).isEqualTo("测试");
             db.update("update sales_out_line set base_tax_amount=1 where bill_id=(select id from sales_out where red_source_bill_id is not null)");
             assertThatThrownBy(() -> shipments.audit(red)).hasMessageContaining("409");
