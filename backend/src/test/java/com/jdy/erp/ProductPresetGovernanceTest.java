@@ -47,7 +47,10 @@ class ProductPresetGovernanceTest extends BomTestFixture {
     }
 
     @Test void unitAndCategoryIntegerContracts() throws Exception {
-        master.create("unit", Map.of("code", "U04"));
+        var created = master.create("unit", Map.of("code", "U04", "decimalPlaces", "", "sortNo", ""));
+        assertThat(created).containsEntry("decimalPlaces", 0).containsEntry("sortNo", 0).containsEntry("remark", "");
+        assertThat(master.create("unit", Map.of("code", "U04B", "decimalPlaces", "2", "sortNo", "7", "remark", "测试")))
+            .containsEntry("decimalPlaces", 2).containsEntry("sortNo", 7).containsEntry("remark", "测试");
         assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("0");
         for (var bad : List.of("-1", "1.5", "2147483648", "abc")) {
             rejects(400, () -> master.create("unit", Map.of("code", "BAD", "decimalPlaces", bad)));

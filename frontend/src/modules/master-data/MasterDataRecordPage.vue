@@ -1033,7 +1033,7 @@ async function requestSave() {
   for (const field of props.fields) {
     if (!field.nonNegativeInteger || !isFieldVisible(field) || isFieldDisabled(field)) continue;
     const value = String(props.form[field.name] ?? "").trim();
-    if (value && (!/^\+?\d+$/.test(value) || Number(value) > 2147483647)) {
+    if (value && (!/^\d+$/.test(value) || Number(value) > 2147483647)) {
       localError.value = `${field.label}必须为非负整数。`;
       return;
     }

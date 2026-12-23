@@ -118,7 +118,7 @@ public final class MasterDataFields {
         "productName", master("md_product_name",
             field("name", requiredText("name", "物料名称", 200), textColumn(null, false)),
             field("remark", optionalText("remark", "备注", 0), textColumn(null, false)),
-            field("code", createOnlyText("物料名称编码", 80))
+            field("code", createOnlyText("物料名称编码", 200))
         ),
         "productCategory", master("md_product_category",
             field("code", createOnlyText("类别编码", 80), textColumn(null, true)),

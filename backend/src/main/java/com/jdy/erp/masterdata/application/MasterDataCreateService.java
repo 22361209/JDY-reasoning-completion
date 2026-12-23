@@ -515,6 +515,9 @@ public class MasterDataCreateService {
             RETURNING id::text AS id,
                       code,
                       name,
+                      decimal_places AS "decimalPlaces",
+                      sort_no AS "sortNo",
+                      COALESCE(remark, '') AS remark,
                       version,
                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"

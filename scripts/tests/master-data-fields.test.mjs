@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
+import { registerHooks, stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
@@ -8,6 +8,18 @@ const front = new URL("frontend/src/modules/master-data/", root);
 const back = new URL("backend/src/main/java/com/jdy/erp/masterdata/application/", root);
 const read = (base, file) => readFileSync(new URL(file, base), "utf8");
 const contract = read(back, "MasterDataFields.java");
+function javaValue(pattern) {
+  const match = contract.match(pattern);
+  assert.ok(match, `Missing Java contract value for ${pattern}`);
+  return match[1];
+}
+
+const integerDefault = javaValue(/int integerDefault\(\)\s*\{[^}]*return (\d+);/);
+const enabled = javaValue(/static final String ENABLED = "([^"]+)";/);
+const currency = javaValue(/Column partnerCurrency\(\)\s*\{[^}]*, "([^"]+)"\);/);
+assert.match(contract, /Column statusColumn\(\)[^}]*, ENABLED\);/);
+assert.match(contract, /Column integerColumn\(\)[^}]*spec\.integerDefault\(\)/);
+
 const forms = {
   product: ["product", "productMasterFields"],
   productName: ["product-name", "productNameFields"],
@@ -26,9 +38,12 @@ const hook = registerHooks({
     return next(id, context);
   }
 });
+const { productDefaults } = await import(new URL("fieldContract.ts", front));
+const formFields = new Map();
 for (const [type, [folder, exported]] of Object.entries(forms)) {
   const file = folder + "/fields.ts";
   const fields = (await import(new URL(file, front)))[exported];
+  formFields.set(type, fields);
   test(type + " form matches the ordered Java write and import contract", () => {
     const block = contract.split('"' + type + '", master(')[1].split("\n        )")[0];
     const specs = new Map([...block.matchAll(/field\("(\w+)", (.+)/g)].map(([, key, spec]) => [key, spec]));
@@ -48,7 +63,8 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
       const spec = specs.get(key);
       assert.ok(spec, key);
       assert.equal(Boolean(field.readonlyWhenEditing), spec.startsWith("createOnlyText"), key);
-      assert.equal(Boolean(field.required), !field.hidden && ["code", "name", "unit", "category"].includes(key), key);
+      assert.equal(Boolean(field.required), !field.hidden && /^(createOnlyText|requiredText|categoryReference|requiredReference)\(/.test(spec)
+        && !/statusColumn|partnerCurrency/.test(spec), key);
       if (field.fileDataName) {
         assert.match(specs.get(field.fileDataName), /^optionalRawText/);
         assert.equal(field.type, "file");
@@ -56,7 +72,7 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
         assert.equal(field.type, "number");
         assert.equal(field.step, "1");
         assert.equal(field.nonNegativeInteger, true);
-        assert.equal(field.defaultValue, "0");
+        assert.equal(field.defaultValue, integerDefault);
         assert.equal(Boolean(field.requiredWhenEditing), !spec.startsWith("resettableInteger"));
       } else if (spec.includes("flagColumn(")) {
         assert.equal(field.type, "checkbox");
@@ -66,7 +82,11 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
         assert.equal(field.defaultValue, spec.match(/decimalColumn\(\d+, \d+, "(\d+)"/)?.[1]);
       } else {
         assert.ok(["text", "textarea"].includes(field.type ?? "text"));
-        assert.equal(field.defaultValue, { status: "启用", defaultCurrencyCode: "CNY", unit: "PCS" }[key]);
+        // Unit is a required reference in Java. Only the form supplies an initial selection.
+        const fallback = spec.includes("statusColumn(") ? enabled
+          : spec.includes("partnerCurrency(") ? currency
+          : key === "unit" ? productDefaults.unit : undefined;
+        assert.equal(field.defaultValue, fallback, key);
       }
       if (type === "product" && ["category", "name"].includes(key)) {
         assert.equal(field.lookup.strict, true);
@@ -87,4 +107,39 @@ test("integer defaults and null handling stay in the field contract", () => {
   }
   assert.match(read(back, "MasterDataPatchService.java"), /spec\.resetOnNull\(\).*spec\.integerDefault\(\)/);
   assert.match(read(back, "MasterDataCreateService.java"), /MasterDataFields\.integerValue\("unit", payload, "decimalPlaces"\)/);
+});
+
+test("record save distinguishes create defaults, required edits and resettable category order", async () => {
+  const page = read(front, "MasterDataRecordPage.vue");
+  function section(start, end) {
+    const from = page.indexOf("function " + start + "(");
+    const to = page.indexOf("function " + end + "(", from);
+    assert.ok(from >= 0 && to > from);
+    return stripTypeScriptTypes(page.slice(from, to));
+  }
+  // Execute the page's actual required and save branches with only the surrounding Vue state stubbed.
+  const save = Function("props", "localError", "emit", `
+    const canSave = { value: true }, protectedAuditStatus = { value: "草稿" };
+    const activeLookupField = { value: "" };
+    let saveValidationSeq = 0;
+    const clearInactiveFields = () => {}, isFieldDisabled = () => false, isMasterDataFieldEditable = () => true;
+    ${section("conditionMatches", "clearInactiveFields")}
+    ${section("isStrictLookup", "cancelPendingLookupQueries")}
+    return requestSave();
+  `);
+  async function check(masterType, key, editing, value, expected) {
+    const field = formFields.get(masterType).find(item => item.name === key);
+    const error = { value: "" }, events = [];
+    await save({ masterType, editing, fields: [field], form: { [key]: value } }, error, event => events.push(event));
+    assert.deepEqual(events, expected ? [] : ["save"], `${masterType}.${key} = ${value}`);
+    assert.equal(error.value, expected ? field.label + expected : "");
+  }
+  for (const [type, key] of [["unit", "decimalPlaces"], ["unit", "sortNo"], ["productCategory", "sortNo"]]) {
+    await check(type, key, false, "");
+    await check(type, key, true, "", type === "unit" ? "不能为空。" : "");
+    for (const valid of ["0", "2", "2147483647"]) await check(type, key, true, valid);
+    for (const bad of ["+2", "-1", "1.5", "1e2", "2147483648"]) {
+      await check(type, key, true, bad, "必须为非负整数。");
+    }
+  }
 });
