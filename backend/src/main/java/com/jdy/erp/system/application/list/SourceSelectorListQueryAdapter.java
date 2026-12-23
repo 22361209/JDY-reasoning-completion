@@ -714,7 +714,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    {display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
-                   t.bom_code_snapshot AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
                    t.completed_qty AS "completedQty",
@@ -736,7 +736,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             HAVING SUM(s.required_qty - s.issued_qty) > 0
             """), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
-                "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
+                "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
+                "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
                 "requiredQty", "issuedQty", "remainingQty"
             ));
     }
@@ -756,7 +757,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
                    {current:warehouse.name:currentWarehouseName},{current:product.name:currentProductName},
-                   t.bom_code_snapshot AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
                    t.completed_qty AS "completedQty",
@@ -791,7 +792,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) > 0
             """), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
-                "spec", "unit", "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty",
+                "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
+                "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty",
                 "issuedSets", "remainingProductQty", "completableQty", "requiredQty", "issuedQty"
             ));
     }

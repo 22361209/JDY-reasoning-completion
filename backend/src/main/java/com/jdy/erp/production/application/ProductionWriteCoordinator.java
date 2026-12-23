@@ -236,6 +236,13 @@ public class ProductionWriteCoordinator {
                 FROM %s h WHERE h.bill_no=?
                 """).formatted(receiptTable),receiptNo);
             result.putAll(signers);
+            if ("production_material_return".equals(receiptTable)) {
+                var department=db.queryForObject(ProductionSnapshotSql.read(
+                    "SELECT {display:r.workshop_name_snapshot} FROM production_material_return r WHERE r.bill_no=?"),
+                    String.class,receiptNo);
+                result.put("department",department);
+                result.put("customer",department);
+            }
         }
         audit.record(cmd,id,number,result);
         return result;

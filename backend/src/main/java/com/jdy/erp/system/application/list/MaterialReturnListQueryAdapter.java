@@ -39,11 +39,11 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
                     SELECT l.id::text AS id,r.bill_no AS "billNo",r.version,to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                         {display:r.operator_name_snapshot} AS "ownerName", {display:r.auditor_name_snapshot} AS "auditorName",
                    {display:r.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE code=r.workshop_code_snapshot) AS "currentWorkshopName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                         i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",l.line_no AS "lineNo",l.source_line_no AS "sourceLineNo",
                         {current:pr.name:currentProductName}, {current:wh.name:currentWarehouseName},
                         l.product_code_snapshot AS "productCode",{display:l.product_name_snapshot} AS "productName",
-                        {display:l.product_spec_snapshot} AS spec,l.warehouse_code_snapshot AS warehouse,l.qty,
+                        {display:l.product_spec_snapshot} AS spec,l.warehouse_code_snapshot AS warehouse,{display:l.warehouse_name_snapshot} AS "warehouseName",l.qty,
                         COALESCE(l.line_remark,'') AS "lineRemark",COALESCE(r.remark,'') AS remark,
                         CASE r.status WHEN 'DRAFT' THEN '草稿' WHEN 'AUDITED' THEN '已审核' ELSE '已作废' END AS status
                     FROM production_material_return r JOIN production_material_return_line l ON l.return_id=r.id
@@ -56,18 +56,19 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
                     SELECT r.id::text AS id,r.bill_no AS "billNo",r.version,to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                         {display:r.operator_name_snapshot} AS "ownerName", {display:r.auditor_name_snapshot} AS "auditorName",
                    {display:r.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE code=r.workshop_code_snapshot) AS "currentWorkshopName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                         i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",SUM(l.qty) AS qty,
                         STRING_AGG(DISTINCT l.product_code_snapshot,'、') AS "productCode",
                         STRING_AGG(DISTINCT pr.name,'、') AS "currentProductName", STRING_AGG(DISTINCT wh.name,'、') AS "currentWarehouseName",
                         STRING_AGG(DISTINCT {display:l.product_name_snapshot},'、') AS "productName",
                         STRING_AGG(DISTINCT {display:l.product_spec_snapshot},'、') AS spec,
-                        STRING_AGG(DISTINCT l.warehouse_code_snapshot,'、') AS warehouse,COALESCE(r.remark,'') AS remark,
+                        STRING_AGG(DISTINCT l.warehouse_code_snapshot,'、') AS warehouse,
+                        STRING_AGG(DISTINCT {display:l.warehouse_name_snapshot},'、') AS "warehouseName",COALESCE(r.remark,'') AS remark,
                         CASE r.status WHEN 'DRAFT' THEN '草稿' WHEN 'AUDITED' THEN '已审核' ELSE '已作废' END AS status
                     FROM production_material_return r JOIN production_material_return_line l ON l.return_id=r.id
                     LEFT JOIN md_product pr ON pr.id=l.product_id LEFT JOIN md_warehouse wh ON wh.id=l.warehouse_id
                     JOIN production_material_issue i ON i.id=r.source_issue_id JOIN production_task t ON t.id=i.task_id
-                    GROUP BY r.id,i.bill_no,t.bill_no ORDER BY r.bill_date DESC,r.bill_no
+                    GROUP BY r.id,i.bill_no,t.id ORDER BY r.bill_date DESC,r.bill_no
                     """);
             }
         } else throw new IllegalArgumentException("Unsupported material return list");

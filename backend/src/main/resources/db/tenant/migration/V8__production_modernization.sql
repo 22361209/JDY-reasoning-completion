@@ -32,7 +32,7 @@ ALTER TABLE production_completion_line
     ADD rework_pending_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK (rework_pending_qty >= 0),
     ADD consumption_detail jsonb,
     ADD is_final_scrap_output boolean NOT NULL DEFAULT false,
-    ADD CHECK (qty > 0 OR (qty = 0 AND scrap_qty > 0) OR (qty < 0 AND scrap_qty = 0 AND NOT is_final_scrap_output)),
+    ADD CHECK (qty > 0 OR (qty = 0 AND scrap_qty > 0) OR (qty < 0 AND rework_pending_qty = 0 AND scrap_qty = 0 AND NOT is_final_scrap_output)),
     ADD CHECK (NOT is_final_scrap_output OR scrap_qty > 0),
     ADD UNIQUE (completion_id,id);
 
@@ -154,6 +154,7 @@ DECLARE
                                    'PRODUCTION_MATERIAL_SCRAP','PRODUCTION_COMPLETION'];
     kind text := upper(split_part(btrim(NEW.source_bill_type),':',1));
     valid boolean;
+    expected_forward_txn_type text;
 BEGIN
     IF TG_OP <> 'INSERT' THEN
         IF upper(split_part(btrim(OLD.source_bill_type),':',1)) = ANY(kinds) OR kind = ANY(kinds) THEN
@@ -174,14 +175,30 @@ BEGIN
             ((kind <> 'PRODUCTION_MATERIAL_ISSUE') = (NEW.posting_action IN ('AUDIT','RED_REVERSE'))) THEN
             RAISE EXCEPTION 'Invalid production direction' USING ERRCODE='23514';
         END IF;
-        IF NEW.reversal_of_txn_id IS NOT NULL AND NOT EXISTS (
-            SELECT FROM public.inv_stock_txn orig WHERE orig.id=NEW.reversal_of_txn_id
-            AND orig.trace_quality='EXACT' AND upper(split_part(btrim(orig.source_bill_type),':',1))=kind
-            AND (orig.source_bill_id,orig.source_bill_line_id,orig.product_id,orig.warehouse_id,orig.qty_delta)
-                =(NEW.source_bill_id,NEW.source_bill_line_id,NEW.product_id,NEW.warehouse_id,-NEW.qty_delta)
-            AND orig.posting_action=CASE NEW.posting_action WHEN 'REVERSE' THEN 'AUDIT' ELSE 'RED_AUDIT' END
-            AND orig.reversal_of_txn_id IS NULL
-        ) THEN RAISE EXCEPTION 'Invalid production reversal' USING ERRCODE='23514'; END IF;
+        IF NEW.reversal_of_txn_id IS NOT NULL THEN
+            expected_forward_txn_type := regexp_replace(NEW.txn_type, '_REVERSE$', '');
+            -- Only an unambiguous historical header may be reversed. Missing or ambiguous
+            -- links require manual reconciliation or a separate red document.
+            SELECT count(*) = 1 AND bool_or(orig.id = NEW.reversal_of_txn_id) INTO valid
+            FROM public.inv_stock_txn orig
+            WHERE (orig.source_bill_id,orig.source_bill_no,orig.source_bill_date,orig.product_id,orig.warehouse_id,orig.qty_delta)
+                =(NEW.source_bill_id,NEW.source_bill_no,NEW.source_bill_date,NEW.product_id,NEW.warehouse_id,-NEW.qty_delta)
+              AND orig.posting_action=CASE NEW.posting_action WHEN 'REVERSE' THEN 'AUDIT' ELSE 'RED_AUDIT' END
+              AND orig.txn_type=expected_forward_txn_type AND orig.reversal_of_txn_id IS NULL
+              AND (
+                  (orig.trace_quality='EXACT' AND orig.id=NEW.reversal_of_txn_id
+                   AND orig.source_bill_type=NEW.source_bill_type AND orig.source_bill_line_id=NEW.source_bill_line_id)
+                  OR (orig.trace_quality='HEADER_ONLY' AND orig.source_bill_line_id IS NULL
+                      AND orig.source_bill_type IN (expected_forward_txn_type || ':' || btrim(NEW.source_bill_no),
+                          kind || CASE WHEN NEW.posting_action='RED_REVERSE' THEN '_RED' ELSE '' END || ':' || btrim(NEW.source_bill_no))
+                      AND EXISTS (SELECT FROM public.inv_stock_txn target
+                                  WHERE target.id=NEW.reversal_of_txn_id AND target.trace_quality='HEADER_ONLY')
+                      AND NOT EXISTS (SELECT FROM public.inv_stock_txn rev WHERE rev.reversal_of_txn_id=orig.id))
+              );
+            IF NOT valid OR NEW.txn_type !~ '_REVERSE$' THEN
+                RAISE EXCEPTION 'Invalid production reversal' USING ERRCODE='23514';
+            END IF;
+        END IF;
         SELECT EXISTS (
             SELECT FROM (
                 SELECT issue_id AS head,id,product_id,warehouse_id,qty FROM production_material_issue_line

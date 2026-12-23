@@ -38,7 +38,7 @@ final class ProductionHistory {
                 Objects.toString(head.get(keyName),""),body.path(field).asText(""))) throw immutable();
         }
         var lines=body.path("lines");
-        var rows=db.queryForList("SELECT l.*,l."+(scrap?"target_warehouse":"warehouse")+"_code_snapshot AS warehouse FROM "+table+"_line l WHERE l."+key+"=? ORDER BY l.line_no FOR UPDATE OF l",id);
+        var rows=db.queryForList("SELECT l.*,btrim(l."+(scrap?"target_warehouse":"warehouse")+"_code_snapshot) AS warehouse FROM "+table+"_line l WHERE l."+key+"=? ORDER BY l.line_no FOR UPDATE OF l",id);
         if (!lines.isArray() || rows.size()!=lines.size()) throw immutable();
         for(int i=0;i<rows.size();i++) {
             var old=rows.get(i);
@@ -51,8 +51,8 @@ final class ProductionHistory {
                     && line.get("sourceLineNo").asInt()!=((Number)old.get("line_no")).intValue())
                 || (line.hasNonNull("lineNo") && line.get("lineNo").asInt()!=((Number)old.get("line_no")).intValue())
                 || (fromIssue && !old.get("source_issue_line_id").toString().equals(line.path("sourceIssueLineId").asText()))
-                || (!scrap && !Objects.equals(Objects.toString(old.get("product_code_snapshot"),""),line.path("productCode").asText("")))
-                || (scrap && line.has("sourceWarehouseCode") && !Objects.equals(Objects.toString(old.get("source_warehouse_code_snapshot"),""),line.path("sourceWarehouseCode").asText("")))
+                || (!scrap && !Objects.equals(Objects.toString(old.get("product_code_snapshot"),"").strip(),line.path("productCode").asText("")))
+                || (scrap && line.has("sourceWarehouseCode") && !Objects.equals(Objects.toString(old.get("source_warehouse_code_snapshot"),"").strip(),line.path("sourceWarehouseCode").asText("")))
                 || !Objects.equals(Objects.toString(old.get("warehouse"),""),line.path(scrap?"targetWarehouseCode":"warehouseCode").asText("")))
                 throw immutable();
             try {

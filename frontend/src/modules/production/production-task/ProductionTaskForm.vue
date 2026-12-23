@@ -50,9 +50,12 @@
     @unfreeze-document="openLifecycleAction('unfreeze')"
     @push-down="pushDownMaterialIssue"
   >
-    <p v-if="form.billNo">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName || "历史未留存" }}</p>
-    <p v-if="form.billNo && (productInfo.productName === '历史未留存' || productInfo.warehouseName === '历史未留存')">
-      历史未留存　现名参考　{{ productInfo.currentProductName }}　{{ productInfo.currentWarehouseName }}
+    <p v-if="form.billNo">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName ?? "历史未留存" }}</p>
+    <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
+      产品现名参考　{{ productInfo.currentProductName }}
+    </p>
+    <p v-if="form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
+      完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
     <div class="form-layout production-task-form">
       <button v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
@@ -204,6 +207,7 @@
     </div>
   </StandardDocument>
   <DocumentDialogs
+    :correction-message="hasError ? message : ''"
     :pending-zero-entry-save="null"
     :zero-reason-options="[]"
     :downstream-trace="null"
@@ -383,6 +387,9 @@ const materialColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, auxiliary: true, align: "center", headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "子件编码", width: 140, minWidth: 96 },
   { key: "productName", title: "子件名称", width: 180, minWidth: 96 },
+  { key: "currentProductName", title: "子件现名参考", width: 150, minWidth: 96 },
+  { key: "warehouseName", title: "发料仓名称", width: 150, minWidth: 96 },
+  { key: "currentWarehouseName", title: "发料仓现名参考", width: 150, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96 },
   { key: "unit", title: "单位", width: 80, minWidth: 64 },
   { key: "warehouseCode", title: "发料仓库", width: 110, minWidth: 88 },
@@ -453,9 +460,9 @@ async function selectPlan() {
 }
 
 function startNew() {
+  if (!canCreate.value || saving.value) return;
   versionConflict.value = false;
   resetProductionDraft("productionTask");
-  if (!canCreate.value || saving.value) return;
   retryPreview.value = false;
   accessEpoch += 1;
   cancelLifecycleAction();
@@ -525,9 +532,14 @@ async function audit() {
   if (!canAudit.value) {
     return;
   }
-  const result = await auditProductionTask(form.billNo, expectedVersion.value);
-  if (!accessStillCurrent(requestEpoch, "audit")) return;
-  applyActionResult(result, "生产任务单已审核");
+  saving.value = true;
+  try {
+    const result = await auditProductionTask(form.billNo, expectedVersion.value);
+    if (!accessStillCurrent(requestEpoch, "audit")) return;
+    applyActionResult(result, "生产任务单已审核");
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function reverse() {
@@ -535,11 +547,16 @@ async function reverse() {
   if (!canReverse.value) {
     return;
   }
-  const reason = await askProductionReason();
-  if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
-  const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
-  if (!accessStillCurrent(requestEpoch, "reverse")) return;
-  applyActionResult(result, "生产任务单已反审核，状态回到草稿");
+  saving.value = true;
+  try {
+    const reason = await askProductionReason();
+    if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
+    const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
+    if (!accessStillCurrent(requestEpoch, "reverse")) return;
+    applyActionResult(result, "生产任务单已反审核，状态回到草稿");
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function retrySavedPreview() {
@@ -647,6 +664,7 @@ function lifecycleActionAllowed(action: LifecycleDocumentAction) {
 
 function openLifecycleAction(action: LifecycleDocumentAction) {
   if (!lifecycleActionAllowed(action)) return;
+  hasError.value = false;
   pendingLifecycleAction.value = action;
   lifecycleReason.value = defaultLifecycleReason(action);
   voidUsername.value = "";
@@ -661,6 +679,7 @@ function cancelLifecycleAction() {
 }
 
 async function confirmLifecycleAction() {
+  if (saving.value) return;
   const action = pendingLifecycleAction.value;
   if (!action || !lifecycleActionAllowed(action)) {
     cancelLifecycleAction();
@@ -669,21 +688,26 @@ async function confirmLifecycleAction() {
   const requestEpoch = accessEpoch;
   const reason = cleanProductionReason(lifecycleReason.value);
   if (!reason || reason.length > 1000) { applyError("请填写操作原因，最多1000字。"); return; }
-  const result = action === "void"
-    ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value }, expectedVersion.value)
-    : await lifecycleProductionTask(form.billNo, action, reason, expectedVersion.value);
-  if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
-  versionConflict.value = Boolean(result.versionConflict);
-  if (!result.ok) {
-    applyError(result.message);
-    return;
+  saving.value = true;
+  try {
+    const result = action === "void"
+      ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value }, expectedVersion.value)
+      : await lifecycleProductionTask(form.billNo, action, reason, expectedVersion.value);
+    if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
+    versionConflict.value = Boolean(result.versionConflict);
+    if (!result.ok) {
+      applyError(result.message);
+      return;
+    }
+    applyLifecycleResult(result.data);
+    hasError.value = false;
+    message.value = lifecycleSuccessMessage(action);
+    cancelLifecycleAction();
+    versionConflict.value = false;
+    emit("clearDirty");
+  } finally {
+    saving.value = false;
   }
-  applyLifecycleResult(result.data);
-  hasError.value = false;
-  message.value = lifecycleSuccessMessage(action);
-  cancelLifecycleAction();
-  versionConflict.value = false;
-  emit("clearDirty");
 }
 
 function applyActionResult(result: { ok: boolean; versionConflict?: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {

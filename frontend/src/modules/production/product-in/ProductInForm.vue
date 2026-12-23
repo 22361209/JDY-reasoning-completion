@@ -298,13 +298,16 @@ async function confirmSourceSelector() {
   document.form.sourceOrderNo = source.billNo;
   document.form.partyCode = "";
   document.form.partyName = "";
-  document.form.department = source.department || "生产部";
+  document.form.department = source.department || "历史未留存";
   const productInfo = {
     productCode: source.productCode,
     productName: source.productName,
     spec: source.spec,
     unit: source.unit,
     warehouseCode: source.warehouseCode,
+    warehouseName: source.warehouseName,
+    currentProductName: source.currentProductName,
+    currentWarehouseName: source.currentWarehouseName,
     taskQty: source.taskQty,
     remainingQty: source.completableQty,
     bomCode: source.bomCode,

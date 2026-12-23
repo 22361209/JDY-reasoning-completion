@@ -1717,7 +1717,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:t.bom_code_snapshot} AS "bomCode",
                    {display:t.bom_version_no} AS "bomVersionNo",
                    {display:t.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE id=t.workshop_id) AS "currentWorkshopName",
+                   (SELECT name FROM md_production_department WHERE id=t.workshop_id OR (t.workshop_id IS NULL AND code=t.department_code)) AS "currentWorkshopName",
                    {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,

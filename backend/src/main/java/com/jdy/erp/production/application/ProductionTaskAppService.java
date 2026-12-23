@@ -731,7 +731,7 @@ public class ProductionTaskAppService {
                    {display:h.operator_name_snapshot} AS "ownerName",
                    {display:h.auditor_name_snapshot} AS "auditorName",
                    {display:h.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=h.department_code_snapshot) AS "currentDepartmentName",
+                   (SELECT name FROM md_production_department WHERE code=h.department_code) AS "currentDepartmentName",
                    source_type AS "sourceType",
                    status,
                    to_char(created_at, 'YYYY-MM-DD') AS "createdDate",
@@ -1227,7 +1227,7 @@ public class ProductionTaskAppService {
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
-                   COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
@@ -1250,7 +1250,8 @@ public class ProductionTaskAppService {
                    {display:s.product_unit_snapshot} AS unit,
                    trim(to_char(s.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(s.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(s.issue_warehouse_code_snapshot,'') AS "warehouseCode",
+                   s.issue_warehouse_code_snapshot AS "warehouseCode",
+                   CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    s.required_qty AS qty,
                    GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",

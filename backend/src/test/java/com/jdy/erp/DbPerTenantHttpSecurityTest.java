@@ -1676,11 +1676,35 @@ class DbPerTenantHttpSecurityTest {
             select n,b.id,b.product_id,w.id,1,'AUDITED' from prod_bom b,md_warehouse w,
             unnest(array['S1-A','S1-B']) n where b.code='S1-B' and w.code='CK-001'
             """);
+        raw.update("insert into md_production_department(code,name,audit_status) values ('S1','现车间','AUDITED')");
+        raw.update("update production_task set department_code='S1',warehouse_name_snapshot='原仓',product_snapshot_origin='CAPTURED'");
+        raw.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty)
+            select id,1,product_id,2,2,1 from production_task where bill_no='S1-A'
+            """);
+        for (String selector:List.of("production-task-source-selector","product-in-task-source-selector")) {
+            var selected=mvc.perform(get("/api/lists/"+selector).session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            var row=json.readTree(selected.getContentAsByteArray()).path("rows").path(0);
+            assertThat(row.path("currentDepartmentName").asText()).isEqualTo("现车间");
+            assertThat(row.path("warehouseName").asText()).isEqualTo("原仓");
+            assertThat(row.path("currentProductName").asText()).isNotBlank();
+            assertThat(row.path("currentWarehouseName").asText()).isNotBlank();
+            assertThat(row.path("spec").asText()).isEmpty();
+        }
+        for (var field:List.of("sourceWarehouseName","targetWarehouseName","currentTargetWarehouseName",
+                "ownerName","auditorName","currentProductName","currentWarehouseName","currentWorkshopName")) {
+            mvc.perform(get("/api/lists/material-scrap-form-list").session(session).header(HEADER,id)
+                .param("view","detail").param("sortField",field).param("sortOrder","asc")
+                .param("columnFilters",json.writeValueAsString(Map.of(field,Map.of("operator","包含","value","现")))))
+                .andExpect(status().isOk());
+        }
         String path="/api/document-lifecycle/productionTask/actions/batch/freeze";
         String detail="/api/production/tasks/S1-A";
         mvc.perform(get(detail).session(session)).andExpect(status().isConflict());
         mvc.perform(get(detail).session(session).header(HEADER,other)).andExpect(status().isConflict());
         mvc.perform(get("/api/lists/bom-list").session(session)).andExpect(status().isConflict());
+        mvc.perform(get("/api/list-presets/production-plan-list").session(session)).andExpect(status().isConflict());
         var command=json.createObjectNode().put("reason","复验");
         var targets=command.putArray("targets");
         targets.addObject().put("billNo","S1-A").put("expectedVersion",0);
@@ -1723,6 +1747,15 @@ class DbPerTenantHttpSecurityTest {
         mvc.perform(post("/api/production/tasks/S1-B/reverse").session(limited).header(HEADER,id)
             .contentType("application/json").content(correction)).andExpect(status().is(423));
         mvc.perform(delete(lock).session(session).header(HEADER,id)).andExpect(status().isOk());
+        raw.update("""
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+            select 'PLAN',bom_id,product_id,warehouse_id,1,'AUDITED' from production_task where bill_no='S1-B'
+            """);
+        String planLock="/api/document-locks/productionPlan/PLAN";
+        mvc.perform(post(planLock+"/acquire").session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(post("/api/production/plans/PLAN/reverse").session(limited).header(HEADER,id)
+            .contentType("application/json").content(correction)).andExpect(status().is(423));
+        mvc.perform(delete(planLock).session(session).header(HEADER,id)).andExpect(status().isOk());
         raw.update("insert into purchase_requisition(bill_no,source_type) values ('S1-PRIVATE','MANUAL')");
         raw.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,qty,source_task_id)
@@ -1732,8 +1765,9 @@ class DbPerTenantHttpSecurityTest {
         var blocked=mvc.perform(get(detail).session(limited).header(HEADER,id)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(blocked).contains("无权查看").doesNotContain("S1-PRIVATE","采购申请单");
-        mvc.perform(post(detail+"/reverse").session(limited).header(HEADER,id).contentType("application/json").content(correction))
-            .andExpect(status().isConflict());
+        var business=mvc.perform(post(detail+"/reverse").session(limited).header(HEADER,id).contentType("application/json").content(correction))
+            .andExpect(status().isConflict()).andReturn().getResponse();
+        assertThat(json.readTree(business.getContentAsByteArray()).path("code").asText("")).isEmpty();
         mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
             .content(command.toString())).andExpect(status().isOk());
         assertThat(raw.queryForObject("select count(*) from production_task where frozen_status='FROZEN'",Integer.class)).isEqualTo(2);

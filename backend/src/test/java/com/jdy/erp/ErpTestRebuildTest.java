@@ -541,7 +541,70 @@ class ErpTestRebuildTest {
         var draft=new MaterialReturnAppService.ReturnDraftRequest(null,issue,LocalDate.now(),null,
             List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,ONE,null)));
         conflict(()->productionReturns.saveDraft(draft));
+        db.update("update production_material_issue_line set product_name_snapshot='原名',product_code_snapshot=null where line_no=1");
+        conflict(()->productionReturns.saveDraft(draft));
+        db.update("update production_material_issue_line set product_code_snapshot='P',warehouse_code_snapshot=null where line_no=1");
+        conflict(()->productionReturns.saveDraft(draft));
         assertThat(num("select count(*) from production_material_return")).isZero();
+    }
+
+    @Test void previewUsesActiveWarehouseWithoutFillingLegacyCode() {
+        productionFixture();
+        db.update("update production_task_material_snapshot set issue_warehouse_id=(select warehouse_id from production_task),issue_warehouse_code_snapshot=null");
+        assertThat(issues.previewFromTask("TASK").get("lines").toString()).contains("warehouseName").doesNotContain("activeWarehouseCode");
+        for (var change:List.of("enabled=false","enabled=true,audit_status='DRAFT'")) {
+            db.update("update md_warehouse set "+change+" where code='CK-001'");
+            assertThatThrownBy(()->issues.previewFromTask("TASK")).isInstanceOfSatisfying(ResponseStatusException.class,
+                e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        }
+    }
+
+    @Test void sameBomRevisionSurvivesSnapshotRestore() {
+        productionFixture();
+        db.update("update prod_bom set enabled=true,is_current=true,audit_status='AUDITED'");
+        db.update("update production_task set status='DRAFT',bom_revision='previous'");
+        String revision=str("select "+com.jdy.erp.production.application.BomIntegrity.REVISION+" from prod_bom b");
+        var body=json.createObjectNode().put("billNo","TASK").put("expectedVersion",0).put("bomCode","B")
+            .put("expectedBomId",str("select id::text from prod_bom")).put("expectedBomVersion",str("select version_no::text from prod_bom"))
+            .put("expectedBomRevision",revision);
+        var result=productionWrites.execute("productionTask","TASK","SAVE",body,()->Map.of("billNo","TASK"));
+        assertThat(str("select bom_revision from production_task")).isEqualTo(revision);
+        assertThat(result).containsEntry("auditorName","");
+    }
+
+    @Test void inheritedWarehouseAndReturnReceipt() {
+        productionFixture();
+        db.update("insert into md_production_department(code,name,audit_status) values ('S1','一车间','AUDITED')");
+        db.update("update production_task set department_code='S1'");
+        var issue=issueDraft();
+        issues.audit(issue);
+        db.update("update production_material_issue set workshop_name_snapshot='旧车间',workshop_snapshot_origin='CAPTURED'");
+        db.update("update production_material_issue_line set warehouse_name_snapshot='旧名称'");
+        db.update("update md_warehouse set code='NEW',name='新名称' where code='CK-001'");
+        var draft=new MaterialReturnAppService.ReturnDraftRequest(null,issue,LocalDate.now(),null,List.of(
+            new MaterialReturnAppService.ReturnLineRequest(str("select id::text from production_material_issue_line where line_no=1"),"P",W,ONE,null)));
+        var body=json.<ObjectNode>valueToTree(draft).put("requestId",UUID.randomUUID().toString());
+        var receipt=productionWrites.execute("materialReturn",null,"SAVE",body,()->productionReturns.saveDraft(draft));
+        assertThat(receipt).containsEntry("department","旧车间").containsEntry("customer","旧车间");
+        assertThat(productionWrites.execute("materialReturn",null,"SAVE",body,()->{throw new AssertionError();}))
+            .containsEntry("department","旧车间").containsEntry("customer","旧车间");
+        assertThat(str("select warehouse_code_snapshot||warehouse_name_snapshot from production_material_return_line")).isEqualTo(W+"旧名称");
+    }
+
+    @Test void inheritedScrapWarehouseAfterRename() {
+        productionFixture();
+        db.update("insert into md_production_department(code,name,audit_status) values ('S1','一车间','AUDITED')");
+        db.update("update production_task set department_code='S1'");
+        var issue=issueDraft();
+        issues.audit(issue);
+        db.update("update production_material_issue set workshop_name_snapshot='旧车间',workshop_snapshot_origin='CAPTURED'");
+        db.update("update production_material_issue_line set warehouse_name_snapshot='旧名称'");
+        db.update("update md_warehouse set code='NEW',name='新名称' where code='CK-001'");
+        var scrap=new MaterialScrapAppService.ScrapDraftRequest(null,issue,LocalDate.now(),"PRODUCTION_SCRAP",
+            List.of(new MaterialScrapAppService.ScrapLineRequest(str("select id::text from production_material_issue_line where line_no=2"),ONE,"报废",BigDecimal.ZERO,false,null)));
+        productionWrites.execute("materialScrap",null,"SAVE",json.<ObjectNode>valueToTree(scrap).put("requestId",UUID.randomUUID().toString()),
+            ()->productionScraps.saveDraft(scrap));
+        assertThat(str("select source_warehouse_code_snapshot||source_warehouse_name_snapshot from production_material_scrap_line")).isEqualTo(W+"旧名称");
     }
 
     @Test void returnHistory() {

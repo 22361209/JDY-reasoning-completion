@@ -129,9 +129,10 @@ public class ProductInAppService {
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
-                   COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_completion c

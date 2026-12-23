@@ -52,9 +52,8 @@ final class ProductionSnapshots {
             }
             case "production_material_issue" -> warehouse(db,table+"_line","issue_id","warehouse",id);
             case "production_completion" -> warehouse(db,table+"_line","completion_id","warehouse",id);
-            case "production_material_return" -> warehouse(db,table+"_line","return_id","warehouse",id);
+            case "production_material_return" -> { /* Inherit both fields below. */ }
             case "production_material_scrap" -> {
-                warehouse(db,table+"_line","scrap_id","source_warehouse",id);
                 warehouse(db,table+"_line","scrap_id","target_warehouse",id);
             }
             default -> throw new IllegalArgumentException();
@@ -62,11 +61,11 @@ final class ProductionSnapshots {
         if (table.equals("production_material_return") || table.equals("production_material_scrap")) {
             boolean scrap=table.endsWith("scrap");
             db.update("""
-                UPDATE %s_line l SET %s_name_snapshot=s.warehouse_name_snapshot,
-                    %s_snapshot_origin=CASE WHEN NULLIF(btrim(s.warehouse_name_snapshot),'') IS NULL THEN 'LEGACY_UNKNOWN' ELSE 'INHERITED' END,
+                UPDATE %1$s_line l SET %2$s_code_snapshot=s.warehouse_code_snapshot, %2$s_name_snapshot=s.warehouse_name_snapshot,
+                    %2$s_snapshot_origin=CASE WHEN NULLIF(btrim(s.warehouse_name_snapshot),'') IS NULL THEN 'LEGACY_UNKNOWN' ELSE 'INHERITED' END,
                     product_snapshot_origin=CASE WHEN NULLIF(btrim(s.product_name_snapshot),'') IS NULL THEN 'LEGACY_UNKNOWN' ELSE 'INHERITED' END
-                FROM production_material_issue_line s WHERE s.id=l.source_issue_line_id AND l.%s=?
-                """.formatted(table,scrap?"source_warehouse":"warehouse",scrap?"source_warehouse":"warehouse",scrap?"scrap_id":"return_id"),id);
+                FROM production_material_issue_line s WHERE s.id=l.source_issue_line_id AND l.%3$s=?
+                """.formatted(table,scrap?"source_warehouse":"warehouse",scrap?"scrap_id":"return_id"),id);
         }
     }
 
@@ -118,7 +117,7 @@ final class ProductionSnapshots {
             columns+=",product_spec_snapshot,product_unit_snapshot";
             if (!table.contains("return") && !table.contains("scrap")) columns+=",net_weight_snapshot,gross_weight_snapshot";
         }
-        if (field.equals("bom")) columns+=",bom_revision,bom_version_no";
+        if (field.equals("bom")) columns+=",bom_version_no";
         result.add(new Frozen(table,key,identity,columns,db.queryForList("SELECT to_jsonb(h)::text AS val FROM "+table+" h WHERE "+key+"=?",id)));
     }
 

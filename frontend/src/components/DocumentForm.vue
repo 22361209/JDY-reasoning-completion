@@ -105,6 +105,12 @@
 
       <section v-if="showProductInfoSection" class="master-record-section">
         <h3>产品信息</h3>
+        <p v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">
+          产品现名参考　{{ form.productInfo.currentProductName }}
+        </p>
+        <p v-if="form.productInfo?.currentWarehouseName && form.productInfo.currentWarehouseName !== form.productInfo.warehouseName">
+          完工仓现名参考　{{ form.productInfo.currentWarehouseName }}
+        </p>
         <div class="form-head-fields">
           <label>
             <span>产品编码</span>
@@ -268,6 +274,9 @@ interface DocumentFormState {
   status: "DRAFT" | "AUDITED" | "REVERSED" | "VOIDED" | "RED_REVERSED";
   validUntil?: string;
   productInfo?: {
+    currentProductName?: string;
+    currentWarehouseName?: string;
+    warehouseName?: string;
     productCode?: string;
     productName?: string;
     spec?: string;

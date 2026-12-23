@@ -88,6 +88,9 @@ export interface ProductionTaskPayload {
 }
 
 export interface SelectableProductionTaskLine {
+  warehouseName?: string;
+  currentProductName?: string;
+  currentWarehouseName?: string;
   billNo?: string;
   planNo?: string;
   billDate?: string;
@@ -175,6 +178,9 @@ export interface MaterialIssuePreview {
 }
 
 export interface MaterialScrapLine {
+  sourceWarehouseName?: string;
+  targetWarehouseName?: string;
+  currentTargetWarehouseName?: string;
   id?: string;
   lineNo?: number | string;
   sourceIssueLineId: string;
@@ -426,7 +432,7 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
   if (planNo && !payload.billNo) {
     return postJson(`/api/production/plans/${encodeURIComponent(planNo)}/tasks`, body);
   }
-  if (!body.expectedBomRevision) {
+  if (!planNo && !body.expectedBomRevision) {
     const ref = await requestJson("/api/production/boms/task-reference?code=" + encodeURIComponent(payload.bomCode ?? ""), "GET");
     if (!ref.ok || !ref.data?.bomId) return { ...ref, ok: false, message: ref.message || "BOM 不存在或已停用" };
     body.expectedBomId = ref.data.bomId;
@@ -434,6 +440,10 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
     body.expectedBomRevision = ref.data.revision;
   }
   return postJson("/api/production/tasks", body);
+}
+
+export function fetchMaterialReturnPreview(sourceIssueNo: string) {
+  return requestJson("/api/production/material-returns/preview?sourceIssueNo=" + encodeURIComponent(sourceIssueNo), "GET");
 }
 
 export async function fetchSelectableProductionTasks(query: ProductionSourceSelectorQuery) {

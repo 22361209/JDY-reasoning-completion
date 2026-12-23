@@ -154,9 +154,10 @@ public class MaterialIssueAppService {
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
-                   COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_material_issue i
@@ -293,9 +294,10 @@ public class MaterialIssueAppService {
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
-                   COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
+                   {display:t.bom_code_snapshot} AS "bomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
@@ -318,7 +320,7 @@ public class MaterialIssueAppService {
                    {display:s.product_unit_snapshot} AS unit,
                    trim(to_char(s.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(s.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
-                   s.issue_warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},{current:p.name:currentProductName},
+                   w.code AS "activeWarehouseCode", s.issue_warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
                    GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
                    COALESCE(stock.qty_on_hand, 0) AS "stockOnHand",
@@ -339,7 +341,7 @@ public class MaterialIssueAppService {
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有剩余可领子件");
         }
-        for (var line : lines) if (validationService.optionalText((String) line.get("warehouseCode")) == null) {
+        for (var line : lines) if (validationService.optionalText((String) line.get("activeWarehouseCode")) == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + line.get("lineNo") + " 行子件发料仓库缺失、停用或未审核");
         }
         return Map.of(

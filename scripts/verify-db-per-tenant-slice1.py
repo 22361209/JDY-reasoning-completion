@@ -28,7 +28,7 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): '053c3ace4b5b99905a2110ebf319e2badbe09e68ff58f3002defe2644b6e9eca',
+    ('tenant', 'catalog'): '386914c28f51e734410f729ba5dbd072bdabe40c24ccaee4b16774bf76845686',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
     ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
@@ -180,6 +180,13 @@ def provision(db, upgrade=False, reset_fixture=False):
                 SELECT c.id,1,t.product_id,t.warehouse_id,-1 FROM production_completion c
                 JOIN production_task t ON t.id=c.task_id WHERE c.bill_no='RED';
             """, MAINT)
+        query(db, """
+            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
+                source_bill_id,source_bill_no,source_bill_date,posting_action,trace_quality,amount)
+            SELECT 'PRODUCTION_COMPLETE_RED',product_id,warehouse_id,-1,'PRODUCTION_COMPLETION_RED:RED',
+                   completion_id,'RED',current_date-n,'RED_AUDIT','HEADER_ONLY',0
+            FROM production_completion_line CROSS JOIN (VALUES (0),(1),(1)) dates(n)
+            """, MAINT)
         kinds = ('PRODUCTION_MATERIAL_ISSUE', 'PRODUCTION_MATERIAL_RETURN',
                  'PRODUCTION_MATERIAL_SCRAP', 'PRODUCTION_COMPLETION', 'PURCHASE_IN', 'PURCHASE_RETURN')
         insert = """INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
@@ -206,6 +213,27 @@ def provision(db, upgrade=False, reset_fixture=False):
     if upgrade:
         assert query(db, "SELECT count(*) FROM production_completion_line WHERE qty=-1 AND scrap_qty=0") == "1"
         assert query(db, snapshot) == original
+        query(db, "UPDATE production_completion_line SET rework_pending_qty=1 WHERE qty=-1", role,
+              "violates check constraint")
+        query(db, "BEGIN; UPDATE production_completion_line SET qty=0,scrap_qty=1; ROLLBACK", role)
+        reversal = """INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
+            source_bill_id,source_bill_line_id,source_bill_no,source_bill_date,posting_action,trace_quality,
+            amount,reversal_of_txn_id)
+            SELECT 'PRODUCTION_COMPLETE_RED_REVERSE',l.product_id,l.warehouse_id,1,'PRODUCTION_COMPLETION',
+                   l.completion_id,l.id,'RED',o.source_bill_date,'RED_REVERSE','EXACT',0,o.id
+            FROM production_completion_line l JOIN inv_stock_txn o ON o.source_bill_id=l.completion_id
+            WHERE o.posting_action='RED_AUDIT' AND o.trace_quality='{}' AND o.source_bill_date=current_date-{} LIMIT 1"""
+        query(db, reversal.format('HEADER_ONLY',1), role, 'Invalid production reversal')
+        for quality in ('HEADER_ONLY', 'EXACT'):
+            if quality == 'EXACT':
+                query(db, """INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
+                    source_bill_id,source_bill_line_id,source_bill_no,source_bill_date,posting_action,trace_quality,amount)
+                    SELECT 'PRODUCTION_COMPLETE_RED',product_id,warehouse_id,-1,'PRODUCTION_COMPLETION',
+                        completion_id,id,'RED',current_date,'RED_AUDIT','EXACT',0 FROM production_completion_line""", role)
+            query(db, reversal.format(quality,0).replace('COMPLETE_RED_REVERSE','OTHER_REVERSE'),
+                  role, 'Invalid production reversal')
+            query(db, reversal.format(quality,0), role)
+        print('Unique legacy and exact reversals, ambiguity, transaction types and red/pure scrap quantities verified')
         for kind in kinds:
             guard = 'production_txn_guard' if kind.startswith('PRODUCTION') else 'purchase_txn_guard'
             where = f" WHERE source_bill_type=' {kind.lower()}:legacy'"

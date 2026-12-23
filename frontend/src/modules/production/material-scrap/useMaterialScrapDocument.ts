@@ -379,6 +379,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function requestAction(action: PendingAction) {
     if (!action || mutationInFlight.value || !pendingActionAllowed(action)) return;
+    message.value = "";
     pendingAction.value = action;
     voidReason.value = "";
     voidUsername.value = "";
@@ -626,6 +627,9 @@ function normalizeLine(line: Partial<MaterialScrapLine>): MaterialScrapLine {
     productName: stringValue(line.productName),
     currentProductName: stringValue(line.currentProductName),
     currentWarehouseName: stringValue(line.currentWarehouseName),
+    sourceWarehouseName: stringValue(line.sourceWarehouseName),
+    targetWarehouseName: stringValue(line.targetWarehouseName),
+    currentTargetWarehouseName: stringValue(line.currentTargetWarehouseName),
     spec: stringValue(line.spec),
     unit: stringValue(line.unit),
     sourceWarehouseId: stringValue(line.sourceWarehouseId),

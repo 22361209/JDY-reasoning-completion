@@ -926,6 +926,7 @@ function withLifecycleDisplayColumns(listKey: string, definition: RawListDefinit
   const hasColumn = (field: string) => columns.some((column) => column.field === field);
   if (/^(production-(plan|task)|task-track|material-(issue|return|scrap)|product-in|kit-analysis)/.test(listKey)) {
     const labels: Record<string,string> = {currentProductName:"物料现名参考",currentWarehouseName:"仓库现名参考"};
+    if (listKey === "material-return-form-list") labels.warehouseName = "仓库名称";
     if (!listKey.startsWith("kit-analysis")) {
       Object.assign(labels,{ownerName:"经办人",auditorName:"审核人"});
       Object.assign(labels,listKey.startsWith("production-") || listKey.startsWith("task-track")
@@ -1089,6 +1090,9 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "productName", title: "商品名称", width: 180, visible: true },
         { field: "spec", title: "规格型号", width: 150, visible: true },
         { field: "unit", title: "单位", width: 80, visible: true },
+        { field: "sourceWarehouseName", title: "来源仓名称", width: 140, visible: true },
+        { field: "targetWarehouseName", title: "目标仓名称", width: 140, visible: true },
+        { field: "currentTargetWarehouseName", title: "目标仓现名参考", width: 150, visible: true },
         { field: "sourceWarehouseCode", title: "来源领料仓", width: 140, visible: true },
         { field: "issueQty", title: "领料数量", width: 110, align: "right", visible: true },
         { field: "availableScrapQty", title: "可报废数量", width: 116, align: "right", visible: true },
@@ -1149,7 +1153,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field:"ownerName", title:"经办人", width:100, visible:true },
         { field:"auditorName", title:"审核人", width:100, visible:true }
       ] : []),
-      { field: "partner", title: isPurchase ? "供应商名称" : /^(material-issue|product-in)/.test(listKey()) ? "生产任务单号" : "客户名称", width: 180, visible: true },
+      { field: "partner", title: isPurchase ? "供应商名称" : /^(material-issue|material-return|product-in)/.test(listKey()) ? "生产任务单号" : "客户名称", width: 180, visible: true },
       ...customerOnlyColumns.slice(0, 2),
       { field: "billDate", title: "单据日期", width: 120, visible: true },
       ...customerOnlyColumns.slice(2),

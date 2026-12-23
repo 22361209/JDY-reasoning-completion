@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
-import {productionAttempt, resetProductionAttempts} from "../../frontend/src/services/productionRetry.ts";
+import {runInNewContext} from "node:vm";
+import {stripTypeScriptTypes} from "node:module";
+import {productionAttempt, resetProductionAttempts, resetProductionDraft} from "../../frontend/src/services/productionRetry.ts";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 import {cleanProductionReason} from "../../frontend/src/modules/production/productionReason.ts";
 
@@ -78,8 +80,6 @@ test("production read SQL never substitutes live master values or constant depar
 });
 
 test("six saves, plan task creation, pushes and both red reversals keep their request IDs after a lost reply",async()=>{
-  const {stripTypeScriptTypes}=await import("node:module");
-  const {runInNewContext}=await import("node:vm");
   const common=ui("services/documentApi.ts");
   const dedicated=ui("services/productionApi.ts");
   const extract=(src,start,end)=> {
@@ -125,4 +125,94 @@ test("six saves, plan task creation, pushes and both red reversals keep their re
     if (index>=6) assert.equal(next.body.expectedVersion,8);
   }
   assert.equal(calls.length,tasks.length*2);
+  await api.createProductionTask({billNo:"T",planNo:"P",expectedVersion:9});
+  assert.equal(calls.at(-1).url,"/api/production/tasks");
+  assert.equal(calls.at(-1).body.expectedVersion,9);
+});
+
+function between(src, start, end) {
+  const i=src.indexOf(start), j=src.indexOf(end,i+start.length);
+  assert.ok(i>=0 && j>i, start);
+  return src.slice(i,j);
+}
+
+test("shared production callers never mint per-click keys or infer conflicts from copy",()=>{
+  for (const path of ["modules/production/material-scrap/useMaterialScrapDocument.ts","modules/documents/useDocumentModule.ts",
+    "services/productionApi.ts","services/documentApi.ts","components/DataListPage.vue","app/App.vue"]) {
+    const lines=ui(path).split("\n").filter(line=>!line.includes('localStorage.setItem("erp.account.changed"')
+      && !line.includes('type.startsWith("purchase") && globalThis.crypto?.randomUUID'));
+    assert.doesNotMatch(lines.join("\n"),/crypto\??\.randomUUID|window\.prompt|\.includes\(["']版本冲突/,path);
+  }
+});
+
+test("opening a different bill drops unresolved keys, 409 keeps the draft",async()=>{
+  const src=ui("modules/documents/useDocumentModule.ts");
+  const ctx={config:{saveType:"materialIssue"},manufacturing:true,resetProductionDraft,
+    form:{billNo:"A",remark:"尚未提交"},versioned:true,versionConflict:{value:false}};
+  const code=between(src,"const previousBillNo = form.billNo","form.version = normalizeDocumentVersion")
+    +between(src,"if (manufacturing && document.billNo !==","form.department = document.department");
+  runInNewContext(stripTypeScriptTypes("function open(document){"+code+"}\n"+between(src,"function mutationError(","function cleanReason(")),ctx);
+  const key=async()=> (await productionAttempt("/api/production/material-issues/draft",{qty:1})).body.requestId;
+  const original=await key();
+  ctx.open({billNo:"A"});
+  assert.equal(await key(),original);
+  const failed=await productionResponse(Response.json({code:"PRODUCTION_VERSION_CONFLICT"},{status:409}),"/");
+  assert.match(ctx.mutationError(failed),/保留/);
+  assert.equal(ctx.versionConflict.value,true);
+  assert.equal(ctx.form.remark,"尚未提交");
+  assert.equal(await key(),original);
+  ctx.open({billNo:"B"});
+  assert.notEqual(await key(),original);
+  resetProductionAttempts();
+});
+
+test("production task and plan selections submit a single atomic batch and report 4xx rollback",async()=>{
+  const src=ui("components/DataListPage.vue");
+  for (const [listKey,type] of [["production-task-form-list","productionTask"],["production-plan-list","productionPlan"]]) {
+    const calls=[];
+    const ctx={AbortController,props:{listKey},computed:fn=>({value:fn()}),documentBatchBusy:{value:false},
+      pendingAction:{value:"反审核"},pendingReason:{value:" 复核 "},pendingActionRequiresReason:{value:true},
+      pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionMessage:{},isMasterList:{value:false},
+      pendingDocumentContext:1,masterListContext:()=>1,canSubmitDocumentAction:()=>true,listUnmounted:false,
+      selectedUniqueBillRows:{value:[{id:1,billNo:"A",version:0},{id:2,billNo:"B",version:5}]},
+      batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},reload(){},
+      purchaseBatch:async(...args)=>{ calls.push(args); return {ok:false,status:409,message:"请刷新"}; }};
+    runInNewContext(stripTypeScriptTypes([
+      between(src,"const documentActionTypeByListKey:","const deleteSupportedDocumentTypes"),
+      between(src,"const purchaseBatchActions:","const pendingActionRequiresReason"),
+      between(src,"async function submitPendingAction()","function closePendingAction()"),
+      between(src,"function purchaseMutation(","function singleDocumentType(")
+    ].join("\n")),ctx);
+    await ctx.submitPendingAction();
+    assert.equal(calls.length,1);
+    assert.equal(calls[0][0],type);
+    assert.equal(calls[0][1],"reverse");
+    assert.deepEqual(Array.from(calls[0][2],x=>x.expectedVersion),["0","5"]);
+    assert.equal(calls[0][3],"复核");
+    assert.match(ctx.batchMessage.value,/整批未修改/);
+    assert.equal(ctx.documentBatchBusy.value,false);
+  }
+});
+
+test("redacted task blockers and six latest-version projections",async()=>{
+  const template=production("production-task/ProductionTaskForm.vue");
+  const [,condition,copy]=template.match(/<template v-if="([^"]*blocker.documentType[^"]*)">([^<]*)<\/template>/);
+  for (const blocker of [{reason:"无权查看"},{documentType:"REQUISITION",reason:"无权查看"}]) {
+    assert.equal(runInNewContext(condition,{blocker}),true);
+    assert.equal(copy.replace("{{ blocker.reason }}",blocker.reason),"无权查看");
+  }
+  const compare=between(production("ProductionConflict.vue"),"async function compare()","function reload()");
+  for (const type of ["productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"]) {
+    const line=type==="productionPlan"?{plannedQty:2,productLineRemark:"备注",warehouseCode:"W"}:
+      type==="productionTask"?{requiredQty:2,lineRemark:"备注",warehouseCode:"W"}:
+      type==="materialScrap"?{scrapQty:2,scrapReason:"备注",sourceWarehouseCode:"W"}:{qty:2,lineRemark:"备注",warehouseCode:"W"};
+    const data=type==="productionPlan"?{version:8,lines:[line]}:{document:{version:8},[type==="productionTask"?"materialLines":"lines"]:[line]};
+    const fetch=async()=>({ok:true,data});
+    const ctx={props:{type,billNo:"B"},loading:{},panel:{value:{open:true}},latest:{},message:{},serial:0,
+      fetchProductionPlanDetail:fetch,fetchProductionTaskDetail:fetch,fetchMaterialScrapDetail:fetch,fetchDocumentDetail:fetch};
+    runInNewContext(stripTypeScriptTypes(compare),ctx);
+    await ctx.compare();
+    const {document,lines:[result]}=ctx.latest.value;
+    assert.deepEqual([document.version,result.qty,result.warehouseCode,result.lineRemark],[8,2,"W","备注"]);
+  }
 });

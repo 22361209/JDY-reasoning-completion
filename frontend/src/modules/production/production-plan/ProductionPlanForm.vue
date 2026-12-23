@@ -42,7 +42,7 @@
     @push-down="pushDown"
   >
     <p v-if="form.billNo && signers">{{ signers }}</p>
-    <p v-if="historyReference">历史未留存　现名参考　{{ historyReference }}</p>
+    <p v-if="historyReference">现名参考　{{ historyReference }}</p>
     <div class="form-layout production-plan-form">
       <section class="form-head-fields production-plan-fields">
         <label>
@@ -198,9 +198,9 @@ const requestedLines = computed(() => entryLines.value.filter((line) => line.pro
 const hasValidLine = computed(() => requestedLines.value.length > 0
   && requestedLines.value.every((line) => line.productId.trim() && Number(line.qty) > 0));
 const canSave = computed(() => canEdit.value && hasValidLine.value);
-const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canAudit = computed(() => !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canReverse = computed(() => !saving.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canPushDown = computed(() => !saving.value && hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function blankLine(): ProductionPlanEntryLine {
   return {
@@ -235,9 +235,9 @@ function markDirty() {
 }
 
 function startNew() {
+  if (!canCreate.value || saving.value) return;
   versionConflict.value = false;
   resetProductionDraft("productionPlan");
-  if (!canCreate.value) return;
   accessEpoch += 1;
   closeProductLookup();
   closeProductSelector();
@@ -602,9 +602,14 @@ async function audit() {
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
-  const result = await auditProductionPlan(form.billNo, expectedVersion.value);
-  if (!accessStillCurrent(requestEpoch, "audit")) return;
-  applyLifecycleResult(result, "生产计划已审核");
+  saving.value = true;
+  try {
+    const result = await auditProductionPlan(form.billNo, expectedVersion.value);
+    if (!accessStillCurrent(requestEpoch, "audit")) return;
+    applyLifecycleResult(result, "生产计划已审核");
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function reverse() {
@@ -613,11 +618,16 @@ async function reverse() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const reason = await askProductionReason();
-  if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
-  const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
-  if (!accessStillCurrent(requestEpoch, "reverse")) return;
-  applyLifecycleResult(result, "生产计划已反审核，状态回到草稿");
+  saving.value = true;
+  try {
+    const reason = await askProductionReason();
+    if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
+    const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
+    if (!accessStillCurrent(requestEpoch, "reverse")) return;
+    applyLifecycleResult(result, "生产计划已反审核，状态回到草稿");
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function pushDown() {
@@ -671,14 +681,16 @@ function applyPlanData(data: Record<string, unknown>) {
   productApplyRequestSeq.clear();
   expectedVersion.value = String(data.version ?? "");
   form.billNo = text(data.billNo);
-  signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName || "历史未留存"}`;
+  signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName ?? "历史未留存"}`;
   form.sourceType = text(data.sourceType) || "SELF";
   form.warehouseCode = text(data.warehouseCode);
   form.departmentCode = text(data.departmentCode);
   status.value = text(data.status) || "DRAFT";
   const rows = Array.isArray(data.lines) ? data.lines as Record<string, unknown>[] : [];
-  historyReference.value = rows.filter(r => r.warehouseName === "历史未留存" || r.productName === "历史未留存")
-    .map(r => [r.currentProductName, r.currentWarehouseName].filter(Boolean).join(" · ")).join("，");
+  historyReference.value = rows.map(r => [
+    r.currentProductName !== r.productName && r.currentProductName,
+    r.currentWarehouseName !== r.warehouseName && r.currentWarehouseName
+  ].filter(Boolean).join(" · ")).filter(Boolean).join("，");
   const lines = rows.map(lineFromData);
   entryLines.value.splice(0, entryLines.value.length, ...(lines.length ? lines : [blankLine()]));
 }

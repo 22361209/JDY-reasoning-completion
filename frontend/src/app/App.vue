@@ -2875,7 +2875,7 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
   const result = await fetchDocumentDetail(payload.type, billNo);
     if (!current()) return;
   if (!result.ok || !result.data) {
-    formMessage.value = result.message || "单据详情加载失败。";
+    window.alert(result.message || "单据详情加载失败。");
     return;
   }
   const target = openableDocumentTarget(payload.type);
@@ -2915,7 +2915,7 @@ async function openDocumentFromModule(
     const result = await fetchDocumentDetail(payload.type, payload.billNo);
     if (!current()) return;
     if (!result.ok || !result.data) {
-      formMessage.value = result.message || "源单详情加载失败。";
+      window.alert(result.message || "源单详情加载失败。");
       return;
     }
     const opened = openSourceTraceWindow(tracePage, sourceTraceTitle(payload.type), result.data, payload.sourceLineNo ?? null, documentDeliveryPolicy(payload.type));
@@ -2930,7 +2930,7 @@ async function openDocumentFromModule(
     const result = await fetchDocumentDetail(payload.type, payload.billNo);
     if (!current()) return;
     if (!result.ok || !result.data) {
-      formMessage.value = result.message || "单据详情加载失败。";
+      window.alert(result.message || "单据详情加载失败。");
       return;
     }
     tabs.openTab({
@@ -2953,12 +2953,12 @@ async function openDocumentFromModule(
   const result = await fetchDocumentDetail(payload.type, payload.billNo);
     if (!current()) return;
   if (!result.ok || !result.data) {
-    formMessage.value = result.message || "单据详情加载失败。";
+    window.alert(result.message || "单据详情加载失败。");
     return;
   }
   const target = openableDocumentTarget(payload.type);
   if (payload.createdDraft && !confirmDirtyTabReplacement(target.tabId, "打开新生成的草稿将替换当前编辑")) {
-    formMessage.value = "已生成草稿 " + payload.billNo + "，当前编辑已保留。";
+    window.alert("已生成草稿 " + payload.billNo + "，当前编辑已保留。");
     return false;
   }
   const opened = tabs.openTab({

@@ -23,6 +23,9 @@
       <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
       <span v-else-if="column.key === 'currentProductName'" class="entry-cell-value">{{ line.currentProductName }}</span>
+      <span v-else-if="column.key === 'sourceWarehouseName'" class="entry-cell-value">{{ line.sourceWarehouseName }}</span>
+      <span v-else-if="column.key === 'targetWarehouseName'" class="entry-cell-value">{{ line.targetWarehouseName }}</span>
+      <span v-else-if="column.key === 'currentTargetWarehouseName'" class="entry-cell-value">{{ line.currentTargetWarehouseName }}</span>
       <span v-else-if="column.key === 'currentWarehouseName'" class="entry-cell-value">{{ line.currentWarehouseName }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
@@ -72,7 +75,7 @@
         :disabled="!editable || !line.isStockIn"
         :data-testid="`material-scrap-line-target-warehouse-${rowIndex + 1}`"
         :placeholder="line.isStockIn ? '目标报废仓' : '无需入库'"
-        @input="markDirty"
+        @input="clearTargetName(line); markDirty()"
       />
       <span v-else-if="column.key === 'stockInStatus'" class="entry-cell-value">{{ stockInStatusLabel(line.stockInStatus) }}</span>
     </template>
@@ -127,7 +130,8 @@ const defaultColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "商品编码", width: 140, minWidth: 104, visible: true },
   { key: "currentProductName", title: "物料现名参考", width: 150, minWidth: 100, visible: true },
-  { key: "currentWarehouseName", title: "仓库现名参考", width: 150, minWidth: 100, visible: true },
+  { key: "sourceWarehouseName", title: "来源仓名称", width: 150, minWidth: 100, visible: true },
+  { key: "currentWarehouseName", title: "来源仓现名参考", width: 150, minWidth: 100, visible: true },
   { key: "productName", title: "商品名称", width: 180, minWidth: 120, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 104, visible: true },
   { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center", visible: true },
@@ -139,6 +143,8 @@ const defaultColumns: TableCoreColumn[] = [
   { key: "reissueQty", title: "报废重发数量", width: 132, minWidth: 110, align: "right", bulkFillable: true, visible: true },
   { key: "isStockIn", title: "是否入库", width: 102, minWidth: 88, align: "center", bulkFillable: true, visible: true },
   { key: "targetWarehouseCode", title: "目标报废仓", width: 142, minWidth: 110, bulkFillable: true, visible: true },
+  { key: "targetWarehouseName", title: "目标仓名称", width: 150, minWidth: 100, visible: true },
+  { key: "currentTargetWarehouseName", title: "目标仓现名参考", width: 150, minWidth: 100, visible: true },
   { key: "stockInStatus", title: "入库状态", width: 118, minWidth: 96, align: "center", visible: true }
 ];
 
@@ -176,7 +182,13 @@ function markDirty() {
   emit("markDirty");
 }
 
+function clearTargetName(line: MaterialScrapLine) {
+  line.targetWarehouseName = "";
+  line.currentTargetWarehouseName = "";
+}
+
 function toggleStockIn(line: MaterialScrapLine) {
+  clearTargetName(line);
   if (!line.isStockIn) {
     line.targetWarehouseCode = "";
     line.stockInStatus = "NOT_REQUIRED";
@@ -247,7 +259,7 @@ function applyBulkFill() {
     targets.forEach((line) => {
       line.isStockIn = enabled;
       line.stockInStatus = enabled ? "PENDING" : "NOT_REQUIRED";
-      if (!enabled) line.targetWarehouseCode = "";
+      if (!enabled) { line.targetWarehouseCode = ""; clearTargetName(line); }
     });
   } else if (key === "targetWarehouseCode") {
     const warehouse = bulkFillValue.value.trim();
@@ -255,7 +267,7 @@ function applyBulkFill() {
       bulkFillMessage.value = "目标报废仓不能为空。";
       return;
     }
-    targets.forEach((line) => { line.targetWarehouseCode = warehouse; });
+    targets.forEach((line) => { if (line.targetWarehouseCode !== warehouse) clearTargetName(line); line.targetWarehouseCode = warehouse; });
   }
   markDirty();
   closeBulkFill();
@@ -268,6 +280,9 @@ function columnValue(line: MaterialScrapLine, { key }: TableCoreColumn, rowIndex
     productName: line.productName,
     currentProductName: line.currentProductName ?? "",
     currentWarehouseName: line.currentWarehouseName ?? "",
+    sourceWarehouseName: line.sourceWarehouseName ?? "",
+    targetWarehouseName: line.targetWarehouseName ?? "",
+    currentTargetWarehouseName: line.currentTargetWarehouseName ?? "",
     spec: line.spec,
     unit: line.unit,
     sourceWarehouseCode: line.sourceWarehouseCode,

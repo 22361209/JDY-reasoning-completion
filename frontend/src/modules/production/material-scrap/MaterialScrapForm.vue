@@ -1,5 +1,5 @@
 <template>
-  <p v-if="document.canRead.value && document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName || "历史未留存" }}</p>
+  <p v-if="document.canRead.value && document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName ?? "历史未留存" }}</p>
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
     type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
@@ -148,7 +148,7 @@
       <template v-if="document.pendingAction.value === 'void'">
         <label>
           作废原因
-          <textarea v-model="document.voidReason.value" rows="3" data-testid="material-scrap-void-reason"></textarea>
+          <textarea v-model="document.voidReason.value" maxlength="1000" rows="3" data-testid="material-scrap-void-reason"></textarea>
         </label>
         <label>
           当前账号
@@ -159,6 +159,7 @@
           <input v-model="document.voidPassword.value" type="password" autocomplete="current-password" data-testid="material-scrap-void-password" />
         </label>
       </template>
+      <p v-if="document.message.value" role="alert">{{ document.message.value }}</p>
       <div class="dialog-actions">
         <button type="button" :disabled="document.mutationInFlight.value" @click="document.cancelAction">取消</button>
         <button class="danger-action" type="button" :disabled="!document.canConfirmPendingAction.value" data-testid="material-scrap-action-confirm" @click="document.confirmAction">确认执行</button>

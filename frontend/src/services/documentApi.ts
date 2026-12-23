@@ -202,6 +202,9 @@ export interface DocumentDetail {
     totalAmount?: number | string;
   };
   productInfo?: {
+    currentProductName?: string;
+    warehouseName?: string;
+    currentWarehouseName?: string;
     productCode?: string;
     productName?: string;
     spec?: string;

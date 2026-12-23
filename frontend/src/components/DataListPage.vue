@@ -974,13 +974,16 @@ const openableDocumentType = computed(() => documentOpenTypeByListKey[props.list
 const isOpenableDocumentList = computed(() => Boolean(openableDocumentType.value));
 const isOpenableListRecord = computed(() => isOpenableDocumentList.value || canOpenListRecord(props.listKey));
 const supportsDetailView = computed(() => isOpenableDocumentList.value);
-const currentLifecyclePolicy = computed(() => lifecyclePolicyFor(documentActionTypeByListKey[props.listKey] ?? null));
+const currentLifecyclePolicy = computed(() => {
+  const type = documentActionTypeByListKey[props.listKey];
+  return lifecyclePolicyFor(type === "productionPlan" ? null : type ?? null);
+});
 const isReverseableDocumentList = computed(() => Boolean(documentActionTypeByListKey[props.listKey]));
 const isLifecycleDocumentList = computed(() => Boolean(currentLifecyclePolicy.value));
 const supportsBatchAudit = computed(() => Boolean(documentActionTypeByListKey[props.listKey]) && supportsAuditCurrentList.value);
 const supportsBatchDelete = computed(() => {
   const type = documentActionTypeByListKey[props.listKey];
-  return Boolean(type && deleteSupportedDocumentTypes.has(type));
+  return Boolean(type && type !== "productionPlan" && deleteSupportedDocumentTypes.has(type));
 });
 const supportsBatchCloseFreeze = computed(() => Boolean(isLifecycleDocumentList.value && currentLifecyclePolicy.value?.closeFreezeAllowed));
 const selectedBillRows = computed(() => selectedRows.value.filter((row) => String(row.billNo ?? "").trim()));
@@ -1024,7 +1027,7 @@ const purchaseBatchActions: Record<string, string> = {
   "关闭": "close", "反关闭": "unclose", "冻结": "freeze", "解冻": "unfreeze"
 };
 const purchaseBatchType = computed(() => {
-  const type = props.listKey==="production-plan-list" ? "productionPlan" : documentActionTypeByListKey[props.listKey];
+  const type = documentActionTypeByListKey[props.listKey];
   return type && ["purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "productionPlan", "materialIssue", "materialReturn", "materialScrap", "productIn"].includes(type) ? type : null;
 });
 const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value)
@@ -1296,7 +1299,8 @@ const listCoreColumns = computed<TableCoreColumn[]>(() => [
   }))
 ]);
 
-const documentActionTypeByListKey: Partial<Record<string, DocumentType>> = {
+const documentActionTypeByListKey: Partial<Record<string, DocumentType | "productionPlan">> = {
+  "production-plan-list": "productionPlan",
   "sales-quote-form-list": "salesQuote",
   "sales-order-form-list": "salesOrder",
   "delivery-notice-form-list": "deliveryNotice",
@@ -2310,10 +2314,16 @@ function purchaseMutation(type: string, billNo: string) {
   return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
 }
 
+// Plans have only the atomic batch endpoint in this list.
+function singleDocumentType() {
+  const type = documentActionTypeByListKey[props.listKey];
+  return type === "productionPlan" ? undefined : type;
+}
+
 async function submitBatchAudit() {
   if (!canBatchAudit.value) return;
   const context = masterListContext();
-  const type = documentActionTypeByListKey[props.listKey];
+  const type = singleDocumentType();
   const targets = selectedUniqueBillRows.value.map((row) => String(row.billNo));
   if (!type || targets.length === 0) {
     batchMessage.value = "请选择可审核的草稿单据。";
@@ -2331,7 +2341,7 @@ async function submitBatchAudit() {
 async function submitBatchReverse() {
   if (!canBatchReverse.value) return;
   const context = masterListContext();
-  const type = documentActionTypeByListKey[props.listKey];
+  const type = singleDocumentType();
   const targets = selectedUniqueBillRows.value
     .filter(isAuditedRow)
     .map((row) => String(row.billNo ?? ""))
@@ -2352,7 +2362,7 @@ async function submitBatchReverse() {
 async function submitBatchLifecycle(action: string, reasonInput: string) {
   if (!canSubmitDocumentAction(action)) return;
   const context = masterListContext();
-  const type = documentActionTypeByListKey[props.listKey];
+  const type = singleDocumentType();
   const actionMap = {
     "关闭": "close",
     "反关闭": "unclose",
@@ -2378,7 +2388,7 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
 async function submitBatchVoid(reason: string, username: string, password: string) {
   if (!canBatchVoid.value) return;
   const context = masterListContext();
-  const type = documentActionTypeByListKey[props.listKey];
+  const type = singleDocumentType();
   const targets = selectedUniqueBillRows.value.map((row) => String(row.billNo));
   if (!type || targets.length === 0) {
     batchMessage.value = "请选择可作废的草稿单据。";
@@ -2405,7 +2415,7 @@ async function submitBatchDelete() {
   }
   if (!canBatchDelete.value) return;
   const context = masterListContext();
-  const type = documentActionTypeByListKey[props.listKey];
+  const type = singleDocumentType();
   const targets = selectedUniqueBillRows.value
     .filter(isDraftBillStatus)
     .map((row) => String(row.billNo ?? ""))

@@ -117,13 +117,27 @@ public class MaterialReturnAppService {
             "document",DocumentSourceProjection.projectRow("material-return-preview-document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
                 "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
                 "status","DRAFT","department",source.get("department"))),
+            "productInfo",parentProduct(source.get("taskNo")),
             "lines",DocumentSourceProjection.projectRows("material-return-source-selector",rows));
     }
 
     public Map<String,Object> detail(String billNo) {
         TenantContext.requireTenant();
         var header=header(billNo,false);
-        return Map.of("action","DETAIL","document",header,"lines",lines(header.get("id")));
+        return Map.of("action","DETAIL","document",header,"productInfo",parentProduct(header.get("taskNo")),"lines",lines(header.get("id")));
+    }
+
+    private Map<String,Object> parentProduct(Object taskNo) {
+        return jdbc.queryForMap(ProductionSnapshotSql.read("""
+            SELECT {display:t.product_code_snapshot} AS "productCode",{display:t.product_name_snapshot} AS "productName",
+                   {display:t.product_spec_snapshot} AS spec,{display:t.product_unit_snapshot} AS unit,
+                   t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
+                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
+                   t.qty AS "taskQty",t.qty-t.completed_qty AS "remainingQty",
+                   {display:t.bom_code_snapshot} AS "bomCode",t.bom_version_no AS "bomVersionNo"
+            FROM production_task t JOIN md_product p ON p.id=t.product_id JOIN md_warehouse w ON w.id=t.warehouse_id
+            WHERE t.bill_no=?
+            """),taskNo);
     }
 
     @TenantTransactional
@@ -144,7 +158,9 @@ public class MaterialReturnAppService {
         for(var line:requested) {
             var original=sourceRows.stream().filter(row->row.get("sourceIssueLineId").equals(line.sourceIssueLineId())).findFirst()
                 .orElseThrow(()->conflict("退料来源行不属于所选领料单"));
-            if(!original.get("productCode").equals(line.productCode()) || !original.get("warehouseCode").equals(line.warehouseCode()))
+            var productCode=ProductionSnapshots.requiredSource(original.get("productCode"));
+            var warehouseCode=ProductionSnapshots.requiredSource(original.get("warehouseCode"));
+            if(!java.util.Objects.equals(productCode,line.productCode()) || !java.util.Objects.equals(warehouseCode,line.warehouseCode()))
                 throw bad("退料物料和仓库必须保持原领料来源，不能替换");
             var copy=new LinkedHashMap<String,Object>(original); copy.put("qty",line.qty());
             copy.put("lineRemark",validation.optionalText(line.lineRemark())); validated.add(copy);
@@ -188,7 +204,6 @@ public class MaterialReturnAppService {
     public Map<String,Object> audit(String billNo) {
         TenantContext.requireTenant();
         var preliminary=header(billNo,false);
-        if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
         if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
         var rows=lines(preliminary.get("id"));
         var source=sourceByBillNo(String.valueOf(preliminary.get("sourceOrderNo")));

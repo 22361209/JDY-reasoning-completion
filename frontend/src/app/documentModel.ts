@@ -164,6 +164,9 @@ export interface OrderForm {
   frozenStatus?: "NORMAL" | "FROZEN" | string;
   totalAmount?: number | string;
   productInfo?: {
+    currentProductName?: string;
+    warehouseName?: string;
+    currentWarehouseName?: string;
     productCode?: string;
     productName?: string;
     spec?: string;

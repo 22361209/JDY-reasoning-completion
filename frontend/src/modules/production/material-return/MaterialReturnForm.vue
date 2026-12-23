@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    :show-product-info-section="Boolean(document.form.productInfo)"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -222,7 +223,7 @@ import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
-import { fetchSelectableMaterialReturnSources, type MaterialReturnQuantityFacts, type SelectableMaterialReturnLine } from "../../../services/productionApi";
+import { fetchMaterialReturnPreview, fetchSelectableMaterialReturnSources, type MaterialReturnQuantityFacts, type SelectableMaterialReturnLine } from "../../../services/productionApi";
 import { useMaterialReturnDocument } from "./useMaterialReturnDocument";
 
 const props = defineProps<{
@@ -376,8 +377,15 @@ async function confirmSourceSelector() {
   if (rows.some(row => Number(row.remainingQty) <= 0)) {
     sourceSelector.setMessage("来源行已无可退数量，请重新查询。"); return;
   }
+  const preview = await fetchMaterialReturnPreview(source.billNo);
+  if (!current() || !document.canEdit.value || props.locked) return;
+  if (!preview.ok) {
+    sourceSelector.setMessage(preview.message);
+    return;
+  }
+  document.form.productInfo = preview.data?.productInfo as DocumentDetail["productInfo"];
   document.form.sourceOrderNo = source.billNo;
-  document.form.department = source.department || "生产部";
+  document.form.department = source.department || "历史未留存";
   document.form.lines = rows.map(row => ({
     sourceIssueLineId: row.sourceIssueLineId, sourceOrderNo: row.billNo,
     sourceLineNo: Number(row.lineNo), productId: row.productId || "", productCode: row.productCode || "",

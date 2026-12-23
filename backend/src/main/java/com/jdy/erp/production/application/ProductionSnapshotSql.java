@@ -18,7 +18,16 @@ public final class ProductionSnapshotSql {
             String field = match.group(2);
             if ("display".equals(match.group(1))) {
                 if (!display) return field;
-                return "COALESCE(NULLIF(btrim(" + field + "::text), ''), '历史未留存')";
+                String prefix=field.substring(0,field.indexOf('.')+1);
+                String value="NULLIF(btrim(" + field + "::text), '')";
+                String missing="COALESCE("+value+", '历史未留存')";
+                if (field.endsWith(".auditor_name_snapshot"))
+                    return "CASE WHEN "+prefix+"status='DRAFT' OR "+prefix+
+                        "auditor_snapshot_origin='NOT_APPLICABLE' THEN '' ELSE "+missing+" END";
+                if (field.endsWith(".product_spec_snapshot"))
+                    return "CASE WHEN "+prefix+"product_snapshot_origin IN ('CAPTURED','INHERITED','NOT_APPLICABLE') "+
+                        "THEN COALESCE("+value+", '') ELSE "+missing+" END";
+                return missing;
             }
             String alias = match.group(3);
             if (alias == null || !alias.startsWith("current")) throw new IllegalArgumentException("缺少现名参考列");

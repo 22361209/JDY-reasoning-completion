@@ -465,6 +465,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
     const document = detail.document;
+    const previousBillNo = form.billNo;
     form.billNo = document.billNo;
     form.version = normalizeDocumentVersion(document.version);
     if (versioned) form.documentId = document.id;
@@ -492,7 +493,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (form.tradeType) {
       Object.assign(form,sourceFx(document));
     }
-    if (manufacturing && document.billNo !== form.billNo) resetProductionDraft(config.saveType!);
+    if (manufacturing && document.billNo !== previousBillNo) resetProductionDraft(config.saveType!);
     form.department = document.department || (manufacturing ? "历史未留存" : config.defaultDepartment);
     form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.createdByName || document.ownerName || "本地管理员";
     if (manufacturing) {
@@ -500,11 +501,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const names = detail.lines.map(row => {
         const line = row as Record<string, unknown>;
         const history = [line.productName, line.warehouseName, line.spec, line.unit].filter(Boolean).join(" · ");
-        return history.includes("历史未留存")
-          ? history + "　现名参考　" + [line.currentProductName, line.currentWarehouseName].filter(Boolean).join(" · ")
-          : "";
+        const current = [
+          line.currentProductName !== line.productName && line.currentProductName,
+          line.currentWarehouseName !== line.warehouseName && line.currentWarehouseName
+        ].filter(Boolean).join(" · ");
+        return current ? history + "　现名参考　" + current : "";
       }).filter(Boolean);
-      snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor || "历史未留存"), ...names].join("　");
+      snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor ?? "历史未留存"), ...names].join("　");
     }
     form.remark = document.remark || "";
     form.enabled = document.enabled ?? true;

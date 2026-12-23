@@ -63,7 +63,7 @@ public class DocumentOutputController {
             csv.append("制单,").append(escapeCsv(String.valueOf(payload.header().get("createdByName")))).append('\n');
             csv.append("审核,").append(escapeCsv(String.valueOf(payload.header().get("auditorName")))).append('\n');
         }
-        csv.append("往来单位,").append(escapeCsv(String.valueOf(payload.header().get("counterparty")))).append('\n');
+        csv.append("往来单位,").append(escapeCsv(counterparty(payload))).append('\n');
         csv.append("业务日期,").append(escapeCsv(String.valueOf(payload.header().get("billDate")))).append('\n');
         if (payload.header().containsKey("currency"))
             csv.append("币种,").append(escapeCsv(String.valueOf(payload.header().get("currency")))).append('\n');
@@ -134,7 +134,7 @@ public class DocumentOutputController {
         html.append("<h1>").append(escapeHtml(title(documentType))).append("</h1>");
         html.append("<section class=\"meta\">")
             .append("<div>单据编号：").append(escapeHtml(String.valueOf(payload.header().get("billNo")))).append("</div>")
-            .append("<div>往来单位：").append(escapeHtml(String.valueOf(payload.header().get("counterparty")))).append("</div>")
+            .append("<div>往来单位：").append(escapeHtml(counterparty(payload))).append("</div>")
             .append("<div>业务日期：").append(escapeHtml(String.valueOf(payload.header().get("billDate")))).append("</div>")
             .append("<div>状态：").append(escapeHtml(String.valueOf(payload.header().get("status")))).append("</div>");
         var redSourceBillNo = String.valueOf(payload.header().getOrDefault("redSourceBillNo", ""));
@@ -347,13 +347,19 @@ public class DocumentOutputController {
         };
     }
 
+    private static String counterparty(DocumentPayload payload) {
+        var current=payload.header().get("currentWorkshopName");
+        return String.valueOf(payload.header().get("counterparty"))+
+            (current==null ? "" : "（车间现名参考："+current+"）");
+    }
+
     private DocumentPayload materialReturnPayload(String billNo) {
         var headers = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT r.bill_no AS "billNo", {display:r.auditor_name_snapshot} AS "auditorName", {display:r.operator_name_snapshot} AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
                 {display:r.workshop_name_snapshot} || ' / ' || i.bill_no AS counterparty,
-                (SELECT name FROM md_production_department WHERE code=r.workshop_code_snapshot) AS "currentWorkshopName",
+                (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                 COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
-            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
+            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id JOIN production_task t ON t.id=i.task_id WHERE r.bill_no=?
             """),billNo);
         if(headers.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
         var lines=jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
@@ -505,7 +511,7 @@ public class DocumentOutputController {
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
-                   (SELECT name FROM md_production_department WHERE code=b.workshop_code_snapshot) AS "currentWorkshopName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                    {display:b.workshop_name_snapshot} || ' / ' || t.bill_no AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -516,7 +522,7 @@ public class DocumentOutputController {
             LEFT JOIN %s original ON original.id = b.red_source_bill_id
             LEFT JOIN %s l ON l.%s = b.id
             WHERE b.bill_no = ?
-            GROUP BY b.id, t.bill_no, original.bill_no
+            GROUP BY b.id, t.id, original.bill_no
             """).formatted(table, table, lineTable, billColumn), billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
@@ -735,7 +741,7 @@ public class DocumentOutputController {
         baseLines.add(template.headerNote() + "    模板：" + template.templateName());
         baseLines.add(title);
         baseLines.add("单据编号：" + payload.header().get("billNo"));
-        baseLines.add("往来单位：" + payload.header().get("counterparty"));
+        baseLines.add("往来单位：" + counterparty(payload));
         var redSourceBillNo = String.valueOf(payload.header().getOrDefault("redSourceBillNo", ""));
         if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
             baseLines.add("来源原单：" + redSourceBillNo);
