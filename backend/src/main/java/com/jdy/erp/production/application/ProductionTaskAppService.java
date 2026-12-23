@@ -33,6 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductionTaskAppService {
+    private final com.jdy.erp.system.security.CurrentPermissionService permissions;
     private final FitmentReads fitmentReads;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
@@ -43,7 +44,9 @@ public class ProductionTaskAppService {
     private final CurrentSessionService currentSessionService;
     private final PurchaseRequisitionAppService purchaseRequisitionAppService;
 
-    public ProductionTaskAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService, FitmentReads fitmentReads) {
+    public ProductionTaskAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService, FitmentReads fitmentReads,
+        com.jdy.erp.system.security.CurrentPermissionService permissions) {
+        this.permissions=permissions;
         this.fitmentReads = fitmentReads;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -205,6 +208,17 @@ public class ProductionTaskAppService {
     private void checkScale(BigDecimal value, String label, int integers) {
         if (value != null && (value.stripTrailingZeros().scale() > 4 || value.precision() - value.scale() > integers))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "超出范围或超过四位小数");
+    }
+
+    public Map<String,Object> taskBom(String code) {
+        TenantContext.requireTenant();
+        return jdbcTemplate.queryForList("""
+            SELECT b.id::text AS "bomId",b.code,b.version_no AS "versionNo",%s AS revision
+            FROM prod_bom b JOIN md_product p ON p.id=b.product_id
+            WHERE b.code=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED'
+              AND p.enabled AND p.is_produce AND p.audit_status='AUDITED'
+            """.formatted(BomIntegrity.REVISION),validationService.required(code,"BOM 编码"))
+            .stream().findFirst().orElse(Map.of());
     }
 
     public Map<String,Object> currentBom(String productCode) {
@@ -713,7 +727,9 @@ public class ProductionTaskAppService {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
         var headers = jdbcTemplate.queryForList("""
-            SELECT bill_no AS "billNo",
+            SELECT id::text AS id, version, bill_no AS "billNo",
+                   COALESCE(operator_name_snapshot,'历史未留存') AS "ownerName",
+                   COALESCE(auditor_name_snapshot,'历史未留存') AS "auditorName",
                    source_type AS "sourceType",
                    status,
                    to_char(created_at, 'YYYY-MM-DD') AS "createdDate",
@@ -729,13 +745,17 @@ public class ProductionTaskAppService {
                    line.line_no AS "lineNo",
                    line.product_id::text AS "productId",
                    COALESCE(line.product_code_snapshot, product.code) AS "productCode",
-                   COALESCE(line.product_name_snapshot, product.name) AS "productName",
+                   product.name AS "currentProductName",
+                   COALESCE(line.product_name_snapshot, '历史未留存') AS "productName",
                    COALESCE(line.product_spec_snapshot, product.spec, '') AS spec,
                    COALESCE(line.product_unit_snapshot, product.unit, '') AS unit,
                    line.bom_id::text AS "bomId", %s AS "bomRevision",
-                   COALESCE(line.bom_code_snapshot, b.code) AS "bomCode",
+                   b.code AS "currentBomCode",
+                   COALESCE(line.bom_code_snapshot, '历史未留存') AS "bomCode",
                    COALESCE(line.bom_version_no, b.version_no) AS "bomVersionNo",
-                   warehouse.code AS "warehouseCode",
+                   warehouse.name AS "currentWarehouseName",
+                   COALESCE(line.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
+                   COALESCE(line.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
                    COALESCE(line.department_code, '') AS "departmentCode",
                    line.planned_qty AS qty,
                    to_char(line.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -797,13 +817,16 @@ public class ProductionTaskAppService {
             SELECT id::text AS id
             FROM production_plan
             WHERE bill_no = ?
-              AND status = 'AUDITED'
+              AND status = 'AUDITED' AND close_status='OPEN' AND frozen_status='NORMAL'
+              AND NOT EXISTS (SELECT FROM production_plan_line l WHERE l.plan_id=production_plan.id
+                AND (l.line_close_status<>'OPEN' OR l.line_frozen_status<>'NORMAL'))
             FOR UPDATE
             """, normalizedPlanNo);
         if (locked.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核且未下推的生产计划可以反审核");
         }
         guardPlanHasNoDownstream(normalizedPlanNo);
+        ProductionLinks.check(jdbcTemplate,"production_plan",normalizedPlanNo);
         return transitionPlan(normalizedPlanNo, BillStatus.AUDITED, BillStatus.DRAFT, "REVERSE_PLAN", "只有已审核且未下推的生产计划可以反审核");
     }
 
@@ -932,7 +955,7 @@ public class ProductionTaskAppService {
             if (((BigDecimal) previous.get("qty")).compareTo((BigDecimal) source.get("taskQty")) != 0) {
                 var blockers = taskQuantityBlockers(previous);
                 if (!blockers.isEmpty()) {
-                    var billNos = blockers.stream().map(blocker -> String.valueOf(blocker.get("billNo")))
+                    var billNos = blockers.stream().filter(b -> b.containsKey("billNo")).map(blocker -> String.valueOf(blocker.get("billNo")))
                         .distinct().collect(java.util.stream.Collectors.joining("、"));
                     var reasons = blockers.stream().map(blocker -> String.valueOf(blocker.get("reason")))
                         .distinct().collect(java.util.stream.Collectors.joining("；"));
@@ -1001,14 +1024,18 @@ public class ProductionTaskAppService {
             """, task.get("id"));
         var blockers = new ArrayList<Map<String, Object>>();
         for (var descendant : tree) {
-            if (!java.util.Objects.equals(descendant.get("id"), task.get("id"))) {
+            if (!"VOID".equals(descendant.get("status")) && !java.util.Objects.equals(descendant.get("id"), task.get("id"))) {
                 blockers.add(Map.of("documentType", "PRODUCTION_TASK", "billNo", descendant.get("billNo"),
                     "status", descendant.get("status"), "reason", "已生成下级生产任务"));
             }
         }
-        blockers.addAll(purchaseRequisitionAppService.productionTaskQuantityBlockers(
+        var requisitions = purchaseRequisitionAppService.productionTaskQuantityBlockers(
             nullableText(task.get("planId")), nullableText(task.get("planLineId")),
-            tree.stream().map(row -> String.valueOf(row.get("id"))).toList()));
+            tree.stream().map(row -> String.valueOf(row.get("id"))).toList());
+        if (!requisitions.isEmpty()) {
+            if (permissions.hasPermission("purchase.order.read")) blockers.addAll(requisitions);
+            else blockers.add(Map.of("reason","存在无权查看的下游单据"));
+        }
         return blockers;
     }
 
@@ -1153,7 +1180,9 @@ public class ProductionTaskAppService {
     public Map<String, Object> taskDetail(String taskNo) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var taskRows = jdbcTemplate.queryForList("""
-            SELECT t.id::text AS id,
+            SELECT t.id::text AS id, t.version,
+                   COALESCE(t.operator_name_snapshot,'历史未留存') AS "ownerName",
+                   COALESCE(t.auditor_name_snapshot,'历史未留存') AS "auditorName",
                    t.bill_no AS "billNo",
                    t.plan_id::text AS "planId",
                    t.plan_line_id::text AS "planLineId",
@@ -1186,10 +1215,13 @@ public class ProductionTaskAppService {
         task.put("quantityChangeBlockers", quantityChangeBlockers);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
+                   COALESCE(NULLIF(t.product_name_snapshot, ''), '历史未留存') AS "productName",
                    COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
-                   w.code AS "warehouseCode",
+                   COALESCE(t.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
+                   COALESCE(t.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
+                   w.name AS "currentWarehouseName",p.name AS "currentProductName",
+                   t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
@@ -1210,12 +1242,13 @@ public class ProductionTaskAppService {
                    s.line_no AS "sourceLineNo",
                    s.product_id::text AS "productId",
                    COALESCE(s.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(s.product_name_snapshot, p.name) AS "productName",
+                   COALESCE(s.product_name_snapshot, '历史未留存') AS "productName",
                    COALESCE(s.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(s.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(s.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(s.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(w.code, '') AS "warehouseCode",
+                   COALESCE(s.issue_warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
+                   w.name AS "currentWarehouseName",p.name AS "currentProductName",
                    s.required_qty AS qty,
                    GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
                    s.issued_qty AS "issuedQty",
@@ -1299,24 +1332,19 @@ public class ProductionTaskAppService {
             SELECT id::text AS id
             FROM production_task
             WHERE bill_no = ?
-              AND status = 'AUDITED'
+              AND status = 'AUDITED' AND close_status='OPEN' AND frozen_status='NORMAL'
+              AND NOT EXISTS (SELECT FROM production_task_material_snapshot m WHERE m.task_id=production_task.id
+                AND (line_close_status<>'OPEN' OR line_frozen_status<>'NORMAL'))
             FOR UPDATE
             """, normalizedBillNo);
         if (locked.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核且未领料、未完工的生产任务单可以反审核");
         }
         guardTaskHasNoDownstream(normalizedBillNo);
+        ProductionLinks.check(jdbcTemplate,"production_task",normalizedBillNo);
         var rows = jdbcTemplate.queryForList("""
             UPDATE production_task
             SET status = ?,
-                close_status = 'OPEN',
-                close_reason = NULL,
-                closed_by = NULL,
-                closed_at = NULL,
-                frozen_status = 'NORMAL',
-                frozen_reason = NULL,
-                frozen_by = NULL,
-                frozen_at = NULL,
                 updated_at = now(),
                 version = version + 1
             WHERE bill_no = ?
@@ -1332,14 +1360,6 @@ public class ProductionTaskAppService {
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核且未领料、未完工的生产任务单可以反审核");
         }
-        jdbcTemplate.update("""
-            UPDATE production_task_material_snapshot
-            SET line_close_status = 'OPEN',
-                line_close_reason = NULL,
-                line_frozen_status = 'NORMAL',
-                line_frozen_reason = NULL
-            WHERE task_id = ?::uuid
-            """, rows.get(0).get("id"));
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "REVERSE_TASK", "production_task",
             UUID.fromString(String.valueOf(rows.get(0).get("id"))), String.valueOf(rows.get(0).get("billNo")),
@@ -1429,7 +1449,9 @@ public class ProductionTaskAppService {
             SELECT id::text AS id
             FROM production_plan
             WHERE bill_no = ?
-              AND status = 'AUDITED'
+              AND status = 'AUDITED' AND close_status='OPEN' AND frozen_status='NORMAL'
+              AND NOT EXISTS (SELECT FROM production_plan_line l WHERE l.plan_id=production_plan.id
+                AND (l.line_close_status<>'OPEN' OR l.line_frozen_status<>'NORMAL'))
             FOR UPDATE
             """, normalizedPlanNo);
         if (headers.isEmpty()) {
@@ -1448,7 +1470,8 @@ public class ProductionTaskAppService {
                        COALESCE(line.gross_weight_snapshot, mp.gross_weight) AS "grossWeight",
                        line.warehouse_id::text AS "warehouseId",
                        line.department_code AS "departmentCode",
-                       COALESCE(line.bom_code_snapshot, b.code) AS "bomCode",
+                       b.code AS "currentBomCode",
+                   COALESCE(line.bom_code_snapshot, '历史未留存') AS "bomCode",
                        COALESCE(line.bom_version_no, b.version_no) AS "bomVersionNo",
                        line.planned_qty AS "plannedQty",
                        line.plan_delivery_date AS "planDeliveryDateValue",

@@ -73,7 +73,7 @@ public class MaterialReturnAppService {
                 to_char(i.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS "billDate",
                 l.line_no AS "lineNo", l.line_no AS "sourceLineNo", l.product_id::text AS "productId",
                 l.warehouse_id::text AS "warehouseId", p.code AS "currentProductCode", w.code AS "currentWarehouseCode",
-                COALESCE(l.product_code_snapshot,p.code) AS "productCode", COALESCE(l.product_name_snapshot,p.name) AS "productName",
+                COALESCE(l.product_code_snapshot,p.code) AS "productCode", COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",
                 COALESCE(l.product_spec_snapshot,p.spec,'') AS spec, COALESCE(l.product_unit_snapshot,p.unit) AS unit,
                 w.code AS "warehouseCode", l.qty AS "issueQty", l.unit_price AS "unitPrice",
                 t.qty AS "taskQty", t.completed_qty AS "completedQty", s.issued_qty AS "taskNetIssuedQty",
@@ -153,7 +153,7 @@ public class MaterialReturnAppService {
             var locked=header(requestedBillNo,true);
             if(!"DRAFT".equals(locked.get("status"))) throw conflict("退料单已被其他操作审核，请刷新");
             billNo=requestedBillNo; id=currentId;
-            trace.prepareForLineReplacement(SOURCE_TYPE,id);
+            trace.assertNoPostingHistory(id);
             jdbc.update("DELETE FROM production_material_return_line WHERE return_id=?::uuid",id);
             jdbc.update("UPDATE production_material_return SET bill_date=?,remark=?,updated_at=now(),version=version+1 WHERE id=?::uuid",
                 request.billDate()==null?LocalDate.now(ZoneId.of("Asia/Shanghai")):request.billDate(),validation.optionalText(request.remark()),id);
@@ -283,6 +283,7 @@ public class MaterialReturnAppService {
     }
 
     private void post(Map<String,Object> header,List<Map<String,Object>> rows,boolean reverse) {
+        ProductionPostingLocks.RETURN.acquire(jdbc,String.valueOf(header.get("billNo")),"PRODUCTION_RETURN");
         for(var row:rows) {
             var quantity=(BigDecimal)row.get("qty");
             posting.post(PostingContext.inventory(InventoryPostingCommand.document(
@@ -313,7 +314,8 @@ public class MaterialReturnAppService {
                 i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                 COALESCE(t.department_code,'生产部') AS department,COALESCE(r.remark,'') AS remark,
                 r.status,r.close_status AS "closeStatus",r.frozen_status AS "frozenStatus",
-                '生产车间' AS customer,'' AS "customerCode",'本地管理员' AS "ownerName"
+                '生产车间' AS customer,'' AS "customerCode",COALESCE(r.operator_name_snapshot,'历史未留存') AS "ownerName",
+                COALESCE(r.auditor_name_snapshot,'历史未留存') AS "auditorName"
             FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id
             JOIN production_task t ON t.id=i.task_id WHERE r.bill_no=?
             """+(lock?" FOR UPDATE OF r":""),validation.required(billNo,"退料单号"));
@@ -330,7 +332,9 @@ public class MaterialReturnAppService {
                 facts."taskQty",facts."completedQty",facts."taskNetIssuedQty",facts."minimumRetainedQty",
                 facts."sourceRemainingQty",facts."taskReturnableQty",facts."remainingQty",facts."returnedQty",
                 l.qty,l.unit_price AS "unitPrice",l.amount,
-                COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode"
+                COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode",
+                COALESCE(l.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
+                p.name AS "currentProductName",w.name AS "currentWarehouseName"
             FROM production_material_return_line l JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_return h ON h.id=l.return_id JOIN production_material_issue i ON i.id=h.source_issue_id
             LEFT JOIN (%s) facts ON facts."sourceIssueLineId"=l.source_issue_line_id::text

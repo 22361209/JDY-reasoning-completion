@@ -483,7 +483,7 @@ export async function voidDocumentHardened(type: DocumentType, billNo: string, p
 }
 
 export async function redReverseDocument(type: DocumentType, billNo: string, payload: { redBillNo?: string; billDate: string; ownerName: string }, mutation?: LifecycleMutation) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", { ...mutation, ...payload });
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", { ...mutation, ...payload, ...(["materialIssue","productIn"].includes(type) ? {requestId: crypto.randomUUID()} : {}) });
 }
 
 export async function exportDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
@@ -534,8 +534,10 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   if (type === "materialScrap") {
     throw new Error("materialScrap uses its dedicated production API payload");
   }
+  const production = ["materialIssue","materialReturn","productIn"].includes(type);
   const base = {
     billNo: payload.billNo,
+    ...(production ? { expectedVersion: payload.version, requestId: crypto.randomUUID() } : {}),
     ...(type.startsWith("purchase") && globalThis.crypto?.randomUUID ? { requestId: globalThis.crypto.randomUUID() } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (type === "salesOrder" && payload.billNo) ? { expectedVersion: payload.version } : {}),
@@ -595,7 +597,7 @@ async function documentError(response: Response) {
   try {
     const payload = JSON.parse(await response.text());
     const message = payload?.reason || payload?.message || payload?.detail;
-    return { versionConflict: status === 409 && payload?.code === "PURCHASE_VERSION_CONFLICT",
+    return { versionConflict: status === 409 && (payload?.code === "PURCHASE_VERSION_CONFLICT" || payload?.code === "PRODUCTION_VERSION_CONFLICT"),
       message: typeof message === "string" && !/<[^>]*>/.test(message) ? message : fallback.message };
   } catch { return fallback; }
 }

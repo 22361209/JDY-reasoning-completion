@@ -32,6 +32,7 @@ public class BillLifecycleService {
         "purchase_in",
         "purchase_return",
         "cash_transfer",
+        "production_plan",
         "production_task",
         "production_material_issue",
         "production_material_return",
@@ -1049,6 +1050,7 @@ public class BillLifecycleService {
     }
 
     private String downstreamImpact(BillLifecycleTarget target, String billNo) {
+        com.jdy.erp.production.application.ProductionLinks.check(jdbcTemplate,target.headerTable(),billNo);
         var impacts = new java.util.ArrayList<String>();
         var idRows = jdbcTemplate.queryForList("SELECT id::text AS id, status FROM %s WHERE bill_no = ?".formatted(target.headerTable()), billNo);
         if (idRows.isEmpty()) {

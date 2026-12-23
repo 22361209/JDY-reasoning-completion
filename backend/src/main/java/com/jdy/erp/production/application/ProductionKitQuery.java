@@ -26,8 +26,8 @@ public final class ProductionKitQuery {
                        string_agg(DISTINCT b.code, '、' ORDER BY b.code) AS bom_code,
                        string_agg(DISTINCT COALESCE(plan_line.product_code_snapshot, finished.code), '、'
                            ORDER BY COALESCE(plan_line.product_code_snapshot, finished.code)) AS product_code,
-                       string_agg(DISTINCT COALESCE(plan_line.product_name_snapshot, finished.name), '、'
-                           ORDER BY COALESCE(plan_line.product_name_snapshot, finished.name)) AS product_name,
+                       string_agg(DISTINCT COALESCE(plan_line.product_name_snapshot, '历史未留存'), '、'
+                           ORDER BY COALESCE(plan_line.product_name_snapshot, '历史未留存')) AS product_name,
                        SUM(COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty
                            + COALESCE(s.fixed_loss_qty, 0)
                            + COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty * COALESCE(s.loss_rate, 0) / 100) AS required_qty
@@ -142,15 +142,15 @@ public final class ProductionKitQuery {
                        COALESCE(s.bom_code_snapshot, t.bom_code_snapshot, '') AS bom_code,
                        COALESCE(s.bom_version_no, t.bom_version_no) AS bom_version_no,
                        COALESCE(NULLIF(t.product_code_snapshot, ''), finished.code, '') AS product_code,
-                       COALESCE(NULLIF(t.product_name_snapshot, ''), finished.name, '') AS product_name,
+                       COALESCE(NULLIF(t.product_name_snapshot, ''), '历史未留存') AS product_name,
                        s.line_no AS source_line_no, s.product_id AS material_id,
                        COALESCE(NULLIF(s.product_code_snapshot, ''), material.code, '') AS material_code,
-                       COALESCE(NULLIF(s.product_name_snapshot, ''), material.name, '') AS material_name,
+                       COALESCE(NULLIF(s.product_name_snapshot, ''), '历史未留存') AS material_name,
                        COALESCE(s.product_spec_snapshot, material.spec, '') AS spec,
                        COALESCE(NULLIF(s.product_unit_snapshot, ''), material.unit, '') AS unit,
                        s.issue_warehouse_id AS warehouse_id,
                        COALESCE(NULLIF(s.issue_warehouse_code_snapshot, ''), warehouse.code, '') AS warehouse_code,
-                       COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name,
+                       COALESCE(s.issue_warehouse_name_snapshot, '历史未留存') AS warehouse_name,
                        s.required_qty, s.issued_qty AS net_issued_qty,
                        GREATEST(s.required_qty - s.issued_qty, 0) AS unissued_qty,
                        'TASK:' || s.product_id::text || ':' || COALESCE(s.issue_warehouse_id::text, 'none') AS group_id

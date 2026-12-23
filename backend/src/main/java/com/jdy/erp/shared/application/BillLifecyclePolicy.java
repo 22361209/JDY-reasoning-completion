@@ -13,6 +13,7 @@ public final class BillLifecyclePolicy {
         Map.entry("sales_order", new LifecycleCapabilities(true, true, false, true)),
         Map.entry("delivery_notice", new LifecycleCapabilities(true, true, false, true)),
         Map.entry("purchase_order", new LifecycleCapabilities(true, true, false, true)),
+        Map.entry("production_plan", new LifecycleCapabilities(true, true, false, true)),
         Map.entry("production_task", new LifecycleCapabilities(true, true, false, true)),
         Map.entry("sales_out", new LifecycleCapabilities(false, false, true, true)),
         Map.entry("sales_return", FACT_DOCUMENT),

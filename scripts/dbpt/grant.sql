@@ -18,7 +18,7 @@ SELECT :'db' <> 'erp_platform' AS tenant
 \if :tenant
 GRANT TRUNCATE ON TABLE
     doc_edit_lock, sys_list_filter_preset, md_import_batch,
-    inv_stock_txn, inv_stock_balance, inv_stock_opening,
+    inv_stock_balance, inv_stock_opening,
     cash_transfer_fact, cash_transfer, sales_return_line,
     sales_return, sales_quote_line, sales_quote,
     sales_order_line, sales_order, delivery_notice_line,

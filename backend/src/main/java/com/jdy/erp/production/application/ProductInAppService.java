@@ -63,7 +63,7 @@ public class ProductInAppService {
         TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT c.id::text AS id,
-                   c.bill_no AS "billNo",
+                   c.bill_no AS "billNo", c.version,
                    t.bill_no AS "sourceOrderNo",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
@@ -73,7 +73,8 @@ public class ProductInAppService {
 	                   COALESCE(c.remark, '') AS remark,
 	                   c.status,
 	                   COALESCE(SUM(l.amount), 0) AS "totalAmount",
-	                   '本地管理员' AS "ownerName",
+	                   COALESCE(c.operator_name_snapshot,'历史未留存') AS "ownerName",
+                   COALESCE(c.auditor_name_snapshot,'历史未留存') AS "auditorName",
 	                   (
 	                       SELECT red.bill_no
 	                       FROM production_completion red
@@ -97,15 +98,18 @@ public class ProductInAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "产品入库单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.id::text AS "lineId", l.line_no AS "lineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
+                   COALESCE(l.product_name_snapshot, '历史未留存') AS "productName",
+                   p.name AS "currentProductName",
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.code AS "warehouseCode",
+                   COALESCE(l.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
+                   COALESCE(l.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
+                   w.name AS "currentWarehouseName",
                    l.qty,
                    l.unit_price AS "unitPrice",
                    l.amount,
@@ -119,7 +123,8 @@ public class ProductInAppService {
             """, billNo);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
+                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), '历史未留存') AS "productName",
+                   p.name AS "currentProductName",
                    COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
                    w.code AS "warehouseCode",
@@ -170,19 +175,18 @@ public class ProductInAppService {
             INSERT INTO production_completion (bill_no, task_id, source_issue_id, qty, status, remark)
             VALUES (?, ?::uuid, NULL, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
-            SET task_id = EXCLUDED.task_id,
-                qty = EXCLUDED.qty,
+            SET qty = EXCLUDED.qty,
                 status = EXCLUDED.status,
                 remark = EXCLUDED.remark,
                 updated_at = now()
-            WHERE production_completion.status = 'DRAFT'
+            WHERE production_completion.status = 'DRAFT' AND production_completion.task_id=EXCLUDED.task_id AND ?
             RETURNING id::text AS id, bill_no AS "billNo", qty, status
-            """, productInBillNo, taskId, defaultQty, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
+            """, productInBillNo, taskId, defaultQty, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()), existingDraft != null);
         if (completionRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿产品入库单可以覆盖保存");
         }
         var completionId = String.valueOf(completionRows.get(0).get("id"));
-        inventoryTraceLifecycleService.prepareForLineReplacement("PRODUCTION_COMPLETION", completionId);
+        inventoryTraceLifecycleService.assertNoPostingHistory(completionId);
         jdbcTemplate.update("DELETE FROM production_completion_line WHERE completion_id = ?::uuid", completionId);
         var totalQty = insertDraftCompletionLines(completionId, task, defaultQty, request.lines(), existingDraft);
         validateCompletionLinesMatchTask(completionId, taskId, totalQty);
@@ -215,6 +219,7 @@ public class ProductInAppService {
             WHERE i.bill_no = ?
               AND i.status = ?
               AND i.red_source_bill_id IS NULL
+              AND NOT EXISTS (SELECT FROM production_material_issue red WHERE red.red_source_bill_id=i.id AND red.status<>'VOID')
               AND t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
@@ -287,7 +292,7 @@ public class ProductInAppService {
         postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE", PostingAction.AUDIT);
         var taskRows = jdbcTemplate.queryForList("""
             UPDATE production_task
-            SET completed_qty = completed_qty + ?,
+            SET version=version+1, completed_qty = completed_qty + ?,
                 updated_at = now()
             WHERE id = ?::uuid
               AND completed_qty + ? <= qty
@@ -319,7 +324,7 @@ public class ProductInAppService {
 	        postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE_RED", PostingAction.RED_AUDIT);
 	        var taskRows = jdbcTemplate.queryForList("""
 	            UPDATE production_task
-	            SET completed_qty = completed_qty + ?,
+	            SET version=version+1, completed_qty = completed_qty + ?,
 	                updated_at = now()
 	            WHERE id = ?::uuid
 	              AND completed_qty + ? >= 0
@@ -436,6 +441,7 @@ public class ProductInAppService {
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
+        ProductionPostingLocks.COMPLETION.acquire(jdbcTemplate,billNo,txnType);
         var lines = jdbcTemplate.queryForList("""
             SELECT c.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",
@@ -889,7 +895,7 @@ public class ProductInAppService {
 	    private void decrementTaskCompletedQty(String taskId, BigDecimal qty) {
         var updated = jdbcTemplate.update("""
             UPDATE production_task
-            SET completed_qty = completed_qty - ?,
+            SET version=version+1, completed_qty = completed_qty - ?,
                 updated_at = now()
             WHERE id = ?::uuid AND completed_qty - ? >= 0 AND completed_qty - ? <= qty
             """, qty, taskId, qty, qty);

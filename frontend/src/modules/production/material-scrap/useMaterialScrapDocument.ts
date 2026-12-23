@@ -295,6 +295,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     syncMaterialScrapSharedBusy(shared);
     try {
       const result = await saveMaterialScrapDraft({
+        requestId: crypto.randomUUID(), expectedVersion: state.document.version,
         billNo: state.document.billNo || undefined,
         sourceIssueNo: state.document.sourceIssueNo,
         billDate: state.document.billDate,
@@ -347,7 +348,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     operationInFlight.value = true;
     syncMaterialScrapSharedBusy(shared);
     try {
-      const result = await auditMaterialScrap(state.document.billNo);
+      const result = await auditMaterialScrap(state.document.billNo, state.document.version);
       if (!operationStillCurrent(requestEpoch)) return;
       if (!result.ok) {
         message.value = result.message || "材料报废审核失败。";
@@ -396,19 +397,21 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     syncMaterialScrapSharedBusy(shared);
     try {
       const billNo = state.document.billNo;
+      const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? window.prompt("请输入操作原因（最多1000字）")?.trim() : "无需原因";
+      if (!reason || reason.length > 1000) return;
       const result = action === "reverse"
-        ? await reverseMaterialScrap(billNo)
+        ? await reverseMaterialScrap(billNo, state.document.version, reason)
         : action === "delete"
-          ? await deleteMaterialScrap(billNo)
+          ? await deleteMaterialScrap(billNo, state.document.version, reason)
           : action === "void"
             ? await voidDocumentHardened("materialScrap", billNo, {
                 reason: voidReason.value.trim(),
                 username: voidUsername.value.trim(),
                 password: voidPassword.value
-              })
+              }, {expectedVersion:String(state.document.version ?? "")})
             : action === "reverseStockIn"
-              ? await reverseStockInMaterialScrap(billNo)
-              : await stockInMaterialScrap(billNo);
+              ? await reverseStockInMaterialScrap(billNo, state.document.version, reason)
+              : await stockInMaterialScrap(billNo, state.document.version, reason);
       if (!operationStillCurrent(requestEpoch)) return;
       if (!result.ok) {
         message.value = result.message || "材料报废单操作失败。";
@@ -586,6 +589,7 @@ function normalizeDocument(document: Partial<MaterialScrapDocument>): MaterialSc
     workshopId: stringValue(document.workshopId),
     workshopCode: stringValue(document.workshopCode),
     workshopName: stringValue(document.workshopName),
+    ownerName: stringValue(document.ownerName), auditorName: stringValue(document.auditorName),
     status: stringValue(document.status) || "DRAFT",
     closeStatus: stringValue(document.closeStatus) || "OPEN",
     frozenStatus: stringValue(document.frozenStatus) || "NORMAL",

@@ -1,4 +1,6 @@
 <template>
+  <ProductionConflict v-if="form.billNo && message.includes('版本冲突')" type="productionTask" :bill-no="form.billNo"
+    :version="expectedVersion" @reload="loadByBillNo(form.billNo)" />
   <StandardDocument
     :confirmation-context="() => form.billNo"
     v-if="canRead"
@@ -48,6 +50,10 @@
     @unfreeze-document="openLifecycleAction('unfreeze')"
     @push-down="pushDownMaterialIssue"
   >
+    <p v-if="form.billNo">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName || "历史未留存" }}</p>
+    <p v-if="form.billNo && (productInfo.productName === '历史未留存' || productInfo.warehouseName === '历史未留存')">
+      历史未留存　现名参考　{{ productInfo.currentProductName }}　{{ productInfo.currentWarehouseName }}
+    </p>
     <div class="form-layout production-task-form">
       <button v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
       <section class="master-record-section">
@@ -242,6 +248,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../../../services/documentApi";
@@ -277,6 +284,11 @@ const emit = defineEmits<{
 }>();
 
 interface TaskProductInfo {
+  bomId?: string;
+  bomRevision?: string;
+  currentProductName?: string;
+  currentWarehouseName?: string;
+  warehouseName?: string;
   productCode?: string;
   productName?: string;
   spec?: string;
@@ -290,6 +302,7 @@ interface TaskProductInfo {
 }
 
 interface TaskHeadInfo {
+  ownerName?: string; auditorName?: string;
   id?: string;
   billNo?: string;
   sourceOrderNo?: string;
@@ -323,6 +336,11 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
   retryPreview.value = false;
   accessEpoch += 1;
+  expectedVersion.value = undefined;
+  message.value = "";
+  draftId.value = crypto.randomUUID();
+  Object.assign(form, {billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:1,status:"DRAFT"});
+  clearPreview();
   cancelLifecycleAction();
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
@@ -339,6 +357,7 @@ const retryPreview = ref(false);
 const lifecycleReason = ref("");
 const voidUsername = ref("");
 const voidPassword = ref("");
+const expectedVersion = ref<string>();
 const form = reactive({
   billNo: "",
   planNo: "",
@@ -410,6 +429,7 @@ function startNew() {
   accessEpoch += 1;
   cancelLifecycleAction();
   draftId.value = crypto.randomUUID();
+  expectedVersion.value = undefined;
   form.billNo = "";
   form.planNo = "";
   form.planLineNo = undefined;
@@ -434,6 +454,9 @@ async function save() {
   saving.value = true;
   try {
     const result = await createProductionTask({
+      expectedVersion: expectedVersion.value, requestId: crypto.randomUUID(),
+      ...(form.bomCode === productInfo.bomCode ? { expectedBomId: productInfo.bomId,
+        expectedBomRevision: productInfo.bomRevision, expectedBomVersion: productInfo.bomVersionNo } : {}),
       draftId: draftId.value,
       billNo: form.billNo.trim(),
       planNo: form.planNo.trim(),
@@ -469,7 +492,7 @@ async function audit() {
   if (!canAudit.value) {
     return;
   }
-  const result = await auditProductionTask(form.billNo);
+  const result = await auditProductionTask(form.billNo, expectedVersion.value);
   if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyActionResult(result, "生产任务单已审核");
 }
@@ -479,7 +502,9 @@ async function reverse() {
   if (!canReverse.value) {
     return;
   }
-  const result = await reverseProductionTask(form.billNo);
+  const reason = window.prompt("请输入反审核原因（最多1000字）")?.trim();
+  if (!reason || reason.length > 1000) return;
+  const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyActionResult(result, "生产任务单已反审核，状态回到草稿");
 }
@@ -557,7 +582,7 @@ async function pushDownMaterialIssue() {
   if (!canPushDown.value) {
     return;
   }
-  const result = await pushDownProductionTaskMaterialIssue(form.billNo);
+  const result = await pushDownProductionTaskMaterialIssue(form.billNo, {expectedVersion: expectedVersion.value, requestId: crypto.randomUUID()});
   if (!accessStillCurrent(requestEpoch, "read")) return;
   if (!result.ok) {
     applyError(result.message || "生产任务单下推生产领料单失败。");
@@ -602,10 +627,11 @@ async function confirmLifecycleAction() {
     return;
   }
   const requestEpoch = accessEpoch;
-  const reason = lifecycleReason.value.trim();
+  const reason = lifecycleReason.value.replace(/^[\s\u200b-\u200d]+|[\s\u200b-\u200d]+$/gu, "");
+  if (!reason || reason.length > 1000) { applyError("请填写操作原因，最多1000字。"); return; }
   const result = action === "void"
-    ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value })
-    : await lifecycleProductionTask(form.billNo, action, reason);
+    ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value }, expectedVersion.value)
+    : await lifecycleProductionTask(form.billNo, action, reason, expectedVersion.value);
   if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
   if (!result.ok) {
     applyError(result.message);
@@ -631,6 +657,7 @@ function applyActionResult(result: { ok: boolean; message: string; data?: Record
 
 function clearPreview() {
   Object.assign(productInfo, {
+    bomId: "", bomRevision: "", currentProductName: "", currentWarehouseName: "", warehouseName: "",
     productCode: "",
     productName: "",
     spec: "",
@@ -643,6 +670,7 @@ function clearPreview() {
     productLineRemark: ""
   });
   Object.assign(taskHead, {
+    ownerName: "", auditorName: "",
     id: "",
     billNo: "",
     sourceOrderNo: "",
@@ -665,6 +693,7 @@ function clearPreview() {
 }
 
 function applyLifecycleResult(data: Record<string, unknown> | undefined) {
+  if (data?.version != null) expectedVersion.value = String(data.version);
   form.status = normalizeStatus(data?.status ?? taskHead.status ?? form.status);
   form.closeStatus = String(data?.closeStatus ?? taskHead.closeStatus ?? form.closeStatus ?? "OPEN");
   form.frozenStatus = String(data?.frozenStatus ?? taskHead.frozenStatus ?? form.frozenStatus ?? "NORMAL");

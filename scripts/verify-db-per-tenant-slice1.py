@@ -24,11 +24,12 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
-# PG16 catalog.sql records and normalized seed rows, platform V3 and tenant V7.
+# PG16 catalog.sql records and normalized seed rows, platform V3 and tenant V8.
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
+    ('tenant', 'catalog'): 'ce9a64669f12aa76830c3a542f6af1ad1f5f5c791aa3b78fa25a0de4597a74d3',
+    ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
     ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
 }
@@ -84,7 +85,7 @@ def check(kind, db):
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
-        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t'))
+        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t'))
     sequences = {f'md_{name}_system_no_seq' for name in
                  'customer employee financial_account product production_department supplier warehouse'.split()}
     assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
@@ -93,7 +94,7 @@ def check(kind, db):
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          trg_sys_user_secure_password=1) if platform else
-                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1))
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
@@ -149,16 +150,41 @@ def provision(db, upgrade=False):
             SELECT p.id,1,l.id,p.source_requisition_no,1,l.product_id,'CP','Historical',3
             FROM purchase_plan p JOIN purchase_requisition_line l ON l.requisition_id=p.source_requisition_id;
             """, MAINT)
-    migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
-    if upgrade:
+        run('java', '-cp', classpath, OPS / 'DbptFlyway.java', db, MAINT,
+            'tenant/migration', '7', PGPASSWORD=KEYS[MAINT])
         after = set(query(db, catalog).splitlines())
         assert before <= after
         assert Counter(json.loads(x)[0] for x in after - before) == Counter(
             column=33, constraint=13, function=1, index=5, trigger=1)
-        assert hashlib.sha256('\n'.join(sorted(after)).encode()).hexdigest() == EXPECTED['tenant', 'catalog']
+        assert hashlib.sha256('\n'.join(sorted(after)).encode()).hexdigest() == EXPECTED['tenant', 'v7']
         print('V6 to V7 catalog verified')
+        kinds = ('PRODUCTION_MATERIAL_ISSUE', 'PRODUCTION_MATERIAL_RETURN',
+                 'PRODUCTION_MATERIAL_SCRAP', 'PRODUCTION_COMPLETION', 'PURCHASE_IN', 'PURCHASE_RETURN')
+        insert = """INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
+            source_bill_id,trace_quality,amount,unit_cost)
+            SELECT 'S1',p.id,w.id,1,'{}',gen_random_uuid(),'HEADER_ONLY',{},{}
+            FROM md_product p CROSS JOIN md_warehouse w LIMIT 1"""
+        for kind in (*kinds, 'NEUTRAL'):
+            query(db, insert.format(' '+kind.lower()+':legacy', 0, 'NULL'), MAINT)
+        snapshot = "SELECT to_jsonb(t) FROM inv_stock_txn t WHERE txn_type='S1' ORDER BY id"
+        original = query(db, snapshot)
+        assert len(original.splitlines()) == 7
+    migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     ops('grant', db)
     if upgrade:
+        assert query(db, snapshot) == original
+        for kind in kinds:
+            guard = 'production_txn_guard' if kind.startswith('PRODUCTION') else 'purchase_txn_guard'
+            where = f" WHERE source_bill_type=' {kind.lower()}:legacy'"
+            for statement in ("DELETE FROM inv_stock_txn", "UPDATE inv_stock_txn SET amount=0",
+                              "UPDATE inv_stock_txn SET source_bill_type='NEUTRAL'"):
+                query(db, statement + where, role, guard)
+            query(db, f"UPDATE inv_stock_txn SET source_bill_type=' {kind.lower()}:x' "
+                      "WHERE source_bill_type=' neutral:legacy'", role, guard)
+            for amount, cost in ((1, 'NULL'), (0, 1)):
+                query(db, insert.format(kind, amount, cost), role, guard)
+        assert query(db, snapshot) == original
+        print('V7 to V8 production and purchase immutable history verified')
         assert query(db, "SELECT count(*) FROM purchase_requisition WHERE source_type='LEGACY_UNKNOWN'", role) == '2'
         query(db, """UPDATE purchase_plan SET retired_at=now(),retired_by=gen_random_uuid(),
               retire_reason='Fixture' WHERE bill_no='P-RETIRED'""", role)
@@ -167,9 +193,10 @@ def provision(db, upgrade=False):
         try:
             dump = run('docker', 'exec', cid, 'pg_dump', '-U', ADMIN, db)
             query(restored, dump)
+            assert query(restored, snapshot) == original
             run('java', '-cp', classpath, OPS / 'VerifyPurchaseRestore.java', restored, role,
                 PGPASSWORD=KEYS[role])
-            print('V7 restored retired=0 and active=3 verified')
+            print('V8 restored retired=0 and active=3 verified')
         finally:
             query(ADMIN, f'DROP DATABASE {restored}')
     return role
@@ -187,6 +214,7 @@ def smoke(db, role):
             SELECT bool_and(has_table_privilege(t, p))
                AND NOT bool_or(has_table_privilege(t, 'REFERENCES,TRIGGER'))
                AND NOT has_table_privilege('sys_operation_log','TRUNCATE')
+               AND NOT has_table_privilege('inv_stock_txn','TRUNCATE')
                AND NOT has_schema_privilege('public','CREATE')
             FROM unnest(array['purchase_requisition','purchase_requisition_line','purchase_plan',
                 'purchase_plan_line','purchase_order','purchase_order_line','purchase_in',
@@ -244,7 +272,7 @@ def verify():
     assert query(ADMIN, """SELECT NOT rolsuper AND rolcreatedb AND rolcreaterole
         FROM pg_roles WHERE rolname=current_user""", MAINT) == 't'
     assert set(DB.rglob('migration/*.sql')) == {
-        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
+        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
     roles = {db: provision(db, upgrade=db == b) for db in (platform, a, b, temp)}

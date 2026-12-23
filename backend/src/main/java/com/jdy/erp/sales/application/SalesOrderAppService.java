@@ -78,6 +78,7 @@ public class SalesOrderAppService {
                 "SELECT version FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE",
                 Long.class, billNo);
             if (versions.isEmpty() || versions.getFirst() != expected) throw staleDraft();
+        com.jdy.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
         }
         request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
@@ -203,6 +204,7 @@ public class SalesOrderAppService {
     public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
         snapshots.lock();
         lockLifecycleVersion(billNo, expectedVersion);
+        com.jdy.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
         var downstreamCount = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM sales_order so

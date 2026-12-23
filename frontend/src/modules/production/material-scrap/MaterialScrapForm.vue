@@ -1,4 +1,8 @@
 <template>
+  <p v-if="document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName || "历史未留存" }}</p>
+  <ProductionConflict v-if="document.state.document.billNo && document.message.value.includes('版本冲突')"
+    type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version)"
+    @reload="document.loadByBillNo(document.state.document.billNo)" />
   <StandardDocument
     :confirmation-context="() => document.state.document.billNo"
     :title="title"
@@ -163,6 +167,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { ref } from "vue";
 import { useSessionStore } from "../../../stores/session";

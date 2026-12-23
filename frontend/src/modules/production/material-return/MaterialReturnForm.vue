@@ -207,10 +207,14 @@
       </div>
     </section>
   </div>
-  <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <p v-if="document.canRead.value && document.form.billNo && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
+  <ProductionConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
+    type="materialReturn" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
+  <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
 </template>
 
 <script setup lang="ts">
+import ProductionConflict from "../ProductionConflict.vue";
 import { computed, nextTick, ref } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";

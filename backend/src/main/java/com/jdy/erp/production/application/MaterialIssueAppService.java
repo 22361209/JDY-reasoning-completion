@@ -76,17 +76,18 @@ public class MaterialIssueAppService {
         TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList("""
             SELECT i.id::text AS id,
-                   i.bill_no AS "billNo",
+                   i.bill_no AS "billNo", i.version,
                    t.bill_no AS "sourceOrderNo",
                    'SC' AS "customerCode",
-                   COALESCE(t.product_name_snapshot, task_product.name, '生产车间') AS customer,
+                   COALESCE(t.product_name_snapshot,'历史未留存') AS customer,
                    to_char(i.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
                    '生产部' AS department,
                    i.status,
 	                   i.close_status AS "closeStatus",
 	                   i.frozen_status AS "frozenStatus",
 	                   COALESCE(SUM(l.amount), 0) AS "totalAmount",
-	                   '本地管理员' AS "ownerName",
+	                   COALESCE(i.operator_name_snapshot,'历史未留存') AS "ownerName",
+                   COALESCE(i.auditor_name_snapshot,'历史未留存') AS "auditorName",
 	                   COALESCE(i.remark, '') AS remark,
 	                   (
 	                       SELECT red.bill_no
@@ -111,15 +112,18 @@ public class MaterialIssueAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产领料单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.id::text AS "lineId", l.line_no AS "lineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
+                   COALESCE(l.product_name_snapshot, '历史未留存') AS "productName",
+                   p.name AS "currentProductName",
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.code AS "warehouseCode",
+                   COALESCE(l.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
+                   COALESCE(l.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
+                   w.name AS "currentWarehouseName",
                    l.line_no AS "sourceLineNo",
                    CASE
                        WHEN i.status = 'DRAFT' THEN GREATEST(COALESCE(s.required_qty, l.qty) - COALESCE(s.issued_qty, 0), 0)
@@ -144,7 +148,8 @@ public class MaterialIssueAppService {
             """, billNo);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
+                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), '历史未留存') AS "productName",
+                   p.name AS "currentProductName",
                    COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
                    w.code AS "warehouseCode",
@@ -200,20 +205,19 @@ public class MaterialIssueAppService {
             INSERT INTO production_material_issue (bill_no, task_id, status, remark)
             VALUES (?, ?::uuid, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
-            SET task_id = EXCLUDED.task_id,
-                status = EXCLUDED.status,
+            SET status = EXCLUDED.status,
                 remark = EXCLUDED.remark,
                 updated_at = now()
-            WHERE production_material_issue.status = 'DRAFT'
+            WHERE production_material_issue.status = 'DRAFT' AND production_material_issue.task_id=EXCLUDED.task_id AND ?
             RETURNING id::text AS id, bill_no AS "billNo", status
-            """, issueBillNo, taskId, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
+            """, issueBillNo, taskId, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()), existingDraft != null);
         if (issueRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿生产领料单可以覆盖保存");
         }
         var issueId = String.valueOf(issueRows.get(0).get("id"));
         assertNoNonVoidMaterialScrap(issueId, "覆盖保存");
         assertNoNonVoidMaterialReturn(issueId, "覆盖保存");
-        inventoryTraceLifecycleService.prepareForLineReplacement("PRODUCTION_MATERIAL_ISSUE", issueId);
+        inventoryTraceLifecycleService.assertNoPostingHistory(issueId);
         jdbcTemplate.update("DELETE FROM production_material_issue_line WHERE issue_id = ?::uuid", issueId);
         insertSnapshotIssueLines(issueId, taskId, materialWarehouseCode, request.lines(), existingLineRemarks);
         operationLogService.logCurrent(OperationLogCommand.success(
@@ -282,7 +286,8 @@ public class MaterialIssueAppService {
         var task = taskRows.get(0);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
+                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), '历史未留存') AS "productName",
+                   p.name AS "currentProductName",
                    COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
                    w.code AS "warehouseCode",
@@ -389,6 +394,9 @@ public class MaterialIssueAppService {
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> issue, String billNo) {
 	        validateRedSourceStillAudited(issue.get("redSourceBillId"));
+            assertNoNonVoidMaterialScrap(issue.get("redSourceBillId"), "红冲");
+            assertNoNonVoidMaterialReturn(issue.get("redSourceBillId"), "红冲");
+            assertNoNonVoidProductIn(issue.get("redSourceBillId"));
 	        validateRedIssueLinesMatchSource(billNo, issue.get("redSourceBillId"));
 	        validateRedIssueQtyWithinTask(issue.get("id"), issue.get("taskId"));
 	        postIssueLines(billNo, BigDecimal.ONE.negate(), "PRODUCTION_ISSUE_RED", PostingAction.RED_AUDIT);
@@ -812,6 +820,7 @@ public class MaterialIssueAppService {
 	        redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "生产领料单");
 	        assertNoNonVoidMaterialScrap(sourceRows.get(0).get("id"), "红冲");
         assertNoNonVoidMaterialReturn(sourceRows.get(0).get("id"), "红冲");
+        assertNoNonVoidProductIn(sourceRows.get(0).get("id"));
 	        var redRows = jdbcTemplate.queryForList("""
 	            INSERT INTO production_material_issue (bill_no, task_id, red_source_bill_id, status)
 	            VALUES (?, ?::uuid, ?::uuid, ?)
@@ -925,7 +934,7 @@ public class MaterialIssueAppService {
     void refreshTaskIssuedSets(Object taskId) {
         jdbcTemplate.update("""
             UPDATE production_task task
-            SET issued_qty = COALESCE((
+            SET version=version+1, issued_qty = COALESCE((
                     SELECT LEAST(
                         task.qty,
                         MIN(
@@ -963,6 +972,7 @@ public class MaterialIssueAppService {
     }
 
     private void postIssueLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
+        ProductionPostingLocks.ISSUE.acquire(jdbcTemplate,billNo,txnType);
         var lines = jdbcTemplate.queryForList("""
             SELECT i.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",

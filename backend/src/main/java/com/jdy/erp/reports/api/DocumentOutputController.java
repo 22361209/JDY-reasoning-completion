@@ -158,7 +158,7 @@ public class DocumentOutputController {
         }
         html.append("</tbody></table>");
         if (template.showSignature()) {
-            html.append("<section class=\"signature\"><div>制单：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("createdByName", "")))).append("</div><div>审核：</div><div>财务：</div><div>仓管：</div></section>");
+            html.append("<section class=\"signature\"><div>制单：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("createdByName", "")))).append("</div><div>审核：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("auditorName", "")))).append("</div><div>财务：</div><div>仓管：</div></section>");
         }
         if (template.showSeal()) {
             html.append("<section class=\"seal\">公司章</section>");
@@ -343,18 +343,20 @@ public class DocumentOutputController {
 
     private DocumentPayload materialReturnPayload(String billNo) {
         var headers = jdbcTemplate.queryForList("""
-            SELECT r.bill_no AS "billNo", COALESCE(to_jsonb(r)->>'created_by_name','') AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
+            SELECT r.bill_no AS "billNo", COALESCE(r.auditor_name_snapshot,'历史未留存') AS "auditorName", COALESCE(r.operator_name_snapshot,'历史未留存') AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
                 i.bill_no AS counterparty,COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
             FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
             """,billNo);
         if(headers.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
         var lines=jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo",i.bill_no AS "sourceOrderNo",l.product_code_snapshot AS "productCode",
-                l.product_name_snapshot AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
-                l.product_unit_snapshot AS unit,l.warehouse_code_snapshot AS warehouse,
+                COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
+                l.product_unit_snapshot AS unit,COALESCE(l.warehouse_name_snapshot,'历史未留存') AS warehouse,
+                   p.name AS "currentProductName",w.name AS "currentWarehouseName",
                 '' AS "netWeight",'' AS "grossWeight",l.qty::text AS qty,l.unit_price::text AS "unitPrice",
                 l.amount::text AS amount,COALESCE(l.line_remark,'') AS "lineRemark"
             FROM production_material_return_line l JOIN production_material_return r ON r.id=l.return_id
+            JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=? ORDER BY l.line_no
             """,billNo);
         return new DocumentPayload(headers.getFirst(),lines);
@@ -494,7 +496,7 @@ public class DocumentOutputController {
 
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
+            SELECT b.bill_no AS "billNo", COALESCE(b.auditor_name_snapshot,'历史未留存') AS "auditorName", COALESCE(b.operator_name_snapshot,'历史未留存') AS "createdByName",
                    '生产车间 / ' || t.bill_no AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -513,13 +515,14 @@ public class DocumentOutputController {
         var lines = jdbcTemplate.queryForList("""
             SELECT l.line_no AS "lineNo",
                    '' AS "sourceOrderNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.name AS warehouse,
+                   COALESCE(l.product_code_snapshot, '历史未留存') AS "productCode",
+                   COALESCE(l.product_name_snapshot, '历史未留存') AS "productName",
+                   COALESCE(l.product_spec_snapshot, '') AS spec,
+                   COALESCE(l.product_unit_snapshot, '') AS unit,
+                   trim(to_char(l.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(l.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                   COALESCE(l.warehouse_name_snapshot,'历史未留存') AS warehouse,
+                   p.name AS "currentProductName",w.name AS "currentWarehouseName",
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                    trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                    trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
@@ -741,7 +744,7 @@ public class DocumentOutputController {
         }
         baseLines.add("");
         if (template.showSignature()) {
-            baseLines.add("制单：" + payload.header().getOrDefault("createdByName", "") + "    审核：____________");
+            baseLines.add("制单：" + payload.header().getOrDefault("createdByName", "") + "    审核：" + payload.header().getOrDefault("auditorName","____________"));
             baseLines.add("财务：____________    仓管：____________");
         }
         if (template.showSeal()) {
@@ -944,6 +947,8 @@ public class DocumentOutputController {
                     result.addAll(List.of(new Column("partnerCode","对方物料编码"),new Column("partnerName","对方物料名称")));
             }
             result.addAll(List.of(new Column("spec","规格型号"),new Column("warehouse","仓库")));
+            if (header.containsKey("auditorName")) result.addAll(List.of(
+                new Column("currentProductName","物料现名参考"),new Column("currentWarehouseName","仓库现名参考")));
             if (mode != null) result.addAll(List.of(new Column("unit","单位"),new Column("exchangeRate","汇率",true),
                 new Column("taxIncluded","含税录入"),new Column("originalUnitPrice","原始单价",true)));
             result.addAll(List.of(new Column("qty","数量",true),new Column("unitPrice","单价",true),new Column("amount","金额",true)));

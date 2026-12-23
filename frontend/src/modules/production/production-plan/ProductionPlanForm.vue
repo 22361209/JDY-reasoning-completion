@@ -1,4 +1,6 @@
 <template>
+  <ProductionConflict v-if="form.billNo && message.includes('版本冲突')" type="productionPlan" :bill-no="form.billNo"
+    :version="expectedVersion" @reload="loadPlan(form.billNo)" />
   <StandardDocument
     :confirmation-context="() => form.billNo"
     v-if="canRead"
@@ -39,6 +41,8 @@
     @reverse="reverse"
     @push-down="pushDown"
   >
+    <p v-if="form.billNo && signers">{{ signers }}</p>
+    <p v-if="historyReference">历史未留存　现名参考　{{ historyReference }}</p>
     <div class="form-layout production-plan-form">
       <section class="form-head-fields production-plan-fields">
         <label>
@@ -97,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
@@ -142,6 +147,13 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
   accessEpoch += 1;
+  expectedVersion.value = undefined;
+  message.value = "";
+  Object.assign(form,{billNo:"",departmentCode:"",warehouseCode:"",sourceType:"SELF"});
+  entryLines.value = [blankLine()];
+  status.value = "DRAFT";
+  signers.value = "";
+  historyReference.value = "";
   closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
@@ -159,6 +171,9 @@ const productLookupCursor = ref(0);
 let productLookupRequestSeq = 0;
 const productApplyRequestSeq = new Map<string, number>();
 let productLookupCloseTimer: number | undefined;
+const expectedVersion = ref<string>();
+const signers = ref("");
+const historyReference = ref("");
 const form = reactive({
   billNo: "",
   warehouseCode: "",
@@ -218,6 +233,9 @@ function startNew() {
   closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
+  expectedVersion.value = undefined;
+  signers.value = "";
+  historyReference.value = "";
   form.billNo = "";
   form.warehouseCode = "";
   form.sourceType = "SELF";
@@ -544,6 +562,7 @@ async function save() {
   saving.value = true;
   try {
     const result = await createProductionPlan({
+      expectedVersion: expectedVersion.value, requestId: crypto.randomUUID(),
       billNo: form.billNo.trim(),
       warehouseCode: form.warehouseCode.trim(),
       sourceType: form.sourceType,
@@ -571,7 +590,7 @@ async function audit() {
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
-  const result = await auditProductionPlan(form.billNo);
+  const result = await auditProductionPlan(form.billNo, expectedVersion.value);
   if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "生产计划已审核");
 }
@@ -582,7 +601,9 @@ async function reverse() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const result = await reverseProductionPlan(form.billNo);
+  const reason = window.prompt("请输入反审核原因（最多1000字）")?.trim();
+  if (!reason || reason.length > 1000) return;
+  const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "生产计划已反审核，状态回到草稿");
 }
@@ -593,7 +614,7 @@ async function pushDown() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const result = await pushDownProductionPlan(form.billNo);
+  const result = await pushDownProductionPlan(form.billNo, expectedVersion.value);
   if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok) {
     hasError.value = true;
@@ -623,18 +644,23 @@ function applyLifecycleResult(result: { ok: boolean; message: string; data?: Rec
   }
   hasError.value = false;
   message.value = okMessage;
+  expectedVersion.value = String(result.data?.version ?? expectedVersion.value);
   status.value = String(result.data?.status ?? status.value);
   emit("clearDirty");
 }
 
 function applyPlanData(data: Record<string, unknown>) {
   productApplyRequestSeq.clear();
+  expectedVersion.value = String(data.version ?? "");
   form.billNo = text(data.billNo);
+  signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName || "历史未留存"}`;
   form.sourceType = text(data.sourceType) || "SELF";
   form.warehouseCode = text(data.warehouseCode);
   form.departmentCode = text(data.departmentCode);
   status.value = text(data.status) || "DRAFT";
   const rows = Array.isArray(data.lines) ? data.lines as Record<string, unknown>[] : [];
+  historyReference.value = rows.filter(r => r.warehouseName === "历史未留存" || r.productName === "历史未留存")
+    .map(r => [r.currentProductName, r.currentWarehouseName].filter(Boolean).join(" · ")).join("，");
   const lines = rows.map(lineFromData);
   entryLines.value.splice(0, entryLines.value.length, ...(lines.length ? lines : [blankLine()]));
 }

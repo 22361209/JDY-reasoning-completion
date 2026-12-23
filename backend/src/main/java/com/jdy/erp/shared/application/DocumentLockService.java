@@ -21,7 +21,7 @@ public class DocumentLockService {
     private static final Set<String> LOCK_TYPES = Set.of(
         "salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn",
         "purchaseOrder", "purchaseIn", "purchaseReturn",
-        "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
+        "productionPlan", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
         "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
     );
     private final TenantJdbc jdbcTemplate;
@@ -249,7 +249,7 @@ public class DocumentLockService {
     private boolean validLockKey(String documentType, String billNo) {
         if (!supportsDocumentType(documentType) || billNo == null || billNo.isBlank()) return false;
         // Lock checks also run in the interceptor, before the application service.
-        if (Set.of("purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
+        if (Set.of("purchaseOrder", "purchaseIn", "purchaseReturn", "productionPlan", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn").contains(documentType)) {
             TenantContext.requireTenant();
         }
         return true;

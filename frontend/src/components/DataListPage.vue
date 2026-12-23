@@ -1025,10 +1025,11 @@ const purchaseBatchActions: Record<string, string> = {
 };
 const purchaseBatchType = computed(() => {
   const type = documentActionTypeByListKey[props.listKey];
-  return type && ["purchaseOrder", "purchaseIn", "purchaseReturn"].includes(type) ? type : null;
+  return type && ["purchaseOrder", "purchaseIn", "purchaseReturn", "materialIssue", "materialReturn", "materialScrap", "productIn"].includes(type) ? type : null;
 });
 const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value)
-  || Boolean(purchaseBatchType.value && ["反审核", "删除"].includes(pendingAction.value)));
+  || Boolean(purchaseBatchType.value && (["反审核", "删除"].includes(pendingAction.value)
+    || (!purchaseBatchType.value.startsWith("purchase") && ["反关闭","解冻"].includes(pendingAction.value)))));
 const pendingActionTargetCount = computed(() => {
   if (isOpenableDocumentList.value && !isMasterList.value) {
     return selectedUniqueBillRows.value.length;
@@ -2304,7 +2305,7 @@ function closePendingAction() {
 }
 
 function purchaseMutation(type: string, billNo: string) {
-  if (!type.startsWith("purchase")) return undefined;
+  if (!type.startsWith("purchase") && !["materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
   const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
   return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
 }

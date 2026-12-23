@@ -1,6 +1,8 @@
 package com.jdy.erp.production.api;
 
 import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.production.application.ProductionWriteCoordinator;
 
 import com.jdy.erp.production.application.MaterialScrapAppService;
 import com.jdy.erp.production.application.MaterialScrapAppService.ScrapDraftRequest;
@@ -20,13 +22,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 public class MaterialScrapController {
+    private final ProductionWriteCoordinator writes;
     private final MaterialScrapAppService materialScrapAppService;
     private final DocumentLockService lockService;
 
-    public MaterialScrapController(
+    public MaterialScrapController(ProductionWriteCoordinator writes,
         MaterialScrapAppService materialScrapAppService,
         DocumentLockService lockService
     ) {
+        this.writes=writes;
         this.materialScrapAppService = materialScrapAppService;
         this.lockService = lockService;
     }
@@ -46,53 +50,54 @@ public class MaterialScrapController {
     @PostMapping("/production/material-issues/{billNo}/push-material-scrap")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> pushFromIssue(
-        @PathVariable String billNo,
-        @RequestBody(required = false) ScrapDraftRequest request
-    ) {
-        return materialScrapAppService.pushFromIssue(billNo, request);
+    public Map<String, Object> pushFromIssue(@PathVariable String billNo, @RequestBody JsonNode body) {
+        var request = writes.parse(body, ScrapDraftRequest.class);
+        return writes.execute("materialIssue", billNo, "PUSH_MATERIAL_SCRAP", body, () -> materialScrapAppService.pushFromIssue(billNo, request));
     }
 
     @PostMapping("/production/material-scraps/draft")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> saveDraft(@RequestBody ScrapDraftRequest request) {
-        lockService.assertWritable("materialScrap", request.billNo());
-        var result = materialScrapAppService.saveDraft(request);
-        lockService.releaseIfOwned(
-            "materialScrap",
-            String.valueOf(result.getOrDefault("billNo", request.billNo()))
-        );
-        return result;
+    public Map<String, Object> saveDraft(@RequestBody JsonNode body) {
+        var request = writes.parse(body, ScrapDraftRequest.class);
+        return writes.execute("materialScrap", null, "SAVE", body, () -> {
+            lockService.assertWritable("materialScrap", request.billNo());
+            var result = materialScrapAppService.saveDraft(request);
+            lockService.releaseIfOwned(
+                "materialScrap",
+                String.valueOf(result.getOrDefault("billNo", request.billNo()))
+            );
+            return result;
+        });
     }
 
     @DeleteMapping("/production/material-scraps/{billNo}")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.DELETE)
-    public Map<String, Object> deleteDraft(@PathVariable String billNo) {
-        return materialScrapAppService.deleteDraft(billNo);
+    public Map<String, Object> deleteDraft(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("materialScrap", billNo, "DELETE", body, () -> materialScrapAppService.deleteDraft(billNo));
     }
 
     @PostMapping("/production/material-scraps/{billNo}/audit")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return materialScrapAppService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("materialScrap", billNo, "AUDIT", body, () -> materialScrapAppService.audit(billNo));
     }
 
     @PostMapping("/production/material-scraps/{billNo}/reverse")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return materialScrapAppService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("materialScrap", billNo, "REVERSE", body, () -> materialScrapAppService.reverse(billNo));
     }
 
     @PostMapping("/production/material-scraps/{billNo}/stock-in")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.AUDIT)
-    public Map<String, Object> stockIn(@PathVariable String billNo) {
-        return materialScrapAppService.stockIn(billNo);
+    public Map<String, Object> stockIn(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("materialScrap", billNo, "STOCK_IN", body, () -> materialScrapAppService.stockIn(billNo));
     }
 
     @PostMapping("/production/material-scraps/{billNo}/reverse-stock-in")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverseStockIn(@PathVariable String billNo) {
-        return materialScrapAppService.reverseStockIn(billNo);
+    public Map<String, Object> reverseStockIn(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("materialScrap", billNo, "REVERSE_STOCK_IN", body, () -> materialScrapAppService.reverseStockIn(billNo));
     }
 }

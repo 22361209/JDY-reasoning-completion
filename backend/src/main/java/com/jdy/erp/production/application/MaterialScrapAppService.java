@@ -229,7 +229,7 @@ public class MaterialScrapAppService {
                 "workshopCode", existing.get("workshopCode"),
                 "workshopName", existing.get("workshopName")
             );
-            inventoryTraceLifecycleService.prepareForLineReplacement(SOURCE_BILL_TYPE, scrapId);
+            inventoryTraceLifecycleService.assertNoPostingHistory(scrapId);
             jdbcTemplate.update("DELETE FROM production_material_scrap_line WHERE scrap_id = ?::uuid", scrapId);
             jdbcTemplate.update("""
                 UPDATE production_material_scrap
@@ -385,6 +385,7 @@ public class MaterialScrapAppService {
             throw conflict("报废入库状态不一致，不能部分入库");
         }
 
+        ProductionPostingLocks.SCRAP.acquire(jdbcTemplate,String.valueOf(header.get("billNo")),"PRODUCTION_MATERIAL_SCRAP_STOCK_IN");
         for (var line : lines) {
             var qty = (BigDecimal) line.get("scrapQty");
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
@@ -659,7 +660,7 @@ public class MaterialScrapAppService {
                    l.line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
+                   COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    l.warehouse_id::text AS "sourceWarehouseId",
@@ -717,7 +718,9 @@ public class MaterialScrapAppService {
                    issue.bill_no AS "sourceIssueNo",
                    s.workshop_id::text AS "workshopId",
                    s.workshop_code_snapshot AS "workshopCode",
-                   s.workshop_name_snapshot AS "workshopName",
+                   COALESCE(s.workshop_name_snapshot,'历史未留存') AS "workshopName",
+                   COALESCE(s.operator_name_snapshot,'历史未留存') AS "ownerName",
+                   COALESCE(s.auditor_name_snapshot,'历史未留存') AS "auditorName",
                    s.status,
                    s.close_status AS "closeStatus",
                    s.frozen_status AS "frozenStatus",
@@ -749,6 +752,9 @@ public class MaterialScrapAppService {
                    line.product_unit_snapshot AS unit,
                    line.source_warehouse_id::text AS "sourceWarehouseId",
                    line.source_warehouse_code_snapshot AS "sourceWarehouseCode",
+                   COALESCE(line.source_warehouse_name_snapshot,'历史未留存') AS "sourceWarehouseName",
+                   (SELECT name FROM md_warehouse WHERE id=line.source_warehouse_id) AS "currentWarehouseName",
+                   (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
                    line.issue_qty_snapshot AS "issueQty",
                    line.available_scrap_qty_snapshot AS "availableScrapQty",
                    line.scrap_qty AS "scrapQty",

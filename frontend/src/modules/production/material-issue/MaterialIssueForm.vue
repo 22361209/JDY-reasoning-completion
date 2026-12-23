@@ -153,10 +153,14 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
-  <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <p v-if="document.canRead.value && document.form.billNo && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
+  <ProductionConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
+    type="materialIssue" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
+  <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
 </template>
 
 <script setup lang="ts">
+import ProductionConflict from "../ProductionConflict.vue";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
@@ -447,7 +451,7 @@ async function pushDownProductIn() {
   }
   const revision = sourceContextRevision.value;
   const billNoAtDispatch = document.form.billNo;
-  const result = await pushDownMaterialIssueProductIn(billNoAtDispatch);
+  const result = await pushDownMaterialIssueProductIn(billNoAtDispatch, document.form.version);
   if (!wrapperActive || revision !== sourceContextRevision.value || !canPushDownProductIn.value) return;
   if (!result.ok) {
     document.message.value = result.message || "生产领料单下推产品入库失败。";

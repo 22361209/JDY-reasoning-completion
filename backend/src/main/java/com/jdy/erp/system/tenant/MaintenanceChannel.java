@@ -77,16 +77,20 @@ public final class MaintenanceChannel {
         var role = checked(name)+"_rt";
         var db = tenant(name);
         db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe, md_product_partner_code, md_product_partner_price, md_partner_price_audit TO "+role);
+        db.execute("REVOKE TRUNCATE ON inv_stock_txn FROM "+role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))
                 AND NOT bool_or(has_table_privilege(?, t, 'REFERENCES,TRIGGER'))
                 AND NOT bool_or(has_table_privilege(?, t, 'TRUNCATE'))
-                    FILTER (WHERE t LIKE 'md_%' OR t = 'sys_operation_log')
+                    FILTER (WHERE t LIKE 'md_%' OR t IN ('sys_operation_log','inv_stock_txn'))
                 AND NOT has_schema_privilege(?, 'public', 'CREATE')
                 AND NOT has_table_privilege(?, 'flyway_schema_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
             FROM unnest(array['md_product_vehicle','md_vehicle_model','md_product_oe','md_product_partner_code','md_product_partner_price','md_partner_price_audit',
                 'purchase_requisition','purchase_requisition_line','purchase_plan','purchase_plan_line',
                 'purchase_order','purchase_order_line','purchase_in','purchase_in_line',
+                'production_plan','production_plan_line','production_task','production_task_material_snapshot',
+                'production_material_issue','production_material_issue_line','production_material_return','production_material_return_line',
+                'production_material_scrap','production_material_scrap_line','production_completion','production_completion_line',
                 'purchase_return','purchase_return_line','inv_stock_txn','sys_operation_log']) t
             CROSS JOIN unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("租户表权限异常");

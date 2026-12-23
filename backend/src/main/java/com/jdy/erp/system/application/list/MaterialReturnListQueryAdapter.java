@@ -34,7 +34,7 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
         } else if("material-return-form-list".equals(request.listKey())) {
             if("detail".equals(contract.view())) {
                 sql="""
-                    SELECT l.id::text AS id,r.bill_no AS "billNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
+                    SELECT l.id::text AS id,r.bill_no AS "billNo",r.version,to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                         i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",l.line_no AS "lineNo",l.source_line_no AS "sourceLineNo",
                         l.product_code_snapshot AS "productCode",l.product_name_snapshot AS "productName",
                         COALESCE(l.product_spec_snapshot,'') AS spec,l.warehouse_code_snapshot AS warehouse,l.qty,
@@ -46,7 +46,7 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
                     """;
             } else {
                 sql="""
-                    SELECT r.id::text AS id,r.bill_no AS "billNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
+                    SELECT r.id::text AS id,r.bill_no AS "billNo",r.version,to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                         i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",SUM(l.qty) AS qty,
                         STRING_AGG(DISTINCT l.product_code_snapshot,'、') AS "productCode",
                         STRING_AGG(DISTINCT l.product_name_snapshot,'、') AS "productName",

@@ -66,12 +66,16 @@ public class AccountSetInitializationService {
     }
 
     private void clearBusinessTables() {
+        // lockForInitialization has already excluded formal facts. Keep append-only guards active.
+        jdbcTemplate.update("""
+            DELETE FROM inv_stock_txn
+            WHERE trace_quality='TEST' OR (txn_type='OPENING_STOCK' AND source_bill_type='OPENING_STOCK')
+            """);
         jdbcTemplate.execute("""
             TRUNCATE TABLE
                 doc_edit_lock,
                 sys_list_filter_preset,
                 md_import_batch,
-                inv_stock_txn,
                 inv_stock_balance,
                 inv_stock_opening,
                 cash_transfer_fact,

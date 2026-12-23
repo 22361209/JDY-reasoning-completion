@@ -1,0 +1,203 @@
+package com.jdy.erp.production.application;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.jdy.erp.shared.application.DocumentLockService;
+import com.jdy.erp.shared.application.OperationReason;
+import com.jdy.erp.system.tenant.*;
+import java.util.*;
+import java.util.function.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class ProductionWriteCoordinator {
+    private static final Map<String,String> TABLES=Map.of(
+        "productionPlan","production_plan","productionTask","production_task",
+        "materialIssue","production_material_issue","materialReturn","production_material_return",
+        "materialScrap","production_material_scrap","productIn","production_completion");
+    private final TenantJdbc db;
+    private final ProductionAudit audit;
+    private final DocumentLockService locks;
+
+    public ProductionWriteCoordinator(TenantJdbc db,ProductionAudit audit,DocumentLockService locks) {
+        this.db=db;
+        this.audit=audit;
+        this.locks=locks;
+    }
+
+    public static boolean supports(String type) { return TABLES.containsKey(type); }
+
+    public static final class VersionConflict extends ResponseStatusException {
+        VersionConflict() { super(HttpStatus.CONFLICT,"生产单据已变化，请对照当前内容后重新加载"); }
+    }
+
+    private static ResponseStatusException invalid() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供有效的版本或请求编号");
+    }
+
+    public <T> T parse(JsonNode body,Class<T> type) {
+        try { return audit.json().treeToValue(body,type); }
+        catch (java.io.IOException e) { throw invalid(); }
+    }
+
+    private static Long version(JsonNode body) {
+        var node=body.path("expectedVersion");
+        if (node.isMissingNode() || node.isNull()) return null;
+        if (!node.asText().matches("0|[1-9][0-9]{0,18}")) throw invalid();
+        try { return Long.valueOf(node.asText()); }
+        catch (NumberFormatException ex) { throw invalid(); }
+    }
+
+    private void validateBom(JsonNode input) {
+        String id=input.path("expectedBomId").asText("");
+        String revision=input.path("expectedBomRevision").asText("");
+        String version=input.path("expectedBomVersion").asText("");
+        if (id.isBlank() || revision.isBlank() || version.isBlank()) throw invalid();
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT FROM prod_bom b WHERE b.id::text=? AND b.version_no::text=?
+                AND b.code=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED' AND %s=?)
+            """.formatted(BomIntegrity.REVISION),Boolean.class,id,version,input.path("bomCode").asText(""),revision)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 已换版，请重新选择母件");
+    }
+
+    @TenantTransactional
+    public Map<String,Object> batch(String type,String action,JsonNode body,Function<String,Map<String,Object>> command) {
+        var targets=body.path("targets");
+        if (!targets.isArray() || targets.isEmpty() || targets.size()>200) throw invalid();
+        var sorted=new TreeMap<String,JsonNode>();
+        for (var target:targets) {
+            String number=target.path("billNo").asText("").strip();
+            if (number.isEmpty() || sorted.put(number,target)!=null) throw invalid();
+        }
+        var results=new ArrayList<Map<String,Object>>();
+        sorted.forEach((number,target)->{
+            ObjectNode item=body.deepCopy();
+            item.remove("targets");
+            item.set("expectedVersion",target.path("expectedVersion"));
+            results.add(execute(type,number,action,item,()->command.apply(number)));
+        });
+        return Map.of("results",results,"count",results.size());
+    }
+
+    @TenantTransactional
+    public Map<String,Object> execute(String type,String source,String action,JsonNode body,
+                                      Supplier<Map<String,Object>> write) {
+        TenantContext.requireTenant();
+        if (body==null || !body.isObject()) throw invalid();
+        String table=Objects.requireNonNull(TABLES.get(type));
+        boolean save=action.equals("SAVE");
+        String number=save ? body.path("billNo").asText("").strip() : source.strip();
+        Long expected=version(body);
+        boolean create=save && expected==null;
+        if (!create && (expected==null || number.isBlank())) throw invalid();
+        String reason=OperationReason.clean(body.path("reason").asText(body.path("voidReason").asText("")));
+        if (reason.isEmpty() && (action.startsWith("LINE_") || action.contains("REVERSE") || Set.of("DELETE","VOID","CLOSE","FREEZE",
+            "UNCLOSE","UNFREEZE").contains(action))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写操作原因");
+        UUID request=null;
+        if (create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
+            try { request=UUID.fromString(body.path("requestId").asText()); }
+            catch (IllegalArgumentException e) { throw invalid(); }
+        }
+        BomIntegrity.beginReference(db);
+        if (request!=null) db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+request);
+        var cmd=audit.command(table,action,request,number,body,reason);
+        var prior=audit.replay(cmd);
+        if (prior!=null) return prior;
+        if (!number.isEmpty()) locks.assertWritable(type,number);
+        if (save && type.equals("productionTask") && body.path("planNo").asText("").isBlank()) validateBom(body);
+        if (save && type.equals("productionPlan")) {
+            if (!body.path("lines").isArray()) throw invalid();
+            for (var line:body.path("lines")) validateBom(line);
+        }
+        if (action.equals("TASKS") && body.hasNonNull("draftId") && Boolean.TRUE.equals(
+            db.queryForObject("SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(?))",
+                Boolean.class,body.get("draftId").asText().strip()))) throw new VersionConflict();
+        if (save && type.equals("productionTask") && body.hasNonNull("draftId")
+                && Boolean.TRUE.equals(db.queryForObject(
+                    "SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(trim(?)) AND bill_no<>?)",
+                    Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
+        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
+        ProductionGraph.lockParents(db,table,number,body);
+        if (table.equals("production_material_issue") || table.equals("production_completion")) {
+            db.queryForList("SELECT h.id FROM "+table+" h JOIN "+table+" r ON r.red_source_bill_id=h.id WHERE r.bill_no=? FOR UPDATE OF h",number);
+        }
+        var rows=db.queryForList("SELECT id,version::bigint AS version,status,close_status,frozen_status FROM "
+            +table+" WHERE bill_no=? FOR UPDATE",number);
+        if (create && !rows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"生产单号已存在");
+        if (!create && (rows.isEmpty() || !expected.equals(rows.getFirst().get("version")))) throw new VersionConflict();
+        UUID id=create ? null : (UUID)rows.getFirst().get("id");
+        if (!create && Set.of("SAVE","REVERSE","RED_REVERSE","VOID","DELETE").contains(action)) {
+            if (!"OPEN".equals(rows.getFirst().get("close_status")) || !"NORMAL".equals(rows.getFirst().get("frozen_status")))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"请先解除关闭或冻结");
+            ProductionLinks.check(db,table,number);
+            if (action.equals("VOID") && table.equals("production_material_issue")) {
+                for (var row:db.queryForList("""
+                    SELECT h.bill_no FROM production_material_issue h JOIN production_material_issue r
+                        ON r.red_source_bill_id=h.id WHERE r.id=?
+                    """,id)) ProductionLinks.check(db,table,(String)row.get("bill_no"));
+            }
+        }
+        if (id!=null && Set.of("PUSH_DOWN","TASKS","AUDIT").contains(action)
+                && (type.equals("productionPlan") || type.equals("productionTask"))) {
+            String target=type.equals("productionPlan") ? "production_plan_line" : "production_task";
+            String key=type.equals("productionPlan") ? "plan_id" : "id";
+            if (Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS (SELECT FROM %s h JOIN prod_bom b ON b.id=h.bom_id WHERE h.%s=?
+                    AND h.bom_revision IS NOT NULL AND (h.bom_revision IS DISTINCT FROM %s
+                        OR h.bom_version_no IS DISTINCT FROM b.version_no OR NOT b.enabled OR b.audit_status<>'AUDITED'))
+                """.formatted(target,key,BomIntegrity.REVISION),Boolean.class,id)))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 已变化，请重新核对生产单据");
+        }
+        if (save && !create && !"DRAFT".equals(rows.getFirst().get("status"))) throw new VersionConflict();
+        boolean historical=save && !create && Boolean.TRUE.equals(db.queryForObject(
+            "SELECT EXISTS(SELECT FROM inv_stock_txn WHERE source_bill_id=?)",Boolean.class,id));
+        if (!save && body.hasNonNull("billNo") && !body.get("billNo").asText().isBlank()
+            && Set.of("TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"新单号由系统生成");
+        var result=new LinkedHashMap<>(historical ? ProductionHistory.remarks(db,table,id,number,body) : write.get());
+        if (create) {
+            number=String.valueOf(result.get("billNo"));
+            id=db.queryForObject("SELECT id FROM "+table+" WHERE bill_no=?",UUID.class,number);
+        }
+        if (!action.equals("DELETE")) {
+            if (!create) db.update("UPDATE "+table+" SET version=version+1 WHERE id=? AND version=?",id,expected);
+            long current=db.queryForObject("SELECT version FROM "+table+" WHERE id=?",Long.class,id);
+            if (!create && current<=expected) throw new VersionConflict();
+            result.put("version",current);
+            if (create || action.equals("AUDIT")) {
+                String field=create ? "operator" : "auditor";
+                db.update("UPDATE "+table+" SET "+field+"_name_snapshot=?,"+field+"_snapshot_origin='CAPTURED' WHERE id=?",
+                    audit.session().currentDisplayName(),id);
+            }
+        }
+        if (save && !historical) ProductionSnapshots.capture(db,table,id,create);
+        String generated=switch(action) {
+            case "TASKS" -> "production_task";
+            case "ISSUE" -> "production_material_issue";
+            case "COMPLETE","PUSH_PRODUCT_IN" -> "production_completion";
+            case "PUSH_MATERIAL_SCRAP" -> "production_material_scrap";
+            case "RED_REVERSE" -> table;
+            default -> null;
+        };
+        if (generated!=null) {
+            var child=db.queryForMap("SELECT id,version FROM "+generated+" WHERE bill_no=?",result.get("billNo"));
+            captureGenerated(generated,(UUID)child.get("id"));
+            result.put("sourceVersion",result.get("version"));
+            result.put("version",child.get("version"));
+        }
+        if (action.equals("PUSH_DOWN") && result.get("productionTasks") instanceof List<?> tasks) {
+            for (var task:tasks) if (task instanceof Map<?,?> row)
+                captureGenerated("production_task",UUID.fromString(String.valueOf(row.get("id"))));
+        }
+        audit.record(cmd,id,number,result);
+        return result;
+    }
+
+    private void captureGenerated(String table,UUID id) {
+        db.update("UPDATE "+table+" SET operator_name_snapshot=?,operator_snapshot_origin='CAPTURED' WHERE id=?",
+            audit.session().currentDisplayName(),id);
+        ProductionSnapshots.capture(db,table,id,true);
+    }
+}

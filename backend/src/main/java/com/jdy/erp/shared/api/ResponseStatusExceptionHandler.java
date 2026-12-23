@@ -71,6 +71,8 @@ public class ResponseStatusExceptionHandler {
         body.put("error", exception.getStatusCode().toString());
         body.put("message", reason);
         body.put("reason", reason);
+        if (exception instanceof com.jdy.erp.production.application.ProductionWriteCoordinator.VersionConflict)
+            body.put("code","PRODUCTION_VERSION_CONFLICT");
         if (exception instanceof com.jdy.erp.shared.application.PurchaseWriteCoordinator.VersionConflict)
             body.put("code","PURCHASE_VERSION_CONFLICT");
         if (exception instanceof com.jdy.erp.shared.application.PurchasePlanRetired) {

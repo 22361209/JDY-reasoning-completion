@@ -11,7 +11,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
 -- Only the explicit reset set. No audit, identity, master data or numbering tables.
 GRANT TRUNCATE ON TABLE
     doc_edit_lock, sys_list_filter_preset, md_import_batch,
-    inv_stock_txn, inv_stock_balance, inv_stock_opening,
+    inv_stock_balance, inv_stock_opening,
     cash_transfer_fact, cash_transfer, sales_return_line,
     sales_return, sales_quote_line, sales_quote,
     sales_order_line, sales_order, delivery_notice_line,

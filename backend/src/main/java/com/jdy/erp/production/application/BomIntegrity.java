@@ -23,12 +23,14 @@ public final class BomIntegrity {
     }
 
     static void serialize(TenantJdbc db) {
+        com.jdy.erp.masterdata.application.FitmentWriteLock.acquire(db);
         // A switch can change implicit edges across many products. Serialize graph writers per schema.
         db.queryForList("select pg_advisory_xact_lock(hashtextextended(current_schema() || ':bom', 0))");
     }
 
     // Acquire before any document or product lock. Reference builders may run concurrently.
     public static void beginReference(TenantJdbc db) {
+        com.jdy.erp.masterdata.application.FitmentWriteLock.acquire(db);
         requireExclusiveScope(db);
         db.queryForList("select pg_advisory_xact_lock_shared(hashtextextended(current_schema() || ':bom', 0))");
     }

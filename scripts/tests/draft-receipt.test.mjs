@@ -62,7 +62,7 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
-    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:false, usesStockCountProtocol:false,
+    pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), versioned:false, usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
     captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
     prepareEntryLinesForSave:lines=>({ok:true,formLines:lines,documentLines:lines}),
@@ -165,7 +165,7 @@ test("生产任务快照失败不会清除回执或被成功提示覆盖", async
   const state = {
     canSave:ref(true),canRead:ref(true),accessEpoch:1,accessStillCurrent:()=>true,saving:ref(false),
     form:{billNo:"",planNo:"",bomCode:"B",warehouseCode:"",qty:1},productInfo:{},
-    draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
+    crypto,expectedVersion:ref(undefined),draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
     applyLifecycleResult:noop,createProductionTask:async()=>({ok:true,data:{billNo:"RW-1"}}),
     fetchProductionTaskDetail:async()=>({ok:false,message:"断网"})
   };
@@ -202,7 +202,7 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   const s = {
     ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
     hasDocumentPermission:()=>true, useSessionStore:()=>({}),
-    saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
+    crypto,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
     fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
   };
   run(src.slice(src.indexOf("type PendingAction")) + `
@@ -685,7 +685,7 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
 });
 
 test("采购连续回执更新版本，跳号明细按实际行号定位", () => {
-  const state = { form: { lines: [{lineNo: 7, lineId: "L7"}, {lineNo: 1, lineId: "L1"}] }, purchase: true };
+  const state = { form: { lines: [{lineNo: 7, lineId: "L7"}, {lineNo: 1, lineId: "L1"}] }, versioned: true };
   run(section(shared, "function syncPurchaseReceipt", "const form = reactive<OrderForm>") +
     section(shared, "function normalizeDocumentVersion", "function normalizeDownstreamDocs"), state);
   for (const version of [0, 1, "2", "9007199254740993"]) {
@@ -879,7 +879,7 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   assert.equal(rows()[0].freezeAction,"");
   const calls=[];
   const state={
-    purchase:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
+    versioned:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
     receipt:{blocked:false,runLifecycle:fn=>fn()}, canUnfreeze:ref(true),canClose:ref(false),canUnclose:ref(false),canFreeze:ref(false),canVoid:ref(false), lifecyclePolicy:ref({lineCloseFreezeAllowed:true}),hasAction:verb=>verb==="audit",
     pendingLifecycleAction:ref("unfreeze"),pendingLifecycleLineNo:ref(null),lifecycleReason:ref("核对"),
     captureStockCountRequest:()=>()=>true,
@@ -947,7 +947,7 @@ test("采购批量只提交一笔，逐单带版本，作废以外不携带验�
 test("订单删除拒绝空白，版本冲突保留弹窗与原因，成功才关闭",async()=>{
   const config=run(read("modules/purchase/purchase-order/usePurchaseOrderDocument.ts").replace(/^import .*$/gm,"")+
     "\nusePurchaseOrderDocument({})",{useDocumentModule:x=>x,initialPurchaseOrderForm:{}});
-  const state={config,computed,ref,purchase:true,receipt:{blocked:false,runLifecycle:fn=>fn()},
+  const state={config,computed,ref,versioned:true,receipt:{blocked:false,runLifecycle:fn=>fn()},
     form:{billNo:"PO",status:"DRAFT",documentId:"row",version:"1"},hasPersistedDraft:ref(true),hasAction:a=>a==="delete",
     pendingDeleteDocument:ref(false),message:ref(""),lifecycleReason:ref(""),captureStockCountRequest:()=>()=>true,
     clearDocumentDirty:noop,resetToEmptyDocument:noop};

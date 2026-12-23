@@ -1,6 +1,7 @@
 package com.jdy.erp.shared.api;
 
 import java.util.Map;
+import com.jdy.erp.production.application.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.jdy.erp.shared.application.PurchaseWriteCoordinator;
 
@@ -26,11 +27,44 @@ import org.springframework.http.HttpStatus;
 @RequireDocumentPermission(action = DocumentAction.AUDIT)
 public class BillLifecycleController {
     private final PurchaseWriteCoordinator writes;
+    private final ProductionWriteCoordinator production;
+    private final ProductionTaskAppService tasks;
+    private final MaterialIssueAppService issues;
+    private final MaterialReturnAppService materials;
+    private final MaterialScrapAppService scraps;
+    private final ProductInAppService completions;
+
+    private Map<String,Object> productionBatch(String type,String action,JsonNode body) {
+        String reason=body.path("reason").asText("");
+        return production.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(action) {
+            case "close" -> lifecycleService.closeBill(target(type),no,reason);
+            case "unclose" -> lifecycleService.reopenBill(target(type),no,reason);
+            case "freeze" -> lifecycleService.freezeBill(target(type),no,reason);
+            case "unfreeze" -> lifecycleService.unfreezeBill(target(type),no,reason);
+            case "void" -> lifecycleService.voidBill(target(type),no,writes.parse(body,VoidRequest.class));
+            case "delete" -> switch(type) {
+                case "materialReturn" -> materials.deleteDraft(no);
+                case "materialScrap" -> scraps.deleteDraft(no);
+                default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"该生产单据不能删除");
+            };
+            default -> switch(type) {
+                case "productionTask" -> action.equals("audit") ? tasks.auditTask(no) : tasks.reverseTask(no);
+                case "productionPlan" -> action.equals("audit") ? tasks.auditPlan(no) : tasks.reversePlan(no);
+                case "materialIssue" -> action.equals("audit") ? issues.audit(no) : issues.reverse(no);
+                case "materialReturn" -> action.equals("audit") ? materials.audit(no) : materials.reverse(no);
+                case "materialScrap" -> action.equals("audit") ? scraps.audit(no) : scraps.reverse(no);
+                case "productIn" -> action.equals("audit") ? completions.audit(no) : completions.reverse(no);
+                default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持的生产类型");
+            };
+        });
+    }
+
     private static final Map<String, BillLifecycleTarget> TARGETS = Map.ofEntries(
         Map.entry("salesQuote", new BillLifecycleTarget("sales_quote", "sales_quote_line", "quote_id", "SALES", "sales_quote")),
         Map.entry("salesOrder", new BillLifecycleTarget("sales_order", "sales_order_line", "order_id", "SALES", "sales_order")),
         Map.entry("deliveryNotice", new BillLifecycleTarget("delivery_notice", "delivery_notice_line", "bill_id", "SALES", "delivery_notice")),
         Map.entry("purchaseOrder", new BillLifecycleTarget("purchase_order", "purchase_order_line", "order_id", "PURCHASE", "purchase_order")),
+        Map.entry("productionPlan", new BillLifecycleTarget("production_plan", "production_plan_line", "plan_id", "PRODUCTION", "production_plan")),
         Map.entry("productionTask", new BillLifecycleTarget("production_task", "production_task_material_snapshot", "task_id", "PRODUCTION", "production_task")),
         Map.entry("salesOut", new BillLifecycleTarget("sales_out", "sales_out_line", "bill_id", "SALES", "sales_out")),
         Map.entry("salesReturn", new BillLifecycleTarget("sales_return", "sales_return_line", "bill_id", "SALES", "sales_return")),
@@ -54,8 +88,17 @@ public class BillLifecycleController {
     private final PurchaseReturnAppService returns;
     private final PurchaseOrderAppService orders;
 
-    public BillLifecycleController(PurchaseWriteCoordinator writes, BillLifecycleService lifecycleService, PurchaseInAppService receipts,
+    public BillLifecycleController(ProductionWriteCoordinator production, ProductionTaskAppService tasks,
+                                   MaterialIssueAppService issues, MaterialReturnAppService materials,
+                                   MaterialScrapAppService scraps, ProductInAppService completions,
+                                   PurchaseWriteCoordinator writes, BillLifecycleService lifecycleService, PurchaseInAppService receipts,
                                    PurchaseReturnAppService returns, PurchaseOrderAppService orders) {
+        this.production=production;
+        this.tasks=tasks;
+        this.issues=issues;
+        this.materials=materials;
+        this.scraps=scraps;
+        this.completions=completions;
         this.writes = writes;
         this.lifecycleService = lifecycleService;
         this.receipts = receipts;
@@ -65,6 +108,7 @@ public class BillLifecycleController {
 
     @PostMapping("/{type}/actions/batch/{action:audit|close|unclose|freeze|unfreeze}")
     public Map<String,Object> batchAudit(@PathVariable String type, @PathVariable String action, @RequestBody JsonNode body) {
+        if (ProductionWriteCoordinator.supports(type)) return productionBatch(type,action,body);
         String reason = body.path("reason").asText("");
         return writes.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(action) {
             case "close" -> lifecycleService.closeBill(target(type),no,reason);
@@ -82,6 +126,7 @@ public class BillLifecycleController {
     @PostMapping("/{type}/actions/batch/reverse")
     @RequireDocumentPermission(action = DocumentAction.REVERSE)
     public Map<String,Object> batchReverse(@PathVariable String type, @RequestBody JsonNode body) {
+        if (ProductionWriteCoordinator.supports(type)) return productionBatch(type,"reverse",body);
         return writes.batch(type,"REVERSE",body,no -> switch(type) {
             case "purchaseOrder" -> orders.reverse(no);
             case "purchaseIn" -> receipts.reverse(no);
@@ -92,6 +137,7 @@ public class BillLifecycleController {
     @PostMapping("/{type}/actions/batch/{action:void|delete}")
     @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String,Object> batchDelete(@PathVariable String type, @PathVariable String action, @RequestBody JsonNode body) {
+        if (ProductionWriteCoordinator.supports(type)) return productionBatch(type,action,body);
         String reason = writes.validateBatch(type,body);
         if (action.equals("void") && reason.isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写作废原因");
@@ -106,6 +152,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/close")
     public Map<String, Object> close(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"CLOSE",body,() -> lifecycleService.closeBill(target(type), billNo, request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.closeBill(target(type), billNo, request.reason());
         }
@@ -118,6 +166,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/unclose")
     public Map<String, Object> unclose(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"UNCLOSE",body,() -> lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason());
         }
@@ -130,6 +180,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/freeze")
     public Map<String, Object> freeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"FREEZE",body,() -> lifecycleService.freezeBill(target(type), billNo, request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.freezeBill(target(type), billNo, request.reason());
         }
@@ -142,6 +194,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/unfreeze")
     public Map<String, Object> unfreeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"UNFREEZE",body,() -> lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason());
         }
@@ -155,6 +209,8 @@ public class BillLifecycleController {
     @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, VoidRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"VOID",body,() -> lifecycleService.voidBill(target(type), billNo, request));
         if (!type.startsWith("purchase")) {
             return lifecycleService.voidBill(target(type), billNo, request);
         }
@@ -172,6 +228,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/close")
     public Map<String, Object> closeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"LINE_CLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
         }
@@ -184,6 +242,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/unclose")
     public Map<String, Object> uncloseLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"LINE_UNCLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }
@@ -196,6 +256,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/freeze")
     public Map<String, Object> freezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"LINE_FREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
         }
@@ -208,6 +270,8 @@ public class BillLifecycleController {
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/unfreeze")
     public Map<String, Object> unfreezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
+        if (ProductionWriteCoordinator.supports(type))
+            return production.execute(type,billNo,"LINE_UNFREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason()));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }

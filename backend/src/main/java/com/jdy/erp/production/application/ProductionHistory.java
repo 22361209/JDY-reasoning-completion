@@ -1,0 +1,61 @@
+package com.jdy.erp.production.application;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.jdy.erp.system.tenant.TenantJdbc;
+import java.util.*;
+import java.math.BigDecimal;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+final class ProductionHistory {
+    private ProductionHistory() {}
+    private static ResponseStatusException immutable() {
+        return new ResponseStatusException(HttpStatus.CONFLICT,"单据已有过账历史，只能修改备注");
+    }
+
+    static Map<String,Object> remarks(TenantJdbc db,String table,UUID id,String number,JsonNode body) {
+        String key=switch (table) {
+            case "production_material_issue" -> "issue_id";
+            case "production_material_return" -> "return_id";
+            case "production_material_scrap" -> "scrap_id";
+            case "production_completion" -> "completion_id";
+            default -> throw immutable();
+        };
+        boolean scrap=key.equals("scrap_id");
+        boolean fromIssue=scrap || key.equals("return_id");
+        String source=db.queryForObject("SELECT s.bill_no FROM "+table+" h JOIN "+
+            (fromIssue ? "production_material_issue s ON s.id=h.source_issue_id" : "production_task s ON s.id=h.task_id")+
+            " WHERE h.id=?",String.class,id);
+        if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
+        var lines=body.path("lines");
+        var rows=db.queryForList("SELECT l.*,COALESCE(l."+(scrap?"target_warehouse":"warehouse")+"_code_snapshot,w.code) AS warehouse FROM "+table+"_line l LEFT JOIN md_warehouse w ON w.id=l."+
+            (scrap?"target_warehouse_id":"warehouse_id")+" WHERE l."+key+"=? ORDER BY l.line_no FOR UPDATE OF l",id);
+        if (!lines.isArray() || rows.size()!=lines.size()) throw immutable();
+        for(int i=0;i<rows.size();i++) {
+            var old=rows.get(i);
+            var line=lines.get(i);
+            String qty=scrap?"scrapQty":"qty";
+            if ((line.hasNonNull("lineId") && !old.get("id").toString().equals(line.get("lineId").asText()))
+                || (line.hasNonNull("productId") && !old.get("product_id").toString().equals(line.get("productId").asText()))
+                || (line.hasNonNull("warehouseId") && !Objects.equals(String.valueOf(old.get("warehouse_id")),line.get("warehouseId").asText()))
+                || (key.equals("issue_id") && line.hasNonNull("sourceLineNo")
+                    && line.get("sourceLineNo").asInt()!=((Number)old.get("line_no")).intValue())
+                || (line.hasNonNull("lineNo") && line.get("lineNo").asInt()!=((Number)old.get("line_no")).intValue())
+                || (fromIssue && !old.get("source_issue_line_id").toString().equals(line.path("sourceIssueLineId").asText()))
+                || (!scrap && !Objects.equals(old.get("product_code_snapshot"),line.path("productCode").asText()))
+                || !Objects.equals(old.get("warehouse"),line.path(scrap?"targetWarehouseCode":"warehouseCode").asText(null)))
+                throw immutable();
+            try {
+                if (new BigDecimal(line.path(qty).asText()).compareTo((BigDecimal)old.get(scrap?"scrap_qty":"qty"))!=0)
+                    throw immutable();
+                if (scrap && (!Objects.equals(old.get("is_stock_in"),line.path("isStockIn").asBoolean())
+                    || new BigDecimal(line.path("reissueQty").asText("0")).compareTo((BigDecimal)old.get("reissue_qty"))!=0
+                    || !Objects.equals(old.get("scrap_reason"),line.path("scrapReason").asText(null)))) throw immutable();
+            } catch (NumberFormatException e) { throw immutable(); }
+            if (!scrap && line.has("lineRemark"))
+                db.update("UPDATE "+table+"_line SET line_remark=? WHERE id=?",line.get("lineRemark").asText(null),old.get("id"));
+        }
+        if (body.has("remark")) db.update("UPDATE "+table+" SET remark=?,updated_at=now() WHERE id=?",body.get("remark").asText(null),id);
+        return Map.of("billNo",number,"id",id,"status","DRAFT");
+    }
+}

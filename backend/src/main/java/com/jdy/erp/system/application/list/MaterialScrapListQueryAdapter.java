@@ -199,7 +199,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
     private QuerySpec documentHeaderSpec() {
         return new QuerySpec("""
             SELECT scrap.id::text AS id,
-                   scrap.bill_no AS "billNo",
+                   scrap.bill_no AS "billNo",scrap.version,
                    to_char(scrap.bill_date, 'YYYY-MM-DD') AS "billDate",
                    scrap.business_type AS "businessType",
                    issue.bill_no AS "sourceIssueNo",
@@ -239,7 +239,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
     private QuerySpec documentDetailSpec() {
         return new QuerySpec("""
             SELECT concat(scrap.id::text, '-', line.line_no) AS id,
-                   scrap.bill_no AS "billNo",
+                   scrap.bill_no AS "billNo",scrap.version,
                    to_char(scrap.bill_date, 'YYYY-MM-DD') AS "billDate",
                    scrap.business_type AS "businessType",
                    issue.bill_no AS "sourceIssueNo",
