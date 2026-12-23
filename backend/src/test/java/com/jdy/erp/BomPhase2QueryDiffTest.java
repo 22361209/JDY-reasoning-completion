@@ -25,7 +25,33 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
     @Test void exactDifferences() {
         var base = app.saveBom(fraction(1,3));
         assertThat(diff.compare(id(base),null,fraction(2,6)).toString()).contains("UNCHANGED");
-        assertThat(diff.compare(id(base),null,fraction(3333,10000)).toString()).contains("MODIFIED");
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var result = mapper.valueToTree(diff.compare(id(base),null,fraction(3333,10000)));
+        var line = result.path("lineDiffs").get(0);
+        assertThat(line.path("type").asText()).isEqualTo("MODIFIED");
+        for (var side : List.of("before","after"))
+            assertThat(line.path(side).path("unitUsageText").asText()).isEqualTo("0.3333");
+        assertThat(result.toString()).doesNotContain("ratio","numerator","denominator");
+        db.update("update prod_bom_line set material_qty=null,product_qty=1");
+        assertThat(diff.compare(id(base),null,fraction(1,3)).toString()).contains("UNCHANGED");
+        db.update("update prod_bom_line set qty_numerator=9007199254740993,qty_denominator=9007199254740994");
+        var detail = mapper.valueToTree(app.bomDetail(id(base))).path("lines").get(0);
+        assertThat(detail.has("missingBasis")).isFalse();
+        assertThat(detail.path("qtyNumerator").textValue()).isEqualTo("9007199254740993");
+        db.update("update prod_bom_line set material_qty=1");
+        rejects(409, () -> diff.compare(id(base),null,fraction(1,3)));
+    }
+
+    @Test void tinySummaryIsDisplayOnly() throws Exception {
+        var sub = new BomLineRequest("R",ONE,valueOf(1000),ONE,null,null,null,ZERO,ZERO,null);
+        audit(app.saveBom(new BomRequest(null,null,null,"Q",ONE,null,null,List.of(sub))));
+        var root = audit(app.saveBom(fraction(1,100)));
+        authenticated();
+        var response = http.perform(get(ROOT+"explosion").param("bomId",id(root)).param("demandQty","1")
+            .header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+            .andReturn().getResponse();
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getContentAsString()).contains("0.0000");
     }
 
     @Test void repeatedThirdsRoundAfterMerge() {

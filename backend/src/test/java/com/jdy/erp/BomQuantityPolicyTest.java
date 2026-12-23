@@ -46,6 +46,8 @@ class BomQuantityPolicyTest {
 
     @Test void reject() {
         for (Runnable invalid : new Runnable[]{
+            () -> new Fraction(null, BigInteger.ONE),
+            () -> new Fraction(BigInteger.ONE, null),
             () -> usage(ONE, ZERO, null, null, null),
             () -> usage(null, null, null, ONE, ZERO),
             () -> usage(null, null, null, ONE, ONE.negate()),

@@ -16,10 +16,14 @@ export function summarizeDiff(data: Diff) {
   for (const {type, before, after} of data.lineDiffs) {
     if (type === "UNCHANGED") continue;
     const label = type === "ADDED" ? "新增" : type === "REMOVED" ? "删除" : "修改";
+    const start = rows.length;
     for (const [key,title] of Object.entries(labels)) {
       const left = String(before?.[key] ?? "");
       const right = String(after?.[key] ?? "");
       if (left !== right) rows.push([label+" "+(after ?? before)?.materialCode, title, left, right]);
+    }
+    if (type === "MODIFIED" && rows.length === start) {
+      rows.push([label+" "+(after ?? before)?.materialCode, "精确单位用量", "四位显示相同", "实际用量已变更"]);
     }
   }
   return rows;

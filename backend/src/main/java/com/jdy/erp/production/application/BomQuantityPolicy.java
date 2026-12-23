@@ -14,6 +14,7 @@ public final class BomQuantityPolicy {
 
     public record Fraction(BigInteger numerator, BigInteger denominator) {
         public Fraction {
+            if (numerator == null || denominator == null) throw new InvalidQuantity("分子分母不能为空");
             if (denominator.signum() <= 0) throw new InvalidQuantity("分母必须为正");
             if (numerator.signum() < 0) throw new InvalidQuantity("用量、需求和损耗不能为负");
             var gcd = numerator.gcd(denominator);
@@ -47,6 +48,7 @@ public final class BomQuantityPolicy {
             return new BigDecimal(numerator).divide(new BigDecimal(denominator), 4, RoundingMode.HALF_UP);
         }
 
+        /** Reserved for S2b partial releases. Subtract cumulative rounded amounts, never rounded slices. */
         public BigDecimal incrementSince(Fraction previous) {
             // A partial release may accrue less than half a quantum. Carry the remainder
             // forward. The executable total is validated separately by quantity().
@@ -105,6 +107,7 @@ public final class BomQuantityPolicy {
         return value.toBigIntegerExact();
     }
 
+    /** Reserved for S2a-2 WIP supply. A fractional supported unit is never available. */
     public static BigInteger supported(BigDecimal issued, BigDecimal task, BigDecimal required) {
         var divisor = of(required);
         var value = of(issued).times(of(task)).times(new Fraction(divisor.denominator, divisor.numerator));

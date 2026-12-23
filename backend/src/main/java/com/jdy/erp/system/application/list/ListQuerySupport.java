@@ -49,7 +49,8 @@ public class ListQuerySupport {
     }
 
     public Map<String, Map<String, String>> columnFilters(ListQueryRequest request) {
-        var filters = new LinkedHashMap<>(parseColumnFilters(request.columnFiltersJson()));
+        var filters = new LinkedHashMap<>("kit-analysis-list".equals(request.listKey())
+            ? kitFilters(request.columnFiltersJson()) : parseColumnFilters(request.columnFiltersJson()));
         if (request.legacyStatus() != null && !request.legacyStatus().isBlank() && !filters.containsKey("status")) {
             filters.put("status", Map.of("operator", "等于", "value", request.legacyStatus()));
         }
@@ -117,6 +118,35 @@ public class ListQuerySupport {
 
     public String likeToken(String token) {
         return "%" + token.toLowerCase(Locale.ROOT) + "%";
+    }
+
+    private Map<String,Map<String,String>> kitFilters(String raw) {
+        if (!hasText(raw)) return Map.of();
+        var filters = new LinkedHashMap<String,Map<String,String>>();
+        try {
+            var root = objectMapper.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY).readTree(raw);
+            if (!root.isObject()) throw new IllegalArgumentException();
+            root.properties().forEach(entry -> {
+                var node = entry.getValue();
+                if (!node.isObject() || node.isEmpty()) throw new IllegalArgumentException();
+                var filter = new LinkedHashMap<String,String>();
+                node.properties().forEach(pair -> {
+                    if (!List.of("operator","value").contains(pair.getKey()) || !pair.getValue().isTextual())
+                        throw new IllegalArgumentException();
+                    filter.put(pair.getKey(),pair.getValue().textValue());
+                });
+                var operator = filter.getOrDefault("operator","包含");
+                if (!List.of("包含","等于","不等于","不包含","以……开始","以……结束","为空","不为空").contains(operator)
+                    || !filter.containsKey("value") && !List.of("为空","不为空").contains(operator))
+                    throw new IllegalArgumentException();
+                filters.put(entry.getKey(),filter);
+            });
+            return filters;
+        } catch (java.io.IOException | IllegalArgumentException e) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST,"齐套分析筛选条件无效");
+        }
     }
 
     private Map<String, Map<String, String>> parseColumnFilters(String columnFilters) {

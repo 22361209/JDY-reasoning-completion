@@ -1671,6 +1671,48 @@ class DbPerTenantHttpSecurityTest {
         raw.update("update tenant_runtime_state set initialized=true");
         platform.update("update sys_account_set set initialized=true where id=?::uuid",id);
         raw.update("insert into prod_bom(code,product_id) select 'S1-B',id from md_product where code='CP-001'");
+        var kit="/api/lists/kit-analysis-list";
+        for (String suffix : List.of("","/export.csv")) {
+            mvc.perform(get(kit+suffix).session(session).header(HEADER,id)).andExpect(status().isOk());
+            for (String bad : List.of("{","[]","null","1","{\"bad\":{\"value\":\"X\"}}","{\"status\":null}",
+                    "{\"status\":{\"operator\":null,\"value\":\"齐套\"}}"))
+                mvc.perform(get(kit+suffix).session(session).header(HEADER,id).param("columnFilters",bad))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(get(kit+suffix).session(session).header(HEADER,id).param("sortField","unknown"))
+                .andExpect(status().isBadRequest());
+        }
+        raw.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty)
+            select b.id,n,p.id,0.3333,1,3 from prod_bom b,md_product p,generate_series(1,3) n
+            where b.code='S1-B' and p.code='PJ-014'
+            """);
+        raw.update("""
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+            select 'KIT-'||n,b.id,b.product_id,w.id,n,'AUDITED' from prod_bom b,md_warehouse w,
+            unnest(array[10,2,1]) n where b.code='S1-B' and w.code='CK-001'
+            """);
+        raw.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+                product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no)
+            select id,1,bom_id,product_id,warehouse_id,planned_qty,'P','P','S1-B',1 from production_plan where bill_no like 'KIT-%'
+            """);
+        int page=0;
+        for (var expected : List.of("1.0000","2.0000","10.0000")) {
+            mvc.perform(get(kit).session(session).header(HEADER,id).param("page",String.valueOf(++page))
+                .param("pageSize","1").param("sortField","requiredQty"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.rows[0].requiredQty").value(expected))
+                .andExpect(jsonPath("$.rows[0].ordinality").doesNotExist());
+        }
+        for (var suffix: List.of("","/export.csv")) {
+            var filtered=mvc.perform(get(kit+suffix).session(session).header(HEADER,id)
+                .param("columnFilters","{\"planNo\":{\"operator\":\"等于\",\"value\":\"KIT-2\"}}"))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            assertThat(filtered.getContentAsString()).contains("KIT-2").doesNotContain("KIT-10");
+        }
+        raw.update("update prod_bom_line set qty_numerator=1,qty_denominator=2");
+        mvc.perform(get(kit).session(session).header(HEADER,id)).andExpect(status().isConflict());
+        raw.update("update prod_bom_line set qty_denominator=3 where bom_id=(select id from prod_bom where code='S1-B')");
         raw.update("""
             insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status)
             select n,b.id,b.product_id,w.id,1,'AUDITED' from prod_bom b,md_warehouse w,

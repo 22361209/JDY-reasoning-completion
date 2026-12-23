@@ -11,10 +11,16 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Read-only, per-plan material demand. The same stock pool is compared once per plan. */
 public final class ProductionKitQuery {
+    // Bound both the cursor work and the grouped payload before returning any page.
+    private static final int MAX_ROWS = 20000;
+    private static final int MAX_GROUPS = 5000;
+    private static final ObjectMapper JSON = new ObjectMapper()
+        .enable(com.fasterxml.jackson.core.JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+
     private ProductionKitQuery() { }
 
     public static List<Map<String, Object>> rows(TenantJdbc jdbc, String planNo, boolean list) {
-        var rows = jdbc.queryForList(ProductionSnapshotSql.read("""
+        var sql = ProductionSnapshotSql.read("""
             WITH demand AS (
                 SELECT pl.id AS plan_id, pl.bill_no, pl.updated_at,
                        material.id AS material_id, material.code AS material_code,
@@ -60,10 +66,37 @@ public final class ProductionKitQuery {
                    "unitQty", "lossRate", "fixedLossQty", available_qty AS "availableQty"
             FROM analysis
             ORDER BY updated_at DESC, bill_no, material_code, warehouse_code, material_id, warehouse_id
-            """), planNo, planNo, list);
+            LIMIT ?
+            """);
         var groups = new LinkedHashMap<String, Group>();
-        for (var row : rows) groups.computeIfAbsent((String) row.get("id"), key -> new Group(row)).add(row);
-        return groups.values().stream().map(Group::result).toList();
+        var mapper = new org.springframework.jdbc.core.ColumnMapRowMapper();
+        try {
+            jdbc.query(connection -> {
+                var statement = connection.prepareStatement(sql);
+                statement.setString(1,planNo);
+                statement.setString(2,planNo);
+                statement.setBoolean(3,list);
+                statement.setInt(4,MAX_ROWS + 1);
+                statement.setFetchSize(256);
+                return statement;
+            }, new org.springframework.jdbc.core.RowCallbackHandler() {
+                private int count;
+                public void processRow(java.sql.ResultSet rs) throws java.sql.SQLException {
+                    if (++count > MAX_ROWS) throw limit("原始行",MAX_ROWS);
+                    var row = mapper.mapRow(rs,count);
+                    var group = groups.computeIfAbsent((String)row.get("id"), key -> new Group(row));
+                    if (groups.size() > MAX_GROUPS) throw limit("分组",MAX_GROUPS);
+                    group.add(row);
+                }
+            });
+            return groups.values().stream().map(Group::result).toList();
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,ex.getMessage());
+        }
+    }
+
+    private static ResponseStatusException limit(String kind, int maximum) {
+        return new ResponseStatusException(HttpStatus.CONFLICT,"齐套分析" + kind + "超过上限 " + maximum + "，请按单查询");
     }
 
     private static final class Group {
@@ -90,10 +123,12 @@ public final class ProductionKitQuery {
 
         Map<String,Object> result() {
             names.forEach((key,values) -> result.put(key,String.join("、",values)));
-            var required = BomQueryService.executionQuantity(total);
-            var shortage = required.subtract((BigDecimal) result.get("availableQty")).max(BigDecimal.ZERO);
+            var required = total.display();
+            var available = BomQuantityPolicy.of((BigDecimal) result.get("availableQty")).display();
+            result.put("availableQty",available);
+            var shortage = required.subtract(available).max(BigDecimal.ZERO);
             result.put("requiredQty",required);
-            result.put("shortageQty",shortage);
+            result.put("shortageQty",BomQuantityPolicy.of(shortage).display());
             result.put("status",shortage.signum()==0 ? "齐套" : "缺料");
             return result;
         }
@@ -102,18 +137,23 @@ public final class ProductionKitQuery {
     // Preserve the SQL paging/filter contract with one bound parameter, never interpolate business data.
     public static String listPayload(TenantJdbc jdbc) {
         try {
-            return new ObjectMapper().writeValueAsString(rows(jdbc,null,true));
+            return JSON.writeValueAsString(rows(jdbc,null,true));
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalStateException("无法生成齐套列表",e);
         }
     }
 
     public static final String LIST_SQL = """
-        SELECT * FROM jsonb_to_recordset(?::jsonb) AS kit(id text, "planNo" text, "planLineNo" integer,
+        SELECT kit.id AS id, "planNo", "planLineNo", "lineNo", "bomCode", "productCode",
+               "planProductCode", "productName", "currentProductName", "currentMaterialName",
+               "currentWarehouseName", "materialCode", "materialName", spec, unit,
+               "issueWarehouseCode", "issueWarehouse", "requiredQty", "availableQty", "shortageQty", status
+        FROM ROWS FROM (jsonb_to_recordset(?::jsonb) AS (id text, "planNo" text, "planLineNo" integer,
             "lineNo" integer, "bomCode" text, "productCode" text, "planProductCode" text, "productName" text,
             "currentProductName" text, "currentMaterialName" text, "currentWarehouseName" text,
             "materialCode" text, "materialName" text, spec text, unit text, "issueWarehouseCode" text,
-            "issueWarehouse" text, "requiredQty" text, "availableQty" text, "shortageQty" text, status text)
+            "issueWarehouse" text, "requiredQty" text, "availableQty" text, "shortageQty" text, status text)) WITH ORDINALITY AS kit
+        ORDER BY ordinality
         """;
 
     /** Call inside the same read-only repeatable-read transaction as taskSql. */

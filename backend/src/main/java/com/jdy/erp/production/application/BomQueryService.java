@@ -122,7 +122,7 @@ public class BomQueryService {
         products.addAll(walk.totals.values());
         for (var productRow : products) {
             if (productRow.get("totalQtyText") instanceof BomQuantityPolicy.Fraction sum)
-                productRow.put("totalQtyText", executionQuantity(sum).toPlainString());
+                productRow.put("totalQtyText", sum.display().toPlainString());
         }
         fitmentReads.enrich(products);
         return new Result(walk.nodes, walk.leaves.values(), walk.totals.values(), walk.direct);

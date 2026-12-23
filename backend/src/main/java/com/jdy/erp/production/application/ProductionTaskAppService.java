@@ -474,6 +474,16 @@ public class ProductionTaskAppService {
     }
 
     private Map<String, Object> bomDetailById(String bomId) {
+        return bomDetailById(bomId, false);
+    }
+
+    Map<String,Object> comparisonDetail(String id) {
+        BomIntegrity.requireExclusiveScope(jdbcTemplate);
+        readBom(id, false);
+        return bomDetailById(id, true);
+    }
+
+    private Map<String, Object> bomDetailById(String bomId, boolean internal) {
         var header = jdbcTemplate.queryForMap("""
             SELECT b.id::text AS id,
                    b.code,
@@ -530,6 +540,11 @@ public class ProductionTaskAppService {
         fitmentReads.enrich(products);
         result.put("qtyText", ((BigDecimal) header.get("qty")).toPlainString());
         for (var line : lines) {
+            if (!internal) {
+                line.remove("missingBasis");
+                for (var key : List.of("qtyNumerator","qtyDenominator"))
+                    if (line.get(key) instanceof BigDecimal n) line.put(key,n.toPlainString());
+            }
             for (var key : List.of("productQty", "materialQty", "unitQty", "fixedLossQty", "lossRate")) {
                 if (line.get(key) instanceof BigDecimal decimal) line.put(key + "Text", decimal.toPlainString());
             }
@@ -579,8 +594,8 @@ public class ProductionTaskAppService {
     private List<String> bomLineSignatures(String bomId) {
         return jdbcTemplate.queryForList("""
             SELECT material.code AS "materialCode",
-                   line.product_qty AS "productQty",
-                   COALESCE(line.material_qty, line.qty) AS "materialQty",
+                   line.product_qty, line.material_qty, line.qty_numerator, line.qty_denominator,
+                   COALESCE(line.unit_qty,line.qty) AS "unitQty",
                    line.issue_method AS "issueMethod",
                    COALESCE(line.issue_warehouse_code, '') AS "issueWarehouseCode",
                    line.fixed_loss_qty AS "fixedLossQty",
@@ -601,8 +616,7 @@ public class ProductionTaskAppService {
     private String bomLineSignature(Map<String, Object> line) {
         return String.join("|",
             signatureText(line.get("materialCode")),
-            normalizedDecimal(line.get("productQty")),
-            normalizedDecimal(line.get("materialQty")),
+            usage(line).ratio().toString(),
             signatureText(line.get("issueMethod")),
             signatureText(line.get("issueWarehouseCode")),
             normalizedDecimal(line.get("fixedLossQty")),
@@ -1172,7 +1186,7 @@ public class ProductionTaskAppService {
         }
         if (!Boolean.TRUE.equals(source.get("preserveMaterialSnapshot"))) {
             rebuildTaskMaterialSnapshot(taskId, source.get("exactRelease") instanceof Fraction exact
-                ? exact : BomQuantityPolicy.of((BigDecimal) source.get("taskQty")));
+                ? exact : release(source));
         }
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_TASK", "production_task",
@@ -2051,13 +2065,13 @@ public class ProductionTaskAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM " + node.source.get("bomCode") + " 没有有效分录，不能下推");
         }
         var parentQty = node.source.get("exactRelease") instanceof Fraction exact
-            ? exact : BomQuantityPolicy.of((BigDecimal) node.source.get("taskQty"));
+            ? exact : release(node.source);
         for (var line : bomLines) {
             var materialCode = String.valueOf(line.get("productCode"));
             if (!Boolean.TRUE.equals(line.get("productEnabled")) || !"AUDITED".equals(String.valueOf(line.get("productAuditStatus")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "BOM " + node.source.get("bomCode") + " 的子件 " + materialCode + " 未审核或已禁用");
             }
-            var demand = usage(line).required(parentQty, (BigDecimal) line.get("lossRate"), (BigDecimal) line.get("fixedLossQty"));
+            var demand = required(usage(line), parentQty, line);
             var isProduce = Boolean.TRUE.equals(line.get("isProduce"));
             var isPurchase = Boolean.TRUE.equals(line.get("isPurchase"));
             if (isProduce) {
@@ -2357,12 +2371,27 @@ public class ProductionTaskAppService {
     ) {
     }
 
+    private static Fraction release(Map<String,Object> source) {
+        try {
+            return BomQuantityPolicy.of((BigDecimal) source.get("taskQty"));
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,ex.getMessage());
+        }
+    }
+
+    private static Fraction required(BomQuantityPolicy.Usage basis, Fraction parent, Map<String,Object> line) {
+        try {
+            return basis.required(parent, (BigDecimal) line.get("lossRate"), (BigDecimal) line.get("fixedLossQty"));
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,ex.getMessage());
+        }
+    }
+
     // New tasks use quantity policy 2. The upsert never changes an existing policy version.
     private void rebuildTaskMaterialSnapshot(String taskId, Fraction parent) {
         // Never replace frozen V1 facts, including on a reversed task edited as a draft.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            SELECT policy_version=1 AND EXISTS (
-                SELECT FROM production_task_material_snapshot WHERE task_id=t.id)
+            SELECT policy_version=1
             FROM production_task t WHERE id=?::uuid
             """, Boolean.class, taskId))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "旧版任务已冻结用料，不能修改数量或 BOM");
@@ -2384,7 +2413,7 @@ public class ProductionTaskAppService {
         var bindings = new ArrayList<Object[]>();
         for (var line : lines) {
             var basis = usage(line);
-            var required = basis.required(parent, (BigDecimal) line.get("lossRate"), (BigDecimal) line.get("fixedLossQty"));
+            var required = required(basis, parent, line);
             bindings.add(new Object[]{
                 line.get("task_id"), line.get("line_no"), line.get("id"), line.get("material_id"),
                 line.get("code"), line.get("name"), line.get("spec"), line.get("unit"),

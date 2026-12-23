@@ -236,7 +236,7 @@
               @filter="openListColumnFilter(column, $event)"
               @resize-start="startResize(column, $event)"
             >
-              <template v-if="isStockReport" #extra>
+              <template v-if="isStockReport || (isKitAnalysisList && ['requiredQty','availableQty','shortageQty'].includes(column.key))" #extra>
                 <button type="button" class="report-sort-button" :title="column.title + '排序'"
                   @mousedown.stop @click.stop="sortReport(column.key)">
                   {{ reportSort.sortField !== column.key ? "↕" : reportSort.sortOrder === "asc" ? "↑" : "↓" }}
@@ -1557,7 +1557,7 @@ async function reload() {
     return;
   }
   const request: import("../services/listApi").ListQuery = {
-    ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters.request,
+    ...query, view, ...(analysisMode ? { analysisMode, ...reportSort.value } : {}), columnFilters: filters.request,
     ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
   };
   const response = await fetchListRows(listKey, request, /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? {parseResponse:parseTradeJson} : {});
@@ -1625,7 +1625,7 @@ async function exportCurrentList() {
   const scope = isOperationLogList.value ? query.scope : null;
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: listFilters.value.request });
+  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...(analysisMode ? { analysisMode, ...reportSort.value } : {}), columnFilters: listFilters.value.request });
   if (
     listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
     || serial !== exportSerial
@@ -1815,6 +1815,7 @@ function switchKitAnalysisMode(mode: KitAnalysisMode) {
   closeKitDemandSources();
   exportSerial += 1;
   closeColumnControls();
+  reportSort.value = {};
   kitAnalysisMode.value = mode;
   query.keyword = "";
   query.status = "";

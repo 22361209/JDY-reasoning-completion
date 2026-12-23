@@ -42,7 +42,12 @@ public class BomDiffService {
 
     public Map<String,Object> compare(String baseId, String id, BomRequest draft) {
         if (draft != null) validate(draft);
-        var proposed = draft == null ? null : preview(draft);
+        final Snapshot proposed;
+        try {
+            proposed = draft == null ? null : preview(draft);
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,ex.getMessage());
+        }
         var snapshots = transactions.execute(status -> {
             BomIntegrity.beginReference(db);
             versions.checkVersion(baseId);
@@ -81,9 +86,16 @@ public class BomDiffService {
     private static String clean(Object value) { return Objects.toString(value,"").trim(); }
     private static String decimal(Object value) { return text((BigDecimal)value); }
 
-    @SuppressWarnings("unchecked")
     private Snapshot saved(String id) {
-        var b = tasks.bomDetail(uuid(id));
+        try {
+            return storedSnapshot(tasks.comparisonDetail(uuid(id)));
+        } catch (BomQuantityPolicy.InvalidQuantity ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,ex.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Snapshot storedSnapshot(Map<String,Object> b) {
         var rows = (List<Map<String,Object>>) b.get("lines");
         return new Snapshot(Map.of("baseQtyText", decimal(b.get("qty")), "remark",clean(b.get("remark")),
             "code",clean(b.get("code")), "productCode",clean(b.get("productCode")), "bomCategory",clean(b.get("bomCategory"))),

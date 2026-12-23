@@ -88,7 +88,9 @@ public final class ListSqlQuery {
         if (support.hasText(request.sortField())) {
             // Java's previous Comparator<String> compares UTF-16 code units.
             // UTF-8 database collation differs for supplementary-plane symbols.
-            order = utf16SortKey("COALESCE(\"__jdy_row\" ->> ?::text, '')")
+            boolean numeric = "kit-analysis-list".equals(request.listKey())
+                && List.of("requiredQty","availableQty","shortageQty","netIssuedQty","unissuedQty").contains(request.sortField());
+            order = (numeric ? "NULLIF(\"__jdy_row\" ->> ?::text, '')::numeric" : utf16SortKey("COALESCE(\"__jdy_row\" ->> ?::text, '')"))
                 + ("desc".equalsIgnoreCase(request.sortOrder()) ? " DESC" : " ASC") + ", " + order;
             args.add(request.sortField());
         }

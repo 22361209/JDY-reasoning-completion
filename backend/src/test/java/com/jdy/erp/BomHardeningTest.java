@@ -261,7 +261,6 @@ class BomHardeningTest extends BomTestFixture {
     @Autowired com.jdy.erp.shared.api.BillLifecycleController lifecycle;
     @Autowired com.jdy.erp.production.application.MaterialIssueAppService issues;
     @Autowired com.jdy.erp.production.application.ProductInAppService completions;
-    @Autowired com.jdy.erp.system.application.list.KitAnalysisListQueryAdapter kits;
 
     private void scopeConflict(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
         assertThatThrownBy(call).isInstanceOfSatisfying(ResponseStatusException.class, e -> {
@@ -1414,6 +1413,7 @@ class BomHardeningTest extends BomTestFixture {
                 row.createCell(0).setCellValue(i==0 ? "P" : "Q");
                 row.createCell(1).setCellValue("R");
                 row.createCell(2).setCellValue(1);
+                row.createCell(3).setCellValue(3);
             }
             book.write(out);
             bytes = out.toByteArray();
@@ -1433,7 +1433,7 @@ class BomHardeningTest extends BomTestFixture {
         for (int i=0;i<2;i++) assertThat(imports.confirm(retry.id(),1,100).status()).isEqualTo("COMMITTED");
         assertThat(str("select count(*) from prod_bom where audit_status='DRAFT' and not is_current")).isEqualTo("2");
         assertThat(str("select count(*) from prod_bom_line where child_bom_id is null")).isEqualTo("2");
-        assertThat(str("select count(*) from prod_bom_line where qty_numerator=1 and qty_denominator=1")).isEqualTo("2");
+        assertThat(str("select count(*) from prod_bom_line where qty_numerator=1 and qty_denominator=3")).isEqualTo("2");
         var stale = imports.preview("bomUpgrade","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
         assertThat(stale.errorRows()).isEqualTo(2);
     }
@@ -1604,7 +1604,6 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(str("select count(*) from purchase_requisition where status='VOID'")).isEqualTo("1");
     }
 
-    @Autowired com.jdy.erp.system.application.list.StubListSeedRowsProvider listRows;
 
     @Test void exactMaintenanceKitAndSnapshot() {
         var three = valueOf(3);
@@ -1622,14 +1621,65 @@ class BomHardeningTest extends BomTestFixture {
         app.auditPlan(no);
         var detail = com.jdy.erp.production.application.ProductionKitQuery.rows(db,no,false).getFirst();
         assertThat(detail.get("requiredQty").toString()).isEqualTo("1.0000");
-        assertThat(listRows.seedRows("kit-analysis-list","header",10).getFirst().get("requiredQty")).isEqualTo("1.0000");
+        assertThat(lists.seedRows("kit-analysis-list","header",10).getFirst().get("requiredQty")).isEqualTo("1.0000");
         app.createTask(new TaskRequest(null,null,"P","CK-001",three));
         assertThat(str("select required_qty from production_task_material_snapshot")).isEqualTo("1.0000");
+        assertThat(str("select policy_version from production_task")).isEqualTo("2");
+        assertThat(str("select qty_numerator||'/'||qty_denominator from production_task_material_snapshot")).isEqualTo("1/3");
         db.update("update production_task set policy_version=1");
         db.update("update prod_bom_line set loss_rate=20");
         var task = str("select bill_no from production_task");
+        app.createTask(new TaskRequest(task,null,"P","CK-001",three,null,null,"只改备注"));
+        audit(save("R","Q",1));
+        rejects(409, () -> app.createTask(new TaskRequest(task,null,"R","CK-001",three)));
+        app.auditTask(task);
+        app.reverseTask(task);
         rejects(409, () -> app.createTask(new TaskRequest(task,null,"P","CK-001",TEN)));
         assertThat(str("select required_qty from production_task_material_snapshot")).isEqualTo("1.0000");
+    }
+
+    @Test void kitRowLimitRejectsRatherThanTruncates() {
+        audit(save("P","Q",1));
+        var no = app.createPlan(planFor(app.currentBom("P"))).get("billNo").toString();
+        db.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+                product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no)
+            select id,n,bom_id,product_id,warehouse_id,1,'P','P','P',1 from production_plan,generate_series(2,20000) n
+            """);
+        assertThat(com.jdy.erp.production.application.ProductionKitQuery.rows(db,no,false)).hasSize(1);
+        db.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+                product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no)
+            select id,20001,bom_id,product_id,warehouse_id,1,'P','P','P',1 from production_plan
+            """);
+        rejects(409, () -> com.jdy.erp.production.application.ProductionKitQuery.rows(db,no,false));
+    }
+
+    @Test void legacyOrphanCannotRebuild() {
+        audit(save("P","Q",1));
+        db.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty)
+            select 'OLD',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'
+            """);
+        rejects(409, () -> app.createTask(new TaskRequest("OLD",null,"P","CK-001",TEN)));
+        assertThat(str("select count(*) from production_task_material_snapshot")).isEqualTo("0");
+    }
+
+    @Test void exactChildRelease() {
+        db.update("update md_product set is_produce=false where code='R'");
+        db.update("insert into md_production_department(code,name,audit_status) values ('EX','精算','AUDITED')");
+        db.update("update md_product set default_workshop_id=(select id from md_production_department where code='EX') where code='Q'");
+        audit(save("Q","R",10000));
+        var parent = save("P","Q",1);
+        db.update("update prod_bom_line set loss_rate=0.004 where bom_id=?::uuid",id(parent));
+        audit(app.bomDetail(id(parent)));
+        var plan = app.createPlan(planFor(app.currentBom("P")));
+        String no = plan.get("billNo").toString();
+        db.update("update production_plan_line set expand_multilevel_tasks=true");
+        app.auditPlan(no);
+        app.pushDownPlan(no);
+        assertThat(str("select required_qty from production_task_material_snapshot s join production_task t on t.id=s.task_id where t.source_kind='BOM_CHILD'"))
+            .isEqualTo("10000.4000");
     }
 
     @Test void planRejectsSameCodeDrift() {

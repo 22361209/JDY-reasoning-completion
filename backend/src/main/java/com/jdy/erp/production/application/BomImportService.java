@@ -211,7 +211,11 @@ public class BomImportService {
                         continue;
                     }
                     var unit = ratio.display();
-                    if (unit.signum() <= 0 || unit.precision() > 18) error.accept("qty","单位用量须大于零且符合 14 位整数、4 位小数");
+                    if (unit.signum() <= 0 || unit.precision() > 18) {
+                        error.accept("qty","单位用量须大于零且符合 14 位整数、4 位小数");
+                        result.add(new ParsedRow(row.rowNo(),p,errors));
+                        continue;
+                    }
                     graph.computeIfAbsent(parent.id.toString(), k -> new ArrayList<>()).add(new BomIntegrity.ImportEdge(material.id.toString(),material.produce,row.rowNo()));
                     lines.add(new Object[]{group.id,number,material.id,unit,yieldQty,qty,unit,p.get("method"),
                         resolved.id,resolved.code,p.get("remark"),

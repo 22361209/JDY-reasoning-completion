@@ -448,6 +448,20 @@ class ErpTestRebuildTest {
         var product = (Map<?,?>) productionTasks.taskDetail("TASK").get("productInfo");
         assertThat(product.get("bomCode")).isEqualTo("B");
         assertThat(product.get("currentBomCode")).isEqualTo("RENAMED");
+        db.update("update production_task set bom_code_snapshot=null");
+        assertThat(((Map<?,?>)productionTasks.taskDetail("TASK").get("productInfo")).get("bomCode")).isEqualTo("历史未留存");
+        db.update("""
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+            select 'HIST',bom_id,product_id,warehouse_id,1,'AUDITED' from production_task
+            """);
+        db.update("""
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+                product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no)
+            select id,1,bom_id,product_id,warehouse_id,1,'R','R','B',1 from production_plan
+            """);
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty) select b.id,1,p.id,1 from prod_bom b,md_product p where p.code='P'");
+        assertThat(productionTasks.planDetail("HIST").get("lines").toString()).contains("bomCode=B","currentBomCode=RENAMED");
+        assertThat(com.jdy.erp.production.application.ProductionKitQuery.rows(db,"HIST",false).getFirst()).containsEntry("bomCode","B");
     }
 
     @Test void productionRequestsRace() throws Exception {
