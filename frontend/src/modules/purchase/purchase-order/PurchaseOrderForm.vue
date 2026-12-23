@@ -253,7 +253,7 @@ const quantityColumns: TableCoreColumn[] = [
 
 const quantityRows = computed(() => document.form.lines.map((line, index) => ({
   lineNo: line.lineNo ?? index + 1,
-  lineAction: document.canClose.value && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
+  lineAction: document.canClose.value && !props.locked && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
     && line.lineFrozenStatus !== "FROZEN" ? (line.lineCloseStatus === "CLOSED" ? "行重开" : "行关闭") : "",
   productCode: line.productCode,
   productName: line.productName || "—",

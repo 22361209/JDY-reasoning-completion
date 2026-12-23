@@ -824,8 +824,34 @@ class DbPerTenantHttpSecurityTest {
             update purchase_order_line set source_purchase_plan_id=p.plan_id,source_purchase_plan_line_id=p.id,
             source_purchase_plan_line_no=1 from purchase_plan_line p where order_id=(select id from purchase_order where bill_no='AUD')
             """);
+        raw.update("""
+            insert into purchase_return(bill_no,supplier_id,bill_date,status)
+            select 'RETURN',supplier_id,current_date,'AUDITED' from purchase_in where bill_no='SECRET-NORMAL'
+            """);
+        raw.update("""
+            insert into purchase_return_line(bill_id,line_no,source_in_no,source_line_no,product_id,warehouse_id,qty,unit_price,amount)
+            select r.id,1,i.bill_no,l.line_no,l.product_id,l.warehouse_id,0.25,1,0.25
+            from purchase_return r cross join purchase_in i join purchase_in_line l on l.bill_id=i.id
+            where r.bill_no='RETURN' and i.bill_no='SECRET-NORMAL'
+            """);
+        raw.update("""
+            insert into purchase_in(bill_no,supplier_id,bill_date,status)
+            select 'BLUE',supplier_id,current_date,'AUDITED' from purchase_in where bill_no='SECRET-NORMAL'
+            """);
+        raw.update("""
+            insert into purchase_in(bill_no,supplier_id,bill_date,status,red_source_bill_id)
+            select 'RED',supplier_id,current_date,'AUDITED',id from purchase_in where bill_no='BLUE'
+            """);
+        assertThat(raw.update("""
+            insert into purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount)
+            select i.id,1,l.product_id,l.warehouse_id,1,1,1 from purchase_in i cross join purchase_in_line l
+            where i.bill_no in ('BLUE','RED') and l.bill_id=(select id from purchase_in where bill_no='SECRET-NORMAL')
+            """)).isEqualTo(2);
         mvc.perform(get("/api/lists/purchase-in-source-selector").session(user).header(HEADER,account))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].billNo").value("SECRET-NORMAL"));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows.length()").value(1))
+            .andExpect(jsonPath("$.rows[0].billNo").value("SECRET-NORMAL"))
+            .andExpect(jsonPath("$.rows[0].returnedQty").value(0.25))
+            .andExpect(jsonPath("$.rows[0].remainingQty").value(0.75));
         var grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
         try {
             platform.update(grant,false,"system.account_set.manage");

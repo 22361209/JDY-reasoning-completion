@@ -1,10 +1,11 @@
 <template>
   <aside role="status">
     当前编辑版本 {{ version }}
-    <button type="button" @click="compare">对照新版</button>
-    <dialog ref="panel" aria-label="对照已保存版本">
+    <button type="button" :disabled="loading" @click="compare">对照新版</button>
+    <dialog ref="panel" @close="!panel?.open && reset()" aria-label="对照已保存版本">
       <h3>{{ billNo }} · 已保存版本 {{ latest?.document.version }}</h3>
-      <p v-if="message">{{ message }}</p>
+      <p v-if="loading">正在加载已保存版本…</p>
+      <p v-else-if="message">{{ message }}</p>
       <template v-if="latest">
         <p>当前编辑版本 {{ version }}，关闭窗口可继续编辑。</p>
         <p>{{ latest.document.billDate }}　{{ latest.document.remark }}</p>
@@ -21,7 +22,7 @@
   </aside>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 import { fetchDocumentDetail } from "../../services/documentApi";
 import { fetchPurchaseRequisitionDetail } from "../../services/purchasePlanningApi";
 const props = defineProps<{type:"purchaseOrder"|"purchaseIn"|"purchaseReturn"|"purchaseRequisition";billNo:string;version?:string}>();
@@ -30,13 +31,40 @@ const panel = ref<HTMLDialogElement>();
 const message = ref("");
 const latest = ref<{document:{version?:string|number;billDate?:string;remark?:string};
   lines:Array<{productCode?:string;productName?:string;warehouseCode?:string;qty?:number|string;lineRemark?:string}>}>();
+const loading = ref(false);
+let serial = 0;
+
+function reset() {
+  serial++;
+  loading.value = false;
+  latest.value = undefined;
+  message.value = "";
+}
+watch(() => [props.type, props.billNo, props.version], () => {
+  reset();
+  panel.value?.close();
+});
+onBeforeUnmount(reset);
+
 async function compare() {
-  const no = props.billNo;
-  const result = props.type === "purchaseRequisition" ? await fetchPurchaseRequisitionDetail(no) : await fetchDocumentDetail(props.type,no);
-  if (no !== props.billNo || !panel.value) return;
-  latest.value = result.data;
-  message.value = result.message;
+  if (loading.value || !panel.value) return;
+  latest.value = undefined;
+  message.value = "";
+  const request = ++serial;
+  loading.value = true;
   if (!panel.value.open) panel.value.showModal();
+  try {
+    const result = props.type === "purchaseRequisition"
+      ? await fetchPurchaseRequisitionDetail(props.billNo)
+      : await fetchDocumentDetail(props.type, props.billNo);
+    if (request !== serial || !panel.value?.open) return;
+    latest.value = result.data;
+    message.value = result.message;
+  } catch {
+    if (request === serial && panel.value?.open) message.value = "加载已保存版本失败，请关闭后重试";
+  } finally {
+    if (request === serial) loading.value = false;
+  }
 }
 function reload() {
   panel.value?.close();

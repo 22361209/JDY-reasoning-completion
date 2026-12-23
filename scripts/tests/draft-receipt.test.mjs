@@ -708,3 +708,46 @@ test("采购明细批审按表头去重并使用表头标识和版本", () => {
     assert.deepEqual({...state.purchaseMutation(kind, "PO")}, {documentId:"P1", expectedVersion:"0"});
   }
 });
+
+test("采购订单锁定时不提供行关闭和行重开", () => {
+  const form = read("modules/purchase/purchase-order/PurchaseOrderForm.vue");
+  const line = { lineId: "L7", lineNo: 7 };
+  const props = { locked: false };
+  const rows = run(section(form, "const quantityRows =", "const sourceSelectorColumns") + "\nquantityRows", {
+    document: { canClose: ref(true), form: { lines: [line] } },
+    computed: getter => getter, quantityText: String, sourcePurchasePlanNos: ref([]), props
+  });
+  for (const [status, action] of [["OPEN", "行关闭"], ["CLOSED", "行重开"]]) {
+    line.lineCloseStatus = status;
+    props.locked = false;
+    assert.equal(rows()[0].lineAction, action);
+    props.locked = true;
+    assert.equal(rows()[0].lineAction, "");
+  }
+});
+
+test("采购版本对照防重入，关闭后旧响应不能覆盖新请求", async () => {
+  const form = read("modules/purchase/PurchaseConflict.vue");
+  const pending = [];
+  const dialog = { open: false, showModal() { this.open = true; } };
+  const state = run(section(form, "const panel =", "function reload()") +
+    "\n({ panel, compare, reset, loading, latest })", {
+    ref, watch: noop, onBeforeUnmount: noop, props: { type: "purchaseOrder", billNo: "PO" },
+    fetchDocumentDetail: () => new Promise(resolve => pending.push(resolve))
+  });
+  state.panel.value = dialog;
+  const first = state.compare();
+  await state.compare();
+  assert.equal(pending.length, 1);
+  dialog.open = false;
+  state.reset();
+  const second = state.compare();
+  pending[0]({ data: { document: { version: 1 } } });
+  await first;
+  assert.equal(state.latest.value, undefined);
+  assert.equal(state.loading.value, true);
+  pending[1]({ data: { document: { version: 2 } } });
+  await second;
+  assert.equal(state.latest.value.document.version, 2);
+  assert.equal(state.loading.value, false);
+});
