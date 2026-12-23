@@ -18,7 +18,7 @@ public class RequisitionOrders {
         BigDecimal qty) {}
     public record Selection(boolean allRemaining,List<Pick> lines,boolean confirmDrafts) {}
     private record Key(UUID supplierId,String currencyCode,BigDecimal exchangeRate) {
-        Key { exchangeRate=exchangeRate.stripTrailingZeros(); }
+        Key { exchangeRate=exchangeRate.setScale(6); }
     }
     private record Group(Key key,String supplierCode,String supplierName,List<PurchaseOrderLineRequest> lines,
                          BigDecimal total) {}
@@ -87,7 +87,7 @@ public class RequisitionOrders {
             if (r.get("warehouse_id")!=null && r.get("warehouse")==null) reasons.add("仓库不可用");
             var price=(BigDecimal)r.get("original_unit_price");
             if (price==null) price=(BigDecimal)r.get("unit_price");
-            if (price==null || "UNPRICED".equals(r.get("price_source"))) reasons.add("待定价");
+            if (r.get("unit_price")==null || "UNPRICED".equals(r.get("price_source"))) reasons.add("待定价");
             if (!"KNOWN".equals(r.get("header_fx")) || !"KNOWN".equals(r.get("fx_status"))
                     || !Objects.equals(r.get("currency"),r.get("currency_code"))
                     || !(r.get("fx") instanceof BigDecimal fx) || !(r.get("exchange_rate") instanceof BigDecimal rateValue) || fx.compareTo(rateValue)!=0) reasons.add("汇率不明或不一致");

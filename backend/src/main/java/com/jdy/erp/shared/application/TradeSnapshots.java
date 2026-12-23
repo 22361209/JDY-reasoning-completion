@@ -252,7 +252,7 @@ public class TradeSnapshots {
                 if (kind!=Kind.PURCHASE_ORDER) continue;
                 var sourceLine=line.sourceLineNo();
                 if (db.queryForList("SELECT 1 FROM "+from.table+"_line l JOIN "+from.table+
-                        " b ON b.id=l."+from.fk+" WHERE b.bill_no=? AND l.line_no=? AND l.price_source='UNPRICED'",
+                        " b ON b.id=l."+from.fk+" WHERE b.bill_no=? AND l.line_no=? AND coalesce(l.price_source='UNPRICED',l.unit_price IS NULL)",
                         no.trim(),sourceLine).isEmpty()) continue;
             }
             candidates.put(position,line);
@@ -525,12 +525,15 @@ public class TradeSnapshots {
                     || (input.exchangeRate()!=null && !equal(input.exchangeRate(),fx))))
                 throw conflict("明细币种和汇率必须与单头一致");
             var price=source==null ? resolve(kind,row,input,old,currency.name()) : frozen(source,true);
-            if (source!=null && input!=null && input.partnerMappingId()!=null
-                    && !(kind==Kind.PURCHASE_ORDER && "UNPRICED".equals(source.get("price_source")))
+            // V5 requisitions may have neither a unit price nor a price source.
+            boolean priceOnOrder=kind==Kind.PURCHASE_ORDER && source!=null
+                && ("UNPRICED".equals(source.get("price_source"))
+                    || source.get("price_source")==null && source.get("unit_price")==null);
+            if (source!=null && input!=null && input.partnerMappingId()!=null && !priceOnOrder
                     && !DETACH.equals(input.partnerMappingId()) && !input.partnerMappingId().equals(source.get("partner_mapping_id")))
                 throw conflict("对照必须继承来源行");
             var facts=source!=null ? source : old!=null ? old : row;
-            if (source!=null && "UNPRICED".equals(source.get("price_source")) && kind==Kind.PURCHASE_ORDER) {
+            if (priceOnOrder) {
                 if (input.enteredPrice()==null || input.enteredPrice().signum()<0)
                     throw conflict("请先补齐采购单价");
                 price=resolve(kind,row,input,null,currency.name());

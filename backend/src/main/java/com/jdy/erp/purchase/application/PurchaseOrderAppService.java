@@ -354,7 +354,7 @@ public class PurchaseOrderAppService {
 
                   AND r.fx_status='KNOWN' AND l.fx_status='KNOWN'
                   AND l.currency_code=r.currency_code AND l.exchange_rate=r.exchange_rate
-                  AND (l.price_source='UNPRICED' OR (l.unit_price IS NOT NULL AND coalesce(l.original_unit_price,l.unit_price)=?
+                  AND (coalesce(l.price_source='UNPRICED',l.unit_price IS NULL) OR (l.unit_price IS NOT NULL AND coalesce(l.original_unit_price,l.unit_price)=?
                   AND l.tax_rate=coalesce(?::numeric,l.tax_rate) AND l.tax_included=coalesce(?::boolean,l.tax_included)))
                   AND coalesce(l.product_unit_snapshot,'')=coalesce(?::text,'')
                   AND r.currency_code=? AND r.exchange_rate=coalesce(?::numeric,r.exchange_rate)
@@ -467,8 +467,8 @@ public class PurchaseOrderAppService {
                OR r.currency_code<>o.currency OR r.exchange_rate IS DISTINCT FROM o.exchange_rate
                OR r.fx_status<>'KNOWN' OR rl.fx_status<>'KNOWN'
                OR rl.currency_code<>l.currency_code OR rl.exchange_rate IS DISTINCT FROM l.exchange_rate
-               OR (rl.price_source='UNPRICED' AND (l.unit_price IS NULL OR l.unit_price<0 OR l.tax_rate NOT BETWEEN 0 AND 100))
-               OR (rl.price_source IS DISTINCT FROM 'UNPRICED' AND (rl.unit_price IS NULL
+               OR (coalesce(rl.price_source='UNPRICED',rl.unit_price IS NULL) AND (l.unit_price IS NULL OR l.unit_price<0 OR l.tax_rate NOT BETWEEN 0 AND 100))
+               OR (NOT coalesce(rl.price_source='UNPRICED',rl.unit_price IS NULL) AND (rl.unit_price IS NULL
                OR rl.partner_mapping_id IS DISTINCT FROM l.partner_mapping_id
                OR rl.partner_material_code IS DISTINCT FROM l.partner_material_code
                OR rl.partner_material_name IS DISTINCT FROM l.partner_material_name

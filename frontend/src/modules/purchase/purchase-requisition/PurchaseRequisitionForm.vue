@@ -105,7 +105,7 @@
     @close="closeSupplierSelector"
     @select="selectSupplier"
   />
-  <PurchaseConflict v-if="canRead && message.startsWith('操作冲突') && form.billNo"
+  <PurchaseConflict v-if="canRead && versionConflict && form.billNo"
     type="purchaseRequisition" :bill-no="form.billNo" :version="form.version"
     @reload="loadDocument(form.billNo)" />
 </template>
@@ -126,6 +126,7 @@ import {
   fetchPurchaseRequisitionDetail,
   reversePurchaseRequisition,
   savePurchaseRequisitionDraft,
+  type PurchasePlanningResult,
   type PurchaseRequisitionDetail,
   type PurchaseRequisitionLine
 } from "../../../services/purchasePlanningApi";
@@ -153,6 +154,7 @@ const productOpen=ref(false);
 const converting=ref(false);
 const manual=ref(false);
 const busy=ref(false);
+const versionConflict=ref(false);
 const requestKey=retryKey();
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
@@ -167,6 +169,7 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || s
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
   accessEpoch += 1;
+  versionConflict.value=false;
   busy.value=false;
   generated.value=[];
   requestKey.reset();
@@ -180,7 +183,7 @@ onBeforeUnmount(()=>{
     const {billNo,currency,exchangeRate,fxStatus}=tradeForm;
     props.cache.value=JSON.stringify({key:mountedKey,form,trade:{billNo,currency,exchangeRate,fxStatus},
       lines:entryLines.value,status:status.value,manual:manual.value,legacy:legacyUnknown.value,
-      message:message.value,orders:generated.value,request:requestKey.peek(),refresh:busy.value && !props.dirty});
+      message:message.value,versionConflict:versionConflict.value,orders:generated.value,request:requestKey.peek(),refresh:busy.value && !props.dirty});
   }
   entryLines.value.forEach(invalidate);
   active.value=false;
@@ -200,6 +203,7 @@ onMounted(()=>{
   manual.value=saved.manual;
   legacyUnknown.value=saved.legacy;
   message.value=saved.message;
+  versionConflict.value=saved.versionConflict;
   generated.value=saved.orders;
   requestKey.restore(saved.request);
   if (saved.refresh && form.billNo) void loadDocument(form.billNo);
@@ -306,6 +310,7 @@ async function retire(voided:boolean) {
   busy.value=true;
   const res=await retireRequest(form.billNo,form.documentId,form.version,reason);
   if(!accessStillCurrent(epoch,"delete")) return;
+  versionConflict.value=res.versionConflict===true;
   if(!res.ok) message.value=res.message;
   else if(voided) await loadDocument(form.billNo);
   else { status.value="DELETED"; emit("showExisting"); }
@@ -325,6 +330,7 @@ async function loadDocument(billNo: string) {
   if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
     return false;
   }
+  versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请加载失败。";
     return false;
@@ -339,6 +345,7 @@ function markDirty() {
   if (!canEdit.value) return;
   requestKey.reset();
   emit("markDirty");
+  versionConflict.value=false;
   message.value = "";
 }
 
@@ -543,6 +550,7 @@ async function save() {
   });
   if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch, "create")) return;
+  versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请保存失败。";
     return;
@@ -573,9 +581,10 @@ async function reverse() {
 }
 
 function applyLifecycleResult(
-  result: { ok: boolean; message: string; data?: PurchaseRequisitionDetail },
+  result: PurchasePlanningResult<PurchaseRequisitionDetail>,
   successMessage: string
 ) {
+  versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请状态处理失败。";
     return;

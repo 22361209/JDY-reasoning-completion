@@ -757,7 +757,7 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
   const cache={available:()=>true,value:""};
   const mount=account=>{
     const state={ref,session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
-      entryLines:ref([]),status:ref("DRAFT"),manual:ref(false),legacyUnknown:ref(false),message:ref(""),
+      entryLines:ref([]),status:ref("DRAFT"),manual:ref(false),legacyUnknown:ref(false),message:ref(""),versionConflict:ref(false),
       active:ref(true),accessEpoch:0,canRead:ref(true),form:{},tradeForm:{},busy:ref(false),invalidate:noop,
       requestKey:{peek:()=>"retry",restore:noop},closeSupplierLookup:noop,closeSupplierSelector:noop,
       onMounted:fn=>fn(),onBeforeUnmount:fn=>{state.unmount=fn;}};
@@ -765,6 +765,7 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
     return state;
   };
   const first=mount("A");
+  first.versionConflict.value=true;
   first.form.remark="未保存";
   first.tradeForm.currency="EUR";
   first.entryLines.value.push({qty:"1.23"});
@@ -773,6 +774,7 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
   first.unmount();
   const second=mount("A");
   assert.equal(second.manual.value,true);
+  assert.equal(second.versionConflict.value,true);
   assert.equal(second.form.remark,"未保存");
   assert.equal(second.entryLines.value[0].qty,"1.23");
   assert.equal(second.tradeForm.currency,"EUR");
@@ -844,4 +846,15 @@ test("无价表权限的请购换供应商保留手工价并清旧映射，不�
   assert.equal(line.unitPrice,"0");
   assert.equal(line.taxRate,"8");
   assert.equal(line.partnerMappingId,null);
+});
+
+test("请购对照入口只依据版本冲突标记，不依赖提示文案",()=>{
+  const source=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
+  assert.ok(source.includes('v-if="canRead && versionConflict && form.billNo"'));
+  const state={versionConflict:ref(false),message:ref("")};
+  const apply=run(section(source,"function applyLifecycleResult(","function applyDetail(")+"\napplyLifecycleResult",state);
+  apply({ok:false,versionConflict:true,message:"新版已保存"});
+  assert.equal(state.versionConflict.value,true);
+  apply({ok:false,message:"操作冲突，已有下游单据"});
+  assert.equal(state.versionConflict.value,false);
 });

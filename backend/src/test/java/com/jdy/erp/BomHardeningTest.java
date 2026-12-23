@@ -540,14 +540,38 @@ class BomHardeningTest extends BomTestFixture {
             "currencyCode","CNY","exchangeRate",1,"lines",List.of(line)),PurchaseOrderDraftRequest.class);
     }
 
+    @Test void previewGroupsWholeExchangeRateWithoutExponent() throws Exception {
+        var line=Map.of("productCode","P","supplierCode","S","warehouseCode","CK-001","qty",1,"unitPrice",1);
+        var payload=Map.of("currency","USD","exchangeRate","10.000000","lines",List.of(line,line));
+        var no=requisitions.saveDraft(mapper.convertValue(payload,
+            com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class))
+            .get("billNo").toString();
+        requisitions.audit(no);
+        var selection=new com.jdy.erp.purchase.application.RequisitionOrders.Selection(true,null,false);
+        var json=mapper.writeValueAsString(conversion.convert(no,selection,true));
+        var groups=mapper.readTree(json).required("groups");
+        assertThat(groups.size()).isOne();
+        assertThat(groups.at("/0/lines").size()).isEqualTo(2);
+        assertThat(json).contains("\"exchangeRate\":10.000000").doesNotContain("1E+1");
+    }
+
     @Test void ordinaryOrderPricesUnpricedSourceAndReversesHistoricalOrder() {
-        for (int price:List.of(0,1)) {
+        for (boolean legacy:List.of(false,true)) for (int price:List.of(0,1)) {
             var payload=Map.of("currency","CNY","lines",List.of(
                 Map.of("productCode","P","supplierCode","S","warehouseCode","CK-001","qty",1)));
             var no=requisitions.saveDraft(mapper.convertValue(payload,
                 com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class))
                 .get("billNo").toString();
             requisitions.audit(no);
+            if (legacy) {
+                assertThat(db.update("""
+                    UPDATE purchase_requisition_line SET price_source=NULL
+                    WHERE requisition_id=(SELECT id FROM purchase_requisition WHERE bill_no=?) AND unit_price IS NULL
+                    """,no)).isOne();
+                var selection=new com.jdy.erp.purchase.application.RequisitionOrders.Selection(true,null,false);
+                assertThat(conversion.convert(no,selection,true).get("blockers").toString()).contains("待定价");
+                rejects(409,()->conversion.convert(no,selection,false));
+            }
             var request=mapper.valueToTree(sourcedDraft("",no));
             ((com.fasterxml.jackson.databind.node.ObjectNode)request.at("/lines/0")).put("unitPrice",price);
             var po=orders.saveDraft(mapper.convertValue(request,PurchaseOrderDraftRequest.class)).get("billNo").toString();
