@@ -393,6 +393,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }, { flush: "sync" });
 
   watch(() => JSON.stringify(session.permissionCodes.value), () => {
+    if (purchase && !canCreate.value) purchaseRetry = {};
     clearConflict();
     invalidateStockCountContext();
     invalidateLineTargets();
@@ -829,6 +830,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       const changed = submitted !== JSON.stringify(form);
       form.billNo = billNo;
+      if (purchaseRetry) purchaseRetry.pending = undefined;
       form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
       form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
       if ((purchase || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
@@ -2193,7 +2195,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function snapshotState(): DocumentModuleSnapshot {
     return {
-      purchaseRetry,
+      purchaseRetry: purchaseRetry?.pending ? { pending: { ...purchaseRetry.pending } } : undefined,
       form: plainClone(form),
       hasPersistedDraft: hasPersistedDraft.value,
       dirty: hasUnsavedChanges.value,
@@ -2221,7 +2223,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lines: snapshot.form.lines.map((line) => ({ ...line }))
       });
     }
-    if (purchase) purchaseRetry = snapshot.purchaseRetry ?? {};
+    if (purchase) {
+      const pending = snapshot.purchaseRetry?.pending;
+      purchaseRetry = canCreate.value && pending ? { pending: { ...pending } } : {};
+    }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = purchase ? "" : snapshot.message;

@@ -381,12 +381,15 @@ export async function saveDocumentDraft(type: DocumentType, payload: DocumentDra
   if (!type.startsWith("purchase")) return callDocument(url, "POST", body);
 
   const fingerprint = JSON.stringify([type, body]);
-  const intent = retry?.pending?.fingerprint === fingerprint
-    ? retry.pending : { fingerprint, requestId: purchaseRequestId() };
+  // An unacknowledged create may already exist. Let the server reject changed content on the same key.
+  const pending = retry?.pending;
+  const requestId = pending && (!payload.billNo || pending.fingerprint === fingerprint)
+    ? pending.requestId : purchaseRequestId();
+  const intent = { fingerprint, requestId };
   if (retry) retry.pending = intent;
   const result = await callDocument(url, "POST", { ...body, requestId: intent.requestId });
-  // A timeout can arrive after commit. Only a definitive response settles this attempt.
-  if (retry?.pending === intent && (result.ok || (result.status >= 400 && result.status < 500 && result.status !== 408))) {
+  // A successful response only settles the attempt once the current form consumes it.
+  if (retry?.pending === intent && result.status >= 400 && result.status < 500 && result.status !== 408) {
     retry.pending = undefined;
   }
   return result;
