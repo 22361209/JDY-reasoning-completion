@@ -246,6 +246,7 @@ export interface DocumentDetail {
     shippedQty?: number | string;
     remainingQty?: number | string;
     availableNoticeQty?: number | string;
+    sourceFrozen?: boolean;
     lineCloseStatus?: string;
     lineFrozenStatus?: string;
     unitPrice?: number | string;
@@ -420,7 +421,7 @@ export async function fetchStockCountBookQuantity(
   return { ok: true, message: "", data: result.data as StockCountBookQuantity };
 }
 
-export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; lineId?: string };
+export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; lineId?: string; reason?: string };
 
 export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation);
@@ -460,6 +461,13 @@ export async function deleteDocument(type: DocumentType, billNo: string, mutatio
 
 export async function voidDocument(type: DocumentType, billNo: string) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/void`, "POST");
+}
+
+export function purchaseBatch(type: DocumentType, action: string,
+  targets: Array<{ billNo: string; documentId?: string; expectedVersion?: string }>,
+  reason: string, username: string, password: string) {
+  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/actions/batch/${encodeURIComponent(action)}`,
+    "POST", { targets, reason, ...(action === "void" ? { username, password } : {}) });
 }
 
 export async function lifecycleDocument(type: DocumentType, billNo: string, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation) {

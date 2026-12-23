@@ -89,9 +89,13 @@
 	          <dd>{{ redReverseBillNo }}</dd>
 	        </div>
       </dl>
+      <label v-if="correctionRequired">操作原因
+        <input data-testid="purchase-correction-reason" :value="lifecycleReason" maxlength="1000"
+          @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
+      </label>
       <div class="dialog-actions">
         <button type="button" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</button>
-        <button class="primary-action" type="button" data-testid="risky-action-confirm" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
+        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="correctionRequired && !lifecycleReason.trim()" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
       </div>
     </div>
   </div>
@@ -133,9 +137,13 @@
         <strong>影响提示</strong>
         <span>删除后该草稿单据不会出现在普通业务列表中；删除操作会写入操作日志供管理员审计。</span>
       </div>
+      <label v-if="correctionRequired">操作原因
+        <input data-testid="purchase-correction-reason" :value="lifecycleReason" maxlength="1000"
+          @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
+      </label>
       <div class="dialog-actions">
         <button type="button" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</button>
-        <button class="danger-action" type="button" data-testid="delete-document-confirm" @click="emit('confirmDeleteDocument')">确认删除</button>
+        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="correctionRequired && !lifecycleReason.trim()" @click="emit('confirmDeleteDocument')">确认删除</button>
       </div>
     </div>
   </div>
@@ -181,6 +189,7 @@ const props = defineProps<{
   pendingRiskyDocumentAction: RiskyDocumentAction | null;
   pendingLifecycleAction: LifecycleDocumentAction | null;
   pendingLifecycleLineNo: number | null;
+  correctionRequired?: boolean;
   pendingDeleteDocument?: boolean;
   deleteDocumentTitle?: string;
   pendingEntryPaste: PendingEntryPaste | null;

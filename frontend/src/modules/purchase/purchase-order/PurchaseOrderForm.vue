@@ -118,6 +118,7 @@
         >{{ billNo }}</button>
       </span>
       <div class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
+        <p v-if="document.form.billNo">整单{{ document.form.closeStatus === 'CLOSED' ? '已关闭' : '未关闭' }} · {{ document.form.frozenStatus === 'FROZEN' ? '已冻结' : '未冻结' }}。整单操作保留各行状态，历史行请逐行核对后重开或解冻。</p>
         <p>订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。</p>
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
           <summary>查看累计入库、退货与历史待复核数量</summary>
@@ -135,6 +136,11 @@
                 :data-testid="`purchase-line-action-${row.lineNo}`"
                 @click="document.openLifecycleAction(row.lineAction === '行关闭' ? 'close' : 'unclose', Number(row.lineNo))">
                 {{ row.lineAction }}
+              </button>
+              <button v-else-if="column.key === 'freezeAction' && row.freezeAction" type="button"
+                :data-testid="`purchase-line-freeze-${row.lineNo}`"
+                @click="document.openLifecycleAction(row.freezeAction === '行冻结' ? 'freeze' : 'unfreeze', Number(row.lineNo))">
+                {{ row.freezeAction }}
               </button>
               <template v-else>{{ column.key === 'lineNo' ? `#${row.lineNo}` : row[column.key] }}</template>
             </template>
@@ -169,7 +175,7 @@
   />
   <PurchasePlanForm v-if="historyPlan && hasPermission('purchase.order.read')" :key="historyPlan"
     :bill-no="historyPlan" @close="historyPlan = ''" />
-  <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <DocumentDialogs correction-required v-bind="dialogBindings" v-on="dialogHandlers" />
   <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
     type="purchaseOrder" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
@@ -239,7 +245,9 @@ function quantityText(value: number | string | null | undefined) {
 
 const quantityColumns: TableCoreColumn[] = [
   { key: "lineNo", title: "行号", width: 64, align: "center", fixed: "left", auxiliary: true },
-  { key: "lineAction", title: "行操作", width: 100 },
+  { key: "lineState", title: "独立行状态", width: 148 },
+  { key: "lineAction", title: "行关闭", width: 90 },
+  { key: "freezeAction", title: "行冻结", width: 90 },
   { key: "productCode", title: "物料编码", width: 136 },
   { key: "productName", title: "物料名称", width: 172 },
   { key: "spec", title: "规格型号", width: 144 },
@@ -253,6 +261,9 @@ const quantityColumns: TableCoreColumn[] = [
 
 const quantityRows = computed(() => document.form.lines.map((line, index) => ({
   lineNo: line.lineNo ?? index + 1,
+  lineState: `${line.lineCloseStatus === "CLOSED" ? "已关闭" : "未关闭"} · ${line.lineFrozenStatus === "FROZEN" ? "已冻结" : "未冻结"}`,
+  freezeAction: document.canClose.value && !props.locked && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
+    && line.lineCloseStatus !== "CLOSED" ? (line.lineFrozenStatus === "FROZEN" ? "行解冻" : "行冻结") : "",
   lineAction: document.canClose.value && !props.locked && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
     && line.lineFrozenStatus !== "FROZEN" ? (line.lineCloseStatus === "CLOSED" ? "行重开" : "行关闭") : "",
   productCode: line.productCode,

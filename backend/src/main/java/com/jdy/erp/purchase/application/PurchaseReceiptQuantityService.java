@@ -1,5 +1,6 @@
 package com.jdy.erp.purchase.application;
 
+import com.jdy.erp.shared.application.PurchaseAudit;
 import java.math.BigDecimal;
 import static com.jdy.erp.shared.application.OperationLogCommand.StateField.*;
 import java.nio.charset.StandardCharsets;
@@ -91,8 +92,10 @@ public class PurchaseReceiptQuantityService {
                 throw conflict("采购退货的原入库来源行不存在");
             }
         }
-        lockHeader("purchase_return", initial.get("id"));
-        lockLines("purchase_return_line", "bill_id", initial.get("id"));
+        if (!PurchaseAudit.graphLocked()) {
+            lockHeader("purchase_return", initial.get("id"));
+            lockLines("purchase_return_line", "bill_id", initial.get("id"));
+        }
         var current = snapshot("purchase_return", "purchase_return_line", billNo);
         sameSnapshot(initial, current);
         return new LockedContext(current, rawLines("purchase_return_line", current.get("id")), orderLines);
@@ -148,8 +151,27 @@ public class PurchaseReceiptQuantityService {
         // An explicit draft number must still exist. Never reinsert a concurrently deleted draft.
         if (billNo != null) receipts.add(billNo);
         lockReceiptGraph(receipts, requested);
+        // Match each retained frozen allocation once, independent of renumbering after a deletion.
+        var retained = new LinkedHashMap<OrderSource, TreeMap<BigDecimal, Integer>>();
+        if (billNo != null) {
+            for (var old : jdbc.queryForList("""
+                    SELECT source_order_no,source_line_no,qty FROM purchase_in_line l
+                    JOIN purchase_in b ON b.id=l.bill_id WHERE b.bill_no=? AND b.status='DRAFT'
+                      AND b.red_source_bill_id IS NULL AND source_line_no IS NOT NULL
+                    """, billNo)) {
+                var key = new OrderSource(text(old.get("source_order_no")), (Integer) old.get("source_line_no"));
+                retained.computeIfAbsent(key, ignored -> new TreeMap<>()).merge(decimal(old.get("qty")), 1, Integer::sum);
+            }
+        }
         for (var entry : expectedProducts.entrySet()) {
             var source = resolveOrderSource(entry.getValue());
+            if (Boolean.TRUE.equals(source.get("closed"))) throw conflict("采购订单或来源行已关闭，不能收货");
+            if (Boolean.TRUE.equals(source.get("frozen"))) {
+                var available = retained.get(entry.getValue());
+                var match = available == null ? null : available.ceilingKey(request.lines().get(entry.getKey()).qty());
+                if (match == null) throw conflict("采购订单或来源行已冻结，只能保留、减量或移出，不能新增或扩量");
+                available.compute(match, (key, count) -> count == 1 ? null : count - 1);
+            }
             if (!supplierId.equals(source.get("supplierId"))
                     || !products.get(entry.getKey()).id().equals(source.get("productId"))) {
                 throw conflict("采购入库必须引用同供应商和物料的采购订单行");
@@ -182,16 +204,20 @@ public class PurchaseReceiptQuantityService {
             }
         }
         // Lock the union only once. A replacement may switch between orders in either direction.
-        for (var id : orderIds) lockHeader("purchase_order", id);
-        for (var id : orderIds) lockLines("purchase_order_line", "order_id", id);
+        if (!PurchaseAudit.graphLocked()) {
+            for (var id : orderIds) lockHeader("purchase_order", id);
+            for (var id : orderIds) lockLines("purchase_order_line", "order_id", id);
+        }
         for (var entry : sourceIdentity.entrySet()) {
             var item = entry.getKey();
             if (!entry.getValue().equals(text(resolveOrderSource(item).get("id")))) {
                 throw conflict("来源采购订单行身份已变化，请重新选源");
             }
         }
-        for (var id : receipts.keySet()) lockHeader("purchase_in", id);
-        for (var id : receipts.keySet()) lockLines("purchase_in_line", "bill_id", id);
+        if (!PurchaseAudit.graphLocked()) {
+            for (var id : receipts.keySet()) lockHeader("purchase_in", id);
+            for (var id : receipts.keySet()) lockLines("purchase_in_line", "bill_id", id);
+        }
         for (var before : receipts.values()) {
             sameSnapshot(before, sourceReceiptSnapshot(text(before.get("billNo"))));
         }
@@ -219,6 +245,9 @@ public class PurchaseReceiptQuantityService {
                 || !text(source.get("currency")).equals(text(context.header().get("currency")))) {
                 throw conflict("采购入库必须引用同供应商、币种和物料的已审核采购订单行");
             }
+            if (!reverse && context.header().get("redSourceBillId") == null
+                    && (Boolean.TRUE.equals(source.get("closed")) || Boolean.TRUE.equals(source.get("frozen"))))
+                throw conflict("采购订单或来源行已关闭或冻结，不能审核蓝字入库单");
             var qty = decimal(line.get("qty"));
             result.merge(text(source.get("id")), reverse ? qty.negate() : qty, BigDecimal::add);
         }
@@ -348,7 +377,7 @@ public class PurchaseReceiptQuantityService {
         for (var fact : facts) if (fact.get("order_line_id") != null) totals.merge(text(fact.get("order_line_id")), decimal(fact.get("qty")), BigDecimal::add);
         var snapshotQuantities = new TreeMap<String, Object>();
         var snapshotSources = new TreeMap<String, Object>();
-        boolean sourceUnavailable = false;
+
         for (var fact : facts) {
             snapshotSources.put(text(fact.get("return_line_id")), Map.of(
                 "receipt", text(fact.get("source_in_snapshot")), "receiptLine", text(fact.get("source_in_line_snapshot")),
@@ -369,13 +398,13 @@ public class PurchaseReceiptQuantityService {
                 before = decimal(values.get("remaining_qty"));
                 after = confirm && Boolean.TRUE.equals(values.get("source_executable")) ? before.add(totals.get(text(orderLineId))) : before;
                 snapshotQuantities.put(text(orderLineId), values);
-                if (!Boolean.TRUE.equals(values.get("source_executable"))) { confirm = false; sourceUnavailable = true; }
+
                 if (Boolean.TRUE.equals(values.get("invalid_basis"))) { confirm = false; status = "INVALID"; }
             }
             line.put("remainingBefore", before.toPlainString()); line.put("remainingAfter", after.toPlainString());
             lines.add(line);
         }
-        if ("INVALID".equals(status) || sourceUnavailable) {
+        if ("INVALID".equals(status)) {
             for (var line : lines) {
                 if ("INVALID".equals(status) && !"NOT_APPLICABLE".equals(line.get("status"))) line.put("status", "INVALID");
                 line.put("remainingAfter", line.get("remainingBefore"));
@@ -387,7 +416,7 @@ public class PurchaseReceiptQuantityService {
         result.put("snapshotToken", authorizedConfirm ? digest(encode(Map.of("accountSetId", session.currentAccountSetId(), "document", header, "quantities", snapshotQuantities, "sources", snapshotSources))) : "");
         result.put("status", status); result.put("canConfirm", authorizedConfirm);
         result.put("message", switch (status) {
-            case "LEGACY_PENDING" -> sourceUnavailable ? "原采购订单或来源行已关闭或冻结，请恢复可执行状态后重新预览复核。" : "历史退货尚未恢复原订单可入库额度；确认仅恢复额度，不改变原库存和应付。";
+            case "LEGACY_PENDING" -> "确认仅恢复历史退货额度，不改变库存，不会自动重开或解冻原订单。";
             case "INVALID" -> "退货来源或恢复依据异常，请核对真实来源后处理。";
             case "NOT_APPLICABLE" -> "来源采购入库未关联采购订单，无需恢复订单额度。";
             case "LEGACY_REVIEWED" -> "历史退货已复核，原订单可入库额度已恢复。";
@@ -492,6 +521,8 @@ public class PurchaseReceiptQuantityService {
 
     private Map<String, Object> resolveOrderLine(String no, Object lineNo) {
         var rows = jdbc.queryForList("SELECT ol.id::text AS id, po.id::text AS \"orderId\", po.status, po.currency,"
+            + " (po.close_status='CLOSED' OR ol.line_close_status='CLOSED') AS closed,"
+            + " (po.frozen_status='FROZEN' OR ol.line_frozen_status='FROZEN') AS frozen,"
             + " po.supplier_id::text AS \"supplierId\", ol.product_id::text AS \"productId\" FROM purchase_order po"
             + " JOIN purchase_order_line ol ON ol.order_id=po.id WHERE po.bill_no=? AND ol.line_no=?", no, lineNo);
         if (rows.size() != 1) throw conflict("原采购订单或来源行不存在，不能恢复或占用额度");

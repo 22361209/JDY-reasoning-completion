@@ -765,7 +765,7 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(purchaseWrites.execute("purchaseIn",null,"SAVE",null,body,Map::of))
             .containsEntry("id",receipt.get("id")).containsEntry("replayed",true);
         String no=order.get("billNo").toString();
-        body.put("expectedVersion",0).put("documentId",order.get("id").toString());
+        body.put("expectedVersion",0).put("documentId",order.get("id").toString()).put("reason","清理草稿");
         purchaseWrites.execute("purchaseOrder",no,"DELETE",null,body,()->orders.delete(no));
         assertThat(purchaseWrites.execute("purchaseOrder",no,"DELETE",null,body,Map::of))
             .containsEntry("status","DELETED").containsEntry("replayed",true);
@@ -889,7 +889,7 @@ class BomHardeningTest extends BomTestFixture {
                         barrier.await(5,TimeUnit.SECONDS);
                         switch (worker) {
                             case 0 -> purchasePost("/api/purchase-ins/draft",body.formatted(order,orderVersion),201);
-                            case 1 -> purchasePost("/api/purchase-ins/"+receipt+"/red-reverse","{\"billDate\":\"2026-12-21\"}",201);
+                            case 1 -> purchasePost("/api/purchase-ins/"+receipt+"/red-reverse","{\"reason\":\"核查\",\"billDate\":\"2026-12-21\"}",201);
                             case 2 -> purchasePost("/api/purchase-returns/draft",body.formatted(forReturn,receiptVersion),201);
                         }
                     } finally {

@@ -27,7 +27,7 @@ public class PurchaseWriteCoordinator {
 
     public static void enter(TenantJdbc db) {
         TenantContext.requireTenant();
-        FitmentWriteLock.acquire(db);
+        if (!PurchaseAudit.graphLocked()) FitmentWriteLock.acquire(db);
     }
 
     public static ResponseStatusException conflict(String message) {
@@ -124,16 +124,71 @@ public class PurchaseWriteCoordinator {
                 FROM %s_line l WHERE l.%s=b.id
             ) lines WHERE b.bill_no=? FOR UPDATE OF b
             """.formatted(doc.table,doc.table,doc.fk),no);
-        return rows.isEmpty()?Map.of():rows.getFirst();
+        if (rows.isEmpty()) return Map.of();
+        var result = new LinkedHashMap<>(rows.getFirst());
+        if (doc == Doc.purchaseIn || doc == Doc.purchaseReturn) {
+            String sql = doc == Doc.purchaseIn ? """
+                SELECT DISTINCT source_order_no FROM purchase_in_line WHERE bill_id=? AND source_order_no IS NOT NULL
+                UNION SELECT blue.bill_no FROM purchase_in red JOIN purchase_in blue ON blue.id=red.red_source_bill_id
+                WHERE red.bill_no=? ORDER BY 1 LIMIT 40
+                """ : """
+                SELECT DISTINCT source_in_no FROM purchase_return_line WHERE bill_id=? AND source_in_no IS NOT NULL
+                ORDER BY 1 LIMIT 40
+                """;
+            result.put("sources", doc == Doc.purchaseIn
+                ? db.queryForList(sql,String.class,result.get("id"),no)
+                : db.queryForList(sql,String.class,result.get("id")));
+        }
+        return result;
     }
 
     @TenantTransactional
     public Map<String,Object> execute(String type,String billNo,String action,Integer lineNo,
                                       JsonNode input,Supplier<Map<String,Object>> write) {
+        return executeOne(type,billNo,action,lineNo,input,write,null);
+    }
+
+    @TenantTransactional
+    public Map<String,Object> batch(String type, String action, JsonNode input,
+                                   java.util.function.Function<String,Map<String,Object>> write) {
+        if (!Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
+                || !input.path("targets").isArray() || input.path("targets").isEmpty()) throw invalid();
+        var permission = switch (action) {
+            case "REVERSE" -> DocumentAction.REVERSE;
+            case "VOID","DELETE" -> DocumentAction.DELETE;
+            case "AUDIT","CLOSE","UNCLOSE","FREEZE","UNFREEZE" -> DocumentAction.AUDIT;
+            default -> throw invalid();
+        };
+        permissions.requirePermission(type,permission);
+        if (!type.equals("purchaseOrder") && (action.endsWith("CLOSE") || action.endsWith("FREEZE"))) throw invalid();
+        enter(db);
+        var items = new TreeMap<String,ObjectNode>();
+        var graph = json.createObjectNode();
+        var roots = graph.putArray("lines");
+        for (var target : input.path("targets")) {
+            String no = target.path("billNo").asText("").trim();
+            var item = json.createObjectNode().put("billNo",no);
+            item.set("documentId",target.path("documentId"));
+            item.set("expectedVersion",target.path("expectedVersion"));
+            item.put("reason",input.path("reason").asText(""));
+            if (no.isBlank() || items.putIfAbsent(no,item)!=null) throw invalid();
+            roots.addObject().put("sourceOrderNo",no);
+        }
+        lockGraph("",graph);
+        if (!type.equals("purchaseOrder") && (action.equals("AUDIT") || action.equals("REVERSE")))
+            com.jdy.erp.inventory.application.InventoryPostingService.lockPurchaseBalances(
+                db, items.keySet().toArray(String[]::new),type.equals("purchaseIn"));
+        UUID correlation = UUID.randomUUID();
+        items.forEach((no,item) -> executeOne(type,no,action,null,item,()->write.apply(no),correlation));
+        return Map.of("count",items.size());
+    }
+
+    private Map<String,Object> executeOne(String type,String billNo,String action,Integer lineNo,
+                                          JsonNode input,Supplier<Map<String,Object>> write,UUID batchId) {
         if (!(input instanceof ObjectNode body)) throw invalid();
         var doc=Doc.valueOf(type);
         if (doc==Doc.purchasePlan) throw conflict("采购计划只读");
-        enter(db);
+        if (batchId==null) enter(db);
         String no=billNo==null?"":billNo.trim();
         boolean manual=doc==Doc.purchaseRequisition && action.equals("MANUAL");
         boolean create=manual || no.isEmpty() && action.equals("SAVE") && doc!=Doc.purchaseRequisition;
@@ -152,16 +207,28 @@ public class PurchaseWriteCoordinator {
         UUID id=create?null:uuid(idText);
         var reason=switch (action) {
             case "SAVE" -> create ? "新建草稿" : "保存草稿";
+            case "AUDIT","REVERSE","DELETE","RED_REVERSE" -> {
+                String supplied = body.path("reason").asText("").trim();
+                if ((doc==Doc.purchaseIn || doc==Doc.purchaseReturn || doc==Doc.purchaseOrder)
+                        && !action.equals("AUDIT") && (!body.path("reason").isTextual() || supplied.isBlank()))
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写操作原因");
+                yield !supplied.isBlank() ? supplied : switch (action) {
+                    case "AUDIT" -> "确认审核";
+                    case "REVERSE" -> "冲回审核影响并退回草稿";
+                    case "DELETE" -> "删除未过账草稿";
+                    default -> "原单全额红冲纠错";
+                };
+            }
             case "VOID","CLOSE","UNCLOSE","FREEZE","UNFREEZE","LINE_CLOSE","LINE_UNCLOSE",
-                 "LINE_FREEZE","LINE_UNFREEZE","REVIEW_REPLENISHMENT","RED_REVERSE" -> body.path("reason").asText("").trim();
+                 "LINE_FREEZE","LINE_UNFREEZE","REVIEW_REPLENISHMENT" -> body.path("reason").asText("").trim();
             default -> action;
         };
         if (reason.length()>1000 && !(action.equals("VOID") && doc==Doc.purchaseReturn)) throw invalid();
         var cmd=new PurchaseAudit.Command(action,body.hasNonNull("requestId")?uuid(body.get("requestId").asText()):null,
-            digest(manual || transfer?(ObjectNode)canonical(body):body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,UUID.randomUUID());
+            digest(manual || transfer?(ObjectNode)canonical(body):body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,batchId==null?UUID.randomUUID():batchId);
         var replay=audit.replay(cmd,doc.table);
         if (replay!=null) return replay;
-        lockGraph(no,body);
+        if (batchId==null) lockGraph(no,body);
         Map<String,Object> before=create?Map.of():state(doc,no);
         if (!create) {
             if (!id.equals(before.get("id"))) throw conflict("单据已删除或标识已变更，请重新打开");
@@ -185,7 +252,16 @@ public class PurchaseWriteCoordinator {
         if (action.equals("SAVE")) validateSources(doc,body);
         var result=new LinkedHashMap<String,Object>();
         return audit.record(cmd,doc.table,before,()->{
+            // Capture the original identity while the draft still exists. All of these
+            // rows already belong to the locked graph. Failure rolls back both targets.
+            boolean releaseRed = doc == Doc.purchaseIn && (action.equals("VOID") || action.equals("DELETE"));
+            var originals = releaseRed ? db.queryForList("""
+                SELECT blue.id,blue.version FROM purchase_in red JOIN purchase_in blue ON blue.id=red.red_source_bill_id
+                WHERE red.id=? AND red.status='DRAFT'
+                """,id) : List.<Map<String,Object>>of();
             result.putAll(write.get());
+            for (var original : originals)
+                audit.releaseRed((UUID)original.get("id"), (Long)original.get("version"), no);
             return result;
         },()->{
             String target=create ? String.valueOf(result.get("billNo")):no;
@@ -224,7 +300,7 @@ public class PurchaseWriteCoordinator {
             (Object)versions.keySet().toArray(String[]::new));
         if (rows.size()!=versions.size() || rows.stream().anyMatch(row ->
                 !versions.get(row.get("bill_no")).equals(row.get("version"))))
-            throw conflict("来源已删除或版本已变化，请重新选源");
+            throw new VersionConflict("来源已删除或版本已变化，请重新选源");
     }
 
     private static void rejectPlanKeys(JsonNode row) {
@@ -239,7 +315,8 @@ public class PurchaseWriteCoordinator {
             SELECT DISTINCT b.bill_no FROM purchase_in b LEFT JOIN purchase_in_line l ON l.bill_id=b.id
             WHERE b.status='DRAFT' AND b.red_source_bill_id IS NULL AND
               ((l.source_order_no=? AND (?::int IS NULL OR l.source_line_no IS NULL OR l.source_line_no=?))
-              OR (b.source_order_id=? AND (l.source_order_no IS DISTINCT FROM ? OR l.source_line_no IS NULL)))
+              OR (b.source_order_id=? AND (l.source_order_no IS DISTINCT FROM ? OR NOT EXISTS (
+                    SELECT FROM purchase_order_line ol WHERE ol.order_id=b.source_order_id AND ol.line_no=l.source_line_no))))
             ORDER BY b.bill_no
             """,String.class,no,lineNo,lineNo,id,no);
         if (!rows.isEmpty()) throw conflict(permissions.hasPermission("purchaseIn",DocumentAction.READ)
@@ -316,7 +393,7 @@ public class PurchaseWriteCoordinator {
             var order=kind==Doc.purchaseIn?"(red_source_bill_id IS NOT NULL),id":"id";
             db.queryForList("SELECT id FROM "+kind.table+" WHERE bill_no=ANY(?) ORDER BY "+order+" FOR UPDATE",(Object)numbers);
             db.queryForList("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
-                " WHERE b.bill_no=ANY(?) ORDER BY l."+kind.fk+",l.id FOR UPDATE OF l",(Object)numbers);
+                " WHERE b.bill_no=ANY(?) ORDER BY "+(kind==Doc.purchaseIn?"(b.red_source_bill_id IS NOT NULL),":"")+"l."+kind.fk+",l.id FOR UPDATE OF l",(Object)numbers);
         }
         if (!first.equals(graph(seed))) throw conflict("来源关系已变化，请重新选择");
     }
@@ -351,6 +428,8 @@ public class PurchaseWriteCoordinator {
                 entry.getValue().toArray(String[]::new),numbers,numbers,numbers,numbers,numbers);
         }
         db.queryForList("SELECT id FROM md_product_partner_code WHERE id::text=ANY(?) ORDER BY id FOR UPDATE",
+            (Object)mappings.toArray(String[]::new));
+        db.queryForList("SELECT id FROM md_product_partner_price WHERE mapping_id::text=ANY(?) ORDER BY mapping_id,currency_code FOR UPDATE",
             (Object)mappings.toArray(String[]::new));
     }
 }

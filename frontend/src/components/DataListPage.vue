@@ -473,6 +473,7 @@
           密码
           <input v-model="pendingVoidPassword" data-testid="batch-void-password" type="password" placeholder="请输入密码确认" />
         </label>
+        <p v-if="isPurchaseOrderList && ['关闭','反关闭','冻结','解冻'].includes(pendingAction)">仅更改整单状态，明细行的关闭和冻结设置将保留。</p>
         <p v-if="pendingActionMessage" class="form-message batch-confirm-message" data-testid="batch-action-message">{{ pendingActionMessage }}</p>
         <div class="dialog-actions">
           <button type="button" @click="closePendingAction">取消</button>
@@ -527,7 +528,7 @@ import {
   type ListFilterPreset,
   type OperationLogDetail
 } from "../services/listApi";
-import { auditDocument, deleteDocument, lifecycleDocument, reverseDocument, voidDocumentHardened, type DocumentType } from "../services/documentApi";
+import { purchaseBatch, auditDocument, deleteDocument, lifecycleDocument, reverseDocument, voidDocumentHardened, type DocumentType } from "../services/documentApi";
 import { setBomEnabled } from "../services/productionApi";
 import {
   isAuditedBillStatus,
@@ -1002,7 +1003,16 @@ const selectedBomRows = computed(() => selectedRows.value.filter((row) => String
 const canOperateBomStatus = computed(() => isBomList.value && canMaintainCurrentList.value && selectedBomRows.value.length === 1 && !selectedContainsLockedRow.value);
 const canEnableSelectedBom = computed(() => canOperateBomStatus.value && selectedBomRows.value[0]?.auditStatus === "已审核" && !isBomRowEnabled(selectedBomRows.value[0]));
 const canDisableSelectedBom = computed(() => canOperateBomStatus.value && selectedBomRows.value[0]?.auditStatus === "已审核" && isBomRowEnabled(selectedBomRows.value[0]));
-const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value));
+const purchaseBatchActions: Record<string, string> = {
+  "审核": "audit", "反审核": "reverse", "删除": "delete", "作废": "void",
+  "关闭": "close", "反关闭": "unclose", "冻结": "freeze", "解冻": "unfreeze"
+};
+const purchaseBatchType = computed(() => {
+  const type = documentActionTypeByListKey[props.listKey];
+  return type && ["purchaseOrder", "purchaseIn", "purchaseReturn"].includes(type) ? type : null;
+});
+const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value)
+  || Boolean(purchaseBatchType.value && ["反审核", "删除"].includes(pendingAction.value)));
 const pendingActionTargetCount = computed(() => {
   if (isOpenableDocumentList.value && !isMasterList.value) {
     return selectedUniqueBillRows.value.length;
@@ -2205,6 +2215,19 @@ async function submitPendingAction() {
   const voidUsername = pendingVoidUsername.value.trim();
   const voidPassword = pendingVoidPassword.value;
   closePendingAction();
+  const type = purchaseBatchType.value;
+  if (!isMasterList.value && type && purchaseBatchActions[action]) {
+    const context = masterListContext();
+    const targets = selectedUniqueBillRows.value.map(row => {
+      const billNo = String(row.billNo);
+      return { billNo, ...purchaseMutation(type, billNo) };
+    });
+    const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword);
+    if (listUnmounted || context !== masterListContext()) return;
+    batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。` : `批量${action}未确认成功，请核对单据状态。${result.message}`;
+    if (result.ok) await reload();
+    return;
+  }
   if (action === "审核") {
     await submitBatchAudit();
     return;

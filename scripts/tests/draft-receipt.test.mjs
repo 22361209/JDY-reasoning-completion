@@ -858,3 +858,75 @@ test("请购对照入口只依据版本冲突标记，不依赖提示文案",()=
   apply({ok:false,message:"操作冲突，已有下游单据"});
   assert.equal(state.versionConflict.value,false);
 });
+
+test("采购行关冻分别展示，整单操作重读详情并保留行决定", async () => {
+  const form = read("modules/purchase/purchase-order/PurchaseOrderForm.vue");
+  const line = {lineId:"L7", lineNo:7, lineFrozenStatus:"FROZEN"};
+  const props = {locked:false};
+  const rows = run(section(form, "const quantityRows =", "const sourceSelectorColumns") + "\nquantityRows", {
+    document:{canClose:ref(true),form:{lines:[line]}}, props, computed:get=>get,
+    quantityText:String, sourcePurchasePlanNos:ref([])
+  });
+  assert.equal(rows()[0].lineState,"未关闭 · 已冻结");
+  assert.equal(rows()[0].freezeAction,"行解冻");
+  assert.equal(rows()[0].lineAction,"");
+  props.locked=true;
+  assert.equal(rows()[0].freezeAction,"");
+  const calls=[];
+  const state={
+    purchase:true, form:{billNo:"PO",lines:[line]}, config:{saveType:"purchaseOrder"},
+    receipt:{blocked:false,runLifecycle:fn=>fn()}, lifecycleActionAllowed:()=>true,
+    pendingLifecycleAction:ref("unfreeze"),pendingLifecycleLineNo:ref(null),lifecycleReason:ref("核对"),
+    captureStockCountRequest:()=>()=>true,lifecycleMutation:()=>({expectedVersion:3}),
+    lifecycleDocument:(...args)=>{calls.push(args);return {ok:true}},
+    trackLifecycle:x=>x,message:ref(""),lifecycleSuccessMessage:noop,cancelLifecycleAction:noop,
+    syncPurchaseReceipt:noop,loadByBillNo:no=>calls.push(no)
+  };
+  run(section(shared,"async function confirmLifecycleAction()","async function redReverse"),state);
+  await state.confirmLifecycleAction();
+  assert.equal(calls[0].at(-1).expectedVersion,3);
+  assert.equal(calls[1],"PO");
+  assert.equal(line.lineFrozenStatus,"FROZEN");
+});
+
+test("冻结蓝字草稿保留编辑删除，红字草稿头行只读且可审可清理", () => {
+  const state={
+    computed, config:{documentType:"purchaseIn",saveType:"purchaseIn",allowDraftDelete:true},
+    receipt:{blocked:false},form:{billNo:"IN",status:"DRAFT",lines:[{sourceFrozen:true}]},
+    isDraft:ref(true),canCreate:ref(true),documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),
+    hasPersistedDraft:ref(true),hasAction:()=>true,hasUnsavedChanges:ref(false),
+    lifecyclePolicyFor:()=>({voidAllowed:true})
+  };
+  run(section(shared,"const canEdit =","const hasAction =") +
+    section(shared,"const lifecyclePolicy =","const canOutput =") +
+    "globalThis.flags={canEdit,canSave,canDelete,canVoid,canAudit}",state);
+  for (const flag of Object.values(state.flags)) assert.equal(flag.value,true);
+  state.form.redSourceBillNo="ORIGINAL";
+  assert.equal(state.flags.canEdit.value,false);
+  assert.equal(state.flags.canSave.value,false);
+  for (const key of ["canDelete","canVoid","canAudit"]) assert.equal(state.flags[key].value,true);
+  state.form.fxStatus="LEGACY_UNKNOWN";
+  assert.equal(state.flags.canAudit.value,false);
+  assert.match(read("modules/purchase/purchase-in/PurchaseInForm.vue"),/可减量、移出冻结行、删除或作废草稿，不可新增、扩量或审核/);
+});
+
+test("采购收退区分单据金额和库存成本，旧汇率缺失有警示", () => {
+  for (const path of ["purchase-in/PurchaseInForm.vue","purchase-return/PurchaseReturnForm.vue"]) {
+    const source=read("modules/purchase/"+path);
+    assert.match(source,/库存成本未核算/);
+    assert.match(source,/不会自动重开或解冻原订单/);
+  }
+  assert.match(read("components/TradeBar.vue"),/LEGACY_UNKNOWN.*汇率缺失/);
+});
+
+test("采购批量只提交一笔，逐单带版本，作废以外不携带验证字段", async () => {
+  const calls=[];
+  const state={callDocument:(...args)=>calls.push(args)};
+  run(section(api,"export function purchaseBatch(","export async function lifecycleDocument("),state);
+  const targets=[{billNo:"A",documentId:"1",expectedVersion:"0"},{billNo:"B",documentId:"2",expectedVersion:"2"}];
+  await state.purchaseBatch("purchaseIn","reverse",targets,"核查","","");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][0],"/api/document-lifecycle/purchaseIn/actions/batch/reverse");
+  assert.deepEqual({...calls[0][2]},{targets,reason:"核查"});
+  assert.match(read("components/DocumentDialogs.vue"),/correctionRequired && !lifecycleReason.trim/);
+});

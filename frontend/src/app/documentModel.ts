@@ -43,6 +43,7 @@ export interface OrderLineForm {
   sourceIssueLineId?: string;
   sourceLineNo?: number;
   sourceRequisitionLineId?: string;
+  sourceFrozen?: boolean;
   sourceVersion?: string | number;
   sourcePurchasePlanId?: string;
   sourcePurchasePlanLineId?: string;

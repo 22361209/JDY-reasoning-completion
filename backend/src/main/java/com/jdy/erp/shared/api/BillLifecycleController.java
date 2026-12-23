@@ -63,6 +63,43 @@ public class BillLifecycleController {
         this.orders = orders;
     }
 
+    @PostMapping("/{type}/actions/batch/{action:audit|close|unclose|freeze|unfreeze}")
+    public Map<String,Object> batchAudit(@PathVariable String type, @PathVariable String action, @RequestBody JsonNode body) {
+        String reason = body.path("reason").asText("");
+        return writes.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(action) {
+            case "close" -> lifecycleService.closeBill(target(type),no,reason);
+            case "unclose" -> lifecycleService.reopenBill(target(type),no,reason);
+            case "freeze" -> lifecycleService.freezeBill(target(type),no,reason);
+            case "unfreeze" -> lifecycleService.unfreezeBill(target(type),no,reason);
+            default -> switch(type) {
+                case "purchaseOrder" -> orders.audit(no);
+                case "purchaseIn" -> receipts.audit(no);
+                default -> returns.audit(no);
+            };
+        });
+    }
+
+    @PostMapping("/{type}/actions/batch/reverse")
+    @RequireDocumentPermission(action = DocumentAction.REVERSE)
+    public Map<String,Object> batchReverse(@PathVariable String type, @RequestBody JsonNode body) {
+        return writes.batch(type,"REVERSE",body,no -> switch(type) {
+            case "purchaseOrder" -> orders.reverse(no);
+            case "purchaseIn" -> receipts.reverse(no);
+            default -> returns.reverse(no);
+        });
+    }
+
+    @PostMapping("/{type}/actions/batch/{action:void|delete}")
+    @RequireDocumentPermission(action = DocumentAction.DELETE)
+    public Map<String,Object> batchDelete(@PathVariable String type, @PathVariable String action, @RequestBody JsonNode body) {
+        var request = action.equals("void") ? writes.parse(body,VoidRequest.class) : null;
+        return writes.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(type) {
+            case "purchaseOrder" -> request==null ? orders.delete(no) : orders.voidBill(no,request);
+            case "purchaseIn" -> request==null ? receipts.delete(no) : receipts.voidBill(no,request);
+            default -> request==null ? returns.delete(no) : returns.voidBill(no,request);
+        });
+    }
+
     @PostMapping("/{type}/{billNo}/close")
     public Map<String, Object> close(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);

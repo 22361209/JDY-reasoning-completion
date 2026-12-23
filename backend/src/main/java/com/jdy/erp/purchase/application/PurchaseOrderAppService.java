@@ -541,6 +541,11 @@ public class PurchaseOrderAppService {
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
         PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, normalizedBillNo));
         requireNoActivePurchaseIn(normalizedBillNo);
+        if (!jdbcTemplate.queryForList("""
+                SELECT 1 FROM purchase_order_line l JOIN purchase_order o ON o.id=l.order_id
+                WHERE o.bill_no=? AND (l.line_close_status='CLOSED' OR l.line_frozen_status='FROZEN')
+                """, normalizedBillNo).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "请先逐行确认并重开或解冻，再反审核订单");
         verifyRequisition(normalizedBillNo);
         var requisitionSources = lockPurchaseRequisitionSources(purchaseRequisitionDemands(normalizedBillNo));
         var row = lifecycleService.transition(
@@ -805,8 +810,7 @@ public class PurchaseOrderAppService {
                        status
                 FROM purchase_requisition
                 WHERE id = ?::uuid
-                FOR UPDATE
-                """, requisition.id().toString());
+                """ + (com.jdy.erp.shared.application.PurchaseAudit.graphLocked() ? "" : " FOR UPDATE"), requisition.id().toString());
             if (rows.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "采购申请源明细不存在或未审核");
             }
@@ -834,8 +838,7 @@ public class PurchaseOrderAppService {
                 FROM purchase_requisition_line
                 WHERE requisition_id = ?::uuid
                 ORDER BY id
-                FOR UPDATE
-                """, requisition.id().toString());
+                """ + (com.jdy.erp.shared.application.PurchaseAudit.graphLocked() ? "" : " FOR UPDATE"), requisition.id().toString());
             for (var row : rows) {
                 var lineNo = ((Number) row.get("lineNo")).intValue();
                 var key = sourceKey(requisition.billNo(), lineNo);

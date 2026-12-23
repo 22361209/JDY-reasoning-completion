@@ -134,7 +134,7 @@ public class TradeSnapshots {
 
     private void lockKnown(Kind kind, String billNo) {
         billNo = billNo.trim();
-        var rows = db.queryForList("SELECT fx_status FROM " + kind.table + " WHERE bill_no=? FOR UPDATE",
+        var rows = db.queryForList("SELECT fx_status FROM " + kind.table + " WHERE bill_no=?" + (PurchaseAudit.graphLocked() ? "" : " FOR UPDATE"),
             String.class, billNo);
         if (rows.contains("LEGACY_UNKNOWN")) throw conflict("请先补齐单据币种和汇率");
         for (var line:rows(kind,billNo)) {
@@ -258,10 +258,12 @@ public class TradeSnapshots {
             candidates.put(position,line);
         }
         String master=kind.purchase()?"md_supplier":"md_customer";
-        for (var owner:owners) db.queryForList("SELECT id FROM "+master+" WHERE code=? FOR SHARE",owner);
-        for (var id:ids) db.queryForList("SELECT id FROM md_product WHERE id::text=? FOR SHARE",id);
-        for (var code:products) db.queryForList("SELECT id FROM md_product WHERE code=? FOR SHARE",code);
-        for (var code:warehouses) db.queryForList("SELECT id FROM md_warehouse WHERE code=? FOR SHARE",code);
+        if (!PurchaseAudit.graphLocked()) {
+            for (var owner:owners) db.queryForList("SELECT id FROM "+master+" WHERE code=? FOR SHARE",owner);
+            for (var id:ids) db.queryForList("SELECT id FROM md_product WHERE id::text=? FOR SHARE",id);
+            for (var code:products) db.queryForList("SELECT id FROM md_product WHERE code=? FOR SHARE",code);
+            for (var code:warehouses) db.queryForList("SELECT id FROM md_warehouse WHERE code=? FOR SHARE",code);
+        }
         if (!candidates.isEmpty()) {
             String target = draft.currency();
             if (target == null && !sources.isEmpty()) {
@@ -301,10 +303,12 @@ public class TradeSnapshots {
             var mappings = new TreeSet<UUID>();
             for (var line:candidates.values()) mappings.add(line.partnerMappingId());
             if (!mappings.isEmpty()) requirePriceAccess(kind);
-            for (var id:mappings) db.queryForList("SELECT id FROM md_product_partner_code WHERE id=? FOR UPDATE",id);
-            for (var id:mappings) db.queryForList("""
-                SELECT id FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
-                """,id,currency);
+            if (!PurchaseAudit.graphLocked()) {
+                for (var id:mappings) db.queryForList("SELECT id FROM md_product_partner_code WHERE id=? FOR UPDATE",id);
+                for (var id:mappings) db.queryForList("""
+                    SELECT id FROM md_product_partner_price WHERE mapping_id=? AND currency_code=? FOR UPDATE
+                    """,id,currency);
+            }
         }
         lockSources(sources);
     }
@@ -325,10 +329,10 @@ public class TradeSnapshots {
                    %s AS old_code, b.fx_status AS header_status, b.%s AS header_currency,
                    b.exchange_rate AS header_rate, b.status AS bill_status
             FROM %s b JOIN %s_line l ON l.%s=b.id WHERE b.bill_no=? ORDER BY l.line_no
-            FOR UPDATE OF b,l
+            %s
             """.formatted(kind == Kind.PURCHASE_REQUISITION ? "l.supplier_id" : "b."+kind.owner(),
                 kind.price(),kind.tax(),kind.code()==null ? "NULL" : "l."+kind.code(),kind.currency(),
-                kind.table,kind.table,kind.fk),no);
+                kind.table,kind.table,kind.fk,PurchaseAudit.graphLocked() ? "" : "FOR UPDATE OF b,l"),no);
     }
 
     private record Reference(Kind kind, String no, Number line) {}
@@ -434,8 +438,8 @@ public class TradeSnapshots {
             requirePriceAccess(kind);
             var mappings = db.queryForList("""
                 SELECT partner_product_code,partner_product_name FROM md_product_partner_code
-                WHERE id=? AND partner_type=? AND partner_id=? AND product_id=? AND version=? AND enabled FOR UPDATE
-                """,input.partnerMappingId(),kind.purchase()?"SUPPLIER":"CUSTOMER",row.get("owner"),
+                WHERE id=? AND partner_type=? AND partner_id=? AND product_id=? AND version=? AND enabled
+                """ + (PurchaseAudit.graphLocked() ? "" : " FOR UPDATE"),input.partnerMappingId(),kind.purchase()?"SUPPLIER":"CUSTOMER",row.get("owner"),
                 row.get("product_id"),input.mappingVersion());
             if (mappings.isEmpty()) throw conflict("对照无效或版本已变化");
             code=(String)mappings.getFirst().get("partner_product_code");
@@ -443,8 +447,8 @@ public class TradeSnapshots {
             if (input.priceVersion()!=null || "MAPPING".equals(input.priceSource())) {
                 var prices=db.queryForList("""
                     SELECT unit_price,tax_rate,tax_included FROM md_product_partner_price
-                    WHERE mapping_id=? AND currency_code=? AND version=? FOR UPDATE
-                    """,input.partnerMappingId(),currency,input.priceVersion());
+                    WHERE mapping_id=? AND currency_code=? AND version=?
+                    """ + (PurchaseAudit.graphLocked() ? "" : " FOR UPDATE"),input.partnerMappingId(),currency,input.priceVersion());
                 if (prices.isEmpty()) throw conflict("价格无效或版本已变化");
                 var p=prices.getFirst();
 

@@ -151,6 +151,9 @@ public class PurchaseInAppService {
             SELECT l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
                    (SELECT src.version FROM purchase_order src WHERE src.bill_no=l.source_order_no) AS "sourceVersion",
+                   EXISTS (SELECT FROM purchase_order o JOIN purchase_order_line ol ON ol.order_id=o.id
+                           WHERE o.bill_no=l.source_order_no AND ol.line_no=l.source_line_no
+                             AND (o.frozen_status='FROZEN' OR ol.line_frozen_status='FROZEN')) AS "sourceFrozen",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
@@ -255,12 +258,17 @@ public class PurchaseInAppService {
         var deltas = receiptQuantities.receiptDeltas(context, false);
         receiptQuantities.guardReceiptDeltas(context, deltas);
         if (isRedBill(context.header())) {
-            validateRedSourceStillAudited(context.header().get("redSourceBillId"));
+            validateRedSourceStillAudited(context.header().get("redSourceBillId"), billNo);
             var sourceNo = jdbcTemplate.queryForObject("SELECT bill_no FROM purchase_in WHERE id=?::uuid", String.class, context.header().get("redSourceBillId"));
             receiptQuantities.assertReceiptHasNoReturns(sourceNo);
             validateRedLinesMatchSource(billNo, context.header().get("redSourceBillId"));
         } else {
             productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.PURCHASE, Capability.INVENTORY);
+            if (context.header().get("sourceOrderId") != null && jdbcTemplate.queryForList("""
+                    SELECT 1 FROM purchase_in_line l JOIN purchase_order o ON o.bill_no=l.source_order_no
+                    WHERE l.bill_id=?::uuid AND o.id=?::uuid AND l.source_line_no IS NOT NULL
+                    """, context.header().get("id"), context.header().get("sourceOrderId")).isEmpty())
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "原订单与入库来源行失联，请先核对草稿");
             var demands = sourceLineDemands(postingLines(billNo));
             if (!demands.isEmpty()) {
                 lifecycleService.guardSourceLineQuantities(PURCHASE_ORDER_IN_QUANTITY_GUARD, demands, billNo);
@@ -378,64 +386,18 @@ public class PurchaseInAppService {
 	            source.get("currency"),
 	            currentSessionService.currentDisplayName()
 	        );
-        var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
-                   l.source_order_no AS "sourceOrderNo",
-                   l.source_line_no AS "sourceLineNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.code AS "warehouseCode",
-                   l.product_id::text AS "productId",
-                   l.warehouse_id::text AS "warehouseId",
-                   l.qty,
-                   l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
-                   l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
-                   l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
-                   l.partner_material_name AS "partnerMaterialName", l.tax_included AS "taxIncluded",
-                   l.original_unit_price AS "originalUnitPrice", l.price_source AS "priceSource", l.price_version AS "priceVersion",
-                   l.unit_price AS "unitPrice",
-                   CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END AS "taxInclusiveUnitPrice",
-                   l.amount,
-                   l.tax_rate AS "taxRate",
-                   l.tax_amount AS "taxAmount",
-                   l.price_tax_total AS "priceTaxTotal",
-                   COALESCE(l.line_remark, '') AS "lineRemark"
-            FROM purchase_in_line l
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
-            JOIN purchase_in pi ON pi.id = l.bill_id
-            WHERE pi.bill_no = ?
-            ORDER BY l.line_no
-            """, billNo);
-        for (var line : lines) {
-            var qty = (BigDecimal) line.get("qty");
-            jdbcTemplate.update("""
-                INSERT INTO purchase_in_line (bill_id, line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark)
-                VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                redBill.get("id"),
-                line.get("lineNo"),
-                line.get("sourceOrderNo"),
-                line.get("sourceLineNo"),
-                line.get("productId"),
-                line.get("productCode"),
-                line.get("productName"),
-                line.get("spec"),
-                line.get("warehouseId"),
-                qty.negate(),
-                line.get("unitPrice"),
-                ((BigDecimal) line.get("amount")).negate(),
-                line.get("taxRate"),
-                ((BigDecimal) line.get("taxAmount")).negate(),
-                ((BigDecimal) line.get("priceTaxTotal")).negate(),
-	                line.get("lineRemark")
-	            );
-	        }
-	        operationLogService.logCurrent(OperationLogCommand.success(
+        int copied = jdbcTemplate.update("""
+            INSERT INTO purchase_in_line (bill_id,line_no,source_order_no,source_line_no,product_id,
+                product_code_snapshot,product_name_snapshot,product_spec_snapshot,warehouse_id,
+                qty,unit_price,amount,tax_rate,tax_amount,price_tax_total,line_remark)
+            SELECT ?::uuid,line_no,source_order_no,source_line_no,product_id,
+                product_code_snapshot,product_name_snapshot,product_spec_snapshot,warehouse_id,
+                -qty,unit_price,-amount,tax_rate,-tax_amount,-price_tax_total,line_remark
+            FROM purchase_in_line WHERE bill_id=?::uuid AND qty>0 ORDER BY line_no
+            """, redBill.get("id"), source.get("id"));
+        if (copied == 0 || copied != context.lines().size())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "来源入库行数量异常，不能红冲");
+        operationLogService.logCurrent(OperationLogCommand.success(
 	            "PURCHASE", "CREATE_RED_DRAFT", "purchase_in",
 	            UUID.fromString(String.valueOf(redBill.get("id"))), redBillNo, Map.of(),
 	            OperationLogCommand.state(OperationLogCommand.StateField.STATUS, String.valueOf(redBill.get("status")))
@@ -444,8 +406,6 @@ public class PurchaseInAppService {
 	    }
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> row, String billNo) {
-	        validateRedSourceStillAudited(row.get("redSourceBillId"));
-	        validateRedLinesMatchSource(billNo, row.get("redSourceBillId"));
 	        var lines = postingLines(billNo);
 	        InventoryPostingService.lockPurchaseBalances(jdbcTemplate, billNo, true);
 	        for (var line : lines) {
@@ -510,7 +470,7 @@ public class PurchaseInAppService {
                    l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
+                   p.code AS "productCode",
                    w.code AS "warehouseCode",
                    l.qty
             FROM purchase_in_line l
@@ -572,13 +532,15 @@ public class PurchaseInAppService {
             }
         }
 
-	    private void validateRedSourceStillAudited(Object redSourceBillId) {
+	    private void validateRedSourceStillAudited(Object redSourceBillId, String billNo) {
 	        var count = jdbcTemplate.queryForObject("""
 	            SELECT COUNT(*)
 	            FROM purchase_in
 	            WHERE id = ?::uuid
-	              AND status = 'AUDITED'
-	            """, Integer.class, redSourceBillId);
+	              AND status = 'AUDITED' AND red_source_bill_id IS NULL
+                  AND NOT EXISTS (SELECT FROM purchase_in r WHERE r.red_source_bill_id=purchase_in.id
+                                  AND r.status<>'VOID' AND r.bill_no<>?)
+                """, Integer.class, redSourceBillId, billNo);
 	        if (count == null || count == 0) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "来源采购入库单未审核，不能审核红字单");
 	        }
@@ -608,6 +570,7 @@ public class PurchaseInAppService {
 	            WHERE red.bill_no = ?
 	              AND (
 	                  red.supplier_id <> source.supplier_id
+                  OR red.source_order_id IS DISTINCT FROM source.source_order_id
 	                  OR red.total_amount <> -source.total_amount
 	              )
 	            """, billNo);
@@ -618,20 +581,34 @@ public class PurchaseInAppService {
 	            SELECT red_line.line_no
 	            FROM purchase_in red
 	            JOIN purchase_in_line red_line ON red_line.bill_id = red.id
+                JOIN purchase_in blue ON blue.id=red.red_source_bill_id
 	            LEFT JOIN purchase_in_line source_line
 	              ON source_line.bill_id = red.red_source_bill_id
 	             AND source_line.line_no = red_line.line_no
 	            WHERE red.bill_no = ?
 	              AND (
 	                  source_line.line_no IS NULL
-	                  OR red_line.product_id <> source_line.product_id
+	                  OR (red.supplier_code_snapshot,red.supplier_name_snapshot,red_line.product_code_snapshot,
+                      red_line.product_name_snapshot,red_line.product_spec_snapshot,red_line.product_unit_snapshot,
+                      red_line.net_weight_snapshot,red_line.gross_weight_snapshot,red_line.warehouse_code_snapshot,
+                      red_line.warehouse_name_snapshot,red_line.partner_mapping_id,red_line.partner_material_code,
+                      red_line.partner_material_name,red_line.original_unit_price,red_line.tax_included,red_line.price_version)
+                     IS DISTINCT FROM
+                     (blue.supplier_code_snapshot,
+                      blue.supplier_name_snapshot,
+                      source_line.product_code_snapshot,source_line.product_name_snapshot,source_line.product_spec_snapshot,
+                      source_line.product_unit_snapshot,source_line.net_weight_snapshot,source_line.gross_weight_snapshot,
+                      source_line.warehouse_code_snapshot,source_line.warehouse_name_snapshot,source_line.partner_mapping_id,
+                      source_line.partner_material_code,source_line.partner_material_name,source_line.original_unit_price,
+                      source_line.tax_included,source_line.price_version)
+                  OR red_line.product_id <> source_line.product_id
 	                  OR red_line.warehouse_id <> source_line.warehouse_id
 	                  OR COALESCE(red_line.source_order_no, '') <> COALESCE(source_line.source_order_no, '')
 	                  OR COALESCE(red_line.source_line_no, -1) <> COALESCE(source_line.source_line_no, -1)
 	                  OR red_line.qty <> -source_line.qty
 	                  OR red_line.unit_price <> source_line.unit_price
 	                  OR red_line.amount <> -source_line.amount
-	                  OR COALESCE(red_line.tax_rate, 0) <> COALESCE(source_line.tax_rate, 0)
+	                  OR red_line.tax_rate IS DISTINCT FROM source_line.tax_rate
 	                  OR red_line.tax_amount <> -source_line.tax_amount
 	                  OR red_line.price_tax_total <> -source_line.price_tax_total
 	              )
@@ -670,7 +647,7 @@ public class PurchaseInAppService {
         var placeholders = String.join(",", java.util.Collections.nCopies(sourceBillNos.size(), "?"));
         var sourceRows = jdbcTemplate.queryForList(
             "SELECT id::text AS id, bill_no, currency, status FROM purchase_order WHERE bill_no IN ("
-                + placeholders + ") ORDER BY id FOR SHARE", sourceBillNos.toArray());
+                + placeholders + ") ORDER BY id", sourceBillNos.toArray());
         if (sourceRows.size() != sourceBillNos.size()
             || sourceRows.stream().anyMatch(row -> !BillStatus.AUDITED.name().equals(row.get("status")))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库来源采购订单不存在或未审核");

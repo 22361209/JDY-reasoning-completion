@@ -257,7 +257,7 @@ class DbPerTenantHttpSecurityTest {
             TenantContext.setTenant(fxAccount);
             for (var table:List.of("sales_out","purchase_in"))
                 tenant.update("UPDATE "+table+" SET status='AUDITED' WHERE bill_no='FX'");
-            receiptBody=tenant.queryForObject("SELECT json_build_object('id',id,'expectedVersion',version)::text FROM purchase_in WHERE bill_no='FX'",String.class);
+            receiptBody=tenant.queryForObject("SELECT json_build_object('id',id,'expectedVersion',version,'reason','核查')::text FROM purchase_in WHERE bill_no='FX'",String.class);
             returnBody=tenant.queryForObject("SELECT json_build_object('id',id,'expectedVersion',version)::text FROM purchase_return WHERE bill_no='FX'",String.class);
         } finally { TenantContext.clear(); }
         for (var route:List.of("sales-outs","purchase-ins"))
@@ -316,7 +316,8 @@ class DbPerTenantHttpSecurityTest {
 
     private com.fasterxml.jackson.databind.JsonNode purchasePost(String path,String body,int expected) throws Exception {
         var response=mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
-            .content(body)).andExpect(status().is(expected)).andReturn().getResponse();
+            .content(body)).andReturn().getResponse();
+        assertThat(response.getStatus()).as("%s %s",path,new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray()).path("message").asText()).isEqualTo(expected);
         return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
     }
 
@@ -1630,4 +1631,256 @@ class DbPerTenantHttpSecurityTest {
     @Test void workbookDrift() throws Exception { workbook("WBDRIFT").drift(); }
     @Test void workbookConcurrency() throws Exception { workbook("WBCONCURRENCY").concurrency(); }
     @Test void workbookPermissions() throws Exception { workbook("WBPERMISSIONS").permissions(); }
+    @Test void purchaseCorrections() throws Exception {
+        var target=NativeFixture.create(lifecycle,platform,owner,"S3FIX");
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","S3FIX"));
+        session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        var other=id;
+        id=target.get("id").toString();
+        raw.update("update tenant_runtime_state set initialized=true");
+        platform.update("update sys_account_set set initialized=true where id=?::uuid",id);
+        raw.update("update md_product set enabled=true,is_purchase=true,audit_status='AUDITED' where code='CP-001'");
+        raw.update("update md_supplier set enabled=true,audit_status='AUDITED' where code='GYS-001'");
+        raw.update("update md_warehouse set enabled=true,audit_status='AUDITED'");
+        String po="/api/purchase-orders/",in="/api/purchase-ins/",ret="/api/purchase-returns/";
+        String life="/api/document-lifecycle/purchaseOrder/";
+        class Flow {
+            String table(String api) { return api.equals(in)?"purchase_in":api.equals(ret)?"purchase_return":"purchase_order"; }
+            com.fasterxml.jackson.databind.node.ObjectNode command(String api,String no) {
+                var row=raw.queryForMap("select id,version from "+table(api)+" where bill_no=?",no);
+                return json.createObjectNode().put("id",row.get("id").toString()).put("expectedVersion",(Long)row.get("version"))
+                    .put("reason","核查收退").put("billDate","2026-12-23");
+            }
+            String line(String api,String no,int n,int qty,String warehouse) {
+                var l=json.createObjectNode().put("productCode","CP-001").put("warehouseCode",warehouse)
+                    .put("qty",qty).put("unitPrice",2).put("taxRate",13);
+                if(no!=null) l.put("sourceOrderNo",no).put("sourceLineNo",n)
+                    .set("sourceVersion",command(api,no).get("expectedVersion"));
+                return l.toString();
+            }
+            String draft(String... lines) {
+                return """
+                    {"supplierCode":"GYS-001","billDate":"2026-12-23","currency":"CNY","exchangeRate":1,"lines":[%s]}
+                    """.formatted(String.join(",",lines));
+            }
+            String save(String api,String body) throws Exception {
+                return purchasePost(api+"draft",body,201).required("billNo").asText();
+            }
+            String act(String api,String no,String action,int code) throws Exception {
+                var body=command(api,no);
+                if(action.startsWith("lines/")) body.put("lineId",raw.queryForObject(
+                    "select id from purchase_order_line where order_id=?::uuid and line_no=?",String.class,
+                    body.path("id").asText(),Integer.parseInt(action.split("/")[1])));
+                return purchasePost(api+no+"/"+action,body.toString(),code).path("billNo").asText();
+            }
+            String audited(String api,String body) throws Exception {
+                var no=save(api,body);
+                act(api,no,"audit",200);
+                return no;
+            }
+            void race(String path,String first,String path2,String second,Integer... expected) throws Exception {
+                var gate=new java.util.concurrent.CyclicBarrier(2);
+                try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                    var futures=List.of(Map.entry(path,first),Map.entry(path2,second)).stream().map(e->pool.submit(()->{
+                        gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                        return mvc.perform(post(e.getKey()).session(session).header(HEADER,id)
+                            .contentType("application/json").content(e.getValue())).andReturn().getResponse().getStatus();
+                    })).toList();
+                    int firstCode=futures.getFirst().get(), secondCode=futures.getLast().get();
+                    if (path.endsWith("/replenishment-review") && firstCode==409) {
+                        var fresh=mvc.perform(get(path.replace("-review","-preview")).session(session).header(HEADER,id))
+                            .andExpect(status().isOk()).andReturn().getResponse();
+                        var retry=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(first);
+                        retry.set("snapshotToken",json.readTree(fresh.getContentAsByteArray()).required("snapshotToken"));
+                        purchasePost(path,retry.toString(),200);
+                        assertThat(secondCode).isEqualTo(200);
+                    } else assertThat(List.of(firstCode,secondCode)).containsExactlyInAnyOrder(expected);
+                }
+            }
+            String snapshot() {
+                return List.of("purchase_order","purchase_order_line","purchase_in","purchase_in_line","purchase_return",
+                        "purchase_return_line","inv_stock_txn","inv_stock_balance","sys_operation_log").stream()
+                    .map(t->raw.queryForObject("select coalesce(jsonb_agg(to_jsonb(x) order by to_jsonb(x))::text,'[]') from "+t+
+                        " x"+(t.equals("sys_operation_log")?" where success":""),String.class)).toList().toString();
+            }
+        }
+        var f=new Flow();
+        var w="CK-001";
+        var plain=f.line(po,null,1,10,w);
+        var order=f.audited(po,f.draft(plain,plain));
+        var receipt=f.save(in,f.draft(f.line(po,order,1,6,w)));
+        var cmd=f.command(in,receipt).toString();
+        for(var req:List.of(post(in+receipt+"/audit"),post(in+receipt+"/audit").header(HEADER,other)))
+            mvc.perform(req.session(session).contentType("application/json").content(cmd)).andExpect(status().isConflict());
+        f.act(life,order,"close",409);
+        f.act(life,order,"lines/1/close",409);
+        raw.update("update purchase_in set source_order_id=(select id from purchase_order)");
+        raw.update("update purchase_in_line set source_line_no=999");
+        f.act(life,order,"lines/2/close",409);
+        raw.update("update purchase_in_line set source_line_no=1");
+        f.act(life,order,"freeze",200);
+        f.act(in,receipt,"audit",409);
+        purchasePost(in+"draft",f.draft(f.line(po,order,1,1,w)),409);
+        for(int qty:List.of(7,5)) {
+            var edit=f.command(in,receipt).put("billNo",receipt);
+            edit.setAll((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(f.draft(f.line(po,order,1,qty,w))));
+            purchasePost(in+"draft",edit.toString(),qty==7?409:200);
+        }
+        mvc.perform(delete(in+receipt).session(session).header(HEADER,id).contentType("application/json")
+            .content(f.command(in,receipt).toString())).andExpect(status().is2xxSuccessful());
+        f.act(life,order,"unfreeze",200);
+        var move=f.save(in,f.draft(f.line(po,order,1,2,w)));
+        f.act(life,order,"lines/1/freeze",200);
+        var edited=f.command(in,move).put("billNo",move);
+        var one=f.line(po,order,1,1,w);
+        edited.setAll((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(f.draft(one,one)));
+        purchasePost(in+"draft",edited.toString(),409);
+        edited.setAll((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(f.draft(f.line(po,order,2,2,w))));
+        purchasePost(in+"draft",edited.toString(),200);
+        f.act(life,order,"freeze",200);
+        purchasePost(in+move+"/void",f.command(in,move).put("username",owner)
+            .put("password",System.getenv("JDY_BOOTSTRAP_PASSWORD")).toString(),200);
+        f.act(life,order,"unfreeze",200);
+        assertThat(raw.queryForObject("select line_frozen_status from purchase_order_line where line_no=1",String.class)).isEqualTo("FROZEN");
+        f.act(life,order,"lines/1/unfreeze",200);
+        f.act(life,order,"lines/2/close",200);
+        f.act(life,order,"close",200);
+        f.act(life,order,"unclose",200);
+        assertThat(raw.queryForList("select line_close_status from purchase_order_line order by line_no",String.class))
+            .containsExactly("OPEN","CLOSED");
+        var blue=f.audited(in,f.draft(f.line(po,order,1,10,w)));
+        var part=f.line(in,blue,1,6,w);
+        purchasePost(ret+"draft",f.draft(part,part),409);
+        var returned=f.audited(ret,f.draft(f.line(in,blue,1,3,w)));
+        f.act(in,blue,"red-reverse",409);
+        var more=f.audited(in,f.draft(f.line(po,order,1,3,w)));
+        f.act(ret,returned,"reverse",409);
+        f.act(life,order,"freeze",200);
+        var red=f.act(in,more,"red-reverse",201);
+        purchasePost(ret+"draft",f.draft(f.line(in,more,1,1,w)),409);
+        f.act(in,red,"audit",200);
+        f.act(in,red,"reverse",200);
+        f.act(in,red,"audit",200);
+        assertThat(raw.queryForObject("select frozen_status from purchase_order",String.class)).isEqualTo("FROZEN");
+        f.act(life,order,"unfreeze",200);
+        var extra=f.audited(in,f.draft(f.line(po,order,1,3,w)));
+        f.act(in,red,"reverse",409);
+        f.act(life,order,"close",200);
+        var old=f.audited(ret,f.draft(f.line(in,blue,1,1,w)));
+        raw.update("update purchase_return set replenishment_basis=null where bill_no=?",old);
+        raw.update("update purchase_order_line set received_qty=10 where line_no=1");
+        var preview=mvc.perform(get(ret+old+"/replenishment-preview").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.canConfirm").value(true)).andReturn().getResponse();
+        var review=f.command(ret,old).put("snapshotToken","stale");
+        purchasePost(ret+old+"/replenishment-review",review.toString(),409);
+        review.set("snapshotToken",json.readTree(preview.getContentAsByteArray()).required("snapshotToken"));
+        var concurrent=f.save(ret,f.draft(f.line(in,blue,1,1,w)));
+        f.race(ret+old+"/replenishment-review",review.toString(),ret+concurrent+"/audit",
+            f.command(ret,concurrent).toString(),200,200);
+        assertThat(raw.queryForObject("select received_qty from purchase_order_line where line_no=1",Integer.class)).isEqualTo(8);
+        assertThat(raw.queryForObject("select close_status from purchase_order",String.class)).isEqualTo("CLOSED");
+        f.act(life,order,"unclose",200);
+        var head=f.command(po,order);
+        var row=head.deepCopy().put("lineId",raw.queryForObject("select id from purchase_order_line where line_no=1",String.class));
+        f.race(life+order+"/close",head.toString(),life+order+"/lines/1/freeze",row.toString(),200,409);
+        f.race(in+extra+"/red-reverse",f.command(in,extra).toString(),ret+"draft",
+            f.draft(f.line(in,extra,1,1,w)),201,409);
+        // Force the second warehouse to fail after the first balance and ledger write.
+        var warehouses=raw.queryForList("select code from md_warehouse where code in ('CK-002','CK-003') order by id",String.class);
+        var w1=warehouses.getFirst();
+        var w2=warehouses.getLast();
+        var pair=f.audited(po,f.draft(f.line(po,null,1,10,w1),f.line(po,null,2,10,w2)));
+        var a=f.line(po,pair,1,5,w1);
+        var b=f.line(po,pair,2,5,w2);
+        var left=f.save(in,f.draft(a,b));
+        var right=f.save(in,f.draft(b,a));
+        f.race(in+left+"/audit",f.command(in,left).toString(),in+right+"/audit",f.command(in,right).toString(),200,200);
+        raw.update("update inv_stock_balance set qty_available=0,qty_on_hand=0 where warehouse_id=(select id from md_warehouse where code=?)",w2);
+        // Sequence increments survive rollback. Verify the first debit ran in each transaction.
+        raw.execute("create sequence s3_debits");
+        raw.execute("""
+            create function s3_count() returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+            begin perform nextval('public.s3_debits'); return new; end $$
+            """);
+        raw.execute("create trigger s3_count after insert on inv_stock_txn for each row execute function s3_count()");
+        var before=f.snapshot();
+        f.act(in,left,"reverse",409);
+        assertThat(f.snapshot()).isEqualTo(before);
+        var refund=f.save(ret,f.draft(f.line(in,left,1,1,w1),f.line(in,left,2,1,w2)));
+        before=f.snapshot();
+        f.act(ret,refund,"audit",409);
+        assertThat(f.snapshot()).isEqualTo(before);
+        raw.update("update inv_stock_balance set qty_available=10,qty_on_hand=10 where warehouse_id=(select id from md_warehouse where code=?)",w2);
+        assertThat(raw.queryForObject("select last_value from s3_debits",Integer.class)).isEqualTo(2);
+        raw.execute("drop trigger s3_count on inv_stock_txn");
+        raw.execute("drop function s3_count()");
+        raw.execute("drop sequence s3_debits");
+        f.act(ret,refund,"audit",200);
+        f.act(ret,refund,"reverse",200);
+        f.act(in,right,"reverse",200);
+        var foreign=f.draft(plain).replace("CNY","USD").replace("\"exchangeRate\":1","\"exchangeRate\":7.123456");
+        var usd=f.audited(in,foreign);
+        var usdRed=f.act(in,usd,"red-reverse",201);
+        f.act(in,usdRed,"audit",200);
+        f.act(in,usdRed,"reverse",200);
+        var usd2=f.audited(in,foreign);
+        var usdReturn=f.audited(ret,f.draft(f.line(in,usd2,1,1,w)).replace("CNY","USD")
+            .replace("\"exchangeRate\":1","\"exchangeRate\":7.123456"));
+        f.act(ret,usdReturn,"reverse",200);
+        assertThat(raw.queryForObject("""
+            select count(*) from inv_stock_txn r join inv_stock_txn t on t.id=r.reversal_of_txn_id
+            where r.source_bill_line_id=t.source_bill_line_id and r.qty_delta=-t.qty_delta
+              and r.source_bill_id=t.source_bill_id and r.product_id=t.product_id and r.warehouse_id=t.warehouse_id
+            """,Integer.class)).isEqualTo(7);
+        var raceBlue=f.audited(in,foreign);
+        var raceReturn=f.save(ret,f.draft(f.line(in,raceBlue,1,1,w)).replace("CNY","USD")
+            .replace("\"exchangeRate\":1","\"exchangeRate\":7.123456"));
+        f.race(in+raceBlue+"/red-reverse",f.command(in,raceBlue).toString(),ret+raceReturn+"/audit",
+            f.command(ret,raceReturn).toString(),200,409);
+        var raceRed=f.act(in,f.audited(in,foreign),"red-reverse",201);
+        var original=raw.queryForObject("select b.bill_no from purchase_in r join purchase_in b on b.id=r.red_source_bill_id where r.bill_no=?",String.class,raceRed);
+        f.race(in+raceRed+"/audit",f.command(in,raceRed).toString(),ret+"draft",
+            f.draft(f.line(in,original,1,1,w)).replace("CNY","USD").replace("\"exchangeRate\":1","\"exchangeRate\":7.123456"),200,409);
+        var released=f.audited(in,foreign);
+        var obsolete=f.act(in,released,"red-reverse",201);
+        var stale=f.command(in,released);
+        mvc.perform(delete(in+obsolete).session(session).header(HEADER,id).contentType("application/json")
+            .content(f.command(in,obsolete).toString())).andExpect(status().isOk());
+        assertThat(purchasePost(in+released+"/red-reverse",stale.toString(),409).path("code").asText())
+            .isEqualTo("PURCHASE_VERSION_CONFLICT");
+        assertThat(raw.queryForObject("""
+            select count(*) from sys_operation_log a join sys_operation_log b
+              on a.after_state->>'correlationId'=b.after_state->>'correlationId'
+            where a.target_no=? and a.action_code='DELETE' and b.target_no=? and b.action_code='RELEASE_RED'
+              and b.after_state->'sourceNos'->>0=? and b.after_state->>'changeReason' is not null
+            """,Integer.class,obsolete,released,obsolete)).isOne();
+        var batchPath="/api/document-lifecycle/purchaseIn/actions/batch/";
+        var batch=json.createObjectNode();
+        var targets=batch.putArray("targets");
+        for (int n=0;n<2;n++) {
+            var no=f.save(in,f.draft(plain));
+            var entry=f.command(in,no);
+            targets.addObject().put("billNo",no).put("documentId",entry.path("id").asText()).put("expectedVersion",n);
+        }
+        before=f.snapshot();
+        purchasePost(batchPath+"audit",batch.toString(),409);
+        assertThat(f.snapshot()).isEqualTo(before);
+        ((com.fasterxml.jackson.databind.node.ObjectNode)targets.get(1)).put("expectedVersion",0);
+        assertThat(purchasePost(batchPath+"audit",batch.toString(),200).path("count").asInt()).isEqualTo(2);
+        targets.forEach(targetRow->((com.fasterxml.jackson.databind.node.ObjectNode)targetRow).put("expectedVersion",1));
+        purchasePost(batchPath+"reverse",batch.toString(),400);
+        purchasePost(batchPath+"reverse",batch.put("reason","整批核查").toString(),200);
+        var blocked=f.audited(in,foreign);
+        raw.update("update purchase_in set fx_status='LEGACY_UNKNOWN',legacy_fx_source=true,exchange_rate=null,"
+            +"base_amount=null,base_net_amount=null,base_tax_amount=null where bill_no=?",blocked);
+        f.act(in,blocked,"red-reverse",409);
+        purchasePost(ret+"draft",f.draft(f.line(in,blocked,1,1,w)),409);
+        assertThat(raw.queryForObject("select count(*) from inv_stock_txn where unit_cost is not null or amount<>0",Integer.class)).isZero();
+        assertThat(raw.queryForObject("select deadlocks from pg_stat_database where datname=current_database()",Integer.class)).isZero();
+    }
 }

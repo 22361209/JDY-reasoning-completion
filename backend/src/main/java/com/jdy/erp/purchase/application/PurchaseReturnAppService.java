@@ -223,12 +223,11 @@ public class PurchaseReturnAppService {
         TenantContext.requireTenant();
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
         var existingNo = validationService.optionalText(request.billNo());
-        if (existingNo != null) {
-        }
-        for (var line : request.lines()) {
-        }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var existingId = validateSourceCurrencies(existingNo, request.lines(), supplierId);
+        lifecycleService.guardSourceLineQuantities(PURCHASE_IN_RETURN_QUANTITY_GUARD,
+            request.lines().stream().map(line -> new SourceLineQuantityDemand(
+                line.sourceOrderNo().trim(), line.sourceLineNo(), line.qty())).toList(), existingNo == null ? "" : existingNo);
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -284,7 +283,7 @@ public class PurchaseReturnAppService {
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "采购退货数量必须大于 0");
         var lines = postingLines(billNo);
         var sourceDemands = sourceLineDemands(lines);
-        lockAuditedSourcePurchaseIns(sourceDemands.stream().map(SourceLineQuantityDemand::sourceBillNo).toList());
+        verifyAuditedSourcePurchaseIns(sourceDemands.stream().map(SourceLineQuantityDemand::sourceBillNo).toList());
         lifecycleService.guardSourceLineQuantities(PURCHASE_IN_RETURN_QUANTITY_GUARD, sourceDemands, billNo);
         var potentialDeltas = receiptQuantities.returnDeltas(billNo, false, false);
         snapshots.checkRefund(KIND, billNo.trim());
@@ -393,7 +392,7 @@ public class PurchaseReturnAppService {
                    l.line_no AS "lineNo",
                    l.source_in_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
+                   p.code AS "productCode",
                    w.code AS "warehouseCode",
                    l.qty
             FROM purchase_return_line l
@@ -462,7 +461,7 @@ public class PurchaseReturnAppService {
                 BillStatus.AUDITED.name()
             );
             if (rows.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货来源采购入库行不存在或未审核");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "来源入库行不存在、未审核、为红字或已有未作废红字单");
             }
             if (!supplierId.equals(String.valueOf(rows.getFirst().get("supplierId")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货供应商必须与来源采购入库一致");
@@ -481,15 +480,18 @@ public class PurchaseReturnAppService {
         return existingId;
     }
 
-    private void lockAuditedSourcePurchaseIns(List<String> sourceBillNos) {
+    private void verifyAuditedSourcePurchaseIns(List<String> sourceBillNos) {
         for (var sourceBillNo : sourceBillNos.stream().distinct().sorted().toList()) {
             var statuses = jdbcTemplate.queryForList(
-                "SELECT status FROM purchase_in WHERE bill_no = ? FOR SHARE",
+                """
+                SELECT status FROM purchase_in b WHERE bill_no=? AND red_source_bill_id IS NULL
+                  AND NOT EXISTS (SELECT FROM purchase_in r WHERE r.red_source_bill_id=b.id AND r.status<>'VOID')
+                """,
                 String.class,
                 sourceBillNo
             );
             if (statuses.size() != 1 || !BillStatus.AUDITED.name().equals(statuses.getFirst())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货来源采购入库行不存在或未审核");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "来源入库行不存在、未审核、为红字或已有未作废红字单");
             }
         }
     }

@@ -109,7 +109,8 @@
     <template #sourceActions>
       <section class="purchase-return-replenishment-note" data-testid="purchase-return-replenishment-note">
         <strong data-testid="purchase-return-replenishment-status">{{ document.form.billNo ? document.replenishmentStatusLabel.value : '审核后恢复原单可入库额度' }}</strong>
-        <p>新退货审核后，按真实来源恢复原采购订单可继续入库数量；历史待复核退货须确认后才恢复额度。</p>
+        <p>库存成本未核算，过账只记录数量。</p>
+        <p>新退货审核后，按真实来源恢复原采购订单可继续入库数量；历史待复核退货须确认后才恢复额度。退货和复核不会自动重开或解冻原订单。</p>
         <p v-if="document.replenishment.value?.message" data-testid="purchase-return-replenishment-message">{{ document.replenishment.value.message }}</p>
         <p v-if="document.replenishment.value?.reviewedAt" data-testid="purchase-return-replenishment-record-summary">复核人：{{ document.replenishment.value.reviewedBy || '—' }} · {{ document.replenishment.value.reviewedAt }}</p>
         <p v-if="document.replenishmentError.value && !document.replenishmentDialogOpen.value" class="purchase-return-replenishment-error" role="alert" data-testid="purchase-return-replenishment-panel-error">{{ document.replenishmentError.value }}</p>
@@ -139,7 +140,7 @@
     @close="closeSourceSelector"
     @confirm="confirmSourceSelector"
   />
-  <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <DocumentDialogs correction-required v-bind="dialogBindings" v-on="dialogHandlers" />
   <PurchaseReturnReplenishmentDialog
     :open="document.replenishmentDialogOpen.value"
     :preview="document.replenishment.value"

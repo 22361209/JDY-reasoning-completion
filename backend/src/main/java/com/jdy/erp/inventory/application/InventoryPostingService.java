@@ -238,20 +238,24 @@ public class InventoryPostingService {
 
     /** Purchase callers have locked the document graph before taking any balance lock. */
     public static void lockPurchaseBalances(TenantJdbc db, String billNo, boolean receipt) {
+        lockPurchaseBalances(db,new String[]{billNo},receipt);
+    }
+
+    public static void lockPurchaseBalances(TenantJdbc db, String[] numbers, boolean receipt) {
         String table = receipt ? "purchase_in" : "purchase_return";
         String keys = """
             SELECT DISTINCT l.product_id,l.warehouse_id FROM %s_line l
-            JOIN %s b ON b.id=l.bill_id WHERE b.bill_no=?
+            JOIN %s b ON b.id=l.bill_id WHERE b.bill_no=ANY(?)
             """.formatted(table, table);
         db.update("""
             INSERT INTO inv_stock_balance (product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)
             SELECT product_id,warehouse_id,0,0,0 FROM (%s) keys ORDER BY product_id,warehouse_id
             ON CONFLICT (product_id,warehouse_id) DO NOTHING
-            """.formatted(keys),billNo);
+            """.formatted(keys),(Object)numbers);
         db.queryForList("""
             SELECT b.product_id FROM inv_stock_balance b JOIN (%s) keys USING(product_id,warehouse_id)
             ORDER BY b.product_id,b.warehouse_id FOR UPDATE OF b
-            """.formatted(keys),billNo);
+            """.formatted(keys),(Object)numbers);
     }
 
     private void ensureBalance(String productId, String warehouseId) {

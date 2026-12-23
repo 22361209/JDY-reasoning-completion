@@ -16,6 +16,9 @@ public class PurchaseAudit {
     private final TenantJdbc db;
     private final CurrentSessionService session;
     private record Pending(Command cmd, Map<String,Object> before, List<OperationLogCommand> events) {}
+    // Only PurchaseWriteCoordinator starts a command, after locking and revalidating the graph.
+    public static boolean graphLocked() { return EVENTS.get() != null; }
+
     private static final ThreadLocal<Pending> EVENTS = new ThreadLocal<>();
 
     public PurchaseAudit(OperationLogService logs, TenantJdbc db, CurrentSessionService session) {
@@ -103,7 +106,18 @@ public class PurchaseAudit {
         return orders;
     }
 
-    public Map<String,Object> record(Command cmd, String table, Map<String,Object> before,
+    void releaseRed(UUID blueId, long version, String redNo) {
+        var rows = db.queryForList("""
+            UPDATE purchase_in SET version=version+1,updated_at=now()
+            WHERE id=? AND version=? RETURNING bill_no
+            """,String.class,blueId,version);
+        if (rows.size()!=1) throw new PurchaseWriteCoordinator.VersionConflict("红冲来源已变更，请刷新");
+        logs.logCurrent(OperationLogCommand.success("PURCHASE","RELEASE_RED","purchase_in",blueId,rows.getFirst(),
+            OperationLogCommand.state(VERSION,version),
+            OperationLogCommand.state(VERSION,version+1,SOURCE_NOS,List.of(redNo),CHANGE_REASON,"解除草稿红冲关联")));
+    }
+
+    Map<String,Object> record(Command cmd, String table, Map<String,Object> before,
             Supplier<Map<String,Object>> write, Supplier<Map<String,Object>> read) {
         var events = new ArrayList<OperationLogCommand>();
         if (EVENTS.get()!=null) throw new IllegalStateException("Nested purchase command");
@@ -128,6 +142,8 @@ public class PurchaseAudit {
                 var child = new EnumMap<StateField,Object>(StateField.class);
                 child.putAll(event.afterState());
                 child.put(CORRELATION_ID,cmd.correlationId());
+                child.putIfAbsent(SOURCE_NOS,List.of(no));
+                child.putIfAbsent(CHANGE_REASON,cmd.reason());
                 if ("CREATE_RED_DRAFT".equals(event.action())) {
                     child.put(VERSION,0L);
                     result.put("id",event.targetId().toString());
@@ -140,12 +156,16 @@ public class PurchaseAudit {
         if (!before.isEmpty()) {
             old.put(VERSION,before.get("version"));
             old.put(STATUS,before.get("status"));
+            if (before.get("sources") instanceof List<?> sources && !sources.isEmpty()) old.put(SOURCE_NOS,sources);
             old.put(LINE_COUNT,before.get("line_count"));
             if (before.get("line_ids") instanceof String ids) old.put(LINE_IDS,List.of(ids.split(",")));
         }
         state.put(STATUS,after.getOrDefault("status","DELETED"));
         boolean red=cmd.action().equals("RED_REVERSE");
-        var meta=metadata(cmd,after,target.get("version"),red ? result.get("id") : id,state);
+        if (red) state.put(SOURCE_NOS,List.of(result.get("billNo")));
+        else if (!cmd.action().equals("VOID") && after.get("sources") instanceof List<?> sources && !sources.isEmpty())
+            state.put(SOURCE_NOS,sources);
+        var meta=metadata(cmd,after,after.get("version"),red ? result.get("id") : id,state);
         // A legacy void reason may already consume the entire 8 KiB after-state allowance.
         if ("ORDERS".equals(cmd.action())) {
             meta.put(RESULT_IDS,result.remove("resultIds"));
