@@ -47,6 +47,7 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
             return true;
         }
         var path = request.getRequestURI();
+        if ("POST".equals(method) && "/api/production/plans/netting-preview".equals(path)) return true;
         if (path.startsWith("/api/document-locks/")) {
             return true;
         }

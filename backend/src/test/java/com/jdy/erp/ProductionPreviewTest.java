@@ -1,0 +1,271 @@
+package com.jdy.erp;
+
+import com.jdy.erp.system.tenant.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.concurrent.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import org.springframework.web.context.WebApplicationContext;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+class ProductionPreviewTest {
+    @Autowired WebApplicationContext context;
+    @Autowired PlatformJdbc platform;
+    @Autowired AccountLifecycle lifecycle;
+    MockMvc mvc;
+    MockHttpSession session;
+    String id;
+    final String owner=System.getenv("JDY_BOOTSTRAP_ADMIN");
+    static final String HEADER="X-Account-Set-Id";
+    static final String PLANS="/api/production/plans";
+    static final String PREVIEW=PLANS+"/netting-preview";
+    final com.fasterxml.jackson.databind.ObjectMapper json=new com.fasterxml.jackson.databind.ObjectMapper();
+
+    @Test void boundaries() throws Exception {
+        mvc=MockMvcBuilders.webAppContextSetup(context).build();
+        var target=NativeFixture.create(lifecycle,platform,owner,"MRTEST");
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","MRTEST"));
+        session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        id=target.get("id").toString();
+        raw.update("update tenant_runtime_state set initialized=true");
+        platform.update("update sys_account_set set initialized=true where id=?::uuid",id);
+        raw.execute("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,default_warehouse_id,default_warehouse_code,is_produce,is_sale,default_workshop_id)
+            select x,x,'PCS',u.id,c.id,'AUDITED',w.id,w.code,x<>'MR-C',true,d.id
+            from md_unit u,md_product_category c,md_warehouse w,md_production_department d,unnest(array['MR-A','MR-B','MR-C']) x
+            where u.code='PCS' and c.code='YCL' and w.code='CK-001' and d.code=case when x='MR-B' then 'CY' else 'HJ' end;
+            insert into prod_bom(code,product_id) select code,id from md_product where code in ('MR-A','MR-B');
+            insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_warehouse_id)
+            select b.id,1,p.id,n,n,1,n,p.default_warehouse_id from prod_bom b,md_product p,
+            (values('MR-A','MR-B',1),('MR-B','MR-C',0.3755)) v(parent,child,n)
+            where b.code=parent and p.code=child;
+            insert into inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)
+            select id,default_warehouse_id,1250,1200,50 from md_product where code='MR-B';
+            insert into sales_order(bill_no,customer_id,status,bill_date) select 'MR-S',id,'AUDITED',current_date from md_customer limit 1;
+            insert into sales_order_line(order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,product_unit_snapshot,qty,unit_price,amount,shipped_qty,plan_delivery_date)
+            select o.id,n,p.id,p.code,p.name,p.unit,2000,1,2000,500,current_date+3 from sales_order o,md_product p,generate_series(1,2) n where p.code='MR-A' and o.bill_no='MR-S';
+            insert into purchase_order(bill_no,supplier_id,status,fx_status,exchange_rate,bill_date)
+            select 'MR-PO',id,'AUDITED','KNOWN',1,current_date from md_supplier limit 1;
+            insert into purchase_order_line(order_id,line_no,product_id,warehouse_id,product_unit_snapshot,qty,unit_price,amount,plan_delivery_date,fx_status,currency_code,exchange_rate,base_amount)
+            select o.id,1,p.id,p.default_warehouse_id,p.unit,10,1,10,current_date+7,'KNOWN','CNY',1,10 from purchase_order o,md_product p where o.bill_no='MR-PO' and p.code='MR-C';
+            """);
+        var sources=json.readTree(mvc.perform(get(PLANS+"/sales-sources").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray()).get("rows");
+        assertThat(sources.size()).isEqualTo(2);
+        assertThat(sources.get(0).get("allocatableQty").asInt()).isEqualTo(2000);
+        var bom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("productCode","MR-A")
+            .session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        var first=json.createObjectNode().put("sourceType","SALES").put("requestId",UUID.randomUUID().toString());
+        var line=first.putArray("lines").addObject().put("productId",sources.get(0).get("productId").asText())
+            .put("productCode","MR-A").put("qty",2000).put("warehouseCode","CK-001").put("departmentCode","HJ")
+            .put("bomCode","MR-A").put("expectedBomVersion",1).put("expectedBomId",bom.path("bomId").asText())
+            .put("expectedBomRevision",bom.path("revision").asText()).put("needDate",java.time.LocalDate.now().plusDays(3).toString());
+        for (var key:List.of("sourceSalesOrderId","sourceSalesOrderNo","sourceSalesOrderLineId")) line.set(key,sources.get(0).get(key));
+        var second=first.deepCopy().put("requestId",UUID.randomUUID().toString());
+        race(raw,first,second);
+        var plan=raw.queryForMap("select id::text,bill_no,version from production_plan");
+        var no=plan.get("bill_no").toString();
+        var moved=first.deepCopy().put("billNo",no).put("expectedVersion",((Number)plan.get("version")).longValue());
+        moved.remove("requestId");
+        var rival=second.deepCopy().put("requestId",UUID.randomUUID().toString());
+        for (var body:List.of(moved,rival)) ((com.fasterxml.jackson.databind.node.ObjectNode)body.get("lines").get(0))
+            .set("sourceSalesOrderLineId",sources.get(1).get("sourceSalesOrderLineId"));
+        race(raw,moved,rival);
+        raw.update("update production_plan set status='AUDITED' where bill_no=?",no);
+        plan=raw.queryForMap("select id::text,bill_no,version from production_plan where bill_no=?",no);
+        var push=json.createObjectNode().put("expectedVersion",((Number)plan.get("version")).longValue()).put("requestId",UUID.randomUUID().toString());
+        call(PLANS+"/"+no+"/push-down",push,409);
+        call(PLANS+"/"+no+"/tasks",line.deepCopy().setAll(push),409);
+        raw.update("""
+            insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at)
+            values ('productionPlan','netting-preview',gen_random_uuid(),'fixture','fixture',now()-interval '1 hour')
+            """);
+        var request=json.createObjectNode().put("targetPlanId",plan.get("id").toString());
+        String before=facts(raw);
+        var initial=call(PREVIEW,request,200);
+        var rows=initial.path("rows");
+        assertThat(rows.size()).isEqualTo(2);
+        assertThat(rows.get(0).path("netGap").asText()).isEqualTo("800.0000");
+        assertThat(rows.get(1).path("late").asText()).isEqualTo("10.0000");
+        String token=initial.path("previewToken").asText();
+        call(PREVIEW,request.deepCopy().put("previewToken",token),200);
+        call(PREVIEW,request.deepCopy().put("previewToken",token+"x"),409);
+        call(PREVIEW,request.deepCopy().put("previewToken","1000000000"+token.substring(10)),409);
+        call(PREVIEW,json.createObjectNode(),400);
+        assertThat(facts(raw)).isEqualTo(before);
+        assertThat(raw.queryForObject("select count(*) from doc_edit_lock",Integer.class)).isOne();
+        mvc.perform(post(PREVIEW).session(session).header(HEADER,UUID.randomUUID().toString())
+            .contentType("application/json").content(request.toString())).andExpect(status().isConflict());
+        request.putObject("releaseOverrides").put(rows.get(0).get("path").asText(),"2000");
+        var changed=call(PREVIEW,request,200).get("rows");
+        assertThat(changed.get(0).get("projectedSurplus").asText()).isEqualTo("1200.0000");
+        assertThat(changed.get(1).get("requiredQty").asText()).isEqualTo("751.0000");
+        request.remove("releaseOverrides");
+        raw.update("update inv_stock_balance set qty_available=1199");
+        call(PREVIEW,request.deepCopy().put("previewToken",token),409);
+        raw.execute("""
+            update inv_stock_balance set qty_available=1200;
+            insert into outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance,total_opening_qty)
+              select s.id,p.id,900,900 from md_supplier s,md_product p where p.code='MR-B' limit 1;
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status,source_type)
+              select 'PRIVATE-LATER',bom_id,product_id,warehouse_id,2000,'AUDITED','SALES' from production_plan where status='AUDITED';
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+              product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no,plan_delivery_date)
+              select id,1,bom_id,product_id,warehouse_id,planned_qty,'MR-A','MR-A','MR-A',1,current_date+12
+              from production_plan where bill_no='PRIVATE-LATER';
+            """);
+        var later=json.createObjectNode().put("targetPlanId",raw.queryForObject(
+            "select id::text from production_plan where bill_no='PRIVATE-LATER'",String.class));
+        mvc.perform(get(PLANS+"/PRIVATE-LATER").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.legacySales").value(true));
+        var laterResult=call(PREVIEW,later,200);
+        assertThat(laterResult.path("rows").get(0).get("netGap").asText()).isEqualTo("2000.0000");
+        assertThat(laterResult.path("rows").get(1).get("purchase").asText()).isEqualTo("10.0000");
+        assertThat(laterResult.path("affectedCount").asInt()).isPositive();
+        assertThat(call(PREVIEW,request,200).toString()).doesNotContain("PRIVATE-LATER");
+        raw.execute("""
+            insert into outsourcing_work_order(bill_no,supplier_id) select 'MR-W',id from md_supplier limit 1;
+            insert into outsourcing_material_issue(bill_no,source_work_order_id,supplier_id)
+              select 'MR-I',id,supplier_id from outsourcing_work_order;
+            insert into outsourcing_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty)
+              select i.id,1,p.id,p.default_warehouse_id,20 from outsourcing_material_issue i,md_product p where p.code='MR-B';
+            insert into outsourcing_receipt(bill_no,source_work_order_id,supplier_id,supply_mode)
+              select 'MR-R',id,supplier_id,'BACKFLUSH_WAREHOUSE' from outsourcing_work_order;
+            insert into outsourcing_receipt_consumption(receipt_id,line_no,material_id,warehouse_id,theoretical_qty,actual_qty)
+              select r.id,1,p.id,p.default_warehouse_id,10,15 from outsourcing_receipt r,md_product p where p.code='MR-B';
+            """);
+        assertThat(call(PREVIEW,request,200).get("rows").get(0).get("netGap").asText()).isEqualTo("835.0000");
+        raw.update("update outsourcing_receipt set supply_mode='VENDOR_POOL'");
+        raw.update("update outsourcing_material_issue set status='VOID'");
+        raw.update("update purchase_order_line set plan_delivery_date=current_date-1");
+        assertThat(call(PREVIEW,later,200).get("anomalies").toString()).contains("逾期");
+        raw.update("update purchase_order_line set warehouse_id=null");
+        assertThat(call(PREVIEW,later,200).get("anomalies").toString()).contains("仓库");
+        raw.update("update purchase_order_line set base_amount=null");
+        assertThat(call(PREVIEW,later,200).get("anomalies").toString()).contains("预警");
+        raw.update("update purchase_order set status='DRAFT'");
+        raw.update("update md_warehouse set warehouse_type='待判仓' where code='CK-001'");
+        assertThat(call(PREVIEW,request,200).get("rows").get(0).get("netGap").asText()).isEqualTo("2000.0000");
+        raw.execute("""
+            update md_warehouse set warehouse_type='原料仓' where code='CK-001';
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_unit_snapshot,
+              due_date,department_code,completed_qty)
+              select 'PRIVATE-WIP',b.id,p.id,p.default_warehouse_id,10,'AUDITED',p.unit,current_date+1,'CY',1
+              from prod_bom b join md_product p on p.id=b.product_id where b.code='MR-B';
+            """);
+        assertThat(call(PREVIEW,request,200).get("anomalies").toString()).contains("主料");
+        raw.execute("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty,
+              issue_warehouse_id,product_unit_snapshot)
+              select t.id,1,p.id,1,3,2,p.default_warehouse_id,p.unit from production_task t,md_product p where p.code='MR-C';
+            """);
+        assertThat(call(PREVIEW,request,200).get("rows").get(0).get("wip").asText()).isEqualTo("5.0000");
+        raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-B')");
+        assertThat(call(PREVIEW,request,200).get("anomalies").toString()).contains("循环");
+        raw.update("update production_task set status='DRAFT'");
+        assertThat(call(PREVIEW,request,200).get("rows").get(0).get("netGap").asText()).isEqualTo("801.0000");
+        raw.update("""
+            insert into purchase_requisition(bill_no,source_type,source_plan_id,source_plan_no,status,currency_code,fx_status,exchange_rate)
+            select 'SOFT','PRODUCTION_PLAN',id,bill_no,'AUDITED','CNY','KNOWN',1 from production_plan where bill_no=?
+            """,no);
+        raw.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,product_unit_snapshot,warehouse_id,
+              supplier_id,qty,ordered_qty,planned_qty,unit_price,fx_status,currency_code,exchange_rate,need_date)
+            select r.id,1,p.id,p.unit,p.default_warehouse_id,s.id,500,30,40,1,'KNOWN','CNY',1,current_date+2
+              from purchase_requisition r,md_product p,md_supplier s where r.bill_no='SOFT' and p.code='MR-B' and s.enabled
+              and s.audit_status='AUDITED' limit 1
+            """);
+        var soft=call(PREVIEW,request,200);
+        assertThat(soft.path("requisitionStatus").asText()).isEqualTo("AUDITED");
+        assertThat(soft.get("rows").get(0).get("soft").asText()).isEqualTo("430.0000");
+        assertThat(soft.get("rows").get(0).get("netGap").asText()).isEqualTo("801.0000");
+        raw.update("update production_task set plan_id=?::uuid",plan.get("id"));
+        assertThat(call(PREVIEW,request,200).path("rows").get(0).path("pendingDraftOccupation").asText()).isEqualTo("1.0000");
+        raw.update("update production_task_material_snapshot set issue_strategy='COMMON'");
+        assertThat(call(PREVIEW,request,200).path("rows").get(0).path("netGap").asText()).isEqualTo("800.0000");
+        platform.update("insert into sys_role(code,name) values ('MRVIEW','生产只读和反审')");
+        platform.update("""
+            insert into sys_user(username,display_name,password_hash)
+            select 'mrviewer','限权',password_hash from sys_user where username=?
+            """,owner);
+        platform.update("""
+            insert into sys_permission(role_id,permission_code)
+            select id,unnest(array['sales.order.read']) from sys_role where code='MRVIEW'
+            """);
+        platform.update("""
+            insert into sys_user_role select u.id,r.id from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
+            """);
+        platform.update("""
+            insert into sys_user_account_set(user_id,account_set_id,role_id,is_default)
+            select u.id,?::uuid,r.id,true from sys_user u,sys_role r where u.username='mrviewer' and r.code='MRVIEW'
+            """,id);
+        var reduced=((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(login)).put("username","mrviewer");
+        var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        mvc.perform(post(PREVIEW).session(limited).header(HEADER,id).contentType("application/json")
+            .content(request.toString())).andExpect(status().isForbidden());
+        assertThat(raw.queryForObject("select count(*) from sys_operation_log where action_code='WRITE_DENIED'",Integer.class)).isPositive();
+    }
+
+    private String facts(org.springframework.jdbc.core.JdbcTemplate raw) {
+        var result=new StringBuilder();
+        for (String table:raw.queryForList("""
+            select tablename from pg_tables where schemaname='public' and
+              (tablename like 'production_%' or tablename like 'purchase_%' or tablename like 'inv_%'
+               or tablename in ('sys_operation_log','doc_edit_lock','sys_numbering_rule','sales_order','sales_order_line'))
+            order by tablename
+            """,String.class))
+            result.append(raw.queryForObject("select md5(string_agg(to_jsonb(t)::text,',' order by to_jsonb(t)::text)) from "+table+" t",String.class));
+        return result.toString();
+    }
+
+    private void race(org.springframework.jdbc.core.JdbcTemplate raw,JsonNode left,JsonNode right) throws Exception {
+        var pool=Executors.newFixedThreadPool(2);
+        try (var gate=Objects.requireNonNull(raw.getDataSource()).getConnection()) {
+            gate.setAutoCommit(false);
+            var statement=gate.createStatement();
+            statement.execute("select pg_advisory_xact_lock(71010,1)");
+            var pending=List.of(left,right).stream().map(body->pool.submit(()->{var response=mvc.perform(post(PLANS).session(session)
+                .header(HEADER,id).contentType("application/json").content(body.toString())).andReturn().getResponse();
+                return response.getStatus();})).toList();
+            var pids=new HashSet<Integer>();
+            try {
+                for (int i=0;i<120 && pids.size()<2;i++) {
+                    pids.addAll(raw.queryForList("""
+                        select pid from pg_locks where database=(select oid from pg_database where datname=current_database()) and pid<>pg_backend_pid()
+                         and locktype='advisory' and not granted
+                        """,Integer.class));
+                    Thread.sleep(30);
+                }
+            } finally { gate.rollback(); }
+            var statuses=new ArrayList<Integer>();
+            for (var future:pending) statuses.add(future.get(20,TimeUnit.SECONDS));
+            assertThat(statuses).containsExactlyInAnyOrder(201,409);
+            assertThat(pids).hasSize(2);
+            assertThat(raw.queryForObject("select deadlocks from pg_stat_database where datname=current_database()",Long.class)).isZero();
+        } finally { pool.shutdownNow(); }
+    }
+
+    private JsonNode call(String path,JsonNode data,int expected) throws Exception {
+        var response=mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content(data.toString())).andReturn().getResponse();
+        var result=json.readTree(response.getContentAsByteArray());
+        assertThat(response.getStatus()).as("%s %s",path,result.path("message")).isEqualTo(expected);
+        return result;
+    }
+}

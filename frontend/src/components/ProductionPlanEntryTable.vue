@@ -45,10 +45,17 @@
           >-</button>
         </span>
       </span>
+      <span v-else-if="column.key === 'source'">
+        <button v-if="sales && isDraft" type="button" @click="emit('pickSource',rowIndex)">选销售行</button>
+        {{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
+        {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}
+      </span>
+      <input v-else-if="column.key === 'priority'" v-model.number="line.priority" type="number" step="1"
+        :disabled="!isDraft" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'productCode'" class="master-selector in-cell">
         <input
           v-model.trim="line.productCode"
-          :disabled="!isDraft"
+          :disabled="!isDraft || sales"
           :data-testid="`production-plan-product-code-${rowIndex + 1}`"
           :data-entry-selector="`production-plan-${line.localId}`"
           placeholder="输入编码或名称"
@@ -61,7 +68,7 @@
         <button
           class="master-selector__open"
           type="button"
-          :disabled="!isDraft"
+          :disabled="!isDraft || sales"
           :data-testid="`production-plan-select-product-${rowIndex + 1}`"
           title="整列表选择"
           aria-label="整列表选择"
@@ -167,6 +174,12 @@ import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 
 export interface ProductionPlanEntryLine {
+  sourceSalesOrderId?: string;
+  sourceSalesOrderLineId?: string;
+  sourceSalesOrderNo?: string;
+  sourceLine?: number;
+  allocatableQty?: string;
+  priority?: number;
   localId: string;
   id?: string;
   lineNo?: number;
@@ -192,6 +205,7 @@ export interface ProductionPlanEntryLine {
 }
 
 const props = defineProps<{
+  sales?: boolean;
   lines: ProductionPlanEntryLine[];
   isDraft: boolean;
   productOptions: MasterOption[];
@@ -201,6 +215,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  pickSource: [index: number];
   markDirty: [];
   appendLine: [];
   insertLineAfter: [index: number];
@@ -227,6 +242,8 @@ function insertLineAfter(index: number) {
 
 const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
+  { key: "source", title: "销售来源", width: 260, minWidth: 160, visible: true },
+  { key: "priority", title: "优先级", width: 80, minWidth: 72, visible: true },
   { key: "productCode", title: "母件物料编码", width: 220, minWidth: 180, visible: true },
   { key: "productName", title: "物料名称", width: 170, minWidth: 96, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
@@ -269,6 +286,7 @@ function planCellAttrs(_line: ProductionPlanEntryLine, column: TableCoreColumn) 
 function planEntryColumnValue(line: ProductionPlanEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
+    source: line.sourceSalesOrderNo ?? "", priority: String(line.priority ?? 0),
     productCode: line.productCode,
     productName: line.productName,
     spec: line.spec,

@@ -753,7 +753,9 @@ public class ProductionTaskAppService {
                    {display:h.auditor_name_snapshot} AS "auditorName",
                    {display:h.department_name_snapshot} AS department,
                    (SELECT name FROM md_production_department WHERE code=h.department_code) AS "currentDepartmentName",
-                   source_type AS "sourceType",
+                   source_type AS "sourceType", plan_reason AS "planReason",
+                   (source_type='SALES' AND NOT EXISTS (SELECT FROM production_plan_line x
+                      WHERE x.plan_id=h.id AND x.source_sales_order_line_id IS NOT NULL)) AS "legacySales",
                    status,
                    to_char(created_at, 'YYYY-MM-DD') AS "createdDate",
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
@@ -765,7 +767,13 @@ public class ProductionTaskAppService {
         }
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT line.id::text AS id,
-                   line.line_no AS "lineNo",
+                   line.line_no AS "lineNo", line.priority, line.source_sales_order_id AS "sourceSalesOrderId",
+                   line.source_sales_order_no AS "sourceSalesOrderNo", line.source_sales_order_line_id AS "sourceSalesOrderLineId",
+                   sale.line_no AS "sourceLine", sale.qty-COALESCE((
+                       SELECT sum(x.planned_qty) FROM production_plan_line x JOIN production_plan h ON h.id=x.plan_id
+                       WHERE x.source_sales_order_line_id=sale.id AND h.id<>plan.id AND h.status<>'VOID'
+                   ),0) AS "allocatableQty",
+                   line.plan_delivery_date AS "needDate", line.plan_delivery_date AS "dueDate",
                    line.product_id::text AS "productId",
                    {display:line.product_code_snapshot} AS "productCode",
                    {current:product.name:currentProductName},
@@ -790,6 +798,7 @@ public class ProductionTaskAppService {
                    GREATEST(line.planned_qty - COALESCE(task_qty.assigned_qty, 0), 0) AS "remainingQty"
             FROM production_plan plan
             JOIN production_plan_line line ON line.plan_id = plan.id
+            LEFT JOIN sales_order_line sale ON sale.id=line.source_sales_order_line_id
             JOIN md_product product ON product.id = line.product_id
             JOIN prod_bom b ON b.id = line.bom_id
             JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
@@ -804,6 +813,10 @@ public class ProductionTaskAppService {
             WHERE plan.bill_no = ?
             ORDER BY line.line_no
             """).formatted(BomIntegrity.REVISION), normalizedPlanNo);
+        if (lines.stream().anyMatch(x->x.get("sourceSalesOrderLineId")!=null) && !permissions.hasPermission("sales.order.read")) {
+            for (var row:lines) for (String field:List.of("sourceSalesOrderId","sourceSalesOrderLineId","sourceSalesOrderNo","sourceLine","allocatableQty"))
+                row.remove(field);
+        }
         var result = new LinkedHashMap<String, Object>(headers.get(0));
         result.put("lines", lines);
         if (!lines.isEmpty()) {
@@ -1472,6 +1485,11 @@ public class ProductionTaskAppService {
 
     private List<Map<String, Object>> queryPlanSources(String planNo, String excludedTaskBillNo) {
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
+                    WHERE p.bill_no=? AND l.source_sales_order_line_id IS NOT NULL)
+                """,Boolean.class,normalizedPlanNo)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"销售关联计划不支持直接下推");
         var headers = jdbcTemplate.queryForList("""
             SELECT id::text AS id
             FROM production_plan
@@ -1664,6 +1682,9 @@ public class ProductionTaskAppService {
                 preferredText(line.departmentCode(), request.departmentCode()),
                 (String) bom.get("defaultWorkshopCode")
             );
+            if (line.qty()!=null && (line.qty().stripTrailingZeros().scale()>4 ||
+                    line.qty().compareTo(BigDecimal.TEN.pow(14))>=0))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划数量最多四位小数，整数最多十四位");
             var deliveryDate = parseOptionalDate(preferredText(line.planDeliveryDate(), request.planDeliveryDate()));
             var resolved = new LinkedHashMap<String, Object>(bom);
             resolved.put("lineNo", lineNo);
@@ -1677,6 +1698,9 @@ public class ProductionTaskAppService {
             resolvedLines.add(resolved);
             lineNo += 1;
         }
+        if (sourceType.equals("SALES") && (!permissions.hasPermission("production.task.read")
+            || !permissions.hasPermission("sales.order.read"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"无权使用销售来源");
+        ProductionPlanSourceQuery.validate(jdbcTemplate,planNo,sourceType,requestedLines,resolvedLines);
         var first = resolvedLines.get(0);
         var headerRows = jdbcTemplate.queryForList("""
             INSERT INTO production_plan (
@@ -1730,6 +1754,7 @@ public class ProductionTaskAppService {
         }
         var planId = String.valueOf(headerRows.get(0).get("id"));
         for (var resolved : resolvedLines) {
+            var line=requestedLines.get((Integer)resolved.get("lineNo")-1);
             jdbcTemplate.update("""
                 INSERT INTO production_plan_line (
                     plan_id, line_no, bom_id, product_id, product_code_snapshot,
@@ -1737,11 +1762,13 @@ public class ProductionTaskAppService {
                     net_weight_snapshot, gross_weight_snapshot, warehouse_id,
                     department_code, bom_code_snapshot, bom_version_no, planned_qty,
                     plan_delivery_date, expand_multilevel_tasks, generate_purchase_requisition,
-                    line_remark
+                    line_remark,source_sales_order_id,source_sales_order_no,source_sales_order_line_id,priority
                 )
-                VALUES (?::uuid, ?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?::uuid, ?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?,?::uuid,?,?::uuid,coalesce(?,0))
                 ON CONFLICT (plan_id, line_no) DO UPDATE
-                SET bom_id = EXCLUDED.bom_id,
+                SET source_sales_order_id=EXCLUDED.source_sales_order_id,source_sales_order_no=EXCLUDED.source_sales_order_no,
+                    source_sales_order_line_id=EXCLUDED.source_sales_order_line_id,priority=EXCLUDED.priority,
+                    bom_id = EXCLUDED.bom_id,
                     product_id = EXCLUDED.product_id,
                     product_code_snapshot = EXCLUDED.product_code_snapshot,
                     product_name_snapshot = EXCLUDED.product_name_snapshot,
@@ -1778,9 +1805,10 @@ public class ProductionTaskAppService {
                 resolved.get("planDeliveryDate"),
                 resolved.get("expandMultilevelTasks"),
                 resolved.get("generatePurchaseRequisition"),
-                resolved.get("lineRemark")
+                resolved.get("lineRemark"),line.sourceSalesOrderId(),line.sourceSalesOrderNo(),line.sourceSalesOrderLineId(),line.priority()
             );
         }
+        jdbcTemplate.update("UPDATE production_plan SET plan_reason=? WHERE id=?::uuid",request.planReason(),planId);
         jdbcTemplate.update("DELETE FROM production_plan_line WHERE plan_id = ?::uuid AND line_no >= ?", planId, lineNo);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_PLAN", "production_plan",
@@ -2521,8 +2549,12 @@ public class ProductionTaskAppService {
         String sourceType,
         String departmentCode,
         String planDeliveryDate,
-        List<PlanLineRequest> lines
+        List<PlanLineRequest> lines, String planReason
     ) {
+        public PlanRequest(String no,String product,String bom,String warehouse,BigDecimal qty,String source,
+                String department,String date,List<PlanLineRequest> lines) {
+            this(no,product,bom,warehouse,qty,source,department,date,lines,null);
+        }
         public PlanRequest(
             String billNo,
             String productCode,
@@ -2544,14 +2576,18 @@ public class ProductionTaskAppService {
         String warehouseCode,
         BigDecimal qty,
         String departmentCode,
-        String planDeliveryDate,
+        @com.fasterxml.jackson.annotation.JsonAlias({"dueDate","needDate"}) String planDeliveryDate,
         Boolean expandMultilevelTasks,
         Boolean generatePurchaseRequisition,
         String lineRemark,
         Integer expectedBomVersion,
         String expectedBomId,
-        String expectedBomRevision
+        String expectedBomRevision, String sourceSalesOrderId,String sourceSalesOrderNo,String sourceSalesOrderLineId,Integer priority
     ) {
+        public PlanLineRequest(String id,String code,String bom,String warehouse,BigDecimal qty,String department,
+                String date,Boolean expand,Boolean generate,String remark,Integer version,String bomId,String revision) {
+            this(id,code,bom,warehouse,qty,department,date,expand,generate,remark,version,bomId,revision,null,null,null,null);
+        }
         public PlanLineRequest(String productId, String productCode, String bomCode, String warehouseCode,
             BigDecimal qty, String departmentCode, String planDeliveryDate, Boolean expandMultilevelTasks,
             Boolean generatePurchaseRequisition, String lineRemark, Integer expectedBomVersion) {

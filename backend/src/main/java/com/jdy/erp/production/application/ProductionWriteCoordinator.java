@@ -121,6 +121,7 @@ public class ProductionWriteCoordinator {
         if (!number.isEmpty()) locks.assertWritable(type,number);
         if ((save && type.equals("productionTask")) || action.equals("TASKS")) validateBom(body);
         if (save && type.equals("productionPlan")) {
+            if (!"STANDARD".equals(body.path("planMode").asText("STANDARD"))) throw invalid();
             if (!body.path("lines").isArray()) throw invalid();
             for (var line:body.path("lines")) validateBom(line);
         }

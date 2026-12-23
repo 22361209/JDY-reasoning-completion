@@ -1,6 +1,10 @@
 package com.jdy.erp.production.api;
 
 import java.util.Map;
+import com.jdy.erp.production.application.ProductionPlanSourceQuery;
+import com.jdy.erp.production.application.ProductionPreviewService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.jdy.erp.production.application.ProductionWriteCoordinator;
 import com.jdy.erp.system.security.CurrentPermissionService;
@@ -40,12 +44,16 @@ public class ProductionController {
     private final MaterialIssueAppService materialIssueAppService;
     private final ProductInAppService productInAppService;
 
-    public ProductionController(ProductionWriteCoordinator writes,
+    private final ProductionPlanSourceQuery salesSources;
+    private final ProductionPreviewService previews;
+    public ProductionController(ProductionWriteCoordinator writes,ProductionPlanSourceQuery salesSources,ProductionPreviewService previews,
         CurrentPermissionService permissions,
         ProductionTaskAppService taskAppService,
         MaterialIssueAppService materialIssueAppService,
         ProductInAppService productInAppService
     ) {
+        this.salesSources=salesSources;
+        this.previews=previews;
         this.writes=writes;
         this.permissions = permissions;
         this.taskAppService = taskAppService;
@@ -159,11 +167,37 @@ public class ProductionController {
         return writes.execute("productionTask", billNo, "REVERSE", body, () -> taskAppService.reverseTask(billNo));
     }
 
+    @GetMapping("/plans/sales-sources")
+    @RequirePermission({"production.task.read","sales.order.read"})
+    public Map<String,Object> salesSources(@RequestParam(defaultValue="1") int page,
+            @RequestParam(defaultValue="30") int size,@RequestParam(defaultValue="") String keyword) {
+        return salesSources.page(page,size,keyword);
+    }
+
+    @PostMapping("/plans/netting-preview")
+    @RequireDocumentPermission(type="productionPlan",action=DocumentAction.READ)
+    public ResponseEntity<Map<String,Object>> preview(@RequestBody JsonNode body) {
+        try {
+            return ResponseEntity.ok(body.has("previewToken")
+                ? previews.verifyPreviewToken(body,body.path("previewToken").asText()) : previews.preview(body));
+        } catch (ResponseStatusException ex) {
+            var status=ex.getStatusCode();
+            if (status.value()!=400 && status.value()!=409) throw ex;
+            String message=status.value()==400?"请核对计划和释放数量":"试算依据已变化或计划不可用，请重新试算";
+            return ResponseEntity.status(status).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(Map.of("status",status.value(),"error",status.toString(),"message",message,"reason",message));
+        }
+    }
+
     @PostMapping("/plans")
     @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createPlan(@RequestBody JsonNode body) {
         var request = writes.parse(body, PlanRequest.class);
+        if ("SALES".equals(request.sourceType()==null?"":request.sourceType().strip())) {
+            permissions.requirePermission("production.task.read");
+            permissions.requirePermission("sales.order.read");
+        }
         return writes.execute("productionPlan", null, "SAVE", body, () -> taskAppService.createPlan(request));
     }
 

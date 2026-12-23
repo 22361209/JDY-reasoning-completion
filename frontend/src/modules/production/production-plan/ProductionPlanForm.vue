@@ -52,9 +52,9 @@
         </label>
         <label>
           来源类型
-          <select v-model="form.sourceType" data-testid="production-plan-source-type" :disabled="!canEdit" @change="markDirty">
+          <select :value="form.sourceType" data-testid="production-plan-source-type" :disabled="!canEdit" @change="changeSource">
             <option value="SELF">自发计划</option>
-            <option value="SALES">销售需求</option>
+            <option value="SALES" :disabled="!canSales">销售需求</option>
           </select>
         </label>
         <label>
@@ -65,9 +65,12 @@
           统一生产部门
           <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
         </label>
+        <label v-if="form.sourceType==='SELF'">自发原因<input v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
+        <span v-if="legacySales">历史销售计划未关联订单行</span>
       </section>
-
+      <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId" />
       <ProductionPlanEntryTable
+        :sales="form.sourceType==='SALES'" @pick-source="openSources"
         :lines="entryLines"
         :is-draft="canEdit"
         :product-options="productLookupOptions"
@@ -88,6 +91,19 @@
     </div>
   </StandardDocument>
 
+  <dialog v-if="sourceIndex!==null && canSales" open class="sources" aria-label="选择销售订单行" @keydown.esc="closeSources">
+    <h3>选择销售订单行</h3>
+    <form @submit.prevent="searchSources(1)">
+      <input v-model="sourceKeyword" placeholder="订单号或物料" /><button>查询</button>
+      <button type="button" @click="closeSources">关闭</button>
+    </form>
+    <p v-if="sourceNotice">{{ sourceNotice }}</p>
+    <button v-for="row in sourceRows" :key="row.sourceSalesOrderLineId" class="source-row" type="button" @click="pickSource(row)">
+      {{ row.sourceSalesOrderNo }} 第{{ row.lineNo }}行　{{ row.productCode }} {{ row.productName }}　可分配 {{ row.allocatableQty }} {{ row.unit }}　{{ row.needDate }}
+    </button>
+    <button :disabled="sourcePage<=1" @click="searchSources(sourcePage-1)">上一页</button>
+    <button :disabled="!hasNext" @click="searchSources(sourcePage+1)">下一页</button>
+  </dialog>
   <MasterSelectorDialog
     :open="productSelectorOpen"
     type="product"
@@ -113,11 +129,13 @@ import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue"
 import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
+import ProductionPreviewPanel from "./ProductionPreviewPanel.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 
 import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import {
+  fetchPlanSalesSources,
   fetchCurrentBom,
   auditProductionPlan,
   createProductionPlan,
@@ -151,20 +169,6 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
-  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
-  accessEpoch += 1;
-  expectedVersion.value = undefined;
-  message.value = "";
-  Object.assign(form,{billNo:"",departmentCode:"",warehouseCode:"",sourceType:"SELF"});
-  entryLines.value = [blankLine()];
-  status.value = "DRAFT";
-  signers.value = "";
-  historyReference.value = "";
-  closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
-}, { flush: "sync" });
-onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
-
 const message = ref("");
 const hasError = ref(false);
 const status = ref("DRAFT");
@@ -185,6 +189,7 @@ const form = reactive({
   billNo: "",
   warehouseCode: "",
   sourceType: "SELF",
+  planReason: "",
   departmentCode: ""
 });
 const entryLines = ref<ProductionPlanEntryLine[]>([blankLine()]);
@@ -197,10 +202,106 @@ const canEdit = computed(() => !saving.value && isDraft.value && canCreate.value
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
 const hasValidLine = computed(() => requestedLines.value.length > 0
   && requestedLines.value.every((line) => line.productId.trim() && Number(line.qty) > 0));
-const canSave = computed(() => canEdit.value && hasValidLine.value);
+
 const canAudit = computed(() => !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
 const canReverse = computed(() => !saving.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => !saving.value && hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canPushDown = computed(() => (form.sourceType!=="SALES" || legacySales.value) && !saving.value && hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+
+const planId=ref("");
+const legacySales=ref(false);
+const canSales=computed(()=>canRead.value && session.hasPermission("sales.order.read"));
+const sourceIndex=ref<number|null>(null);
+const sourceKeyword=ref("");
+const sourceNotice=ref("");
+const sourcePage=ref(1);
+const hasNext=ref(false);
+type SalesLine=Record<string,string>;
+const sourceRows=ref<SalesLine[]>([]);
+const canSave=computed(()=>canEdit.value && hasValidLine.value && sourceIndex.value===null &&
+  (form.sourceType!=="SALES" || (canSales.value && requestedLines.value.every(line=>line.sourceSalesOrderLineId))));
+let sourceEpoch=0;
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
+  accessEpoch += 1;
+  closeSources(); planId.value=""; legacySales.value=false; form.planReason="";
+  expectedVersion.value = undefined;
+  message.value = "";
+  Object.assign(form,{billNo:"",departmentCode:"",warehouseCode:"",sourceType:"SELF"});
+  entryLines.value = [blankLine()];
+  status.value = "DRAFT";
+  signers.value = "";
+  historyReference.value = "";
+  closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
+
+
+function closeSources() {
+  sourceEpoch++;
+  sourceIndex.value=null;
+  sourceRows.value=[];
+  sourceKeyword.value="";
+  hasNext.value=false; sourcePage.value=1;
+  sourceNotice.value="";
+}
+function changeSource(event:Event) {
+  const input=event.target as HTMLSelectElement;
+  if (!canEdit.value || (input.value==="SALES" && !canSales.value) ||
+      (requestedLines.value.length && !window.confirm("切换来源会清除当前分录及销售关联，是否继续？"))) {
+    input.value=form.sourceType;
+    return;
+  }
+  closeSources();
+  closeProductLookup();
+  closeProductSelector();
+  productApplyRequestSeq.clear();
+  form.sourceType=input.value;
+  form.planReason="";
+  legacySales.value=false;
+  entryLines.value=[blankLine()];
+  markDirty();
+  if (form.sourceType==="SALES") openSources(0);
+}
+function openSources(index:number) {
+  if (!canSales.value || !canEdit.value || form.sourceType!=="SALES") return;
+  sourceIndex.value=index;
+  void searchSources(1);
+}
+async function searchSources(page:number) {
+  const epoch=++sourceEpoch;
+  sourceRows.value=[];
+  sourceNotice.value="查询中…";
+  const response=await fetchPlanSalesSources(page,sourceKeyword.value);
+  if (epoch!==sourceEpoch || !canSales.value || !canEdit.value) return;
+  sourcePage.value=page;
+  hasNext.value=Boolean(response.data?.hasNext);
+  sourceRows.value=(response.data?.rows as SalesLine[]) || [];
+  sourceNotice.value=response.ok?(sourceRows.value.length?"":"暂无可分配销售行"):response.message;
+}
+async function pickSource(row:SalesLine) {
+  const index=sourceIndex.value;
+  if (index===null || !canSales.value || !canEdit.value) return;
+  const original=entryLines.value[index];
+  if (!original) { closeSources(); return; }
+  if (original.sourceSalesOrderLineId && !window.confirm("替换原销售行和计划数量？")) return;
+  const epoch=++sourceEpoch;
+  sourceNotice.value="正在核对当前 BOM…";
+  const response=await resolveCurrentBom(row.productCode);
+  if (epoch!==sourceEpoch || !canSales.value || !canEdit.value || entryLines.value[index]!==original) return;
+  if (!response.ok || !response.bom) {
+    sourceNotice.value=response.message || "该物料暂无可用的当前 BOM";
+    return;
+  }
+  const bom=response.bom;
+  entryLines.value[index]={...blankLine(),productId:row.productId,productCode:row.productCode,
+    productName:row.productName,unit:row.unit,bomCode:text(bom.code),bomId:text(bom.bomId),
+    bomVersionNo:text(bom.versionNo),bomRevision:text(bom.revision),
+    sourceSalesOrderId:row.sourceSalesOrderId,sourceSalesOrderNo:row.sourceSalesOrderNo,
+    sourceSalesOrderLineId:row.sourceSalesOrderLineId,sourceLine:Number(row.lineNo),qty:Number(row.allocatableQty),
+    allocatableQty:String(row.allocatableQty),planDeliveryDate:row.needDate || todayText()};
+  closeSources();
+  markDirty();
+}
 
 function blankLine(): ProductionPlanEntryLine {
   return {
@@ -245,6 +346,7 @@ function startNew() {
   expectedVersion.value = undefined;
   signers.value = "";
   historyReference.value = "";
+  closeSources(); planId.value=""; legacySales.value=false; form.planReason="";
   form.billNo = "";
   form.warehouseCode = "";
   form.sourceType = "SELF";
@@ -258,6 +360,7 @@ function startNew() {
 
 async function loadPlan(billNo: string) {
   if (!canRead.value) return false;
+  closeSources(); planId.value="";
   const requestEpoch = ++accessEpoch;
   closeProductLookup();
   closeProductSelector();
@@ -550,6 +653,8 @@ async function save() {
   }
   const lines = requestedLines.value
     .map((line) => ({
+      sourceSalesOrderId:line.sourceSalesOrderId || undefined,sourceSalesOrderNo:line.sourceSalesOrderNo || undefined,
+      sourceSalesOrderLineId:line.sourceSalesOrderLineId || undefined,priority:line.priority || 0,
       productId: line.productId.trim(),
       productCode: line.productCode.trim(),
       bomCode: line.bomCode.trim(),
@@ -575,7 +680,7 @@ async function save() {
       expectedVersion: expectedVersion.value,
       billNo: form.billNo.trim(),
       warehouseCode: form.warehouseCode.trim(),
-      sourceType: form.sourceType,
+      sourceType: form.sourceType,planReason:form.planReason,
       departmentCode: form.departmentCode.trim(),
       lines
     });
@@ -680,6 +785,7 @@ function applyPlanData(data: Record<string, unknown>) {
   resetProductionDraft("productionPlan");
   productApplyRequestSeq.clear();
   expectedVersion.value = String(data.version ?? "");
+  planId.value=text(data.id); legacySales.value=Boolean(data.legacySales); form.planReason=text(data.planReason);
   form.billNo = text(data.billNo);
   signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName ?? "历史未留存"}`;
   form.sourceType = text(data.sourceType) || "SELF";
@@ -698,6 +804,9 @@ function applyPlanData(data: Record<string, unknown>) {
 function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
   return {
     localId: productionDraftId(),
+    sourceSalesOrderId:text(data.sourceSalesOrderId),sourceSalesOrderNo:text(data.sourceSalesOrderNo),
+    sourceSalesOrderLineId:text(data.sourceSalesOrderLineId),priority:numberValue(data.priority,0),
+    sourceLine:numberValue(data.sourceLine,0),allocatableQty:text(data.allocatableQty),
     id: text(data.id),
     lineNo: numberValue(data.lineNo, 0),
     productId: text(data.productId),
@@ -762,6 +871,8 @@ defineExpose({ startNew, loadPlan });
 </script>
 
 <style scoped>
+.sources{position:fixed;top:18%;z-index:2000;width:min(680px,90vw);max-height:65vh;overflow:auto;border:1px solid #ccd5df;box-shadow:0 8px 32px #17375a33}
+.source-row{display:block;padding:10px;width:100%;text-align:left}
 .production-plan-form {
   min-width: 1180px;
 }

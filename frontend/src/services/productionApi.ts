@@ -42,6 +42,7 @@ export interface BomAuditConfirmation {
 }
 
 export interface ProductionPlanPayload {
+  planReason?: string;
   expectedVersion?: string | number;
   requestId?: string;
   billNo?: string;
@@ -56,6 +57,10 @@ export interface ProductionPlanPayload {
 }
 
 export interface ProductionPlanLinePayload {
+  sourceSalesOrderId?: string;
+  sourceSalesOrderNo?: string;
+  sourceSalesOrderLineId?: string;
+  priority?: number;
   expectedBomVersion?: number;
   expectedBomId?: string;
   expectedBomRevision?: string;
@@ -269,9 +274,9 @@ export interface ProductionSourceSelectorQuery {
   columnFilters?: SourceSelectorColumnFilters;
 }
 
-async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>): Promise<ProductionWriteResult> {
+async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>, options?: {readOnly: true}): Promise<ProductionWriteResult> {
   try {
-    const attempt = method === "POST" && payload && !path.startsWith("/api/production/boms")
+    const attempt = !options?.readOnly && method === "POST" && payload && !path.startsWith("/api/production/boms")
       ? await productionAttempt(path,payload) : undefined;
     const response = await fetch(path, {
       method,
@@ -538,4 +543,12 @@ export async function fetchSelectableMaterialReturnSources(query: ProductionSour
     columnFilters: query.columnFilters, pageSize: 1000
   });
   return { ok: result.ok, message: result.message, data: result.rows as unknown as SelectableMaterialReturnLine[] };
+}
+
+export function fetchPlanSalesSources(page: number, keyword: string) {
+  return requestJson("/api/production/plans/sales-sources?page="+page+"&keyword="+encodeURIComponent(keyword),"GET");
+}
+
+export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>) {
+  return requestJson("/api/production/plans/netting-preview","POST",{targetPlanId,releaseOverrides},{readOnly:true});
 }
