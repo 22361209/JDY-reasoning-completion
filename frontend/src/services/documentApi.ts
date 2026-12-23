@@ -559,8 +559,7 @@ async function callDocument(url: string, method: string, body?: unknown): Promis
       body: body ? JSON.stringify(body) : undefined
     });
     if (!response.ok) {
-      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
-      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
+      return { ok: false, message: await readDocumentErrorMessage(response) };
     }
     return { ok: true, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
   } catch {
@@ -584,8 +583,9 @@ async function readDocumentErrorMessage(response: Response) {
       return fallback;
     }
     try {
-      const payload = JSON.parse(text) as { reason?: string; message?: string; error?: string; detail?: string };
-      return payload.reason || payload.message || payload.detail || payload.error || text;
+      const payload = JSON.parse(text) as { code?: string; reason?: string; message?: string; error?: string; detail?: string };
+      return (response.status === 409 && payload.code === "PURCHASE_VERSION_CONFLICT" ? "操作冲突，已保留当前内容。" : "")
+        + (payload.reason || payload.message || payload.detail || payload.error || text);
     } catch {
       return text;
     }
@@ -660,8 +660,7 @@ async function callTextDocument(url: string, fallbackFilename: string): Promise<
     const {response,current} = await fetchOutput(url);
     if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
-      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
-      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
+      return { ok: false, message: await readDocumentErrorMessage(response) };
     }
     return { ok: true, message: "", data: await response.text(), filename: documentCsvFilename(response.headers.get("Content-Disposition"), fallbackFilename) };
   } catch {
@@ -674,8 +673,7 @@ async function callBlobDocument(url: string): Promise<{ ok: boolean; message: st
     const {response,current} = await fetchOutput(url);
     if (!current()) return {ok:false,message:"账套已切换"};
     if (!response.ok) {
-      const conflict = response.status === 409 && /^\/api\/(?:purchase-|document-lifecycle\/purchase)/.test(url);
-      return { ok: false, message: (conflict ? "操作冲突，已保留当前内容。" : "") + await readDocumentErrorMessage(response) };
+      return { ok: false, message: await readDocumentErrorMessage(response) };
     }
     const blob = await response.blob();
     return { ok: true, message: "", data: URL.createObjectURL(blob) };

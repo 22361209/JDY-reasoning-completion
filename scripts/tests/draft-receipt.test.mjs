@@ -682,3 +682,29 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
   assert.equal(plan.match(/<button/g)?.length, 1);
   assert.doesNotMatch(plan, /StandardDocument|keydown|saveDraft/);
 });
+
+test("采购连续回执更新版本，跳号明细按实际行号定位", () => {
+  const state = { form: { lines: [{lineNo: 7, lineId: "L7"}, {lineNo: 1, lineId: "L1"}] }, purchase: true };
+  run(section(shared, "function syncPurchaseReceipt", "const form = reactive<OrderForm>") +
+    section(shared, "function normalizeDocumentVersion", "function normalizeDownstreamDocs"), state);
+  for (const version of [0, 1, "2", "9007199254740993"]) {
+    state.syncPurchaseReceipt({id: "P1", version});
+    assert.equal(state.lifecycleMutation(7).lineId, "L7");
+    assert.equal(state.lifecycleMutation(1).lineId, "L1");
+    assert.equal(state.lifecycleMutation().expectedVersion, String(version));
+    assert.equal(state.lifecycleMutation().documentId, "P1");
+  }
+});
+
+test("采购明细批审按表头去重并使用表头标识和版本", () => {
+  const source = read("components/DataListPage.vue");
+  const rows = [1, 7].map(n => ({id: "P1-" + n, documentId: "P1", billNo: "PO", version: 0}));
+  const state = {computed: get => ref(get()), selectedBillRows: ref(rows)};
+  run(section(source, "const selectedUniqueBillRows =", "const canOperateLifecycle") +
+    section(source, "function purchaseMutation", "async function submitBatchAudit") +
+    "globalThis.size=selectedUniqueBillRows.value.length", state);
+  assert.equal(state.size, 1);
+  for (const kind of ["purchaseOrder", "purchaseIn", "purchaseReturn"]) {
+    assert.deepEqual({...state.purchaseMutation(kind, "PO")}, {documentId:"P1", expectedVersion:"0"});
+  }
+});

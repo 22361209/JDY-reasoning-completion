@@ -375,7 +375,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 ORDER BY so.updated_at DESC, l.line_no
                 """);
             case "purchase-order-form-list" -> queryDetailRows("""
-                SELECT concat(po.id::text, '-', l.line_no) AS id,
+                SELECT concat(po.id::text, '-', l.line_no) AS id, po.id::text AS "documentId", po.version,
                        po.bill_no AS "billNo",
                        %s AS "pendingTodo",
                        s.code AS "supplierCode",
@@ -507,7 +507,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 ORDER BY dn.updated_at DESC, l.line_no
                 """);
             case "purchase-in-list", "purchase-in-form-list" -> queryDetailRows("""
-                SELECT concat(pi.id::text, '-', l.line_no) AS id,
+                SELECT concat(pi.id::text, '-', l.line_no) AS id, pi.id::text AS "documentId", pi.version,
                        pi.bill_no AS "billNo",
                        s.code AS "supplierCode",
                        to_char(pi.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -546,7 +546,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 ORDER BY pi.updated_at DESC, l.line_no
                 """);
             case "purchase-return-list", "purchase-return-form-list" -> queryDetailRows("""
-                SELECT concat(pr.id::text, '-', l.line_no) AS id,
+                SELECT concat(pr.id::text, '-', l.line_no) AS id, pr.id::text AS "documentId", pr.version,
                        pr.bill_no AS "billNo",
                        s.code AS "supplierCode",
                        to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",

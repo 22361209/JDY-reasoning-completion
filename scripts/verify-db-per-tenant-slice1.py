@@ -28,7 +28,7 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): '328b83d887f7b8dc6d4f0b0d80219b20869a964f676c5a297b80d4583e4990af',
+    ('tenant', 'catalog'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
     ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
 }

@@ -760,6 +760,128 @@ class DbPerTenantHttpSecurityTest {
         }
     }
 
+    @Test void purchaseLegacyIsolationAndCleanup() throws Exception {
+        var target=NativeFixture.create(lifecycle,platform,owner,"PURFIX");
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        var account=target.get("id").toString();
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        var secret=System.getenv("JDY_BOOTSTRAP_PASSWORD");
+        var login=json.writeValueAsString(Map.of("username",owner,"password",secret,"accountSetCode","PURFIX"));
+        var user=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        String path="/api/purchase-legacy", command=path+"/cleanup";
+        for (var url:List.of(path,"/api/purchase-plans/PLAN")) {
+            mvc.perform(get(url).session(user)).andExpect(status().isConflict());
+            mvc.perform(get(url).session(user).header(HEADER,id)).andExpect(status().isConflict());
+        }
+        mvc.perform(post(command).session(user).contentType("application/json").content("{}")).andExpect(status().isConflict());
+        mvc.perform(post(command).session(user).header(HEADER,id).contentType("application/json").content("{}")).andExpect(status().isConflict());
+        mvc.perform(post("/api/purchase-orders/X/audit").session(user).header(HEADER,account)
+            .contentType("application/json").content("{\"expectedVersion\":0,\"expectedVersion\":1}"))
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("请求包含重复字段或格式错误"));
+        raw.update("""
+            insert into purchase_order(bill_no,supplier_id,bill_date,status)
+            select n,id,current_date,case when n in ('CLOSE','AUD') then 'AUDITED' else 'DRAFT' end
+            from md_supplier cross join unnest(array['CLOSE','AUD','LOST','POSTED','NORMAL','DOWN']) n where code='GYS-001'
+            """);
+        raw.update("""
+            insert into purchase_order_line(order_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_purchase_plan_no)
+            select o.id,1,p.id,w.id,1,1,1,case when bill_no not in ('NORMAL','CLOSE') then 'PLAN' end
+            from purchase_order o,md_product p,md_warehouse w where p.code='CP-001' and w.code='CK-001'
+            """);
+        raw.update("""
+            insert into purchase_in(bill_no,supplier_id,source_order_id,bill_date,status)
+            select 'SECRET-'||bill_no,supplier_id,id,current_date,case when bill_no='NORMAL' then 'AUDITED' else 'DRAFT' end
+            from purchase_order where bill_no in ('CLOSE','DOWN','NORMAL')
+            """);
+        raw.update("""
+            insert into purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_order_no,source_line_no)
+            select i.id,1,l.product_id,l.warehouse_id,1,1,1,o.bill_no,1 from purchase_in i join purchase_order o on i.source_order_id=o.id
+            join purchase_order_line l on l.order_id=o.id
+            """);
+        raw.update("""
+            insert into inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,source_bill_no,amount)
+            select 'IN',l.product_id,l.warehouse_id,1,'PURCHASE_IN',o.id,o.bill_no,0 from purchase_order o
+            join purchase_order_line l on l.order_id=o.id where o.bill_no='POSTED'
+            """);
+        raw.update("insert into purchase_requisition(source_type,bill_no,supplier_id,status) select 'MANUAL','REQ',id,'AUDITED' from md_supplier where code='GYS-001'");
+        raw.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,qty)
+            select r.id,1,p.id,2 from purchase_requisition r,md_product p where p.code='CP-001'
+            """);
+        raw.update("""
+            insert into purchase_plan(bill_no,source_requisition_id,source_requisition_no,supplier_id,supplier_code_snapshot,supplier_name_snapshot,status)
+            select 'PLAN',id,bill_no,supplier_id,'S','S','AUDITED' from purchase_requisition
+            """);
+        raw.update("""
+            insert into purchase_plan_line(plan_id,line_no,source_requisition_line_id,source_requisition_no,source_requisition_line_no,
+                product_id,product_code_snapshot,product_name_snapshot,qty,ordered_qty)
+            select p.id,1,r.id,'REQ',1,r.product_id,'P','P',2,1 from purchase_plan p,purchase_requisition_line r
+            """);
+        raw.update("""
+            update purchase_order_line set source_purchase_plan_id=p.plan_id,source_purchase_plan_line_id=p.id,
+            source_purchase_plan_line_no=1 from purchase_plan_line p where order_id=(select id from purchase_order where bill_no='AUD')
+            """);
+        mvc.perform(get("/api/lists/purchase-in-source-selector").session(user).header(HEADER,account))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].billNo").value("SECRET-NORMAL"));
+        var grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
+        try {
+            platform.update(grant,false,"system.account_set.manage");
+            mvc.perform(get(path).session(user).header(HEADER,account)).andExpect(status().isForbidden());
+            mvc.perform(post(command).session(user).header(HEADER,account).contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+            platform.update(grant,false,"purchase.in.read");
+            var payload=json.writeValueAsString(Map.of("documentId",raw.queryForObject("select id from purchase_order where bill_no='CLOSE'",String.class),
+                "expectedVersion",0,"reason","核查"));
+            var blocked=mvc.perform(post("/api/document-lifecycle/purchaseOrder/CLOSE/close").session(user).header(HEADER,account)
+                .contentType("application/json").content(payload)).andExpect(status().isConflict()).andReturn().getResponse();
+            assertThat(blocked.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("草稿入库").doesNotContain("SECRET-CLOSE");
+        } finally {
+            platform.update(grant,true,"purchase.in.read");
+            platform.update(grant,true,"system.account_set.manage");
+        }
+        var preview=json.readTree(mvc.perform(get(path).session(user).header(HEADER,account)).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        var requests=new HashMap<String,com.fasterxml.jackson.databind.node.ObjectNode>();
+        for (var row:preview) if ("ORDER".equals(row.path("kind").asText())) {
+            requests.put(row.path("billNo").asText(),json.createObjectNode().put("kind","ORDER").put("id",row.path("id").asText())
+                .put("digest",row.path("digest").asText()).put("expectedVersion",0).put("reason","历史核查")
+                .put("requestId",UUID.randomUUID().toString()).put("password",secret));
+        }
+        assertThat(requests.keySet()).containsExactlyInAnyOrder("LOST","POSTED","AUD","DOWN");
+        var lost=requests.get("LOST");
+        mvc.perform(post(command).session(user).header(HEADER,account).contentType("application/json")
+            .content(lost.deepCopy().put("password",UUID.randomUUID().toString()).toString())).andExpect(status().is4xxClientError());
+        for (var body:List.of(requests.get("POSTED"),requests.get("DOWN"),lost.deepCopy().put("digest","stale"),
+                lost.deepCopy().put("id",raw.queryForObject("select id from purchase_order where bill_no='NORMAL'",String.class)))) {
+            mvc.perform(post(command).session(user).header(HEADER,account).contentType("application/json").content(body.toString()))
+                .andExpect(status().isConflict());
+        }
+        mvc.perform(post(command).session(user).header(HEADER,account).contentType("application/json").content(requests.get("AUD").toString()))
+            .andExpect(status().isOk());
+        assertThat(raw.queryForObject("select ordered_qty=0 from purchase_plan_line",Boolean.class)).isTrue();
+        var barrier=new java.util.concurrent.CyclicBarrier(2);
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Boolean> cleanup=()->{
+                barrier.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                var response=mvc.perform(post(command).session(user).header(HEADER,account).contentType("application/json").content(lost.toString()))
+                    .andExpect(status().isOk()).andReturn().getResponse();
+                return json.readTree(response.getContentAsByteArray()).path("replayed").asBoolean();
+            };
+            var a=pool.submit(cleanup);
+            var b=pool.submit(cleanup);
+            assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(true,false);
+        }
+        assertThat(raw.queryForObject("select count(*) from sys_operation_log where target_no='LOST' and success",Integer.class)).isOne();
+        assertThat(raw.queryForObject("select count(*) from purchase_order where status='VOID'",Integer.class)).isEqualTo(2);
+        mvc.perform(post("/api/system/account-sets/current").session(user).header(HEADER,account)
+            .contentType("application/json").content("{\"accountSetCode\":\"FIRST\"}")).andExpect(status().isOk());
+        mvc.perform(post(command).session(user).header(HEADER,id).contentType("application/json").content(lost.toString()))
+            .andExpect(status().isConflict());
+    }
+
     @Test void importSecurityAndDisabledUpgrade() throws Exception {
         var target = NativeFixture.create(lifecycle,platform,owner,"BOMUP");
         var name = target.get("databaseName").toString();
@@ -776,7 +898,7 @@ class DbPerTenantHttpSecurityTest {
         var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
-        for (String version:List.of("1","2","4","5","3")) {
+        for (String version:List.of("1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -794,7 +916,7 @@ class DbPerTenantHttpSecurityTest {
                 identity.get("account_set_id"),identity.get("database_id"));
             raw.execute(grants);
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
-            if (version.equals("3") || version.equals("4") || version.equals("5")) {
+            if (version.equals("3") || version.equals("4") || version.equals("5") || version.equals("6")) {
                 raw.update("DELETE FROM md_product_oe WHERE product_id=(SELECT id FROM md_product WHERE code='CP-001')");
                 raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
                 raw.update("INSERT INTO md_product_oe(product_id,oe_no,is_primary) SELECT id,oe_no,true FROM md_product WHERE code='CP-001'");
@@ -802,9 +924,31 @@ class DbPerTenantHttpSecurityTest {
             else raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
             platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
             lifecycle.afterSingletonsInstantiated();
-            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='6'",Integer.class)).isZero();
+            assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='7'",Integer.class)).isZero();
             if (version.equals("4")) legacyPartnerData(raw,toggle);
-            String collision=version.equals("5")?"md_import_batch partner_price_plan":version.equals("4")?"md_product_partner_code is_default":"md_import_batch fitment_plan";
+            if (version.equals("6")) {
+                raw.update("insert into prod_bom(code,product_id) select 'PR-BOM',id from md_product where code='CP-001'");
+                raw.update("""
+                    insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty)
+                    select 'PP-UP',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w
+                    where b.code='PR-BOM' and w.code='CK-001'
+                    """);
+                raw.update("""
+                    insert into purchase_requisition(bill_no,source_plan_id,source_plan_no)
+                    select n,id,bill_no from production_plan cross join unnest(array['R1','R2']) n
+                    """);
+                raw.update("""
+                    insert into purchase_requisition_line(requisition_id,line_no,source_plan_id,source_plan_no,product_id,qty)
+                    select r.id,1,p.id,p.bill_no,p.product_id,1 from purchase_requisition r join production_plan p on p.id=r.source_plan_id
+                    where r.bill_no='R1'
+                    """);
+                mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+                    .andExpect(status().isConflict());
+                assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='7'",Integer.class)).isZero();
+                assertThat(raw.queryForObject("select count(*) from information_schema.columns where table_name='purchase_requisition' and column_name='source_type'",Integer.class)).isZero();
+                raw.update("delete from purchase_requisition where bill_no='R2'");
+            }
+            String collision=version.equals("6")?"purchase_requisition source_type":version.equals("5")?"md_import_batch partner_price_plan":version.equals("4")?"md_product_partner_code is_default":"md_import_batch fitment_plan";
             raw.execute("ALTER TABLE "+collision.replace(" "," ADD COLUMN ")+" int");
             mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                 .andExpect(status().isConflict());
@@ -824,6 +968,10 @@ class DbPerTenantHttpSecurityTest {
             assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("7");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
+            if (version.equals("6")) {
+                assertThat(raw.queryForObject("select source_type from purchase_requisition where bill_no='R1'",String.class)).isEqualTo("PRODUCTION_PLAN");
+                assertThat(raw.queryForObject("select has_table_privilege(?, 'purchase_order_line','UPDATE') and not has_table_privilege(?,'sys_operation_log','TRUNCATE')",Boolean.class,runtime,runtime)).isTrue();
+            }
             for (String table:List.of("md_import_batch","md_product_oe","md_vehicle_model","md_product_vehicle","md_product_partner_code","md_product_partner_price","md_partner_price_audit")) {
                 for (String perm:List.of("SELECT","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER")) {
                     assertThat(raw.queryForObject("SELECT has_table_privilege(?,?,?)",Boolean.class,runtime,table,perm))

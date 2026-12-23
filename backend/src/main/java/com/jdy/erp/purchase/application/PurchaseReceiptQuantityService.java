@@ -387,16 +387,13 @@ public class PurchaseReceiptQuantityService {
         result.put("snapshotToken", authorizedConfirm ? digest(encode(Map.of("accountSetId", session.currentAccountSetId(), "document", header, "quantities", snapshotQuantities, "sources", snapshotSources))) : "");
         result.put("status", status); result.put("canConfirm", authorizedConfirm);
         result.put("message", switch (status) {
-            case "LEGACY_PENDING" -> "历史退货尚未恢复原订单可入库额度；确认仅恢复额度，不改变原库存和应付。";
+            case "LEGACY_PENDING" -> sourceUnavailable ? "原采购订单或来源行已关闭或冻结，请恢复可执行状态后重新预览复核。" : "历史退货尚未恢复原订单可入库额度；确认仅恢复额度，不改变原库存和应付。";
             case "INVALID" -> "退货来源或恢复依据异常，请核对真实来源后处理。";
             case "NOT_APPLICABLE" -> "来源采购入库未关联采购订单，无需恢复订单额度。";
             case "LEGACY_REVIEWED" -> "历史退货已复核，原订单可入库额度已恢复。";
             case "AUTO_APPLIED" -> "本次退货已自动恢复原订单可入库额度。";
             default -> "仅已审核退货影响原订单可入库额度。";
         });
-        if (sourceUnavailable && "LEGACY_PENDING".equals(status)) {
-            result.put("message", "原采购订单或来源行已关闭或冻结，请恢复可执行状态后重新预览复核。");
-        }
         result.put("reviewedAt", text(saved.get("reviewedAt"))); result.put("reviewedBy", text(saved.get("reviewedBy")));
         result.put("reviewReason", text(saved.get("reviewReason"))); result.put("lines", lines);
         return result;
@@ -408,12 +405,6 @@ public class PurchaseReceiptQuantityService {
         }
         var context = lockReturn(billNo);
         if (!"AUDITED".equals(context.header().get("status"))) throw conflict("只有已审核历史退货可以复核");
-        var existing = basis(context.header().get("basis"));
-        if ("HISTORICAL_REVIEW".equals(existing.get("policy"))
-            && token.equals(existing.get("reviewSnapshotToken"))
-            && String.valueOf(expectedVersion).equals(text(existing.get("reviewExpectedVersion")))
-            && reason.trim().equals(existing.get("reviewReason"))
-            && returnFacts(billNo).stream().allMatch(row -> Boolean.TRUE.equals(row.get("basis_valid")))) return preview(billNo);
         var before = preview(billNo);
         if (!Boolean.TRUE.equals(before.get("canConfirm")) || ((Number) before.get("expectedVersion")).longValue() != expectedVersion
             || !token.equals(before.get("snapshotToken"))) throw conflict("复核预览已变化，请重新预览并确认");

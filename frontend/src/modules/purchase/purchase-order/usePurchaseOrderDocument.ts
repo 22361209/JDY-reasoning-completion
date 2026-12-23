@@ -5,6 +5,7 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
   return useDocumentModule({
     documentType: "purchaseOrder",
     saveType: "purchaseOrder",
+    reloadAfterLifecycle: true,
     outputType: "purchaseOrder",
     title: "采购订单",
     testPrefix: "purchase",

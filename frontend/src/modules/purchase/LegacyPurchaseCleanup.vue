@@ -1,8 +1,9 @@
 <template>
   <button type="button" @click="open">历史采购清理</button>
-  <dialog ref="panel" aria-label="历史采购清理" @close="reset">
+  <dialog ref="panel" aria-label="历史采购清理" @close="dispose" @cancel="(e) => busy && e.preventDefault()">
     <header><h2>历史采购清理 · {{ account }}</h2><button type="button" :disabled="busy" @click="panel?.close()">关闭</button></header>
     <p>先处理没有收货记录的旧订单，再退役无活动订单的计划。作废后保留来源记录。</p>
+    <button type="button" :disabled="busy" @click="load(page)">刷新预览</button>
     <p role="status">{{ message }}</p>
     <template v-if="!target">
       <table>
@@ -30,8 +31,8 @@
   </dialog>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
-defineProps<{account:string}>();
+import { ref, onBeforeUnmount, watch } from "vue";
+const props=defineProps<{account:string}>();
 type Item = {kind:"ORDER"|"PLAN";id:string;billNo:string;status:string;version:number;issue:string;
   remaining:number;downstream?:string;digest:string};
 const panel=ref<HTMLDialogElement>();
@@ -42,41 +43,76 @@ const password=ref("");
 const page=ref(1);
 const message=ref("");
 const busy=ref(false);
+let serial=0;
+let controller: AbortController | undefined;
+let requestId="";
+let stale=false;
 function reset() {
   target.value=undefined;
   password.value="";
   reason.value="";
+  requestId="";
+  if (stale) void load(page.value);
 }
+function dispose() {
+  serial++;
+  controller?.abort();
+  stale=false;
+  reset();
+  rows.value=[];
+  busy.value=false;
+  message.value="";
+}
+onBeforeUnmount(dispose);
+watch(() => props.account, () => { dispose(); panel.value?.close(); });
 function open() {
-  panel.value?.showModal();
+  if (!panel.value?.open) panel.value?.showModal();
   void load(1);
 }
 async function load(index:number) {
+  const current=++serial;
+  controller?.abort();
+  controller=new AbortController();
+  stale=false;
+  reset();
   busy.value=true;
   rows.value=[];
   message.value="";
   try {
-    const response=await fetch("/api/purchase-legacy?page="+index);
+    const response=await fetch("/api/purchase-legacy?page="+index,{signal:controller.signal});
+    const raw=await response.text();
+    if (current!==serial) return;
     if (!response.ok) { message.value="无法读取历史采购，请核对权限。"; return; }
-    rows.value=await response.json();
+    const data=JSON.parse(raw);
+    if (!Array.isArray(data)) throw new Error();
+    rows.value=data;
     page.value=index;
     if (!rows.value.length) message.value="本页没有待处理单据。";
-  } catch { message.value="读取失败，请重试。"; }
-  finally { busy.value=false; }
+  } catch { if (current===serial) message.value="读取失败，请重试。"; }
+  finally { if (current===serial) busy.value=false; }
 }
 async function submit() {
   if (busy.value || !target.value) return;
   const {id,version,kind,digest,billNo}=target.value;
+  const current=serial;
   busy.value=true;
+  requestId ||= crypto.randomUUID();
   try {
     const response=await fetch("/api/purchase-legacy/cleanup",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({id,kind,digest,expectedVersion:version,reason:reason.value,password:password.value})});
-    if (!response.ok) { message.value=(await response.json()).message || "处理失败，请刷新预览。"; return; }
-    reset();
+      body:JSON.stringify({requestId,id,kind,digest,expectedVersion:version,reason:reason.value,password:password.value})});
+    const raw=await response.text();
+    if (current!==serial) return;
+    if (!response.ok) {
+      stale=response.status===409;
+      let error="";
+      try { error=JSON.parse(raw)?.message; } catch { /* Proxy returned a non-JSON error. */ }
+      message.value=error || "处理失败，请刷新预览。";
+      return;
+    }
     await load(page.value);
-    message.value=billNo+" 已处理。";
-  } catch { message.value="请求结果未知，请重新盘点。"; }
-  finally { password.value=""; busy.value=false; }
+    if (current+1===serial) message.value=billNo+" 已处理。";
+  } catch { if (current===serial) message.value="请求结果未知，请重新盘点。"; }
+  finally { if (current===serial) { password.value=""; busy.value=false; } }
 }
 </script>
 <style scoped>

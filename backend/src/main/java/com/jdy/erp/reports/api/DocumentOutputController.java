@@ -182,7 +182,7 @@ public class DocumentOutputController {
 
     @GetMapping("/print-templates")
     public List<Map<String, Object>> printTemplates() {
-        var documentTypes = supportedDocumentTypes();
+        var documentTypes = supportedDocumentTypes().stream().filter(type -> !"purchase-plan".equals(type)).toList();
         var rows = jdbcTemplate.queryForList("""
             SELECT document_type AS "documentType",
                    template_code AS "templateCode",
@@ -219,6 +219,7 @@ public class DocumentOutputController {
     @PutMapping("/{documentType}/print-template")
     @RequirePermission("system.print_template.manage")
     public Map<String, Object> savePrintTemplate(@PathVariable String documentType, @RequestBody PrintTemplateRequest request) {
+        if ("purchase-plan".equals(documentType)) throw new com.jdy.erp.shared.application.PurchasePlanRetired();
         if (!supportedDocumentTypes().contains(documentType)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "暂不支持该单据模板");
         }

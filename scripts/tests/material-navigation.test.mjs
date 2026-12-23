@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, stripTypeScriptTypes } from "node:module";
 
 const requireFrontend = createRequire(new URL("../../frontend/package.json", import.meta.url));
-const ts = requireFrontend("typescript");
+// Vite already ships the module transformer. Node handles TypeScript syntax.
+const { transformSync } = createRequire(requireFrontend.resolve("vite"))("esbuild");
 const vue = requireFrontend("vue");
 const read = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
 const app = read("app/App.vue");
@@ -13,11 +14,10 @@ const record = read("modules/master-data/MasterDataRecordPage.vue");
 
 function compile(source, dependencies = {}) {
   const exports = {};
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
-  });
-  Function("exports", "require", outputText)(exports, key => dependencies[key]);
-  return exports;
+  const { code: outputText } = transformSync(stripTypeScriptTypes(source), { format: "cjs", target: "es2022" });
+  const module = { exports };
+  Function("module", "exports", "require", outputText)(module, exports, key => dependencies[key]);
+  return module.exports;
 }
 const nav = compile(read("modules/master-data/materialNavigation.ts"));
 const { moduleCatalog } = compile(read("modules/catalog.ts"), {
@@ -165,7 +165,7 @@ function section(source, start, end) {
   return source.slice(from, to);
 }
 function drive(source, dependencies, exposed) {
-  const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+  const outputText = stripTypeScriptTypes(source);
   return Function(...Object.keys(dependencies), outputText + "\nreturn {" + exposed + "};")(...Object.values(dependencies));
 }
 function deferred() {

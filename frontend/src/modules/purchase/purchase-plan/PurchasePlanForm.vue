@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref } from "vue";
 import { fetchPurchasePlanDetail, type PurchasePlanDetail } from "../../../services/purchasePlanningApi";
 
 const props = defineProps<{ billNo: string }>();
@@ -30,9 +30,16 @@ const emit = defineEmits<{ close: [] }>();
 const drawer = ref<HTMLDialogElement>();
 const detail = ref<PurchasePlanDetail>();
 const message = ref("正在读取历史采购计划…");
+const controller = new AbortController();
+onBeforeUnmount(() => {
+  controller.abort();
+  detail.value = undefined;
+  message.value = "";
+});
 onMounted(async () => {
   drawer.value?.showModal();
-  const result = await fetchPurchasePlanDetail(props.billNo);
+  const result = await fetchPurchasePlanDetail(props.billNo, controller.signal);
+  if (controller.signal.aborted) return;
   detail.value = result.data;
   message.value = result.ok ? "" : result.message;
 });

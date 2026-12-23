@@ -74,8 +74,7 @@ public class NumberingService {
 
     @TenantTransactional
     public String nextBillNo(String documentType) {
-        if ("purchasePlan".equals(documentType)) throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.GONE, "采购计划已退役");
+        if ("purchasePlan".equals(documentType)) throw new PurchasePlanRetired();
         return allocate(documentType, 1).getFirst();
     }
 
@@ -145,7 +144,7 @@ public class NumberingService {
                 }
             });
 
-        return RULE_REGISTRY.stream().map(rule -> {
+        return RULE_REGISTRY.stream().filter(rule -> !"purchasePlan".equals(rule.documentType())).map(rule -> {
             var row = persisted.get(rule.documentType());
             if (row != null) {
                 return ruleResponse(rule, row);
@@ -173,6 +172,8 @@ public class NumberingService {
         Boolean enabled,
         JsonNode version
     ) {
+        if ("purchasePlan".equals(documentType) || "CGJH".equalsIgnoreCase(prefix==null?"":prefix.trim()))
+            throw new PurchasePlanRetired();
         return saveRuleInternal(
             documentType,
             prefix,
@@ -185,8 +186,7 @@ public class NumberingService {
 
     @TenantTransactional
     public String assignBillNo(String documentType, String requestedBillNo) {
-        if ("purchasePlan".equals(documentType)) throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.GONE, "采购计划已退役");
+        if ("purchasePlan".equals(documentType)) throw new PurchasePlanRetired();
         var requested = validationService.optionalText(requestedBillNo);
         if (requested == null) {
             return nextBillNo(documentType);

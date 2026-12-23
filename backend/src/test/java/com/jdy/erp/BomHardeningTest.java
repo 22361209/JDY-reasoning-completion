@@ -498,6 +498,13 @@ class BomHardeningTest extends BomTestFixture {
             where order_id=(select id from purchase_order where bill_no=?)
             """,draft);
         rejects(409,()->requisitions.reverse("REQ"));
+        assertThat(str("select status from purchase_requisition")).isEqualTo("AUDITED");
+        assertThat(str("select count(*) from purchase_order where status='DRAFT'")).isEqualTo("1");
+        when(session.currentRoleCode()).thenReturn("NO_PURCHASE_READ");
+        try {
+            assertThatThrownBy(()->requisitions.reverse("REQ")).isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("409").hasMessageContaining("下游订单").hasMessageNotContaining(draft);
+        } finally { when(session.currentRoleCode()).thenReturn("ADMIN"); }
         db.update("update purchase_requisition set status='DRAFT'");
         rejects(409,()->requisitions.delete("REQ"));
         rejects(409,()->requisitions.voidBill("REQ","test"));
@@ -509,7 +516,7 @@ class BomHardeningTest extends BomTestFixture {
     private com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup cleanupRequest(String kind) {
         var row=legacy.preview(1).stream().filter(r->kind.equals(r.get("kind"))).findFirst().orElseThrow();
         return new com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup(kind,
-            (UUID)row.get("id"),(Long)row.get("version"),row.get("digest").toString(),"历史核查",UUID.randomUUID().toString());
+            (UUID)row.get("id"),(Long)row.get("version"),row.get("digest").toString(),"历史核查",UUID.randomUUID().toString(),UUID.randomUUID());
     }
 
     @Test void sameVersionAcrossTwoPurchaseConnections() throws Exception {
@@ -569,6 +576,22 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(str("select count(*) from sys_operation_log where after_state->>'requestId' is not null")).isEqualTo("1");
     }
 
+    @Test void separatePurchaseTargetsAndDeleteReplay() {
+        enableHttp(tenants.getFirst());
+        var body=mapper.createObjectNode().put("requestId",UUID.randomUUID().toString());
+        var order=purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,
+            ()->orders.saveDraft(planOrder(null,null,null,null,null)));
+        var receipt=purchaseWrites.execute("purchaseIn",null,"SAVE",null,body,
+            ()->Map.of("billNo",receiptDraft(null)));
+        assertThat(purchaseWrites.execute("purchaseIn",null,"SAVE",null,body,Map::of))
+            .containsEntry("id",receipt.get("id")).containsEntry("replayed",true);
+        String no=order.get("billNo").toString();
+        body.put("expectedVersion",0).put("documentId",order.get("id").toString());
+        purchaseWrites.execute("purchaseOrder",no,"DELETE",null,body,()->orders.delete(no));
+        assertThat(purchaseWrites.execute("purchaseOrder",no,"DELETE",null,body,Map::of))
+            .containsEntry("status","DELETED").containsEntry("replayed",true);
+    }
+
     @Test void receiptLineReplacementKeepsEveryPostedField() {
         enableHttp(tenants.getFirst());
         var no=receiptDraft(null);
@@ -611,6 +634,9 @@ class BomHardeningTest extends BomTestFixture {
             assertThat(str("select count(*) from sys_operation_log")).isEqualTo(count);
             assertThat(str("select count(*) from doc_edit_lock")).isEqualTo("1");
         }
+        purchasePost(path,mapper.writeValueAsString(Map.of("reason",exact,"password","fixture","requestId",UUID.randomUUID())),400);
+        assertThat(str(snapshot)).isEqualTo(before);
+        assertThat(str("select count(*) from sys_operation_log")).isEqualTo(count);
         purchasePost(path,mapper.writeValueAsString(Map.of("reason",exact,"password","fixture")),200);
         assertThat(str("select status from purchase_return")).isEqualTo("VOID");
         assertThat(str("select after_state->>'voidReason' from sys_operation_log where action_code='VOID'")).isEqualTo(exact);
@@ -696,6 +722,13 @@ class BomHardeningTest extends BomTestFixture {
                 for (var job : jobs) job.get(20,TimeUnit.SECONDS);
             }
         }
+        assertThat(str("""
+            select count(*) from sys_operation_log blue join sys_operation_log red
+              on blue.after_state->>'correlationId'=red.after_state->>'correlationId'
+            join purchase_in r on r.id=red.target_id and r.red_source_bill_id=blue.target_id
+            where blue.action_code='RED_REVERSE' and red.action_code='CREATE_RED_DRAFT'
+              and coalesce(red.before_state,'{}'::jsonb)='{}'::jsonb
+            """)).isEqualTo("10");
         System.out.println("Purchase graph concurrency ms="+(System.nanoTime()-start)/1_000_000);
         assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
         assertThat(str("select count(*) from purchase_in where status='AUDITED'")).isEqualTo("11");

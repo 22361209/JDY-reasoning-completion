@@ -203,9 +203,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     };
   }
   const purchase = config.saveType?.startsWith("purchase");
+  function syncPurchaseReceipt(data: unknown) {
+    const saved = data as {version?: unknown; id?: string} | undefined;
+    form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
+    if (saved?.id) form.documentId = saved.id;
+  }
   function lifecycleMutation(lineNo?: number): LifecycleMutation | undefined {
     if (purchase) return { documentId: form.documentId, expectedVersion: form.version ?? "",
-      lineId: lineNo == null ? undefined : form.lines[lineNo - 1]?.lineId };
+      lineId: lineNo == null ? undefined : form.lines.find(line => line.lineNo === lineNo)?.lineId };
     if (config.saveType === "salesOrder") return { expectedVersion: form.version ?? "" };
     if (!usesStockCountProtocol) return undefined;
     return {
@@ -848,6 +853,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(message.value);
           return;
         }
+        if (purchase) syncPurchaseReceipt(result.data);
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
           if (config.documentType === "purchaseReturn") {
             form.status = "AUDITED";
@@ -991,6 +997,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(message.value);
           return;
         }
+        if (purchase) syncPurchaseReceipt(result.data);
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
           if (config.documentType === "purchaseReturn") {
             form.status = "DRAFT";
@@ -1113,6 +1120,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(lifecycleSuccessMessage(action, lineNo));
           return;
         }
+        if (purchase) {
+          syncPurchaseReceipt(result.data);
+          cancelLifecycleAction();
+          await loadByBillNo(form.billNo, lifecycleSuccessMessage(action, lineNo));
+          return;
+        }
         applyLifecycleLocal(action, lineNo);
         cancelLifecycleAction();
         clearDocumentDirty();
@@ -1138,6 +1151,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
       if (result.ok) {
         if (generatedBillNo) {
+          if (purchase) {
+            form.billNo = generatedBillNo;
+            syncPurchaseReceipt(result.data);
+          }
           await loadByBillNo(generatedBillNo, `红字草稿已生成：${generatedBillNo}，审核后生效`);
         }
       }

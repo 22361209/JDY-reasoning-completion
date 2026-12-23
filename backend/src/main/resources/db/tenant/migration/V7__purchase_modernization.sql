@@ -77,12 +77,12 @@ END $$;
 CREATE FUNCTION public.purchase_txn_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog AS $$
 BEGIN
-    IF TG_OP <> 'INSERT' AND OLD.source_bill_type IN ('PURCHASE_IN','PURCHASE_RETURN') THEN
+    IF TG_OP <> 'INSERT' AND upper(split_part(btrim(OLD.source_bill_type), ':', 1)) IN ('PURCHASE_IN','PURCHASE_RETURN') THEN
         RAISE EXCEPTION 'Purchase stock history is immutable' USING ERRCODE = '23514';
     END IF;
     IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
-    IF NEW.source_bill_type IN ('PURCHASE_IN','PURCHASE_RETURN')
-       AND (TG_OP = 'UPDATE' OR NEW.unit_cost IS NOT NULL OR NEW.amount <> 0) THEN
+    IF upper(split_part(btrim(NEW.source_bill_type), ':', 1)) IN ('PURCHASE_IN','PURCHASE_RETURN')
+       AND (TG_OP = 'UPDATE' OR NEW.unit_cost IS NOT NULL OR NEW.amount IS DISTINCT FROM 0) THEN
         RAISE EXCEPTION 'Only quantity-only purchase inserts are allowed' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
@@ -92,5 +92,5 @@ CREATE TRIGGER purchase_txn_guard BEFORE INSERT OR UPDATE OR DELETE ON inv_stock
     FOR EACH ROW EXECUTE FUNCTION public.purchase_txn_guard();
 
 CREATE UNIQUE INDEX purchase_command_request ON sys_operation_log
-    (account_set_id, operated_by, action_code, (after_state->>'requestId'))
+    (account_set_id, operated_by, target_type, action_code, (after_state->>'requestId'))
     WHERE module_code = 'PURCHASE' AND success AND after_state->>'requestId' IS NOT NULL;

@@ -71,7 +71,7 @@
       <span
         v-else-if="column.key === 'qty'"
         class="entry-cell-value number-text"
-        :data-testid="`purchase-plan-line-qty-${rowIndex + 1}`"
+        :data-testid="`purchase-requisition-readonly-qty-${rowIndex + 1}`"
       >{{ displayValue(line.qty) }}</span>
       <span v-else-if="column.key === 'orderedQty'" class="entry-cell-value number-text">
         {{ displayValue(line.orderedQty) }}
@@ -202,7 +202,7 @@ const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 const mode = computed(() => props.mode);
-const testPrefix = computed(() => props.mode === "requisition" ? "purchase-requisition" : "purchase-plan");
+const testPrefix = computed(() => "purchase-requisition");
 import TradeBar from "../../../components/TradeBar.vue";
 import type { OrderForm } from "../../../app/documentModel";
 import { labels, manual, canLookup, lookup, clearPrice } from "../../../app/trade";
@@ -226,12 +226,12 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
     { key: "productName", title: "物料名称", width: 180, minWidth: 120, visible: true },
     { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
     { key: "unit", title: "单位", width: 72, minWidth: 60, visible: true },
-    { key: "qty", title: currentMode === "requisition" ? "申请数量" : "计划数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+    { key: "qty", title: currentMode === "requisition" ? "申请数量" : "历史数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
     ...(currentMode === "requisition"
       ? [
-          { key: "plannedQty", title: "已计划数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-          { key: "remainingQty", title: "剩余可计划", width: 118, minWidth: 100, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-          { key: "orderedQty", title: "已订购数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" }
+          { key: "plannedQty", title: "历史占用数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+          { key: "remainingQty", title: "剩余可订", width: 118, minWidth: 100, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+          { key: "orderedQty", title: "已转订数量", width: 112, minWidth: 96, align: "right" as const, visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" }
         ]
       : []),
     { key: "warehouseCode", title: "仓库编码", width: 128, minWidth: 100, visible: true },

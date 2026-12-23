@@ -36,7 +36,7 @@ async function compare() {
   if (no !== props.billNo || !panel.value) return;
   latest.value = result.data;
   message.value = result.message;
-  panel.value.showModal();
+  if (!panel.value.open) panel.value.showModal();
 }
 function reload() {
   panel.value?.close();

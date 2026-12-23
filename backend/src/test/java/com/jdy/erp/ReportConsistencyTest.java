@@ -168,7 +168,22 @@ class ReportConsistencyTest {
             assertThatThrownBy(() -> db.update(sql + " WHERE source_bill_no='Z00001'"))
                 .hasMessageContaining("Purchase stock history is immutable");
         }
-        for (var cost : List.of("0,null", "null,1")) {
+        for (var alias:List.of("purchase_in"," PURCHASE_IN:CGRK0001 ","purchase_return:old")) {
+            var insert="""
+                INSERT INTO inv_stock_txn(id,product_id,warehouse_id,qty_delta,txn_type,source_bill_type,
+                    source_bill_id,trace_quality,posting_action,unit_cost,amount,source_bill_no)
+                SELECT ?::uuid,product_id,warehouse_id,-1,'OUT',?,gen_random_uuid(),'LEGACY','AUDIT',NULL,0,'ALIAS'
+                FROM inv_stock_txn WHERE source_bill_no='Z00001'
+                """;
+            var aliasId=java.util.UUID.randomUUID();
+            assertThat(db.update(insert,aliasId,alias)).isOne();
+            assertThatThrownBy(()->db.update("update inv_stock_txn set source_bill_type='OTHER' where id=?",aliasId))
+                .hasMessageContaining("immutable");
+            assertThatThrownBy(()->db.update("delete from inv_stock_txn where id=?",aliasId)).hasMessageContaining("immutable");
+            assertThatThrownBy(()->db.update(insert.replace("NULL,0,","NULL,NULL,"),java.util.UUID.randomUUID(),alias))
+                .hasMessageContaining("quantity-only");
+        }
+        for (var cost : List.of("0,null", "null,1","null,null","0,0")) {
             assertThatThrownBy(() -> db.update("""
                 INSERT INTO inv_stock_txn(product_id,warehouse_id,qty_delta,txn_type,source_bill_type,
                     source_bill_id,trace_quality,posting_action,unit_cost,amount)
@@ -218,8 +233,8 @@ class ReportConsistencyTest {
         products(count);
         db.update("""
             INSERT INTO inv_stock_txn( product_id, warehouse_id, qty_delta, txn_type,
-                source_bill_type,source_bill_id,source_bill_no,trace_quality,posting_action,occurred_at)
-            SELECT p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT',
+                source_bill_type,source_bill_id,source_bill_no,trace_quality,posting_action,amount,occurred_at)
+            SELECT p.id,warehouse_id,2.125,'IN','PURCHASE_IN',gen_random_uuid(),p.code,'LEGACY','AUDIT',0,
                 CASE WHEN p.code='Z00001' THEN '2024-01-01 16:23:45.987654+00'::timestamptz ELSE now() END
             FROM inv_stock_balance b JOIN md_product p ON b.product_id=p.id WHERE p.code LIKE 'Z%'
             """);

@@ -671,10 +671,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 SELECT source_in_no, source_line_no, SUM(qty) AS returned_qty
                 FROM purchase_return_line prl
                 JOIN purchase_return pr ON pr.id = prl.bill_id
-                WHERE pr.status = 'AUDITED' AND pr.source_type <> 'LEGACY_UNKNOWN'
-              AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 JOIN purchase_plan_line pl ON pl.plan_id=p0.id
-                WHERE p0.retired_at IS NULL AND (pl.source_requisition_line_id=l.id OR
-                  (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
+                WHERE pr.status = 'AUDITED'
                 GROUP BY source_in_no, source_line_no
             ) returned ON returned.source_in_no = pi.bill_no AND returned.source_line_no = l.line_no
             WHERE pi.status = 'AUDITED'

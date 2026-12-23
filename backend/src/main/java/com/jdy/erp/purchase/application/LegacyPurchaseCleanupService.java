@@ -18,11 +18,13 @@ public class LegacyPurchaseCleanupService {
     private final DocumentPermissionPolicy documents;
     private final CurrentSessionService session;
     private final OperationLogService logs;
+    private final PurchaseAudit audit;
     private final PurchaseWriteCoordinator writes;
 
     public LegacyPurchaseCleanupService(TenantJdbc db, CurrentPermissionService access,
             DocumentPermissionPolicy documents, CurrentSessionService session, OperationLogService logs,
-            PurchaseWriteCoordinator writes) {
+            PurchaseWriteCoordinator writes, PurchaseAudit audit) {
+        this.audit=audit;
         this.db=db;
         this.access=access;
         this.documents=documents;
@@ -98,7 +100,7 @@ public class LegacyPurchaseCleanupService {
         return db.queryForList(REPORT+" WHERE status<>'VOID' ORDER BY kind,bill_no,id LIMIT 30 OFFSET ?",(page-1)*30);
     }
 
-    public record Cleanup(String kind,UUID id,Long expectedVersion,String digest,String reason,String password) {}
+    public record Cleanup(String kind,UUID id,Long expectedVersion,String digest,String reason,String password,UUID requestId) {}
 
     private ResponseStatusException invalid() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供单据、版本、预览摘要、当前密码和处理原因");
@@ -107,7 +109,7 @@ public class LegacyPurchaseCleanupService {
     @TenantTransactional
     public Map<String,Object> cleanup(Cleanup request) {
         authorize();
-        if (request==null || request.id()==null || request.expectedVersion()==null || request.digest()==null ||
+        if (request==null || request.requestId()==null || request.id()==null || request.expectedVersion()==null || request.digest()==null ||
             request.reason()==null || request.reason().isBlank() || request.reason().length()>500 ||
             request.password()==null || request.password().isBlank() ||
             !("PLAN".equals(request.kind()) || "ORDER".equals(request.kind()))) throw invalid();
@@ -121,6 +123,14 @@ public class LegacyPurchaseCleanupService {
         if (candidates.isEmpty()) throw conflict("单据已失效");
         var no=candidates.getFirst().get("bill_no").toString();
         if ("AUDITED".equals(candidates.getFirst().get("status"))) documents.requirePermission(type,DocumentAction.REVERSE);
+        String action=plan?"RETIRE_PLAN":"VOID_LEGACY_ORDER";
+        var payload=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode()
+            .put("id",request.id().toString()).put("version",request.expectedVersion())
+            .put("digest",request.digest()).put("reason",request.reason().trim());
+        var cmd=new PurchaseAudit.Command(action,request.requestId(),PurchaseWriteCoordinator.digest(payload,table),
+            request.reason().trim(),UUID.randomUUID());
+        var replay=audit.replay(cmd,table);
+        if (replay!=null) return replay;
         writes.lockLegacy(no);
         var rows=db.queryForList(REPORT+" WHERE kind=? AND id=?",request.kind(),request.id());
         if (rows.size()!=1 || !request.digest().equals(rows.getFirst().get("digest"))
@@ -128,7 +138,7 @@ public class LegacyPurchaseCleanupService {
         var row=rows.getFirst();
         if (row.get("downstream")!=null) throw conflict("请先处理下游单据 "+row.get("downstream"));
         var actor=UUID.fromString(session.currentUserId());
-        var correlation=UUID.randomUUID();
+        var correlation=cmd.correlationId();
         int count;
         if (plan) {
             if ("请购错配".equals(row.get("issue"))) throw conflict("请购来源错配，须人工核查");
@@ -189,9 +199,10 @@ public class LegacyPurchaseCleanupService {
         }
         if (count!=1) throw conflict("单据已变化，请刷新");
         logs.logCurrent(OperationLogCommand.success("PURCHASE",plan?"RETIRE_PLAN":"VOID_LEGACY_ORDER",table,request.id(),no,
-            OperationLogCommand.state(VERSION,request.expectedVersion(),STATUS,row.get("status"),PAYLOAD_HASH,request.digest()),
+            OperationLogCommand.state(VERSION,request.expectedVersion(),STATUS,row.get("status")),
             OperationLogCommand.state(VERSION,request.expectedVersion()+1,STATUS,plan?"RETIRED":"VOID",
-                CHANGE_REASON,request.reason().trim(),CORRELATION_ID,correlation)));
-        return Map.of("billNo",no,"version",request.expectedVersion()+1);
+                CHANGE_REASON,request.reason().trim(),CORRELATION_ID,correlation,
+                REQUEST_ID,cmd.requestId(),PAYLOAD_HASH,cmd.hash(),RESULT_IDS,List.of(request.id()))));
+        return Map.of("billNo",no,"version",request.expectedVersion()+1,"id",request.id().toString());
     }
 }

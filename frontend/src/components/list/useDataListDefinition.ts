@@ -154,8 +154,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "supplierCount", title: "供应商数", width: 100, align: "right", visible: true },
       { field: "missingSupplierCount", title: "缺供应商行", width: 110, align: "right", visible: true },
       { field: "totalQty", title: "申请数量", width: 110, align: "right", visible: true },
-      { field: "plannedQty", title: "已计划数量", width: 120, align: "right", visible: true },
-      { field: "remainingQty", title: "待计划数量", width: 120, align: "right", visible: true },
+      { field: "plannedQty", title: "历史占用数量", width: 120, align: "right", visible: true },
+      { field: "remainingQty", title: "待转订数量", width: 120, align: "right", visible: true },
       { field: "status", title: "状态", width: 100, visible: true }
     ]
   },

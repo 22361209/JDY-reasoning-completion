@@ -639,7 +639,14 @@ class SpecConsistencyTest {
         var barrier=new java.util.concurrent.CyclicBarrier(2);
         var sessions=java.util.concurrent.ConcurrentHashMap.<String>newKeySet();
         try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> requisitions.reverse("RACE"));
+            var direct=tradeLine();
+            direct.put("qty",1);
+            direct.put("sourceOrderNo","RACE");
+            direct.put("sourceRequisitionLineId",line.get("id"));
+            direct.put("sourceLineNo",1);
+            var draft=json.convertValue(bill("S",direct),PurchaseOrderAppService.PurchaseOrderDraftRequest.class);
+            var conflicts=new java.util.concurrent.atomic.AtomicInteger();
+            var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> purchases.saveDraft(draft));
             var futures=tasks.stream().map(task -> pool.submit(() -> {
                 login();
                 TenantContext.setTenant(tenants.getFirst());
@@ -652,6 +659,7 @@ class SpecConsistencyTest {
                     });
                 } catch (org.springframework.web.server.ResponseStatusException e) {
                     assertThat(e.getStatusCode().value()).isEqualTo(409);
+                    conflicts.incrementAndGet();
                     assertThat(e.getReason()).doesNotContain("40P01");
                 } finally {
                     TenantContext.clear();
@@ -659,9 +667,12 @@ class SpecConsistencyTest {
                 }
             })).toList();
             for (var future:futures) future.get(15,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(conflicts.get()).isOne();
         }
         assertThat(sessions).hasSize(2);
-        assertThat(str("select status from purchase_requisition")).isEqualTo("DRAFT");
+        assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
+        assertThat(str("select status||':'||(select count(*) from purchase_order) from purchase_requisition"))
+            .isIn("DRAFT:0","AUDITED:1");
         assertThat(str("select count(*) from purchase_plan")).isEqualTo("0");
     }
 

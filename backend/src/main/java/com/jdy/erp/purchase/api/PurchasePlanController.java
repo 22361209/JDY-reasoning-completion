@@ -28,8 +28,7 @@ public class PurchasePlanController {
     }
 
     static org.springframework.web.server.ResponseStatusException retired() {
-        return new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.GONE, "采购已精简为四环，请从已审请购生成订单");
+        return new com.jdy.erp.shared.application.PurchasePlanRetired();
     }
 
     @RequestMapping(path = {"", "/draft", "/{billNo}", "/{billNo}/save"},

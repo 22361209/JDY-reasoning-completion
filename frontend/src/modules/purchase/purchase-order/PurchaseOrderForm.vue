@@ -130,7 +130,14 @@
             :row-attrs="row => ({ 'data-testid': `purchase-order-quantity-line-${row.lineNo}` })"
             :cell-title="(row, column) => String(row[column.key])"
           >
-            <template #cell="{ row, column }">{{ column.key === 'lineNo' ? `#${row.lineNo}` : row[column.key] }}</template>
+            <template #cell="{ row, column }">
+              <button v-if="column.key === 'lineAction' && row.lineAction" type="button"
+                :data-testid="`purchase-line-action-${row.lineNo}`"
+                @click="document.openLifecycleAction(row.lineAction === '行关闭' ? 'close' : 'unclose', Number(row.lineNo))">
+                {{ row.lineAction }}
+              </button>
+              <template v-else>{{ column.key === 'lineNo' ? `#${row.lineNo}` : row[column.key] }}</template>
+            </template>
           </TableCore>
         </details>
       </div>
@@ -172,7 +179,8 @@
 import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
-import { computed, ref } from "vue";
+import { useSessionStore } from "../../../stores/session";
+import { computed, ref, watch, onDeactivated } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -213,6 +221,11 @@ const document = usePurchaseOrderDocument({
 
 import PurchasePlanForm from "../purchase-plan/PurchasePlanForm.vue";
 const historyPlan = ref("");
+const session = useSessionStore();
+function clearHistory() { historyPlan.value = ""; }
+onDeactivated(clearHistory);
+watch([() => document.form.billNo, () => session.accountSetId.value,
+  () => props.hasPermission("purchase.order.read")], clearHistory, { flush: "sync" });
 const sourcePurchasePlanNos = computed(() => Array.from(new Set(
   document.form.lines
     .map((line) => String(line.sourcePurchasePlanNo ?? "").trim())
@@ -226,6 +239,7 @@ function quantityText(value: number | string | null | undefined) {
 
 const quantityColumns: TableCoreColumn[] = [
   { key: "lineNo", title: "行号", width: 64, align: "center", fixed: "left", auxiliary: true },
+  { key: "lineAction", title: "行操作", width: 100 },
   { key: "productCode", title: "物料编码", width: 136 },
   { key: "productName", title: "物料名称", width: 172 },
   { key: "spec", title: "规格型号", width: 144 },
@@ -238,7 +252,9 @@ const quantityColumns: TableCoreColumn[] = [
 ];
 
 const quantityRows = computed(() => document.form.lines.map((line, index) => ({
-  lineNo: index + 1,
+  lineNo: line.lineNo ?? index + 1,
+  lineAction: document.canClose.value && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
+    && line.lineFrozenStatus !== "FROZEN" ? (line.lineCloseStatus === "CLOSED" ? "行重开" : "行关闭") : "",
   productCode: line.productCode,
   productName: line.productName || "—",
   spec: line.spec || "—",
@@ -513,10 +529,12 @@ async function loadByBillNo(billNo: string) {
 }
 
 function startNew() {
+  clearHistory();
   document.startNew();
 }
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
+  clearHistory();
   document.applyDetail(detail, message, sourceLineNo);
 }
 

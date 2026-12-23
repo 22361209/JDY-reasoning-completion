@@ -971,10 +971,11 @@ const selectedUniqueBillRows = computed(() => {
   const seen = new Set<string>();
   return selectedBillRows.value.filter((row) => {
     const billNo = String(row.billNo ?? "").trim();
-    if (!billNo || seen.has(billNo)) {
+    const key = String(row.documentId ?? billNo);
+    if (!billNo || seen.has(key)) {
       return false;
     }
-    seen.add(billNo);
+    seen.add(key);
     return true;
   });
 });
@@ -2238,7 +2239,7 @@ function closePendingAction() {
 function purchaseMutation(type: string, billNo: string) {
   if (!type.startsWith("purchase")) return undefined;
   const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
-  return { documentId: String(row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
+  return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
 }
 
 async function submitBatchAudit() {

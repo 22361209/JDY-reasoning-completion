@@ -539,7 +539,7 @@ public class BillLifecycleService {
             after.put(OperationLogCommand.StateField.STATUS, BillStatus.VOID.name());
             after.put(OperationLogCommand.StateField.VOID_REASON, reason);
             after.put(OperationLogCommand.StateField.VOID_VERIFIED_USERNAME, username);
-            if (!operationLogService.fitsStateLimit(after)) {
+            if (!PurchaseAudit.fitsReturnVoid(operationLogService,after)) {
                 throw new VoidStateTooLargeException();
             }
             returnAfter = after;

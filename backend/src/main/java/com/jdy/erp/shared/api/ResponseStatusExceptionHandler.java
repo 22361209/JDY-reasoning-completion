@@ -71,7 +71,9 @@ public class ResponseStatusExceptionHandler {
         body.put("error", exception.getStatusCode().toString());
         body.put("message", reason);
         body.put("reason", reason);
-        if (exception.getStatusCode().value() == 410 && reason.equals("采购已精简为四环，请从已审请购生成订单")) {
+        if (exception instanceof com.jdy.erp.shared.application.PurchaseWriteCoordinator.VersionConflict)
+            body.put("code","PURCHASE_VERSION_CONFLICT");
+        if (exception instanceof com.jdy.erp.shared.application.PurchasePlanRetired) {
             body.put("code", "PURCHASE_PLAN_RETIRED");
         }
         return ResponseEntity.status(exception.getStatusCode()).body(body);

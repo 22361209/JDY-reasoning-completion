@@ -16,8 +16,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class PurchaseWriteCoordinator {
     private final TenantJdbc db;
     private final ObjectMapper json;
+    private final DocumentPermissionPolicy permissions;
     private final PurchaseAudit audit;
-    public PurchaseWriteCoordinator(TenantJdbc db, ObjectMapper json, PurchaseAudit audit) {
+    public PurchaseWriteCoordinator(TenantJdbc db, ObjectMapper json, PurchaseAudit audit, DocumentPermissionPolicy permissions) {
+        this.permissions=permissions;
         this.db=db;
         this.json=json;
         this.audit=audit;
@@ -30,6 +32,10 @@ public class PurchaseWriteCoordinator {
 
     public static ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT,message);
+    }
+
+    public static final class VersionConflict extends ResponseStatusException {
+        VersionConflict(String message) { super(HttpStatus.CONFLICT,message); }
     }
 
     private static ResponseStatusException invalid() {
@@ -76,7 +82,7 @@ public class PurchaseWriteCoordinator {
         catch (NumberFormatException e) { throw invalid(); }
     }
 
-    private static String digest(ObjectNode body, String scope) {
+    public static String digest(ObjectNode body, String scope) {
         var safe=body.deepCopy();
         safe.remove(List.of("password","username","requestId"));
         try {
@@ -129,7 +135,7 @@ public class PurchaseWriteCoordinator {
                  "LINE_FREEZE","LINE_UNFREEZE","REVIEW_REPLENISHMENT","RED_REVERSE" -> body.path("reason").asText("").trim();
             default -> action;
         };
-        if (!action.equals("VOID") && reason.length()>1000) throw invalid();
+        if (reason.length()>1000 && !(action.equals("VOID") && doc==Doc.purchaseReturn)) throw invalid();
         var cmd=new PurchaseAudit.Command(action,body.hasNonNull("requestId")?uuid(body.get("requestId").asText()):null,
             digest(body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,UUID.randomUUID());
         var replay=audit.replay(cmd,doc.table);
@@ -139,7 +145,7 @@ public class PurchaseWriteCoordinator {
         if (!create) {
             if (!id.equals(before.get("id"))) throw conflict("单据已删除或标识已变更，请重新打开");
             if (!expectedVersion.equals(before.get("version")))
-                throw conflict(no+" 当前版本 "+before.get("version")+"，已被其他操作修改，请对照新版后保存");
+                throw new VersionConflict(no+" 当前版本 "+before.get("version")+"，已被其他操作修改，请对照新版后保存");
             if (doc==Doc.purchaseOrder) {
                 PurchaseOrderPlanSource.lock(db,PurchaseOrderPlanSource.stored(db,no));
                 if (action.endsWith("CLOSE") && !action.endsWith("UNCLOSE")) guardClose(id,no,lineNo);
@@ -160,7 +166,7 @@ public class PurchaseWriteCoordinator {
             result.putAll(write.get());
             return result;
         },()->{
-            String target=create || action.equals("RED_REVERSE") ? String.valueOf(result.get("billNo")):no;
+            String target=create ? String.valueOf(result.get("billNo")):no;
             if (!create && !action.equals("DELETE"))
                 db.update("UPDATE "+doc.table+" SET version=version+1,updated_at=now() WHERE id=? AND version=?",id,expectedVersion);
             var after=state(doc,target);
@@ -214,7 +220,8 @@ public class PurchaseWriteCoordinator {
               OR (b.source_order_id=? AND (l.source_order_no IS DISTINCT FROM ? OR l.source_line_no IS NULL)))
             ORDER BY b.bill_no
             """,String.class,no,lineNo,lineNo,id,no);
-        if (!rows.isEmpty()) throw conflict("请先处理草稿入库单 "+rows);
+        if (!rows.isEmpty()) throw conflict(permissions.hasPermission("purchaseIn",DocumentAction.READ)
+            ? "请先处理草稿入库单 "+rows : "存在待处理的草稿入库单，请联系入库单经办人处理");
     }
 
     // Include both historical number edges and stable references. The advisory lock serializes

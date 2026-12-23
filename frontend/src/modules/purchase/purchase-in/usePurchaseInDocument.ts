@@ -5,6 +5,7 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
   return useDocumentModule({
     documentType: "purchaseIn",
     saveType: "purchaseIn",
+    reloadAfterLifecycle: true,
     outputType: "purchaseIn",
     title: "采购入库单",
     testPrefix: "purchase-in",

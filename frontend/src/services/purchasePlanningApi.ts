@@ -145,17 +145,17 @@ export function reversePurchaseRequisition(billNo: string, documentId: string, e
   );
 }
 
-export function fetchPurchasePlanDetail(billNo: string) {
+export function fetchPurchasePlanDetail(billNo: string, signal?: AbortSignal) {
   return requestJson<PurchasePlanDetail>(
     `/api/purchase-plans/${encodeURIComponent(billNo)}`,
-    "GET"
+    "GET", undefined, signal
   );
 }
 
-async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", payload?: object): Promise<PurchasePlanningResult<T>> {
+async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", payload?: object, signal?: AbortSignal): Promise<PurchasePlanningResult<T>> {
   try {
     const response = await fetch(path, {
-      method,
+      method, signal,
       headers: { "Content-Type": "application/json" },
       body: payload == null ? undefined : JSON.stringify(payload)
     });
@@ -165,7 +165,7 @@ async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", p
       return {
         ok: false,
         status: response.status,
-        message: (response.status === 409 ? "操作冲突，已保留当前内容。" : "") + readErrorMessage(data, raw, response.status)
+        message: (response.status === 409 && (data as {code?:string})?.code === "PURCHASE_VERSION_CONFLICT" ? "操作冲突，已保留当前内容。" : "") + readErrorMessage(data, raw, response.status)
       };
     }
     return {
