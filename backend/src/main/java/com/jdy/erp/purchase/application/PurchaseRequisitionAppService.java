@@ -40,6 +40,7 @@ public class PurchaseRequisitionAppService {
         "purchase_requisition", "purchase_requisition_line", "requisition_id", "PURCHASE", "purchase_requisition");
 
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_REQUISITION;
+    private final com.jdy.erp.system.security.CurrentSessionService currentSessionService;
     private final OperationLogService logs;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
@@ -51,13 +52,14 @@ public class PurchaseRequisitionAppService {
     private final DocumentPermissionPolicy permissions;
 
     public PurchaseRequisitionAppService(
-        DocumentPermissionPolicy permissions,
+        com.jdy.erp.system.security.CurrentSessionService currentSessionService, DocumentPermissionPolicy permissions,
         OperationLogService logs, TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
         NumberingService numberingService,
         ProductSnapshotService productSnapshotService
     ) {
+        this.currentSessionService=currentSessionService;
         this.permissions = permissions;
         this.logs = logs;
         this.snapshots = snapshots;
@@ -342,8 +344,8 @@ public class PurchaseRequisitionAppService {
         String billNo=create ? numberingService.nextBillNo("purchaseRequisition")
             : validationService.required(request.billNo(),"请购单号");
         if (create) jdbcTemplate.update("""
-            INSERT INTO purchase_requisition(source_type,bill_no,status) VALUES ('MANUAL',?,'DRAFT')
-            """,billNo);
+            INSERT INTO purchase_requisition(source_type,bill_no,status,owner_name) VALUES ('MANUAL',?,'DRAFT',?)
+            """,billNo,currentSessionService.currentDisplayName());
         var header=lockRequisition(billNo);
         boolean manual="MANUAL".equals(header.get("source_type"));
         requireStatus(header,BillStatus.DRAFT,"只有草稿可保存");
@@ -374,6 +376,8 @@ public class PurchaseRequisitionAppService {
             var product=productSnapshotService.resolveForReference(manual && (added || line.productId()!=null || line.productCode()!=null)
                 ?line.productId():current.get("productId").toString(),
                 manual?line.productCode():null,"物料",Capability.PURCHASE);
+            if (line.productId()!=null && line.productCode()!=null && !product.code().equals(line.productCode().trim()))
+                throw conflict("物料标识与编码不一致");
             var warehouse=line.warehouseCode()==null && current!=null ? (String)current.get("warehouseId") :
                 validationService.optionalText(line.warehouseCode())==null ? null :
                 lookupService.lookupEnabledId("md_warehouse",line.warehouseCode(),"仓库");
@@ -545,6 +549,7 @@ public class PurchaseRequisitionAppService {
 
     @TenantTransactional
     public Map<String,Object> delete(String billNo) {
+        billNo=validationService.required(billNo,"请购单号").trim();
         snapshots.lock();
         var header=lockRequisition(billNo);
         guardDownstream(header);
@@ -565,6 +570,7 @@ public class PurchaseRequisitionAppService {
 
     @TenantTransactional
     public Map<String,Object> voidBill(String billNo,String reason) {
+        billNo=validationService.required(billNo,"请购单号").trim();
         snapshots.lock();
         var header=lockRequisition(billNo);
         guardDownstream(header);

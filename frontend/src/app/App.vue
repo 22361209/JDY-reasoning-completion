@@ -694,12 +694,13 @@
         <PurchaseRequisitionForm
           v-else-if="tabs.activeTab.value.id === purchaseRequisitionTabId"
           ref="purchaseRequisitionFormRef"
+          :cache="requisitionCache"
           @open-order="billNo => openDocumentFromList({type:'purchaseOrder',row:{billNo}})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = 'purchase-requisition-list'"
+          @show-existing="tabs.closeNow(purchaseRequisitionTabId)"
         />
         <CashTransferForm
           v-else-if="tabs.activeTab.value.id === cashTransferTabId"
@@ -1299,6 +1300,14 @@ const activePasswordPolicy = shellSession.activePasswordPolicy;
 const loginAccountSets = shellSession.loginAccountSets;
 const accountSets = shellSession.accountSets;
 const isAuthenticated = shellSession.isAuthenticated;
+const requisitionCache = {
+  value:"",
+  available:()=>isAuthenticated.value && tabs.tabs.value.some(tab=>tab.id===purchaseRequisitionTabId)
+};
+watch([session.masterDataSessionKey,session.accountSetId,session.loginEpoch,isAuthenticated,
+  requisitionCache.available,()=>session.permissionCodes.value.join()],()=>{
+  requisitionCache.value="";
+},{flush:"sync"});
 const loginPageMessage = shellSession.loginPageMessage;
 const handleLoginSuccess = shellSession.handleLoginSuccess;
 function logoutCurrentUser() {
@@ -2154,7 +2163,7 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   }
   if (
     target.tabId === purchaseRequisitionTabId
-    && !confirmDirtyTabReplacement(target.tabId, "继续会打开列表中的采购申请单")
+    && !confirmDirtyTabReplacement(target.tabId, payload.row ? "继续会打开列表中的采购申请单" : "继续将放弃当前未保存的采购请购内容并新建空白请购单")
   ) {
     return;
   }
@@ -2867,19 +2876,20 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
     return;
   }
   const target = openableDocumentTarget(payload.type);
-  tabs.openTab({
+  if (payload.type==="purchaseOrder" && !confirmDirtyTabReplacement(purchaseOrderTabId,"继续将打开采购订单 "+billNo)) return;
+  if (!tabs.openTab({
     id: target.tabId,
     title: target.title,
     module: target.module,
     kind: "form",
     dirty: false,
     lockedObjectId: billNo
-  });
+  })) return;
   await applyDocumentLock(target.tabId, payload.type, billNo, current, result.data);
-    if (!current()) return;
+    if (!current() || tabs.activeTabId.value!==target.tabId) return;
   activeModuleName.value = target.module;
   await nextTick();
-    if (!current()) return;
+    if (!current() || tabs.activeTabId.value!==target.tabId) return;
   if (target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`) === false) return;
   formMessage.value = `已打开${target.title} ${billNo}`;
   if (payload.type !== "salesOrder") clearActiveDirty();

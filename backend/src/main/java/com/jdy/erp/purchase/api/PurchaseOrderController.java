@@ -46,8 +46,8 @@ public class PurchaseOrderController {
 
     @GetMapping("/selectable-requisition-lines")
     @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.CREATE)
-    public Map<String, Object> selectableRequisitionLines(@RequestParam String supplierCode) {
-        return appService.selectableRequisitionLines(supplierCode);
+    public Map<String, Object> selectableRequisitionLines(@RequestParam String supplierCode, @RequestParam(required=false) String editingBillNo) {
+        return appService.selectableRequisitionLines(supplierCode,editingBillNo);
     }
 
     @PostMapping("/draft")

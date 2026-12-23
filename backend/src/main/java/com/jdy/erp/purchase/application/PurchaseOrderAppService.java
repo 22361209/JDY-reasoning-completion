@@ -249,14 +249,19 @@ public class PurchaseOrderAppService {
     }
 
     public Map<String, Object> selectableRequisitionLines(String supplierCode) {
+        return selectableRequisitionLines(supplierCode,null);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Map<String, Object> selectableRequisitionLines(String supplierCode,String editingBillNo) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
             SELECT pr.bill_no AS "billNo", pr.version, l.id::text AS "sourceRequisitionLineId",
                    l.id AS "requisitionLineId",pr.version AS "requisitionVersion",l.unit_price IS NULL AS "unpriced",
                    l.supplier_id AS "supplierId",l.warehouse_id AS "warehouseId",
                    coalesce((SELECT sum(d.qty) FROM purchase_order_line d JOIN purchase_order o ON o.id=d.order_id
-                     WHERE o.status='DRAFT' AND (d.source_requisition_line_id=l.id OR
-                       (d.source_requisition_no=pr.bill_no AND d.source_requisition_line_no=l.line_no))),0) AS "inFlightDraftQty",
+                     WHERE o.status='DRAFT' AND o.bill_no IS DISTINCT FROM ?::text AND (d.source_requisition_line_id=l.id OR
+                       (d.source_requisition_line_id IS NULL AND d.source_requisition_no=pr.bill_no AND d.source_requisition_line_no=l.line_no))),0) AS "inFlightDraftQty",
                    COALESCE(l.supplier_code_snapshot, pr.supplier_code_snapshot, s.code) AS "supplierCode",
                    COALESCE(l.supplier_name_snapshot, pr.supplier_name_snapshot, s.name) AS supplier,
                    to_char(pr.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -285,7 +290,7 @@ public class PurchaseOrderAppService {
                    l.tax_rate AS "taxRate",
                    l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal",
-                   '' AS "lineRemark",
+                   coalesce(l.line_remark,'') AS "lineRemark",
                    to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate"
             FROM purchase_requisition pr
             JOIN purchase_requisition_line l ON l.requisition_id = pr.id
@@ -294,6 +299,10 @@ public class PurchaseOrderAppService {
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE s.code = ?
               AND pr.status = ? AND pr.source_type <> 'LEGACY_UNKNOWN'
+              AND pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND pr.exchange_rate=l.exchange_rate
+              AND pr.currency_code=l.currency_code AND p.enabled AND p.audit_status='AUDITED' AND p.is_purchase
+              AND s.enabled AND s.audit_status='AUDITED'
+              AND (l.warehouse_id IS NULL OR (w.enabled AND w.audit_status='AUDITED'))
               AND NOT EXISTS (SELECT 1 FROM purchase_plan p0 LEFT JOIN purchase_plan_line pl ON pl.plan_id=p0.id
                 WHERE p0.retired_at IS NULL AND (p0.source_requisition_id=pr.id OR p0.source_requisition_no=pr.bill_no OR pl.source_requisition_line_id=l.id OR
                   (pl.source_requisition_no=pr.bill_no AND pl.source_requisition_line_no=l.line_no)))
@@ -301,7 +310,7 @@ public class PurchaseOrderAppService {
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty - COALESCE(l.ordered_qty, 0) - COALESCE(l.planned_qty, 0)) > 0
             ORDER BY pr.bill_date DESC, pr.bill_no DESC, l.line_no
-            """, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
+            """, editingBillNo, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
         return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(),
             "lines", DocumentSourceProjection.projectRows("purchase-requisition-source-selector", rows));
     }
@@ -342,13 +351,13 @@ public class PurchaseOrderAppService {
                   AND coalesce(l.supplier_id,r.supplier_id)=?::uuid AND r.status='AUDITED'
                   AND r.source_type <> 'LEGACY_UNKNOWN' AND l.line_close_status='OPEN'
                   AND l.warehouse_id IS NOT DISTINCT FROM (SELECT id FROM md_warehouse WHERE code=?)
-                  AND l.unit_price IS NOT NULL AND l.price_source <> 'UNPRICED'
+
                   AND r.fx_status='KNOWN' AND l.fx_status='KNOWN'
                   AND l.currency_code=r.currency_code AND l.exchange_rate=r.exchange_rate
-                  AND coalesce(l.original_unit_price,l.unit_price)=?
-                  AND l.tax_rate=? AND l.tax_included=?
-                  AND l.product_unit_snapshot IS NOT DISTINCT FROM ?
-                  AND r.currency_code=? AND r.exchange_rate=?
+                  AND (l.price_source='UNPRICED' OR (l.unit_price IS NOT NULL AND coalesce(l.original_unit_price,l.unit_price)=?
+                  AND l.tax_rate=coalesce(?::numeric,l.tax_rate) AND l.tax_included=coalesce(?::boolean,l.tax_included)))
+                  AND coalesce(l.product_unit_snapshot,'')=coalesce(?::text,'')
+                  AND r.currency_code=? AND r.exchange_rate=coalesce(?::numeric,r.exchange_rate)
                   AND l.line_frozen_status='NORMAL' AND l.qty-coalesce((SELECT sum(ol.qty) FROM purchase_order_line ol JOIN purchase_order po
                     ON po.id=ol.order_id WHERE po.status='AUDITED' AND (ol.source_requisition_line_id=l.id OR
                     (ol.source_requisition_line_id IS NULL AND ol.source_requisition_no=r.bill_no
@@ -358,7 +367,7 @@ public class PurchaseOrderAppService {
                       OR (pl.source_requisition_no=r.bill_no AND pl.source_requisition_line_no=l.line_no)))
                 """, line.sourceOrderNo().trim(), line.sourceLineNo(), line.sourceRequisitionLineId(),
                 products.get(i).id(), supplierId, line.warehouseCode(),line.enteredPrice(),line.taxRate(),
-                Boolean.TRUE.equals(line.taxIncluded()),products.get(i).unit(),currency,
+                line.taxIncluded(),products.get(i).unit(),currency,
                 request.exchangeRate()==null && "CNY".equals(currency)?BigDecimal.ONE:request.exchangeRate(),
                 totals.merge(line.sourceRequisitionLineId(),line.qty(),BigDecimal::add));
             if (matches.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "请购来源已变化，请重新选源");
@@ -453,17 +462,19 @@ public class PurchaseOrderAppService {
             WHERE o.bill_no=? AND l.source_requisition_no IS NOT NULL AND
               (rl.id IS NULL OR r.source_type='LEGACY_UNKNOWN' OR rl.product_id<>l.product_id
                OR r.status<>'AUDITED' OR rl.line_close_status<>'OPEN' OR rl.line_frozen_status<>'NORMAL'
-               OR rl.product_unit_snapshot IS DISTINCT FROM l.product_unit_snapshot
+               OR coalesce(rl.product_unit_snapshot,'')<>coalesce(l.product_unit_snapshot,'')
                OR rl.warehouse_id IS DISTINCT FROM l.warehouse_id
                OR r.currency_code<>o.currency OR r.exchange_rate IS DISTINCT FROM o.exchange_rate
-               OR r.fx_status<>'KNOWN' OR rl.fx_status<>'KNOWN' OR rl.unit_price IS NULL
+               OR r.fx_status<>'KNOWN' OR rl.fx_status<>'KNOWN'
                OR rl.currency_code<>l.currency_code OR rl.exchange_rate IS DISTINCT FROM l.exchange_rate
+               OR (rl.price_source='UNPRICED' AND (l.unit_price IS NULL OR l.unit_price<0 OR l.tax_rate NOT BETWEEN 0 AND 100))
+               OR (rl.price_source IS DISTINCT FROM 'UNPRICED' AND (rl.unit_price IS NULL
                OR rl.partner_mapping_id IS DISTINCT FROM l.partner_mapping_id
                OR rl.partner_material_code IS DISTINCT FROM l.partner_material_code
                OR rl.partner_material_name IS DISTINCT FROM l.partner_material_name
                OR rl.price_version IS DISTINCT FROM l.price_version
                OR rl.original_unit_price IS DISTINCT FROM l.original_unit_price
-               OR rl.tax_rate IS DISTINCT FROM l.tax_rate OR rl.tax_included IS DISTINCT FROM l.tax_included
+               OR rl.tax_rate IS DISTINCT FROM l.tax_rate OR rl.tax_included IS DISTINCT FROM l.tax_included))
                OR EXISTS(SELECT FROM purchase_plan p LEFT JOIN purchase_plan_line pl ON p.id=pl.plan_id
                    WHERE p.retired_at IS NULL AND (p.source_requisition_id=r.id OR p.source_requisition_no=r.bill_no
                    OR pl.source_requisition_line_id=rl.id OR pl.source_requisition_no=r.bill_no))

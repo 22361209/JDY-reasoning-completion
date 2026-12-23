@@ -69,7 +69,10 @@ public class PurchaseRequisitionController {
         validateLines(body,true);
         var request=writes.parse(raw,PurchaseRequisitionDraftRequest.class);
         var result=writes.execute("purchaseRequisition",null,"MANUAL",null,body,()->appService.saveDraft(request));
-        return result.containsKey("replayed")?appService.detail(result.get("billNo").toString()):result;
+        if (!result.containsKey("replayed")) return result;
+        var response=new java.util.LinkedHashMap<>(appService.detail(result.get("billNo").toString()));
+        for (String key:java.util.List.of("billNo","id","version")) response.put(key,result.get(key));
+        return response;
     }
 
     @PostMapping("/{billNo}/orders/preview")

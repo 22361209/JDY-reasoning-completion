@@ -5,13 +5,13 @@
       <button :disabled="busy" @click="reset">整单剩余</button>
       <fieldset :disabled="busy" @input="invalidate">
         <label v-for="row in rows" :key="row.lineId">
-          <input type="checkbox" v-model="row.selected" />
+          <input type="checkbox" v-model="row.selected" :disabled="scaled(row.remaining,4)<=0n" />
           第 {{ row.lineNo }} 行 · {{ row.product }} · 可转 {{ row.remaining }}
           <input v-model="row.qty" inputmode="decimal" :disabled="!row.selected" aria-label="本次转单量" />
         </label>
       </fieldset>
       <button :disabled="busy || !rows.some(r=>r.selected)" @click="run(true)">重新预览</button>
-      <section v-for="group in result?.groups" :key="group.supplierCode">
+      <section v-for="group in result?.groups" :key="`${group.supplierCode}:${group.key.currencyCode}:${group.key.exchangeRate}`">
         <b>{{ group.supplierName }} · {{ group.key.currencyCode }} · 汇率 {{ group.key.exchangeRate }} · 合计 {{ group.total }}</b>
         <div v-for="line in group.lines" :key="line.sourceLineNo">第 {{ line.sourceLineNo }} 行 × {{ line.qty }}</div>
       </section>
@@ -22,25 +22,26 @@
     </template>
     <button v-for="order in result?.orders" :key="order.id" @click="emit('open',order.billNo);close()">{{ order.billNo }}</button>
     <p role="alert">{{ error }}</p>
-    <button @click="close">关闭</button>
+    <button :disabled="busy" @click="close">关闭</button>
   </dialog>
 </template>
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import { canConfirm, retryKey } from "../../../app/requisition";
+import { scaled } from "../../../app/tradeMath";
+import { validQuantity, canConfirm, retryKey } from "../../../app/requisition";
 import { convertOrders, type Conversion } from "../../../services/purchasePlanningApi";
 import type { PurchasePlanningEntryLine } from "./PurchasePlanningEntryTable.vue";
 const props=defineProps<{no:string;id:string;version:string;lines:PurchasePlanningEntryLine[]}>();
-const emit=defineEmits<{close:[];open:[no:string]}>();
+const emit=defineEmits<{close:[];open:[no:string];converted:[orders:NonNullable<Conversion["orders"]>]}>();
 const modal=ref<HTMLDialogElement>();
-const controller=new AbortController();
+let controller:AbortController|undefined;
 const result=ref<Conversion>();
 const error=ref("");
 const busy=ref(false);
 const confirmDrafts=ref(false);
 const requestKey=retryKey();
 const rows=ref(props.lines.map(l=>({lineId:l.id,lineNo:l.lineNo,product:l.productName,
-  remaining:String(l.remainingQty),qty:String(l.remainingQty),selected:Number(l.remainingQty)>0})));
+  remaining:String(l.remainingQty??"0"),qty:String(l.remainingQty??"0"),selected:scaled(l.remainingQty,4)>0n})));
 function invalidate() {
   result.value=undefined;
   requestKey.reset();
@@ -51,28 +52,49 @@ function reset() {
   invalidate();
   for(const row of rows.value) {
     row.qty=row.remaining;
-    row.selected=Number(row.remaining)>0;
+    row.selected=scaled(row.remaining,4)>0n;
   }
   void run(true);
 }
 async function run(preview:boolean) {
   if (busy.value || (!preview && !canConfirm(result.value,confirmDrafts.value))) return;
+  if(preview) invalidate();
+  if(!rows.value.some(r=>r.selected)) {
+    error.value=rows.value.some(r=>scaled(r.remaining,4)>0n)?"请选择转单行。":"本单已无可转余量。";
+    return;
+  }
+  const invalid=rows.value.find(r=>r.selected && !validQuantity(r.qty,r.remaining));
+  if(invalid) {
+    error.value=`第 ${invalid.lineNo} 行转单量须为正数，最多四位小数，且不能超过 ${invalid.remaining}。`;
+    return;
+  }
   busy.value=true;
   error.value="";
-  if(preview) invalidate();
-  const allRemaining=rows.value.every(r=>r.selected===(Number(r.remaining)>0) && r.qty===r.remaining);
+  controller?.abort();
+  const current=controller=new AbortController();
+  const allRemaining=rows.value.every(r=>r.selected===(scaled(r.remaining,4)>0n)
+    && (!r.selected || scaled(r.qty,4)===scaled(r.remaining,4)));
   const lines=allRemaining?undefined:rows.value.filter(r=>r.selected).map(({lineId,qty})=>({lineId,qty}));
   try {
     const res=await convertOrders(props.no,{id:props.id,expectedVersion:props.version,lines,allRemaining,
-      confirmDrafts:confirmDrafts.value,requestId:preview?undefined:requestKey.get()},preview,controller.signal);
-    if(controller.signal.aborted) return;
-    if(res.ok) result.value=res.data;
-    else error.value=res.message;
-  } finally { busy.value=false; }
+      confirmDrafts:confirmDrafts.value,requestId:preview?undefined:requestKey.get()},preview,current.signal);
+    if(current.signal.aborted || current!==controller) return;
+    if(res.ok) {
+      result.value=res.data;
+      if(res.data?.orders) emit("converted",res.data.orders);
+    } else {
+      if(res.status===409) invalidate();
+      error.value=res.message;
+    }
+  } finally { if(current===controller) busy.value=false; }
 }
-function close(){controller.abort();emit("close");}
+function close(){
+  if (busy.value) return;
+  controller?.abort();
+  emit("close");
+}
 onMounted(()=>{modal.value?.showModal();reset();});
-onBeforeUnmount(()=>controller.abort());
+onBeforeUnmount(()=>controller?.abort());
 </script>
 <style scoped>
 dialog { width:min(680px,90vw); max-height:80vh; overflow:auto; border:1px solid #cbd5e1; border-radius:8px; padding:24px }

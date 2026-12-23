@@ -5,6 +5,7 @@ export type SourceSelectorColumnFilters = Record<string, { operator: string; val
 
 export interface SourceSelectorListQueryOptions {
   listKey: string;
+  editingBillNo?: string;
   keyword?: string;
   fixedFilters?: SourceSelectorColumnFilters;
   columnFilters?: SourceSelectorColumnFilters;
@@ -23,7 +24,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
       ...(options.fixedFilters ?? {})
     }
   };
-  const result = await fetchListRows(options.listKey, query, {parseResponse:parseTradeJson});
+  const result = await fetchListRows(options.listKey, query, {parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
   if (!result.ok) {
     return {
       ok: result.ok,
@@ -36,7 +37,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
   const total = result.data?.total ?? rows.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   for (let page = 2; page <= pageCount; page += 1) {
-    const next = await fetchListRows(options.listKey, { ...query, page }, {parseResponse:parseTradeJson});
+    const next = await fetchListRows(options.listKey, { ...query, page }, {parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
     if (!next.ok) {
       return {
         ok: false,

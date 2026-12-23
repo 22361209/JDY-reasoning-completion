@@ -488,7 +488,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         unit: String(line.unit ?? ""),
         netWeight: String(line.netWeight ?? ""),
         grossWeight: String(line.grossWeight ?? ""),
-        warehouseCode: String(line.warehouseCode ?? "CK-001"),
+        warehouseCode: String(line.warehouseCode ?? (line.sourceRequisitionLineId ? "" : "CK-001")),
         targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),

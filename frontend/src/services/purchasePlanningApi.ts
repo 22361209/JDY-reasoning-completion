@@ -4,6 +4,7 @@ export interface PurchasePlanningResult<T> {
   status: number;
   message: string;
   data?: T;
+  versionConflict?: boolean;
 }
 
 export interface PurchaseRequisitionDocument {
@@ -183,11 +184,13 @@ async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", p
     });
     const raw = await response.text();
     const data = parseResponse<T>(raw);
-    if (!response.ok) {
+    if (!response.ok || !data || typeof data!=="object") {
+      const versionConflict=response.status===409 && (data as {code?:string})?.code==="PURCHASE_VERSION_CONFLICT";
       return {
         ok: false,
         status: response.status,
-        message: (response.status === 409 && (data as {code?:string})?.code === "PURCHASE_VERSION_CONFLICT" ? "操作冲突，已保留当前内容。" : "") + readErrorMessage(data, raw, response.status)
+        versionConflict,
+        message: versionConflict ? "操作冲突，已保留当前内容，请核对最新版本。" : readErrorMessage(data,response.status)
       };
     }
     return {
@@ -216,7 +219,10 @@ function parseResponse<T>(raw: string): T | Record<string, unknown> | undefined 
   }
 }
 
-function readErrorMessage(data: unknown, raw: string, status: number) {
+function readErrorMessage(data: unknown, status: number) {
+  if (status===401) return "登录已失效，请重新登录。";
+  if (status===403) return "当前账号无权执行此操作。";
+  if (status>=500) return "服务暂时不可用，请稍后重试。";
   if (data && typeof data === "object") {
     const payload = data as Record<string, unknown>;
     for (const key of ["reason", "message", "detail", "error"]) {
@@ -226,5 +232,5 @@ function readErrorMessage(data: unknown, raw: string, status: number) {
       }
     }
   }
-  return raw.trim() || `采购规划单据处理失败（HTTP ${status}）。`;
+  return "采购单据处理失败，请稍后重试。";
 }

@@ -320,6 +320,32 @@ class DbPerTenantHttpSecurityTest {
         return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
     }
 
+    private com.fasterxml.jackson.databind.JsonNode concurrentReplay(String path,String body,String field) throws Exception {
+        var gate=new java.util.concurrent.CyclicBarrier(2);
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<com.fasterxml.jackson.databind.JsonNode> call=()->{
+                gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return purchasePost(path,body,200);
+            };
+            var one=pool.submit(call);
+            var two=pool.submit(call);
+            var result=one.get();
+            assertThat(result.required(field)).isEqualTo(two.get().required(field));
+            return result;
+        }
+    }
+
+    private Map<String,Object> conversionState() {
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            return tenant.queryForMap("""
+                SELECT (select count(*) from purchase_order) as headers,
+                  (select count(*) from sys_operation_log where target_type='purchase_order') as children,
+                  (select row_to_json(s)::text from document_number_sequence s where document_type='purchaseOrder') as sequence
+                """);
+        } finally { TenantContext.clear(); }
+    }
+
     @Test void requisitionConversion() throws Exception {
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
@@ -345,7 +371,7 @@ class DbPerTenantHttpSecurityTest {
             ((com.fasterxml.jackson.databind.node.ObjectNode)probe.at("/lines/0")).put("partnerMappingId",UUID.randomUUID().toString()).put("mappingVersion",0);
             purchasePost(manual,probe.toString(),403);
         } finally { platform.update(access,true); }
-        var created=purchasePost(manual,body,200);
+        var created=concurrentReplay(manual,body,"document");
         var doc=created.path("document");
         assertThat(doc.path("sourceType").asText()).isEqualTo("MANUAL");
         assertThat(doc.path("unpricedLineCount").asInt()).isOne();
@@ -354,9 +380,26 @@ class DbPerTenantHttpSecurityTest {
         var path=base+doc.path("billNo").asText();
         var identity=Map.of("id",doc.path("id").asText(),"expectedVersion",doc.path("version").asLong());
         var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+        assertThat(doc.path("ownerName").asText()).isNotBlank();
+        assertThat(purchasePost(manual,body,200)).isEqualTo(created);
+        var another=mapper.readTree(body);
+        ((com.fasterxml.jackson.databind.node.ObjectNode)another).put("requestId",UUID.randomUUID().toString());
+        var foreign=purchasePost(manual,another.toString(),200);
+        var edit=mapper.valueToTree(identity);
+        var changes=((com.fasterxml.jackson.databind.node.ObjectNode)edit).put("billNo",doc.path("billNo").asText()).putArray("lines");
+        changes.addObject().put("id",foreign.at("/lines/0/id").asText()).put("qty",1);
+        purchasePost(base+"draft",edit.toString(),400);
+        changes.removeAll();
+        changes.addObject().put("id",created.at("/lines/0/id").asText()).put("qty",1);
+        changes.add(changes.get(0));
+        purchasePost(base+"draft",edit.toString(),400);
         var audited=purchasePost(path+"/audit",mapper.writeValueAsString(identity),200);
         var request=mapper.createObjectNode().put("id",doc.path("id").asText())
             .put("expectedVersion",audited.path("document").path("version").asLong()).put("allRemaining",true);
+        mvc.perform(get(path).session(session)).andExpect(status().isConflict());
+        mvc.perform(get(path).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
+        assertThat(purchasePost(path+"/reverse",mapper.writeValueAsString(identity),409).path("code").asText())
+            .isEqualTo("PURCHASE_VERSION_CONFLICT");
         var preview=purchasePost(path+"/orders/preview",request.toString(),200);
         assertThat(preview.path("groups").size()).isEqualTo(2);
         assertThat(preview.path("blockers").get(0).path("reasons").size()).isEqualTo(2);
@@ -366,11 +409,32 @@ class DbPerTenantHttpSecurityTest {
         var picks=request.putArray("lines");
         for(int i=0;i<2;i++) picks.addObject().put("lineId",created.path("lines").get(i).path("id").asText()).put("qty",1);
         var orderPath=path+"/orders";
+        for(String literal:List.of("1e1","+1","1e999999","0","1.00001")) {
+            var bad=request.deepCopy();
+            ((com.fasterxml.jackson.databind.node.ObjectNode)bad.at("/lines/0")).put("qty",literal);
+            purchasePost(orderPath,bad.toString(),400);
+        }
+        var duplicate=request.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode)duplicate.get("lines")).add(picks.get(0));
+        purchasePost(orderPath,duplicate.toString(),400);
+        for(String endpoint:List.of(orderPath,orderPath+"/preview")) {
+            mvc.perform(post(endpoint).session(session).contentType("application/json").content(request.toString())).andExpect(status().isConflict());
+            mvc.perform(post(endpoint).session(session).header(HEADER,UUID.randomUUID()).contentType("application/json")
+                .content(request.toString())).andExpect(status().isConflict());
+        }
         String grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
         try {
             platform.update(grant,false,"purchase.order.create");
             purchasePost(orderPath,request.toString(),403);
+            purchasePost(orderPath+"/preview",request.toString(),403);
+            purchasePost(manual,body,403);
         } finally { platform.update(grant,true,"purchase.order.create"); }
+        try {
+            platform.update(grant,false,"purchase.order.read");
+            purchasePost(orderPath,request.toString(),403);
+            purchasePost(orderPath+"/preview",request.toString(),403);
+            mvc.perform(get(path).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+        } finally { platform.update(grant,true,"purchase.order.read"); }
         var count=new java.util.concurrent.atomic.AtomicInteger();
         org.mockito.Mockito.doAnswer(invocation->{
             com.jdy.erp.shared.application.OperationLogCommand cmd=invocation.getArgument(0);
@@ -378,8 +442,12 @@ class DbPerTenantHttpSecurityTest {
                 throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"第二组失败");
             return invocation.callRealMethod();
         }).when(audit).logCurrent(org.mockito.ArgumentMatchers.any());
-        purchasePost(orderPath,request.toString(),409);
-        assertThat(count.get()).isEqualTo(2);
+        var before=conversionState();
+        try {
+            purchasePost(orderPath,request.toString(),409);
+            assertThat(count.get()).isEqualTo(2);
+        } finally { org.mockito.Mockito.reset(audit); }
+        assertThat(conversionState()).isEqualTo(before);
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
             assertThat(tenant.queryForObject("SELECT count(*) FROM purchase_order_line WHERE source_requisition_no=?",
@@ -387,7 +455,7 @@ class DbPerTenantHttpSecurityTest {
             assertThat(tenant.queryForObject("SELECT count(*) FROM sys_operation_log WHERE after_state->>'requestId'=?",
                 Integer.class,request.path("requestId").asText())).isZero();
         } finally { TenantContext.clear(); }
-        var result=purchasePost(orderPath,request.toString(),200);
+        var result=concurrentReplay(orderPath,request.toString(),"orders");
         assertThat(result.path("orders").size()).isEqualTo(2);
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
@@ -399,9 +467,17 @@ class DbPerTenantHttpSecurityTest {
                 """,Integer.class,request.path("requestId").asText())).isEqualTo(2);
         } finally { TenantContext.clear(); }
         assertThat(purchasePost(orderPath,request.toString(),200).path("orders")).isEqualTo(result.path("orders"));
+        purchasePost(orderPath,request.deepCopy().put("confirmDrafts",true).toString(),409);
         request.put("requestId",UUID.randomUUID().toString());
         purchasePost(orderPath,request.toString(),409);
         var second=purchasePost(orderPath,request.put("confirmDrafts",true).toString(),200);
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            assertThat(tenant.queryForObject("""
+                SELECT jsonb_array_length(after_state::jsonb->'draftNos') FROM sys_operation_log
+                WHERE after_state->>'requestId'=? AND after_state->>'confirmDrafts'='true'
+                """,Integer.class,request.path("requestId").asText())).isEqualTo(2);
+        } finally { TenantContext.clear(); }
         purchasePost(path+"/reverse",mapper.writeValueAsString(Map.of("id",doc.path("id").asText(),
             "expectedVersion",request.path("expectedVersion").asLong())),409);
         var barrier=new java.util.concurrent.CyclicBarrier(2);
@@ -430,11 +506,15 @@ class DbPerTenantHttpSecurityTest {
             tenant.update("INSERT INTO md_customer(code,name,audit_status) VALUES('FX-C','测试客户','AUDITED')");
             tenant.update("INSERT INTO md_supplier(code,name,audit_status,default_currency_code) VALUES('FX-S','测试供应商','AUDITED','JPY')");
             tenant.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code='CP-001'");
-            tenant.update("INSERT INTO purchase_requisition(source_type,bill_no,supplier_id,status) SELECT 'MANUAL','FX-REQ',id,'AUDITED' FROM md_supplier WHERE code='FX-S'");
+            tenant.update("UPDATE md_product SET is_purchase=true WHERE code='CP-001'");
             tenant.update("""
-                INSERT INTO purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,unit_price,tax_rate)
-                SELECT r.id,1,p.id,w.id,3,1.234567,13 FROM purchase_requisition r,md_product p,md_warehouse w
-                WHERE r.bill_no='FX-REQ' AND p.code='CP-001' LIMIT 1
+                INSERT INTO purchase_requisition(source_type,bill_no,supplier_id,status,currency_code,exchange_rate,fx_status)
+                SELECT 'MANUAL','FX-REQ',id,'AUDITED','CNY',1,'KNOWN' FROM md_supplier WHERE code='FX-S'
+                """);
+            tenant.update("""
+                INSERT INTO purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,unit_price,tax_rate,currency_code,exchange_rate,fx_status)
+                SELECT r.id,1,p.id,w.id,3,1.234567,13,'CNY',1,'KNOWN' FROM purchase_requisition r,md_product p,md_warehouse w
+                WHERE r.bill_no='FX-REQ' AND p.code='CP-001' AND w.code='CK-001' LIMIT 1
                 """);
             orderId=tenant.queryForObject("INSERT INTO purchase_order(bill_no,supplier_id,bill_date) SELECT 'FX-PO',id,current_date FROM md_supplier WHERE code='FX-S' RETURNING id",String.class);
         } finally { TenantContext.clear(); }

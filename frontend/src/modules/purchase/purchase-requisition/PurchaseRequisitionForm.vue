@@ -65,6 +65,10 @@
         <button v-if="manual && canEdit" @click="selectReplacement(-1)">添加物料</button>
         <label>备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
         已定价小计 {{ amounts.subtotal }} · 待定价 {{ amounts.missing }} 行
+        <span role="alert" v-if="quantityError">{{ quantityError }}</span>
+        <span v-if="generated.length">本次生成
+          <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
+        </span>
         <button v-if="canConvert" @click="converting=true">生成采购订单</button>
         <button v-if="canRetire" @click="retire(true)">作废</button>
         <button v-if="canRetire && manual" @click="retire(false)">删除</button>
@@ -88,7 +92,7 @@
     </div>
   </StandardDocument>
 
-  <RequisitionConversion v-if="converting && canConvert" :no="form.billNo" :id="form.documentId"
+  <RequisitionConversion v-if="converting && canRead" @converted="converted" :no="form.billNo" :id="form.documentId"
     :version="form.version" :lines="entryLines" @close="converting=false" @open="emit('openOrder',$event)" />
   <MasterSelectorDialog :open="productOpen" type="product" product-selection="purchase" title="选择采购物料"
     label="物料 / 车型 / OE" keyword="" @close="productOpen=false" @select="addProduct" />
@@ -101,7 +105,7 @@
     @close="closeSupplierSelector"
     @select="selectSupplier"
   />
-  <PurchaseConflict v-if="message.startsWith('操作冲突') && form.billNo"
+  <PurchaseConflict v-if="canRead && message.startsWith('操作冲突') && form.billNo"
     type="purchaseRequisition" :bill-no="form.billNo" :version="form.version"
     @reload="loadDocument(form.billNo)" />
 </template>
@@ -112,7 +116,7 @@ import { retireRequest } from "../../../services/purchasePlanningApi";
 import { validEntry, summary, canGenerate, retryKey } from "../../../app/requisition";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
@@ -131,6 +135,7 @@ import { hasDocumentPermission, type DocumentPermissionAction } from "../../../a
 import { useSessionStore } from "../../../stores/session";
 
 const props = defineProps<{
+  cache:{value:string;available:()=>boolean};
   title: string;
   dirty: boolean;
 }>();
@@ -162,9 +167,47 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || s
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
   accessEpoch += 1;
+  busy.value=false;
+  generated.value=[];
+  requestKey.reset();
   closeSupplierLookup(); closeSupplierSelector();
 }, { flush: "sync" });
-onBeforeUnmount(() => { entryLines.value.forEach(invalidate); active.value = false; accessEpoch += 1; closeSupplierLookup(); closeSupplierSelector(); });
+const sessionKey=()=>JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value]);
+const mountedKey=sessionKey();
+const generated=ref<Array<{id:string;billNo:string}>>([]);
+onBeforeUnmount(()=>{
+  if (props.cache.available() && canRead.value && sessionKey()===mountedKey) {
+    const {billNo,currency,exchangeRate,fxStatus}=tradeForm;
+    props.cache.value=JSON.stringify({key:mountedKey,form,trade:{billNo,currency,exchangeRate,fxStatus},
+      lines:entryLines.value,status:status.value,manual:manual.value,legacy:legacyUnknown.value,
+      message:message.value,orders:generated.value,request:requestKey.peek(),refresh:busy.value && !props.dirty});
+  }
+  entryLines.value.forEach(invalidate);
+  active.value=false;
+  accessEpoch++;
+  closeSupplierLookup();
+  closeSupplierSelector();
+});
+onMounted(()=>{
+  if (!props.cache.value || !canRead.value) return;
+  const saved=JSON.parse(props.cache.value);
+  props.cache.value="";
+  if (saved.key!==mountedKey) return;
+  Object.assign(form,saved.form);
+  Object.assign(tradeForm,saved.trade);
+  entryLines.value=saved.lines;
+  status.value=saved.status;
+  manual.value=saved.manual;
+  legacyUnknown.value=saved.legacy;
+  message.value=saved.message;
+  generated.value=saved.orders;
+  requestKey.restore(saved.request);
+  if (saved.refresh && form.billNo) void loadDocument(form.billNo);
+});
+function converted(orders:typeof generated.value) {
+  generated.value=orders;
+  void loadDocument(form.billNo);
+}
 
 const message = ref("");
 const status = ref("DRAFT");
@@ -187,7 +230,7 @@ const form = reactive({
   documentId: "", version: "", remark:""
 });
 import { tradeOutput } from "../../../services/tradeOutput";
-import { invalidate, sourceFx, snapshot, pricePayload, lookup, clearPrice, checkTrade } from "../../../app/trade";
+import { invalidate, sourceFx, snapshot, pricePayload, lookup, canLookup, clearPrice, checkTrade } from "../../../app/trade";
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
 const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty);
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
@@ -196,21 +239,34 @@ const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"C
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => !legacyUnknown.value && status.value === "DRAFT");
 const canEdit = computed(() => isDraft.value && canCreate.value && !busy.value);
-const canConvert=computed(()=>canGenerate(canRead.value,canCreate.value,
+const canConvert=computed(()=>!busy.value && canRead.value && canCreate.value &&
+  canGenerate(hasDocumentPermission(session.hasPermission,"purchaseOrder","read"),
+  hasDocumentPermission(session.hasPermission,"purchaseOrder","create"),
   manual.value?"MANUAL":legacyUnknown.value?"LEGACY_UNKNOWN":"PRODUCTION_PLAN",status.value,props.dirty));
 const canRetire=computed(()=>hasAction("delete") && isDraft.value && !!form.billNo && !props.dirty && !busy.value);
 const amounts=computed(()=>summary(entryLines.value));
+const quantityError=computed(()=>{
+  if (!canEdit.value) return "";
+  if (!entryLines.value.length) return manual.value ? "" : "生产请购必须至少保留一行。";
+  const row=entryLines.value.find(l=>!validEntry(l,manual.value));
+  if (!row) return "";
+  const cap=row.sourceLimit==null?"":`，不能超过来源上限 ${row.sourceLimit}`;
+  return `第 ${row.lineNo} 行数量须为正数，最多十二位整数、四位小数${cap}。`;
+});
 const hasValidLines = computed(() => entryLines.value.length > 0
   && entryLines.value.every(line=>validEntry(line,manual.value)));
 const canSave = computed(() => (manual.value || Boolean(form.billNo)) && canEdit.value && hasValidLines.value);
-const canAudit = computed(() => tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canAudit = computed(() => !busy.value && tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canReverse = computed(() => !busy.value && !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
   closeSupplierLookup();
   closeSupplierSelector();
   if(!canCreate.value) return;
   ++accessEpoch;
+  busy.value=false;
+  requestKey.reset();
+  generated.value=[];
   entryLines.value.forEach(invalidate);
   entryLines.value=[];
   Object.assign(form,{billNo:"",documentId:"",version:"",sourcePlanNo:"",department:"",billDate:"",remark:""});
@@ -246,14 +302,14 @@ async function retire(voided:boolean) {
   if(!canRetire.value) return;
   const reason=voided?window.prompt("请输入作废原因")?.trim():undefined;
   if(voided?!reason:!window.confirm("确认删除此手工草稿？")) return;
-  const epoch=accessEpoch;
+  const epoch=++accessEpoch;
   busy.value=true;
   const res=await retireRequest(form.billNo,form.documentId,form.version,reason);
-  busy.value=false;
   if(!accessStillCurrent(epoch,"delete")) return;
   if(!res.ok) message.value=res.message;
   else if(voided) await loadDocument(form.billNo);
   else { status.value="DELETED"; emit("showExisting"); }
+  if(epoch===accessEpoch) busy.value=false;
 }
 
 async function loadDocument(billNo: string) {
@@ -263,7 +319,9 @@ async function loadDocument(billNo: string) {
   closeSupplierSelector();
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
+  busy.value=true;
   const result = await fetchPurchaseRequisitionDetail(billNo);
+  if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
     return false;
   }
@@ -350,7 +408,7 @@ function handleSupplierInput(keyword: string, index: number) {
   if (!line || !isDraft.value) {
     return;
   }
-  clearPrice(line as unknown as OrderLineForm);
+  clearPrice(line as unknown as OrderLineForm,!canLookup(tradeForm) && line.priceSource==="MANUAL");
   line.supplierId=undefined;
   line.supplierName = "";
   markDirty();
@@ -463,14 +521,7 @@ function isEligibleSupplierOption(option: MasterOption) {
 
 async function save() {
   if (!canSave.value) return;
-  const requestEpoch = accessEpoch;
-  if (!isDraft.value) {
-    return;
-  }
-  if (!hasValidLines.value) {
-    message.value = "采购申请必须保留至少一行，且申请数量必须大于 0。";
-    return;
-  }
+  const requestEpoch = ++accessEpoch;
   const invalid=checkTrade(tradeForm);
   if (invalid) { message.value=invalid; return; }
   busy.value=true;
@@ -490,7 +541,7 @@ async function save() {
       supplierCode: line.supplierCode.trim()
     }))
   });
-  busy.value=false;
+  if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请保存失败。";
@@ -503,22 +554,20 @@ async function save() {
 
 async function audit() {
   if (!canAudit.value) return;
-  const requestEpoch = accessEpoch;
-  if (!form.billNo || props.dirty || !isDraft.value) {
-    return;
-  }
+  const requestEpoch = ++accessEpoch;
+  busy.value=true;
   const result = await auditPurchaseRequisition(form.billNo, form.documentId, form.version);
+  if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "采购申请已审核");
 }
 
 async function reverse() {
   if (!canReverse.value) return;
-  const requestEpoch = accessEpoch;
-  if (!form.billNo || props.dirty || status.value !== "AUDITED") {
-    return;
-  }
+  const requestEpoch = ++accessEpoch;
+  busy.value=true;
   const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
+  if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "采购申请已反审核，状态回到草稿");
 }
@@ -538,7 +587,12 @@ function applyLifecycleResult(
 
 function applyDetail(detail: PurchaseRequisitionDetail) {
   const document = detail.document;
-  converting.value=productOpen.value=false;
+  if (form.billNo!==document.billNo) {
+    generated.value=[];
+    converting.value=false;
+    requestKey.reset();
+  }
+  productOpen.value=false;
   manual.value=document.sourceType==="MANUAL";
   form.remark=document.remark||"";
   legacyUnknown.value = !manual.value && document.sourceType!=="PRODUCTION_PLAN";
@@ -588,11 +642,6 @@ function backendStatusLabel(value: string) {
     return "已反审核";
   }
   return "草稿";
-}
-
-function numberValue(value: unknown) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function optionalNumber(value: unknown) {

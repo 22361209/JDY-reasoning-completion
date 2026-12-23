@@ -13,9 +13,13 @@ import static com.jdy.erp.shared.application.OperationLogCommand.StateField.*;
 /** Called within the coordinator's locked requisition transaction. */
 @Service
 public class RequisitionOrders {
-    public record Pick(UUID lineId,BigDecimal qty) {}
+    public record Pick(UUID lineId,
+        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=com.jdy.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral.class)
+        BigDecimal qty) {}
     public record Selection(boolean allRemaining,List<Pick> lines,boolean confirmDrafts) {}
-    private record Key(UUID supplierId,String currencyCode,BigDecimal exchangeRate) {}
+    private record Key(UUID supplierId,String currencyCode,BigDecimal exchangeRate) {
+        Key { exchangeRate=exchangeRate.stripTrailingZeros(); }
+    }
     private record Group(Key key,String supplierCode,String supplierName,List<PurchaseOrderLineRequest> lines,
                          BigDecimal total) {}
     private final TenantJdbc db;
@@ -37,16 +41,17 @@ public class RequisitionOrders {
         var picks=new HashMap<UUID,BigDecimal>();
         if (request.lines()!=null) for (var pick:request.lines()) {
             if (pick==null || pick.lineId()==null || pick.qty()==null || pick.qty().signum()<=0
-                    || pick.qty().stripTrailingZeros().scale()>4 || picks.put(pick.lineId(),pick.qty())!=null)
-                throw conflict("请选择不同分录并填写正数，最多四位小数");
+                    || pick.qty().scale()>4 || picks.put(pick.lineId(),pick.qty())!=null)
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"请选择不同分录并填写正数，最多四位小数");
         }
-        if (request.allRemaining()!=picks.isEmpty()) throw conflict("请选择分录或整单剩余");
+        if (request.allRemaining()!=picks.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"请选择分录或整单剩余");
         var groups=new LinkedHashMap<Key,Group>();
         var blockers=new ArrayList<Object>();
         var drafts=new ArrayList<Map<String,Object>>();
         var rows=db.queryForList("""
             SELECT l.*,r.bill_no,r.status,r.source_type,r.currency_code AS currency,r.exchange_rate AS fx,
-                r.fx_status AS header_fx,s.code AS supplier,w.code AS warehouse,
+                r.fx_status AS header_fx,s.code AS supplier,w.code AS warehouse,p.id AS valid_product,
+                coalesce(l.supplier_name_snapshot,s.name) AS supplier_name,
                 l.qty-coalesce((SELECT sum(d.qty) FROM purchase_order_line d JOIN purchase_order o ON o.id=d.order_id
                     WHERE o.status='AUDITED' AND (d.source_requisition_line_id=l.id OR
                         (d.source_requisition_line_id IS NULL AND d.source_requisition_no=r.bill_no
@@ -55,6 +60,7 @@ public class RequisitionOrders {
                     WHERE p.retired_at IS NULL AND (p.source_requisition_id=r.id OR p.source_requisition_no=r.bill_no
                         OR pl.source_requisition_line_id=l.id OR pl.source_requisition_no=r.bill_no)) AS legacy
             FROM purchase_requisition r JOIN purchase_requisition_line l ON l.requisition_id=r.id
+            LEFT JOIN md_product p ON p.id=l.product_id AND p.enabled AND p.audit_status='AUDITED' AND p.is_purchase
             LEFT JOIN md_supplier s ON s.id=l.supplier_id AND s.enabled AND s.audit_status='AUDITED'
             LEFT JOIN md_warehouse w ON w.id=l.warehouse_id AND w.enabled AND w.audit_status='AUDITED'
             WHERE r.bill_no=? ORDER BY l.supplier_id,r.currency_code,r.exchange_rate,l.line_no
@@ -69,13 +75,14 @@ public class RequisitionOrders {
                 SELECT o.bill_no AS "billNo",?::int AS "lineNo",sum(d.qty) AS qty
                 FROM purchase_order_line d JOIN purchase_order o ON o.id=d.order_id
                 WHERE o.status='DRAFT' AND (d.source_requisition_line_id=? OR
-                    (d.source_requisition_no=? AND d.source_requisition_line_no=?))
+                    (d.source_requisition_line_id IS NULL AND d.source_requisition_no=? AND d.source_requisition_line_no=?))
                 GROUP BY o.bill_no ORDER BY o.bill_no
                 """,number,id,no,number));
             var reasons=new ArrayList<String>();
             if (!"AUDITED".equals(r.get("status"))) reasons.add("请先审核");
             if ("LEGACY_UNKNOWN".equals(r.get("source_type")) || !"OPEN".equals(r.get("line_close_status"))
                     || !"NORMAL".equals(r.get("line_frozen_status"))) reasons.add("来源不可执行");
+            if (r.get("valid_product")==null) reasons.add("物料未审核、已停用或不可采购");
             if (r.get("supplier")==null) reasons.add("缺供应商");
             if (r.get("warehouse_id")!=null && r.get("warehouse")==null) reasons.add("仓库不可用");
             var price=(BigDecimal)r.get("original_unit_price");
@@ -83,7 +90,7 @@ public class RequisitionOrders {
             if (price==null || "UNPRICED".equals(r.get("price_source"))) reasons.add("待定价");
             if (!"KNOWN".equals(r.get("header_fx")) || !"KNOWN".equals(r.get("fx_status"))
                     || !Objects.equals(r.get("currency"),r.get("currency_code"))
-                    || !Objects.equals(r.get("fx"),r.get("exchange_rate"))) reasons.add("汇率不明或不一致");
+                    || !(r.get("fx") instanceof BigDecimal fx) || !(r.get("exchange_rate") instanceof BigDecimal rateValue) || fx.compareTo(rateValue)!=0) reasons.add("汇率不明或不一致");
             if (qty.signum()<0 || qty.compareTo(remaining)>0) reasons.add("超过余量 "+remaining);
             if (Boolean.TRUE.equals(r.get("legacy"))) reasons.add("旧采购计划尚未退役");
             if (!reasons.isEmpty()) {
@@ -92,7 +99,7 @@ public class RequisitionOrders {
             }
             var key=new Key((UUID)r.get("supplier_id"),(String)r.get("currency"),(BigDecimal)r.get("fx"));
             var group=groups.computeIfAbsent(key,k->new Group(k,(String)r.get("supplier"),
-                (String)r.get("supplier_name_snapshot"),new ArrayList<>(),BigDecimal.ZERO));
+                (String)r.get("supplier_name"),new ArrayList<>(),BigDecimal.ZERO));
             var rate=(BigDecimal)r.get("tax_rate");
             boolean included=Boolean.TRUE.equals(r.get("tax_included"));
             group.lines.add(new PurchaseOrderLineRequest(r.get("product_id").toString(),null,(String)r.get("warehouse"),
@@ -115,6 +122,7 @@ public class RequisitionOrders {
                 result.get("billNo").toString(),Map.of(),OperationLogCommand.state(VERSION,0L,STATUS,"DRAFT",
                 SOURCE_NOS,List.of(no),LINE_COUNT,g.lines.size())));
         }
-        return Map.of("orders",audit.orderResults(ids),"resultIds",ids);
+        return Map.of("orders",audit.orderResults(ids),"resultIds",ids,"confirmedDrafts",
+            drafts.stream().map(d->d.get("billNo").toString()).distinct().sorted().toList());
     }
 }

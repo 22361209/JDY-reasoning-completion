@@ -751,3 +751,97 @@ test("采购版本对照防重入，关闭后旧响应不能覆盖新请求", as
   assert.equal(state.latest.value.document.version, 2);
   assert.equal(state.loading.value, false);
 });
+
+test("请购切页签恢复输入、交易快照及订单入口，跨账套不恢复",()=>{
+  const source=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
+  const cache={available:()=>true,value:""};
+  const mount=account=>{
+    const state={ref,session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
+      entryLines:ref([]),status:ref("DRAFT"),manual:ref(false),legacyUnknown:ref(false),message:ref(""),
+      active:ref(true),accessEpoch:0,canRead:ref(true),form:{},tradeForm:{},busy:ref(false),invalidate:noop,
+      requestKey:{peek:()=>"retry",restore:noop},closeSupplierLookup:noop,closeSupplierSelector:noop,
+      onMounted:fn=>fn(),onBeforeUnmount:fn=>{state.unmount=fn;}};
+    state.orders=run(section(source,"const sessionKey=","function converted(")+"\ngenerated",state);
+    return state;
+  };
+  const first=mount("A");
+  first.form.remark="未保存";
+  first.tradeForm.currency="EUR";
+  first.entryLines.value.push({qty:"1.23"});
+  first.manual.value=true;
+  first.orders.value.push({billNo:"PO-2"});
+  first.unmount();
+  const second=mount("A");
+  assert.equal(second.manual.value,true);
+  assert.equal(second.form.remark,"未保存");
+  assert.equal(second.entryLines.value[0].qty,"1.23");
+  assert.equal(second.tradeForm.currency,"EUR");
+  assert.equal(second.orders.value[0].billNo,"PO-2");
+  second.unmount();
+  assert.equal(mount("B").entryLines.value.length,0);
+});
+
+test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>{
+  const source=read("modules/purchase/purchase-requisition/RequisitionConversion.vue");
+  assert.match(source,/@cancel.prevent="close"/);
+  assert.match(source,/:disabled="busy" @click="close"/);
+  let resolve;
+  const events=[];
+  const state=run(read("app/tradeMath.ts")+"\n"+read("app/requisition.ts").replace(/^import .*$/gm,"")+
+    "\n"+section(source,"const modal=ref","onMounted(()=>")+"\n({run,close,result,confirmDrafts,requestKey,error,rows})",
+    {ref,AbortController,crypto,props:{lines:[{lineNo:1,remainingQty:"1"}]},emit:e=>events.push(e),
+      convertOrders:()=>new Promise(done=>resolve=done)});
+  state.result.value={groups:[{}],drafts:[{}]};
+  state.confirmDrafts.value=true;
+  const write=state.run(false);
+  const key=state.requestKey.get();
+  state.close();
+  assert.deepEqual(events,[]);
+  assert.equal(state.requestKey.peek(),key);
+  resolve({ok:false,status:409,message:"冲突"});
+  await write;
+  assert.equal(state.result.value,undefined);
+  assert.equal(state.confirmDrafts.value,false);
+  state.rows.value[0].qty="1e1";
+  await state.run(true);
+  assert.match(state.error.value,/第 1 行/);
+  state.close();
+  assert.deepEqual(events,["close"]);
+});
+
+test("请购接口隐藏非 JSON 和权限、服务端错误，标记版本冲突",async()=>{
+  const source=read("services/purchasePlanningApi.ts");
+  for(const [status,raw] of [[401,'{"message":"private"}'],[403,'{"detail":"private"}'],[502,'{"reason":"private"}'],
+    [400,"<html>private"],[200,"private"],[409,'{"code":"PURCHASE_VERSION_CONFLICT"}']]){
+    const request=run(source.slice(source.indexOf("async function requestJson"))+"\nrequestJson",{
+      fetch:async()=>new Response(raw,{status}),parseTradeJson:JSON.parse});
+    const result=await request("/test","GET");
+    assert.equal(result.ok,false);
+    assert.equal(result.versionConflict,status===409);
+    assert.doesNotMatch(result.message,/private/);
+    assert.match(result.message,/[一-龥]/);
+  }
+});
+
+test("订单引入在途提示列出请购单号、行号和精确数量",()=>{
+  const form=read("modules/purchase/purchase-order/PurchaseOrderForm.vue");
+  const prompts=[];
+  const confirm=run(read("app/tradeMath.ts")+"\n"+section(form,"function quantityText","const quantityColumns")+
+    section(form,"function confirmSourceSelector()","  const first = selectedLines")+"}\nconfirmSourceSelector",{
+    sourceSelector:{captureContext:()=>()=>true,selectedRowList:ref([{billNo:"PR",lineNo:3,inFlightDraftQty:"0.000001"}])},
+    document:{canEdit:ref(true)},props:{},sourceError:()=>"",window:{confirm:m=>{prompts.push(m);return false;}}});
+  confirm();
+  assert.match(prompts[0],/PR 第 3 行，在途量 0.000001/);
+});
+
+test("无价表权限的请购换供应商保留手工价并清旧映射，不发查价请求",async()=>{
+  const lookup=run(tradeDependencies+"\nlookup",{
+    useSessionStore:()=>({hasPermission:()=>false}),toRaw:v=>v,
+    partnerMaterialPriceApi:()=>assert.fail("不能查价")
+  });
+  const line={productCode:"P",supplierId:"S",unitPrice:"0",taxRate:"8",priceSource:"MANUAL",partnerMappingId:"old"};
+  await lookup({tradeType:"purchaseRequisition",lines:[line]},line);
+  assert.equal(line.unitPrice,"0");
+  assert.equal(line.taxRate,"8");
+  assert.equal(line.partnerMappingId,null);
+});

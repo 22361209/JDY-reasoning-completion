@@ -526,11 +526,12 @@ public class TradeSnapshots {
                 throw conflict("明细币种和汇率必须与单头一致");
             var price=source==null ? resolve(kind,row,input,old,currency.name()) : frozen(source,true);
             if (source!=null && input!=null && input.partnerMappingId()!=null
+                    && !(kind==Kind.PURCHASE_ORDER && "UNPRICED".equals(source.get("price_source")))
                     && !DETACH.equals(input.partnerMappingId()) && !input.partnerMappingId().equals(source.get("partner_mapping_id")))
                 throw conflict("对照必须继承来源行");
             var facts=source!=null ? source : old!=null ? old : row;
             if (source!=null && "UNPRICED".equals(source.get("price_source")) && kind==Kind.PURCHASE_ORDER) {
-                if (input.enteredPrice()==null || input.enteredPrice().signum()==0 && !"MANUAL".equals(input.priceSource()))
+                if (input.enteredPrice()==null || input.enteredPrice().signum()<0)
                     throw conflict("请先补齐采购单价");
                 price=resolve(kind,row,input,null,currency.name());
             }

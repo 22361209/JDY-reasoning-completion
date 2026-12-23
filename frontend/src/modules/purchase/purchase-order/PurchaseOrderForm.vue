@@ -177,7 +177,7 @@
 
 <script setup lang="ts">
 import PurchaseConflict from "../PurchaseConflict.vue";
-import { unitText } from "../../../app/tradeMath";
+import { unitText, scaled } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { useSessionStore } from "../../../stores/session";
 import { computed, ref, watch, onDeactivated } from "vue";
@@ -283,6 +283,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
   { key: "sourceQty", title: "申请数量", width: 100, visible: true },
   { key: "receivedQty", title: "已转订单", width: 100, visible: true },
+  { key: "inFlightDraftQty", title: "在途草稿", width: 115, visible: true },
   { key: "remainingQty", title: "剩余可订", width: 110, visible: true },
   { key: "unitPrice", title: "单价", width: 190, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
@@ -291,7 +292,7 @@ const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({
   canUse: () => document.canEdit.value && !props.locked,
   contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
-  fetchRows: (query) => fetchSelectablePurchaseRequisitionLines(document.form.partyCode, query),
+  fetchRows: (query) => fetchSelectablePurchaseRequisitionLines(document.form.partyCode, query, document.form.billNo),
   quantityField: "remainingQty",
   quantityLabel: "剩余可订合计",
   selectedQuantityLabel: "已选数量",
@@ -387,8 +388,9 @@ function confirmSourceSelector() {
     sourceSelectorMessage.value = "请至少勾选一条采购申请明细。";
     return;
   }
-  if (selectedLines.some(row => Number(row.inFlightDraftQty)>0)
-      && !window.confirm("所选请购行存在在途采购订单草稿，仍要引入吗？")) return;
+  const drafts=selectedLines.filter(row=>scaled(row.inFlightDraftQty,6)>0n)
+    .map(row=>`${row.billNo} 第 ${row.lineNo} 行，在途量 ${quantityText(row.inFlightDraftQty)}`);
+  if (drafts.length && !window.confirm(["所选请购行存在在途采购订单草稿",...drafts,"仍要引入吗？"].join("\n"))) return;
   const first = selectedLines[0];
   if (!first) {
     return;
@@ -422,7 +424,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     unit: String(line.unit ?? ""),
     netWeight: line.netWeight ?? "",
     grossWeight: line.grossWeight ?? "",
-    warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    warehouseCode: String(line.warehouseCode ?? ""),
     sourceRequisitionLineId: line.sourceRequisitionLineId,
     sourceOrderNo: String(line.billNo ?? ""),
     sourceVersion: line.version,
@@ -466,6 +468,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     warehouseCode: String(line.warehouseCode ?? ""),
     sourceQty: formatQty(line.sourceQty),
     receivedQty: formatQty(line.receivedQty),
+    inFlightDraftQty: quantityText(line.inFlightDraftQty ?? 0),
     remainingQty: formatQty(line.remainingQty),
     unitPrice: unitText(snapshot(line).unitPrice),
     lineRemark: String(line.lineRemark || "")

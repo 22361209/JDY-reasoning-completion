@@ -147,7 +147,13 @@ public class PurchaseAudit {
         boolean red=cmd.action().equals("RED_REVERSE");
         var meta=metadata(cmd,after,target.get("version"),red ? result.get("id") : id,state);
         // A legacy void reason may already consume the entire 8 KiB after-state allowance.
-        if ("ORDERS".equals(cmd.action())) meta.put(RESULT_IDS,result.remove("resultIds"));
+        if ("ORDERS".equals(cmd.action())) {
+            meta.put(RESULT_IDS,result.remove("resultIds"));
+            if (result.remove("confirmedDrafts") instanceof List<?> drafts && !drafts.isEmpty()) {
+                meta.put(CONFIRM_DRAFTS,true);
+                meta.put(DRAFT_NOS,drafts);
+            }
+        }
         if (compactVoid(cmd,state)) {
             old.put(CORRELATION_ID,cmd.correlationId());
         } else state.putAll(meta);

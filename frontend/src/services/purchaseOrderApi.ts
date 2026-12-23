@@ -53,10 +53,11 @@ export async function fetchSelectablePurchaseOrderLines(
 
 export async function fetchSelectablePurchaseRequisitionLines(
   supplierCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {},
+  editingBillNo?: string
 ): Promise<{ ok: boolean; message: string; data: SelectablePurchaseOrderLine[] }> {
   const result = await fetchSourceSelectorRows({
-    listKey: "purchase-requisition-source-selector",
+    listKey: "purchase-requisition-source-selector", editingBillNo,
     keyword: query.keyword,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("supplierCode", supplierCode)

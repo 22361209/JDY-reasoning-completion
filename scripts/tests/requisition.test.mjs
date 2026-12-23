@@ -45,3 +45,21 @@ test("重试沿用同一请求编号，改选清除",()=>{
   key.reset();
   assert.notEqual(initial,key.get());
 });
+
+test("数量拒绝非十进制、超精度、负数与大数越界",()=>{
+  const row={id:"a",qty:"999999999999.9998",sourceLimit:"999999999999.9998"};
+  assert.ok(validEntry(row,false));
+  for(const qty of ["0","-1","abc","1e2","0x10","Infinity","2.00001","999999999999.9999","1000000000000"," 1","+1"])
+    assert.equal(validEntry({...row,qty},false),false,qty);
+  assert.deepEqual(summary([" ","1e2","-1","invalid","0"].map(unitPrice=>({qty:"1",unitPrice}))),
+    {missing:4,subtotal:"0.00"});
+});
+
+test("恢复请购请求编号后仍可幂等重试",()=>{
+  const key=retryKey(),other=retryKey();
+  const initial=key.get();
+  other.restore(key.peek());
+  assert.equal(other.get(),initial);
+  other.reset();
+  assert.notEqual(other.get(),initial);
+});

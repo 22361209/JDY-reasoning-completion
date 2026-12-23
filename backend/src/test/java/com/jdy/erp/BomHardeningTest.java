@@ -540,6 +540,82 @@ class BomHardeningTest extends BomTestFixture {
             "currencyCode","CNY","exchangeRate",1,"lines",List.of(line)),PurchaseOrderDraftRequest.class);
     }
 
+    @Test void ordinaryOrderPricesUnpricedSourceAndReversesHistoricalOrder() {
+        for (int price:List.of(0,1)) {
+            var payload=Map.of("currency","CNY","lines",List.of(
+                Map.of("productCode","P","supplierCode","S","warehouseCode","CK-001","qty",1)));
+            var no=requisitions.saveDraft(mapper.convertValue(payload,
+                com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class))
+                .get("billNo").toString();
+            requisitions.audit(no);
+            var request=mapper.valueToTree(sourcedDraft("",no));
+            ((com.fasterxml.jackson.databind.node.ObjectNode)request.at("/lines/0")).put("unitPrice",price);
+            var po=orders.saveDraft(mapper.convertValue(request,PurchaseOrderDraftRequest.class)).get("billNo").toString();
+            assertThat(orders.selectableRequisitionLines("S",po).get("lines").toString()).contains("inFlightDraftQty=0");
+            assertThat(orders.selectableRequisitionLines("S").get("lines").toString()).contains("inFlightDraftQty=1");
+            orders.audit(po);
+            orders.reverse(po);
+            assertThat(str("select count(*) from purchase_requisition_line where unit_price is not null")).isEqualTo("0");
+        }
+    }
+
+    @Test void requisitionLegacyAndTenantBoundaries() {
+        var no=newAuditedRequest();
+        var selection=new com.jdy.erp.purchase.application.RequisitionOrders.Selection(true,null,false);
+        var draft=sourcedDraft("",no);
+        db.update("update md_product set enabled=false where code='P'");
+        assertThat(conversion.convert(no,selection,true).get("blockers").toString()).contains("物料未审核");
+        rejects(409,()->conversion.convert(no,selection,false));
+        assertThat(orders.selectableRequisitionLines("S").get("lines").toString()).isEqualTo("[]");
+        db.update("update md_product set enabled=true where code='P'");
+        db.update("update purchase_requisition set source_type='LEGACY_UNKNOWN'");
+        assertThat(requisitions.detail(no).get("document").toString()).contains("LEGACY_UNKNOWN");
+        assertThat(conversion.convert(no,selection,true).get("blockers").toString()).contains("来源不可执行");
+        rejects(409,()->conversion.convert(no,selection,false));
+        rejects(409,()->orders.saveDraft(draft));
+        rejects(409,()->requisitions.reverse(no));
+        db.update("update purchase_requisition set status='DRAFT'");
+        rejects(409,()->requisitions.delete(no));
+        rejects(409,()->requisitions.voidBill(no,"历史"));
+        rejects(409,()->requisitions.audit(no));
+        var edit=mapper.convertValue(Map.of("billNo",no,"expectedVersion",1,"lines",List.of(Map.of("qty",1))),
+            com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class);
+        rejects(409,()->requisitions.saveDraft(edit));
+        tenant();
+        rejects(404,()->requisitions.detail(no));
+        assertThat(orders.selectableRequisitionLines("S").get("lines").toString()).isEqualTo("[]");
+        assertThat(str("select count(*) from purchase_requisition")).isEqualTo("0");
+        assertThat(str("select count(*) from purchase_order")).isEqualTo("0");
+    }
+
+    @Test void competingOrdersConsumeLastUnitOnce() throws Exception {
+        enableHttp(tenants.getFirst());
+        var source=newAuditedRequest();
+        var drafts=List.of(orders.saveDraft(sourcedDraft("",source)),orders.saveDraft(sourcedDraft("",source)));
+        var gate=new CyclicBarrier(2);
+        var pids=ConcurrentHashMap.<String>newKeySet();
+        var results=new ConcurrentLinkedQueue<Integer>();
+        parallel(i->{
+            try {
+                new TransactionTemplate(routed).executeWithoutResult(tx->{
+                    pids.add(str("select pg_backend_pid()"));
+                    try { gate.await(10,TimeUnit.SECONDS); }
+                    catch(Exception ex) { throw new AssertionError(ex); }
+                    var no=drafts.get(i).get("billNo").toString();
+                    var body=mapper.createObjectNode().put("id",str("select id from purchase_order where bill_no='"+no+"'"))
+                        .put("expectedVersion",0);
+                    purchaseWrites.execute("purchaseOrder",no,"AUDIT",null,body,()->orders.audit(no));
+                });
+                results.add(200);
+            } catch(ResponseStatusException ex) { results.add(ex.getStatusCode().value()); }
+        });
+        assertThat(pids).hasSize(2);
+        assertThat(results).containsExactlyInAnyOrder(200,409);
+        assertThat(str("select string_agg(status,',' order by status) from purchase_order")).isEqualTo("AUDITED,DRAFT");
+        assertThat(str("select ordered_qty=1 from purchase_requisition_line")).isIn("t","true");
+        assertThat(str("select deadlocks from pg_stat_database where datname=current_database()")).isEqualTo("0");
+    }
+
     @Test void swapRequisitionAndAuditCompeteOnSameOrder() throws Exception {
         enableHttp(tenants.getFirst());
         var first=newAuditedRequest();
@@ -1478,6 +1554,23 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(pids).hasSize(2);
         assertThat(conflicts.get()).isOne();
         var original=str("select bill_no from purchase_requisition");
+        var sourceId=str("select id from purchase_requisition_line limit 1");
+        var edit=mapper.createObjectNode().put("billNo",original).put("expectedVersion",Long.parseLong(str("select version from purchase_requisition")));
+        var lines=edit.putArray("lines");
+        org.assertj.core.api.ThrowableAssert.ThrowingCallable save=()->requisitions.saveDraft(mapper.convertValue(edit,
+            com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
+        rejects(400,()->new com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest(
+            original,0L,List.of()));
+        var changedLine=lines.addObject().put("qty",1);
+        rejects(400,save);
+        changedLine.put("id",UUID.randomUUID().toString());
+        rejects(400,save);
+        changedLine.put("id",sourceId).put("productCode","P");
+        rejects(400,save);
+        changedLine.remove("productCode");
+        changedLine.put("qty",999999);
+        rejects(409,save);
+        rejects(409,()->requisitions.delete(original));
         requisitions.voidBill(original,"采购需求重算");
         app.pushDownPlan(no);
         assertThat(str("select count(*) from production_task")).isEqualTo("1");

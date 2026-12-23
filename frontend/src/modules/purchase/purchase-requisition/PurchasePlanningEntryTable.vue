@@ -64,7 +64,7 @@
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <input
         v-else-if="column.key === 'qty' && mode === 'requisition'"
-        v-model="line.qty" :max="line.sourceLimit" :title="line.sourceLimit ? '来源上限 '+line.sourceLimit : ''"
+        v-model="line.qty" :aria-invalid="!validQuantity(line.qty,line.sourceLimit)" :max="line.sourceLimit" :title="line.sourceLimit ? '来源上限 '+line.sourceLimit : ''"
         :disabled="!isDraft"
         :data-testid="`purchase-requisition-qty-${rowIndex + 1}`"
         inputmode="decimal"
@@ -145,7 +145,8 @@
 </template>
 
 <script setup lang="ts">
-import { sumMoney, tradeAmounts } from "../../../app/tradeMath";
+import { validQuantity } from "../../../app/requisition";
+import { validPrice, sumMoney, tradeAmounts } from "../../../app/tradeMath";
 import { computed } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import { useEntryGrid } from "../../../components/entry-table/useEntryTableColumns";
@@ -295,7 +296,7 @@ function amounts(line:PurchasePlanningEntryLine) {
   return tradeAmounts(line.qty,line.unitPrice,line.taxRate,line.taxIncluded);
 }
 const totals=computed<Record<string,string>>(()=>{
-  const rows=props.lines.map(amounts);
+  const rows=props.lines.filter(line=>validPrice(line.unitPrice)).map(amounts);
   return {rowNo:"合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
 });
 
@@ -306,13 +307,14 @@ function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, 
     sourceLevel: line.sourceLevel,
     sourceBomCode: line.sourceBomCode,
     sourceBomLineNo: line.sourceBomLineNo,
-    ...(line.unitPrice==null || line.unitPrice==="" ? {amount:"—",taxAmount:"—",priceTaxTotal:"—",taxInclusiveUnitPrice:"—"} : amounts(line)),
+    ...(!validPrice(line.unitPrice) ? {amount:"—",taxAmount:"—",priceTaxTotal:"—",taxInclusiveUnitPrice:"—"} : amounts(line)),
     taxRate:line.taxRate??13,taxIncluded:line.taxIncluded?"含税":"未税",
     partnerMaterialCode:line.partnerMaterialCode||"未维护",partnerMaterialName:line.partnerMaterialName||"未维护",unitPrice:line.unitPrice??"",priceSource:labels[line.priceSource??"UNPRICED"],
     productCode: line.productCode,
     productName: line.productName,
     spec: line.spec,
     unit: line.unit,
+    sourceLimit:line.sourceLimit, needDate:line.needDate, lineRemark:line.lineRemark,
     qty: line.qty,
     orderedQty: line.orderedQty,
     plannedQty: line.plannedQty,

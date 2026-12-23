@@ -71,6 +71,7 @@ public record OperationLogCommand(
         VERSION("version"),
         CHANGE_REASON("changeReason"), LINE_IDS("lineIds"), CORRELATION_ID("correlationId"),
         REQUEST_ID("requestId"), PAYLOAD_HASH("payloadHash"), RESULT_IDS("resultIds"),
+        CONFIRM_DRAFTS("confirmDrafts"), DRAFT_NOS("draftNos"),
         LINE_COUNT("lineCount"), QUANTITY_DELTA("quantityDelta"), SOURCE_NOS("sourceNos"),
         PRIMARY_OE("primaryOe"), PRIMARY_VEHICLE("primaryVehicle"), ADDED("added"), REMOVED("removed"), MODEL_MAPPING("modelMapping"),
         SOURCE_COUNT("sourceCount"),

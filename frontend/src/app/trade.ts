@@ -77,7 +77,7 @@ export function canLookup(form:OrderForm) {
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
   if (!form.tradeType || priceLocked(line)) return;
   if (reverse?.trim()==="") { clearPrice(line); return; }
-  if (!history) clearPrice(line);
+  if (!history) clearPrice(line, form.tradeType==="purchaseRequisition" && !canLookup(form) && line.priceSource==="MANUAL");
   if (history && line.mappingRequired) return;
   if (!history && reverse===undefined && !line.productCode) return;
   invalidate(line);

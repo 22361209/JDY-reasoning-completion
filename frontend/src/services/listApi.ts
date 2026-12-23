@@ -69,6 +69,7 @@ export interface ListFetchResult {
 }
 
 export interface ListFetchOptions {
+  editingBillNo?: string;
   parseResponse?: (text: string) => ListResponse;
 }
 
@@ -137,6 +138,7 @@ export interface ListPresetWriteResult {
 
 export async function fetchListRows(listKey: string, query: ListQuery, options: ListFetchOptions = {}): Promise<ListFetchResult> {
   const search = buildListSearch(query);
+  if (options.editingBillNo) search.set("editingBillNo",options.editingBillNo);
   try {
     const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}?${search.toString()}`);
     if (!response.ok) {
