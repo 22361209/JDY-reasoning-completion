@@ -1054,6 +1054,15 @@ class DbPerTenantHttpSecurityTest {
             var blocked=mvc.perform(post("/api/document-lifecycle/purchaseOrder/CLOSE/close").session(user).header(HEADER,account)
                 .contentType("application/json").content(payload)).andExpect(status().isConflict()).andReturn().getResponse();
             assertThat(blocked.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("草稿入库").doesNotContain("SECRET-CLOSE");
+            var linePayload=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(payload);
+            linePayload.put("lineId",raw.queryForObject("select l.id from purchase_order_line l join purchase_order o on o.id=l.order_id where bill_no='CLOSE'",String.class));
+            var batch=json.createObjectNode().put("reason","核查");
+            batch.putArray("targets").add(linePayload.put("billNo","CLOSE"));
+            for (var route:Map.of("CLOSE/lines/1/close",linePayload,"actions/batch/close",batch).entrySet()) {
+                var denied=mvc.perform(post("/api/document-lifecycle/purchaseOrder/"+route.getKey()).session(user).header(HEADER,account)
+                    .contentType("application/json").content(route.getValue().toString())).andExpect(status().isConflict()).andReturn().getResponse();
+                assertThat(denied.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("草稿入库").doesNotContain("SECRET-CLOSE");
+            }
         } finally {
             platform.update(grant,true,"purchase.in.read");
             platform.update(grant,true,"system.account_set.manage");
@@ -1685,12 +1694,30 @@ class DbPerTenantHttpSecurityTest {
             }
             void race(String path,String first,String path2,String second,Integer... expected) throws Exception {
                 var gate=new java.util.concurrent.CyclicBarrier(2);
-                try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+                    var blocker=raw.getDataSource().getConnection(); var sql=blocker.createStatement()) {
+                    blocker.setAutoCommit(false);
+                    sql.execute("select pg_advisory_xact_lock(71010,1)");
                     var futures=List.of(Map.entry(path,first),Map.entry(path2,second)).stream().map(e->pool.submit(()->{
                         gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
                         return mvc.perform(post(e.getKey()).session(session).header(HEADER,id)
                             .contentType("application/json").content(e.getValue())).andReturn().getResponse().getStatus();
                     })).toList();
+                    // pg_locks.pid identifies the actual waiting backend, not a probe connection.
+                    var pids = new HashSet<Integer>();
+                    long deadline=System.nanoTime()+3_000_000_000L;
+                    do {
+                        try(var waiting=sql.executeQuery("""
+                            select pid from pg_locks where locktype='advisory' and classid=71010 and objid=1
+                              and database=(select oid from pg_database where datname=current_database())
+                              and pid<>pg_backend_pid() and not granted
+                            """)) {
+                            while(waiting.next()) pids.add(waiting.getInt(1));
+                        }
+                        if (pids.size()<2) Thread.sleep(10);
+                    } while(pids.size()<2 && System.nanoTime()<deadline);
+                    blocker.rollback();
+                    assertThat(pids).as(path+" / "+path2).hasSize(2);
                     int firstCode=futures.getFirst().get(), secondCode=futures.getLast().get();
                     if (path.endsWith("/replenishment-review") && firstCode==409) {
                         var fresh=mvc.perform(get(path.replace("-review","-preview")).session(session).header(HEADER,id))
@@ -1714,6 +1741,10 @@ class DbPerTenantHttpSecurityTest {
         var plain=f.line(po,null,1,10,w);
         var order=f.audited(po,f.draft(plain,plain));
         var receipt=f.save(in,f.draft(f.line(po,order,1,6,w)));
+        for (var url:List.of(po+order,in+receipt,ret+"test",po+"selectable-lines",po+"selectable-requisition-lines",
+                ret+"selectable-lines",ret+"test/replenishment-preview"))
+            for (var request:List.of(get(url),get(url).header(HEADER,other)))
+                mvc.perform(request.session(session)).andExpect(status().isConflict());
         var cmd=f.command(in,receipt).toString();
         for(var req:List.of(post(in+receipt+"/audit"),post(in+receipt+"/audit").header(HEADER,other)))
             mvc.perform(req.session(session).contentType("application/json").content(cmd)).andExpect(status().isConflict());
@@ -1748,8 +1779,25 @@ class DbPerTenantHttpSecurityTest {
         f.act(life,order,"unfreeze",200);
         assertThat(raw.queryForObject("select line_frozen_status from purchase_order_line where line_no=1",String.class)).isEqualTo("FROZEN");
         f.act(life,order,"lines/1/unfreeze",200);
+        purchasePost(life+order+"/lines/999/close",f.command(po,order).put("lineId",UUID.randomUUID().toString()).toString(),404);
+        f.act(life,order,"lines/1/unfreeze",409);
+        f.act(life,order,"lines/2/close",200);
+        var lockedState=f.snapshot();
+        f.act(life,order,"lines/2/close",409);
+        f.act(life,order,"lines/2/freeze",409);
+        assertThat(f.snapshot()).isEqualTo(lockedState);
+        raw.update("update purchase_order_line set line_frozen_status='FROZEN' where line_no=2");
+        f.act(life,order,"lines/2/unfreeze",200);
+        raw.update("update purchase_order_line set line_frozen_status='FROZEN' where line_no=2");
+        f.act(life,order,"lines/2/unclose",200);
+        f.act(life,order,"lines/2/close",409);
+        f.act(life,order,"lines/2/unfreeze",200);
         f.act(life,order,"lines/2/close",200);
         f.act(life,order,"close",200);
+        mvc.perform(get("/api/lists/purchase-order-form-list").session(session).header(HEADER,id)
+            .param("view","detail").param("keyword",order)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows[0].closeStatus").value("CLOSED"))
+            .andExpect(jsonPath("$.rows[0].frozenStatus").value("NORMAL"));
         f.act(life,order,"unclose",200);
         assertThat(raw.queryForList("select line_close_status from purchase_order_line order by line_no",String.class))
             .containsExactly("OPEN","CLOSED");
@@ -1777,19 +1825,41 @@ class DbPerTenantHttpSecurityTest {
         var preview=mvc.perform(get(ret+old+"/replenishment-preview").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.canConfirm").value(true)).andReturn().getResponse();
         var review=f.command(ret,old).put("snapshotToken","stale");
+        var invalidReview=review.deepCopy();
+        invalidReview.set("snapshotToken",json.readTree(preview.getContentAsByteArray()).required("snapshotToken"));
+        for (Object reason:List.of(" ","\u00a0","\u200b",123,true,Map.of(),"测".repeat(1001))) {
+            invalidReview.set("reason",json.valueToTree(reason));
+            purchasePost(ret+old+"/replenishment-review",invalidReview.toString(),400);
+        }
         purchasePost(ret+old+"/replenishment-review",review.toString(),409);
         review.set("snapshotToken",json.readTree(preview.getContentAsByteArray()).required("snapshotToken"));
+        raw.update("update purchase_order_line set received_qty=9 where line_no=1");
+        purchasePost(ret+old+"/replenishment-review",review.toString(),409);
+        raw.update("update purchase_order_line set received_qty=10 where line_no=1");
         var concurrent=f.save(ret,f.draft(f.line(in,blue,1,1,w)));
         f.race(ret+old+"/replenishment-review",review.toString(),ret+concurrent+"/audit",
             f.command(ret,concurrent).toString(),200,200);
+        review.set("expectedVersion",f.command(ret,old).get("expectedVersion"));
+        purchasePost(ret+old+"/replenishment-review",review.toString(),409);
         assertThat(raw.queryForObject("select received_qty from purchase_order_line where line_no=1",Integer.class)).isEqualTo(8);
         assertThat(raw.queryForObject("select close_status from purchase_order",String.class)).isEqualTo("CLOSED");
         f.act(life,order,"unclose",200);
         var head=f.command(po,order);
         var row=head.deepCopy().put("lineId",raw.queryForObject("select id from purchase_order_line where line_no=1",String.class));
         f.race(life+order+"/close",head.toString(),life+order+"/lines/1/freeze",row.toString(),200,409);
-        f.race(in+extra+"/red-reverse",f.command(in,extra).toString(),ret+"draft",
-            f.draft(f.line(in,extra,1,1,w)),201,409);
+        assertThat(raw.queryForObject("select close_status||line_frozen_status from purchase_order o join purchase_order_line l on l.order_id=o.id where line_no=1",String.class))
+            .isIn("CLOSEDNORMAL","OPENFROZEN");
+        // Each contender starts from an audited blue receipt without a red or return reservation.
+        for (var currency:List.of("CNY","USD")) {
+            var seed=f.draft(plain).replace("CNY",currency);
+            var fresh=f.audited(in,seed);
+            var save=f.draft(f.line(in,fresh,1,1,w)).replace("CNY",currency);
+            f.race(in+fresh+"/red-reverse",f.command(in,fresh).toString(),ret+"draft",save,201,409);
+            assertThat(raw.queryForObject("""
+                select (select count(*) from purchase_in where red_source_bill_id=(select id from purchase_in where bill_no=?))
+                     + (select count(*) from purchase_return_line where source_in_no=?)
+                """,Integer.class,fresh,fresh)).isOne();
+        }
         // Force the second warehouse to fail after the first balance and ledger write.
         var warehouses=raw.queryForList("select code from md_warehouse where code in ('CK-002','CK-003') order by id",String.class);
         var w1=warehouses.getFirst();
@@ -1802,24 +1872,37 @@ class DbPerTenantHttpSecurityTest {
         f.race(in+left+"/audit",f.command(in,left).toString(),in+right+"/audit",f.command(in,right).toString(),200,200);
         raw.update("update inv_stock_balance set qty_available=0,qty_on_hand=0 where warehouse_id=(select id from md_warehouse where code=?)",w2);
         // Sequence increments survive rollback. Verify the first debit ran in each transaction.
-        raw.execute("create sequence s3_debits");
-        raw.execute("""
-            create function s3_count() returns trigger language plpgsql security definer set search_path=pg_catalog as $$
-            begin perform nextval('public.s3_debits'); return new; end $$
-            """);
-        raw.execute("create trigger s3_count after insert on inv_stock_txn for each row execute function s3_count()");
-        var before=f.snapshot();
-        f.act(in,left,"reverse",409);
-        assertThat(f.snapshot()).isEqualTo(before);
-        var refund=f.save(ret,f.draft(f.line(in,left,1,1,w1),f.line(in,left,2,1,w2)));
-        before=f.snapshot();
-        f.act(ret,refund,"audit",409);
-        assertThat(f.snapshot()).isEqualTo(before);
-        raw.update("update inv_stock_balance set qty_available=10,qty_on_hand=10 where warehouse_id=(select id from md_warehouse where code=?)",w2);
-        assertThat(raw.queryForObject("select last_value from s3_debits",Integer.class)).isEqualTo(2);
-        raw.execute("drop trigger s3_count on inv_stock_txn");
-        raw.execute("drop function s3_count()");
-        raw.execute("drop sequence s3_debits");
+        assertThat(raw.queryForObject("select count(*) from purchase_in where bill_no in (?,?) and status='AUDITED'",Integer.class,left,right)).isEqualTo(2);
+        String before, refund;
+        try {
+            raw.execute("create sequence s3_debits");
+            raw.execute("""
+                create function s3_count() returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+                begin perform nextval('public.s3_debits'); return new; end $$
+                """);
+            raw.execute("create trigger s3_count after insert on inv_stock_txn for each row execute function s3_count()");
+            before=f.snapshot();
+            f.act(in,left,"reverse",409);
+            assertThat(f.snapshot()).isEqualTo(before);
+            refund=f.save(ret,f.draft(f.line(in,left,1,1,w1),f.line(in,left,2,1,w2)));
+            before=f.snapshot();
+            f.act(ret,refund,"audit",409);
+            assertThat(f.snapshot()).isEqualTo(before);
+            var shortage=f.act(in,right,"red-reverse",201);
+            before=f.snapshot();
+            f.act(in,shortage,"audit",409);
+            assertThat(f.snapshot()).isEqualTo(before);
+            assertThat(raw.queryForObject("select last_value from s3_debits",Integer.class)).isEqualTo(3);
+            var prior=f.command(in,right).path("expectedVersion").asLong();
+            purchasePost(in+shortage+"/void",f.command(in,shortage).put("username",owner)
+                .put("password",System.getenv("JDY_BOOTSTRAP_PASSWORD")).toString(),200);
+            assertThat(f.command(in,right).path("expectedVersion").asLong()).isEqualTo(prior+1);
+            raw.update("update inv_stock_balance set qty_available=10,qty_on_hand=10 where warehouse_id=(select id from md_warehouse where code=?)",w2);
+        } finally {
+            raw.execute("drop trigger if exists s3_count on inv_stock_txn");
+            raw.execute("drop function if exists s3_count()");
+            raw.execute("drop sequence if exists s3_debits");
+        }
         f.act(ret,refund,"audit",200);
         f.act(ret,refund,"reverse",200);
         f.act(in,right,"reverse",200);
@@ -1837,15 +1920,27 @@ class DbPerTenantHttpSecurityTest {
             where r.source_bill_line_id=t.source_bill_line_id and r.qty_delta=-t.qty_delta
               and r.source_bill_id=t.source_bill_id and r.product_id=t.product_id and r.warehouse_id=t.warehouse_id
             """,Integer.class)).isEqualTo(7);
-        var raceBlue=f.audited(in,foreign);
-        var raceReturn=f.save(ret,f.draft(f.line(in,raceBlue,1,1,w)).replace("CNY","USD")
-            .replace("\"exchangeRate\":1","\"exchangeRate\":7.123456"));
-        f.race(in+raceBlue+"/red-reverse",f.command(in,raceBlue).toString(),ret+raceReturn+"/audit",
-            f.command(ret,raceReturn).toString(),200,409);
-        var raceRed=f.act(in,f.audited(in,foreign),"red-reverse",201);
-        var original=raw.queryForObject("select b.bill_no from purchase_in r join purchase_in b on b.id=r.red_source_bill_id where r.bill_no=?",String.class,raceRed);
-        f.race(in+raceRed+"/audit",f.command(in,raceRed).toString(),ret+"draft",
-            f.draft(f.line(in,original,1,1,w)).replace("CNY","USD").replace("\"exchangeRate\":1","\"exchangeRate\":7.123456"),200,409);
+        // A prior reservation makes only its own audit eligible. Check both directions separately.
+        var reserved=f.audited(in,f.draft(plain));
+        var reservedReturn=f.save(ret,f.draft(f.line(in,reserved,1,1,w)));
+        f.race(in+reserved+"/red-reverse",f.command(in,reserved).toString(),ret+reservedReturn+"/audit",
+            f.command(ret,reservedReturn).toString(),200,409);
+        assertThat(raw.queryForObject("select status from purchase_return where bill_no=?",String.class,reservedReturn)).isEqualTo("AUDITED");
+        var reservedBlue=f.audited(in,f.draft(plain));
+        var reservedRed=f.act(in,reservedBlue,"red-reverse",201);
+        f.race(in+reservedRed+"/audit",f.command(in,reservedRed).toString(),ret+"draft",
+            f.draft(f.line(in,reservedBlue,1,1,w)),200,409);
+        assertThat(raw.queryForObject("select status from purchase_in where bill_no=?",String.class,reservedRed)).isEqualTo("AUDITED");
+        assertThat(raw.queryForObject("select count(*) from purchase_return_line where source_in_no=?",Integer.class,reservedBlue)).isZero();
+        var legacy=f.audited(in,f.draft(plain));
+        raw.update("update purchase_in_line set original_unit_price=null,tax_included=null where bill_id=(select id from purchase_in where bill_no=?)",legacy);
+        var legacyRed=f.act(in,legacy,"red-reverse",201);
+        f.act(in,legacyRed,"audit",200);
+        var coexist=f.save(ret,f.draft(f.line(in,blue,1,1,w)));
+        raw.update("update purchase_return_line set source_in_no=? where bill_id=(select id from purchase_return where bill_no=?)",legacy,coexist);
+        before=f.snapshot();
+        f.act(in,legacyRed,"reverse",409);
+        assertThat(f.snapshot()).isEqualTo(before);
         var released=f.audited(in,foreign);
         var obsolete=f.act(in,released,"red-reverse",201);
         var stale=f.command(in,released);
@@ -1867,14 +1962,86 @@ class DbPerTenantHttpSecurityTest {
             var entry=f.command(in,no);
             targets.addObject().put("billNo",no).put("documentId",entry.path("id").asText()).put("expectedVersion",n);
         }
+        for (var action:List.of("audit","reverse","delete")) {
+            String url=batchPath+action;
+            for (var request:List.of(post(url),post(url).header(HEADER,other)))
+                mvc.perform(request.session(session).contentType("application/json").content(batch.toString())).andExpect(status().isConflict());
+            var grant="update sys_permission set enabled=? where role_id=(select id from sys_role where code='ADMIN') and permission_code=?";
+            try {
+                platform.update(grant,false,"purchase.in."+action);
+                purchasePost(url,batch.toString(),403);
+            } finally { platform.update(grant,true,"purchase.in."+action); }
+            purchasePost(url.replace("purchaseIn","salesOut"),batch.toString(),400);
+            var invalid=batch.deepCopy();
+            var list=invalid.putArray("targets");
+            purchasePost(url,invalid.toString(),400);
+            list.add(targets.get(0)).add(targets.get(0));
+            purchasePost(url,invalid.toString(),400);
+            list.removeAll();
+            for(int n=0;n<=100;n++) list.addObject().put("billNo","N"+n).put("id",UUID.randomUUID().toString()).put("expectedVersion",0);
+            purchasePost(url,invalid.toString(),400);
+        }
+        for(var doc:Map.of(po,order,in,blue,ret,returned).entrySet()) {
+            var api=doc.getKey();
+            String type=api.equals(po)?"purchaseOrder":api.equals(in)?"purchaseIn":"purchaseReturn";
+            for (Object reason:List.of(" ","\u00a0","\u2007\u202f\u200b\u200c\u200d\ufeff",123,true,Map.of(),"后".repeat(1001))) {
+                var single=f.command(api,doc.getValue()).put("billNo",doc.getValue());
+                single.set("reason",json.valueToTree(reason));
+                var group=json.createObjectNode();
+                group.set("reason",single.get("reason"));
+                group.putArray("targets").add(single);
+                purchasePost(api+doc.getValue()+"/reverse",single.toString(),400);
+                mvc.perform(delete(api+doc.getValue()).session(session).header(HEADER,id).contentType("application/json")
+                    .content(single.toString())).andExpect(status().isBadRequest());
+                if (api.equals(in)) purchasePost(in+blue+"/red-reverse",single.toString(),400);
+                purchasePost((api.equals(po)?life:api)+doc.getValue()+"/void",single.toString(),400);
+                if (api.equals(po)) for(var verb:List.of("close","freeze")) {
+                    purchasePost(life+order+"/"+verb,single.toString(),400);
+                    purchasePost(life+"actions/batch/"+verb,group.toString(),400);
+                }
+                for(var verb:List.of("reverse","delete","void"))
+                    purchasePost(batchPath.replace("purchaseIn",type)+verb,group.toString(),400);
+            }
+        }
+        var holder=platform.queryForMap("insert into sys_user(username,display_name,password_hash) select ?,'锁测试',password_hash from sys_user where username=? returning id,session_generation","lock_"+UUID.randomUUID(),owner);
+        var scope=UUID.randomUUID();
+        try {
+            platform.update("insert into sys_session_account_scope(session_token,user_id,account_set_id,scope_token) values(?,?,?::uuid,?)",scope,holder.get("id"),id,UUID.randomUUID());
+            raw.update("""
+                insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at,holder_generation)
+                values ('purchaseIn',?,?,'other','锁测试',now()+interval '1 hour',?)
+                """,targets.get(1).path("billNo").asText(),holder.get("id"),holder.get("session_generation"));
+            before=f.snapshot();
+            assertThat(purchasePost(batchPath+"audit",batch.toString(),423).path("error").asText()).contains("LOCKED");
+            assertThat(f.snapshot()).isEqualTo(before);
+            raw.update("update doc_edit_lock set bill_no='actions' where holder_user_id=?",holder.get("id"));
+            purchasePost(batchPath+"audit",batch.toString(),409);
+        } finally {
+            raw.update("delete from doc_edit_lock where holder_user_id=?",holder.get("id"));
+            platform.update("delete from sys_session_account_scope where session_token=?",scope);
+            platform.update("delete from sys_user where id=?",holder.get("id"));
+        }
         before=f.snapshot();
         purchasePost(batchPath+"audit",batch.toString(),409);
         assertThat(f.snapshot()).isEqualTo(before);
         ((com.fasterxml.jackson.databind.node.ObjectNode)targets.get(1)).put("expectedVersion",0);
         assertThat(purchasePost(batchPath+"audit",batch.toString(),200).path("count").asInt()).isEqualTo(2);
+        var firstTarget=(com.fasterxml.jackson.databind.node.ObjectNode)targets.get(0);
+        firstTarget.set("id",firstTarget.remove("documentId"));
         targets.forEach(targetRow->((com.fasterxml.jackson.databind.node.ObjectNode)targetRow).put("expectedVersion",1));
         purchasePost(batchPath+"reverse",batch.toString(),400);
         purchasePost(batchPath+"reverse",batch.put("reason","整批核查").toString(),200);
+        targets.forEach(item->((com.fasterxml.jackson.databind.node.ObjectNode)item).put("expectedVersion",2));
+        // Reversed receipts still have historical postings and cannot be voided.
+        batch.put("username",owner).put("password",System.getenv("JDY_BOOTSTRAP_PASSWORD"));
+        purchasePost(batchPath+"void",batch.toString(),409);
+        targets.removeAll();
+        for (int i=0;i<2;i++) {
+            var fresh=f.save(in,f.draft(plain));
+            targets.add(f.command(in,fresh).put("billNo",fresh));
+        }
+        purchasePost(batchPath+"void",batch.toString(),200);
+        for(var item:targets) assertThat(raw.queryForObject("select status from purchase_in where bill_no=?",String.class,item.get("billNo").asText())).isEqualTo("VOID");
         var blocked=f.audited(in,foreign);
         raw.update("update purchase_in set fx_status='LEGACY_UNKNOWN',legacy_fx_source=true,exchange_rate=null,"
             +"base_amount=null,base_net_amount=null,base_tax_amount=null where bill_no=?",blocked);

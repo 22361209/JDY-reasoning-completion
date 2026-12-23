@@ -137,8 +137,8 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
-  <DocumentDialogs correction-required v-bind="dialogBindings" v-on="dialogHandlers" />
-  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+  <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
+  <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
     type="purchaseIn" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
 </template>

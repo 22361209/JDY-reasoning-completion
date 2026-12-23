@@ -345,6 +345,7 @@ function salesLifecycle() {
     }
   });
   run([
+    section(shared,"const versionConflict =","function cleanReason()"),
     section(shared,"function lifecycleMutation(", "const form = reactive"),
     section(api,"export async function auditDocument","export async function fetchDocumentDetail"),
     section(api,"export async function reverseDocument","export async function deleteDocument"),
@@ -870,23 +871,34 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   assert.equal(rows()[0].lineState,"未关闭 · 已冻结");
   assert.equal(rows()[0].freezeAction,"行解冻");
   assert.equal(rows()[0].lineAction,"");
+  line.lineCloseStatus="CLOSED";
+  assert.equal(rows()[0].lineAction,"行重开");
+  assert.equal(rows()[0].freezeAction,"行解冻");
   props.locked=true;
+  assert.equal(rows()[0].lineAction,"");
   assert.equal(rows()[0].freezeAction,"");
   const calls=[];
   const state={
-    purchase:true, form:{billNo:"PO",lines:[line]}, config:{saveType:"purchaseOrder"},
-    receipt:{blocked:false,runLifecycle:fn=>fn()}, lifecycleActionAllowed:()=>true,
+    purchase:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
+    receipt:{blocked:false,runLifecycle:fn=>fn()}, canUnfreeze:ref(true),canClose:ref(false),canUnclose:ref(false),canFreeze:ref(false),canVoid:ref(false), lifecyclePolicy:ref({lineCloseFreezeAllowed:true}),hasAction:verb=>verb==="audit",
     pendingLifecycleAction:ref("unfreeze"),pendingLifecycleLineNo:ref(null),lifecycleReason:ref("核对"),
-    captureStockCountRequest:()=>()=>true,lifecycleMutation:()=>({expectedVersion:3}),
+    captureStockCountRequest:()=>()=>true,
     lifecycleDocument:(...args)=>{calls.push(args);return {ok:true}},
     trackLifecycle:x=>x,message:ref(""),lifecycleSuccessMessage:noop,cancelLifecycleAction:noop,
     syncPurchaseReceipt:noop,loadByBillNo:no=>calls.push(no)
   };
-  run(section(shared,"async function confirmLifecycleAction()","async function redReverse"),state);
+  run(section(shared,"function cleanReason()","watch(() => form.billNo")+
+    section(shared,"function lifecycleMutation(","const form = reactive")+
+    section(shared,"function lifecycleActionAllowed(","function openLifecycleAction(")+
+    section(shared,"async function confirmLifecycleAction()","async function redReverse"),state);
+  assert.equal(state.lifecycleActionAllowed("unfreeze",7),false);
   await state.confirmLifecycleAction();
   assert.equal(calls[0].at(-1).expectedVersion,3);
   assert.equal(calls[1],"PO");
   assert.equal(line.lineFrozenStatus,"FROZEN");
+  state.form.frozenStatus="NORMAL";
+  for (const verb of ["unfreeze","unclose"]) assert.equal(state.lifecycleActionAllowed(verb,7),true);
+  for (const verb of ["freeze","close"]) assert.equal(state.lifecycleActionAllowed(verb,7),false);
 });
 
 test("冻结蓝字草稿保留编辑删除，红字草稿头行只读且可审可清理", () => {
@@ -928,5 +940,124 @@ test("采购批量只提交一笔，逐单带版本，作废以外不携带验�
   assert.equal(calls.length,1);
   assert.equal(calls[0][0],"/api/document-lifecycle/purchaseIn/actions/batch/reverse");
   assert.deepEqual({...calls[0][2]},{targets,reason:"核查"});
-  assert.match(read("components/DocumentDialogs.vue"),/correctionRequired && !lifecycleReason.trim/);
+  await state.purchaseBatch("purchaseOrder","void",targets,"核查","actor","test-only");
+  assert.deepEqual({...calls[1][2]},{targets,reason:"核查",username:"actor",password:"test-only"});
+});
+
+test("订单删除拒绝空白，版本冲突保留弹窗与原因，成功才关闭",async()=>{
+  const config=run(read("modules/purchase/purchase-order/usePurchaseOrderDocument.ts").replace(/^import .*$/gm,"")+
+    "\nusePurchaseOrderDocument({})",{useDocumentModule:x=>x,initialPurchaseOrderForm:{}});
+  const state={config,computed,ref,purchase:true,receipt:{blocked:false,runLifecycle:fn=>fn()},
+    form:{billNo:"PO",status:"DRAFT",documentId:"row",version:"1"},hasPersistedDraft:ref(true),hasAction:a=>a==="delete",
+    pendingDeleteDocument:ref(false),message:ref(""),lifecycleReason:ref(""),captureStockCountRequest:()=>()=>true,
+    clearDocumentDirty:noop,resetToEmptyDocument:noop};
+  const calls=[];
+  state.deleteDocument=async(...args)=>{calls.push(args);return {ok:calls.length===2,versionConflict:true,message:"版本已变"}};
+  run(section(shared,"const versionConflict =","watch(() => form.billNo")+
+    section(shared,"function lifecycleMutation(","const form = reactive")+
+    section(shared,"const showDelete =","const canOutput =")+
+    section(shared,"async function deleteCurrent()","function lifecycleActionAllowed(")+
+    "globalThis.flags={showDelete,versionConflict}",state);
+  assert.equal(state.flags.showDelete.value,true);
+  await state.deleteCurrent();
+  state.lifecycleReason.value="\u200b\u200d\u00a0";
+  await state.confirmDeleteDocument();
+  assert.equal(calls.length,0);
+  state.lifecycleReason.value="核查";
+  await state.confirmDeleteDocument();
+  assert.equal(state.flags.versionConflict.value,true);
+  assert.equal(state.pendingDeleteDocument.value,true);
+  assert.equal(state.lifecycleReason.value,"核查");
+  assert.equal(calls[0][2].reason,"核查");
+  state.clearConflict();
+  assert.equal(state.flags.versionConflict.value,false);
+  await state.confirmDeleteDocument();
+  assert.equal(state.pendingDeleteDocument.value,false);
+});
+
+test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响应",async()=>{
+  const src=read("components/DataListPage.vue");
+  const off=ref(false),calls=[];
+  let gate=Promise.withResolvers(),reads=0;
+  const state={computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
+    pendingDocumentContext:"A",pendingReason:ref("核查"),pendingVoidUsername:ref(""),pendingVoidPassword:ref(""),
+    pendingActionMessage:ref(""),pendingActionRequiresReason:ref(true),batchMessage:ref(""),purchaseBatchType:ref("purchaseOrder"),
+    props:{listKey:"purchase-order-form-list"},purchaseBatchActions:{"删除":"delete"},
+    selectedBillRows:ref([{billNo:"A",status:"草稿"}]),selectedContainsLockedRow:off,hasListDocumentAction:a=>a==="delete",
+    selectedUniqueBillRows:ref([{billNo:"A",id:"first",version:2}]),canBatchAudit:off,canBatchReverse:off,
+    canBatchClose:off,canBatchUnclose:off,canBatchFreeze:off,canBatchUnfreeze:off,canBatchVoid:off,
+    purchaseBatch:(...args)=>{calls.push(args);return gate.promise},reload:async()=>{reads++}};
+  run(section(src,"const documentBatchBusy =","const pendingAction =")+
+    section(src,"const documentActionTypeByListKey","function closeColumnControls")+
+    section(read("app/documentLifecyclePolicy.ts"),"const normalizedStatusByText","export function isAuditedBillStatus")+
+    section(src,"const supportsBatchDelete =","const supportsBatchCloseFreeze")+
+    section(src,"const canOperateDeletion =", "const canBatchReverse =")+
+    section(src,"const canBatchDelete =", "const selectedBomRows")+
+    'const pendingAction=ref("删除");globalThis.pending=pendingAction;'+
+    section(src,"function canSubmitDocumentAction(","async function submitBatchAudit"),state);
+  state.selectedBillRows.value[0].status="已审核";
+  assert.equal(state.canSubmitDocumentAction("删除"),false);
+  state.selectedBillRows.value[0].status="草稿";
+  const request=state.submitPendingAction();
+  state.closePendingAction();
+  await state.submitPendingAction();
+  assert.equal(state.pending.value,"删除");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][2][0].expectedVersion,"2");
+  gate.resolve({ok:false,status:409,message:"旧版"});
+  await request;
+  assert.equal(reads,1);
+  assert.match(state.batchMessage.value,/已回滚，整批未修改/);
+  gate=Promise.withResolvers();
+  state.pendingDocumentContext="A";
+  state.pending.value="删除";
+  state.pendingReason.value="核查";
+  const next=state.submitPendingAction();
+  state.invalidateBatch();
+  assert.equal(calls[1].at(-1).aborted,true);
+  gate.resolve({ok:true});
+  await next;
+  assert.equal(reads,1);
+});
+
+test("采购错误脱敏，冲突结构独立于文案，关闭复核丢弃旧快照",async()=>{
+  const source=read("services/purchaseReturnReplenishmentApi.ts");
+  const state={preview:ref({snapshotToken:"old"}),reviewBusy:ref(false),requestSeq:0,previewController:null,
+    previewBusy:ref(false),dialogOpen:ref(true)};
+  run(section(api,"async function readDocumentErrorMessage","function normalizeDocumentDetail")+
+    section(source,"async function request(","export function replenishmentStatusLabel")+
+    section(read("modules/purchase/purchase-return/usePurchaseReturnDocument.ts"),"function closeReplenishment()","async function confirmReplenishment"),state);
+  for(const status of [401,403,500,502,400]){
+    const response={status,ok:false,text:async()=>status===400?"<html>private</html>":JSON.stringify({message:"private"})};
+    state.fetch=async()=>response;
+    for(const result of [await state.documentError(response),await state.request("A","preview","GET")])
+      assert.doesNotMatch(result.message,/private|html/);
+  }
+  const conflict=await state.documentError({status:409,text:async()=>JSON.stringify({code:"PURCHASE_VERSION_CONFLICT",message:"有新版"})});
+  assert.equal(conflict.versionConflict,true);
+  assert.equal(conflict.message,"有新版");
+  state.closeReplenishment();
+  assert.equal(state.preview.value.snapshotToken,null);
+  assert.equal(state.preview.value.canConfirm,false);
+});
+
+test("退货复核被拒后旧令牌立即失效，重新确认前必须刷新预览",async()=>{
+  const source=read("modules/purchase/purchase-return/usePurchaseReturnDocument.ts");
+  const calls=[];
+  const state={computed,ref,preview:ref({status:"LEGACY_PENDING",billId:"A",billNo:"R",expectedVersion:7,
+    snapshotToken:"prior",canConfirm:true}),requestSeq:0,documentSession:ref("session"),sessionContext:ref("session"),
+    requestContext:ref("context"),disposed:false,error:ref(""),reason:ref("核查"),busy:ref(false),
+    reviewBusy:ref(false),needsPreview:ref(false),document:{form:{status:"AUDITED"},versionConflict:ref(false),runLifecycle:fn=>fn()},
+    options:{isLocked:()=>false,hasPermission:code=>code==="purchase.return.audit"},
+    reviewPurchaseReturnReplenishment:async(no,payload)=>{calls.push([no,payload]);return {ok:false,status:409,versionConflict:true,message:"已变更"}}};
+  run(section(source,"const canConfirm =","const statusLabel =")+
+    section(source,"async function confirmReplenishment()","// Public document loads"),state);
+  await state.confirmReplenishment();
+  assert.equal(state.preview.value,null);
+  assert.equal(state.needsPreview.value,true);
+  assert.equal(state.document.versionConflict.value,true);
+  await state.confirmReplenishment();
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][1].expectedVersion,7);
+  assert.equal(calls[0][1].snapshotToken,"prior");
 });

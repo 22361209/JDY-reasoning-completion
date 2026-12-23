@@ -49,13 +49,13 @@
       </template>
       <label v-if="preview?.status === 'LEGACY_PENDING' || reason" class="replenishment-reason">
         <span>复核说明</span>
-        <textarea :value="reason" rows="3" maxlength="500" :disabled="submitting" placeholder="记录已核对的来源单据与恢复数量" data-testid="purchase-return-replenishment-reason" @input="emit('update:reason', ($event.target as HTMLTextAreaElement).value)" />
+        <textarea :value="reason" rows="3" maxlength="1000" :disabled="submitting" placeholder="记录已核对的来源单据与恢复数量" data-testid="purchase-return-replenishment-reason" @input="emit('update:reason', ($event.target as HTMLTextAreaElement).value)" />
       </label>
       <p class="replenishment-help">确认复核将按整单恢复原订单的可入库额度，包含筛选隐藏的行。系统记录复核人、时间和说明，不重复变更库存和退货金额。继续入库仍按普通采购入库处理。</p>
       <div class="dialog-actions">
         <button type="button" :disabled="submitting" data-testid="purchase-return-replenishment-cancel" @click="emit('close')">关闭</button>
         <button v-if="needsPreview || error" type="button" :disabled="busy" data-testid="purchase-return-replenishment-refresh" @click="emit('refresh')">重新预览</button>
-        <button v-if="preview?.status === 'LEGACY_PENDING'" type="button" class="primary-action" :disabled="!canConfirm || !reason.trim()" data-testid="purchase-return-replenishment-confirm" @click="emit('confirm')">确认复核并恢复额度</button>
+        <button v-if="preview?.status === 'LEGACY_PENDING'" type="button" class="primary-action" :disabled="!canConfirm || !reason.replace(/[\s\u001c-\u001f\u200b-\u200d]/gu, '')" data-testid="purchase-return-replenishment-confirm" @click="emit('confirm')">确认复核并恢复额度</button>
       </div>
     </section>
   </div>

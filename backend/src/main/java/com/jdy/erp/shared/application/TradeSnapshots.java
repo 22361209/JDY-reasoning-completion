@@ -377,7 +377,7 @@ public class TradeSnapshots {
     }
 
     private record Price(UUID mapping, String code, String name, BigDecimal entered,
-                         BigDecimal rate, boolean included, String source, Long version) {}
+                         BigDecimal rate, Boolean included, String source, Long version) {}
 
     private Price frozen(Map<String,Object> row, boolean source) {
         var price = decimal(row,"original_unit_price");
@@ -652,7 +652,12 @@ public class TradeSnapshots {
             var row=source.get(i);
             var money=new Amount(decimal(row,"amount"),decimal(row,"price_tax_total")).negate();
             var base=new Amount(decimal(row,"base_net_amount"),decimal(row,"base_amount")).negate();
-            write(kind,new Pending(target.get(i),row,frozen(row,true),decimal(row,"price"),decimal(row,"rate"),money,base),
+            // A legacy receipt can have unknown tax mode and original price. Never infer them on reversal.
+            var mirror = kind == Kind.PURCHASE_IN ? new Price((UUID)row.get("partner_mapping_id"),
+                (String)row.get("partner_material_code"), (String)row.get("partner_material_name"),
+                decimal(row,"original_unit_price"), decimal(row,"rate"), (Boolean)row.get("tax_included"),
+                "SOURCE", (Long)row.get("price_version")) : frozen(row,true);
+            write(kind,new Pending(target.get(i),row,mirror,decimal(row,"price"),decimal(row,"rate"),money,base),
                 (String)row.get("currency_code"),decimal(row,"exchange_rate"),base);
         }
         db.update("""

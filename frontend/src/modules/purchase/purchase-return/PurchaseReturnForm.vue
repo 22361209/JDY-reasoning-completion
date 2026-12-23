@@ -140,7 +140,7 @@
     @close="closeSourceSelector"
     @confirm="confirmSourceSelector"
   />
-  <DocumentDialogs correction-required v-bind="dialogBindings" v-on="dialogHandlers" />
+  <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
   <PurchaseReturnReplenishmentDialog
     :open="document.replenishmentDialogOpen.value"
     :preview="document.replenishment.value"
@@ -158,7 +158,7 @@
     @confirm="document.confirmReplenishment"
     @open-document="openReplenishmentSource"
   />
-  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+  <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
     type="purchaseReturn" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
 </template>

@@ -6,7 +6,7 @@
         <p v-if="definition.subtitle && !/承载查询|用于验证/.test(definition.subtitle)">{{ definition.subtitle }}</p>
       </div>
       <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
-      <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[createAction]" @action="handleListAction" />
+      <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
     </div>
 
     <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
@@ -115,11 +115,11 @@
       </template>
     </ListQueryBar>
 
-    <div class="list-toolbar">
+    <div class="list-toolbar" :inert="documentBatchBusy">
       <span v-if="selectedRows.length" class="selected-count">
         已选 {{ selectedRows.length }} 行<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
       </span>
-      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="displayedActions"
+      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
@@ -195,7 +195,7 @@
             <template v-else-if="column.key === '__selection'">
               <input
                 :checked="allDisplayedRowsSelected"
-                :disabled="isMasterList && masterMaintenance.busy.value"
+                :disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
                 type="checkbox"
                 aria-label="全选列表行"
                 aria-hidden="true"
@@ -208,7 +208,7 @@
                 role="checkbox"
                 aria-label="全选列表行"
                 :aria-checked="allDisplayedRowsSelected"
-                :aria-disabled="isMasterList && masterMaintenance.busy.value"
+                :aria-disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
                 tabindex="0"
                 data-testid="list-select-all-toggle"
                 @click="toggleAllDisplayedRows(!allDisplayedRowsSelected)"
@@ -246,7 +246,7 @@
             <template v-else-if="column.key === '__selection'">
               <input
                 :checked="isRowSelected(row)"
-                :disabled="isMasterList && masterMaintenance.busy.value"
+                :disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
                 type="checkbox"
                 aria-hidden="true"
                 tabindex="-1"
@@ -258,7 +258,7 @@
                 role="checkbox"
                 aria-label="选择列表行"
                 :aria-checked="isRowSelected(row)"
-                :aria-disabled="isMasterList && masterMaintenance.busy.value"
+                :aria-disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
                 tabindex="0"
                 :data-testid="`list-select-toggle-${rowKey(row)}`"
                 @click="toggleRowSelection(row, !isRowSelected(row))"
@@ -453,7 +453,7 @@
       </div>
     </div>
 
-    <div v-if="pendingAction" class="modal-mask" data-testid="batch-confirm-dialog">
+    <div v-if="pendingAction" class="modal-mask" data-testid="batch-confirm-dialog" @keydown.esc.stop.prevent="closePendingAction">
       <div class="dialog">
         <h3>操作确认</h3>
         <template v-if="pendingAction === '删除'">
@@ -463,21 +463,21 @@
         <p v-else>确定要{{ pendingAction }}已选中的 {{ pendingActionTargetCount }} 条数据吗？</p>
         <label v-if="pendingActionRequiresReason" class="batch-confirm-field">
           原因
-          <input v-model="pendingReason" data-testid="batch-action-reason" placeholder="请输入操作原因" />
+          <input :disabled="documentBatchBusy" v-model="pendingReason" maxlength="1000" data-testid="batch-action-reason" placeholder="请输入操作原因" />
         </label>
         <label v-if="pendingAction === '作废'" class="batch-confirm-field">
           当前账号
-          <input v-model="pendingVoidUsername" data-testid="batch-void-username" placeholder="当前账号" />
+          <input :disabled="documentBatchBusy" v-model="pendingVoidUsername" data-testid="batch-void-username" placeholder="当前账号" />
         </label>
         <label v-if="pendingAction === '作废'" class="batch-confirm-field">
           密码
-          <input v-model="pendingVoidPassword" data-testid="batch-void-password" type="password" placeholder="请输入密码确认" />
+          <input :disabled="documentBatchBusy" v-model="pendingVoidPassword" data-testid="batch-void-password" type="password" placeholder="请输入密码确认" />
         </label>
         <p v-if="isPurchaseOrderList && ['关闭','反关闭','冻结','解冻'].includes(pendingAction)">仅更改整单状态，明细行的关闭和冻结设置将保留。</p>
         <p v-if="pendingActionMessage" class="form-message batch-confirm-message" data-testid="batch-action-message">{{ pendingActionMessage }}</p>
         <div class="dialog-actions">
-          <button type="button" @click="closePendingAction">取消</button>
-          <button class="danger-action" type="button" @click="submitPendingAction">确定</button>
+          <button type="button" :disabled="documentBatchBusy" @click="closePendingAction">取消</button>
+          <button class="danger-action" type="button" :disabled="documentBatchBusy" @click="submitPendingAction">确定</button>
         </div>
       </div>
     </div>
@@ -613,6 +613,16 @@ const columnDialogOpen = ref(false);
 const selectedProductCategory = ref("");
 const selectedProductName = ref("");
 const activeFacet = ref<"category" | "name">("category");
+const documentBatchBusy = ref(false);
+let batchSerial = 0;
+let batchController: AbortController | undefined;
+function invalidateBatch() {
+  batchSerial++;
+  batchController?.abort();
+  batchController = undefined;
+  documentBatchBusy.value = false;
+  if (pendingAction.value && !isMasterList.value) closePendingAction();
+}
 const pendingAction = ref("");
 const pendingReason = ref("");
 const pendingVoidUsername = ref("");
@@ -1308,6 +1318,7 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "deliveryNotice",
   "salesOut",
   "salesReturn",
+  "purchaseOrder",
   "purchaseIn",
   "purchaseReturn",
   "materialScrap",
@@ -1323,6 +1334,7 @@ function closeColumnControls() {
 }
 
 function invalidateListState() {
+  invalidateBatch();
   appliedReport.value = null;
   reportTotals.value = [];
   documentContextRevision += 1;
@@ -1453,6 +1465,7 @@ watch(masterListContext, () => {
 }, { flush: "sync" });
 
 onUnmounted(() => {
+  invalidateBatch();
   listUnmounted = true;
   documentContextRevision += 1;
   reloadSerial += 1;
@@ -1497,6 +1510,7 @@ async function reload() {
   // Coalesce filter changes during preset verification into the final live query.
   if (pendingProductRestore) return;
   appliedReport.value = null;
+  invalidateBatch();
   reportTotals.value = [];
   if (listUnmounted) return;
   exportSerial += 1;
@@ -1574,12 +1588,14 @@ watch(() => props.masterContextSwitching, () => {
 }, { flush: "sync" });
 
 function toggleRowSelection(row: Record<string, unknown>, checked: boolean) {
+  if (documentBatchBusy.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   updateRowSelection(row, checked);
   if (isMasterList.value) masterMaintenance.rememberSelection(row, checked);
 }
 
 function toggleAllDisplayedRows(checked: boolean) {
+  if (documentBatchBusy.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   updateAllDisplayedRows(checked);
   if (isMasterList.value) for (const row of displayedRows.value) masterMaintenance.rememberSelection(row, checked);
@@ -2055,6 +2071,7 @@ function goPage(page: number) {
 }
 
 function handleListAction(actionKey: string) {
+  if (documentBatchBusy.value) return;
   const action = [...listToolbarActions.value, ...listMoreActions.value].find(item => item.key === actionKey);
   if (!action || action.visible === false || action.enabled === false) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
@@ -2175,6 +2192,7 @@ function isStatusColumn(key: string) {
 }
 
 function confirmAction(action: string) {
+  if (documentBatchBusy.value) return;
   if (!isMasterList.value && !canSubmitDocumentAction(action)) return;
   pendingDocumentContext = masterListContext();
   pendingAction.value = action;
@@ -2196,6 +2214,7 @@ function canSubmitDocumentAction(action: string) {
 }
 
 async function submitPendingAction() {
+  if (documentBatchBusy.value) return;
   const action = pendingAction.value;
   if (!isMasterList.value && (pendingDocumentContext !== masterListContext() || !canSubmitDocumentAction(action))) {
     closePendingAction();
@@ -2203,7 +2222,8 @@ async function submitPendingAction() {
     return;
   }
   pendingActionMessage.value = "";
-  if (pendingActionRequiresReason.value && !pendingReason.value.trim()) {
+  const reason = pendingReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
+  if (pendingActionRequiresReason.value && (!reason || reason.length > 1000)) {
     pendingActionMessage.value = "请填写操作原因。";
     return;
   }
@@ -2211,10 +2231,8 @@ async function submitPendingAction() {
     pendingActionMessage.value = "作废需要当前账号和密码确认。";
     return;
   }
-  const reason = pendingReason.value.trim();
   const voidUsername = pendingVoidUsername.value.trim();
   const voidPassword = pendingVoidPassword.value;
-  closePendingAction();
   const type = purchaseBatchType.value;
   if (!isMasterList.value && type && purchaseBatchActions[action]) {
     const context = masterListContext();
@@ -2222,12 +2240,29 @@ async function submitPendingAction() {
       const billNo = String(row.billNo);
       return { billNo, ...purchaseMutation(type, billNo) };
     });
-    const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword);
-    if (listUnmounted || context !== masterListContext()) return;
-    batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。` : `批量${action}未确认成功，请核对单据状态。${result.message}`;
-    if (result.ok) await reload();
+    const serial = ++batchSerial;
+    const controller = batchController = new AbortController();
+    documentBatchBusy.value = true;
+    try {
+      const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal);
+      if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
+      batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。`
+        : result.status >= 400 && result.status < 500 ? `批量${action}已回滚，整批未修改。${result.message}`
+        : `批量${action}结果未确认，请刷新核对后再操作。`;
+    } catch {
+      if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
+      batchMessage.value = `批量${action}结果未确认，请刷新核对后再操作。`;
+    } finally {
+      if (serial === batchSerial) {
+        batchController = undefined;
+        documentBatchBusy.value = false;
+        closePendingAction();
+      }
+    }
+    await reload();
     return;
   }
+  closePendingAction();
   if (action === "审核") {
     await submitBatchAudit();
     return;
@@ -2252,6 +2287,7 @@ async function submitPendingAction() {
 }
 
 function closePendingAction() {
+  if (documentBatchBusy.value) return;
   pendingDocumentContext = "";
   pendingAction.value = "";
   pendingReason.value = "";

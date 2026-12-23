@@ -93,9 +93,10 @@
         <input data-testid="purchase-correction-reason" :value="lifecycleReason" maxlength="1000"
           @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
       </label>
+      <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
         <button type="button" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</button>
-        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="correctionRequired && !lifecycleReason.trim()" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
+        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="correctionRequired && !hasReason(lifecycleReason)" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
       </div>
     </div>
   </div>
@@ -110,7 +111,7 @@
       </div>
       <label class="dialog-field">
         原因
-        <textarea :value="lifecycleReason" data-testid="lifecycle-reason" @input="emit('updateLifecycleReason', ($event.target as HTMLTextAreaElement).value)" />
+        <textarea :value="lifecycleReason" maxlength="1000" data-testid="lifecycle-reason" @input="emit('updateLifecycleReason', ($event.target as HTMLTextAreaElement).value)" />
       </label>
       <template v-if="pendingLifecycleAction === 'void'">
         <label class="dialog-field">
@@ -122,9 +123,10 @@
           <input :value="voidPassword" type="password" data-testid="void-password" @input="emit('updateVoidPassword', ($event.target as HTMLInputElement).value)" />
         </label>
       </template>
+      <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
         <button type="button" data-testid="lifecycle-action-cancel" @click="emit('cancelLifecycleAction')">取消</button>
-        <button :class="pendingLifecycleAction === 'void' ? 'danger-action' : 'primary-action'" type="button" data-testid="lifecycle-action-confirm" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</button>
+        <button :class="pendingLifecycleAction === 'void' ? 'danger-action' : 'primary-action'" type="button" data-testid="lifecycle-action-confirm" :disabled="!hasReason(lifecycleReason)" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</button>
       </div>
     </div>
   </div>
@@ -141,9 +143,10 @@
         <input data-testid="purchase-correction-reason" :value="lifecycleReason" maxlength="1000"
           @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
       </label>
+      <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
         <button type="button" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</button>
-        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="correctionRequired && !lifecycleReason.trim()" @click="emit('confirmDeleteDocument')">确认删除</button>
+        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="correctionRequired && !hasReason(lifecycleReason)" @click="emit('confirmDeleteDocument')">确认删除</button>
       </div>
     </div>
   </div>
@@ -177,6 +180,9 @@
 </template>
 
 <script setup lang="ts">
+function hasReason(value: string) {
+  return Boolean(value.replace(/[\s\u001c-\u001f\u200b-\u200d]/gu, ""));
+}
 import { computed, nextTick, ref, watch } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../services/documentApi";
 import type { DownstreamTraceState, EntryPasteConflict, LifecycleDocumentAction, PendingEntryPaste, PendingZeroEntrySave, RiskyDocumentAction, ZeroEntryWarning } from "../app/documentModel";
@@ -190,6 +196,7 @@ const props = defineProps<{
   pendingLifecycleAction: LifecycleDocumentAction | null;
   pendingLifecycleLineNo: number | null;
   correctionRequired?: boolean;
+  correctionMessage?: string;
   pendingDeleteDocument?: boolean;
   deleteDocumentTitle?: string;
   pendingEntryPaste: PendingEntryPaste | null;

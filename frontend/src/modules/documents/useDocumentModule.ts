@@ -142,7 +142,7 @@ type DocumentModuleSnapshot = {
 const documentModuleSnapshots = new Map<string, DocumentModuleSnapshot>();
 
 // The receipt belongs to the order, not the component instance sending the POST.
-type LifecycleResult = { ok: boolean; message: string; data?: unknown };
+type LifecycleResult = { versionConflict?: boolean; ok: boolean; message: string; data?: unknown };
 type SalesRecovery = {
   pending?: Promise<LifecycleResult>;
   minVersion?: string;
@@ -228,6 +228,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   if (form.tradeType) { form.currency ??= "CNY"; form.exchangeRate = "1"; }
 
   const message = ref("");
+  const versionConflict = ref(false);
+  function clearConflict() {
+    if (!purchase) return;
+    versionConflict.value = false;
+    message.value = "";
+  }
+  function mutationError(result: LifecycleResult) {
+    versionConflict.value = Boolean(purchase && result.versionConflict);
+    return (versionConflict.value ? "操作冲突，已保留当前内容。" : "") + result.message;
+  }
+  function cleanReason() {
+    return lifecycleReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
+  }
+  function requireReason() {
+    if (!purchase || (cleanReason() && cleanReason().length <= 1000)) return true;
+    message.value = "请填写操作原因，最多1000字。";
+    return false;
+  }
+  watch(() => form.billNo, clearConflict, { flush: "sync" });
   const receipt = useDraftReceipt(message);
   const batchWarehouseCode = ref("CK-001");
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
@@ -365,10 +384,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    message.value = "登录或账套已变化，请重新打开单据或新增单据。";
+    if (purchase) clearConflict();
+    else message.value = "登录或账套已变化，请重新打开单据或新增单据。";
   }, { flush: "sync" });
 
   watch(() => JSON.stringify(session.permissionCodes.value), () => {
+    clearConflict();
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -549,6 +570,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
+    clearConflict();
     if (!canRead.value) {
       message.value = "当前角色无权读取该单据。";
       return false;
@@ -641,6 +663,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
+    clearConflict();
     if (!canRead.value) return;
     if (usesStockCountProtocol && detail.document.expectedAccountSetId !== session.accountSetId.value) {
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
@@ -786,9 +809,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           });
       if (!isCurrent()) return false;
       if (!result.ok) {
-        message.value = result.message;
+        message.value = purchase ? mutationError(result) : result.message;
         return false;
       }
+      if (purchase) versionConflict.value = false;
       const saved = result.data as { billNo?: string; version?: unknown; status?: string; id?: string } | undefined;
       const billNo = saved?.billNo || form.billNo;
       if (!billNo) {
@@ -848,7 +872,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
         return;
       }
-      message.value = result.ok ? "审核成功" : result.message;
+      message.value = result.ok ? "审核成功" : mutationError(result);
       if (result.ok) {
         if (saveType === "salesOrder") {
           await refreshSalesOrder(message.value);
@@ -955,7 +979,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function openRiskyAction(action: RiskyDocumentAction) {
     if ((action === "redReverse" && canRedReverse.value) || (action === "reverse" && canReverse.value)) {
-      if (purchase) lifecycleReason.value = "";
+      if (purchase) { lifecycleReason.value = ""; message.value = ""; }
       pendingRiskyDocumentAction.value = action;
     }
   }
@@ -973,7 +997,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       pendingRiskyDocumentAction.value = null;
       return;
     }
-    pendingRiskyDocumentAction.value = null;
+    if (!requireReason()) return;
+    if (!purchase) pendingRiskyDocumentAction.value = null;
     if (action === "redReverse") {
       await redReverse();
       return;
@@ -990,10 +1015,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest("reverse");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      const result = await trackLifecycle(reverseDocument(saveType, form.billNo, lifecycleMutation(undefined, purchase ? lifecycleReason.value.trim() : undefined)));
+      const result = await trackLifecycle(reverseDocument(saveType, form.billNo, lifecycleMutation(undefined, purchase ? cleanReason() : undefined)));
       if (!isCurrent()) return;
       const successMessage = `反审核成功，${config.title}已退回草稿`;
-      message.value = result.ok ? successMessage : result.message;
+      message.value = result.ok ? successMessage : mutationError(result);
+      if (purchase && result.ok) pendingRiskyDocumentAction.value = null;
       if (result.ok) {
         if (saveType === "salesOrder") {
           await refreshSalesOrder(message.value);
@@ -1021,7 +1047,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = `只有草稿${config.title}可以删除。`;
       return;
     }
-    if (purchase) lifecycleReason.value = "";
+    if (purchase) { lifecycleReason.value = ""; message.value = ""; }
     pendingDeleteDocument.value = true;
   }
 
@@ -1038,17 +1064,19 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = `只有草稿${config.title}可以删除。`;
       return;
     }
+    if (!requireReason()) return;
     const deletedBillNo = form.billNo;
-    pendingDeleteDocument.value = false;
+    if (!purchase) pendingDeleteDocument.value = false;
     const isCurrent = captureStockCountRequest("delete");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
-      const result = await deleteDocument(saveType, deletedBillNo, lifecycleMutation(undefined, purchase ? lifecycleReason.value.trim() : undefined));
+      const result = await deleteDocument(saveType, deletedBillNo, lifecycleMutation(undefined, purchase ? cleanReason() : undefined));
       if (!isCurrent()) return;
       if (!result.ok) {
-        message.value = result.message || "删除失败。";
+        message.value = mutationError(result) || "删除失败。";
         return;
       }
+      pendingDeleteDocument.value = false;
       clearDocumentDirty();
       resetToEmptyDocument();
       message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
@@ -1077,6 +1105,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function openLifecycleAction(action: LifecycleDocumentAction, lineNo?: number) {
     if (!lifecycleActionAllowed(action, lineNo)) return;
+    if (purchase) message.value = "";
     pendingLifecycleAction.value = action;
     pendingLifecycleLineNo.value = lineNo ?? null;
     lifecycleReason.value = defaultLifecycleReason(action, lineNo);
@@ -1100,7 +1129,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     const lineNo = pendingLifecycleLineNo.value;
-    const reason = lifecycleReason.value.trim();
+    if (!requireReason()) return;
+    const reason = cleanReason();
     const isCurrent = captureStockCountRequest(action === "void" ? "delete" : "audit");
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
@@ -1118,7 +1148,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       const result = await trackLifecycle(request);
       if (!isCurrent()) return;
-      message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
+      message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : mutationError(result);
       if (result.ok) {
         if (saveType === "salesOrder") {
           cancelLifecycleAction();
@@ -1149,12 +1179,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const result = await redReverseDocument(saveType, form.billNo, {
         billDate: form.billDate,
         ownerName: form.ownerName
-      }, lifecycleMutation(undefined, purchase ? lifecycleReason.value.trim() : undefined));
+      }, lifecycleMutation(undefined, purchase ? cleanReason() : undefined));
       if (!isCurrent()) return;
       const saved = result.data as { billNo?: unknown } | undefined;
       const generatedBillNo = String(saved?.billNo ?? "");
-      message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
+      message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : mutationError(result);
       if (result.ok) {
+        pendingRiskyDocumentAction.value = null;
         if (generatedBillNo) {
           if (purchase) {
             form.billNo = generatedBillNo;
@@ -1962,7 +1993,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form,
     stockCountBusy: computed(() => stockCountBusy.value || receipt.blocked),
     stockCountContextRevision,
-    message,
+    message, versionConflict,
     batchWarehouseCode,
     batchPlanDeliveryDate,
     activeSelector,
@@ -2039,7 +2070,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     retryDraft: receipt.retry,
     writing: receipt.writing,
     runLifecycle: receipt.runLifecycle,
-    invalidateDocumentRequest: invalidateStockCountContext,
+    invalidateDocumentRequest: () => { clearConflict(); invalidateStockCountContext(); },
     loadByBillNo,
     refreshStock,
     applyDetail,
@@ -2183,7 +2214,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
-    message.value = snapshot.message;
+    message.value = purchase ? "" : snapshot.message;
+    versionConflict.value = false;
     receipt.needsDetail.value = false;
     resumeSalesOrder();
     batchWarehouseCode.value = snapshot.batchWarehouseCode;

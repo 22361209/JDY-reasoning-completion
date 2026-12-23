@@ -18,7 +18,9 @@ public class PurchaseWriteCoordinator {
     private final ObjectMapper json;
     private final DocumentPermissionPolicy permissions;
     private final PurchaseAudit audit;
-    public PurchaseWriteCoordinator(TenantJdbc db, ObjectMapper json, PurchaseAudit audit, DocumentPermissionPolicy permissions) {
+    private final DocumentLockService lockService;
+    public PurchaseWriteCoordinator(TenantJdbc db, ObjectMapper json, PurchaseAudit audit, DocumentPermissionPolicy permissions, DocumentLockService lockService) {
+        this.lockService=lockService;
         this.permissions=permissions;
         this.db=db;
         this.json=json;
@@ -148,11 +150,17 @@ public class PurchaseWriteCoordinator {
         return executeOne(type,billNo,action,lineNo,input,write,null);
     }
 
+    public String validateBatch(String type, JsonNode input) {
+        if (!Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
+                || !input.path("targets").isArray() || input.path("targets").isEmpty() || input.path("targets").size()>100) throw invalid();
+        if (input.hasNonNull("reason") && !input.path("reason").isTextual()) throw invalid();
+        return OperationReason.clean(input.path("reason").asText(""));
+    }
+
     @TenantTransactional
     public Map<String,Object> batch(String type, String action, JsonNode input,
                                    java.util.function.Function<String,Map<String,Object>> write) {
-        if (!Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
-                || !input.path("targets").isArray() || input.path("targets").isEmpty()) throw invalid();
+        validateBatch(type,input);
         var permission = switch (action) {
             case "REVERSE" -> DocumentAction.REVERSE;
             case "VOID","DELETE" -> DocumentAction.DELETE;
@@ -168,12 +176,14 @@ public class PurchaseWriteCoordinator {
         for (var target : input.path("targets")) {
             String no = target.path("billNo").asText("").trim();
             var item = json.createObjectNode().put("billNo",no);
-            item.set("documentId",target.path("documentId"));
+            if (target.has("id")) item.set("id",target.get("id"));
+            if (target.has("documentId")) item.set("documentId",target.get("documentId"));
             item.set("expectedVersion",target.path("expectedVersion"));
-            item.put("reason",input.path("reason").asText(""));
+            if (input.has("reason")) item.set("reason",input.path("reason"));
             if (no.isBlank() || items.putIfAbsent(no,item)!=null) throw invalid();
             roots.addObject().put("sourceOrderNo",no);
         }
+        items.keySet().forEach(no -> lockService.assertWritable(type,no));
         lockGraph("",graph);
         if (!type.equals("purchaseOrder") && (action.equals("AUDIT") || action.equals("REVERSE")))
             com.jdy.erp.inventory.application.InventoryPostingService.lockPurchaseBalances(
@@ -205,10 +215,11 @@ public class PurchaseWriteCoordinator {
         if (create ? expectedVersion!=null || !idText.isEmpty() : expectedVersion==null || idText.isBlank())
             throw invalid();
         UUID id=create?null:uuid(idText);
+        if (body.hasNonNull("reason") && !body.path("reason").isTextual()) throw invalid();
+        String supplied = OperationReason.clean(body.path("reason").asText(""));
         var reason=switch (action) {
             case "SAVE" -> create ? "新建草稿" : "保存草稿";
             case "AUDIT","REVERSE","DELETE","RED_REVERSE" -> {
-                String supplied = body.path("reason").asText("").trim();
                 if ((doc==Doc.purchaseIn || doc==Doc.purchaseReturn || doc==Doc.purchaseOrder)
                         && !action.equals("AUDIT") && (!body.path("reason").isTextual() || supplied.isBlank()))
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写操作原因");
@@ -220,10 +231,11 @@ public class PurchaseWriteCoordinator {
                 };
             }
             case "VOID","CLOSE","UNCLOSE","FREEZE","UNFREEZE","LINE_CLOSE","LINE_UNCLOSE",
-                 "LINE_FREEZE","LINE_UNFREEZE","REVIEW_REPLENISHMENT" -> body.path("reason").asText("").trim();
+                 "LINE_FREEZE","LINE_UNFREEZE","REVIEW_REPLENISHMENT" -> supplied;
             default -> action;
         };
-        if (reason.length()>1000 && !(action.equals("VOID") && doc==Doc.purchaseReturn)) throw invalid();
+        if (Set.of("VOID","CLOSE","FREEZE","LINE_CLOSE","LINE_FREEZE","REVIEW_REPLENISHMENT").contains(action)
+                && reason.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写操作原因");
         var cmd=new PurchaseAudit.Command(action,body.hasNonNull("requestId")?uuid(body.get("requestId").asText()):null,
             digest(manual || transfer?(ObjectNode)canonical(body):body,type+"/"+no+"/"+lineNo),reason.isEmpty()?action:reason,batchId==null?UUID.randomUUID():batchId);
         var replay=audit.replay(cmd,doc.table);
@@ -234,13 +246,15 @@ public class PurchaseWriteCoordinator {
             if (!id.equals(before.get("id"))) throw conflict("单据已删除或标识已变更，请重新打开");
             if (!expectedVersion.equals(before.get("version")))
                 throw new VersionConflict(no+" 当前版本 "+before.get("version")+"，已被其他操作修改，请对照新版后保存");
+            if (lineNo!=null) {
+                var lines=db.queryForList("SELECT id FROM "+doc.table+"_line WHERE "+doc.fk+"=? AND line_no=?",id,lineNo);
+                if (lines.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据行不存在");
+                if (!uuid(body.path("lineId").asText()).equals(lines.getFirst().get("id"))) throw conflict("单据行已被替换");
+            }
             if (doc==Doc.purchaseOrder) {
                 PurchaseOrderPlanSource.lock(db,PurchaseOrderPlanSource.stored(db,no));
                 if (action.endsWith("CLOSE") && !action.endsWith("UNCLOSE")) guardClose(id,no,lineNo);
             }
-            if (lineNo!=null && db.queryForList("SELECT id FROM "+doc.table+"_line WHERE "+doc.fk+
-                    "=? AND line_no=? AND id=?",id,lineNo,uuid(body.path("lineId").asText())).isEmpty())
-                throw conflict("单据行已被替换");
             if (action.equals("PREVIEW")) return write.get();
             if (db.update("UPDATE "+doc.table+" SET version=version WHERE id=? AND version=? AND status=?",id,expectedVersion,before.get("status"))!=1)
                 throw conflict("单据已变化，请刷新");

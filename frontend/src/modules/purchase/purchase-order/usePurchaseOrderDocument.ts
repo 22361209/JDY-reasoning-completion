@@ -6,6 +6,7 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
     documentType: "purchaseOrder",
     saveType: "purchaseOrder",
     reloadAfterLifecycle: true,
+    allowDraftDelete: true,
     outputType: "purchaseOrder",
     title: "采购订单",
     testPrefix: "purchase",

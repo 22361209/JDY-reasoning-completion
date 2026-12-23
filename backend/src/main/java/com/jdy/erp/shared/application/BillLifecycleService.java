@@ -417,6 +417,21 @@ public class BillLifecycleService {
         return rows.get(0);
     }
 
+    private void guardOrderLine(BillLifecycleTarget target, Object id, int lineNo, boolean forward, String required) {
+        if (!"purchase_order".equals(target.headerTable())) return;
+        var rows = jdbcTemplate.queryForList("""
+            SELECT line_close_status, line_frozen_status FROM purchase_order_line
+            WHERE order_id=?::uuid AND line_no=? FOR UPDATE
+            """, id, lineNo);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据行不存在");
+        var line = rows.getFirst();
+        var close = line.get("line_close_status");
+        var freeze = line.get("line_frozen_status");
+        boolean allowed = forward ? "OPEN".equals(close) && "NORMAL".equals(freeze)
+            : required.equals("CLOSED") ? required.equals(close) : required.equals(freeze);
+        if (!allowed) throw new ResponseStatusException(HttpStatus.CONFLICT, "订单行状态不允许此操作，请刷新");
+    }
+
     @TenantTransactional
     public Map<String, Object> setLineClosed(BillLifecycleTarget target, String billNo, int lineNo, boolean closed, String reason) {
         guardTarget(target);
@@ -426,6 +441,7 @@ public class BillLifecycleService {
         BillLifecyclePolicy.requireLineCloseFreezeAllowed(target, closed ? "关闭" : "反关闭");
         var header = header(target, billNo);
         requireAuditedExecutableHeader(header, closed ? "行关闭" : "行反关闭");
+        guardOrderLine(target, header.get("id"), lineNo, closed, "CLOSED");
         var updated = jdbcTemplate.update("""
             UPDATE %s
             SET line_close_status = ?,
@@ -470,6 +486,7 @@ public class BillLifecycleService {
         BillLifecyclePolicy.requireLineCloseFreezeAllowed(target, frozen ? "冻结" : "解冻");
         var header = header(target, billNo);
         requireAuditedExecutableHeader(header, frozen ? "行冻结" : "行解冻");
+        guardOrderLine(target, header.get("id"), lineNo, frozen, "FROZEN");
         var updated = jdbcTemplate.update("""
             UPDATE %s
             SET line_frozen_status = ?,
@@ -507,19 +524,37 @@ public class BillLifecycleService {
         return result;
     }
 
+    private final ThreadLocal<VoidRequest> verifiedBatch = new ThreadLocal<>();
+
+    public <T> T withBatchAuthorization(VoidRequest request, java.util.function.Supplier<T> batch) {
+        if (request == null) return batch.get();
+        verifyVoid(request);
+        verifiedBatch.set(request);
+        try { return batch.get(); }
+        finally { verifiedBatch.remove(); }
+    }
+
+    private String verifiedUsername(VoidRequest request) {
+        var username = request == null || request.username() == null ? "" : request.username().trim();
+        return username.isBlank() ? currentSessionService.currentUsername() : username;
+    }
+
+    private String verifyVoid(VoidRequest request) {
+        var username = verifiedUsername(request);
+        if (!username.equals(currentSessionService.currentUsername()) && !"ADMIN".equals(currentSessionService.currentRoleCode())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有管理员可以使用他人账号授权作废");
+        }
+        currentSessionService.verifyPassword(username, request == null ? null : request.password());
+        return username;
+    }
+
     @TenantTransactional
     public Map<String, Object> voidBill(BillLifecycleTarget target, String billNo, VoidRequest request) {
         BillLifecyclePolicy.requireVoidAllowed(target);
         if (target != null && ("SALES".equals(target.module()) || "PURCHASE".equals(target.module()))) snapshots.lock();
         guardTarget(target);
-        var username = request == null ? "" : request.username() == null ? "" : request.username().trim();
-        if (username.isBlank()) {
-            username = currentSessionService.currentUsername();
-        }
-        if (!username.equals(currentSessionService.currentUsername()) && !"ADMIN".equals(currentSessionService.currentRoleCode())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有管理员可以使用他人账号授权作废");
-        }
-        currentSessionService.verifyPassword(username, request == null ? null : request.password());
+        var username = request != null && request == verifiedBatch.get()
+            ? verifiedUsername(request) : verifyVoid(request);
         var reason = requiredReason(request == null ? null : request.reason(), "作废原因");
         if ("production_material_return".equals(target.headerTable())) {
             jdbcTemplate.queryForList("SELECT id FROM production_material_return WHERE bill_no=? FOR UPDATE",billNo);
@@ -1198,7 +1233,7 @@ public class BillLifecycleService {
     }
 
     private String requiredReason(String reason, String label) {
-        var value = reason == null ? "" : reason.trim();
+        var value = OperationReason.clean(reason);
         if (value.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能为空");
         }
@@ -1206,7 +1241,8 @@ public class BillLifecycleService {
     }
 
     private String optionalReason(String reason) {
-        return reason == null || reason.isBlank() ? null : reason.trim();
+        var value = OperationReason.clean(reason);
+        return value.isEmpty() ? null : value;
     }
 
     private void guardTarget(BillLifecycleTarget target) {

@@ -25,6 +25,8 @@
 import { onBeforeUnmount, ref, watch } from "vue";
 import { fetchDocumentDetail } from "../../services/documentApi";
 import { fetchPurchaseRequisitionDetail } from "../../services/purchasePlanningApi";
+import { useSessionStore } from "../../stores/session";
+const session = useSessionStore();
 const props = defineProps<{type:"purchaseOrder"|"purchaseIn"|"purchaseReturn"|"purchaseRequisition";billNo:string;version?:string}>();
 const emit = defineEmits<{reload:[]}>();
 const panel = ref<HTMLDialogElement>();
@@ -40,10 +42,10 @@ function reset() {
   latest.value = undefined;
   message.value = "";
 }
-watch(() => [props.type, props.billNo, props.version], () => {
+watch(() => [props.type, props.billNo, props.version, session.accountSetId.value, session.masterDataSessionKey.value, JSON.stringify(session.permissionCodes.value)], () => {
   reset();
   panel.value?.close();
-});
+}, { flush: "sync" });
 onBeforeUnmount(reset);
 
 async function compare() {

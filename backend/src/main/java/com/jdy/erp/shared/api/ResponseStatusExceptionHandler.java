@@ -81,7 +81,9 @@ public class ResponseStatusExceptionHandler {
 
     private boolean shouldAudit(ResponseStatusException exception, HttpServletRequest request) {
         // Payload size rejection is read-only, including the independent failure-log transaction.
-        if (exception instanceof VoidStateTooLargeException || com.jdy.erp.system.tenant.TenantContext.current().isEmpty()) return false;
+        if (exception instanceof VoidStateTooLargeException
+                || exception instanceof com.jdy.erp.shared.application.OperationReason.TooLong
+                || com.jdy.erp.system.tenant.TenantContext.current().isEmpty()) return false;
         var status = exception.getStatusCode().value();
         if (!java.util.Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())) {
             return false;

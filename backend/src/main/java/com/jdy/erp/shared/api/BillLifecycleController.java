@@ -92,12 +92,15 @@ public class BillLifecycleController {
     @PostMapping("/{type}/actions/batch/{action:void|delete}")
     @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String,Object> batchDelete(@PathVariable String type, @PathVariable String action, @RequestBody JsonNode body) {
+        String reason = writes.validateBatch(type,body);
+        if (action.equals("void") && reason.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写作废原因");
         var request = action.equals("void") ? writes.parse(body,VoidRequest.class) : null;
-        return writes.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(type) {
+        return lifecycleService.withBatchAuthorization(request, () -> writes.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(type) {
             case "purchaseOrder" -> request==null ? orders.delete(no) : orders.voidBill(no,request);
             case "purchaseIn" -> request==null ? receipts.delete(no) : receipts.voidBill(no,request);
             default -> request==null ? returns.delete(no) : returns.voidBill(no,request);
-        });
+        }));
     }
 
     @PostMapping("/{type}/{billNo}/close")

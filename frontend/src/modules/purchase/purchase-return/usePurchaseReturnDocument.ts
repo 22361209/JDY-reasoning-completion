@@ -118,13 +118,14 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     requestSeq += 1;
     previewController?.abort();
     previewBusy.value = false;
+    if (preview.value) preview.value = { ...preview.value, snapshotToken: null, canConfirm: false };
     dialogOpen.value = false;
   }
 
   async function confirmReplenishment() {
     const current = preview.value;
     if (!canConfirm.value || !current?.snapshotToken) return;
-    if (!reason.value.trim()) {
+    if (!reason.value.replace(/[\s\u001c-\u001f\u200b-\u200d]/gu, "")) {
       error.value = "请填写复核说明，记录已核对的来源与恢复数量。";
       return;
     }
@@ -142,6 +143,8 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
         if (disposed || seq !== requestSeq || context !== requestContext.value) return;
         // Any uncertain or rejected submission requires a fresh server preview before another confirmation.
         needsPreview.value = true;
+        preview.value = null;
+        document.versionConflict.value = Boolean(result.versionConflict);
         if (!result.ok || !result.data) {
           error.value = `${result.message} 请重新预览并核对后再确认。`;
           return;
@@ -214,7 +217,12 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     resetContext();
     void refreshPreview();
   }, { flush: "post", immediate: true });
-  watch(sessionContext, () => { loadSeq += 1; documentLoading.value = false; documentSession.value = ""; }, { flush: "sync" });
+  watch(() => JSON.stringify(session.permissionCodes.value), () => {
+    loadSeq += 1;
+    documentLoading.value = false;
+    resetContext();
+  }, { flush: "sync" });
+  watch(sessionContext, () => { resetContext(); loadSeq += 1; documentLoading.value = false; documentSession.value = ""; }, { flush: "sync" });
   onBeforeUnmount(() => { disposed = true; loadSeq += 1; resetContext(); });
 
   return {

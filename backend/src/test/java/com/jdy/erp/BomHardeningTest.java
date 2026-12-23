@@ -807,7 +807,7 @@ class BomHardeningTest extends BomTestFixture {
         var count = str("select count(*) from sys_operation_log");
         locks.acquire("purchaseReturn",ret);
         db.update("update doc_edit_lock set expires_at=now()-interval '1 minute' where bill_no=?",ret);
-        for (var reason : List.of("超".repeat(3001),exact+"x","\\".repeat(4100))) {
+        for (var reason : List.of("超".repeat(1001),exact,exact+"x","\\".repeat(4100))) {
             purchasePost(path,mapper.writeValueAsString(Map.of("reason",reason,"password","fixture")),400);
             assertThat(str(snapshot)).isEqualTo(before);
             assertThat(str("select count(*) from sys_operation_log")).isEqualTo(count);
@@ -816,9 +816,10 @@ class BomHardeningTest extends BomTestFixture {
         purchasePost(path,mapper.writeValueAsString(Map.of("reason",exact,"password","fixture","requestId",UUID.randomUUID())),400);
         assertThat(str(snapshot)).isEqualTo(before);
         assertThat(str("select count(*) from sys_operation_log")).isEqualTo(count);
-        purchasePost(path,mapper.writeValueAsString(Map.of("reason",exact,"password","fixture")),200);
+        var limit = prefix + "测".repeat(1000-prefix.length());
+        purchasePost(path,mapper.writeValueAsString(Map.of("reason",limit,"password","fixture")),200);
         assertThat(str("select status from purchase_return")).isEqualTo("VOID");
-        assertThat(str("select after_state->>'voidReason' from sys_operation_log where action_code='VOID'")).isEqualTo(exact);
+        assertThat(str("select after_state->>'voidReason' from sys_operation_log where action_code='VOID'")).isEqualTo(limit);
     }
 
     @Test void genericVoidLocksOriginalPurchaseSources() {

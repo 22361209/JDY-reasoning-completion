@@ -30,6 +30,7 @@
     :show-unclose="document.showCloseFreezeActions.value"
     :show-freeze="document.showCloseFreezeActions.value"
     :show-unfreeze="document.showCloseFreezeActions.value"
+    :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
     :can-source-select="document.canEdit.value"
@@ -73,7 +74,7 @@
     @freeze-document="document.openLifecycleAction('freeze')"
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
     @source-select="openSourceSelector"
-    @delete-document="noop"
+    @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
     @print-document="document.printCurrent"
     @show-existing="emit('showExisting')"
@@ -175,8 +176,8 @@
   />
   <PurchasePlanForm v-if="historyPlan && hasPermission('purchase.order.read')" :key="historyPlan"
     :bill-no="historyPlan" @close="historyPlan = ''" />
-  <DocumentDialogs correction-required v-bind="dialogBindings" v-on="dialogHandlers" />
-  <PurchaseConflict v-if="document.message.value.startsWith('操作冲突') && document.form.billNo"
+  <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
+  <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
     type="purchaseOrder" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
 </template>
@@ -263,9 +264,9 @@ const quantityRows = computed(() => document.form.lines.map((line, index) => ({
   lineNo: line.lineNo ?? index + 1,
   lineState: `${line.lineCloseStatus === "CLOSED" ? "已关闭" : "未关闭"} · ${line.lineFrozenStatus === "FROZEN" ? "已冻结" : "未冻结"}`,
   freezeAction: document.canClose.value && !props.locked && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
-    && line.lineCloseStatus !== "CLOSED" ? (line.lineFrozenStatus === "FROZEN" ? "行解冻" : "行冻结") : "",
+    && (line.lineFrozenStatus === "FROZEN" || line.lineCloseStatus !== "CLOSED") ? (line.lineFrozenStatus === "FROZEN" ? "行解冻" : "行冻结") : "",
   lineAction: document.canClose.value && !props.locked && !sourcePurchasePlanNos.value.length && line.lineId && line.lineNo
-    && line.lineFrozenStatus !== "FROZEN" ? (line.lineCloseStatus === "CLOSED" ? "行重开" : "行关闭") : "",
+    && (line.lineCloseStatus === "CLOSED" || line.lineFrozenStatus !== "FROZEN") ? (line.lineCloseStatus === "CLOSED" ? "行重开" : "行关闭") : "",
   productCode: line.productCode,
   productName: line.productName || "—",
   spec: line.spec || "—",
@@ -326,6 +327,7 @@ const dialogBindings = computed(() => ({
   zeroReasonOptions: document.zeroReasonOptions,
   downstreamTrace: document.downstreamTrace.value,
   pendingRiskyDocumentAction: document.pendingRiskyDocumentAction.value,
+  pendingDeleteDocument: document.pendingDeleteDocument.value,
   pendingLifecycleAction: document.pendingLifecycleAction.value,
   pendingLifecycleLineNo: document.pendingLifecycleLineNo.value,
   pendingEntryPaste: document.pendingEntryPaste.value,
@@ -359,6 +361,8 @@ const dialogHandlers = {
   openDownstreamDocument: document.openDownstreamDocument,
   cancelRiskyDocumentAction: document.cancelRiskyAction,
   confirmRiskyDocumentAction: document.confirmRiskyAction,
+  cancelDeleteDocument: document.cancelDeleteDocument,
+  confirmDeleteDocument: document.confirmDeleteDocument,
   cancelLifecycleAction: document.cancelLifecycleAction,
   confirmLifecycleAction: document.confirmLifecycleAction,
   updateLifecycleReason: (value: string) => { document.lifecycleReason.value = value; },
@@ -370,7 +374,7 @@ const dialogHandlers = {
   confirmPendingEntryPaste: document.confirmPendingEntryPaste
 };
 
-function noop() {}
+
 
 async function openSourceSelector() {
   if (!document.canEdit.value || props.locked) return;

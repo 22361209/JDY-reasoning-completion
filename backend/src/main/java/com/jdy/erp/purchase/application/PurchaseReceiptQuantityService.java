@@ -429,8 +429,9 @@ public class PurchaseReceiptQuantityService {
     }
 
     public Map<String, Object> review(String billNo, long expectedVersion, String token, String reason) {
-        if (token == null || token.isBlank() || reason == null || reason.isBlank() || reason.trim().length() > 500) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提交完整复核依据及不超过500字的复核说明");
+        reason = com.jdy.erp.shared.application.OperationReason.clean(reason);
+        if (token == null || token.isBlank() || reason.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提交完整复核依据及不超过1000字的复核说明");
         }
         var context = lockReturn(billNo);
         if (!"AUDITED".equals(context.header().get("status"))) throw conflict("只有已审核历史退货可以复核");
@@ -438,7 +439,7 @@ public class PurchaseReceiptQuantityService {
         if (!Boolean.TRUE.equals(before.get("canConfirm")) || ((Number) before.get("expectedVersion")).longValue() != expectedVersion
             || !token.equals(before.get("snapshotToken"))) throw conflict("复核预览已变化，请重新预览并确认");
         var deltas = returnDeltas(billNo, false, false); guardDeltas(context, deltas);
-        var newBasis = newBasis(context.header(), "HISTORICAL_REVIEW", token, reason.trim());
+        var newBasis = newBasis(context.header(), "HISTORICAL_REVIEW", token, reason);
         newBasis.put("reviewExpectedVersion", expectedVersion);
         var updated = jdbc.update("UPDATE purchase_return SET replenishment_basis=?::jsonb, version=version+1, updated_at=now()"
             + " WHERE id=?::uuid AND version=? AND status='AUDITED' AND replenishment_basis IS NOT DISTINCT FROM ?::jsonb",
@@ -450,7 +451,7 @@ public class PurchaseReceiptQuantityService {
             UUID.fromString(text(context.header().get("id"))), billNo, OperationLogCommand.ActorMode.CURRENT_USER, null,
             OperationLogCommand.state(OperationLogCommand.StateField.VERSION, expectedVersion),
             OperationLogCommand.state(OperationLogCommand.StateField.VERSION, expectedVersion + 1,
-                OperationLogCommand.StateField.QUANTITY, qty, OperationLogCommand.StateField.SOURCE_COUNT, deltas.size()), reason.trim()));
+                OperationLogCommand.StateField.QUANTITY, qty, OperationLogCommand.StateField.SOURCE_COUNT, deltas.size()), reason));
         return preview(billNo);
     }
 

@@ -48,6 +48,7 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
         if (path.startsWith("/api/document-locks/")) {
             return true;
         }
+        if (path.matches("^/api/document-lifecycle/[^/]+/actions/batch/.+$")) return true;
         var lifecycle = DOCUMENT_LIFECYCLE.matcher(path);
         if (lifecycle.matches()) {
             lockService.assertWritable(lifecycle.group(1), lifecycle.group(2));

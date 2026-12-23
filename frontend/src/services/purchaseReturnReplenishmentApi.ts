@@ -35,6 +35,7 @@ interface ReplenishmentResult {
   ok: boolean;
   message: string;
   status: number;
+  versionConflict?: boolean;
   data?: PurchaseReturnReplenishmentPreview;
 }
 
@@ -62,8 +63,12 @@ async function request(
     let payload: unknown;
     try { payload = text ? JSON.parse(text) : undefined; } catch { payload = undefined; }
     if (!response.ok) {
-      const error = payload as { reason?: string; message?: string; detail?: string } | undefined;
-      return { ok: false, status: response.status, message: error?.reason || error?.message || error?.detail || text || `采购退货复核失败（HTTP ${response.status}）。` };
+      const error = payload as { code?: string; reason?: string; message?: string; detail?: string } | undefined;
+      const message = error?.reason || error?.message || error?.detail;
+      return { ok: false, status: response.status, versionConflict: response.status === 409 && error?.code === "PURCHASE_VERSION_CONFLICT",
+        message: response.status === 401 ? "登录已失效，请重新登录。"
+        : response.status === 403 ? "无权复核采购退货。" : response.status >= 500 ? "服务暂时不可用，请稍后再试。"
+        : typeof message === "string" && !/<[^>]*>/.test(message) ? message : "采购退货复核失败，请刷新后核对。" };
     }
     const data = payload as PurchaseReturnReplenishmentPreview | undefined;
     if (!data || data.billNo !== billNo || !data.billId || !Array.isArray(data.lines)

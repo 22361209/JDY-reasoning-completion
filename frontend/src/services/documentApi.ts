@@ -465,9 +465,9 @@ export async function voidDocument(type: DocumentType, billNo: string) {
 
 export function purchaseBatch(type: DocumentType, action: string,
   targets: Array<{ billNo: string; documentId?: string; expectedVersion?: string }>,
-  reason: string, username: string, password: string) {
+  reason: string, username: string, password: string, signal?: AbortSignal) {
   return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/actions/batch/${encodeURIComponent(action)}`,
-    "POST", { targets, reason, ...(action === "void" ? { username, password } : {}) });
+    "POST", { targets, reason, ...(action === "void" ? { username, password } : {}) }, signal);
 }
 
 export async function lifecycleDocument(type: DocumentType, billNo: string, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation) {
@@ -559,19 +559,19 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   return { ...base, supplierCode: payload.partyCode };
 }
 
-async function callDocument(url: string, method: string, body?: unknown): Promise<{ ok: boolean; message: string; data?: unknown }> {
+async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean }> {
   try {
     const response = await fetch(url, {
-      method,
+      method, signal,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined
     });
     if (!response.ok) {
-      return { ok: false, message: await readDocumentErrorMessage(response) };
+      return { ok: false, status: response.status, ...await documentError(response) };
     }
-    return { ok: true, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
+    return { ok: true, status: response.status, versionConflict: false, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
   } catch {
-    return { ok: false, message: "网络异常，单据操作失败。" };
+    return { ok: false, status: 0, versionConflict: false, message: "网络异常，单据操作失败。" };
   }
 }
 
@@ -584,22 +584,20 @@ async function callDocumentLock(url: string, method: string): Promise<{ ok: bool
 }
 
 async function readDocumentErrorMessage(response: Response) {
-  const fallback = `单据操作失败（HTTP ${response.status}）。`;
+  return (await documentError(response)).message;
+}
+
+async function documentError(response: Response) {
+  const status = response.status;
+  const fallback = { versionConflict: false, message: status === 401 ? "登录已失效，请重新登录。"
+    : status === 403 ? "无权执行此操作。" : status >= 500 ? "服务暂时不可用，请稍后再试。" : "单据操作失败，请刷新后核对。" };
+  if (status === 401 || status === 403 || status >= 500) return fallback;
   try {
-    const text = await response.text();
-    if (!text.trim()) {
-      return fallback;
-    }
-    try {
-      const payload = JSON.parse(text) as { code?: string; reason?: string; message?: string; error?: string; detail?: string };
-      return (response.status === 409 && payload.code === "PURCHASE_VERSION_CONFLICT" ? "操作冲突，已保留当前内容。" : "")
-        + (payload.reason || payload.message || payload.detail || payload.error || text);
-    } catch {
-      return text;
-    }
-  } catch {
-    return fallback;
-  }
+    const payload = JSON.parse(await response.text());
+    const message = payload?.reason || payload?.message || payload?.detail;
+    return { versionConflict: status === 409 && payload?.code === "PURCHASE_VERSION_CONFLICT",
+      message: typeof message === "string" && !/<[^>]*>/.test(message) ? message : fallback.message };
+  } catch { return fallback; }
 }
 
 function normalizeDocumentDetail(raw: unknown): { ok: boolean; message: string; data?: DocumentDetail } {

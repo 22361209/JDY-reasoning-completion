@@ -307,6 +307,11 @@ public class PurchaseInAppService {
         receiptQuantities.guardDeltas(context, deltas);
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "采购入库单", "反审核");
         assertNoPurchaseReturns(billNo);
+        if (isRedBill(context.header())) {
+            var sourceNo = jdbcTemplate.queryForObject("SELECT bill_no FROM purchase_in WHERE id=?::uuid",
+                String.class, context.header().get("redSourceBillId"));
+            receiptQuantities.assertReceiptHasNoReturns(sourceNo);
+        }
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
