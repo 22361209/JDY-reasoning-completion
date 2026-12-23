@@ -108,3 +108,60 @@ test("管理页动态角色含当前及已选角色，仅角色模板与空单�
   state.selectPrintTemplate("sales-order");
   assert.equal(printTemplateForm.templateCode, "STANDARD");
 });
+
+test("转账忽略 HTML 与英文错误状态，使用安全原因或中文兜底", async () => {
+  for (const [body, expected] of [
+    [{ message: "<b>错误</b>", reason: "账户已停用", error: "Conflict" }, "账户已停用"],
+    [{ message: "  ", reason: "<html>服务异常</html>", error: "Bad Request" }, "资金转账处理失败，请刷新单据后重试。"]
+  ]) {
+    const { state } = transfer(() => Response.json(body, { status: 400 }));
+    await state.save();
+    assert.equal(state.message.value, expected);
+  }
+});
+
+test("模板监听在权限声明后同步初始化，切账套或角色清空并拒绝迟到响应", async () => {
+  const app = read("app/App.vue");
+  const permission = app.indexOf("const canManagePrintTemplates =");
+  const start = app.indexOf("let printLoadEpoch =");
+  assert.ok(permission >= 0 && start > permission);
+  const watchSource = app.slice(start, app.indexOf('}, { flush: "sync" });', start) + '}, { flush: "sync" });'.length);
+  assert.match(watchSource, /session\.accountSetId\.value\s*\|\|\s*session\.accountSetCode\.value/);
+  const loader = app.slice(app.indexOf("async function loadPrintTemplates("), app.indexOf("function selectPrintTemplate("));
+  const ref = value => ({ value });
+  for (const field of ["accountSetId", "accountSetCode", "userRoleCode"]) {
+    const session = {
+      masterDataSessionKey: ref("constant"), userRoleCode: ref("ADMIN"),
+      accountSetId: ref(field === "accountSetCode" ? "" : "A"), accountSetCode: ref("FIRST")
+    };
+    let change, finish;
+    const pending = new Promise(resolve => { finish = resolve; });
+    const bindings = {
+      session, canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "" },
+      printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
+      fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
+      selectPrintTemplate: () => assert.fail("迟到响应不得回填"),
+      watch(read, clear, options) {
+        assert.equal(options.flush, "sync");
+        const before = read();
+        change = () => { assert.notDeepEqual(read(), before); clear(); };
+      }
+    };
+    const load = execute(watchSource + loader + "\nreturn loadPrintTemplates;", bindings);
+    const request = load();
+    const previous = session[field].value;
+    session[field].value = "NEW";
+    change();
+    assert.deepEqual(bindings.printTemplates.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+    assert.deepEqual(bindings.printTemplateForm, bindings.defaultPrintTemplateForm);
+    assert.equal(bindings.printTemplateEdited.value, false);
+    assert.equal(bindings.printTemplateMessage.value, "");
+    session[field].value = previous;
+    finish({ ok: true, data: ["stale"] });
+    await request;
+    assert.deepEqual(bindings.printTemplates.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+  }
+});

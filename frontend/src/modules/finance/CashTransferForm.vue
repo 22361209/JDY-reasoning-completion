@@ -235,8 +235,8 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
     if (response.status === 401 || response.status === 403) {
       return { ok: false, message: response.status === 401 ? "登录已失效，请重新登录。" : "当前用户无权执行此操作。" };
     }
-    const detail = [data?.message, data?.reason, data?.error]
-      .find(value => typeof value === "string" && value.trim())?.trim();
+    const detail = [data?.message, data?.reason]
+      .find(value => typeof value === "string" && value.trim() && !/<[^>]*>/.test(value))?.trim();
     if (response.status === 409 && (!detail || detail.includes("转账单版本"))) {
       return { ok: false, message: "转账单版本冲突，当前输入已保留，请先复制修改内容，再刷新核对。" };
     }

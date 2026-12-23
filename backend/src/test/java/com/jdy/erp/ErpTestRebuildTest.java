@@ -571,6 +571,27 @@ class ErpTestRebuildTest {
     }
 
     @Test
+    void sameVersionTransferWriters() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        var edit = editTransfer(bill, ids, IntNode.valueOf(0));
+        String lock = "select id from cash_transfer for update";
+        transferRace(lock, () -> transfers.saveDraft(edit), tx -> {
+            conflict(() -> transfers.saveDraft(edit));
+            tx.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer where version=1 and amount=2 and status='DRAFT'")).isOne();
+        assertThat(num("select count(*) from cash_transfer_fact")).isZero();
+        transferRace(lock, () -> transfers.audit(bill, IntNode.valueOf(1)), tx -> {
+            conflict(() -> transfers.audit(bill, IntNode.valueOf(1)));
+            tx.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer where version=2 and amount=2 and status='AUDITED'")).isOne();
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(2);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    @Test
     void transferSaveAudit() throws Exception {
         var ids = cashAccounts();
         var bill = transferDraft(ids);

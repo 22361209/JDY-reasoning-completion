@@ -109,21 +109,47 @@ class DbPerTenantHttpSecurityTest {
                     """,bill,holder.get("id"),holder.get("session_generation"));
                 var before=raw.queryForMap("select status,version,amount from cash_transfer");
                 var facts=raw.queryForList("select * from cash_transfer_fact order by id");
+                Runnable unchanged = () -> {
+                    assertThat(raw.queryForMap("select status,version,amount from cash_transfer")).isEqualTo(before);
+                    assertThat(raw.queryForList("select * from cash_transfer_fact order by id")).isEqualTo(facts);
+                };
                 purchasePost(path,body,423);
+                unchanged.run();
                 raw.update("delete from doc_edit_lock where holder_user_id=?",holder.get("id"));
-                for (String invalid : List.of("null","99",v+".9","\"1.0\"",v==0?"42":String.valueOf(v-1))) {
+                for (String invalid : List.of("null","99",v+".9",v+".0","\"1.0\"","\"01\"","\"0"+v+"\"",
+                        "true","-1","\"9223372036854775808\"",String.valueOf(v-1))) {
                     purchasePost(path,body.replace(":"+v+"}",":"+invalid+"}"),409);
+                    unchanged.run();
                 }
-                if (v>0) purchasePost(path,"{}",409);
-                assertThat(raw.queryForMap("select status,version,amount from cash_transfer")).isEqualTo(before);
-                assertThat(raw.queryForList("select * from cash_transfer_fact order by id")).isEqualTo(facts);
+                if (v>0) {
+                    purchasePost(path,"{}",409);
+                    unchanged.run();
+                    purchasePost(path+"?expectedVersion="+v,body,409);
+                    unchanged.run();
+                }
                 purchasePost(lock,"{}",200);
                 assertThat(purchasePost(path,body,v==0?201:200).path("version").asInt()).isEqualTo(v+1);
                 assertThat(raw.queryForObject("select count(*) from doc_edit_lock",Integer.class)).isZero();
             }
+            concurrentTransfer(draft,edit.replace("\"expectedVersion\":0","\"expectedVersion\":3"),201);
+            concurrentTransfer("/api/cash-transfers/"+bill+"/audit","{\"expectedVersion\":4}",200);
+            assertThat(raw.queryForObject("select count(*) from cash_transfer_fact where posting_version=5",Integer.class)).isEqualTo(2);
         } finally {
             platform.update("delete from sys_session_account_scope where session_token=?",scope);
             platform.update("delete from sys_user where id=?",holder.get("id"));
+        }
+    }
+
+    private void concurrentTransfer(String path,String body,int success) throws Exception {
+        var gate=new java.util.concurrent.CyclicBarrier(2);
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> call=()->{
+                gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+                    .content(body)).andReturn().getResponse().getStatus();
+            };
+            var results=pool.invokeAll(List.of(call,call),30,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(List.of(results.getFirst().get(),results.getLast().get())).containsExactlyInAnyOrder(success,409);
         }
     }
 
@@ -131,6 +157,8 @@ class DbPerTenantHttpSecurityTest {
         String list="/api/documents/print-templates";
         String config="/api/documents/sales-order/print-template";
         mvc.perform(get(list)).andExpect(status().isUnauthorized());
+        String roles="/api/system/print-template-roles";
+        mvc.perform(get(roles)).andExpect(status().isUnauthorized());
         openProbe("PRINTROLE");
         String account=id;
         String grant="update sys_user_account_set set role_id=(select id from sys_role where code=?) where account_set_id=?::uuid";
@@ -141,7 +169,13 @@ class DbPerTenantHttpSecurityTest {
         try {
             platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,?,true from sys_role where code='PRINT_QA'",permission);
             platform.update(grant,"PRINT_QA",id);
-            mvc.perform(get("/api/system/print-template-roles").session(session).header(HEADER,id))
+            platform.update("insert into sys_role(code,name,enabled) values ('PRINT_DISABLED','停用',false)");
+            for (String endpoint:List.of(roles,list)) {
+                mvc.perform(get(endpoint).session(session)).andExpect(status().isOk());
+                mvc.perform(get(endpoint).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
+            }
+            mvc.perform(get(roles).session(session).header(HEADER,id))
+                .andExpect(jsonPath("$").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("PRINT_DISABLED"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$").value(org.hamcrest.Matchers.hasItem("SALES")));
             for (String role:List.of("ADMIN","SALES")) {
                 var body="""
@@ -154,11 +188,13 @@ class DbPerTenantHttpSecurityTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QAADMIN")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QASALES")));
             platform.update(grant,"SALES",id);
+            mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
             mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QAADMIN"))));
             mvc.perform(get(config).session(session).header(HEADER,id)).andExpect(jsonPath("$.templateCode").value("QASALES"));
             platform.update(grant,"ADMIN",id);
             platform.update(toggle,false,permission);
+            mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
             mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QASALES"))));
             platform.update("update sys_user_account_set set enabled=false where account_set_id=?::uuid",id);
@@ -168,7 +204,7 @@ class DbPerTenantHttpSecurityTest {
             platform.update(grant,"ADMIN",account);
             platform.update("update sys_user_account_set set enabled=true where account_set_id=?::uuid",account);
             platform.update("delete from sys_permission where role_id=(select id from sys_role where code='PRINT_QA')");
-            platform.update("delete from sys_role where code in ('PRINT_QA','SALES')");
+            platform.update("delete from sys_role where code in ('PRINT_QA','SALES','PRINT_DISABLED')");
         }
         openProbe("PRINTOTHER");
         mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())

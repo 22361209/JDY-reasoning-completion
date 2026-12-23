@@ -1445,15 +1445,6 @@ watch(homeSessionContext, () => {
   savedProductFilters.value = undefined;
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
-let printLoadEpoch = 0;
-watch(() => [session.masterDataSessionKey.value, session.userRoleCode.value, canManagePrintTemplates.value], () => {
-  printLoadEpoch++;
-  enabledPrintRoles.value = [];
-  printTemplates.value = [];
-  printTemplateEdited.value = false;
-  printTemplateMessage.value = "";
-  Object.assign(printTemplateForm, defaultPrintTemplateForm);
-}, { flush: "sync" });
 watch(session.masterDataSessionKey, closeShellMenus);
 watch(session.masterDataSessionKey, clearDocumentSessionState, { flush: "sync" });
 tabs.onBeforeClose((tab) => {
@@ -1503,6 +1494,20 @@ const currentDocumentTemplates = computed(() => {
 });
 const activePrintTemplateTitle = computed(() => printTemplateDocumentTypes.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
 const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
+let printLoadEpoch = 0;
+watch(() => [
+  session.masterDataSessionKey.value,
+  session.accountSetId.value || session.accountSetCode.value,
+  session.userRoleCode.value,
+  canManagePrintTemplates.value
+], () => {
+  printLoadEpoch++;
+  enabledPrintRoles.value = [];
+  printTemplates.value = [];
+  printTemplateEdited.value = false;
+  printTemplateMessage.value = "";
+  Object.assign(printTemplateForm, defaultPrintTemplateForm);
+}, { flush: "sync" });
 const canManageRolePermissions = computed(() => session.hasPermission("system.role_permission.manage"));
 const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
 const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
