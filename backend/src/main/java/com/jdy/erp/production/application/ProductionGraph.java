@@ -19,6 +19,42 @@ final class ProductionGraph {
         db.queryForList("SELECT id FROM "+table+" WHERE code IN ("+params+") ORDER BY id FOR SHARE",codes.toArray());
     }
 
+    // The signed queue is tenant-wide. Obtain all its reference locks before the
+    // non-participating writer tables. Never wait for a table lock while holding rows.
+    static void lockQueue(TenantJdbc db, JsonNode body) {
+        try {
+            for (String master:java.util.List.of("md_supplier","md_product","md_warehouse","md_production_department"))
+                db.queryForList("SELECT id FROM "+master+" ORDER BY id FOR SHARE");
+            var incoming=body.findValues("sourceSalesOrderLineId").stream().map(n->n.asText(""))
+                .collect(java.util.stream.Collectors.joining(","));
+            db.queryForList("""
+                SELECT s.id FROM sales_order_line s JOIN sales_order o ON o.id=s.order_id
+                WHERE s.id::text=ANY(string_to_array(lower(?),','))
+                   OR EXISTS (SELECT FROM production_plan_line l WHERE l.source_sales_order_line_id=s.id)
+                ORDER BY o.id,s.id FOR SHARE OF o FOR UPDATE OF s
+                """,incoming);
+            db.queryForList("SELECT id FROM production_plan ORDER BY id FOR UPDATE");
+            db.queryForList("SELECT id FROM production_plan_line ORDER BY plan_id,id FOR UPDATE");
+            db.queryForList("SELECT id FROM production_task ORDER BY source_level,id FOR UPDATE");
+            db.queryForList("""
+                SELECT m.id FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
+                ORDER BY t.source_level,t.id,m.line_no FOR UPDATE OF m
+                """);
+            com.jdy.erp.shared.application.PurchaseWriteCoordinator.lockProductionSupply(db);
+            db.queryForList("SELECT product_id FROM inv_stock_balance ORDER BY product_id,warehouse_id FOR SHARE");
+            db.execute("""
+                LOCK TABLE inv_stock_balance, md_production_department, md_warehouse,
+                  outsourcing_material_issue, outsourcing_material_issue_line, outsourcing_receipt, outsourcing_receipt_consumption IN SHARE MODE NOWAIT
+                """);
+        } catch (org.springframework.dao.DataAccessException failure) {
+            for (Throwable cause=failure;cause!=null;cause=cause.getCause()) {
+                if (cause instanceof java.sql.SQLException sql && "55P03".equals(sql.getSQLState()))
+                    throw new ProductionWriteCoordinator.QueueBusy();
+            }
+            throw failure;
+        }
+    }
+
     static void lockParents(TenantJdbc db,String table,String number,JsonNode body) {
         lockMaster(db,body,"md_product","productCode");
         lockMaster(db,body,"md_warehouse","warehouseCode","materialWarehouseCode","targetWarehouseCode");

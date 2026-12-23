@@ -21,7 +21,7 @@ public class ProductionSupplyQuery {
                 enabled AND audit_status='AUDITED' AND warehouse_type IN ('原料仓','半成品仓','成品仓','普通仓') usable
             FROM md_warehouse ORDER BY id
             """);
-        var products=db.queryForList("SELECT id,code,unit,is_produce,version,enabled AND audit_status='AUDITED' usable FROM md_product ORDER BY id");
+        var products=db.queryForList("SELECT id,code,unit,is_produce,is_purchase,default_supplier_id,default_workshop_id,version,enabled AND audit_status='AUDITED' usable FROM md_product ORDER BY id");
         // qty_available already reflects reservations. Only unposted internal issues compete here.
         var rows=db.queryForList("""
             WITH internal AS (
@@ -77,6 +77,10 @@ public class ProductionSupplyQuery {
               WHERE h.status='AUDITED' AND l.is_final_scrap_output GROUP BY h.task_id
             )
             SELECT t.id,t.product_id,t.product_unit_snapshot unit,t.warehouse_id,t.due_date plan_delivery_date,
+              (SELECT (x->>'netGap')::numeric FROM production_plan_line pl,
+                  jsonb_array_elements(pl.release_plan_snapshot->'releases') x
+                  WHERE pl.id=t.plan_line_id AND x->>'taskId'=t.id::text AND x->>'event'='RELEASE'
+                    AND t.source_kind='BOM_CHILD') committed_qty,
               t.version,t.qty task_qty,t.completed_qty,coalesce(s.discarded,0) discarded,
               i.product_id material,i.required_qty,i.net,i.active,(%s) stamping,
               EXISTS(SELECT FROM prod_bom_line line WHERE line.material_id=t.product_id) component
@@ -111,6 +115,7 @@ public class ProductionSupplyQuery {
                     break;
                 }
             }
+            if (row.get("committed_qty") instanceof BigDecimal bound) cap=cap.min(bound);
             row.put("kind","wip");
             row.put("valid",valid);
             row.put("parts",parts);

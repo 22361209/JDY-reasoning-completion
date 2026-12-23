@@ -1,21 +1,23 @@
 <template>
   <section class="preview">
-    <button type="button" :disabled="busy" @click="run">{{ busy ? '试算中…' : '净缺口试算' }}</button>
+    <button type="button" :disabled="busy || pending" @click="run">{{ busy ? '试算中…' : '净缺口试算' }}</button>
     <span v-if="error" role="alert">{{ error }}</span>
     <div v-if="result">
-      <p>只读估算 · {{ result.businessDate }}　同队列其他批次 {{ result.affectedCount }}　
+      <p>净缺试算 · {{ result.businessDate }}　同队列其他批次 {{ result.affectedCount }}　
         请购占位 {{ slot }}　软覆盖不扣减缺口，预计剩余完工前不可分配。</p>
       <p v-for="item in result.anomalies" :key="item" class="warn">{{ item }}</p>
+      <button v-if="canTasks" :disabled="busy || pending || !previewToken" @click="send('tasks')">生成任务草稿</button>
+      <button v-if="canBuy" :disabled="busy || pending || !previewToken || result.requisitionStatus!=='NONE'" @click="send('requisition')">生成净缺请购</button>
       <table>
         <thead><tr><th v-for="label in labels" :key="label">{{ label }}</th><th>凑模释放量</th><th>预计剩余</th></tr></thead>
         <tbody><tr v-for="row in result.rows" :key="row.path">
           <td v-for="(_,key) in labels" :key="key" :class="{warn:key==='late' && Number(row.late)>0}">
             {{ row[key] ?? '—' }}
           </td>
-          <td><template v-if="row.adjustable"><input aria-label="凑模释放量" inputmode="decimal"
+          <td><template v-if="row.adjustable"><input :disabled="pending" aria-label="凑模释放量" inputmode="decimal"
             :value="releaseValue(row)" @input="edit(row.path,$event)" />
             最少 {{ row.minReleaseQty }}
-            <button type="button" @click="restore(row.path)">恢复净缺口</button></template>
+            <button type="button" :disabled="pending" @click="restore(row.path)">恢复净缺口</button></template>
             <span v-else>—</span></td><td>{{ row.projectedSurplus }}</td>
         </tr></tbody>
       </table>
@@ -26,7 +28,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { previewPlanNetting } from "../../../services/productionApi";
-const props=defineProps<{planId:string}>();
+const props=defineProps<{planId:string;canTasks:boolean;canBuy:boolean;pending:boolean}>();
+const emit=defineEmits<{generate:[kind:"tasks"|"requisition",payload:Record<string,unknown>]}>();
+function send(kind:"tasks"|"requisition") {
+  if (busy.value || props.pending || !previewToken.value) return;
+  const releaseOverrides=Object.fromEntries(Object.entries(overrides.value).filter(([,v])=>v!==""));
+  emit("generate",kind,{previewToken:previewToken.value,preview:{targetPlanId:props.planId,releaseOverrides}});
+}
+defineExpose({run,clear});
 const labels={depth:"层级",productCode:"物料",warehouse:"仓库",unit:"单位",needDate:"交期",requiredQty:"需求",pendingDraftOccupation:"前序草稿实占",
   stock:"现货分配",outsourcingDraft:"委外草稿占用",purchase:"在途分配",wip:"在制分配",late:"晚到未计",
   soft:"请购软覆盖",draftRequisition:"待审请购",decoupled:"已覆盖",netGap:"净缺口"};

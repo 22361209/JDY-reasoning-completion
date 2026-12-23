@@ -141,24 +141,7 @@
         @input="emit('markDirty')"
       />
       <span v-else-if="column.key === 'inProgressQty'" class="entry-cell-value number-text">{{ line.inProgressQty }}</span>
-      <label v-else-if="column.key === 'expandMultilevelTasks'" class="entry-checkbox">
-        <input
-          v-model="line.expandMultilevelTasks"
-          type="checkbox"
-          :disabled="!isDraft"
-          :data-testid="`production-plan-multilevel-task-${rowIndex + 1}`"
-          @change="emit('markDirty')"
-        />
-      </label>
-      <label v-else-if="column.key === 'generatePurchaseRequisition'" class="entry-checkbox">
-        <input
-          v-model="line.generatePurchaseRequisition"
-          type="checkbox"
-          :disabled="!isDraft"
-          :data-testid="`production-plan-generate-requisition-${rowIndex + 1}`"
-          @change="emit('markDirty')"
-        />
-      </label>
+
     </template>
   </TableCore>
 </template>
@@ -255,8 +238,6 @@ const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "planDeliveryDate", title: "预计交期", width: 124, minWidth: 96, visible: true },
   { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true },
   { key: "inProgressQty", title: "在制未完工", width: 120, minWidth: 96, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "expandMultilevelTasks", title: "多层生产任务", width: 120, minWidth: 104, align: "center", visible: true },
-  { key: "generatePurchaseRequisition", title: "生成采购申请", width: 120, minWidth: 104, align: "center", visible: true }
 ];
 const planEntryColumns = defaultPlanEntryColumns.map(column => ({
   ...column, ...entryColumnTestIds("production-plan", column.key)

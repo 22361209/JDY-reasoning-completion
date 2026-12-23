@@ -291,6 +291,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  newPlan: [];
   markDirty: [];
   clearDirty: [];
   requestOpenDocument: [payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean }];
@@ -405,15 +406,15 @@ const materialColumns: TableCoreColumn[] = [
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
 const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
-const canEditTaskQty = computed(() => isEditableTask.value && !taskHead.quantityChangeBlocked);
-const canEditTaskSource = computed(() => isEditableTask.value && taskHead.sourceKind !== "PLAN_ROOT");
+const canEditTaskQty = computed(() => false);
+const canEditTaskSource = computed(() => false);
 const canEditProductLineRemark = computed(() => (
   isEditableTask.value
   && !form.planNo.trim()
   && (!taskHead.sourceKind || taskHead.sourceKind === "MANUAL")
 ));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
-const canSave = computed(() => isEditableTask.value && !saving.value);
+const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value && !saving.value);
 const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
 const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
 const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
@@ -460,27 +461,7 @@ async function selectPlan() {
 }
 
 function startNew() {
-  if (!canCreate.value || saving.value) return;
-  versionConflict.value = false;
-  resetProductionDraft("productionTask");
-  retryPreview.value = false;
-  accessEpoch += 1;
-  cancelLifecycleAction();
-  draftId.value = productionDraftId();
-  expectedVersion.value = undefined;
-  form.billNo = "";
-  form.planNo = "";
-  form.planLineNo = undefined;
-  form.bomCode = "";
-  form.warehouseCode = "";
-  form.qty = 1;
-  form.status = "DRAFT";
-  form.closeStatus = "OPEN";
-  form.frozenStatus = "NORMAL";
-  clearPreview();
-  message.value = "";
-  hasError.value = false;
-  emit("markDirty");
+  if (canCreate.value && !saving.value) emit("newPlan");
 }
 
 async function save() {

@@ -124,6 +124,11 @@ public class PurchaseRequisitionAppService {
         List<GeneratedLine> generatedLines
     ) {
         snapshots.lock();
+        return createLocked(planId,planNo,generatedLines);
+    }
+
+    @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Map<String,Object> createLocked(String planId,String planNo,List<GeneratedLine> generatedLines) {
         TenantContext.requireTenant();
         if (generatedLines == null || generatedLines.isEmpty()) {
             return Map.of();

@@ -1561,6 +1561,7 @@ class BomHardeningTest extends BomTestFixture {
         app.createPlan(new PlanRequest(null,null,null,null,null,null,null,null,List.of(line)));
         var no=str("select bill_no from production_plan");
         app.auditPlan(no);
+        freezePlan();
         var pids=ConcurrentHashMap.<String>newKeySet();
         var start=new CyclicBarrier(2);
         var conflicts=new java.util.concurrent.atomic.AtomicInteger();
@@ -1570,7 +1571,7 @@ class BomHardeningTest extends BomTestFixture {
                     pids.add(str("select pg_backend_pid()"));
                     try { start.await(10,TimeUnit.SECONDS); }
                     catch(Exception e) { throw new AssertionError(e); }
-                    app.pushDownPlan(no);
+                    generate(no,true);
                 });
             } catch(ResponseStatusException e) {
                 assertThat(e.getStatusCode().value()).isEqualTo(409);
@@ -1598,12 +1599,34 @@ class BomHardeningTest extends BomTestFixture {
         rejects(409,save);
         rejects(409,()->requisitions.delete(original));
         requisitions.voidBill(original,"采购需求重算");
-        app.pushDownPlan(no);
+        generate(no,false);
+        generate(no,true);
         assertThat(str("select count(*) from production_task")).isEqualTo("1");
         assertThat(str("select count(*) from purchase_requisition where status<>'VOID'")).isEqualTo("1");
         assertThat(str("select count(*) from purchase_requisition where status='VOID'")).isEqualTo("1");
     }
 
+
+    @Autowired com.jdy.erp.production.application.ProductionPreviewService previews;
+    @Autowired com.jdy.erp.production.application.ProductionConfirmationService confirmations;
+    @Autowired com.jdy.erp.production.application.ProductionWriteCoordinator coordinator;
+
+    private void generate(String no,boolean purchase) {
+        var input=mapper.createObjectNode().put("targetPlanId",str("select id from production_plan where bill_no='"+no+"'"));
+        var preview=previews.preview(input);
+        var command=mapper.createObjectNode().put("previewToken",preview.get("previewToken").toString())
+            .put("expectedVersion",str("select version from production_plan where bill_no='"+no+"'"))
+            .put("requestId",UUID.randomUUID().toString());
+        command.set("preview",input);
+        coordinator.execute("productionPlan",no,purchase?"GENERATE_REQUISITION":"GENERATE_TASKS",command,
+            ()->confirmations.generate(no,command,purchase));
+    }
+
+    private void freezePlan() {
+        db.update("UPDATE production_plan_line l SET plan_delivery_date=current_date+2,bom_revision="+com.jdy.erp.production.application.BomIntegrity.REVISION+
+            " FROM prod_bom b WHERE l.bom_id=b.id");
+        db.update("UPDATE inv_stock_balance SET qty_available=0,qty_on_hand=0");
+    }
 
     @Test void exactMaintenanceKitAndSnapshot() {
         var three = valueOf(3);
@@ -1622,14 +1645,16 @@ class BomHardeningTest extends BomTestFixture {
         var detail = com.jdy.erp.production.application.ProductionKitQuery.rows(db,no,false).getFirst();
         assertThat(detail.get("requiredQty").toString()).isEqualTo("1.0000");
         assertThat(lists.seedRows("kit-analysis-list","header",10).getFirst().get("requiredQty")).isEqualTo("1.0000");
-        app.createTask(new TaskRequest(null,null,"P","CK-001",three));
+        rejects(409,()->app.createTask(new TaskRequest(null,null,"P","CK-001",three)));
+        freezePlan();
+        generate(no,false);
         assertThat(str("select required_qty from production_task_material_snapshot")).isEqualTo("1.0000");
         assertThat(str("select policy_version from production_task")).isEqualTo("2");
         assertThat(str("select qty_numerator||'/'||qty_denominator from production_task_material_snapshot")).isEqualTo("1/3");
         db.update("update production_task set policy_version=1");
         db.update("update prod_bom_line set loss_rate=20");
         var task = str("select bill_no from production_task");
-        app.createTask(new TaskRequest(task,null,"P","CK-001",three,null,null,"只改备注"));
+        app.createTask(new TaskRequest(task,no,"P","CK-001",three,null,null,"只改备注"));
         audit(save("R","Q",1));
         rejects(409, () -> app.createTask(new TaskRequest(task,null,"R","CK-001",three)));
         app.auditTask(task);
@@ -1677,7 +1702,8 @@ class BomHardeningTest extends BomTestFixture {
         String no = plan.get("billNo").toString();
         db.update("update production_plan_line set expand_multilevel_tasks=true");
         app.auditPlan(no);
-        app.pushDownPlan(no);
+        freezePlan();
+        generate(no,false);
         assertThat(str("select required_qty from production_task_material_snapshot s join production_task t on t.id=s.task_id where t.source_kind='BOM_CHILD'"))
             .isEqualTo("10000.4000");
     }
@@ -1934,7 +1960,11 @@ class BomHardeningTest extends BomTestFixture {
 
     @Test void upgradePreservesHistoricalSnapshots() throws Exception {
         audit(save("P","Q",1));
-        app.createTask(new TaskRequest(null,null,"P","CK-001",ONE));
+        var plan=app.createPlan(planFor(app.currentBom("P")));
+        var planNo=plan.get("billNo").toString();
+        app.auditPlan(planNo);
+        freezePlan();
+        generate(planNo,false);
         outside.saveWorkOrder(new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null,"VENDOR_POOL"));
         var snapshots=historicalSnapshots();
         var oldHeader=str("select to_jsonb(b)::text from prod_bom b");

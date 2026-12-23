@@ -37,6 +37,24 @@ final class ProductionNetting {
     private final Set<Object> ancestors=new HashSet<>();
     private Map<String,Object> root;
     private boolean selected;
+    record Step(UUID planLineId,int lineNo, UUID taskId,UUID snapshotId,String path,Key key,LocalDate due,
+                Object child,Map<String,Object> header,Map<String,Object> edge,String department,
+                Fraction need,Fraction gap,Fraction release,boolean purchased) {}
+    final Map<String,Map<String,Fraction>> remaining=new TreeMap<>();
+    final List<Step> steps=new ArrayList<>();
+    final Map<String,BigDecimal> batches=new TreeMap<>();
+    private final Set<String> consumedBatches=new HashSet<>();
+
+    private void track(String path,Key key,Object child,Map<String,Object> edge,Fraction need,Fraction gap,Fraction release) {
+        if (!selected || root.get("plan_line_id")==null) return;
+        var header=headers.get(child!=null ? child : edge==null ? root.get("bom_id") : edge.get("id"));
+        var product=products.get(key.product);
+        steps.add(new Step((UUID)root.get("plan_line_id"),((Number)root.get("plan_line_no")).intValue(),
+            (UUID)root.get("task_id"),(UUID)root.get("snapshot_id"),path,key,date(root.get("need_date")),
+            child,header,edge,(String)root.get("department_code"),need,gap,release,
+            child==null && edge!=null && !Boolean.TRUE.equals(root.get("has_child"))
+                && !Boolean.TRUE.equals(product.get("is_produce")) && Boolean.TRUE.equals(product.get("is_purchase"))));
+    }
 
     ProductionNetting(String tenant,String target,Map<String,BigDecimal> overrides) {
         this.tenant=tenant;
@@ -47,7 +65,7 @@ final class ProductionNetting {
     private static int compare(Fraction a,Fraction b) {
         return a.numerator().multiply(b.denominator()).compareTo(b.numerator().multiply(a.denominator()));
     }
-    private static Fraction minus(Fraction a,Fraction b) {
+    static Fraction minus(Fraction a,Fraction b) {
         return new Fraction(a.numerator().multiply(b.denominator()).subtract(b.numerator().multiply(a.denominator())),
             a.denominator().multiply(b.denominator()));
     }
@@ -58,6 +76,12 @@ final class ProductionNetting {
         var w=warehouses.get(k.warehouse);
         return p!=null && w!=null && Boolean.TRUE.equals(p.get("usable")) && Boolean.TRUE.equals(w.get("usable"))
             && k.unit!=null && k.unit.equals(p.get("unit"));
+    }
+
+    private boolean background;
+    void runBackground(ProductionDemandQuery.Demand d,ProductionSupplyQuery.Supply s,LocalDate day) {
+        background=true;
+        run(d,s,day);
     }
 
     Map<String,Object> run(ProductionDemandQuery.Demand demand,ProductionSupplyQuery.Supply supply,LocalDate today) {
@@ -116,16 +140,23 @@ final class ProductionNetting {
                     || r.get("bom_revision")!=null && !r.get("bom_revision").equals(header.get("revision"))) {
                     issue(finished.product,"计划 BOM 缺失或已换版"); continue;
                 }
+                if (selected && batches.containsKey(path)) {
+                    var batch=batches.get(path);
+                    if (batch.compareTo(qty)>0) throw new IllegalStateException("超过可释放数量");
+                    consumedBatches.add(path);
+                    qty=batch;
+                }
+                track(path,finished,r.get("bom_id"),null,of(qty),of(qty),of(qty));
                 expand(r.get("bom_id"),of(qty),path);
             } else {
                 var key=new Key(tenant,r.get("product_id"),r.get("warehouse_id"),r.get("unit"));
                 var edge=byEdge.get(r.get("source_id"));
-                boolean linked=!Boolean.TRUE.equals(r.get("has_child")) && edge!=null
+                boolean linked=!Integer.valueOf(1).equals(r.get("policy_version")) && !Boolean.TRUE.equals(r.get("has_child")) && edge!=null
                     && Objects.equals(edge.get("material_id"),key.product) && edge.get("revision").equals(r.get("bom_revision"));
-                allocate(key,of(qty),path,linked?edge.get("child"):null,linked && Boolean.TRUE.equals(edge.get("stamping")));
+                allocate(key,of(qty),path,edge,linked?edge.get("child"):null,linked && Boolean.TRUE.equals(edge.get("stamping")));
             }
         }
-        if (!found || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
+        if (!consumedBatches.equals(batches.keySet()) || (!background && !found) || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
         issues.forEach((product,messages)->{ if (touched.contains(product)) anomalies.addAll(messages); });
         var affected=new HashSet<String>();
         for (Key k:targetKeys) affected.addAll(peers.getOrDefault(k,Set.of()));
@@ -144,18 +175,22 @@ final class ProductionNetting {
                 (BigDecimal)e.get("qty_numerator"),(BigDecimal)e.get("qty_denominator"));
             var qty=basis.required(release,(BigDecimal)e.get("loss_rate"),(BigDecimal)e.get("fixed_loss_qty"));
             var child=e.get("child");
+            if (child!=null && "TRIAL".equals(headers.get(child).get("bom_category"))) {
+                issue(product,"子件不可引用试制版本");
+                continue;
+            }
             boolean fixed=e.get("child_bom_id")!=null || e.get("child_bom_version_no")!=null || e.get("child_bom_code_snapshot")!=null;
             if (fixed && (child==null || e.get("child_bom_version_no")!=null
                     && !e.get("child_bom_version_no").equals(e.get("child_version")))) {
                 issue(product,"固定子件版本无效"); child=null;
             }
             allocate(new Key(tenant,e.get("material_id"),e.get("warehouse_id"),e.get("unit")),qty,
-                path+"/"+e.get("edge"),child,Boolean.TRUE.equals(e.get("stamping")));
+                path+"/"+e.get("edge"),e,child,Boolean.TRUE.equals(e.get("stamping")));
         }
         ancestors.remove(product);
     }
 
-    private void allocate(Key key,Fraction need,String path,Object child,boolean stamping) {
+    private void allocate(Key key,Fraction need,String path,Map<String,Object> edge,Object child,boolean stamping) {
         if (quantities.size()>=50000) throw new IllegalStateException("队列过大");
         quantities.put(path,need);
         if (selected) touched.add(key.product);
@@ -179,6 +214,7 @@ final class ProductionNetting {
         }
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
         if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
+        if (!selected) remaining.computeIfAbsent(root.get("bill_no").toString(),ignored->new TreeMap<>()).put(path,gap);
         var release=gap;
         boolean adjustable=child!=null && stamping && compare(gap,ZERO)>0;
         if (selected && adjustable && overrides.containsKey(path)) {
@@ -187,6 +223,7 @@ final class ProductionNetting {
             used.add(path);
         }
         if (selected) {
+            track(path,key,child,edge,need,gap,release);
             targetKeys.add(key);
             var row=new LinkedHashMap<String,Object>();
             row.put("path",path);

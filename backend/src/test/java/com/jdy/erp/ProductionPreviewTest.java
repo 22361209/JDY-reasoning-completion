@@ -39,6 +39,8 @@ class ProductionPreviewTest {
         new java.security.SecureRandom().nextBytes(bytes);
         String configured=Base64.getEncoder().encodeToString(bytes);
         registry.add("jdy.production-preview-key",()->configured);
+        registry.add("jdy.trial-limit",()->"5");
+        registry.add("jdy.trial-until",()->java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).plusDays(7).toString());
     }
 
     @Test void deploymentKey() throws Exception {
@@ -364,11 +366,43 @@ class ProductionPreviewTest {
         String selfNo=saved.path("billNo").asText();
         var audited=call(PLANS+"/"+selfNo+"/audit",json.createObjectNode().put("expectedVersion",saved.path("version").asLong()),200);
         call(PLANS+"/"+selfNo+"/push-down",push.deepCopy().put("requestId",UUID.randomUUID().toString())
-            .put("expectedVersion",audited.path("version").asLong()),201);
+             .put("expectedVersion",audited.path("version").asLong()),409);
+        call("/api/production/tasks",json.createObjectNode().put("requestId",UUID.randomUUID().toString()),409);
+        raw.update("update md_product set is_purchase=true where code='MR-C'");
+        var input=json.createObjectNode().put("targetPlanId",saved.path("id").asText());
+        var preview=call(PREVIEW,input,200);
+        var cmd=json.createObjectNode().put("expectedVersion",audited.path("version").asLong())
+            .put("requestId",UUID.randomUUID().toString()).put("previewToken",preview.path("previewToken").asText());
+        cmd.set("preview",input);
+        var route=PLANS+"/"+selfNo+"/generate-tasks";
+        call(PLANS+"/"+selfNo+"/tasks",cmd,409);
+        call(route,cmd.deepCopy().put("previewToken","invalid"),409);
+        call(route,cmd.deepCopy().put("expectedVersion",999),409);
+        mvc.perform(post(PLANS+"/"+selfNo+"/generate-requisition").session(editor).header(HEADER,id)
+            .contentType("application/json").content(cmd.toString())).andExpect(status().isForbidden());
+        raw.update("""
+            insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_generation,holder_username,holder_display_name,expires_at)
+              values ('productionPlan',?,?,?,'mrviewer','限权',now()+interval '1 hour')
+            """,selfNo,viewer.get("id"),viewer.get("session_generation"));
+        call(route,cmd,423);
+        raw.update("delete from doc_edit_lock where bill_no=?",selfNo);
+        var receipt=checkQueueLocks(raw,route,cmd);
+        assertThat(call(route,cmd,200)).isEqualTo(receipt);
+        call(route,cmd.deepCopy().put("previewToken","changed"),409);
+        assertThat(receipt.path("productionTasks").size()).isEqualTo(2);
+        var buy=cmd.deepCopy().put("requestId",UUID.randomUUID().toString())
+            .put("expectedVersion",audited.path("version").asLong()+1)
+            .put("previewToken",call(PREVIEW,input,200).path("previewToken").asText());
+        var buyRoute=PLANS+"/"+selfNo+"/generate-requisition";
+        var buyReceipt=call(buyRoute,buy,200);
+        assertThat(buyReceipt.path("requisitionNo").asText()).isNotBlank();
+        assertThat(call(buyRoute,buy,200)).isEqualTo(buyReceipt);
+        raw.update("update purchase_requisition set status='VOID' where bill_no=?",buyReceipt.path("requisitionNo").asText());
+        raw.update("update production_task set status='VOID' where source_kind='BOM_CHILD'");
         assertThat(raw.queryForObject("""
             select count(*) from production_task t join production_task_material_snapshot m on t.id=m.task_id
             where t.source_kind='PLAN_ROOT' and m.bom_revision is not null and not exists
-              (select from production_task c where c.parent_task_id=t.id)
+              (select from production_task c where c.parent_task_id=t.id and c.status<>'VOID')
             """,Integer.class)).isOne();
         raw.update("update production_task set status='AUDITED' where source_kind='PLAN_ROOT'");
         raw.update("""
@@ -382,7 +416,7 @@ class ProductionPreviewTest {
         assertThat(call(PREVIEW,request,200).at("/rows/1/stock").asText()).isEqualTo("99.6000");
         raw.update("update production_plan_line set generate_purchase_requisition=false,department_code='HJ' where plan_id=?::uuid",
             later.path("targetPlanId").asText());
-        call(PLANS+"/PRIVATE-LATER/push-down",push.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0),201);
+        call(PLANS+"/PRIVATE-LATER/push-down",push.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0),409);
         raw.execute("""
             insert into sales_order(bill_no,customer_id,status,bill_date) select 'MR-RACE',id,'AUDITED',current_date from md_customer limit 1;
             insert into sales_order_line(order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,
@@ -402,6 +436,72 @@ class ProductionPreviewTest {
 
         closeRace(raw,first,true);
         closeRace(raw,first,false);
+        var urgent=self.deepCopy().put("planMode","URGENT");
+        urgent.remove("requestId");
+        var impact=call(PREVIEW,json.createObjectNode().set("urgentDraft",urgent),200);
+        assertThat(impact.has("affectedCount")).isTrue();
+        urgent.put("requestId",UUID.randomUUID().toString()).put("impactToken","bad");
+        call(PLANS,urgent,409);
+        urgent.put("impactToken",impact.get("previewToken").asText());
+        var joined=call(PLANS,urgent,201);
+        assertThat(joined.path("status").asText()).isEqualTo("AUDITED");
+        assertThat(call(PLANS,urgent,201).path("billNo")).isEqualTo(joined.path("billNo"));
+        raw.execute("""
+            insert into prod_bom(code,product_id,version_no,bom_category,is_current)
+              select 'MR-T',id,2,'TRIAL',false from md_product where code='MR-A';
+            insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_warehouse_id)
+              select b.id,1,p.id,1,1,1,1,p.default_warehouse_id from prod_bom b,md_product p where b.code='MR-T' and p.code='MR-C';
+            """);
+        var trial=self.deepCopy().put("planMode","TRIAL").put("requestId",UUID.randomUUID().toString());
+        var trialBom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("trial","true")
+            .param("productCode","MR-A").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        var tl=(com.fasterxml.jackson.databind.node.ObjectNode)trial.at("/lines/0");
+        tl.put("bomCode","MR-T").put("expectedBomId",trialBom.path("bomId").asText())
+            .put("expectedBomRevision",trialBom.path("revision").asText()).put("expectedBomVersion",2);
+        call(PLANS,trial,409);
+        tl.put("qty","3").put("needDate",java.time.LocalDate.now().plusDays(9).toString());
+        call(PLANS,trial,409);
+        tl.put("needDate",java.time.LocalDate.now().plusDays(2).toString());
+        call(PLANS,trial,201);
+        call(PLANS,trial.put("requestId",UUID.randomUUID().toString()),409);
+        // Generate the purchase document before any task exists, then split one line into two independent roots.
+        raw.update("update production_task set status='VOID'");
+        raw.update("update inv_stock_balance set qty_available=0");
+        var urgentId=joined.path("id").asText();
+        var urgentLine=joined.at("/lines/0/id").asText();
+        var urgentRoute=PLANS+"/"+joined.path("billNo").asText()+"/generate-";
+        var releaseInput=json.createObjectNode().put("targetPlanId",urgentId);
+        long next=joined.path("version").asLong();
+        for (String operation:List.of("requisition","duplicate","first","last")) {
+            if (operation.equals("first")) releaseInput.putObject("options").putObject("rootQuantities").put(urgentLine,"700");
+            if (operation.equals("last")) releaseInput.remove("options");
+            var fresh=call(PREVIEW,releaseInput,200);
+            var command=json.createObjectNode().put("expectedVersion",next).put("requestId",UUID.randomUUID().toString())
+                .put("previewToken",fresh.path("previewToken").asText());
+            command.set("preview",releaseInput);
+            if (operation.equals("duplicate")) {
+                call(urgentRoute+"requisition",command,409);
+                continue;
+            }
+            var response=call(urgentRoute+(operation.equals("requisition")?"requisition":"tasks"),command,200);
+            assertThat(response.path("version").asLong()).isEqualTo(++next);
+        }
+        assertThat(raw.queryForObject("""
+            select count(*) from purchase_requisition_line where source_plan_id=?::uuid and source_task_id is null
+            """,Integer.class,urgentId)).isOne();
+        assertThat(raw.queryForList("""
+            select qty::int from production_task where plan_id=?::uuid and source_kind='PLAN_ROOT' order by qty
+            """,Integer.class,urgentId)).containsExactly(700,1300);
+        assertThat(raw.queryForObject("""
+            select count(distinct r->>'releaseId') from production_plan_line l,
+              jsonb_array_elements(l.release_plan_snapshot->'releases') r
+              where l.id=?::uuid and r->>'event'='RELEASE' and r->>'bomPath'=l.id::text
+            """,Integer.class,urgentLine)).isEqualTo(2);
+        raw.update("update production_task set status='VOID' where plan_id=?::uuid",urgentId);
+        raw.update("update purchase_requisition set status='VOID' where source_plan_id=?::uuid",urgentId);
+        raw.update("update production_plan set status='VOID' where plan_mode='URGENT'");
+        raw.update("update production_plan set status='VOID' where bill_no=?",selfNo);
         raw.update("update production_plan_line set planned_qty=1,bom_revision=null where plan_id=?::uuid",plan.get("id"));
         raw.update("update inv_stock_balance set qty_available=0");
         raw.update("update prod_bom_line set material_qty=1,product_qty=3 where bom_id=(select id from prod_bom where code='MR-A')");
@@ -412,6 +512,128 @@ class ProductionPreviewTest {
         var common=call(PREVIEW,request,200);
         assertThat(common.path("rows").size()).isZero();
         assertThat(common.path("anomalies").toString()).doesNotContain("计划 BOM 缺失或已换版");
+    }
+
+    private JsonNode checkQueueLocks(org.springframework.jdbc.core.JdbcTemplate raw,String route,JsonNode cmd) throws Exception {
+        var inserts=List.of(
+            "insert into outsourcing_material_issue(bill_no,source_work_order_id,supplier_id) select 'RACE-I',id,supplier_id from outsourcing_work_order where bill_no='MR-W'",
+            "insert into inv_stock_balance(product_id,warehouse_id,qty_available,qty_on_hand) select id,default_warehouse_id,1,1 from md_product where code='MR-C'",
+            "insert into md_warehouse(code,name) values('RACE-W','并发仓')");
+        var datasource=Objects.requireNonNull(raw.getDataSource());
+        String stats="select deadlocks from pg_stat_database where datname=current_database()";
+        long deadlocks=raw.queryForObject(stats,Long.class);
+        var before=facts(raw);
+        for (String insert:inserts) {
+            try (var c=datasource.getConnection();var st=c.createStatement()) {
+                c.setAutoCommit(false);
+                try {
+                    assertThat(st.executeUpdate(insert)).isOne();
+                    var error=call(route,cmd,409);
+                    assertThat(error.path("message").asText()).isEqualTo("供需正在更新，请重新试算");
+                    assertThat(facts(raw)).isEqualTo(before);
+                } finally { c.rollback(); }
+            }
+        }
+        // Hold actual source rows. An invalid signature makes a successful lock acquisition roll back.
+        var invalid=cmd.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode)invalid).put("previewToken","stale");
+        try (var contender=Executors.newSingleThreadExecutor()) {
+            for (String table:List.of("sales_order","production_plan","production_task","purchase_requisition","inv_stock_balance")) {
+                try (var c=datasource.getConnection();var st=c.createStatement()) {
+                    c.setAutoCommit(false);
+                    int holder;
+                    try (var row=st.executeQuery("select pg_backend_pid() from "+table+" for update")) {
+                        assertThat(row.next()).as(table).isTrue();
+                        holder=row.getInt(1);
+                    }
+                    var waiting=contender.submit(()->call(route,invalid,409));
+                    try {
+                        assertThat(awaitPid(raw,"select pid from pg_stat_activity where "+holder+
+                            "=any(pg_blocking_pids(pid))")).isNotEqualTo(holder);
+                    } finally { c.rollback(); }
+                    waiting.get(8,TimeUnit.SECONDS);
+                }
+            }
+        }
+        raw.execute("""
+            create function deny_confirmation() returns trigger language plpgsql as $$
+            begin if new.action_code='CMD_GENERATE_TASKS' and new.success then raise exception 'confirmation test'; end if;
+              return new; end $$;
+            create trigger deny_confirmation before insert on sys_operation_log for each row execute function deny_confirmation()
+            """);
+        try {
+            var snapshot=businessFacts(raw);
+            try {
+                var rejected=mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json")
+                    .content(cmd.toString())).andReturn().getResponse();
+                assertThat(rejected.getStatus()).isGreaterThanOrEqualTo(400);
+            } catch (jakarta.servlet.ServletException ex) {
+                assertThat(ex).hasStackTraceContaining("confirmation test");
+            }
+            assertThat(businessFacts(raw)).isEqualTo(snapshot);
+        } finally {
+            raw.execute("drop trigger deny_confirmation on sys_operation_log; drop function deny_confirmation()");
+        }
+        // Pause after all seven SHARE locks have been taken. No application lock is used as a gate.
+        raw.execute("""
+            create function pause_confirmation() returns trigger language plpgsql as $$
+            begin perform pg_advisory_xact_lock(80731,678); return new; end $$;
+            create trigger pause_confirmation before insert on production_task for each statement
+              execute function pause_confirmation();
+            """);
+        var pool=Executors.newFixedThreadPool(5);
+        try (var gate=datasource.getConnection();var st=gate.createStatement()) {
+            gate.setAutoCommit(false);
+            st.execute("select pg_advisory_xact_lock(80731,678)");
+            var first=pool.submit(()->call(route,cmd,200));
+            try {
+                int leader=awaitPid(raw,"select pid from pg_locks where locktype='advisory' and classid=80731 and objid=678 and not granted");
+                assertThat(raw.queryForObject("""
+                    select count(*) from pg_locks where pid=? and mode='ShareLock' and granted
+                    and relation in ('md_warehouse'::regclass,'md_production_department'::regclass,
+                      'inv_stock_balance'::regclass,'outsourcing_material_issue'::regclass,
+                      'outsourcing_material_issue_line'::regclass,'outsourcing_receipt'::regclass,
+                      'outsourcing_receipt_consumption'::regclass)
+                    """,Integer.class,leader)).isEqualTo(7);
+                assertThat(raw.queryForObject("""
+                    select r.rolsuper from pg_stat_activity a join pg_roles r on r.oid=a.usesysid where a.pid=?
+                    """,Boolean.class,leader)).isFalse();
+                var other=pool.submit(()->call(route,cmd,200));
+                var writers=new ArrayList<Future<Integer>>();
+                var distinct=new HashSet<Integer>();
+                for (String sql:inserts) {
+                    writers.add(pool.submit(()->{
+                        try (var c=datasource.getConnection();var writer=c.createStatement()) {
+                            c.setAutoCommit(false);
+                            try { return writer.executeUpdate(sql); } finally { c.rollback(); }
+                        }
+                    }));
+                    var table=sql.split(" ")[2].split("[(]")[0];
+                    int waiting=awaitPid(raw,"select pid from pg_locks where relation='"+table+
+                        "'::regclass and not granted and "+leader+"=any(pg_blocking_pids(pid))");
+                    assertThat(waiting).isNotEqualTo(leader);
+                    assertThat(distinct.add(waiting)).isTrue();
+                }
+                gate.rollback();
+                for (var writer:writers) assertThat(writer.get(10,TimeUnit.SECONDS)).isOne();
+                var result=first.get(10,TimeUnit.SECONDS);
+                assertThat(other.get(10,TimeUnit.SECONDS)).isEqualTo(result);
+                assertThat(raw.queryForObject(stats,Long.class)-deadlocks).isZero();
+                return result;
+            } finally { gate.rollback(); }
+        } finally {
+            pool.shutdownNow();
+            raw.execute("drop trigger pause_confirmation on production_task; drop function pause_confirmation()");
+        }
+    }
+
+    private int awaitPid(org.springframework.jdbc.core.JdbcTemplate raw,String sql) throws Exception {
+        for (int i=0;i<160;i++) {
+            var rows=raw.queryForList(sql,Integer.class);
+            if (!rows.isEmpty()) return rows.getFirst();
+            Thread.sleep(20);
+        }
+        throw new AssertionError("未观察到锁等待");
     }
 
     private void closeRace(org.springframework.jdbc.core.JdbcTemplate raw,JsonNode template,boolean closeFirst) throws Exception {
@@ -484,12 +706,20 @@ class ProductionPreviewTest {
         throw new AssertionError("未观察到销售头行锁等待会话数 "+expected);
     }
 
+    private String businessFacts(org.springframework.jdbc.core.JdbcTemplate raw) {
+        var hashes=new ArrayList<String>();
+        for (String table:List.of("production_plan","production_plan_line","production_task",
+                "production_task_material_snapshot","document_number_sequence","purchase_requisition","purchase_requisition_line"))
+            hashes.add(raw.queryForObject("select md5(string_agg(to_jsonb(t)::text,',' order by to_jsonb(t)::text)) from "+table+" t",String.class));
+        return hashes.toString();
+    }
+
     private String facts(org.springframework.jdbc.core.JdbcTemplate raw) {
         var result=new StringBuilder();
         for (String table:raw.queryForList("""
             select tablename from pg_tables where schemaname='public' and
               (tablename like 'production_%' or tablename like 'purchase_%' or tablename like 'inv_%'
-               or tablename in ('sys_operation_log','doc_edit_lock','sys_numbering_rule','sales_order','sales_order_line'))
+               or tablename in ('sys_operation_log','doc_edit_lock','document_number_sequence','sales_order','sales_order_line'))
             order by tablename
             """,String.class))
             result.append(raw.queryForObject("select md5(string_agg(to_jsonb(t)::text,',' order by to_jsonb(t)::text)) from "+table+" t",String.class));

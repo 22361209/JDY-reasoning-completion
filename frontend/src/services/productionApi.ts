@@ -43,6 +43,8 @@ export interface BomAuditConfirmation {
 
 export interface ProductionPlanPayload {
   planReason?: string;
+  planMode?: string;
+  impactToken?: string;
   expectedVersion?: string | number;
   requestId?: string;
   billNo?: string;
@@ -309,8 +311,8 @@ export function saveBom(payload: BomPayload) {
   return postJson("/api/production/boms", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchCurrentBom(productCode: string) {
-  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET");
+export function fetchCurrentBom(productCode: string, trial=false) {
+  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}${trial ? "&trial=true" : ""}`, "GET");
 }
 
 export function fetchBomDetail(id: string) {
@@ -551,4 +553,13 @@ export function fetchPlanSalesSources(page: number, keyword: string) {
 
 export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>) {
   return requestJson("/api/production/plans/netting-preview","POST",{targetPlanId,releaseOverrides},{readOnly:true});
+}
+
+export function previewUrgentPlan(payload: ProductionPlanPayload) {
+  return requestJson("/api/production/plans/netting-preview","POST",
+    {urgentDraft:compactPayload(payload as unknown as Record<string,unknown>)},{readOnly:true});
+}
+
+export function confirmProductionPlan(no:string,action:"tasks"|"requisition",body:Record<string,unknown>) {
+  return postJson("/api/production/plans/"+encodeURIComponent(no)+"/generate-"+action,body);
 }

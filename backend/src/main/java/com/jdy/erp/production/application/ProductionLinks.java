@@ -15,7 +15,9 @@ public final class ProductionLinks {
                 WHERE l.source_sales_order_id=h.id AND p.status<>'VOID'
                 """;
             case "production_plan" -> """
-                SELECT FROM production_task t WHERE t.status<>'VOID' AND (t.plan_id=h.id OR
+                SELECT FROM production_plan_line released WHERE released.plan_id=h.id
+                    AND released.release_plan_snapshot->'releases' IS NOT NULL
+                UNION ALL SELECT FROM production_task t WHERE t.status<>'VOID' AND (t.plan_id=h.id OR
                     t.plan_line_id IN (SELECT id FROM production_plan_line WHERE plan_id=h.id))
                 UNION ALL SELECT FROM purchase_requisition r LEFT JOIN purchase_requisition_line l ON l.requisition_id=r.id
                 WHERE r.status<>'VOID' AND (r.source_plan_id=h.id OR l.source_plan_id=h.id OR

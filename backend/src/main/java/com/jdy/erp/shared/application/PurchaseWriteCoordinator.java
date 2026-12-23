@@ -368,6 +368,16 @@ public class PurchaseWriteCoordinator {
             """,(Object)roots);
     }
 
+    /** Called after the production roots, under enter(), before any balance lock. */
+    public static void lockProductionSupply(TenantJdbc db) {
+        for (var kind:Doc.values()) {
+            String order=kind==Doc.purchaseIn?"(red_source_bill_id IS NOT NULL),id":"id";
+            db.queryForList("SELECT id FROM "+kind.table+" ORDER BY "+order+" FOR UPDATE");
+            db.queryForList("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
+                " ORDER BY "+(kind==Doc.purchaseIn?"(b.red_source_bill_id IS NOT NULL),":"")+"l."+kind.fk+",l.id FOR UPDATE OF l");
+        }
+    }
+
     public void lockLegacy(String no) {
         enter(db);
         lockGraph(no,json.createObjectNode());

@@ -2498,7 +2498,7 @@ function openCreateDialog() {
     return;
   }
   if (canCreateListRecord(props.listKey)) {
-    emit("createListRecord", { listKey: props.listKey });
+    emit("createListRecord", { listKey: props.listKey==="production-task-form-list"?"production-plan-list":props.listKey });
     return;
   }
   if (openableDocumentType.value) {

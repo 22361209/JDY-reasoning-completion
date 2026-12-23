@@ -823,6 +823,7 @@
         <ProductionTaskForm
           v-else-if="tabs.activeTab.value.id === productionTaskTabId"
           ref="productionTaskFormRef"
+          @new-plan="openCreateListRecord({listKey:'production-plan-list'})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           :has-permission="session.hasPermission"
@@ -1672,6 +1673,10 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
+  if (entry.id==="production-task-form" && session.hasPermission("production.task.create")) {
+    await openCreateListRecord({listKey:"production-plan-list"});
+    return;
+  }
   if (entry.id === stockAlertListEntry.id) {
     stockAlertProductContext.value = stockAlertProduct;
   }
@@ -2154,6 +2159,8 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
 }
 
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
+  if (payload.listKey==="production-task-form-list" && (!payload.row || payload.mode==="copy"))
+    payload={listKey:"production-plan-list"};
   const type = documentPermissionTypeByTabId(payload.listKey);
   const revision = documentPermissionRevision;
   const current = payload.listKey === "bom-list"

@@ -38,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/production")
 public class ProductionController {
+    private final com.jdy.erp.production.application.ProductionConfirmationService confirmations;
     private final ProductionWriteCoordinator writes;
     private final CurrentPermissionService permissions;
     private final ProductionTaskAppService taskAppService;
@@ -46,12 +47,13 @@ public class ProductionController {
 
     private final ProductionPlanSourceQuery salesSources;
     private final ProductionPreviewService previews;
-    public ProductionController(ProductionWriteCoordinator writes,ProductionPlanSourceQuery salesSources,ProductionPreviewService previews,
+    public ProductionController(com.jdy.erp.production.application.ProductionConfirmationService confirmations, ProductionWriteCoordinator writes,ProductionPlanSourceQuery salesSources,ProductionPreviewService previews,
         CurrentPermissionService permissions,
         ProductionTaskAppService taskAppService,
         MaterialIssueAppService materialIssueAppService,
         ProductInAppService productInAppService
     ) {
+        this.confirmations=confirmations;
         this.salesSources=salesSources;
         this.previews=previews;
         this.writes=writes;
@@ -59,6 +61,11 @@ public class ProductionController {
         this.taskAppService = taskAppService;
         this.materialIssueAppService = materialIssueAppService;
         this.productInAppService = productInAppService;
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(ProductionWriteCoordinator.QueueBusy.class)
+    public ResponseEntity<Map<String,Object>> busy(ProductionWriteCoordinator.QueueBusy conflict) {
+        return ResponseEntity.status(409).body(Map.of("status",409,"reason",conflict.getReason(),"message",conflict.getReason()));
     }
 
     @GetMapping("/material-issues/{billNo}")
@@ -90,10 +97,10 @@ public class ProductionController {
     }
 
     @GetMapping("/boms/current-lookup")
-    public Map<String,Object> currentBom(@RequestParam String productCode) {
+    public Map<String,Object> currentBom(@RequestParam String productCode,@RequestParam(defaultValue="false") boolean trial) {
         if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("production.task.read"))
             permissions.requirePermission("production.task.create");
-        var selected = taskAppService.currentBom(productCode);
+        var selected = trial ? taskAppService.trialBom(productCode) : taskAppService.currentBom(productCode);
         if (selected.isEmpty()) return Map.of();
         return Map.of("code", selected.get("code"), "versionNo", selected.get("versionNo"),
             "bomId", selected.get("bomId"), "revision", selected.get("revision"));
@@ -203,7 +210,20 @@ public class ProductionController {
             permissions.requirePermission("production.task.read");
             permissions.requirePermission("sales.order.read");
         }
-        return writes.execute("productionPlan", null, "SAVE", body, () -> taskAppService.createPlan(request));
+        boolean urgent="URGENT".equals(request.planMode()) && permissions.hasPermission("production.task.audit");
+        if (urgent) permissions.requirePermission("production.task.read");
+        return writes.execute("productionPlan",null,"SAVE",body,()->{
+            if (!urgent) return taskAppService.createPlan(request);
+            com.fasterxml.jackson.databind.node.ObjectNode draft=body.deepCopy();
+            draft.remove(java.util.List.of("requestId","impactToken"));
+            var input=draft.objectNode().set("urgentDraft",draft);
+            var impact=previews.verifyPreviewToken(input,body.path("impactToken").textValue());
+            var saved=taskAppService.createPlan(request);
+            if (!saved.get("billNo").equals(impact.get("candidateNo")))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"排队顺序已变化，请重新预演");
+            taskAppService.auditPlan(saved.get("billNo").toString());
+            return saved;
+        });
     }
 
     @GetMapping("/plans/{billNo}")
@@ -222,6 +242,20 @@ public class ProductionController {
     @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.REVERSE)
     public Map<String, Object> reversePlan(@PathVariable String billNo, @RequestBody JsonNode body) {
         return writes.execute("productionPlan", billNo, "REVERSE", body, () -> taskAppService.reversePlan(billNo));
+    }
+
+    @PostMapping("/plans/{billNo}/generate-tasks")
+    @RequireDocumentPermission(type="productionTask",action=DocumentAction.CREATE)
+    public Map<String,Object> generateTasks(@PathVariable String billNo,@RequestBody JsonNode body) {
+        permissions.requirePermission("production.task.read");
+        return writes.execute("productionPlan",billNo,"GENERATE_TASKS",body,()->confirmations.generate(billNo,body,false));
+    }
+
+    @PostMapping("/plans/{billNo}/generate-requisition")
+    @RequireDocumentPermission(type="purchaseRequisition",action=DocumentAction.CREATE)
+    public Map<String,Object> generateRequisition(@PathVariable String billNo,@RequestBody JsonNode body) {
+        permissions.requirePermission("production.task.read");
+        return writes.execute("productionPlan",billNo,"GENERATE_REQUISITION",body,()->confirmations.generate(billNo,body,true));
     }
 
     @PostMapping("/plans/{billNo}/push-down")

@@ -114,7 +114,7 @@ test("plan source selection preserves entries and drops stale work on permission
   const canPush=runInNewContext(between(form,"const canPushDown", ";")+"canPushDown",s);
   assert.equal(canPush(),false);
   s.legacySales.value=true;
-  assert.equal(canPush(),true);
+  assert.equal(canPush(),false);
   const watch=between(form,"watch(() => [session.",'flush: "sync" });');
   assert.match(watch,/permissionCodes[^]*?planId.value=""/);
   runInNewContext(watch,s);
@@ -154,11 +154,49 @@ test("production views keep UUIDs internal and all state above watchers",()=>{
     assert.doesNotMatch(template,/\{\{[^}]*\b(?:\w*Id|uuid|path|previewToken)\b|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
   }
   assert.match(form,/!dirty && canRead/);
-  assert.doesNotMatch(panel,/确认落单|生成|下推|pushDown|(?:create|save|audit|submit|confirm)\w*\(|requestId|postJson|fetch\s*\(/i);
+  assert.doesNotMatch(panel,/确认落单|下推|pushDown|(?:create|save|audit|submit|confirm)\w*\(|requestId|postJson|fetch\s*\(/i);
   const root="backend/src/main/java/com/jdy/erp/";
   const sql=read(root+"purchase/application/PurchaseOrderExecutionQuery.java");
   assert.match(sql,/warning=''/);
   assert.match(sql,/source_executable AND NOT q.invalid_basis/);
   for (const src of [sql,read(root+"production/application/ProductionSupplyQuery.java"),read(root+"production/application/ProductionPlanSourceQuery.java")])
     assert.doesNotMatch(src,/warning\s+is\s+null|(?:warehouse|w)\.name\s*(?:like|=|~)/i);
+});
+
+test("confirmation separates request keys and reuses an unacknowledged command only",async()=>{
+  const {productionAttempt}=await import("../../frontend/src/services/productionRetry.ts");
+  const posted=[];
+  const state={productionAttempt,productionResponse,fetch:async(path,options)=>{
+    posted.push([path,JSON.parse(options.body)]);
+    if (posted.length<=2) throw new Error("timeout");
+    return Response.json({billNo:"ok"});
+  }};
+  load(api,["requestJson","postJson","confirmProductionPlan"],state);
+  const payload={expectedVersion:2,previewToken:"signed",preview:{targetPlanId:"p"}};
+  for(const kind of ["tasks","requisition","tasks","requisition","tasks"])
+    await state.confirmProductionPlan("plan",kind,payload);
+  const ids=posted.map(([,body])=>body.requestId);
+  assert.ok(ids.every(Boolean));
+  assert.equal(ids[0],ids[2]);
+  assert.equal(ids[1],ids[3]);
+  assert.notEqual(ids[0],ids[1]);
+  assert.notEqual(ids[0],ids[4]);
+  assert.equal(posted[0][0],"/api/production/plans/plan/generate-tasks");
+  assert.equal(posted[1][0],"/api/production/plans/plan/generate-requisition");
+});
+test("confirmation retains input on conflicts and refreshes only on success",async()=>{
+  const calls=[];
+  const s={props:{dirty:false},form:{billNo:"p"},canCreate:ref(true),canRead:ref(true),canBuy:ref(true),
+    accessEpoch:1,accessStillCurrent:()=>true,pushing:ref(false),saving:ref(false),status:ref("AUDITED"),
+    expectedVersion:ref(2),message:ref(""),hasError:ref(false),versionConflict:ref(false),
+    panel:ref({clear:()=>calls.push("clear"),run:()=>calls.push("run")}),
+    loadPlan:async()=>calls.push("reload"),nextTick:async()=>{},confirmProductionPlan:async()=>({status:409,versionConflict:true})};
+  load(form,["generate"],s);
+  await s.generate("tasks",{});
+  assert.equal(s.versionConflict.value,true);
+  assert.deepEqual(calls,[]);
+  s.confirmProductionPlan=async()=>({ok:true});
+  await s.generate("requisition",{});
+  assert.deepEqual(calls,["clear","reload","run"]);
+  assert.doesNotMatch(form,/pushDownProductionPlan|createTasksFromPlan/);
 });

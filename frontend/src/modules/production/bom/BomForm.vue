@@ -52,6 +52,8 @@
           </label>
           <label>
             <span>BOM 分类</span>
+            <label><input type="checkbox" :checked="form.bomCategory==='TRIAL'" :disabled="isAudited || writing"
+              @change="form.bomCategory=form.bomCategory==='TRIAL'?'':'TRIAL'; markDirty()" />试制专用（不切换正式版）</label>
             <input v-model.trim="form.bomCategory" data-testid="bom-category" placeholder="如 总成 / 焊接件 / 包装" :readonly="isAudited || writing" @input="markDirty" />
           </label>
           <label>
