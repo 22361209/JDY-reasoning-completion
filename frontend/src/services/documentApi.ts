@@ -1,3 +1,5 @@
+import { productionResponse } from "./productionResponse";
+import { productionAttempt } from "./productionRetry";
 import { fetchOutput } from "./tradeOutput";
 import { parseTradeJson } from "./tradeJson";
 interface DocumentDraftPayload {
@@ -463,7 +465,7 @@ export async function voidDocument(type: DocumentType, billNo: string) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/void`, "POST");
 }
 
-export function purchaseBatch(type: DocumentType, action: string,
+export function purchaseBatch(type: DocumentType | "productionPlan", action: string,
   targets: Array<{ billNo: string; documentId?: string; expectedVersion?: string }>,
   reason: string, username: string, password: string, signal?: AbortSignal) {
   return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/actions/batch/${encodeURIComponent(action)}`,
@@ -483,7 +485,7 @@ export async function voidDocumentHardened(type: DocumentType, billNo: string, p
 }
 
 export async function redReverseDocument(type: DocumentType, billNo: string, payload: { redBillNo?: string; billDate: string; ownerName: string }, mutation?: LifecycleMutation) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", { ...mutation, ...payload, ...(["materialIssue","productIn"].includes(type) ? {requestId: crypto.randomUUID()} : {}) });
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/red-reverse`, "POST", { ...mutation, ...payload });
 }
 
 export async function exportDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
@@ -537,7 +539,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   const production = ["materialIssue","materialReturn","productIn"].includes(type);
   const base = {
     billNo: payload.billNo,
-    ...(production ? { expectedVersion: payload.version, requestId: crypto.randomUUID() } : {}),
+    ...(production ? { expectedVersion: payload.version } : {}),
     ...(type.startsWith("purchase") && globalThis.crypto?.randomUUID ? { requestId: globalThis.crypto.randomUUID() } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (type === "salesOrder" && payload.billNo) ? { expectedVersion: payload.version } : {}),
@@ -563,15 +565,24 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
 
 async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean }> {
   try {
+    const attempt = method==="POST" && url.startsWith("/api/production/") && body
+      ? await productionAttempt(url,body as Record<string,unknown>) : undefined;
     const response = await fetch(url, {
       method, signal,
       headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined
+      body: body ? JSON.stringify(attempt?.body ?? body) : undefined
     });
+    if (url.startsWith("/api/production/") || /^\/api\/document-lifecycle\/(productionPlan|productionTask|materialIssue|materialReturn|materialScrap|productIn)\//.test(url)) {
+      const result = await productionResponse(response,url);
+      if (result.ok || (result.status >= 400 && result.status < 500)) attempt?.settle();
+      return result;
+    }
     if (!response.ok) {
+      if (response.status < 500) attempt?.settle();
       return { ok: false, status: response.status, ...await documentError(response) };
     }
-    return { ok: true, status: response.status, versionConflict: false, message: "", data: method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json() };
+    const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json();
+    return { ok:true,status:response.status,versionConflict:false,message:"",data };
   } catch {
     return { ok: false, status: 0, versionConflict: false, message: "网络异常，单据操作失败。" };
   }

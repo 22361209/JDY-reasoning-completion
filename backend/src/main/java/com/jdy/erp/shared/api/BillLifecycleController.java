@@ -34,14 +34,21 @@ public class BillLifecycleController {
     private final MaterialScrapAppService scraps;
     private final ProductInAppService completions;
 
+    private VoidRequest productionVoid(JsonNode body) {
+        String reason=ProductionWriteCoordinator.reason(body);
+        var credentials=writes.parse(body,VoidRequest.class);
+        return new VoidRequest(reason,credentials.username(),credentials.password());
+    }
+
     private Map<String,Object> productionBatch(String type,String action,JsonNode body) {
-        String reason=body.path("reason").asText("");
-        return production.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(action) {
+        String reason=ProductionWriteCoordinator.reason(body);
+        var verified=action.equals("void") ? productionVoid(body) : null;
+        return lifecycleService.withBatchAuthorization(verified,()->production.batch(type,action.toUpperCase(java.util.Locale.ROOT),body,no -> switch(action) {
             case "close" -> lifecycleService.closeBill(target(type),no,reason);
             case "unclose" -> lifecycleService.reopenBill(target(type),no,reason);
             case "freeze" -> lifecycleService.freezeBill(target(type),no,reason);
             case "unfreeze" -> lifecycleService.unfreezeBill(target(type),no,reason);
-            case "void" -> lifecycleService.voidBill(target(type),no,writes.parse(body,VoidRequest.class));
+            case "void" -> lifecycleService.voidBill(target(type),no,verified);
             case "delete" -> switch(type) {
                 case "materialReturn" -> materials.deleteDraft(no);
                 case "materialScrap" -> scraps.deleteDraft(no);
@@ -56,7 +63,7 @@ public class BillLifecycleController {
                 case "productIn" -> action.equals("audit") ? completions.audit(no) : completions.reverse(no);
                 default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持的生产类型");
             };
-        });
+        }));
     }
 
     private static final Map<String, BillLifecycleTarget> TARGETS = Map.ofEntries(
@@ -153,7 +160,7 @@ public class BillLifecycleController {
     public Map<String, Object> close(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"CLOSE",body,() -> lifecycleService.closeBill(target(type), billNo, request.reason()));
+            return production.execute(type,billNo,"CLOSE",body,() -> lifecycleService.closeBill(target(type), billNo, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.closeBill(target(type), billNo, request.reason());
         }
@@ -167,7 +174,7 @@ public class BillLifecycleController {
     public Map<String, Object> unclose(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"UNCLOSE",body,() -> lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason()));
+            return production.execute(type,billNo,"UNCLOSE",body,() -> lifecycleService.reopenBill(target(type), billNo, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.reopenBill(target(type), billNo, request == null ? null : request.reason());
         }
@@ -181,7 +188,7 @@ public class BillLifecycleController {
     public Map<String, Object> freeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"FREEZE",body,() -> lifecycleService.freezeBill(target(type), billNo, request.reason()));
+            return production.execute(type,billNo,"FREEZE",body,() -> lifecycleService.freezeBill(target(type), billNo, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.freezeBill(target(type), billNo, request.reason());
         }
@@ -195,7 +202,7 @@ public class BillLifecycleController {
     public Map<String, Object> unfreeze(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"UNFREEZE",body,() -> lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason()));
+            return production.execute(type,billNo,"UNFREEZE",body,() -> lifecycleService.unfreezeBill(target(type), billNo, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.unfreezeBill(target(type), billNo, request == null ? null : request.reason());
         }
@@ -210,7 +217,7 @@ public class BillLifecycleController {
     public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, VoidRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"VOID",body,() -> lifecycleService.voidBill(target(type), billNo, request));
+            return production.execute(type,billNo,"VOID",body,() -> lifecycleService.voidBill(target(type), billNo, productionVoid(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.voidBill(target(type), billNo, request);
         }
@@ -229,7 +236,7 @@ public class BillLifecycleController {
     public Map<String, Object> closeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_CLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason()));
+            return production.execute(type,billNo,"LINE_CLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
         }
@@ -243,7 +250,7 @@ public class BillLifecycleController {
     public Map<String, Object> uncloseLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_UNCLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason()));
+            return production.execute(type,billNo,"LINE_UNCLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }
@@ -257,7 +264,7 @@ public class BillLifecycleController {
     public Map<String, Object> freezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_FREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason()));
+            return production.execute(type,billNo,"LINE_FREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
         }
@@ -271,7 +278,7 @@ public class BillLifecycleController {
     public Map<String, Object> unfreezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_UNFREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason()));
+            return production.execute(type,billNo,"LINE_UNFREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }

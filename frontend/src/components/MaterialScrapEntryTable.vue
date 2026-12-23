@@ -22,6 +22,8 @@
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
+      <span v-else-if="column.key === 'currentProductName'" class="entry-cell-value">{{ line.currentProductName }}</span>
+      <span v-else-if="column.key === 'currentWarehouseName'" class="entry-cell-value">{{ line.currentWarehouseName }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
@@ -124,6 +126,8 @@ const emit = defineEmits<{
 const defaultColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "商品编码", width: 140, minWidth: 104, visible: true },
+  { key: "currentProductName", title: "物料现名参考", width: 150, minWidth: 100, visible: true },
+  { key: "currentWarehouseName", title: "仓库现名参考", width: 150, minWidth: 100, visible: true },
   { key: "productName", title: "商品名称", width: 180, minWidth: 120, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 104, visible: true },
   { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center", visible: true },
@@ -262,6 +266,8 @@ function columnValue(line: MaterialScrapLine, { key }: TableCoreColumn, rowIndex
     rowNo: String(rowIndex + 1),
     productCode: line.productCode,
     productName: line.productName,
+    currentProductName: line.currentProductName ?? "",
+    currentWarehouseName: line.currentWarehouseName ?? "",
     spec: line.spec,
     unit: line.unit,
     sourceWarehouseCode: line.sourceWarehouseCode,

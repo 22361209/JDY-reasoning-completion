@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.production.application.ProductionSnapshotSql;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -197,14 +199,16 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
     }
 
     private QuerySpec documentHeaderSpec() {
-        return new QuerySpec("""
+        return new QuerySpec(ProductionSnapshotSql.read("""
             SELECT scrap.id::text AS id,
                    scrap.bill_no AS "billNo",scrap.version,
                    to_char(scrap.bill_date, 'YYYY-MM-DD') AS "billDate",
                    scrap.business_type AS "businessType",
                    issue.bill_no AS "sourceIssueNo",
                    scrap.workshop_code_snapshot AS "workshopCode",
-                   scrap.workshop_name_snapshot AS "workshopName",
+                   {display:scrap.operator_name_snapshot} AS "ownerName", {display:scrap.auditor_name_snapshot} AS "auditorName",
+                   {display:scrap.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE code=scrap.workshop_code_snapshot) AS "currentWorkshopName",
                    scrap.status AS "statusCode",
                    CASE scrap.status WHEN 'DRAFT' THEN '草稿' WHEN 'AUDITED' THEN '已审核' WHEN 'VOID' THEN '已作废' ELSE scrap.status END AS status,
                    CASE scrap.status WHEN 'DRAFT' THEN '未审核' WHEN 'AUDITED' THEN '已审核' WHEN 'VOID' THEN '已作废' ELSE scrap.status END AS "auditStatus",
@@ -214,7 +218,9 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
                    COALESCE(SUM(line.scrap_qty), 0) AS "scrapQty",
                    COALESCE(SUM(line.reissue_qty), 0) AS "reissueQty",
                    COALESCE(string_agg(line.product_code_snapshot, ' ' ORDER BY line.line_no), '') AS "productCode",
-                   COALESCE(string_agg(line.product_name_snapshot, ' ' ORDER BY line.line_no), '') AS "productName",
+                   string_agg(DISTINCT (SELECT name FROM md_product WHERE id=line.product_id),'、') AS "currentProductName",
+                   string_agg(DISTINCT (SELECT name FROM md_warehouse WHERE id=line.source_warehouse_id),'、') AS "currentWarehouseName",
+                   COALESCE(string_agg({display:line.product_name_snapshot}, ' ' ORDER BY line.line_no), '') AS "productName",
                    COALESCE(string_agg(line.product_spec_snapshot, ' ' ORDER BY line.line_no), '') AS spec,
                    COALESCE(string_agg(line.scrap_reason, ' ' ORDER BY line.line_no), '') AS "scrapReason",
                    CASE
@@ -228,7 +234,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
             JOIN production_material_issue issue ON issue.id = scrap.source_issue_id
             LEFT JOIN production_material_scrap_line line ON line.scrap_id = scrap.id
             GROUP BY scrap.id, issue.bill_no
-            """, "header",
+            """), "header",
             List.of("billNo", "sourceIssueNo", "businessType", "workshopCode", "workshopName", "status", "productCode", "productName", "spec", "scrapReason"),
             documentFilters("billNo", "billDate", "businessType", "sourceIssueNo", "workshopCode", "workshopName", "statusCode", "auditStatus", "voidStatus", "stockInStatus", "productCode", "productName", "spec", "scrapReason"),
             fields("billNo", "billDate", "businessType", "sourceIssueNo", "workshopCode", "workshopName", "statusCode", "scrapQty", "reissueQty", "productCode", "productName", "stockInStatus", "updatedAt"),
@@ -237,21 +243,25 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
     }
 
     private QuerySpec documentDetailSpec() {
-        return new QuerySpec("""
+        return new QuerySpec(ProductionSnapshotSql.read("""
             SELECT concat(scrap.id::text, '-', line.line_no) AS id,
                    scrap.bill_no AS "billNo",scrap.version,
                    to_char(scrap.bill_date, 'YYYY-MM-DD') AS "billDate",
                    scrap.business_type AS "businessType",
                    issue.bill_no AS "sourceIssueNo",
                    scrap.workshop_code_snapshot AS "workshopCode",
-                   scrap.workshop_name_snapshot AS "workshopName",
+                   {display:scrap.operator_name_snapshot} AS "ownerName", {display:scrap.auditor_name_snapshot} AS "auditorName",
+                   {display:scrap.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE code=scrap.workshop_code_snapshot) AS "currentWorkshopName",
                    scrap.status AS "statusCode",
                    CASE scrap.status WHEN 'DRAFT' THEN '草稿' WHEN 'AUDITED' THEN '已审核' WHEN 'VOID' THEN '已作废' ELSE scrap.status END AS status,
                    line.line_no AS "lineNo",
                    line.product_code_snapshot AS "productCode",
-                   line.product_name_snapshot AS "productName",
-                   line.product_spec_snapshot AS spec,
-                   line.product_unit_snapshot AS unit,
+                   {display:line.product_name_snapshot} AS "productName",
+                   (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
+                   (SELECT name FROM md_warehouse WHERE id=line.source_warehouse_id) AS "currentWarehouseName",
+                   {display:line.product_spec_snapshot} AS spec,
+                   {display:line.product_unit_snapshot} AS unit,
                    line.source_warehouse_code_snapshot AS "sourceWarehouseCode",
                    line.issue_qty_snapshot AS "issueQty",
                    line.available_scrap_qty_snapshot AS "availableScrapQty",
@@ -265,7 +275,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
             FROM production_material_scrap scrap
             JOIN production_material_issue issue ON issue.id = scrap.source_issue_id
             JOIN production_material_scrap_line line ON line.scrap_id = scrap.id
-            """, "detail",
+            """), "detail",
             List.of("billNo", "sourceIssueNo", "businessType", "workshopCode", "workshopName", "productCode", "productName", "spec", "scrapReason"),
             documentFilters("billNo", "billDate", "businessType", "sourceIssueNo", "workshopCode", "workshopName", "statusCode", "productCode", "productName", "spec", "unit", "sourceWarehouseCode", "scrapReason", "isStockIn", "targetWarehouseCode", "stockInStatus"),
             fields("billNo", "billDate", "businessType", "sourceIssueNo", "workshopCode", "workshopName", "statusCode", "lineNo", "productCode", "productName", "sourceWarehouseCode", "issueQty", "availableScrapQty", "scrapQty", "reissueQty", "stockInStatus", "updatedAt"),
@@ -274,20 +284,20 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
     }
 
     private QuerySpec sourceSelectorSpec() {
-        return new QuerySpec("""
+        return new QuerySpec(ProductionSnapshotSql.read("""
             SELECT concat(issue.id::text, '-', line.id::text) AS id,
                    issue.bill_no AS "billNo",
                    to_char(issue.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
-                   department.code AS "workshopCode",
-                   department.name AS "workshopName",
+                   issue.workshop_code_snapshot AS "workshopCode",
+                   {display:issue.workshop_name_snapshot} AS "workshopName",{current:department.name:currentWorkshopName},
                    line.id::text AS "sourceIssueLineId",
                    line.line_no AS "lineNo",
                    line.product_id::text AS "productId",
-                   COALESCE(line.product_code_snapshot, product.code) AS "productCode",
-                   COALESCE(line.product_name_snapshot, product.name) AS "productName",
-                   COALESCE(line.product_spec_snapshot, product.spec, '') AS spec,
-                   COALESCE(line.product_unit_snapshot, product.unit, '') AS unit,
-                   warehouse.code AS "sourceWarehouseCode",
+                   {display:line.product_code_snapshot} AS "productCode",
+                   {display:line.product_name_snapshot} AS "productName",
+                   {display:line.product_spec_snapshot} AS spec,
+                   {display:line.product_unit_snapshot} AS unit,
+                   line.warehouse_code_snapshot AS "sourceWarehouseCode",{current:warehouse.name:currentWarehouseName},{current:product.name:currentProductName},
                    line.qty AS "issueQty",
                    GREATEST(line.qty - COALESCE(used.scrap_qty, 0), 0) AS "availableScrapQty",
                    issue.status AS "statusCode",
@@ -321,7 +331,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
                     AND red.status <> 'VOID'
               )
               AND line.qty - COALESCE(used.scrap_qty, 0) > 0
-            """, "detail",
+            """), "detail",
             List.of("billNo", "workshopCode", "workshopName", "productCode", "productName", "spec", "unit", "sourceWarehouseCode"),
             fields("billNo", "billDate", "workshopCode", "workshopName", "productCode", "productName", "spec", "unit", "sourceWarehouseCode", "statusCode"),
             fields("billNo", "billDate", "workshopCode", "workshopName", "lineNo", "productCode", "productName", "sourceWarehouseCode", "issueQty", "availableScrapQty", "updatedAt"),

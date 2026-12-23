@@ -27,9 +27,18 @@ final class ProductionHistory {
             (fromIssue ? "production_material_issue s ON s.id=h.source_issue_id" : "production_task s ON s.id=h.task_id")+
             " WHERE h.id=?",String.class,id);
         if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
+        var head=db.queryForMap("SELECT * FROM "+table+" WHERE id=?",id);
+        for (String field:List.of("billDate","businessType")) {
+            String keyName=field.equals("billDate")?"bill_date":"business_type";
+            if (field.equals("billDate") && !head.containsKey(keyName) && body.has(field)) {
+                String date=db.queryForObject("SELECT to_char(created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') FROM "+table+" WHERE id=?",String.class,id);
+                if (!Objects.equals(date,body.path(field).asText(""))) throw immutable();
+            }
+            if (head.containsKey(keyName) && body.has(field) && !Objects.equals(
+                Objects.toString(head.get(keyName),""),body.path(field).asText(""))) throw immutable();
+        }
         var lines=body.path("lines");
-        var rows=db.queryForList("SELECT l.*,COALESCE(l."+(scrap?"target_warehouse":"warehouse")+"_code_snapshot,w.code) AS warehouse FROM "+table+"_line l LEFT JOIN md_warehouse w ON w.id=l."+
-            (scrap?"target_warehouse_id":"warehouse_id")+" WHERE l."+key+"=? ORDER BY l.line_no FOR UPDATE OF l",id);
+        var rows=db.queryForList("SELECT l.*,l."+(scrap?"target_warehouse":"warehouse")+"_code_snapshot AS warehouse FROM "+table+"_line l WHERE l."+key+"=? ORDER BY l.line_no FOR UPDATE OF l",id);
         if (!lines.isArray() || rows.size()!=lines.size()) throw immutable();
         for(int i=0;i<rows.size();i++) {
             var old=rows.get(i);
@@ -42,15 +51,18 @@ final class ProductionHistory {
                     && line.get("sourceLineNo").asInt()!=((Number)old.get("line_no")).intValue())
                 || (line.hasNonNull("lineNo") && line.get("lineNo").asInt()!=((Number)old.get("line_no")).intValue())
                 || (fromIssue && !old.get("source_issue_line_id").toString().equals(line.path("sourceIssueLineId").asText()))
-                || (!scrap && !Objects.equals(old.get("product_code_snapshot"),line.path("productCode").asText()))
-                || !Objects.equals(old.get("warehouse"),line.path(scrap?"targetWarehouseCode":"warehouseCode").asText(null)))
+                || (!scrap && !Objects.equals(Objects.toString(old.get("product_code_snapshot"),""),line.path("productCode").asText("")))
+                || (scrap && line.has("sourceWarehouseCode") && !Objects.equals(Objects.toString(old.get("source_warehouse_code_snapshot"),""),line.path("sourceWarehouseCode").asText("")))
+                || !Objects.equals(Objects.toString(old.get("warehouse"),""),line.path(scrap?"targetWarehouseCode":"warehouseCode").asText("")))
                 throw immutable();
             try {
+                if (old.get("unit_price") instanceof BigDecimal price && line.has("unitPrice")
+                    && price.compareTo(new BigDecimal(line.path("unitPrice").asText()))!=0) throw immutable();
                 if (new BigDecimal(line.path(qty).asText()).compareTo((BigDecimal)old.get(scrap?"scrap_qty":"qty"))!=0)
                     throw immutable();
                 if (scrap && (!Objects.equals(old.get("is_stock_in"),line.path("isStockIn").asBoolean())
                     || new BigDecimal(line.path("reissueQty").asText("0")).compareTo((BigDecimal)old.get("reissue_qty"))!=0
-                    || !Objects.equals(old.get("scrap_reason"),line.path("scrapReason").asText(null)))) throw immutable();
+                    || !Objects.equals(Objects.toString(old.get("scrap_reason"),""),line.path("scrapReason").asText("")))) throw immutable();
             } catch (NumberFormatException e) { throw immutable(); }
             if (!scrap && line.has("lineRemark"))
                 db.update("UPDATE "+table+"_line SET line_remark=? WHERE id=?",line.get("lineRemark").asText(null),old.get("id"));

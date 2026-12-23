@@ -35,12 +35,14 @@ public final class ProductionLinks {
                     WHERE i.task_id=h.id AND s.status<>'VOID'
                 """;
             case "production_material_issue" -> """
-                SELECT FROM production_completion WHERE source_issue_id=h.id AND status<>'VOID'
+                SELECT FROM production_material_issue WHERE red_source_bill_id=h.id AND status<>'VOID'
+                UNION ALL SELECT FROM production_completion WHERE source_issue_id=h.id AND status<>'VOID'
                 UNION ALL SELECT FROM production_material_return WHERE source_issue_id=h.id AND status<>'VOID'
                 UNION ALL SELECT FROM production_material_scrap WHERE source_issue_id=h.id AND status<>'VOID'
                 """;
             case "production_completion" -> """
-                SELECT FROM outsourcing_work_order WHERE (source_completion_id=h.id OR source_bill_no=h.bill_no) AND status<>'VOID'
+                SELECT FROM production_completion WHERE red_source_bill_id=h.id AND status<>'VOID'
+                UNION ALL SELECT FROM outsourcing_work_order WHERE (source_completion_id=h.id OR source_bill_no=h.bill_no) AND status<>'VOID'
                 UNION ALL SELECT FROM production_task WHERE source_scrap_completion_id=h.id AND status<>'VOID'
                 """;
             default -> null;

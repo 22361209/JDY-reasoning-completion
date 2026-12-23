@@ -28,7 +28,7 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): 'ce9a64669f12aa76830c3a542f6af1ad1f5f5c791aa3b78fa25a0de4597a74d3',
+    ('tenant', 'catalog'): '053c3ace4b5b99905a2110ebf319e2badbe09e68ff58f3002defe2644b6e9eca',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
     ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
@@ -119,7 +119,7 @@ def migrate(db, user, location):
     print(result.splitlines()[-1])
 
 
-def provision(db, upgrade=False):
+def provision(db, upgrade=False, reset_fixture=False):
     platform = db == 'erp_platform'
     role = 'erp_platform_runtime' if platform else db + '_rt'
     KEYS[role] = secrets.token_hex(32)
@@ -131,6 +131,16 @@ def provision(db, upgrade=False):
         SELECT NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolinherit) AND rolcanlogin
         FROM pg_roles WHERE rolname='{role}';
     """, MAINT) == 't\npg_database_owner\nt'
+    if reset_fixture:
+        run('java','-cp',classpath,OPS / 'DbptFlyway.java',db,MAINT,'tenant/migration','6',PGPASSWORD=KEYS[MAINT])
+        query(db,"""
+            INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code)
+                VALUES(gen_random_uuid(),gen_random_uuid(),'RESET');
+            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,trace_quality,amount)
+                SELECT 'S1',p.id,w.id,1,kind,gen_random_uuid(),'TEST',0
+                FROM (SELECT id FROM md_product LIMIT 1) p,(SELECT id FROM md_warehouse LIMIT 1) w,
+                    unnest(array['PURCHASE_IN','PRODUCTION_COMPLETION']) kind
+            """,MAINT)
     if upgrade:
         run('java', '-cp', classpath, OPS / 'DbptFlyway.java', db, MAINT,
             'tenant/migration', '6', PGPASSWORD=KEYS[MAINT])
@@ -158,6 +168,18 @@ def provision(db, upgrade=False):
             column=33, constraint=13, function=1, index=5, trigger=1)
         assert hashlib.sha256('\n'.join(sorted(after)).encode()).hexdigest() == EXPECTED['tenant', 'v7']
         print('V6 to V7 catalog verified')
+        query(db, """
+            INSERT INTO prod_bom(code,product_id) SELECT 'UPGRADE',id FROM md_product LIMIT 1;
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty)
+                SELECT 'UPGRADE',b.id,b.product_id,w.id,1 FROM prod_bom b,md_warehouse w LIMIT 1;
+            INSERT INTO production_completion(bill_no,task_id,qty)
+                SELECT 'BLUE',id,1 FROM production_task LIMIT 1;
+            INSERT INTO production_completion(bill_no,task_id,qty,red_source_bill_id)
+                SELECT 'RED',task_id,-1,id FROM production_completion WHERE bill_no='BLUE';
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty)
+                SELECT c.id,1,t.product_id,t.warehouse_id,-1 FROM production_completion c
+                JOIN production_task t ON t.id=c.task_id WHERE c.bill_no='RED';
+            """, MAINT)
         kinds = ('PRODUCTION_MATERIAL_ISSUE', 'PRODUCTION_MATERIAL_RETURN',
                  'PRODUCTION_MATERIAL_SCRAP', 'PRODUCTION_COMPLETION', 'PURCHASE_IN', 'PURCHASE_RETURN')
         insert = """INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,
@@ -166,12 +188,23 @@ def provision(db, upgrade=False):
             FROM md_product p CROSS JOIN md_warehouse w LIMIT 1"""
         for kind in (*kinds, 'NEUTRAL'):
             query(db, insert.format(' '+kind.lower()+':legacy', 0, 'NULL'), MAINT)
+        for kind in ('PURCHASE_IN','PRODUCTION_COMPLETION'):
+            query(db, insert.replace("'HEADER_ONLY'", "'TEST'").format(kind,0,'NULL'), MAINT)
         snapshot = "SELECT to_jsonb(t) FROM inv_stock_txn t WHERE txn_type='S1' ORDER BY id"
         original = query(db, snapshot)
-        assert len(original.splitlines()) == 7
+        assert len(original.splitlines()) == 9
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     ops('grant', db)
+    if reset_fixture:
+        assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'
+        query(db,'TRUNCATE inv_stock_txn',role,'permission denied')
+        query(db,'BEGIN; SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state; ROLLBACK;',role)
+        assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'
+        query(db,'SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state',role)
+        assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='0'
+        print('Guarded TEST reset, rollback and runtime privileges verified')
     if upgrade:
+        assert query(db, "SELECT count(*) FROM production_completion_line WHERE qty=-1 AND scrap_qty=0") == "1"
         assert query(db, snapshot) == original
         for kind in kinds:
             guard = 'production_txn_guard' if kind.startswith('PRODUCTION') else 'purchase_txn_guard'
@@ -183,7 +216,16 @@ def provision(db, upgrade=False):
                       "WHERE source_bill_type=' neutral:legacy'", role, guard)
             for amount, cost in ((1, 'NULL'), (0, 1)):
                 query(db, insert.format(kind, amount, cost), role, guard)
+        assert query(db, "SELECT count(*) FROM production_completion_line WHERE qty=-1 AND scrap_qty=0") == "1"
         assert query(db, snapshot) == original
+        reset = """BEGIN;
+            INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code)
+            VALUES(gen_random_uuid(),gen_random_uuid(),'RESET');
+            """
+        invoke = "SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state;"
+        query(db,reset+invoke,role,'Formal postings exist')
+        query(db,reset+"UPDATE tenant_runtime_state SET inventory_opening_locked=true,inventory_opening_locked_at=now(),inventory_opening_lock_reason='MANUAL';"+invoke,role,'Opening locked')
+        assert query(db,snapshot)==original
         print('V7 to V8 production and purchase immutable history verified')
         assert query(db, "SELECT count(*) FROM purchase_requisition WHERE source_type='LEGACY_UNKNOWN'", role) == '2'
         query(db, """UPDATE purchase_plan SET retired_at=now(),retired_by=gen_random_uuid(),
@@ -275,7 +317,7 @@ def verify():
         DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
-    roles = {db: provision(db, upgrade=db == b) for db in (platform, a, b, temp)}
+    roles = {db: provision(db, upgrade=db == b, reset_fixture=db == temp) for db in (platform, a, b, temp)}
     platform_upgrade()
     check('platform', platform)
     check('tenant', a)

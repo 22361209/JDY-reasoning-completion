@@ -1,7 +1,10 @@
+import { productionResponse } from "./productionResponse";
+import { productionAttempt } from "./productionRetry";
 import { fetchListRows } from "./listApi";
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
 export interface ProductionWriteResult {
+  versionConflict?: boolean;
   ok: boolean;
   status: number;
   message: string;
@@ -178,6 +181,8 @@ export interface MaterialScrapLine {
   productId?: string;
   productCode: string;
   productName: string;
+  currentProductName?: string;
+  currentWarehouseName?: string;
   spec: string;
   unit: string;
   sourceWarehouseId?: string;
@@ -204,6 +209,7 @@ export interface MaterialScrapDocument {
   workshopId?: string;
   workshopCode: string;
   workshopName: string;
+  currentWorkshopName?: string;
   status: "PREVIEW" | "DRAFT" | "AUDITED" | "VOID" | string;
   closeStatus?: string;
   frozenStatus?: string;
@@ -259,30 +265,16 @@ export interface ProductionSourceSelectorQuery {
 
 async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>): Promise<ProductionWriteResult> {
   try {
+    const attempt = method === "POST" && payload && !path.startsWith("/api/production/boms")
+      ? await productionAttempt(path,payload) : undefined;
     const response = await fetch(path, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: payload == null ? undefined : JSON.stringify(payload)
+      body: payload == null ? undefined : JSON.stringify(attempt?.body ?? payload)
     });
-    const data = await parseJson(response);
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        message: response.status === 409 && data?.code === "PRODUCTION_VERSION_CONFLICT"
-          ? "版本冲突，已保留当前编辑。请对照新版后决定是否重载。"
-          : response.status === 409 && path.startsWith("/api/production/boms")
-          ? `BOM 操作冲突，请刷新核对。${errorMessage(data) || ""}`
-          : errorMessage(data) || "生产单据处理失败。",
-        data
-      };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      message: "",
-      data
-    };
+    const result = await productionResponse(response,path);
+    if (result.ok || (result.status >= 400 && result.status < 500)) attempt?.settle();
+    return result;
   } catch {
     return {
       ok: false,
@@ -294,19 +286,6 @@ async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payl
 
 async function postJson(path: string, payload: Record<string, unknown>): Promise<ProductionWriteResult> {
   return requestJson(path, "POST", payload);
-}
-
-async function parseJson(response: Response): Promise<Record<string, unknown> | undefined> {
-  try {
-    return await response.json() as Record<string, unknown>;
-  } catch {
-    return undefined;
-  }
-}
-
-function errorMessage(data: Record<string, unknown> | undefined) {
-  const message = data?.message ?? data?.error;
-  return typeof message === "string" ? message : "";
 }
 
 function compactPayload(payload: Record<string, unknown>) {
@@ -356,19 +335,19 @@ export function fetchProductionPlanDetail(billNo: string) {
 }
 
 export function auditProductionPlan(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason });
 }
 
 export function reverseProductionPlan(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason });
 }
 
 export function pushDownProductionPlan(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/push-down`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/push-down`, { expectedVersion, reason: operationReason });
 }
 
 export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason });
 }
 
 export function fetchMaterialScrapDetail(billNo: string) {
@@ -380,7 +359,7 @@ export function fetchMaterialScrapPreview(issueBillNo: string) {
 }
 
 export function pushDownMaterialIssueScrap(issueBillNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/push-material-scrap`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/push-material-scrap`, { expectedVersion, reason: operationReason });
 }
 
 export function saveMaterialScrapDraft(payload: MaterialScrapDraftPayload) {
@@ -391,23 +370,23 @@ export function saveMaterialScrapDraft(payload: MaterialScrapDraftPayload) {
 }
 
 export function auditMaterialScrap(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason });
 }
 
 export function reverseMaterialScrap(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason });
 }
 
 export function deleteMaterialScrap(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return requestJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}`, "DELETE", { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return requestJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}`, "DELETE", { expectedVersion, reason: operationReason });
 }
 
 export function stockInMaterialScrap(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/stock-in`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/stock-in`, { expectedVersion, reason: operationReason });
 }
 
 export function reverseStockInMaterialScrap(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse-stock-in`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse-stock-in`, { expectedVersion, reason: operationReason });
 }
 
 export function fetchMaterialIssuePreviewFromTask(taskBillNo: string) {
@@ -423,11 +402,11 @@ export function fetchProductionTaskDetail(billNo: string) {
 }
 
 export function auditProductionTask(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/tasks/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/tasks/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason });
 }
 
 export function reverseProductionTask(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/tasks/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason, requestId: crypto.randomUUID() });
+  return postJson(`/api/production/tasks/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason });
 }
 
 export function lifecycleProductionTask(billNo: string, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, expectedVersion?: string | number, operationReason?: string) {
@@ -445,12 +424,9 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
   }
   const planNo = typeof payload.planNo === "string" ? payload.planNo.trim() : "";
   if (planNo && !payload.billNo) {
-    const source = await fetchProductionPlanDetail(planNo);
-    if (!source.ok || !source.data) return source;
-    body.expectedVersion = source.data.version;
     return postJson(`/api/production/plans/${encodeURIComponent(planNo)}/tasks`, body);
   }
-  if (!planNo && !body.expectedBomRevision) {
+  if (!body.expectedBomRevision) {
     const ref = await requestJson("/api/production/boms/task-reference?code=" + encodeURIComponent(payload.bomCode ?? ""), "GET");
     if (!ref.ok || !ref.data?.bomId) return { ...ref, ok: false, message: ref.message || "BOM 不存在或已停用" };
     body.expectedBomId = ref.data.bomId;

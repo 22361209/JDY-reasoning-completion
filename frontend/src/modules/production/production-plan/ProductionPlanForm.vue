@@ -1,5 +1,5 @@
 <template>
-  <ProductionConflict v-if="form.billNo && message.includes('版本冲突')" type="productionPlan" :bill-no="form.billNo"
+  <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionPlan" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadPlan(form.billNo)" />
   <StandardDocument
     :confirmation-context="() => form.billNo"
@@ -101,6 +101,12 @@
 </template>
 
 <script setup lang="ts">
+import { askProductionReason } from "../productionReason";
+import { resetProductionInteraction } from "../productionInteraction";
+import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
+const versionConflict = ref(false);
+const pushing = ref(false);
+import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
@@ -146,6 +152,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   accessEpoch += 1;
   expectedVersion.value = undefined;
   message.value = "";
@@ -197,7 +204,7 @@ const canPushDown = computed(() => hasAction("create") && Boolean(form.billNo) &
 
 function blankLine(): ProductionPlanEntryLine {
   return {
-    localId: crypto.randomUUID(),
+    localId: productionDraftId(),
     productId: "",
     productCode: "",
     productName: "",
@@ -228,6 +235,8 @@ function markDirty() {
 }
 
 function startNew() {
+  versionConflict.value = false;
+  resetProductionDraft("productionPlan");
   if (!canCreate.value) return;
   accessEpoch += 1;
   closeProductLookup();
@@ -260,6 +269,7 @@ async function loadPlan(billNo: string) {
     message.value = result.message || "生产计划加载失败。";
     return;
   }
+  versionConflict.value = false;
   applyPlanData(result.data);
   hasError.value = false;
   message.value = "";
@@ -562,7 +572,7 @@ async function save() {
   saving.value = true;
   try {
     const result = await createProductionPlan({
-      expectedVersion: expectedVersion.value, requestId: crypto.randomUUID(),
+      expectedVersion: expectedVersion.value,
       billNo: form.billNo.trim(),
       warehouseCode: form.warehouseCode.trim(),
       sourceType: form.sourceType,
@@ -570,12 +580,14 @@ async function save() {
       lines
     });
     if (!accessStillCurrent(requestEpoch, "create")) return;
+    versionConflict.value = Boolean(result.versionConflict);
     if (!result.ok || !result.data) {
       hasError.value = true;
       message.value = result.message || "生产计划保存失败。";
       return;
     }
-    applyPlanData(result.data);
+    versionConflict.value = false;
+  applyPlanData(result.data);
     hasError.value = false;
     message.value = `生产计划已保存：${form.billNo}（${entryLines.value.length} 个型号）`;
     emit("clearDirty");
@@ -601,8 +613,8 @@ async function reverse() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const reason = window.prompt("请输入反审核原因（最多1000字）")?.trim();
-  if (!reason || reason.length > 1000) return;
+  const reason = await askProductionReason();
+  if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
   const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "生产计划已反审核，状态回到草稿");
@@ -614,8 +626,11 @@ async function pushDown() {
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
-  const result = await pushDownProductionPlan(form.billNo, expectedVersion.value);
+  if (pushing.value) return;
+  pushing.value = true;
+  const result = await pushDownProductionPlan(form.billNo, expectedVersion.value).finally(() => { pushing.value = false; });
   if (!accessStillCurrent(requestEpoch, "create")) return;
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     hasError.value = true;
     message.value = result.message;
@@ -636,7 +651,8 @@ async function pushDown() {
   message.value = `已下推：生产任务 ${productionTasks.length} 张${taskNumbers.length ? `（${taskNumbers.join("、")}）` : ""}，采购申请 ${purchaseRequisitions.length} 张`;
 }
 
-function applyLifecycleResult(result: { ok: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {
+function applyLifecycleResult(result: { ok: boolean; versionConflict?: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     hasError.value = true;
     message.value = result.message;
@@ -644,12 +660,14 @@ function applyLifecycleResult(result: { ok: boolean; message: string; data?: Rec
   }
   hasError.value = false;
   message.value = okMessage;
-  expectedVersion.value = String(result.data?.version ?? expectedVersion.value);
+  expectedVersion.value = String(result.data?.version ?? expectedVersion.value ?? "");
   status.value = String(result.data?.status ?? status.value);
+  versionConflict.value = false;
   emit("clearDirty");
 }
 
 function applyPlanData(data: Record<string, unknown>) {
+  resetProductionDraft("productionPlan");
   productApplyRequestSeq.clear();
   expectedVersion.value = String(data.version ?? "");
   form.billNo = text(data.billNo);
@@ -667,7 +685,7 @@ function applyPlanData(data: Record<string, unknown>) {
 
 function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
   return {
-    localId: crypto.randomUUID(),
+    localId: productionDraftId(),
     id: text(data.id),
     lineNo: numberValue(data.lineNo, 0),
     productId: text(data.productId),

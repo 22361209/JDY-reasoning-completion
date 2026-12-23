@@ -19,24 +19,26 @@ public class MaterialScrapReportQuerySpec {
         return ReportQuerySpec.builder(
             REPORT_KEY,
             PERMISSION,
-            """
+            ProductionSnapshotSql.read("""
                 SELECT scrap.bill_date AS "businessDate",
                        scrap.business_type AS "businessType",
                        scrap.bill_no AS "billNo",
                        scrap.workshop_id AS "workshopId",
                        scrap.workshop_code_snapshot AS "workshopCode",
-                       scrap.workshop_name_snapshot AS "workshopName",
+                       {display:scrap.workshop_name_snapshot} AS "workshopName",
+                       (SELECT name FROM md_production_department WHERE id=scrap.workshop_id) AS "currentWorkshopName",
                        line.product_id AS "productId",
                        line.product_code_snapshot AS "productCode",
-                       line.product_name_snapshot AS "productName",
-                       line.product_spec_snapshot AS "productSpec",
-                       line.product_unit_snapshot AS "unit",
+                       {display:line.product_name_snapshot} AS "productName",
+                       (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
+                       {display:line.product_spec_snapshot} AS "productSpec",
+                       {display:line.product_unit_snapshot} AS "unit",
                        COALESCE(line.scrap_reason, '') AS "scrapReason",
                        line.scrap_qty AS "scrapQty"
                 FROM production_material_scrap scrap
                 JOIN production_material_scrap_line line ON line.scrap_id = scrap.id
                 WHERE scrap.status = 'AUDITED'
-                """
+                """)
         )
             .resultSql("""
                 SELECT jsonb_build_array("workshopId", "productId", "unit")::text AS "rowKey",
@@ -47,6 +49,7 @@ public class MaterialScrapReportQuerySpec {
                        "productId",
                        MIN("productCode") AS "productCode",
                        MIN("productName") AS "productName",
+                       MIN("currentWorkshopName") AS "currentWorkshopName", MIN("currentProductName") AS "currentProductName",
                        CASE WHEN COUNT(DISTINCT NULLIF("productSpec", '')) > 1 THEN '多规格'
                             ELSE MIN("productSpec") END AS "productSpec",
                        "unit",
@@ -107,7 +110,9 @@ public class MaterialScrapReportQuerySpec {
             .totalSum("scrapQty", "scrapQty")
             .csvColumn("业务类型", "businessType", true)
             .csvColumn("生产车间编码", "workshopCode", true)
-            .csvColumn("生产车间", "workshopName", false)
+            .csvColumn("车间", "workshopName", false)
+            .csvColumn("车间现名参考","currentWorkshopName",false)
+            .csvColumn("物料现名参考","currentProductName",false)
             .csvColumn("商品编码", "productCode", true)
             .csvColumn("商品名称", "productName", false)
             .csvColumn("规格型号", "productSpec", false)

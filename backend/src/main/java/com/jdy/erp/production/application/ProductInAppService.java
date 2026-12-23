@@ -61,20 +61,21 @@ public class ProductInAppService {
 
     public Map<String, Object> detail(String billNo) {
         TenantContext.requireTenant();
-        var billRows = jdbcTemplate.queryForList("""
+        var billRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT c.id::text AS id,
                    c.bill_no AS "billNo", c.version,
                    t.bill_no AS "sourceOrderNo",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
-                   '生产车间' AS customer,
+                   {display:c.workshop_name_snapshot} AS customer,
                    to_char(c.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
-                   '生产部' AS department,
+                   {display:c.workshop_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
 	                   COALESCE(c.remark, '') AS remark,
 	                   c.status,
 	                   COALESCE(SUM(l.amount), 0) AS "totalAmount",
-	                   COALESCE(c.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(c.auditor_name_snapshot,'历史未留存') AS "auditorName",
+	                   {display:c.operator_name_snapshot} AS "ownerName",
+                   {display:c.auditor_name_snapshot} AS "auditorName",
 	                   (
 	                       SELECT red.bill_no
 	                       FROM production_completion red
@@ -92,24 +93,24 @@ public class ProductInAppService {
             LEFT JOIN production_material_issue source_issue ON source_issue.id = c.source_issue_id
             LEFT JOIN production_completion_line l ON l.completion_id = c.id
             WHERE c.bill_no = ?
-            GROUP BY c.id, t.bill_no, source_issue.bill_no
-            """, billNo);
+            GROUP BY c.id, t.id, t.bill_no, source_issue.bill_no
+            """), billNo);
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "产品入库单不存在");
         }
-        var lines = jdbcTemplate.queryForList("""
+        var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT l.id::text AS "lineId", l.line_no AS "lineNo",
                    l.product_id::text AS "productId",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot, '历史未留存') AS "productName",
-                   p.name AS "currentProductName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(l.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
-                   COALESCE(l.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
-                   w.name AS "currentWarehouseName",
+                   {display:l.product_code_snapshot} AS "productCode",
+                   {display:l.product_name_snapshot} AS "productName",
+                   {current:p.name:currentProductName},
+                   {display:l.product_spec_snapshot} AS spec,
+                   {display:l.product_unit_snapshot} AS unit,
+                   trim(to_char(l.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(l.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                   COALESCE(l.warehouse_code_snapshot,'') AS "warehouseCode",
+                   {display:l.warehouse_name_snapshot} AS "warehouseName",
+                   {current:w.name:currentWarehouseName},
                    l.qty,
                    l.unit_price AS "unitPrice",
                    l.amount,
@@ -120,14 +121,14 @@ public class ProductInAppService {
             JOIN production_completion c ON c.id = l.completion_id
             WHERE c.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
-        var productRows = jdbcTemplate.queryForList("""
-            SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), '历史未留存') AS "productName",
-                   p.name AS "currentProductName",
-                   COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
-                   w.code AS "warehouseCode",
+            """), billNo);
+        var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
+            SELECT {display:t.product_code_snapshot} AS "productCode",
+                   {display:t.product_name_snapshot} AS "productName",
+                   {current:p.name:currentProductName},
+                   {display:t.product_spec_snapshot} AS spec,
+                   {display:t.product_unit_snapshot} AS unit,
+                   t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
@@ -143,7 +144,7 @@ public class ProductInAppService {
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE c.bill_no = ?
-            """, billNo);
+            """), billNo);
         return Map.of(
             "action", "DETAIL",
             "document", billRows.get(0),
@@ -435,9 +436,11 @@ public class ProductInAppService {
         String lineRemark
     ) {
         jdbcTemplate.update("""
-            INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark)
-            VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?)
-            """, completionId, lineNo, productId, productCode, productName, spec, warehouseId, qty, unitPrice, qty.multiply(unitPrice), lineRemark);
+            INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark,
+                warehouse_code_snapshot,warehouse_name_snapshot,warehouse_snapshot_origin)
+            SELECT ?::uuid, ?, ?::uuid, ?, ?, ?, w.id, ?, ?, ?, ?, w.code, w.name, 'CAPTURED'
+            FROM md_warehouse w WHERE w.id=?::uuid
+            """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, qty.multiply(unitPrice), lineRemark, warehouseId);
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
@@ -496,9 +499,9 @@ public class ProductInAppService {
         var taskRows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.product_id::text AS product_id,
-                   COALESCE(t.product_code_snapshot, p.code) AS product_code,
-                   COALESCE(t.product_name_snapshot, p.name) AS product_name,
-                   COALESCE(t.product_spec_snapshot, p.spec, '') AS spec,
+                   t.product_code_snapshot AS product_code,
+                   t.product_name_snapshot AS product_name,
+                   t.product_spec_snapshot AS spec,
                    t.product_line_remark_snapshot AS product_line_remark_snapshot,
                    w.code AS warehouse_code,
                    t.qty,

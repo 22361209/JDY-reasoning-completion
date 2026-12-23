@@ -726,36 +726,38 @@ public class ProductionTaskAppService {
     public Map<String, Object> planDetail(String planNo) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var normalizedPlanNo = validationService.required(planNo, "生产计划单号");
-        var headers = jdbcTemplate.queryForList("""
+        var headers = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT id::text AS id, version, bill_no AS "billNo",
-                   COALESCE(operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:h.operator_name_snapshot} AS "ownerName",
+                   {display:h.auditor_name_snapshot} AS "auditorName",
+                   {display:h.department_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=h.department_code_snapshot) AS "currentDepartmentName",
                    source_type AS "sourceType",
                    status,
                    to_char(created_at, 'YYYY-MM-DD') AS "createdDate",
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
-            FROM production_plan
+            FROM production_plan h
             WHERE bill_no = ?
-            """, normalizedPlanNo);
+            """), normalizedPlanNo);
         if (headers.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产计划不存在");
         }
-        var lines = jdbcTemplate.queryForList("""
+        var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT line.id::text AS id,
                    line.line_no AS "lineNo",
                    line.product_id::text AS "productId",
-                   COALESCE(line.product_code_snapshot, product.code) AS "productCode",
-                   product.name AS "currentProductName",
-                   COALESCE(line.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(line.product_spec_snapshot, product.spec, '') AS spec,
-                   COALESCE(line.product_unit_snapshot, product.unit, '') AS unit,
+                   {display:line.product_code_snapshot} AS "productCode",
+                   {current:product.name:currentProductName},
+                   {display:line.product_name_snapshot} AS "productName",
+                   {display:line.product_spec_snapshot} AS spec,
+                   {display:line.product_unit_snapshot} AS unit,
                    line.bom_id::text AS "bomId", %s AS "bomRevision",
                    b.code AS "currentBomCode",
-                   COALESCE(line.bom_code_snapshot, '历史未留存') AS "bomCode",
-                   COALESCE(line.bom_version_no, b.version_no) AS "bomVersionNo",
-                   warehouse.name AS "currentWarehouseName",
-                   COALESCE(line.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
-                   COALESCE(line.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
+                   {display:line.bom_code_snapshot} AS "bomCode",
+                   line.bom_version_no AS "bomVersionNo",
+                   {current:warehouse.name:currentWarehouseName},
+                   {display:line.warehouse_name_snapshot} AS "warehouseName",
+                   COALESCE(line.warehouse_code_snapshot,'') AS "warehouseCode",
                    COALESCE(line.department_code, '') AS "departmentCode",
                    line.planned_qty AS qty,
                    to_char(line.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -780,7 +782,7 @@ public class ProductionTaskAppService {
             ) task_qty ON task_qty.plan_line_id = line.id
             WHERE plan.bill_no = ?
             ORDER BY line.line_no
-            """.formatted(BomIntegrity.REVISION), normalizedPlanNo);
+            """).formatted(BomIntegrity.REVISION), normalizedPlanNo);
         var result = new LinkedHashMap<String, Object>(headers.get(0));
         result.put("lines", lines);
         if (!lines.isEmpty()) {
@@ -960,7 +962,7 @@ public class ProductionTaskAppService {
                     var reasons = blockers.stream().map(blocker -> String.valueOf(blocker.get("reason")))
                         .distinct().collect(java.util.stream.Collectors.joining("；"));
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "生产任务已关联单据，不能单独修改数量：" + billNos + "（" + reasons + "）");
+                        billNos.isBlank() ? reasons : "生产任务已关联单据，不能单独修改数量：" + billNos + "（" + reasons + "）");
                 }
             }
             source.put("existingTaskId", previous.get("id"));
@@ -1179,10 +1181,10 @@ public class ProductionTaskAppService {
 
     public Map<String, Object> taskDetail(String taskNo) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
-        var taskRows = jdbcTemplate.queryForList("""
+        var taskRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT t.id::text AS id, t.version,
-                   COALESCE(t.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(t.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:t.operator_name_snapshot} AS "ownerName",
+                   {display:t.auditor_name_snapshot} AS "auditorName",
                    t.bill_no AS "billNo",
                    t.plan_id::text AS "planId",
                    t.plan_line_id::text AS "planLineId",
@@ -1194,7 +1196,8 @@ public class ProductionTaskAppService {
                    COALESCE(parent.bill_no, '') AS "parentTaskNo",
                    COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
-                   COALESCE(t.department_code, '生产部') AS department,
+                   {display:t.department_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    t.status,
                    t.close_status AS "closeStatus",
@@ -1205,7 +1208,7 @@ public class ProductionTaskAppService {
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
             WHERE t.bill_no = ?
-            """, validationService.required(taskNo, "生产任务单号"));
+            """), validationService.required(taskNo, "生产任务单号"));
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产任务单不存在");
         }
@@ -1213,14 +1216,14 @@ public class ProductionTaskAppService {
         var quantityChangeBlockers = taskQuantityBlockers(task);
         task.put("quantityChangeBlocked", !quantityChangeBlockers.isEmpty());
         task.put("quantityChangeBlockers", quantityChangeBlockers);
-        var productRows = jdbcTemplate.queryForList("""
-            SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
-                   COALESCE(NULLIF(t.product_name_snapshot, ''), '历史未留存') AS "productName",
-                   COALESCE(t.product_spec_snapshot, plan_line.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(NULLIF(t.product_unit_snapshot, ''), NULLIF(plan_line.product_unit_snapshot, ''), p.unit, '') AS unit,
-                   COALESCE(t.warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
-                   COALESCE(t.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
-                   w.name AS "currentWarehouseName",p.name AS "currentProductName",
+        var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
+            SELECT {display:t.product_code_snapshot} AS "productCode",
+                   {display:t.product_name_snapshot} AS "productName",
+                   {display:t.product_spec_snapshot} AS spec,
+                   {display:t.product_unit_snapshot} AS unit,
+                   COALESCE(t.warehouse_code_snapshot,'') AS "warehouseCode",
+                   {display:t.warehouse_name_snapshot} AS "warehouseName",
+                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
@@ -1236,19 +1239,19 @@ public class ProductionTaskAppService {
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE t.id = ?::uuid
-            """, task.get("id"));
-        var lines = jdbcTemplate.queryForList("""
+            """), task.get("id"));
+        var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT s.line_no AS "lineNo",
                    s.line_no AS "sourceLineNo",
                    s.product_id::text AS "productId",
-                   COALESCE(s.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(s.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(s.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(s.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(s.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(s.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(s.issue_warehouse_code_snapshot,'历史未留存') AS "warehouseCode",
-                   w.name AS "currentWarehouseName",p.name AS "currentProductName",
+                   {display:s.product_code_snapshot} AS "productCode",
+                   {display:s.product_name_snapshot} AS "productName",
+                   {display:s.product_spec_snapshot} AS spec,
+                   {display:s.product_unit_snapshot} AS unit,
+                   trim(to_char(s.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(s.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                   COALESCE(s.issue_warehouse_code_snapshot,'') AS "warehouseCode",
+                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    s.required_qty AS qty,
                    GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
                    s.issued_qty AS "issuedQty",
@@ -1264,7 +1267,7 @@ public class ProductionTaskAppService {
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid
             ORDER BY s.line_no
-            """, task.get("id"));
+            """), task.get("id"));
         return Map.of(
             "action", "DETAIL",
             "document", task,
@@ -1462,17 +1465,17 @@ public class ProductionTaskAppService {
                        line.line_no AS "planLineNo",
                        line.bom_id::text AS "bomId",
                        line.product_id::text AS "productId",
-                       COALESCE(line.product_code_snapshot, mp.code) AS "productCode",
-                       COALESCE(line.product_name_snapshot, mp.name) AS "productName",
-                       COALESCE(line.product_spec_snapshot, mp.spec, '') AS spec,
-                       COALESCE(line.product_unit_snapshot, mp.unit, '') AS unit,
-                       COALESCE(line.net_weight_snapshot, mp.net_weight) AS "netWeight",
-                       COALESCE(line.gross_weight_snapshot, mp.gross_weight) AS "grossWeight",
+                       line.product_code_snapshot AS "productCode",
+                       line.product_name_snapshot AS "productName",
+                       line.product_spec_snapshot AS spec,
+                       line.product_unit_snapshot AS unit,
+                       line.net_weight_snapshot AS "netWeight",
+                       line.gross_weight_snapshot AS "grossWeight",
                        line.warehouse_id::text AS "warehouseId",
                        line.department_code AS "departmentCode",
                        b.code AS "currentBomCode",
-                   COALESCE(line.bom_code_snapshot, '历史未留存') AS "bomCode",
-                       COALESCE(line.bom_version_no, b.version_no) AS "bomVersionNo",
+                   line.bom_code_snapshot AS "bomCode",
+                       line.bom_version_no AS "bomVersionNo",
                        line.planned_qty AS "plannedQty",
                        line.plan_delivery_date AS "planDeliveryDateValue",
                        line.expand_multilevel_tasks AS "expandMultilevelTasks",

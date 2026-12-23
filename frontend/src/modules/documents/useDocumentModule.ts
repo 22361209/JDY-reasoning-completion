@@ -1,3 +1,5 @@
+import { resetProductionInteraction } from "../production/productionInteraction";
+import { resetProductionDraft } from "../../services/productionRetry";
 import { normalizeDocumentCurrency } from "../../app/documentModel";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
 import { tradeAmounts, sumMoney } from "../../app/tradeMath";
@@ -386,13 +388,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    if (manufacturing) resetToEmptyDocument();
+    if (manufacturing) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
     if (versioned) clearConflict();
     else message.value = "登录或账套已变化，请重新打开单据或新增单据。";
   }, { flush: "sync" });
 
   watch(() => JSON.stringify(session.permissionCodes.value), () => {
-    if (manufacturing) resetToEmptyDocument();
+    if (manufacturing) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
     clearConflict();
     invalidateStockCountContext();
     invalidateLineTargets();
@@ -415,6 +417,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function resetToEmptyDocument() {
+    if (manufacturing) resetProductionDraft(config.saveType!);
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
@@ -489,13 +492,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (form.tradeType) {
       Object.assign(form,sourceFx(document));
     }
-    form.department = document.department || config.defaultDepartment;
+    if (manufacturing && document.billNo !== form.billNo) resetProductionDraft(config.saveType!);
+    form.department = document.department || (manufacturing ? "历史未留存" : config.defaultDepartment);
     form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.createdByName || document.ownerName || "本地管理员";
     if (manufacturing) {
       const auditor = (document as { auditorName?: string }).auditorName;
       const names = detail.lines.map(row => {
         const line = row as Record<string, unknown>;
-        const history = [line.productName, line.warehouseName].join(" · ");
+        const history = [line.productName, line.warehouseName, line.spec, line.unit].filter(Boolean).join(" · ");
         return history.includes("历史未留存")
           ? history + "　现名参考　" + [line.currentProductName, line.currentWarehouseName].filter(Boolean).join(" · ")
           : "";
@@ -518,14 +522,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           baselineStatus: line.baselineStatus,
           baselineCapturedAt: line.baselineCapturedAt
         } : {}),
-        productCode: String(line.productCode ?? ""),
+        productCode: manufacturing && line.productCode === "历史未留存" ? "" : String(line.productCode ?? ""),
         productId: String(line.productId ?? ""),
         productName: String(line.productName ?? ""),
         spec: String(line.spec ?? ""),
         unit: String(line.unit ?? ""),
         netWeight: String(line.netWeight ?? ""),
         grossWeight: String(line.grossWeight ?? ""),
-        warehouseCode: String(line.warehouseCode ?? (line.sourceRequisitionLineId ? "" : "CK-001")),
+        warehouseCode: String(line.warehouseCode ?? (manufacturing || line.sourceRequisitionLineId ? "" : "CK-001")),
         targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),

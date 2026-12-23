@@ -192,7 +192,8 @@ class SpecConsistencyTest {
     void verifyList(String table, String... keys) throws Exception {
         for (String value : new String[]{"Frozen","",null}) {
             db.update("update " + table + " set product_spec_snapshot=?", value);
-            String expected = value == null ? "Current" : value;
+            String expected = table.equals("production_task") && (value == null || value.isBlank())
+                ? "历史未留存" : value == null ? "Current" : value;
             for (String key : keys) {
                 String match = expected.isEmpty() ? "{\"spec\":{\"operator\":\"为空\",\"value\":\"\"}}" : filter("spec",expected);
                 var rows = page(key,"columnFilters",match).path("rows");
@@ -216,6 +217,7 @@ class SpecConsistencyTest {
         var row = db.queryForMap("""
             WITH report_fact AS (
                 SELECT 'W' AS "workshopId", 'W' AS "workshopCode", 'W' AS "workshopName",
+                       'W' AS "currentWorkshopName", 'P' AS "currentProductName",
                        'P' AS "productId", 'P' AS "productCode", 'P' AS "productName",
                        'SCRAP' AS "businessType", 'PCS' AS "unit", spec AS "productSpec", qty AS "scrapQty"
                 FROM (VALUES ('A', 2), ('B', 3), ('', 4)) f(spec,qty)

@@ -1,6 +1,7 @@
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public TO :"runtime";
+GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"runtime";
 REVOKE ALL ON TABLE public.flyway_schema_history FROM :"runtime";
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"runtime";

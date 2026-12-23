@@ -66,11 +66,9 @@ public class AccountSetInitializationService {
     }
 
     private void clearBusinessTables() {
-        // lockForInitialization has already excluded formal facts. Keep append-only guards active.
-        jdbcTemplate.update("""
-            DELETE FROM inv_stock_txn
-            WHERE trace_quality='TEST' OR (txn_type='OPENING_STOCK' AND source_bill_type='OPENING_STOCK')
-            """);
+        var route=com.jdy.erp.system.tenant.TenantContext.requireTenant();
+        jdbcTemplate.queryForList("SELECT public.reset_opening_postings(?::uuid,?::uuid)",
+            route.accountSetId(),route.databaseId());
         jdbcTemplate.execute("""
             TRUNCATE TABLE
                 doc_edit_lock,

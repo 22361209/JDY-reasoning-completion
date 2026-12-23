@@ -1,3 +1,5 @@
+import { productionResponse } from "../../frontend/src/services/productionResponse.ts";
+import { productionAttempt } from "../../frontend/src/services/productionRetry.ts";
 import test from "node:test";
 import { scaled, unitQuantity } from "../../frontend/src/modules/production/bom/bomDecimal.ts";
 import assert from "node:assert/strict";
@@ -34,7 +36,7 @@ function handlers(source, names, state) {
 function windowState() {
   const calls = [];
   const state = {
-    calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
+    productionResponse, productionAttempt, calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
     props: { dirty: false }, message: {}, hasError: {},
     fetch: async (url, options) => {
       calls.push([url, options.method, JSON.parse(options.body ?? "{}")]);
@@ -42,7 +44,7 @@ function windowState() {
     }
   };
   handlers(form, ["guardedWrite", "markDirty"], state);
-  handlers(api, ["requestJson","parseJson","errorMessage","postJson","compactPayload","fetchBomDetail",
+  handlers(api, ["requestJson","postJson","compactPayload","fetchBomDetail",
     "fetchBomAuditPreview","auditBom","reverseBom","deleteBom","setBomEnabled","fetchCurrentBom","saveBom"], state);
   return state;
 }
@@ -204,7 +206,7 @@ test("plan sends the displayed version of each row and keeps the plan on 409", a
   handlers(plan,["save"],s);
   const lines = ["1","3"].map(bomVersionNo => ({productId:"id",productCode:"P",bomCode:"B",bomVersionNo,
     bomId:"id"+bomVersionNo,bomRevision:"rev"+bomVersionNo,warehouseCode:"W",departmentCode:"",qty:1,planDeliveryDate:"",lineRemark:""}));
-  Object.assign(s,{crypto,expectedVersion:{value:"3"},accessEpoch:1,saving:{value:false},canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
+  Object.assign(s,{crypto,versionConflict:{value:false},expectedVersion:{value:"3"},accessEpoch:1,saving:{value:false},canSave:{value:true},requestedLines:{value:lines},accessStillCurrent:()=>true,
     form:{billNo:"",warehouseCode:"W",departmentCode:""},fetch:async (url,options)=>{
       s.calls.push(JSON.parse(options.body));
       return Response.json({message:"BOM 已换版，请重新选择母件"},{status:409});

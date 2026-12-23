@@ -154,12 +154,13 @@
     @reset-columns="resetSourceColumns"
   />
   <p v-if="document.canRead.value && document.form.billNo && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
-  <ProductionConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
+  <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.form.billNo)"
     type="materialIssue" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
 </template>
 
 <script setup lang="ts">
+import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -198,7 +199,7 @@ const emit = defineEmits<{
   showExisting: [];
   overrideLock: [];
   requestOpenDocument: [payload: { type: RoutableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean }];
-  requestPushMaterialScrap: [payload: { issueBillNo: string }];
+  requestPushMaterialScrap: [payload: { issueBillNo: string; expectedVersion?: string }];
 }>();
 
 const document = useMaterialIssueDocument({
@@ -211,6 +212,7 @@ const document = useMaterialIssueDocument({
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
+  ...productionReferenceColumns(),
   { key: "billNo", title: "生产任务单", width: 150, visible: true },
   { key: "planNo", title: "生产计划单", width: 150, visible: true },
   { key: "billDate", title: "单据日期", width: 120, visible: true },
@@ -445,7 +447,13 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
   };
 }
 
+let pushingProduct = false;
 async function pushDownProductIn() {
+  if (pushingProduct) return;
+  pushingProduct = true;
+  try { await createProductIn(); } finally { pushingProduct=false; }
+}
+async function createProductIn() {
   if (!canPushDownProductIn.value) {
     return;
   }
@@ -454,6 +462,7 @@ async function pushDownProductIn() {
   const result = await pushDownMaterialIssueProductIn(billNoAtDispatch, document.form.version);
   if (!wrapperActive || revision !== sourceContextRevision.value || !canPushDownProductIn.value) return;
   if (!result.ok) {
+    document.versionConflict.value = Boolean(result.versionConflict);
     document.message.value = result.message || "生产领料单下推产品入库失败。";
     return;
   }
@@ -470,7 +479,7 @@ function pushDownMaterialScrap() {
   if (!canPushDownMaterialScrap.value) {
     return;
   }
-  emit("requestPushMaterialScrap", { issueBillNo: document.form.billNo });
+  emit("requestPushMaterialScrap", { issueBillNo: document.form.billNo, expectedVersion: document.form.version });
 }
 
 function sourceSelectorRowKey(row: SelectableProductionTaskLine | unknown) {
@@ -513,7 +522,8 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
   document.applyDetail(detail, message, sourceLineNo);
 }
 
-function setMessage(message: string) {
+function setMessage(message: string, conflict = false) {
+  document.versionConflict.value = conflict;
   document.message.value = message;
 }
 

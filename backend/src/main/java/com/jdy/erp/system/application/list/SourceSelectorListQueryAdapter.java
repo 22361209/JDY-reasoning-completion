@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.production.application.ProductionSnapshotSql;
+
 import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
 import com.jdy.erp.shared.application.DocumentSourceProjection;
 
@@ -700,16 +702,18 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     }
 
     private SourceQuerySpec productionTaskSpec() {
-        return new SourceQuerySpec("""
+        return new SourceQuerySpec(ProductionSnapshotSql.read("""
             SELECT t.bill_no AS "billNo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
-                   COALESCE(t.department_code, '') AS department,
-                   COALESCE(t.product_code_snapshot, '历史未留存') AS "productCode",
-                   COALESCE(t.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(t.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(p.unit, '') AS unit,
-                   w.code AS "warehouseCode",
+                   {display:t.department_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
+                   {display:t.product_code_snapshot} AS "productCode",
+                   {display:t.product_name_snapshot} AS "productName",
+                   {display:t.product_spec_snapshot} AS spec,
+                   {display:t.product_unit_snapshot} AS unit,
+                   t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
+                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.bom_code_snapshot AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
@@ -728,9 +732,9 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND t.frozen_status = 'NORMAL'
               AND s.line_close_status = 'OPEN'
               AND s.line_frozen_status = 'NORMAL'
-            GROUP BY t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code
+            GROUP BY t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
             HAVING SUM(s.required_qty - s.issued_qty) > 0
-            """, List.of(), sourceFields(
+            """), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
                 "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
                 "requiredQty", "issuedQty", "remainingQty"
@@ -738,18 +742,20 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     }
 
     private SourceQuerySpec productInTaskSpec() {
-        return new SourceQuerySpec("""
+        return new SourceQuerySpec(ProductionSnapshotSql.read("""
             SELECT t.bill_no AS "billNo",
                    COALESCE(plan.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
-                   COALESCE(t.department_code, '') AS department,
+                   {display:t.department_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    t.product_id::text AS "productId",
-                   COALESCE(t.product_code_snapshot, '历史未留存') AS "productCode",
-                   COALESCE(t.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(t.product_spec_snapshot, product.spec, '') AS spec,
-                   COALESCE(t.product_unit_snapshot, product.unit, '') AS unit,
+                   {display:t.product_code_snapshot} AS "productCode",
+                   {display:t.product_name_snapshot} AS "productName",
+                   {display:t.product_spec_snapshot} AS spec,
+                   {display:t.product_unit_snapshot} AS unit,
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
-                   warehouse.code AS "warehouseCode",
+                   t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
+                   {current:warehouse.name:currentWarehouseName},{current:product.name:currentProductName},
                    t.bom_code_snapshot AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
@@ -783,7 +789,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
               AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) > 0
-            """, List.of(), sourceFields(
+            """), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
                 "spec", "unit", "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty",
                 "issuedSets", "remainingProductQty", "completableQty", "requiredQty", "issuedQty"

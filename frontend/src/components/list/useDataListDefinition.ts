@@ -924,6 +924,18 @@ function withLifecycleDisplayColumns(listKey: string, definition: RawListDefinit
       : { ...column }
   ));
   const hasColumn = (field: string) => columns.some((column) => column.field === field);
+  if (/^(production-(plan|task)|task-track|material-(issue|return|scrap)|product-in|kit-analysis)/.test(listKey)) {
+    const labels: Record<string,string> = {currentProductName:"物料现名参考",currentWarehouseName:"仓库现名参考"};
+    if (!listKey.startsWith("kit-analysis")) {
+      Object.assign(labels,{ownerName:"经办人",auditorName:"审核人"});
+      Object.assign(labels,listKey.startsWith("production-") || listKey.startsWith("task-track")
+        ? {departmentName:"部门",currentDepartmentName:"部门现名参考"}
+        : {workshopName:"车间",currentWorkshopName:"车间现名参考"});
+    }
+    for (const [field,title] of Object.entries(labels)) {
+      if (!hasColumn(field)) columns.push({field,title,width:140,visible:true});
+    }
+  }
   if (tradeLists.has(listKey) && !hasColumn("currency")) columns.splice(1,0,currencyColumn());
   const insertAfterStatus = (column: ListColumn) => {
     if (hasColumn(column.field)) {
@@ -1066,6 +1078,9 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "billNo", title: "报废单号", width: 168, fixed: "left", visible: true },
         { field: "billDate", title: "单据日期", width: 116, visible: true },
         { field: "sourceIssueNo", title: "来源生产领料单", width: 176, visible: true },
+        { field: "currentProductName", title: "物料现名参考", width: 150, visible: true },
+        { field: "currentWarehouseName", title: "仓库现名参考", width: 150, visible: true },
+        { field: "currentWorkshopName", title: "车间现名参考", width: 150, visible: true },
         { field: "workshopCode", title: "车间编码", width: 120, visible: true },
         { field: "workshopName", title: "生产车间", width: 150, visible: true },
         { field: "status", title: "状态", width: 100, visible: true },
@@ -1128,7 +1143,13 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
       { field: "billNo", title: "单据编号", width: 170, fixed: "left", visible: true },
       ...(tradeLists.has(listKey())?[currencyColumn()]:[]),
       ...partyCodeColumn,
-      { field: "partner", title: isPurchase ? "供应商名称" : "客户名称", width: 180, visible: true },
+      ...(/^(material-issue|product-in|material-return|material-scrap)/.test(listKey()) ? [
+        { field:"currentProductName", title:"物料现名参考", width:150, visible:true },
+        { field:"currentWarehouseName", title:"仓库现名参考", width:140, visible:true },
+        { field:"ownerName", title:"经办人", width:100, visible:true },
+        { field:"auditorName", title:"审核人", width:100, visible:true }
+      ] : []),
+      { field: "partner", title: isPurchase ? "供应商名称" : /^(material-issue|product-in)/.test(listKey()) ? "生产任务单号" : "客户名称", width: 180, visible: true },
       ...customerOnlyColumns.slice(0, 2),
       { field: "billDate", title: "单据日期", width: 120, visible: true },
       ...customerOnlyColumns.slice(2),

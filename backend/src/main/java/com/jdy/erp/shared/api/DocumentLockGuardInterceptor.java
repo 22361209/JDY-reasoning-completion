@@ -24,6 +24,8 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
         Map.entry("/api/stock-counts/", "stockCount"),
         Map.entry("/api/stock-count-gains/", "stockCountGain"),
         Map.entry("/api/stock-count-losses/", "stockCountLoss"),
+        Map.entry("/api/production/plans/", "productionPlan"),
+        Map.entry("/api/production/tasks/", "productionTask"),
         Map.entry("/api/production/material-issues/", "materialIssue"),
         Map.entry("/api/production/material-returns/", "materialReturn"),
         Map.entry("/api/production/material-scraps/", "materialScrap"),

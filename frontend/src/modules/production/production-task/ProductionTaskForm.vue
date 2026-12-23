@@ -1,5 +1,5 @@
 <template>
-  <ProductionConflict v-if="form.billNo && message.includes('版本冲突')" type="productionTask" :bill-no="form.billNo"
+  <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionTask" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadByBillNo(form.billNo)" />
   <StandardDocument
     :confirmation-context="() => form.billNo"
@@ -67,7 +67,7 @@
         </label>
         <label>
           <span>来源生产计划</span>
-          <input v-model.trim="form.planNo" data-testid="production-task-plan-no" :disabled="!canEditTaskSource" @input="markDirty" />
+          <input v-model.trim="form.planNo" data-testid="production-task-plan-no" @change="selectPlan" :disabled="!canEditTaskSource" @input="markDirty" />
         </label>
         <label>
           <span>任务来源</span>
@@ -159,11 +159,14 @@
               :key="`${blocker.documentType}-${blocker.billNo}-${blocker.sourceLineNo ?? index}`"
               :data-testid="`production-task-quantity-blocker-${index + 1}`"
             >
+              <template v-if="!blocker.documentType || !blocker.billNo">{{ blocker.reason }}</template>
+              <template v-else>
               {{ blocker.documentType === 'PRODUCTION_TASK' ? '生产任务单' : '采购申请单' }}
               {{ blocker.billNo }}<template v-if="blocker.sourceLineNo != null"> 第 {{ blocker.sourceLineNo }} 行</template>（{{ backendStatusLabel(normalizeStatus(blocker.status)) }}）：{{ blocker.reason }}
+              </template>
             </li>
           </ul>
-          <span v-else>已有下级生产任务或采购申请关联，需先复核关联单据。</span>
+          <span v-else>已有下游关联，请先复核。</span>
         </div>
       </section>
 
@@ -248,6 +251,12 @@
 </template>
 
 <script setup lang="ts">
+import { askProductionReason, cleanProductionReason } from "../productionReason";
+import { resetProductionInteraction } from "../productionInteraction";
+import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
+const versionConflict = ref(false);
+const pushing = ref(false);
+import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
@@ -258,7 +267,7 @@ import StandardDocument from "../../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import {
   auditProductionTask,
-  createProductionTask,
+  createProductionTask, fetchProductionPlanDetail,
   fetchProductionTaskDetail,
   lifecycleProductionTask,
   pushDownProductionTaskMaterialIssue,
@@ -334,11 +343,12 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   retryPreview.value = false;
   accessEpoch += 1;
   expectedVersion.value = undefined;
   message.value = "";
-  draftId.value = crypto.randomUUID();
+  draftId.value = productionDraftId();
   Object.assign(form, {billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:1,status:"DRAFT"});
   clearPreview();
   cancelLifecycleAction();
@@ -351,7 +361,7 @@ const productInfo = reactive<TaskProductInfo>({});
 const taskHead = reactive<TaskHeadInfo>({});
 const materialLines = ref<MaterialIssuePreviewLine[]>([]);
 const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
-const draftId = ref<string>(crypto.randomUUID());
+const draftId = ref<string>(productionDraftId());
 const saving = ref(false);
 const retryPreview = ref(false);
 const lifecycleReason = ref("");
@@ -423,12 +433,33 @@ function markDirty() {
   hasError.value = false;
 }
 
+const selectedPlan = ref("");
+async function selectPlan() {
+  const planNo=form.planNo.trim();
+  if (form.billNo) return;
+  selectedPlan.value="";
+  expectedVersion.value=undefined;
+  if (!planNo) return;
+  const epoch=accessEpoch;
+  const result=await fetchProductionPlanDetail(planNo);
+  if (!accessStillCurrent(epoch) || planNo!==form.planNo.trim()) return;
+  const rows=(result.data?.lines ?? []) as Record<string,unknown>[];
+  const line=rows.find(row => Number(row.lineNo)===Number(form.planLineNo || 1));
+  if (!result.ok || !line || result.data?.version==null) { applyError(result.message || "请选择有效计划行"); return; }
+  selectedPlan.value=planNo;
+  expectedVersion.value=String(result.data.version);
+  form.bomCode=String(line.bomCode ?? "");
+  Object.assign(productInfo,{bomCode:form.bomCode,bomId:line.bomId,bomVersionNo:line.bomVersionNo,bomRevision:line.bomRevision});
+}
+
 function startNew() {
+  versionConflict.value = false;
+  resetProductionDraft("productionTask");
   if (!canCreate.value || saving.value) return;
   retryPreview.value = false;
   accessEpoch += 1;
   cancelLifecycleAction();
-  draftId.value = crypto.randomUUID();
+  draftId.value = productionDraftId();
   expectedVersion.value = undefined;
   form.billNo = "";
   form.planNo = "";
@@ -453,8 +484,9 @@ async function save() {
   }
   saving.value = true;
   try {
+    if (!form.billNo && form.planNo && selectedPlan.value!==form.planNo.trim()) { applyError("请先核对计划行"); return; }
     const result = await createProductionTask({
-      expectedVersion: expectedVersion.value, requestId: crypto.randomUUID(),
+      expectedVersion: expectedVersion.value,
       ...(form.bomCode === productInfo.bomCode ? { expectedBomId: productInfo.bomId,
         expectedBomRevision: productInfo.bomRevision, expectedBomVersion: productInfo.bomVersionNo } : {}),
       draftId: draftId.value,
@@ -467,7 +499,8 @@ async function save() {
       productLineRemark: String(productInfo.productLineRemark ?? "").trim()
     });
     if (!accessStillCurrent(requestEpoch, "create")) return;
-    if (!result.ok) {
+    versionConflict.value = Boolean(result.versionConflict);
+  if (!result.ok) {
       applyError(result.message);
       return;
     }
@@ -502,8 +535,8 @@ async function reverse() {
   if (!canReverse.value) {
     return;
   }
-  const reason = window.prompt("请输入反审核原因（最多1000字）")?.trim();
-  if (!reason || reason.length > 1000) return;
+  const reason = await askProductionReason();
+  if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
   const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
   if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyActionResult(result, "生产任务单已反审核，状态回到草稿");
@@ -542,6 +575,7 @@ async function loadPreview(billNo: string) {
 }
 
 function applyPreview(preview: MaterialIssuePreview | undefined) {
+  resetProductionDraft("productionTask");
   clearPreview();
   Object.assign(taskHead, preview?.document ?? {});
   Object.assign(productInfo, preview?.productInfo ?? {});
@@ -567,6 +601,7 @@ async function loadByBillNo(billNo: string) {
   }
   const result = await fetchProductionTaskDetail(billNo);
   if (!accessStillCurrent(requestEpoch)) return;
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     applyError(result.message || "生产任务单详情加载失败。");
     return;
@@ -574,6 +609,7 @@ async function loadByBillNo(billNo: string) {
   applyPreview(result.data as MaterialIssuePreview | undefined);
   hasError.value = false;
   message.value = `已打开生产任务单 ${billNo}`;
+  versionConflict.value = false;
   emit("clearDirty");
 }
 
@@ -582,12 +618,16 @@ async function pushDownMaterialIssue() {
   if (!canPushDown.value) {
     return;
   }
-  const result = await pushDownProductionTaskMaterialIssue(form.billNo, {expectedVersion: expectedVersion.value, requestId: crypto.randomUUID()});
+  if (pushing.value) return;
+  pushing.value = true;
+  const result = await pushDownProductionTaskMaterialIssue(form.billNo, {expectedVersion: expectedVersion.value}).finally(() => { pushing.value = false; });
   if (!accessStillCurrent(requestEpoch, "read")) return;
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     applyError(result.message || "生产任务单下推生产领料单失败。");
     return;
   }
+  if (result.data?.sourceVersion!=null) expectedVersion.value=String(result.data.sourceVersion);
   const billNo = String(result.data?.billNo ?? "");
   hasError.value = false;
   message.value = billNo ? `已下推生成生产领料单草稿 ${billNo}` : "已下推生成生产领料单草稿。";
@@ -627,12 +667,13 @@ async function confirmLifecycleAction() {
     return;
   }
   const requestEpoch = accessEpoch;
-  const reason = lifecycleReason.value.replace(/^[\s\u200b-\u200d]+|[\s\u200b-\u200d]+$/gu, "");
+  const reason = cleanProductionReason(lifecycleReason.value);
   if (!reason || reason.length > 1000) { applyError("请填写操作原因，最多1000字。"); return; }
   const result = action === "void"
     ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value }, expectedVersion.value)
     : await lifecycleProductionTask(form.billNo, action, reason, expectedVersion.value);
   if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     applyError(result.message);
     return;
@@ -641,10 +682,12 @@ async function confirmLifecycleAction() {
   hasError.value = false;
   message.value = lifecycleSuccessMessage(action);
   cancelLifecycleAction();
+  versionConflict.value = false;
   emit("clearDirty");
 }
 
-function applyActionResult(result: { ok: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {
+function applyActionResult(result: { ok: boolean; versionConflict?: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {
+  versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     applyError(result.message);
     return;
@@ -652,6 +695,7 @@ function applyActionResult(result: { ok: boolean; message: string; data?: Record
   applyLifecycleResult(result.data);
   hasError.value = false;
   message.value = okMessage;
+  versionConflict.value = false;
   emit("clearDirty");
 }
 

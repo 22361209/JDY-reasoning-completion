@@ -97,7 +97,7 @@ public class MaterialScrapAppService {
         TenantContext.requireTenant();
         var source = requireEligibleSource(sourceHeaderByBillNo(issueBillNo, false));
         var workshop = requireWorkshopForNew(source);
-        var lines = sourceLines(String.valueOf(source.get("id")));
+        var lines = sourceLines(String.valueOf(source.get("id")),true);
         if (lines.isEmpty()) {
             throw conflict("来源生产领料单没有可报废行");
         }
@@ -128,6 +128,8 @@ public class MaterialScrapAppService {
         document.put("billDate", LocalDate.now(BUSINESS_ZONE).toString());
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
+        document.put("currentWorkshopName",workshop.get("workshopName"));
+        document.put("workshopName",source.get("sourceWorkshopName"));
         document.put("status", "PREVIEW");
         return Map.of("action", "PREVIEW",
             "document", DocumentSourceProjection.projectRow("material-scrap-preview-document", document),
@@ -168,7 +170,7 @@ public class MaterialScrapAppService {
         if (existing != null && !String.valueOf(existing.get("sourceIssueId")).equals(String.valueOf(sourcePreview.get("id")))) {
             throw conflict("已有材料报废草稿不能更换来源生产领料单");
         }
-        var sourceRows = sourceLines(String.valueOf(sourcePreview.get("id")));
+        var sourceRows = sourceLines(String.valueOf(sourcePreview.get("id")),false);
         var normalizedLines = normalizeRequestedLines(sourceRows, request.lines());
         var demands = normalizedLines.stream()
             .map(line -> new SourceLineIdQuantityDemand(line.sourceLineId(), line.scrapQty()))
@@ -564,9 +566,11 @@ public class MaterialScrapAppService {
                 )
                 """,
                 scrapId, lineNo++, line.sourceLineId(),
-                source.get("productId"), source.get("productCode"), source.get("productName"),
-                source.get("spec"), source.get("unit"),
-                source.get("sourceWarehouseId"), source.get("sourceWarehouseCode"),
+                source.get("productId"), ProductionSnapshots.requiredSource(source.get("productCode")),
+                ProductionSnapshots.requiredSource(source.get("productName")),
+                ProductionSnapshots.optionalSource(source.get("spec")),
+                ProductionSnapshots.requiredSource(source.get("unit")),
+                source.get("sourceWarehouseId"), ProductionSnapshots.requiredSource(source.get("sourceWarehouseCode")),
                 source.get("issueQty"), remainingByLine.get(line.sourceLineId()),
                 line.scrapQty(), line.scrapReason(), line.reissueQty(),
                 line.isStockIn(), line.targetWarehouseId(), line.targetWarehouseCode(),
@@ -593,7 +597,7 @@ public class MaterialScrapAppService {
     }
 
     private String sourceHeaderSql(String predicate, boolean lock) {
-        return """
+        return ProductionSnapshotSql.read("""
             SELECT i.id::text AS id,
                    i.bill_no AS "billNo",
                    i.status,
@@ -601,6 +605,7 @@ public class MaterialScrapAppService {
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
                    t.department_code AS "departmentCode",
+                   {display:i.workshop_name_snapshot} AS "sourceWorkshopName",
                    EXISTS (SELECT 1 FROM production_material_return r WHERE r.source_issue_id=i.id AND r.status<>'VOID') AS "hasNonVoidReturn",
                    EXISTS (
                        SELECT 1
@@ -612,7 +617,7 @@ public class MaterialScrapAppService {
             JOIN production_task t ON t.id = i.task_id
             WHERE %s
             %s
-            """.formatted(predicate, lock ? "FOR UPDATE OF i" : "");
+            """).formatted(predicate, lock ? "FOR UPDATE OF i" : "");
     }
 
     private Map<String, Object> requireEligibleSource(Map<String, Object> source) {
@@ -654,24 +659,24 @@ public class MaterialScrapAppService {
         }
     }
 
-    private List<Map<String, Object>> sourceLines(String sourceIssueId) {
-        return jdbcTemplate.queryForList("""
+    private List<Map<String, Object>> sourceLines(String sourceIssueId, boolean display) {
+        return jdbcTemplate.queryForList(ProductionSnapshotSql.project("""
             SELECT l.id::text AS id,
                    l.line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",
-                   COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
+                   {display:l.product_code_snapshot} AS "productCode",
+                   {display:l.product_name_snapshot} AS "productName",
+                   {display:l.product_spec_snapshot} AS spec,
+                   {display:l.product_unit_snapshot} AS unit,
                    l.warehouse_id::text AS "sourceWarehouseId",
-                   w.code AS "sourceWarehouseCode",
+                   l.warehouse_code_snapshot AS "sourceWarehouseCode",{current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    l.qty AS "issueQty"
             FROM production_material_issue_line l
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE l.issue_id = ?::uuid
             ORDER BY l.line_no, l.id
-            """, sourceIssueId);
+            """,display), sourceIssueId);
     }
 
     private BigDecimal remainingScrapQty(String sourceLineId, BigDecimal issueQty) {
@@ -709,7 +714,7 @@ public class MaterialScrapAppService {
                 return null;
             }
         }
-        var rows = jdbcTemplate.queryForList("""
+        var rows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT s.id::text AS id,
                    s.bill_no AS "billNo",
                    s.bill_date AS "billDate",
@@ -718,9 +723,10 @@ public class MaterialScrapAppService {
                    issue.bill_no AS "sourceIssueNo",
                    s.workshop_id::text AS "workshopId",
                    s.workshop_code_snapshot AS "workshopCode",
-                   COALESCE(s.workshop_name_snapshot,'历史未留存') AS "workshopName",
-                   COALESCE(s.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(s.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:s.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE id=s.workshop_id) AS "currentWorkshopName",
+                   {display:s.operator_name_snapshot} AS "ownerName",
+                   {display:s.auditor_name_snapshot} AS "auditorName",
                    s.status,
                    s.close_status AS "closeStatus",
                    s.frozen_status AS "frozenStatus",
@@ -736,23 +742,23 @@ public class MaterialScrapAppService {
             LEFT JOIN production_material_scrap_line line ON line.scrap_id = s.id
             WHERE s.bill_no = ?
             GROUP BY s.id, issue.bill_no
-            """, billNo);
+            """), billNo);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     private List<Map<String, Object>> scrapLines(String scrapId, boolean lock) {
-        return jdbcTemplate.queryForList("""
+        return jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT line.id::text AS id,
                    line.line_no AS "lineNo",
                    line.source_issue_line_id::text AS "sourceIssueLineId",
                    line.product_id::text AS "productId",
                    line.product_code_snapshot AS "productCode",
-                   line.product_name_snapshot AS "productName",
-                   line.product_spec_snapshot AS spec,
-                   line.product_unit_snapshot AS unit,
+                   {display:line.product_name_snapshot} AS "productName",
+                   {display:line.product_spec_snapshot} AS spec,
+                   {display:line.product_unit_snapshot} AS unit,
                    line.source_warehouse_id::text AS "sourceWarehouseId",
                    line.source_warehouse_code_snapshot AS "sourceWarehouseCode",
-                   COALESCE(line.source_warehouse_name_snapshot,'历史未留存') AS "sourceWarehouseName",
+                   {display:line.source_warehouse_name_snapshot} AS "sourceWarehouseName",
                    (SELECT name FROM md_warehouse WHERE id=line.source_warehouse_id) AS "currentWarehouseName",
                    (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
                    line.issue_qty_snapshot AS "issueQty",
@@ -768,7 +774,7 @@ public class MaterialScrapAppService {
             WHERE line.scrap_id = ?::uuid
             ORDER BY line.line_no, line.id
             %s
-            """.formatted(lock ? "FOR UPDATE" : ""), scrapId);
+            """).formatted(lock ? "FOR UPDATE" : ""), scrapId);
     }
 
     private Map<String, Object> stockActionResult(Map<String, Object> header, String stockStatus, boolean idempotent) {

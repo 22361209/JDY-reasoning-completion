@@ -1024,8 +1024,8 @@ const purchaseBatchActions: Record<string, string> = {
   "关闭": "close", "反关闭": "unclose", "冻结": "freeze", "解冻": "unfreeze"
 };
 const purchaseBatchType = computed(() => {
-  const type = documentActionTypeByListKey[props.listKey];
-  return type && ["purchaseOrder", "purchaseIn", "purchaseReturn", "materialIssue", "materialReturn", "materialScrap", "productIn"].includes(type) ? type : null;
+  const type = props.listKey==="production-plan-list" ? "productionPlan" : documentActionTypeByListKey[props.listKey];
+  return type && ["purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "productionPlan", "materialIssue", "materialReturn", "materialScrap", "productIn"].includes(type) ? type : null;
 });
 const pendingActionRequiresReason = computed(() => ["关闭", "冻结", "作废"].includes(pendingAction.value)
   || Boolean(purchaseBatchType.value && (["反审核", "删除"].includes(pendingAction.value)
@@ -2232,7 +2232,7 @@ async function submitPendingAction() {
   pendingActionMessage.value = "";
   const reason = pendingReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
   if (pendingActionRequiresReason.value && (!reason || reason.length > 1000)) {
-    pendingActionMessage.value = "请填写操作原因。";
+    pendingActionMessage.value = reason.length>1000 ? "操作原因最多1000字。" : "请填写操作原因。";
     return;
   }
   if (action === "作废" && (!pendingVoidUsername.value.trim() || !pendingVoidPassword.value)) {
@@ -2305,7 +2305,7 @@ function closePendingAction() {
 }
 
 function purchaseMutation(type: string, billNo: string) {
-  if (!type.startsWith("purchase") && !["materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
+  if (!type.startsWith("purchase") && !["productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
   const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
   return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
 }

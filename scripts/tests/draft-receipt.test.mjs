@@ -165,7 +165,7 @@ test("生产任务快照失败不会清除回执或被成功提示覆盖", async
   const state = {
     canSave:ref(true),canRead:ref(true),accessEpoch:1,accessStillCurrent:()=>true,saving:ref(false),
     form:{billNo:"",planNo:"",bomCode:"B",warehouseCode:"",qty:1},productInfo:{},
-    crypto,expectedVersion:ref(undefined),draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
+    crypto,versionConflict:ref(false),expectedVersion:ref(undefined),draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
     applyLifecycleResult:noop,createProductionTask:async()=>({ok:true,data:{billNo:"RW-1"}}),
     fetchProductionTaskDetail:async()=>({ok:false,message:"断网"})
   };
@@ -202,7 +202,7 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   const s = {
     ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
     hasDocumentPermission:()=>true, useSessionStore:()=>({}),
-    crypto,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
+    crypto,resetProductionDraft:noop,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
     fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
   };
   run(src.slice(src.indexOf("type PendingAction")) + `

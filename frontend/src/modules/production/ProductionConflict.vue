@@ -8,7 +8,7 @@
       <p v-else-if="message">{{ message }}</p>
       <template v-if="latest">
         <p>当前编辑版本 {{ version }}，关闭窗口可继续编辑。</p>
-        <p>{{ latest.document.billDate }}　{{ latest.document.remark }}</p>
+        <p>{{ latest.document.billDate || latest.document.createdDate }}　{{ latest.document.remark }}</p>
         <table><thead><tr><th>物料</th><th>仓库</th><th>数量</th><th>备注</th></tr></thead>
           <tbody><tr v-for="(line, i) in latest.lines" :key="i">
             <td>{{ line.productCode }} {{ line.productName }}</td><td>{{ line.warehouseCode }}</td>
@@ -31,7 +31,7 @@ const props = defineProps<{type:"materialIssue"|"materialReturn"|"productIn"|"pr
 const emit = defineEmits<{reload:[]}>();
 const panel = ref<HTMLDialogElement>();
 const message = ref("");
-const latest = ref<{document:{version?:string|number;billDate?:string;remark?:string};
+const latest = ref<{document:{version?:string|number;createdDate?:string;billDate?:string;remark?:string};
   lines:Array<{productCode?:string;productName?:string;warehouseCode?:string;qty?:number|string;lineRemark?:string}>}>();
 const loading = ref(false);
 let serial = 0;
@@ -63,7 +63,12 @@ async function compare() {
     if (request !== serial || !panel.value?.open) return;
     if (result.ok && result.data) {
       const raw = result.data as Record<string, unknown>;
-      latest.value = { document: raw.document ?? raw, lines: raw.lines ?? raw.materialLines ?? [] } as NonNullable<(typeof latest)["value"]>;
+      const rows = (raw.lines ?? raw.materialLines ?? []) as Record<string,unknown>[];
+      latest.value = { document: raw.document ?? raw, lines: rows.map(line => ({
+        ...line, qty:line.qty ?? line.scrapQty ?? line.plannedQty ?? line.requiredQty,
+        warehouseCode:line.warehouseCode ?? line.targetWarehouseCode ?? line.sourceWarehouseCode,
+        lineRemark:line.lineRemark ?? line.scrapReason ?? line.productLineRemark
+      })) } as NonNullable<(typeof latest)["value"]>;
     }
     message.value = result.message;
   } catch {
@@ -73,7 +78,6 @@ async function compare() {
   }
 }
 function reload() {
-  if (!window.confirm("确认放弃当前未保存的修改，载入已保存版本？")) return;
   panel.value?.close();
   emit("reload");
 }

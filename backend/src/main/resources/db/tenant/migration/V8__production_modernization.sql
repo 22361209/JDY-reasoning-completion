@@ -32,7 +32,7 @@ ALTER TABLE production_completion_line
     ADD rework_pending_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK (rework_pending_qty >= 0),
     ADD consumption_detail jsonb,
     ADD is_final_scrap_output boolean NOT NULL DEFAULT false,
-    ADD CHECK (qty > 0 OR (qty = 0 AND scrap_qty > 0)),
+    ADD CHECK (qty > 0 OR (qty = 0 AND scrap_qty > 0) OR (qty < 0 AND scrap_qty = 0 AND NOT is_final_scrap_output)),
     ADD CHECK (NOT is_final_scrap_output OR scrap_qty > 0),
     ADD UNIQUE (completion_id,id);
 
@@ -122,6 +122,24 @@ BEGIN
     END LOOP;
 END $$;
 
+-- Only new origin metadata changes. Missing references are not lost historical names.
+UPDATE prod_bom_line SET issue_warehouse_snapshot_origin='NOT_APPLICABLE' WHERE issue_warehouse_id IS NULL;
+UPDATE production_task_material_snapshot SET issue_warehouse_snapshot_origin='NOT_APPLICABLE' WHERE issue_warehouse_id IS NULL;
+UPDATE production_material_scrap_line SET target_warehouse_snapshot_origin='NOT_APPLICABLE' WHERE target_warehouse_id IS NULL;
+
+-- Filling on explicit attribute updates would replace a mirrored historical NULL with today's value.
+-- Preserve the original insert and product-change behavior on these production tables only.
+DO $$
+DECLARE t text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['production_plan','production_task','production_task_material_snapshot',
+                             'production_material_issue_line','production_completion_line'] LOOP
+        EXECUTE format('CREATE OR REPLACE TRIGGER trg_fill_product_material_snapshot_attrs
+            BEFORE INSERT OR UPDATE OF product_id ON %I FOR EACH ROW
+            EXECUTE FUNCTION public.fill_product_material_snapshot_attrs()',t);
+    END LOOP;
+END $$;
+
 CREATE UNIQUE INDEX production_command_request ON sys_operation_log
     (account_set_id,operated_by,target_type,action_code,(after_state->>'requestId'))
     WHERE module_code='PRODUCTION' AND success AND after_state->>'requestId' IS NOT NULL;
@@ -130,7 +148,7 @@ CREATE UNIQUE INDEX production_reverse_once ON inv_stock_txn(reversal_of_txn_id)
     WHERE reversal_of_txn_id IS NOT NULL AND upper(split_part(btrim(source_bill_type),':',1)) IN
         ('PRODUCTION_MATERIAL_ISSUE','PRODUCTION_MATERIAL_RETURN','PRODUCTION_MATERIAL_SCRAP','PRODUCTION_COMPLETION');
 
-CREATE FUNCTION public.production_txn_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION public.production_txn_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_catalog AS $$
 DECLARE
     kinds constant text[] := ARRAY['PRODUCTION_MATERIAL_ISSUE','PRODUCTION_MATERIAL_RETURN',
                                    'PRODUCTION_MATERIAL_SCRAP','PRODUCTION_COMPLETION'];
@@ -152,6 +170,18 @@ BEGIN
             OR (NEW.posting_action IN ('REVERSE','RED_REVERSE')) <> (NEW.reversal_of_txn_id IS NOT NULL) THEN
             RAISE EXCEPTION 'Invalid production posting' USING ERRCODE='23514';
         END IF;
+        IF (NEW.qty_delta > 0) IS DISTINCT FROM
+            ((kind <> 'PRODUCTION_MATERIAL_ISSUE') = (NEW.posting_action IN ('AUDIT','RED_REVERSE'))) THEN
+            RAISE EXCEPTION 'Invalid production direction' USING ERRCODE='23514';
+        END IF;
+        IF NEW.reversal_of_txn_id IS NOT NULL AND NOT EXISTS (
+            SELECT FROM public.inv_stock_txn orig WHERE orig.id=NEW.reversal_of_txn_id
+            AND orig.trace_quality='EXACT' AND upper(split_part(btrim(orig.source_bill_type),':',1))=kind
+            AND (orig.source_bill_id,orig.source_bill_line_id,orig.product_id,orig.warehouse_id,orig.qty_delta)
+                =(NEW.source_bill_id,NEW.source_bill_line_id,NEW.product_id,NEW.warehouse_id,-NEW.qty_delta)
+            AND orig.posting_action=CASE NEW.posting_action WHEN 'REVERSE' THEN 'AUDIT' ELSE 'RED_AUDIT' END
+            AND orig.reversal_of_txn_id IS NULL
+        ) THEN RAISE EXCEPTION 'Invalid production reversal' USING ERRCODE='23514'; END IF;
         SELECT EXISTS (
             SELECT FROM (
                 SELECT issue_id AS head,id,product_id,warehouse_id,qty FROM production_material_issue_line
@@ -162,7 +192,8 @@ BEGIN
                     WHERE kind='PRODUCTION_MATERIAL_SCRAP' AND is_stock_in
                 UNION ALL SELECT completion_id,id,product_id,warehouse_id,qty FROM production_completion_line
                     WHERE kind='PRODUCTION_COMPLETION'
-            ) l WHERE (head,id,product_id,warehouse_id,abs(qty)) =
+            ) l WHERE (qty < 0) = (NEW.posting_action IN ('RED_AUDIT','RED_REVERSE'))
+                AND (head,id,product_id,warehouse_id,abs(qty)) =
                 (NEW.source_bill_id,NEW.source_bill_line_id,NEW.product_id,NEW.warehouse_id,abs(NEW.qty_delta))
         ) INTO valid;
         IF NOT valid THEN RAISE EXCEPTION 'Invalid production source' USING ERRCODE='23514'; END IF;
@@ -174,18 +205,19 @@ CREATE TRIGGER production_txn_guard BEFORE INSERT OR UPDATE OR DELETE ON inv_sto
     FOR EACH ROW EXECUTE FUNCTION public.production_txn_guard();
 
 -- Check the original parent before PostgreSQL can cascade or clear references.
-CREATE FUNCTION public.production_history_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION public.production_history_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_catalog AS $$
 BEGIN
     IF (TG_TABLE_NAME='production_task' AND (
         EXISTS (SELECT FROM purchase_requisition_line WHERE source_task_id=OLD.id)
-        OR EXISTS (SELECT FROM production_task WHERE root_task_id=OLD.id AND id<>OLD.id)
+        OR EXISTS (SELECT FROM production_task WHERE (parent_task_id=OLD.id OR root_task_id=OLD.id) AND id<>OLD.id)
         OR EXISTS (SELECT FROM production_task_material_snapshot WHERE task_id=OLD.id)
     )) OR (TG_TABLE_NAME='production_plan' AND EXISTS (
         SELECT FROM production_plan_line WHERE plan_id=OLD.id
     )) OR EXISTS (
         SELECT FROM inv_stock_txn WHERE source_bill_id=OLD.id OR source_bill_line_id=OLD.id
     ) OR (TG_TABLE_NAME='prod_bom_line' AND (
-        EXISTS (SELECT FROM purchase_requisition_line WHERE source_bom_line_id=OLD.id)
+        EXISTS (SELECT FROM outsourcing_work_order_component WHERE source_bom_line_id=OLD.id)
+        OR EXISTS (SELECT FROM purchase_requisition_line WHERE source_bom_line_id=OLD.id)
         OR EXISTS (SELECT FROM production_task_material_snapshot WHERE source_bom_line_id=OLD.id)
     )) OR (TG_TABLE_NAME='production_material_issue_line' AND (
         EXISTS (SELECT FROM production_material_return_line WHERE source_issue_line_id=OLD.id)
@@ -209,3 +241,19 @@ BEGIN
             FOR EACH ROW EXECUTE FUNCTION public.production_history_guard()',t);
     END LOOP;
 END $$;
+
+-- Run as the migration owner in the caller's transaction. Never grant table TRUNCATE to runtime.
+CREATE FUNCTION public.reset_opening_postings(account uuid, dbid uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+    PERFORM 1 FROM public.tenant_runtime_state WHERE singleton_key AND account_set_id=account
+        AND database_id=dbid AND NOT inventory_opening_locked AND first_formal_stock_at IS NULL FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Opening locked' USING ERRCODE='23514'; END IF;
+    LOCK TABLE public.inv_stock_txn IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT FROM public.inv_stock_txn WHERE trace_quality IS DISTINCT FROM 'TEST'
+        AND (txn_type IS DISTINCT FROM 'OPENING_STOCK' OR source_bill_type IS DISTINCT FROM 'OPENING_STOCK')) THEN
+        RAISE EXCEPTION 'Formal postings exist' USING ERRCODE='23514';
+    END IF;
+    TRUNCATE TABLE public.inv_stock_txn;
+END $$;
+REVOKE ALL ON FUNCTION public.reset_opening_postings(uuid,uuid) FROM PUBLIC;

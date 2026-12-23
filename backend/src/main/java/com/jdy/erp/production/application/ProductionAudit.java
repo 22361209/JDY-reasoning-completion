@@ -56,7 +56,9 @@ public record ProductionAudit(TenantJdbc db, CurrentSessionService session, Oper
             state.put(REQUEST_ID,c.requestId());
             state.put(PAYLOAD_HASH,c.hash());
             byte[] receipt=json.valueToTree(result).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            if (receipt.length<=3000) {
+            if (json.valueToTree(new String(receipt,java.nio.charset.StandardCharsets.UTF_8)).toString()
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                    +json.valueToTree(c.reason()).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=7200) {
                 state.put(RECEIPT,new String(receipt,java.nio.charset.StandardCharsets.UTF_8));
             } else {
                 // Keep each audit entry below the common 8 KiB limit. Only the root carries requestId.

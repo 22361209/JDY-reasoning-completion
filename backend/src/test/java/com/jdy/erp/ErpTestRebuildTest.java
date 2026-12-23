@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 import com.jdy.erp.finance.application.CashTransferAppService;
 import com.jdy.erp.inventory.application.*;
 import com.jdy.erp.masterdata.api.MasterDataController;
+import com.jdy.erp.production.application.MaterialScrapAppService;
 import com.jdy.erp.production.application.MaterialIssueAppService;
 import com.jdy.erp.production.application.MaterialReturnAppService;
 import com.jdy.erp.production.application.ProductionTaskAppService;
@@ -61,6 +62,7 @@ class ErpTestRebuildTest {
     @Autowired PurchaseOrderAppService purchases;
     @Autowired PurchaseInAppService receipts;
     @Autowired PurchaseReturnAppService refunds;
+    @Autowired MaterialScrapAppService productionScraps;
     @Autowired MaterialIssueAppService issues;
     @Autowired MaterialReturnAppService productionReturns;
     @Autowired com.jdy.erp.production.application.ProductInAppService productIns;
@@ -70,6 +72,8 @@ class ErpTestRebuildTest {
     @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager productionTx;
     @Autowired PasswordHashService hashes;
     @MockitoBean CurrentSessionService session;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.jdy.erp.shared.application.OperationLogService productionLogs;
 
     static final String W = "CK-001", DATE = LocalDate.now().toString();
     static final List<String> FINANCE = List.of("ar_receivable", "ar_receipt", "ar_receipt_fund_line",
@@ -416,20 +420,24 @@ class ErpTestRebuildTest {
         assertThat(str("select remark from production_material_issue")).isEqualTo("备注");
         assertThat(db.queryForList("select * from inv_stock_txn order by id")).isEqualTo(original);
         assertThat(num("select count(*) from inv_stock_txn where trace_quality='EXACT' and source_bill_line_id is not null")).isEqualTo(4);
+        issues.audit(bill);
+        assertThat(db.queryForList("select * from inv_stock_txn order by id")).containsAll(original).hasSizeGreaterThan(original.size());
+        issues.reverse(bill);
         var shortBill = no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null, "TASK", W, null, List.of(first, shortLine))));
         unchanged(() -> issues.audit(shortBill));
         assertThat(str("select distinct status from production_material_issue")).isEqualTo("DRAFT");
     }
 
     private void productionFixture() {
+        db.update("update md_product set is_produce=true where code='R'");
         db.update("insert into prod_bom(code, product_id) select 'B', id from md_product where code='R'");
         db.update("""
-            insert into production_task(bill_no, bom_id, product_id, warehouse_id, qty, status)
-            select 'TASK', b.id, b.product_id, w.id, 1, 'AUDITED' from prod_bom b, md_warehouse w where w.code='CK-001'
+            insert into production_task(bill_no, bom_id, product_id, warehouse_id, qty, status, product_code_snapshot, product_name_snapshot)
+            select 'TASK', b.id, b.product_id, w.id, 1, 'AUDITED', 'R', 'R' from prod_bom b, md_warehouse w where w.code='CK-001'
             """);
         db.update("""
-            insert into production_task_material_snapshot(task_id, line_no, product_id, unit_qty, required_qty)
-            select t.id, row_number() over(order by p.code), p.id, 12, 12 from production_task t, md_product p where p.code in ('P', 'Q')
+            insert into production_task_material_snapshot(task_id, line_no, product_id, unit_qty, required_qty, product_code_snapshot, product_name_snapshot)
+            select t.id, row_number() over(order by p.code), p.id, 12, 12, p.code, p.name from production_task t, md_product p where p.code in ('P', 'Q')
             """);
     }
 
@@ -452,6 +460,7 @@ class ErpTestRebuildTest {
         });
         assertThat(race(contender.apply("一"),contender.apply("二"))).containsExactlyInAnyOrder(200,409);
         assertThat(pids).hasSize(2);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
         var body=payload.apply(str("select remark from production_material_issue"));
         var replay=productionWrites.execute("materialIssue",null,"SAVE",body,()->{throw new AssertionError();});
         String assigned=str("select bill_no from production_material_issue");
@@ -486,16 +495,154 @@ class ErpTestRebuildTest {
         assertThat(str("select has_table_privilege(current_user,'inv_stock_txn','TRUNCATE')::text")).isEqualTo("false");
     }
 
+    @Test void productionHistoryReferences() {
+        productionFixture();
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty) select b.id,1,p.id,1 from prod_bom b,md_product p where p.code='P'");
+        db.update("insert into outsourcing_work_order(bill_no,supplier_id) select 'O',id from md_supplier where code='S'");
+        db.update("""
+            insert into outsourcing_work_order_component(work_order_id,line_no,product_id,required_qty,source_bom_line_id)
+            select h.id,1,b.material_id,1,b.id from outsourcing_work_order h,prod_bom_line b
+            """);
+        db.update("delete from production_task_material_snapshot");
+        db.update("delete from production_task");
+        for (String sql:List.of("delete from prod_bom_line","delete from prod_bom"))
+            assertThatThrownBy(()->db.update(sql)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .hasMessageContaining("Production history referenced");
+        db.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty)
+            select 'PARENT',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'
+            """);
+        db.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,parent_task_id,source_kind,source_level,source_bom_line_id)
+            select 'CHILD',t.bom_id,t.product_id,t.warehouse_id,1,t.id,'BOM_CHILD',1,l.id from production_task t,prod_bom_line l
+            """);
+        assertThatThrownBy(()->db.update("delete from production_task where bill_no='PARENT'"))
+            .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class).hasMessageContaining("Production history referenced");
+    }
+
+    private void retainFacts(String type,String table,String number,ObjectNode request,Runnable reAudit) {
+        var sql="select * from inv_stock_txn where source_bill_id=(select id from "+table+" where bill_no=?) order by id";
+        var original=db.queryForList(sql,number);
+        assertThat(original).isNotEmpty().allMatch(row->"EXACT".equals(row.get("trace_quality")));
+        request.put("expectedVersion",db.queryForObject("select version from "+table+" where bill_no=?",Long.class,number))
+            .put("billNo",number).put("remark","原凭证留存");
+        productionWrites.execute(type,null,"SAVE",request,()->{throw new AssertionError("history rebuilt");});
+        assertThat(db.queryForList(sql,number)).isEqualTo(original);
+        reAudit.run();
+        assertThat(db.queryForList(sql,number)).containsAll(original).hasSizeGreaterThan(original.size());
+    }
+
+    @Test void inheritedSnapshotsCannotBeFabricated() {
+        productionFixture();
+        var issue=issueDraft();
+        issues.audit(issue);
+        db.update("update production_material_issue_line set product_name_snapshot='  ' where line_no=1");
+        var line=str("select id::text from production_material_issue_line where line_no=1");
+        var draft=new MaterialReturnAppService.ReturnDraftRequest(null,issue,LocalDate.now(),null,
+            List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,ONE,null)));
+        conflict(()->productionReturns.saveDraft(draft));
+        assertThat(num("select count(*) from production_material_return")).isZero();
+    }
+
+    @Test void returnHistory() {
+        productionFixture();
+        var issue=issueDraft();
+        issues.audit(issue);
+        var line=str("select id::text from production_material_issue_line where line_no=1");
+        var draft=new MaterialReturnAppService.ReturnDraftRequest(null,issue,LocalDate.now(),null,
+            List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,ONE,null)));
+        var bill=no(productionReturns.saveDraft(draft));
+        productionReturns.audit(bill);
+        conflict(()->productionReturns.audit(bill));
+        productionReturns.reverse(bill);
+        retainFacts("materialReturn","production_material_return",bill,json.valueToTree(draft),()->productionReturns.audit(bill));
+    }
+
+    @Test void scrapHistory() {
+        productionFixture();
+        db.update("insert into md_production_department(code,name,audit_status) values ('S1','一车间','AUDITED')");
+        db.update("update production_task set department_code='S1'");
+        var issue=issueDraft();
+        issues.audit(issue);
+        var draft=new MaterialScrapAppService.ScrapDraftRequest(null,issue,LocalDate.now(),"PRODUCTION_SCRAP",
+            List.of(new MaterialScrapAppService.ScrapLineRequest(str("select id::text from production_material_issue_line where line_no=1"),ONE,"报废",BigDecimal.ZERO,true,W),
+                new MaterialScrapAppService.ScrapLineRequest(str("select id::text from production_material_issue_line where line_no=2"),ONE,"报废",BigDecimal.ZERO,false,null)));
+        var bill=no(productionScraps.saveDraft(draft));
+        productionScraps.audit(bill);
+        productionScraps.stockIn(bill);
+        assertThatThrownBy(()->db.update("""
+            insert into inv_stock_txn(txn_type,source_bill_type,source_bill_id,source_bill_line_id,product_id,warehouse_id,
+                qty_delta,trace_quality,posting_action,amount)
+            select 'S1','PRODUCTION_MATERIAL_SCRAP',scrap_id,id,product_id,source_warehouse_id,scrap_qty,'EXACT','AUDIT',0
+            from production_material_scrap_line where not is_stock_in
+            """)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        productionScraps.reverseStockIn(bill);
+        productionScraps.reverse(bill);
+        retainFacts("materialScrap","production_material_scrap",bill,json.valueToTree(draft),()->{
+            productionScraps.audit(bill);
+            productionScraps.stockIn(bill);
+        });
+    }
+
+    @Test void productionPostingMutationGuard() {
+        productionFixture();
+        var bill=issueDraft();
+        issues.audit(bill);
+        var original=db.queryForList("select * from inv_stock_txn order by id");
+        for (String sql:List.of("update inv_stock_txn set amount=0","delete from inv_stock_txn",
+                "update inv_stock_txn set source_bill_type='TEST'")) {
+            assertThatThrownBy(()->db.update(sql)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        }
+        String insert="""
+            INSERT INTO inv_stock_txn(txn_type,source_bill_type,source_bill_id,source_bill_line_id,product_id,warehouse_id,
+                qty_delta,trace_quality,posting_action,unit_cost,amount,reversal_of_txn_id)
+            SELECT txn_type,source_bill_type,source_bill_id,%s,product_id,warehouse_id,%s,null,0,%s
+            FROM inv_stock_txn WHERE posting_action='AUDIT' ORDER BY id LIMIT 1
+            """;
+        for (String projection:List.of("-qty_delta,'EXACT','AUDIT'", "-qty_delta,'EXACT','RED_AUDIT'",
+                "qty_delta,'HEADER_ONLY','AUDIT'",
+                "qty_delta,'EXACT','OTHER'","-qty_delta,'EXACT','REVERSE'")) {
+            assertThatThrownBy(()->db.update(insert.formatted("source_bill_line_id",projection,
+                projection.contains("REVERSE")?"gen_random_uuid()":"NULL")))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        }
+        assertThatThrownBy(()->db.update(insert.formatted("NULL","qty_delta,'EXACT','AUDIT'","NULL")))
+            .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        assertThat(db.queryForList("select * from inv_stock_txn order by id")).isEqualTo(original);
+        issues.reverse(bill);
+        assertThatThrownBy(()->db.update(insert.formatted("source_bill_line_id","-qty_delta,'EXACT','REVERSE'","id")))
+            .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
+    private String issueDraft() {
+        var first=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null);
+        var second=new MaterialIssueAppService.IssueLineRequest(2,2,"Q",W,ONE,null);
+        return no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(first,second))));
+    }
+
+    private List<String> productionState() {
+        var all=snapshot();
+        for (var table:db.queryForList("select tablename from pg_tables where schemaname='public' and (tablename like 'production_%' or tablename='document_number_sequence') order by tablename",String.class))
+            all.add(str("select coalesce(jsonb_agg(t order by to_jsonb(t)::text)::text,'[]') from "+table+" t"));
+        return all;
+    }
+
     @Test void productionAuditRollback() {
         productionFixture();
-        var before=snapshot();
-        // A log command beyond the allowed action length fails after the business update.
-        assertThatThrownBy(()->productionWrites.execute("productionTask","TASK","X".repeat(81),
-            json.createObjectNode().put("expectedVersion",0),()->{
-                db.update("update production_task set qty=9");
-                return Map.of("billNo","TASK");
-            })).isInstanceOf(IllegalArgumentException.class);
-        assertThat(snapshot()).isEqualTo(before);
+        String bill=issueDraft();
+        var before=productionState();
+        try {
+            org.mockito.Mockito.doAnswer(invocation->{
+                var cmd=invocation.getArgument(0,com.jdy.erp.shared.application.OperationLogCommand.class);
+                var id=invocation.callRealMethod();
+                if (cmd.action().equals("CMD_AUDIT")) throw new IllegalStateException("audit log failure");
+                return id;
+            }).when(productionLogs).logCurrent(org.mockito.ArgumentMatchers.any());
+            assertThatThrownBy(()->productionWrites.execute("materialIssue",bill,"AUDIT",
+                json.createObjectNode().put("expectedVersion",0),()->issues.audit(bill)))
+                .isInstanceOf(IllegalStateException.class).hasMessage("audit log failure");
+        } finally { org.mockito.Mockito.reset(productionLogs); }
+        assertThat(productionState()).isEqualTo(before);
     }
 
     private void productionContenders(Runnable left,Runnable right) throws Exception {
@@ -509,6 +656,7 @@ class ErpTestRebuildTest {
         });
         assertThat(race(contender.apply(left),contender.apply(right))).containsExactlyInAnyOrder(200,409);
         assertThat(pids).hasSize(2);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
     }
 
     @Test void taskReverseAgainstIssue() throws Exception {
@@ -522,56 +670,89 @@ class ErpTestRebuildTest {
         assertThat(num("select count(*) from production_material_issue i join production_task t on t.id=i.task_id where t.status<>'AUDITED'")).isZero();
     }
 
+    private void redIssue(String source) {
+        var red=no(productionWrites.execute("materialIssue",source,"RED_REVERSE",json.createObjectNode()
+            .put("expectedVersion",num("select version from production_material_issue where red_source_bill_id is null"))
+            .put("requestId",UUID.randomUUID().toString()).put("reason","冲销"),
+            ()->issues.redReverse(source,new MaterialIssueAppService.RedReverseRequest(null))));
+        productionWrites.execute("materialIssue",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->issues.audit(red));
+    }
+
+    @Test void completionRedPosting() {
+        productionFixture();
+        db.update("update production_task_material_snapshot set unit_qty=1,required_qty=1");
+        String issue=issueDraft();
+        issues.audit(issue);
+        String bill=no(productIns.completeFromIssue(issue,null));
+        productIns.audit(bill);
+        productIns.reverse(bill);
+        var request=json.createObjectNode().put("sourceOrderNo","TASK");
+        request.putArray("lines").addObject().put("productCode","R").put("warehouseCode",W).put("qty",1);
+        retainFacts("productIn","production_completion",bill,request,()->productIns.audit(bill));
+        int v=num("select version from production_completion");
+        String red=no(productionWrites.execute("productIn",bill,"RED_REVERSE",json.createObjectNode()
+            .put("expectedVersion",v).put("requestId",UUID.randomUUID().toString()).put("reason","纠错"),
+            ()->productIns.redReverse(bill,new MaterialIssueAppService.RedReverseRequest(null))));
+        productionWrites.execute("productIn",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->productIns.audit(red));
+        assertThat(num("select count(*) from production_completion_line where qty<0")).isOne();
+        assertThat(num("select sum(qty_delta) from inv_stock_txn where source_bill_type='PRODUCTION_COMPLETION'")).isZero();
+    }
+
+    @Test void invalidProductionReasons() {
+        for (var value:List.of(true,123,List.of(),Map.of(),"\u200b\ufeff","a".repeat(1001))) {
+            var body=json.createObjectNode().put("expectedVersion",0);
+            body.set("reason",json.valueToTree(value));
+            assertThatThrownBy(()->productionWrites.execute("productionTask","TASK","REVERSE",body,Map::of))
+                .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        }
+    }
+
     @Test void redAuditAgainstCompletion() throws Exception {
         productionFixture();
+        db.update("update production_task_material_snapshot set unit_qty=1,required_qty=1");
         var first=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null);
         var second=new MaterialIssueAppService.IssueLineRequest(2,2,"Q",W,ONE,null);
         var source=no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(first,second))));
         issues.audit(source);
-        var red=no(issues.redReverse(source,new MaterialIssueAppService.RedReverseRequest(null)));
+
         var request=json.createObjectNode().put("expectedVersion",num("select version from production_material_issue where red_source_bill_id is null"))
             .put("requestId",UUID.randomUUID().toString());
         productionContenders(
-            ()->productionWrites.execute("materialIssue",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->issues.audit(red)),
+            ()->redIssue(source),
             ()->productionWrites.execute("materialIssue",source,"PUSH_PRODUCT_IN",request,()->productIns.completeFromIssue(source,null)));
-        assertThat(num("select count(*) from production_completion")).isZero();
+        assertThat(num("select count(*) from production_completion")+num("select count(*) from production_material_issue where red_source_bill_id is not null and status='AUDITED'")).isOne();
     }
 
     @Test void redAuditAgainstReturn() throws Exception {
         productionFixture();
+        db.update("update production_task_material_snapshot set unit_qty=1,required_qty=1");
         var first=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null);
         var second=new MaterialIssueAppService.IssueLineRequest(2,2,"Q",W,ONE,null);
         var source=no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(first,second))));
         issues.audit(source);
         String line=str("select id::text from production_material_issue_line where line_no=1");
-        var red=no(issues.redReverse(source,new MaterialIssueAppService.RedReverseRequest(null)));
+
         var draft=new MaterialReturnAppService.ReturnDraftRequest(null,source,LocalDate.now(),null,
             List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,ONE,null)));
         var request=json.<ObjectNode>valueToTree(draft).put("requestId",UUID.randomUUID().toString());
         productionContenders(
-            ()->productionWrites.execute("materialIssue",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->issues.audit(red)),
+            ()->redIssue(source),
             ()->productionWrites.execute("materialReturn",null,"SAVE",request,()->productionReturns.saveDraft(draft)));
-        assertThat(num("select count(*) from production_material_return")).isZero();
+        assertThat(num("select count(*) from production_material_return")+num("select count(*) from production_material_issue where red_source_bill_id is not null and status='AUDITED'")).isOne();
     }
 
     @Test void productionProgressRace() throws Exception {
         productionFixture();
-        var gate=new CyclicBarrier(2);
-        var pids=ConcurrentHashMap.<Integer>newKeySet();
-        var tx=new TransactionTemplate(productionTx);
-        var body=json.createObjectNode().put("expectedVersion",0);
-        java.util.function.Function<String,Runnable> contender=action -> () -> tx.executeWithoutResult(status->{
-            pids.add(num("select pg_backend_pid()"));
-            try { gate.await(5,TimeUnit.SECONDS); } catch(Exception e) {throw new IllegalStateException(e);}
-            productionWrites.execute("productionTask","TASK",action,body,()->{
-                db.update(action.equals("PROGRESS") ? "update production_task set issued_qty=1,version=version+1"
-                    : "update production_task set qty=2");
-                return Map.of("billNo","TASK");
-            });
-        });
-        assertThat(race(contender.apply("PROGRESS"),contender.apply("QUANTITY"))).containsExactlyInAnyOrder(200,409);
-        assertThat(pids).hasSize(2);
+        String bill=issueDraft();
+        var target=new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
+            "production_task","production_task_material_snapshot","task_id","PRODUCTION","production_task");
+        productionContenders(
+            ()->productionWrites.execute("materialIssue",bill,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->issues.audit(bill)),
+            ()->productionWrites.execute("productionTask","TASK","CLOSE",json.createObjectNode().put("expectedVersion",0)
+                .put("reason","关闭"),()->lifecycle.closeBill(target,"TASK","关闭")));
         assertThat(num("select version from production_task")).isOne();
+        assertThat(num("select count(*) from production_task where close_status='CLOSED'")+
+            num("select count(*) from production_material_issue where status='AUDITED'")).isOne();
     }
 
     @Test void productionFrozenAndClosed() {

@@ -1141,7 +1141,17 @@ class DbPerTenantHttpSecurityTest {
             }
             raw.update("INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code) VALUES (?,?,'BOMUP')",
                 identity.get("account_set_id"),identity.get("database_id"));
-            raw.execute(grants);
+            if (version.equals("3")) {
+                raw.update("""
+                    insert into inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,trace_quality,amount)
+                    select 'S1',p.id,w.id,1,kind,gen_random_uuid(),'TEST',0
+                    from (select id from md_product limit 1) p,(select id from md_warehouse limit 1) w,
+                        unnest(array['PURCHASE_IN','PRODUCTION_COMPLETION']) kind
+                    """);
+            }
+            // The historical tenant fixture predates the scoped V8 reset function.
+            raw.execute(grants.lines().filter(line -> !line.contains("reset_opening_postings"))
+                .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
             if (version.equals("3") || version.equals("4") || version.equals("5") || version.equals("6")) {
                 raw.update("DELETE FROM md_product_oe WHERE product_id=(SELECT id FROM md_product WHERE code='CP-001')");
@@ -1224,6 +1234,11 @@ class DbPerTenantHttpSecurityTest {
             "username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","BOMUP"));
         var other=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        assertThat(raw.queryForObject("select count(*) from inv_stock_txn where trace_quality='TEST'",Integer.class)).isEqualTo(2);
+        mvc.perform(post("/api/system/account-sets/current/initialize").session(other).header(HEADER,targetId)
+            .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
+                Map.of("expectedAccountSetId",targetId,"clearBusinessData",true)))).andExpect(status().isOk());
+        assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
         assertThat(raw.queryForList("""
             SELECT conrelid::regclass::text FROM pg_constraint
             WHERE confrelid='md_product'::regclass AND confdeltype='c'
@@ -1642,6 +1657,88 @@ class DbPerTenantHttpSecurityTest {
     @Test void workbookDrift() throws Exception { workbook("WBDRIFT").drift(); }
     @Test void workbookConcurrency() throws Exception { workbook("WBCONCURRENCY").concurrency(); }
     @Test void workbookPermissions() throws Exception { workbook("WBPERMISSIONS").permissions(); }
+    @Test void productionBoundaries() throws Exception {
+        var target=NativeFixture.create(lifecycle,platform,owner,"S1FIX");
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","S1FIX"));
+        session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        var other=id;
+        id=target.get("id").toString();
+        raw.update("update tenant_runtime_state set initialized=true");
+        platform.update("update sys_account_set set initialized=true where id=?::uuid",id);
+        raw.update("insert into prod_bom(code,product_id) select 'S1-B',id from md_product where code='CP-001'");
+        raw.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status)
+            select n,b.id,b.product_id,w.id,1,'AUDITED' from prod_bom b,md_warehouse w,
+            unnest(array['S1-A','S1-B']) n where b.code='S1-B' and w.code='CK-001'
+            """);
+        String path="/api/document-lifecycle/productionTask/actions/batch/freeze";
+        String detail="/api/production/tasks/S1-A";
+        mvc.perform(get(detail).session(session)).andExpect(status().isConflict());
+        mvc.perform(get(detail).session(session).header(HEADER,other)).andExpect(status().isConflict());
+        mvc.perform(get("/api/lists/bom-list").session(session)).andExpect(status().isConflict());
+        var command=json.createObjectNode().put("reason","复验");
+        var targets=command.putArray("targets");
+        targets.addObject().put("billNo","S1-A").put("expectedVersion",0);
+        var second=targets.addObject().put("billNo","S1-B").put("expectedVersion",9);
+        var response=mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content(command.toString())).andExpect(status().isConflict()).andReturn().getResponse();
+        assertThat(json.readTree(response.getContentAsByteArray()).path("code").asText()).isEqualTo("PRODUCTION_VERSION_CONFLICT");
+        assertThat(raw.queryForObject("select count(*) from production_task where frozen_status='FROZEN' or version<>0",Integer.class)).isZero();
+        second.put("expectedVersion",0);
+        for (var invalid:List.of("123","true","[]","{}","\"　​\"","\""+"字".repeat(1001)+"\"")) {
+            command.set("reason",json.readTree(invalid));
+            mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+                .content(command.toString())).andExpect(status().isBadRequest());
+        }
+        command.put("reason","　复验　");
+        platform.update("insert into sys_role(code,name) values ('S1LIMIT','生产只读和反审')");
+        platform.update("""
+            insert into sys_user(username,display_name,password_hash)
+            select 's1limited','限权',password_hash from sys_user where username=?
+            """,owner);
+        platform.update("""
+            insert into sys_permission(role_id,permission_code)
+            select id,unnest(array['production.task.read','production.task.reverse']) from sys_role where code='S1LIMIT'
+            """);
+        platform.update("""
+            insert into sys_user_role select u.id,r.id from sys_user u,sys_role r where u.username='s1limited' and r.code='S1LIMIT'
+            """);
+        platform.update("""
+            insert into sys_user_account_set(user_id,account_set_id,role_id,is_default)
+            select u.id,?::uuid,r.id,true from sys_user u,sys_role r where u.username='s1limited' and r.code='S1LIMIT'
+            """,id);
+        var reduced=((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(login)).put("username","s1limited");
+        var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        mvc.perform(post(path).session(limited).header(HEADER,id).contentType("application/json").content(command.toString()))
+            .andExpect(status().isForbidden());
+        String lock="/api/document-locks/productionTask/S1-B";
+        mvc.perform(post(lock+"/acquire").session(session).header(HEADER,id)).andExpect(status().isOk());
+        String correction=json.createObjectNode().put("expectedVersion",0).put("reason","复核").toString();
+        mvc.perform(post("/api/production/tasks/S1-B/reverse").session(limited).header(HEADER,id)
+            .contentType("application/json").content(correction)).andExpect(status().is(423));
+        mvc.perform(delete(lock).session(session).header(HEADER,id)).andExpect(status().isOk());
+        raw.update("insert into purchase_requisition(bill_no,source_type) values ('S1-PRIVATE','MANUAL')");
+        raw.update("""
+            insert into purchase_requisition_line(requisition_id,line_no,product_id,qty,source_task_id)
+            select r.id,1,t.product_id,1,t.id from purchase_requisition r,production_task t
+            where t.bill_no='S1-A' and r.bill_no='S1-PRIVATE'
+            """);
+        var blocked=mvc.perform(get(detail).session(limited).header(HEADER,id)).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(blocked).contains("无权查看").doesNotContain("S1-PRIVATE","采购申请单");
+        mvc.perform(post(detail+"/reverse").session(limited).header(HEADER,id).contentType("application/json").content(correction))
+            .andExpect(status().isConflict());
+        mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content(command.toString())).andExpect(status().isOk());
+        assertThat(raw.queryForObject("select count(*) from production_task where frozen_status='FROZEN'",Integer.class)).isEqualTo(2);
+    }
+
     @Test void purchaseCorrections() throws Exception {
         var target=NativeFixture.create(lifecycle,platform,owner,"S3FIX");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(

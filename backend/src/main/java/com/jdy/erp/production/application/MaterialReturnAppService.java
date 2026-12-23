@@ -67,20 +67,26 @@ public class MaterialReturnAppService {
     }
 
     public static String sourceLinesSql() {
-        return """
+        return sourceLinesSql(true);
+    }
+
+    private static String sourceLinesSql(boolean display) {
+        return ProductionSnapshotSql.project("""
             SELECT l.id::text AS id, l.id::text AS "sourceIssueLineId", i.id::text AS "sourceIssueId",
                 i.bill_no AS "billNo", i.bill_no AS "sourceOrderNo", t.bill_no AS "taskNo",
                 to_char(i.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS "billDate",
                 l.line_no AS "lineNo", l.line_no AS "sourceLineNo", l.product_id::text AS "productId",
                 l.warehouse_id::text AS "warehouseId", p.code AS "currentProductCode", w.code AS "currentWarehouseCode",
-                COALESCE(l.product_code_snapshot,p.code) AS "productCode", COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",
-                COALESCE(l.product_spec_snapshot,p.spec,'') AS spec, COALESCE(l.product_unit_snapshot,p.unit) AS unit,
-                w.code AS "warehouseCode", l.qty AS "issueQty", l.unit_price AS "unitPrice",
+                {display:l.product_code_snapshot} AS "productCode", {display:l.product_name_snapshot} AS "productName",
+                {display:l.product_spec_snapshot} AS spec, {display:l.product_unit_snapshot} AS unit,
+                l.warehouse_code_snapshot AS "warehouseCode",{current:p.name:currentProductName},{current:w.name:currentWarehouseName},
+                {display:l.warehouse_name_snapshot} AS "warehouseName", l.qty AS "issueQty", l.unit_price AS "unitPrice",
                 t.qty AS "taskQty", t.completed_qty AS "completedQty", s.issued_qty AS "taskNetIssuedQty",
                 retained.qty AS "minimumRetainedQty", l.qty-COALESCE(returned.qty,0) AS "sourceRemainingQty",
                 CASE WHEN retained.qty IS NOT NULL THEN GREATEST(s.issued_qty-retained.qty,0) END AS "taskReturnableQty",
                 quota.remaining_qty AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
-                COALESCE(l.line_remark,'') AS "lineRemark", COALESCE(t.department_code,'生产部') AS department
+                COALESCE(l.line_remark,'') AS "lineRemark", {display:i.workshop_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName"
             FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             LEFT JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.line_no=l.line_no AND s.product_id=l.product_id
@@ -97,7 +103,7 @@ public class MaterialReturnAppService {
             LEFT JOIN LATERAL (SELECT CASE WHEN retained.qty IS NOT NULL
                 THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0),s.issued_qty-retained.qty),0)
                 END AS remaining_qty) quota ON TRUE
-            """.formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"));
+            """,display).formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"));
     }
 
     public Map<String,Object> preview(String sourceBillNo) {
@@ -133,7 +139,7 @@ public class MaterialReturnAppService {
         var requested=validatedLines(request.lines());
         var currentId=existing.isEmpty()?null:String.valueOf(existing.getFirst().get("id"));
         lockSource(source,requested.stream().map(line->new SourceLineIdQuantityDemand(line.sourceIssueLineId(),line.qty())).toList(),currentId);
-        var sourceRows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid ORDER BY l.line_no",source.get("id"));
+        var sourceRows=jdbc.queryForList(sourceLinesSql(false)+" WHERE i.id=?::uuid ORDER BY l.line_no",source.get("id"));
         var validated=new ArrayList<Map<String,Object>>();
         for(var line:requested) {
             var original=sourceRows.stream().filter(row->row.get("sourceIssueLineId").equals(line.sourceIssueLineId())).findFirst()
@@ -167,7 +173,11 @@ public class MaterialReturnAppService {
                     issue_qty_snapshot,qty,unit_price,amount,line_remark)
                 VALUES (?::uuid,?,?::uuid,?,?::uuid,?::uuid,?,?,?,?,?,?,?,?,?,?)
                 """,id,++lineNo,row.get("sourceIssueLineId"),row.get("sourceLineNo"),row.get("productId"),row.get("warehouseId"),
-                row.get("productCode"),row.get("productName"),row.get("spec"),row.get("unit"),row.get("warehouseCode"),row.get("issueQty"),qty,price,
+                ProductionSnapshots.requiredSource(row.get("productCode")),
+                ProductionSnapshots.requiredSource(row.get("productName")),
+                ProductionSnapshots.optionalSource(row.get("spec")),
+                ProductionSnapshots.requiredSource(row.get("unit")),
+                ProductionSnapshots.requiredSource(row.get("warehouseCode")),row.get("issueQty"),qty,price,
                 qty.multiply(price).setScale(2,RoundingMode.HALF_UP),row.get("lineRemark"));
         }
         log(id,billNo,"SAVE_MATERIAL_RETURN_DRAFT", "DRAFT");
@@ -178,14 +188,14 @@ public class MaterialReturnAppService {
     public Map<String,Object> audit(String billNo) {
         TenantContext.requireTenant();
         var preliminary=header(billNo,false);
-        if("AUDITED".equals(preliminary.get("status"))) return preliminary;
+        if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
         if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
         var rows=lines(preliminary.get("id"));
         var source=sourceByBillNo(String.valueOf(preliminary.get("sourceOrderNo")));
         lockSource(source,demands(rows,false),String.valueOf(preliminary.get("id")));
         var locked=header(billNo,true);
-        if("AUDITED".equals(locked.get("status"))) return locked;
-        if(!"DRAFT".equals(locked.get("status")) || !locked.get("version").equals(preliminary.get("version"))) throw conflict("退料草稿已变化，请刷新");
+        if(!"DRAFT".equals(locked.get("status"))) throw conflict("只有草稿可以审核");
+        if(!locked.get("version").equals(preliminary.get("version"))) throw conflict("退料草稿已变化，请刷新");
         rows=lines(locked.get("id"));
         validateSavedSource(rows,source);
         adjustTask(source.get("taskId"),rows,false);
@@ -295,11 +305,11 @@ public class MaterialReturnAppService {
     }
 
     private Map<String,Object> sourceByBillNo(String billNo) {
-        var rows=jdbc.queryForList("""
+        var rows=jdbc.queryForList(ProductionSnapshotSql.read("""
             SELECT i.id::text AS id,i.bill_no AS "billNo",i.task_id::text AS "taskId",t.bill_no AS "taskNo",
-                COALESCE(t.department_code,'生产部') AS department,(%s) AS eligible
+                {display:t.department_name_snapshot} AS department,(%s) AS eligible
             FROM production_material_issue i JOIN production_task t ON t.id=i.task_id WHERE i.bill_no=?
-            """.formatted(eligibleSourceSql()),validation.required(billNo,"来源领料单号"));
+            """).formatted(eligibleSourceSql()),validation.required(billNo,"来源领料单号"));
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"来源领料单不存在");
         return rows.getFirst();
     }
@@ -309,39 +319,40 @@ public class MaterialReturnAppService {
     }
 
     private Map<String,Object> header(String billNo,boolean lock) {
-        var rows=jdbc.queryForList("""
+        var rows=jdbc.queryForList(ProductionSnapshotSql.read("""
             SELECT r.id::text AS id,r.bill_no AS "billNo",r.version,r.source_issue_id::text AS "sourceIssueId",
                 i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
-                COALESCE(t.department_code,'生产部') AS department,COALESCE(r.remark,'') AS remark,
+                {display:r.workshop_name_snapshot} AS department,
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",COALESCE(r.remark,'') AS remark,
                 r.status,r.close_status AS "closeStatus",r.frozen_status AS "frozenStatus",
-                '生产车间' AS customer,'' AS "customerCode",COALESCE(r.operator_name_snapshot,'历史未留存') AS "ownerName",
-                COALESCE(r.auditor_name_snapshot,'历史未留存') AS "auditorName"
+                {display:r.workshop_name_snapshot} AS customer,'' AS "customerCode",{display:r.operator_name_snapshot} AS "ownerName",
+                {display:r.auditor_name_snapshot} AS "auditorName"
             FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id
             JOIN production_task t ON t.id=i.task_id WHERE r.bill_no=?
-            """+(lock?" FOR UPDATE OF r":""),validation.required(billNo,"退料单号"));
+            """)+(lock?" FOR UPDATE OF r":""),validation.required(billNo,"退料单号"));
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
         return rows.getFirst();
     }
 
     private List<Map<String,Object>> lines(Object id) {
-        return jdbc.queryForList("""
+        return jdbc.queryForList(ProductionSnapshotSql.read("""
             SELECT i.bill_no AS "sourceOrderNo",l.id::text AS id,l.line_no AS "lineNo",l.source_issue_line_id::text AS "sourceIssueLineId",
                 l.source_line_no AS "sourceLineNo",l.product_id::text AS "productId",l.warehouse_id::text AS "warehouseId",
-                l.product_code_snapshot AS "productCode",l.product_name_snapshot AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
-                l.product_unit_snapshot AS unit,l.warehouse_code_snapshot AS "warehouseCode",l.issue_qty_snapshot AS "issueQty",
+                l.product_code_snapshot AS "productCode",{display:l.product_name_snapshot} AS "productName",{display:l.product_spec_snapshot} AS spec,
+                {display:l.product_unit_snapshot} AS unit,l.warehouse_code_snapshot AS "warehouseCode",l.issue_qty_snapshot AS "issueQty",
                 facts."taskQty",facts."completedQty",facts."taskNetIssuedQty",facts."minimumRetainedQty",
                 facts."sourceRemainingQty",facts."taskReturnableQty",facts."remainingQty",facts."returnedQty",
                 l.qty,l.unit_price AS "unitPrice",l.amount,
                 COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode",
-                COALESCE(l.warehouse_name_snapshot,'历史未留存') AS "warehouseName",
-                p.name AS "currentProductName",w.name AS "currentWarehouseName"
+                {display:l.warehouse_name_snapshot} AS "warehouseName",
+                {current:p.name:currentProductName},{current:w.name:currentWarehouseName}
             FROM production_material_return_line l JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_return h ON h.id=l.return_id JOIN production_material_issue i ON i.id=h.source_issue_id
             LEFT JOIN (%s) facts ON facts."sourceIssueLineId"=l.source_issue_line_id::text
                 AND facts."sourceIssueId"=h.source_issue_id::text AND facts."productId"=l.product_id::text
                 AND facts."warehouseId"=l.warehouse_id::text AND facts."sourceLineNo"=l.source_line_no
             WHERE l.return_id=?::uuid ORDER BY l.line_no
-            """.formatted(sourceLinesSql()),id);
+            """).formatted(sourceLinesSql()),id);
     }
 
     private void log(String id,String billNo,String action,String status) {

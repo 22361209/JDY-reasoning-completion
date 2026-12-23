@@ -137,12 +137,13 @@
     @reset-columns="resetSourceColumns"
   />
   <p v-if="document.canRead.value && document.form.billNo && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
-  <ProductionConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
+  <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.form.billNo)"
     type="productIn" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
 </template>
 
 <script setup lang="ts">
+import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { computed, ref } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
@@ -183,6 +184,7 @@ const document = useProductInDocument({
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
+  ...productionReferenceColumns(),
   { key: "billNo", title: "生产任务单", width: 150, visible: true },
   { key: "planNo", title: "生产计划单", width: 150, visible: true },
   { key: "billDate", title: "单据日期", width: 110, visible: true },

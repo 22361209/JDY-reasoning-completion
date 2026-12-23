@@ -1,3 +1,6 @@
+import { resetProductionInteraction } from "../productionInteraction";
+import { resetProductionDraft } from "../../../services/productionRetry";
+import { askProductionReason, cleanProductionReason } from "../productionReason";
 import { computed, onBeforeUnmount, watch, reactive, ref, type Ref } from "vue";
 import { documentLifecycleStatusLabel } from "../../../app/documentLifecyclePolicy";
 import { voidDocumentHardened, type DocumentDetail } from "../../../services/documentApi";
@@ -150,6 +153,7 @@ export function applyMaterialScrapSharedDetail(
 }
 
 export function useMaterialScrapDocument(runtime: RuntimeOptions) {
+  const versionConflict = ref(false);
   const ownerAccountSetKey = runtime.accountSetKey();
   const shared = materialScrapSharedRuntime(ownerAccountSetKey);
   const { state, message, pendingAction, voidReason, voidUsername, voidPassword, saving, operationInFlight, previewing, retrying, dirty, dirtyRevision } = shared;
@@ -169,6 +173,13 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
   watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
     retryBillNo.value = "";
+    resetProductionInteraction(versionConflict,message,() => setMaterialScrapSharedDirty(shared,false));
+    shared.epoch.value += 1;
+    Object.assign(state,blankState());
+    setMaterialScrapSharedDirty(shared,false);
+    message.value = "";
+    saving.value = operationInFlight.value = previewing.value = retrying.value = false;
+    syncMaterialScrapSharedBusy(shared);
     accessEpoch += 1;
     detailRequestSeq += 1;
     clearMaterialScrapSharedActionState(shared);
@@ -220,6 +231,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     if (!canCreate.value || mutationInFlight.value) return;
     shared.epoch.value += 1;
     detailRequestSeq += 1;
+    resetProductionDraft("materialScrap");
     replaceState(blankState());
     clearMaterialScrapSharedActionState(shared);
     message.value = "请先选择已审核且仍有可报废数量的生产领料单。";
@@ -261,6 +273,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     const payload = detail as MaterialScrapDetail;
     const document = normalizeDocument(payload.document ?? {});
     const lines = Array.isArray(payload.lines) ? payload.lines.map(normalizeLine) : [];
+    resetProductionDraft("materialScrap");
+    versionConflict.value=false;
     state.document = document;
     state.lines = lines;
     clearMaterialScrapSharedActionState(shared);
@@ -295,7 +309,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     syncMaterialScrapSharedBusy(shared);
     try {
       const result = await saveMaterialScrapDraft({
-        requestId: crypto.randomUUID(), expectedVersion: state.document.version,
+        expectedVersion: state.document.version,
         billNo: state.document.billNo || undefined,
         sourceIssueNo: state.document.sourceIssueNo,
         billDate: state.document.billDate,
@@ -310,6 +324,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
         }))
       });
       if (detailSeq !== detailRequestSeq || !operationStillCurrent(requestEpoch)) return;
+      versionConflict.value = Boolean(result.versionConflict);
       if (!result.ok || !result.data) {
         message.value = result.message || "材料报废草稿保存失败。";
         return;
@@ -350,6 +365,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     try {
       const result = await auditMaterialScrap(state.document.billNo, state.document.version);
       if (!operationStillCurrent(requestEpoch)) return;
+      versionConflict.value = Boolean(result.versionConflict);
       if (!result.ok) {
         message.value = result.message || "材料报废审核失败。";
         return;
@@ -388,7 +404,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       message.value = "单据状态、编辑锁或账套状态已变化，当前操作已被阻止。";
       return;
     }
-    if (action === "void" && (!voidReason.value.trim() || !voidUsername.value.trim() || !voidPassword.value)) {
+    if (action === "void" && (!cleanProductionReason(voidReason.value) || cleanProductionReason(voidReason.value).length>1000 || !voidUsername.value.trim() || !voidPassword.value)) {
       message.value = "作废必须填写原因，并使用当前账号和密码确认。";
       return;
     }
@@ -397,15 +413,15 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     syncMaterialScrapSharedBusy(shared);
     try {
       const billNo = state.document.billNo;
-      const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? window.prompt("请输入操作原因（最多1000字）")?.trim() : "无需原因";
-      if (!reason || reason.length > 1000) return;
+      const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? await askProductionReason() : "无需原因";
+      if (!reason || reason.length > 1000 || !operationStillCurrent(requestEpoch)) return;
       const result = action === "reverse"
         ? await reverseMaterialScrap(billNo, state.document.version, reason)
         : action === "delete"
           ? await deleteMaterialScrap(billNo, state.document.version, reason)
           : action === "void"
             ? await voidDocumentHardened("materialScrap", billNo, {
-                reason: voidReason.value.trim(),
+                reason: cleanProductionReason(voidReason.value),
                 username: voidUsername.value.trim(),
                 password: voidPassword.value
               }, {expectedVersion:String(state.document.version ?? "")})
@@ -413,6 +429,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
               ? await reverseStockInMaterialScrap(billNo, state.document.version, reason)
               : await stockInMaterialScrap(billNo, state.document.version, reason);
       if (!operationStillCurrent(requestEpoch)) return;
+      versionConflict.value = Boolean(result.versionConflict);
       if (!result.ok) {
         message.value = result.message || "材料报废单操作失败。";
         return;
@@ -512,7 +529,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   return {
-    canRead,
+    canRead, versionConflict,
     canCreate,
     canRetryDetail,
     retryDetail,
@@ -589,6 +606,7 @@ function normalizeDocument(document: Partial<MaterialScrapDocument>): MaterialSc
     workshopId: stringValue(document.workshopId),
     workshopCode: stringValue(document.workshopCode),
     workshopName: stringValue(document.workshopName),
+    currentWorkshopName: stringValue(document.currentWorkshopName),
     ownerName: stringValue(document.ownerName), auditorName: stringValue(document.auditorName),
     status: stringValue(document.status) || "DRAFT",
     closeStatus: stringValue(document.closeStatus) || "OPEN",
@@ -606,6 +624,8 @@ function normalizeLine(line: Partial<MaterialScrapLine>): MaterialScrapLine {
     productId: stringValue(line.productId),
     productCode: stringValue(line.productCode),
     productName: stringValue(line.productName),
+    currentProductName: stringValue(line.currentProductName),
+    currentWarehouseName: stringValue(line.currentWarehouseName),
     spec: stringValue(line.spec),
     unit: stringValue(line.unit),
     sourceWarehouseId: stringValue(line.sourceWarehouseId),

@@ -1,5 +1,7 @@
 package com.jdy.erp.reports.api;
 
+import com.jdy.erp.production.application.ProductionSnapshotSql;
+
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
@@ -57,6 +59,10 @@ public class DocumentOutputController {
         var csv = new StringBuilder("\ufeff");
         csv.append("单据类型,").append(escapeCsv(title(documentType))).append('\n');
         csv.append("单据编号,").append(escapeCsv(String.valueOf(payload.header().get("billNo")))).append('\n');
+        if (payload.header().containsKey("auditorName")) {
+            csv.append("制单,").append(escapeCsv(String.valueOf(payload.header().get("createdByName")))).append('\n');
+            csv.append("审核,").append(escapeCsv(String.valueOf(payload.header().get("auditorName")))).append('\n');
+        }
         csv.append("往来单位,").append(escapeCsv(String.valueOf(payload.header().get("counterparty")))).append('\n');
         csv.append("业务日期,").append(escapeCsv(String.valueOf(payload.header().get("billDate")))).append('\n');
         if (payload.header().containsKey("currency"))
@@ -342,23 +348,25 @@ public class DocumentOutputController {
     }
 
     private DocumentPayload materialReturnPayload(String billNo) {
-        var headers = jdbcTemplate.queryForList("""
-            SELECT r.bill_no AS "billNo", COALESCE(r.auditor_name_snapshot,'历史未留存') AS "auditorName", COALESCE(r.operator_name_snapshot,'历史未留存') AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
-                i.bill_no AS counterparty,COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
+        var headers = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
+            SELECT r.bill_no AS "billNo", {display:r.auditor_name_snapshot} AS "auditorName", {display:r.operator_name_snapshot} AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
+                {display:r.workshop_name_snapshot} || ' / ' || i.bill_no AS counterparty,
+                (SELECT name FROM md_production_department WHERE code=r.workshop_code_snapshot) AS "currentWorkshopName",
+                COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
             FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
-            """,billNo);
+            """),billNo);
         if(headers.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
-        var lines=jdbcTemplate.queryForList("""
+        var lines=jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT l.line_no AS "lineNo",i.bill_no AS "sourceOrderNo",l.product_code_snapshot AS "productCode",
-                COALESCE(l.product_name_snapshot,'历史未留存') AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
-                l.product_unit_snapshot AS unit,COALESCE(l.warehouse_name_snapshot,'历史未留存') AS warehouse,
-                   p.name AS "currentProductName",w.name AS "currentWarehouseName",
+                {display:l.product_name_snapshot} AS "productName",{display:l.product_spec_snapshot} AS spec,
+                {display:l.product_unit_snapshot} AS unit,{display:l.warehouse_name_snapshot} AS warehouse,
+                   {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                 '' AS "netWeight",'' AS "grossWeight",l.qty::text AS qty,l.unit_price::text AS "unitPrice",
                 l.amount::text AS amount,COALESCE(l.line_remark,'') AS "lineRemark"
             FROM production_material_return_line l JOIN production_material_return r ON r.id=l.return_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=? ORDER BY l.line_no
-            """,billNo);
+            """),billNo);
         return new DocumentPayload(headers.getFirst(),lines);
     }
 
@@ -495,9 +503,10 @@ public class DocumentOutputController {
     }
 
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
-        var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(b.auditor_name_snapshot,'历史未留存') AS "auditorName", COALESCE(b.operator_name_snapshot,'历史未留存') AS "createdByName",
-                   '生产车间 / ' || t.bill_no AS counterparty,
+        var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
+            SELECT b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
+                   (SELECT name FROM md_production_department WHERE code=b.workshop_code_snapshot) AS "currentWorkshopName",
+                   {display:b.workshop_name_snapshot} || ' / ' || t.bill_no AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
                    COALESCE(SUM(l.amount), 0) AS "totalAmount",
@@ -508,21 +517,21 @@ public class DocumentOutputController {
             LEFT JOIN %s l ON l.%s = b.id
             WHERE b.bill_no = ?
             GROUP BY b.id, t.bill_no, original.bill_no
-            """.formatted(table, table, lineTable, billColumn), billNo);
+            """).formatted(table, table, lineTable, billColumn), billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
         }
-        var lines = jdbcTemplate.queryForList("""
+        var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT l.line_no AS "lineNo",
                    '' AS "sourceOrderNo",
-                   COALESCE(l.product_code_snapshot, '历史未留存') AS "productCode",
-                   COALESCE(l.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(l.product_spec_snapshot, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, '') AS unit,
+                   {display:l.product_code_snapshot} AS "productCode",
+                   {display:l.product_name_snapshot} AS "productName",
+                   {display:l.product_spec_snapshot} AS spec,
+                   {display:l.product_unit_snapshot} AS unit,
                    trim(to_char(l.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(l.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
-                   COALESCE(l.warehouse_name_snapshot,'历史未留存') AS warehouse,
-                   p.name AS "currentProductName",w.name AS "currentWarehouseName",
+                   {display:l.warehouse_name_snapshot} AS warehouse,
+                   {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                    trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                    trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
@@ -533,7 +542,7 @@ public class DocumentOutputController {
             JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """.formatted(lineTable, table, billColumn), billNo);
+            """).formatted(lineTable, table, billColumn), billNo);
         return new DocumentPayload(header.get(0), lines);
     }
 

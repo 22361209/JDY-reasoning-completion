@@ -73,11 +73,16 @@ public final class MaintenanceChannel {
         return current.getVersion().toString();
     }
 
+    private void grantOpeningReset(TenantJdbc db,String role) {
+        db.execute("GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO "+role);
+    }
+
     void verifyAccess(String name) {
         var role = checked(name)+"_rt";
         var db = tenant(name);
         db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe, md_product_partner_code, md_product_partner_price, md_partner_price_audit TO "+role);
         db.execute("REVOKE TRUNCATE ON inv_stock_txn FROM "+role);
+        grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))
                 AND NOT bool_or(has_table_privilege(?, t, 'REFERENCES,TRIGGER'))

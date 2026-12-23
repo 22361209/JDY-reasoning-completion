@@ -1185,7 +1185,10 @@ interface MasterRecordState {
   originalForm: Record<string, string>;
   error: string;
 }
+import { resetProductionAttempts } from "../services/productionRetry";
 const session = useSessionStore();
+watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
+  session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
 const tabs = useTabStore();
 // Master record tabs append a record code or timestamp after a colon. Layouts belong to the page.
 provide("erp-table-layout-page", computed(() => `${tabs.activeTab.value.kind}:${tabs.activeTab.value.id.split(":", 1)[0]}`));
@@ -1763,7 +1766,7 @@ async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
   });
 }
 
-async function pushMaterialScrapFromIssue(payload: { issueBillNo: string }) {
+async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expectedVersion?: string }) {
   const sourceCurrent = captureDocumentAccess("materialIssue");
   const targetCurrent = captureDocumentAccess("materialScrap", "create");
   const current = () => sourceCurrent() && targetCurrent();
@@ -1790,12 +1793,12 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string }) {
     }
     const confirmedSnapshot = snapshotMaterialScrapTab();
     if (!current()) return;
-    const result = await pushDownMaterialIssueScrap(issueBillNo);
+    const result = await pushDownMaterialIssueScrap(issueBillNo,payload.expectedVersion);
     if (!current()) return;
     if (!result.ok) {
       const message = result.message || "生产领料单下推材料报废失败。";
       formMessage.value = message;
-      materialIssueFormRef.value?.setMessage(message);
+      materialIssueFormRef.value?.setMessage(message,result.versionConflict);
       return;
     }
     const billNo = String(result.data?.billNo ?? "");
@@ -2954,6 +2957,10 @@ async function openDocumentFromModule(
     return;
   }
   const target = openableDocumentTarget(payload.type);
+  if (payload.createdDraft && !confirmDirtyTabReplacement(target.tabId, "打开新生成的草稿将替换当前编辑")) {
+    formMessage.value = "已生成草稿 " + payload.billNo + "，当前编辑已保留。";
+    return false;
+  }
   const opened = tabs.openTab({
     id: target.tabId,
     title: target.title,

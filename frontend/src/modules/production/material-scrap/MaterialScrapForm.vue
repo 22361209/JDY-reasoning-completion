@@ -1,7 +1,7 @@
 <template>
-  <p v-if="document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName || "历史未留存" }}</p>
-  <ProductionConflict v-if="document.state.document.billNo && document.message.value.includes('版本冲突')"
-    type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version)"
+  <p v-if="document.canRead.value && document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName || "历史未留存" }}</p>
+  <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
+    type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
   <StandardDocument
     :confirmation-context="() => document.state.document.billNo"
@@ -91,8 +91,9 @@
             <input :value="document.state.document.workshopCode" readonly data-testid="material-scrap-workshop-code" />
           </label>
           <label>
-            生产车间
+            车间
             <input :value="document.state.document.workshopName" readonly data-testid="material-scrap-workshop-name" />
+            <small v-if="document.state.document.currentWorkshopName">现名参考　{{ document.state.document.currentWorkshopName }}</small>
           </label>
           <label>
             报废入库状态
@@ -167,6 +168,7 @@
 </template>
 
 <script setup lang="ts">
+import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { ref } from "vue";
@@ -210,6 +212,7 @@ const document = useMaterialScrapDocument({
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
+  ...productionReferenceColumns(true),
   { key: "billNo", title: "生产领料单", width: 168, visible: true },
   { key: "billDate", title: "单据日期", width: 116, visible: true },
   { key: "workshopCode", title: "车间编码", width: 116, visible: true },

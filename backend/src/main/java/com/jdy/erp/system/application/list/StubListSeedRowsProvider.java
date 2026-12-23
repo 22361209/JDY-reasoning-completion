@@ -1,4 +1,6 @@
 package com.jdy.erp.system.application.list;
+
+import com.jdy.erp.production.application.ProductionSnapshotSql;
 import com.jdy.erp.masterdata.application.FitmentReads;
 
 import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
@@ -647,20 +649,25 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY sr.updated_at DESC, l.line_no
                 """);
-            case "material-issue-list", "material-issue-form-list" -> queryDetailRows("""
+            case "material-issue-list", "material-issue-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(i.id::text, '-', l.line_no) AS id,
                        i.bill_no AS "billNo",
                        to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
                        t.bill_no AS partner,
-                       CASE WHEN i.status = 'REVERSED' THEN '已反审核' WHEN i.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
+                       CASE WHEN i.status='DRAFT' THEN '草稿' WHEN i.status='VOID' THEN '已作废' WHEN i.status = 'REVERSED' THEN '已反审核' WHEN i.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
                        l.line_no AS "lineNo",
-                       COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                       COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                       COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                       w.name AS warehouse,
+                       {display:l.product_code_snapshot} AS "productCode",
+                       {display:l.product_name_snapshot} AS "productName",
+                       {display:l.product_spec_snapshot} AS spec,
+                   {display:l.product_unit_snapshot} AS unit,
+                   trim(to_char(l.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(l.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                       {display:l.warehouse_name_snapshot} AS warehouse,
+                       {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
+                       {display:i.operator_name_snapshot} AS "ownerName",{display:i.auditor_name_snapshot} AS "auditorName",
+                       {display:i.workshop_name_snapshot} AS "workshopName",
+                       (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
+                       i.version,i.status AS "statusCode",
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
@@ -673,21 +680,26 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY i.created_at DESC, l.line_no
-                """);
-            case "product-in-list", "product-in-form-list" -> queryDetailRows("""
+                """));
+            case "product-in-list", "product-in-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(c.id::text, '-', l.line_no) AS id,
                        c.bill_no AS "billNo",
                        to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
                        t.bill_no AS partner,
-                       CASE WHEN c.status = 'REVERSED' THEN '已反审核' WHEN c.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
+                       CASE WHEN c.status='DRAFT' THEN '草稿' WHEN c.status='VOID' THEN '已作废' WHEN c.status = 'REVERSED' THEN '已反审核' WHEN c.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
                        l.line_no AS "lineNo",
-                       COALESCE(l.product_code_snapshot, p.code) AS "productCode",
-                       COALESCE(l.product_name_snapshot, p.name) AS "productName",
-                       COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                       w.name AS warehouse,
+                       {display:l.product_code_snapshot} AS "productCode",
+                       {display:l.product_name_snapshot} AS "productName",
+                       {display:l.product_spec_snapshot} AS spec,
+                   {display:l.product_unit_snapshot} AS unit,
+                   trim(to_char(l.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(l.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                       {display:l.warehouse_name_snapshot} AS warehouse,
+                       {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
+                       {display:c.operator_name_snapshot} AS "ownerName",{display:c.auditor_name_snapshot} AS "auditorName",
+                       {display:c.workshop_name_snapshot} AS "workshopName",
+                       (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
+                       c.version,c.status AS "statusCode",
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
@@ -700,7 +712,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY c.created_at DESC, l.line_no
-                """);
+                """));
             case "other-in-list", "other-in-form-list" -> inventoryDetailRows("other_stock_in", "other_stock_in_line", "warehouse_id", "其他入库");
             case "other-out-list", "other-out-form-list" -> inventoryDetailRows("other_stock_out", "other_stock_out_line", "warehouse_id", "其他出库");
             case "stock-transfer-list", "stock-transfer-form-list" -> queryDetailRows("""
@@ -1688,11 +1700,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source productionTaskRows() {
-        return source("""
+        return source(ProductionSnapshotSql.read("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo", t.version,
-                   COALESCE(t.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(t.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:t.operator_name_snapshot} AS "ownerName",
+                   {display:t.auditor_name_snapshot} AS "auditorName",
+                   {display:t.department_name_snapshot} AS "departmentName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    %s AS "pendingTodo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    t.source_kind AS "sourceKind",
@@ -1700,18 +1714,20 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    t.source_level AS "sourceLevel",
                    COALESCE(parent.bill_no, '') AS "parentTaskNo",
                    COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
-                   COALESCE(t.bom_code_snapshot, '历史未留存') AS "bomCode",
-                   t.bom_version_no AS "bomVersionNo",
-                   COALESCE(t.product_code_snapshot, p.code) AS "productCode",
-                   COALESCE(t.product_name_snapshot, '历史未留存') AS "productName",
-                   COALESCE(t.product_spec_snapshot, p.spec, '') AS spec,
-                   COALESCE(t.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(t.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(t.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
+                   {display:t.bom_code_snapshot} AS "bomCode",
+                   {display:t.bom_version_no} AS "bomVersionNo",
+                   {display:t.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE id=t.workshop_id) AS "currentWorkshopName",
+                   {display:t.product_code_snapshot} AS "productCode",
+                   {display:t.product_name_snapshot} AS "productName",
+                   {display:t.product_spec_snapshot} AS spec,
+                   {display:t.product_unit_snapshot} AS unit,
+                   trim(to_char(t.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
+                   trim(to_char(t.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
                    t.status AS "statusCode",
                    t.close_status AS "closeStatus",
                    t.frozen_status AS "frozenStatus",
-                   COALESCE(t.warehouse_name_snapshot,'历史未留存') AS warehouse, w.name AS "currentWarehouseName", p.name AS "currentProductName",
+                   {display:t.warehouse_name_snapshot} AS warehouse, {current:w.name:currentWarehouseName}, {current:p.name:currentProductName},
                    trim(to_char(t.qty, 'FM9999999990.####')) AS qty,
                    trim(to_char(COALESCE(issue_progress.issued_sets, 0), 'FM9999999990.####')) AS "issuedQty",
                    trim(to_char(t.completed_qty, 'FM9999999990.####')) AS "completedQty",
@@ -1748,28 +1764,30 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE s.task_id = t.id
             ) issue_progress ON TRUE
             ORDER BY t.updated_at DESC
-            """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK)));
+            """).formatted(PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK)));
     }
 
     private ListSqlQuery.Source productionPlanRows() {
-        return source("""
+        return source(ProductionSnapshotSql.read("""
             SELECT pl.id::text AS id,
                    pl.bill_no AS "billNo", pl.version,
-                   COALESCE(pl.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(pl.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:pl.operator_name_snapshot} AS "ownerName",
+                   {display:pl.auditor_name_snapshot} AS "auditorName",
+                   {display:pl.department_name_snapshot} AS "departmentName",
+                   (SELECT name FROM md_production_department WHERE code=pl.department_code) AS "currentDepartmentName",
                    string_agg(DISTINCT p.name,'、' ORDER BY p.name) AS "currentProductName",
                    string_agg(DISTINCT w.name,'、' ORDER BY w.name) AS "currentWarehouseName",
                    string_agg(DISTINCT b.code,'、' ORDER BY b.code) AS "currentBomCode",
                    COUNT(plan_line.id) AS "lineCount",
-                   string_agg(DISTINCT COALESCE(plan_line.bom_code_snapshot,'历史未留存'), '、' ORDER BY COALESCE(plan_line.bom_code_snapshot,'历史未留存')) AS "bomCode",
-                   string_agg(DISTINCT plan_line.bom_version_no::text, '、' ORDER BY plan_line.bom_version_no::text) AS "bomVersionNo",
-                   string_agg(DISTINCT COALESCE(plan_line.product_code_snapshot, p.code), '、' ORDER BY COALESCE(plan_line.product_code_snapshot, p.code)) AS "productCode",
-                   string_agg(DISTINCT COALESCE(plan_line.product_name_snapshot, '历史未留存'), '、' ORDER BY COALESCE(plan_line.product_name_snapshot, '历史未留存')) AS "productName",
-                   string_agg(DISTINCT COALESCE(plan_line.product_unit_snapshot, p.unit, ''), '、' ORDER BY COALESCE(plan_line.product_unit_snapshot, p.unit, '')) AS unit,
-                   CASE WHEN COUNT(plan_line.id) = 1 THEN trim(to_char(MAX(COALESCE(plan_line.net_weight_snapshot, p.net_weight)), 'FM9999999990.00')) ELSE '' END AS "netWeight",
-                   CASE WHEN COUNT(plan_line.id) = 1 THEN trim(to_char(MAX(COALESCE(plan_line.gross_weight_snapshot, p.gross_weight)), 'FM9999999990.00')) ELSE '' END AS "grossWeight",
+                   string_agg(DISTINCT {display:plan_line.bom_code_snapshot}, '、' ORDER BY {display:plan_line.bom_code_snapshot}) AS "bomCode",
+                   string_agg(DISTINCT {display:plan_line.bom_version_no}, '、' ORDER BY {display:plan_line.bom_version_no}) AS "bomVersionNo",
+                   string_agg(DISTINCT {display:plan_line.product_code_snapshot}, '、' ORDER BY {display:plan_line.product_code_snapshot}) AS "productCode",
+                   string_agg(DISTINCT {display:plan_line.product_name_snapshot}, '、' ORDER BY {display:plan_line.product_name_snapshot}) AS "productName",
+                   string_agg(DISTINCT {display:plan_line.product_unit_snapshot}, '、' ORDER BY {display:plan_line.product_unit_snapshot}) AS unit,
+                   CASE WHEN COUNT(plan_line.id) = 1 THEN trim(to_char(MAX(plan_line.net_weight_snapshot), 'FM9999999990.00')) ELSE '' END AS "netWeight",
+                   CASE WHEN COUNT(plan_line.id) = 1 THEN trim(to_char(MAX(plan_line.gross_weight_snapshot), 'FM9999999990.00')) ELSE '' END AS "grossWeight",
                    string_agg(DISTINCT COALESCE(plan_line.department_code, ''), '、' ORDER BY COALESCE(plan_line.department_code, '')) AS "departmentCode",
-                   string_agg(DISTINCT COALESCE(plan_line.warehouse_name_snapshot,'历史未留存'), '、' ORDER BY COALESCE(plan_line.warehouse_name_snapshot,'历史未留存')) AS warehouse,
+                   string_agg(DISTINCT {display:plan_line.warehouse_name_snapshot}, '、' ORDER BY {display:plan_line.warehouse_name_snapshot}) AS warehouse,
                    trim(to_char(SUM(plan_line.planned_qty), 'FM9999999990.####')) AS qty,
                    string_agg(DISTINCT COALESCE(to_char(plan_line.plan_delivery_date, 'YYYY-MM-DD'), ''), '、' ORDER BY COALESCE(to_char(plan_line.plan_delivery_date, 'YYYY-MM-DD'), '')) AS "planDeliveryDate",
                    trim(to_char(SUM(COALESCE(plan_line.in_progress_qty, 0)), 'FM9999999990.####')) AS "inProgressQty",
@@ -1798,7 +1816,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) task_qty ON task_qty.plan_line_id = plan_line.id
             GROUP BY pl.id, pl.bill_no, pl.source_type, pl.status, pl.updated_at
             ORDER BY pl.updated_at DESC
-            """);
+            """));
     }
 
     private ListSqlQuery.Source kitAnalysisRows() {
@@ -1806,11 +1824,17 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private ListSqlQuery.Source materialIssueRows() {
-        return source("""
+        return source(ProductionSnapshotSql.read("""
 	            SELECT i.id::text AS id,
 	                   i.bill_no AS "billNo", i.version,
-                   COALESCE(i.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(i.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:i.operator_name_snapshot} AS "ownerName",
+                   {display:i.auditor_name_snapshot} AS "auditorName",
+                   {display:i.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
+                   (SELECT string_agg(DISTINCT p.name,'、' ORDER BY p.name) FROM production_material_issue_line l
+                       JOIN md_product p ON p.id=l.product_id WHERE l.issue_id=i.id) AS "currentProductName",
+                   (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_material_issue_line l
+                       JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.issue_id=i.id) AS "currentWarehouseName",
 	                   t.bill_no AS "sourceOrderNo",
 	                   to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   i.status AS "statusCode",
@@ -1827,7 +1851,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        WHERE il.issue_id = i.id
                    ), 0), 'FM9999999990.00')) AS amount,
                    COALESCE((
-                       SELECT COALESCE(il.warehouse_name_snapshot,'历史未留存')
+                       SELECT {display:il.warehouse_name_snapshot}
                        FROM production_material_issue_line il
                        JOIN md_warehouse w ON w.id = il.warehouse_id
                        WHERE il.issue_id = i.id
@@ -1837,15 +1861,21 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM production_material_issue i
             JOIN production_task t ON t.id = i.task_id
             ORDER BY i.created_at DESC
-            """);
+            """));
     }
 
     private ListSqlQuery.Source productInRows() {
-        return source("""
+        return source(ProductionSnapshotSql.read("""
 	            SELECT c.id::text AS id,
 	                   c.bill_no AS "billNo", c.version,
-                   COALESCE(c.operator_name_snapshot,'历史未留存') AS "ownerName",
-                   COALESCE(c.auditor_name_snapshot,'历史未留存') AS "auditorName",
+                   {display:c.operator_name_snapshot} AS "ownerName",
+                   {display:c.auditor_name_snapshot} AS "auditorName",
+                   {display:c.workshop_name_snapshot} AS "workshopName",
+                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
+                   (SELECT string_agg(DISTINCT p.name,'、' ORDER BY p.name) FROM production_completion_line l
+                       JOIN md_product p ON p.id=l.product_id WHERE l.completion_id=c.id) AS "currentProductName",
+                   (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_completion_line l
+                       JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.completion_id=c.id) AS "currentWarehouseName",
 	                   t.bill_no AS "sourceOrderNo",
 	                   to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   c.status AS "statusCode",
@@ -1862,7 +1892,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        WHERE cl.completion_id = c.id
                    ), 0), 'FM9999999990.00')) AS amount,
                    COALESCE((
-                       SELECT COALESCE(cl.warehouse_name_snapshot,'历史未留存')
+                       SELECT {display:cl.warehouse_name_snapshot}
                        FROM production_completion_line cl
                        JOIN md_warehouse w ON w.id = cl.warehouse_id
                        WHERE cl.completion_id = c.id
@@ -1872,7 +1902,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM production_completion c
             JOIN production_task t ON t.id = c.task_id
             ORDER BY c.created_at DESC
-            """);
+            """));
     }
 
     private ListSqlQuery.Source outsourcingWorkOrderRows() {

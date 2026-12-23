@@ -15,19 +15,20 @@ public final class ProductionKitQuery {
     }
 
     public static String sql(boolean list) {
-        return """
+        return ProductionSnapshotSql.read("""
             WITH demand AS (
                 SELECT pl.id AS plan_id, pl.bill_no, pl.updated_at,
                        material.id AS material_id, material.code AS material_code,
                        material.name AS material_name, COALESCE(material.spec, '') AS spec,
                        COALESCE(material.unit, '') AS unit,
                        COALESCE(s.issue_warehouse_id, material.default_warehouse_id) AS warehouse_id,
+                       string_agg(DISTINCT finished.name,'、' ORDER BY finished.name) AS current_product_name,
                        MIN(plan_line.line_no) AS plan_line_no, MIN(s.line_no) AS line_no,
-                       string_agg(DISTINCT b.code, '、' ORDER BY b.code) AS bom_code,
-                       string_agg(DISTINCT COALESCE(plan_line.product_code_snapshot, finished.code), '、'
-                           ORDER BY COALESCE(plan_line.product_code_snapshot, finished.code)) AS product_code,
-                       string_agg(DISTINCT COALESCE(plan_line.product_name_snapshot, '历史未留存'), '、'
-                           ORDER BY COALESCE(plan_line.product_name_snapshot, '历史未留存')) AS product_name,
+                       string_agg(DISTINCT {display:plan_line.bom_code_snapshot}, '、' ORDER BY {display:plan_line.bom_code_snapshot}) AS bom_code,
+                       string_agg(DISTINCT {display:plan_line.product_code_snapshot}, '、'
+                           ORDER BY {display:plan_line.product_code_snapshot}) AS product_code,
+                       string_agg(DISTINCT {display:plan_line.product_name_snapshot}, '、'
+                           ORDER BY {display:plan_line.product_name_snapshot}) AS product_name,
                        SUM(COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty
                            + COALESCE(s.fixed_loss_qty, 0)
                            + COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty * COALESCE(s.loss_rate, 0) / 100) AS required_qty
@@ -51,7 +52,7 @@ public final class ProductionKitQuery {
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
                        GREATEST(required_qty - COALESCE(stock.available_qty, 0), 0) AS shortage_qty,
                        COALESCE(warehouse.code, '') AS warehouse_code,
-                       COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name
+                       COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name, warehouse.name AS current_warehouse_name, material_name AS current_material_name
                 FROM demand
                 LEFT JOIN stock ON stock.product_id = demand.material_id AND stock.warehouse_id = demand.warehouse_id
                 LEFT JOIN md_warehouse warehouse ON warehouse.id = demand.warehouse_id
@@ -59,13 +60,15 @@ public final class ProductionKitQuery {
             SELECT plan_id::text || ':' || material_id::text || ':' || COALESCE(warehouse_id::text, 'none') AS id,
                    bill_no AS "planNo", plan_line_no AS "planLineNo", line_no AS "lineNo",
                    bom_code AS "bomCode", product_code AS "productCode", product_code AS "planProductCode",
-                   product_name AS "productName", material_code AS "materialCode", material_name AS "materialName",
+                   product_name AS "productName",
+                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
+                   current_warehouse_name AS "currentWarehouseName", material_code AS "materialCode", material_name AS "materialName",
                    spec, unit, warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
                    %s AS "requiredQty", %s AS "availableQty", %s AS "shortageQty",
                    CASE WHEN shortage_qty = 0 THEN '齐套' ELSE '缺料' END AS status
             FROM analysis
             ORDER BY updated_at DESC, bill_no, material_code, warehouse_code, material_id, warehouse_id
-            """.formatted(quantity("required_qty", list), quantity("available_qty", list), quantity("shortage_qty", list));
+            """).formatted(quantity("required_qty", list), quantity("available_qty", list), quantity("shortage_qty", list));
     }
 
     private static String quantity(String column, boolean formatted) {
@@ -132,7 +135,7 @@ public final class ProductionKitQuery {
 
     /** Frozen source rows are shared by summary and trace; there is no live BOM or default-warehouse fallback. */
     private static String taskSourcesSql() {
-        return """
+        return ProductionSnapshotSql.read("""
             WITH task_sources AS (
                 SELECT s.id AS snapshot_id, t.id AS task_id, t.bill_no AS task_no, t.updated_at,
                        t.plan_id, COALESCE(plan.bill_no, '') AS plan_no, plan_line.line_no AS plan_line_no,
@@ -141,16 +144,17 @@ public final class ProductionKitQuery {
                        COALESCE(parent.bill_no, '') AS parent_task_no,
                        COALESCE(s.bom_code_snapshot, t.bom_code_snapshot, '') AS bom_code,
                        COALESCE(s.bom_version_no, t.bom_version_no) AS bom_version_no,
-                       COALESCE(NULLIF(t.product_code_snapshot, ''), finished.code, '') AS product_code,
-                       COALESCE(NULLIF(t.product_name_snapshot, ''), '历史未留存') AS product_name,
+                       {display:t.product_code_snapshot} AS product_code,
+                       {display:t.product_name_snapshot} AS product_name,
+                       finished.name AS current_product_name, material.name AS current_material_name, warehouse.name AS current_warehouse_name,
                        s.line_no AS source_line_no, s.product_id AS material_id,
-                       COALESCE(NULLIF(s.product_code_snapshot, ''), material.code, '') AS material_code,
-                       COALESCE(NULLIF(s.product_name_snapshot, ''), '历史未留存') AS material_name,
-                       COALESCE(s.product_spec_snapshot, material.spec, '') AS spec,
-                       COALESCE(NULLIF(s.product_unit_snapshot, ''), material.unit, '') AS unit,
+                       {display:s.product_code_snapshot} AS material_code,
+                       {display:s.product_name_snapshot} AS material_name,
+                       {display:s.product_spec_snapshot} AS spec,
+                       {display:s.product_unit_snapshot} AS unit,
                        s.issue_warehouse_id AS warehouse_id,
-                       COALESCE(NULLIF(s.issue_warehouse_code_snapshot, ''), warehouse.code, '') AS warehouse_code,
-                       COALESCE(s.issue_warehouse_name_snapshot, '历史未留存') AS warehouse_name,
+                       {display:s.issue_warehouse_code_snapshot} AS warehouse_code,
+                       CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS warehouse_name,
                        s.required_qty, s.issued_qty AS net_issued_qty,
                        GREATEST(s.required_qty - s.issued_qty, 0) AS unissued_qty,
                        'TASK:' || s.product_id::text || ':' || COALESCE(s.issue_warehouse_id::text, 'none') AS group_id
@@ -166,7 +170,7 @@ public final class ProductionKitQuery {
                 WHERE t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND s.line_close_status = 'OPEN' AND s.line_frozen_status = 'NORMAL'
             )
-            """;
+            """);
     }
 
     public static String taskSql(boolean detail) {
@@ -178,6 +182,8 @@ public final class ProductionKitQuery {
                        source_level AS "sourceLevel", root_task_no AS "rootTaskNo", parent_task_no AS "parentTaskNo",
                        bom_code AS "bomCode", bom_version_no AS "bomVersionNo", source_line_no AS "sourceLineNo",
                        product_code AS "productCode", product_name AS "productName",
+                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
+                   current_warehouse_name AS "currentWarehouseName",
                        material_id::text AS "materialId", material_code AS "materialCode", material_name AS "materialName",
                        spec, unit, warehouse_id::text AS "issueWarehouseId",
                        warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
@@ -189,6 +195,8 @@ public final class ProductionKitQuery {
         return taskSourcesSql() + """
             , demand AS (
                 SELECT material_id, warehouse_id, group_id, MAX(updated_at) AS updated_at,
+                       string_agg(DISTINCT current_product_name,'、' ORDER BY current_product_name) AS current_product_name,
+                       MIN(current_material_name) AS current_material_name, MIN(current_warehouse_name) AS current_warehouse_name,
                        MIN(material_code) AS material_code, MIN(material_name) AS material_name,
                        MIN(spec) AS spec, MIN(unit) AS unit,
                        MIN(warehouse_code) AS warehouse_code, MIN(warehouse_name) AS warehouse_name,
@@ -218,6 +226,8 @@ public final class ProductionKitQuery {
                    warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
                    task_no AS "taskNo", COALESCE(plan_no, '') AS "planNo", bom_code AS "bomCode",
                    product_code AS "productCode", product_name AS "productName",
+                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
+                   current_warehouse_name AS "currentWarehouseName",
                    task_count AS "taskCount", source_count AS "sourceCount",
                    %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
                    %s AS "availableQty", %s AS "shortageQty",
