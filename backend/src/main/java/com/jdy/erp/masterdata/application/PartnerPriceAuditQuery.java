@@ -11,9 +11,17 @@ final class PartnerPriceAuditQuery {
             UUID batch,String source,LocalDate from,LocalDate to) {
         if(source!=null && source.isEmpty()) source=null;
         if(currency!=null && currency.isEmpty()) currency=null;
-        if(currency!=null && !Set.of("CNY","USD","EUR","HKD","JPY","GBP").contains(currency))
+        try {
+            if (currency != null) PartnerPriceRules.currency(currency);
+        } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(BAD_REQUEST,"币种无效");
-        if(source!=null && !Set.of("MANUAL","BATCH","IMPORT").contains(source) || from!=null && to!=null && from.isAfter(to))
+        }
+        try {
+            if (source != null) PartnerPriceRules.AuditSource.valueOf(source);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(BAD_REQUEST,"筛选条件无效");
+        }
+        if (from!=null && to!=null && from.isAfter(to))
             throw new ResponseStatusException(BAD_REQUEST,"筛选条件无效");
         if(mapping!=null && !Boolean.TRUE.equals(db.queryForObject(
             "SELECT EXISTS(SELECT FROM md_product_partner_code WHERE id=? AND partner_type=?)",Boolean.class,mapping,side)))

@@ -16,7 +16,7 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
     List<Map<String,Object>> lookup(UUID partner,UUID product,String code,String currency,String basis,String order,int page,int size) {
         if(partner!=null) active(table,partner);
         if(product!=null) active("md_product",product);
-        if(code!=null && "".equals(db.queryForObject("SELECT partner_code_norm(?)",String.class,code)))
+        if(code!=null && MasterCodePolicy.externalKey(db, code).isEmpty())
             throw new ResponseStatusException(BAD_REQUEST,"对方编码不能为空");
         if(!Set.of("EXCLUDED","INCLUDED").contains(basis)||!Set.of("ASC","DESC").contains(order)||page<1||size<1||size>500)
             throw new ResponseStatusException(BAD_REQUEST,"比价参数错误");
@@ -40,8 +40,8 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             if(price==null) continue;
             var factor=BigDecimal.ONE.add(((BigDecimal)row.get("taxRate")).movePointLeft(2));
             boolean included=(boolean)row.get("taxIncluded");
-            var net=included?price.divide(factor,6,RoundingMode.HALF_UP):price;
-            var gross=included?price:price.multiply(factor).setScale(6,RoundingMode.HALF_UP);
+            var net=included?price.divide(factor,PartnerPriceRules.SCALE,RoundingMode.HALF_UP):price;
+            var gross=included?price:price.multiply(factor).setScale(PartnerPriceRules.SCALE,RoundingMode.HALF_UP);
             row.put("unitPrice",price.toPlainString());
             row.put("excludedPrice",net.toPlainString());
             row.put("includedPrice",gross.toPlainString());

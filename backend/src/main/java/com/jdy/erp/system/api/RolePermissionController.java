@@ -45,6 +45,12 @@ public class RolePermissionController {
         this.operationLogService = operationLogService;
     }
 
+    @GetMapping("/print-template-roles")
+    @RequirePermission("system.print_template.manage")
+    public List<String> printTemplateRoles() {
+        return jdbcTemplate.queryForList("SELECT code FROM sys_role WHERE enabled ORDER BY code", String.class);
+    }
+
     @GetMapping("/role-permissions")
     @RequirePermission("system.role_permission.manage")
     public Map<String, Object> rolePermissions() {

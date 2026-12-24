@@ -22,7 +22,7 @@ public class DocumentLockService {
         "salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn",
         "purchaseOrder", "purchaseIn", "purchaseReturn",
         "productionPlan", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
-        "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
+        "cashTransfer", "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
     );
     private final TenantJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;

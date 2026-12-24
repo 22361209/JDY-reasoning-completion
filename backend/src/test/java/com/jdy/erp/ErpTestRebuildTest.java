@@ -1544,6 +1544,129 @@ class ErpTestRebuildTest {
     PlatformTransactionManager tenantTransactions;
 
     @Autowired CashTransferAppService transfers;
+    @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
+
+    List<String> cashAccounts() {
+        db.update("""
+            insert into md_financial_account(code,name,account_type,audit_status)
+            values ('A','A','CASH','AUDITED'),('B','B','CASH','AUDITED')
+            """);
+        return db.queryForList("select id::text from md_financial_account order by id", String.class);
+    }
+
+    String transferDraft(List<String> ids) {
+        return no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
+            null, DATE, ids.getFirst(), ids.getLast(), ONE, null, null)));
+    }
+
+    CashTransferAppService.CashTransferDraftRequest editTransfer(String bill,List<String> ids,JsonNode version) {
+        return new CashTransferAppService.CashTransferDraftRequest(
+            bill, DATE, ids.getFirst(), ids.getLast(), valueOf(2), null, version);
+    }
+
+    @Test
+    void transferStale() {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        transfers.saveDraft(editTransfer(bill, ids, IntNode.valueOf(0)));
+        conflict(() -> transfers.saveDraft(editTransfer(bill, ids.reversed(), IntNode.valueOf(0))));
+        conflict(() -> transfers.saveDraft(editTransfer(bill, ids.reversed(), null)));
+        assertThat(str("select source_account_id::text from cash_transfer")).isEqualTo(ids.getFirst());
+    }
+
+    // Hold the first resource until the other transaction actually queues behind it.
+    void transferRace(String firstLock, Runnable first, java.util.function.Consumer<org.springframework.transaction.TransactionStatus> second) throws Exception {
+        var ready = new CountDownLatch(1);
+        var otherPid = new CompletableFuture<Integer>();
+        var tx = new TransactionTemplate(tenantTransactions);
+        var results = race(() -> tx.executeWithoutResult(s -> {
+            int pid = num("select pg_backend_pid()");
+            db.queryForList(firstLock);
+            ready.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+            int other = otherPid.orTimeout(5, TimeUnit.SECONDS).join();
+            assertThat(other).isNotEqualTo(pid);
+            while (!db.queryForObject("select pg_backend_pid() = any(pg_blocking_pids(?))", Boolean.class, other)) {
+                if (System.nanoTime() > deadline) throw new AssertionError("No lock wait");
+                try { Thread.sleep(10); } catch (InterruptedException e) { throw new AssertionError(e); }
+            }
+            first.run();
+        }), () -> tx.executeWithoutResult(s -> {
+            otherPid.complete(num("select pg_backend_pid()"));
+            try { assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue(); }
+            catch (InterruptedException e) { throw new AssertionError(e); }
+            second.accept(s);
+        }));
+        assertThat(results).containsExactly(200, 200);
+    }
+
+    @Test
+    void transferOpposite() throws Exception {
+        var ids = cashAccounts();
+        var a = transferDraft(ids);
+        var b = no(transfers.saveDraft(editTransfer(null, ids.reversed(), null)));
+        transferRace("select id from md_financial_account order by id limit 1 for update",
+            () -> transfers.audit(a, IntNode.valueOf(0)), s -> transfers.audit(b, IntNode.valueOf(0)));
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(4);
+        assertThat(num("select count(*) from cash_transfer where status='AUDITED' and version=1")).isEqualTo(2);
+        assertThat(db.queryForList("select sum(amount_delta) from cash_transfer_fact group by account_id order by account_id", Integer.class))
+            .containsExactly(1,-1);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    @Test
+    void sameVersionTransferWriters() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        var edit = editTransfer(bill, ids, IntNode.valueOf(0));
+        String lock = "select id from cash_transfer for update";
+        transferRace(lock, () -> transfers.saveDraft(edit), tx -> {
+            conflict(() -> transfers.saveDraft(edit));
+            tx.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer where version=1 and amount=2 and status='DRAFT'")).isOne();
+        assertThat(num("select count(*) from cash_transfer_fact")).isZero();
+        transferRace(lock, () -> transfers.audit(bill, IntNode.valueOf(1)), tx -> {
+            conflict(() -> transfers.audit(bill, IntNode.valueOf(1)));
+            tx.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer where version=2 and amount=2 and status='AUDITED'")).isOne();
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(2);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    @Test
+    void transferSaveAudit() throws Exception {
+        var ids = cashAccounts();
+        var bill = transferDraft(ids);
+        int version = num("select version from cash_transfer");
+        transferRace("select id from cash_transfer for update", () -> transfers.audit(bill, IntNode.valueOf(0)), s -> {
+            conflict(() -> transfers.saveDraft(editTransfer(bill, ids, IntNode.valueOf(version))));
+            s.setRollbackOnly();
+        });
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(2);
+        assertThat(num("select count(*) from cash_transfer where amount=1 and status='AUDITED' and version=1")).isOne();
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    @Test
+    void printTemplateBySessionRole() {
+        db.update("""
+            insert into sys_print_template(document_type,template_code,template_name,company_name,role_code,is_default)
+            values ('sales-order','ADM','Admin','','ADMIN',true),('sales-order','BIZ','Business','','SALES',true)
+            """);
+        for (var entry : Map.of("ADMIN","ADM","SALES","BIZ","OTHER","STANDARD").entrySet()) {
+            when(session.currentRoleCode()).thenReturn(entry.getKey());
+            assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", entry.getValue());
+            assertThat(output.printTemplates().stream().filter(row -> "sales-order".equals(row.get("documentType")))
+                .findFirst().orElseThrow()).containsEntry("templateCode", entry.getValue());
+        }
+        when(session.currentRoleCode()).thenReturn("OTHER");
+        db.update("update sys_print_template set enabled=false where document_type='sales-order' and role_code is null");
+        assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", "STANDARD");
+        assertThat(output.printTemplates()).noneMatch(row -> "sales-order".equals(row.get("documentType")));
+    }
+
     @Autowired StubListSeedRowsProvider provider;
     @Autowired ListQueryService lists;
     @Autowired CurrentPermissionService permissions;
@@ -1576,11 +1699,11 @@ class ErpTestRebuildTest {
         var accounts = provider.seedRows("financial-account-settlement-selector", "header", 10);
         assertThat(accounts).hasSize(2);
         var bill = no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
-            null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null)));
+            null, DATE, accounts.getFirst().get("id").toString(), accounts.getLast().get("id").toString(), ONE, null, null)));
         assertThat(num("select count(*) from cash_transfer_fact")).isZero();
-        transfers.audit(bill);
+        transfers.audit(bill, IntNode.valueOf(0));
         assertTransfer("AUDITED", "AUDIT", -1, 2);
-        transfers.reverse(bill);
+        transfers.reverse(bill, IntNode.valueOf(1));
         assertTransfer("DRAFT", "REVERSE", 1, 4);
         assertThat(num("""
             select count(*) from (select account_id from cash_transfer_fact

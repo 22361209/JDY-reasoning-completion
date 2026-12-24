@@ -403,7 +403,7 @@
                 作用范围
                 <select v-model="printTemplateForm.roleCode" data-testid="print-template-role-code">
                   <option value="">通用</option>
-                  <option value="ADMIN">ADMIN</option>
+                  <option v-for="code in printRoleOptions" :key="code" :value="code">{{ code }}</option>
                 </select>
               </label>
               <label>
@@ -1102,7 +1102,7 @@ import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixP
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
-import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
+import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoles, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
 import { auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
@@ -1482,26 +1482,36 @@ const pageSubtitle = computed(() => {
   }
   return "列表工具栏、批量动作、选中态、锁定态和分页预留在同一范式内。";
 });
+const enabledPrintRoles = ref<string[]>([]);
+const printRoleOptions = computed(() => [...new Set([
+  ...enabledPrintRoles.value, printTemplateForm.roleCode, session.userRoleCode.value
+].filter(Boolean))]);
 const printDocumentOptions = computed(() => printTemplateDocumentTypes.map((document) => {
   const templates = printTemplates.value.filter((template) => template.documentType === document.documentType);
-  const defaultTemplate = preferredPrintTemplate(templates);
-  return defaultTemplate ?? {
-    ...document,
-    templateCode: "STANDARD",
-    templateName: "标准套打模板",
-    roleCode: "",
-    companyName: "博莱德机械测试账套",
-    headerNote: "",
-    footerNote: "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
-    showSignature: true,
-    showSeal: true,
-    isDefault: true,
-    enabled: true
-  };
+  return preferredPrintTemplate(templates)
+    ?? (canManagePrintTemplates.value ? templates[0] : undefined)
+    ?? { ...defaultPrintTemplateForm, ...document };
 }));
-const currentDocumentTemplates = computed(() => printTemplates.value.filter((template) => template.documentType === printTemplateForm.documentType));
+const currentDocumentTemplates = computed(() => {
+  const rows = printTemplates.value.filter((item) => item.documentType === printTemplateForm.documentType);
+  return rows.length ? rows : [printTemplateForm];
+});
 const activePrintTemplateTitle = computed(() => printTemplateDocumentTypes.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
 const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
+let printLoadEpoch = 0;
+watch(() => [
+  session.masterDataSessionKey.value,
+  session.accountSetId.value || session.accountSetCode.value,
+  session.userRoleCode.value,
+  canManagePrintTemplates.value
+], () => {
+  printLoadEpoch++;
+  enabledPrintRoles.value = [];
+  printTemplates.value = [];
+  printTemplateEdited.value = false;
+  printTemplateMessage.value = "";
+  Object.assign(printTemplateForm, defaultPrintTemplateForm);
+}, { flush: "sync" });
 const canManageRolePermissions = computed(() => session.hasPermission("system.role_permission.manage"));
 const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
 const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
@@ -2607,27 +2617,26 @@ function canOpenEntry(entry: ShellEntry) {
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }
 async function loadPrintTemplates() {
-  const result = await fetchPrintTemplates();
-  if (!result.ok) {
-    printTemplateMessage.value = result.message;
-    return;
-  }
+  const epoch = ++printLoadEpoch;
+  const account = session.accountSetId.value;
+  const role = session.userRoleCode.value;
+  const [result, roles] = await Promise.all([
+    fetchPrintTemplates(),
+    canManagePrintTemplates.value ? fetchPrintTemplateRoles() : []
+  ]);
+  if (epoch !== printLoadEpoch || account !== session.accountSetId.value || role !== session.userRoleCode.value) return;
+  enabledPrintRoles.value = roles;
   printTemplates.value = result.data;
-  const current = preferredPrintTemplate(result.data.filter((template) => template.documentType === printTemplateForm.documentType)) ?? result.data[0];
-  if (current && !printTemplateEdited.value) {
-    applyPrintTemplateToForm(current);
-  }
-  printTemplateMessage.value = "";
+  if (!printTemplateEdited.value) selectPrintTemplate(printTemplateForm.documentType);
+  printTemplateMessage.value = result.ok ? "" : result.message;
 }
 function selectPrintTemplate(documentType: string, templateCode?: string) {
   const template = printTemplates.value.find((item) => item.documentType === documentType && item.templateCode === templateCode)
-    ?? preferredPrintTemplate(printTemplates.value.filter((item) => item.documentType === documentType))
-    ?? printTemplates.value.find((item) => item.documentType === documentType);
-  if (template) {
-    printTemplateEdited.value = false;
-    applyPrintTemplateToForm(template);
-    printTemplateMessage.value = "";
-  }
+    ?? printDocumentOptions.value.find((item) => item.documentType === documentType)
+    ?? { ...defaultPrintTemplateForm, documentType, documentTitle: documentType };
+  printTemplateEdited.value = false;
+  applyPrintTemplateToForm(template);
+  printTemplateMessage.value = "";
 }
 function applyPrintTemplateToForm(template: PrintTemplateConfig) {
   printTemplateForm.documentType = template.documentType;
@@ -2729,10 +2738,10 @@ function upsertPrintTemplate(saved: PrintTemplateConfig) {
   printTemplates.value = [...others, saved];
 }
 function preferredPrintTemplate(templates: PrintTemplateConfig[]) {
-  return templates.find((template) => template.isDefault && template.roleCode === "ADMIN")
+  return templates.find((template) => template.isDefault && template.roleCode === session.userRoleCode.value)
     ?? templates.find((template) => template.isDefault && !template.roleCode)
-    ?? templates.find((template) => template.roleCode === "ADMIN")
-    ?? templates[0];
+    ?? templates.find((template) => template.roleCode === session.userRoleCode.value)
+    ?? templates.find((template) => !template.roleCode);
 }
 function closeNavigation() {
   modulePanelOpen.value = false;

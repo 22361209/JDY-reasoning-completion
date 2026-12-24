@@ -16,18 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MasterDataCreateService {
-    private static final Set<String> SUPPORTED_TYPES = Set.of(
-        "product",
-        "customer",
-        "supplier",
-        "warehouse",
-        "productName",
-        "productCategory",
-        "unit",
-        "productionDepartment",
-        "employee",
-        "financialAccount"
-    );
     private static final Set<String> A140_MASTER_TYPES = Set.of("employee", "financialAccount");
     private static final Set<String> EMPLOYEE_CREATE_FIELDS = Set.of(
         "code", "name", "position", "department", "phone", "email", "remark", "status"
@@ -80,7 +68,7 @@ public class MasterDataCreateService {
         CreateOptions options,
         boolean lockReferences
     ) {
-        if (!SUPPORTED_TYPES.contains(type)) {
+        if (!MasterDataFields.DEFINITIONS.containsKey(type)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var effectivePayload = effectivePayload(payload, options);
@@ -88,7 +76,8 @@ public class MasterDataCreateService {
             effectivePayload.put("defaultCurrencyCode", com.jdy.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
         }
-        var code = required(effectivePayload, "code");
+        var code = MasterCodePolicy.internal(effectivePayload.get("code"));
+        if (code.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "code is required");
         var name = "unit".equals(type)
             ? valueOrDefault(effectivePayload, "name", code).trim()
             : required(effectivePayload, "name");
@@ -122,7 +111,7 @@ public class MasterDataCreateService {
         }
         if ("product".equals(type)) {
             ProductAttachmentValidator.validateCreate(effectivePayload);
-            requireAuditedProductName(name, lockReferences);
+            ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, lockReferences);
         }
         assertCreateUnique(type, code, name);
         var normalizedPayload = immutablePayload(effectivePayload);
@@ -159,65 +148,33 @@ public class MasterDataCreateService {
         var category = referenceMode == ReferenceMode.CODE_ONLY
             ? ProductCategoryReference.resolveImport(jdbcTemplate, payload, lockReferences)
             : ProductCategoryReference.resolve(jdbcTemplate, payload, lockReferences);
-        var unit = requiredReference(
-            "md_unit",
-            required(payload, "unit"),
-            "计量单位",
-            referenceMode,
-            lockReferences
-        );
-        var defaultWarehouse = optionalReference(
-            "md_warehouse",
-            optional(payload, "defaultWarehouseCode"),
-            "默认仓库",
-            referenceMode,
-            lockReferences
-        );
-        var defaultSupplier = optionalReference(
-            "md_supplier",
-            optional(payload, "defaultSupplierCode"),
-            "默认供应商",
-            referenceMode,
-            lockReferences
-        );
-        var defaultWorkshop = optionalReference(
-            "md_production_department",
-            optional(payload, "defaultWorkshop"),
-            "默认生产车间",
-            referenceMode,
-            lockReferences
-        );
+        var unit = productReference(payload, "unit", referenceMode, lockReferences);
+        var defaultWarehouse = productReference(payload, "defaultWarehouseCode", referenceMode, lockReferences);
+        var defaultSupplier = productReference(payload, "defaultSupplierCode", referenceMode, lockReferences);
+        var defaultWorkshop = productReference(payload, "defaultWorkshop", referenceMode, lockReferences);
         var values = new LinkedHashMap<String, Object>();
         values.put("category", new MasterReference(category.id(), category.code(), category.name()));
         values.put("unit", unit);
         values.put("defaultWarehouse", defaultWarehouse);
         values.put("defaultSupplier", defaultSupplier);
         values.put("defaultWorkshop", defaultWorkshop);
-        values.put("netWeight", optionalDecimal(payload, "netWeight", "净重"));
-        values.put("grossWeight", optionalDecimal(payload, "grossWeight", "毛重"));
-        values.put("isPurchase", checked(payload, "isPurchase"));
-        values.put("isSale", checked(payload, "isSale"));
-        values.put("isInventory", checked(payload, "isInventory", true));
-        values.put("isProduce", checked(payload, "isProduce"));
-        values.put("isSubcontract", checked(payload, "isSubcontract"));
-        values.put("taxRate", decimalOrDefault(payload, "taxRate", BigDecimal.valueOf(13)));
-        values.put("defaultSalePrice", defaultSalePrice(payload));
-        values.put("costPrice", optionalReferencePrice(payload, "costPrice", "参考成本"));
-        values.put("minSalePrice", optionalReferencePrice(payload, "minSalePrice", "最低销售价"));
-        values.put("purchasePrice", optionalReferencePrice(payload, "purchasePrice", "采购价"));
-        values.put("maxPurchasePrice", optionalDecimal(payload, "maxPurchasePrice", "最高采购价"));
-        values.put("subcontractPrice", optionalDecimal(payload, "subcontractPrice", "委外价"));
-        values.put("wholesalePrice", optionalDecimal(payload, "wholesalePrice", "批发价"));
-        values.put("retailPrice", optionalDecimal(payload, "retailPrice", "零售价"));
-        values.put("minStockQty", optionalDecimal(payload, "minStockQty", "最低库存数量"));
-        values.put("safetyStockQty", optionalDecimal(payload, "safetyStockQty", "安全库存数量"));
-        values.put("maxStockQty", optionalDecimal(payload, "maxStockQty", "最高库存数量"));
+        MasterDataFields.DEFINITIONS.get("product").createFields().forEach((key, spec) -> {
+            switch (spec.type()) {
+                case BOOLEAN -> values.put(key, checked(payload, key));
+                case DECIMAL -> values.put(key, spec.nullable()
+                    ? optionalDecimal(payload, key, spec.label())
+                    : decimalOrDefault(payload, key, new BigDecimal(MasterDataFields.productDefault(key))));
+                case REFERENCE_PRICE -> values.put(key, optionalReferencePrice(payload, key, spec.label()));
+                default -> { /* Text and references are bound separately. */ }
+            }
+        });
         return values;
     }
 
     private Map<String, Object> customerValues(Map<String, String> payload) {
         var values = new LinkedHashMap<String, Object>();
-        values.put("creditLimit", optionalDecimal(payload, "creditLimit", "信用额度"));
+        values.put("creditLimit", optionalDecimal(payload, "creditLimit",
+            MasterDataFields.DEFINITIONS.get("customer").createFields().get("creditLimit").label()));
         return values;
     }
 
@@ -233,13 +190,13 @@ public class MasterDataCreateService {
     }
 
     private Map<String, Object> productCategoryValues(Map<String, String> payload) {
-        return Map.of("sortNo", integerOrDefault(payload, "sortNo", 0, "排序"));
+        return Map.of("sortNo", MasterDataFields.integerValue("productCategory", payload, "sortNo"));
     }
 
     private Map<String, Object> unitValues(Map<String, String> payload) {
         return Map.of(
-            "decimalPlaces", integerOrDefault(payload, "decimalPlaces", 0, "数量小数位"),
-            "sortNo", integerOrDefault(payload, "sortNo", 0, "排序")
+            "decimalPlaces", MasterDataFields.integerValue("unit", payload, "decimalPlaces"),
+            "sortNo", MasterDataFields.integerValue("unit", payload, "sortNo")
         );
     }
 
@@ -332,7 +289,7 @@ public class MasterDataCreateService {
             valueOrDefault(payload, "spec", ""),
             category.name(),
             category.id(),
-            valueOrDefault(payload, "productType", "普通"),
+            valueOrDefault(payload, "productType", MasterDataFields.productDefault("productType")),
             unit.code(),
             unit.id(),
             values.get("netWeight"),
@@ -355,7 +312,7 @@ public class MasterDataCreateService {
             defaultSupplier.codeOrNull(),
             defaultSupplier.idOrNull(),
             optional(payload, "issueWarehouseCode"),
-            valueOrDefault(payload, "issueMethod", "按单领料"),
+            valueOrDefault(payload, "issueMethod", MasterDataFields.productDefault("issueMethod")),
             values.get("taxRate"),
             values.get("defaultSalePrice"),
             values.get("costPrice"),
@@ -408,14 +365,14 @@ public class MasterDataCreateService {
             validated.code(),
             validated.name(),
             optional(payload, "shortName"),
-            valueOrDefault(payload, "customerLevel", "普通客户"),
-            valueOrDefault(payload, "contact", ""),
-            valueOrDefault(payload, "phone", ""),
-            valueOrDefault(payload, "region", ""),
+            MasterDataFields.partnerValue(validated.type(), payload, "customerLevel"),
+            MasterDataFields.partnerValue(validated.type(), payload, "contact"),
+            MasterDataFields.partnerValue(validated.type(), payload, "phone"),
+            MasterDataFields.partnerValue(validated.type(), payload, "region"),
             optional(payload, "taxNo"),
             optional(payload, "address"),
             values.get("creditLimit"),
-            valueOrDefault(payload, "settlementMethod", "月结"),
+            MasterDataFields.partnerValue(validated.type(), payload, "settlementMethod"),
             optional(payload, "ownerName"),
             optional(payload, "remark"),
             validated.enabled(), payload.get("defaultCurrencyCode")
@@ -435,13 +392,13 @@ public class MasterDataCreateService {
             validated.code(),
             validated.name(),
             optional(payload, "shortName"),
-            valueOrDefault(payload, "supplierLevel", "普通供应商"),
-            valueOrDefault(payload, "contact", ""),
-            valueOrDefault(payload, "phone", ""),
+            MasterDataFields.partnerValue(validated.type(), payload, "supplierLevel"),
+            MasterDataFields.partnerValue(validated.type(), payload, "contact"),
+            MasterDataFields.partnerValue(validated.type(), payload, "phone"),
             optional(payload, "taxNo"),
             optional(payload, "address"),
             optional(payload, "bankAccount"),
-            valueOrDefault(payload, "settlementMethod", "月结"),
+            MasterDataFields.partnerValue(validated.type(), payload, "settlementMethod"),
             optional(payload, "ownerName"),
             optional(payload, "remark"),
             validated.enabled(), payload.get("defaultCurrencyCode")
@@ -559,6 +516,9 @@ public class MasterDataCreateService {
             RETURNING id::text AS id,
                       code,
                       name,
+                      decimal_places AS "decimalPlaces",
+                      sort_no AS "sortNo",
+                      COALESCE(remark, '') AS remark,
                       version,
                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
@@ -594,7 +554,7 @@ public class MasterDataCreateService {
     }
 
     private void assertCreateUnique(String type, String code, String name) {
-        var table = tableName(type);
+        var table = MasterDataFields.DEFINITIONS.get(type).table();
         if ("productName".equals(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM md_product_name WHERE name = ? LIMIT 1", name).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套已存在相同物料名称");
@@ -609,24 +569,10 @@ public class MasterDataCreateService {
         }
     }
 
-    private MasterReference requiredReference(
-        String table,
-        String value,
-        String label,
-        ReferenceMode referenceMode,
-        boolean lockReference
-    ) {
-        return resolveReference(table, value, label, true, referenceMode, lockReference);
-    }
-
-    private MasterReference optionalReference(
-        String table,
-        String value,
-        String label,
-        ReferenceMode referenceMode,
-        boolean lockReference
-    ) {
-        return resolveReference(table, value, label, false, referenceMode, lockReference);
+    private MasterReference productReference(Map<String, String> payload, String key, ReferenceMode mode, boolean lock) {
+        var spec = MasterDataFields.product(key);
+        var value = spec.nullable() ? optional(payload, key) : required(payload, key);
+        return resolveReference(spec.reference().table(), value, spec.label(), !spec.nullable(), mode, lock);
     }
 
     private MasterReference resolveReference(
@@ -688,37 +634,6 @@ public class MasterDataCreateService {
         return switch (table) {
             case "md_product_category", "md_product_name", "md_unit", "md_warehouse", "md_supplier", "md_production_department" -> true;
             default -> false;
-        };
-    }
-
-    private void requireAuditedProductName(String name, boolean lockReferences) {
-        var lockClause = lockReferences ? " FOR SHARE" : "";
-        var rows = jdbcTemplate.queryForList("""
-            SELECT id
-            FROM md_product_name
-            WHERE name = ?
-              AND enabled = TRUE
-              AND audit_status = 'AUDITED'
-            %s
-            """.formatted(lockClause), name);
-        if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料名称不存在、未审核或已禁用");
-        }
-    }
-
-    private String tableName(String type) {
-        return switch (type) {
-            case "product" -> "md_product";
-            case "customer" -> "md_customer";
-            case "supplier" -> "md_supplier";
-            case "warehouse" -> "md_warehouse";
-            case "productName" -> "md_product_name";
-            case "productCategory" -> "md_product_category";
-            case "unit" -> "md_unit";
-            case "productionDepartment" -> "md_production_department";
-            case "employee" -> "md_employee";
-            case "financialAccount" -> "md_financial_account";
-            default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         };
     }
 
@@ -784,27 +699,8 @@ public class MasterDataCreateService {
             });
     }
 
-    private int integerOrDefault(Map<String, String> payload, String field, int defaultValue, String label) {
-        var value = valueOrDefault(payload, field, "").trim();
-        if (value.isBlank()) {
-            return defaultValue;
-        }
-        try {
-            var number = Integer.parseInt(value);
-            if (number < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能小于 0");
-            }
-            return number;
-        } catch (NumberFormatException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "格式不正确");
-        }
-    }
-
     private boolean checked(Map<String, String> payload, String field) {
-        return checked(payload, field, false);
-    }
-
-    private boolean checked(Map<String, String> payload, String field, boolean defaultValue) {
+        boolean defaultValue = MasterDataFields.manualFlag(field);
         var value = payload.get(field);
         if (value == null || value.isBlank()) {
             return defaultValue;
@@ -845,24 +741,8 @@ public class MasterDataCreateService {
         }
     }
 
-    private BigDecimal defaultSalePrice(Map<String, String> payload) {
-        var value = valueOrDefault(payload, "defaultSalePrice", "").trim();
-        if (value.isBlank()) {
-            return null;
-        }
-        try {
-            var price = new BigDecimal(value);
-            if (price.compareTo(BigDecimal.ZERO) < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "默认销售价不能小于 0");
-            }
-            return price;
-        } catch (NumberFormatException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "默认销售价格式不正确");
-        }
-    }
-
     private boolean legacyEnabledStatus(Map<String, String> payload) {
-        return !"禁用".equals(valueOrDefault(payload, "status", "启用"));
+        return !"禁用".equals(valueOrDefault(payload, "status", MasterDataFields.ENABLED));
     }
 
     private boolean createEnabledStatus(Map<String, String> payload) {

@@ -3,7 +3,7 @@ package com.jdy.erp.masterdata.application;
 import com.jdy.erp.masterdata.application.MasterDataImportService.StoredRow;
 import com.jdy.erp.masterdata.application.MasterDataImportWorkbookService.RowError;
 import com.jdy.erp.shared.application.CsvSafety;
-import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
+import org.springframework.web.server.ResponseStatusException;
 import com.jdy.erp.system.tenant.TenantJdbc;
 import java.math.*;
 import java.util.*;
@@ -23,7 +23,15 @@ public record PartnerPriceImportService(TenantJdbc db) {
 
     private Map<String,String> input(StoredRow row) {
         var values=new LinkedHashMap<String,String>();
-        for (var key:KEYS) values.put(key,row.payload().getOrDefault(key,"").replaceAll("(?U)^\\s+|\\s+$",""));
+        for (var key : KEYS) {
+            String value = row.payload().getOrDefault(key, "");
+            values.put(key, switch (key) {
+                case "code", "product" -> MasterCodePolicy.importInternal(value);
+                case "reason" -> value; // Validate per row, not while streaming the file.
+                // Preserve workbook trimming for external text too. Only externalKeys computes its matching key.
+                default -> MasterCodePolicy.stripUnicodeWhitespace(value);
+            });
+        }
         for (String key:KEYS) {
             String raw=row.payload().get("_raw."+key);
             if (raw!=null && !row.valid()) values.put("_raw."+key,raw);
@@ -36,7 +44,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
     }
 
     private static BigDecimal net(BigDecimal price,boolean included,BigDecimal rate) {
-        return included?price.divide(BigDecimal.ONE.add(rate.movePointLeft(2)),6,RoundingMode.HALF_UP):price;
+        return included?price.divide(BigDecimal.ONE.add(rate.movePointLeft(2)),PartnerPriceRules.SCALE,RoundingMode.HALF_UP):price;
     }
 
     private static void classify(Map<String,String> p,Map<String,Object> old) {
@@ -108,9 +116,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
                     "(SELECT id FROM md_product_partner_code WHERE "+condition+") ORDER BY mapping_id,currency_code"+lock,params.toArray()))
                 prices.put(List.of(price.get("mapping_id").toString(),price.get("currency_code").toString()),price);
         }
-        var norms=db.queryForList("SELECT partner_code_norm(v) FROM unnest(ARRAY["+
-            String.join(",",Collections.nCopies(data.size(),"?"))+"]::text[]) WITH ORDINALITY t(v,n) ORDER BY n",
-            String.class,data.stream().map(p->p.get("external")).toArray());
+        var norms = MasterCodePolicy.externalKeys(db, data.stream().map(p -> p.get("external")).toList());
         var currencies=new HashMap<List<String>,Integer>();
         var metadata=new HashMap<List<String>,Set<List<String>>>();
         var preferred=new HashMap<List<String>,Set<String>>();
@@ -135,17 +141,26 @@ public record PartnerPriceImportService(TenantJdbc db) {
             var errors=new ArrayList<>(rows.get(i).errors());
             String code=p.get("code"), product=p.get("product"), norm=norms.get(i), currency=p.get("currency");
             for (String key:List.of("code","product","external")) {
-                if (p.get(key).isBlank() || p.get(key).matches("(?i)[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)e[+-]?[0-9]+"))
+                if (MasterCodePolicy.invalidImportCode(p.get(key)))
                     error(errors,no,key,"编码不能为空或科学计数法",p);
             }
             for (String key:List.of("preferred","included"))
                 if (!Set.of("是","否").contains(p.get(key))) error(errors,no,key,"请填是或否",p);
-            try { Currency.valueOf(currency); }
+            try { PartnerPriceRules.currency(currency); }
             catch (IllegalArgumentException e) { error(errors,no,"currency","不支持的币种",p); }
-            if (!p.get("price").matches("[0-9]{1,12}([.][0-9]{1,6})?")) error(errors,no,"price","单价须为非负数，整数最多12位、小数最多6位",p);
-            if (!p.get("rate").matches("[0-9]{1,3}([.][0-9]{1,4})?") || new BigDecimal(p.get("rate")).compareTo(BigDecimal.valueOf(100))>0)
+            if (!PartnerPriceRules.priceLiteral(p.get("price")) || !PartnerPriceRules.validPrice(new BigDecimal(p.get("price"))))
+                error(errors,no,"price","单价须为非负数，整数最多12位、小数最多6位",p);
+            if (!PartnerPriceRules.rateLiteral(p.get("rate")) || !PartnerPriceRules.validRate(new BigDecimal(p.get("rate"))))
                 error(errors,no,"rate","税率须为0至100，最多4位小数",p);
-            if (p.get("reason").isBlank()) error(errors,no,"reason","调价原因不能为空",p);
+            if (errors.stream().noneMatch(e -> "reason".equals(e.field())
+                    && ("REQUIRED".equals(e.code()) || "CELL_ERROR".equals(e.code())))) {
+                try {
+                    p.put("reason", PartnerPriceRules.requiredReason(p.get("reason")));
+                } catch (ResponseStatusException invalidReason) {
+                    p.put("_raw.reason", rows.get(i).payload().getOrDefault("_raw.reason", p.get("reason")));
+                    error(errors,no,"reason",invalidReason.getReason(),p);
+                }
+            }
             if (currencies.get(List.of(code,norm,currency))>1) error(errors,no,"currency","同一对照币种重复",p);
             if (metadata.get(List.of(code,norm)).size()>1) error(errors,no,"external","同一编码的物料、名称或默认设置冲突",p);
             if (preferred.getOrDefault(List.of(code,product),Set.of()).size()>1 && "是".equals(p.get("preferred")))
@@ -217,7 +232,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
             }
             if ("UNCHANGED".equals(p.get("kind"))) continue;
             var price=new BigDecimal(p.get("price"));
-            PartnerPriceWriter.put(db,id,Currency.valueOf(p.get("currency")),new PartnerPriceWriter.Price(price,
+            PartnerPriceWriter.put(db,id,PartnerPriceRules.currency(p.get("currency")),new PartnerPriceWriter.Price(price,
                 "是".equals(p.get("included")),new BigDecimal(p.get("rate")),p.get("reason"),UUID.randomUUID(),
                 p.containsKey("_priceVersion")?Long.valueOf(p.get("_priceVersion")):null,price.signum()==0),actor,username,batch);
         }

@@ -1,0 +1,167 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+
+const read = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
+function execute(source, bindings) {
+  const body = stripTypeScriptTypes("(() => {" + source + "\n})()");
+  return Function(...Object.keys(bindings), "return " + body)(...Object.values(bindings));
+}
+
+function transfer(reply) {
+  const source = read("modules/finance/CashTransferForm.vue").split('<script setup lang="ts">')[1]
+    .split("</script>")[0].replace(/^import .*$/gm, "");
+  const calls = [], events = [];
+  const noop = () => {};
+  const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message };", {
+    defineProps: () => ({ hasPermission: () => true }), defineEmits: () => event => events.push(event),
+    ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }),
+    useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
+    fetch: async (url, init) => {
+      if (init.body) calls.push(JSON.parse(init.body));
+      return reply(url, init);
+    }
+  });
+  state.accounts.value = ["a","b"].map(id => ({ id, currency: "CNY" }));
+  Object.assign(state.form, { billNo: "Z1", version: 7, sourceAccountId: "a", targetAccountId: "b", amount: "13", remark: "未保存" });
+  return { state, calls, events };
+}
+
+test("转账提交已加载版本，409 保留输入且不清除脏状态", async () => {
+  const { state, calls, events } = transfer(() => Response.json({}, { status: 409 }));
+  const before = { ...state.form };
+  await state.save();
+  assert.deepEqual(calls.map(call => call.expectedVersion), [7]);
+  assert.deepEqual(state.form, before);
+  assert.deepEqual(events, []);
+  assert.match(state.message.value, /冲突.*保留/);
+});
+
+test("打印首选当前角色默认，其次公共默认，排除其他角色", () => {
+  const source = read("app/App.vue").match(/function preferredPrintTemplate\([\s\S]*?\n}/)[0];
+  const pick = execute(source + "\nreturn preferredPrintTemplate;", { session: { userRoleCode: { value: "SALES" } } });
+  const [admin, shared, sales] = ["ADMIN", "", "SALES"].map(roleCode => ({ roleCode, isDefault: true }));
+  assert.equal(pick([admin, shared, sales]), sales);
+  assert.equal(pick([admin, shared, { ...sales, isDefault: false }]), shared);
+  assert.equal(pick([admin]), undefined);
+});
+
+test("连续保存、审核及反审核每次提交最新版本", async () => {
+  let version = 7, status = "DRAFT";
+  const { state, calls } = transfer((url, init) => {
+    if (init.method === "POST") {
+      version++;
+      status = url.endsWith("/audit") ? "AUDITED" : "DRAFT";
+      return Response.json({ billNo: "Z1", version, status });
+    }
+    return Response.json({ document: { ...state.form, version, status } });
+  });
+  await state.save();
+  await state.save();
+  await state.audit();
+  await state.reverse();
+  assert.deepEqual(calls.map(row => row.expectedVersion), [7, 8, 9, 10]);
+  assert.equal(state.form.version, 11);
+});
+
+test("锁和业务冲突保留输入及原文，登录和权限错误脱敏", async () => {
+  for (const [status, message] of [[423, "他人持锁"], [409, "资金账户不存在"], [409, "请重新选择账套"],
+    [409, "只允许同币种账户"], [401, "SECRET"], [403, "finance.cash_transfer.audit"], [400, "  "]]) {
+    const { state, events } = transfer(() => Response.json({ message }, { status }));
+    const before = { ...state.form };
+    await state.save();
+    assert.deepEqual(state.form, before);
+    assert.deepEqual(events, []);
+    if ([409, 423].includes(status)) assert.equal(state.message.value, message);
+    else assert.match(state.message.value, /^(登录已失效|当前用户无权|资金转账处理失败)/);
+    assert.doesNotMatch(state.message.value, /SECRET|finance\./);
+  }
+});
+
+test("管理页动态角色含当前及已选角色，仅角色模板与空单据切换不串单", () => {
+  const app = read("app/App.vue");
+  const code = app.slice(app.indexOf("const enabledPrintRoles ="), app.indexOf("const currentDocumentTemplates ="))
+    + app.match(/function preferredPrintTemplate\([\s\S]*?\n}/)[0]
+    + app.slice(app.indexOf("function selectPrintTemplate("), app.indexOf("async function saveActivePrintTemplate("));
+  const printTemplateForm = { documentType: "old", companyName: "Old", roleCode: "OLD", headerNote: "Old" };
+  const defaults = { templateCode: "STANDARD", roleCode: "", companyName: "", headerNote: "", footerNote: "" };
+  const ref = value => ({ value });
+  const manager = ref(true);
+  const state = execute(code + "\nreturn { enabledPrintRoles, printRoleOptions, selectPrintTemplate };", {
+    ref, computed: fn => ({ get value() { return fn(); } }), printTemplateForm,
+    session: { userRoleCode: ref("MGR") }, defaultPrintTemplateForm: defaults,
+    canManagePrintTemplates: manager, printTemplateMessage: ref(""), printTemplateEdited: ref(true),
+    printTemplateDocumentTypes: [{documentType: "sales-order"}, {documentType: "sales-out"}],
+    printTemplates: ref([{ ...defaults, documentType: "sales-order", roleCode: "SALES", companyName: "Sales", templateCode: "S" }])
+  });
+  state.enabledPrintRoles.value = ["FINANCE", "SALES", "MGR"];
+  assert.deepEqual(state.printRoleOptions.value, ["FINANCE", "SALES", "MGR", "OLD"]);
+  state.selectPrintTemplate("sales-order");
+  assert.equal(printTemplateForm.templateCode, "S");
+  assert.equal(printTemplateForm.companyName, "Sales");
+  printTemplateForm.headerNote = "UNSAVED";
+  state.selectPrintTemplate("sales-out");
+  assert.equal(printTemplateForm.documentType, "sales-out");
+  for (const [key,value] of Object.entries(defaults)) assert.equal(printTemplateForm[key], value);
+  manager.value = false;
+  state.selectPrintTemplate("sales-order");
+  assert.equal(printTemplateForm.templateCode, "STANDARD");
+});
+
+test("转账忽略 HTML 与英文错误状态，使用安全原因或中文兜底", async () => {
+  for (const [body, expected] of [
+    [{ message: "<b>错误</b>", reason: "账户已停用", error: "Conflict" }, "账户已停用"],
+    [{ message: "  ", reason: "<html>服务异常</html>", error: "Bad Request" }, "资金转账处理失败，请刷新单据后重试。"]
+  ]) {
+    const { state } = transfer(() => Response.json(body, { status: 400 }));
+    await state.save();
+    assert.equal(state.message.value, expected);
+  }
+});
+
+test("模板监听在权限声明后同步初始化，切账套或角色清空并拒绝迟到响应", async () => {
+  const app = read("app/App.vue");
+  const permission = app.indexOf("const canManagePrintTemplates =");
+  const start = app.indexOf("let printLoadEpoch =");
+  assert.ok(permission >= 0 && start > permission);
+  const watchSource = app.slice(start, app.indexOf('}, { flush: "sync" });', start) + '}, { flush: "sync" });'.length);
+  assert.match(watchSource, /session\.accountSetId\.value\s*\|\|\s*session\.accountSetCode\.value/);
+  const loader = app.slice(app.indexOf("async function loadPrintTemplates("), app.indexOf("function selectPrintTemplate("));
+  const ref = value => ({ value });
+  for (const field of ["accountSetId", "accountSetCode", "userRoleCode"]) {
+    const session = {
+      masterDataSessionKey: ref("constant"), userRoleCode: ref("ADMIN"),
+      accountSetId: ref(field === "accountSetCode" ? "" : "A"), accountSetCode: ref("FIRST")
+    };
+    let change, finish;
+    const pending = new Promise(resolve => { finish = resolve; });
+    const bindings = {
+      session, canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "" },
+      printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
+      fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
+      selectPrintTemplate: () => assert.fail("迟到响应不得回填"),
+      watch(read, clear, options) {
+        assert.equal(options.flush, "sync");
+        const before = read();
+        change = () => { assert.notDeepEqual(read(), before); clear(); };
+      }
+    };
+    const load = execute(watchSource + loader + "\nreturn loadPrintTemplates;", bindings);
+    const request = load();
+    const previous = session[field].value;
+    session[field].value = "NEW";
+    change();
+    assert.deepEqual(bindings.printTemplates.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+    assert.deepEqual(bindings.printTemplateForm, bindings.defaultPrintTemplateForm);
+    assert.equal(bindings.printTemplateEdited.value, false);
+    assert.equal(bindings.printTemplateMessage.value, "");
+    session[field].value = previous;
+    finish({ ok: true, data: ["stale"] });
+    await request;
+    assert.deepEqual(bindings.printTemplates.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+  }
+});

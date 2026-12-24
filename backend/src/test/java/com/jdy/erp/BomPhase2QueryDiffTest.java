@@ -210,6 +210,22 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
             .andReturn().getResponse().getStatus();
     }
 
+    @Test void queryAccountHeaders() throws Exception {
+        var key = id(audit(save("P","Q",1)));
+        authenticated();
+        for (String route : List.of(key+"/diff?baseId="+key, "explosion?bomId="+key,
+            "explosion/export.csv?bomId="+key, "where-used?productCode=Q", "where-used/export.csv?productCode=Q")) {
+            for (String header : List.of("", UUID.randomUUID().toString(), session.currentAccountSet().get("id").toString())) {
+                var request = get(ROOT+route).sessionAttr(CurrentSessionService.SESSION_USERNAME,user);
+                if (!header.isEmpty()) request.header("X-Account-Set-Id",header);
+                var response = http.perform(request).andReturn().getResponse();
+                boolean current = header.equals(session.currentAccountSet().get("id").toString());
+                assertThat(response.getStatus()).as(route).isEqualTo(current ? 200 : 409);
+                if (!current) assertThat(response.getHeader("X-Account-Conflict")).isEqualTo("true");
+            }
+        }
+    }
+
     @Test void anonymous() throws Exception {
         TenantContext.clear();
         when(session.isAuthenticated()).thenReturn(false);

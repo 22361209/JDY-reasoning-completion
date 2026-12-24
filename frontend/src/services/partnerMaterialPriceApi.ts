@@ -12,6 +12,29 @@ export type Audit = {
   old_tax_included: boolean | null; new_tax_included: boolean;
 };
 
+const emptyReason = "调价原因不能为空";
+const longReason = "原因不能超过1000字";
+const boundary = /[\s\u001c-\u001f\u0085\u200b-\u200d]/;
+export function priceReason(raw: string) {
+  let start = 0, end = raw.length;
+  while (start < end && boundary.test(raw[start])) start++;
+  while (end > start && boundary.test(raw[end - 1])) end--;
+  if (start === end) throw new Error(emptyReason);
+  if (end - start > 1000) throw new Error(longReason);
+  return raw.slice(start, end);
+}
+
+// maxlength silently truncates pasted text. Reject the whole paste and keep the draft.
+export function reasonPasteError(event: ClipboardEvent) {
+  const input = event.target as HTMLInputElement;
+  const selected = (input.selectionEnd ?? 0) - (input.selectionStart ?? 0);
+  if (input.value.length - selected + (event.clipboardData?.getData("text/plain").length ?? 0) > input.maxLength) {
+    event.preventDefault();
+    return longReason;
+  }
+  return "";
+}
+
 export function partnerMaterialPriceApi(side: Side, account: string, signal: AbortSignal) {
   return async function request<T>(path: string, method = "GET", data?: unknown): Promise<T> {
     let response: Response;
@@ -28,7 +51,7 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     if (response.status === 403 && !signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"));
     const messages: Record<number, string> = {
       400: path.startsWith("audit?") ? "请检查审计日期范围、来源与币种" :
-        path.startsWith("adjustments/") ? "请核对调价目标、幅度、原因和零价确认" : "输入内容有误，请检查编码、单价、税率和原因",
+        path.startsWith("adjustments/") ? "请核对调价目标、幅度、零价确认和调价原因（必填，最多 1000 字）" : "请检查编码、单价、税率和调价原因（必填，最多 1000 字）",
       401: "登录已失效，请重新登录",
       403: "当前账号无权执行此操作，正在刷新权限",
       404: "对照不存在或已不可见，请刷新列表",
@@ -38,6 +61,9 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     try { result = JSON.parse(text); }
     catch { throw Object.assign(new Error(messages[response.status] || "服务响应异常，请稍后重试"), {status: response.status}); }
     if (!response.ok) {
+      if (response.status === 400 && (result?.message === emptyReason || result?.message === longReason)) {
+        throw Object.assign(new Error(result.message), { status: 400 });
+      }
       const safeConflicts = ["重复对方编码", "重复默认映射", "停用对照不能设为默认", "对照已停用",
         "往来方或物料不存在、未审核或已停用", "资料被占用，请重试", "价格已变更，请刷新", "对照已变更，请刷新"];
       if (response.status === 409 && safeConflicts.includes(result?.message)) throw Object.assign(new Error(result.message), { status: response.status });

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.jdy.erp.masterdata.application.FitmentWriteLock;
 import com.jdy.erp.masterdata.application.MasterDataCreateService;
+import com.jdy.erp.masterdata.application.MasterDataFields;
 import com.jdy.erp.masterdata.application.MasterDataPatchService;
 import com.jdy.erp.masterdata.application.ProductReferencePrice;
 import com.jdy.erp.shared.application.OperationLogCommand;
@@ -247,8 +248,8 @@ public class MasterDataController {
             RETURNING id::text AS id, code, name
             """,
             name,
-            integerOrDefault(payload, "decimalPlaces", 0, "数量小数位"),
-            integerOrDefault(payload, "sortNo", 0, "排序"),
+            MasterDataFields.integerValue("unit", payload, "decimalPlaces"),
+            MasterDataFields.integerValue("unit", payload, "sortNo"),
             optional(payload, "remark"),
             enabled,
             code
@@ -629,22 +630,6 @@ public class MasterDataController {
         var raw = payload == null ? null : payload.get(field);
         var value = raw == null ? "" : raw.trim();
         return value.isBlank() ? null : value;
-    }
-
-    private int integerOrDefault(Map<String, String> payload, String field, int defaultValue, String label) {
-        var value = payload.getOrDefault(field, "").trim();
-        if (value.isBlank()) {
-            return defaultValue;
-        }
-        try {
-            var number = Integer.parseInt(value);
-            if (number < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能小于 0");
-            }
-            return number;
-        } catch (NumberFormatException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "格式不正确");
-        }
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

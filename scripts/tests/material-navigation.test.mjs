@@ -521,7 +521,9 @@ test("batch callers carry the selected version and reject a newer preflight row"
 });
 
 test("record lookup passes the selected category identity through App create and patch", async () => {
-  const field = compile(read("modules/master-data/product/fields.ts")).productMasterFields.find(f => f.name === "category");
+  const field = compile(read("modules/master-data/product/fields.ts"), {
+    "../fieldContract": compile(read("modules/master-data/fieldContract.ts"))
+  }).productMasterFields.find(f => f.name === "category");
   const choices = [{ id: "first", code: "A", name: "球销" }, { id: "second", code: "球销", name: "其他" }];
   for (const editing of [false, true]) {
     const { target, actions, writes } = editor("product", [field], editing);
