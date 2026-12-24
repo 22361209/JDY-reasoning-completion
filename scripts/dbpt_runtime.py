@@ -67,7 +67,7 @@ def inspect_owned(cid, run_id, kind):
 
 
 def mapped_port(info, kind):
-    ports = info.get("NetworkSettings", {}).get("Ports") or {}
+    ports = (info.get("NetworkSettings") or {}).get("Ports") or {}
     key = f"{SERVICES[kind][1]}/tcp"
     bindings = ports.get(key) if isinstance(ports, dict) else None
     require(info["State"].get("Running") is True and isinstance(bindings, list)
@@ -81,7 +81,7 @@ def wait_mapping(cid, run_id, kind, volume, info, timeout=5.0):
     deadline = time.monotonic() + timeout
     while True:
         state = info["State"]
-        if state.get("Status") in ("exited", "dead") or state.get("OOMKilled"):
+        if state.get("Status") in ("exited", "dead", "removing") or state.get("OOMKilled"):
             break
         try:
             return mapped_port(info, kind)
@@ -94,9 +94,9 @@ def wait_mapping(cid, run_id, kind, volume, info, timeout=5.0):
         require(volume == current, "Volume drift at startup")
     # Never serialize an inspect response or exception carrying Config.Env.
     safe = {key: state.get(key) for key in ("Status", "Running", "ExitCode", "OOMKilled")}
-    ports = info.get("NetworkSettings", {}).get("Ports") or {}
+    ports = (info.get("NetworkSettings") or {}).get("Ports") or {}
     bindings = {key: [{k: item.get(k) for k in ("HostIp", "HostPort")}
-                      for item in values or [] if isinstance(item, dict)]
+                      for item in (values if isinstance(values, list) else []) if isinstance(item, dict)]
                 for key, values in ports.items()} if isinstance(ports, dict) else {}
     raise RuntimeError("Unexpected Docker mapping " + json.dumps({"State": safe, "Ports": bindings}))
 

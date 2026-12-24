@@ -314,7 +314,7 @@ class FourDimensionsTest(unittest.TestCase):
                 ("capability", "F032", "Unknown capability"),
                 ("capability", "infra.fake", "Unknown capability"),
                 ("layer", None, "Invalid layer"), ("layer", "db", "Invalid layer"),
-                ("risk", [], "Invalid risk"), ("risk", ["basic"], "Invalid risk"),
+                ("risk", ["lock", "lock"], "Invalid risk"), ("risk", [], "Invalid risk"), ("risk", ["basic"], "Invalid risk"),
                 ("risk", ["unknown"], "Invalid risk"), ("edges", ["missing"], "Unknown edge"),
                 ("edges", None, "Unknown edge"), ("edges", [], "Missing leafReason")]:
                 with self.subTest(field=field, value=value):
@@ -327,3 +327,20 @@ class FourDimensionsTest(unittest.TestCase):
                     path.write_text(json.dumps(data))
                     with self.assertRaisesRegex(RuntimeError, reason):
                         catalog.load_catalog(path)
+
+    def test_leaf_and_duplicate_edges(self):
+        for mutation, reason in (("unexpected", "Unexpected leafReason"), ("blank", "Missing leafReason"),
+                                 ("duplicate", "Unknown edge")):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                data = json.loads(catalog.CATALOG.read_text())
+                item = next(c for _, c in catalog.test_filter.cases(data) if c["edges"])
+                if mutation == "duplicate":
+                    item["edges"].append(item["edges"][0])
+                elif mutation == "blank":
+                    item.update(edges=[], leafReason="  ")
+                else:
+                    item["leafReason"] = "not a leaf"
+                path = Path(tmp) / "catalog.json"
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    catalog.load_catalog(path)

@@ -1,6 +1,5 @@
 """Mutate real sources only in private copies. Run the real Slice3a dispatch."""
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -101,9 +100,9 @@ class Mutations(unittest.TestCase):
 
     def test_invalid_dynamic_edges(self):
         graph = json.loads(self.graph.read_text())
-        graph["dynamicSites"][0]["edges"].pop()
+        graph["dynamicSites"][0]["edges"].append("unregistered")
         self.graph.write_text(json.dumps(graph))
-        self.reject("UNKNOWN dynamic site")
+        self.reject("UNKNOWN dynamic edge")
 
     def test_comments_do_not_change_dynamic_sites(self):
         path = self.root / "frontend/src/services/tradeOutput.ts"
@@ -115,5 +114,69 @@ class Mutations(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["unregistered"], 0)
 
     def test_duplicate_site_count(self):
-        self.append("frontend/src/services/tradeOutput.ts", "fetch(url); fetch(url);")
+        graph = json.loads(self.graph.read_text())
+        site = next(x for x in graph["dynamicSites"] if x["occurrence"] > 1)
+        site["occurrence"] -= 1
+        self.graph.write_text(json.dumps(graph))
+        self.reject("UNKNOWN dynamic occurrence")
+
+    def test_same_package(self):
+        self.append(filters.JAVA + "production/application/ProductInAppService.java",
+                    "class Probe { BomQuantityPolicy extra; }")
+        self.reject("java:com.jdy.erp.production.application.BomQuantityPolicy")
+
+    def test_missing_field(self):
+        path = self.root / "config/test-catalog.json"
+        data = json.loads(path.read_text())
+        del data["classes"][0]["cases"][0]["capability"]
+        path.write_text(json.dumps(data))
+        self.reject("Unknown capability")
+
+    def test_new_table(self):
+        self.append("backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql",
+                    "CREATE TABLE new_business_table (id int);")
+        self.reject("UNKNOWN migration tables")
+
+    def test_unknown_write(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="UPDATE unknown_table SET n=1"; }')
+        self.reject("UNKNOWN SQL write")
+
+    def test_unregistered_write(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="UPDATE prod_bom SET n=1"; }')
+        self.reject("sql-write:prod_bom")
+
+    def test_formatted(self):
+        self.append(filters.JAVA + "JdyErpApplication.java",
+                    'class Probe { String sql="SELECT * FROM (%s)".formatted(query); }')
         self.reject("UNKNOWN dynamic site")
+
+    def test_dynamic_fetch(self):
+        self.append(filters.FRONT + "main.ts", "fetch(`/files/${name}`);")
+        self.reject("UNKNOWN dynamic site")
+
+    def test_proxy(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", "class Probe { Object p = Proxy.newProxyInstance(a,b,c); }")
+        self.reject("UNKNOWN dynamic site")
+
+    def test_invoke(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", "class Probe { Object p = method.invoke(target); }")
+        self.reject("UNKNOWN dynamic site")
+
+    def test_local_change(self):
+        self.append(filters.FRONT + "main.ts", "const localChange = /[{};]/g.test('local');")
+        self.append(filters.JAVA + "production/application/ProductInAppService.java",
+                    "class LocalProbe { ProductionTaskAppService task; }")
+        selected, _ = filters.preflight(["--test-filter", "testbase"], {}, root=self.root)
+        self.assertEqual(len(selected), 3)
+
+    def test_unmatched_route(self):
+        self.append(filters.FRONT + "main.ts", 'fetch("/api/no-such-controller/new");')
+        self.reject("UNKNOWN api:/api/no-such-controller/new")
+
+    def test_scope_contract(self):
+        path = self.root / "config/effective-feature-scope.json"
+        for rows, reason in (([], "Invalid features"), ([{"id": "F01"}], "Invalid feature ID"),
+                             ([{"id": "F001", "decision": "later"}], "Empty feature intersection")):
+            with self.subTest(rows=rows):
+                path.write_text(json.dumps({"features": rows}))
+                self.reject(reason)

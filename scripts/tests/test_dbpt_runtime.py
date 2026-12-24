@@ -80,7 +80,7 @@ class RuntimeTest(unittest.TestCase):
                 inspect.assert_called_once_with(self.cid, self.run, "pg")
 
     def test_terminal_state_immediate(self):
-        for state in ({"Status": "exited"}, {"Status": "dead"}, {"OOMKilled": True}):
+        for state in ({"Status": "exited"}, {"Status": "dead"}, {"Status": "removing"}, {"OOMKilled": True}):
             with patch.object(runtime.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "Docker mapping"):
                 runtime.wait_mapping(self.cid, self.run, "pg", self.volume, dict(self.info, State=state))
             sleep.assert_not_called()
@@ -88,7 +88,7 @@ class RuntimeTest(unittest.TestCase):
     def test_mapping_timeout_redacted(self):
         self.info["Config"]["Env"] = ["PASSWORD=forbidden-value"]
         self.info["State"]["Error"] = "forbidden-value"
-        for ports in ({"5432/tcp": [{"HostIp": "0.0.0.0", "HostPort": "52001"}]},
+        for ports in ({"5432/tcp": 42}, {"5432/tcp": [{"HostIp": "0.0.0.0", "HostPort": "52001"}]},
                       {**self.info["NetworkSettings"]["Ports"], "80/tcp": None}):
             info = dict(self.info, NetworkSettings={"Ports": ports})
             with patch.object(runtime, "inspect_owned", return_value=(info, self.volume)), \
@@ -97,6 +97,19 @@ class RuntimeTest(unittest.TestCase):
                 runtime.wait_mapping(self.cid, self.run, "pg", self.volume, info)
             sleep.assert_called_once()
             self.assertNotRegex(str(caught.exception), "Config|Env|PASSWORD|forbidden-value")
+
+    def test_null_network_and_volume_drift(self):
+        info = dict(self.info, NetworkSettings=None)
+        with patch.object(runtime.time, "sleep"), patch.object(runtime, "inspect_owned",
+                return_value=(self.info, "f" * 64)), self.assertRaisesRegex(RuntimeError, "Volume drift at startup"):
+            runtime.wait_mapping(self.cid, self.run, "pg", self.volume, info)
+
+    def test_mapping_failure_removes_owned_volume(self):
+        self.info["State"] = {"Status": "removing"}
+        with patch.object(runtime, "docker", self.docker), self.assertRaisesRegex(RuntimeError, "Docker mapping"):
+            with runtime.service("pg", self.run, "fixture"):
+                self.fail("Invalid mapping started service")
+        self.assertEqual(self.removed, [("rm", "-fv", self.cid)])
 
     def test_conflict(self):
         env = dict(DBPT_RUN_ID=self.run, JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT="52001",

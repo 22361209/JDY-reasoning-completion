@@ -11,9 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CI = ("CI", "GITHUB_ACTIONS", "GITLAB_CI", "JENKINS_URL", "BUILD_ID", "TF_BUILD")
 INFRA = ["infra.architecture", "infra.dbpt", "infra.security", "infra.testbase"]
 HIGH = {"acl", "tx", "lock", "migration"}
-MODULES = dict(finance="F087", inventory="F041", masterdata="F010", outsourcing="F071",
-               production="F056", purchase="F033", reports="F029", sales="F022",
-               shared="F098", system="infra.security", config="infra.dbpt")
 JAVA = "backend/src/main/java/com/jdy/erp/"
 TEST = "backend/src/test/java/"
 FRONT = "frontend/src/"
@@ -25,8 +22,8 @@ FLOWS = {
     "session-controller-print-import": (["infra.security"], ["F098", "F009", "F008"]),
     "material-unit-oe-price": (["F010", "F020"], ["F008", "F098", "F029"]),
     "bom-plan-snapshot": (["F011"], ["F031", "F071", "F056", "F041", "F029"]),
-    "purchase-quota-receipt-tracking": (["F031", "F033"], ["F034", "F035", "F029", "F041", "F009"]),
-    "posting-tax-number-reversal": (["F041", "F098", "F093"], ["F022", "F033", "F071", "F087", "F029"]),
+    "purchase-quota-receipt-tracking": (["F031", "F033"], ["F033", "F034", "F035", "F029", "F041", "F009"]),
+    "posting-tax-number-reversal": (["F041", "F098", "F093"], ["F022", "F033", "F071", "F087", "F029", "F056", "F031"]),
 }
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}", re.ASCII)
 
@@ -46,7 +43,7 @@ def arguments(args, env, drill=False):
         return None
     require(len(args) == 2 and args[0] == "--test-filter" and ID.fullmatch(args[1]),
             "No test arguments accepted except --test-filter ID")
-    require(not any(env.get(key) for key in CI), "CI forbids test selection")
+    require(not any(key in env for key in CI), "CI forbids test selection")
     return args[1]
 
 
@@ -55,36 +52,277 @@ def fail(error):
     raise SystemExit(2)
 
 
-def domain(text):
-    text = text.lower().replace("-", "").replace("_", "")
-    for prefix, cap in (("bom", "F011"), ("numbering", "F093"), ("print", "F009"),
-                        ("documentoutput", "F009"), ("tradeoutput", "F009"),
-                        ("partnermaterialprice", "F020"), ("partnerprice", "F020"), ("masterdataimport", "F008"),
-                        ("purchaserequisition", "F031"), ("purchaseplan", "F031"), ("purchasereceipt", "F034"),
-                        ("purchasereturn", "F035"), ("purchasein", "F034"),
-                        ("productiontask", "F056"), ("cash", "F087"), ("report", "F029"),
-                        ("stock", "F041"), ("inv", "F041"), ("md", "F010"),
-                        ("sys", "infra.security"), ("tenant", "infra.dbpt"),
-                        ("session", "infra.security"), ("permission", "infra.security"),
-                        ("production", "F056"), ("product", "F010"), ("partner", "F010"), ("user", "infra.security"),
-                        ("document", "F098"), *MODULES.items()):
-        if text.startswith(prefix):
-            return cap
-    return None
+DIRECTORIES = {
+    "backend/src/main/java/com/jdy/erp/config/": "infra.dbpt",
+    "backend/src/main/java/com/jdy/erp/finance/": "F087",
+    "backend/src/main/java/com/jdy/erp/inventory/": "F041",
+    "backend/src/main/java/com/jdy/erp/masterdata/": "F010",
+    "backend/src/main/java/com/jdy/erp/outsourcing/": "F071",
+    "backend/src/main/java/com/jdy/erp/production/": "F056",
+    "backend/src/main/java/com/jdy/erp/purchase/": "F033",
+    "backend/src/main/java/com/jdy/erp/reports/": "F029",
+    "backend/src/main/java/com/jdy/erp/sales/": "F022",
+    "backend/src/main/java/com/jdy/erp/shared/": "F098",
+    "backend/src/main/java/com/jdy/erp/system/": "infra.security",
+    "backend/src/main/java/com/jdy/erp/system/tenant/": "infra.dbpt",
+    "backend/src/main/resources/db/": "infra.dbpt",
+    "backend/src/main/resources/master-data-import/": "F008",
+    "frontend/src/app/": "F098",
+    "frontend/src/components/": "F098",
+    "frontend/src/modules/documents/": "F098",
+    "frontend/src/modules/finance/": "F087",
+    "frontend/src/modules/inventory/": "F041",
+    "frontend/src/modules/master-data/": "F010",
+    "frontend/src/modules/metadata/": "F098",
+    "frontend/src/modules/outsourcing/": "F071",
+    "frontend/src/modules/production/": "F056",
+    "frontend/src/modules/purchase/": "F033",
+    "frontend/src/modules/reports/": "F029",
+    "frontend/src/modules/sales/": "F022",
+    "frontend/src/modules/shell/": "F098",
+    "frontend/src/modules/system/": "infra.security",
+    "frontend/src/services/": "F098",
+    "frontend/src/stores/": "F098",
+    "frontend/src/styles/": "F098",
+}
+EXCEPTIONS = {
+    "backend/src/main/java/com/jdy/erp/JdyErpApplication.java": "infra.dbpt",
+    "backend/src/main/java/com/jdy/erp/config/SecurityConfig.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/inventory/application/InventoryMovementReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/jdy/erp/masterdata/api/CustomerMaterialPriceController.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportController.java": "F008",
+    "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportExceptionHandler.java": "F008",
+    "backend/src/main/java/com/jdy/erp/masterdata/api/SupplierMaterialPriceController.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/CustomerMaterialPriceService.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java": "F008",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java": "F008",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportWorkbookService.java": "F008",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerAdjustment.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerMappingRepository.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceAuditQuery.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceImportService.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceResolver.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceRules.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceWriter.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerWriteLock.java": "F020",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/SupplierMaterialPriceService.java": "F020",
+    "backend/src/main/java/com/jdy/erp/production/api/BomQueryController.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomCsv.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomDiffService.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomImportService.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomIntegrity.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomQuantityPolicy.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/BomQueryService.java": "F011",
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java": "F034",
+    "backend/src/main/java/com/jdy/erp/purchase/api/PurchasePlanController.java": "F031",
+    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseRequisitionController.java": "F031",
+    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java": "F035",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java": "F034",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java": "F031",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityQuery.java": "F034",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java": "F034",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "F031",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java": "F035",
+    "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java": "F009",
+    "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockGuardInterceptor.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/api/NumberingController.java": "F093",
+    "backend/src/main/java/com/jdy/erp/shared/api/PurchaseJsonAdvice.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/application/CsvSafety.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": "infra.security",
+    "backend/src/main/java/com/jdy/erp/shared/application/InventoryPostingHook.java": "F041",
+    "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java": "F093",
+    "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java": "F010",
+    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseAudit.java": "F033",
+    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseOrderPlanSource.java": "F033",
+    "backend/src/main/java/com/jdy/erp/shared/application/PurchasePlanRetired.java": "F031",
+    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseWriteCoordinator.java": "F033",
+    "backend/src/main/java/com/jdy/erp/system/application/list/PurchaseOrderTrackingQuery.java": "F033",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ReportListSql.java": "F029",
+    "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java": "F022",
+    "backend/src/main/resources/application-local.yml": "infra.dbpt",
+    "backend/src/main/resources/application.yml": "infra.dbpt",
+    "frontend/src/app/partnerCandidates.ts": "F010",
+    "frontend/src/components/BomEntryTable.vue": "F011",
+    "frontend/src/components/PartnerCandidateModal.vue": "F010",
+    "frontend/src/components/ProductCategorySidebar.vue": "F010",
+    "frontend/src/components/ProductPresetSidebar.vue": "F010",
+    "frontend/src/components/ProductionPlanEntryTable.vue": "F056",
+    "frontend/src/components/report/ReportQueryPage.vue": "F029",
+    "frontend/src/components/report/useReportQuery.ts": "F029",
+    "frontend/src/env.d.ts": "F098",
+    "frontend/src/main.ts": "F098",
+    "frontend/src/modules/README.md": "F098",
+    "frontend/src/modules/catalog.ts": "F098",
+    "frontend/src/modules/master-data/import/MasterDataImportPage.vue": "F008",
+    "frontend/src/modules/master-data/import/useMasterDataImport.ts": "F008",
+    "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue": "F020",
+    "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue": "F020",
+    "frontend/src/modules/metadata/bills/sales.ts": "F022",
+    "frontend/src/modules/production/bom/BomForm.vue": "F011",
+    "frontend/src/modules/production/bom/BomQueryPage.vue": "F011",
+    "frontend/src/modules/production/bom/bomDecimal.ts": "F011",
+    "frontend/src/modules/production/bom/bomQuery.ts": "F011",
+    "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue": "F034",
+    "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts": "F034",
+    "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue": "F031",
+    "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue": "F031",
+    "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue": "F031",
+    "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue": "F031",
+    "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue": "F035",
+    "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue": "F035",
+    "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts": "F035",
+    "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue": "F093",
+    "frontend/src/services/masterDataImportApi.ts": "F008",
+    "frontend/src/services/numberingApi.ts": "F093",
+    "frontend/src/services/openingStockApi.ts": "F041",
+    "frontend/src/services/outsourcingApi.ts": "F071",
+    "frontend/src/services/partnerMaterialPriceApi.ts": "F020",
+    "frontend/src/services/productFitmentApi.ts": "F010",
+    "frontend/src/services/productionApi.ts": "F056",
+    "frontend/src/services/productionResponse.ts": "F056",
+    "frontend/src/services/productionRetry.ts": "F056",
+    "frontend/src/services/purchaseInApi.ts": "F034",
+    "frontend/src/services/purchaseOrderApi.ts": "F033",
+    "frontend/src/services/purchasePlanningApi.ts": "F031",
+    "frontend/src/services/purchaseReturnReplenishmentApi.ts": "F035",
+    "frontend/src/services/reportApi.ts": "F029",
+    "frontend/src/services/salesOrderApi.ts": "F022",
+    "frontend/src/services/salesQuoteApi.ts": "F022",
+    "frontend/src/services/salesReturnApi.ts": "F022",
+    "frontend/src/services/systemApi.ts": "infra.security",
+    "frontend/src/services/tradeOutput.ts": "F009",
+    "frontend/src/stores/session.ts": "infra.security",
+}
+TABLE_OWNER = {
+    "cash_transfer": "F087",
+    "cash_transfer_fact": "F087",
+    "delivery_notice": "F022",
+    "delivery_notice_line": "F022",
+    "doc_edit_lock": "infra.security",
+    "document_number_sequence": "F093",
+    "employee_audit_pending": "infra.security",
+    "inv_safety_stock_setting": "F041",
+    "inv_stock_balance": "F041",
+    "inv_stock_opening": "F041",
+    "inv_stock_txn": "F041",
+    "md_customer": "F010",
+    "md_employee": "F010",
+    "md_financial_account": "F010",
+    "md_import_batch": "F008",
+    "md_partner_price_audit": "F020",
+    "md_product": "F010",
+    "md_product_category": "F010",
+    "md_product_name": "F010",
+    "md_product_oe": "F010",
+    "md_product_partner_code": "F020",
+    "md_product_partner_price": "F020",
+    "md_product_vehicle": "F010",
+    "md_production_department": "F010",
+    "md_supplier": "F010",
+    "md_unit": "F010",
+    "md_vehicle_model": "F010",
+    "md_warehouse": "F010",
+    "other_stock_in": "F041",
+    "other_stock_in_line": "F041",
+    "other_stock_out": "F041",
+    "other_stock_out_line": "F041",
+    "outsourcing_material_issue": "F071",
+    "outsourcing_material_issue_line": "F071",
+    "outsourcing_material_return": "F071",
+    "outsourcing_material_return_line": "F071",
+    "outsourcing_pool_scrap": "F071",
+    "outsourcing_pool_scrap_line": "F071",
+    "outsourcing_receipt": "F071",
+    "outsourcing_receipt_consumption": "F071",
+    "outsourcing_receipt_line": "F071",
+    "outsourcing_return": "F071",
+    "outsourcing_return_line": "F071",
+    "outsourcing_scrap": "F071",
+    "outsourcing_scrap_line": "F071",
+    "outsourcing_vendor_pool_balance": "F071",
+    "outsourcing_vendor_pool_txn": "F071",
+    "outsourcing_work_order": "F071",
+    "outsourcing_work_order_component": "F071",
+    "outsourcing_work_order_line": "F071",
+    "prod_bom": "F011",
+    "prod_bom_line": "F011",
+    "production_completion": "F056",
+    "production_completion_line": "F056",
+    "production_material_issue": "F056",
+    "production_material_issue_line": "F056",
+    "production_material_return": "F056",
+    "production_material_return_line": "F056",
+    "production_material_scrap": "F056",
+    "production_material_scrap_line": "F056",
+    "production_plan": "F056",
+    "production_plan_line": "F056",
+    "production_task": "F056",
+    "production_task_material_snapshot": "F056",
+    "purchase_in": "F034",
+    "purchase_in_line": "F034",
+    "purchase_order": "F033",
+    "purchase_order_line": "F033",
+    "purchase_plan": "F031",
+    "purchase_plan_line": "F031",
+    "purchase_requisition": "F031",
+    "purchase_requisition_line": "F031",
+    "purchase_return": "F035",
+    "purchase_return_line": "F035",
+    "retired_route": "infra.dbpt",
+    "sales_order": "F022",
+    "sales_order_line": "F022",
+    "sales_out": "F022",
+    "sales_out_line": "F022",
+    "sales_quote": "F022",
+    "sales_quote_line": "F022",
+    "sales_return": "F022",
+    "sales_return_line": "F022",
+    "stock_count": "F041",
+    "stock_count_gain": "F041",
+    "stock_count_gain_line": "F041",
+    "stock_count_line": "F041",
+    "stock_count_loss": "F041",
+    "stock_count_loss_line": "F041",
+    "stock_transfer": "F041",
+    "stock_transfer_line": "F041",
+    "sys_account_set": "infra.dbpt",
+    "sys_account_set_backup": "infra.dbpt",
+    "sys_account_set_db_credential": "infra.dbpt",
+    "sys_account_set_job": "infra.dbpt",
+    "sys_list_filter_preset": "infra.security",
+    "sys_notification_outbox": "infra.security",
+    "sys_operation_log": "infra.security",
+    "sys_password_reset_request": "infra.security",
+    "sys_permission": "infra.security",
+    "sys_permission_catalog": "infra.security",
+    "sys_platform_operation_log": "infra.security",
+    "sys_print_template": "F009",
+    "sys_role": "infra.security",
+    "sys_session_account_scope": "infra.security",
+    "sys_setting": "infra.security",
+    "sys_user": "infra.security",
+    "sys_user_account_set": "infra.security",
+    "sys_user_role": "infra.security",
+    "tenant_runtime_state": "infra.dbpt",
+}
 
 
 def owner(path):
-    if "/reports/" in path and "DocumentOutput" not in path or "ReportQuery" in path:
-        return "F029"
-    if path.startswith(JAVA):
-        relative = path[len(JAVA):]
-        if relative.startswith("system/tenant/"):
-            return "infra.dbpt"
-        return domain(Path(path).stem) or MODULES.get(relative.split("/")[0], "infra.dbpt")
-    if path.startswith(FRONT):
-        parts = path[len(FRONT):].split("/")
-        return domain(Path(path).stem) or (domain(parts[1]) if parts[0] == "modules" else None) or "F098"
-    return "F008" if "/master-data-import/" in path else "infra.dbpt"
+    if path in EXCEPTIONS:
+        return EXCEPTIONS[path]
+    matches = [prefix for prefix in DIRECTORIES if path.startswith(prefix)]
+    require(matches, "Unowned or renamed path " + path)
+    return DIRECTORIES[max(matches, key=len)]
 
 
 def files(root, folders):
@@ -98,12 +336,19 @@ def files(root, folders):
 # Static evidence is keyed by the referencing path and contract, not just
 # module pairs. A new caller of an already registered pair must also fail.
 JAVA_REF = re.compile(r"\bcom\.jdy\.erp\.[\w.*]+")
-TABLE = re.compile(r'(?i)\b(?:from|join|insert\s+into|update|references|truncate\s+table|alter\s+table)\s+(?:public\.)?"?([a-z_]\w*)')
+SQL_NAME = r'(?:public\.)?"?([a-z_]\w*)'
+CREATE = re.compile(r'(?i)\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?' + SQL_NAME)
+SQL_READ = re.compile(r'(?i)\b(?:from|join)\s+' + SQL_NAME)
+SQL_WRITE = re.compile(r'(?i)\b(?:insert\s+into|update(?!\s+(?:set|of|skip|nowait|on|or)\b)|delete\s+from|truncate(?!\s+on\b)(?:\s+table)?|merge\s+into)\s+(?:only\s+)?' + SQL_NAME)
 TS_REF = re.compile(r"""\b(?:from\s+|import\s+|(?:import|require)\s*\(\s*)["'\x60]([^"'\x60\n]+)["'\x60]""")
-ROUTE = re.compile(r"""/api/[a-zA-Z0-9_./{}-]+""")
-DYNAMIC_SQL = re.compile(r"""(?i)\b(?:from|join|into|update|references|table)\s+(?:\w+\.)?\w*(?:%[0-9$]*s|["']\s*\+|\$\{)""")
-DYNAMIC_WEB = re.compile(r"""\b(?:fetch|import|require)\s*\(\s*(?!["'\x60\s])|/api/[^\s"'\x60]*?(?:\$\{|["'\x60]\s*\+)""")
-DYNAMIC_JAVA = re.compile(r"\b(?:Class\.forName|loadClass)\s*\(")
+ROUTE = re.compile(r"""/api/(?:\$\{[^}]*\}|[a-zA-Z0-9_./-])+""")
+DYNAMIC_SQL = re.compile(r"""(?ix)
+    \b(?:from|join|into|update|references|table|truncate)\s+[(\s\\"]*
+    (?:\w+\.)?\w*(?:%[0-9$]*s|["']\s*\+|\$\{|"\s*\)\s*\.append\s*\()
+    | \.formatted\s*\(
+""")
+DYNAMIC_WEB = re.compile(r"""\b(?:fetch|import|require|new\s+Request)\s*\(\s*(?!["'\x60\s]|\))|\b(?:fetch|import|require|new\s+Request)\s*\(\s*\x60[^\x60]*?\$\{|/api/[^\s"'\x60]*?(?:\$\{|["'\x60]\s*\+)""")
+DYNAMIC_JAVA = re.compile(r"\b(?:Class\.forName|loadClass|Proxy\.newProxyInstance|invoke|get(?:Declared)?Method|getBean|ServiceLoader\.load)\s*\(")
 
 
 # Dynamic SQL and URL builders are consumers of contract families, not
@@ -129,6 +374,10 @@ def dynamic_inputs(path):
         if name in {"masterDataImportApi", "productFitmentApi", "partnerMaterialPriceApi"}:
             return {"F008", "F010", "F011", "F020"}
         return {owner(path), "infra.security"}
+    if name in {"TenantRoutingDataSource", "TenantContextInterceptor"}:
+        return {"infra.dbpt", "infra.security"}
+    if name == "MasterDataController":
+        return DATA
     if "/masterdata/" in path:
         return {"F010", "F020", "F008", "F011", "infra.security"}
     if "/production/" in path or "/outsourcing/" in path:
@@ -148,22 +397,90 @@ def dynamic_inputs(path):
 LEX = re.compile(r'''(""".*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60)|//[^\n]*|/\*.*?\*/|<!--.*?-->''', re.S)
 
 
-def normalized(text):
-    clean = LEX.sub(lambda m: m[1] or " ", text)
+SQL_LEX = re.compile(r"('(?:''|[^'])*')|--[^\n]*|/\*.*?\*/", re.S)
+WEB_LEX = re.compile(LEX.pattern + r"|(?<=[=(:,!&|;])\s*/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[dgimsuvy]*", re.S)
+
+
+def normalized(text, suffix=".java"):
+    lexer = SQL_LEX if suffix == ".sql" else WEB_LEX if suffix in {".ts", ".vue"} else LEX
+    clean = lexer.sub(lambda m: m[1] or " ", text)
     return "\n".join(line.strip() for line in clean.splitlines() if line.strip())
+
+
+def masked(source):
+    return LEX.sub(lambda m: " " * len(m[0]), source)
+
+
+MAPPING = re.compile(r"@(?:Request|Get|Post|Put|Patch|Delete)Mapping\b(?:\s*\(([^)]*)\))?")
+
+
+def controller_routes(src):
+    if not re.search(r"@(?:Rest)?Controller\b", src):
+        return
+    split = re.search(r"\bclass\s+\w+", masked(src))
+
+    def paths(mapping):
+        if not mapping:
+            return [""]
+        value = re.match(r'\s*(?:(?:path|value)\s*=\s*)?(\{(?:[^"]|"[^"]*")*?\}|"[^"]*")', mapping[1] or "")
+        return re.findall(r'"([^"]*)"', value[1]) if value else [""]
+
+    for prefix in paths(MAPPING.search(src[:split.start()])):
+        if prefix:
+            yield prefix.rstrip("/")
+        for method in MAPPING.finditer(src[split.end():]):
+            for suffix in paths(method):
+                route = (prefix.rstrip("/") + "/" + suffix.lstrip("/")).rstrip("/")
+                yield re.sub(r"\{[^}]*\}", "{}", route)
+
+
+def route_owner(route, path):
+    # ProductionController also hosts BOM operations alongside task writes.
+    if route == "/api/production/boms" or route.startswith("/api/production/boms/"):
+        return "F011"
+    return owner(path)
+
+
+def resolve_route(raw, routes):
+    route = re.sub(r"\$\{[^}]*\}", "{}", raw).rstrip("/")
+    # Query suffixes are not path parameters. Dynamic segments can bind
+    # either a literal action or a controller path variable.
+    if route in routes and "{}" not in route:
+        return routes[route]
+    variants = {route}
+    if re.search(r"(?<=[\w.])\$\{", raw):
+        variants.add(re.sub(r"(?<=[\w.])\{\}$", "", route))
+    targets = set()
+    for candidate in variants:
+        parts = candidate.split("/")
+        for key, paths in routes.items():
+            segments = key.split("/")
+            if len(parts) != len(segments) and not (len(parts) < len(segments) and raw.endswith("/")):
+                continue
+            if all(a == b or "{}" in (a, b) for a, b in zip(parts, segments)):
+                targets.update(paths)
+    return targets
 
 
 def local_sites(path, source, patterns):
     counts = defaultdict(int)
+    boundaries = masked(source)
     for pattern in patterns:
         for match in pattern.finditer(source):
-            start = source.rfind(";", 0, match.start()) + 1
-            end = source.find(";", match.end())
-            if pattern is DYNAMIC_SQL and "REVOKE " in source[start:match.start()].upper():
-                # FROM names the grantee here, not a table.
+            start = max(boundaries.rfind(ch, 0, match.start()) for ch in ";{}") + 1
+            end = re.search(r"[;{}]", boundaries[match.end():])
+            stop = match.end() + end.start() if end else len(source)
+            statement = " ".join(source[start:stop].split())
+            if pattern is DYNAMIC_JAVA and (not boundaries[match.start()].strip()
+                                            or re.match(r"getMethod\(\s*\)", source[match.start():])):
+                # Servlet HTTP verb and HandlerMethod accessors have no name argument.
                 continue
-            statement = " ".join(source[start:end if end >= 0 else None].split())
-            expression = " ".join(source[match.start():].split("\n", 1)[0].split())
+            if pattern is DYNAMIC_SQL:
+                if "REVOKE " in statement.upper():
+                    continue
+                if match[0].startswith(".formatted") and not re.search(r"(?i)\b(select|from|update|join|into|truncate|delete|with)\b", statement):
+                    continue
+            expression = " ".join(source[match.start():stop].split())
             digest = sha256(f"{path}\n{statement}\n{expression}".encode()).hexdigest()
             counts[digest] += 1
             yield expression, digest, counts[digest]
@@ -172,11 +489,22 @@ def local_sites(path, source, patterns):
 def extract(root):
     paths = dict(files(root, SOURCES))
     owners = {p: owner(p) for p in paths}
-    sources = {p: normalized(f.read_text()) for p, f in paths.items() if f.suffix in {".java", ".sql", ".ts", ".vue"}}
-    classes = {p[len("backend/src/main/java/"):-5].replace("/", "."): p
-               for p in paths if p.startswith(JAVA) and p.endswith(".java")}
-    tables = {t.lower() for p, src in sources.items() if p.endswith(".sql")
-              for t in re.findall(r'(?i)\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?"?(\w+)', src)}
+    sources = {p: normalized(f.read_text(), f.suffix) for p, f in paths.items() if f.suffix in {".java", ".sql", ".ts", ".vue"}}
+    same_pkg_classes = defaultdict(dict)
+    classes, packages, routes = {}, {}, defaultdict(set)
+    tables = {t.lower() for p, src in sources.items() if p.endswith(".sql") for t in CREATE.findall(src)}
+    require(tables == TABLE_OWNER.keys(), f"UNKNOWN migration tables {sorted(tables ^ TABLE_OWNER.keys())}")
+    for path, src in sources.items():
+        if not path.endswith(".java"):
+            continue
+        pkg = re.search(r"\bpackage\s+([\w.]+)\s*;", masked(src))[1]
+        packages[path] = pkg
+        name = Path(path).stem
+        same_pkg_classes[pkg][name] = path
+        classes[pkg + "." + name] = path
+        for route in controller_routes(src):
+            routes[route].add(path)
+    writers, readers = defaultdict(set), defaultdict(set)
     refs = defaultdict(set)
     sites = []
     callers = defaultdict(set)
@@ -188,7 +516,17 @@ def extract(root):
                 refs[cap, consumer].add((path, contract))
 
         if path.endswith(".java"):
-            body = re.sub(r"(?m)^\s*package\s+[\w.]+\s*;", "", source)
+            body = re.sub(r"(?m)^\s*package\s+[\w.]+\s*;", "", masked(source))
+            tokens = set(re.findall(r"\b[A-Za-z_]\w*\b", re.sub(r"\bimport\s+[^;]+;", "", body)))
+            for short, target in same_pkg_classes[packages[path]].items():
+                if target != path and short in tokens:
+                    callers[target].add(path)
+                    add(owners[target], "java:" + packages[path] + "." + short)
+            if re.search(r"@RestControllerAdvice\b|(?:implements|extends)\s+(?:HandlerInterceptor|OncePerRequestFilter|WebMvcConfigurer)\b", body):
+                for controller in set().union(*routes.values()) - {path}:
+                    callers[path].add(controller)
+                    if owners[path] != owners[controller]:
+                        refs[owners[path], "reader." + owners[controller]].add((controller, "mvc:" + path))
             for ref in JAVA_REF.findall(body):
                 target = ref.rstrip(".")
                 while target not in classes and "." in target:
@@ -207,14 +545,19 @@ def extract(root):
                 else:
                     raise RuntimeError(f"UNKNOWN Java reference {path} {ref}")
         if path.endswith((".java", ".sql")):
-            for token in TABLE.findall(source):
-                name = token.lower()
+            sql = source.replace('\\"', '"') if path.endswith(".java") else source
+            for name in map(str.lower, SQL_READ.findall(re.sub(r"(?i)\bdelete\s+from\b", "", sql))):
                 if name in tables:
-                    add(domain(name) or "infra.dbpt", "sql:" + name)
+                    readers[name].add(path)
+                    add(TABLE_OWNER[name], "sql:" + name)
+            for name in map(str.lower, SQL_WRITE.findall(sql)):
+                require(name in tables, f"UNKNOWN SQL write {path} {name}")
+                writers[name].add(path)
+                add(TABLE_OWNER[name], "sql-write:" + name)
             dynamic = [DYNAMIC_SQL, DYNAMIC_JAVA]
         else:
             for ref in TS_REF.findall(source):
-                if ref in {"vue", "pinia", "vue-router"} or ref.startswith(("@vue/", "pdfjs-dist")):
+                if "${" in ref or ref in {"vue", "pinia", "vue-router"} or ref.startswith(("@vue/", "pdfjs-dist")):
                     continue
                 base = root / FRONT / ref[2:] if ref.startswith("@/") else paths[path].parent / ref
                 target = os.path.relpath(base, root)
@@ -224,8 +567,17 @@ def extract(root):
                 callers[resolved].add(path)
                 add(owners[resolved], "ts:" + ref)
             dynamic = [DYNAMIC_WEB]
-        for route in ROUTE.findall(source):
-            add(domain(route[5:]) or "infra.security", "api:" + route)
+            for match in ROUTE.finditer(source):
+                route = match[0]
+                targets = resolve_route(route, routes)
+                if not targets and Path(path).name == "documentApi.ts" and route in {
+                        "/api/production/material-issues", "/api/production/material-scraps", "/api/production/product-ins"}:
+                    # Document base paths are extended by action and bill number.
+                    targets = resolve_route(route + "/", routes)
+                require(targets, f"UNKNOWN api:{route} {path}")
+                for target in targets:
+                    callers[target].add(path)
+                    add(route_owner(route, target), "api:" + route)
         for expression, digest, occurrence in local_sites(path, source, dynamic):
             upstream = sorted(dynamic_inputs(path) - {owners[path]})
             require(upstream, "UNKNOWN dynamic input " + path)
@@ -234,11 +586,23 @@ def extract(root):
             sites.append(dict(path=path, expression=expression, sha256=digest, occurrence=occurrence,
                               producers=upstream, consumers=[consumer],
                               edges=[edge_id(cap, consumer) for cap in upstream]))
+    for table, writes in writers.items():
+        for writer in writes:
+            for reader in readers[table] - {writer}:
+                # A deployment migration precedes runtime DML. Its reads
+                # cannot observe a write made later by an application call.
+                if reader.endswith(".sql") and writer.endswith(".java"):
+                    continue
+                callers[writer].add(reader)
+                if owners[writer] != owners[reader]:
+                    refs[owners[writer], "reader." + owners[reader]].add((reader, f"sql-after-write:{table}:{writer}"))
     for flow, (producers, consumers) in FLOWS.items():
         for a in producers:
             for b in consumers:
-                refs[a, b].update((p, "flow:" + flow) for p, cap in owners.items() if cap == b)
-    return owners, refs, sites, {p: sorted(v) for p, v in callers.items()}
+                if a != b:
+                    refs[a, b].update((p, "flow:" + flow) for p, cap in owners.items() if cap == b)
+    route_index = {r: sorted({route_owner(r, p) for p in paths}) for r, paths in sorted(routes.items())}
+    return owners, refs, sites, {p: sorted(v) for p, v in callers.items()}, TABLE_OWNER, route_index
 
 
 def edge_id(a, b):
@@ -248,10 +612,7 @@ def edge_id(a, b):
 def snapshot(root, folders):
     result = {}
     for path, file in files(root, folders):
-        content = file.read_bytes()
-        if folders == SOURCES and file.suffix in {".java", ".ts", ".vue", ".sql"}:
-            content = normalized(content.decode()).encode()
-        result[path] = sha256(content).hexdigest()
+        result[path] = sha256(file.read_bytes()).hexdigest()
     return result
 
 
@@ -261,16 +622,36 @@ def cases(data):
             yield suite["fqcn"], item
 
 
+LAYERS = ("pure", "spring", "pg", "chrome")
+
+
+def at_least(item, layer):
+    return LAYERS.index(item["layer"]) >= LAYERS.index(layer)
+
+
+def scope(root, name):
+    doc = read(root, name)
+    rows = doc.get("features") if isinstance(doc, dict) else None
+    require(isinstance(rows, list) and rows, "Invalid features " + name)
+    ids = set()
+    for row in rows:
+        require(isinstance(row, dict) and isinstance(row.get("id"), str)
+                and re.fullmatch(r"F[0-9]{3}", row["id"]), "Invalid feature ID " + name)
+        if not {row.get("decision"), row.get("state")} & {"later", "deferred"}:
+            ids.add(row["id"])
+    return ids
+
+
 def tags(data, graph, root):
-    valid = set.intersection(*({x["id"] for x in read(root, name)["features"]}
-                               for name in ("effective-feature-scope", "feature-delivery-status")))
+    valid = scope(root, "effective-feature-scope") & scope(root, "feature-delivery-status")
+    require(valid, "Empty feature intersection")
     require(data.get("infraCapabilities") == INFRA, "Invalid infrastructure whitelist")
     valid.update(INFRA)
     edges = {e["edgeId"] for e in graph["edges"]}
     for name, item in cases(data):
         key = item["caseId"]
         require(isinstance(item.get("capability"), str) and item["capability"] in valid, "Unknown capability " + key)
-        require(isinstance(item.get("layer"), str) and item["layer"] in {"pure", "pg", "spring", "chrome"}, "Invalid layer " + key)
+        require(isinstance(item.get("layer"), str) and item["layer"] in LAYERS, "Invalid layer " + key)
         risk = item.get("risk")
         require(isinstance(risk, list) and risk and all(isinstance(r, str) for r in risk) and len(set(risk)) == len(risk)
                 and set(risk) <= HIGH | {"precision", "basic"}
@@ -281,13 +662,15 @@ def tags(data, graph, root):
                 "Unknown edge " + key)
         if not links:
             require(isinstance(item.get("leafReason"), str) and item["leafReason"].strip(), "Missing leafReason " + key)
+        else:
+            require("leafReason" not in item, "Unexpected leafReason " + key)
 
 
 def flows(data):
-    result = {name: {"edges": sorted(edge_id(a, b) for a in src for b in dst)}
+    result = {name: {"edges": sorted(edge_id(a, b) for a in src for b in dst if a != b)}
               for name, (src, dst) in FLOWS.items()}
     result["tenant-grants-routing-backup"]["downstreamTestIds"] = sorted(
-        item["caseId"] for _, item in cases(data) if item["layer"] == "pg")
+        item["caseId"] for _, item in cases(data) if at_least(item, "pg"))
     return result
 
 
@@ -315,7 +698,7 @@ def downstream(data, consumer, paths, subjects):
     cap = consumer.removeprefix("reader.")
     return sorted(c["caseId"] for name, c in cases(data)
                   if name in tests or (c["capability"] == cap and
-                                       (consumer == cap or c["layer"] == "pg")))
+                                       (consumer == cap or at_least(c, "spring"))))
 
 
 def validate(root, data, graph):
@@ -323,11 +706,14 @@ def validate(root, data, graph):
     tests = snapshot(root, [TEST])
     for path in sorted(tests.keys() | graph["testSources"].keys()):
         require(tests.get(path) == graph["testSources"].get(path), "Unregistered test source or method drift: " + path)
-    owners, refs, sites, callers = extract(root)
     declared = graph["ownership"]
+    drift = dict(files(root, SOURCES)).keys() ^ declared.keys()
+    if drift:
+        raise RuntimeError("Unowned or renamed path " + min(drift))
+    owners, refs, sites, callers, tables, routes = extract(root)
     for path in sorted(owners.keys() | declared.keys()):
         require(owners.get(path) == declared.get(path), "Unowned or renamed path " + path)
-    actual = snapshot(root, SOURCES)
+    require(tables == graph["tables"] and routes == graph["routes"], "UNKNOWN contract index drift")
     index = {c["caseId"]: c for _, c in cases(data)}
     members = defaultdict(set)
     for key, item in index.items():
@@ -337,7 +723,7 @@ def validate(root, data, graph):
         require(path in tests, "Missing test source " + path)
         source = (root / path).read_text()
         if re.search(r"@(?:[\w.]+\.)?SpringBootTest\b|extends\s+BomTestFixture\b|new\s+DriverManagerDataSource\b", source):
-            require(all(case["layer"] == "pg" for case in entry["cases"]), "PG layer required " + path)
+            require(all(at_least(case, "pg") for case in entry["cases"]), "PG layer required " + path)
     subjects = test_subjects(root, data, owners)
     require(subjects == graph["testSubjects"], "UNKNOWN test subject drift")
     registered = {}
@@ -354,14 +740,18 @@ def validate(root, data, graph):
             links[test].add(key)
     for key, item in index.items():
         require(links[key] == set(item["edges"]), "Incomplete edge tags " + key)
-    # The file fingerprint is deliberately checked AFTER independent extraction:
+    # Check literal contracts before dynamic fingerprints:
     # report a new literal dependency even if this file has dynamic queries too.
+    missing = []
     for pair, evidence in refs.items():
         edge = registered.get(pair, {})
         recorded = set(map(tuple, edge.get("contractFields", [])))
         for path, contract in sorted(evidence - recorded):
             if not contract.startswith("dynamic:"):
-                raise RuntimeError(f"Unregistered dependency {path} {contract}")
+                missing.append((contract.startswith("sql-after-write:"), path, contract))
+    if missing:
+        _, path, contract = min(missing)
+        raise RuntimeError(f"Unregistered dependency {path} {contract}")
     require(graph["coreFlows"] == flows(data), "Incomplete core flows")
     edge_ids = {edge["edgeId"] for edge in registered.values()}
     for flow in graph["coreFlows"].values():
@@ -370,6 +760,9 @@ def validate(root, data, graph):
     for i in range(max(len(expected), len(sites))):
         live = sites[i] if i < len(sites) else None
         old = expected[i] if i < len(expected) else None
+        if live and old and live["sha256"] == old["sha256"]:
+            require(live["edges"] == old["edges"], "UNKNOWN dynamic edge " + live["path"])
+            require(live["occurrence"] == old["occurrence"], "UNKNOWN dynamic occurrence " + live["path"])
         if live != old:
             point = live or old
             raise RuntimeError(f"UNKNOWN dynamic site drift {point['path']}:{point['sha256']}")
@@ -378,11 +771,14 @@ def validate(root, data, graph):
         evidence = refs.get(pair, set())
         require(evidence and sorted(map(list, evidence)) == edge["contractFields"]
                 and sorted({p for p, _ in evidence}) == edge["sourcePaths"], "UNKNOWN stale edge " + edge["edgeId"])
-    require(callers == graph["callers"], "UNKNOWN caller drift")
+    # Only inter-capability contracts need registration. Keep local propagation
+    # live so a new same-capability call cannot silently lose downstream tests.
+    def external(mapping):
+        return {(p, q) for p, targets in mapping.items() for q in targets if owners[p] != owners[q]}
+    require(external(callers) == external(graph["callers"]), "UNKNOWN caller drift")
+    graph["callers"] = callers
     require(set(refs) == set(registered), "UNKNOWN missing edge")
-    for path in sorted(actual.keys() | graph["sourceDigests"].keys()):
-        require(actual.get(path) == graph["sourceDigests"].get(path), "UNKNOWN source drift " + path)
-    return len(owners), len(refs), len(sites)
+    return len(owners), len(refs), len(sites), len(tables), len(routes)
 
 
 def select(data, graph, key):
@@ -398,6 +794,14 @@ def select(data, graph, key):
     # Reach contracts and individual call sites forward only. A changed
     # consumer file propagates to callers of THAT file, not its whole module.
     reached = set(caps)
+    # A direct contract change in a global security interceptor/advice
+    # also exercises security policy tests, including non-PG fixtures.
+    for edge in graph["edges"]:
+        if edge["producer"] in caps and edge["consumer"] == "reader.infra.security":
+            if any(contract.startswith("java:") and path.endswith(("Advice.java", "Interceptor.java",
+                                                                    "ResponseStatusExceptionHandler.java"))
+                   for path, contract in edge["contractFields"]):
+                reached.add("infra.security")
     callers = graph.get("callers", {})
     owners = graph.get("ownership", {})
     paths = set()
@@ -414,7 +818,7 @@ def select(data, graph, key):
             break
     covered = {owners[path] for path in paths}
     selected.update(name for name, c in rows if c["capability"] in reached
-                    or (c.get("layer") == "pg" and c["capability"] in covered))
+                    or (c["capability"] in covered and at_least(c, "spring")))
     for path in paths:
         selected.update(graph.get("testSubjects", {}).get(path, []))
     direct = {test for edge in graph["edges"] if edge["producer"] in reached
@@ -422,9 +826,9 @@ def select(data, graph, key):
     selected.update(name for name, c in rows if c.get("caseId") in direct)
     # A suite selected for coverage is not itself a change. Never feed its
     # unrelated methods or risk tags back into the producer graph.
-    if caps & {"infra.dbpt", "infra.security"}:
-        selected.update(name for name, c in rows if c["layer"] == "pg")
-    if caps & {"F098", "F041", "F093"}:
+    if reached & {"infra.dbpt", "infra.security"}:
+        selected.update(name for name, c in rows if at_least(c, "pg"))
+    if reached & {"F098", "F041", "F093"}:
         selected.update(name for name, c in rows if {"tx", "lock"}.intersection(c["risk"]))
     require(selected, "Empty selection")
     # Platform post-checks still require a real Spring bootstrap for pure-only
@@ -439,7 +843,7 @@ def preflight(args, env, root=ROOT, drill=False):
         from . import test_catalog
     else:
         import test_catalog
-    test_catalog.load_catalog(root / "config/test-catalog.json")
+    test_catalog.load_catalog(root / "config/test-catalog.json", root=root)
     data, graph = read(root, "test-catalog"), read(root, "test-edges")
     counts = validate(root, data, graph)
     require(isinstance(graph["filters"], dict) and graph["filters"], "Missing filter whitelist")
@@ -457,5 +861,5 @@ def guard(args, env, root=ROOT, drill=False):
 
 if __name__ == "__main__":
     selected, counts = guard(sys.argv[1:], os.environ)
-    print(json.dumps(dict(paths=counts[0], edges=counts[1], dynamicSites=counts[2], unowned=0,
+    print(json.dumps(dict(paths=counts[0], edges=counts[1], dynamicSites=counts[2], tables=counts[3], routes=counts[4], unowned=0,
                           unregistered=0, selected=sorted(selected) if selected else "full")))

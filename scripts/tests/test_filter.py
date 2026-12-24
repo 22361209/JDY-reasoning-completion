@@ -18,11 +18,12 @@ class FilterTest(unittest.TestCase):
 
     def test_ci_only_full_or_drill(self):
         for flag in filters.CI:
-            env = {flag: "true"}
-            self.assertIsNone(filters.arguments([], env))
-            self.assertIsNone(filters.arguments(["--drill"], env, drill=True))
-            with self.assertRaisesRegex(RuntimeError, "CI forbids"):
-                filters.arguments(["--test-filter", "bom"], env)
+            for value in ("", "true"):
+                env = {flag: value}
+                self.assertIsNone(filters.arguments([], env))
+                self.assertIsNone(filters.arguments(["--drill"], env, drill=True))
+                with self.assertRaisesRegex(RuntimeError, "CI forbids"):
+                    filters.arguments(["--test-filter", "bom"], env)
 
     def test_injection(self):
         for key in ("TEST_FILTER", "JDY_TEST_FILTER"):
@@ -60,7 +61,39 @@ class FilterTest(unittest.TestCase):
         for name in ("ProductionPreviewTest", "OutsourcingHardeningTest", "ReportConsistencyTest"):
             self.assertIn("com.jdy.erp." + name, suites["bom"])
         self.assertNotIn("com.jdy.erp.BomQuantityPolicyTest", suites["reporting"])
+        for suite in ("DbPerTenantHttpSecurityTest", "ProductPresetGovernanceTest", "ArapCutTest",
+                      "DbPerTenantIsolationTest"):
+            self.assertIn("com.jdy.erp." + suite, suites["reporting"])
         for key, seeds in graph["filters"].items():
             direct = {test for edge in graph["edges"] if edge["producer"] in seeds
                       for test in edge["upstreamTestIds"] + edge["downstreamTestIds"]}
             self.assertLessEqual({n for n, c in filters.cases(data) if c["caseId"] in direct}, suites[key])
+
+    def test_propagated_risk_and_layers(self):
+        graph = {"filters": {"seed": ["a"]}, "edges": [
+            {"producer": "a", "consumer": "infra.security"}, {"producer": "a", "consumer": "F041"}]}
+        data = {"classes": [{"fqcn": layer, "cases": [
+            {"capability": layer, "layer": layer, "risk": ["lock" if layer == "spring" else "basic"]}]}
+            for layer in filters.LAYERS] + [{"fqcn": "seed", "cases": [{"capability": "a", "layer": "pure", "risk": ["basic"]}]}]}
+        selected = filters.select(data, graph, "seed")
+        self.assertLessEqual({"spring", "pg", "chrome"}, selected)
+        self.assertNotIn("pure", selected)
+
+    def test_lexical_boundaries(self):
+        self.assertEqual(filters.normalized("SELECT 'it''s -- text' -- FROM fake", ".sql"), "SELECT 'it''s -- text'")
+        self.assertEqual(filters.normalized("const re = /[;{}]/g; fetch(url);", ".ts"), "const re = ; fetch(url);")
+        for expr in ('"TRUNCATE " + table', 'sql.append(" FROM ").append(table)',
+                     '"SELECT * FROM (" + source', '"SELECT * FROM %s".formatted(name)'):
+            self.assertRegex(expr, filters.DYNAMIC_SQL)
+        for expr in ("new Request(variable)", "fetch(url)", "require(variable)", "import(variable)"):
+            self.assertRegex(expr, filters.DYNAMIC_WEB)
+
+    def test_contract_indexes(self):
+        graph = filters.read(filters.ROOT, "test-edges")
+        self.assertEqual(graph["tables"]["prod_bom_line"], "F011")
+        self.assertTrue(all(caps == ["F011"] for route, caps in graph["routes"].items()
+                            if route.startswith("/api/production/boms")))
+        self.assertTrue(any("sql-after-write:prod_bom:" in c and c.endswith("/ProductionTaskAppService.java")
+                            for edge in graph["edges"] for _, c in edge["contractFields"]))
+        self.assertEqual(sum(x["path"].endswith("/TenantRoutingDataSource.java")
+                             for x in graph["dynamicSites"]), 2)

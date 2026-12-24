@@ -20,7 +20,9 @@ BACKEND = ROOT / "backend"
 CATALOG = ROOT / "config/test-catalog.json"
 
 
-def load_catalog(path=CATALOG):
+def load_catalog(path=None, root=None):
+    root = ROOT if root is None else root
+    path = root / "config/test-catalog.json" if path is None else path
     try:
         data = json.loads(path.read_text())
     except json.JSONDecodeError as error:
@@ -54,7 +56,7 @@ def load_catalog(path=CATALOG):
     require(len(classes) == data["expectedClasses"] == 26 and
             sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 361,
             "Expected the complete 26-class / 361-case catalog")
-    test_filter.tags(data, test_filter.read(ROOT, "test-edges"), ROOT)
+    test_filter.tags(data, test_filter.read(root, "test-edges"), root)
     return classes
 
 
