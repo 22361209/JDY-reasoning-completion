@@ -55,6 +55,41 @@ public class ProductionMaterialQuantityService {
             """.formatted(task);
     }
 
+    public static String unissuedSql(String s) {
+        return "greatest("+s+".required_qty-"+s+".issued_qty,0)";
+    }
+
+    public static String outputSql(String t) {
+        return """
+            %1$s.completed_qty::text AS "goodQty", outp.scrap::text AS "scrapQty",
+            (%1$s.completed_qty+outp.scrap)::text AS "processedQty",
+            greatest(%1$s.qty-%1$s.completed_qty-outp.scrap,0)::text AS "reportableRemaining",
+            outp.pending::text AS "pendingReplenishQty"
+            """.formatted(t);
+    }
+
+    public static String outputJoin(String t) {
+        return """
+            CROSS JOIN LATERAL (
+                SELECT coalesce(sum(l.scrap_qty),0) scrap,
+                       coalesce(sum(greatest(l.scrap_qty-coalesce((
+                           SELECT sum(r.qty) FROM production_task r
+                           WHERE r.source_scrap_completion_line_id=l.id AND r.status<>'VOID'),0),0)),0) pending
+                FROM production_completion h JOIN production_completion_line l ON l.completion_id=h.id
+                WHERE h.task_id=%s.id AND h.status='AUDITED' AND l.is_final_scrap_output
+            ) outp
+            """.formatted(t);
+    }
+
+    public static String materialJoin() {
+        return """
+            CROSS JOIN LATERAL (SELECT %s AS loss) losses
+            CROSS JOIN LATERAL (SELECT %s AS unissued,
+                greatest(s.required_qty-s.issued_qty+losses.loss,0) AS shortage,
+                s.issued_qty-s.reconciled_qty-losses.loss AS surplus) metrics
+            """.formatted(lossSql("s"),unissuedSql("s"));
+    }
+
     static void checkBalance(TenantJdbc db, Object taskId, boolean closing) {
         String comparison=closing?"<>":"<";
         if (Boolean.TRUE.equals(db.queryForObject("""

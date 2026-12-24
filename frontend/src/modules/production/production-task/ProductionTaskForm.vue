@@ -50,6 +50,10 @@
     @unfreeze-document="openLifecycleAction('unfreeze')"
     @push-down="pushDownMaterialIssue"
   >
+    <p v-if="form.billNo">良品 {{ taskHead.goodQty }}　终废 {{ taskHead.scrapQty }}　已处理 {{ taskHead.processedQty }}　可报剩余 {{ taskHead.reportableRemaining }}　终废待补 {{ taskHead.pendingReplenishQty }}
+      <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
+        @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
+    </p>
     <p v-if="form.billNo">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName ?? "历史未留存" }}</p>
     <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
       产品现名参考　{{ productInfo.currentProductName }}
@@ -314,6 +318,8 @@ interface TaskProductInfo {
 }
 
 interface TaskHeadInfo {
+  goodQty?: string; scrapQty?: string; processedQty?: string; reportableRemaining?: string;
+  pendingReplenishQty?: string; sourceScrapCompletionBillNo?: string;
   ownerName?: string; auditorName?: string;
   id?: string;
   billNo?: string;
@@ -384,7 +390,10 @@ const materialColumns: TableCoreColumn[] = [
   { key: "unit", title: "单位", width: 80, minWidth: 64 },
   { key: "warehouseCode", title: "发料仓库", width: 110, minWidth: 88 },
   { key: "qty", title: "应领数量", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "remainingQty", title: "剩余可领", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "netUnissued", title: "净未领", width: 124, minWidth: 94, align: "right" },
+  { key: "loss", title: "独立损耗", width: 124, minWidth: 94, align: "right" },
+  { key: "lossShortage", title: "损耗后缺料", width: 124, minWidth: 94, align: "right" },
+  { key: "unreconciled", title: "未核销余料", width: 124, minWidth: 94, align: "right" },
   { key: "stockOnHand", title: "即时库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "stockAvailable", title: "可用库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "netWeight", title: "净重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -576,7 +585,7 @@ async function loadPreview(billNo: string) {
 function applyPreview(preview: MaterialIssuePreview | undefined) {
   resetProductionDraft("productionTask");
   clearPreview();
-  Object.assign(taskHead, preview?.document ?? {});
+  Object.assign(taskHead, {sourceScrapCompletionBillNo:undefined}, preview?.document ?? {});
   Object.assign(productInfo, preview?.productInfo ?? {});
   draftId.value = String(taskHead.id || draftId.value);
   form.billNo = String(taskHead.billNo || taskHead.sourceOrderNo || form.billNo);

@@ -613,6 +613,9 @@ class ErpTestRebuildTest {
         db.update("update md_warehouse set enabled=false where code=?",W);
         conflict(()->productionWrites.replenish(bill,line,body));
         db.update("update md_warehouse set enabled=true where code=?",W);
+        assertThat(db.update("update md_production_department set enabled=false where code='CY'")).isOne();
+        conflict(()->productionWrites.replenish(bill,line,body));
+        db.update("update md_production_department set enabled=true where code='CY'");
         var draft=no(productionWrites.replenish(bill,line,body));
         conflict(()->closeTask("TASK"));
         productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),

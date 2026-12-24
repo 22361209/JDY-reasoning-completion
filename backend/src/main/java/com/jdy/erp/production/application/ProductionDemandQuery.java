@@ -45,18 +45,18 @@ public class ProductionDemandQuery {
             UNION ALL
             SELECT t.plan_id,t.bill_no,coalesce(m.line_no,0),coalesce(m.id,t.id),coalesce(t.due_date,l.plan_delivery_date),
               CASE WHEN t.status='DRAFT' THEN 'DRAFT' ELSE 'TASK' END,
-              greatest(m.required_qty-m.issued_qty,0),NULL,m.product_id,m.issue_warehouse_id,m.product_unit_snapshot,
+              %s,NULL,m.product_id,m.issue_warehouse_id,m.product_unit_snapshot,
               t.version,coalesce(m.bom_revision,t.bom_revision),m.bom_version_no,
               EXISTS(SELECT FROM production_task c WHERE c.parent_task_id=t.id AND c.status<>'VOID'
                 AND c.source_bom_line_id=m.source_bom_line_id),0,m.source_bom_line_id,m.required_qty,m.issued_qty,
               l.id,t.id,m.id,l.line_no,t.department_code,l.release_plan_snapshot::text,t.policy_version,coalesce(t.root_task_id,t.id)
             FROM production_task t LEFT JOIN production_task_material_snapshot m ON m.task_id=t.id
+              AND m.issue_strategy='ISSUE' AND m.line_close_status='OPEN' AND m.line_frozen_status='NORMAL'
             LEFT JOIN production_plan_line l ON l.id=t.plan_line_id
             LEFT JOIN production_plan p ON p.id=t.plan_id
             WHERE t.status IN ('AUDITED','DRAFT') AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
-              AND (m.id IS NULL OR (m.issue_strategy='ISSUE' AND m.line_close_status='OPEN' AND m.line_frozen_status='NORMAL'))
             ORDER BY need_date NULLS LAST,bill_no,line_no,kind,id
-            """);
+            """.formatted(ProductionMaterialQuantityService.unissuedSql("m")));
         var edges=db.queryForList("""
             WITH headers AS MATERIALIZED (
               %s

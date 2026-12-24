@@ -63,7 +63,11 @@ test("six forms use common conflict, request and reason handling",()=>{
   assert.match(ui("components/DataListPage.vue"),/\["purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask", "productionPlan"/);
   assert.equal(cleanProductionReason("\u00a0\u200b\u3000\ufeffx\u001c\u200d"),"x");
   assert.match(production("productionReason.ts"),/value.length > 1000/);
-  for (const id of ["F058","F066"]) assert.match(read("config/feature-delivery-status.json"),new RegExp('"id": "'+id+'"[^}]*"exposure": "hold"'));
+  for (const id of ["F058","F066"]) {
+    const entry=read("config/feature-delivery-status.json").split('"id": "'+id+'"')[1].split('\n    }')[0];
+    assert.match(entry,/"exposure": "published"/);
+    assert.doesNotMatch(entry,/"runtime"|有限试用/);
+  }
 });
 test("production read SQL never substitutes live master values or constant departments",()=>{
   const root="backend/src/main/java/com/jdy/erp/";

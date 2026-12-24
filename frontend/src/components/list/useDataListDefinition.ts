@@ -859,7 +859,19 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "warehouse", title: "完工仓库", width: 130, visible: true },
       { field: "qty", title: "计划数", width: 100, align: "right", visible: true },
       { field: "issuedQty", title: "已领套数", width: 110, align: "right", visible: true },
-      { field: "completedQty", title: "完工数", width: 100, align: "right", visible: true },
+      { field: "goodQty", title: "良品", width: 136, visible: true },
+      { field: "scrapQty", title: "终废", width: 136, visible: true },
+      { field: "processedQty", title: "已处理", width: 136, visible: true },
+      { field: "reportableRemaining", title: "可报剩余", width: 136, visible: true },
+      { field: "netUnissued", title: "净未领", width: 136, visible: true },
+      { field: "loss", title: "独立损耗", width: 136, visible: true },
+      { field: "lossShortage", title: "损耗后缺料", width: 136, visible: true },
+      { field: "unreconciled", title: "未核销余料", width: 136, visible: true },
+      { field: "pendingReplenishQty", title: "终废待补", width: 136, visible: true },
+      { field: "sourceScrapCompletionBillNo", title: "来源终废单号", width: 136, visible: true },
+      { field: "completionBillNo", title: "完工单号", width: 136, visible: true },
+      { field: "heatLotNo", title: "炉批号", width: 136, visible: true },
+      { field: "moldNo", title: "模具号", width: 136, visible: true },
       { field: "status", title: "状态", width: 100, visible: true }
     ]
   }
@@ -897,6 +909,12 @@ const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
     { field: "requiredQty", title: "任务总需", width: 110, align: "right", visible: true },
     { field: "netIssuedQty", title: "净已领", width: 110, align: "right", visible: true },
     { field: "unissuedQty", title: "净未领", width: 110, align: "right", visible: true },
+      { field: "loss", title: "独立损耗", width: 136, visible: true },
+      { field: "lossShortage", title: "损耗后缺料", width: 136, visible: true },
+      { field: "unreconciled", title: "未核销余料", width: 136, visible: true },
+      { field: "supportedSets", title: "现货可支撑套数", width: 136, visible: true },
+      { field: "materialSets", title: "本料可支撑套数", width: 136, visible: true },
+      { field: "bottleneck", title: "瓶颈料", width: 136, visible: true },
     { field: "availableQty", title: "可用库存", width: 110, align: "right", visible: true },
     { field: "shortageQty", title: "缺料数量", width: 110, align: "right", visible: true },
     { field: "status", title: "齐套状态", width: 100, visible: true },
@@ -1024,11 +1042,15 @@ export function hasDataListDefinition(listKey: string): boolean {
   return Boolean(definitions[listKey] || getBillDefinitionByListKey(listKey));
 }
 
-export function useDataListDefinition(listKey: () => string, kitAnalysisMode: () => KitAnalysisMode = () => "PLAN") {
+export function useDataListDefinition(listKey: () => string, kitAnalysisMode: () => KitAnalysisMode = () => "PLAN", documents = () => false) {
   const billDefinition = computed(() => getBillDefinitionByListKey(listKey()));
   const definition = computed(() => {
     if (listKey() === "kit-analysis-list" && kitAnalysisMode() === "TASK") {
       return taskKitDefinition;
+    }
+    if (listKey()==="task-track-report" && !documents()) {
+      const report=definitions["task-track-report"];
+      return {...report,columns:report.columns.filter(c=>!["completionBillNo","sourceScrapCompletionBillNo","heatLotNo","moldNo"].includes(c.field))};
     }
     const metadataDefinition = billDefinition.value;
     if (metadataDefinition) {

@@ -27,17 +27,18 @@ public class KitAnalysisListQueryAdapter implements ListQueryAdapter {
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract,
                                  ListQuerySupport support, ListSeedRowsProvider provider) {
         TenantContext.requireTenant();
+        ListQueryContractRegistry.validateProductionReport(request);
         var mode = request.analysisMode() == null || request.analysisMode().isBlank()
             ? "PLAN" : request.analysisMode().trim().toUpperCase(Locale.ROOT);
-        var fields = new java.util.HashSet<>(List.of("id","planNo","bomCode","productCode","productName",
+        var fields = new java.util.HashSet<>(List.of("planNo","bomCode","productCode","productName",
             "currentProductName","currentMaterialName","currentWarehouseName","materialCode","materialName",
             "spec","unit","issueWarehouseCode","issueWarehouse","requiredQty"));
         boolean detail = "detail".equals(contract.view());
         if ("PLAN".equals(mode)) fields.addAll(List.of("lineNo","planLineNo","planProductCode"));
         else {
-            fields.addAll(List.of("taskNo","groupId","analysisMode","issueWarehouseId","materialId","netIssuedQty","unissuedQty"));
-            fields.addAll(detail ? List.of("taskId","planId","planLineNo","sourceKind","sourceLevel","rootTaskNo",
-                "parentTaskNo","bomVersionNo","sourceLineNo") : List.of("taskCount","sourceCount"));
+            fields.addAll(List.of("taskNo","groupKey","taskBillNo","analysisMode","loss","lossShortage","unreconciled","netIssuedQty","unissuedQty"));
+            fields.addAll(detail ? List.of("planLineNo","sourceKind","sourceLevel","rootTaskNo",
+                "parentTaskNo","bomVersionNo","sourceLineNo") : List.of("taskCount","sourceCount","materialSets","supportedSets","bottleneck"));
         }
         if ("PLAN".equals(mode) || !detail) fields.addAll(List.of("status","availableQty","shortageQty"));
         if (!fields.containsAll(support.columnFilters(request).keySet())
@@ -48,9 +49,20 @@ public class KitAnalysisListQueryAdapter implements ListQueryAdapter {
         if (!"TASK".equals(mode)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "齐套分析口径只支持 PLAN 或 TASK");
         }
-        ProductionKitQuery.validateTaskData(jdbc);
+        var filters=support.columnFilters(request);
+        String taskNo="";
+        for (var key:List.of("taskBillNo","groupKey")) {
+            if (!filters.containsKey(key)) continue;
+            var filter=filters.get(key);
+            String value=filter.getOrDefault("value","");
+            if (!"等于".equals(filter.get("operator")) || value.isBlank() || value.length()>128
+                    || key.equals("groupKey") && !value.matches("[0-9a-f]{64}"))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请指定准确的任务或需求分组");
+            if (key.equals("taskBillNo")) taskNo=value;
+        }
+        ProductionKitQuery.validateTaskData(jdbc,taskNo);
         var source = new ListSqlQuery.Source(ProductionKitQuery.taskSql(detail),
-            List.of(), false);
+            detail ? List.of(taskNo) : List.of(taskNo,ProductionKitQuery.simulation(jdbc,taskNo)), false);
         return ListSqlQuery.query(jdbc, source, request, contract, support);
     }
 }

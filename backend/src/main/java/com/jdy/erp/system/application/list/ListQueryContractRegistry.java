@@ -9,6 +9,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class ListQueryContractRegistry {
+    static void validateProductionReport(ListQueryRequest request) {
+        if (request.scope()!=null && !request.scope().isBlank() && !"current".equalsIgnoreCase(request.scope())
+                || request.sortOrder()!=null && !request.sortOrder().isBlank()
+                    && !java.util.Set.of("asc","desc").contains(request.sortOrder().toLowerCase(java.util.Locale.ROOT))
+                || request.sortField()!=null && !request.sortField().matches("[A-Za-z0-9_]*"))
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST,"生产查询范围或排序无效");
+    }
+
     private static final Set<String> MASTER_LIST_KEYS = Set.of(
         "product-master-list",
         "unit-master-list",
@@ -163,7 +172,7 @@ public class ListQueryContractRegistry {
         return switch (listKey == null ? "" : listKey) {
             case "kit-analysis-list" -> new ListQueryContract(
                 listKey, normalizedView,
-                List.of("planNo", "taskNo", "bomCode", "productCode", "productName", "materialCode", "materialName", "spec", "issueWarehouseCode", "issueWarehouse"),
+                List.of("planNo", "taskNo", "taskBillNo", "bomCode", "productCode", "productName", "materialCode", "materialName", "spec", "issueWarehouseCode", "issueWarehouse"),
                 "", "row", normalizedView, "kitAnalysis", true
             );
             case "operation-log-list" -> new ListQueryContract(
@@ -195,7 +204,7 @@ public class ListQueryContractRegistry {
             case "stock-count-gain-list", "stock-count-gain-form-list", "stock-count-loss-list", "stock-count-loss-form-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", true);
             case "production-task-list", "production-task-form-list", "task-track-report" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "spec", "warehouse"), "", "row", normalizedView, "default", true);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "spec", "warehouse", "completionBillNo", "sourceScrapCompletionBillNo", "heatLotNo", "moldNo", "sourceKindLabel"), "", "row", normalizedView, "default", true);
             default -> genericContractOrThrow(listKey, normalizedView);
         };
     }

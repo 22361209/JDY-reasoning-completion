@@ -252,7 +252,12 @@ async function replenish() {
     replenishMessage.value = "请输入补产原因和正数数量，最多14位整数、4位小数。";
     return;
   }
-  if (version == null || !document.form.lines.some(line => line.lineId === lineId && line.isFinalScrapOutput)) return;
+  const remaining=document.form.lines.find(line => line.lineId === lineId && line.isFinalScrapOutput)?.remainingReplenishQty;
+  const units=(value:string)=>BigInt(value.split(".")[0]+(value.split(".")[1] ?? "").padEnd(4,"0"));
+  if (version == null || !remaining || !hasRemaining(remaining) || units(qty)>units(remaining)) {
+    replenishMessage.value="补产数量超过剩余可补产数，请核对。";
+    return;
+  }
   const seq = contextSeq;
   replenishing.value = true;
   try {
@@ -271,7 +276,12 @@ async function replenish() {
     const refresh = document.loadByBillNo(billNo, message);
     const refreshSeq = contextSeq;
     const loaded = await refresh;
-    if (!loaded || refreshSeq !== contextSeq) return;
+    if (refreshSeq !== contextSeq || document.form.billNo!==billNo) return;
+    if (!loaded) {
+      document.versionConflict.value=true;
+      document.message.value="补产单已生成，请重新加载当前单据，切勿重复提交";
+      return;
+    }
     resetReplenishment();
   } finally {
     if (seq === contextSeq) replenishing.value = false;

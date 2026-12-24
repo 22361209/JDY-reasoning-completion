@@ -1147,7 +1147,7 @@
       "id": "F058",
       "state": "verified",
       "level": "A3",
-      "exposure": "hold",
+      "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
         "material-return-form"
@@ -1157,8 +1157,7 @@
         "docs/验收报告/验收报告-A217-部分完工后退余料-20261005.md"
       ],
       "knownGaps": [
-        "A217部分完工退余料、后端46项、真实页面12项及必要production跨运行39项已验收；本功能专项不替代整体A210及历史full验收，保持hold有限试用，不宣称可发布。",
-        "首版按冻结BOM和已审核净完工量保留理论用料，支持部分完工原仓退余料；不含实际耗用/全部完工节料、跨仓或成本核算，报废及红字来源互斥保持。"
+        "按原仓退回已审核领料余量，保留良品与终废核销及独立损耗下界。不支持跨仓退料与成本核算。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -1167,11 +1166,6 @@
         "auditLog": "verified",
         "automation": "verified",
         "browser": "verified"
-      },
-      "runtime": {
-        "access": "limited_trial",
-        "label": "有限试用",
-        "notice": "按冻结BOM和已审核净完工量保留理论用料，只能从已审核领料的可退余额中退回原仓；部分完工可退余料，已关闭任务须先反关闭。不支持实际耗用核算、全部完工节料、跨仓退料或成本核算；报废、红字关联及冻结限制仍适用。"
       }
     },
     {
@@ -1333,7 +1327,7 @@
       "id": "F066",
       "state": "verified",
       "level": "A3",
-      "exposure": "hold",
+      "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
         "kit-analysis-list"
@@ -1344,9 +1338,7 @@
         "docs/验收报告/验收报告-A218-任务净未领需求与缺料视图-20261005.md"
       ],
       "knownGaps": [
-        "A218任务净未领与旧计划估算已验收：44个后端方法、真实32断言/4图及必要production40项覆盖；本功能专项不替代整体A210和历史full验收，保持hold有限试用。",
-        "只读按冻结需求与材料净已领计算并比较当前同仓库存；不含MRP、在途、预留、来源库存分配或跨计划供料承诺。",
-        "权限测试为真实持久FINANCE角色权限与HTTP参数绑定、session角色mock；不冒称低权限浏览器完整登录验收。"
+        "单任务按当前可用现货模拟，计划按单估算。不分配或预留库存，不包含在途或跨批供料承诺。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -1355,11 +1347,6 @@
         "auditLog": "not_applicable",
         "automation": "verified",
         "browser": "verified"
-      },
-      "runtime": {
-        "access": "limited_trial",
-        "label": "有限试用",
-        "notice": "只读缺料视图：任务净未领按冻结用料减材料净已领，按物料和原仓汇总，与当前可用库存比较；计划总需求用于投产前逐计划估算。不包含完整MRP、在途净额、库存预留/分配或跨计划供料承诺。"
       }
     },
     {

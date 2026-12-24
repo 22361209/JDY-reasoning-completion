@@ -70,7 +70,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import { fetchListRows } from "../../../services/listApi";
 
-const props = defineProps<{ source: Record<string, unknown>; contextKey: string }>();
+const props = defineProps<{ source: Record<string, unknown>; contextKey: string; taskBillNo: string }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLElement | null>(null);
 const closeButton = ref<HTMLButtonElement | null>(null);
@@ -118,7 +118,8 @@ function sourceCellTitle(row: Record<string, unknown>, column: TableCoreColumn) 
 async function loadSources() {
   const serial = ++requestSerial;
   const context = props.contextKey;
-  const groupId = String(props.source.groupId);
+  const taskBillNo=props.taskBillNo;
+  const groupKey = String(props.source.groupKey);
   loading.value = true;
   message.value = "";
   forbidden.value = false;
@@ -130,9 +131,9 @@ async function loadSources() {
     pageSize: pageSize.value,
     view: "detail",
     analysisMode: "TASK",
-    columnFilters: { groupId: { operator: "等于", value: groupId } }
+    columnFilters: { ...(taskBillNo ? { taskBillNo:{operator:"等于" as const,value:taskBillNo} } : {}), groupKey: { operator: "等于", value: groupKey } }
   });
-  if (serial !== requestSerial || context !== props.contextKey || groupId !== String(props.source.groupId)) return;
+  if (taskBillNo !== props.taskBillNo || serial !== requestSerial || context !== props.contextKey || groupKey !== String(props.source.groupKey)) return;
   if (response.ok && response.data) {
     rows.value = response.data.rows;
     total.value = response.data.total;
@@ -172,7 +173,7 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-watch(() => [props.source.groupId, props.contextKey], () => {
+watch(() => [props.source.groupKey, props.contextKey, props.taskBillNo], () => {
   page.value = 1;
   void loadSources();
 }, { immediate: true });

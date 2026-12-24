@@ -90,11 +90,11 @@ export const deliveryEntryPolicies = {
   },
   "kit-analysis-list": {
     "featureId": "F066",
-    "exposure": "hold",
+    "exposure": "published",
     "decision": "build",
     "accessible": true,
-    "label": "有限试用",
-    "notice": "只读缺料视图：任务净未领按冻结用料减材料净已领，按物料和原仓汇总，与当前可用库存比较；计划总需求用于投产前逐计划估算。不包含完整MRP、在途净额、库存预留/分配或跨计划供料承诺。"
+    "label": "",
+    "notice": ""
   },
   "material-issue-form": {
     "featureId": "F057",
@@ -106,11 +106,11 @@ export const deliveryEntryPolicies = {
   },
   "material-return-form": {
     "featureId": "F058",
-    "exposure": "hold",
+    "exposure": "published",
     "decision": "build",
     "accessible": true,
-    "label": "有限试用",
-    "notice": "按冻结BOM和已审核净完工量保留理论用料，只能从已审核领料的可退余额中退回原仓；部分完工可退余料，已关闭任务须先反关闭。不支持实际耗用核算、全部完工节料、跨仓退料或成本核算；报废、红字关联及冻结限制仍适用。"
+    "label": "",
+    "notice": ""
   },
   "material-scrap-form": {
     "featureId": "F061",

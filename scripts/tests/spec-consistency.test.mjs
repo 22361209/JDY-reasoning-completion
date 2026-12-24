@@ -51,7 +51,12 @@ test("outsourcing source dialog reads the parent specification", () => {
 test("held entries retain their delivery status and deferred reports stay absent", () => {
   const policy = read("frontend/src/app/deliveryEntryPolicy.generated.ts");
   assert.match(policy.split('"bom-list": {')[1]?.split("}")[0], /"exposure": "published"/);
-  for (const key of ["delivery-notice-form","kit-analysis-list","material-return-form"]) {
+  for (const key of ["kit-analysis-list","material-return-form"]) {
+    const section = policy.split('"'+key+'": {')[1]?.split("}")[0];
+    assert.match(section, /"exposure": "published"/);
+    assert.doesNotMatch(section,/有限试用/);
+  }
+  for (const key of ["delivery-notice-form"]) {
     const section = policy.split('"' + key + '": {')[1]?.split("}")[0];
     assert.match(section, /"exposure": "hold"/);
   }

@@ -365,7 +365,7 @@ test("welding form gates, cleanup and async generations", async () => {
   const a=source.indexOf("const replenishing ="), b=source.indexOf("const sourceSelectorColumns");
   assert.ok(a>=0 && b>a);
   const ref=value=>({value});
-  const document={form:{status:"AUDITED",billNo:"C",version:"1",lines:[{lineId:"L",isFinalScrapOutput:true}]},
+  const document={form:{status:"AUDITED",billNo:"C",version:"1",lines:[{lineId:"L",isFinalScrapOutput:true,remainingReplenishQty:"1.0000"}]},
     canRead:ref(true),versionConflict:ref(false),message:ref(""),loadByBillNo:async()=>false};
   let calls=0,resolve;
   const state=Function("document","props","ref","computed","hasDocumentPermission","replenishProductIn","cleanProductionReason",
@@ -380,6 +380,8 @@ test("welding form gates, cleanup and async generations", async () => {
   state.openReplenishment("L","0.0000");assert.equal(open,false);
   state.openReplenishment("L","1.0000");assert.equal(state.requestedQty.value,"1.0000");
   state.requestedReason.value="补产";
+  state.requestedQty.value="1.0001";await state.replenish();assert.equal(calls,0);
+  state.requestedQty.value="1.0000";
   const first=state.replenish();await state.replenish();assert.equal(calls,1);
   resolve({ok:false,message:"冲突",versionConflict:true});await first;
   assert.equal(document.versionConflict.value,true);assert.equal(state.requestedReason.value,"补产");
@@ -387,7 +389,8 @@ test("welding form gates, cleanup and async generations", async () => {
   assert.equal(state.requestedQty.value,"");assert.equal(state.requestedReason.value,"");
   resolve({ok:false,message:"迟到"});await stale;assert.equal(state.replenishMessage.value,"");
   state.openReplenishment("L","1");state.requestedReason.value="补产";
-  const failure=state.replenish();resolve({ok:true});await failure;assert.equal(document.message.value,"");
+  const failure=state.replenish();resolve({ok:true});await failure;assert.equal(document.message.value,"补产单已生成，请重新加载当前单据，切勿重复提交");
+  assert.equal(document.versionConflict.value,true);
   assert.match(source,/watch\(\[\(\) => document.form.billNo, document.stockCountContextRevision, canReplenish\],\s*resetReplenishment, \{ flush: "sync" \}/);
   assert.match(source,/onBeforeUnmount\(resetReplenishment\)/);
   assert.match(source,/openReplenishment\(line.lineId,line.remainingReplenishQty\)/);
@@ -456,4 +459,40 @@ test("pure scrap editor restores decimal detail, then prepares a zero-good draft
   assert.ok(saved.ok);
   const row=saved.documentLines[0];
   assert.deepEqual([row.qty,row.scrapQty,row.scrapReason],["0","2.0000","焊损"]);
+});
+
+test("production reason strips edge marks but internal controls remain invalid",()=>{
+  const clean=extract("modules/production/productionReason.ts","cleanProductionReason");
+  assert.equal(clean("\ufeff\u200b补产\u200d"),"补产");
+  for(const c of ["\u2060","\u0007","\u202e"]) assert.match(clean("焊"+c+"损"),/[\p{Cc}\p{Cf}]/u);
+  assert.ok(ui(completion).includes(String.raw`/[\p{Cc}\p{Cf}]/u.test(reason)`));
+});
+
+test("kit drilldown retains exact task, rejects stale pages and uses opaque key",async()=>{
+  const file="modules/production/kit-analysis/KitDemandSourcesDialog.vue";
+  const props={source:{groupKey:"a".repeat(64)},taskBillNo:"A",contextKey:"one"};
+  let resolve,query;
+  const rows={value:[]}, flag=()=>({value:false});
+  const load=extract(file,"loadSources",{props,requestSerial:0,rows,page:{value:1},pageSize:{value:10},
+    loading:flag(),forbidden:flag(),message:flag(),total:flag(),fetchListRows:(_,q)=>{query=q;return new Promise(r=>resolve=r)}});
+  const first=load();
+  assert.deepEqual(query.columnFilters.taskBillNo,{operator:"等于",value:"A"});
+  assert.equal(query.columnFilters.groupKey.value,props.source.groupKey);
+  props.taskBillNo="B";
+  resolve({ok:true,data:{rows:[1],total:1}});await first;assert.deepEqual(rows.value,[]);
+  const current=load();resolve({ok:true,data:{rows:[2],total:1}});await current;assert.deepEqual(rows.value,[2]);
+  assert.match(ui(file),/onBeforeUnmount\(\(\) => \{\s*requestSerial/);
+});
+
+test("tracking changes reset page and close old sources",()=>{
+  let calls=0,closed=0;
+  const trackingMode={},kitTask={},query={page:4},page="components/DataListPage.vue";
+  const apply=extract(page,"applyProductionFilter",{trackingMode,kitInput:{value:" T "},kitTask,query,exportSerial:0,
+    closeKitDemandSources:()=>closed++,reload:()=>calls++});
+  for (const mode of ["awaitingIssue","lossMissing","awaitingReplenish","sourceKind","all"]) {
+    apply(mode);assert.equal(trackingMode.value,mode);assert.equal(query.page,1);
+  }
+  assert.equal(calls,5);assert.equal(closed,5);assert.equal(kitTask.value,"T");
+  assert.match(ui(page),/serial !== reloadSerial/);
+  assert.doesNotMatch(ui(page),/\.groupId/);
 });

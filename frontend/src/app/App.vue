@@ -823,6 +823,7 @@
         <ProductionTaskForm
           v-else-if="tabs.activeTab.value.id === productionTaskTabId"
           ref="productionTaskFormRef"
+          :key="session.accountSetId.value"
           @new-plan="openCreateListRecord({listKey:'production-plan-list'})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
@@ -2855,6 +2856,7 @@ async function openMaterialScrapDocument(
 }
 
 async function openDocumentFromList(payload: { type: OpenableDocumentType; row: Record<string, unknown> }) {
+  if (payload.type==="productIn" && !session.hasPermission("production.document.read")) return;
   const current = captureDocumentAccess(payload.type, "read", payload.type);
   if (!current()) return;
   const billNo = String(payload.row.billNo ?? "");
@@ -2918,6 +2920,7 @@ async function openDocumentFromModule(
   payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean },
   options: DocumentOpenOptions = {}
 ) {
+  if (payload.type==="productIn" && !session.hasPermission("production.document.read")) return;
   const current = captureDocumentAccess(payload.type, "read", payload.type);
   if (!current()) return;
   if (payload.type === "materialScrap") {

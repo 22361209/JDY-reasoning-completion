@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.jdy.erp.production.application.ProductionKitQuery;
+import com.jdy.erp.production.application.ProductionMaterialQuantityService;
+import com.jdy.erp.system.security.CurrentPermissionService;
 import org.springframework.http.HttpStatus;
 import com.jdy.erp.system.tenant.PlatformJdbc;
 import com.jdy.erp.system.tenant.TenantContext;
@@ -22,8 +24,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private final TenantJdbc jdbcTemplate;
 
     private final PlatformJdbc platform;
+    private final CurrentPermissionService permissions;
 
-    public StubListSeedRowsProvider(TenantJdbc jdbcTemplate, PlatformJdbc platform, FitmentReads fitmentReads) {
+    public StubListSeedRowsProvider(TenantJdbc jdbcTemplate, PlatformJdbc platform, FitmentReads fitmentReads, CurrentPermissionService permissions) {
+        this.permissions=permissions;
         this.fitmentReads = fitmentReads;
         this.jdbcTemplate = jdbcTemplate;
         this.platform = platform;
@@ -42,6 +46,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     @Override
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
+        if ("task-track-report".equals(request.listKey())) {
+            ListQueryContractRegistry.validateProductionReport(request);
+            var keys = new java.util.HashSet<>(support.columnFilters(request).keySet());
+            if (request.sortField()!=null) keys.add(request.sortField());
+            if (keys.stream().anyMatch(k -> k.equalsIgnoreCase("id") || k.endsWith("Id")))
+                throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"跟踪筛选字段无效");
+        }
         var source = sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
             "product-master-list".equals(request.listKey()) && fitmentReads.allowed());
@@ -140,7 +151,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "bom-list" -> bomRows();
             case "production-plan-list" -> productionPlanRows();
             case "kit-analysis-list" -> kitAnalysisRows();
-            case "production-task-list", "production-task-form-list", "task-track-report" -> productionTaskRows();
+            case "production-task-list", "production-task-form-list", "task-track-report" -> productionTaskRows("task-track-report".equals(listKey));
             case "material-issue-list", "material-issue-form-list" -> materialIssueRows();
             case "product-in-list", "product-in-form-list" -> productInRows();
             case "outsourcing-work-order-list" -> outsourcingWorkOrderRows();
@@ -1701,9 +1712,25 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private ListSqlQuery.Source productionTaskRows() {
+    private ListSqlQuery.Source productionTaskRows(boolean tracking) {
+        String documents=tracking && permissions.hasPermission("production.document.read") ? """
+            (SELECT bill_no FROM production_completion WHERE id=t.source_scrap_completion_id) AS "sourceScrapCompletionBillNo",
+            (SELECT string_agg(DISTINCT h.bill_no,'、' ORDER BY h.bill_no) FROM production_completion h
+               WHERE h.task_id=t.id AND h.status='AUDITED') AS "completionBillNo",
+            (SELECT string_agg(DISTINCT h.mold_no,'、' ORDER BY h.mold_no) FROM production_completion h
+               WHERE h.task_id=t.id AND h.status='AUDITED') AS "moldNo",
+            (SELECT string_agg(DISTINCT l.heat_lot_no,'、' ORDER BY l.heat_lot_no) FROM production_material_issue h
+               JOIN production_material_issue_line l ON l.issue_id=h.id WHERE h.task_id=t.id AND h.status='AUDITED') AS "heatLotNo",
+            """ : "";
         return source(ProductionSnapshotSql.read("""
-            SELECT t.id::text AS id,
+            SELECT %s AS id, %s %s,
+                   coalesce(issue_progress.unissued,0)::text AS "netUnissued",
+                   coalesce(issue_progress.loss,0)::text AS "loss",
+                   coalesce(issue_progress.shortage,0)::text AS "lossShortage",
+                   coalesce(issue_progress.surplus,0)::text AS "unreconciled",
+                   CASE WHEN issue_progress.unissued>0 THEN '是' ELSE '' END AS "awaitingIssue",
+                   CASE WHEN issue_progress.lost_short THEN '是' ELSE '' END AS "lossMissing",
+                   CASE WHEN outp.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
                    t.bill_no AS "billNo", t.version,
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
@@ -1712,7 +1739,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    %s AS "pendingTodo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    t.source_kind AS "sourceKind",
-                   CASE t.source_kind WHEN 'BOM_CHILD' THEN '多层子任务' WHEN 'PLAN_ROOT' THEN '计划根任务' ELSE '手工任务' END AS "sourceKindLabel",
+                   CASE t.source_kind WHEN 'SCRAP_REPLENISH' THEN '报废补产' WHEN 'BOM_CHILD' THEN '多层子任务' WHEN 'PLAN_ROOT' THEN '计划根任务' ELSE '手工任务' END AS "sourceKindLabel",
                    t.source_level AS "sourceLevel",
                    COALESCE(parent.bill_no, '') AS "parentTaskNo",
                    COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
@@ -1724,26 +1751,26 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
-                   trim(to_char(t.net_weight_snapshot, 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(t.gross_weight_snapshot, 'FM9999999990.00')) AS "grossWeight",
+                   trim(to_char(t.net_weight_snapshot, 'FM99999999999990.00')) AS "netWeight",
+                   trim(to_char(t.gross_weight_snapshot, 'FM99999999999990.00')) AS "grossWeight",
                    t.status AS "statusCode",
                    t.close_status AS "closeStatus",
                    t.frozen_status AS "frozenStatus",
                    {display:t.warehouse_name_snapshot} AS warehouse, {current:w.name:currentWarehouseName}, {current:p.name:currentProductName},
-                   trim(to_char(t.qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(COALESCE(issue_progress.issued_sets, 0), 'FM9999999990.####')) AS "issuedQty",
-                   trim(to_char(t.completed_qty, 'FM9999999990.####')) AS "completedQty",
+                   trim_scale(t.qty)::text AS qty,
+                   trim_scale(COALESCE(issue_progress.issued_sets, 0))::text AS "issuedQty",
+                   trim_scale(t.completed_qty)::text AS "completedQty",
                    CASE
                        WHEN t.status = 'VOID' THEN '已作废'
                        WHEN t.status = 'AUDITED' AND t.close_status = 'CLOSED' THEN '已关闭'
                        WHEN t.status = 'AUDITED' AND t.frozen_status = 'FROZEN' THEN '已冻结'
-                       WHEN t.status = 'AUDITED' AND t.completed_qty >= t.qty THEN '已完工'
+                       WHEN t.status = 'AUDITED' AND t.completed_qty+outp.scrap >= t.qty THEN '已完工'
                        WHEN t.status = 'AUDITED' AND COALESCE(issue_progress.all_issued, FALSE) THEN '完全领料'
                        WHEN t.status = 'AUDITED' AND COALESCE(issue_progress.any_issued, FALSE) THEN '部分领料'
                        WHEN t.status = 'AUDITED' THEN '未领料'
                        ELSE '草稿'
                    END AS status
-            FROM production_task t
+            FROM production_task t %s
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
@@ -1755,18 +1782,23 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                            t.qty,
                            COALESCE(MIN(
                                CASE
-                                   WHEN s.required_qty > 0 THEN s.issued_qty * t.qty / s.required_qty
+                                   WHEN s.required_qty > 0 THEN div((s.issued_qty-losses.loss)*t.qty*10000,s.required_qty)/10000
                                    ELSE t.qty
                                END
                            ), 0)
                        ) AS issued_sets,
                        BOOL_OR(COALESCE(s.issued_qty, 0) > 0) AS any_issued,
-                       BOOL_AND(COALESCE(s.issued_qty, 0) >= s.required_qty) AS all_issued
-                FROM production_task_material_snapshot s
+                       BOOL_AND(COALESCE(s.issued_qty, 0) >= s.required_qty) AS all_issued,
+                       sum(metrics.unissued) unissued,sum(losses.loss) loss,
+                       sum(metrics.shortage) shortage,sum(metrics.surplus) surplus,
+                       bool_or(losses.loss>0 AND metrics.shortage>0) lost_short
+                FROM production_task_material_snapshot s %s
                 WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
             ) issue_progress ON TRUE
             ORDER BY t.updated_at DESC
-            """).formatted(PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK)));
+            """).formatted(tracking ? "encode(sha256(convert_to(current_database()||t.id::text,'UTF8')),'hex')" : "t.id::text",
+                documents,ProductionMaterialQuantityService.outputSql("t"),PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK),
+                ProductionMaterialQuantityService.outputJoin("t"),ProductionMaterialQuantityService.materialJoin()));
     }
 
     private ListSqlQuery.Source productionPlanRows() {

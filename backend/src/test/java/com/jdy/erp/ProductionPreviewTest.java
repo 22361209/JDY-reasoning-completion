@@ -91,6 +91,38 @@ class ProductionPreviewTest {
         return raw;
     }
 
+    private void verifyTrackingRights(MockHttpSession limited,String permission) throws Exception {
+        boolean tasks=permission.equals("production.task.read"), docs=permission.equals("production.document.read");
+        for (var suffix:List.of("","/export.csv")) {
+            mvc.perform(get("/api/lists/material-return-form-list"+suffix).session(limited).header(HEADER,id))
+                .andExpect(status().is(docs?200:403));
+            for (var key:List.of("task-track-report","kit-analysis-list")) {
+                String url="/api/lists/"+key+suffix;
+                var response=mvc.perform(get(url).session(limited).header(HEADER,id).param("analysisMode","TASK"))
+                    .andExpect(status().is(tasks?200:403)).andReturn().getResponse();
+                if (!tasks) continue;
+                assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                    .doesNotContain("completionBillNo","heatLotNo","moldNo","sourceScrapCompletionBillNo","CWT1",
+                        "salesOrderBillNo","customerName","unitPrice","groupId")
+                    .doesNotContainPattern("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+                if (suffix.isEmpty()) {
+                    mvc.perform(get(url).session(limited).header(HEADER,id).param("analysisMode","TASK").param("keyword","CWT1"))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+                    mvc.perform(get(url).session(limited).header(HEADER,UUID.randomUUID().toString()))
+                        .andExpect(status().isConflict());
+                }
+            }
+        }
+        mvc.perform(get("/api/lists/kit-analysis-list").session(limited).header(HEADER,id).param("analysisMode","PLAN"))
+            .andExpect(status().is(tasks?200:403));
+        if (docs) {
+            for (var req:List.of(post("/api/production/material-returns/draft"),
+                post("/api/production/material-returns/NO/audit"),delete("/api/production/material-returns/NO")))
+                mvc.perform(req.session(limited).header(HEADER,id).contentType("application/json").content("{}"))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
     @Test void weldHttp() throws Exception {
         var raw=fixture("MRWELD");
         raw.execute("""
@@ -117,6 +149,19 @@ class ProductionPreviewTest {
             insert into production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output,scrap_reason,product_code_snapshot,product_name_snapshot)
               select c.id,1,t.product_id,t.warehouse_id,0,2,true,'焊损','MR-A','MR-A' from production_completion c join production_task t on c.task_id=t.id;
             """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
+        raw.update("update production_task_material_snapshot set issue_strategy='COMMON' where task_id=(select id from production_task where bill_no='WT3')");
+        for (String taskNo:List.of("WT1","WT3")) {
+            var filters=json.createObjectNode();
+            filters.putObject("taskBillNo").put("operator","等于").put("value",taskNo);
+            var response=mvc.perform(get("/api/lists/kit-analysis-list").session(session).header(HEADER,id)
+                .param("analysisMode","TASK").param("columnFilters",filters.toString()))
+                .andExpect(status().is(taskNo.equals("WT1")?200:409)).andReturn().getResponse();
+            var text=response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(text).doesNotContain("WT3","WT2");
+            if(taskNo.equals("WT3")) assertThat(text).contains("无主料");
+            else assertThat(text).contains("WT1");
+        }
+        raw.update("update production_task_material_snapshot set issue_strategy='ISSUE' where task_id=(select id from production_task where bill_no='WT3')");
         var seen=new HashSet<String>();
         for(int page=1;page<=3;page++) {
             var response=mvc.perform(get("/api/lists/product-in-task-source-selector").session(session).header(HEADER,id)
@@ -150,8 +195,8 @@ class ProductionPreviewTest {
         for(var qty:List.of("0","1.00001","100000000000000","1e1")) call(path,body.deepCopy().put("qty",qty),400);
         call(path,body.deepCopy().put("sourceType","OTHER"),400);
         call(path,body.deepCopy().put("qty",1),400);
-        for(String perm:List.of("production.document.read","production.task.create")) {
-            String name=perm.endsWith("read")?"weldread":"weldcreate";
+        for(String perm:List.of("production.document.read","production.task.create","production.task.read")) {
+            String name=perm.equals("production.task.read")?"welddash":perm.endsWith("read")?"weldread":"weldcreate";
             platform.update("insert into sys_role(code,name) values (?,?)",name,name);
             platform.update("insert into sys_user(username,display_name,password_hash) select ?,?,password_hash from sys_user where username=?",name,name,owner);
             platform.update("insert into sys_permission(role_id,permission_code) select id,? from sys_role where code=?",perm,name);
@@ -161,6 +206,7 @@ class ProductionPreviewTest {
             var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
             mvc.perform(post(path).session(limited).header(HEADER,id).contentType("application/json").content(body.toString())).andExpect(status().isForbidden());
+            verifyTrackingRights(limited,perm);
         }
         var success=call(path,body,201);
         var holder=platform.queryForMap("select id,session_generation from sys_user where username='weldread'");
@@ -304,6 +350,29 @@ class ProductionPreviewTest {
             .andExpect(status().isOk()).andReturn().getResponse();
         assertThat(json.readTree(taskKit.getContentAsByteArray()).path("rows").toString()).contains("MR-B").doesNotContain("MR-C");
         assertThat(json.readTree(taskKit.getContentAsByteArray()).at("/rows/0/unissuedQty").asText()).isEqualTo("1");
+        var row=json.readTree(taskKit.getContentAsByteArray()).at("/rows/0");
+        String key=row.path("groupKey").asText(),task=row.path("taskNo").asText();
+        assertThat(key).matches("[a-f0-9]{64}");
+        assertThat(row.path("sourceCount").asInt()).isEqualTo(2);
+        var filters=json.createObjectNode();
+        filters.putObject("taskBillNo").put("operator","等于").put("value",task);
+        String url="/api/lists/kit-analysis-list";
+        for (String suffix:List.of("","/export.csv")) {
+            var result=mvc.perform(get(url+suffix).session(session).header(HEADER,id).param("analysisMode","TASK")
+                .param("columnFilters",filters.toString()).param("pageSize","1"))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            if (suffix.isEmpty()) {
+                var data=json.readTree(result.getContentAsByteArray());
+                assertThat(data.path("total").asInt()).isOne();
+                assertThat(data.at("/rows/0/bottleneck").asText()).isEqualTo("是");
+                assertThat(data.at("/rows/0/groupKey").asText()).isEqualTo(key);
+                assertThat(data.at("/rows/0/unissuedQty").asText()).isEqualTo("1");
+            } else assertThat(result.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("现货可支撑套数","是","MR-B");
+        }
+        filters.putObject("groupKey").put("operator","等于").put("value",key);
+        mvc.perform(get(url).session(session).header(HEADER,id).param("analysisMode","TASK").param("view","detail")
+            .param("columnFilters",filters.toString()).param("pageSize","1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.rows[0].taskNo").value(task));
         raw.update("delete from production_task_material_snapshot where line_no=3");
     }
 

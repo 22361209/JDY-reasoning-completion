@@ -1054,7 +1054,7 @@ public class ProductionTaskAppService {
     public Map<String, Object> taskDetail(String taskNo) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         var taskRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT t.id::text AS id, t.version,
+            SELECT t.id::text AS id, t.version, %s, %s
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
                    t.bill_no AS "billNo",
@@ -1074,13 +1074,16 @@ public class ProductionTaskAppService {
                    t.status,
                    t.close_status AS "closeStatus",
                    t.frozen_status AS "frozenStatus"
-            FROM production_task t
+            FROM production_task t %s
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
             WHERE t.bill_no = ?
-            """), validationService.required(taskNo, "生产任务单号"));
+            """).formatted(ProductionMaterialQuantityService.outputSql("t"),
+                permissions.hasPermission("production.document.read")
+                    ? "(SELECT bill_no FROM production_completion WHERE id=t.source_scrap_completion_id) AS \"sourceScrapCompletionBillNo\","
+                    : "", ProductionMaterialQuantityService.outputJoin("t")), validationService.required(taskNo, "生产任务单号"));
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产任务单不存在");
         }
@@ -1098,7 +1101,7 @@ public class ProductionTaskAppService {
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty::text AS "taskQty",
-                   GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
+                   ?::text AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode", {current:b.code:currentBomCode},
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
@@ -1112,7 +1115,7 @@ public class ProductionTaskAppService {
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE t.id = ?::uuid
-            """), task.get("id"));
+            """), task.get("reportableRemaining"),task.get("id"));
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT s.issue_strategy AS "issueStrategy",s.issue_method_snapshot AS "issueMethod",s.line_no AS "lineNo",
                    s.line_no AS "sourceLineNo",
@@ -1127,21 +1130,23 @@ public class ProductionTaskAppService {
                    CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    s.required_qty AS qty,
-                   GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
+                   metrics.unissued AS "remainingQty",
+                   metrics.unissued::text AS "netUnissued", losses.loss::text AS "loss",
+                   metrics.shortage::text AS "lossShortage", metrics.surplus::text AS "unreconciled",
                    s.issued_qty AS "issuedQty",
                    COALESCE(s.line_remark_snapshot, '') AS "lineRemark",
                    COALESCE(stock.qty_on_hand, 0) AS "stockOnHand",
                    COALESCE(stock.qty_reserved, 0) AS "stockReserved",
                    COALESCE(stock.qty_available, 0) AS "stockAvailable",
                    0 AS "stockInTransit"
-            FROM production_task_material_snapshot s
+            FROM production_task_material_snapshot s %s
             JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid
             ORDER BY s.line_no
-            """), task.get("id"));
+            """).formatted(ProductionMaterialQuantityService.materialJoin()), task.get("id"));
         return Map.of(
             "action", "DETAIL",
             "document", task,

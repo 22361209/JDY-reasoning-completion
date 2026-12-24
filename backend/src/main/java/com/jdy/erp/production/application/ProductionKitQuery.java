@@ -41,13 +41,7 @@ public final class ProductionKitQuery {
                 JOIN prod_bom_line s ON s.bom_id = b.id AND s.issue_strategy='ISSUE'
                 JOIN md_product material ON material.id = s.material_id
                 WHERE (?::text IS NULL OR pl.bill_no = ?) AND (NOT ? OR pl.status = 'AUDITED')
-            ), stock AS (
-                SELECT balance.product_id, balance.warehouse_id, SUM(balance.qty_available) AS available_qty
-                FROM inv_stock_balance balance
-                JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
-                    AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-                GROUP BY balance.product_id, balance.warehouse_id
-            ), analysis AS (
+            ), stock AS (%s), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
                        COALESCE(warehouse.code, '') AS warehouse_code,
                        COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name, warehouse.name AS current_warehouse_name, material_name AS current_material_name
@@ -55,7 +49,7 @@ public final class ProductionKitQuery {
                 LEFT JOIN stock ON stock.product_id = demand.material_id AND stock.warehouse_id = demand.warehouse_id
                 LEFT JOIN md_warehouse warehouse ON warehouse.id = demand.warehouse_id
             )
-            SELECT plan_id::text || ':' || material_id::text || ':' || COALESCE(warehouse_id::text, 'none') AS id,
+            SELECT encode(sha256(convert_to(concat_ws(':',current_database(),plan_id,material_id,warehouse_id),'UTF8')),'hex') AS id,
                    bill_no AS "planNo", plan_line_no AS "planLineNo", line_no AS "lineNo",
                    bom_code AS "bomCode", product_code AS "productCode", product_code AS "planProductCode",
                    product_name AS "productName",
@@ -67,7 +61,7 @@ public final class ProductionKitQuery {
             FROM analysis
             ORDER BY updated_at DESC, bill_no, material_code, warehouse_code, material_id, warehouse_id
             LIMIT ?
-            """);
+            """).formatted(STOCK);
         var groups = new LinkedHashMap<String, Group>();
         var mapper = new org.springframework.jdbc.core.ColumnMapRowMapper();
         try {
@@ -157,11 +151,11 @@ public final class ProductionKitQuery {
         """;
 
     /** Call inside the same read-only repeatable-read transaction as taskSql. */
-    public static void validateTaskData(TenantJdbc jdbc) {
+    public static void validateTaskData(TenantJdbc jdbc, String taskNo) {
         var invalid = jdbc.queryForList("""
             WITH executable AS (
                 SELECT t.* FROM production_task t
-                WHERE t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                WHERE t.bill_no=coalesce(nullif(?::text,''),t.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
             )
             SELECT t.bill_no AS "taskNo",
                    CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
@@ -170,6 +164,7 @@ public final class ProductionKitQuery {
             WHERE NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
                OR t.qty IS NULL OR t.qty <= 0 OR t.qty::text IN ('NaN', 'Infinity', '-Infinity')
                OR t.completed_qty IS NULL OR t.completed_qty < 0 OR t.completed_qty > t.qty
+               OR t.completed_qty+%s>t.qty
                OR t.completed_qty::text IN ('NaN', 'Infinity', '-Infinity')
                OR EXISTS (
                    SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
@@ -182,25 +177,19 @@ public final class ProductionKitQuery {
                                 AND l.product_unit_snapshot=s.product_unit_snapshot),0)
                           OR s.required_qty::text IN ('NaN', 'Infinity', '-Infinity')
                           OR s.issued_qty::text IN ('NaN', 'Infinity', '-Infinity')
-                          OR s.issued_qty * t.qty < s.required_qty * t.completed_qty)
+                          OR (s.issued_qty-%s) * t.qty < s.required_qty * (t.completed_qty+%s)
+                          OR s.issued_qty < s.reconciled_qty+%s)
                )
             ORDER BY t.bill_no LIMIT 1
-            """.formatted(ProductionMaterialQuantityService.SUPPLEMENT_CAP));
+            """.formatted(ProductionMaterialQuantityService.scrapSql("t"),ProductionMaterialQuantityService.SUPPLEMENT_CAP,
+                ProductionMaterialQuantityService.lossSql("s"),ProductionMaterialQuantityService.scrapSql("t"),
+                ProductionMaterialQuantityService.lossSql("s")),taskNo);
         if (!invalid.isEmpty()) {
             var row = invalid.getFirst();
             var message = "MISSING".equals(row.get("reason"))
                 ? "生产任务缺少冻结用料快照或无主料，请先检查任务用料数据"
                 : "生产任务冻结用料或净已领数量异常，请先检查任务用料数据";
-            throw new ResponseStatusException(HttpStatus.CONFLICT, message + "：" + row.get("taskNo"));
-        }
-        var inconsistentUnits = jdbc.queryForList(taskSourcesSql() + """
-            SELECT MIN(task_no) AS "taskNo" FROM task_sources
-            GROUP BY material_id, warehouse_id HAVING COUNT(DISTINCT unit) > 1
-            ORDER BY MIN(task_no) LIMIT 1
-            """);
-        if (!inconsistentUnits.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "生产任务同一物料的冻结单位不一致，请先检查任务用料数据：" + inconsistentUnits.getFirst().get("taskNo"));
+            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
         }
         var invalidStock = jdbc.queryForList(taskSourcesSql() + """
             SELECT MIN(source.task_no) AS "taskNo"
@@ -212,10 +201,10 @@ public final class ProductionKitQuery {
             WHERE balance.qty_available IS NULL OR balance.qty_available < 0
                 OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity')
             HAVING COUNT(*) > 0
-            """);
+            """,taskNo);
         if (!invalidStock.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "生产任务对应仓库的可用库存异常，请先检查库存数据：" + invalidStock.getFirst().get("taskNo"));
+                "生产任务对应仓库的可用库存异常，请先检查库存数据");
         }
     }
 
@@ -242,10 +231,13 @@ public final class ProductionKitQuery {
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '' ELSE {display:s.issue_warehouse_code_snapshot} END AS warehouse_code,
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS warehouse_name,
                        s.required_qty, s.issued_qty AS net_issued_qty,
-                       GREATEST(s.required_qty - s.issued_qty, 0) AS unissued_qty,
-                       'TASK:' || s.product_id::text || ':' || COALESCE(s.issue_warehouse_id::text, 'none') AS group_id
+                       metrics.unissued AS unissued_qty, losses.loss, metrics.shortage, metrics.surplus,
+                       t.qty AS task_qty,t.completed_qty+outp.scrap AS processed,
+                       encode(sha256(convert_to(jsonb_build_array(current_database(),s.product_id,
+                           s.issue_warehouse_id,material.unit_id,s.product_unit_snapshot)::text,'UTF8')),'hex') AS group_id
                 FROM production_task t
                 JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
+                %s %s
                 LEFT JOIN production_plan plan ON plan.id = t.plan_id
                 LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
                 LEFT JOIN production_task parent ON parent.id = t.parent_task_id
@@ -253,27 +245,69 @@ public final class ProductionKitQuery {
                 LEFT JOIN md_product finished ON finished.id = t.product_id
                 LEFT JOIN md_product material ON material.id = s.product_id
                 LEFT JOIN md_warehouse warehouse ON warehouse.id = s.issue_warehouse_id
-                WHERE t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                WHERE t.bill_no=coalesce(nullif(?::text,''),t.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND s.line_close_status = 'OPEN' AND s.line_frozen_status = 'NORMAL'
             )
-            """);
+            """).formatted(ProductionMaterialQuantityService.materialJoin(),ProductionMaterialQuantityService.outputJoin("t"));
+    }
+
+    private static final String STOCK = """
+        SELECT balance.product_id,balance.warehouse_id,
+            greatest(balance.qty_available-coalesce((
+                SELECT sum(l.qty) FROM outsourcing_material_issue h
+                JOIN outsourcing_material_issue_line l ON l.issue_id=h.id
+                WHERE h.status='DRAFT' AND NOT h.pool_posted AND l.product_id=balance.product_id
+                  AND l.warehouse_id=balance.warehouse_id),0)-coalesce((
+                SELECT sum(c.actual_qty) FROM outsourcing_receipt r
+                JOIN outsourcing_receipt_consumption c ON c.receipt_id=r.id
+                WHERE r.status='DRAFT' AND NOT r.consumption_posted AND r.supply_mode='BACKFLUSH_WAREHOUSE'
+                  AND c.material_id=balance.product_id AND c.warehouse_id=balance.warehouse_id),0),0) available_qty
+        FROM inv_stock_balance balance JOIN md_warehouse w ON w.id=balance.warehouse_id
+        WHERE w.enabled AND w.audit_status='AUDITED' AND w.warehouse_type IN ('原料仓','半成品仓','成品仓','普通仓')
+        """;
+
+    public static String simulation(TenantJdbc db, String taskNo) {
+        if (taskNo.isEmpty()) return "{}";
+        // Repeated frozen lines share stock once. An excess on one line cannot cover another.
+        var sets = new LinkedHashMap<String,BigDecimal>();
+        BigDecimal minimum = null;
+        for (var row:db.queryForList(taskSourcesSql()+"""
+            , stock AS (%s)
+            SELECT group_id, task_qty, processed, sum(required_qty) required,
+                   sum(least(required_qty,net_issued_qty-loss))+coalesce(max(available_qty),0) usable
+            FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
+            GROUP BY group_id,task_qty,processed
+            """.formatted(STOCK), taskNo)) {
+            var task=(BigDecimal)row.get("task_qty");
+            var processed=(BigDecimal)row.get("processed");
+            var required=(BigDecimal)row.get("required");
+            var supported=required.signum()==0 ? task :
+                new BigDecimal(BomQuantityPolicy.supported((BigDecimal)row.get("usable"),task,required));
+            var count=supported.min(task).subtract(processed).max(BigDecimal.ZERO);
+            sets.put(row.get("group_id").toString(),count);
+            minimum=minimum==null ? count : minimum.min(count);
+        }
+        if (minimum!=null) sets.put("minimum",minimum);
+        try { return JSON.writeValueAsString(sets); }
+        catch (com.fasterxml.jackson.core.JsonProcessingException ex) { throw limit("分组",MAX_GROUPS); }
     }
 
     public static String taskSql(boolean detail) {
         if (detail) {
             return taskSourcesSql() + """
-                SELECT snapshot_id::text AS id, group_id AS "groupId", 'TASK' AS "analysisMode",
-                       task_id::text AS "taskId", task_no AS "taskNo", plan_id::text AS "planId",
+                SELECT encode(sha256(convert_to(current_database()||snapshot_id::text,'UTF8')),'hex') AS id, group_id AS "groupKey", 'TASK' AS "analysisMode",
+                       task_no AS "taskNo", task_no AS "taskBillNo",
                        plan_no AS "planNo", plan_line_no AS "planLineNo", source_kind AS "sourceKind",
                        source_level AS "sourceLevel", root_task_no AS "rootTaskNo", parent_task_no AS "parentTaskNo",
                        bom_code AS "bomCode", bom_version_no AS "bomVersionNo", source_line_no AS "sourceLineNo",
                        product_code AS "productCode", product_name AS "productName",
                    current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
                    current_warehouse_name AS "currentWarehouseName",
-                       material_id::text AS "materialId", material_code AS "materialCode", material_name AS "materialName",
-                       spec, unit, warehouse_id::text AS "issueWarehouseId",
+                       material_code AS "materialCode", material_name AS "materialName",
+                       spec, unit,
                        warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
-                       %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty"
+                       %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
+                       loss::text AS "loss",shortage::text AS "lossShortage",surplus::text AS "unreconciled"
                 FROM task_sources
                 ORDER BY task_no, source_line_no, snapshot_id
                 """.formatted(taskQuantity("required_qty"), taskQuantity("net_issued_qty"), taskQuantity("unissued_qty"));
@@ -293,24 +327,22 @@ public final class ProductionKitQuery {
                        string_agg(DISTINCT product_name, '、' ORDER BY product_name) AS product_name,
                        COUNT(DISTINCT task_id) AS task_count, COUNT(*) AS source_count,
                        SUM(required_qty) AS required_qty, SUM(net_issued_qty) AS net_issued_qty,
-                       SUM(unissued_qty) AS unissued_qty
+                       SUM(unissued_qty) AS unissued_qty,sum(loss) loss,sum(shortage) shortage,sum(surplus) surplus
                 FROM task_sources GROUP BY material_id, warehouse_id, group_id
-            ), stock AS (
-                SELECT balance.product_id, balance.warehouse_id, SUM(balance.qty_available) AS available_qty
-                FROM inv_stock_balance balance
-                JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
-                    AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-                GROUP BY balance.product_id, balance.warehouse_id
-            ), analysis AS (
+            ), stock AS (%s), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
                        GREATEST(demand.unissued_qty - COALESCE(stock.available_qty, 0), 0) AS shortage_qty
                 FROM demand LEFT JOIN stock ON stock.product_id = demand.material_id AND stock.warehouse_id = demand.warehouse_id
             )
-            SELECT group_id AS id, group_id AS "groupId", 'TASK' AS "analysisMode",
-                   material_id::text AS "materialId", material_code AS "materialCode", material_name AS "materialName",
-                   spec, unit, warehouse_id::text AS "issueWarehouseId",
+            SELECT group_id AS id, group_id AS "groupKey", 'TASK' AS "analysisMode",
+                   material_code AS "materialCode", material_name AS "materialName",
+                   spec, unit,
                    warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
-                   task_no AS "taskNo", COALESCE(plan_no, '') AS "planNo", bom_code AS "bomCode",
+                   task_no AS "taskNo", task_no AS "taskBillNo",
+                   loss::text AS "loss",shortage::text AS "lossShortage",surplus::text AS "unreconciled",
+                   sim->>'minimum' AS "supportedSets",sim->>group_id AS "materialSets",
+                   CASE WHEN sim->group_id=sim->'minimum' THEN '是' ELSE '' END AS "bottleneck",
+                   COALESCE(plan_no, '') AS "planNo", bom_code AS "bomCode",
                    product_code AS "productCode", product_name AS "productName",
                    current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
                    current_warehouse_name AS "currentWarehouseName",
@@ -318,9 +350,9 @@ public final class ProductionKitQuery {
                    %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
                    %s AS "availableQty", %s AS "shortageQty",
                    CASE WHEN shortage_qty = 0 THEN '齐套' ELSE '缺料' END AS status
-            FROM analysis
+            FROM analysis CROSS JOIN (SELECT ?::jsonb sim) simulation
             ORDER BY updated_at DESC, material_code, warehouse_code, material_id, warehouse_id
-            """.formatted(taskQuantity("required_qty"), taskQuantity("net_issued_qty"), taskQuantity("unissued_qty"),
+            """.formatted(STOCK,taskQuantity("required_qty"), taskQuantity("net_issued_qty"), taskQuantity("unissued_qty"),
                 taskQuantity("available_qty"), taskQuantity("shortage_qty"));
     }
 

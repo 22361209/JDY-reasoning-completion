@@ -141,11 +141,15 @@ public class ListExportColumnProvider {
                 new ListExportColumn("spec", "规格型号"), new ListExportColumn("unit", "单位"),
                 new ListExportColumn("issueWarehouseCode", "发料仓库编码"), new ListExportColumn("issueWarehouse", "发料仓库"),
                 new ListExportColumn("requiredQty", task ? "冻结总需求" : "需求数量")));
-            if (task) columns.addAll(List.of(new ListExportColumn("netIssuedQty", "净已领数量"), new ListExportColumn("unissuedQty", "净未领数量")));
+            if (task) columns.addAll(List.of(new ListExportColumn("netIssuedQty", "净已领数量"), new ListExportColumn("unissuedQty", "净未领数量"),
+                new ListExportColumn("loss","独立损耗"),new ListExportColumn("lossShortage","损耗后缺料"),
+                new ListExportColumn("unreconciled","未核销余料")));
             if (!task || !"detail".equals(request.normalizedView())) {
                 columns.addAll(List.of(new ListExportColumn("availableQty", "可用库存"), new ListExportColumn("shortageQty", "缺料数量"),
                     new ListExportColumn("status", "齐套状态")));
-                if (task) columns.addAll(List.of(new ListExportColumn("taskCount", "来源任务数"), new ListExportColumn("sourceCount", "用料分录数")));
+                if (task) columns.addAll(List.of(new ListExportColumn("supportedSets","现货可支撑套数"),
+                    new ListExportColumn("materialSets","本料可支撑套数"),new ListExportColumn("bottleneck","瓶颈料"),
+                    new ListExportColumn("taskCount", "来源任务数"), new ListExportColumn("sourceCount", "用料分录数")));
             }
             return List.copyOf(columns);
         }
@@ -217,6 +221,16 @@ public class ListExportColumnProvider {
                  "outsourcing-scrap-list" -> true;
             default -> false;
         };
+        if ("task-track-report".equals(listKey)) {
+            var result=new java.util.ArrayList<ListExportColumn>();
+            String[] keys={"billNo","planNo","sourceKindLabel","productCode","productName","spec","qty","issuedQty","goodQty","scrapQty",
+                "processedQty","reportableRemaining","netUnissued","loss","lossShortage","unreconciled","pendingReplenishQty",
+                "completionBillNo","sourceScrapCompletionBillNo","heatLotNo","moldNo","status"};
+            String[] titles={"任务单号","计划单号","任务来源","物料编码","物料名称","规格型号","计划数量","已领套数","良品","终废",
+                "已处理","可报剩余","净未领","独立损耗","损耗后缺料","未核销余料","终废待补","完工单号","来源终废单号","炉批号","模具号","状态"};
+            for (int i=0;i<keys.length;i++) if(rows.get(0).containsKey(keys[i])) result.add(new ListExportColumn(keys[i],titles[i]));
+            return List.copyOf(result);
+        }
         var productionTitles = listKey.matches("(production-.*|material-(issue|return|scrap).*|product-in.*|task-track-report|kit-analysis-list)")
             ? java.util.Map.of("currentProductName","物料现名参考","currentWarehouseName","仓库现名参考",
                 "currentWorkshopName","车间现名参考","currentDepartmentName","部门现名参考",
