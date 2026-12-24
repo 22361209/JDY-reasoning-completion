@@ -12,6 +12,7 @@ final class ProductionNetting {
     private static final class Lot {
         final String kind;
         final LocalDate date;
+        Object plan, batch;
         Fraction left;
         Lot(String kind,LocalDate date,Fraction qty) { this.kind=kind; this.date=date; this.left=qty; }
     }
@@ -40,7 +41,6 @@ final class ProductionNetting {
     record Step(UUID planLineId,int lineNo, UUID taskId,UUID snapshotId,String path,Key key,LocalDate due,
                 Object child,Map<String,Object> header,Map<String,Object> edge,String department,
                 Fraction need,Fraction gap,Fraction release,boolean purchased) {}
-    final Map<String,Map<String,Fraction>> remaining=new TreeMap<>();
     final List<Step> steps=new ArrayList<>();
     final Map<String,BigDecimal> batches=new TreeMap<>();
     private final Set<String> consumedBatches=new HashSet<>();
@@ -78,12 +78,6 @@ final class ProductionNetting {
             && k.unit!=null && k.unit.equals(p.get("unit"));
     }
 
-    private boolean background;
-    void runBackground(ProductionDemandQuery.Demand d,ProductionSupplyQuery.Supply s,LocalDate day) {
-        background=true;
-        run(d,s,day);
-    }
-
     Map<String,Object> run(ProductionDemandQuery.Demand demand,ProductionSupplyQuery.Supply supply,LocalDate today) {
         supply.products().forEach(p->products.put(p.get("id"),p));
         supply.warehouses().forEach(w->warehouses.put(w.get("id"),w));
@@ -108,7 +102,10 @@ final class ProductionNetting {
             if (!Set.of("stock","draftRequisition").contains(kind) && (arrival==null || arrival.isBefore(today))) {
                 issue(k.product,"供给缺日期或已逾期"); continue;
             }
-            lots.add(new Lot(kind,arrival,of((BigDecimal)s.get("qty"))));
+            var lot=new Lot(kind,arrival,of((BigDecimal)s.get("qty")));
+            lot.plan=s.get("plan_id");
+            lot.batch=s.get("batch_root");
+            lots.add(lot);
         }
         pool.values().forEach(l->l.sort(Comparator.comparing(x->x.date,Comparator.nullsFirst(Comparator.naturalOrder()))));
         boolean found=false;
@@ -156,7 +153,7 @@ final class ProductionNetting {
                 allocate(key,of(qty),path,edge,linked?edge.get("child"):null,linked && Boolean.TRUE.equals(edge.get("stamping")));
             }
         }
-        if (!consumedBatches.equals(batches.keySet()) || (!background && !found) || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
+        if (!consumedBatches.equals(batches.keySet()) || !found || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
         issues.forEach((product,messages)->{ if (touched.contains(product)) anomalies.addAll(messages); });
         var affected=new HashSet<String>();
         for (Key k:targetKeys) affected.addAll(peers.getOrDefault(k,Set.of()));
@@ -175,10 +172,6 @@ final class ProductionNetting {
                 (BigDecimal)e.get("qty_numerator"),(BigDecimal)e.get("qty_denominator"));
             var qty=basis.required(release,(BigDecimal)e.get("loss_rate"),(BigDecimal)e.get("fixed_loss_qty"));
             var child=e.get("child");
-            if (child!=null && "TRIAL".equals(headers.get(child).get("bom_category"))) {
-                issue(product,"子件不可引用试制版本");
-                continue;
-            }
             boolean fixed=e.get("child_bom_id")!=null || e.get("child_bom_version_no")!=null || e.get("child_bom_code_snapshot")!=null;
             if (fixed && (child==null || e.get("child_bom_version_no")!=null
                     && !e.get("child_bom_version_no").equals(e.get("child_version")))) {
@@ -188,6 +181,13 @@ final class ProductionNetting {
                 path+"/"+e.get("edge"),e,child,Boolean.TRUE.equals(e.get("stamping")));
         }
         ancestors.remove(product);
+    }
+
+    static BigDecimal executable(Fraction value) {
+        var units=value.numerator().multiply(java.math.BigInteger.valueOf(10000)).divideAndRemainder(value.denominator());
+        var qty=new BigDecimal(units[1].signum()==0?units[0]:units[0].add(java.math.BigInteger.ONE),4);
+        if (qty.precision()>18) throw new IllegalStateException("数量超限");
+        return qty;
     }
 
     private void allocate(Key key,Fraction need,String path,Map<String,Object> edge,Object child,boolean stamping) {
@@ -201,6 +201,8 @@ final class ProductionNetting {
         var gap=need;
         for (var lot:pool.getOrDefault(key,List.of())) {
             String kind=lot.kind;
+            if ("wip".equals(kind) && (lot.batch==null || lot.plan==null
+                    || !lot.batch.equals(root.get("batch_root")) || !lot.plan.equals(root.get("plan_id")))) continue;
             var take=lot.left;
             if ("purchase".equals(kind) || "wip".equals(kind)) {
                 if (due==null || lot.date.isAfter(due)) kind="late";
@@ -214,7 +216,6 @@ final class ProductionNetting {
         }
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
         if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
-        if (!selected) remaining.computeIfAbsent(root.get("bill_no").toString(),ignored->new TreeMap<>()).put(path,gap);
         var release=gap;
         boolean adjustable=child!=null && stamping && compare(gap,ZERO)>0;
         if (selected && adjustable && overrides.containsKey(path)) {
@@ -235,9 +236,7 @@ final class ProductionNetting {
             row.put("requiredQty",need.display().toPlainString());
             row.put("pendingDraftOccupation",priorDraft.display().toPlainString());
             amounts.forEach((k,v)->row.put(k,v.display().toPlainString()));
-            var units=gap.numerator().multiply(java.math.BigInteger.valueOf(10000)).divideAndRemainder(gap.denominator());
-            var minimum=units[1].signum()==0 ? units[0] : units[0].add(java.math.BigInteger.ONE);
-            row.put("minReleaseQty",new BigDecimal(minimum,4).toPlainString());
+            row.put("minReleaseQty",executable(gap).toPlainString());
             row.put("netGap",gap.display().toPlainString());
             row.put("decoupled",minus(need,gap).display().toPlainString());
             row.put("adjustable",adjustable);

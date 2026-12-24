@@ -5,7 +5,14 @@ import {runInNewContext} from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 
-const read=path=>readFileSync(path,"utf8").replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,"");
+// Consume quoted literals and regular expressions before recognizing comments.
+function uncomment(source) {
+  const token=/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|\/(?:\\.|\[(?:\\.|[^\]\\])*\]|[^\/\n\\])+\/[gimsuy]*/g;
+  return source.replace(token,t=>/^(?:<!--|\/\*|\/\/)/.test(t)?t.replace(/[^\n]/g," "):t);
+}
+const read=path=>uncomment(readFileSync(path,"utf8"));
+const task=read("frontend/src/modules/production/production-task/ProductionTaskForm.vue");
+const shell=read("frontend/src/app/App.vue");
 const dir="frontend/src/modules/production/production-plan/";
 const form=read(dir+"ProductionPlanForm.vue");
 const panel=read(dir+"ProductionPreviewPanel.vue");
@@ -86,7 +93,7 @@ test("plan source selection preserves entries and drops stale work on permission
     requestedLines:ref([]),form:{sourceType:"SELF",planReason:"why"},window:{confirm:()=>false},
     canSales:ref(true),canEdit:ref(true),sourceIndex:ref(0),sourceEpoch:0,sourceDialog:ref(),sourceLocalId:ref("a"),
     sourceRows:ref([]),sourceKeyword:ref(""),sourceNotice:ref(""),hasNext:ref(true),sourcePage:ref(1),picking:ref(false),
-    accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
+    invalidateCommand:noop,accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
     productApplyRequestSeq:new Map(),markDirty:noop,blankLine:()=>({lineRemark:""}),openSources:noop,text:String,
     todayText:()=>"today",emit:noop,resetProductionInteraction:noop,planId:ref("a"),legacySales:ref(false),
     expectedVersion:ref(),status:ref("AUDITED"),signers:ref(),historyReference:ref(),saving:ref(false),
@@ -146,13 +153,21 @@ test("plan saves exact quantity and keeps dirty draft on conflict",async()=>{
   assert.equal(s.message.value,"冲突");
 });
 test("production views keep UUIDs internal and all state above watchers",()=>{
-  for(const vue of [form,panel,table]) {
+  for(const vue of [form,panel,table,task]) {
     const script=between(vue,"<script setup","</script>");
     const watch=script.search(/\bwatch(?:Effect)?\s*\(/);
     if (watch>=0) assert.doesNotMatch(script.slice(watch),/^(?:const|let)\s/m);
     const template=between(vue,"<template>","<script setup");
     assert.doesNotMatch(template,/\{\{[^}]*\b(?:\w*Id|uuid|path|previewToken)\b|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
   }
+  // App has independent feature watchers. Check the production navigation bindings at their first use.
+  const script=between(shell,"<script setup","</script>");
+  for (const name of ["modulePanelOpen","productionTaskTabId"]) {
+    const index=script.indexOf("const "+name+" =");
+    assert.ok(index>=0,name);
+    assert.equal(script.slice(0,index).includes(name),false,name);
+  }
+  assert.doesNotMatch(between(shell,"<template>","<script setup"),/\{\{[^}]*\b(?:production\w*Id|uuid|previewToken)\b|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
   assert.match(form,/!dirty && canRead/);
   assert.doesNotMatch(panel,/确认落单|下推|pushDown|(?:create|save|audit|submit|confirm)\w*\(|requestId|postJson|fetch\s*\(/i);
   const root="backend/src/main/java/com/jdy/erp/";
@@ -168,7 +183,9 @@ test("confirmation separates request keys and reuses an unacknowledged command o
   const posted=[];
   const state={productionAttempt,productionResponse,fetch:async(path,options)=>{
     posted.push([path,JSON.parse(options.body)]);
-    if (posted.length<=2) throw new Error("timeout");
+    if (posted.length===1) throw new Error("timeout");
+    if (posted.length===2) return Response.json({},{status:503});
+    if (posted.length===3) return Response.json({},{status:409});
     return Response.json({billNo:"ok"});
   }};
   load(api,["requestJson","postJson","confirmProductionPlan"],state);
@@ -186,7 +203,7 @@ test("confirmation separates request keys and reuses an unacknowledged command o
 });
 test("confirmation retains input on conflicts and refreshes only on success",async()=>{
   const calls=[];
-  const s={props:{dirty:false},form:{billNo:"p"},canCreate:ref(true),canRead:ref(true),canBuy:ref(true),
+  const s={pushToken:0,canTasks:ref(true),props:{dirty:false},form:{billNo:"p"},canCreate:ref(true),canRead:ref(true),canBuy:ref(true),
     accessEpoch:1,accessStillCurrent:()=>true,pushing:ref(false),saving:ref(false),status:ref("AUDITED"),
     expectedVersion:ref(2),message:ref(""),hasError:ref(false),versionConflict:ref(false),
     panel:ref({clear:()=>calls.push("clear"),run:()=>calls.push("run")}),
@@ -199,4 +216,31 @@ test("confirmation retains input on conflicts and refreshes only on success",asy
   await s.generate("requisition",{});
   assert.deepEqual(calls,["clear","reload","run"]);
   assert.doesNotMatch(form,/pushDownProductionPlan|createTasksFromPlan/);
+});
+test("command buttons bind their own token and cannot bypass busy or permission gates",()=>{
+  const sent=[];
+  const s={props:{planId:"P",canTasks:true,canBuy:true,pending:true},busy:ref(false),previewToken:ref("T"),
+    overrides:ref({}),result:ref({requisitionToken:"R",requisitionStatus:"NONE"}),emit:(_,kind,b)=>sent.push([kind,b.previewToken])};
+  load(panel,["send"],s);
+  s.send("tasks");s.props.pending=false;s.send("tasks");s.send("requisition");
+  s.props.canTasks=false;s.send("tasks");s.result.value.requisitionStatus="DRAFT";s.send("requisition");
+  assert.deepEqual(sent,[["tasks","T"],["requisition","R"]]);
+  const redirect=between(shell,'if (entry.id==="production-task-form"', 'return;');
+  assert.match(redirect,/entry.mode==="form"/);
+  assert.match(redirect,/modulePanelOpen.value=false;\s*await openCreateListRecord/);
+  assert.match(task,/qty: form.qty/);
+  assert.match(uncomment('const url="https://a"; /* remove */ // drop'),/https:\/\/a/);
+});
+test("old completion cannot clear a newer generation's busy flag",async()=>{
+  const pending=Promise.withResolvers();
+  const s={pushToken:0,accessEpoch:1,form:{billNo:"A"},props:{dirty:false},canRead:ref(true),canTasks:ref(true),
+    pushing:ref(false),saving:ref(false),status:ref("AUDITED"),expectedVersion:ref(0),
+    accessStillCurrent:e=>e===s.accessEpoch,confirmProductionPlan:()=>pending.promise};
+  load(form,["generate"],s);
+  const first=s.generate("tasks",{});
+  assert.equal(s.pushing.value,true);
+  s.accessEpoch++;s.pushToken++;
+  pending.resolve({ok:true});
+  await first;
+  assert.equal(s.pushing.value,true);
 });

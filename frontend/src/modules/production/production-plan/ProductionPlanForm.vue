@@ -65,15 +65,11 @@
           统一生产部门
           <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
         </label>
-        <label>模式<select :value="form.planMode" :disabled="!canEdit || !!form.billNo" @change="changeMode">
-          <option value="STANDARD">常规</option><option value="URGENT">紧急</option>
-          <option v-if="hasAction('audit') || form.planMode==='TRIAL'" value="TRIAL">试制</option>
-        </select></label>
-        <label v-if="form.sourceType==='SELF' || form.planMode!=='STANDARD'">计划原因<input v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
+        <label v-if="form.sourceType==='SELF'">计划原因<input v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
         <span v-if="legacySales">历史销售计划未关联订单行</span>
       </section>
       <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId"
-        ref="panel" :pending="pushing" :can-tasks="canCreate" :can-buy="canBuy" @generate="generate" />
+        ref="panel" :pending="pushing" :can-tasks="canTasks" :can-buy="canBuy" @generate="generate" />
       <ProductionPlanEntryTable
         :can-sales="canSales" :sales="form.sourceType==='SALES'" @pick-source="openSources"
         :lines="entryLines"
@@ -125,8 +121,6 @@
 import { askProductionReason } from "../productionReason";
 import { resetProductionInteraction } from "../productionInteraction";
 import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
-const versionConflict = ref(false);
-const pushing = ref(false);
 import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
@@ -145,12 +139,14 @@ import {
   auditProductionPlan,
   createProductionPlan,
   fetchProductionPlanDetail,
-  confirmProductionPlan, previewUrgentPlan,
+  confirmProductionPlan,
   reverseProductionPlan
 } from "../../../services/productionApi";
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
 import { useSessionStore } from "../../../stores/session";
+const versionConflict = ref(false);
+const pushing = ref(false);
 
 const props = defineProps<{
   title: string;
@@ -195,7 +191,6 @@ const form = reactive({
   warehouseCode: "",
   sourceType: "SELF",
   planReason: "",
-  planMode: "STANDARD",
   departmentCode: ""
 });
 const entryLines = ref<ProductionPlanEntryLine[]>([blankLine()]);
@@ -204,7 +199,7 @@ const displayMessage = computed(() => message.value);
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => status.value === "DRAFT");
 const saving = ref(false);
-const canEdit = computed(() => !saving.value && isDraft.value && canCreate.value);
+const canEdit = computed(() => !pushing.value && !saving.value && isDraft.value && canCreate.value);
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
 const hasValidLine = computed(() => requestedLines.value.length > 0
   && requestedLines.value.every((line) => line.productId.trim() && /^\d{1,14}(\.\d{1,4})?$/.test(line.qty) && /[1-9]/.test(line.qty)));
@@ -225,29 +220,26 @@ const sourcePage=ref(1);
 const hasNext=ref(false);
 type SalesLine=Record<string,string>;
 const sourceRows=ref<SalesLine[]>([]);
-const canAudit = computed(() => sourceIndex.value===null && !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => !saving.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canAudit = computed(() => sourceIndex.value===null && !pushing.value && !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canReverse = computed(() => !pushing.value && !saving.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 const canPushDown = computed(() => false);
 const panel=ref<InstanceType<typeof ProductionPreviewPanel>>();
-const canBuy=computed(()=>hasDocumentPermission(session.hasPermission,"purchaseRequisition","create"));
-function changeMode(event:Event) {
-  const target=event.target as HTMLSelectElement;
-  if (requestedLines.value.length && !window.confirm("切换模式须重新选择物料清单，是否继续？")) {
-    target.value=form.planMode;
-    return;
-  }
-  closeSources();
-  form.planMode=target.value;
-  entryLines.value=[blankLine()];
-  markDirty();
-}
+const canTasks=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"productionTask","create"));
+const canBuy=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"purchaseRequisition","create"));
 const canSave=computed(()=>canEdit.value && hasValidLine.value && sourceIndex.value===null &&
   (form.sourceType!=="SALES" || (canSales.value && requestedLines.value.every(line=>line.sourceSalesOrderLineId))));
+let pushToken=0;
+function invalidateCommand() {
+  pushToken++;
+  pushing.value=false;
+  resetProductionDraft("productionPlan");
+}
 let sourceEpoch=0;
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
+  invalidateCommand();
   accessEpoch += 1;
-  closeSources(); planId.value=""; legacySales.value=false; form.planReason=""; form.planMode="STANDARD";
+  closeSources(); planId.value=""; legacySales.value=false; form.planReason="";
   expectedVersion.value = undefined;
   message.value = "";
   Object.assign(form,{billNo:"",departmentCode:"",warehouseCode:"",sourceType:"SELF"});
@@ -328,7 +320,7 @@ async function pickSource(row:SalesLine) {
   picking.value=false;
   if (!canSales.value || !canEdit.value || entryLines.value[index]!==original) return;
   if (!response.ok || !response.bom) {
-    sourceNotice.value=response.message || "该物料暂无可用的当前 BOM";
+    sourceNotice.value=response.message || "该物料暂无已审核的当前 BOM";
     return;
   }
   const bom=response.bom;
@@ -375,9 +367,9 @@ function markDirty() {
 }
 
 function startNew() {
-  if (!canCreate.value || saving.value) return;
+  if (!canCreate.value || pushing.value || saving.value) return;
   versionConflict.value = false;
-  resetProductionDraft("productionPlan");
+  invalidateCommand();
   accessEpoch += 1;
   closeProductLookup();
   closeProductSelector();
@@ -385,7 +377,7 @@ function startNew() {
   expectedVersion.value = undefined;
   signers.value = "";
   historyReference.value = "";
-  closeSources(); planId.value=""; legacySales.value=false; form.planReason=""; form.planMode="STANDARD";
+  closeSources(); planId.value=""; legacySales.value=false; form.planReason="";
   form.billNo = "";
   form.warehouseCode = "";
   form.sourceType = "SELF";
@@ -397,7 +389,8 @@ function startNew() {
   emit("markDirty");
 }
 
-async function loadPlan(billNo: string) {
+async function loadPlan(billNo: string, internal=false) {
+  if (!internal) invalidateCommand();
   if (!canRead.value) return false;
   closeSources(); planId.value="";
   const requestEpoch = ++accessEpoch;
@@ -542,7 +535,7 @@ async function applyProductOption(option: MasterOption, index: number) {
 }
 
 async function resolveCurrentBom(productCode: string) {
-  const result = await fetchCurrentBom(productCode,form.planMode==="TRIAL");
+  const result = await fetchCurrentBom(productCode);
   if (!result.ok || !result.data) {
     return {
       ok: false as const,
@@ -718,7 +711,6 @@ async function save() {
   saving.value = true;
   try {
     const payload = {
-      planMode:form.planMode,
       expectedVersion: expectedVersion.value,
       billNo: form.billNo.trim(),
       warehouseCode: form.warehouseCode.trim(),
@@ -726,15 +718,7 @@ async function save() {
       departmentCode: form.departmentCode.trim(),
       lines
     };
-    let impactToken:string|undefined;
-    if (form.planMode==="URGENT" && hasAction("audit")) {
-      const impact=await previewUrgentPlan(payload);
-      if (!accessStillCurrent(requestEpoch,"create")) return;
-      if (!impact.ok || !impact.data) { hasError.value=true;message.value=impact.message;return; }
-      if (!window.confirm("按交期排队后，其他受影响批次 "+impact.data.affectedCount+" 个。确认保存并审核紧急计划？")) return;
-      impactToken=String(impact.data.previewToken);
-    }
-    const result=await createProductionPlan({...payload,impactToken});
+    const result=await createProductionPlan(payload);
     if (!accessStillCurrent(requestEpoch, "create")) return;
     versionConflict.value = Boolean(result.versionConflict);
     if (!result.ok || !result.data) {
@@ -743,7 +727,7 @@ async function save() {
       return;
     }
     versionConflict.value = false;
-  applyPlanData(result.data);
+    applyPlanData(result.data);
     hasError.value = false;
     message.value = `生产计划已保存：${form.billNo}（${entryLines.value.length} 个型号）`;
     emit("clearDirty");
@@ -788,9 +772,10 @@ async function reverse() {
 
 async function generate(kind:"tasks"|"requisition",payload:Record<string,unknown>) {
   if (pushing.value || saving.value || props.dirty || !canRead.value || status.value!=="AUDITED"
-      || !(kind==="tasks"?canCreate.value:canBuy.value)) return;
+      || !(kind==="tasks"?canTasks.value:canBuy.value)) return;
   const epoch=accessEpoch;
   const no=form.billNo;
+  const generation=++pushToken;
   pushing.value=true;
   try {
     const result=await confirmProductionPlan(no,kind,{...payload,expectedVersion:expectedVersion.value});
@@ -802,12 +787,12 @@ async function generate(kind:"tasks"|"requisition",payload:Record<string,unknown
       return;
     }
     panel.value?.clear();
-    if (!await loadPlan(no)) return;
+    if (!await loadPlan(no,true) || generation!==pushToken) return;
     await nextTick();
-    if (no!==form.billNo || !canRead.value) return;
+    if (generation!==pushToken || no!==form.billNo || !canRead.value) return;
     message.value=kind==="tasks"?"任务草稿已生成":"净缺请购已生成";
     await panel.value?.run();
-  } finally { pushing.value=false; }
+  } finally { if (generation===pushToken) pushing.value=false; }
 }
 
 function applyLifecycleResult(result: { ok: boolean; versionConflict?: boolean; message: string; data?: Record<string, unknown> }, okMessage: string) {
@@ -830,7 +815,7 @@ function applyPlanData(data: Record<string, unknown>) {
   resetProductionDraft("productionPlan");
   productApplyRequestSeq.clear();
   expectedVersion.value = String(data.version ?? "");
-  planId.value=text(data.id); legacySales.value=Boolean(data.legacySales); form.planReason=text(data.planReason); form.planMode=text(data.planMode)||"STANDARD";
+  planId.value=text(data.id); legacySales.value=Boolean(data.legacySales); form.planReason=text(data.planReason);
   form.billNo = text(data.billNo);
   signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName ?? "历史未留存"}`;
   form.sourceType = text(data.sourceType) || "SELF";

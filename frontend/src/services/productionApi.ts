@@ -43,8 +43,6 @@ export interface BomAuditConfirmation {
 
 export interface ProductionPlanPayload {
   planReason?: string;
-  planMode?: string;
-  impactToken?: string;
   expectedVersion?: string | number;
   requestId?: string;
   billNo?: string;
@@ -90,7 +88,7 @@ export interface ProductionTaskPayload {
   planLineNo?: number;
   bomCode?: string;
   warehouseCode?: string;
-  qty: number;
+  qty: string;
   productLineRemark?: string;
 }
 
@@ -311,8 +309,8 @@ export function saveBom(payload: BomPayload) {
   return postJson("/api/production/boms", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchCurrentBom(productCode: string, trial=false) {
-  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}${trial ? "&trial=true" : ""}`, "GET");
+export function fetchCurrentBom(productCode: string) {
+  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET");
 }
 
 export function fetchBomDetail(id: string) {
@@ -439,7 +437,7 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
   if (planNo && !payload.billNo) {
     return postJson(`/api/production/plans/${encodeURIComponent(planNo)}/tasks`, body);
   }
-  if (!planNo && !body.expectedBomRevision) {
+  if (!planNo && !payload.billNo && !body.expectedBomRevision) {
     const ref = await requestJson("/api/production/boms/task-reference?code=" + encodeURIComponent(payload.bomCode ?? ""), "GET");
     if (!ref.ok || !ref.data?.bomId) return { ...ref, ok: false, message: ref.message || "BOM 不存在或已停用" };
     body.expectedBomId = ref.data.bomId;
@@ -553,11 +551,6 @@ export function fetchPlanSalesSources(page: number, keyword: string) {
 
 export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>) {
   return requestJson("/api/production/plans/netting-preview","POST",{targetPlanId,releaseOverrides},{readOnly:true});
-}
-
-export function previewUrgentPlan(payload: ProductionPlanPayload) {
-  return requestJson("/api/production/plans/netting-preview","POST",
-    {urgentDraft:compactPayload(payload as unknown as Record<string,unknown>)},{readOnly:true});
 }
 
 export function confirmProductionPlan(no:string,action:"tasks"|"requisition",body:Record<string,unknown>) {

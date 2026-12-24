@@ -585,13 +585,17 @@ class ErpTestRebuildTest {
     @Test void sameBomRevisionSurvivesSnapshotRestore() {
         productionFixture();
         db.update("update prod_bom set enabled=true,is_current=true,audit_status='AUDITED'");
-        db.update("update production_task set status='DRAFT',bom_revision='previous'");
+        db.update("update production_task set status='DRAFT',bom_code_snapshot='B',bom_version_no=(select version_no from prod_bom),bom_revision='previous'");
         String revision=str("select "+com.jdy.erp.production.application.BomIntegrity.REVISION+" from prod_bom b");
         var body=json.createObjectNode().put("billNo","TASK").put("expectedVersion",0).put("bomCode","B")
             .put("expectedBomId",str("select id::text from prod_bom")).put("expectedBomVersion",str("select version_no::text from prod_bom"))
-            .put("expectedBomRevision",revision);
-        var result=productionWrites.execute("productionTask","TASK","SAVE",body,()->Map.of("billNo","TASK"));
-        assertThat(str("select bom_revision from production_task")).isEqualTo(revision);
+            .put("expectedBomRevision",revision).put("warehouseCode",W).put("qty","1").put("productLineRemark","保留冻结修订");
+        var task=productionWrites.parse(body,com.jdy.erp.production.application.ProductionTaskAppService.TaskRequest.class);
+        conflict(()->productionWrites.execute("productionTask","TASK","SAVE",body,()->productionTasks.createTask(task)));
+        body.put("expectedBomRevision","previous");
+        var result=productionWrites.execute("productionTask","TASK","SAVE",body,()->productionTasks.createTask(task));
+        assertThat(str("select product_line_remark_snapshot from production_task")).isEqualTo("保留冻结修订");
+        assertThat(str("select bom_revision from production_task")).isEqualTo("previous");
         assertThat(result).containsEntry("auditorName","");
     }
 

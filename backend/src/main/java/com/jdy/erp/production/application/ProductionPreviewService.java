@@ -45,9 +45,6 @@ public class ProductionPreviewService {
         if (key!=null && key.length<32) throw new IllegalArgumentException("试算签名配置长度不足");
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.jdy.erp.shared.application.NumberingService numbering;
-
     public Map<String,Object> preview(JsonNode body) {
         return calculate(body,null);
     }
@@ -60,15 +57,16 @@ public class ProductionPreviewService {
         }
     }
     private Map<String,Object> calculate(JsonNode body,String supplied) {
-        return calculate(body,supplied,null);
+        return calculate(body,supplied,null,false);
     }
 
     @TenantTransactional
-    List<ProductionNetting.Step> confirmed(JsonNode input,String token) {
+    List<ProductionNetting.Step> confirmed(JsonNode input,String token,boolean purchase) {
         if (token==null) throw conflict();
         var steps=new ArrayList<ProductionNetting.Step>();
         try {
-            var result=calculate(input,token,steps);
+            if (purchase && input.path("options").has("rootQuantities")) throw conflict();
+            var result=calculate(input,token,steps,purchase);
             if (((Collection<?>)result.get("anomalies")).stream().anyMatch(x->!x.toString().startsWith("请购供应商"))) throw conflict();
             return List.copyOf(steps);
         } catch (ResponseStatusException e) {
@@ -77,20 +75,18 @@ public class ProductionPreviewService {
         }
     }
 
-    private Map<String,Object> calculate(JsonNode body,String supplied,List<ProductionNetting.Step> steps) {
+    private Map<String,Object> calculate(JsonNode body,String supplied,List<ProductionNetting.Step> steps,boolean purchase) {
         if (key==null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"试算签名未配置");
         var tenant=TenantContext.requireTenant().accountSetId();
         var now=Instant.now();
         var today=LocalDate.ofInstant(now,ZoneId.of("Asia/Shanghai"));
-        boolean urgent=body.has("urgentDraft");
-        if (urgent && steps!=null) throw conflict();
-        var target=urgent?ProductionDemandQuery.URGENT:body.path("targetPlanId").asText().toLowerCase(Locale.ROOT);
+        var target=body.path("targetPlanId").asText().toLowerCase(Locale.ROOT);
         if (!target.matches("[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}") || body.has("requestId")
                 || body.has("options") && !body.get("options").isObject()
                 || body.has("releaseOverrides") && !body.get("releaseOverrides").isObject()) throw invalid();
         var overrides=new TreeMap<String,BigDecimal>();
         body.path("releaseOverrides").fields().forEachRemaining(e->{
-            String qty=e.getValue().asText();
+            String qty=e.getValue().isNumber()?e.getValue().decimalValue().toPlainString():e.getValue().asText();
             if (!qty.matches("[0-9]{1,14}([.][0-9]{1,4})?") || new BigDecimal(qty).signum()<=0) throw invalid();
             overrides.put(e.getKey().toLowerCase(Locale.ROOT),new BigDecimal(qty).stripTrailingZeros());
         });
@@ -101,29 +97,14 @@ public class ProductionPreviewService {
         var batches=body.path("options").path("rootQuantities");
         if (!batches.isMissingNode() && !batches.isObject()) throw invalid();
         batches.fields().forEachRemaining(e->{
-            String q=e.getValue().asText();
+            String q=e.getValue().isNumber()?e.getValue().decimalValue().toPlainString():e.getValue().asText();
             if (!q.matches("[0-9]{1,14}([.][0-9]{1,4})?") || new BigDecimal(q).signum()<=0) throw invalid();
             engine.batches.put(e.getKey(),new BigDecimal(q));
         });
         try {
             demand=demands.load();
             supply=supplies.load();
-            if (urgent) {
-                var before=new ProductionNetting(tenant,target,Map.of());
-                var draft=body.path("urgentDraft");
-                var no=draft.path("billNo").asText("");
-                if (no.isBlank()) {
-                    var rule=numbering.listRules().stream().filter(r->"productionPlan".equals(r.get("documentType"))).findFirst().orElseThrow();
-                    no=rule.get("prefix")+String.format(Locale.ROOT,"%0"+rule.get("width")+"d",((Number)rule.get("lastNumber")).longValue()+1);
-                }
-                before.runBackground(demand,supply,today);
-                demand=demands.simulate(demand,draft,no);
-                engine.run(demand,supply,today);
-                long affected=before.remaining.entrySet().stream().filter(e->!e.getValue().equals(engine.remaining.get(e.getKey()))).count();
-                result=new LinkedHashMap<>();
-                result.put("affectedCount",affected);
-                result.put("candidateNo",no);
-            } else result=new LinkedHashMap<>(engine.run(demand,supply,today));
+            result=new LinkedHashMap<>(engine.run(demand,supply,today));
         }
         catch (BomQuantityPolicy.InvalidQuantity | IllegalStateException ex) { throw conflict(); }
         catch (IllegalArgumentException ex) { throw invalid(); }
@@ -134,11 +115,17 @@ public class ProductionPreviewService {
             if (expires<=now.getEpochSecond()) throw conflict();
         }
         var binding=List.of(tenant,session.currentUserId(),target,body.path("options"),overrides,
-            engine.pathQuantities(),demand,supply,today.toString(),2,expires,body.path("urgentDraft"));
+            engine.pathQuantities(),demand,supply,today.toString(),2,expires);
         try {
             var mac=Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key,"HmacSHA256"));
-            byte[] digest=mac.doFinal(json.writeValueAsBytes(canonical(json.valueToTree(binding))));
+            byte[] payload=json.writeValueAsBytes(canonical(json.valueToTree(binding)));
+            mac.update((purchase?"GENERATE_REQUISITION":"GENERATE_TASKS").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            byte[] digest=mac.doFinal(payload);
+            if (supplied==null && batches.isMissingNode()) {
+                mac.update("GENERATE_REQUISITION".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                result.put("requisitionToken",expires+"."+HexFormat.of().formatHex(mac.doFinal(payload)));
+            }
             if (supplied!=null && !MessageDigest.isEqual(digest,HexFormat.of().parseHex(supplied.substring(11)))) throw conflict();
             if (steps!=null) steps.addAll(engine.steps);
             result.put("previewToken",expires+"."+HexFormat.of().formatHex(digest));

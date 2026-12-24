@@ -39,8 +39,6 @@ class ProductionPreviewTest {
         new java.security.SecureRandom().nextBytes(bytes);
         String configured=Base64.getEncoder().encodeToString(bytes);
         registry.add("jdy.production-preview-key",()->configured);
-        registry.add("jdy.trial-limit",()->"5");
-        registry.add("jdy.trial-until",()->java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).plusDays(7).toString());
     }
 
     @Test void deploymentKey() throws Exception {
@@ -57,13 +55,14 @@ class ProductionPreviewTest {
                 .hasRootCauseInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test void boundaries() throws Exception {
+    private String login;
+    private org.springframework.jdbc.core.JdbcTemplate fixture(String code) throws Exception {
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity()).build();
-        var target=NativeFixture.create(lifecycle,platform,owner,"MRTEST");
+        var target=NativeFixture.create(lifecycle,platform,owner,code);
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
             System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
-        var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","MRTEST"));
+        login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",code));
         session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         id=target.get("id").toString();
@@ -89,6 +88,31 @@ class ProductionPreviewTest {
             insert into purchase_order_line(order_id,line_no,product_id,warehouse_id,product_unit_snapshot,qty,unit_price,amount,plan_delivery_date,fx_status,currency_code,exchange_rate,base_amount)
             select o.id,1,p.id,p.default_warehouse_id,p.unit,10,1,10,current_date+7,'KNOWN','CNY',1,10 from purchase_order o,md_product p where o.bill_no='MR-PO' and p.code='MR-C';
             """);
+        return raw;
+    }
+
+    @Test void onlyStandardPlansAndValidDatesAreAccepted() throws Exception {
+        var raw=fixture("MRDATES");
+        var bom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("productCode","MR-A")
+            .session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        var draft=json.createObjectNode().put("sourceType","SELF").put("planReason","日期验证").put("requestId",UUID.randomUUID().toString());
+        var line=draft.putArray("lines").addObject().put("productId",raw.queryForObject("select id::text from md_product where code='MR-A'",String.class))
+            .put("productCode","MR-A").put("qty",2000).put("warehouseCode","CK-001").put("departmentCode","HJ")
+            .put("bomCode","MR-A").put("expectedBomVersion",1).put("expectedBomId",bom.path("bomId").asText())
+            .put("expectedBomRevision",bom.path("revision").asText()).put("dueDate",java.time.LocalDate.now().plusDays(1).toString());
+        for (String mode:List.of("URGENT","TRIAL","unknown","")) call(PLANS,draft.put("planMode",mode),400);
+        call(PLANS,draft.putNull("planMode"),400);
+        draft.put("planMode","STANDARD");
+        line.put("dueDate","2026-02-30");
+        call(PLANS,draft,400);
+        assertThat(raw.queryForObject("select count(*) from production_plan",Integer.class)).isZero();
+        line.put("dueDate",java.time.LocalDate.now().toString());
+        call(PLANS,draft,201);
+        assertThat(raw.queryForObject("select plan_mode from production_plan",String.class)).isEqualTo("STANDARD");
+    }
+
+    @Test void salesQueueAndConfirmation() throws Exception {
+        var raw=fixture("MRTEST");
         var sources=json.readTree(mvc.perform(get(PLANS+"/sales-sources").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray()).get("rows");
         assertThat(sources.size()).isEqualTo(2);
@@ -254,7 +278,7 @@ class ProductionPreviewTest {
               issue_warehouse_id,product_unit_snapshot)
               select t.id,1,p.id,1,3,2,p.default_warehouse_id,p.unit from production_task t,md_product p where p.code='MR-C';
             """);
-        assertThat(call(PREVIEW,request,200).get("rows").get(0).get("wip").asText()).isEqualTo("5.0000");
+        assertThat(call(PREVIEW,request,200).get("rows").get(0).path("wip").asInt()).isZero();
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-B')");
         assertThat(call(PREVIEW,request,200).get("anomalies").toString()).contains("循环");
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-C')");
@@ -385,15 +409,36 @@ class ProductionPreviewTest {
               values ('productionPlan',?,?,?,'mrviewer','限权',now()+interval '1 hour')
             """,selfNo,viewer.get("id"),viewer.get("session_generation"));
         call(route,cmd,423);
+        for (var old:List.of("push-down","tasks","manual")) {
+            boolean manual=old.equals("manual");
+            String path=manual?"/api/production/tasks":PLANS+"/"+selfNo+"/"+old;
+            String action=manual?"CMD_SAVE":old.equals("tasks")?"CMD_TASKS":"CMD_PUSH_DOWN";
+            var historical=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("planNo",selfNo);
+            if (!manual) historical.put("expectedVersion",0);
+            var user=platform.queryForObject("select id from sys_user where username=?",UUID.class,owner);
+            raw.update("""
+                insert into sys_operation_log(module_code,action_code,target_type,success,actor_type,actor_username,operated_by,account_set_id,after_state)
+                values('PRODUCTION',?,?,true,'USER',?,?,?::uuid,jsonb_build_object('requestId',?::text,'receipt','{"billNo":"OLD"}',
+                  'payloadHash',encode(sha256(convert_to(jsonb_build_array(?::text,?::jsonb)::text,'UTF8')),'hex')))
+                """,action,manual?"production_task":"production_plan",owner,user,id,historical.path("requestId").asText(),
+                manual?"":selfNo,historical.toString());
+            var beforeReplay=facts(raw);
+            assertThat(call(path,historical,201).path("billNo").asText()).isEqualTo("OLD");
+            assertThat(facts(raw)).isEqualTo(beforeReplay);
+            call(path,historical.put("requestId","invalid"),409);
+        }
         raw.update("delete from doc_edit_lock where bill_no=?",selfNo);
         var receipt=checkQueueLocks(raw,route,cmd);
+        editTask(raw,"BOM_CHILD");
         assertThat(call(route,cmd,200)).isEqualTo(receipt);
         call(route,cmd.deepCopy().put("previewToken","changed"),409);
         assertThat(receipt.path("productionTasks").size()).isEqualTo(2);
         var buy=cmd.deepCopy().put("requestId",UUID.randomUUID().toString())
             .put("expectedVersion",audited.path("version").asLong()+1)
-            .put("previewToken",call(PREVIEW,input,200).path("previewToken").asText());
+            .put("previewToken",call(PREVIEW,input,200).path("requisitionToken").asText());
         var buyRoute=PLANS+"/"+selfNo+"/generate-requisition";
+        call(buyRoute,buy.deepCopy().put("previewToken",call(PREVIEW,input,200).path("previewToken").asText()),409);
+        auditFailure(raw,buyRoute,buy);
         var buyReceipt=call(buyRoute,buy,200);
         assertThat(buyReceipt.path("requisitionNo").asText()).isNotBlank();
         assertThat(call(buyRoute,buy,200)).isEqualTo(buyReceipt);
@@ -436,71 +481,57 @@ class ProductionPreviewTest {
 
         closeRace(raw,first,true);
         closeRace(raw,first,false);
-        var urgent=self.deepCopy().put("planMode","URGENT");
-        urgent.remove("requestId");
-        var impact=call(PREVIEW,json.createObjectNode().set("urgentDraft",urgent),200);
-        assertThat(impact.has("affectedCount")).isTrue();
-        urgent.put("requestId",UUID.randomUUID().toString()).put("impactToken","bad");
-        call(PLANS,urgent,409);
-        urgent.put("impactToken",impact.get("previewToken").asText());
-        var joined=call(PLANS,urgent,201);
-        assertThat(joined.path("status").asText()).isEqualTo("AUDITED");
-        assertThat(call(PLANS,urgent,201).path("billNo")).isEqualTo(joined.path("billNo"));
-        raw.execute("""
-            insert into prod_bom(code,product_id,version_no,bom_category,is_current)
-              select 'MR-T',id,2,'TRIAL',false from md_product where code='MR-A';
-            insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_warehouse_id)
-              select b.id,1,p.id,1,1,1,1,p.default_warehouse_id from prod_bom b,md_product p where b.code='MR-T' and p.code='MR-C';
-            """);
-        var trial=self.deepCopy().put("planMode","TRIAL").put("requestId",UUID.randomUUID().toString());
-        var trialBom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("trial","true")
-            .param("productCode","MR-A").session(session).header(HEADER,id)).andExpect(status().isOk())
-            .andReturn().getResponse().getContentAsByteArray());
-        var tl=(com.fasterxml.jackson.databind.node.ObjectNode)trial.at("/lines/0");
-        tl.put("bomCode","MR-T").put("expectedBomId",trialBom.path("bomId").asText())
-            .put("expectedBomRevision",trialBom.path("revision").asText()).put("expectedBomVersion",2);
-        call(PLANS,trial,409);
-        tl.put("qty","3").put("needDate",java.time.LocalDate.now().plusDays(9).toString());
-        call(PLANS,trial,409);
-        tl.put("needDate",java.time.LocalDate.now().plusDays(2).toString());
-        call(PLANS,trial,201);
-        call(PLANS,trial.put("requestId",UUID.randomUUID().toString()),409);
+        var joined=call(PLANS,self.deepCopy().put("requestId",UUID.randomUUID().toString()),201);
+        var queueAudit=call(PLANS+"/"+joined.path("billNo").asText()+"/audit",
+            json.createObjectNode().put("expectedVersion",joined.path("version").asLong()),200);
         // Generate the purchase document before any task exists, then split one line into two independent roots.
         raw.update("update production_task set status='VOID'");
         raw.update("update inv_stock_balance set qty_available=0");
-        var urgentId=joined.path("id").asText();
-        var urgentLine=joined.at("/lines/0/id").asText();
-        var urgentRoute=PLANS+"/"+joined.path("billNo").asText()+"/generate-";
-        var releaseInput=json.createObjectNode().put("targetPlanId",urgentId);
-        long next=joined.path("version").asLong();
+        var batchId=joined.path("id").asText();
+        var batchLine=joined.at("/lines/0/id").asText();
+        var batchRoute=PLANS+"/"+joined.path("billNo").asText()+"/generate-";
+        var releaseInput=json.createObjectNode().put("targetPlanId",batchId);
+        long next=queueAudit.path("version").asLong();
         for (String operation:List.of("requisition","duplicate","first","last")) {
-            if (operation.equals("first")) releaseInput.putObject("options").putObject("rootQuantities").put(urgentLine,"700");
+            if (operation.equals("first")) releaseInput.putObject("options").putObject("rootQuantities").put(batchLine,"700");
             if (operation.equals("last")) releaseInput.remove("options");
             var fresh=call(PREVIEW,releaseInput,200);
             var command=json.createObjectNode().put("expectedVersion",next).put("requestId",UUID.randomUUID().toString())
-                .put("previewToken",fresh.path("previewToken").asText());
+                .put("previewToken",fresh.path(operation.equals("requisition") || operation.equals("duplicate")?"requisitionToken":"previewToken").asText());
             command.set("preview",releaseInput);
             if (operation.equals("duplicate")) {
-                call(urgentRoute+"requisition",command,409);
+                call(batchRoute+"requisition",command,409);
                 continue;
             }
-            var response=call(urgentRoute+(operation.equals("requisition")?"requisition":"tasks"),command,200);
+            var response=call(batchRoute+(operation.equals("requisition")?"requisition":"tasks"),command,200);
             assertThat(response.path("version").asLong()).isEqualTo(++next);
         }
         assertThat(raw.queryForObject("""
             select count(*) from purchase_requisition_line where source_plan_id=?::uuid and source_task_id is null
-            """,Integer.class,urgentId)).isOne();
+            """,Integer.class,batchId)).isOne();
         assertThat(raw.queryForList("""
             select qty::int from production_task where plan_id=?::uuid and source_kind='PLAN_ROOT' order by qty
-            """,Integer.class,urgentId)).containsExactly(700,1300);
+            """,Integer.class,batchId)).containsExactly(700,1300);
         assertThat(raw.queryForObject("""
             select count(distinct r->>'releaseId') from production_plan_line l,
               jsonb_array_elements(l.release_plan_snapshot->'releases') r
               where l.id=?::uuid and r->>'event'='RELEASE' and r->>'bomPath'=l.id::text
-            """,Integer.class,urgentLine)).isEqualTo(2);
-        raw.update("update production_task set status='VOID' where plan_id=?::uuid",urgentId);
-        raw.update("update purchase_requisition set status='VOID' where source_plan_id=?::uuid",urgentId);
-        raw.update("update production_plan set status='VOID' where plan_mode='URGENT'");
+            """,Integer.class,batchLine)).isEqualTo(2);
+        // Only the 700 batch has issued material. Its WIP cannot cover the 1300 sibling.
+        raw.update("update production_task set status='AUDITED' where plan_id=?::uuid",batchId);
+        raw.update("""
+            update production_task_material_snapshot m set issued_qty=m.required_qty
+            from production_task t where t.id=m.task_id and t.plan_id=?::uuid and t.qty=700
+            """,batchId);
+        var independent=call(PREVIEW,releaseInput,200);
+        assertThat(independent.path("rows")).anySatisfy(row->{
+            assertThat(row.path("productCode").asText()).isEqualTo("MR-B");
+            assertThat(row.path("netGap").asText()).isEqualTo("1300.0000");
+            assertThat(row.path("wip").asInt()).isZero();
+        });
+        raw.update("update production_task set status='VOID' where plan_id=?::uuid",batchId);
+        raw.update("update purchase_requisition set status='VOID' where source_plan_id=?::uuid",batchId);
+        raw.update("update production_plan set status='VOID' where id=?::uuid",batchId);
         raw.update("update production_plan set status='VOID' where bill_no=?",selfNo);
         raw.update("update production_plan_line set planned_qty=1,bom_revision=null where plan_id=?::uuid",plan.get("id"));
         raw.update("update inv_stock_balance set qty_available=0");
@@ -512,6 +543,45 @@ class ProductionPreviewTest {
         var common=call(PREVIEW,request,200);
         assertThat(common.path("rows").size()).isZero();
         assertThat(common.path("anomalies").toString()).doesNotContain("计划 BOM 缺失或已换版");
+    }
+
+    private void editTask(org.springframework.jdbc.core.JdbcTemplate raw,String kind) throws Exception {
+        String base="/api/production/tasks";
+        var no=raw.queryForObject("""
+            select t.bill_no from production_task t join production_plan p on t.plan_id=p.id
+            where t.source_kind=? and t.status='DRAFT' limit 1
+            """,String.class,kind);
+        var response=json.readTree(mvc.perform(get(base+"/"+no).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        var doc=response.path("document");
+        var product=response.path("productInfo");
+        var body=json.createObjectNode().put("billNo"," "+no+" ").put("draftId"," "+doc.path("id").asText().toUpperCase(Locale.ROOT)+" ")
+            .put("expectedVersion",doc.path("version").asLong()).put("planNo",doc.path("planNo").asText())
+            .put("planLineNo",doc.path("planLineNo").asInt()).put("productLineRemark","核对原料")
+            .put("expectedBomId",product.path("bomId").asText()).put("expectedBomVersion",product.path("bomVersionNo").asInt())
+            .put("expectedBomRevision",product.path("bomRevision").asText()).put("qty",product.path("taskQty").asText())
+            .put("bomCode",product.path("bomCode").asText()).put("warehouseCode",product.path("warehouseCode").asText());
+        var before=businessFacts(raw,false);
+        if ("BOM_CHILD".equals(kind)) {
+            var parent=raw.queryForObject("select parent_task_id::text from production_task where bill_no=?",String.class,no);
+            call(base,body.deepCopy().put("draftId",parent),409);
+            var copy=body.deepCopy().put("billNo","COPY-REJECT").put("requestId",UUID.randomUUID().toString());
+            copy.remove("expectedVersion");
+            call(base,copy,409);
+            raw.update("update production_task set status='AUDITED' where id=?::uuid",parent);
+            try {
+                call(base,body.deepCopy().put("draftId",parent),409);
+                call(base,copy.put("draftId",parent),409);
+            } finally {
+                raw.update("update production_task set status='DRAFT' where id=?::uuid",parent);
+            }
+        }
+        for (var field:List.of("draftId","billNo","warehouseCode","expectedBomId","bomCode","qty"))
+            call(base,body.deepCopy().put(field,field.equals("qty")?"12345":UUID.randomUUID().toString()),409);
+        assertThat(businessFacts(raw,false)).isEqualTo(before);
+        var result=call(base,body,201);
+        assertThat(result.at("/document/version").asLong()).isEqualTo(doc.path("version").asLong()+1);
+        assertThat(result.at("/productInfo/productLineRemark").asText()).isEqualTo("核对原料");
     }
 
     private JsonNode checkQueueLocks(org.springframework.jdbc.core.JdbcTemplate raw,String route,JsonNode cmd) throws Exception {
@@ -555,25 +625,7 @@ class ProductionPreviewTest {
                 }
             }
         }
-        raw.execute("""
-            create function deny_confirmation() returns trigger language plpgsql as $$
-            begin if new.action_code='CMD_GENERATE_TASKS' and new.success then raise exception 'confirmation test'; end if;
-              return new; end $$;
-            create trigger deny_confirmation before insert on sys_operation_log for each row execute function deny_confirmation()
-            """);
-        try {
-            var snapshot=businessFacts(raw);
-            try {
-                var rejected=mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json")
-                    .content(cmd.toString())).andReturn().getResponse();
-                assertThat(rejected.getStatus()).isGreaterThanOrEqualTo(400);
-            } catch (jakarta.servlet.ServletException ex) {
-                assertThat(ex).hasStackTraceContaining("confirmation test");
-            }
-            assertThat(businessFacts(raw)).isEqualTo(snapshot);
-        } finally {
-            raw.execute("drop trigger deny_confirmation on sys_operation_log; drop function deny_confirmation()");
-        }
+        auditFailure(raw,route,cmd);
         // Pause after all seven SHARE locks have been taken. No application lock is used as a gate.
         raw.execute("""
             create function pause_confirmation() returns trigger language plpgsql as $$
@@ -706,11 +758,39 @@ class ProductionPreviewTest {
         throw new AssertionError("未观察到销售头行锁等待会话数 "+expected);
     }
 
+    private void auditFailure(org.springframework.jdbc.core.JdbcTemplate raw,String route,JsonNode cmd) throws Exception {
+        raw.execute("""
+            create function deny_confirmation() returns trigger language plpgsql as $$
+            begin if new.action_code in ('CMD_GENERATE_TASKS','CMD_GENERATE_REQUISITION') and new.success then raise exception 'confirmation test'; end if;
+              return new; end $$;
+            create trigger deny_confirmation before insert on sys_operation_log for each row execute function deny_confirmation()
+            """);
+        try {
+            var snapshot=businessFacts(raw);
+            try {
+                var rejected=mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json")
+                    .content(cmd.toString())).andReturn().getResponse();
+                assertThat(rejected.getStatus()).isGreaterThanOrEqualTo(400);
+            } catch (jakarta.servlet.ServletException ex) {
+                assertThat(ex).hasStackTraceContaining("confirmation test");
+            }
+            assertThat(businessFacts(raw)).isEqualTo(snapshot);
+        } finally {
+            raw.execute("drop trigger deny_confirmation on sys_operation_log; drop function deny_confirmation()");
+        }
+    }
+
     private String businessFacts(org.springframework.jdbc.core.JdbcTemplate raw) {
+        return businessFacts(raw,true);
+    }
+
+    private String businessFacts(org.springframework.jdbc.core.JdbcTemplate raw,boolean includeAudit) {
         var hashes=new ArrayList<String>();
         for (String table:List.of("production_plan","production_plan_line","production_task",
-                "production_task_material_snapshot","document_number_sequence","purchase_requisition","purchase_requisition_line"))
+                "sys_operation_log","production_task_material_snapshot","document_number_sequence","purchase_requisition","purchase_requisition_line")) {
+            if (!includeAudit && table.equals("sys_operation_log")) continue; // HTTP denial is separately audited.
             hashes.add(raw.queryForObject("select md5(string_agg(to_jsonb(t)::text,',' order by to_jsonb(t)::text)) from "+table+" t",String.class));
+        }
         return hashes.toString();
     }
 

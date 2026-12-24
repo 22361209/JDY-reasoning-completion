@@ -1673,7 +1673,8 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
-  if (entry.id==="production-task-form" && session.hasPermission("production.task.create")) {
+  if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
+    modulePanelOpen.value=false;
     await openCreateListRecord({listKey:"production-plan-list"});
     return;
   }

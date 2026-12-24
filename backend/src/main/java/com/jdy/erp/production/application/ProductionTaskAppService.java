@@ -3,7 +3,7 @@ import com.jdy.erp.masterdata.application.FitmentReads;
 import com.jdy.erp.production.application.BomQuantityPolicy.Fraction;
 
 import java.math.BigDecimal;
-import static com.jdy.erp.production.application.BomQueryService.executionQuantity;
+
 import static com.jdy.erp.production.application.BomQueryService.usage;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -224,16 +224,6 @@ public class ProductionTaskAppService {
             .stream().findFirst().orElse(Map.of());
     }
 
-    public Map<String,Object> trialBom(String productCode) {
-        permissions.requirePermission("production.task.audit");
-        return jdbcTemplate.queryForList("""
-            SELECT b.id::text AS "bomId",b.code,b.version_no AS "versionNo",%s revision
-            FROM prod_bom b JOIN md_product p ON p.id=b.product_id
-            WHERE p.code=? AND b.enabled AND b.bom_category='TRIAL' AND NOT b.is_current
-              AND b.audit_status='AUDITED' ORDER BY b.version_no DESC LIMIT 1
-            """.formatted(BomIntegrity.REVISION),productCode).stream().findFirst().orElse(Map.of());
-    }
-
     public Map<String,Object> currentBom(String productCode) {
         BomIntegrity.requireExclusiveScope(jdbcTemplate);
         return jdbcTemplate.queryForList("""
@@ -346,10 +336,8 @@ public class ProductionTaskAppService {
             """, Integer.class, bomId);
         if (!missing.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
             "第 " + missing.getFirst() + " 行发料仓库缺失、停用或未审核，请补齐后审核");
-        boolean trial="TRIAL".equals(bom.get("category"));
-        if (trial) permissions.requirePermission("production.task.audit");
-        else enforceBomAuditPreview(bom, bomId, request);
-        if (!trial) jdbcTemplate.update("""
+        enforceBomAuditPreview(bom, bomId, request);
+        jdbcTemplate.update("""
             UPDATE prod_bom
             SET is_current = FALSE,
                 enabled = FALSE,
@@ -363,7 +351,7 @@ public class ProductionTaskAppService {
             UPDATE prod_bom
             SET audit_status = 'AUDITED',
                 enabled = TRUE,
-                is_current = (bom_category IS DISTINCT FROM 'TRIAL'),
+                is_current = TRUE,
                 updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE id = ?::uuid
@@ -429,12 +417,10 @@ public class ProductionTaskAppService {
         var code = String.valueOf(bom.get("code"));
         var wasEnabled = Boolean.parseBoolean(String.valueOf(bom.get("enabled")));
         var userId = currentSessionService.currentUserId();
-        boolean trial="TRIAL".equals(bom.get("category"));
-        if (trial) permissions.requirePermission("production.task.audit");
         if (enabled) {
             BomIntegrity.checkCurrentCode(jdbcTemplate, bom);
             BomIntegrity.validate(jdbcTemplate, bomId);
-            if (!trial) jdbcTemplate.update("""
+            jdbcTemplate.update("""
                 UPDATE prod_bom
                 SET enabled = FALSE,
                     is_current = FALSE,
@@ -452,7 +438,7 @@ public class ProductionTaskAppService {
                 updated_by = ?::uuid, updated_by_name = ?,
                 updated_at = now()
             WHERE id = ?::uuid
-            """, enabled, enabled && !trial, userId, currentSessionService.currentDisplayName(), bomId);
+            """, enabled, enabled, userId, currentSessionService.currentDisplayName(), bomId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", enabled ? "ENABLE_BOM" : "DISABLE_BOM", "prod_bom",
             UUID.fromString(bomId), code,
@@ -584,7 +570,7 @@ public class ProductionTaskAppService {
     private Map<String,Object> readBom(String id, boolean write) {
         var rows = jdbcTemplate.queryForList("""
             select b.id::text as id, b.product_id::text as "productId", b.code,
-                   b.bom_category AS category,b.audit_status as "auditStatus", b.enabled, b.is_current as "isCurrent", %s as revision
+                   b.audit_status as "auditStatus", b.enabled, b.is_current as "isCurrent", %s as revision
             from prod_bom b where b.id::text=? %s
             """.formatted(BomIntegrity.REVISION, write ? "FOR UPDATE" : "FOR SHARE"), id);
         if (rows.isEmpty()) {
@@ -766,7 +752,7 @@ public class ProductionTaskAppService {
                    {display:h.auditor_name_snapshot} AS "auditorName",
                    {display:h.department_name_snapshot} AS department,
                    (SELECT name FROM md_production_department WHERE code=h.department_code) AS "currentDepartmentName",
-                   plan_mode AS "planMode",source_type AS "sourceType", plan_reason AS "planReason",
+                   source_type AS "sourceType", plan_reason AS "planReason",
                    (source_type='SALES' AND NOT EXISTS (SELECT FROM production_plan_line x
                       WHERE x.plan_id=h.id AND x.source_sales_order_line_id IS NOT NULL)) AS "legacySales",
                    status,
@@ -852,7 +838,7 @@ public class ProductionTaskAppService {
 
     @TenantTransactional
     public Map<String, Object> auditPlan(String planNo) {
-        validateMode(planNo,false);
+        requireStandardPlan(planNo);
         TenantContext.requireTenant();
         productSnapshotService.requireForBill(new BillLifecycleTarget("production_plan", "production_plan_line",
             "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.PRODUCE);
@@ -891,14 +877,14 @@ public class ProductionTaskAppService {
         var changed=jdbcTemplate.update("""
             UPDATE production_task t SET product_line_remark_snapshot=?,updated_at=now()
             WHERE t.bill_no=? AND t.status='DRAFT' AND t.qty=? AND t.bom_code_snapshot=?
-              AND (?::text IS NULL OR t.id::text=?)
+              AND (?::text IS NULL OR t.id::text=lower(trim(?)))
               AND EXISTS (SELECT FROM md_warehouse w WHERE w.id=t.warehouse_id AND w.code=?)
               AND (SELECT p.bill_no FROM production_plan p WHERE p.id=t.plan_id) IS NOT DISTINCT FROM ?::text
               AND (?::int IS NULL OR EXISTS (SELECT FROM production_plan_line l WHERE l.id=t.plan_line_id AND l.line_no=?))
-            """,request.productLineRemark(),request.billNo(),request.qty(),request.bomCode(),request.draftId(),
+            """,request.productLineRemark(),request.billNo().strip(),request.qty(),request.bomCode(),request.draftId(),
             request.draftId(),request.warehouseCode(),validationService.optionalText(request.planNo()),request.planLineNo(),request.planLineNo());
         if (changed!=1) throw ProductionConfirmationService.retired();
-        return taskDetail(request.billNo());
+        return taskDetail(request.billNo().strip());
     }
 
     record Release(Map<String,Object> values,LocalDate due) {}
@@ -1074,7 +1060,7 @@ public class ProductionTaskAppService {
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
-                   t.qty AS "taskQty",
+                   t.qty::text AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode", {current:b.code:currentBomCode},
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
@@ -1223,9 +1209,7 @@ public class ProductionTaskAppService {
     private Map<String, Object> savePlanDocument(PlanRequest request) {
         String mode=request.planMode()==null ? "STANDARD" : request.planMode();
         var reason=com.jdy.erp.shared.application.OperationReason.clean(request.planReason());
-        if (!Set.of("STANDARD","URGENT","TRIAL").contains(mode) || (!mode.equals("STANDARD") && reason.isBlank()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"紧急或试制计划须填写原因");
-        if (mode.equals("TRIAL")) permissions.requirePermission("production.task.audit");
+        if (!"STANDARD".equals(mode)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划模式无效");
         var planNo = numberingService.assignBillNo("productionPlan", request.billNo());
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM production_plan p JOIN production_plan_line l ON p.id=l.plan_id
@@ -1250,7 +1234,7 @@ public class ProductionTaskAppService {
             if (line == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行母件分录不能为空");
             }
-            var bom = mode.equals("TRIAL") ? fixedTrial(line) : resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode(),
+            var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode(),
                 line.expectedBomId() != null || line.expectedBomVersion() != null || line.expectedBomRevision() != null);
             if ((line.expectedBomVersion() != null && !line.expectedBomVersion().equals(bom.get("bomVersionNo")))
                 || (line.expectedBomId() != null && !line.expectedBomId().equals(bom.get("id")))
@@ -1270,7 +1254,7 @@ public class ProductionTaskAppService {
             if (line.qty()!=null && (line.qty().stripTrailingZeros().scale()>4 ||
                     line.qty().compareTo(BigDecimal.TEN.pow(14))>=0))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划数量最多四位小数，整数最多十四位");
-            var deliveryDate = parseOptionalDate(preferredText(line.planDeliveryDate(), request.planDeliveryDate()));
+            var deliveryDate = deliveryDate(line,request);
             var resolved = new LinkedHashMap<String, Object>(bom);
             resolved.put("lineNo", lineNo);
             resolved.put("warehouseId", warehouseId);
@@ -1393,10 +1377,9 @@ public class ProductionTaskAppService {
                 resolved.get("lineRemark"),line.sourceSalesOrderId(),line.sourceSalesOrderNo(),line.sourceSalesOrderLineId(),line.priority()
             );
         }
-        jdbcTemplate.update("UPDATE production_plan SET plan_mode=?,plan_reason=? WHERE id=?::uuid",
-            mode,"SELF".equals(sourceType) || !mode.equals("STANDARD") ? reason : null,planId);
+        jdbcTemplate.update("UPDATE production_plan SET plan_reason=? WHERE id=?::uuid",
+            "SELF".equals(sourceType) ? reason : null,planId);
         jdbcTemplate.update("DELETE FROM production_plan_line WHERE plan_id = ?::uuid AND line_no >= ?", planId, lineNo);
-        validateMode(planNo,true);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_PLAN", "production_plan",
             UUID.fromString(planId), planNo, Map.of(),
@@ -1504,74 +1487,10 @@ public class ProductionTaskAppService {
         }
     }
 
-    @org.springframework.beans.factory.annotation.Value("${jdy.trial-limit:0}")
-    private BigDecimal trialLimit;
-    @org.springframework.beans.factory.annotation.Value("${jdy.trial-until:}")
-    private String trialUntil;
-
-    private Map<String,Object> fixedTrial(PlanLineRequest line) {
-        var rows=jdbcTemplate.queryForList("""
-            SELECT b.id::text id,%s revision,b.code AS "bomCode",b.version_no AS "bomVersionNo",
-                p.id::text AS "productId",p.code AS "productCode",p.name AS "productName",p.spec,p.unit,
-                p.net_weight AS "netWeight",p.gross_weight AS "grossWeight",p.default_warehouse_id::text AS "defaultWarehouseId",
-                d.code AS "defaultWorkshopCode"
-            FROM prod_bom b JOIN md_product p ON p.id=b.product_id
-            LEFT JOIN md_production_department d ON d.id=p.default_workshop_id
-            WHERE b.bom_category='TRIAL' AND NOT b.is_current AND b.enabled AND b.audit_status='AUDITED'
-              AND b.id::text=? AND p.id::text=? AND p.code=? AND b.code=?
-            """.formatted(BomIntegrity.REVISION),line.expectedBomId(),line.productId(),line.productCode(),line.bomCode());
-        if (rows.size()!=1 || line.expectedBomVersion()==null || line.expectedBomRevision()==null)
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"请选择已审核的固定试制版本");
-        return rows.getFirst();
-    }
-
-    void validateMode(String no,boolean saving) {
-        var modes=jdbcTemplate.queryForList("SELECT plan_mode FROM production_plan WHERE bill_no=?",String.class,no);
-        if (modes.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"计划不存在");
-        boolean trial="TRIAL".equals(modes.getFirst());
-        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            SELECT EXISTS(SELECT FROM production_plan p JOIN production_plan_line l ON p.id=l.plan_id
-              JOIN prod_bom b ON b.id=l.bom_id WHERE p.bill_no=? AND
-              (coalesce(b.bom_category='TRIAL',false)<>? OR (? AND (b.is_current OR NOT b.enabled
-              OR b.audit_status<>'AUDITED' OR l.bom_version_no<>b.version_no))))
-            """,Boolean.class,no,trial,trial))) throw new ResponseStatusException(HttpStatus.CONFLICT,"计划与物料清单模式不符");
-        // Resolve the complete reachable graph, including edges hidden by stock coverage.
-        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            WITH RECURSIVE tree(id) AS (
-              SELECT l.bom_id FROM production_plan_line l JOIN production_plan h ON h.id=l.plan_id WHERE h.bill_no=?
-              UNION
-              SELECT child.id FROM tree parent JOIN prod_bom_line edge ON edge.bom_id=parent.id
-                JOIN md_product m ON m.id=edge.material_id JOIN prod_bom child ON child.product_id=m.id AND
-                  (child.id=edge.child_bom_id OR (edge.child_bom_id IS NULL AND m.is_produce AND child.is_current))
-            )
-            SELECT EXISTS(SELECT FROM tree JOIN prod_bom_line e ON e.bom_id=tree.id
-              JOIN md_product m ON m.id=e.material_id LEFT JOIN prod_bom b ON b.id=e.child_bom_id
-              WHERE b.bom_category='TRIAL' OR (? AND m.is_produce AND
-                (b.id IS NULL OR b.product_id<>m.id OR NOT b.enabled OR b.audit_status<>'AUDITED'
-                  OR e.child_bom_version_no IS DISTINCT FROM b.version_no)))
-            """,Boolean.class,no,trial)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"子件不能引用试制版本，试制计划须固定自制子件版本");
-        if (!trial) return;
-        permissions.requirePermission("production.task.audit");
-        var today=LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"));
-        LocalDate until;
-        try { until=LocalDate.parse(trialUntil); }
-        catch (java.time.DateTimeException ex) { throw new ResponseStatusException(HttpStatus.CONFLICT,"未配置试制期限"); }
-        if (trialLimit.signum()<=0 || until.isBefore(today) || until.isAfter(today.plusDays(30)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"试制期限或限量无效");
-        if (saving) jdbcTemplate.update("""
-            UPDATE production_plan_line l SET release_plan_snapshot=jsonb_build_object('schemaVersion',1,
-              'trial',jsonb_build_object('version',1,'until',?::text,'limit',?::text))
-            FROM production_plan p WHERE p.id=l.plan_id AND p.bill_no=? AND l.release_plan_snapshot IS NULL
-            """,trialUntil,trialLimit.toPlainString(),no);
-        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            SELECT EXISTS(SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
-              WHERE p.bill_no=? AND (l.release_plan_snapshot#>>'{trial,until}' IS DISTINCT FROM ?
-                OR l.release_plan_snapshot#>>'{trial,limit}' IS DISTINCT FROM ? OR l.plan_delivery_date>?::date
-                OR (SELECT sum(x.planned_qty) FROM production_plan_line x JOIN production_plan h ON x.plan_id=h.id
-                  WHERE x.product_id=l.product_id AND h.plan_mode='TRIAL' AND h.status<>'VOID')>?))
-            """,Boolean.class,no,trialUntil,trialLimit.toPlainString(),until,trialLimit)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"试制规则已变、交期超期或累计超量");
+    void requireStandardPlan(String no) {
+        if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_plan WHERE bill_no=? AND plan_mode='STANDARD')
+            """,Boolean.class,no.strip()))) throw new ResponseStatusException(HttpStatus.CONFLICT,"计划不可用");
     }
 
     private Map<String, Object> resolveCurrentBomForPlan(String productId, String productCode, String bomCode, boolean expected) {
@@ -1702,9 +1621,16 @@ public class ProductionTaskAppService {
         return defaultWorkshopCode;
     }
 
-    private LocalDate parseOptionalDate(String value) {
-        var text = validationService.optionalText(value);
-        return text == null ? null : LocalDate.parse(text);
+    static LocalDate deliveryDate(PlanLineRequest line,PlanRequest header) {
+        String date=line.planDeliveryDate();
+        return parseOptionalDate(date==null || date.isBlank()?header.planDeliveryDate():date);
+    }
+
+    static LocalDate parseOptionalDate(String value) {
+        try { return value==null || value.isBlank()?null:LocalDate.parse(value.strip()); }
+        catch (java.time.format.DateTimeParseException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"交期格式无效");
+        }
     }
 
     private static Fraction required(BomQuantityPolicy.Usage basis, Fraction parent, Map<String,Object> line) {
@@ -1747,7 +1673,7 @@ public class ProductionTaskAppService {
                 line.get("task_id"), line.get("line_no"), line.get("id"), line.get("material_id"),
                 line.get("code"), line.get("name"), line.get("spec"), line.get("unit"),
                 line.get("net_weight"), line.get("gross_weight"), line.get("bom_code_snapshot"),
-                line.get("bom_version_no"), line.get("unitQty"), executionQuantity(required),
+                line.get("bom_version_no"), line.get("unitQty"), ProductionNetting.executable(required),
                 basis.approximate() ? null : new BigDecimal(basis.ratio().numerator()),
                 basis.approximate() ? null : new BigDecimal(basis.ratio().denominator()),
                 line.get("fixedLossQty"), line.get("lossRate"), line.get("warehouse_id"),

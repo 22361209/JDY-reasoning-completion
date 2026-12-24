@@ -41,7 +41,7 @@ public class ProductionConfirmationService {
 
     @TenantTransactional(propagation=Propagation.MANDATORY)
     public Map<String,Object> generate(String no,JsonNode body,boolean purchase) {
-        tasks.validateMode(no,false);
+        tasks.requireStandardPlan(no);
         var input=body.path("preview");
         String id=input.path("targetPlanId").asText("").toLowerCase(Locale.ROOT);
         if (!Boolean.TRUE.equals(db.queryForObject("""
@@ -60,7 +60,7 @@ public class ProductionConfirmationService {
                     ON h.id=x.plan_id WHERE h.status<>'VOID' AND x.source_sales_order_line_id=s.id))))))
             """,Boolean.class,id,no))) throw conflict();
         try {
-            var steps=previews.confirmed(input,body.path("previewToken").textValue());
+            var steps=previews.confirmed(input,body.path("previewToken").textValue(),purchase);
             return purchase ? requisition(id,no,steps) : release(id,no,steps);
         } catch (BomQuantityPolicy.InvalidQuantity ex) {
             throw conflict();
@@ -87,10 +87,12 @@ public class ProductionConfirmationService {
         var lines=new ArrayList<GeneratedLine>();
         for (var s:steps) {
             if (!s.purchased() || s.gap().numerator().signum()==0) continue;
-            if (s.path().length()>1000 || s.header()==null || Boolean.TRUE.equals(db.queryForObject("""
+            if (s.path().length()>1000 || s.header()==null) throw conflict();
+            if (Boolean.TRUE.equals(db.queryForObject("""
                 SELECT EXISTS(SELECT FROM purchase_requisition_line l JOIN purchase_requisition r ON r.id=l.requisition_id
                   WHERE r.status='DRAFT' AND l.product_id=? AND l.warehouse_id=?)
-                """,Boolean.class,s.key().product(),s.key().warehouse()))) throw conflict();
+                """,Boolean.class,s.key().product(),s.key().warehouse())))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"同物料同仓库已有待审请购，请先核对");
             var p=product(s);
             lines.add(new GeneratedLine(s.planLineId().toString(),s.lineNo(),Objects.toString(s.taskId(),null),
                 s.path().split("/").length-1,s.edge().get("edge").toString(),(String)s.header().get("bom_code"),
@@ -98,7 +100,7 @@ public class ProductionConfirmationService {
                 s.key().product().toString(),(String)p.get("productCode"),(String)p.get("productName"),
                 (String)p.get("spec"),(String)p.get("unit"),(BigDecimal)p.get("netWeight"),(BigDecimal)p.get("grossWeight"),
                 s.key().warehouse().toString(),Objects.toString(p.get("supplierId"),null),null,null,
-                s.gap().quantity(),s.due(),s.department()));
+                ProductionNetting.executable(s.gap()),s.due(),s.department()));
         }
         if (lines.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"没有可请购的外购净缺口");
         var result=purchases.createLocked(id,no,lines);
@@ -119,7 +121,15 @@ public class ProductionConfirmationService {
             String owner=parent;
             if (create) {
                 var source=new LinkedHashMap<>(product(s));
-                if (slash<0) source.put("departmentCode",s.department());
+                if (slash<0) {
+                    source.put("departmentCode",s.department());
+                    source.putAll(db.queryForMap("""
+                        SELECT product_code_snapshot AS "productCode",product_name_snapshot AS "productName",
+                          product_spec_snapshot AS spec,product_unit_snapshot AS unit,
+                          net_weight_snapshot AS "netWeight",gross_weight_snapshot AS "grossWeight"
+                        FROM production_plan_line WHERE id=?
+                        """,s.planLineId()));
+                }
                 source.put("planId",id);
                 source.put("planLineId",s.planLineId());
                 source.put("planLineNo",s.lineNo());
@@ -127,7 +137,8 @@ public class ProductionConfirmationService {
                 source.put("warehouseId",s.key().warehouse());
                 source.put("bomCode",s.header().get("bom_code"));
                 source.put("bomVersionNo",s.header().get("version_no"));
-                source.put("taskQty",s.release().quantity());
+                source.put("taskQty",ProductionNetting.executable(s.release()));
+                // Carry the exact basis to child edges. The four-place task quantity is a write boundary.
                 source.put("exactRelease",s.release());
                 source.put("sourceKind",slash<0?"PLAN_ROOT":"BOM_CHILD");
                 source.put("parentTaskId",parent);

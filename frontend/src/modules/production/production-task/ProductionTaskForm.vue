@@ -124,11 +124,9 @@
           <label class="required">
             <span>任务数量</span>
             <input
-              v-model.number="form.qty"
+              v-model="form.qty"
               data-testid="production-task-qty"
-              type="number"
-              min="0"
-              step="1"
+              type="text" inputmode="decimal"
               :disabled="!canEditTaskQty"
               :aria-describedby="taskHead.quantityChangeBlocked ? 'production-task-quantity-guard' : undefined"
               @input="markDirty"
@@ -258,8 +256,6 @@
 import { askProductionReason, cleanProductionReason } from "../productionReason";
 import { resetProductionInteraction } from "../productionInteraction";
 import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
-const versionConflict = ref(false);
-const pushing = ref(false);
 import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
@@ -284,6 +280,8 @@ import {
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
 import { useSessionStore } from "../../../stores/session";
+const versionConflict = ref(false);
+const pushing = ref(false);
 
 const props = defineProps<{
   title: string;
@@ -347,17 +345,6 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
-  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
-  retryPreview.value = false;
-  accessEpoch += 1;
-  expectedVersion.value = undefined;
-  message.value = "";
-  draftId.value = productionDraftId();
-  Object.assign(form, {billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:1,status:"DRAFT"});
-  clearPreview();
-  cancelLifecycleAction();
-}, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
 
 const message = ref("");
@@ -379,7 +366,7 @@ const form = reactive({
   planLineNo: undefined as number | undefined,
   bomCode: "",
   warehouseCode: "",
-  qty: 1,
+  qty: "1",
   status: "DRAFT",
   closeStatus: "OPEN",
   frozenStatus: "NORMAL"
@@ -405,13 +392,11 @@ const materialColumns: TableCoreColumn[] = [
 
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
-const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
+const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT");
 const canEditTaskQty = computed(() => false);
 const canEditTaskSource = computed(() => false);
 const canEditProductLineRemark = computed(() => (
-  isEditableTask.value
-  && !form.planNo.trim()
-  && (!taskHead.sourceKind || taskHead.sourceKind === "MANUAL")
+  isEditableTask.value && Boolean(form.billNo)
 ));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value && !saving.value);
@@ -442,6 +427,19 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
+  selectedPlan.value="";
+  retryPreview.value = false;
+  accessEpoch += 1;
+  expectedVersion.value = undefined;
+  message.value = "";
+  draftId.value = productionDraftId();
+  Object.assign(form, {billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:"1",status:"DRAFT"});
+  clearPreview();
+  cancelLifecycleAction();
+}, { flush: "sync" });
+
 async function selectPlan() {
   const planNo=form.planNo.trim();
   if (form.billNo) return;
@@ -483,7 +481,7 @@ async function save() {
       planLineNo: form.planLineNo,
       bomCode: form.bomCode.trim(),
       warehouseCode: form.warehouseCode.trim(),
-      qty: Number(form.qty) || 0,
+      qty: form.qty,
       productLineRemark: String(productInfo.productLineRemark ?? "").trim()
     });
     if (!accessStillCurrent(requestEpoch, "create")) return;
@@ -492,11 +490,10 @@ async function save() {
       applyError(result.message);
       return;
     }
-    draftId.value = String(result.data?.id ?? draftId.value);
-    form.billNo = String(result.data?.billNo ?? form.billNo);
-    form.bomCode = String(result.data?.bomCode ?? form.bomCode);
-    form.qty = Number(result.data?.qty ?? form.qty) || form.qty;
-    applyLifecycleResult(result.data);
+    const saved=(result.data?.document ?? result.data) as Record<string,unknown> | undefined;
+    draftId.value=String(saved?.id ?? draftId.value);
+    form.billNo=String(saved?.billNo ?? form.billNo);
+    applyLifecycleResult(saved);
     retryPreview.value = false;
     if (!await loadPreview(form.billNo)) return;
     if (!accessStillCurrent(requestEpoch)) return;
@@ -584,7 +581,7 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
   applyLifecycleResult(preview?.document as Record<string, unknown> | undefined);
   form.bomCode = String(productInfo.bomCode ?? form.bomCode);
   form.warehouseCode = String(productInfo.warehouseCode ?? form.warehouseCode);
-  form.qty = Number(productInfo.taskQty ?? form.qty) || form.qty;
+  form.qty = String(productInfo.taskQty ?? form.qty);
   const previewLines = preview?.lines ?? [];
   materialLines.value = previewLines.map((line) => ({ ...line }));
 }

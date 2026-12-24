@@ -1614,7 +1614,7 @@ class BomHardeningTest extends BomTestFixture {
     private void generate(String no,boolean purchase) {
         var input=mapper.createObjectNode().put("targetPlanId",str("select id from production_plan where bill_no='"+no+"'"));
         var preview=previews.preview(input);
-        var command=mapper.createObjectNode().put("previewToken",preview.get("previewToken").toString())
+        var command=mapper.createObjectNode().put("previewToken",preview.get(purchase?"requisitionToken":"previewToken").toString())
             .put("expectedVersion",str("select version from production_plan where bill_no='"+no+"'"))
             .put("requestId",UUID.randomUUID().toString());
         command.set("preview",input);
@@ -1704,6 +1704,7 @@ class BomHardeningTest extends BomTestFixture {
         app.auditPlan(no);
         freezePlan();
         generate(no,false);
+        assertThat(str("select qty from production_task where source_kind='BOM_CHILD'")).isEqualTo("1.0001");
         assertThat(str("select required_qty from production_task_material_snapshot s join production_task t on t.id=s.task_id where t.source_kind='BOM_CHILD'"))
             .isEqualTo("10000.4000");
     }

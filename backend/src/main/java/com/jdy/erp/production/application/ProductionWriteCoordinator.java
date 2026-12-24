@@ -113,15 +113,18 @@ public class ProductionWriteCoordinator {
             "UNCLOSE","UNFREEZE").contains(action))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写操作原因");
         UUID request=null;
         boolean confirmation=Set.of("GENERATE_TASKS","GENERATE_REQUISITION").contains(action);
-        boolean urgent=save && type.equals("productionPlan") && "URGENT".equals(body.path("planMode").asText());
-        if (confirmation || urgent) com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(db);
+        if (confirmation) com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(db);
         if (confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
             try {
                 String raw=body.path("requestId").asText();
                 request=UUID.fromString(raw);
-                if (!request.toString().equalsIgnoreCase(raw)) throw invalid();
+                if (!request.toString().equalsIgnoreCase(raw)) throw new IllegalArgumentException();
             }
-            catch (IllegalArgumentException e) { throw invalid(); }
+            catch (IllegalArgumentException e) {
+                if (Set.of("PUSH_DOWN","TASKS").contains(action) || create && type.equals("productionTask"))
+                    throw ProductionConfirmationService.retired();
+                throw invalid();
+            }
         }
         BomIntegrity.beginReference(db);
         if (request!=null) db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+request);
@@ -131,31 +134,24 @@ public class ProductionWriteCoordinator {
         if (Set.of("TASKS","PUSH_DOWN").contains(action) || create && type.equals("productionTask"))
             throw ProductionConfirmationService.retired();
         if (!number.isEmpty()) locks.assertWritable(type,number);
-        if ((save && type.equals("productionTask")) || action.equals("TASKS")) validateBom(body);
+
         if (save && type.equals("productionPlan")) {
-            if (!Set.of("STANDARD","TRIAL","URGENT").contains(body.path("planMode").asText("STANDARD"))) throw invalid();
+            if (body.has("planMode") && !"STANDARD".equals(body.path("planMode").textValue())) throw invalid();
             if (!body.path("lines").isArray()) throw invalid();
-            if (!"TRIAL".equals(body.path("planMode").asText())) for (var line:body.path("lines")) validateBom(line);
+            for (var line:body.path("lines")) validateBom(line);
         }
-        if (action.equals("TASKS") && body.hasNonNull("draftId") && Boolean.TRUE.equals(
-            db.queryForObject("SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(?))",
-                Boolean.class,body.get("draftId").asText().strip()))) throw new VersionConflict();
         if (save && type.equals("productionTask") && body.hasNonNull("draftId")
                 && Boolean.TRUE.equals(db.queryForObject(
                     "SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(trim(?)) AND bill_no<>?)",
                     Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
         db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
-        if (confirmation || urgent) ProductionGraph.lockQueue(db,body);
+        if (confirmation) ProductionGraph.lockQueue(db,body);
         else ProductionGraph.lockParents(db,table,number,body);
-        String plan=action.equals("TASKS") ? number : body.path("planNo").asText("").strip();
-        if ((action.equals("TASKS") || save && type.equals("productionTask") && !plan.isBlank())
-            && !Boolean.TRUE.equals(db.queryForObject("""
-                SELECT EXISTS(SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
-                    WHERE p.bill_no=? AND (?::text IS NULL OR l.line_no=?) AND l.bom_id::text=?
-                      AND l.bom_version_no::text=? AND (l.bom_revision IS NULL OR l.bom_revision=?))
-                """,Boolean.class,plan,body.path("planLineNo").asText(null),body.path("planLineNo").asInt(),
-                body.path("expectedBomId").asText(),body.path("expectedBomVersion").asText(),
-                body.path("expectedBomRevision").asText()))) throw new VersionConflict();
+        if (save && type.equals("productionTask") && !Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task WHERE bill_no=? AND bom_id::text=lower(trim(?))
+              AND bom_version_no::text=? AND bom_revision IS NOT DISTINCT FROM ?::text)
+            """,Boolean.class,number,body.path("expectedBomId").asText(""),body.path("expectedBomVersion").asText(""),
+                body.path("expectedBomRevision").asText(null)))) throw new VersionConflict();
         if (table.equals("production_material_issue") || table.equals("production_completion")) {
             db.queryForList("SELECT h.id FROM "+table+" h JOIN "+table+" r ON r.red_source_bill_id=h.id WHERE r.bill_no=? FOR UPDATE OF h",number);
         }
@@ -169,7 +165,7 @@ public class ProductionWriteCoordinator {
         if (!create && Set.of("SAVE","REVERSE","RED_REVERSE","VOID","DELETE").contains(action)) {
             if (!"OPEN".equals(rows.getFirst().get("close_status")) || !"NORMAL".equals(rows.getFirst().get("frozen_status")))
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"请先解除关闭或冻结");
-            ProductionLinks.check(db,table,number);
+            if (!(save && type.equals("productionTask"))) ProductionLinks.check(db,table,number);
             if (action.equals("VOID") && table.equals("production_material_issue")) {
                 for (var row:db.queryForList("""
                     SELECT h.bill_no FROM production_material_issue h JOIN production_material_issue r
@@ -220,11 +216,7 @@ public class ProductionWriteCoordinator {
                     audit.session().currentDisplayName(),id);
             }
         }
-        if (urgent) db.update("""
-            UPDATE production_plan SET auditor_name_snapshot=?,auditor_snapshot_origin='CAPTURED'
-            WHERE id=? AND status='AUDITED'
-            """,audit.session().currentDisplayName(),id);
-        if (save && !historical) ProductionSnapshots.capture(db,table,id,create);
+        if (save && !historical && !type.equals("productionTask")) ProductionSnapshots.capture(db,table,id,create);
         for (var frozen:snapshots) frozen.restore(db,id);
         String generated=switch(action) {
             case "TASKS" -> "production_task";
@@ -245,6 +237,7 @@ public class ProductionWriteCoordinator {
             for (var task:tasks) if (task instanceof Map<?,?> row)
                 captureGenerated("production_task",UUID.fromString(String.valueOf(row.get("id"))));
         }
+        if (save && type.equals("productionTask")) result.putAll(plans.taskDetail(number));
         if (save && type.equals("productionPlan")) result.putAll(plans.planDetail(number));
         if (!action.equals("DELETE")) {
             String receiptTable=generated==null ? table : generated;

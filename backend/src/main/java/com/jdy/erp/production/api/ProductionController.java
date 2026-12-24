@@ -97,10 +97,10 @@ public class ProductionController {
     }
 
     @GetMapping("/boms/current-lookup")
-    public Map<String,Object> currentBom(@RequestParam String productCode,@RequestParam(defaultValue="false") boolean trial) {
+    public Map<String,Object> currentBom(@RequestParam String productCode) {
         if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("production.task.read"))
             permissions.requirePermission("production.task.create");
-        var selected = trial ? taskAppService.trialBom(productCode) : taskAppService.currentBom(productCode);
+        var selected = taskAppService.currentBom(productCode);
         if (selected.isEmpty()) return Map.of();
         return Map.of("code", selected.get("code"), "versionNo", selected.get("versionNo"),
             "bomId", selected.get("bomId"), "revision", selected.get("revision"));
@@ -202,7 +202,7 @@ public class ProductionController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createPlan(@RequestBody JsonNode body) {
         for (var qty:body.findValues("qty")) {
-            if (!qty.asText().matches("[0-9]{1,14}([.][0-9]{1,4})?"))
+            if (!(qty.isNumber()?qty.decimalValue().toPlainString():qty.asText()).matches("[0-9]{1,14}([.][0-9]{1,4})?"))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划数量最多四位小数，整数最多十四位");
         }
         var request = writes.parse(body, PlanRequest.class);
@@ -210,20 +210,7 @@ public class ProductionController {
             permissions.requirePermission("production.task.read");
             permissions.requirePermission("sales.order.read");
         }
-        boolean urgent="URGENT".equals(request.planMode()) && permissions.hasPermission("production.task.audit");
-        if (urgent) permissions.requirePermission("production.task.read");
-        return writes.execute("productionPlan",null,"SAVE",body,()->{
-            if (!urgent) return taskAppService.createPlan(request);
-            com.fasterxml.jackson.databind.node.ObjectNode draft=body.deepCopy();
-            draft.remove(java.util.List.of("requestId","impactToken"));
-            var input=draft.objectNode().set("urgentDraft",draft);
-            var impact=previews.verifyPreviewToken(input,body.path("impactToken").textValue());
-            var saved=taskAppService.createPlan(request);
-            if (!saved.get("billNo").equals(impact.get("candidateNo")))
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"排队顺序已变化，请重新预演");
-            taskAppService.auditPlan(saved.get("billNo").toString());
-            return saved;
-        });
+        return writes.execute("productionPlan",null,"SAVE",body,()->taskAppService.createPlan(request));
     }
 
     @GetMapping("/plans/{billNo}")
