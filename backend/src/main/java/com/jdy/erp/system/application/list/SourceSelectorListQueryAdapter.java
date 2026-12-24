@@ -721,19 +721,19 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingProductQty",
                    SUM(s.required_qty) AS "requiredQty",
                    SUM(s.issued_qty) AS "issuedQty",
-                   SUM(s.required_qty - s.issued_qty) AS "remainingQty"
+                   SUM(GREATEST(s.required_qty - s.issued_qty,0)) AS "remainingQty"
             FROM production_task t
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
-            JOIN production_task_material_snapshot s ON s.task_id = t.id
+            JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
               AND s.line_close_status = 'OPEN'
               AND s.line_frozen_status = 'NORMAL'
             GROUP BY t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
-            HAVING SUM(s.required_qty - s.issued_qty) > 0
+            HAVING SUM(GREATEST(s.required_qty - s.issued_qty,0)) > 0
             """), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
                 "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
@@ -784,7 +784,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                        SUM(snapshot.required_qty) AS required_qty,
                        SUM(snapshot.issued_qty) AS issued_qty
                 FROM production_task_material_snapshot snapshot
-                WHERE snapshot.task_id = t.id
+                WHERE snapshot.task_id = t.id AND snapshot.issue_strategy='ISSUE'
             ) progress ON TRUE
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN'

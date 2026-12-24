@@ -322,7 +322,7 @@ function blankLine(): BomEntryLine {
     productQty: 1,
     materialQty: 1,
     unitQty: 1,
-    issueMethod: "按单领料",
+    issueMethod: "ISSUE",
     issueWarehouseCode: "",
     fixedLossQty: 0,
     lossRate: 0,
@@ -334,6 +334,7 @@ function blankLine(): BomEntryLine {
 }
 
 const duplicates = computed(() => duplicateCodes(form.lines));
+const fitments = ref<Record<string, { summary: string; details: string }>>({});
 const showDiff = ref(false);
 const diffMessage = ref("");
 const diffColumns = ["变动 / 物料编码","字段","来源版本","当前内容"].map((title,i) => ({
@@ -353,7 +354,7 @@ watch([showDiff, form, writing, () => props.dirty], (_, __, cleanup) => {
           materialCode: line.materialCode, materialQty: line.materialQty, productQty: line.productQty,
           fixedLossQty: line.fixedLossQty, lossRate: line.lossRate, lineRemark: line.lineRemark,
           childBomCode: line.childBomCode, childBomVersionNo: line.childBomVersionNo || undefined,
-          issueMethod: line.issueMethod, issueWarehouseCode: line.issueWarehouseCode
+          issueStrategy: line.issueMethod, issueWarehouseCode: line.issueWarehouseCode
         }))
       });
       if (!active) return;
@@ -468,7 +469,7 @@ async function copyFromBom(id: string) {
 }
 
 async function chooseChildVersion(line: BomEntryLine) {
-  if (isAudited.value || !line.materialCode) return;
+  if (isAudited.value || !line.materialCode || line.issueMethod === "COMMON") return;
   await guardedWrite(async current => {
     const result = await fetchCurrentBom(line.materialCode);
     if (!current() || !form.lines.includes(line)) return;
@@ -527,7 +528,7 @@ async function save() {
         qty: calculatedUnitQty(line),
         productQty: line.productQty,
         materialQty: line.materialQty,
-        issueMethod: line.issueMethod,
+        issueStrategy: line.issueMethod,
         issueWarehouseCode: line.issueWarehouseCode.trim(),
         fixedLossQty: line.fixedLossQty,
         lossRate: line.lossRate,
@@ -685,7 +686,6 @@ function applyIdentity(data: Record<string, unknown>) {
   form.isCurrent = Boolean(data.isCurrent);
 }
 
-const fitments = ref<Record<string, { summary: string; details: string }>>({});
 function applyBomData(data: Record<string, unknown>) {
   applyIdentity(data);
   form.bomCategory = text(data.bomCategory);
@@ -716,7 +716,9 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     productQty,
     materialQty,
     unitQty: decimalText(data, "unitQty", calculatedUnitQty({ productQty, materialQty })),
-    issueMethod: text(data.issueMethod) || "按单领料",
+    issueMethod: data.issueStrategy === "COMMON" && ["公用辅料","COMMON"].includes(text(data.issueMethod))
+      ? "COMMON" : (!data.issueStrategy || data.issueStrategy === "ISSUE") &&
+        ["实领","按单领料","ISSUE"].includes(text(data.issueMethod)) ? "ISSUE" : "",
     issueWarehouseCode: text(data.issueWarehouseCode),
     fixedLossQty: decimalText(data, "fixedLossQty", "0"),
     lossRate: decimalText(data, "lossRate", "0"),

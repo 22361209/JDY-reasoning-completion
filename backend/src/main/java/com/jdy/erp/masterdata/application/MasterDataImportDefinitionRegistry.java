@@ -196,7 +196,7 @@ public final class MasterDataImportDefinitionRegistry {
             text("name", "母件名称", false, 200, false),
             text("childName", "子件名称", false, 200, false),
             integer("line", "行号", false, null),
-            enumeration("method", "发料方式", false, Set.of("按单领料", "倒冲领料", "不领料"), "按单领料"),
+            enumeration("method", "发料方式", false, Set.of("实领", "公用辅料"), "实领"),
             text("warehouse", "发料仓库编码", false, 80, true),
             text("category", "BOM 分类", false, 120, false),
             text("remark", "备注", false, MAX_CELL_CHARACTERS, false),

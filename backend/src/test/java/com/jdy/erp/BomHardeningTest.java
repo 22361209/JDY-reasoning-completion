@@ -146,6 +146,58 @@ abstract class BomTestFixture {
 }
 
 class BomHardeningTest extends BomTestFixture {
+    @Autowired com.jdy.erp.inventory.application.OtherStockOutAppService other;
+
+    @Test void issuePolicyAndTeamConsumption() {
+        var main=line("Q",ONE,null);
+        var common=new BomLineRequest("R",ONE,ONE,ONE,null,"公用辅料",null,ZERO,ZERO,null);
+        for (String value:List.of("不领料","倒冲领料","BACKFLUSH","unknown","实领")) {
+            var bad=new BomLineRequest("R",ONE,ONE,ONE,null,value,null,ZERO,ZERO,null,null,null,null,null,null,"COMMON");
+            rejects(400,()->app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(main,bad))));
+        }
+        rejects(409,()->app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(main,common))));
+        db.update("update md_product set is_produce=false where code='R'");
+        rejects(409,()->app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(common))));
+        var saved=app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(main,common)));
+        assertThat(str("select string_agg(issue_strategy||issue_method,',' order by line_no) from prod_bom_line"))
+            .isEqualTo("ISSUE实领,COMMON公用辅料");
+        db.update("update prod_bom_line set issue_method='按单领料' where line_no=1");
+        assertThat(rev(app.bomDetail(id(saved)))).isEqualTo(rev(saved));
+        audit(saved);
+        var out=other.saveDraft(new com.jdy.erp.inventory.application.OtherStockOutAppService.OtherStockOutDraftRequest(
+            null,null,java.time.LocalDate.now().toString(),"焊接",null,"班组领用",List.of(
+            new com.jdy.erp.inventory.application.OtherStockOutAppService.OtherStockOutLineRequest(null,"R","CK-001",null,ONE,ZERO,null))));
+        other.audit(out.get("billNo").toString());
+        assertThat(str("select remark from other_stock_out")).isEqualTo("班组领用");
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("1");
+        assertThat(str("select qty_on_hand=9 from inv_stock_balance where product_id=(select id from md_product where code='R')")).isIn("true","t");
+        assertThat(str("select count(*) from production_material_issue")).isEqualTo("0");
+    }
+
+    @Test void strategyImportRejectsAmbiguousGroupAtomically() throws Exception {
+        db.update("update md_product set is_produce=false where code='R'");
+        for (String method:List.of("倒冲领料","不领料","UNKNOWN","公用辅料")) {
+            var bytes=workbook(sheet->{
+                sheet.getRow(1).createCell(1).setCellValue("发料方式");
+                importLine(sheet,2,"P","Q","1","主料");
+                sheet.getRow(2).createCell(1).setCellValue("按单领料");
+                importLine(sheet,3,"P","R","1","辅料");
+                sheet.getRow(3).createCell(1).setCellValue(method);
+                importLine(sheet,4,"Q","R","1","独立组");
+            });
+            var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
+            if ("公用辅料".equals(method)) {
+                assertThat(job.errorRows()).as(job.rows().toString()).isZero();
+                assertThat(imports.confirm(job.id(),1,100).status()).isEqualTo("COMMITTED");
+                assertThat(str("select count(*) from prod_bom_line where issue_strategy='COMMON'")).isEqualTo("1");
+            } else {
+                assertThat(job.errorRows()).isPositive();
+                rejects(409,()->imports.confirm(job.id(),1,100));
+                assertThat(str("select count(*) from prod_bom")).isEqualTo("0");
+            }
+        }
+    }
+
     BomRequest newDraft(String code, String child) {
         return new BomRequest(null,null,code,"P",ONE,null,null,List.of(line(child,ONE,null)));
     }

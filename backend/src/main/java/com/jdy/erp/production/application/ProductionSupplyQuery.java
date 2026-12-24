@@ -69,7 +69,7 @@ public class ProductionSupplyQuery {
             WITH issued AS (
               SELECT task_id,id,product_id,required_qty,sum(issued_qty) net,
                 line_close_status='OPEN' AND line_frozen_status='NORMAL' active
-              FROM production_task_material_snapshot WHERE issue_strategy<>'COMMON'
+              FROM production_task_material_snapshot WHERE issue_strategy='ISSUE'
               GROUP BY task_id,id,product_id,required_qty
             ), scrap AS (
               SELECT h.task_id,sum(l.scrap_qty) discarded FROM production_completion h
@@ -83,7 +83,7 @@ public class ProductionSupplyQuery {
                     AND t.source_kind='BOM_CHILD') committed_qty,
               t.version,t.qty task_qty,t.completed_qty,coalesce(s.discarded,0) discarded,
               i.product_id material,i.required_qty,i.net,i.active,(%s) stamping,
-              EXISTS(SELECT FROM prod_bom_line line WHERE line.material_id=t.product_id) component
+              EXISTS(SELECT FROM prod_bom_line line WHERE line.material_id=t.product_id AND line.issue_strategy='ISSUE') component
             FROM production_task t LEFT JOIN md_production_department d ON d.id=t.workshop_id
               OR (t.workshop_id IS NULL AND d.code=t.department_code)
             LEFT JOIN issued i ON i.task_id=t.id LEFT JOIN scrap s ON s.task_id=t.id

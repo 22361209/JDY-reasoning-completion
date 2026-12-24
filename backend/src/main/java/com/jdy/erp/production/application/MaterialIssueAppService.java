@@ -362,11 +362,11 @@ public class MaterialIssueAppService {
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id AND w.enabled AND w.audit_status='AUDITED'
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
-            WHERE s.task_id = ?::uuid
+            WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
             ORDER BY s.line_no
             """), task.get("id"));
         if (lines.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有剩余可领子件");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务无主料，没有剩余可领子件");
         }
         for (var line : lines) if (((BigDecimal)line.get("remainingQty")).signum()>0
                 && validationService.optionalText((String) line.get("activeWarehouseCode")) == null) {
@@ -496,7 +496,7 @@ public class MaterialIssueAppService {
             JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse snapshot_warehouse ON snapshot_warehouse.id = s.issue_warehouse_id
                 AND snapshot_warehouse.enabled AND snapshot_warehouse.audit_status='AUDITED'
-            WHERE s.task_id = ?::uuid
+            WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
             ORDER BY s.line_no
             """, taskId);
         if (lines.isEmpty()) {
@@ -667,7 +667,7 @@ public class MaterialIssueAppService {
 	                WHERE issue_id = ?::uuid
 	                GROUP BY line_no
 	            ) red ON red.line_no = s.line_no
-	            WHERE s.task_id = ?::uuid
+	            WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
 	              AND (red.qty >= 0 OR s.issued_qty + red.qty < 0)
 	            """, issueId, taskId);
 	        if (!invalidLines.isEmpty()) {
@@ -694,7 +694,7 @@ public class MaterialIssueAppService {
 	                      WHERE issue_id = ?::uuid
 	                      GROUP BY line_no
 	                  ) red ON red.line_no = s.line_no
-	                  WHERE s.task_id = t.id
+	                  WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
 	              )
 	            """, taskId, issueId);
 	        if (!completionViolations.isEmpty()) {
@@ -768,7 +768,7 @@ public class MaterialIssueAppService {
 	                WHERE issue_id = ?::uuid
 	                GROUP BY line_no
 	            ) issued
-	            WHERE s.task_id = ?::uuid
+	            WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
 	              AND s.line_no = issued.line_no
 	            """, issueId, taskId);
 	        refreshTaskIssuedSets(taskId);
@@ -906,7 +906,7 @@ public class MaterialIssueAppService {
                 WHERE issue_id = ?::uuid
                 GROUP BY line_no
             ) reversed ON reversed.line_no = snapshot.line_no
-            WHERE snapshot.task_id = ?::uuid
+            WHERE snapshot.task_id = ?::uuid AND snapshot.issue_strategy='ISSUE'
               AND snapshot.issued_qty - reversed.qty < 0
             """, Long.class, issueId, taskId);
         if (negativeLines != null && negativeLines > 0) {
@@ -934,7 +934,7 @@ public class MaterialIssueAppService {
                       WHERE issue_id = ?::uuid
                       GROUP BY line_no
                   ) reversed ON reversed.line_no = snapshot.line_no
-                  WHERE snapshot.task_id = task.id
+                  WHERE snapshot.task_id = task.id AND snapshot.issue_strategy='ISSUE'
               ), 0)
             """, Long.class, taskId, issueId);
         if (completionViolations != null && completionViolations > 0) {
@@ -952,7 +952,7 @@ public class MaterialIssueAppService {
                 WHERE issue_id = ?::uuid
                 GROUP BY line_no
             ) issued
-            WHERE s.task_id = ?::uuid
+            WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
               AND s.line_no = issued.line_no
             """, issueId, taskId);
         refreshTaskIssuedSets(taskId);
@@ -973,7 +973,7 @@ public class MaterialIssueAppService {
                         )
                     )
                     FROM production_task_material_snapshot snapshot
-                    WHERE snapshot.task_id = task.id
+                    WHERE snapshot.task_id = task.id AND snapshot.issue_strategy='ISSUE'
                 ), 0),
                 updated_at = now()
             WHERE task.id = ?::uuid

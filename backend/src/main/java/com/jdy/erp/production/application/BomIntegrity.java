@@ -14,7 +14,11 @@ public final class BomIntegrity {
         encode(sha256(convert_to(jsonb_build_array(
             to_jsonb(b) - 'updated_at' - 'created_at', extract(epoch from b.updated_at),
             extract(epoch from b.created_at),
-            (select jsonb_agg(to_jsonb(r) order by r.line_no) from prod_bom_line r where r.bom_id=b.id)
+            (select jsonb_agg(CASE WHEN r.issue_strategy='ISSUE' AND r.issue_method IN ('实领','ISSUE')
+                THEN to_jsonb(r)||jsonb_build_object('issue_method','按单领料')
+                WHEN r.issue_strategy='COMMON' AND r.issue_method='COMMON'
+                THEN to_jsonb(r)||jsonb_build_object('issue_method','公用辅料')
+                ELSE to_jsonb(r) END order by r.line_no) from prod_bom_line r where r.bom_id=b.id)
         )::text,'UTF8')), 'hex')
         """;
 
@@ -60,6 +64,7 @@ public final class BomIntegrity {
             "第 " + invalid.getFirst() + " 行子件 BOM 版本失效，请重新选择");
 
         validateGraph(db, candidate, Map.of());
+        ProductionIssuePolicy.requireTree(db,candidate);
     }
 
     record ImportEdge(String child, boolean expandable, int rowNo) {}
@@ -84,7 +89,7 @@ public final class BomIntegrity {
         db.query("""
             select b.id, b.product_id, b.is_current and b.enabled and b.audit_status='AUDITED' as active,
                    l.material_id, l.child_bom_id, m.is_produce
-            from prod_bom b left join prod_bom_line l on l.bom_id=b.id
+            from prod_bom b left join prod_bom_line l on l.bom_id=b.id and l.issue_strategy='ISSUE'
             left join md_product m on m.id=l.material_id
             where b.id=?::uuid or b.audit_status='AUDITED'
             """, rs -> {

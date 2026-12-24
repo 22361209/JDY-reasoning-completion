@@ -102,7 +102,7 @@ public class BomDiffService {
             rows.stream().map(l -> new Line(clean(l.get("materialCode")),decimal(l.get("materialQty")),
                 decimal(l.get("productQty")),decimal(l.get("unitQty")),decimal(l.get("lossRate")),
                 decimal(l.get("fixedLossQty")),clean(l.get("childBomCode")),(Integer)l.get("childBomVersionNo"),
-                clean(l.get("lineRemark")),clean(l.get("issueMethod")),clean(l.get("issueWarehouseCode")),
+                clean(l.get("lineRemark")),ProductionIssuePolicy.display(l.get("issueStrategy"),l.get("issueMethod")),clean(l.get("issueWarehouseCode")),
                 BomQuantityPolicy.usage(Boolean.TRUE.equals(l.get("missingBasis")) ? null : (BigDecimal) l.get("materialQty"),
                     (BigDecimal) l.get("productQty"), (BigDecimal) l.get("unitQty"), (BigDecimal) l.get("qtyNumerator"),
                     (BigDecimal) l.get("qtyDenominator")).ratio())).toList());
@@ -156,7 +156,7 @@ public class BomDiffService {
                 var ratio = l.ratio(amount,output);
                 return new Line(clean(l.materialCode()),text(amount),text(output),text(ratio.display()),
                     text(number(l.lossRate(),false)),text(number(l.fixedLossQty(),false)),clean(l.childBomCode()),
-                    l.childBomVersionNo(),clean(l.lineRemark()),clean(l.issueMethod()).isEmpty() ? "按单领料" : clean(l.issueMethod()),
+                    l.childBomVersionNo(),clean(l.lineRemark()),l.policy().label,
                     clean(l.issueWarehouseCode()).isEmpty() ? defaults.getOrDefault(clean(l.materialCode()),"")
                         : clean(l.issueWarehouseCode()),ratio);
             }).toList());

@@ -1224,6 +1224,14 @@ public final class MasterDataImportWorkbookService {
                     }
                     continue;
                 }
+                if (definition.bomImport() && "method".equals(field.key())) {
+                    try {
+                        raw=com.jdy.erp.production.application.ProductionIssuePolicy.resolve(null,raw).label;
+                    } catch (org.springframework.web.server.ResponseStatusException invalid) {
+                        errors.add(new RowError(rowNo,field.key(),"INVALID_ENUM",invalid.getReason(),raw));
+                        continue;
+                    }
+                }
                 var normalizedField = normalizeField(rowNo, field, raw, errors);
                 if (definition.bomImport() && !original.equals(normalizedField)) payload.put("_raw."+field.key(),original);
                 payload.put(field.key(), normalizedField);

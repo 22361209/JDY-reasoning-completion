@@ -89,12 +89,12 @@ public class MaterialReturnAppService {
                    (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName"
             FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
-            LEFT JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.line_no=l.line_no AND s.product_id=l.product_id
+            JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.issue_strategy='ISSUE' AND s.line_no=l.line_no AND s.product_id=l.product_id
             LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND t.completed_qty>=0 AND t.completed_qty<=t.qty
                 AND s.required_qty>=0 AND s.issued_qty>=0
                 AND s.issued_qty*t.qty>=s.required_qty*t.completed_qty
                 AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other
-                    WHERE other.task_id=t.id AND (other.required_qty<0 OR other.issued_qty<0
+                    WHERE other.task_id=t.id AND other.issue_strategy='ISSUE' AND (other.required_qty<0 OR other.issued_qty<0
                         OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
                 THEN greatest(s.reconciled_qty,%s) END AS qty) retained ON TRUE
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
@@ -325,7 +325,7 @@ public class MaterialReturnAppService {
             int updated=jdbc.update("""
                 UPDATE production_task_material_snapshot SET issued_qty=issued_qty+?
                 WHERE task_id=?::uuid AND line_no=? AND product_id=?::uuid
-                  AND issued_qty+? >= reconciled_qty
+                  AND issue_strategy='ISSUE' AND issued_qty+? >= reconciled_qty
                 """,delta,taskId,row.get("sourceLineNo"),row.get("productId"),delta);
             if(updated!=1) throw conflict(reverse?"退料后已再次领料或任务数量已变化，反审核会超出需领量":"任务净已领量不足或来源快照已变化，不能退料");
         }

@@ -12,7 +12,14 @@ public class ProductionDemandQuery {
 
     static final String STAMPING = "d.code='CY' AND d.enabled AND d.audit_status='AUDITED'";
     private static final String HEADERS = """
-        SELECT b.id,b.code bom_code,b.product_id,b.version_no,b.is_current,%s revision
+        SELECT b.id,b.code bom_code,b.product_id,b.version_no,b.is_current,%s revision,
+          EXISTS(SELECT FROM prod_bom_line m WHERE m.bom_id=b.id AND m.issue_strategy='ISSUE'
+              AND coalesce(m.unit_qty,m.qty)>0) has_main,
+          EXISTS(SELECT FROM prod_bom_line m JOIN md_product p ON p.id=m.material_id WHERE m.bom_id=b.id
+              AND NOT ((m.issue_strategy='ISSUE' AND m.issue_method IN ('按单领料','实领','ISSUE'))
+                OR (m.issue_strategy='COMMON' AND m.issue_method IN ('公用辅料','COMMON')
+                  AND NOT p.is_produce AND m.child_bom_id IS NULL AND m.child_bom_version_no IS NULL
+                  AND m.child_bom_code_snapshot IS NULL))) ambiguous
         FROM prod_bom b WHERE b.enabled AND b.audit_status='AUDITED'
         """.formatted(BomIntegrity.REVISION);
 
@@ -47,7 +54,7 @@ public class ProductionDemandQuery {
             LEFT JOIN production_plan_line l ON l.id=t.plan_line_id
             LEFT JOIN production_plan p ON p.id=t.plan_id
             WHERE t.status IN ('AUDITED','DRAFT') AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
-              AND (m.id IS NULL OR (m.issue_strategy<>'COMMON' AND m.line_close_status='OPEN' AND m.line_frozen_status='NORMAL'))
+              AND (m.id IS NULL OR (m.issue_strategy='ISSUE' AND m.line_close_status='OPEN' AND m.line_frozen_status='NORMAL'))
             ORDER BY need_date NULLS LAST,bill_no,line_no,kind,id
             """);
         var edges=db.queryForList("""
@@ -64,7 +71,7 @@ public class ProductionDemandQuery {
             LEFT JOIN headers c ON c.product_id=l.material_id AND
               (c.id=l.child_bom_id OR (l.child_bom_id IS NULL AND l.child_bom_version_no IS NULL
                 AND l.child_bom_code_snapshot IS NULL AND p.is_produce AND c.is_current))
-            WHERE l.issue_strategy<>'COMMON' ORDER BY b.id,l.line_no,l.id
+            WHERE l.issue_strategy='ISSUE' ORDER BY b.id,l.line_no,l.id
             """.formatted(HEADERS,STAMPING));
         return new Demand(db.queryForList(HEADERS+" ORDER BY b.id"),queue,edges,db.queryForList("""
             SELECT DISTINCT link.source_plan_id,r.status,r.version,r.id FROM purchase_requisition r

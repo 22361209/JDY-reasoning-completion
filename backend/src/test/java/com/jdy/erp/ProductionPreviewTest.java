@@ -91,6 +91,165 @@ class ProductionPreviewTest {
         return raw;
     }
 
+    @Test void mixedRecipeReleasesAndConsumesOnlyMain() throws Exception {
+        var raw=fixture("MRMIX");
+        raw.update("""
+            insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_strategy,issue_method)
+            select b.id,2,p.id,1,1,1,1,'COMMON','公用辅料' from prod_bom b,md_product p where b.code='MR-A' and p.code='MR-C'
+            """);
+        var bom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("productCode","MR-A")
+            .session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        var draft=json.createObjectNode().put("sourceType","SELF").put("planReason","日期验证").put("requestId",UUID.randomUUID().toString());
+        var line=draft.putArray("lines").addObject().put("productId",raw.queryForObject("select id::text from md_product where code='MR-A'",String.class))
+            .put("productCode","MR-A").put("qty",1).put("warehouseCode","CK-001").put("departmentCode","HJ")
+            .put("bomCode","MR-A").put("expectedBomVersion",1).put("expectedBomId",bom.path("bomId").asText())
+            .put("expectedBomRevision",bom.path("revision").asText()).put("dueDate",java.time.LocalDate.now().plusDays(1).toString());
+        raw.update("update prod_bom_line set issue_strategy='COMMON',issue_method='公用辅料' where bom_id=(select id from prod_bom where code='MR-B')");
+        assertThat(call(PLANS,draft,409).path("message").asText()).contains("无主料");
+        raw.update("update prod_bom_line set issue_strategy='ISSUE',issue_method='按单领料' where bom_id=(select id from prod_bom where code='MR-B')");
+        var saved=call(PLANS,draft,201);
+        String plan=PLANS+"/"+saved.path("billNo").asText();
+        var audited=call(plan+"/audit",json.createObjectNode().put("expectedVersion",saved.path("version").asLong()),200);
+        var input=json.createObjectNode().put("targetPlanId",saved.path("id").asText());
+        var preview=call(PREVIEW,input,200);
+        assertThat(preview.path("rows").toString()).contains("MR-B").doesNotContain("MR-C");
+        var cmd=json.createObjectNode().put("expectedVersion",audited.path("version").asLong())
+            .put("requestId",UUID.randomUUID().toString()).put("previewToken",preview.path("previewToken").asText());
+        cmd.set("preview",input);
+        var route=plan+"/generate-tasks";
+        var kit=mvc.perform(get("/api/lists/kit-analysis-list").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(json.readTree(kit.getContentAsByteArray()).path("rows").toString()).contains("MR-B").doesNotContain("MR-C");
+        var upgrade=json.createObjectNode().put("productCode","MR-A").put("qty",1);
+        var replacement=upgrade.putArray("lines").addObject().put("materialCode","MR-B").put("qty",2);
+        for (String strategy:List.of("BACKFLUSH","不领料","倒冲领料","OTHER")) {
+            replacement.put("issueStrategy",strategy);
+            call("/api/production/boms",upgrade,400);
+        }
+        replacement.put("issueStrategy","ISSUE").put("issueMethod","公用辅料");
+        call("/api/production/boms",upgrade,400);
+        replacement.put("issueMethod","按单领料");
+        raw.update("update prod_bom_line set issue_method='不领料' where bom_id=(select id from prod_bom where code='MR-B')");
+        assertThat(call(route,cmd,409).path("message").asText()).contains("升版确认");
+        raw.update("update prod_bom_line set issue_method='按单领料' where bom_id=(select id from prod_bom where code='MR-B')");
+        raw.execute("""
+            create function deny_snapshot() returns trigger language plpgsql as $$
+              begin raise exception 'snapshot test'; end $$;
+            create trigger deny_snapshot before insert on production_task_material_snapshot
+              for each row execute function deny_snapshot()
+            """);
+        try {
+            var before=facts(raw);
+            try {
+                var failed=mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json")
+                    .content(cmd.toString())).andReturn().getResponse();
+                assertThat(failed.getStatus()).isGreaterThanOrEqualTo(400);
+            } catch (jakarta.servlet.ServletException ex) {
+                assertThat(ex).hasStackTraceContaining("snapshot test");
+            }
+            assertThat(facts(raw)).isEqualTo(before);
+        } finally {
+            raw.execute("drop trigger deny_snapshot on production_task_material_snapshot; drop function deny_snapshot()");
+        }
+        var result=serializeWriters(raw,()->call(route,cmd,200),()->call("/api/production/boms",upgrade,201));
+        assertThat(call(route,cmd,200)).isEqualTo(result);
+        String task="/api/production/tasks/"+raw.queryForObject("select bill_no from production_task",String.class);
+        var action=json.createObjectNode();
+        call(task+"/audit",action.put("expectedVersion",raw.queryForObject("select version from production_task",Long.class)),200);
+        var forged=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("materialWarehouseCode","CK-001")
+            .put("expectedVersion",raw.queryForObject("select version from production_task",Long.class));
+        forged.putArray("lines").addObject().put("sourceLineNo",2).put("qty",1).put("productCode","MR-C");
+        call(task+"/issue",forged,400);
+        for (String op:List.of("issue","complete")) {
+            var body=json.createObjectNode().put("expectedVersion",raw.queryForObject("select version from production_task",Long.class))
+                .put("requestId",UUID.randomUUID().toString());
+            if (op.equals("issue")) {
+                body.put("materialWarehouseCode","CK-001").put("issueType","SUPPLEMENT")
+                    .put("supplementReason","整包称重").put("approvedSupplementLimit","1");
+                body.putArray("lines").addObject().put("sourceLineNo",1).put("productCode","MR-B").put("qty",2);
+            }
+            else body.put("qty","1");
+            var child=call(task+"/"+op,body,201);
+            String path=op.equals("issue")?"material-issues":"product-ins";
+            var auditPath="/api/production/"+path+"/"+child.path("billNo").asText()+"/audit";
+            action.put("expectedVersion",child.path("version").asLong());
+            if (op.equals("issue")) {
+                call(auditPath,action,200);
+                checkSupplementAvailability(raw);
+            }
+            else {
+                var back=json.createObjectNode().put("requestId",UUID.randomUUID().toString())
+                    .put("sourceOrderNo",raw.queryForObject("select bill_no from production_material_issue",String.class));
+                back.putArray("lines").addObject().put("sourceIssueLineId",raw.queryForObject(
+                    "select id::text from production_material_issue_line",String.class))
+                    .put("productCode","MR-B").put("warehouseCode","CK-001").put("qty",2);
+                serializeWriters(raw,()->call(auditPath,action,200),()->call("/api/production/material-returns/draft",back,409));
+            }
+        }
+        assertThat(raw.queryForObject("select count(*) from production_task_material_snapshot where issue_strategy='COMMON' and issued_qty=0 and reconciled_qty=0",Integer.class)).isOne();
+        assertThat(raw.queryForObject("select count(*) from production_task_material_snapshot where issue_strategy='ISSUE' and issued_qty=2 and reconciled_qty=1",Integer.class)).isOne();
+        assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isEqualTo(2);
+    }
+
+    private void checkSupplementAvailability(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
+        // One more open main line is missing 1. The approved excess on line 1 may not cancel it.
+        raw.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,required_qty,unit_qty,
+                    product_unit_snapshot,issue_warehouse_id,product_code_snapshot)
+            select task_id,3,product_id,1,1,product_unit_snapshot,issue_warehouse_id,product_code_snapshot
+            from production_task_material_snapshot where line_no=1
+            """);
+        var selector=mvc.perform(get("/api/lists/production-task-source-selector").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        var source=json.readTree(selector.getContentAsByteArray()).at("/rows/0");
+        assertThat(source.path("remainingQty").asText()).isNotEmpty();
+        assertThat(new java.math.BigDecimal(source.path("remainingQty").asText())).isEqualByComparingTo("1");
+        assertThat(new java.math.BigDecimal(source.path("requiredQty").asText())).isEqualByComparingTo("2");
+        var taskKit=mvc.perform(get("/api/lists/kit-analysis-list").param("analysisMode","TASK").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(json.readTree(taskKit.getContentAsByteArray()).path("rows").toString()).contains("MR-B").doesNotContain("MR-C");
+        raw.update("delete from production_task_material_snapshot where line_no=3");
+    }
+
+    private JsonNode serializeWriters(org.springframework.jdbc.core.JdbcTemplate raw,
+                                      Callable<JsonNode> first,Callable<JsonNode> second) throws Exception {
+        String stats="select deadlocks from pg_stat_database where datname=current_database()";
+        long before=raw.queryForObject(stats,Long.class);
+        var pool=Executors.newFixedThreadPool(2);
+        try (var gate=Objects.requireNonNull(raw.getDataSource()).getConnection(); var lock=gate.createStatement()) {
+            gate.setAutoCommit(false);
+            int holder;
+            try (var rs=lock.executeQuery("select pg_backend_pid(),pg_advisory_xact_lock(71010,1)")) {
+                rs.next();
+                holder=rs.getInt(1);
+            }
+            var calls=new java.util.ArrayList<Future<JsonNode>>();
+            try {
+                for (var work:List.of(first,second)) {
+                    calls.add(pool.submit(work));
+                    for (int i=0;i<100;i++) {
+                        var waiting=raw.queryForList("""
+                            with recursive blocked(pid) as (
+                                select ?::int union select a.pid from pg_stat_activity a join blocked b
+                                  on b.pid=any(pg_blocking_pids(a.pid)) where a.datname=current_database()
+                            ) select pid from blocked where pid<>?
+                            """,Integer.class,holder,holder);
+                        if (waiting.size()==calls.size()) {
+                            assertThat(waiting).doesNotHaveDuplicates();
+                            break;
+                        }
+                        if (i==99) throw new AssertionError("未观察到写锁等待");
+                        Thread.sleep(15);
+                    }
+                }
+            } finally { gate.rollback(); }
+            var result=calls.getFirst().get(15,TimeUnit.SECONDS);
+            calls.getLast().get(15,TimeUnit.SECONDS);
+            assertThat(raw.queryForObject(stats,Long.class)).isEqualTo(before);
+            return result;
+        } finally { pool.shutdownNow(); }
+    }
+
     @Test void onlyStandardPlansAndValidDatesAreAccepted() throws Exception {
         var raw=fixture("MRDATES");
         var bom=json.readTree(mvc.perform(get("/api/production/boms/current-lookup").param("productCode","MR-A")
@@ -542,7 +701,7 @@ class ProductionPreviewTest {
         raw.update("update prod_bom_line set issue_strategy='COMMON' where bom_id=(select id from prod_bom where code='MR-A')");
         var common=call(PREVIEW,request,200);
         assertThat(common.path("rows").size()).isZero();
-        assertThat(common.path("anomalies").toString()).doesNotContain("计划 BOM 缺失或已换版");
+        assertThat(common.path("anomalies").toString()).contains("无主料").doesNotContain("计划 BOM 缺失或已换版");
     }
 
     private void editTask(org.springframework.jdbc.core.JdbcTemplate raw,String kind) throws Exception {

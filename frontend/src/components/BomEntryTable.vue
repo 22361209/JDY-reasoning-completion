@@ -84,9 +84,9 @@
       <span v-else-if="column.key === 'lossUsage'">{{ lossUsage(line) }}</span>
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />
       <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="emit('markDirty')">
-        <option>按单领料</option>
-        <option>倒冲领料</option>
-        <option>不领料</option>
+        <option v-if="!line.issueMethod" disabled value="">历史方式待确认</option>
+        <option value="ISSUE">实领</option>
+        <option value="COMMON">公用辅料</option>
       </select>
       <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
@@ -220,7 +220,7 @@ function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIn
     materialQty: String(line.materialQty ?? ""),
     lossUsage: lossUsage(line),
     unitQty: formatUnitQty(line.unitQty),
-    issueMethod: line.issueMethod,
+    issueMethod: line.issueMethod === "ISSUE" ? "实领" : line.issueMethod === "COMMON" ? "公用辅料" : "历史方式待确认",
     issueWarehouseCode: line.issueWarehouseCode,
     fixedLossQty: String(line.fixedLossQty ?? ""),
     lossRate: String(line.lossRate ?? ""),

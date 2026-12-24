@@ -375,6 +375,7 @@ const materialColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, auxiliary: true, align: "center", headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "子件编码", width: 140, minWidth: 96 },
   { key: "productName", title: "子件名称", width: 180, minWidth: 96 },
+  { key: "issueStrategy", title: "领料方式", width: 112, minWidth: 96 },
   { key: "currentProductName", title: "子件现名参考", width: 150, minWidth: 96 },
   { key: "warehouseName", title: "发料仓名称", width: 150, minWidth: 96 },
   { key: "currentWarehouseName", title: "发料仓现名参考", width: 150, minWidth: 96 },
@@ -414,7 +415,7 @@ const canPushDown = computed(() => (
   form.status === "AUDITED" &&
   form.closeStatus === "OPEN" &&
   form.frozenStatus === "NORMAL" &&
-  materialLines.value.length > 0 &&
+  materialLines.value.some(line => line.issueStrategy === "ISSUE") &&
   canRead.value && hasDocumentPermission(session.hasPermission, "materialIssue", "create")
 ));
 
@@ -751,6 +752,11 @@ function applyError(text: string) {
 }
 
 function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColumn) {
+  if (key === "issueStrategy") {
+    if (line.issueStrategy === "COMMON") return "公用辅料";
+    return line.issueStrategy === "ISSUE" && (!line.issueMethod || ["按单领料","实领","ISSUE"].includes(line.issueMethod))
+      ? "实领" : "历史方式待确认";
+  }
   const value = (line as Record<string, unknown>)[key];
   if (isNumberColumn(key)) {
     return formatQty(value);

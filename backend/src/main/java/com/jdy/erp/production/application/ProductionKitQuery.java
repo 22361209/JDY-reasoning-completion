@@ -38,7 +38,7 @@ public final class ProductionKitQuery {
                 JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
                 JOIN prod_bom b ON b.id = plan_line.bom_id
                 JOIN md_product finished ON finished.id = plan_line.product_id
-                JOIN prod_bom_line s ON s.bom_id = b.id
+                JOIN prod_bom_line s ON s.bom_id = b.id AND s.issue_strategy='ISSUE'
                 JOIN md_product material ON material.id = s.material_id
                 WHERE (?::text IS NULL OR pl.bill_no = ?) AND (NOT ? OR pl.status = 'AUDITED')
             ), stock AS (
@@ -164,27 +164,32 @@ public final class ProductionKitQuery {
                 WHERE t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
             )
             SELECT t.bill_no AS "taskNo",
-                   CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id)
+                   CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
                         THEN 'MISSING' ELSE 'QUANTITY' END AS reason
             FROM executable t
-            WHERE NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id)
+            WHERE NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
                OR t.qty IS NULL OR t.qty <= 0 OR t.qty::text IN ('NaN', 'Infinity', '-Infinity')
                OR t.completed_qty IS NULL OR t.completed_qty < 0 OR t.completed_qty > t.qty
                OR t.completed_qty::text IN ('NaN', 'Infinity', '-Infinity')
                OR EXISTS (
-                   SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id
+                   SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
                      AND (s.required_qty IS NULL OR s.issued_qty IS NULL
-                          OR s.required_qty < 0 OR s.issued_qty < 0 OR s.issued_qty > s.required_qty
+                          OR s.required_qty < 0 OR s.issued_qty < 0 OR s.issued_qty > s.required_qty + COALESCE((
+                              SELECT %s FROM production_material_issue h
+                              JOIN production_material_issue_line l ON l.issue_id=h.id
+                              WHERE h.task_id=s.task_id AND h.status='AUDITED' AND l.line_no=s.line_no
+                                AND l.product_id=s.product_id AND l.warehouse_id=s.issue_warehouse_id
+                                AND l.product_unit_snapshot=s.product_unit_snapshot),0)
                           OR s.required_qty::text IN ('NaN', 'Infinity', '-Infinity')
                           OR s.issued_qty::text IN ('NaN', 'Infinity', '-Infinity')
                           OR s.issued_qty * t.qty < s.required_qty * t.completed_qty)
                )
             ORDER BY t.bill_no LIMIT 1
-            """);
+            """.formatted(ProductionMaterialQuantityService.SUPPLEMENT_CAP));
         if (!invalid.isEmpty()) {
             var row = invalid.getFirst();
             var message = "MISSING".equals(row.get("reason"))
-                ? "生产任务缺少冻结用料快照，请先检查任务用料数据"
+                ? "生产任务缺少冻结用料快照或无主料，请先检查任务用料数据"
                 : "生产任务冻结用料或净已领数量异常，请先检查任务用料数据";
             throw new ResponseStatusException(HttpStatus.CONFLICT, message + "：" + row.get("taskNo"));
         }
@@ -240,7 +245,7 @@ public final class ProductionKitQuery {
                        GREATEST(s.required_qty - s.issued_qty, 0) AS unissued_qty,
                        'TASK:' || s.product_id::text || ':' || COALESCE(s.issue_warehouse_id::text, 'none') AS group_id
                 FROM production_task t
-                JOIN production_task_material_snapshot s ON s.task_id = t.id
+                JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
                 LEFT JOIN production_plan plan ON plan.id = t.plan_id
                 LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
                 LEFT JOIN production_task parent ON parent.id = t.parent_task_id

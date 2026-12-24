@@ -528,7 +528,7 @@ public class ProductInAppService {
                            ), 0)
                        ) AS issued_sets
                 FROM production_task_material_snapshot s
-                WHERE s.task_id = t.id
+                WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
             ) issue_progress ON TRUE
             WHERE t.bill_no = ?
               AND t.status = 'AUDITED'

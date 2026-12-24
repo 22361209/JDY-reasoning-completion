@@ -1763,7 +1763,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        BOOL_OR(COALESCE(s.issued_qty, 0) > 0) AS any_issued,
                        BOOL_AND(COALESCE(s.issued_qty, 0) >= s.required_qty) AS all_issued
                 FROM production_task_material_snapshot s
-                WHERE s.task_id = t.id
+                WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
             ) issue_progress ON TRUE
             ORDER BY t.updated_at DESC
             """).formatted(PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK)));

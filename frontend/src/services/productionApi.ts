@@ -24,7 +24,7 @@ export interface BomPayload {
     productQty?: number | string;
     materialQty?: number | string;
     unitQty?: number | string;
-    issueMethod?: string;
+    issueStrategy?: string;
     issueWarehouseCode?: string;
     fixedLossQty?: number | string;
     lossRate?: number | string;
@@ -120,6 +120,8 @@ export interface SelectableProductionTaskLine {
 }
 
 export interface MaterialIssuePreviewLine {
+  issueStrategy?: "ISSUE" | "COMMON";
+  issueMethod?: string;
   lineNo?: number | string;
   sourceLineNo?: number | string;
   productId?: string;

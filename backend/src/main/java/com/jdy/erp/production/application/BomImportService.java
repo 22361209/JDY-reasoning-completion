@@ -36,6 +36,7 @@ public class BomImportService {
         final Set<Integer> numbers = new HashSet<>();
         final Set<String> children = new HashSet<>();
         final Set<Split> splits = new HashSet<>();
+        boolean hasMain;
         int ordinal;
         String base, category;
     }
@@ -151,6 +152,15 @@ public class BomImportService {
             var parent = products.get(code);
             var material = products.get(child);
             var group = groups.computeIfAbsent(code, k -> new Group());
+            ProductionIssuePolicy policy;
+            try { policy=ProductionIssuePolicy.resolve(null,p.get("method")); }
+            catch (org.springframework.web.server.ResponseStatusException ex) {
+                error.accept("method",ex.getReason());
+                result.add(new ParsedRow(row.rowNo(),p,errors));
+                continue;
+            }
+            if (policy==ProductionIssuePolicy.ISSUE) group.hasMain=true;
+            else if (material!=null && material.produce) error.accept("method",ProductionIssuePolicy.CHILD);
             var version = versions.getOrDefault(parent == null ? null : parent.id,new Version(0,false,false,null));
             if (version.last > 0) {
                 if (!upgrade) error.accept("code","母件已有 BOM，仅新增模式不允许升版");
@@ -217,12 +227,18 @@ public class BomImportService {
                         continue;
                     }
                     graph.computeIfAbsent(parent.id.toString(), k -> new ArrayList<>()).add(new BomIntegrity.ImportEdge(material.id.toString(),material.produce,row.rowNo()));
-                    lines.add(new Object[]{group.id,number,material.id,unit,yieldQty,qty,unit,p.get("method"),
+                    lines.add(new Object[]{group.id,number,material.id,unit,yieldQty,qty,unit,policy.label,policy.name(),
                         resolved.id,resolved.code,p.get("remark"),
                         new BigDecimal(ratio.numerator()),new BigDecimal(ratio.denominator())});
                 }
             }
             result.add(new ParsedRow(row.rowNo(),p,errors));
+        }
+        if (result.stream().anyMatch(row -> !row.errors().isEmpty())) return result;
+        for (int i=0;i<result.size();i++) {
+            var row=result.get(i);
+            if (!groups.get(row.payload().get("code")).hasMain) result.set(i,new ParsedRow(row.rowNo(),row.payload(),
+                List.of(new RowError(row.rowNo(),"method","BOM",ProductionIssuePolicy.NO_MAIN,row.payload().get("method")))));
         }
         if (result.stream().anyMatch(row -> !row.errors().isEmpty())) return result;
         try {
@@ -266,8 +282,8 @@ public class BomImportService {
                 """, headers);
             db.batchUpdate("""
                 INSERT INTO prod_bom_line(bom_id,line_no,material_id,qty,product_qty,material_qty,unit_qty,
-                    issue_method,issue_warehouse_id,issue_warehouse_code,line_remark,qty_numerator,qty_denominator)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    issue_method,issue_strategy,issue_warehouse_id,issue_warehouse_code,line_remark,qty_numerator,qty_denominator)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """, lines);
         }
         return result;

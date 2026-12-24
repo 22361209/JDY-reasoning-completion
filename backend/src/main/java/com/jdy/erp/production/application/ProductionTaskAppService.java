@@ -173,11 +173,11 @@ public class ProductionTaskAppService {
             jdbcTemplate.update("""
                 INSERT INTO prod_bom_line (
                     bom_id, line_no, material_id, qty, product_qty, material_qty, unit_qty,
-                    issue_method, issue_warehouse_id, issue_warehouse_code, fixed_loss_qty,
+                    issue_method, issue_strategy, issue_warehouse_id, issue_warehouse_code, fixed_loss_qty,
                     loss_rate, child_bom_id, child_bom_code_snapshot, child_bom_version_no,
                     line_remark, qty_numerator, qty_denominator
                 )
-                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?)
+                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?)
                 """,
                 bomId,
                 lineNo,
@@ -186,7 +186,7 @@ public class ProductionTaskAppService {
                 productQty,
                 materialQty,
                 unitQty,
-                normalizedIssueMethod(line.issueMethod()),
+                line.policy().label,line.policy().name(),
                 issueWarehouseId,
                 resolvedIssueWarehouseCode,
                 nonNegative(line.fixedLossQty(), "固定损耗"),
@@ -332,7 +332,7 @@ public class ProductionTaskAppService {
         var missing = jdbcTemplate.queryForList("""
             SELECT l.line_no FROM prod_bom_line l
             LEFT JOIN md_warehouse w ON w.id=l.issue_warehouse_id AND w.enabled AND w.audit_status='AUDITED'
-            WHERE l.bom_id=?::uuid AND w.id IS NULL ORDER BY l.line_no LIMIT 1
+            WHERE l.bom_id=?::uuid AND l.issue_strategy='ISSUE' AND w.id IS NULL ORDER BY l.line_no LIMIT 1
             """, Integer.class, bomId);
         if (!missing.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
             "第 " + missing.getFirst() + " 行发料仓库缺失、停用或未审核，请补齐后审核");
@@ -518,7 +518,7 @@ public class ProductionTaskAppService {
                    (l.material_qty IS NULL AND l.qty_numerator IS NULL) AS approximate,
                    COALESCE(l.material_qty, l.qty) AS "materialQty",
                    COALESCE(l.unit_qty, l.qty) AS "unitQty",
-                   l.issue_method AS "issueMethod",
+                   l.issue_strategy AS "issueStrategy", l.issue_method AS "issueMethod",
                    COALESCE(l.issue_warehouse_code, material.default_warehouse_code, '') AS "issueWarehouseCode",
                    COALESCE(warehouse.name, '') AS "issueWarehouseName",
                    l.fixed_loss_qty AS "fixedLossQty",
@@ -595,7 +595,7 @@ public class ProductionTaskAppService {
             SELECT material.code AS "materialCode",
                    line.product_qty, line.material_qty, line.qty_numerator, line.qty_denominator,
                    COALESCE(line.unit_qty,line.qty) AS "unitQty",
-                   line.issue_method AS "issueMethod",
+                   line.issue_strategy AS "issueStrategy", line.issue_method AS "issueMethod",
                    COALESCE(line.issue_warehouse_code, '') AS "issueWarehouseCode",
                    line.fixed_loss_qty AS "fixedLossQty",
                    line.loss_rate AS "lossRate",
@@ -616,7 +616,7 @@ public class ProductionTaskAppService {
         return String.join("|",
             signatureText(line.get("materialCode")),
             usage(line).ratio().toString(),
-            signatureText(line.get("issueMethod")),
+            ProductionIssuePolicy.display(line.get("issueStrategy"),line.get("issueMethod")),
             signatureText(line.get("issueWarehouseCode")),
             normalizedDecimal(line.get("fixedLossQty")),
             normalizedDecimal(line.get("lossRate")),
@@ -730,11 +730,6 @@ public class ProductionTaskAppService {
         }
         var text = String.valueOf(value).trim();
         return text.isEmpty() ? null : text;
-    }
-
-    private String normalizedIssueMethod(String value) {
-        var method = validationService.optionalText(value);
-        return method == null ? "按单领料" : method;
     }
 
     @TenantTransactional
@@ -1077,7 +1072,7 @@ public class ProductionTaskAppService {
             WHERE t.id = ?::uuid
             """), task.get("id"));
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT s.line_no AS "lineNo",
+            SELECT s.issue_strategy AS "issueStrategy",s.issue_method_snapshot AS "issueMethod",s.line_no AS "lineNo",
                    s.line_no AS "sourceLineNo",
                    s.product_id::text AS "productId",
                    {display:s.product_code_snapshot} AS "productCode",
@@ -1128,6 +1123,10 @@ public class ProductionTaskAppService {
             productSnapshotService.resolveForReference(String.valueOf(products.get(0).get("id")), null,
                 "生产母件", Capability.PRODUCE);
         }
+        if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
+                WHERE t.bill_no=? AND m.issue_strategy='ISSUE' AND m.required_qty>0)
+            """,Boolean.class,billNo.strip()))) throw new ResponseStatusException(HttpStatus.CONFLICT,ProductionIssuePolicy.NO_MAIN);
         var rows = jdbcTemplate.queryForList("""
             UPDATE production_task
             SET status = ?,
@@ -1255,6 +1254,7 @@ public class ProductionTaskAppService {
                     line.qty().compareTo(BigDecimal.TEN.pow(14))>=0))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"计划数量最多四位小数，整数最多十四位");
             var deliveryDate = deliveryDate(line,request);
+            ProductionIssuePolicy.requireTree(jdbcTemplate,bom.get("id"));
             var resolved = new LinkedHashMap<String, Object>(bom);
             resolved.put("lineNo", lineNo);
             resolved.put("warehouseId", warehouseId);
@@ -1491,6 +1491,10 @@ public class ProductionTaskAppService {
         if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM production_plan WHERE bill_no=? AND plan_mode='STANDARD')
             """,Boolean.class,no.strip()))) throw new ResponseStatusException(HttpStatus.CONFLICT,"计划不可用");
+        for (var bom:jdbcTemplate.queryForList("""
+            SELECT DISTINCT l.bom_id FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
+            WHERE p.bill_no=?
+            """,UUID.class,no.strip())) ProductionIssuePolicy.requireTree(jdbcTemplate,bom);
     }
 
     private Map<String, Object> resolveCurrentBomForPlan(String productId, String productCode, String bomCode, boolean expected) {
@@ -1734,8 +1738,18 @@ public class ProductionTaskAppService {
         String childBomId,
         @com.fasterxml.jackson.annotation.JsonAlias("expectedChildBomVersion") Integer childBomVersionNo,
         @com.fasterxml.jackson.annotation.JsonAlias("numerator") BigDecimal qtyNumerator,
-        @com.fasterxml.jackson.annotation.JsonAlias("denominator") BigDecimal qtyDenominator
+        @com.fasterxml.jackson.annotation.JsonAlias("denominator") BigDecimal qtyDenominator,
+        String issueStrategy
     ) {
+        ProductionIssuePolicy policy() { return ProductionIssuePolicy.resolve(issueStrategy,issueMethod); }
+        public BomLineRequest(String materialCode, BigDecimal qty, BigDecimal productQty, BigDecimal materialQty,
+                BigDecimal unitQty, String issueMethod, String issueWarehouseCode, BigDecimal fixedLossQty,
+                BigDecimal lossRate, String childBomCode, String lineRemark, String childBomId, Integer childBomVersionNo,
+                BigDecimal numerator, BigDecimal denominator) {
+            this(materialCode,qty,productQty,materialQty,unitQty,issueMethod,issueWarehouseCode,fixedLossQty,
+                lossRate,childBomCode,lineRemark,childBomId,childBomVersionNo,numerator,denominator,null);
+        }
+
         Fraction ratio(BigDecimal amount, BigDecimal output) {
             try {
                 return BomQuantityPolicy.usage(amount, output, null, qtyNumerator, qtyDenominator).ratio();

@@ -132,6 +132,7 @@ final class ProductionNetting {
                     continue;
                 }
                 var header=headers.get(r.get("bom_id"));
+                if (invalidRecipe(header,finished.product)) continue;
                 if (header==null || !Objects.equals(header.get("product_id"),r.get("product_id"))
                     || !Objects.equals(header.get("version_no"),r.get("bom_version_no"))
                     || r.get("bom_revision")!=null && !r.get("bom_revision").equals(header.get("revision"))) {
@@ -164,8 +165,17 @@ final class ProductionNetting {
 
     Map<String,Fraction> pathQuantities() { return quantities; }
 
+    private boolean invalidRecipe(Map<String,Object> header,Object product) {
+        if (header==null) return false;
+        if (!Boolean.TRUE.equals(header.get("has_main"))) issue(product,ProductionIssuePolicy.NO_MAIN);
+        else if (Boolean.TRUE.equals(header.get("ambiguous"))) issue(product,ProductionIssuePolicy.UNKNOWN);
+        else return false;
+        return true;
+    }
+
     private void expand(Object bom,Fraction release,String path) {
         var product=headers.get(bom).get("product_id");
+        if (invalidRecipe(headers.get(bom),product)) return;
         if (ancestors.size()>=20 || !ancestors.add(product)) { issue(product,"BOM 循环或超深"); return; }
         for (var e:edges.getOrDefault(bom,List.of())) {
             var basis=usage((BigDecimal)e.get("material_qty"),(BigDecimal)e.get("product_qty"),(BigDecimal)e.get("legacy"),

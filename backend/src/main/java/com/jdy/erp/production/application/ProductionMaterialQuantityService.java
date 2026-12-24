@@ -81,11 +81,18 @@ public class ProductionMaterialQuantityService {
         }
     }
 
+    // SQL aliases h and l denote the audited issue header and its single supplement line.
+    static final String SUPPLEMENT_CAP = """
+            sum(CASE WHEN h.issue_type='SUPPLEMENT' THEN
+                    CASE WHEN h.red_source_bill_id IS NULL THEN h.approved_supplement_limit ELSE -h.approved_supplement_limit END
+                    ELSE 0 END)
+            """;
+
     public void assertIssueDelta(Object issueId, Object taskId, BigDecimal sign) {
         var rows = jdbc.queryForList("""
             SELECT l.line_no,l.product_id::text AS product_id,l.qty,h.issue_type,h.supplement_reason,
                    h.approved_supplement_limit,h.red_source_bill_id,
-                   s.id IS NOT NULL AND (s.issue_warehouse_id=l.warehouse_id OR
+                   s.issue_strategy='ISSUE' AND s.id IS NOT NULL AND (s.issue_warehouse_id=l.warehouse_id OR
                        (s.issue_warehouse_id IS NULL AND h.issue_type='MANUAL'))
                    AND s.product_unit_snapshot IS NOT DISTINCT FROM l.product_unit_snapshot
                    AND (h.issue_type='MANUAL' OR nullif(btrim(s.product_unit_snapshot),'') IS NOT NULL)
@@ -151,7 +158,7 @@ public class ProductionMaterialQuantityService {
                     UPDATE production_task_material_snapshot s SET reconciled_qty=s.reconciled_qty+d.amount
                     FROM (SELECT (v->>'snapshotId')::uuid AS id,(v->>'consumedQty')::numeric * ? AS amount
                         FROM jsonb_array_elements(?::jsonb->'materials') v) d
-                    WHERE s.task_id=?::uuid AND s.id=d.id AND s.reconciled_qty+d.amount BETWEEN 0 AND s.issued_qty
+                    WHERE s.task_id=?::uuid AND s.issue_strategy='ISSUE' AND s.id=d.id AND s.reconciled_qty+d.amount BETWEEN 0 AND s.issued_qty
                     """,reverse && red?1:-1,line.get("frozen").toString(),taskId);
                 if (changed!=state.materials().size()) throw conflict("原完工核销明细与任务不一致");
                 if (!reverse) jdbc.update("UPDATE production_completion_line SET consumption_detail=?::jsonb WHERE id=?",
@@ -201,9 +208,7 @@ public class ProductionMaterialQuantityService {
                     bool_and(h.issue_type IN ('MANUAL','SUPPLEMENT') AND m.product_id=l.product_id
                         AND (m.issue_warehouse_id IS NULL OR m.issue_warehouse_id=l.warehouse_id)
                         AND m.product_unit_snapshot IS NOT DISTINCT FROM l.product_unit_snapshot) AS matching,
-                    sum(CASE WHEN h.issue_type='SUPPLEMENT' THEN
-                    CASE WHEN h.red_source_bill_id IS NULL THEN h.approved_supplement_limit ELSE -h.approved_supplement_limit END
-                    ELSE 0 END) AS cap
+                    %s AS cap
                 FROM production_material_issue h JOIN production_material_issue_line l ON h.id=l.issue_id
                 JOIN production_task_material_snapshot m ON m.task_id=h.task_id AND m.line_no=l.line_no
                 WHERE h.task_id=?::uuid AND h.status='AUDITED' GROUP BY l.line_no
@@ -222,8 +227,8 @@ public class ProductionMaterialQuantityService {
                 s.issue_warehouse_id,s.product_unit_snapshot,coalesce(i.cap,0) AS cap,
                 coalesce(i.net,0)-coalesce(r.qty,0) AS net,i.matching IS NOT FALSE AND r.matching IS NOT FALSE AS matching
             FROM production_task_material_snapshot s LEFT JOIN issued i ON i.line_no=s.line_no
-            LEFT JOIN returned r ON r.source_line_no=s.line_no WHERE s.task_id=?::uuid ORDER BY s.line_no
-            """, taskId,taskId,taskId)) {
+            LEFT JOIN returned r ON r.source_line_no=s.line_no WHERE s.task_id=?::uuid AND s.issue_strategy='ISSUE' ORDER BY s.line_no
+            """.formatted(SUPPLEMENT_CAP), taskId,taskId,taskId)) {
             var required = (BigDecimal) row.get("required_qty");
             var issued = (BigDecimal) row.get("issued_qty");
             var cap=(BigDecimal)row.get("cap");
@@ -236,7 +241,7 @@ public class ProductionMaterialQuantityService {
                 new Material(String.valueOf(row.get("product_id")), required, issued,cap,reconciled,row.get("id"),
                     java.util.Objects.toString(row.get("issue_warehouse_id"),""),java.util.Objects.toString(row.get("product_unit_snapshot"),"")));
         }
-        if (materials.isEmpty()) throw conflict("生产任务缺少冻结用料快照");
+        if (materials.isEmpty()) throw conflict("生产任务无主料或缺少冻结用料快照");
         return new TaskState(qty, completed, materials);
     }
 

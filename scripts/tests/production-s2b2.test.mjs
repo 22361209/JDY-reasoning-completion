@@ -49,7 +49,8 @@ test("text identifiers and approval limits remain strings through the actual doc
 });
 
 test("production fields initialize before watchers and expose only manual and controlled issue modes", () => {
-  for (const file of [issue, completion, "modules/production/material-return/MaterialReturnForm.vue", "components/EntryTable.vue", "services/productionResponse.ts", "services/tradeJson.ts", "components/DocumentForm.vue", "components/list/useDataListDefinition.ts",
+  for (const file of ["components/BomEntryTable.vue", "modules/production/bom/BomForm.vue",
+    "modules/production/production-task/ProductionTaskForm.vue", issue, completion, "modules/production/material-return/MaterialReturnForm.vue", "components/EntryTable.vue", "services/productionResponse.ts", "services/tradeJson.ts", "components/DocumentForm.vue", "components/list/useDataListDefinition.ts",
     "app/documentModel.ts", documents, "modules/production/material-return/useMaterialReturnDocument.ts",
     "services/documentApi.ts", "services/productionApi.ts"]) {
     const source = ui(file);
@@ -58,6 +59,10 @@ test("production fields initialize before watchers and expose only manual and co
     assert.ok(script,file);
     checkOrder(script,file);
   }
+  const bom = ui("components/BomEntryTable.vue");
+  assert.match(bom,/value="ISSUE">实领/);
+  assert.match(bom,/value="COMMON">公用辅料/);
+  assert.doesNotMatch(bom,/不领料/);
   assert.match(ui(issue),/value="SUPPLEMENT">超额称重补料/);
   assert.match(ui(issue),/v-model="line.heatLotNo" type="text"/);
   assert.match(ui(completion),/v-model="document.form.moldNo" type="text"/);
