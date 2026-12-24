@@ -1,0 +1,180 @@
+"""One exact DBPT suite. No caller-provided Maven arguments or selection."""
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+if __package__:
+    from . import dbpt_runtime as runtime
+else:
+    import dbpt_runtime as runtime
+
+require = runtime.require
+ROOT = runtime.ROOT
+BACKEND = ROOT / "backend"
+CATALOG = ROOT / "config/test-catalog.json"
+
+
+def load_catalog(path=CATALOG):
+    data = json.loads(path.read_text())
+    classes = {}
+    ids = set()
+    for entry in data["classes"]:
+        name = entry["fqcn"]
+        require(re.fullmatch(r"com\.jdy\.erp(?:\.[A-Za-z_]\w*)+", name)
+                and name not in classes, "Invalid or duplicate FQCN")
+        cases = {}
+        for case in entry["cases"]:
+            key, method, count = case["caseId"], case["method"], case["invocation"]
+            require(isinstance(key, str) and key.strip() and key not in ids, "Invalid or duplicate caseId")
+            require(re.fullmatch(r"[A-Za-z_]\w*", method)
+                    and type(count) is int and count == cases.get(method, 0) + 1, "Invalid method or expansion")
+            cases[method] = count
+            ids.add(key)
+        require(cases and sum(cases.values()) == entry["expectedTests"], "Wrong class count")
+        classes[name] = cases
+    require(len(classes) == data["expectedClasses"] == 23 and
+            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 354,
+            "Expected the complete 23-class / 354-case catalog")
+    return classes
+
+
+# Load without initialization. JUnit's annotation utility also finds composed
+# annotations, and ReflectionSupport includes inherited/interface methods.
+SCANNER = """
+import java.nio.file.*;
+import java.lang.reflect.Modifier;
+import org.junit.platform.commons.annotation.Testable;
+import org.junit.platform.commons.support.*;
+class ScanTests {
+    public static void main(String[] args) throws Exception {
+        Path root = Path.of(args[0]);
+        try (var files = Files.walk(root)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
+                String name = root.relativize(file).toString().replace('/', '.');
+                name = name.substring(0, name.length()-6);
+                Class<?> c = Class.forName(name, false, ScanTests.class.getClassLoader());
+                if (Modifier.isAbstract(c.getModifiers())) continue;
+                var methods = ReflectionSupport.findMethods(c,
+                    m -> AnnotationSupport.isAnnotated(m, Testable.class),
+                    HierarchyTraversalMode.TOP_DOWN);
+                if (!methods.isEmpty() || name.endsWith("Test") || name.endsWith("IT")
+                        || name.endsWith("Tests")) {
+                    System.out.println(name + ":" + String.join(",",
+                        methods.stream().map(m -> m.getName()).toList()));
+                }
+            }
+        }
+    }
+}
+"""
+
+
+def check_discovery(classes, discovered):
+    require(set(classes) == set(discovered),
+            f"Compiled class drift: {sorted(set(classes) ^ set(discovered))}")
+    for name, methods in discovered.items():
+        require(Counter(methods) == Counter(classes[name].keys()), f"Method drift: {name}")
+
+
+def discover(work, target, classes):
+    source = work / "ScanTests.java"
+    source.write_text(SCANNER)
+    compiled = target / "test-classes"
+    cp = os.pathsep.join([str(compiled), str(target / "classes"), (work / "classpath").read_text().strip()])
+    output = subprocess.check_output(["java", "-cp", cp, source, compiled], text=True)
+    discovered = {}
+    for line in output.splitlines():
+        name, methods = line.split(":", 1)
+        discovered[name] = methods.split(",")
+    check_discovery(classes, discovered)
+
+
+def create_reports(directory, run_id, sha):
+    require(re.fullmatch("[a-f0-9]{32}", run_id) and re.fullmatch("[a-f0-9]{40}", sha),
+            "Invalid run identity")
+    require(directory.resolve() == directory and not directory.is_symlink(), "Unsafe reports path")
+    directory.mkdir(mode=0o700)
+    marker = directory / ".identity"
+    marker.write_text(run_id + " " + sha)
+    return directory.stat().st_ino, marker.stat().st_mtime_ns
+
+
+def verify_reports(directory, identity, run_id, sha, classes, status):
+    require(status == 0, f"Maven failed ({status})")
+    marker = directory / ".identity"
+    require(directory.resolve() == directory and directory.stat().st_ino == identity[0]
+            and not marker.is_symlink() and marker.stat().st_mtime_ns == identity[1]
+            and marker.read_text() == run_id + " " + sha, "Report identity changed")
+    files = list(directory.iterdir())
+    require(all(f.is_file() and not f.is_symlink() and f.stat().st_nlink == 1 for f in files),
+            "Unexpected directory, link or non-file")
+    require({f.name for f in files if f.suffix.lower() == ".xml"} ==
+            {f"TEST-{name}.xml" for name in classes}, "Missing or extra Surefire XML")
+    for name, expected in classes.items():
+        path = directory / f"TEST-{name}.xml"
+        require(path.stat().st_mtime_ns >= identity[1], "Stale XML")
+        suite = ET.parse(path).getroot()
+        require(suite.tag == "testsuite" and suite.get("name") == name, "Wrong suite")
+        for key, value in (("dbpt.run", run_id), ("dbpt.sha", sha)):
+            require([p.get("value") for p in suite.findall("properties/property")
+                     if p.get("name") == key] == [value], "Foreign Surefire XML")
+        require(all(suite.get(k) == "0" for k in ("failures", "errors", "skipped"))
+                and all(suite.get(k, "0") == "0" for k in ("flakes", "reruns"))
+                and not any(e.tag in {"failure", "error", "skipped"} or
+                            e.tag.startswith(("rerun", "flaky")) for e in suite.iter()),
+                f"Unclean result: {name}")
+        seen = Counter()
+        for case in suite.findall("testcase"):
+            match = re.fullmatch(r"(\w+)(?:\([^()]*\))?(?:\[(\d+)\])?", case.get("name", ""))
+            require(match and case.get("classname") == name, "Unexpected case identity")
+            method, index = match.groups()
+            require((index is not None) == (expected.get(method, 0) > 1), "Wrong parameter index")
+            seen[method, int(index or 1)] += 1
+        wanted = Counter((method, i) for method, n in expected.items() for i in range(1, n + 1))
+        require(seen == wanted and suite.get("tests") == str(sum(expected.values())),
+                f"Wrong case expansion: {name}")
+        print("Verified", name, suite.get("tests"), flush=True)
+
+
+def main():
+    require(len(sys.argv) == 1, "No test arguments accepted")
+    runtime.clean_options()
+    classes = load_catalog()
+    runtime.verify_environment(os.environ)
+    run_id = os.environ["DBPT_RUN_ID"]
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    work = Path(os.environ["DBPT_WORK"])
+    require(work.resolve() == work and work.parent == ROOT / "verification/runs/dbpt/s3a",
+            "Unexpected DBPT workspace")
+    reports = work / ("reports-" + run_id)
+    target = work / "target"
+    target.mkdir(mode=0o700)
+    maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Djdy.build.directory={target}"]
+    subprocess.run([*maven, "test-compile"], cwd=BACKEND, check=True)
+    discover(work, target, classes)
+    identity = create_reports(reports, run_id, sha)
+    runtime.verify_environment(os.environ)
+    print("DBPT", run_id, sha, reports, flush=True)
+    result = subprocess.run([*maven, "-Dtest=" + ",".join(classes),
+                             "-Dspring.test.context.cache.maxSize=2",
+                             f"-Djdy.reports.directory={reports}", f"-Djdy.test.run={run_id}",
+                             f"-Djdy.test.sha={sha}", "test"], cwd=BACKEND)
+    verify_reports(reports, identity, run_id, sha, classes, result.returncode)
+    print("Verified 23 suites, 354 cases, zero failures/errors/skips/reruns", flush=True)
+    # Legacy project-gates.yml reads counters here after --drill. Never use
+    # these summaries as input to verification or export properties/logs.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        summary = BACKEND / "target/surefire-reports"
+        require(summary.resolve() == summary, "Unsafe CI output")
+        summary.mkdir()
+        for path in reports.glob("TEST-*.xml"):
+            ET.ElementTree(ET.Element("testsuite", ET.parse(path).getroot().attrib)).write(summary / path.name)
+
+
+if __name__ == "__main__":
+    main()

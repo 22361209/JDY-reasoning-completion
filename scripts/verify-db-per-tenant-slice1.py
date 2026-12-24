@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 import re
 import secrets
-import signal
 import subprocess
-import time
+
+import dbpt_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 OPS = ROOT / 'scripts/dbpt'
@@ -369,6 +369,7 @@ if __name__ == '__main__':
 
     if not __debug__:
         raise RuntimeError('Assertions must be enabled')
+    dbpt_runtime.clean_options()
     os.chdir(ROOT)
     parent = ROOT / 'verification/runs/dbpt'
     parent.mkdir(parents=True, exist_ok=True)
@@ -381,25 +382,8 @@ if __name__ == '__main__':
         run(ROOT / 'backend/mvnw', '-o', '-f', work / 'pom.xml', 'compile',
             'dependency:build-classpath', f'-Dmdep.outputFile={work}/cp')
         classpath = str(work / 'target/classes') + os.pathsep + (work / 'cp').read_text()
-        cid = run('docker', 'create', '--name', 'erp-dbpt-s1-pg', '--tmpfs',
-                  '/var/lib/postgresql/data', '-p', '127.0.0.1:55439:5432',
-                  '-e', 'POSTGRES_PASSWORD', '-e', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256',
-                  'postgres:16', POSTGRES_PASSWORD=KEYS[ADMIN])
         try:
-            print('Temporary container', cid, flush=True)
-            signal.signal(signal.SIGTERM, lambda *_: exit(1))
-            run('docker', 'start', cid)
-            for _ in range(60):
-                try:
-                    assert query(ADMIN, 'SHOW server_version_num').startswith('16')
-                    break
-                except RuntimeError:
-                    time.sleep(.5)
-            else:
-                raise RuntimeError('PG16 unavailable')
-            verify()
+            with dbpt_runtime.postgres(KEYS[ADMIN]) as cid:
+                verify()
         finally:
             os.chdir(ROOT)
-            run('docker', 'rm', '-fv', cid)
-            assert not run('docker', 'ps', '-aq', '--filter', 'id=' + cid)
-            print('Removed', cid)

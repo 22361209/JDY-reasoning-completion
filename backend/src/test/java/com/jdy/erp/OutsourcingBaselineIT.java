@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.*;
 class OutsourcingBaselineIT {
     @Test void baselineAndHistoricalOpening() {
         var url=System.getenv("DBPT_OUTSOURCING_URL");
-        assertThat(url).matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]{5}/outsourcing_baseline[0-9]*");
+        NativeFixture.requireDatabase(url, "outsourcing_baseline");
         var ds=new DriverManagerDataSource(url,System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD"));
         var db=new com.jdy.erp.system.tenant.TenantJdbc(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();

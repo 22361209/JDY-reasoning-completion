@@ -21,6 +21,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Import(DbPerTenantHttpSecurityTest.FailureEndpoint.class)
 class DbPerTenantHttpSecurityTest {
+    @org.springframework.test.context.DynamicPropertySource
+    static void isolatedDatabase(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        NativeFixture.requirePlatform();
+        registry.add("spring.datasource.url", () -> System.getenv("JDY_DB_URL"));
+    }
+
     @TestComponent @RestController
     static class FailureEndpoint {
         @Autowired TenantJdbc db;
@@ -55,7 +61,7 @@ class DbPerTenantHttpSecurityTest {
     static final String HEADER="X-Account-Set-Id";
 
     @BeforeEach void setup() throws Exception {
-        assertThat(System.getenv("JDY_DB_URL")).isEqualTo("jdbc:postgresql://127.0.0.1:55441/erp_platform");
+        NativeFixture.requirePlatform();
         mvc=MockMvcBuilders.webAppContextSetup(context).build();
         id=platform.queryForObject("SELECT id::text FROM sys_account_set WHERE code='FIRST'",String.class);
         session=loginAccount("FIRST");

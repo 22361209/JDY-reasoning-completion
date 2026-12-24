@@ -9,8 +9,8 @@ import secrets
 import signal
 import subprocess
 import tempfile
-import time
-import xml.etree.ElementTree as ET
+
+import dbpt_runtime
 
 spec = importlib.util.spec_from_file_location("dbpt", Path(__file__).with_name("verify-db-per-tenant-slice1.py"))
 s = importlib.util.module_from_spec(spec)
@@ -21,20 +21,7 @@ parent.mkdir(parents=True, exist_ok=True)
 
 
 def drill(work):
-    target = s.run("docker", "create", "--name", "erp-dbpt-s3a-restore", "--tmpfs",
-                   "/var/lib/postgresql/data", "-e", "POSTGRES_PASSWORD", "postgres:16",
-                   POSTGRES_PASSWORD=secrets.token_hex(32))
-    try:
-        print("Created restore cluster",target,flush=True)
-        s.run("docker","start",target)
-        for _ in range(60):
-            try:
-                s.run("docker","exec",target,"pg_isready","-h","127.0.0.1","-U","postgres")
-                break
-            except RuntimeError:
-                time.sleep(.5)
-        else:
-            raise RuntimeError("PG16 restore target not ready")
+    with dbpt_runtime.service("pg", secrets.token_hex(16), secrets.token_hex(32)) as (target, _, _):
         for name in ["erp_platform","erp_t_"+"a"*32]:
             cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
             result = json.loads(s.run(*cli,"backup","--directory",work,"--database",name,
@@ -44,10 +31,6 @@ def drill(work):
             print(s.run(*cli,"verify","--directory",folder))
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
-    finally:
-        s.run("docker","rm","-fv",target)
-        assert not s.run("docker","ps","-aq","--filter","id="+target)
-        print("Removed restore cluster",target)
 
 
 def verify(work):
@@ -55,15 +38,13 @@ def verify(work):
     subprocess.run(["./mvnw", "-o", "-q", "compile", "dependency:build-classpath",
                     f"-Dmdep.outputFile={cp}"], cwd=backend, check=True)
     s.classpath = str(backend / "target/classes") + os.pathsep + cp.read_text()
-    ops = s.OPS
-    java = work / "DbptFlyway.java"
-    java.write_text((ops / java.name).read_text().replace("55439", "55441"))
+    java = s.OPS / "DbptFlyway.java"
 
     def migrate(db, user, location):
         s.run("java", "-cp", s.classpath, java, db, user, location, PGPASSWORD=s.KEYS[user])
 
     s.migrate = migrate
-    env = dict(os.environ, JDY_DB_URL="jdbc:postgresql://127.0.0.1:55441/erp_platform",
+    env = dict(os.environ, JDY_DB_URL=os.environ["JDY_DB_URL"],
                JDY_DB_USERNAME="erp_platform_runtime",
                JDY_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
     env["JDY_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
@@ -83,7 +64,7 @@ def verify(work):
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(JDY_MAINTENANCE_DB_USERNAME=s.MAINT, JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
-               DBPT_OUTSOURCING_URL="jdbc:postgresql://127.0.0.1:55441/outsourcing_baseline",
+               DBPT_OUTSOURCING_URL=env["JDY_DB_URL"].replace("/erp_platform", "/outsourcing_baseline"),
                JDY_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), JDY_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32), DBPT_WORK=str(work))
     for name in ("pg_dump", "pg_restore"):
         wrapper = work / name
@@ -91,33 +72,22 @@ def verify(work):
                            " " + name + ' -w -h 127.0.0.1 "$@"\n')
         wrapper.chmod(0o700)
     env["PATH"] = str(work) + os.pathsep + env["PATH"]
-    redis = s.run("docker","create","--name","erp-dbpt-s3a-redis","--tmpfs","/data",
-                  "-p","127.0.0.1:55442:6379","redis:7","redis-server","--save","","--appendonly","no")
-    try:
-        print("Created Redis",redis,flush=True)
-        s.run("docker","start",redis)
-        env.update(JDY_REDIS_HOST="127.0.0.1",JDY_REDIS_PORT="55442")
-        reports = backend / "target/surefire-reports"
-        for old in reports.glob("TEST-*.xml"):
-            old.unlink()
-        subprocess.run([s.ROOT/"scripts/backend-test.sh"],env=env,cwd=s.ROOT,check=True)
-        suites = {
-            "PartnerPriceWriterTest", "ProductFitmentTest", "ArchitectureTest", "BackupFileTest", "DbPerTenantHttpSecurityTest", "DbPerTenantIsolationTest", "OutsourcingBaselineIT", "JdyErpApplicationTests",
-            "SystemHealthControllerTest", "RegressionOwnedRuntimeContextTest", "ArapCutTest", "ErpTestRebuildTest",
-            "AccountSetModernizationTest", "AccountTargetTest", "ReportConsistencyTest", "SpecConsistencyTest",
-            "OutsourcingHardeningTest", "BomHardeningTest", "BomQuantityPolicyTest", "ProductionPreviewTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",
-        }
-        for suite in suites:
-            report,=(backend/"target/surefire-reports").glob("TEST-*."+suite+".xml")
-            result=ET.parse(report).getroot()
-            assert int(result.attrib["tests"])>0 and all(int(result.attrib[k])==0 for k in ("skipped","errors","failures")),suite
+    with dbpt_runtime.service("redis", env["DBPT_RUN_ID"]) as (redis, port, volume):
+        env.update(JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT=port,
+                   DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
+        # Stop the whole private Maven process group before dropping its databases.
+        with subprocess.Popen([s.ROOT / "scripts/backend-test.sh"], env=env,
+                              cwd=s.ROOT, start_new_session=True) as child:
+            try:
+                status = child.wait()
+            except BaseException:
+                if child.poll() is None:
+                    os.killpg(child.pid, signal.SIGTERM)
+                raise
+            dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
         s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")
         assert s.query("erp_platform","SELECT count(*) FROM sys_account_set WHERE code='FIRST' AND status='READY'")=="1"
         print("Platform bootstrap and default accounts checked")
-    finally:
-        s.run("docker","rm","-fv",redis)
-        assert not s.run("docker","ps","-aq","--filter","id="+redis)
-        print("Removed Redis",redis)
 
 
 if __name__ == "__main__":
@@ -125,28 +95,7 @@ if __name__ == "__main__":
         raise RuntimeError("Assertions required")
     with tempfile.TemporaryDirectory(dir=parent) as path:
         s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
-        s.cid = s.run("docker", "create", "--name", "erp-dbpt-s3a-pg", "--tmpfs",
-                      "/var/lib/postgresql/data:size=5g", "-p", "127.0.0.1:55441:5432",
-                      "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
-                      "-v",f"{s.OPS}:/docker-entrypoint-initdb.d/dbpt:ro",
-                      "-v",f"{s.OPS}/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro",
-                      "-e","JDY_DB_PASSWORD","-e","JDY_MAINTENANCE_DB_PASSWORD",
-                      "postgres:16", POSTGRES_PASSWORD=s.KEYS[s.ADMIN],JDY_DB_PASSWORD=s.KEYS["erp_platform_runtime"],
-                      JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT])
-        try:
-            print("Created", s.cid, flush=True)
-            signal.signal(signal.SIGTERM, lambda *_: exit(1))
-            s.run("docker", "start", s.cid)
-            for _ in range(60):
-                try:
-                    assert s.query(s.ADMIN, "SHOW server_version_num").startswith("16")
-                    break
-                except RuntimeError:
-                    time.sleep(.5)
-            else:
-                raise RuntimeError("PG16 unavailable")
+        bootstrap = {"JDY_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
+                     "JDY_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
+        with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
             verify(Path(path))
-        finally:
-            s.run("docker", "rm", "-fv", s.cid)
-            assert not s.run("docker", "ps", "-aq", "--filter", "id=" + s.cid)
-            print("Removed", s.cid)

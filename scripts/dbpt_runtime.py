@@ -1,0 +1,214 @@
+"""Disposable DBPT services. Trust only an exact Docker ID with this run's label."""
+import base64
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+LABEL = "com.jdy.dbpt.run"
+SERVICES = {"pg": ("postgres:16", 5432, 768, "/var/lib/postgresql/data"),
+            "redis": ("redis:7", 6379, 128, "/data")}
+SETTINGS = {"shared_buffers": "48MB", "work_mem": "2MB", "max_connections": "200",
+            "max_wal_size": "512MB", "fsync": "on", "full_page_writes": "on",
+            "synchronous_commit": "on"}
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def clean_options():
+    for name in ("MAVEN_ARGS", "MAVEN_OPTS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
+                 "_JAVA_OPTIONS", "SPRING_APPLICATION_JSON", "SPRING_DATASOURCE_URL",
+                 "SPRING_DATASOURCE_HIKARI_JDBC_URL", "SPRING_DATA_REDIS_URL"):
+        os.environ.pop(name, None)
+
+
+def docker(*args, env=None):
+    result = subprocess.run(["docker", *args], env=env, capture_output=True, text=True)
+    require(result.returncode == 0, f"Docker {args[0]} failed")
+    return result.stdout.strip()
+
+
+def port_number(port):
+    require(re.fullmatch("[1-9][0-9]{4}", port) and int(port) <= 65535,
+            "Expected five-digit dynamic port")
+    return port
+
+
+def check_url(url, database, port):
+    require(database in ("erp_platform", "outsourcing_baseline"), "Unexpected database")
+    require(url in {f"jdbc:postgresql://{host}:{port_number(port)}/{database}"
+                    for host in ("127.0.0.1", "localhost")}, "Wrong isolated database URL")
+
+
+def inspect_owned(cid, run_id, kind):
+    require(re.fullmatch("[a-f0-9]{64}", cid) and re.fullmatch("[a-f0-9]{32}", run_id),
+            "Missing exact DBPT identity")
+    info, = json.loads(docker("inspect", "--type", "container", cid))
+    image, _, memory, path = SERVICES[kind]
+    host = info["HostConfig"]
+    require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id
+            and info["Config"]["Image"] == image and host["Memory"] == memory * 1024**2
+            and not host.get("Tmpfs"), "Container identity or budget drift")
+    mounts = [m for m in info["Mounts"] if m["Destination"] == path]
+    require(len(mounts) == 1 and mounts[0]["Type"] == "volume"
+            and mounts[0]["RW"] and re.fullmatch("[a-f0-9]{64}", mounts[0]["Name"]),
+            "Expected anonymous disk volume")
+    return info, mounts[0]["Name"]
+
+
+def mapped_port(info, kind):
+    ports = info["NetworkSettings"]["Ports"]
+    key = f"{SERVICES[kind][1]}/tcp"
+    require(info["State"]["Running"] and set(ports) == {key} and len(ports[key]) == 1
+            and ports[key][0]["HostIp"] == "127.0.0.1", "Unexpected Docker mapping")
+    return port_number(ports[key][0]["HostPort"])
+
+
+def verify_environment(env):
+    run_id = env["DBPT_RUN_ID"]
+    for kind in SERVICES:
+        prefix = "DBPT_" + kind.upper()
+        info, volume = inspect_owned(env[prefix + "_ID"], run_id, kind)
+        require(volume == env[prefix + "_VOLUME"] and
+                mapped_port(info, kind) == env[prefix + "_PORT"], "Mapping drift")
+    check_url(env["JDY_DB_URL"], "erp_platform", env["DBPT_PG_PORT"])
+    check_url(env["DBPT_OUTSOURCING_URL"], "outsourcing_baseline", env["DBPT_PG_PORT"])
+    require(env["JDY_REDIS_HOST"] == "127.0.0.1" and
+            env["JDY_REDIS_PORT"] == env["DBPT_REDIS_PORT"] != env["DBPT_PG_PORT"],
+            "Wrong Redis endpoint")
+
+
+def ready(cid, kind, password):
+    if kind == "redis":
+        return docker("exec", cid, "redis-cli", "ping") == "PONG"
+    sql = "SHOW server_version_num;" + "".join(f"SHOW {key};" for key in SETTINGS)
+    output = docker("exec", "-e", "PGPASSWORD", cid, "psql", "-XwqAt", "-h", "127.0.0.1",
+                    "-U", "postgres", "-c", sql, env=dict(os.environ, PGPASSWORD=password))
+    version, *values = output.splitlines()
+    require(version.startswith("16") and values == list(SETTINGS.values()), "PG settings drift")
+    print("PG16 SHOW", SETTINGS, flush=True)
+    return True
+
+
+def remove(cid, run_id, kind, volume):
+    _, current = inspect_owned(cid, run_id, kind)
+    require(volume == current, "Volume drift before cleanup")
+    docker("rm", "-fv", cid)
+    require(cid not in docker("ps", "-a", "--no-trunc", "--format", "{{.ID}}").splitlines()
+            and volume not in docker("volume", "ls", "--format", "{{.Name}}").splitlines(),
+            "DBPT cleanup incomplete")
+    print("Removed", cid, volume, flush=True)
+
+
+@contextmanager
+def service(kind, run_id, password=None, bootstrap=None):
+    require(re.fullmatch("[a-f0-9]{32}", run_id), "Invalid DBPT run ID")
+    image, internal, memory, _ = SERVICES[kind]
+    opts = ["create", "--label", LABEL + "=" + run_id, "--memory", f"{memory}m",
+            "-p", f"127.0.0.1:0:{internal}"]
+    env = os.environ.copy()
+    if kind == "pg":
+        require(password, "Missing PG bootstrap secret")
+        env["POSTGRES_PASSWORD"] = password
+        opts += ["-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256"]
+        if bootstrap:
+            ops = ROOT / "scripts/dbpt"
+            env.update(bootstrap)
+            opts += ["-v", f"{ops}:/docker-entrypoint-initdb.d/dbpt:ro",
+                     "-v", f"{ops}/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro",
+                     "-e", "JDY_DB_PASSWORD", "-e", "JDY_MAINTENANCE_DB_PASSWORD"]
+        opts += [image]
+        for key, value in SETTINGS.items():
+            opts += ["-c", f"{key}={value}"]
+    else:
+        opts += [image, "redis-server", "--save", "", "--appendonly", "no"]
+
+    signals = (signal.SIGINT, signal.SIGTERM)
+    pending = []
+    handlers = {sig: signal.getsignal(sig) for sig in signals}
+
+    def defer(sig, frame):
+        pending.append(sig)
+
+    def interrupt(sig, frame):
+        raise SystemExit(128 + sig)
+
+    for sig in signals:
+        signal.signal(sig, defer)
+    print("Creating DBPT", kind, run_id, flush=True)
+    try:
+        cid = docker(*opts, env=env)
+        require(re.fullmatch("[a-f0-9]{64}", cid), "Invalid create receipt")
+        print("Created", kind, cid, flush=True)
+        # Docker allocates image-declared anonymous volumes on start.
+        try:
+            docker("start", cid)
+            info, volume = inspect_owned(cid, run_id, kind)
+        except BaseException:
+            # An unsuccessful start may have no data mount yet.
+            info, = json.loads(docker("inspect", "--type", "container", cid))
+            require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id,
+                    "Unowned failed start")
+            volumes = {m["Name"] for m in info["Mounts"] if m["Type"] == "volume"}
+            docker("rm", "-fv", cid)
+            require(not docker("ps", "-aq", "--filter", "id=" + cid)
+                    and volumes.isdisjoint(docker("volume", "ls", "--format", "{{.Name}}").splitlines()),
+                    "Failed start remains")
+            raise
+        print("Volume", volume, flush=True)
+        try:
+            for sig in signals:
+                signal.signal(sig, interrupt)
+            if pending:
+                raise SystemExit(128 + pending[0])
+            port = mapped_port(info, kind)
+            print("Loopback", kind, port, flush=True)
+            for _ in range(90):
+                try:
+                    if ready(cid, kind, password):
+                        break
+                except RuntimeError as error:
+                    if str(error) != "Docker exec failed":
+                        raise
+                time.sleep(.5)
+            else:
+                raise RuntimeError("DBPT service unavailable")
+            yield cid, port, volume
+        finally:
+            for sig in signals:
+                signal.signal(sig, defer)
+            remove(cid, run_id, kind, volume)
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+    if pending:
+        raise SystemExit(128 + pending[0])
+
+
+@contextmanager
+def postgres(password, bootstrap=None):
+    clean_options()
+    run_id = secrets.token_hex(16)
+    with service("pg", run_id, password, bootstrap) as (cid, port, volume):
+        values = dict(DBPT_RUN_ID=run_id, DBPT_PG_ID=cid, DBPT_PG_PORT=port,
+                      DBPT_PG_VOLUME=volume, JDY_DB_URL=f"jdbc:postgresql://127.0.0.1:{port}/erp_platform",
+                      JDY_PRODUCTION_PREVIEW_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+        previous = {k: os.environ.get(k) for k in values}
+        os.environ.update(values)
+        try:
+            yield cid
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value

@@ -4,7 +4,12 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class VerifyPurchaseRestore {
     public static void main(String[] args) {
-        var source = new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:55439/"+args[0],
+        String port = System.getenv("DBPT_PG_PORT");
+        if (port == null || !port.matches("[1-9][0-9]{4}") || Integer.parseInt(port) > 65535
+                || !args[0].matches("purchase_restore_verification")) {
+            throw new IllegalStateException("Expected an isolated DBPT endpoint");
+        }
+        var source = new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:" + port + "/" + args[0],
             args[1],System.getenv("PGPASSWORD"));
         var jdbc = new TenantJdbc(source);
         AccountSetMaintenanceService.reconcileAfterRestore(jdbc);

@@ -16,7 +16,6 @@ import com.jdy.erp.inventory.application.*;
 import com.jdy.erp.shared.application.*;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.actuate.health.Status;
@@ -28,8 +27,13 @@ import org.springframework.web.context.request.*;
 import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest(properties={"spring.session.store-type=none","spring.flyway.enabled=false"})
-@EnabledIfEnvironmentVariable(named="JDY_DB_URL", matches="jdbc:postgresql://127[.]0[.]0[.]1:5544[01]/erp_platform")
 class DbPerTenantIsolationTest {
+    @org.springframework.test.context.DynamicPropertySource
+    static void isolatedDatabase(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        NativeFixture.requirePlatform();
+        registry.add("spring.datasource.url", () -> System.getenv("JDY_DB_URL"));
+    }
+
     @Autowired com.jdy.erp.system.application.AccountSetInitializationService initialization;
     @Autowired PlatformJdbc platform;
     @Autowired TenantJdbc db;

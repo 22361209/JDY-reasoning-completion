@@ -30,6 +30,7 @@
 		<java.version>21</java.version>
 		<spring-modulith.version>1.4.12</spring-modulith.version>
 		<jdy.build.directory>${project.basedir}/target</jdy.build.directory>
+		<jdy.reports.directory>${project.build.directory}/surefire-reports</jdy.reports.directory>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -149,7 +150,10 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
+					<reportsDirectory>${jdy.reports.directory}</reportsDirectory>
 					<systemPropertyVariables>
+						<dbpt.run>${jdy.test.run}</dbpt.run>
+						<dbpt.sha>${jdy.test.sha}</dbpt.sha>
 						<spring.autoconfigure.exclude>org.springframework.boot.autoconfigure.session.SessionAutoConfiguration</spring.autoconfigure.exclude>
 					</systemPropertyVariables>
 				</configuration>

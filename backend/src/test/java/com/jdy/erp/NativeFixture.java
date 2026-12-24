@@ -5,8 +5,21 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.*;
 
 final class NativeFixture {
+    static void requirePlatform() {
+        requireDatabase(System.getenv("JDY_DB_URL"), "erp_platform");
+    }
+
+    static void requireDatabase(String url, String database) {
+        String port = System.getenv("DBPT_PG_PORT");
+        assertThat(port).matches("[1-9][0-9]{4}");
+        assertThat(Integer.parseInt(port)).isBetween(10000, 65535);
+        assertThat(database).isIn("erp_platform", "outsourcing_baseline");
+        assertThat(url).isIn("jdbc:postgresql://127.0.0.1:" + port + "/" + database,
+                             "jdbc:postgresql://localhost:" + port + "/" + database);
+    }
+
     static UUID actor(PlatformJdbc db,String username) {
-        assertThat(System.getenv("JDY_DB_URL")).isEqualTo("jdbc:postgresql://127.0.0.1:55441/erp_platform");
+        NativeFixture.requirePlatform();
         UUID id=db.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,username);
         db.update("""
             INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE code='ADMIN'
