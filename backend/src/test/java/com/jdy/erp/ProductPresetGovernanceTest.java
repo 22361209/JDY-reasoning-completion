@@ -16,7 +16,6 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-// Drop the cached test context after this class to release pools for deleted tenant schemas.
 class ProductPresetGovernanceTest extends BomTestFixture {
     @Autowired MasterDataController master;
     @Autowired MasterDataImportService imports;

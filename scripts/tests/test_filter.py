@@ -1,3 +1,5 @@
+from pathlib import Path
+import tempfile
 import unittest
 
 from scripts import test_filter as filters
@@ -53,13 +55,33 @@ class FilterTest(unittest.TestCase):
         data = filters.read(filters.ROOT, "test-catalog")
         graph = filters.read(filters.ROOT, "test-edges")
         suites = {key: filters.select(data, graph, key) for key in graph["filters"]}
-        small = ("reporting", "pricing", "bom", "purchase", "architecture", "testbase")
-        for key in ("pricing", "purchase"):
-            self.assertLessEqual({n for n, c in filters.cases(data) if c["capability"] == "infra.security"},
-                                 suites[key])
-            group = set(small) - ({"pricing", "purchase"} - {key})
-            self.assertEqual(len({frozenset(suites[k]) for k in group}), 5)
-        pg = {name for name, c in filters.cases(data) if c["layer"] == "pg"}
+        def names(text):
+            return {"com.jdy.erp." + short for short in text.split()}
+
+        reporting = names("""
+            ArapCutTest ArchitectureTest BomConcurrencyTest BomHardeningTest BomPhase2QueryDiffTest
+            BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
+            DbPerTenantIsolationTest ErpTestRebuildTest JdyErpApplicationTests OutsourcingBaselineIT
+            OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
+            ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
+        """)
+        security = reporting | names("""
+            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest
+            masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
+            masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
+            system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
+            system.tenant.BackupFileTest
+        """)
+        self.assertEqual(suites, {
+            "testbase": names("ContextClassOrdererTest JdyErpApplicationTests system.api.SystemHealthControllerTest"),
+            "architecture": names("ArchitectureTest JdyErpApplicationTests"),
+            "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),
+            "pricing": security, "purchase": security, "posting": security,
+            "dbpt": security, "security": security, "migration": security,
+        })
+        # Both closures reach global security advice, including indirect producers.
+        self.assertEqual(suites["pricing"], suites["purchase"])
+        pg = {name for name, c in filters.cases(data) if filters.at_least(c, "pg")}
         for key in ("security", "migration", "dbpt"):
             self.assertLessEqual(pg, suites[key])
         for name in ("ProductionPreviewTest", "OutsourcingHardeningTest", "ReportConsistencyTest"):
@@ -147,3 +169,22 @@ class FilterTest(unittest.TestCase):
                             ("@WebMvcTest", "spring"), ("@JdbcTest", "pg"),
                             ("new org.springframework.jdbc.datasource.DriverManagerDataSource()", "pg")]:
             self.assertEqual(filters.required_layer(code), layer)
+
+    def test_subjects_follow_ancestors_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tree = root / filters.TEST
+            (tree / "suite").mkdir(parents=True)
+            (tree / "common").mkdir()
+            (tree / "common/Base.java").write_text("package common; class Base { PostingService service; }")
+            parent = tree / "suite/Parent.java"
+            parent.write_text("package suite; import common.Base; abstract class Parent extends Base {}")
+            (tree / "suite/Child.java").write_text("package suite; class Child extends Parent {}")
+            (tree / "suite/Other.java").write_text("package suite; class Other extends Parent { Pricing price; }")
+            data = {"classes": [{"fqcn": "suite.Child"}, {"fqcn": "suite.Other"}]}
+            owners = ["PostingService.java", "Pricing.java"]
+            self.assertEqual(filters.test_subjects(root, data, owners), {
+                "PostingService.java": ["suite.Child", "suite.Other"], "Pricing.java": ["suite.Other"]})
+            parent.write_text("package suite; class Parent extends Child {}")
+            with self.assertRaisesRegex(RuntimeError, "Cyclic test inheritance"):
+                filters.test_subjects(root, data, owners)

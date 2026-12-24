@@ -5,7 +5,7 @@ import java.security.SecureRandom;
 import java.util.*;
 
 final class FixturePasswordHash {
-    private static final Set<Class<?>> ALLOWED = Set.of(BomTestFixture.class, ErpTestRebuildTest.class,
+    private static final Set<Class<?>> ALLOWED = Set.of(BomTestFixture.class, RebuildFixture.class,
         OutsourcingHardeningTest.class, ReportConsistencyTest.class, SpecConsistencyTest.class);
     private static int calls;
 

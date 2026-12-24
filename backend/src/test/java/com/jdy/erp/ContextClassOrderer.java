@@ -11,7 +11,8 @@ public final class ContextClassOrderer implements ClassOrderer {
         if (type == DbPerTenantHttpSecurityTest.class) return 1;
         if (type == ReportConsistencyTest.class || type == SpecConsistencyTest.class) return 2;
         if (BomTestFixture.class.isAssignableFrom(type) || type == OutsourcingHardeningTest.class) return 3;
-        return 4;
+        if (RebuildFixture.class.isAssignableFrom(type)) return 4;
+        return 5;
     }
 
     static Comparator<Class<?>> order(boolean reverse) {

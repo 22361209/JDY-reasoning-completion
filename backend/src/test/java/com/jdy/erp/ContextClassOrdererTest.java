@@ -12,6 +12,13 @@ class ContextClassOrdererTest {
             "ArapCutTest",
             "ArchitectureTest",
             "BomHardeningTest",
+            "BomPurchaseFlowTest",
+            "BomConcurrencyTest",
+            "BomWorkbookTest",
+            "BomUpgradeTest",
+            "WeldLossTest",
+            "ProductionPostingTest",
+            "TransferLifecycleTest",
             "BomPhase2QueryDiffTest",
             "BomQuantityPolicyTest",
             "ContextClassOrdererTest",
@@ -41,16 +48,18 @@ class ContextClassOrdererTest {
                 "ArchitectureTest", "BomQuantityPolicyTest", "ContextClassOrdererTest", "FixturePasswordHashTest", "OutsourcingBaselineIT", "MasterDataFieldsTest", "PartnerPriceWriterTest", "ProductFitmentTest", "SystemHealthControllerTest", "AccountTargetTest", "RegressionOwnedRuntimeContextTest", "BackupFileTest",
                 "DbPerTenantHttpSecurityTest",
                 "ReportConsistencyTest", "SpecConsistencyTest",
-                "BomHardeningTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest",
+                "BomConcurrencyTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "BomPurchaseFlowTest", "BomUpgradeTest", "BomWorkbookTest", "ProductPresetGovernanceTest",
                 "OutsourcingHardeningTest",
-                "AccountSetModernizationTest", "ArapCutTest", "DbPerTenantIsolationTest", "ErpTestRebuildTest", "ImportDrainRaceTest", "JdyErpApplicationTests", "ProductionPreviewTest");
+                "ErpTestRebuildTest", "ProductionPostingTest", "TransferLifecycleTest", "WeldLossTest",
+                "AccountSetModernizationTest", "ArapCutTest", "DbPerTenantIsolationTest", "ImportDrainRaceTest", "JdyErpApplicationTests", "ProductionPreviewTest");
         assertThat(classes.stream().sorted(ContextClassOrderer.order(true)).map(Class::getSimpleName).toList())
             .containsExactly(
                 "BackupFileTest", "RegressionOwnedRuntimeContextTest", "AccountTargetTest", "SystemHealthControllerTest", "ProductFitmentTest", "PartnerPriceWriterTest", "MasterDataFieldsTest", "OutsourcingBaselineIT", "FixturePasswordHashTest", "ContextClassOrdererTest", "BomQuantityPolicyTest", "ArchitectureTest",
                 "DbPerTenantHttpSecurityTest",
                 "SpecConsistencyTest", "ReportConsistencyTest",
-                "ProductPresetGovernanceTest", "BomPhase2QueryDiffTest", "BomHardeningTest",
+                "ProductPresetGovernanceTest", "BomWorkbookTest", "BomUpgradeTest", "BomPurchaseFlowTest", "BomPhase2QueryDiffTest", "BomHardeningTest", "BomConcurrencyTest",
                 "OutsourcingHardeningTest",
-                "ProductionPreviewTest", "JdyErpApplicationTests", "ImportDrainRaceTest", "ErpTestRebuildTest", "DbPerTenantIsolationTest", "ArapCutTest", "AccountSetModernizationTest");
+                "WeldLossTest", "TransferLifecycleTest", "ProductionPostingTest", "ErpTestRebuildTest",
+                "ProductionPreviewTest", "JdyErpApplicationTests", "ImportDrainRaceTest", "DbPerTenantIsolationTest", "ArapCutTest", "AccountSetModernizationTest");
     }
 }
