@@ -267,7 +267,7 @@ import StandardDocument from "../../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import {
   auditProductionTask,
-  createProductionTask, fetchProductionPlanDetail,
+  resolveIssuePolicy, createProductionTask, fetchProductionPlanDetail,
   fetchProductionTaskDetail,
   lifecycleProductionTask,
   pushDownProductionTaskMaterialIssue,
@@ -415,7 +415,8 @@ const canPushDown = computed(() => (
   form.status === "AUDITED" &&
   form.closeStatus === "OPEN" &&
   form.frozenStatus === "NORMAL" &&
-  materialLines.value.some(line => line.issueStrategy === "ISSUE") &&
+  materialLines.value.every(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod)) &&
+  materialLines.value.some(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod) === "ISSUE") &&
   canRead.value && hasDocumentPermission(session.hasPermission, "materialIssue", "create")
 ));
 
@@ -753,9 +754,8 @@ function applyError(text: string) {
 
 function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColumn) {
   if (key === "issueStrategy") {
-    if (line.issueStrategy === "COMMON") return "公用辅料";
-    return line.issueStrategy === "ISSUE" && (!line.issueMethod || ["按单领料","实领","ISSUE"].includes(line.issueMethod))
-      ? "实领" : "历史方式待确认";
+    const policy = resolveIssuePolicy(line.issueStrategy, line.issueMethod);
+    return policy === "COMMON" ? "公用辅料" : policy === "ISSUE" ? "实领" : "历史领料方式待确认";
   }
   const value = (line as Record<string, unknown>)[key];
   if (isNumberColumn(key)) {

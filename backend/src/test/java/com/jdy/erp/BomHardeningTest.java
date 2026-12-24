@@ -174,8 +174,102 @@ class BomHardeningTest extends BomTestFixture {
         assertThat(str("select count(*) from production_material_issue")).isEqualTo("0");
     }
 
+    @Test void importValidatesLiveBranchesAndStopsAtReplacement() throws Exception {
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,default_warehouse_id,default_warehouse_code)
+            select 'S','S',unit,unit_id,product_category_id,false,'AUDITED',default_warehouse_id,default_warehouse_code
+            from md_product where code='Q'
+            """);
+        audit(save("R","S",1));
+        audit(save("Q","R",1));
+        var bytes=workbook(sheet->importLine(sheet,2,"P","Q","1","上级"));
+        var before=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(before.status()).isEqualTo("VALIDATED");
+        for (String method:List.of("不领料","倒冲领料","公用辅料")) {
+            db.update("update prod_bom_line set issue_method=?,issue_strategy=? where bom_id=(select id from prod_bom where code='R')",
+                method,"公用辅料".equals(method)?"COMMON":"ISSUE");
+            var bad=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+            assertThat(bad.status()).isEqualTo("INVALID");
+            assertThat(bad.batchError()).contains("公用辅料".equals(method)?"无主料":"升版确认");
+        }
+        rejects(409,()->imports.confirm(before.id(),1,10));
+        var upgrade=workbook(sheet->{
+            importLine(sheet,2,"P","Q","1","上级");
+            importLine(sheet,3,"R","S","1","明确实领");
+        });
+        var fixed=imports.preview("bomUpgrade","bom.xlsx",upgrade.length,new java.io.ByteArrayInputStream(upgrade),1,10);
+        assertThat(fixed.status()).as(fixed.rows().toString()).isEqualTo("VALIDATED");
+        assertThat(imports.confirm(fixed.id(),1,10).status()).isEqualTo("COMMITTED");
+    }
+
+    @Test void secondGroupFailureRestoresImportFacts() throws Exception {
+        var bytes=workbook(sheet->{
+            importLine(sheet,2,"P","Q","1","首组");
+            importLine(sheet,3,"Q","R","1","次组");
+        });
+        var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.status()).isEqualTo("VALIDATED");
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            System.getenv("JDY_DB_URL").replace("erp_platform",str("select current_database()")),
+            System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
+        raw.execute("""
+            create sequence second_group_probe;
+            create function reject_second() returns trigger language plpgsql as $$
+            begin
+                if exists(select from prod_bom_line where bom_id<>new.bom_id) then
+                    perform nextval('second_group_probe');
+                    raise exception 'second group' using errcode='23514';
+                end if;
+                return new;
+            end $$;
+            grant usage on sequence second_group_probe to public;
+            create trigger reject_second before insert on prod_bom_line for each row execute function reject_second()
+            """);
+        try {
+            var facts=List.of("prod_bom","prod_bom_line","document_number_sequence","sys_operation_log","production_task_material_snapshot");
+            java.util.function.Supplier<List<String>> digest=()->facts.stream().map(table->str(
+                "select md5(coalesce(string_agg(to_jsonb(t)::text,',' order by to_jsonb(t)::text),'')) from "+table+" t")).toList();
+            var before=digest.get();
+            rejects(409,()->imports.confirm(job.id(),1,10));
+            assertThat(raw.queryForObject("select is_called from second_group_probe",Boolean.class)).isTrue();
+            assertThat(digest.get()).isEqualTo(before);
+        } finally {
+            raw.execute("drop trigger reject_second on prod_bom_line; drop function reject_second(); drop sequence second_group_probe");
+        }
+    }
+
+    @Test void auditChecksFrozenStrategyAndDiff() {
+        var bom=audit(save("P","Q",1));
+        db.update("insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty) select 'T',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'");
+        db.update("insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty) select t.id,n,p.id,1,1 from production_task t,md_product p,generate_series(1,2) n where p.code='Q'");
+        for (String method:List.of("不领料","倒冲领料","BACKFLUSH","公用辅料")) {
+            db.update("update production_task_material_snapshot set issue_strategy=?,issue_method_snapshot=? where line_no=2",
+                "BACKFLUSH".equals(method)?method:"ISSUE",method);
+            rejects(409,()->app.auditTask("T"));
+        }
+        db.update("update production_task_material_snapshot set issue_strategy='COMMON',issue_method_snapshot=null where line_no=2");
+        app.auditTask("T");
+        var alt=new BomLineRequest("Q",ONE,valueOf(125,2),ONE,null,"公用辅料",null,ZERO,ZERO,null);
+        var changes=differences.compare(id(bom),null,new BomRequest(null,null,null,"P",ONE,null,null,List.of(alt)));
+        assertThat(changes.get("lineDiffs").toString()).contains("MODIFIED","实领","公用辅料");
+    }
+
+    @Test void importReportsCommonOnlyAlongsideOtherErrors() throws Exception {
+        db.update("update md_product set is_produce=false where code='R'");
+        var bytes=workbook(sheet->{
+            sheet.getRow(1).createCell(1).setCellValue("发料方式");
+            importLine(sheet,2,"P","R","1","辅料");
+            sheet.getRow(2).createCell(1).setCellValue("公用辅料");
+            importLine(sheet,3,"Q","UNKNOWN","1","其他错误");
+        });
+        var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
+        assertThat(job.errorRows()).isEqualTo(2);
+        assertThat(job.rows().getFirst().errors().toString()).contains("无主料");
+    }
+
     @Test void strategyImportRejectsAmbiguousGroupAtomically() throws Exception {
         db.update("update md_product set is_produce=false where code='R'");
+        db.update("update md_product set default_warehouse_id=null,default_warehouse_code=null where code='R'");
         for (String method:List.of("倒冲领料","不领料","UNKNOWN","公用辅料")) {
             var bytes=workbook(sheet->{
                 sheet.getRow(1).createCell(1).setCellValue("发料方式");
@@ -184,12 +278,14 @@ class BomHardeningTest extends BomTestFixture {
                 importLine(sheet,3,"P","R","1","辅料");
                 sheet.getRow(3).createCell(1).setCellValue(method);
                 importLine(sheet,4,"Q","R","1","独立组");
+                sheet.getRow(1).createCell(5).setCellValue("发料仓库编码");
+                sheet.getRow(4).createCell(5).setCellValue("CK-001");
             });
             var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
             if ("公用辅料".equals(method)) {
                 assertThat(job.errorRows()).as(job.rows().toString()).isZero();
                 assertThat(imports.confirm(job.id(),1,100).status()).isEqualTo("COMMITTED");
-                assertThat(str("select count(*) from prod_bom_line where issue_strategy='COMMON'")).isEqualTo("1");
+                assertThat(str("select count(*) from prod_bom_line where issue_strategy='COMMON' and issue_warehouse_id is null")).isEqualTo("1");
             } else {
                 assertThat(job.errorRows()).isPositive();
                 rejects(409,()->imports.confirm(job.id(),1,100));

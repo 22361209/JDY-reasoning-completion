@@ -9,12 +9,13 @@ const issue = "modules/production/material-issue/MaterialIssueForm.vue";
 const completion = "modules/production/product-in/ProductInForm.vue";
 const documents = "modules/documents/useDocumentModule.ts";
 
-function extract(file, name) {
+function extract(file, name, scope = {}) {
   const source = ui(file);
   const from = source.indexOf("function " + name + "(");
   const to = source.indexOf("\n}", from);
   assert.ok(from >= 0 && to > from, name);
-  return Function(stripTypeScriptTypes(source.slice(from, to + 2)) + "\nreturn " + name)();
+  const prefix = source.slice(0, from).endsWith("async ") ? "async " : "";
+  return Function(...Object.keys(scope),stripTypeScriptTypes(prefix + source.slice(from, to + 2)) + "\nreturn " + name)(...Object.values(scope));
 }
 
 test("supplement form requires one line, a real reason and a positive 14+4 decimal", () => {
@@ -50,6 +51,9 @@ test("text identifiers and approval limits remain strings through the actual doc
 
 test("production fields initialize before watchers and expose only manual and controlled issue modes", () => {
   for (const file of ["components/BomEntryTable.vue", "modules/production/bom/BomForm.vue",
+    "modules/production/bom/BomQueryPage.vue", "modules/production/bom/bomQuery.ts",
+    "modules/production/production-plan/ProductionPlanForm.vue", "modules/production/production-plan/ProductionPreviewPanel.vue",
+    "modules/production/material-scrap/MaterialScrapForm.vue", "modules/production/kit-analysis/KitDemandSourcesDialog.vue",
     "modules/production/production-task/ProductionTaskForm.vue", issue, completion, "modules/production/material-return/MaterialReturnForm.vue", "components/EntryTable.vue", "services/productionResponse.ts", "services/tradeJson.ts", "components/DocumentForm.vue", "components/list/useDataListDefinition.ts",
     "app/documentModel.ts", documents, "modules/production/material-return/useMaterialReturnDocument.ts",
     "services/documentApi.ts", "services/productionApi.ts"]) {
@@ -59,9 +63,14 @@ test("production fields initialize before watchers and expose only manual and co
     assert.ok(script,file);
     checkOrder(script,file);
   }
-  const bom = ui("components/BomEntryTable.vue");
-  assert.match(bom,/value="ISSUE">实领/);
-  assert.match(bom,/value="COMMON">公用辅料/);
+  const bom = ui("components/BomEntryTable.vue").replace(/<!--[\s\S]*?-->/g,"");
+  const select = bom.match(/<select\b[^>]*v-model="line\.issueMethod"[^>]*>([\s\S]*?)<\/select>/);
+  assert.ok(select);
+  const options = [...select[1].matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)];
+  assert.deepEqual(options.map(([,attrs,label])=>[attrs.match(/\bvalue=["']([^"']*)["']/)?.[1],label.trim(),/\bdisabled\b/.test(attrs)]),
+    [["","历史领料方式待确认",true],["ISSUE","实领",false],["COMMON","公用辅料",false]]);
+  const registry = text("backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java");
+  assert.match(registry,/enumeration\("method", "发料方式", false, Set\.of\("实领", "公用辅料"\), "实领"\)/);
   assert.doesNotMatch(bom,/不领料/);
   assert.match(ui(issue),/value="SUPPLEMENT">超额称重补料/);
   assert.match(ui(issue),/v-model="line.heatLotNo" type="text"/);
@@ -266,4 +275,65 @@ test("save blocks supplement without audit before persistence",()=>{
   assert.match(message.value,/审核权限/);
   assert.equal(allowed("MANUAL",false),true);
   assert.equal(allowed("SUPPLEMENT",true),true);
+});
+
+const resolveIssuePolicy = extract("services/productionApi.ts","resolveIssuePolicy");
+const bomForm = "modules/production/bom/BomForm.vue";
+test("historical strategies agree with the method and gate task push-down",()=>{
+  const task="modules/production/production-task/ProductionTaskForm.vue";
+  const display=extract(task,"materialCellText",{resolveIssuePolicy});
+  const computed=ui(task).match(/const canPushDown = computed\(\(\) => \(([\s\S]+?)\n\)\);/);
+  assert.ok(computed);
+  const push=Function("materialLines","resolveIssuePolicy",`
+    const saving={}, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
+      props={}, canRead={value:true}, session={}, hasDocumentPermission=()=>true;
+    return (${computed[1]});`);
+  const lineFromData=extract(bomForm,"lineFromData",{resolveIssuePolicy,text:v=>v??"",decimalText:()=> "1",calculatedUnitQty:()=>"1"});
+  for (const strategy of [undefined,null,"ISSUE","COMMON","BACKFLUSH","", "other"]) {
+    for (const [method,expected] of [[null,null],[undefined,null],[" 实领 ","ISSUE"],["ISSUE","ISSUE"],["按单领料","ISSUE"],
+      ["公用辅料","COMMON"],[" COMMON ","COMMON"],["",""],["   ",""],["倒冲领料",""],["不领料",""],["unknown",""]]) {
+      const value=strategy==null ? expected??"ISSUE" : ["ISSUE","COMMON"].includes(strategy) && (expected==null||expected===strategy) ? strategy : "";
+      const row={issueStrategy:strategy,issueMethod:method};
+      assert.equal(resolveIssuePolicy(strategy,method),value);
+      assert.equal(lineFromData(row).issueMethod,value);
+      assert.equal(display(row,{key:"issueStrategy"}),value==="COMMON"?"公用辅料":value?"实领":"历史领料方式待确认");
+      assert.equal(push({value:[{issueStrategy:"ISSUE"},row]},resolveIssuePolicy),!!value);
+      assert.equal(push({value:[row]},resolveIssuePolicy),value==="ISSUE");
+    }
+  }
+});
+
+test("BOM save and diff refuse ambiguous rows before transport, then send only strategy",async()=>{
+  const entry="components/BomEntryTable.vue";
+  const line={materialCode:"Q",issueMethod:"",childBomCode:"C",childBomId:"id",childBomVersionNo:"3",issueWarehouseCode:"",lineRemark:""};
+  const form={baseBomId:"b",lines:[{...line,issueMethod:"ISSUE"},line],productCode:"P",bomCategory:"",remark:""};
+  const src=ui(bomForm),start=src.indexOf("const showDiff ="),end=src.indexOf("function markDirty()");
+  assert.ok(start>=0 && end>start);
+  let callback,timer;
+  const sent=[],message={};
+  const setup=Function("form","ref","watch","window","props","writing","compareBom",stripTypeScriptTypes(src.slice(start,end))+
+    "\nshowDiff.value=true;return {diffMessage,issuePolicyWarning};");
+  const state=setup(form,value=>({value}),(_,cb)=>{callback=cb;},{setTimeout:fn=>{timer=fn;}},{dirty:true},{value:false},
+    async (_,__,body)=>{sent.push(body); throw new Error("服务端业务提示");});
+  const save=extract(bomForm,"save",{form,message,hasError:{},guardedWrite:fn=>fn(()=>false),issuePolicyWarning:state.issuePolicyWarning,
+    scaled:()=>1,calculatedUnitQty:()=>"1",saveBom:body=>sent.push(body)});
+  await save();
+  callback(null,null,()=>{});
+  assert.match(message.value,/第 2 行.*实领.*公用辅料/);
+  assert.equal(state.diffMessage.value,message.value);
+  assert.equal(timer,undefined);
+  assert.equal(sent.length,0);
+  line.issueMethod="COMMON";
+  const resetChildVersion=extract(entry,"resetChildVersion",{emit:()=>{}});
+  extract(entry,"changeIssuePolicy",{resetChildVersion})(line);
+  assert.deepEqual([line.childBomCode,line.childBomId,line.childBomVersionNo],["","",""]);
+  await save();
+  callback(null,null,()=>{});
+  await timer();
+  assert.equal(state.diffMessage.value,"服务端业务提示");
+  assert.equal(sent.length,2);
+  for (const body of sent) {
+    assert.equal(body.lines[1].issueStrategy,"COMMON");
+    assert.ok(!("issueMethod" in body.lines[1]));
+  }
 });

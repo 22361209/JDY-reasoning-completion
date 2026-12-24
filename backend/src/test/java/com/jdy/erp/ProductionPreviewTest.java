@@ -160,6 +160,7 @@ class ProductionPreviewTest {
             .put("expectedVersion",raw.queryForObject("select version from production_task",Long.class));
         forged.putArray("lines").addObject().put("sourceLineNo",2).put("qty",1).put("productCode","MR-C");
         call(task+"/issue",forged,400);
+        var surplus=json.createObjectNode();
         for (String op:List.of("issue","complete")) {
             var body=json.createObjectNode().put("expectedVersion",raw.queryForObject("select version from production_task",Long.class))
                 .put("requestId",UUID.randomUUID().toString());
@@ -184,11 +185,17 @@ class ProductionPreviewTest {
                     "select id::text from production_material_issue_line",String.class))
                     .put("productCode","MR-B").put("warehouseCode","CK-001").put("qty",2);
                 serializeWriters(raw,()->call(auditPath,action,200),()->call("/api/production/material-returns/draft",back,409));
+                ((com.fasterxml.jackson.databind.node.ObjectNode)back.at("/lines/0")).put("qty",1);
+                surplus.setAll(back.put("requestId",UUID.randomUUID().toString()));
             }
         }
         assertThat(raw.queryForObject("select count(*) from production_task_material_snapshot where issue_strategy='COMMON' and issued_qty=0 and reconciled_qty=0",Integer.class)).isOne();
         assertThat(raw.queryForObject("select count(*) from production_task_material_snapshot where issue_strategy='ISSUE' and issued_qty=2 and reconciled_qty=1",Integer.class)).isOne();
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isEqualTo(2);
+        var returned=call("/api/production/material-returns/draft",surplus,201);
+        call("/api/production/material-returns/"+returned.path("billNo").asText()+"/audit",
+            action.put("expectedVersion",returned.path("version").asLong()),200);
+        assertThat(raw.queryForObject("select count(*) from production_task_material_snapshot where issue_strategy='ISSUE' and issued_qty=1 and reconciled_qty=1",Integer.class)).isOne();
     }
 
     private void checkSupplementAvailability(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
@@ -208,6 +215,7 @@ class ProductionPreviewTest {
         var taskKit=mvc.perform(get("/api/lists/kit-analysis-list").param("analysisMode","TASK").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andReturn().getResponse();
         assertThat(json.readTree(taskKit.getContentAsByteArray()).path("rows").toString()).contains("MR-B").doesNotContain("MR-C");
+        assertThat(json.readTree(taskKit.getContentAsByteArray()).at("/rows/0/unissuedQty").asText()).isEqualTo("1");
         raw.update("delete from production_task_material_snapshot where line_no=3");
     }
 

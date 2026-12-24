@@ -1127,6 +1127,13 @@ public class ProductionTaskAppService {
             SELECT EXISTS(SELECT FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
                 WHERE t.bill_no=? AND m.issue_strategy='ISSUE' AND m.required_qty>0)
             """,Boolean.class,billNo.strip()))) throw new ResponseStatusException(HttpStatus.CONFLICT,ProductionIssuePolicy.NO_MAIN);
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
+                WHERE t.bill_no=? AND (m.issue_strategy NOT IN ('ISSUE','COMMON')
+                    OR (m.issue_method_snapshot IS NOT NULL AND NOT (
+                        (m.issue_strategy='ISSUE' AND btrim(m.issue_method_snapshot) IN ('ISSUE','实领','按单领料'))
+                        OR (m.issue_strategy='COMMON' AND btrim(m.issue_method_snapshot) IN ('COMMON','公用辅料'))))))
+            """,Boolean.class,billNo.strip()))) throw new ResponseStatusException(HttpStatus.CONFLICT,ProductionIssuePolicy.UNKNOWN);
         var rows = jdbcTemplate.queryForList("""
             UPDATE production_task
             SET status = ?,

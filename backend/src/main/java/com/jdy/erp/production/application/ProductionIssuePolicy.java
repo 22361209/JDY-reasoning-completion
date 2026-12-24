@@ -39,14 +39,20 @@ public enum ProductionIssuePolicy {
 
     // Resolve pinned and implicit edges once per reachable version, even when stock covers demand.
     static void requireTree(TenantJdbc db,Object id) {
+        requireTree(db,new String[]{id.toString()},new String[0]);
+    }
+
+    // Every imported parent is checked separately. Stop at dynamic replacements,
+    // but always follow pinned versions, even if their product is being upgraded.
+    static void requireTree(TenantJdbc db,String[] roots,String[] replacements) {
         var problems=db.queryForList("""
             WITH RECURSIVE tree(id) AS (
-                SELECT ?::uuid UNION
+                SELECT unnest(?::uuid[]) UNION
                 SELECT c.id FROM tree t JOIN prod_bom_line l ON l.bom_id=t.id
                 JOIN md_product p ON p.id=l.material_id
                 JOIN prod_bom c ON c.product_id=p.id AND (c.id=l.child_bom_id OR
                   (l.child_bom_id IS NULL AND l.child_bom_version_no IS NULL AND l.child_bom_code_snapshot IS NULL
-                   AND p.is_produce AND c.enabled AND c.is_current AND c.audit_status='AUDITED'))
+                   AND p.is_produce AND NOT (p.id=ANY(?::uuid[])) AND c.enabled AND c.is_current AND c.audit_status='AUDITED'))
                 WHERE l.issue_strategy='ISSUE'
             )
             SELECT CASE
@@ -58,7 +64,7 @@ public enum ProductionIssuePolicy {
               ELSE 0 END
             FROM tree t LEFT JOIN prod_bom_line l ON l.bom_id=t.id
             LEFT JOIN md_product p ON p.id=l.material_id GROUP BY t.id
-            """,Integer.class,id);
+            """,Integer.class,roots,replacements);
         for (int problem:problems) if (problem!=0)
             throw new ResponseStatusException(HttpStatus.CONFLICT,problem==1?NO_MAIN:problem==2?CHILD:UNKNOWN);
     }

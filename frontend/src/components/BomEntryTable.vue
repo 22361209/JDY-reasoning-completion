@@ -83,8 +83,8 @@
       <input v-else-if="column.key === 'materialQty'" v-model.trim="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
       <span v-else-if="column.key === 'lossUsage'">{{ lossUsage(line) }}</span>
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />
-      <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="emit('markDirty')">
-        <option v-if="!line.issueMethod" disabled value="">历史方式待确认</option>
+      <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="changeIssuePolicy(line)">
+        <option v-if="!line.issueMethod" disabled value="">历史领料方式待确认</option>
         <option value="ISSUE">实领</option>
         <option value="COMMON">公用辅料</option>
       </select>
@@ -92,8 +92,8 @@
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.trim="line.lossRate" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'childBomCode'" class="bom-child-choice">
-        <input v-model.trim="line.childBomCode" :disabled="!isDraft" placeholder="可空" @input="resetChildVersion(line)" />
-        <button v-if="isDraft && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
+        <input v-model.trim="line.childBomCode" :disabled="!isDraft || line.issueMethod === 'COMMON'" placeholder="可空" @input="resetChildVersion(line)" />
+        <button v-if="isDraft && line.issueMethod !== 'COMMON' && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
           @click.stop="emit('chooseChildVersion', line)">{{ line.childBomVersionNo ? 'V' + line.childBomVersionNo : '选版' }}</button>
       </span>
       <input
@@ -220,7 +220,7 @@ function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIn
     materialQty: String(line.materialQty ?? ""),
     lossUsage: lossUsage(line),
     unitQty: formatUnitQty(line.unitQty),
-    issueMethod: line.issueMethod === "ISSUE" ? "实领" : line.issueMethod === "COMMON" ? "公用辅料" : "历史方式待确认",
+    issueMethod: line.issueMethod === "ISSUE" ? "实领" : line.issueMethod === "COMMON" ? "公用辅料" : "历史领料方式待确认",
     issueWarehouseCode: line.issueWarehouseCode,
     fixedLossQty: String(line.fixedLossQty ?? ""),
     lossRate: String(line.lossRate ?? ""),
@@ -322,6 +322,12 @@ function applyExactMaterialMatch(line: BomEntryLine, uniqueCandidate: boolean) {
 
 function normalizeLookupText(value: string) {
   return value.trim().toLowerCase();
+}
+
+function changeIssuePolicy(line: BomEntryLine) {
+  if (line.issueMethod !== "COMMON") return emit("markDirty");
+  line.childBomCode = "";
+  resetChildVersion(line);
 }
 
 function resetChildVersion(line: BomEntryLine) {

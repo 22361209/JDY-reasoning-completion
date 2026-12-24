@@ -1,3 +1,5 @@
+import { productionResponse } from "../../../services/productionResponse.ts";
+
 export type QuerySeed = { bomId?: string; productCode: string };
 export type CellRow = Record<string, string | number | boolean>;
 type Diff = {
@@ -35,7 +37,7 @@ export async function compareBom(base: string, saved: string, draft: unknown) {
   const response = await fetch(root+path+"?baseId="+encodeURIComponent(base), saved ? {} : {
     method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(draft)
   });
-  if (!response.ok) throw new Error("无法对比，请检查用量和来源版本。");
+  if (!response.ok) throw new Error((await productionResponse(response, root + path)).message);
   return summarizeDiff(await response.json());
 }
 

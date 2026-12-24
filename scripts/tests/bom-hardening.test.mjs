@@ -43,8 +43,8 @@ function windowState() {
       return Response.json({message:"已被引用，请升版修改"}, {status:409});
     }
   };
-  handlers(form, ["guardedWrite", "markDirty"], state);
-  handlers(api, ["requestJson","postJson","compactPayload","fetchBomDetail",
+  handlers(form, ["guardedWrite", "markDirty", "issuePolicyWarning"], state);
+  handlers(api, ["resolveIssuePolicy","requestJson","postJson","compactPayload","fetchBomDetail",
     "fetchBomAuditPreview","auditBom","reverseBom","deleteBom","setBomEnabled","fetchCurrentBom","saveBom"], state);
   return state;
 }
@@ -82,7 +82,7 @@ test("save sends identity and keeps the local form on conflict", async () => {
   const s = windowState();
   handlers(form, ["save","handleWriteResult","calculatedUnitQty"], s);
   Object.assign(s.form, { productCode:"P",qty:1.25,bomCategory:"",remark:"",
-    lines:[{materialCode:"Q",productQty:1,materialQty:1.25,issueWarehouseCode:"",childBomCode:"",lineRemark:""}] });
+    lines:[{materialCode:"Q",issueMethod:"ISSUE",productQty:1,materialQty:1.25,issueWarehouseCode:"",childBomCode:"",lineRemark:""}] });
   const before = structuredClone(s.form);
   await s.save();
   assert.equal(s.calls[0][2].id,"key");
@@ -123,7 +123,7 @@ function editable() {
   const s = windowState();
   handlers(form, ["save","calculatedUnitQty","handleWriteResult","startNew","copyFromBom","loadBom"], s);
   Object.assign(s.form, { id:"",revision:"",productCode:"P",qty:"1.25",bomCategory:"",remark:"",
-    lines:[{materialCode:"Q",productQty:"1",materialQty:"1.25",issueWarehouseCode:"",
+    lines:[{materialCode:"Q",issueMethod:"ISSUE",productQty:"1",materialQty:"1.25",issueWarehouseCode:"",
       childBomCode:"B",childBomId:"child-1",childBomVersionNo:"1",lineRemark:""}] });
   for (const key of ["pendingCopiedAuditConfirm","pendingAuditPreviewMessage","pendingAuditLatestBomCode",
     "pendingAuditLatestVersionNo","pendingAuditBlocked","pendingAuditBlockMessage"]) s[key] = {};
@@ -260,13 +260,15 @@ test("detail decimal strings survive JSON parsing and resave", async () => {
   const exact = "10000000000000.0001";
   s.fetchBomDetail = async () => ({ok:true,data:JSON.parse(JSON.stringify({
     id:"key",code:"B",revision:"rev",productCode:"P",qty:Number(exact),qtyText:exact,
-    lines:[{materialCode:"Q",productQtyText:"1",materialQty:Number(exact),materialQtyText:exact,
+    lines:[{materialCode:"Q",issueStrategy:"ISSUE",productQtyText:"1",materialQty:Number(exact),materialQtyText:exact,
       unitQtyText:exact,fixedLossQtyText:exact,lossRateText:"0.0001"}]
   }))});
   await s.loadBom("key");
   await s.save();
   const sent = s.calls[0][2];
   assert.equal(sent.qty,exact);
+  assert.equal(sent.lines[0].issueStrategy,"ISSUE");
+  assert.ok(!("issueMethod" in sent.lines[0]));
   assert.equal(sent.lines[0].materialQty,exact);
   assert.equal(sent.lines[0].qty,exact);
   assert.equal(sent.lines[0].fixedLossQty,exact);

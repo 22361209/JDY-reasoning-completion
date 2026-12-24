@@ -36,7 +36,7 @@ public class BomImportService {
         final Set<Integer> numbers = new HashSet<>();
         final Set<String> children = new HashSet<>();
         final Set<Split> splits = new HashSet<>();
-        boolean hasMain;
+        boolean hasMain, hasCommon;
         int ordinal;
         String base, category;
     }
@@ -160,7 +160,8 @@ public class BomImportService {
                 continue;
             }
             if (policy==ProductionIssuePolicy.ISSUE) group.hasMain=true;
-            else if (material!=null && material.produce) error.accept("method",ProductionIssuePolicy.CHILD);
+            else group.hasCommon=true;
+            if (policy==ProductionIssuePolicy.COMMON && material!=null && material.produce) error.accept("method",ProductionIssuePolicy.CHILD);
             var version = versions.getOrDefault(parent == null ? null : parent.id,new Version(0,false,false,null));
             if (version.last > 0) {
                 if (!upgrade) error.accept("code","母件已有 BOM，仅新增模式不允许升版");
@@ -175,7 +176,8 @@ public class BomImportService {
             else checkProduct(material,p,"childName","unit",error);
             var warehouse = p.getOrDefault("warehouse", material == null ? "" : defaults.getOrDefault(material.warehouse,""));
             var resolved = warehouses.get(warehouse);
-            if (ambiguousWarehouses.contains(warehouse)) error.accept("warehouse","发料仓库编码大小写归一后歧义：" + warehouse);
+            if (policy==ProductionIssuePolicy.COMMON && !p.containsKey("warehouse")) resolved=null;
+            else if (ambiguousWarehouses.contains(warehouse)) error.accept("warehouse","发料仓库编码大小写归一后歧义：" + warehouse);
             else if (resolved == null || (!p.containsKey("warehouse") && material != null && !resolved.id.equals(material.warehouse)))
                 error.accept("warehouse","发料仓库缺失、不存在、停用或未审核，请指定有效仓库");
             if (parent != null && material != null) {
@@ -226,19 +228,22 @@ public class BomImportService {
                         result.add(new ParsedRow(row.rowNo(),p,errors));
                         continue;
                     }
-                    graph.computeIfAbsent(parent.id.toString(), k -> new ArrayList<>()).add(new BomIntegrity.ImportEdge(material.id.toString(),material.produce,row.rowNo()));
+                    if (policy==ProductionIssuePolicy.ISSUE) graph.computeIfAbsent(parent.id.toString(), k -> new ArrayList<>()).add(new BomIntegrity.ImportEdge(material.id.toString(),material.produce,row.rowNo()));
                     lines.add(new Object[]{group.id,number,material.id,unit,yieldQty,qty,unit,policy.label,policy.name(),
-                        resolved.id,resolved.code,p.get("remark"),
+                        resolved==null?null:resolved.id,resolved==null?null:resolved.code,p.get("remark"),
                         new BigDecimal(ratio.numerator()),new BigDecimal(ratio.denominator())});
                 }
             }
             result.add(new ParsedRow(row.rowNo(),p,errors));
         }
-        if (result.stream().anyMatch(row -> !row.errors().isEmpty())) return result;
         for (int i=0;i<result.size();i++) {
             var row=result.get(i);
-            if (!groups.get(row.payload().get("code")).hasMain) result.set(i,new ParsedRow(row.rowNo(),row.payload(),
-                List.of(new RowError(row.rowNo(),"method","BOM",ProductionIssuePolicy.NO_MAIN,row.payload().get("method")))));
+            var group=groups.get(row.payload().get("code"));
+            if (group!=null && group.hasCommon && !group.hasMain) {
+                var errors=new ArrayList<>(row.errors());
+                errors.add(new RowError(row.rowNo(),"method","BOM",ProductionIssuePolicy.NO_MAIN,row.payload().get("method")));
+                result.set(i,new ParsedRow(row.rowNo(),row.payload(),errors));
+            }
         }
         if (result.stream().anyMatch(row -> !row.errors().isEmpty())) return result;
         try {
@@ -268,6 +273,24 @@ public class BomImportService {
                 }
             }
             return result;
+        }
+        // Batch all live, non-replaced entry points in a single recursive check.
+        var children=graph.values().stream().flatMap(List::stream).filter(BomIntegrity.ImportEdge::expandable)
+            .map(BomIntegrity.ImportEdge::child).filter(child->!graph.containsKey(child)).distinct().toArray(String[]::new);
+        if (children.length>0) {
+            var roots=db.queryForList("""
+                SELECT id::text FROM prod_bom WHERE product_id=ANY(?::uuid[])
+                  AND enabled AND is_current AND audit_status='AUDITED'
+                """,String.class,(Object)children);
+            try {
+                ProductionIssuePolicy.requireTree(db,roots.toArray(String[]::new),graph.keySet().toArray(String[]::new));
+            } catch (org.springframework.web.server.ResponseStatusException invalid) {
+                var first=result.getFirst();
+                var metadata=new LinkedHashMap<>(first.payload());
+                metadata.put("_batchError","批次错误：引用子件 "+invalid.getReason());
+                result.set(0,new ParsedRow(first.rowNo(),metadata,first.errors()));
+                return result;
+            }
         }
         if (confirm) {
             var numbers = numbering.nextBomNumbers(groups.size()).iterator();

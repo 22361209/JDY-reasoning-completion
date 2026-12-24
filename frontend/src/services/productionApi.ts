@@ -3,6 +3,16 @@ import { productionAttempt } from "./productionRetry";
 import { fetchListRows } from "./listApi";
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
+export function resolveIssuePolicy(strategy: unknown, method: unknown): "ISSUE" | "COMMON" | "" {
+  if (strategy != null && strategy !== "ISSUE" && strategy !== "COMMON") return "";
+  if (method == null) return strategy ?? "ISSUE";
+  if (typeof method !== "string") return "";
+  const label = method.trim();
+  const value = ["实领", "按单领料", "ISSUE"].includes(label) ? "ISSUE"
+    : ["公用辅料", "COMMON"].includes(label) ? "COMMON" : "";
+  return strategy == null || strategy === value ? value : "";
+}
+
 export interface ProductionWriteResult {
   versionConflict?: boolean;
   ok: boolean;
@@ -120,7 +130,7 @@ export interface SelectableProductionTaskLine {
 }
 
 export interface MaterialIssuePreviewLine {
-  issueStrategy?: "ISSUE" | "COMMON";
+  issueStrategy?: string; // Read-only snapshots can contain retired strategies.
   issueMethod?: string;
   lineNo?: number | string;
   sourceLineNo?: number | string;

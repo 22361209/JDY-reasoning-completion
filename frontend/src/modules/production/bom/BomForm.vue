@@ -141,7 +141,7 @@
         <div class="section-title-row">
           <h3>子件明细</h3>
           <span v-if="duplicates">重复子件 {{ duplicates }}，请核对用量</span>
-          <AppButton size="compact" v-if="form.baseBomId" type="button" :disabled="writing" @click="showDiff = !showDiff">版本差异对比</AppButton>
+          <AppButton size="compact" v-if="form.baseBomId || issuePolicyWarning()" type="button" :disabled="writing" @click="toggleDiff">版本差异对比</AppButton>
           <AppButton size="compact" title="保存后可查询当前版本" type="button" :disabled="writing || dirty || !form.productCode" @click="emit('queryBom', {id:form.id, productCode:form.productCode})">BOM 正向/反查</AppButton>
         </div>
         <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
@@ -223,7 +223,7 @@ import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
-import { auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
+import { resolveIssuePolicy, auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
 const props = defineProps<{
   title: string;
@@ -341,9 +341,26 @@ const diffColumns = ["变动 / 物料编码","字段","来源版本","当前内�
   key:String(i), title, visible:true, width:230
 }));
 const differences = ref<string[][]>([]);
+function toggleDiff() {
+  if (!form.baseBomId) {
+    hasError.value = true;
+    message.value = issuePolicyWarning();
+    return;
+  }
+  showDiff.value = !showDiff.value;
+}
+
+function issuePolicyWarning() {
+  const index = form.lines.findIndex(line => !line.issueMethod);
+  return index < 0 ? "" : `第 ${index + 1} 行历史领料方式待确认，请选择「实领」或「公用辅料」。`;
+}
+
 watch(() => form.baseBomId, () => { showDiff.value = false; });
 watch([showDiff, form, writing, () => props.dirty], (_, __, cleanup) => {
   if (!showDiff.value || !form.baseBomId || writing.value) return;
+  differences.value = [];
+  diffMessage.value = issuePolicyWarning();
+  if (diffMessage.value) return;
   diffMessage.value = "正在对比…";
   let active = true;
   const timer = window.setTimeout(async () => {
@@ -360,8 +377,9 @@ watch([showDiff, form, writing, () => props.dirty], (_, __, cleanup) => {
       if (!active) return;
       differences.value = result;
       diffMessage.value = result.length ? "" : "与来源版本一致";
-    } catch {
-      if (active) diffMessage.value = "无法对比，请检查用量和来源版本。";
+    } catch (error) {
+      if (active) diffMessage.value = error instanceof Error && /[一-龥]/.test(error.message)
+        ? error.message : "无法对比，请稍后重试。";
     }
   }, 250);
   cleanup(() => { active = false; window.clearTimeout(timer); });
@@ -472,7 +490,7 @@ async function chooseChildVersion(line: BomEntryLine) {
   if (isAudited.value || !line.materialCode || line.issueMethod === "COMMON") return;
   await guardedWrite(async current => {
     const result = await fetchCurrentBom(line.materialCode);
-    if (!current() || !form.lines.includes(line)) return;
+    if (!current() || !form.lines.includes(line) || line.issueMethod === "COMMON") return;
     const child = result.data;
     if (!result.ok || !child?.bomId || !child.versionNo) {
       hasError.value = true;
@@ -510,6 +528,12 @@ async function save() {
     if (!form.lines.length || missing >= 0) {
       hasError.value = true;
       message.value = `第 ${Math.max(1, missing + 1)} 行缺少子件编码，请补齐或删除空行。`;
+      return;
+    }
+    const warning = issuePolicyWarning();
+    if (warning) {
+      hasError.value = true;
+      message.value = warning;
       return;
     }
     const invalid = form.lines.findIndex(line =>
@@ -716,9 +740,7 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     productQty,
     materialQty,
     unitQty: decimalText(data, "unitQty", calculatedUnitQty({ productQty, materialQty })),
-    issueMethod: data.issueStrategy === "COMMON" && ["公用辅料","COMMON"].includes(text(data.issueMethod))
-      ? "COMMON" : (!data.issueStrategy || data.issueStrategy === "ISSUE") &&
-        ["实领","按单领料","ISSUE"].includes(text(data.issueMethod)) ? "ISSUE" : "",
+    issueMethod: resolveIssuePolicy(data.issueStrategy, data.issueMethod),
     issueWarehouseCode: text(data.issueWarehouseCode),
     fixedLossQty: decimalText(data, "fixedLossQty", "0"),
     lossRate: decimalText(data, "lossRate", "0"),
