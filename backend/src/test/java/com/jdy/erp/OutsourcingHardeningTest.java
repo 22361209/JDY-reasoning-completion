@@ -1,5 +1,7 @@
 package com.jdy.erp;
 
+import com.jdy.erp.system.api.ListStubController;
+import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
@@ -17,6 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 // Release the disposable tenant pools before the next integration class starts.
 @org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class OutsourcingHardeningTest extends OutsourcingFixture {
+    @Autowired ListStubController lists;
+    @Autowired ReportQueryController reports;
+
     @Autowired org.springframework.test.web.servlet.MockMvc http;
 
     @Autowired PermissionGuardInterceptor guard;

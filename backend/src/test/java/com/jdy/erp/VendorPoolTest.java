@@ -1,5 +1,7 @@
 package com.jdy.erp;
 
+import com.jdy.erp.system.api.ListStubController;
+import com.jdy.erp.reports.api.ReportQueryController;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.system.security.*;
 import java.util.*;
@@ -11,6 +13,25 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 class VendorPoolTest extends OutsourcingFixture {
+    @Autowired ListStubController lists;
+    @Autowired ReportQueryController reports;
+    @Autowired com.jdy.erp.masterdata.application.MasterDataImportService imports;
+    @Autowired com.jdy.erp.production.api.ProductionController production;
+
+    void reportHas(String label) throws Exception {
+        var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
+            .andReturn().getResponse();
+        var json=response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(json).contains(label);
+        if (label.startsWith("outsourcing")) {
+            var rows=new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).findParents("sourceTarget");
+            assertThat(rows.stream().filter(row->label.equals(row.path("sourceTarget").asText()))
+                .filter(row->row.path("sourceLineNo").asInt()>0).map(row->row.path("postingAction").asText()))
+                .contains("AUDIT","REVERSE");
+        }
+    }
+
     void receive(String w,int n) {
         var receipt=no(service.pushReceipt(w,null));
         service.saveBatch(receipt,new Batch(0L,null,null,"VENDOR_POOL",warehouse(),valueOf(n),null,null),false);

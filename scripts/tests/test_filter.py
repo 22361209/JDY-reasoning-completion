@@ -70,11 +70,11 @@ class FilterTest(unittest.TestCase):
             DbPerTenantIsolationTest ErpTestRebuildTest JdyErpApplicationTests OutsourcingBaselineIT
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
-            ProductionHttpTest PurchaseHttpTest TradeHttpTest
+            ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
         """)
         security = reporting | names("""
-            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest ImportHttpTest
+            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
@@ -196,6 +196,60 @@ class FilterTest(unittest.TestCase):
             parent.write_text("package suite; class Parent extends Child {}")
             with self.assertRaisesRegex(RuntimeError, "Cyclic test inheritance"):
                 filters.test_subjects(root, data, owners)
+
+    def test_http_subjects_and_project_implementations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = {
+                "Lists": '''@RestController @RequestMapping("/api/lists") class Lists {
+                    Query query; Rows rows; Runnable external;
+                    @GetMapping("/{key}") void get() { query.run(rows); external.run(); }
+                }''',
+                "Query": "class Query {}",
+                "Rows": "interface Rows {}",
+                "Provider": "class Provider implements Rows {}",
+                "External": "class External implements java.lang.Runnable {}",
+                "Boms": '@RestController class Boms { @GetMapping("/api/production/boms/{id}") void get() {} }',
+                "Export": '@RestController class Export { @GetMapping("/api/lists/{key}/export.csv") void get() {} }',
+                "Other": '@RestController class Other { @GetMapping("/api/other") void get() {} }',
+            }
+            for name, src in files.items():
+                (root / (name + ".java")).write_text("package app; " + src)
+            suites = {"classes": [{"fqcn": "t.Direct"}, {"fqcn": "t.Delegate"}]}
+            sources = {
+                "t.Direct": '''package t; class Direct {
+                    void test() { get("/api/lists/products?q=x"); get("/api/production/boms/" + id);
+                        get("/api/lists/" + key + "/export.csv"); get("/api/"); get("/api/not-real"); }
+                }''',
+                "t.Delegate": "package t; import checks.Workbook; class Delegate { Workbook checks; }",
+                "checks.Workbook": '''package checks; import more.*; class Workbook {
+                    Cycle next; void test() { get("/api/lists/sales#detail"); }
+                }''',
+                "more.Cycle": "package more; class Cycle { checks.Workbook back; }",
+            }
+            subjects = filters.test_subjects(root, suites, [n + ".java" for n in files], sources)
+            expected = {n + ".java": ["t.Delegate", "t.Direct"] for n in ("Lists", "Query", "Rows", "Provider")}
+            self.assertEqual(subjects, dict(expected, **{"Boms.java": ["t.Direct"], "Export.java": ["t.Direct"]}))
+            self.assertEqual(set(filters.test_routes('get("/api/%s/%d#x"); get("/api/");')),
+                             {"/api/{*}/{*}"})
+
+    def test_helper_boundaries(self):
+        sources = {
+            "t.A": '''package t; import x.Unused; class A {
+                B sibling; OtherBase unrelated; Class<?> meta = Metadata.class;
+                String fake = "Unused"; /* Unused ignored; */
+            }''',
+            "t.B": "package t; class B { Service service; }",
+            "t.OtherBase": "package t; @JdbcTest abstract class OtherBase {}",
+            "t.Metadata": "package t; class Metadata {}",
+            "x.Unused": "package x; class Unused {}",
+        }
+        suites = {"t.A", "t.B"}
+        self.assertEqual(list(filters.subject_sources("t.A", sources, suites)), [("t.A", sources["t.A"])])
+        sources.update({"t.A": "package t; import x.*; import y.*; class A { Unused ref; }",
+                        "y.Unused": "package y; class Unused {}"})
+        with self.assertRaisesRegex(RuntimeError, "Ambiguous test helper Unused"):
+            list(filters.subject_sources("t.A", sources, suites))
 
     def test_inherited_layers(self):
         sources = filters.test_sources(filters.ROOT)

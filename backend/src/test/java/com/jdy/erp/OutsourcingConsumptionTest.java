@@ -1,5 +1,6 @@
 package com.jdy.erp;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.system.security.*;
 import java.util.*;
@@ -10,6 +11,9 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 class OutsourcingConsumptionTest extends OutsourcingFixture {
+    @Autowired com.jdy.erp.masterdata.application.MasterDataImportService imports;
+    @Autowired com.jdy.erp.production.api.ProductionController production;
+
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({"R,2,8,8","Q,3,5,10"})
     void dynamicBomVersionSeparatesBothSidesOfConsumption(String material,int usage,int q,int r) {

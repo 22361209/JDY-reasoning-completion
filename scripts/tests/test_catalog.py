@@ -39,6 +39,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_moved_cases_retain_original_id(self):
         data = json.loads(catalog.CATALOG.read_text())
+        checked = set()
         for entry in data["classes"]:
             name = entry["fqcn"]
             if name not in catalog.CASE_ORIGIN:
@@ -51,6 +52,8 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(suite=name), self.assertRaisesRegex(RuntimeError, "Inconsistent caseId"):
                 catalog.load_catalog(path)
             item["caseId"] = original
+            checked.add(name)
+        self.assertEqual(checked, set(catalog.CASE_ORIGIN))
 
     def test_catalog(self):
         self.assertEqual(len(catalog.load_catalog()), 40)

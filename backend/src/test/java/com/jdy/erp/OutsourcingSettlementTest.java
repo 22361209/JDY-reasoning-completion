@@ -1,5 +1,7 @@
 package com.jdy.erp;
 
+import com.jdy.erp.reports.api.ReportQueryController;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.system.security.*;
 import java.util.*;
@@ -12,6 +14,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 class OutsourcingSettlementTest extends OutsourcingFixture {
+    @Autowired ReportQueryController reports;
+
+    void reportHas(String label) throws Exception {
+        var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
+            .andReturn().getResponse();
+        var json=response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(json).contains(label);
+        if (label.startsWith("outsourcing")) {
+            var rows=new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).findParents("sourceTarget");
+            assertThat(rows.stream().filter(row->label.equals(row.path("sourceTarget").asText()))
+                .filter(row->row.path("sourceLineNo").asInt()>0).map(row->row.path("postingAction").asText()))
+                .contains("AUDIT","REVERSE");
+        }
+    }
+
     @Test void settlements() throws Exception {
         var w=order();
         service.auditIssue(no(service.pushIssue(w)),0L);

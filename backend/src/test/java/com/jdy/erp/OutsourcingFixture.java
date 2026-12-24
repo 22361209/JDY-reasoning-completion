@@ -3,8 +3,6 @@ package com.jdy.erp;
 import com.jdy.erp.outsourcing.api.OutsourcingController;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
-import com.jdy.erp.reports.api.ReportQueryController;
-import com.jdy.erp.system.api.ListStubController;
 import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
 import java.util.*;
@@ -15,13 +13,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.request.*;
 import org.springframework.web.server.ResponseStatusException;
 import static java.math.BigDecimal.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = "spring.datasource.url=${JDY_DB_URL}")
@@ -93,10 +89,6 @@ abstract class OutsourcingFixture {
     @Autowired OutsourcingDocumentAppService service;
 
     @Autowired OutsourcingController controller;
-
-    @Autowired ListStubController lists;
-
-    @Autowired ReportQueryController reports;
 
     void bom() {
         db.update("""
@@ -177,22 +169,4 @@ abstract class OutsourcingFixture {
         assertThat(db.queryForObject("select qty_balance from outsourcing_vendor_pool_balance",java.math.BigDecimal.class))
             .isEqualByComparingTo(valueOf(expected));
     }
-
-    @Autowired com.jdy.erp.masterdata.application.MasterDataImportService imports;
-
-    void reportHas(String label) throws Exception {
-        var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
-            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
-            .andReturn().getResponse();
-        var json=response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(json).contains(label);
-        if (label.startsWith("outsourcing")) {
-            var rows=new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).findParents("sourceTarget");
-            assertThat(rows.stream().filter(row->label.equals(row.path("sourceTarget").asText()))
-                .filter(row->row.path("sourceLineNo").asInt()>0).map(row->row.path("postingAction").asText()))
-                .contains("AUDIT","REVERSE");
-        }
-    }
-
-    @Autowired com.jdy.erp.production.api.ProductionController production;
 }

@@ -732,21 +732,149 @@ def ancestors(name, sources):
         name = candidates.pop()
 
 
-def test_subjects(root, data, owners, sources=None):
-    """Explicit Java references include package-private subjects and test mocks."""
-    files_by_name = defaultdict(set)
+def java_body(source):
+    code = re.sub(r"\bimport\s+[^;]+;", " ", masked(source))
+    return re.sub(r"\b[\w.]+\s*\.\s*class\b", " ", code)
+
+
+def helper_types(source, package, sources):
+    code = masked(source)
+    imports = re.findall(r"\bimport\s+([\w.]+)\s*;", code)
+    stars = re.findall(r"\bimport\s+([\w.]+)\.\*\s*;", code)
+    code = java_body(source)
+    for ref in set(re.findall(r"\b(?:[a-z_]\w*\.)*[A-Z]\w*\b", code)):
+        if "." in ref:
+            if ref in sources:
+                yield ref
+            continue
+        explicit = {n for n in imports if n.endswith("." + ref)}
+        local = package + "." + ref if package else ref
+        options = explicit or ({local} if local in sources else
+                               {p + "." + ref for p in stars} & sources.keys())
+        require(len(options) <= 1, "Ambiguous test helper " + ref)
+        yield from options & sources.keys()
+
+
+def subject_sources(name, sources, suites):
+    """Traverse fixtures and delegates, without merging executable siblings."""
+    lineage = set(ancestors(name, sources))
+    by_source = {src: fqcn for fqcn, src in sources.items()}
+    pending, visited = [name], set()
+    while pending:
+        current = pending.pop()
+        for source in ancestors(current, sources):
+            fqcn = by_source[source]
+            if fqcn in visited or (fqcn != name and fqcn in suites):
+                continue
+            visited.add(fqcn)
+            if (source not in lineage and re.search(r"\babstract\s+class\b", masked(source))
+                    and required_layer(source) != "pure"):
+                continue
+            yield fqcn, source
+            pending.extend(ref for ref in helper_types(source, fqcn.rpartition(".")[0], sources)
+                           if ref not in visited and ref not in suites)
+
+
+def implementations(classes, production):
+    """Map project interfaces to their directly declared implementations."""
+    result = defaultdict(set)
+    for name, path in classes.items():
+        source = production[path]
+        body = masked(source)
+        if re.search(r"\binterface\s+" + re.escape(Path(path).stem) + r"\b", body):
+            result.setdefault(path, set())
+        declaration = re.search(r"\b(?:class|record|enum)\s+" + re.escape(Path(path).stem)
+                                + r"\b[^{]*?\bimplements\s+([^{]+)", body)
+        if declaration:
+            header = re.sub(r"<[^<>]*>", "", declaration[1])
+            for ref in helper_types(source, name.rpartition(".")[0], classes):
+                if re.search(r"\b" + re.escape(ref.split(".")[-1]) + r"\b", header):
+                    result[classes[ref]].add(path)
+    return result
+
+
+def controller_calls(source, classes, implementations):
+    """Follow call receivers and project interfaces, including those passed as arguments."""
+    package = re.search(r"\bpackage\s+([\w.]+)\s*;", masked(source))
+    body = java_body(source)
+    receivers = set(re.findall(r"\b(\w+)\s*\.\s*\w+\s*\(", body))
+    types = {t for t, field in re.findall(r"\b([A-Z]\w*)\s+(\w+)\b", body) if field in receivers}
+    targets = set()
+    for ref in helper_types(source, package[1] if package else "", classes):
+        path = classes[ref]
+        if ref.split(".")[-1] in receivers | types or path in implementations:
+            targets.add(path)
+            targets.update(implementations.get(path, ()))
+    return targets
+
+
+def test_routes(source):
+    """Match Java string literals and concatenations, including local URL aliases."""
+    source = normalized(source)
+    aliases = defaultdict(set)
+    operand = re.compile(r'\s*\+\s*("(?:\\.|[^"\\])*"|[\w.]+(?:\([^()]*\))?(?:\[[^\]]+\])?|\([^()]+\))')
+    for token in LEX.finditer(source):
+        if not token[1] or not token[1].startswith('"/api/'):
+            continue
+        prefix = token[1][1:-1]
+        assignment = re.search(r"\b(\w+)\s*=\s*$", source[max(0, token.start()-100):token.start()])
+        if assignment:
+            aliases[assignment[1]].add(prefix)
+    for token in re.finditer(LEX.pattern + r"|\b[A-Za-z_]\w*(?=\s*\+)", source, re.S):
+        if token[1]:
+            if not token[1].startswith('"/api/'):
+                continue
+            prefixes = [token[1][1:-1]]
+        else:
+            prefixes = aliases.get(token[0], ())
+        for prefix in prefixes:
+            pos = token.end()
+            while part := operand.match(source, pos):
+                prefix += part[1][1:-1] if part[1].startswith('"') else "{*}"
+                pos = part.end()
+            route = re.split(r"[?#]", prefix)[0].rstrip("/")
+            if route.startswith("/api/"):
+                yield re.sub(r"%[sd]|\{[^}]*\}", "{*}", route)
+
+
+def test_subjects(root, data, owners, sources=None, trace=None):
+    files_by_name, routes = defaultdict(set), defaultdict(set)
+    classes, controllers, production = {}, {}, {}
     for path in owners:
         if path.endswith(".java"):
             files_by_name[Path(path).stem].add(path)
+            if (root / path).is_file():
+                src = production[path] = normalized((root / path).read_text())
+                package = re.search(r"\bpackage\s+([\w.]+)\s*;", masked(src))
+                classes[(package[1] + "." if package else "") + Path(path).stem] = path
+                for route in controller_routes(src):
+                    controllers[path] = src
+                    routes[tuple(route.split("/"))].add(path)
+    impl = implementations(classes, production)
+    calls = {p: controller_calls(src, classes, impl) for p, src in controllers.items()}
     if sources is None:
         sources = test_sources(root)
     result = defaultdict(set)
-    for suite in data["classes"]:
-        name = suite["fqcn"]
-        for source in ancestors(name, sources):
-            for token in set(re.findall(r"\b[A-Z]\w+\b", source)):
+    suites = {entry["fqcn"] for entry in data["classes"]}
+    for name in sorted(suites):
+        for current, source in subject_sources(name, sources, suites):
+            if trace is not None:
+                trace[name].setdefault(current, set())
+            body = source if current == name else java_body(source)
+            for token in set(re.findall(r"\b[A-Z]\w+\b", body)):
                 for path in files_by_name[token]:
                     result[path].add(name)
+            for route in set(test_routes(source)):
+                parts = route.split("/")
+                for pattern, paths in routes.items():
+                    if len(pattern) == len(parts) and all(
+                            a and (a == b or a == "{*}" or b == "{}") for a, b in zip(parts[1:], pattern[1:])):
+                        for path in paths:
+                            result[path].add(name)
+                            for target in calls[path]:
+                                result[target].add(name)
+                            if trace is not None:
+                                trace[name][current].add((route, path))
     return {path: sorted(tests) for path, tests in sorted(result.items())}
 
 
