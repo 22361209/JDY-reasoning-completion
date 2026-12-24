@@ -8,7 +8,11 @@ export async function productionResponse(response: Response, path: string) {
   const invalid = failure("响应格式异常，请核对单据状态。");
   if (!/\bjson\b/i.test(response.headers.get("content-type") ?? "")) return invalid;
   try {
-    const data = await response.json() as Record<string, unknown>;
+    const data = /\/(?:material-issues|material-returns|product-ins|material-issue-preview|materialIssue|materialReturn|productIn)(?:\/|$)/.test(path)
+      ? JSON.parse(await response.text(), (key, value, context?: {source?: string}) =>
+          typeof value === "number" && ["qty", "remainingQty", "approvedSupplementLimit"].includes(key)
+            ? context?.source ?? String(value) : value)
+      : await response.json() as Record<string, unknown>;
     if (!data || typeof data !== "object" || Array.isArray(data)) return invalid;
     if (response.ok) return {ok:true,status,message:"",versionConflict:false,data};
     if (status === 409 && data.code === "PRODUCTION_VERSION_CONFLICT")

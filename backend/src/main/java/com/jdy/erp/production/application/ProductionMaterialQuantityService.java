@@ -92,7 +92,10 @@ public class ProductionMaterialQuantityService {
                    AND ((h.red_source_bill_id IS NULL AND l.qty>0) OR (l.qty<0 AND
                      EXISTS (SELECT FROM production_material_issue original WHERE original.id=h.red_source_bill_id
                        AND original.task_id=h.task_id AND original.status='AUDITED' AND original.issue_type=h.issue_type
-                       AND original.approved_supplement_limit IS NOT DISTINCT FROM h.approved_supplement_limit))) AS matches
+                       AND original.approved_supplement_limit IS NOT DISTINCT FROM h.approved_supplement_limit
+                       AND EXISTS (SELECT FROM production_material_issue_line src WHERE src.issue_id=original.id
+                         AND src.line_no=l.line_no AND src.product_id=l.product_id AND src.warehouse_id=l.warehouse_id
+                         AND src.qty=-l.qty)))) AS matches
             FROM production_material_issue_line l JOIN production_material_issue h ON h.id=l.issue_id
             LEFT JOIN production_task_material_snapshot s ON s.task_id=h.task_id AND s.line_no=l.line_no AND s.product_id=l.product_id
             WHERE l.issue_id=?::uuid AND h.task_id=?::uuid ORDER BY l.line_no
@@ -124,10 +127,10 @@ public class ProductionMaterialQuantityService {
         var reciprocal=new BomQuantityPolicy.Fraction(divisor.denominator(),divisor.numerator());
         var completed=state.completed();
         // An older completion may have no detail. Do not retroactively charge its consumption.
-        boolean legacy=completed.signum()>0 && Boolean.TRUE.equals(jdbc.queryForObject("""
-            SELECT EXISTS (SELECT FROM production_completion c JOIN production_completion_line l ON l.completion_id=c.id
-                WHERE c.task_id=?::uuid AND c.status='AUDITED' AND l.consumption_detail IS NULL)
-            """,Boolean.class,taskId));
+        var legacyCompleted=jdbc.queryForObject("""
+            SELECT coalesce(sum(l.qty),0) FROM production_completion c JOIN production_completion_line l ON l.completion_id=c.id
+                WHERE c.task_id=?::uuid AND c.status='AUDITED' AND l.consumption_detail IS NULL
+            """,BigDecimal.class,taskId);
         var allocated=new LinkedHashMap<Object,BigDecimal>();
         var lines=jdbc.queryForList("""
             SELECT l.id,l.qty,CASE WHEN h.red_source_bill_id IS NULL THEN l.consumption_detail
@@ -155,14 +158,11 @@ public class ProductionMaterialQuantityService {
                 for (var material:state.materials().values()) {
                     var rate=BomQuantityPolicy.of(material.required()).times(reciprocal);
                     var accrued=rate.times(BomQuantityPolicy.of(next));
-                    var amount=accrued.incrementSince(rate.times(BomQuantityPolicy.of(completed)));
-                    // Removing an earlier rounded slice can shift the carry by a quantum.
-                    // Absorb it on the next posting; at task completion the balance equals required_qty.
-                    if (!legacy) {
-                        var prior=allocated.getOrDefault(material.id(),material.reconciled());
-                        amount=accrued.display().subtract(prior).max(BigDecimal.ZERO);
-                        allocated.put(material.id(),prior.add(amount));
-                    }
+                    // Absorb prior rounding carry, excluding the signed historical baseline.
+                    var baseline=rate.times(BomQuantityPolicy.of(legacyCompleted)).display();
+                    var prior=allocated.getOrDefault(material.id(),material.reconciled());
+                    var amount=accrued.display().subtract(baseline).subtract(prior).max(BigDecimal.ZERO);
+                    allocated.put(material.id(),prior.add(amount));
                     if (jdbc.update("""
                         UPDATE production_task_material_snapshot SET reconciled_qty=reconciled_qty+?
                         WHERE id=? AND reconciled_qty+? <= issued_qty

@@ -272,7 +272,7 @@ public class ProductionController {
     public Map<String, Object> issue(@PathVariable String billNo, @RequestBody JsonNode body) {
         ProductionWriteCoordinator.checkMaterialFields(body);
         var request = writes.parse(body, IssueRequest.class);
-        if (request.issueType()!=null && !"MANUAL".equalsIgnoreCase(request.issueType()))
+        if (supplementIntent(body, request.issueType()))
             permissions.requirePermission("production.document.audit");
         return writes.execute("productionTask", billNo, "ISSUE", body, () -> materialIssueAppService.issue(billNo, request));
     }
@@ -286,11 +286,19 @@ public class ProductionController {
         return materialIssueAppService.previewFromTask(billNo);
     }
 
+    private boolean supplementIntent(JsonNode body, String type) {
+        return "SUPPLEMENT".equals(MaterialIssueAppService.issueType(type))
+            || body.has("approvedSupplementLimit") || body.has("supplementReason");
+    }
+
     @PostMapping("/material-issues/draft")
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveIssueDraft(@RequestBody JsonNode body) {
+        if (supplementIntent(body, body.path("issueType").asText(null)))
+            permissions.requirePermission("production.document.audit");
         var request = writes.parse(body, IssueDraftRequest.class);
+        materialIssueAppService.checkDraftPermission(request.billNo());
         return writes.execute("materialIssue", null, "SAVE", body, () -> materialIssueAppService.saveDraft(request));
     }
 
@@ -310,6 +318,8 @@ public class ProductionController {
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.REVERSE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> redReverseIssue(@PathVariable String billNo, @RequestBody JsonNode body) {
+        if (body.has("lines") || body.has("qty"))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"领料仅支持整单红冲");
         var request = writes.parse(body, RedReverseRequest.class);
         return writes.execute("materialIssue", billNo, "RED_REVERSE", body, () -> materialIssueAppService.redReverse(billNo, request));
     }

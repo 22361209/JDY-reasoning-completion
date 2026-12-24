@@ -46,7 +46,10 @@ public class MaterialIssueAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final ProductionMaterialQuantityService quantities;
 
+    private final com.jdy.erp.system.security.CurrentPermissionService permissions;
+
     public MaterialIssueAppService(
+        com.jdy.erp.system.security.CurrentPermissionService permissions,
         TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ProductSnapshotService productSnapshotService,
@@ -59,6 +62,7 @@ public class MaterialIssueAppService {
         InventoryTraceLifecycleService inventoryTraceLifecycleService,
         ProductionMaterialQuantityService quantities
     ) {
+        this.permissions = permissions;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.productSnapshotService = productSnapshotService;
@@ -184,12 +188,14 @@ public class MaterialIssueAppService {
     public Map<String, Object> saveDraft(IssueDraftRequest request) {
         TenantContext.requireTenant();
         var type=issueType(request.issueType());
+        if ("SUPPLEMENT".equals(type) || request.supplementReason()!=null || request.approvedSupplementLimit()!=null)
+            permissions.requirePermission("production.document.audit");
         var reason=com.jdy.erp.shared.application.OperationReason.clean(request.supplementReason());
         BigDecimal limit=null;
         if ("SUPPLEMENT".equals(type)) {
             if (request.lines()==null || request.lines().size()!=1 || request.lines().getFirst()==null
                     || (request.lines().getFirst().lineNo()==null && request.lines().getFirst().sourceLineNo()==null)
-                    || (request.lines().getFirst().productCode()==null && request.lines().getFirst().productId()==null)
+                    || (blank(request.lines().getFirst().productCode()) && blank(request.lines().getFirst().productId()))
                     || request.lines().getFirst().qty()==null || reason.isBlank()
                     || reason.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c)==Character.FORMAT))
                 throw badIssue("称重补料须选择一行并填写实领量和有效补料原因");
@@ -253,7 +259,7 @@ public class MaterialIssueAppService {
 
     private ExistingIssueDraft lockExistingDraft(String billNo) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
+            SELECT id::text AS id, issue_type,
                    task_id::text AS "taskId"
             FROM production_material_issue
             WHERE bill_no = ?
@@ -263,6 +269,7 @@ public class MaterialIssueAppService {
             return null;
         }
         var row = rows.get(0);
+        if ("SUPPLEMENT".equals(row.get("issue_type"))) permissions.requirePermission("production.document.audit");
         var lineRemarks = new LinkedHashMap<Integer, String>();
         for (var line : jdbcTemplate.queryForList("""
             SELECT line_no AS "lineNo", line_remark AS "lineRemark"
@@ -361,7 +368,8 @@ public class MaterialIssueAppService {
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有剩余可领子件");
         }
-        for (var line : lines) if (validationService.optionalText((String) line.get("activeWarehouseCode")) == null) {
+        for (var line : lines) if (((BigDecimal)line.get("remainingQty")).signum()>0
+                && validationService.optionalText((String) line.get("activeWarehouseCode")) == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + line.get("lineNo") + " 行子件发料仓库缺失、停用或未审核");
         }
         return Map.of(
@@ -552,7 +560,7 @@ public class MaterialIssueAppService {
                 if (requestLine!=null) {
                     if ((requestLine.productId()!=null && !requestLine.productId().isBlank() && !requestLine.productId().equalsIgnoreCase(line.get("productId").toString()))
                         || (requestLine.warehouseId()!=null && !requestLine.warehouseId().equalsIgnoreCase(warehouseId.toString()))
-                        || (requestLine.productCode()!=null && !requestLine.productCode().equals(line.get("materialCode"))
+                        || (!blank(requestLine.productCode()) && !requestLine.productCode().equals(line.get("materialCode"))
                             && !(line.get("materialCode")==null && requestLine.productCode().equals(line.get("current_code"))))
                         || (requestLine.unit()!=null && !requestLine.unit().equals(line.get("unit"))))
                         throw badIssue("领料物料或单位与来源行不一致");
@@ -1051,14 +1059,23 @@ public class MaterialIssueAppService {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);
     }
 
+    private static boolean blank(String value) { return value==null || value.isBlank(); }
+
     static String identifier(String raw) {
         if (raw==null) return null;
-        var text=raw.replaceAll("(?U)^[\\s\\p{Cf}]+|[\\s\\p{Cf}]+$","");
-        if (text.codePoints().anyMatch(Character::isISOControl)) throw badIssue("批号或模具号含有非法字符");
+        var text=raw.replaceAll("(?U)^\\s+|\\s+$","");
+        if (text.codePointCount(0,text.length())>128 || text.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c)==Character.FORMAT)) throw badIssue("批号或模具号含有非法字符");
         return text.isEmpty()?null:text;
     }
 
-    static String issueType(String raw) {
+    @TenantTransactional(readOnly=true)
+    public void checkDraftPermission(String billNo) {
+        if (!blank(billNo) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT FROM production_material_issue WHERE bill_no=? AND issue_type='SUPPLEMENT')",
+            Boolean.class,billNo.strip()))) permissions.requirePermission("production.document.audit");
+    }
+
+    public static String issueType(String raw) {
         if (raw==null) return "MANUAL";
         var type=identifier(raw);
         if ("MANUAL".equalsIgnoreCase(type)) return "MANUAL";

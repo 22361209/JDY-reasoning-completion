@@ -233,7 +233,7 @@ public class ListStubController {
         csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
         for (var row : rows) {
             csv.append(columns.stream()
-                .map(column -> "product-master-list".equals(listKey)
+                .map(column -> "product-master-list".equals(listKey) || forceTextIdentifier(column.field())
                     ? escapeProductCsv(column.field(), row.get(column.field()))
                     : escapeCell(column.field(), row.get(column.field())))
                 .collect(java.util.stream.Collectors.joining(",")))
@@ -365,10 +365,14 @@ public class ListStubController {
         return value;
     }
 
+    private boolean forceTextIdentifier(String field) {
+        return "heatLotNo".equals(field) || "moldNo".equals(field);
+    }
+
     private String escapeProductCsv(String field, Object rawValue) {
         var value = rawValue == null ? "" : rawValue instanceof java.math.BigDecimal decimal
             ? decimal.toPlainString() : String.valueOf(rawValue);
-        var forceText = PRODUCT_TEXT_COLUMNS.contains(field);
+        var forceText = forceTextIdentifier(field) || PRODUCT_TEXT_COLUMNS.contains(field);
         var numeric = PRODUCT_NUMERIC_COLUMNS.contains(field) && value.matches("[+-]?[0-9]+(?:\\.[0-9]+)?");
         var neutralizeFormula = !numeric && com.jdy.erp.shared.application.CsvSafety.startsFormula(value);
         // Same text/apostrophe ordering as ReportCsvWriter: the apostrophe must

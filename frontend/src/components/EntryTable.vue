@@ -251,7 +251,7 @@
               class="entry-number-input"
               :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
-              @input.capture="line.qty=tradeForm ? ($event.target as HTMLInputElement).value : Number(($event.target as HTMLInputElement).value)"
+              @input.capture="line.qty=tradeForm || productionQty ? ($event.target as HTMLInputElement).value : Number(($event.target as HTMLInputElement).value)"
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
@@ -594,6 +594,8 @@ const entryRowKeys = new WeakMap<EntryLine, number>();
 let nextEntryRowKey = 1;
 const bulkPriceManualEditSeq = new WeakMap<EntryLine, number>();
 let bulkPriceRequestSeq = 0;
+let bulkController:AbortController | undefined;
+const productionQty = computed(() => ["material-issue","material-return","product-in"].includes(props.testPrefix));
 
 const {
   selectorIdForLine,
@@ -913,7 +915,7 @@ function applyBulkDate() {
 
 function applyBulkQty() {
   if (props.sourceFixedQuantities || !bulkQtyValue.value.trim()) return;
-  const value = props.tradeForm ? bulkQtyValue.value.trim() : Number(bulkQtyValue.value);
+  const value = props.tradeForm || productionQty.value ? bulkQtyValue.value.trim() : Number(bulkQtyValue.value);
   if (typeof value==="string" ? !validPrice(value) : !Number.isFinite(value) || value < 0) {
     return;
   }
@@ -928,7 +930,6 @@ function applyBulkQty() {
   closeFloatingPanels();
 }
 
-let bulkController:AbortController | undefined;
 onBeforeUnmount(()=>bulkController?.abort());
 async function applyBulkPrice() {
   if (!canReadHistory()) { bulkPriceMessage.value="无历史价格查询权限"; return; }

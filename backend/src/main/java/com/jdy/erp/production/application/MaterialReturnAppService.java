@@ -100,8 +100,20 @@ public class MaterialReturnAppService {
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
                 JOIN production_material_return r ON r.id=rl.return_id
                 WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
+            -- Attribute reconciled consumption to older lots first. A later reissue
+            -- must not reopen the consumed portion of an earlier source line.
+            LEFT JOIN LATERAL (
+                SELECT coalesce(sum(prev.qty-coalesce(ret.qty,0)),0) AS qty
+                FROM production_material_issue older JOIN production_material_issue_line prev ON prev.issue_id=older.id
+                LEFT JOIN LATERAL (SELECT sum(rl.qty) AS qty FROM production_material_return_line rl
+                    JOIN production_material_return r ON r.id=rl.return_id
+                    WHERE rl.source_issue_line_id=prev.id AND r.status='AUDITED') ret ON TRUE
+                WHERE older.task_id=t.id AND older.status='AUDITED' AND older.red_source_bill_id IS NULL
+                  AND (older.created_at,older.id)<(i.created_at,i.id) AND prev.line_no=l.line_no AND prev.product_id=l.product_id
+                  AND NOT EXISTS (SELECT FROM production_material_issue red WHERE red.red_source_bill_id=older.id AND red.status='AUDITED')
+            ) earlier ON TRUE
             LEFT JOIN LATERAL (SELECT CASE WHEN retained.qty IS NOT NULL
-                THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0),s.issued_qty-retained.qty),0)
+                THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0)-greatest(retained.qty-earlier.qty,0),s.issued_qty-retained.qty),0)
                 END AS remaining_qty) quota ON TRUE
             """,display).formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"));
     }
@@ -291,6 +303,16 @@ public class MaterialReturnAppService {
     }
 
     private void validateTaskAdjustment(Object taskId,List<Map<String,Object>> rows,boolean reverse) {
+        if (!reverse) {
+            var available=new java.util.HashMap<String,BigDecimal>();
+            for (var line:jdbc.queryForList(sourceLinesSql(false)+" WHERE i.task_id=?::uuid AND i.status='AUDITED' AND l.qty>0",taskId))
+                available.put((String)line.get("sourceIssueLineId"),(BigDecimal)line.get("remainingQty"));
+            for (var row:rows) {
+                var quota=available.get(row.get("sourceIssueLineId"));
+                if (quota==null || quota.compareTo((BigDecimal)row.get("qty"))<0)
+                    throw conflict("原领料行剩余可退数量不足，已核销用料不能退回");
+            }
+        }
         quantities.assertMaterialDeltas(taskId,rows.stream().map(row -> new ProductionMaterialQuantityService.MaterialDelta(
             ((Number)row.get("sourceLineNo")).intValue(),String.valueOf(row.get("productId")),
             reverse ? (BigDecimal)row.get("qty") : ((BigDecimal)row.get("qty")).negate())).toList());

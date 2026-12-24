@@ -555,7 +555,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? ""),
         supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
         customerOrderNo: String(line.customerOrderNo ?? ""),
-        qty: form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
+        qty: manufacturing ? String(line.qty ?? "") : form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
         executedQty: documentLineExecutedQty(line),
         remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
           ? undefined : documentLineRemainingQty(line),
@@ -759,7 +759,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
-	      qty: form.tradeType ? String(line.qty ?? "") : normalizedQty(line.qty),
+	      qty: manufacturing || form.tradeType ? String(line.qty ?? "") : normalizedQty(line.qty),
       ...snapshot(line),
       taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
@@ -804,6 +804,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {
+      if (!hasDocumentPermission(runtime.hasPermission, "materialIssue", "audit")) {
+        message.value = "补料需要生产单据审核权限。";
+        return false;
+      }
       const warning = supplementWarning(preparedLines.formLines.length, form.supplementReason, form.approvedSupplementLimit);
       if (warning) { message.value = warning; return false; }
     }
@@ -2289,6 +2293,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (missingTargetWarehouse) {
       return { ok: false, message: `第 ${missingTargetWarehouse.index + 1} 行目标仓库不能为空。` };
     }
+    if (manufacturing && nonBlankLines.some(({line}) => !validProductionQty(String(line.qty)))) {
+      return {ok:false, message:"数量须为正数，整数最多14位、小数最多4位。"};
+    }
     const formLines = nonBlankLines.map(({ line }) => line);
     return {
       ok: true,
@@ -2312,7 +2319,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
-        qty: form.tradeType ? String(line.qty) : Number(line.qty || 0),
+        qty: manufacturing || form.tradeType ? String(line.qty) : Number(line.qty || 0),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined
@@ -2608,9 +2615,13 @@ function focusNextAfterSelector(selectorId: string) {
   void focusAfterEntrySelector(selectorId);
 }
 
+function validProductionQty(value: string) {
+  return /^\d{1,14}(?:\.\d{1,4})?$/.test(value) && /[1-9]/.test(value);
+}
+
 function supplementWarning(count: number, reason = "", limit = "") {
   if (count !== 1) return "称重补料仅限一行物料，请移除其他分录。";
-  const text = reason.replace(/^[\s\p{Z}\u200b-\u200d]+|[\s\p{Z}\u200b-\u200d]+$/gu, "");
+  const text = reason.replace(/^[\s\p{Z}\u001c-\u001f\ufeff\u200b-\u200d]+|[\s\p{Z}\u001c-\u001f\ufeff\u200b-\u200d]+$/gu, "");
   if (!text || text.length > 1000 || /[\p{Cc}\p{Cf}]/u.test(text)) return "请填写有效补料原因，最多1000字。";
   if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(limit) || !/[1-9]/.test(limit)) return "核准补料上限须为正数，最多14位整数和4位小数。";
   return "";

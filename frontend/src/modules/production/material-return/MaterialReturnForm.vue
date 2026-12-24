@@ -371,10 +371,10 @@ async function confirmSourceSelector() {
   if (!source?.billNo || rows.some(row => row.billNo !== source.billNo)) {
     sourceSelector.setMessage("请选择同一领料单的一个或多个来源行。"); return;
   }
-  if (rows.some(row => optionalNumber(row.remainingQty) === undefined)) {
+  if (rows.some(row => !/^\d{1,14}(?:\.\d{1,4})?$/.test(String(row.remainingQty)))) {
     sourceSelector.setMessage("来源行可退依据无法计算，请重新查询并核对来源记录。"); return;
   }
-  if (rows.some(row => Number(row.remainingQty) <= 0)) {
+  if (rows.some(row => !/[1-9]/.test(String(row.remainingQty)))) {
     sourceSelector.setMessage("来源行已无可退数量，请重新查询。"); return;
   }
   const preview = await fetchMaterialReturnPreview(source.billNo);
@@ -390,7 +390,7 @@ async function confirmSourceSelector() {
     sourceIssueLineId: row.sourceIssueLineId, sourceOrderNo: row.billNo,
     sourceLineNo: Number(row.lineNo), productId: row.productId || "", productCode: row.productCode || "",
     productName: row.productName || "", spec: row.spec || "", unit: row.unit || "",
-    warehouseCode: row.warehouseCode || "", qty: Number(row.remainingQty),
+    warehouseCode: row.warehouseCode || "", qty: String(row.remainingQty),
     taskQty: row.taskQty, completedQty: row.completedQty, taskNetIssuedQty: row.taskNetIssuedQty,
     minimumRetainedQty: row.minimumRetainedQty, sourceRemainingQty: row.sourceRemainingQty,
     taskReturnableQty: row.taskReturnableQty, remainingQty: Number(row.remainingQty),

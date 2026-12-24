@@ -84,7 +84,7 @@
     :dragging-line-index="document.draggingLineIndex.value"
     :highlighted-source-bill-no="document.highlightedSourceBillNo.value"
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
-    @create="document.startNew"
+    @create="startNew"
     @save="document.save()"
     @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
@@ -132,19 +132,19 @@
     <template #productionFields>
       <fieldset class="weighing-fields" :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo">
         <label>领料方式
-          <select :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
+          <select :disabled="!canSupplement" :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
             <option value="MANUAL">普通实领</option>
             <option value="SUPPLEMENT">超额称重补料</option>
           </select>
         </label>
         <template v-if="document.form.issueType === 'SUPPLEMENT'">
-          <label>补料原因<input v-model="document.form.supplementReason" maxlength="1000" @input="document.markDirty()" /></label>
-          <label>核准补料上限<input v-model="document.form.approvedSupplementLimit" inputmode="decimal" @input="document.markDirty()" /></label>
+          <label>补料原因<input v-model="document.form.supplementReason" :disabled="!canSupplement" maxlength="1000" @input="document.markDirty()" /></label>
+          <label>核准补料上限<input v-model.trim="document.form.approvedSupplementLimit" :disabled="!canSupplement" inputmode="decimal" @input="document.markDirty()" /></label>
           <span>仅限一行，填写超出应领量的额度，审核后生效。</span>
         </template>
         <template v-if="!document.form.billNo">
           <input v-model.trim="taskNumber" placeholder="足额后再领，输入任务单号" aria-label="按任务单号领料" />
-          <button type="button" :disabled="!taskNumber || fetchingTask" @click="loadTask">加载任务</button>
+          <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask">加载任务</button>
         </template>
         <label v-for="(line,index) in document.form.lines" :key="index">
           第{{ index+1 }}行 {{ line.productCode }} 炉批号
@@ -351,11 +351,13 @@ const dialogHandlers = {
 
 const taskNumber = ref("");
 const fetchingTask = ref(false);
+const canSupplement = computed(() => hasDocumentPermission(props.hasPermission, "materialIssue", "audit"));
+const loadingNumber = ref("");
+let loadTaskSeq = 0;
 let pushingProduct = false;
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
-  JSON.stringify(session.permissionCodes.value), document.form.billNo], () => {
-  taskNumber.value = "";
-  fetchingTask.value = false;
+  JSON.stringify(session.permissionCodes.value), document.form.billNo, document.stockCountContextRevision.value], () => {
+  resetTaskLoad();
   sourceContextRevision.value += 1;
 }, { flush: "sync" });
 onBeforeUnmount(() => { wrapperActive = false; sourceContextRevision.value += 1; materialScrapEligibilityRequest += 1; });
@@ -390,7 +392,19 @@ watch(
   { immediate: true, flush: "sync" }
 );
 
+function resetTaskLoad() {
+  loadTaskSeq++;
+  taskNumber.value = loadingNumber.value = "";
+  fetchingTask.value = false;
+}
+
+function startNew() {
+  resetTaskLoad();
+  return document.startNew();
+}
+
 function changeIssueType(event: Event) {
+  if (!canSupplement.value) return;
   document.form.issueType = (event.target as HTMLSelectElement).value === "SUPPLEMENT" ? "SUPPLEMENT" : "MANUAL";
   document.form.supplementReason = document.form.approvedSupplementLimit = undefined;
   document.markDirty();
@@ -398,18 +412,20 @@ function changeIssueType(event: Event) {
 
 async function loadTask() {
   const billNo = taskNumber.value;
-  if (!billNo || fetchingTask.value || !document.canEdit.value || props.locked) return;
+  if (!billNo || (fetchingTask.value && loadingNumber.value === billNo) || !document.canEdit.value || props.locked) return;
   const context = sourceContextRevision.value;
   const before = JSON.stringify(document.form);
+  const seq = ++loadTaskSeq;
+  loadingNumber.value = billNo;
   fetchingTask.value = true;
   try {
     const result = await fetchMaterialIssuePreviewFromTask(billNo);
     if (!wrapperActive || context !== sourceContextRevision.value || !document.canEdit.value || props.locked
-        || taskNumber.value !== billNo || JSON.stringify(document.form) !== before) return;
+        || seq !== loadTaskSeq || taskNumber.value !== billNo || JSON.stringify(document.form) !== before) return;
     if (!result.ok) { document.message.value = result.message; return; }
     applyMaterialIssuePreview(result.data as MaterialIssuePreview, { billNo });
   } finally {
-    if (context === sourceContextRevision.value) fetchingTask.value = false;
+    if (seq === loadTaskSeq) fetchingTask.value = false;
   }
 }
 
@@ -491,7 +507,7 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
     netWeight: String(line.netWeight ?? ""),
     grossWeight: String(line.grossWeight ?? ""),
     warehouseCode: String(line.warehouseCode ?? "") || "CK-001",
-    qty: numberValue(line.qty ?? line.remainingQty),
+    qty: String(line.qty ?? line.remainingQty ?? ""),
     remainingQty: numberValue(line.remainingQty),
     stockOnHand: line.stockOnHand,
     stockReserved: line.stockReserved,
@@ -568,9 +584,6 @@ async function loadByBillNo(billNo: string) {
   await document.loadByBillNo(billNo);
 }
 
-function startNew() {
-  document.startNew();
-}
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   document.applyDetail(detail, message, sourceLineNo);

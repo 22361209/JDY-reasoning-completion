@@ -1831,7 +1831,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 	                   i.bill_no AS "billNo",
                    (SELECT string_agg(lot.heat_lot_no,'、' ORDER BY lot.first_line)
                        FROM (SELECT heat_lot_no,min(line_no) AS first_line FROM production_material_issue_line
-                             WHERE issue_id=i.id AND heat_lot_no IS NOT NULL GROUP BY heat_lot_no) lot) AS "heatLotNo", i.version,
+                             WHERE issue_id=i.id AND NULLIF(btrim(heat_lot_no), '') IS NOT NULL GROUP BY heat_lot_no) lot) AS "heatLotNo", i.version,
                    {display:i.operator_name_snapshot} AS "ownerName",
                    {display:i.auditor_name_snapshot} AS "auditorName",
                    {display:i.workshop_name_snapshot} AS "workshopName",

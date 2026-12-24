@@ -29,10 +29,12 @@ final class ProductionHistory {
         if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
         var head=db.queryForMap("SELECT * FROM "+table+" WHERE id=?",id);
         for (var entry:Map.of("moldNo","mold_no","issueType","issue_type","supplementReason","supplement_reason").entrySet()) {
-            if (head.containsKey(entry.getValue()) && body.hasNonNull(entry.getKey())
-                    && !Objects.toString(head.get(entry.getValue()),"").equals(body.path(entry.getKey()).asText())) throw immutable();
+            // Legacy manual drafts serialize their unspecified issue mode as null.
+            if (entry.getKey().equals("issueType") && !body.hasNonNull("issueType")) continue;
+            if (head.containsKey(entry.getValue()) && body.has(entry.getKey())
+                    && !Objects.toString(head.get(entry.getValue()),"").equals(body.path(entry.getKey()).asText(""))) throw immutable();
         }
-        if (body.hasNonNull("approvedSupplementLimit")) {
+        if (body.has("approvedSupplementLimit") && (body.hasNonNull("approvedSupplementLimit") || head.get("approved_supplement_limit")!=null)) {
             try {
                 if (!(head.get("approved_supplement_limit") instanceof BigDecimal limit)
                         || limit.compareTo(new BigDecimal(body.path("approvedSupplementLimit").asText()))!=0) throw immutable();

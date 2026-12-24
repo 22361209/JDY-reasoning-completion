@@ -297,8 +297,8 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage("请先选择一张生产任务单。");
     return;
   }
-  const qty = numberValue(source.completableQty);
-  if (qty <= 0) {
+  const qty = String(source.completableQty ?? "");
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty)) {
     sourceSelector.setMessage("该生产任务当前没有可完工数量。");
     return;
   }
