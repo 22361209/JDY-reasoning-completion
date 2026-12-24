@@ -55,6 +55,16 @@ final class ProductionGraph {
         }
     }
 
+    // Replenishment has no client-supplied master codes. Lock the original task's actual candidates.
+    static void lockReplenishmentMasters(TenantJdbc db,String number) {
+        String task=" FROM production_task t JOIN production_completion c ON t.id=c.task_id WHERE c.bill_no=?";
+        db.queryForList("SELECT id FROM md_product WHERE id IN (SELECT t.product_id"+task+
+            " UNION SELECT material_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")) ORDER BY id FOR SHARE",number,number);
+        db.queryForList("SELECT id FROM md_warehouse WHERE id IN (SELECT t.warehouse_id"+task+
+            " UNION SELECT issue_warehouse_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")) ORDER BY id FOR SHARE",number,number);
+        db.queryForList("SELECT id FROM md_production_department WHERE code IN (SELECT t.department_code"+task+") ORDER BY id FOR SHARE",number);
+    }
+
     static void lockParents(TenantJdbc db,String table,String number,JsonNode body) {
         lockMaster(db,body,"md_product","productCode");
         lockMaster(db,body,"md_warehouse","warehouseCode","materialWarehouseCode","targetWarehouseCode");

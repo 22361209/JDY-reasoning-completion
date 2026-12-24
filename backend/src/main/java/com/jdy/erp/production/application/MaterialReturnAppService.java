@@ -96,7 +96,7 @@ public class MaterialReturnAppService {
                 AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other
                     WHERE other.task_id=t.id AND other.issue_strategy='ISSUE' AND (other.required_qty<0 OR other.issued_qty<0
                         OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
-                THEN greatest(s.reconciled_qty,%s) END AS qty) retained ON TRUE
+                THEN greatest(s.reconciled_qty,%s)+%s END AS qty) retained ON TRUE
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
                 JOIN production_material_return r ON r.id=rl.return_id
                 WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
@@ -115,7 +115,7 @@ public class MaterialReturnAppService {
             LEFT JOIN LATERAL (SELECT CASE WHEN retained.qty IS NOT NULL
                 THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0)-greatest(retained.qty-earlier.qty,0),s.issued_qty-retained.qty),0)
                 END AS remaining_qty) quota ON TRUE
-            """,display).formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"));
+            """,display).formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"),ProductionMaterialQuantityService.lossSql("s"));
     }
 
     public Map<String,Object> preview(String sourceBillNo) {

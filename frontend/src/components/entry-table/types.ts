@@ -17,6 +17,8 @@ export interface EntryLine {
   sourceDeliveryNoticeNo?: string;
   sourceDeliveryLineNo?: number;
   qty: number | string;
+  scrapQty?: string;
+  scrapReason?: string;
   executedQty?: number;
   remainingQty?: number;
   lineCloseStatus?: string;
@@ -77,6 +79,8 @@ export type EntryColumnKey =
   | "sourceOrderNo"
   | "sourceLineNo"
   | "qty"
+  | "scrapQty"
+  | "scrapReason"
   | "executedQty"
   | "remainingQty"
   | "stockOnHand"
@@ -122,6 +126,7 @@ export interface EntryColumnOptions {
   enableSalesPriceBulk?: boolean;
   executionQtyLabel?: string;
   remainingQtyLabel?: string;
+  testPrefix?: string;
   qtyLabel?: string;
   stockAvailableLabel?: string;
   showExecutedQtyColumn?: boolean;

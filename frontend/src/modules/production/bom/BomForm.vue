@@ -352,7 +352,7 @@ function toggleDiff() {
 
 function issuePolicyWarning() {
   const index = form.lines.findIndex(line => !line.issueMethod);
-  return index < 0 ? "" : `第 ${index + 1} 行历史领料方式待确认，请选择「实领」或「公用辅料」。`;
+  return index < 0 ? "" : `第 ${index + 1} 行历史领料方式待确认，请确认为「实领」。`;
 }
 
 watch(() => form.baseBomId, () => { showDiff.value = false; });

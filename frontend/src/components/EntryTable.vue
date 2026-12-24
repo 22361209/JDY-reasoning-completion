@@ -245,6 +245,12 @@
               </button>
               <span v-else class="entry-cell-value">-</span>
             </template>
+            <input v-else-if="column.key === 'scrapQty'" v-model="line.scrapQty" type="text" inputmode="decimal"
+              class="entry-number-input" placeholder="0" :disabled="!isDraft || sourceFixedQuantities"
+              :data-testid="`product-in-scrap-qty-${lineIndex}`" @input="emit('markDirty')" />
+            <input v-else-if="column.key === 'scrapReason'" v-model.trim="line.scrapReason" type="text"
+              placeholder="报废时必填" :disabled="!isDraft || sourceFixedQuantities"
+              :data-testid="`product-in-scrap-reason-${lineIndex}`" @input="emit('markDirty')" />
             <input
               v-else-if="column.key === 'qty'"
               :value="line.qty"
@@ -721,6 +727,8 @@ onBeforeUnmount(closeFloatingPanels);
 
 function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: number) {
   switch (key) {
+    case "scrapQty": return line.scrapQty || "0";
+    case "scrapReason": return line.scrapReason ?? "";
     case "rowNo":
       return String(lineLineNo(line, index));
     case "partyCode":

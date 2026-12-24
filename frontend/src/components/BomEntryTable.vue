@@ -83,11 +83,10 @@
       <input v-else-if="column.key === 'materialQty'" v-model.trim="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
       <span v-else-if="column.key === 'lossUsage'">{{ lossUsage(line) }}</span>
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />
-      <select v-else-if="column.key === 'issueMethod'" v-model="line.issueMethod" :disabled="!isDraft" @change="changeIssuePolicy(line)">
-        <option v-if="!line.issueMethod" disabled value="">历史领料方式待确认</option>
-        <option value="ISSUE">实领</option>
-        <option value="COMMON">公用辅料</option>
-      </select>
+      <template v-else-if="column.key === 'issueMethod'">
+        <span>{{ line.issueMethod === 'ISSUE' ? '实领' : line.issueMethod === 'COMMON' ? '历史免领' : '历史领料方式待确认' }}</span>
+        <button v-if="isDraft && line.issueMethod !== 'ISSUE'" type="button" @click="resetToIssue(line)">设为实领</button>
+      </template>
       <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.trim="line.lossRate" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
@@ -220,7 +219,7 @@ function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIn
     materialQty: String(line.materialQty ?? ""),
     lossUsage: lossUsage(line),
     unitQty: formatUnitQty(line.unitQty),
-    issueMethod: line.issueMethod === "ISSUE" ? "实领" : line.issueMethod === "COMMON" ? "公用辅料" : "历史领料方式待确认",
+    issueMethod: line.issueMethod === "ISSUE" ? "实领" : line.issueMethod === "COMMON" ? "历史免领" : "历史领料方式待确认",
     issueWarehouseCode: line.issueWarehouseCode,
     fixedLossQty: String(line.fixedLossQty ?? ""),
     lossRate: String(line.lossRate ?? ""),
@@ -324,8 +323,8 @@ function normalizeLookupText(value: string) {
   return value.trim().toLowerCase();
 }
 
-function changeIssuePolicy(line: BomEntryLine) {
-  if (line.issueMethod !== "COMMON") return emit("markDirty");
+function resetToIssue(line: BomEntryLine) {
+  line.issueMethod = "ISSUE";
   line.childBomCode = "";
   resetChildVersion(line);
 }

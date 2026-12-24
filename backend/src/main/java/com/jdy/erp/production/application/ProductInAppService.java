@@ -111,7 +111,8 @@ public class ProductInAppService {
                    COALESCE(l.warehouse_code_snapshot,'') AS "warehouseCode",
                    {display:l.warehouse_name_snapshot} AS "warehouseName",
                    {current:w.name:currentWarehouseName},
-                   l.qty,
+                   l.qty,l.scrap_qty::text AS "scrapQty",l.scrap_reason AS "scrapReason",
+                   l.is_final_scrap_output AS "isFinalScrapOutput",
                    l.unit_price AS "unitPrice",
                    l.amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
@@ -131,7 +132,7 @@ public class ProductInAppService {
                    t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
-                   GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
+                   GREATEST(t.qty - t.completed_qty - %s, 0) AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
@@ -145,7 +146,7 @@ public class ProductInAppService {
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE c.bill_no = ?
-            """), billNo);
+            """.formatted(ProductionMaterialQuantityService.scrapSql("t"))), billNo);
         return Map.of(
             "action", "DETAIL",
             "document", billRows.get(0),
@@ -172,7 +173,8 @@ public class ProductInAppService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "已保存产品入库草稿不能更换来源任务");
         }
         assertExistingCompletionLineContract(existingDraft, request.lines());
-        var defaultQty = request.qty() == null ? remainingCompletableQty(task) : positive(request.qty(), "完工数量");
+        var defaultQty = request.lines()!=null && !request.lines().isEmpty() ? BigDecimal.ZERO :
+            request.qty() == null ? remainingCompletableQty(task) : positive(request.qty(), "完工数量");
         var completionRows = jdbcTemplate.queryForList("""
             INSERT INTO production_completion (bill_no, task_id, source_issue_id, qty, status, remark)
             VALUES (?, ?::uuid, NULL, ?, ?, ?)
@@ -189,12 +191,17 @@ public class ProductInAppService {
         }
         var completionId = String.valueOf(completionRows.get(0).get("id"));
         inventoryTraceLifecycleService.assertNoPostingHistory(completionId);
+        if (existingDraft!=null && jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_completion_line
+              WHERE completion_id=?::uuid AND consumption_detail IS NOT NULL)
+            """,Boolean.class,completionId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已核销过的完工单仅允许修改备注");
         jdbcTemplate.update("UPDATE production_completion SET mold_no=? WHERE id=?::uuid",
             MaterialIssueAppService.identifier(request.moldNo()),completionId);
         jdbcTemplate.update("DELETE FROM production_completion_line WHERE completion_id = ?::uuid", completionId);
         var totalQty = insertDraftCompletionLines(completionId, task, defaultQty, request.lines(), existingDraft);
         validateCompletionLinesMatchTask(completionId, taskId, totalQty);
-        validateCompletionQtyWithinTask(taskId, totalQty);
+        validateCompletionQtyWithinTask(taskId, output(totalQty.add(discarded(completionId))));
         jdbcTemplate.update("""
             UPDATE production_completion
             SET qty = ?, updated_at = now()
@@ -292,7 +299,7 @@ public class ProductInAppService {
                 Capability.PRODUCE, Capability.INVENTORY);
 	        var qty = (BigDecimal) completion.get("qty");
 	        validateCompletionLinesMatchTask(String.valueOf(completion.get("id")), String.valueOf(completion.get("taskId")), qty);
-	        validateCompletionQtyWithinTask(String.valueOf(completion.get("taskId")), qty);
+	        validateCompletionQtyWithinTask(String.valueOf(completion.get("taskId")), qty.add(discarded(completion.get("id"))));
         quantities.reconcile(completion,false);
         postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE", PostingAction.AUDIT);
         var taskRows = jdbcTemplate.queryForList("""
@@ -325,7 +332,8 @@ public class ProductInAppService {
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> completion, String billNo) {
 	        var qty = (BigDecimal) completion.get("qty");
-	        validateRedCompletion(completion, billNo, qty);
+	        rejectScrapRed(completion.get("redSourceBillId"));
+            validateRedCompletion(completion, billNo, qty);
             quantities.reconcile(completion,false);
 	        postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE_RED", PostingAction.RED_AUDIT);
 	        var taskRows = jdbcTemplate.queryForList("""
@@ -371,7 +379,7 @@ public class ProductInAppService {
         var current = currentRows.getFirst();
         quantities.lockExecutableTask(current.get("taskId"));
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
-        quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).negate());
+        quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).add(discarded(current.get("id"))).negate());
         quantities.reconcile(current,true);
         if (!isRedBill(current)) {
             blockIfOutsourcingDownstream(String.valueOf(currentRows.get(0).get("id")), billNo, "反审核");
@@ -411,6 +419,7 @@ public class ProductInAppService {
 	        if (sourceRows.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核产品入库单可以红冲");
 	        }
+            rejectScrapRed(sourceRows.getFirst().get("id"));
             quantities.lockExecutableTask(sourceRows.getFirst().get("taskId"));
 	        redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "产品入库单");
 	        blockIfOutsourcingDownstream(String.valueOf(sourceRows.get(0).get("id")), billNo);
@@ -440,14 +449,14 @@ public class ProductInAppService {
         Object warehouseId,
         BigDecimal qty,
         BigDecimal unitPrice,
-        String lineRemark
+        String lineRemark, BigDecimal scrap, String reason
     ) {
         jdbcTemplate.update("""
             INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark,
-                warehouse_code_snapshot,warehouse_name_snapshot,warehouse_snapshot_origin)
-            SELECT ?::uuid, ?, ?::uuid, ?, ?, ?, w.id, ?, ?, ?, ?, w.code, w.name, 'CAPTURED'
+                warehouse_code_snapshot,warehouse_name_snapshot,warehouse_snapshot_origin,scrap_qty,scrap_reason,is_final_scrap_output)
+            SELECT ?::uuid, ?, ?::uuid, ?, ?, ?, w.id, ?, ?, ?, ?, w.code, w.name, 'CAPTURED', ?, ?, ?
             FROM md_warehouse w WHERE w.id=?::uuid
-            """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, qty.multiply(unitPrice), lineRemark, warehouseId);
+            """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, qty.multiply(unitPrice), lineRemark, scrap, reason, scrap.signum()>0, warehouseId);
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
@@ -466,6 +475,7 @@ public class ProductInAppService {
             ORDER BY l.line_no
             """, billNo);
         for (var line : lines) {
+            if (((BigDecimal)line.get("qty")).signum()==0) continue;
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
                 String.valueOf(line.get("warehouseCode")),
@@ -498,7 +508,7 @@ public class ProductInAppService {
             """, sourceBillNo);
         for (var line : lines) {
             var qty = (BigDecimal) line.get("qty");
-            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null);
+            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null, BigDecimal.ZERO, null);
         }
     }
 
@@ -512,24 +522,10 @@ public class ProductInAppService {
                    t.product_line_remark_snapshot AS product_line_remark_snapshot,
                    w.code AS warehouse_code,
                    t.qty,
-                   t.completed_qty,
-                   COALESCE(issue_progress.issued_sets, 0) AS issued_sets
+                   t.completed_qty
             FROM production_task t
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
-            LEFT JOIN LATERAL (
-                SELECT LEAST(
-                           t.qty,
-                           COALESCE(MIN(
-                               CASE
-                                   WHEN s.required_qty > 0 THEN s.issued_qty * t.qty / s.required_qty
-                                   ELSE t.qty
-                               END
-                           ), 0)
-                       ) AS issued_sets
-                FROM production_task_material_snapshot s
-                WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
-            ) issue_progress ON TRUE
             WHERE t.bill_no = ?
               AND t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
@@ -562,7 +558,7 @@ public class ProductInAppService {
                    warehouse_id::text AS "warehouseId",
                    qty,
                    unit_price AS "unitPrice",
-                   line_remark AS "lineRemark"
+                   scrap_qty,scrap_reason,line_remark AS "lineRemark"
             FROM production_completion_line
             WHERE completion_id = ?::uuid
             ORDER BY line_no
@@ -573,7 +569,7 @@ public class ProductInAppService {
                 String.valueOf(line.get("warehouseId")),
                 (BigDecimal) line.get("qty"),
                 (BigDecimal) line.get("unitPrice"),
-                line.get("lineRemark") == null ? null : String.valueOf(line.get("lineRemark"))
+                line.get("lineRemark") == null ? null : String.valueOf(line.get("lineRemark")), (BigDecimal)line.get("scrap_qty"), (String)line.get("scrap_reason")
             ));
         }
         return new ExistingCompletionDraft(
@@ -661,7 +657,7 @@ public class ProductInAppService {
                         line.warehouseId(),
                         line.qty(),
                         line.unitPrice(),
-                        line.lineRemark()
+                        line.lineRemark(), line.scrap(), line.reason()
                     );
                 }
                 return existingTotalQty;
@@ -677,7 +673,7 @@ public class ProductInAppService {
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 defaultQty,
                 BigDecimal.ONE,
-                resolvedCompletionLineRemark(null, null, task)
+                resolvedCompletionLineRemark(null, null, task), BigDecimal.ZERO, null
             );
             return defaultQty;
         }
@@ -700,7 +696,13 @@ public class ProductInAppService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库分录必须与来源生产任务母件一致");
             }
             var warehouseCode = validationService.required(line.warehouseCode(), "完工仓库");
-            var lineQty = positive(line.qty(), "完工数量");
+            var lineQty = output(line.qty());
+            var scrap = output(line.scrapQty()==null ? BigDecimal.ZERO : line.scrapQty());
+            var reason = com.jdy.erp.shared.application.OperationReason.clean(line.scrapReason());
+            if (lineQty.add(scrap).signum()==0 || (scrap.signum()>0)==reason.isEmpty()
+                || line.isFinalScrapOutput()!=null && line.isFinalScrapOutput()!=(scrap.signum()>0)
+                || line.reworkPendingQty()!=null && line.reworkPendingQty().signum()!=0)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"良品数与报废数合计须为正，报废时须填写原因，不支持待判");
             var unitPrice = line.unitPrice() == null ? BigDecimal.ONE : line.unitPrice();
             ExistingCompletionLine existingLine = null;
             var persistedLineNo = nextLineNo;
@@ -727,9 +729,10 @@ public class ProductInAppService {
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 lineQty,
                 unitPrice,
-                resolvedCompletionLineRemark(line, existingLine, task)
+                resolvedCompletionLineRemark(line, existingLine, task), scrap, scrap.signum()>0 ? reason : null
             );
             totalQty = totalQty.add(lineQty);
+            output(totalQty);
         }
         return totalQty;
     }
@@ -758,6 +761,12 @@ public class ProductInAppService {
     }
 
     private void validateCompletionLinesMatchTask(String completionId, String taskId, BigDecimal headerQty) {
+        if (jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=?::uuid
+              AND (rework_pending_qty<>0 OR (scrap_qty>0)<>is_final_scrap_output
+                OR (scrap_qty>0)<>(nullif(btrim(scrap_reason),'') IS NOT NULL)))
+            """,Boolean.class,completionId))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请核对报废数和报废原因，不支持待判");
         var summary = jdbcTemplate.queryForMap("""
             SELECT COUNT(line.id) AS "lineCount",
                    COUNT(line.id) FILTER (WHERE line.product_id <> task.product_id) AS "invalidProductCount",
@@ -891,6 +900,8 @@ public class ProductInAppService {
 	    }
 
 	    private void blockIfOutsourcingDownstream(String sourceCompletionId, String sourceBillNo, String actionLabel) {
+            if (jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM production_task WHERE source_scrap_completion_id=?::uuid AND status<>'VOID')",
+                    Boolean.class,sourceCompletionId)) throw new ResponseStatusException(HttpStatus.CONFLICT,"请先处理关联补产单");
 	        var count = jdbcTemplate.queryForObject("""
 	            SELECT COUNT(*)
 	            FROM outsourcing_work_order
@@ -912,6 +923,25 @@ public class ProductInAppService {
         if (updated != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务完工数量状态已变化");
     }
 
+    private static BigDecimal output(BigDecimal n) {
+        if (n==null || n.signum()<0 || n.scale()>4 || n.precision()-n.scale()>14)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"产出须为非负数，最多14位整数和4位小数");
+        return n;
+    }
+
+    private BigDecimal discarded(Object id) {
+        return jdbcTemplate.queryForObject("""
+            SELECT coalesce(sum(scrap_qty),0) FROM production_completion_line WHERE completion_id=?::uuid
+            """,BigDecimal.class,id);
+    }
+
+    private void rejectScrapRed(Object id) {
+        if (jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=?::uuid
+                AND (scrap_qty>0 OR rework_pending_qty>0))
+            """,Boolean.class,id)) throw new ResponseStatusException(HttpStatus.CONFLICT,"含报废或待判的完工单请使用反审");
+    }
+
     private BigDecimal positive(BigDecimal value, String label) {
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0");
@@ -930,8 +960,11 @@ public class ProductInAppService {
         BigDecimal qty,
         BigDecimal unitPrice,
         String lineRemark,
-        Integer lineNo
+        Integer lineNo, BigDecimal scrapQty, String scrapReason, Boolean isFinalScrapOutput, BigDecimal reworkPendingQty
     ) {
+        public CompleteLineRequest(String id,String code,String warehouse,BigDecimal qty,BigDecimal price,String remark,Integer no) {
+            this(id,code,warehouse,qty,price,remark,no,null,null,null,null);
+        }
         public CompleteLineRequest(String productId, String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitPrice, String lineRemark) {
             this(productId, productCode, warehouseCode, qty, unitPrice, lineRemark, null);
         }
@@ -959,7 +992,7 @@ public class ProductInAppService {
         String warehouseId,
         BigDecimal qty,
         BigDecimal unitPrice,
-        String lineRemark
+        String lineRemark, BigDecimal scrap, String reason
     ) {
     }
 }

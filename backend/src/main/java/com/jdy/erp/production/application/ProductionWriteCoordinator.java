@@ -54,6 +54,8 @@ public class ProductionWriteCoordinator {
         body.fields().forEachRemaining(entry -> {
             String key=entry.getKey().replaceAll("[^a-zA-Z]","").toLowerCase(java.util.Locale.ROOT);
             var v=entry.getValue();
+            if ("reworkpendingqty".equals(key) && !v.isNull() && !v.asText().matches("0+([.]0+)?"))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持待判数量");
             if (key.contains("backflush") || "BACKFLUSH".equalsIgnoreCase(v.asText("").strip()) && key.contains("issue") || (key.equals("issuestrategy") && !"ISSUE".equals(v.asText())))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持该领料方式");
             if (key.equals("issuetype") && !v.isNull()) MaterialIssueAppService.issueType(v.asText());
@@ -112,6 +114,36 @@ public class ProductionWriteCoordinator {
     }
 
     @TenantTransactional
+    public Map<String,Object> replenish(String number,UUID line,JsonNode body) {
+        if (!(body instanceof ObjectNode input) || input.size()!=4 || !input.hasNonNull("expectedVersion")
+            || !input.hasNonNull("requestId") || reason(input).isBlank()
+            || !input.path("qty").isTextual() || !input.path("qty").asText().matches("[0-9]{1,14}([.][0-9]{1,4})?"))
+            throw invalid();
+        var qty=new java.math.BigDecimal(input.path("qty").asText());
+        if (qty.signum()<=0 || !input.has("reason")) throw invalid();
+        var bound=input.deepCopy().put("completionLine",line.toString());
+        return execute("productIn",number,"REPLENISH",bound,()->plans.replenish(number,line,qty,reason(input)));
+    }
+
+    private void checkClose(UUID task) {
+        if (db.queryForObject("""
+            WITH own AS (SELECT id FROM production_material_issue WHERE task_id=?),
+                 output AS (SELECT id,status FROM production_completion WHERE task_id=?)
+            SELECT EXISTS(
+              SELECT FROM production_material_issue WHERE id IN (SELECT id FROM own) AND status='DRAFT'
+              UNION ALL SELECT FROM production_material_return WHERE source_issue_id IN (SELECT id FROM own) AND status='DRAFT'
+              UNION ALL SELECT FROM production_material_scrap h LEFT JOIN production_material_scrap_line l ON l.scrap_id=h.id
+                WHERE h.source_issue_id IN (SELECT id FROM own) AND (h.status='DRAFT' OR
+                    h.status='AUDITED' AND l.is_stock_in AND l.stock_in_status<>'STOCKED_IN')
+              UNION ALL SELECT FROM output h LEFT JOIN production_completion_line l ON l.completion_id=h.id
+                WHERE h.status='DRAFT' OR h.status='AUDITED' AND l.rework_pending_qty>0
+              UNION ALL SELECT FROM production_task WHERE (parent_task_id=? AND status<>'VOID' AND close_status<>'CLOSED')
+                OR (source_scrap_completion_id IN (SELECT id FROM output) AND status='DRAFT'))
+            """,Boolean.class,task,task,task)) throw new ResponseStatusException(HttpStatus.CONFLICT,"请先处理未决单据、待入废仓材料或子任务");
+        ProductionMaterialQuantityService.checkBalance(db,task,true);
+    }
+
+    @TenantTransactional
     public Map<String,Object> execute(String type,String source,String action,JsonNode body,
                                       Supplier<Map<String,Object>> write) {
         TenantContext.requireTenant();
@@ -132,7 +164,7 @@ public class ProductionWriteCoordinator {
         UUID request=null;
         boolean confirmation=Set.of("GENERATE_TASKS","GENERATE_REQUISITION").contains(action);
         if (confirmation) com.jdy.erp.shared.application.PurchaseWriteCoordinator.enter(db);
-        if (confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
+        if (action.equals("REPLENISH") || confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
             try {
                 String raw=body.path("requestId").asText();
                 request=UUID.fromString(raw);
@@ -163,6 +195,7 @@ public class ProductionWriteCoordinator {
                     "SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(trim(?)) AND bill_no<>?)",
                     Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
         db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
+        if (action.equals("REPLENISH")) ProductionGraph.lockReplenishmentMasters(db,number);
         if (confirmation) ProductionGraph.lockQueue(db,body);
         else ProductionGraph.lockParents(db,table,number,body);
         if (save && type.equals("productionTask") && !Boolean.TRUE.equals(db.queryForObject("""
@@ -180,6 +213,14 @@ public class ProductionWriteCoordinator {
         if (action.equals("AUDIT") && !"DRAFT".equals(rows.getFirst().get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"只有草稿可以审核");
         UUID id=create ? null : (UUID)rows.getFirst().get("id");
+        if (type.equals("productIn") && action.equals("RED_REVERSE") && db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=? AND (scrap_qty>0 OR rework_pending_qty>0))
+            """,Boolean.class,id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"含报废或待判的完工单请使用反审");
+        if (type.equals("productionTask") && Set.of("CLOSE","LINE_CLOSE").contains(action)) {
+            if (reason.isBlank()) throw invalid();
+            checkClose(id);
+        }
         if (!create && Set.of("SAVE","REVERSE","RED_REVERSE","VOID","DELETE").contains(action)) {
             if (!"OPEN".equals(rows.getFirst().get("close_status")) || !"NORMAL".equals(rows.getFirst().get("frozen_status")))
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"请先解除关闭或冻结");
@@ -207,12 +248,17 @@ public class ProductionWriteCoordinator {
         if (save && !create && !"DRAFT".equals(rows.getFirst().get("status"))) throw new VersionConflict();
         boolean historical=save && !create && Boolean.TRUE.equals(db.queryForObject(
             "SELECT EXISTS(SELECT FROM inv_stock_txn WHERE source_bill_id=?)",Boolean.class,id));
+        if (save && !create && type.equals("productIn")) historical |= db.queryForObject(
+            "SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=? AND consumption_detail IS NOT NULL)",Boolean.class,id);
         if (!save && body.hasNonNull("billNo") && !body.get("billNo").asText().isBlank()
             && Set.of("TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"新单号由系统生成");
         var snapshots=ProductionSnapshots.freeze(db,table,save && !historical ? id : null);
         var result=new LinkedHashMap<>(historical ? ProductionHistory.remarks(db,table,id,number,body) : write.get());
-        if (action.equals("VOID") && type.equals("productionTask")) ProductionConfirmationService.cancel(db,id);
+        if (action.equals("VOID") && type.equals("productionTask")) {
+            ProductionConfirmationService.cancel(db,id);
+            db.update("UPDATE production_completion SET version=version+1 WHERE id=(SELECT source_scrap_completion_id FROM production_task WHERE id=?)",id);
+        }
         if (create) {
             number=String.valueOf(result.get("billNo"));
             id=db.queryForObject("SELECT id FROM "+table+" WHERE bill_no=?",UUID.class,number);
@@ -237,7 +283,7 @@ public class ProductionWriteCoordinator {
         if (save && !historical && !type.equals("productionTask")) ProductionSnapshots.capture(db,table,id,create);
         for (var frozen:snapshots) frozen.restore(db,id);
         String generated=switch(action) {
-            case "TASKS" -> "production_task";
+            case "TASKS","REPLENISH" -> "production_task";
             case "ISSUE" -> "production_material_issue";
             case "COMPLETE","PUSH_PRODUCT_IN" -> "production_completion";
             case "PUSH_MATERIAL_SCRAP" -> "production_material_scrap";

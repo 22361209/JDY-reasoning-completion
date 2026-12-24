@@ -314,6 +314,8 @@ public class MaterialScrapAppService {
                 OperationLogCommand.StateField.QUANTITY, totalScrapQty(lines)
             )
         ));
+        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,jdbcTemplate.queryForObject(
+            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId")),false);
         return updated;
     }
 
@@ -344,6 +346,8 @@ public class MaterialScrapAppService {
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "AUDITED"),
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "DRAFT")
         ));
+        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,jdbcTemplate.queryForObject(
+            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId")),false);
         return updated;
     }
 
@@ -604,6 +608,7 @@ public class MaterialScrapAppService {
                    i.close_status AS "closeStatus",
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
+                   t.close_status AS "taskClose",t.frozen_status AS "taskFreeze",t.status AS "taskStatus",
                    t.department_code AS "departmentCode",
                    {display:i.workshop_name_snapshot} AS "sourceWorkshopName",
                    EXISTS (SELECT 1 FROM production_material_return r WHERE r.source_issue_id=i.id AND r.status<>'VOID') AS "hasNonVoidReturn",
@@ -624,7 +629,8 @@ public class MaterialScrapAppService {
         if (Boolean.TRUE.equals(source.get("hasNonVoidReturn"))) {
             throw conflict("来源领料单已有未作废退料单，首版不支持退料与材料报废混用");
         }
-        if (!"AUDITED".equals(source.get("status"))
+        if (!"OPEN".equals(source.get("taskClose")) || !"NORMAL".equals(source.get("taskFreeze"))
+            || !"AUDITED".equals(source.get("taskStatus")) || !"AUDITED".equals(source.get("status"))
             || !"OPEN".equals(source.get("closeStatus"))
             || !"NORMAL".equals(source.get("frozenStatus"))
             || source.get("redSourceBillId") != null

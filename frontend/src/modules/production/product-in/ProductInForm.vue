@@ -116,9 +116,25 @@
       <div class="form-head-fields">
         <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
           :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
+        <template v-if="canReplenish">
+          <template v-for="(line,index) in document.form.lines" :key="line.lineId ?? index">
+            <button v-if="line.isFinalScrapOutput && line.lineId" type="button" :disabled="replenishing"
+              @click="openReplenishment(line.lineId,line.scrapQty)">第 {{ index + 1 }} 行关联补产单</button>
+          </template>
+        </template>
       </div>
     </template>
   </DocumentForm>
+  <dialog ref="replenishDialog" aria-label="关联补产单" @cancel="replenishing && $event.preventDefault()">
+    <form @submit.prevent="replenish">
+      <h3>关联补产单</h3>
+      <label>补产数量 <input v-model.trim="requestedQty" inputmode="decimal" required /></label>
+      <label>补产原因 <input v-model="requestedReason" maxlength="1000" required /></label>
+      <p role="alert">{{ replenishMessage }}</p>
+      <button type="button" :disabled="replenishing" @click="replenishDialog?.close()">取消</button>
+      <button type="submit" :disabled="replenishing || !canReplenish">生成补产草稿</button>
+    </form>
+  </dialog>
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="product-in"
@@ -152,13 +168,15 @@
 <script setup lang="ts">
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
+import { cleanProductionReason } from "../productionReason";
 import { computed, ref } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
-import { fetchSelectableProductInTasks, type SelectableProductionTaskLine } from "../../../services/productionApi";
+import { hasDocumentPermission } from "../../../app/documentPermissions";
+import { replenishProductIn, fetchSelectableProductInTasks, type SelectableProductionTaskLine } from "../../../services/productionApi";
 import { useProductInDocument } from "./useProductInDocument";
 
 const props = defineProps<{
@@ -188,6 +206,50 @@ const document = useProductInDocument({
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
+
+const replenishing = ref(false);
+const canReplenish = computed(() => !props.locked && !props.dirty && document.form.status === "AUDITED"
+  && !document.form.redSourceBillNo && !document.form.redReverseBillNo && document.canRead.value
+  && hasDocumentPermission(props.hasPermission, "productionTask", "create"));
+
+const replenishDialog = ref<HTMLDialogElement>();
+const requestedQty = ref("");
+const requestedReason = ref("");
+const replenishMessage = ref("");
+const sourceLine = ref("");
+
+function openReplenishment(lineId: string, scrap?: string) {
+  sourceLine.value = lineId;
+  requestedQty.value = scrap ?? "";
+  requestedReason.value = replenishMessage.value = "";
+  replenishDialog.value?.showModal();
+}
+
+async function replenish() {
+  if (replenishing.value || !canReplenish.value) return;
+  const {billNo,version} = document.form;
+  const qty = requestedQty.value;
+  const lineId = sourceLine.value;
+  const reason = cleanProductionReason(requestedReason.value);
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty) || !reason) {
+    replenishMessage.value = "请输入补产原因和正数数量，最多14位整数、4位小数。";
+    return;
+  }
+  if (version == null || !document.form.lines.some(line => line.lineId === lineId && line.isFinalScrapOutput)) return;
+  replenishing.value = true;
+  try {
+    const result = await replenishProductIn(billNo,lineId,version,qty,reason);
+    if (document.form.billNo !== billNo || document.form.version !== version || !canReplenish.value) return;
+    if (!result.ok) { replenishMessage.value = result.message; return; }
+    replenishDialog.value?.close();
+    await loadByBillNo(billNo);
+    if (document.form.billNo === billNo && document.canRead.value)
+      document.message.value = props.hasPermission("production.task.read") && result.data?.billNo
+        ? `已生成补产草稿 ${result.data.billNo}，可在生产任务单列表查看。` : "已生成补产草稿。";
+  } finally {
+    replenishing.value = false;
+  }
+}
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },

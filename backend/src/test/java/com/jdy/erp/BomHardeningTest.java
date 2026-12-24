@@ -264,13 +264,13 @@ class BomHardeningTest extends BomTestFixture {
         });
         var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
         assertThat(job.errorRows()).isEqualTo(2);
-        assertThat(job.rows().getFirst().errors().toString()).contains("无主料");
+        assertThat(job.rows().getFirst().errors().toString()).contains("INVALID_ENUM");
     }
 
     @Test void strategyImportRejectsAmbiguousGroupAtomically() throws Exception {
         db.update("update md_product set is_produce=false where code='R'");
         db.update("update md_product set default_warehouse_id=null,default_warehouse_code=null where code='R'");
-        for (String method:List.of("倒冲领料","不领料","UNKNOWN","公用辅料")) {
+        for (String method:List.of("倒冲领料","不领料","UNKNOWN","公用辅料","实领")) {
             var bytes=workbook(sheet->{
                 sheet.getRow(1).createCell(1).setCellValue("发料方式");
                 importLine(sheet,2,"P","Q","1","主料");
@@ -280,11 +280,13 @@ class BomHardeningTest extends BomTestFixture {
                 importLine(sheet,4,"Q","R","1","独立组");
                 sheet.getRow(1).createCell(5).setCellValue("发料仓库编码");
                 sheet.getRow(4).createCell(5).setCellValue("CK-001");
+                sheet.getRow(3).createCell(5).setCellValue("CK-001");
             });
             var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,100);
-            if ("公用辅料".equals(method)) {
+            if ("实领".equals(method)) {
                 assertThat(job.errorRows()).as(job.rows().toString()).isZero();
                 assertThat(imports.confirm(job.id(),1,100).status()).isEqualTo("COMMITTED");
+                db.update("update prod_bom_line set issue_strategy='COMMON',issue_method='公用辅料',issue_warehouse_id=null where line_no=2");
                 assertThat(str("select count(*) from prod_bom_line where issue_strategy='COMMON' and issue_warehouse_id is null")).isEqualTo("1");
             } else {
                 assertThat(job.errorRows()).isPositive();

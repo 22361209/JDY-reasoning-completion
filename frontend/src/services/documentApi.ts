@@ -50,6 +50,8 @@ interface DocumentDraftPayload extends ProductionFields {
     unitPrice: number | string | null;
     taxRate?: number | string;
     heatLotNo?: string;
+    scrapQty?: string;
+    scrapReason?: string;
     lineRemark?: string;
     planDeliveryDate?: string;
   }>;
@@ -289,6 +291,7 @@ export interface DocumentDetail {
     taskReturnableQty?: number | string | null;
     returnedQty?: number | string | null;
     availableScrapQty?: number | string;
+    isFinalScrapOutput?: boolean;
     scrapQty?: number | string;
     scrapReason?: string;
     reissueQty?: number | string;

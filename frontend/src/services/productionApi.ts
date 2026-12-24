@@ -307,6 +307,11 @@ async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payl
   }
 }
 
+export function replenishProductIn(billNo: string, lineId: string, expectedVersion: string, qty: string, reason: string) {
+  return postJson(`/api/production/product-ins/${encodeURIComponent(billNo)}/lines/${encodeURIComponent(lineId)}/replenish`,
+    { expectedVersion, qty, reason });
+}
+
 async function postJson(path: string, payload: Record<string, unknown>): Promise<ProductionWriteResult> {
   return requestJson(path, "POST", payload);
 }

@@ -28,6 +28,9 @@ export interface EntryPasteConflict {
 
 export interface OrderLineForm {
   heatLotNo?: string;
+  scrapQty?: string;
+  scrapReason?: string;
+  isFinalScrapOutput?: boolean;
   supplierId?: string;
   lineId?: string;
   lineNo?: number;

@@ -54,7 +54,7 @@ class ErpTestRebuildTest {
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
     @Autowired InventoryPostingService stock;
-    @Autowired PostingPipeline pipeline;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean PostingPipeline pipeline;
     @Autowired SalesOrderAppService orders;
     @Autowired DeliveryNoticeAppService notices;
     @Autowired SalesOutAppService outs;
@@ -461,6 +461,251 @@ class ErpTestRebuildTest {
     private void materialBalance(String net,String consumed) {
         assertThat(db.queryForObject("select issued_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(net);
         assertThat(db.queryForObject("select reconciled_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(consumed);
+    }
+
+    private ObjectNode weldRequest(String task,String good,String scrap) {
+        var body=json.createObjectNode().put("sourceOrderNo",task).put("requestId",UUID.randomUUID().toString());
+        body.putArray("lines").addObject().put("productCode","R").put("warehouseCode",W)
+            .put("qty",good).put("scrapQty",scrap).put("scrapReason","焊损");
+        return body;
+    }
+
+    @Test void weldPureScrap() {
+        weighingFixture();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        var request=weldRequest("TASK","0","2");
+        var line=(ObjectNode)request.at("/lines/0");
+        line.put("reworkPendingQty","1");
+        assertThatThrownBy(()->productionApi.saveProductInDraft(request)).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        line.remove("reworkPendingQty");
+        int before=facts();
+        String bill=no(productionApi.saveProductInDraft(request));
+        productIns.audit(bill);
+        materialBalance("37.55","0.751");
+        assertThat(facts()).isEqualTo(before);
+        assertThat(num("select completed_qty from production_task")).isZero();
+        conflict(()->productIns.redReverse(bill,new MaterialIssueAppService.RedReverseRequest(null)));
+        productIns.reverse(bill);
+        materialBalance("37.55","0");
+        assertThat(facts()).isEqualTo(before);
+        line.put("scrapQty","3");
+        request.put("billNo",bill).put("expectedVersion",num("select version from production_completion"));
+        conflict(()->productionApi.saveProductInDraft(request));
+    }
+
+    private void weldPlan() {
+        db.update("update prod_bom set audit_status='AUDITED',enabled=true,is_current=true");
+        db.update("insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status) select 'PL',bom_id,product_id,warehouse_id,100,'AUDITED' from production_task");
+        db.update("insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no) select id,1,bom_id,product_id,warehouse_id,100,'R','R','B',1 from production_plan");
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty,unit_qty,material_qty,issue_warehouse_id,issue_warehouse_code) select b.id,1,p.id,.3755,.3755,.3755,w.id,w.code from prod_bom b,md_product p,md_warehouse w where p.code='P' and w.code='CK-001'");
+        db.update("""
+            update production_task t set plan_id=l.plan_id,plan_line_id=l.id,root_task_id=t.id,source_kind='PLAN_ROOT',
+                policy_version=2,bom_code_snapshot='B',bom_version_no=1,bom_revision=%s
+            from production_plan_line l,prod_bom b where b.id=t.bom_id
+            """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
+    }
+
+    @Test void weldOutputAndReplenish() throws Exception {
+        weighingFixture();
+        weldPlan();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        String bill=no(productionApi.saveProductInDraft(weldRequest("TASK","98","2")));
+        productIns.audit(bill);
+        materialBalance("37.55","37.55");
+        assertThat(num("select completed_qty from production_task")).isEqualTo(98);
+        assertThat(num("select sum(qty_delta) from inv_stock_txn where source_bill_type='PRODUCTION_COMPLETION'")).isEqualTo(98);
+        assertThat(str("select consumption_detail #>> '{materials,0,scrapConsumed}' from production_completion_line")).isEqualTo("0.7510");
+        UUID line=UUID.fromString(str("select id::text from production_completion_line"));
+        var two=json.createObjectNode().put("expectedVersion",num("select version from production_completion"))
+            .put("requestId",UUID.randomUUID().toString()).put("qty","2").put("reason","补产");
+        var one=two.deepCopy().put("qty","1").put("requestId",UUID.randomUUID().toString());
+        var tx=new TransactionTemplate(productionTx);
+        var started=new java.util.concurrent.CountDownLatch(1);
+        var outcomes=race(()->tx.executeWithoutResult(status->{
+            productionWrites.replenish(bill,line,two);
+            started.countDown();
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+            while(num("select count(*) from pg_stat_activity where pid<>pg_backend_pid() and pg_backend_pid()=any(pg_blocking_pids(pid))")==0) {
+                db.queryForList("select pg_stat_clear_snapshot()");
+                assertThat(System.nanoTime()).isLessThan(deadline);
+            }
+        }),()->{
+            try { assertThat(started.await(6,TimeUnit.SECONDS)).isTrue(); } catch(InterruptedException e) {throw new IllegalStateException(e);}
+            productionWrites.replenish(bill,line,one);
+        });
+        assertThat(outcomes).containsExactlyInAnyOrder(200,409);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+        productionWrites.replenish(bill,line,two);
+        conflict(()->productionWrites.replenish(bill,line,two.deepCopy().put("qty","1")));
+        conflict(()->productionWrites.replenish(bill,line,one.put("expectedVersion",num("select version from production_completion"))));
+        assertThat(num("select sum(qty) from production_task where source_kind='SCRAP_REPLENISH' and root_task_id=id and parent_task_id is null")).isEqualTo(2);
+        conflict(()->productIns.reverse(bill));
+    }
+
+    @Autowired com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService workshop;
+    private static final com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget TASK_TARGET=
+        new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
+            "production_task","production_task_material_snapshot","task_id","PRODUCTION","production_task");
+
+    private void closeTask(String task) {
+        productionWrites.execute("productionTask",task,"CLOSE",json.createObjectNode()
+            .put("expectedVersion",db.queryForObject("select version from production_task where bill_no=?",Long.class,task))
+            .put("reason","余料已清，短关"),()->lifecycle.closeBill(TASK_TARGET,task,"余料已清，短关"));
+    }
+
+    @Test void weldLossAndBatch() {
+        productionFixture();
+        db.update("update production_task set department_code='HJ'");
+        db.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_code_snapshot,product_name_snapshot)
+            select 'A',bom_id,product_id,warehouse_id,1,'AUDITED','R','R' from production_task
+            """);
+        db.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty)
+            select t.id,1,p.id,1,1 from production_task t,md_product p where t.bill_no='A' and p.code='P'
+            """);
+        var issue=issueDraft();
+        issues.audit(issue);
+        var batch=json.createObjectNode().put("reason","批量关闭");
+        var targets=batch.putArray("targets");
+        for(var no:List.of("A","TASK")) targets.addObject().put("billNo",no)
+            .put("expectedVersion",db.queryForObject("select version from production_task where bill_no=?",Long.class,no));
+        conflict(()->productionWrites.batch("productionTask","CLOSE",batch,no->lifecycle.closeBill(TASK_TARGET,no,"批量关闭")));
+        assertThat(num("select count(*) from production_task where close_status='CLOSED'")).isZero();
+        var lines=new ArrayList<MaterialScrapAppService.ScrapLineRequest>();
+        for(int n:List.of(1,2)) lines.add(new MaterialScrapAppService.ScrapLineRequest(
+            str("select id::text from production_material_issue_line where line_no="+n),ONE,"损失",ZERO,false,null));
+        int before=facts();
+        var loss=no(productionScraps.saveDraft(new MaterialScrapAppService.ScrapDraftRequest(
+            null,issue,LocalDate.now(),"PRODUCTION_SCRAP",lines)));
+        productionScraps.audit(loss);
+        assertThat(facts()).isEqualTo(before);
+        conflict(()->productIns.complete("TASK",null));
+        conflict(()->productionWrites.replenish(loss,UUID.fromString(str("select id::text from production_material_scrap_line limit 1")),
+            json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0).put("reason","补产").put("qty","1")));
+        closeTask("TASK");
+        assertThat(str("select close_status from production_task where bill_no='TASK'")).isEqualTo("CLOSED");
+        conflict(()->productionScraps.reverse(loss));
+    }
+
+    @Test void weldSourceQuotaAndSecondGeneration() {
+        weighingFixture();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        String bill=no(productionApi.saveProductInDraft(weldRequest("TASK","98","2")));
+        productIns.audit(bill);
+        UUID line=UUID.fromString(str("select id::text from production_completion_line"));
+        var body=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0)
+            .put("reason","补产").put("qty","2");
+        conflict(()->productionWrites.replenish(bill,line,body));
+        weldPlan();
+        var draft=no(productionWrites.replenish(bill,line,body));
+        conflict(()->closeTask("TASK"));
+        productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),
+            ()->lifecycle.voidBill(TASK_TARGET,draft,new com.jdy.erp.shared.application.BillLifecycleService.VoidRequest("作废",user,"test")));
+        assertThat(num("select version from production_completion")).isEqualTo(2);
+        var child=no(productionWrites.replenish(bill,line,body.put("expectedVersion",2).put("requestId",UUID.randomUUID().toString())));
+        productionTasks.auditTask(child);
+        issues.audit(no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,child,W,null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,new BigDecimal("0.7510"),null))))));
+        String second=no(productionApi.saveProductInDraft(weldRequest(child,"0","2")));
+        productIns.audit(second);
+        UUID childLine=db.queryForObject("select l.id from production_completion_line l join production_completion c on c.id=l.completion_id where c.bill_no=?",UUID.class,second);
+        productionWrites.replenish(second,childLine,body.put("expectedVersion",0).put("requestId",UUID.randomUUID().toString()));
+        assertThat(num("select count(*) from production_task where source_kind='SCRAP_REPLENISH' and status<>'VOID'")).isEqualTo(2);
+        closeTask("TASK");
+        conflict(()->productionWrites.replenish(bill,line,body.put("expectedVersion",3).put("requestId",UUID.randomUUID().toString())));
+    }
+
+    @Test void weldLossNeverOffsetsAnotherMaterial() {
+        productionFixture();
+        db.update("update production_task set department_code='HJ',qty=2");
+        db.update("update production_task_material_snapshot set required_qty=2,unit_qty=1");
+        var issue=issueDraft();
+        issues.audit(issue);
+        var extra=no(issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(2,2,"Q",W,ONE,null)))));
+        issues.audit(extra);
+        var loss=no(productionScraps.saveDraft(new MaterialScrapAppService.ScrapDraftRequest(null,issue,LocalDate.now(),
+            "PRODUCTION_SCRAP",List.of(new MaterialScrapAppService.ScrapLineRequest(
+                str("select id::text from production_material_issue_line where line_no=1"),ONE,"独立损失",ZERO,false,null)))));
+        productionScraps.audit(loss);
+        conflict(()->productIns.complete("TASK",new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(null,ONE,null)));
+        conflict(()->closeTask("TASK"));
+        conflict(()->productionReturns.preview(issue));
+        productionScraps.reverse(loss);
+        productIns.audit(no(productIns.complete("TASK",null)));
+        assertThat(num("select completed_qty from production_task")).isOne();
+    }
+
+    @Test void weldOutsourceFirst() throws Exception { weldRace(true); }
+    @Test void weldRedFirst() throws Exception { weldRace(false); }
+    private void weldRace(boolean outsourceFirst) throws Exception {
+        weighingFixture();
+        weldPlan();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        String bill=no(productIns.complete("TASK",null));
+        productIns.audit(bill);
+        db.update("update md_product set default_warehouse_id=(select id from md_warehouse where code='CK-001'),default_warehouse_code='CK-001' where code='R'");
+        Runnable wo=()->workshop.saveWorkOrder(new com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService
+            .WorkOrderRequest(null,"S","R",ONE,null,null,bill,null,null,"VENDOR_SUPPLIED"));
+        Runnable red=()->productionWrites.execute("productIn",bill,"RED_REVERSE",json.createObjectNode()
+            .put("expectedVersion",0).put("requestId",UUID.randomUUID().toString()).put("reason","冲销"),
+            ()->productIns.redReverse(bill,new MaterialIssueAppService.RedReverseRequest(null)));
+        var first=outsourceFirst?wo:red;
+        var second=outsourceFirst?red:wo;
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        var outcomes=race(()->new TransactionTemplate(productionTx).executeWithoutResult(status->{
+            first.run();
+            ready.countDown();
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+            while(num("select count(*) from pg_stat_activity where pid<>pg_backend_pid() and pg_backend_pid()=any(pg_blocking_pids(pid))")==0) {
+                db.queryForList("select pg_stat_clear_snapshot()");
+                assertThat(System.nanoTime()).isLessThan(deadline);
+            }
+        }),()->{
+            try { assertThat(ready.await(6,TimeUnit.SECONDS)).isTrue(); } catch(InterruptedException e) {throw new IllegalStateException(e);}
+            second.run();
+        });
+        assertThat(outcomes).containsExactlyInAnyOrder(200,409);
+        assertThat(num("select count(*) from outsourcing_work_order")).isEqualTo(outsourceFirst?1:0);
+        assertThat(num("select count(*) from production_completion where red_source_bill_id is not null")).isEqualTo(outsourceFirst?0:1);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    @Test void weldThirdsAndAuditRollback() {
+        weighingFixture();
+        db.update("update production_task set qty=3");
+        db.update("update production_task_material_snapshot set required_qty=1");
+        var issue=no(issues.saveDraft(weighing("1",null,null)));
+        issues.audit(issue);
+        String bill=no(productionApi.saveProductInDraft(weldRequest("TASK","1","1")));
+        var before=productionState();
+        try {
+            org.mockito.Mockito.doAnswer(invocation->{
+                invocation.callRealMethod();
+                throw new IllegalStateException("weld posting failure");
+            }).when(pipeline).post(org.mockito.ArgumentMatchers.any());
+            assertThatThrownBy(()->productIns.audit(bill)).isInstanceOf(IllegalStateException.class).hasMessage("weld posting failure");
+        } finally { org.mockito.Mockito.reset(pipeline); }
+        assertThat(productionState()).isEqualTo(before);
+        try {
+            org.mockito.Mockito.doAnswer(invocation->{
+                var cmd=invocation.getArgument(0,com.jdy.erp.shared.application.OperationLogCommand.class);
+                var id=invocation.callRealMethod();
+                if (cmd.action().equals("CMD_AUDIT")) throw new IllegalStateException("weld failure");
+                return id;
+            }).when(productionLogs).logCurrent(org.mockito.ArgumentMatchers.any());
+            assertThatThrownBy(()->productionApi.auditCompletion(bill,json.createObjectNode().put("expectedVersion",0)))
+                .isInstanceOf(IllegalStateException.class).hasMessage("weld failure");
+        } finally { org.mockito.Mockito.reset(productionLogs); }
+        assertThat(productionState()).isEqualTo(before);
+        productIns.audit(bill);
+        materialBalance("1","0.6667");
+        assertThat(str("select consumption_detail #>> '{materials,0,scrapConsumed}' from production_completion_line")).isEqualTo("0.3334");
+        conflict(()->returnLeftover(issue,"0.3334"));
+        productIns.audit(no(productIns.complete("TASK",null)));
+        materialBalance("1","1");
     }
 
     @Test void weighedConsumptionAndReturnFloor() throws Exception {

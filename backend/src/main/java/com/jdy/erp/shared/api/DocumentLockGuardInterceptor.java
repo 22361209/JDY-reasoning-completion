@@ -51,7 +51,8 @@ public class DocumentLockGuardInterceptor implements HandlerInterceptor {
         var path = request.getRequestURI();
         // Only defer these exact endpoints. execute() checks the edit lock after receipt replay.
         if ("POST".equals(method) && endpoint.getBeanType()==com.jdy.erp.production.api.ProductionController.class
-                && (endpoint.getMethod().getName().equals("pushDownPlan") && path.matches("/api/production/plans/[^/]+/push-down")
+                && (endpoint.getMethod().getName().equals("replenish") && path.matches("/api/production/product-ins/[^/]+/lines/[^/]+/replenish")
+                || endpoint.getMethod().getName().equals("pushDownPlan") && path.matches("/api/production/plans/[^/]+/push-down")
                 || endpoint.getMethod().getName().equals("createTaskFromPlan") && path.matches("/api/production/plans/[^/]+/tasks")
                 || endpoint.getMethod().getName().equals("generateTasks") && path.matches("/api/production/plans/[^/]+/generate-tasks")
                 || endpoint.getMethod().getName().equals("generateRequisition") && path.matches("/api/production/plans/[^/]+/generate-requisition"))) return true;

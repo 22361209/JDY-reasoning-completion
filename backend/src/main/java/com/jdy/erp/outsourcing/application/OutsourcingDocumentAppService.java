@@ -1096,6 +1096,11 @@ public class OutsourcingDocumentAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源产品入库单不存在或不可下推委外加工");
         }
         var row = rows.get(0);
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_completion WHERE red_source_bill_id=?::uuid AND status<>'VOID')
+            """, Boolean.class, row.get("id")))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "来源完工单已有未作废红单");
+        }
         var available = jdbcTemplate.queryForObject("""
             SELECT COALESCE((SELECT SUM(qty) FROM production_completion_line
                 WHERE completion_id = ?::uuid AND product_id = ?::uuid), 0)

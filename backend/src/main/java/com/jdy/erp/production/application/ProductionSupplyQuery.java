@@ -67,9 +67,9 @@ public class ProductionSupplyQuery {
             """));
         var materials=db.queryForList("""
             WITH issued AS (
-              SELECT task_id,id,product_id,required_qty,sum(issued_qty) net,
+              SELECT task_id,id,product_id,required_qty,sum(issued_qty-%s) net,
                 line_close_status='OPEN' AND line_frozen_status='NORMAL' active
-              FROM production_task_material_snapshot WHERE issue_strategy='ISSUE'
+              FROM production_task_material_snapshot m WHERE issue_strategy='ISSUE'
               GROUP BY task_id,id,product_id,required_qty
             ), scrap AS (
               SELECT h.task_id,sum(l.scrap_qty) discarded FROM production_completion h
@@ -89,7 +89,7 @@ public class ProductionSupplyQuery {
             LEFT JOIN issued i ON i.task_id=t.id LEFT JOIN scrap s ON s.task_id=t.id
             WHERE t.status='AUDITED' AND t.qty>t.completed_qty+coalesce(s.discarded,0)
               AND t.close_status='OPEN' AND t.frozen_status='NORMAL' ORDER BY t.id,i.id
-            """.formatted(ProductionDemandQuery.STAMPING));
+            """.formatted(ProductionMaterialQuantityService.lossSql("m"),ProductionDemandQuery.STAMPING));
         var graph=new HashMap<Object,Set<Object>>();
         var byTask=new LinkedHashMap<Object,List<Map<String,Object>>>();
         for (var m:materials) {

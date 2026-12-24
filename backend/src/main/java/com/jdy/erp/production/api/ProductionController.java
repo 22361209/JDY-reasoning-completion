@@ -332,6 +332,14 @@ public class ProductionController {
         return writes.execute("materialIssue", billNo, "PUSH_PRODUCT_IN", body, () -> productInAppService.completeFromIssue(billNo, request));
     }
 
+    @PostMapping("/product-ins/{billNo}/lines/{lineId}/replenish")
+    @RequireDocumentPermission(type="productionTask", action=DocumentAction.CREATE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String,Object> replenish(@PathVariable String billNo,@PathVariable java.util.UUID lineId,@RequestBody JsonNode body) {
+        permissions.requirePermission("production.document.read");
+        return writes.replenish(billNo,lineId,body);
+    }
+
     @PostMapping("/product-ins/draft")
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)

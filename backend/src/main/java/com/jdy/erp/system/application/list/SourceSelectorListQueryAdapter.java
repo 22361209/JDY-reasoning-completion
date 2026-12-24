@@ -762,11 +762,11 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    t.qty AS "taskQty",
                    t.completed_qty AS "completedQty",
                    COALESCE(progress.issued_sets, 0) AS "issuedSets",
-                   GREATEST(t.qty - t.completed_qty, 0) AS "remainingProductQty",
-                   TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) AS "completableQty",
+                   GREATEST(t.qty - t.completed_qty - discarded.qty, 0) AS "remainingProductQty",
+                   TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) AS "completableQty",
                    COALESCE(progress.required_qty, 0) AS "requiredQty",
                    COALESCE(progress.issued_qty, 0) AS "issuedQty"
-            FROM production_task t
+            FROM production_task t CROSS JOIN LATERAL (SELECT %s AS qty) discarded
             LEFT JOIN production_plan plan ON plan.id = t.plan_id
             JOIN md_product product ON product.id = t.product_id
             JOIN md_warehouse warehouse ON warehouse.id = t.warehouse_id
@@ -776,7 +776,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                            COALESCE(MIN(
                                CASE
                                    WHEN snapshot.required_qty > 0
-                                   THEN DIV(snapshot.issued_qty * t.qty * 10000, snapshot.required_qty) * 0.0001
+                                   THEN DIV((snapshot.issued_qty-%s) * t.qty * 10000, snapshot.required_qty) * 0.0001
                                    ELSE t.qty
                                END
                            ), 0)
@@ -789,8 +789,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
-              AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) > 0
-            """), List.of(), sourceFields(
+              AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) > 0
+            """.formatted(com.jdy.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.jdy.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"))), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
                 "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
                 "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty",

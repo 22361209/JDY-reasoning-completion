@@ -55,7 +55,7 @@ test("production fields initialize before watchers and expose only manual and co
     "modules/production/production-plan/ProductionPlanForm.vue", "modules/production/production-plan/ProductionPreviewPanel.vue",
     "modules/production/material-scrap/MaterialScrapForm.vue", "modules/production/kit-analysis/KitDemandSourcesDialog.vue",
     "modules/production/production-task/ProductionTaskForm.vue", issue, completion, "modules/production/material-return/MaterialReturnForm.vue", "components/EntryTable.vue", "services/productionResponse.ts", "services/tradeJson.ts", "components/DocumentForm.vue", "components/list/useDataListDefinition.ts",
-    "app/documentModel.ts", documents, "modules/production/material-return/useMaterialReturnDocument.ts",
+    "app/documentModel.ts", "components/entry-table/types.ts", "components/entry-table/useEntryTableColumns.ts", documents, "modules/production/material-return/useMaterialReturnDocument.ts",
     "services/documentApi.ts", "services/productionApi.ts"]) {
     const source = ui(file);
     assert.doesNotMatch(source,/backflush|倒冲/i,file);
@@ -64,13 +64,10 @@ test("production fields initialize before watchers and expose only manual and co
     checkOrder(script,file);
   }
   const bom = ui("components/BomEntryTable.vue").replace(/<!--[\s\S]*?-->/g,"");
-  const select = bom.match(/<select\b[^>]*v-model="line\.issueMethod"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(select);
-  const options = [...select[1].matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)];
-  assert.deepEqual(options.map(([,attrs,label])=>[attrs.match(/\bvalue=["']([^"']*)["']/)?.[1],label.trim(),/\bdisabled\b/.test(attrs)]),
-    [["","历史领料方式待确认",true],["ISSUE","实领",false],["COMMON","公用辅料",false]]);
+  assert.doesNotMatch(bom,/<select[^>]*issueMethod|公用辅料|倒冲领料/);
+  assert.match(bom,/设为实领/);
   const registry = text("backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java");
-  assert.match(registry,/enumeration\("method", "发料方式", false, Set\.of\("实领", "公用辅料"\), "实领"\)/);
+  assert.match(registry,/enumeration\("method", "发料方式", false, Set\.of\("实领"\), "实领"\)/);
   assert.doesNotMatch(bom,/不领料/);
   assert.match(ui(issue),/value="SUPPLEMENT">超额称重补料/);
   assert.match(ui(issue),/v-model="line.heatLotNo" type="text"/);
@@ -319,13 +316,13 @@ test("BOM save and diff refuse ambiguous rows before transport, then send only s
     scaled:()=>1,calculatedUnitQty:()=>"1",saveBom:body=>sent.push(body)});
   await save();
   callback(null,null,()=>{});
-  assert.match(message.value,/第 2 行.*实领.*公用辅料/);
+  assert.match(message.value,/第 2 行.*实领/);
   assert.equal(state.diffMessage.value,message.value);
   assert.equal(timer,undefined);
   assert.equal(sent.length,0);
   line.issueMethod="COMMON";
   const resetChildVersion=extract(entry,"resetChildVersion",{emit:()=>{}});
-  extract(entry,"changeIssuePolicy",{resetChildVersion})(line);
+  extract(entry,"resetToIssue",{resetChildVersion})(line);
   assert.deepEqual([line.childBomCode,line.childBomId,line.childBomVersionNo],["","",""]);
   await save();
   callback(null,null,()=>{});
@@ -333,7 +330,29 @@ test("BOM save and diff refuse ambiguous rows before transport, then send only s
   assert.equal(state.diffMessage.value,"服务端业务提示");
   assert.equal(sent.length,2);
   for (const body of sent) {
-    assert.equal(body.lines[1].issueStrategy,"COMMON");
+    assert.equal(body.lines[1].issueStrategy,"ISSUE");
     assert.ok(!("issueMethod" in body.lines[1]));
   }
+});
+
+test("welding output keeps decimal strings and requires explicit task creation rights",()=>{
+  const valid=extract(documents,"validWeldOutput");
+  for(const qty of ["99999999999999.9999","0.0001","2"]) {
+    assert.ok(valid("0",qty,"焊损"));
+    assert.ok(valid(qty,"0",""));
+    const save=extract("services/documentApi.ts","toBackendPayload");
+    assert.equal(save("productIn",{lines:[{qty:"0",scrapQty:qty}]}).lines[0].scrapQty,qty);
+  }
+  for(const args of [["0","0",""],["98","2"," "],["98","0","废"],["0","1e2","废"],["1","-2","废"],["0","1.00001","废"]])
+    assert.ok(!valid(...args));
+  assert.doesNotMatch(ui(completion),/reworkPendingQty|待判/);
+  assert.match(ui("components/EntryTable.vue"),/v-model="line.scrapQty" type="text"/);
+  const gate=ui(completion).match(/const canReplenish = computed\(\(\) => ([\s\S]*?)\);/);
+  assert.ok(gate);
+  const can=Function("props","document","hasDocumentPermission","return "+gate[1]);
+  const doc={form:{status:"AUDITED"},canRead:{value:true}};
+  assert.equal(can({},doc,()=>false),false);
+  assert.equal(can({},doc,(_,type,action)=>type==="productionTask" && action==="create"),true);
+  doc.canRead.value=false;
+  assert.equal(can({},doc,()=>true),false);
 });

@@ -590,6 +590,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         stockAvailable: line.stockAvailable,
         stockInTransit: line.stockInTransit,
         heatLotNo: line.heatLotNo ?? undefined,
+        ...(config.saveType === "productIn" ? {
+          lineId: line.lineId, scrapQty: String(line.scrapQty ?? "0"),
+          scrapReason: line.scrapReason ?? "", isFinalScrapOutput: line.isFinalScrapOutput
+        } : {}),
         lineRemark: String(line.lineRemark ?? ""),
         planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument(),
         downstreamDocs: normalizeDownstreamDocs(line.downstreamDocs)
@@ -813,7 +817,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const zeroWarnings = config.skipZeroEntryWarnings
       ? []
-      : zeroEntryWarnings(preparedLines.formLines, Boolean(config.allowZeroQty));
+      : zeroEntryWarnings(preparedLines.formLines, config.saveType === "productIn" || Boolean(config.allowZeroQty));
     if (!allowZeroValues && zeroWarnings.length > 0) {
       pendingZeroEntrySave.value = { target: "document", warnings: zeroWarnings };
       return;
@@ -2293,7 +2297,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (missingTargetWarehouse) {
       return { ok: false, message: `第 ${missingTargetWarehouse.index + 1} 行目标仓库不能为空。` };
     }
-    if (manufacturing && nonBlankLines.some(({line}) => !validProductionQty(String(line.qty)))) {
+    if (config.saveType === "productIn") {
+      if (nonBlankLines.some(({line}) => !validWeldOutput(String(line.qty), line.scrapQty || "0", line.scrapReason ?? "")))
+        return {ok:false, message:"良品数和报废数须为非负数，最多14位整数、4位小数，合计须为正。仅报废时填写报废原因。"};
+    } else if (manufacturing && nonBlankLines.some(({line}) => !validProductionQty(String(line.qty)))) {
       return {ok:false, message:"数量须为正数，整数最多14位、小数最多4位。"};
     }
     const formLines = nonBlankLines.map(({ line }) => line);
@@ -2301,6 +2308,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ok: true,
       formLines,
       documentLines: formLines.map((line) => ({
+        ...(config.saveType === "productIn" ? { scrapQty: line.scrapQty || "0", scrapReason: line.scrapReason?.trim() } : {}),
         ...(config.saveType === "materialIssue" ? { heatLotNo: line.heatLotNo } : {}),
         ...(usesStockCountProtocol ? { lineId: line.lineId } : {}),
         lineNo: line.lineNo,
@@ -2613,6 +2621,12 @@ function focusNextAfterSelector(selectorId: string) {
     return;
   }
   void focusAfterEntrySelector(selectorId);
+}
+
+function validWeldOutput(good: string, scrap: string, reason: string) {
+  const decimal = /^\d{1,14}(?:\.\d{1,4})?$/;
+  return decimal.test(good) && decimal.test(scrap) && /[1-9]/.test(good + scrap)
+    && /[1-9]/.test(scrap) === Boolean(reason.trim());
 }
 
 function validProductionQty(value: string) {

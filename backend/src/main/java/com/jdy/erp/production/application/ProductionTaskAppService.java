@@ -882,6 +882,45 @@ public class ProductionTaskAppService {
         return taskDetail(request.billNo().strip());
     }
 
+    Map<String,Object> replenish(String number,UUID line,BigDecimal qty,String reason) {
+        var rows=jdbcTemplate.queryForList("""
+            SELECT c.id AS "completionId",l.scrap_qty,t.plan_id AS "planId",t.plan_line_id AS "planLineId",
+                t.bom_id AS "bomId",t.bom_code_snapshot AS "bomCode",t.bom_version_no AS "bomVersionNo",
+                t.product_id AS "productId",t.product_code_snapshot AS "productCode",t.product_name_snapshot AS "productName",
+                t.product_unit_snapshot AS unit,t.product_spec_snapshot AS spec,t.net_weight_snapshot AS "netWeight",
+                t.gross_weight_snapshot AS "grossWeight",t.department_code AS "departmentCode",t.warehouse_id AS "warehouseId",
+                t.due_date,t.bom_path AS "bomPath"
+            FROM production_completion c JOIN production_completion_line l ON c.id=l.completion_id
+            JOIN production_task t ON c.task_id=t.id JOIN prod_bom b ON b.id=t.bom_id AND b.product_id=t.product_id
+            JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
+            JOIN production_plan p ON p.id=pl.plan_id
+            WHERE c.bill_no=? AND l.id=? AND l.product_id=t.product_id AND c.status='AUDITED'
+              AND c.red_source_bill_id IS NULL AND c.close_status='OPEN' AND c.frozen_status='NORMAL'
+              AND l.is_final_scrap_output AND l.scrap_qty>0 AND l.rework_pending_qty=0
+              AND NOT EXISTS(SELECT FROM production_completion r WHERE r.red_source_bill_id=c.id AND r.status<>'VOID')
+              AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+              AND p.status='AUDITED' AND p.close_status='OPEN' AND p.frozen_status='NORMAL'
+              AND t.policy_version>=2 AND t.bom_version_no=b.version_no AND b.enabled AND b.audit_status='AUDITED'
+              AND t.bom_revision=%s
+            FOR UPDATE OF l
+            """.formatted(BomIntegrity.REVISION),number,line);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"请核对已审终废来源、生产任务及配方版本");
+        var source=new LinkedHashMap<>(rows.getFirst());
+        var used=jdbcTemplate.queryForObject("""
+            SELECT coalesce(sum(qty),0) FROM production_task WHERE source_scrap_completion_line_id=? AND status<>'VOID'
+            """,BigDecimal.class,line);
+        if (used.add(qty).compareTo((BigDecimal)source.get("scrap_qty"))>0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"补产数量超过终废可补数量");
+        ProductionIssuePolicy.requireTree(jdbcTemplate,source.get("bomId"));
+        source.put("sourceKind","SCRAP_REPLENISH");
+        source.put("completionLineId",line);
+        source.put("taskQty",qty);
+        source.put("productLineRemark",reason);
+        source.put("exactRelease",BomQuantityPolicy.of(qty));
+        var due=(java.sql.Date)source.get("due_date");
+        return releaseTask(new Release(source,due==null?null:due.toLocalDate()));
+    }
+
     record Release(Map<String,Object> values,LocalDate due) {}
 
     private List<Map<String, Object>> taskQuantityBlockers(Map<String, Object> task) {
@@ -929,9 +968,9 @@ public class ProductionTaskAppService {
                 product_line_remark_snapshot,
                 warehouse_id, department_code, bom_code_snapshot, bom_version_no,
                 qty, status, source_kind, parent_task_id, root_task_id,
-                source_bom_line_id, source_level, bom_path, policy_version
+                source_bom_line_id, source_level, bom_path, policy_version, source_scrap_completion_id, source_scrap_completion_line_id
             )
-            VALUES (gen_random_uuid(), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?, 2)
+            VALUES (gen_random_uuid(), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?, 2, ?::uuid, ?::uuid)
             ON CONFLICT (bill_no) DO NOTHING
             RETURNING id::text AS id,
                       bill_no AS "billNo",
@@ -968,7 +1007,7 @@ public class ProductionTaskAppService {
             source.get("rootTaskId"),
             source.get("sourceBomLineId"),
             sourceLevel,
-            source.get("bomPath")
+            source.get("bomPath"),source.get("completionId"),source.get("completionLineId")
         );
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务已变化或不可编辑，请刷新后重试；多层 BOM 子任务不可直接改写来源");
@@ -1020,7 +1059,7 @@ public class ProductionTaskAppService {
                    t.plan_line_id::text AS "planLineId",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    plan_line.line_no AS "planLineNo",
-                   t.source_kind AS "sourceKind",
+                   t.source_kind AS "sourceKind",t.completed_qty<t.qty AS "shortOutput",
                    t.source_level AS "sourceLevel",
                    t.bom_path AS "bomPath",
                    COALESCE(parent.bill_no, '') AS "parentTaskNo",

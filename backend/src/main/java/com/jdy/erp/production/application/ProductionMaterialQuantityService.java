@@ -36,6 +36,34 @@ public class ProductionMaterialQuantityService {
         return required.multiply(completed).divide(taskQty, 4, RoundingMode.CEILING);
     }
 
+    // Correlated by frozen task + material sequence. Never join raw returns to raw losses.
+    public static String lossSql(String snapshot) {
+        return """
+            (SELECT coalesce(sum(sl.scrap_qty),0) FROM production_material_scrap_line sl
+             JOIN production_material_scrap sh ON sh.id=sl.scrap_id AND sh.status='AUDITED'
+             JOIN production_material_issue_line il ON il.id=sl.source_issue_line_id AND il.issue_id=sh.source_issue_id
+             JOIN production_material_issue ih ON ih.id=il.issue_id
+             WHERE ih.task_id=%1$s.task_id AND il.line_no=%1$s.line_no AND il.product_id=%1$s.product_id)
+            """.formatted(snapshot);
+    }
+
+    public static String scrapSql(String task) {
+        return """
+            (SELECT coalesce(sum(ol.scrap_qty),0) FROM production_completion oh
+             JOIN production_completion_line ol ON ol.completion_id=oh.id
+             WHERE oh.task_id=%s.id AND oh.status='AUDITED' AND ol.is_final_scrap_output)
+            """.formatted(task);
+    }
+
+    static void checkBalance(TenantJdbc db, Object taskId, boolean closing) {
+        String comparison=closing?"<>":"<";
+        if (Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_material_snapshot s WHERE s.task_id=?::uuid
+              AND s.issue_strategy<>'COMMON' AND s.issued_qty %s s.reconciled_qty + %s)
+            """.formatted(comparison,lossSql("s")),Boolean.class,taskId)))
+            throw conflict(closing?"请逐行核清领料、耗用及材料损失后关单":"独立材料损失超过未核销净领料");
+    }
+
     public void assertCompletionDelta(Object taskId, BigDecimal delta) {
         var state = state(taskId);
         var candidate = state.completed().add(delta);
@@ -43,7 +71,7 @@ public class ProductionMaterialQuantityService {
             throw conflict("完工数量不能小于0或超过任务数量");
         for (var material : state.materials().values()) {
             // Cross multiplication is exact; task.issued_qty is only a rounded display aggregate.
-            if (material.issued().multiply(state.qty()).compareTo(material.required().multiply(candidate)) < 0)
+            if (material.issued().subtract(material.loss()).multiply(state.qty()).compareTo(material.required().multiply(candidate)) < 0)
                 throw conflict("完工套数不能超过净已领材料可支持的套数，请先审核生产领料单");
         }
     }
@@ -53,7 +81,9 @@ public class ProductionMaterialQuantityService {
         var available = state.qty();
         for (var material : state.materials().values()) {
             if (material.required().signum() > 0)
-                available = available.min(material.issued().multiply(state.qty()).divide(material.required(), 4, RoundingMode.FLOOR));
+                // Count complete ten-thousandths of a set, then restore the execution scale.
+                available = available.min(new BigDecimal(BomQuantityPolicy.supported(
+                    material.issued().subtract(material.loss()), state.qty().movePointRight(4), material.required()), 4));
         }
         return available.subtract(state.completed()).max(BigDecimal.ZERO).setScale(4, RoundingMode.FLOOR);
     }
@@ -76,7 +106,7 @@ public class ProductionMaterialQuantityService {
             if (candidate.precision()-candidate.scale()>14) throw conflict("净实领数量超出可存储范围");
             if (candidate.signum() < 0 || candidate.compareTo(material.required().add(material.cap()).add(capDelta)) > 0)
                 throw conflict("调整后任务净已领量不能小于0或超过冻结需领量与核准补料上限之和；退料后再次领料须先处理后续领料");
-            if (candidate.compareTo(material.reconciled().max(minimumRetained(material.required(), state.completed(), state.qty()))) < 0)
+            if (candidate.subtract(material.loss()).compareTo(material.reconciled().max(minimumRetained(material.required(), state.completed(), state.qty()))) < 0)
                 throw conflict("退料或领料逆向后净已领量不足以保留已审核完工用料");
         }
     }
@@ -143,7 +173,7 @@ public class ProductionMaterialQuantityService {
         }
         var allocated=new LinkedHashMap<Object,BigDecimal>();
         var lines=jdbc.queryForList("""
-            SELECT l.id,l.qty,CASE WHEN h.red_source_bill_id IS NULL THEN l.consumption_detail
+            SELECT l.id,l.qty,l.scrap_qty,CASE WHEN h.red_source_bill_id IS NULL THEN l.consumption_detail
                 ELSE original.consumption_detail END AS frozen
             FROM production_completion_line l JOIN production_completion h ON h.id=l.completion_id
             LEFT JOIN production_completion_line original ON original.completion_id=h.red_source_bill_id AND original.line_no=l.line_no
@@ -151,15 +181,16 @@ public class ProductionMaterialQuantityService {
             """,head.get("id"));
         if (lines.isEmpty()) throw conflict("完工分录缺失");
         for (var line:lines) {
-            var next=completed.add((BigDecimal)line.get("qty"));
+            var afterGood=completed.add((BigDecimal)line.get("qty"));
+            var next=afterGood.add((BigDecimal)line.get("scrap_qty"));
             if (reverse || red) {
                 if (line.get("frozen")==null) continue; // pre-reconciliation history
                 int changed=jdbc.update("""
                     UPDATE production_task_material_snapshot s SET reconciled_qty=s.reconciled_qty+d.amount
                     FROM (SELECT (v->>'snapshotId')::uuid AS id,(v->>'consumedQty')::numeric * ? AS amount
                         FROM jsonb_array_elements(?::jsonb->'materials') v) d
-                    WHERE s.task_id=?::uuid AND s.issue_strategy='ISSUE' AND s.id=d.id AND s.reconciled_qty+d.amount BETWEEN 0 AND s.issued_qty
-                    """,reverse && red?1:-1,line.get("frozen").toString(),taskId);
+                    WHERE s.task_id=?::uuid AND s.issue_strategy='ISSUE' AND s.id=d.id AND s.reconciled_qty+d.amount BETWEEN 0 AND s.issued_qty-%s
+                    """.formatted(lossSql("s")),reverse && red?1:-1,line.get("frozen").toString(),taskId);
                 if (changed!=state.materials().size()) throw conflict("原完工核销明细与任务不一致");
                 if (!reverse) jdbc.update("UPDATE production_completion_line SET consumption_detail=?::jsonb WHERE id=?",
                     line.get("frozen").toString(),line.get("id"));
@@ -172,6 +203,10 @@ public class ProductionMaterialQuantityService {
                     var baseline=rate.times(BomQuantityPolicy.of(legacyCompleted)).display();
                     var prior=allocated.getOrDefault(material.id(),material.reconciled());
                     var amount=accrued.display().subtract(baseline).subtract(prior).max(BigDecimal.ZERO);
+                    var good=rate.times(BomQuantityPolicy.of(afterGood)).display()
+                        .subtract(baseline).subtract(prior).max(BigDecimal.ZERO).min(amount);
+                    if (prior.add(amount).add(material.loss()).compareTo(material.issued())>0)
+                        throw conflict("扣减材料损失后净领料不足");
                     allocated.put(material.id(),prior.add(amount));
                     if (jdbc.update("""
                         UPDATE production_task_material_snapshot SET reconciled_qty=reconciled_qty+?
@@ -179,10 +214,12 @@ public class ProductionMaterialQuantityService {
                         """,amount,material.id(),amount)!=1) throw conflict("净实领不足以核销本次完工");
                     items.add(Map.of("snapshotId",material.id().toString(),"productId",material.productId(),
                         "warehouseId",material.warehouse(),"unit",material.unit(),"requiredQty",material.required().toPlainString(),
+                        "goodConsumed",good.toPlainString(),"scrapConsumed",amount.subtract(good).toPlainString(),
                         "consumedQty",amount.toPlainString()));
                 }
                 try {
-                    var detail=JSON.writeValueAsString(Map.of("schemaVersion",1,"calculation","FROZEN_CUMULATIVE_V1",
+                    var detail=JSON.writeValueAsString(Map.of("schemaVersion",2,"calculation","FROZEN_CUMULATIVE_V2",
+                        "goodQty",line.get("qty").toString(),"scrapQty",line.get("scrap_qty").toString(),
                         "taskId",taskId,"taskQty",state.qty().toPlainString(),"before",completed.toPlainString(),
                         "after",next.toPlainString(),"materials",items));
                     jdbc.update("UPDATE production_completion_line SET consumption_detail=?::jsonb WHERE id=?",detail,line.get("id"));
@@ -190,11 +227,12 @@ public class ProductionMaterialQuantityService {
             }
             completed=next;
         }
+        checkBalance(jdbc,taskId,false);
     }
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
 
     private TaskState state(Object taskId) {
-        var tasks = jdbc.queryForList("SELECT qty,completed_qty FROM production_task WHERE id=?::uuid", taskId);
+        var tasks = jdbc.queryForList("SELECT t.qty,t.completed_qty+"+scrapSql("t")+" AS completed_qty FROM production_task t WHERE t.id=?::uuid", taskId);
         if (tasks.isEmpty()) throw conflict("生产任务不存在");
         var task = tasks.getFirst();
         var qty = (BigDecimal) task.get("qty");
@@ -224,21 +262,22 @@ public class ProductionMaterialQuantityService {
                 WHERE i.task_id=?::uuid AND h.status='AUDITED' GROUP BY l.source_line_no
             )
             SELECT s.id,s.line_no,s.product_id::text AS product_id,s.required_qty,s.issued_qty,s.reconciled_qty,
-                s.issue_warehouse_id,s.product_unit_snapshot,coalesce(i.cap,0) AS cap,
+                s.issue_warehouse_id,s.product_unit_snapshot,%s AS loss,coalesce(i.cap,0) AS cap,
                 coalesce(i.net,0)-coalesce(r.qty,0) AS net,i.matching IS NOT FALSE AND r.matching IS NOT FALSE AS matching
             FROM production_task_material_snapshot s LEFT JOIN issued i ON i.line_no=s.line_no
             LEFT JOIN returned r ON r.source_line_no=s.line_no WHERE s.task_id=?::uuid AND s.issue_strategy='ISSUE' ORDER BY s.line_no
-            """.formatted(SUPPLEMENT_CAP), taskId,taskId,taskId)) {
+            """.formatted(SUPPLEMENT_CAP,lossSql("s")), taskId,taskId,taskId)) {
             var required = (BigDecimal) row.get("required_qty");
             var issued = (BigDecimal) row.get("issued_qty");
+            var loss=(BigDecimal)row.get("loss");
             var cap=(BigDecimal)row.get("cap");
             var reconciled=(BigDecimal)row.get("reconciled_qty");
             if (!Boolean.TRUE.equals(row.get("matching")) || required == null || required.signum() < 0 || issued == null || issued.signum() < 0
-                || issued.compareTo((BigDecimal)row.get("net"))!=0 || cap.signum()<0 || issued.compareTo(reconciled)<0
-                || issued.compareTo(required.add(cap)) > 0 || issued.multiply(qty).compareTo(required.multiply(completed)) < 0)
+                || issued.compareTo((BigDecimal)row.get("net"))!=0 || cap.signum()<0 || issued.subtract(loss).compareTo(reconciled)<0
+                || issued.compareTo(required.add(cap)) > 0 || issued.subtract(loss).multiply(qty).compareTo(required.multiply(completed)) < 0)
                 throw conflict("生产任务冻结用料或净已领数量状态不合法");
             materials.put(((Number) row.get("line_no")).intValue(),
-                new Material(String.valueOf(row.get("product_id")), required, issued,cap,reconciled,row.get("id"),
+                new Material(String.valueOf(row.get("product_id")), required, issued,cap,reconciled,loss,row.get("id"),
                     java.util.Objects.toString(row.get("issue_warehouse_id"),""),java.util.Objects.toString(row.get("product_unit_snapshot"),"")));
         }
         if (materials.isEmpty()) throw conflict("生产任务无主料或缺少冻结用料快照");
@@ -247,7 +286,7 @@ public class ProductionMaterialQuantityService {
 
     public record MaterialDelta(int lineNo, String productId, BigDecimal qty) { }
     private record Material(String productId, BigDecimal required, BigDecimal issued, BigDecimal cap,
-                            BigDecimal reconciled,Object id,String warehouse,String unit) { }
+                            BigDecimal reconciled, BigDecimal loss,Object id,String warehouse,String unit) { }
     private record TaskState(BigDecimal qty, BigDecimal completed, Map<Integer, Material> materials) { }
     private static ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);

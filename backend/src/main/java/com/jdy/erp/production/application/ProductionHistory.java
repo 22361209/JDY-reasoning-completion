@@ -75,6 +75,11 @@ final class ProductionHistory {
                     && price.compareTo(new BigDecimal(line.path("unitPrice").asText()))!=0) throw immutable();
                 if (new BigDecimal(line.path(qty).asText()).compareTo((BigDecimal)old.get(scrap?"scrap_qty":"qty"))!=0)
                     throw immutable();
+                if (key.equals("completion_id") && (
+                    new BigDecimal(line.path("scrapQty").asText("0")).compareTo((BigDecimal)old.get("scrap_qty"))!=0
+                    || !Objects.equals(Objects.toString(old.get("scrap_reason"),""),line.path("scrapReason").asText(""))
+                    || line.has("isFinalScrapOutput") && !Objects.equals(old.get("is_final_scrap_output"),line.path("isFinalScrapOutput").asBoolean())))
+                    throw immutable();
                 if (scrap && (!Objects.equals(old.get("is_stock_in"),line.path("isStockIn").asBoolean())
                     || new BigDecimal(line.path("reissueQty").asText("0")).compareTo((BigDecimal)old.get("reissue_qty"))!=0
                     || !Objects.equals(Objects.toString(old.get("scrap_reason"),""),line.path("scrapReason").asText("")))) throw immutable();

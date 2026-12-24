@@ -40,7 +40,11 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     { key: "unit", title: "单位", width: 68, visible: true },
     { key: "warehouse", title: "仓库", width: 108, visible: true, bulkFillable: true },
     { key: "targetWarehouse", title: "目标仓库", width: 112, visible: Boolean(options.showTargetWarehouseColumn) },
-    { key: "qty", title: options.qtyLabel || "数量", width: 94, visible: true, numeric: true, bulkFillable: true },
+    { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: 94, visible: true, numeric: true, bulkFillable: true },
+    ...(options.testPrefix === "product-in" ? [
+      { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
+      { key: "scrapReason", title: "报废原因", width: 170, visible: true }
+    ] as EntryColumn[] : []),
     { key: "unitPrice", title: "单价", width: 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: Boolean(options.enableSalesPriceBulk) },
     { key: "taxRate", title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "amount", title: "金额", width: 106, visible: options.showPriceAmountColumns !== false, numeric: true },

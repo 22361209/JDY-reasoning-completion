@@ -326,6 +326,7 @@ interface TaskHeadInfo {
   closeStatus?: string;
   frozenStatus?: string;
   sourceKind?: string;
+  shortOutput?: boolean;
   sourceLevel?: number | string;
   parentTaskNo?: string;
   rootTaskNo?: string;
@@ -399,7 +400,8 @@ const canEditTaskSource = computed(() => false);
 const canEditProductLineRemark = computed(() => (
   isEditableTask.value && Boolean(form.billNo)
 ));
-const sourceKindLabel = computed(() => taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
+const sourceKindLabel = computed(() => taskHead.sourceKind === "SCRAP_REPLENISH" ? "终废关联补产单"
+  : taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value && !saving.value);
 const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
 const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
@@ -646,7 +648,10 @@ function openLifecycleAction(action: LifecycleDocumentAction) {
   if (!lifecycleActionAllowed(action)) return;
   hasError.value = false;
   pendingLifecycleAction.value = action;
-  lifecycleReason.value = defaultLifecycleReason(action);
+  if (action === "close" && taskHead.shortOutput) {
+    message.value = "良品数不足任务数量，请填写短关原因。";
+    lifecycleReason.value = "";
+  } else lifecycleReason.value = defaultLifecycleReason(action);
   voidUsername.value = "";
   voidPassword.value = "";
 }
@@ -730,6 +735,7 @@ function clearPreview() {
     closeStatus: "",
     frozenStatus: "",
     sourceKind: "",
+    shortOutput: false,
     sourceLevel: 0,
     parentTaskNo: "",
     rootTaskNo: "",
