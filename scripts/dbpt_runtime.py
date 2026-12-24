@@ -12,11 +12,18 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = "com.jdy.dbpt.run"
-SERVICES = {"pg": ("postgres:16", 5432, 768, "/var/lib/postgresql/data"),
-            "redis": ("redis:7", 6379, 128, "/data")}
-SETTINGS = {"shared_buffers": "48MB", "work_mem": "2MB", "max_connections": "200",
-            "max_wal_size": "512MB", "fsync": "on", "full_page_writes": "on",
-            "synchronous_commit": "on"}
+SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
+
+
+def runtime():
+    # Mutation harness copies import this module without provisioning Docker.
+    return json.loads((ROOT / "config/test-runtime.json").read_text())
+
+
+def service_spec(kind):
+    config = runtime()[kind]
+    port, path = SERVICES[kind]
+    return config["image"], port, config["memoryMiB"], path
 
 
 def require(ok, message):
@@ -54,7 +61,7 @@ def inspect_owned(cid, run_id, kind):
     require(re.fullmatch("[a-f0-9]{64}", cid) and re.fullmatch("[a-f0-9]{32}", run_id),
             "Missing exact DBPT identity")
     info, = json.loads(docker("inspect", "--type", "container", cid))
-    image, _, memory, path = SERVICES[kind]
+    image, _, memory, path = service_spec(kind)
     host = info["HostConfig"]
     require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id
             and info["Config"]["Image"] == image and host["Memory"] == memory * 1024**2
@@ -68,7 +75,7 @@ def inspect_owned(cid, run_id, kind):
 
 def mapped_port(info, kind):
     ports = (info.get("NetworkSettings") or {}).get("Ports") or {}
-    key = f"{SERVICES[kind][1]}/tcp"
+    key = f"{SERVICES[kind][0]}/tcp"
     bindings = ports.get(key) if isinstance(ports, dict) else None
     require(info["State"].get("Running") is True and isinstance(bindings, list)
             and set(ports) == {key} and len(bindings) == 1 and isinstance(bindings[0], dict)
@@ -119,12 +126,13 @@ def verify_environment(env):
 def ready(cid, kind, password):
     if kind == "redis":
         return docker("exec", cid, "redis-cli", "ping") == "PONG"
-    sql = "SHOW server_version_num;" + "".join(f"SHOW {key};" for key in SETTINGS)
+    settings = runtime()["postgres"]
+    sql = "SHOW server_version_num;" + "".join(f"SHOW {key};" for key in settings)
     output = docker("exec", "-e", "PGPASSWORD", cid, "psql", "-XwqAt", "-h", "127.0.0.1",
                     "-U", "postgres", "-c", sql, env=dict(os.environ, PGPASSWORD=password))
     version, *values = output.splitlines()
-    require(version.startswith("16") and values == list(SETTINGS.values()), "PG settings drift")
-    print("PG16 SHOW", SETTINGS, flush=True)
+    require(version.startswith("16") and values == list(settings.values()), "PG settings drift")
+    print("PG16 SHOW", settings, flush=True)
     return True
 
 
@@ -144,7 +152,7 @@ def remove(cid, run_id, kind, volume):
 @contextmanager
 def service(kind, run_id, password=None, bootstrap=None):
     require(re.fullmatch("[a-f0-9]{32}", run_id), "Invalid DBPT run ID")
-    image, internal, memory, _ = SERVICES[kind]
+    image, internal, memory, _ = service_spec(kind)
     opts = ["create", "--label", LABEL + "=" + run_id, "--memory", f"{memory}m",
             "-p", f"127.0.0.1:0:{internal}"]
     env = os.environ.copy()
@@ -159,7 +167,7 @@ def service(kind, run_id, password=None, bootstrap=None):
                      "-v", f"{ops}/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro",
                      "-e", "JDY_DB_PASSWORD", "-e", "JDY_MAINTENANCE_DB_PASSWORD"]
         opts += [image]
-        for key, value in SETTINGS.items():
+        for key, value in runtime()["postgres"].items():
             opts += ["-c", f"{key}={value}"]
     else:
         opts += [image, "redis-server", "--save", "", "--appendonly", "no"]

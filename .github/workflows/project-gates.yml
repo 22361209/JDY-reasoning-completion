@@ -13,113 +13,67 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  governance-and-frontend:
-    runs-on: ubuntu-latest
+  project-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install frontend dependencies
-        run: npm ci --prefix frontend
-
-      # The Excel/docs exporter uses @oai/artifact-tool, which is not declared in a
-      # repository lockfile. CI therefore cannot reproducibly regenerate docs/01-03;
-      # this gate starts from the tracked approved scope + implementation overrides.
-      - name: Regenerate effective and frontend scope artifacts
-        run: node generate-frontend-scope.mjs
-
-      - name: Reject stale generated scope artifacts
-        shell: bash
+      - name: Read shared runtime pins
+        id: pins
         run: |
-          git ls-files --error-unmatch \
-            config/effective-feature-scope.json \
-            frontend/src/app/featureScope.ts
-          git diff --exit-code -- \
-            config/effective-feature-scope.json \
-            frontend/src/app/featureScope.ts
+          python3 - <<'PYTHON'
+          import json, os
+          cfg = json.load(open("config/test-runtime.json"))
+          import platform
+          osinfo = platform.freedesktop_os_release()
+          assert cfg["runner"] == osinfo["ID"]+"-"+osinfo["VERSION_ID"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for key in ("node", "npm", "jdk"):
+                  print(key, cfg[key], sep="=", file=out)
+              for key in ("pg", "redis"):
+                  print(key, cfg[key]["image"], sep="=", file=out)
+          PYTHON
 
-      - name: Validate effective scope
-        run: node scripts/effective-scope-contract-check.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.pins.outputs.node }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
 
-      - name: Validate delivery status
-        run: node scripts/feature-delivery-status-scan.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.pins.outputs.jdk }}
+          cache: maven
 
-      - name: Verify per-run timing and cleanup reporting
-        timeout-minutes: 3
-        run: node --test scripts/tests/test-stage-timing.test.mjs
+      - name: Prepare locked dependencies and browser
+        env:
+          NPM_VERSION: ${{ steps.pins.outputs.npm }}
+          PG_IMAGE: ${{ steps.pins.outputs.pg }}
+          REDIS_IMAGE: ${{ steps.pins.outputs.redis }}
+        run: |
+          npm install --global "npm@$NPM_VERSION"
+          npm ci --ignore-scripts
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          docker pull "$PG_IMAGE"
+          docker pull "$REDIS_IMAGE"
+          cd backend
+          ./mvnw -q test-compile dependency:go-offline dependency:build-classpath
 
-      - name: Build frontend
-        run: npm --prefix frontend run build
-
-      - name: Check whitespace errors
+      - name: Run serial gates on this checkout
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        shell: bash
-        run: |
-          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            # Full history (fetch-depth: 0) is needed for both the fork point and A224.
-            ref="refs/remotes/origin/$DEFAULT_BRANCH"
-            git rev-parse --verify "$ref^{commit}" >/dev/null
-            if fork=$(git merge-base "$ref" HEAD); then
-              BASE_SHA=$fork
-            else
-              [[ $? -eq 1 ]]
-              # Only unrelated histories may fall back to checking the entire tree.
-              git rev-parse --is-shallow-repository | grep -qx false
-              BASE_SHA=$(git hash-object -t tree /dev/null)
-            fi
-          else
-            BASE_SHA=$(git merge-base "$BASE_SHA" HEAD)
-          fi
-          python3 scripts/check-whitespace.py "$BASE_SHA" HEAD
+        run: python3 scripts/project-gates.py all --summary-out "$RUNNER_TEMP/project-gates.json"
 
-  backend-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
-
-      - name: Build backend and resolve test dependencies
-        working-directory: backend
-        run: ./mvnw -q test-compile dependency:go-offline dependency:build-classpath
-
-      - name: Verify both PG16 V1 baselines
-        run: python3 -B scripts/verify-db-per-tenant-slice1.py
-
-      - name: Verify PG16 platform and tenant A/B isolation and native lifecycle
-        run: python3 -B scripts/verify-db-per-tenant-slice3a.py
-
-      - name: Rehearse platform and tenant backups on a separate PG16 cluster
-        run: python3 -B scripts/verify-db-per-tenant-slice3a.py --drill
-
-      - name: Require executed transaction and AR/AP suites
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          for suite, minimum in (("ErpTestRebuildTest", 11), ("ArapCutTest", 4)):
-              report = Path("backend/target/surefire-reports") / f"TEST-com.jdy.erp.{suite}.xml"
-              result = ET.parse(report).getroot()
-              if int(result.attrib["tests"]) < minimum or any(
-                  int(result.attrib[key]) for key in ("skipped", "errors", "failures")
-              ):
-                  raise SystemExit(f"{suite} did not complete successfully")
-          PY
+          name: project-gates-${{ github.sha }}
+          path: ${{ runner.temp }}/project-gates.json
+          if-no-files-found: warn

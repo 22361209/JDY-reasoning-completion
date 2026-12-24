@@ -1,0 +1,25 @@
+{
+  "runner": "ubuntu-24.04",
+  "node": "26.15.0",
+  "npm": "11.21.3",
+  "jdk": 21,
+  "vendors": {"ci": ["Temurin"], "macOS": ["Homebrew", "Temurin"]},
+  "maven": "3.9.16",
+  "python": [3, 11],
+  "playwright": "1.62.1",
+  "chromium": "1234",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "pg": {"image": "postgres:16@sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171", "memoryMiB": 768},
+  "redis": {"image": "redis:7@sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb", "memoryMiB": 128},
+  "postgres": {
+    "shared_buffers": "48MB",
+    "work_mem": "2MB",
+    "max_connections": "200",
+    "max_wal_size": "512MB",
+    "fsync": "on",
+    "full_page_writes": "on",
+    "synchronous_commit": "on"
+  },
+  "limitsMiB": {"hostDisk": 6144, "dockerDisk": 3072, "jvm": 1536, "node": 2048, "chrome": 1024},
+  "expected": {"classes": 40, "cases": 361, "nodeFiles": 43, "nodeTests": 687}
+}

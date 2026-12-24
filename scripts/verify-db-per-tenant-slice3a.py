@@ -21,14 +21,22 @@ parent = s.ROOT / "verification/runs/dbpt/s3a"
 
 
 def drill(work):
+    backups = []
+    for name in ["erp_platform","erp_t_"+"a"*32]:
+        cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
+        result = json.loads(s.run(*cli,"backup","--directory",work,"--database",name,
+                                  "--container",s.cid[:32],"--user",s.MAINT))
+        print(name,result["tables"],"tables",flush=True)
+        folder = result["directory"]
+        print(s.run(*cli,"verify","--directory",folder))
+        backups.append((name, folder))
+    return backups
+
+
+def restore(backups):
+    cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
     with dbpt_runtime.service("pg", secrets.token_hex(16), secrets.token_hex(32)) as (target, _, _):
-        for name in ["erp_platform","erp_t_"+"a"*32]:
-            cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
-            result = json.loads(s.run(*cli,"backup","--directory",work,"--database",name,
-                                      "--container",s.cid[:32],"--user",s.MAINT))
-            print(name,result["tables"],"tables",flush=True)
-            folder = result["directory"]
-            print(s.run(*cli,"verify","--directory",folder))
+        for name, folder in backups:
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
 
@@ -159,4 +167,6 @@ if __name__ == "__main__":
         bootstrap = {"JDY_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
                      "JDY_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
         with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
-            verify(Path(path))
+            backups = verify(Path(path))
+        if sys.argv[1:] == ["--drill"]:
+            restore(backups)

@@ -20,7 +20,7 @@ class RuntimeTest(unittest.TestCase):
         self.info = {
             "Id": self.cid,
             "State": {"Running": True},
-            "Config": {"Image": "postgres:16", "Labels": {runtime.LABEL: self.run}},
+            "Config": {"Image": runtime.service_spec("pg")[0], "Labels": {runtime.LABEL: self.run}},
             "HostConfig": {"Memory": 768 * 1024**2},
             "Mounts": [{"Type": "volume", "Destination": "/var/lib/postgresql/data",
                         "RW": True, "Name": self.volume}],
@@ -37,6 +37,12 @@ class RuntimeTest(unittest.TestCase):
         if args[0] == "rm":
             self.removed.append(args)
         return ""
+
+    def test_pinned_services(self):
+        for kind, memory in (("pg", 768), ("redis", 128)):
+            image, _, limit, _ = runtime.service_spec(kind)
+            self.assertRegex(image, r"@sha256:[a-f0-9]{64}$")
+            self.assertEqual(limit, memory)
 
     def test_url(self):
         for host in ("127.0.0.1", "localhost"):
