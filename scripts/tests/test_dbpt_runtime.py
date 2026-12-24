@@ -71,6 +71,33 @@ class RuntimeTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             runtime.mapped_port(self.info, "pg")
 
+    def test_mapping_publication(self):
+        for ports in ({}, None, {"5432/tcp": None}):
+            initial = dict(self.info, NetworkSettings={"Ports": ports})
+            with patch.object(runtime, "inspect_owned", return_value=(self.info, self.volume)) as inspect, \
+                    patch.object(runtime.time, "sleep"):
+                self.assertEqual(runtime.wait_mapping(self.cid, self.run, "pg", self.volume, initial), "52001")
+                inspect.assert_called_once_with(self.cid, self.run, "pg")
+
+    def test_terminal_state_immediate(self):
+        for state in ({"Status": "exited"}, {"Status": "dead"}, {"OOMKilled": True}):
+            with patch.object(runtime.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "Docker mapping"):
+                runtime.wait_mapping(self.cid, self.run, "pg", self.volume, dict(self.info, State=state))
+            sleep.assert_not_called()
+
+    def test_mapping_timeout_redacted(self):
+        self.info["Config"]["Env"] = ["PASSWORD=forbidden-value"]
+        self.info["State"]["Error"] = "forbidden-value"
+        for ports in ({"5432/tcp": [{"HostIp": "0.0.0.0", "HostPort": "52001"}]},
+                      {**self.info["NetworkSettings"]["Ports"], "80/tcp": None}):
+            info = dict(self.info, NetworkSettings={"Ports": ports})
+            with patch.object(runtime, "inspect_owned", return_value=(info, self.volume)), \
+                    patch.object(runtime.time, "monotonic", side_effect=[0, .1, 5]), \
+                    patch.object(runtime.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "Ports") as caught:
+                runtime.wait_mapping(self.cid, self.run, "pg", self.volume, info)
+            sleep.assert_called_once()
+            self.assertNotRegex(str(caught.exception), "Config|Env|PASSWORD|forbidden-value")
+
     def test_conflict(self):
         env = dict(DBPT_RUN_ID=self.run, JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT="52001",
                    JDY_DB_URL="jdbc:postgresql://127.0.0.1:52001/erp_platform",

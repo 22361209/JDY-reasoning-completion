@@ -104,3 +104,16 @@ class Mutations(unittest.TestCase):
         graph["dynamicSites"][0]["edges"].pop()
         self.graph.write_text(json.dumps(graph))
         self.reject("UNKNOWN dynamic site")
+
+    def test_comments_do_not_change_dynamic_sites(self):
+        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path.write_text("// fetch(unrelatedComment)\n\n" + path.read_text().replace(
+            "const response=await fetch", "/* unrelated */\n\n  const response=await fetch"))
+        result = subprocess.run([sys.executable, "-B", "scripts/test_filter.py"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["unregistered"], 0)
+
+    def test_duplicate_site_count(self):
+        self.append("frontend/src/services/tradeOutput.ts", "fetch(url); fetch(url);")
+        self.reject("UNKNOWN dynamic site")

@@ -67,11 +67,38 @@ def inspect_owned(cid, run_id, kind):
 
 
 def mapped_port(info, kind):
-    ports = info["NetworkSettings"]["Ports"]
+    ports = info.get("NetworkSettings", {}).get("Ports") or {}
     key = f"{SERVICES[kind][1]}/tcp"
-    require(info["State"]["Running"] and set(ports) == {key} and len(ports[key]) == 1
-            and ports[key][0]["HostIp"] == "127.0.0.1", "Unexpected Docker mapping")
-    return port_number(ports[key][0]["HostPort"])
+    bindings = ports.get(key) if isinstance(ports, dict) else None
+    require(info["State"].get("Running") is True and isinstance(bindings, list)
+            and set(ports) == {key} and len(bindings) == 1 and isinstance(bindings[0], dict)
+            and bindings[0].get("HostIp") == "127.0.0.1"
+            and isinstance(bindings[0].get("HostPort"), str), "Unexpected Docker mapping")
+    return port_number(bindings[0]["HostPort"])
+
+
+def wait_mapping(cid, run_id, kind, volume, info, timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while True:
+        state = info["State"]
+        if state.get("Status") in ("exited", "dead") or state.get("OOMKilled"):
+            break
+        try:
+            return mapped_port(info, kind)
+        except RuntimeError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            time.sleep(min(.1, remaining))
+        info, current = inspect_owned(cid, run_id, kind)
+        require(volume == current, "Volume drift at startup")
+    # Never serialize an inspect response or exception carrying Config.Env.
+    safe = {key: state.get(key) for key in ("Status", "Running", "ExitCode", "OOMKilled")}
+    ports = info.get("NetworkSettings", {}).get("Ports") or {}
+    bindings = {key: [{k: item.get(k) for k in ("HostIp", "HostPort")}
+                      for item in values or [] if isinstance(item, dict)]
+                for key, values in ports.items()} if isinstance(ports, dict) else {}
+    raise RuntimeError("Unexpected Docker mapping " + json.dumps({"State": safe, "Ports": bindings}))
 
 
 def verify_environment(env):
@@ -162,7 +189,7 @@ def service(kind, run_id, password=None, bootstrap=None):
                 signal.signal(sig, interrupt)
             if pending:
                 raise SystemExit(128 + pending[0])
-            port = mapped_port(info, kind)
+            port = wait_mapping(cid, run_id, kind, volume, info)
             print("Loopback", kind, port, flush=True)
             for _ in range(90):
                 try:

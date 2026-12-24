@@ -39,11 +39,28 @@ class FilterTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unknown filter"):
             filters.select(data, graph, "not-listed")
 
-    def test_both_directions_and_risk(self):
+    def test_only_forward_and_no_sibling_producer(self):
         graph = {"filters": {"seed": ["b"]}, "edges": [
             {"producer": "a", "consumer": "b"}, {"producer": "b", "consumer": "c"},
-            {"producer": "d", "consumer": "e"}]}
+            {"producer": "c", "consumer": "report"}, {"producer": "other", "consumer": "report"}]}
         data = {"classes": [{"fqcn": k, "cases": [
-            {"capability": k, "risk": ["lock" if k in "cd" else "basic"]}]} for k in "abcdef"]}
+            {"capability": k, "risk": ["lock"]}]} for k in ("a", "b", "c", "report", "other")]}
         self.assertEqual(filters.select(data, graph, "seed"),
-                         set("abcde") | {"com.jdy.erp.JdyErpApplicationTests"})
+                         {"b", "c", "report", "com.jdy.erp.JdyErpApplicationTests"})
+
+    def test_real_capabilities(self):
+        data = filters.read(filters.ROOT, "test-catalog")
+        graph = filters.read(filters.ROOT, "test-edges")
+        suites = {key: filters.select(data, graph, key) for key in graph["filters"]}
+        small = ("reporting", "pricing", "bom", "purchase", "architecture", "testbase")
+        self.assertEqual(len({frozenset(suites[k]) for k in small}), len(small))
+        pg = {name for name, c in filters.cases(data) if c["layer"] == "pg"}
+        for key in ("security", "migration", "dbpt"):
+            self.assertLessEqual(pg, suites[key])
+        for name in ("ProductionPreviewTest", "OutsourcingHardeningTest", "ReportConsistencyTest"):
+            self.assertIn("com.jdy.erp." + name, suites["bom"])
+        self.assertNotIn("com.jdy.erp.BomQuantityPolicyTest", suites["reporting"])
+        for key, seeds in graph["filters"].items():
+            direct = {test for edge in graph["edges"] if edge["producer"] in seeds
+                      for test in edge["upstreamTestIds"] + edge["downstreamTestIds"]}
+            self.assertLessEqual({n for n, c in filters.cases(data) if c["caseId"] in direct}, suites[key])
