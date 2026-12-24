@@ -50,9 +50,9 @@ def load_catalog(path=CATALOG):
             suffix = f"[{case['invocation']}]" if cases[method] > 1 else ""
             require(case["caseId"] == f"{name.split('.')[-1]}.{method}{suffix}", "Inconsistent caseId")
         classes[name] = cases
-    require(len(classes) == data["expectedClasses"] == 23 and
-            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 354,
-            "Expected the complete 23-class / 354-case catalog")
+    require(len(classes) == data["expectedClasses"] == 26 and
+            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 361,
+            "Expected the complete 26-class / 361-case catalog")
     return classes
 
 
@@ -180,7 +180,7 @@ def main():
                              f"-Djdy.reports.directory={reports}", f"-Djdy.test.run={run_id}",
                              f"-Djdy.test.sha={sha}", "test"], cwd=BACKEND)
     verify_reports(reports, identity, run_id, sha, classes, result.returncode)
-    print("Verified 23 suites, 354 cases, zero failures/errors/skips/reruns", flush=True)
+    print("Verified 26 suites, 361 cases, zero failures/errors/skips/reruns", flush=True)
     # Legacy project-gates.yml reads counters here after --drill. Never use
     # these summaries as input to verification or export properties/logs.
     if os.environ.get("GITHUB_ACTIONS") == "true":

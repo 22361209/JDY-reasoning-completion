@@ -28,13 +28,11 @@ import org.springframework.web.context.request.*;
 class ReportConsistencyTest {
     @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
     @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
-    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
     com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
-    @Autowired PasswordHashService hashes;
     @MockitoBean CurrentSessionService session;
 
     final List<Map<String, Object>> tenants = new ArrayList<>();
@@ -49,7 +47,7 @@ class ReportConsistencyTest {
     @BeforeEach
     void setup() {
         login();
-        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, FixturePasswordHash.forMockSession());
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
@@ -87,7 +85,6 @@ class ReportConsistencyTest {
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }

@@ -47,7 +47,6 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class ErpTestRebuildTest {
     @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
     @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
-    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
     com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
@@ -70,7 +69,6 @@ class ErpTestRebuildTest {
     @Autowired com.jdy.erp.production.application.ProductionWriteCoordinator productionWrites;
     @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
     @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager productionTx;
-    @Autowired PasswordHashService hashes;
     @MockitoBean CurrentSessionService session;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     com.jdy.erp.shared.application.OperationLogService productionLogs;
@@ -91,7 +89,7 @@ class ErpTestRebuildTest {
     @BeforeEach
     void setup() {
         login();
-        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, FixturePasswordHash.forMockSession());
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
@@ -134,7 +132,6 @@ class ErpTestRebuildTest {
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }

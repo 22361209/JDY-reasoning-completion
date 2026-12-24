@@ -1,6 +1,6 @@
 {
-  "expectedClasses": 23,
-  "expectedTests": 354,
+  "expectedClasses": 26,
+  "expectedTests": 361,
   "classes": [
     {
       "fqcn": "com.jdy.erp.AccountSetModernizationTest",
@@ -659,6 +659,17 @@
       ]
     },
     {
+      "fqcn": "com.jdy.erp.ContextClassOrdererTest",
+      "expectedTests": 1,
+      "cases": [
+        {
+          "caseId": "ContextClassOrdererTest.reversePreservesBoundaries",
+          "method": "reversePreservesBoundaries",
+          "invocation": 1
+        }
+      ]
+    },
+    {
       "fqcn": "com.jdy.erp.DbPerTenantHttpSecurityTest",
       "expectedTests": 30,
       "cases": [
@@ -1127,6 +1138,48 @@
         {
           "caseId": "ErpTestRebuildTest.cutAndTransfer",
           "method": "cutAndTransfer",
+          "invocation": 1
+        }
+      ]
+    },
+    {
+      "fqcn": "com.jdy.erp.FixturePasswordHashTest",
+      "expectedTests": 2,
+      "cases": [
+        {
+          "caseId": "FixturePasswordHashTest.realEncodesRemainSalted",
+          "method": "realEncodesRemainSalted",
+          "invocation": 1
+        },
+        {
+          "caseId": "FixturePasswordHashTest.cachedOnceAndRestricted",
+          "method": "cachedOnceAndRestricted",
+          "invocation": 1
+        }
+      ]
+    },
+    {
+      "fqcn": "com.jdy.erp.ImportDrainRaceTest",
+      "expectedTests": 4,
+      "cases": [
+        {
+          "caseId": "ImportDrainRaceTest.afterSnapshot",
+          "method": "afterSnapshot",
+          "invocation": 1
+        },
+        {
+          "caseId": "ImportDrainRaceTest.holdingLease",
+          "method": "holdingLease",
+          "invocation": 1
+        },
+        {
+          "caseId": "ImportDrainRaceTest.failedTransactionReleasesBarrier",
+          "method": "failedTransactionReleasesBarrier",
+          "invocation": 1
+        },
+        {
+          "caseId": "ImportDrainRaceTest.reenabledRouteAndOldPool",
+          "method": "reenabledRouteAndOldPool",
           "invocation": 1
         }
       ]

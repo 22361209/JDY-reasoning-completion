@@ -121,6 +121,48 @@ public final class TenantDataSourceRegistry {
         }
     }
 
+    // Local only. Never change the platform route or close a replacement pool.
+    boolean closeLocalRoute(String accountId, String databaseId, String dbName, long routeVersion,
+                            java.time.Duration timeout) {
+        if (accountId == null || databaseId == null)
+            throw new IllegalArgumentException("Missing local route identity");
+        var account = java.util.UUID.fromString(accountId).toString();
+        var database = java.util.UUID.fromString(databaseId).toString();
+        if (!account.equals(accountId) || !database.equals(databaseId)
+                || dbName == null || !dbName.matches("erp_t_[0-9a-f]{32}") || timeout == null || timeout.isNegative())
+            throw new IllegalArgumentException("Invalid local route or timeout");
+        var key = new Route(account, database, routeVersion);
+        var write = lock(account).writeLock();
+        try {
+            if (!write.tryLock(timeout.toNanos(), java.util.concurrent.TimeUnit.NANOSECONDS)) return false;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+        try {
+            var pool = pools.get(key);
+            if (pool == null || !(base + dbName).equals(pool.getJdbcUrl()) || !pools.remove(key, pool))
+                return false;
+            pool.close();
+            return pool.isClosed();
+        } finally {
+            write.unlock();
+        }
+    }
+
+    java.util.List<String> localPoolSummaries() {
+        return pools.entrySet().stream().map(entry -> {
+            var route = entry.getKey();
+            var pool = entry.getValue();
+            var url = pool.getJdbcUrl();
+            var name = url.startsWith(base) ? url.substring(base.length()) : "";
+            var stats = pool.getHikariPoolMXBean();
+            return route.account() + "/" + route.database() + "/" + route.version() + "/"
+                + (name.matches("erp_t_[0-9a-f]{32}") ? name : "invalid")
+                + " active=" + stats.getActiveConnections() + " total=" + stats.getTotalConnections();
+        }).sorted().toList();
+    }
+
     @PreDestroy
     void close() {
         pools.values().forEach(HikariDataSource::close);

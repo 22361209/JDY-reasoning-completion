@@ -60,7 +60,7 @@ class ProductionPreviewTest {
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity()).build();
         var target=NativeFixture.create(lifecycle,platform,owner,code);
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode",code));
         session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(login))
@@ -763,7 +763,7 @@ class ProductionPreviewTest {
         var other=NativeFixture.create(lifecycle,platform,owner,"MROTHER");
         platform.update("update sys_account_set set initialized=true where id=?::uuid",other.get("id"));
         var otherRaw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",other.get("databaseName").toString()),
+            NativeFixture.tenantUrl(other.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         otherRaw.update("update tenant_runtime_state set initialized=true");
         var otherSession=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json")

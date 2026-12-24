@@ -44,7 +44,9 @@ final class NativeFixture {
         var actor=actor(db,user);
         var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
         await(lifecycle,job,actor,"SUCCEEDED");
-        return db.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",job.get("accountSetId"));
+        var created = db.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",job.get("accountSetId"));
+        OwnedTenantCleanup.register(created);
+        return created;
     }
 
     static void await(AccountLifecycle lifecycle,Map<String,Object> job,UUID actor,String status) {

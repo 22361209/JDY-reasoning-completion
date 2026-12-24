@@ -110,10 +110,12 @@ class DbPerTenantIsolationTest {
             assertThatThrownBy(sessions::currentAccountSet).isInstanceOf(RuntimeException.class);
             assertThatThrownBy(permissions::currentRoleCode).isInstanceOf(RuntimeException.class);
             platform.update("UPDATE sys_user_account_set SET enabled=true WHERE account_set_id=?::uuid",a.get("id"));
-            bind(a);
+            TenantContext.clear();
+            var disposable = NativeFixture.create(lifecycle,platform,"tester","DRAIN_TEST");
+            bind(disposable);
             try (var lease = routes.acquire()) {
-                var drain = java.util.concurrent.CompletableFuture.runAsync(() -> routes.evictAndClose(a.get("id").toString()));
-                for (int i=0;i<100 && !platform.queryForObject("SELECT status='DRAINING' FROM sys_account_set WHERE code='a'",Boolean.class);i++) Thread.sleep(10);
+                var drain = java.util.concurrent.CompletableFuture.runAsync(() -> routes.evictAndClose(disposable.get("id").toString()));
+                for (int i=0;i<100 && !platform.queryForObject("SELECT status='DRAINING' FROM sys_account_set WHERE code='DRAIN_TEST'",Boolean.class);i++) Thread.sleep(10);
                 assertThat(drain.isDone()).isFalse();
                 assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
                 lease.close();
@@ -122,7 +124,11 @@ class DbPerTenantIsolationTest {
             }
             assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
             assertThat(platform.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE usename=?",Integer.class,
-                a.get("databaseName")+"_rt")).isZero();
+                disposable.get("databaseName")+"_rt")).isZero();
+            assertThat(platform.queryForObject("SELECT route_version FROM sys_account_set WHERE code='DRAIN_TEST'",
+                Long.class)).isEqualTo(((Number)disposable.get("routeVersion")).longValue()+1);
+            assertThat(platform.queryForObject("SELECT count(*) FROM sys_account_set WHERE code IN ('a','BB') AND enabled AND status='READY'",
+                Integer.class)).isEqualTo(2);
         } finally {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
@@ -274,7 +280,7 @@ class DbPerTenantIsolationTest {
         String suffix = code.substring(0,1).toLowerCase(Locale.ROOT);
         String name = "erp_t_"+suffix.repeat(32);
         String secret = System.getenv("DBPT_"+suffix.toUpperCase(Locale.ROOT));
-        var raw = new TenantJdbc(new DriverManagerDataSource(System.getenv("JDY_DB_URL").replace("erp_platform",name),name+"_rt",secret));
+        var raw = new TenantJdbc(new DriverManagerDataSource(NativeFixture.tenantUrl(name),name+"_rt",secret));
         UUID id = UUID.randomUUID(), database = UUID.randomUUID();
         platform.update("""
             INSERT INTO sys_account_set(id,code,name,database_name,database_id,status,attachment_prefix,redis_key_prefix)

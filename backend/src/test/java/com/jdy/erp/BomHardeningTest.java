@@ -57,13 +57,11 @@ abstract class BomTestFixture {
     @Autowired org.springframework.test.web.servlet.MockMvc http;
     @Autowired com.jdy.erp.system.tenant.TenantJdbc db;
     @Autowired com.jdy.erp.system.tenant.AccountLifecycle nativeLifecycle;
-    @Autowired com.jdy.erp.system.tenant.TenantDataSourceRegistry routes;
     @Autowired @Qualifier("platformJdbcTemplate")
     com.jdy.erp.system.tenant.PlatformJdbc registry;
     @Autowired @Qualifier("platformTransactionManager")
     PlatformTransactionManager platform;
     @Autowired TenantDataScopeService scopes;
-    @Autowired PasswordHashService hashes;
     @MockitoBean CurrentSessionService session;
 
     final List<Map<String, Object>> tenants = new ArrayList<>();
@@ -78,7 +76,7 @@ abstract class BomTestFixture {
     @BeforeEach
     void setup() {
         login();
-        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, hashes.encode(UUID.randomUUID().toString()));
+        registry.update("insert into sys_user(username, display_name, password_hash) values (?, 'M1', ?)", user, FixturePasswordHash.forMockSession());
         when(session.currentUsername()).thenReturn(user);
         when(session.currentDisplayName()).thenReturn("测试");
         when(session.currentRoleCode()).thenReturn("ADMIN");
@@ -118,7 +116,6 @@ abstract class BomTestFixture {
     void cleanup() {
         TenantContext.clear();
         RequestContextHolder.resetRequestAttributes();
-        for (var info : tenants) routes.evictAndClose(info.get("id").toString());
     }
 
     String str(String sql) { return db.queryForObject(sql, String.class); }
@@ -210,7 +207,7 @@ class BomHardeningTest extends BomTestFixture {
         var job=imports.preview("bom","bom.xlsx",bytes.length,new java.io.ByteArrayInputStream(bytes),1,10);
         assertThat(job.status()).isEqualTo("VALIDATED");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",str("select current_database()")),
+            NativeFixture.tenantUrl(str("select current_database()")),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         raw.execute("""
             create sequence second_group_probe;

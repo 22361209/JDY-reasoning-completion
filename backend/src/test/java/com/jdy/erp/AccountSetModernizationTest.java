@@ -60,7 +60,6 @@ class AccountSetModernizationTest {
             assertThat(platform.queryForObject("SELECT initialized FROM sys_account_set WHERE id=?",Boolean.class,id)).isTrue();
         } finally {
             TenantContext.clear();
-            routes.evictAndClose(id.toString());
         }
     }
 
