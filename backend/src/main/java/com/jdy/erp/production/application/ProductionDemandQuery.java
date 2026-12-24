@@ -37,7 +37,7 @@ public class ProductionDemandQuery {
               p.version,l.bom_revision,l.bom_version_no,false has_child,l.priority,
               l.source_sales_order_line_id source_id, l.planned_qty original_qty,coalesce(r.qty,0) used_qty,
               l.id plan_line_id,NULL::uuid task_id,NULL::uuid snapshot_id,l.line_no plan_line_no,l.department_code,
-              l.release_plan_snapshot::text releases,NULL::integer policy_version,NULL::uuid batch_root
+              l.release_plan_snapshot::text releases,NULL::integer policy_version,NULL::uuid batch_root,false inactive_materials
             FROM production_plan p JOIN production_plan_line l ON l.plan_id=p.id
             LEFT JOIN roots r ON r.plan_line_id=l.id
             WHERE p.status='AUDITED' AND p.close_status='OPEN' AND p.frozen_status='NORMAL'
@@ -49,7 +49,9 @@ public class ProductionDemandQuery {
               t.version,coalesce(m.bom_revision,t.bom_revision),m.bom_version_no,
               EXISTS(SELECT FROM production_task c WHERE c.parent_task_id=t.id AND c.status<>'VOID'
                 AND c.source_bom_line_id=m.source_bom_line_id),0,m.source_bom_line_id,m.required_qty,m.issued_qty,
-              l.id,t.id,m.id,l.line_no,t.department_code,l.release_plan_snapshot::text,t.policy_version,coalesce(t.root_task_id,t.id)
+              l.id,t.id,m.id,l.line_no,t.department_code,l.release_plan_snapshot::text,t.policy_version,coalesce(t.root_task_id,t.id),
+              m.id IS NULL AND EXISTS(SELECT FROM production_task_material_snapshot x
+                  WHERE x.task_id=t.id AND x.issue_strategy='ISSUE')
             FROM production_task t LEFT JOIN production_task_material_snapshot m ON m.task_id=t.id
               AND m.issue_strategy='ISSUE' AND m.line_close_status='OPEN' AND m.line_frozen_status='NORMAL'
             LEFT JOIN production_plan_line l ON l.id=t.plan_line_id

@@ -61,10 +61,10 @@ public class ProductionMaterialQuantityService {
 
     public static String outputSql(String t) {
         return """
-            %1$s.completed_qty::text AS "goodQty", outp.scrap::text AS "scrapQty",
-            (%1$s.completed_qty+outp.scrap)::text AS "processedQty",
-            greatest(%1$s.qty-%1$s.completed_qty-outp.scrap,0)::text AS "reportableRemaining",
-            outp.pending::text AS "pendingReplenishQty"
+            trim_scale(%1$s.completed_qty)::text AS "goodQty", trim_scale(outp.scrap)::text AS "scrapQty",
+            trim_scale(%1$s.completed_qty+outp.scrap)::text AS "processedQty",
+            trim_scale(greatest(%1$s.qty-%1$s.completed_qty-outp.scrap,0))::text AS "reportableRemaining",
+            trim_scale(outp.pending)::text AS "pendingReplenishQty"
             """.formatted(t);
     }
 
@@ -113,6 +113,28 @@ public class ProductionMaterialQuantityService {
             if (material.issued().subtract(material.loss()).multiply(state.qty()).compareTo(material.required().multiply(candidate)) < 0)
                 throw conflict("完工套数不能超过净已领材料可支持的套数，请先审核生产领料单");
         }
+    }
+
+    record KitLine(BigDecimal required, BigDecimal issued) {}
+
+    // Multiply both sides by Q. Compare the exact line deficits before any rounding.
+    static BigDecimal supportedByStock(BigDecimal task, List<KitLine> lines, BigDecimal stock) {
+        var low = java.math.BigInteger.ZERO;
+        var high = task.movePointRight(4).toBigIntegerExact();
+        var budget = stock.multiply(task);
+        while (low.compareTo(high) < 0) {
+            var mid = low.add(high).add(java.math.BigInteger.ONE).shiftRight(1);
+            var output = new BigDecimal(mid, 4);
+            var needed = BigDecimal.ZERO;
+            for (var line : lines) {
+                var deficit = line.required().multiply(output).subtract(line.issued().multiply(task));
+                if (deficit.signum() > 0) needed = needed.add(deficit);
+                if (needed.compareTo(budget) > 0) break;
+            }
+            if (needed.compareTo(budget) <= 0) low = mid;
+            else high = mid.subtract(java.math.BigInteger.ONE);
+        }
+        return new BigDecimal(low, 4);
     }
 
     public BigDecimal remainingCompletableQty(Object taskId) {

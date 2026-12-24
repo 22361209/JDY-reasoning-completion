@@ -205,7 +205,13 @@ class SpecConsistencyTest {
                     assertThat(csv).contains(expected);
                     assertThat(page(key,"keyword",expected).path("total").asInt()).isOne();
                 } else assertThat(csv).doesNotContain("Current");
-                assertThat(call(key,true,"columnFilters",filter("spec","absent"))).isEqualTo("\ufeff\n");
+                if ("task-track-report".equals(key)) {
+                    String header = csv.substring(0, csv.indexOf('\n') + 1);
+                    assertThat(header).contains("规格型号");
+                    assertThat(call(key,true,"columnFilters",filter("spec","absent"))).isEqualTo(header);
+                } else {
+                    assertThat(call(key,true,"columnFilters",filter("spec","absent"))).isEqualTo("\ufeff\n");
+                }
             }
         }
     }

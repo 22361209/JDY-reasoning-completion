@@ -9,6 +9,46 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class ListQueryContractRegistry {
+    private static final Set<String> TRACKING_FIELDS = Set.of(
+        "billNo","planNo","sourceKind","sourceKindLabel","sourceLevel","parentTaskNo","rootTaskNo","bomCode",
+        "productCode","productName","spec","unit","warehouse","qty","issuedQty","goodQty","scrapQty","processedQty",
+        "reportableRemaining","netUnissued","loss","lossShortage","unreconciled","pendingReplenishQty","status",
+        "currentProductName","currentWarehouseName","ownerName","auditorName","departmentName","currentDepartmentName",
+        "workshopName","currentWorkshopName","awaitingIssue","lossMissing","awaitingReplenish");
+    private static final Set<String> DOCUMENT_FIELDS = Set.of(
+        "completionBillNo","sourceScrapCompletionBillNo","heatLotNo","moldNo");
+    private static final com.fasterxml.jackson.databind.ObjectReader TRACKING_FILTERS =
+        new com.fasterxml.jackson.databind.ObjectMapper().reader()
+            .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
+
+    static boolean trackingField(String key, boolean documents) {
+        return TRACKING_FIELDS.contains(key) || documents && DOCUMENT_FIELDS.contains(key);
+    }
+
+    static void validateTracking(ListQueryRequest request, boolean documents) {
+        validateProductionReport(request);
+        try {
+            if (request.sortField()!=null && !request.sortField().isBlank() && !trackingField(request.sortField(),documents))
+                throw new IllegalArgumentException();
+            if (request.columnFiltersJson()==null || request.columnFiltersJson().isEmpty()) return;
+            var root=TRACKING_FILTERS.readTree(request.columnFiltersJson());
+            if (root==null || !root.isObject()) throw new IllegalArgumentException();
+            for (var entry : root.properties()) {
+                var node=entry.getValue();
+                if (!trackingField(entry.getKey(),documents) || !node.isObject()) throw new IllegalArgumentException();
+                for (var pair : node.properties())
+                    if (!Set.of("operator","value").contains(pair.getKey()) || !pair.getValue().isTextual())
+                        throw new IllegalArgumentException();
+                String op=node.path("operator").asText("包含");
+                if (!Set.of("包含","不包含","等于","不等于","以……开始","以……结束","为空","不为空").contains(op)
+                    || !node.has("value") && !Set.of("为空","不为空").contains(op)) throw new IllegalArgumentException();
+            }
+        } catch (java.io.IOException | IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"跟踪筛选或排序字段无效");
+        }
+    }
+
     static void validateProductionReport(ListQueryRequest request) {
         if (request.scope()!=null && !request.scope().isBlank() && !"current".equalsIgnoreCase(request.scope())
                 || request.sortOrder()!=null && !request.sortOrder().isBlank()

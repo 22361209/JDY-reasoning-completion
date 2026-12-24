@@ -230,7 +230,7 @@ function resetReplenishment() {
 }
 
 function hasRemaining(qty?: string) {
-  return !!qty && /^\d+(?:\.\d+)?$/.test(qty) && /[1-9]/.test(qty);
+  return !!qty && /^\d{1,14}(?:\.\d{1,4})?$/.test(qty) && /[1-9]/.test(qty);
 }
 
 function openReplenishment(lineId: string, scrap?: string) {
@@ -254,7 +254,11 @@ async function replenish() {
   }
   const remaining=document.form.lines.find(line => line.lineId === lineId && line.isFinalScrapOutput)?.remainingReplenishQty;
   const units=(value:string)=>BigInt(value.split(".")[0]+(value.split(".")[1] ?? "").padEnd(4,"0"));
-  if (version == null || !remaining || !hasRemaining(remaining) || units(qty)>units(remaining)) {
+  if (version == null) {
+    replenishMessage.value = "缺少单据版本，请重新加载当前单据。";
+    return;
+  }
+  if (!remaining || !hasRemaining(remaining) || units(qty)>units(remaining)) {
     replenishMessage.value="补产数量超过剩余可补产数，请核对。";
     return;
   }

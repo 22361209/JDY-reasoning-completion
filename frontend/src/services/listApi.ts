@@ -143,7 +143,7 @@ export async function fetchListRows(listKey: string, query: ListQuery, options: 
     const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}?${search.toString()}`);
     if (!response.ok) {
       const kitReason = listKey === "kit-analysis-list" && response.status === 409
-        ? extractServerMessage(await response.text()) : "";
+        ? await kitConflictMessage(response) : "";
       return {
         ok: false,
         status: response.status,
@@ -590,6 +590,18 @@ async function masterDataErrorMessage(response: Response, fallback: string) {
     405: "当前资料更新方式已停用，请刷新页面后重试。",
     409: "该资料已被其他操作修改，或当前状态不允许编辑；请保留当前输入并刷新确认。"
   } as Record<number, string>)[response.status] ?? fallback;
+}
+
+async function kitConflictMessage(response: Response) {
+  const type = response.headers.get("content-type")?.split(";")[0].trim() ?? "";
+  if (!/^application\/(?:json|[\w.-]+\+json)$/i.test(type)) return "";
+  try {
+    const message = (await response.json())?.message;
+    if (typeof message !== "string" || /<[^>]*>|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(message)) return "";
+    return message.trim();
+  } catch {
+    return "";
+  }
 }
 
 function extractServerMessage(text: string) {

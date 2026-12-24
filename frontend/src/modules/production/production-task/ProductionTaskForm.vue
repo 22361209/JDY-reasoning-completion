@@ -390,10 +390,10 @@ const materialColumns: TableCoreColumn[] = [
   { key: "unit", title: "单位", width: 80, minWidth: 64 },
   { key: "warehouseCode", title: "发料仓库", width: 110, minWidth: 88 },
   { key: "qty", title: "应领数量", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "netUnissued", title: "净未领", width: 124, minWidth: 94, align: "right" },
-  { key: "loss", title: "独立损耗", width: 124, minWidth: 94, align: "right" },
-  { key: "lossShortage", title: "损耗后缺料", width: 124, minWidth: 94, align: "right" },
-  { key: "unreconciled", title: "未核销余料", width: 124, minWidth: 94, align: "right" },
+  { key: "netUnissued", title: "净未领", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "loss", title: "独立损耗", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "lossShortage", title: "损耗后缺料", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "unreconciled", title: "未核销余料", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "stockOnHand", title: "即时库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "stockAvailable", title: "可用库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "netWeight", title: "净重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -574,6 +574,8 @@ async function loadPreview(billNo: string) {
   const result = await fetchProductionTaskDetail(billNo);
   if (!accessStillCurrent(requestEpoch)) return;
   if (!result.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
+    // Keep a first-save receipt intact when no task detail was ever loaded.
+    if (productInfo.taskQty) clearPreview();
     retryPreview.value = true;
     applyError(`单据已保存（单号 ${billNo}），但加载完整详情失败。${result.message}`);
     return;
@@ -585,7 +587,10 @@ async function loadPreview(billNo: string) {
 function applyPreview(preview: MaterialIssuePreview | undefined) {
   resetProductionDraft("productionTask");
   clearPreview();
-  Object.assign(taskHead, {sourceScrapCompletionBillNo:undefined}, preview?.document ?? {});
+  Object.assign(taskHead, {
+    goodQty: "", scrapQty: "", processedQty: "", reportableRemaining: "",
+    pendingReplenishQty: "", sourceScrapCompletionBillNo: undefined,
+  }, preview?.document ?? {});
   Object.assign(productInfo, preview?.productInfo ?? {});
   draftId.value = String(taskHead.id || draftId.value);
   form.billNo = String(taskHead.billNo || taskHead.sourceOrderNo || form.billNo);
@@ -611,6 +616,7 @@ async function loadByBillNo(billNo: string) {
   if (!accessStillCurrent(requestEpoch)) return;
   versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
+    clearPreview();
     applyError(result.message || "生产任务单详情加载失败。");
     return;
   }
@@ -732,6 +738,8 @@ function clearPreview() {
     productLineRemark: ""
   });
   Object.assign(taskHead, {
+    goodQty: "", scrapQty: "", processedQty: "", reportableRemaining: "",
+    pendingReplenishQty: "", sourceScrapCompletionBillNo: undefined,
     ownerName: "", auditorName: "",
     id: "",
     billNo: "",
@@ -768,6 +776,7 @@ function applyError(text: string) {
 }
 
 function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColumn) {
+  if ((key === "netUnissued" || key === "lossShortage") && line.issueStrategy === "COMMON") return "—";
   if (key === "issueStrategy") {
     const policy = resolveIssuePolicy(line.issueStrategy, line.issueMethod);
     return policy === "COMMON" ? "公用辅料" : policy === "ISSUE" ? "实领" : "历史领料方式待确认";

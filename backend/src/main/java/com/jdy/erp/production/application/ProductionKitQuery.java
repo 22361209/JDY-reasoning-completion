@@ -271,21 +271,29 @@ public final class ProductionKitQuery {
         // Repeated frozen lines share stock once. An excess on one line cannot cover another.
         var sets = new LinkedHashMap<String,BigDecimal>();
         BigDecimal minimum = null;
-        for (var row:db.queryForList(taskSourcesSql()+"""
+        var groups = new LinkedHashMap<String,List<ProductionMaterialQuantityService.KitLine>>();
+        var stocks = new LinkedHashMap<String,BigDecimal>();
+        BigDecimal task = BigDecimal.ZERO, processed = BigDecimal.ZERO;
+        for (var row : db.queryForList(taskSourcesSql()+"""
             , stock AS (%s)
-            SELECT group_id, task_qty, processed, sum(required_qty) required,
-                   sum(least(required_qty,net_issued_qty-loss))+coalesce(max(available_qty),0) usable
+            SELECT group_id, task_qty, processed, required_qty,
+                   greatest(net_issued_qty-loss,0) effective_issued, coalesce(available_qty,0) available
             FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
-            GROUP BY group_id,task_qty,processed
+            ORDER BY group_id,source_line_no
             """.formatted(STOCK), taskNo)) {
-            var task=(BigDecimal)row.get("task_qty");
-            var processed=(BigDecimal)row.get("processed");
-            var required=(BigDecimal)row.get("required");
-            var supported=required.signum()==0 ? task :
-                new BigDecimal(BomQuantityPolicy.supported((BigDecimal)row.get("usable"),task,required));
-            var count=supported.min(task).subtract(processed).max(BigDecimal.ZERO);
-            sets.put(row.get("group_id").toString(),count);
-            minimum=minimum==null ? count : minimum.min(count);
+            task = (BigDecimal)row.get("task_qty");
+            processed = (BigDecimal)row.get("processed");
+            var key = (String)row.get("group_id");
+            stocks.put(key,(BigDecimal)row.get("available"));
+            groups.computeIfAbsent(key, ignored -> new java.util.ArrayList<>()).add(
+                new ProductionMaterialQuantityService.KitLine((BigDecimal)row.get("required_qty"),
+                    (BigDecimal)row.get("effective_issued")));
+        }
+        for (var group : groups.entrySet()) {
+            var total = ProductionMaterialQuantityService.supportedByStock(task,group.getValue(),stocks.get(group.getKey()));
+            var count = total.subtract(processed).max(BigDecimal.ZERO);
+            sets.put(group.getKey(),count);
+            minimum = minimum == null ? count : minimum.min(count);
         }
         if (minimum!=null) sets.put("minimum",minimum);
         try { return JSON.writeValueAsString(sets); }
@@ -307,7 +315,7 @@ public final class ProductionKitQuery {
                        spec, unit,
                        warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
                        %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
-                       loss::text AS "loss",shortage::text AS "lossShortage",surplus::text AS "unreconciled"
+                       trim_scale(loss)::text AS "loss",trim_scale(shortage)::text AS "lossShortage",trim_scale(surplus)::text AS "unreconciled"
                 FROM task_sources
                 ORDER BY task_no, source_line_no, snapshot_id
                 """.formatted(taskQuantity("required_qty"), taskQuantity("net_issued_qty"), taskQuantity("unissued_qty"));
@@ -339,8 +347,8 @@ public final class ProductionKitQuery {
                    spec, unit,
                    warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
                    task_no AS "taskNo", task_no AS "taskBillNo",
-                   loss::text AS "loss",shortage::text AS "lossShortage",surplus::text AS "unreconciled",
-                   sim->>'minimum' AS "supportedSets",sim->>group_id AS "materialSets",
+                   trim_scale(loss)::text AS "loss",trim_scale(shortage)::text AS "lossShortage",trim_scale(surplus)::text AS "unreconciled",
+                   trim_scale((sim->>'minimum')::numeric)::text AS "supportedSets",trim_scale((sim->>group_id)::numeric)::text AS "materialSets",
                    CASE WHEN sim->group_id=sim->'minimum' THEN '是' ELSE '' END AS "bottleneck",
                    COALESCE(plan_no, '') AS "planNo", bom_code AS "bomCode",
                    product_code AS "productCode", product_name AS "productName",
@@ -349,6 +357,7 @@ public final class ProductionKitQuery {
                    task_count AS "taskCount", source_count AS "sourceCount",
                    %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
                    %s AS "availableQty", %s AS "shortageQty",
+                   -- Status refers only to net unissued demand. Loss is a separate supplement estimate.
                    CASE WHEN shortage_qty = 0 THEN '齐套' ELSE '缺料' END AS status
             FROM analysis CROSS JOIN (SELECT ?::jsonb sim) simulation
             ORDER BY updated_at DESC, material_code, warehouse_code, material_id, warehouse_id

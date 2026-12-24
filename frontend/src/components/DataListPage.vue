@@ -30,7 +30,7 @@
       </form>
       <label class="kit-shortage-filter">
         <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
-        只看缺料
+        {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
       </label>
       <p data-testid="kit-analysis-scope">
         <template v-if="kitAnalysisMode === 'TASK'"><strong v-if="kitTask">仅按本单当前可用现货模拟，不代表跨批锁料；多批交期排队试算请前往生产计划净缺口试算。</strong>仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
@@ -767,8 +767,8 @@ const kitAnalysisMode = ref<KitAnalysisMode>("TASK");
 const kitSourceRow = ref<Record<string, unknown> | null>(null);
 const kitOnlyShortage = computed(() => columnFilters.status?.operator === "等于" && columnFilters.status.value === "缺料");
 const kitEmptyState = computed(() => {
-  if (kitOnlyShortage.value) return { title: "当前条件下无缺料项", message: "可取消“只看缺料”查看全部需求。" };
-  if (query.keyword.trim() || Object.keys(columnFilters).length) return { title: "当前条件下无匹配需求", message: "请调整查询条件，或重置后查看。" };
+  if (kitOnlyShortage.value) return { title: "当前条件下无缺料项", message: "可取消缺料筛选查看全部需求。" };
+  if (query.keyword.trim() || Object.keys(columnFilters).length || (kitAnalysisMode.value === "TASK" && Boolean(kitTask.value))) return { title: "当前条件下无匹配需求", message: "请调整查询条件，或重置后查看。" };
   return kitAnalysisMode.value === "TASK"
     ? { title: "暂无执行中任务用料", message: "仅统计已审核且未关闭、未冻结的任务及用料行。可切换到计划总需求估算。" }
     : { title: "暂无已审核计划需求", message: "已审核计划的用料需求会显示在这里。" };
@@ -1617,8 +1617,19 @@ function masterListContext() {
   return JSON.stringify([listContext.value, documentContextRevision]);
 }
 
+function resetProductionColumns() {
+  resetColumns();
+  const allowed = new Set(definition.value.columns.map(column => column.field));
+  for (const key of Object.keys(columnFilters)) {
+    if (!allowed.has(key)) delete columnFilters[key];
+  }
+  if (reportSort.value.sortField && !allowed.has(reportSort.value.sortField)) reportSort.value = {};
+  persistCurrentColumnFilters();
+}
+
 watch(() => JSON.stringify(session.permissionCodes.value), () => {
   if (!isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
+  if (props.listKey === "task-track-report" || isKitAnalysisList.value) resetProductionColumns();
   invalidateListState();
   void reload();
 }, { flush: "sync" });
@@ -1874,7 +1885,8 @@ function setKitOnlyShortage(checked: boolean) {
 }
 
 function isKitQuantityColumn(field: string) {
-  return ["requiredQty", "netIssuedQty", "unissuedQty", "availableQty", "shortageQty"].includes(field);
+  return ["requiredQty", "netIssuedQty", "unissuedQty", "availableQty", "shortageQty",
+    "loss", "lossShortage", "unreconciled", "supportedSets", "materialSets"].includes(field);
 }
 
 function openKitDemandSources(row: Record<string, unknown>) {
@@ -1981,6 +1993,9 @@ function operationLogPresetKey() {
 }
 
 function resetQuery(shouldReload = true) {
+  kitTask.value = "";
+  kitInput.value = "";
+  trackingMode.value = "all";
   committedKeyword = "";
   reportSort.value = {};
   if (isOperationLogList.value) operationLogQueryRevision += 1;

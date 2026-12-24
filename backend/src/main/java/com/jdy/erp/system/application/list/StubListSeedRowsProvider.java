@@ -47,11 +47,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     @Override
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         if ("task-track-report".equals(request.listKey())) {
-            ListQueryContractRegistry.validateProductionReport(request);
-            var keys = new java.util.HashSet<>(support.columnFilters(request).keySet());
-            if (request.sortField()!=null) keys.add(request.sortField());
-            if (keys.stream().anyMatch(k -> k.equalsIgnoreCase("id") || k.endsWith("Id")))
-                throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"跟踪筛选字段无效");
+            ListQueryContractRegistry.validateTracking(request, permissions.hasPermission("production.document.read"));
         }
         var source = sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
@@ -1724,13 +1720,16 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """ : "";
         return source(ProductionSnapshotSql.read("""
             SELECT %s AS id, %s %s,
-                   coalesce(issue_progress.unissued,0)::text AS "netUnissued",
-                   coalesce(issue_progress.loss,0)::text AS "loss",
-                   coalesce(issue_progress.shortage,0)::text AS "lossShortage",
-                   coalesce(issue_progress.surplus,0)::text AS "unreconciled",
-                   CASE WHEN issue_progress.unissued>0 THEN '是' ELSE '' END AS "awaitingIssue",
-                   CASE WHEN issue_progress.lost_short THEN '是' ELSE '' END AS "lossMissing",
-                   CASE WHEN outp.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
+                   trim_scale(coalesce(issue_progress.unissued,0))::text AS "netUnissued",
+                   trim_scale(coalesce(issue_progress.loss,0))::text AS "loss",
+                   trim_scale(coalesce(issue_progress.shortage,0))::text AS "lossShortage",
+                   trim_scale(coalesce(issue_progress.surplus,0))::text AS "unreconciled",
+                   CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+                             AND issue_progress.needs_issue THEN '是' ELSE '' END AS "awaitingIssue",
+                   CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+                             AND issue_progress.lost_short THEN '是' ELSE '' END AS "lossMissing",
+                   CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+                             AND outp.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
                    t.bill_no AS "billNo", t.version,
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
@@ -1791,7 +1790,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        BOOL_AND(COALESCE(s.issued_qty, 0) >= s.required_qty) AS all_issued,
                        sum(metrics.unissued) unissued,sum(losses.loss) loss,
                        sum(metrics.shortage) shortage,sum(metrics.surplus) surplus,
-                       bool_or(losses.loss>0 AND metrics.shortage>0) lost_short
+                       bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL' AND metrics.unissued>0) needs_issue,
+                       bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL'
+                               AND losses.loss>0 AND metrics.shortage>0) lost_short
                 FROM production_task_material_snapshot s %s
                 WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
             ) issue_progress ON TRUE

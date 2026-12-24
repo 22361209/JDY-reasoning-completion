@@ -195,6 +195,9 @@ class ProductionPreviewTest {
         for(var qty:List.of("0","1.00001","100000000000000","1e1")) call(path,body.deepCopy().put("qty",qty),400);
         call(path,body.deepCopy().put("sourceType","OTHER"),400);
         call(path,body.deepCopy().put("qty",1),400);
+        raw.update("update production_completion set mold_no='MOLDONLY' where bill_no='CWT1'");
+        raw.update("update production_material_issue_line set heat_lot_no='HEATONLY'");
+        MockHttpSession dashboard=null;
         for(String perm:List.of("production.document.read","production.task.create","production.task.read")) {
             String name=perm.equals("production.task.read")?"welddash":perm.endsWith("read")?"weldread":"weldcreate";
             platform.update("insert into sys_role(code,name) values (?,?)",name,name);
@@ -207,6 +210,7 @@ class ProductionPreviewTest {
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
             mvc.perform(post(path).session(limited).header(HEADER,id).contentType("application/json").content(body.toString())).andExpect(status().isForbidden());
             verifyTrackingRights(limited,perm);
+            if ("production.task.read".equals(perm)) dashboard=limited;
         }
         var success=call(path,body,201);
         var holder=platform.queryForMap("select id,session_generation from sys_user where username='weldread'");
@@ -223,6 +227,86 @@ class ProductionPreviewTest {
         call(path,body.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",1),423);
         mvc.perform(post(path).session(session).header(HEADER,UUID.randomUUID().toString()).contentType("application/json")
             .content(body.toString())).andExpect(status().isConflict());
+        verifyDashboard(raw, dashboard);
+    }
+
+    private void verifyDashboard(org.springframework.jdbc.core.JdbcTemplate raw, MockHttpSession dashboard) throws Exception {
+        String track="/api/lists/task-track-report";
+        String child=raw.queryForObject("select bill_no from production_task where source_kind='SCRAP_REPLENISH'",String.class);
+        for (var actor:List.of(session,dashboard)) {
+            boolean full=actor==session;
+            var detail=mvc.perform(get("/api/production/tasks/"+child).session(actor).header(HEADER,id))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            var head=json.readTree(detail.getContentAsByteArray()).path("document");
+            assertThat(head.has("sourceScrapCompletionBillNo")).isEqualTo(full);
+            if (full) assertThat(head.path("sourceScrapCompletionBillNo").asText()).isEqualTo("CWT1");
+            var empty=mvc.perform(get(track+"/export.csv").session(actor).header(HEADER,id).param("keyword","NOT-PRESENT"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(empty).contains("任务单号");
+            assertThat(empty.contains("来源终废单号")).isEqualTo(full);
+            var plan=mvc.perform(get("/api/lists/kit-analysis-list/export.csv").session(actor).header(HEADER,id).param("analysisMode","PLAN"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(plan).doesNotContain("MR-S","客户","采购单价").doesNotContainPattern("(?i)[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
+            for (String field:List.of("heatLotNo","moldNo","completionBillNo","sourceScrapCompletionBillNo")) {
+                String value=field.equals("heatLotNo")?"HEATONLY":field.equals("moldNo")?"MOLDONLY":"CWT1";
+                mvc.perform(get(track).session(actor).header(HEADER,id).param("keyword",value)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.total").value(full?org.hamcrest.Matchers.greaterThan(0):org.hamcrest.Matchers.equalTo(0)));
+                for (var request:List.of(get(track).param("sortField",field),get(track+"/export.csv").param("columnFilters",filter(field,value))))
+                    mvc.perform(request.session(actor).header(HEADER,id)).andExpect(status().is(full?200:400));
+            }
+        }
+        for (String bad:List.of("{","null","[]","{}{}","{\"id\":{\"value\":\"x\"}}"))
+            mvc.perform(get(track).session(session).header(HEADER,id).param("columnFilters",bad)).andExpect(status().isBadRequest());
+        raw.update("update production_task_material_snapshot set issued_qty=9 where line_no=1 and issued_qty=10");
+        for (String state:List.of("status='VOID'","status='DRAFT'","close_status='CLOSED'","frozen_status='FROZEN'","status='AUDITED'")) {
+            raw.update("update production_task set status='AUDITED',close_status='OPEN',frozen_status='NORMAL' where bill_no='WT1'");
+            raw.update("update production_task set "+state+" where bill_no='WT1'");
+            for (String field:List.of("awaitingIssue","lossMissing","awaitingReplenish"))
+                mvc.perform(get(track).session(session).header(HEADER,id).param("keyword","WT1").param("columnFilters",filter(field,"是")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(state.equals("status='AUDITED'")?1:0));
+        }
+        for (String state : List.of("line_close_status='CLOSED'", "line_frozen_status='FROZEN'")) {
+            raw.update("update production_task_material_snapshot set "+state+" where task_id=(select id from production_task where bill_no='WT1')");
+            for (String field : List.of("awaitingIssue","lossMissing"))
+                mvc.perform(get(track).session(session).header(HEADER,id).param("keyword","WT1").param("columnFilters",filter(field,"是")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+            raw.update("update production_task_material_snapshot set line_close_status='OPEN',line_frozen_status='NORMAL' where task_id=(select id from production_task where bill_no='WT1')");
+        }
+        mvc.perform(get(track).session(session).header(HEADER,id).param("columnFilters",filter("sourceKind","SCRAP_REPLENISH")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+        raw.update("update production_task_material_snapshot set issued_qty=10 where issued_qty=9");
+    }
+
+    private String filter(String field,String value) throws Exception {
+        return json.writeValueAsString(Map.of(field,Map.of("operator","等于","value",value)));
+    }
+
+    @Test void exactSingleTaskStock() throws Exception {
+        var raw=fixture("MRSTOCK");
+        raw.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status)
+              select 'EXACT',b.id,b.product_id,w.id,10.5,'AUDITED' from prod_bom b,md_warehouse w where b.code='MR-A' and w.code='CK-001';
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty,issue_warehouse_id,product_unit_snapshot)
+              select t.id,n,p.id,1,10.5,case when n=1 then 10.5 else 0 end,t.warehouse_id,p.unit
+              from production_task t,md_product p,generate_series(1,2) n where p.code='MR-B' and t.bill_no='EXACT';
+            """);
+        for (String stock:List.of("0","0.5","1.2345","10.5","20")) {
+            raw.update("update inv_stock_balance set qty_available=?::numeric,qty_on_hand=?::numeric,qty_reserved=0",stock,stock);
+            String expected=stock.equals("20")?"10.5":stock;
+            assertStock(expected);
+        }
+        raw.update("update production_task set qty=0.5 where bill_no='EXACT'");
+        assertStock("0.5");
+    }
+
+    private void assertStock(String expected) throws Exception {
+        mvc.perform(get("/api/lists/kit-analysis-list").session(session).header(HEADER,id).param("analysisMode","TASK")
+            .param("columnFilters",filter("taskBillNo","EXACT")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.rows[0].sourceCount").value(2))
+            .andExpect(jsonPath("$.rows[0].supportedSets").value(expected))
+            .andExpect(jsonPath("$.rows[0].materialSets").value(expected))
+            .andExpect(jsonPath("$.rows[0].bottleneck").value("是"));
     }
 
     @Test void mixedRecipeReleasesAndConsumesOnlyMain() throws Exception {
@@ -290,6 +374,14 @@ class ProductionPreviewTest {
         String task="/api/production/tasks/"+raw.queryForObject("select bill_no from production_task",String.class);
         var action=json.createObjectNode();
         call(task+"/audit",action.put("expectedVersion",raw.queryForObject("select version from production_task",Long.class)),200);
+        var info=mvc.perform(get(task).session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
+        var commonLine=json.readTree(info.getContentAsByteArray()).at("/lines/1");
+        assertThat(commonLine.path("netUnissued").isNull() && commonLine.path("lossShortage").isNull()).isTrue();
+        for (String inactive:List.of("line_close_status='CLOSED'","line_frozen_status='FROZEN'")) {
+            raw.update("update production_task_material_snapshot set "+inactive+" where issue_strategy='ISSUE'");
+            assertThat(call(PREVIEW,input,200).path("anomalies").toString()).contains("任务全部主料行已关闭或冻结");
+            raw.update("update production_task_material_snapshot set line_close_status='OPEN',line_frozen_status='NORMAL'");
+        }
         var forged=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("materialWarehouseCode","CK-001")
             .put("expectedVersion",raw.queryForObject("select version from production_task",Long.class));
         forged.putArray("lines").addObject().put("sourceLineNo",2).put("qty",1).put("productCode","MR-C");

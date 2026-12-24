@@ -116,7 +116,8 @@ final class ProductionNetting {
             found|=selected;
             if (selected) touched.add(r.get("product_id"));
             if (r.get("product_id")==null) {
-                if (selected) anomalies.add("任务缺冻结快照或无主料");
+                if (selected) anomalies.add(Boolean.TRUE.equals(r.get("inactive_materials"))
+                    ? "任务全部主料行已关闭或冻结" : "任务缺冻结快照或无主料");
                 continue;
             }
             var qty=(BigDecimal)r.get("qty");

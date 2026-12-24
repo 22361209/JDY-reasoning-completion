@@ -823,7 +823,7 @@
         <ProductionTaskForm
           v-else-if="tabs.activeTab.value.id === productionTaskTabId"
           ref="productionTaskFormRef"
-          :key="session.accountSetId.value"
+          :key="session.accountSetId.value || session.accountSetCode.value"
           @new-plan="openCreateListRecord({listKey:'production-plan-list'})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"

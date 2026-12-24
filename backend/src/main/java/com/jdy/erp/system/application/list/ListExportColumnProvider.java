@@ -1,5 +1,6 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.system.security.CurrentPermissionService;
 import java.util.List;
 import java.util.Map;
 
@@ -7,6 +8,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ListExportColumnProvider {
+    private final CurrentPermissionService permissions;
+
+    public ListExportColumnProvider(CurrentPermissionService permissions) {
+        this.permissions = permissions;
+    }
+
     public static List<ListExportColumn> reportColumns(String key) {
         return switch (key) {
             case "purchase-order-tracking" -> List.of(
@@ -142,11 +149,11 @@ public class ListExportColumnProvider {
                 new ListExportColumn("issueWarehouseCode", "发料仓库编码"), new ListExportColumn("issueWarehouse", "发料仓库"),
                 new ListExportColumn("requiredQty", task ? "冻结总需求" : "需求数量")));
             if (task) columns.addAll(List.of(new ListExportColumn("netIssuedQty", "净已领数量"), new ListExportColumn("unissuedQty", "净未领数量"),
-                new ListExportColumn("loss","独立损耗"),new ListExportColumn("lossShortage","损耗后缺料"),
+                new ListExportColumn("loss","独立损耗"),new ListExportColumn("lossShortage","损耗后缺料（补料评估）"),
                 new ListExportColumn("unreconciled","未核销余料")));
             if (!task || !"detail".equals(request.normalizedView())) {
-                columns.addAll(List.of(new ListExportColumn("availableQty", "可用库存"), new ListExportColumn("shortageQty", "缺料数量"),
-                    new ListExportColumn("status", "齐套状态")));
+                columns.addAll(List.of(new ListExportColumn("availableQty", "可用库存"), new ListExportColumn("shortageQty", task ? "净未领缺口" : "缺料数量"),
+                    new ListExportColumn("status", task ? "净未领齐套" : "齐套状态")));
                 if (task) columns.addAll(List.of(new ListExportColumn("supportedSets","现货可支撑套数"),
                     new ListExportColumn("materialSets","本料可支撑套数"),new ListExportColumn("bottleneck","瓶颈料"),
                     new ListExportColumn("taskCount", "来源任务数"), new ListExportColumn("sourceCount", "用料分录数")));
@@ -210,7 +217,7 @@ public class ListExportColumnProvider {
                 new ListExportColumn("afterState", "操作后状态")
             );
         }
-        if (rows.isEmpty()) {
+        if (rows.isEmpty() && !"task-track-report".equals(listKey)) {
             return List.of();
         }
         boolean hasSpecColumn = switch (listKey) {
@@ -227,8 +234,11 @@ public class ListExportColumnProvider {
                 "processedQty","reportableRemaining","netUnissued","loss","lossShortage","unreconciled","pendingReplenishQty",
                 "completionBillNo","sourceScrapCompletionBillNo","heatLotNo","moldNo","status"};
             String[] titles={"任务单号","计划单号","任务来源","物料编码","物料名称","规格型号","计划数量","已领套数","良品","终废",
-                "已处理","可报剩余","净未领","独立损耗","损耗后缺料","未核销余料","终废待补","完工单号","来源终废单号","炉批号","模具号","状态"};
-            for (int i=0;i<keys.length;i++) if(rows.get(0).containsKey(keys[i])) result.add(new ListExportColumn(keys[i],titles[i]));
+                "已处理","可报剩余","净未领","独立损耗","损耗后缺料（补料评估）","未核销余料","终废待补","完工单号","来源终废单号","炉批号","模具号","状态"};
+            boolean documents=permissions.hasPermission("production.document.read");
+            for (int i=0;i<keys.length;i++) {
+                if (ListQueryContractRegistry.trackingField(keys[i],documents)) result.add(new ListExportColumn(keys[i],titles[i]));
+            }
             return List.copyOf(result);
         }
         var productionTitles = listKey.matches("(production-.*|material-(issue|return|scrap).*|product-in.*|task-track-report|kit-analysis-list)")

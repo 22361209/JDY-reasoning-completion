@@ -377,9 +377,18 @@ test("welding form gates, cleanup and async generations", async () => {
   for(const [key,val] of [["billNo"," "],["frozenStatus","FROZEN"],["closeStatus","CLOSED"]]) {
     const old=document.form[key];document.form[key]=val;assert.equal(state.canReplenish.value,false);document.form[key]=old;
   }
+  for (const qty of ["100000000000000","1.12345","1e3"]) {
+    state.openReplenishment("L",qty);assert.equal(open,false);
+  }
   state.openReplenishment("L","0.0000");assert.equal(open,false);
   state.openReplenishment("L","1.0000");assert.equal(state.requestedQty.value,"1.0000");
   state.requestedReason.value="补产";
+  document.form.version=null;
+  await state.replenish();assert.match(state.replenishMessage.value,/重新加载/);assert.equal(calls,0);
+  document.form.version="1";
+  document.form.lines[0].remainingReplenishQty="99999999999999.9998";
+  state.requestedQty.value="99999999999999.9999";await state.replenish();assert.equal(calls,0);
+  document.form.lines[0].remainingReplenishQty="1.0000";
   state.requestedQty.value="1.0001";await state.replenish();assert.equal(calls,0);
   state.requestedQty.value="1.0000";
   const first=state.replenish();await state.replenish();assert.equal(calls,1);
@@ -490,9 +499,64 @@ test("tracking changes reset page and close old sources",()=>{
   const apply=extract(page,"applyProductionFilter",{trackingMode,kitInput:{value:" T "},kitTask,query,exportSerial:0,
     closeKitDemandSources:()=>closed++,reload:()=>calls++});
   for (const mode of ["awaitingIssue","lossMissing","awaitingReplenish","sourceKind","all"]) {
+    query.page=4;
     apply(mode);assert.equal(trackingMode.value,mode);assert.equal(query.page,1);
   }
   assert.equal(calls,5);assert.equal(closed,5);assert.equal(kitTask.value,"T");
   assert.match(ui(page),/serial !== reloadSerial/);
   assert.doesNotMatch(ui(page),/\.groupId/);
+});
+
+test("production filters reset with the visible query and permission changes prune hidden fields",()=>{
+  const file="components/DataListPage.vue";
+  const kitTask={value:"X"},kitInput={value:"X"},trackingMode={value:"lossMissing"};
+  const props={listKey:"task-track-report"},isKitAnalysisList={value:false},kitAnalysisMode={value:"TASK"};
+  const filters=extract(file,"productionFilters",{props,kitTask,trackingMode,isKitAnalysisList,kitAnalysisMode});
+  assert.deepEqual(filters(),{lossMissing:{operator:"等于",value:"是"}});
+  trackingMode.value="sourceKind";
+  assert.equal(filters().sourceKind.value,"SCRAP_REPLENISH");
+  isKitAnalysisList.value=true;props.listKey="kit-analysis-list";
+  assert.deepEqual(filters(),{taskBillNo:{operator:"等于",value:"X"}});
+  kitAnalysisMode.value="PLAN";assert.deepEqual(filters(),{});kitAnalysisMode.value="TASK";
+  const query={keyword:"",page:4},reportSort={value:{sortField:"moldNo"}};
+  const columnFilters={moldNo:{},billNo:{},sourceScrapCompletionBillNo:{}};
+  const seq=[];
+  extract(file,"resetProductionColumns",{reportSort,columnFilters,definition:{value:{columns:[{field:"billNo"}]}},
+    resetColumns:()=>seq.push("columns"),persistCurrentColumnFilters:()=>seq.push("saved")})();
+  assert.deepEqual(seq,["columns","saved"]);assert.deepEqual(reportSort.value,{});assert.deepEqual(columnFilters,{billNo:{}});
+  assert.match(ui(file),/watch\(\(\) => JSON.stringify\(session.permissionCodes.value\)[^}]*resetProductionColumns\(\);\s*invalidateListState\(\);\s*void reload\(\)/);
+  const noop=()=>{};
+  const empty=Function("kitTask","query","kitAnalysisMode","kitOnlyShortage","columnFilters",
+    "return (()=>{"+ui(file).split("const kitEmptyState = computed(() => {")[1].split("\n});")[0]+"})()") ;
+  assert.match(empty(kitTask,query,kitAnalysisMode,{value:false},{}).title,/无匹配/);
+  extract(file,"resetQuery",{query,kitTask,kitInput,trackingMode,reportSort,isKitAnalysisList,committedKeyword:"",
+    isOperationLogList:{value:false},selectedProductCategory:{},selectedProductName:{},defaultListStatus:()=>"",
+    replaceColumnFilters:noop,closeKitDemandSources:noop,filterDialogOpen:{},activeFilterColumn:{},
+    persistCurrentColumnFilters:noop,presetMessage:{}})(false);
+  assert.deepEqual([kitTask.value,kitInput.value,trackingMode.value,query.page],["","","all",1]);
+  assert.deepEqual(filters(),{});assert.match(empty(kitTask,query,kitAnalysisMode,{value:false},{}).title,/暂无执行/);
+});
+
+test("task preview clears all output counters and the private source",()=>{
+  const file="modules/production/production-task/ProductionTaskForm.vue";
+  const fields=["goodQty","scrapQty","processedQty","reportableRemaining","pendingReplenishQty","sourceScrapCompletionBillNo"];
+  const taskHead=Object.fromEntries(fields.map(k=>[k,"old"]));
+  extract(file,"clearPreview",{taskHead,productInfo:{},materialLines:{}})();
+  assert.deepEqual(fields.map(k=>taskHead[k]),["","","","","",undefined]);
+  for(const key of ["netUnissued","lossShortage"])
+    assert.equal(extract(file,"materialCellText")({issueStrategy:"COMMON"},{key}),"—");
+});
+
+test("kit conflicts expose only safe JSON messages",async()=>{
+  const file="services/listApi.ts",kitConflictMessage=extract(file,"kitConflictMessage");
+  const fallback="列表数据已变化，请重新加载。";
+  for(const [type,body,expected=fallback] of [
+    ["text/html",'{"message":"拒绝"}'],["application/json","<html>拒绝</html>"],
+    ["application/json",'{"message":"<b>拒绝</b>"}'],["application/json",'{"detail":"内部错误"}'],
+    ["application/json",'{"message":"编号 A1234567-1234-1234-abcd-123456789abc"}'],
+    ["application/problem+json; charset=utf-8",'{"message":" 无主料 "} ',"无主料"]]){
+    const fetch=async()=>new Response(body,{status:409,headers:{"Content-Type":type}});
+    const result=await extract(file,"fetchListRows",{fetch,kitConflictMessage,buildListSearch:()=>new URLSearchParams()})("kit-analysis-list",{});
+    assert.equal(result.status,409);assert.equal(result.message,expected);
+  }
 });

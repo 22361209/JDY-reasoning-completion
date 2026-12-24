@@ -617,6 +617,13 @@ class ErpTestRebuildTest {
         conflict(()->productionWrites.replenish(bill,line,body));
         db.update("update md_production_department set enabled=true where code='CY'");
         var draft=no(productionWrites.replenish(bill,line,body));
+        var origin=(Map<?,?>)productionTasks.taskDetail("TASK").get("document");
+        assertThat(origin.get("goodQty")).isEqualTo("98");
+        assertThat(origin.get("scrapQty")).isEqualTo("2");
+        assertThat(origin.get("processedQty")).isEqualTo("100");
+        assertThat(origin.get("reportableRemaining")).isEqualTo("0");
+        assertThat(origin.get("pendingReplenishQty")).isEqualTo("0");
+        assertThat(((Map<?,?>)productionTasks.taskDetail(draft).get("document")).get("sourceScrapCompletionBillNo")).isEqualTo(bill);
         conflict(()->closeTask("TASK"));
         productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),
             ()->lifecycle.voidBill(TASK_TARGET,draft,new com.jdy.erp.shared.application.BillLifecycleService.VoidRequest("作废",user,"test")));
