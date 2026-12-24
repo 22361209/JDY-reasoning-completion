@@ -19,6 +19,17 @@ ROOT = runtime.ROOT
 BACKEND = ROOT / "backend"
 CATALOG = ROOT / "config/test-catalog.json"
 
+# Preserve published case IDs when the executable suite changes.
+CASE_ORIGIN = {
+    "com.jdy.erp.VendorPoolTest": "OutsourcingHardeningTest",
+    "com.jdy.erp.OutsourcingSettlementTest": "OutsourcingHardeningTest",
+    "com.jdy.erp.OutsourcingConsumptionTest": "OutsourcingHardeningTest",
+    "com.jdy.erp.TradeHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.jdy.erp.ImportHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.jdy.erp.ProductionHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.jdy.erp.PurchaseHttpTest": "DbPerTenantHttpSecurityTest",
+}
+
 
 def load_catalog(path=None, root=None):
     root = ROOT if root is None else root
@@ -48,14 +59,15 @@ def load_catalog(path=None, root=None):
             cases[method] = count
             ids.add(key)
         require(cases and sum(cases.values()) == entry["expectedTests"], "Wrong class count")
+        origin = CASE_ORIGIN.get(name, name.split(".")[-1])
         for case in entry["cases"]:
             method = case["method"]
             suffix = f"[{case['invocation']}]" if cases[method] > 1 else ""
-            require(case["caseId"] == f"{name.split('.')[-1]}.{method}{suffix}", "Inconsistent caseId")
+            require(case["caseId"] == f"{origin}.{method}{suffix}", "Inconsistent caseId")
         classes[name] = cases
-    require(len(classes) == data["expectedClasses"] == 33 and
+    require(len(classes) == data["expectedClasses"] == 40 and
             sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 361,
-            "Expected the complete 33-class / 361-case catalog")
+            "Expected the complete 40-class / 361-case catalog")
     test_filter.tags(data, test_filter.read(root, "test-edges"), root)
     return classes
 

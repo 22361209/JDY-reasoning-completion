@@ -6,6 +6,12 @@ from scripts import test_filter as filters
 
 
 class FilterTest(unittest.TestCase):
+    split_suites = (
+        "OutsourcingHardeningTest", "VendorPoolTest", "OutsourcingSettlementTest",
+        "OutsourcingConsumptionTest", "DbPerTenantHttpSecurityTest", "TradeHttpTest",
+        "ImportHttpTest", "ProductionHttpTest", "PurchaseHttpTest",
+    )
+
     def test_only_exact_args(self):
         for invalid in ("-Dtest=Foo", "a,b", "*", "../", ";id", "a\n", "éé", "a", "x" * 65, ""):
             for args in ([invalid], ["--test-filter", invalid]):
@@ -63,10 +69,12 @@ class FilterTest(unittest.TestCase):
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
             DbPerTenantIsolationTest ErpTestRebuildTest JdyErpApplicationTests OutsourcingBaselineIT
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
+            OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
+            ProductionHttpTest PurchaseHttpTest TradeHttpTest
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
         """)
         security = reporting | names("""
-            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest
+            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest ImportHttpTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
@@ -198,7 +206,7 @@ class FilterTest(unittest.TestCase):
 
         for name in ("ErpTestRebuildTest", "WeldLossTest", "ProductionPostingTest", "TransferLifecycleTest",
                      "BomHardeningTest", "BomPurchaseFlowTest", "BomConcurrencyTest", "BomWorkbookTest",
-                     "BomUpgradeTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest"):
+                     "BomUpgradeTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest", *self.split_suites):
             self.assertEqual(layer("com.jdy.erp." + name), "pg", name)
         for annotation, expected in (("JdbcTest", "pg"), ("SpringBootTest", "pg"), ("WebMvcTest", "spring")):
             sources["base.Base"] = "@" + annotation + " abstract class Base<T> {}"
@@ -213,9 +221,13 @@ class FilterTest(unittest.TestCase):
                                   ' { String text = "class Child extends base.Base"; }')
         self.assertEqual(layer("suite.Child"), "pure")
 
-    def test_rebuild_downgrade_rejected(self):
+    def test_inherited_downgrade_rejected(self):
         data = filters.read(filters.ROOT, "test-catalog")
-        item = next(case for name, case in filters.cases(data) if name.endswith(".WeldLossTest"))
-        item["layer"] = "pure"
-        with self.assertRaisesRegex(RuntimeError, "PG layer required .*WeldLossTest"):
-            filters.validate(filters.ROOT, data, filters.read(filters.ROOT, "test-edges"))
+        graph = filters.read(filters.ROOT, "test-edges")
+        for suite in ("WeldLossTest", *self.split_suites):
+            item = next(case for name, case in filters.cases(data) if name.endswith("." + suite))
+            self.assertEqual(item["layer"], "pg")
+            item["layer"] = "pure"
+            with self.subTest(suite=suite), self.assertRaisesRegex(RuntimeError, "PG layer required .*" + suite):
+                filters.validate(filters.ROOT, data, graph)
+            item["layer"] = "pg"

@@ -8,9 +8,9 @@ import org.springframework.test.annotation.DirtiesContext;
 public final class ContextClassOrderer implements ClassOrderer {
     static int group(Class<?> type) {
         if (!type.isAnnotationPresent(SpringBootTest.class)) return 0;
-        if (type == DbPerTenantHttpSecurityTest.class) return 1;
+        if (HttpSecurityFixture.class.isAssignableFrom(type)) return 1;
         if (type == ReportConsistencyTest.class || type == SpecConsistencyTest.class) return 2;
-        if (BomTestFixture.class.isAssignableFrom(type) || type == OutsourcingHardeningTest.class) return 3;
+        if (BomTestFixture.class.isAssignableFrom(type) || OutsourcingFixture.class.isAssignableFrom(type)) return 3;
         if (RebuildFixture.class.isAssignableFrom(type)) return 4;
         return 5;
     }

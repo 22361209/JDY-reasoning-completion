@@ -6,7 +6,7 @@ import java.util.*;
 
 final class FixturePasswordHash {
     private static final Set<Class<?>> ALLOWED = Set.of(BomTestFixture.class, RebuildFixture.class,
-        OutsourcingHardeningTest.class, ReportConsistencyTest.class, SpecConsistencyTest.class);
+        OutsourcingFixture.class, ReportConsistencyTest.class, SpecConsistencyTest.class);
     private static int calls;
 
     private static final class Holder {

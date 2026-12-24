@@ -8,6 +8,13 @@ class ContextClassOrdererTest {
     @Test void reversePreservesBoundaries() throws ClassNotFoundException {
         var classes = new java.util.ArrayList<Class<?>>();
         for (String name : List.of(
+            "TradeHttpTest",
+            "ImportHttpTest",
+            "ProductionHttpTest",
+            "PurchaseHttpTest",
+            "VendorPoolTest",
+            "OutsourcingSettlementTest",
+            "OutsourcingConsumptionTest",
             "AccountSetModernizationTest",
             "ArapCutTest",
             "ArchitectureTest",
@@ -46,18 +53,18 @@ class ContextClassOrdererTest {
         assertThat(classes.stream().sorted(ContextClassOrderer.order(false)).map(Class::getSimpleName).toList())
             .containsExactly(
                 "ArchitectureTest", "BomQuantityPolicyTest", "ContextClassOrdererTest", "FixturePasswordHashTest", "OutsourcingBaselineIT", "MasterDataFieldsTest", "PartnerPriceWriterTest", "ProductFitmentTest", "SystemHealthControllerTest", "AccountTargetTest", "RegressionOwnedRuntimeContextTest", "BackupFileTest",
-                "DbPerTenantHttpSecurityTest",
+                "DbPerTenantHttpSecurityTest", "ImportHttpTest", "ProductionHttpTest", "PurchaseHttpTest", "TradeHttpTest",
                 "ReportConsistencyTest", "SpecConsistencyTest",
-                "BomConcurrencyTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "BomPurchaseFlowTest", "BomUpgradeTest", "BomWorkbookTest", "ProductPresetGovernanceTest",
+                "BomConcurrencyTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "BomPurchaseFlowTest", "BomUpgradeTest", "BomWorkbookTest", "OutsourcingConsumptionTest", "OutsourcingSettlementTest", "ProductPresetGovernanceTest", "VendorPoolTest",
                 "OutsourcingHardeningTest",
                 "ErpTestRebuildTest", "ProductionPostingTest", "TransferLifecycleTest", "WeldLossTest",
                 "AccountSetModernizationTest", "ArapCutTest", "DbPerTenantIsolationTest", "ImportDrainRaceTest", "JdyErpApplicationTests", "ProductionPreviewTest");
         assertThat(classes.stream().sorted(ContextClassOrderer.order(true)).map(Class::getSimpleName).toList())
             .containsExactly(
                 "BackupFileTest", "RegressionOwnedRuntimeContextTest", "AccountTargetTest", "SystemHealthControllerTest", "ProductFitmentTest", "PartnerPriceWriterTest", "MasterDataFieldsTest", "OutsourcingBaselineIT", "FixturePasswordHashTest", "ContextClassOrdererTest", "BomQuantityPolicyTest", "ArchitectureTest",
-                "DbPerTenantHttpSecurityTest",
+                "TradeHttpTest", "PurchaseHttpTest", "ProductionHttpTest", "ImportHttpTest", "DbPerTenantHttpSecurityTest",
                 "SpecConsistencyTest", "ReportConsistencyTest",
-                "ProductPresetGovernanceTest", "BomWorkbookTest", "BomUpgradeTest", "BomPurchaseFlowTest", "BomPhase2QueryDiffTest", "BomHardeningTest", "BomConcurrencyTest",
+                "VendorPoolTest", "ProductPresetGovernanceTest", "OutsourcingSettlementTest", "OutsourcingConsumptionTest", "BomWorkbookTest", "BomUpgradeTest", "BomPurchaseFlowTest", "BomPhase2QueryDiffTest", "BomHardeningTest", "BomConcurrencyTest",
                 "OutsourcingHardeningTest",
                 "WeldLossTest", "TransferLifecycleTest", "ProductionPostingTest", "ErpTestRebuildTest",
                 "ProductionPreviewTest", "JdyErpApplicationTests", "ImportDrainRaceTest", "DbPerTenantIsolationTest", "ArapCutTest", "AccountSetModernizationTest");
