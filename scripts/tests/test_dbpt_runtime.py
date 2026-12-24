@@ -44,6 +44,25 @@ class RuntimeTest(unittest.TestCase):
             self.assertRegex(image, r"@sha256:[a-f0-9]{64}$")
             self.assertEqual(limit, memory)
 
+    def test_schema_before_create(self):
+        changes = [("extra", 1), ("pg.extra", 1), ("expected.cases", True), ("limitsMiB.jvm", 1.0),
+                   ("pg.image", "postgres:16"), ("redis.image", runtime.runtime()["pg"]["image"]),
+                   ("pg.memoryMiB", True), ("redis.memoryMiB", 129), ("pg.memoryMiB", 769),
+                   ("postgres.extra", "on"), ("postgres.max_connections", 200), ("node", 26),
+                   ("platforms", ["linux/amd64"]), ("platforms", ["linux/amd64"]*2),
+                   ("platforms", runtime.runtime()["platforms"] + ["linux/arm64"])]
+        changes += [("postgres."+key, "off") for key in ("fsync", "full_page_writes", "synchronous_commit")]
+        for path, value in changes:
+            data = runtime.runtime()
+            parts = path.split(".")
+            (data if len(parts) == 1 else data[parts[0]])[parts[-1]] = value
+            with self.subTest(path=path), patch.object(Path, "read_text", return_value=json.dumps(data)), \
+                    patch.object(runtime, "docker") as docker:
+                with self.assertRaisesRegex(RuntimeError, "Runtime"):
+                    with runtime.service("redis", self.run):
+                        self.fail("launched")
+                docker.assert_not_called()
+
     def test_url(self):
         for host in ("127.0.0.1", "localhost"):
             runtime.check_url(f"jdbc:postgresql://{host}:52001/erp_platform", "erp_platform", "52001")

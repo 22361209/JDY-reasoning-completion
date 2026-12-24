@@ -17,7 +17,35 @@ SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
 
 def runtime():
     # Mutation harness copies import this module without provisioning Docker.
-    return json.loads((ROOT / "config/test-runtime.json").read_text())
+    def unique(pairs):
+        require(len(dict(pairs)) == len(pairs), "Duplicate runtime key")
+        return dict(pairs)
+
+    def keys(obj, names):
+        require(type(obj) is dict and set(obj) == set(names.split()), "Runtime keys")
+
+    cfg = json.loads((ROOT / "config/test-runtime.json").read_text(), object_pairs_hook=unique)
+    keys(cfg, "runner node npm jdk vendors maven python playwright chromium platforms pg redis postgres limitsMiB expected")
+    for name in ("node", "npm", "maven", "playwright"):
+        require(type(cfg[name]) is str and re.fullmatch(r"\d+\.\d+\.\d+", cfg[name]), "Runtime version")
+    require(cfg["runner"] == "ubuntu-24.04" and type(cfg["jdk"]) is int and cfg["jdk"] == 21
+            and type(cfg["chromium"]) is str and cfg["chromium"].isdecimal()
+            and cfg["vendors"] == {"ci": ["Temurin"], "macOS": ["Homebrew", "Temurin"]}
+            and cfg["python"] == [3, 11] and all(type(n) is int for n in cfg["python"]), "Runtime toolchain")
+    require(cfg["platforms"] == ["linux/amd64", "linux/arm64"], "Runtime platforms")
+    for kind, tag, limit in (("pg", "postgres:16", 768), ("redis", "redis:7", 128)):
+        spec = cfg[kind]
+        keys(spec, "image memoryMiB")
+        require(type(spec["image"]) is str and re.fullmatch(tag + r"@sha256:[a-f0-9]{64}", spec["image"]),
+                "Runtime image")
+        require(type(spec["memoryMiB"]) is int and spec["memoryMiB"] == limit, "Runtime memory")
+    require(cfg["postgres"] == dict(shared_buffers="48MB", work_mem="2MB", max_connections="200",
+            max_wal_size="512MB", fsync="on", full_page_writes="on", synchronous_commit="on"), "Runtime postgres")
+    keys(cfg["limitsMiB"], "hostDisk dockerDisk jvm node chrome")
+    keys(cfg["expected"], "classes cases nodeFiles nodeTests")
+    for group in ("limitsMiB", "expected"):
+        require(all(type(n) is int and n > 0 for n in cfg[group].values()), "Runtime counts")
+    return cfg
 
 
 def service_spec(kind):
@@ -60,8 +88,8 @@ def check_url(url, database, port):
 def inspect_owned(cid, run_id, kind):
     require(re.fullmatch("[a-f0-9]{64}", cid) and re.fullmatch("[a-f0-9]{32}", run_id),
             "Missing exact DBPT identity")
-    info, = json.loads(docker("inspect", "--type", "container", cid))
     image, _, memory, path = service_spec(kind)
+    info, = json.loads(docker("inspect", "--type", "container", cid))
     host = info["HostConfig"]
     require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id
             and info["Config"]["Image"] == image and host["Memory"] == memory * 1024**2

@@ -14,6 +14,7 @@ import shutil
 import signal
 import subprocess as sp
 import sys
+sys.dont_write_bytecode = True
 import tempfile
 import time
 
@@ -23,7 +24,6 @@ from dbpt_runtime import require
 
 ROOT = db.ROOT
 BACK = ROOT / "backend"
-DIST = ROOT / "frontend/dist"
 CFG = db.runtime()
 EXPECTED = CFG["expected"]
 MIB = 1024**2
@@ -52,25 +52,90 @@ def check_credentials(values):
 
 
 @contextmanager
-def child(cmd, **options):
+def deferred_signals():
+    pending = []
+    handlers = {}
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
+        yield
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+    if pending:
+        raise SystemExit(128 + pending[0])
+
+
+def stop_group(proc):
+    pgid = proc.pid
+    require(pgid and pgid > 0 and pgid != os.getpgrp(), "Unsafe process group")
+
+    def send(sig):
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            pass  # Do not infer exit from a permission failure.
+        return True
+
+    def gone():
+        exited = proc.poll() is not None
+        return not send(0) and exited
+
+    with deferred_signals():
+        for sig, timeout in ((signal.SIGTERM, 15), (signal.SIGKILL, 5)):
+            if gone():
+                return
+            send(sig)
+            deadline = time.monotonic() + timeout
+            while not gone():
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(.05)
+            else:
+                return
+        raise RuntimeError("Process group cleanup timeout")
+
+
+@contextmanager
+def child(cmd, *, receipt=None, **options):
     proc = sp.Popen(cmd, start_new_session=True, **options)
     try:
         yield proc
     finally:
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(proc.pid, sig)
-            except ProcessLookupError:
-                break
-            try:
-                proc.wait(timeout=15)
-            except sp.TimeoutExpired:
-                continue
-            break
-        proc.wait(timeout=5)
+        primary = sys.exc_info()[1]
+        try:
+            stop_group(proc)
+            if receipt is not None:
+                receipt.append(True)
+        except BaseException as error:
+            if receipt is not None:
+                receipt.append(False)
+            if primary is None:
+                raise
+            primary.add_note("Process cleanup: " + type(error).__name__)
 
 
 def chrome(summary, work, values):
+    import contextlib
+    import io
+    logs = io.StringIO()
+    summary["chromeResources"] = []
+    reaped = []
+    try:
+        with contextlib.redirect_stdout(logs):
+            chrome_stack(summary, work, values, reaped)
+    finally:
+        summary["processesReaped"] = all(reaped)
+        text = logs.getvalue()
+        summary["chromeResources"] = [dict(id=i, volume=v) for i, v in
+                                      re.findall(r"^Removed ([a-f0-9]{64}) ([a-f0-9]{64})$", text, re.M)]
+    summary["chromeResources"] = receipts(text, ["pg", "redis"])
+    require(summary["processesReaped"], "Process cleanup failed")
+
+
+def chrome_stack(summary, work, values, reaped):
     check_credentials(values)
     cp = work / "cp"
     target = work / "target"
@@ -87,7 +152,8 @@ def chrome(summary, work, values):
             cmd = ["java", "-Xmx"+str(CFG["limitsMiB"]["jvm"])+"m", "-cp",
                    str(target/"classes")+os.pathsep+cp.read_text().strip(), "com.jdy.erp.JdyErpApplication"]
             log = work / "startup"
-            with log.open("w") as stream, child(cmd, env=env, cwd=work, stdout=stream, stderr=sp.STDOUT) as java:
+            with log.open("w") as stream, child(cmd, receipt=reaped, env=env, cwd=work, stdout=stream, stderr=sp.STDOUT) as java:
+                summary["javaPid"] = java.pid
                 for _ in range(360):
                     text = log.read_text()
                     match = re.search(r"Tomcat started on port (\d+)", text)
@@ -97,13 +163,13 @@ def chrome(summary, work, values):
                     time.sleep(.25)
                 else:
                     raise RuntimeError("JVM startup timeout")
-                env["GATE_PORT"] = match[1]
-                summary["javaPid"] = java.pid
-                with child(["node", "scripts/chrome-write.mjs"], env=env, stdout=sp.PIPE, text=True) as node:
+                node_env = {k: env[k] for k in ("PATH", "HOME", "TMPDIR", "DBPT_RUN_ID", "DBPT_PG_ID",
+                            "DBPT_PG_VOLUME", "GATE_SHA", "JDY_BOOTSTRAP_ADMIN", "JDY_BOOTSTRAP_PASSWORD") if k in env}
+                node_env.update(GATE_PORT=db.port_number(match[1]), GATE_WORK_DIR=str(work),
+                                GATE_DIST_DIR=str(work/"dist"))
+                with child(["node", "scripts/chrome-write.mjs"], receipt=reaped, env=node_env, stdout=sp.PIPE, text=True) as node:
                     summary["nodePid"] = node.pid
                     summary["chrome"] = chrome_result(node, summary["sha"])
-    summary["processesReaped"] = java.poll() is not None and node.poll() is not None
-    require(summary["processesReaped"], "Process cleanup failed")
 
 
 def chrome_result(node, sha):
@@ -111,12 +177,13 @@ def chrome_result(node, sha):
     require(node.returncode == 0, "Chrome write failed")
     receipt = json.loads(result)
     require(receipt["sha"] == sha, "Chrome SHA drift")
-    require(receipt["denied"] == 403 and receipt["account"] == "FIRST" and
-            all(receipt[k] is True for k in ("login", "lock", "reload")) and
-            all(receipt[k] == 0 for k in ("consoleErrors", "pageErrors", "serverErrors")) and
-            [row["status"] for row in receipt["states"]] == ["DRAFT", "AUDITED", "DRAFT"],
-            "Incomplete Chrome receipt")
-    return receipt
+    states = [dict(status=status, version=i, txns=i, net=qty, reversals=int(i==2), balance=qty)
+              for i, (status, qty) in enumerate(zip(("DRAFT", "AUDITED", "DRAFT"), (0, 2, 0)))]
+    expected = dict(sha=sha, login=True, account="FIRST", reload=True, lock=True, states=states,
+                    denied=403, writeDenied=403, stale=409, consoleErrors=0, pageErrors=0,
+                    serverErrors=0, requestFailed=0)
+    require(json.dumps(receipt, sort_keys=True) == json.dumps(expected, sort_keys=True), "Incomplete Chrome receipt")
+    return expected
 
 
 def versions(actual, ci):
@@ -154,6 +221,7 @@ def host_memory():
     return memory // MIB
 
 
+@deferred_signals()
 def disk_probe(summary):
     # Ask the daemon's data filesystem, including on Docker Desktop.
     image, _, memory, _ = db.service_spec("redis")
@@ -178,19 +246,21 @@ def preflight(summary):
     runtime = ROOT/"node_modules/playwright-core"
     lock = json.loads((ROOT/"package-lock.json").read_text())["packages"]["node_modules/playwright-core"]
     require(lock["version"] == CFG["playwright"], "Playwright lock drift")
-    if not runtime.exists():
-        output("npm", "ci", "--ignore-scripts")
-    browsers = json.loads((runtime/"browsers.json").read_text())["browsers"]
     java = sp.check_output(
         ["java", "-version"], stderr=sp.STDOUT, text=True)
     osinfo = platform.freedesktop_os_release() if sys.platform == "linux" else {}
     actual = dict(node=output("node", "-v").removeprefix("v"), npm=output("npm", "-v"),
                   python=list(sys.version_info[:2]), jdk=int(re.search(r'version "(\d+)', java)[1]),
-                  maven=output("./mvnw", "-v", cwd=BACK).split()[2],
-                  playwright=json.loads((runtime/"package.json").read_text())["version"],
-                  chromium=next(x["revision"] for x in browsers if x["name"] == "chromium"),
+                  maven=re.search(r"^Apache Maven (\d+\.\d+\.\d+)\b", output("./mvnw", "-v", cwd=BACK))[1],
+                  playwright=lock["version"], chromium=CFG["chromium"],
                   vendor=next((v for v in ("Homebrew", "Temurin") if v in java), "unknown"),
                   runner=osinfo.get("ID", "")+"-"+osinfo.get("VERSION_ID", "") if osinfo else platform.system())
+    versions(actual, ci)
+    if not runtime.exists():
+        output("npm", "ci", "--ignore-scripts")
+    browsers = json.loads((runtime/"browsers.json").read_text())["browsers"]
+    actual.update(playwright=json.loads((runtime/"package.json").read_text())["version"],
+                  chromium=next(x["revision"] for x in browsers if x["name"] == "chromium"))
     versions(actual, ci)
     summary["versions"] = actual
     summary["images"] = {k: CFG[k] for k in ("pg", "redis")}
@@ -213,13 +283,15 @@ def preflight(summary):
     summary["capacityMiB"] = dict(hostDisk=disk, hostMemory=ram, dockerDisk=free, dockerMemory=docker_ram)
 
 
-def digest():
-    require((DIST/"index.html").is_file(), "Missing frontend")
+def digest(work):
+    dist = work/"dist"
+    require(dist.resolve() == dist, "External asset")
+    require((dist/"index.html").is_file(), "Missing frontend")
     h = hashlib.sha256()
-    for file in sorted(DIST.rglob("*")):
+    for file in sorted(dist.rglob("*")):
         require(not file.is_symlink(), "External asset")
         if file.is_file():
-            h.update(str(file.relative_to(DIST)).encode()+b"\0"+hashlib.sha256(file.read_bytes()).digest())
+            h.update(str(file.relative_to(dist)).encode()+b"\0"+hashlib.sha256(file.read_bytes()).digest())
     return h.hexdigest()
 
 
@@ -253,6 +325,76 @@ def timed(summary, key, action):
         summary["seconds"][key] = round(time.monotonic()-start, 3)
 
 
+# Node emits per-file summaries for node:test, but a bare script is a single
+# wrapper pass. For that one script require its own 17 checks as well.
+HEALTH = "scripts/tests/a220-health-request.test.mjs"
+REPORTER = r"""
+import {resolve} from "node:path";
+export default async function* (events) {
+  const health = "scripts/tests/a220-health-request.test.mjs";
+  let log = "";
+  for await (const {type, data} of events) {
+    if (type === "test:summary" && data.file) {
+      yield JSON.stringify(data) + "\n";
+    } else if (data.file && resolve(data.file) === resolve(health) && type === "test:stdout") {
+      log += data.message;
+    } else if (data.file && resolve(data.file) === resolve(health) && type === "test:pass" && data.name === health) {
+      const report = JSON.parse(log.slice(log.indexOf("{\n")));
+      const success = !data.skip && !data.todo && report.ok && report.failed === 0 &&
+        report.passed === 17 && report.count === 17 && report.unhandledRejections.length === 0 &&
+        report.cases.length === 17 && report.cases.every(c => c.ok === true);
+      yield JSON.stringify({file:health, success, scriptChecks:report.passed}) + "\n";
+    }
+  }
+}
+"""
+
+
+def node_result(tap, events, files):
+    total = EXPECTED["nodeTests"]
+    names = {str(Path(f).relative_to(ROOT) if Path(f).is_absolute() else f) for f in files}
+    require(len(names) == len(files) == EXPECTED["nodeFiles"], "Node files")
+    footer = re.search(r"^1\.\.(\d+)\n# tests (\d+)\n# suites 0\n# pass (\d+)\n# fail 0\n"
+                       r"# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms \d+(?:\.\d+)?\n?\Z", tap, re.M)
+    require(tap.startswith("TAP version 13\n") and footer and int(footer[2]) == int(footer[3]) == total
+            and len(re.findall(r"^# tests ", tap, re.M)) == 1 and not re.search(r"^not ok ", tap, re.M),
+            "Node TAP summary")
+    per_file = {}
+    plan = 0
+    for line in events.splitlines():
+        row = json.loads(line)
+        file = Path(row["file"])
+        name = str(file.relative_to(ROOT) if file.is_absolute() else file)
+        require(name in names and name not in per_file and row["success"] is True, "Node file result")
+        if name == HEALTH:
+            require(row.get("scriptChecks") == 17, "Health script checks")
+            plan += 1
+            per_file[name] = 1
+        else:
+            counts = row["counts"]
+            n = counts["tests"]
+            require(all(type(counts[k]) is int for k in ("tests", "passed", "topLevel", "failed", "cancelled", "skipped", "todo"))
+                    and n > 0 and n == counts["passed"] and n >= counts["topLevel"] > 0
+                    and all(counts[k] == 0 for k in ("failed", "cancelled", "skipped", "todo")), "Node cases")
+            plan += counts["topLevel"]
+            per_file[name] = n
+    require(set(per_file) == names and sum(per_file.values()) == total and plan == int(footer[1]),
+            "Node file accounting")
+    return dict(files=len(names), tests=total, passed=total, fail=0, skipped=0, cancelled=0, todo=0, perFile=per_file)
+
+
+def build(summary, work):
+    for tool, args in (("vue-tsc", ["--noEmit"]), ("vite", ["build", "--outDir", str(work/"dist")])):
+        timed(summary, tool, lambda: output("node_modules/.bin/"+tool, *args, cwd=ROOT/"frontend"))
+    summary["dist"] = digest(work)
+
+
+def python_result(result):
+    match = re.search(r"^Ran (\d+) tests in [0-9.]+s\s+OK\s*\Z", result.stderr, re.M)
+    require(result.returncode == 0 and match and int(match[1]) > 0, "Python tests failed")
+    return int(match[1])
+
+
 def frontend(summary, work):
     def run(key, *cmd, cwd=ROOT):
         return timed(summary, key, lambda: output(*cmd, cwd=cwd))
@@ -262,9 +404,7 @@ def frontend(summary, work):
              ("catalog", "dbpt_runtime", "filter", "edge_mutations", "project_gates")]
     def python_tests():
         result = sp.run([sys.executable, "-B", "-m", "unittest", *tests], capture_output=True, text=True)
-        match = re.search(r"Ran (\d+) tests", result.stderr)
-        require(result.returncode == 0 and match and result.stderr.strip().endswith("OK"), "Python tests failed")
-        summary["pythonTests"] = int(match[1])
+        summary["pythonTests"] = python_result(result)
     timed(summary, "python", python_tests)
     summary["static"] = json.loads(run("static", sys.executable, "-B", "scripts/test_filter.py"))
     # Regenerate in isolation so a stale checkout fails without rewriting inputs.
@@ -282,14 +422,13 @@ def frontend(summary, work):
     run("whitespace", sys.executable, "scripts/check-whitespace.py", base_sha(), "HEAD")
     files = sorted(Path("scripts/tests").glob("*.test.mjs"))
     require(len(files) == EXPECTED["nodeFiles"], "Node file count")
-    log = run("node", "node", "--experimental-vm-modules", "--test", "--test-reporter=tap", *files)
-    counts = {k: int(v) for k, v in re.findall(r"^# (\w+) (\d+)$", log, re.M)}
-    for key in ("tests", "pass", "fail", "skipped", "cancelled", "todo"):
-        require(counts.get(key) == (EXPECTED["nodeTests"] if key in ("tests", "pass") else 0), "Node count")
-    summary["node"] = dict(counts, files=len(files))
-    for tool, arg in (("vue-tsc", "-b"), ("vite", "build")):
-        run(tool, "node_modules/.bin/"+tool, arg, cwd=ROOT/"frontend")
-    summary["dist"] = digest()
+    tap, events, reporter = (work/name for name in ("node.tap", "node.jsonl", "reporter.mjs"))
+    reporter.write_text(REPORTER)
+    run("node", "node", "--experimental-vm-modules", "--test", "--test-reporter=tap",
+        "--test-reporter-destination="+str(tap), "--test-reporter="+str(reporter),
+        "--test-reporter-destination="+str(events), *files)
+    summary["node"] = node_result(tap.read_text(), events.read_text(), files)
+    build(summary, work)
 
 
 def receipts(text, pairs):
@@ -303,6 +442,11 @@ def receipts(text, pairs):
     if pairs == ["pg", "pg"]:
         require(text.index("Removed "+ids[0][1]) < text.index("Created pg "+ids[1][1]), "Parallel drill")
     return [dict(service=kind, id=cid, volume=volume) for (kind, cid), volume in zip(ids, volumes)]
+
+
+def verify_suites(text, suites, tests, sha):
+    require(f"Verified {suites} suites, {tests} cases, zero failures/errors/skips/reruns" in text
+            and re.search(r"^DBPT [0-9a-f]{32} "+sha+" ", text, re.M), "Suite drift")
 
 
 def backend(summary, work, selection):
@@ -357,8 +501,7 @@ def backend(summary, work, selection):
             summary["restoredTables"] = [item["tables"] for item in results if "restoreSeconds" in item]
             require(len(summary["restoredTables"]) == 2, "Restore count")
         if stage == "slice3a":
-            require(f"Verified {suites} suites, {tests} cases, zero failures/errors/skips/reruns" in text
-                    and re.search(r"^DBPT [0-9a-f]{32} "+summary["sha"]+" ", text, re.M), "Suite drift")
+            verify_suites(text, suites, tests, summary["sha"])
             summary["backend"] = dict(classes=suites, cases=tests, created=text.count("Spring context create "),
                                       reused=text.count("Spring context reuse "), a143=text.count("A143 import expiry sweep failed"),
                                       peak=max(map(int, re.findall(r"^\d+$", samples.read_text(), re.M))))
@@ -374,18 +517,19 @@ def selection_args(command, values, env):
 
 
 def run(args, summary):
-    import contextlib
     import fcntl
-    import io
     selection = selection_args(args.command, args.test_filter, os.environ)
     if selection:
         test_filter.guard(selection, os.environ)
     sha = summary["sha"]
     checkout(sha)
-    require(not os.getenv("GITHUB_SHA") or sha == os.environ["GITHUB_SHA"], "CI SHA drift")
+    require(os.environ.get("GITHUB_SHA", sha) == sha, "CI SHA drift")
     db.clean_options()
     for key in tuple(os.environ):
-        if key.startswith(("JDY_", "DBPT_", "SERVER_", "REDIS_")) or key in ("NODE_OPTIONS", "NODE_PATH"):
+        if key.startswith(("JDY_", "DBPT_", "SERVER_", "REDIS_")) or key.upper() in (
+                "NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONINSPECT", "PYTHONUSERBASE",
+                "PYTHONSTARTUP", "PYTHONNOUSERSITE", "PLAYWRIGHT_BROWSERS_PATH",
+                "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):
             del os.environ[key]
     java = output("bash", "-ec", 'source scripts/java-env.sh; ensure_project_java; echo "$JAVA_HOME"')
     os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"], PYTHONDONTWRITEBYTECODE="1",
@@ -410,40 +554,56 @@ def run(args, summary):
             elif phase == "chrome":
                 if "dist" not in summary:
                     timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
-                    timed(summary, "rebuild", lambda: output("npm", "--prefix", "frontend", "run", "build"))
-                    summary["dist"] = digest()
-                logs = io.StringIO()
-                with contextlib.redirect_stdout(logs):
-                    timed(summary, phase, lambda: chrome(summary, work, values))
-                summary["chromeResources"] = receipts(logs.getvalue(), ["pg", "redis"])
+                    build(summary, work)
+                verify_dist(summary, work)
+                timed(summary, phase, lambda: chrome(summary, work, values))
             checkout(sha)
             if "dist" in summary:
-                require(summary["dist"] == digest(), "Asset drift")
+                verify_dist(summary, work)
 
 
-def main():
-    os.chdir(ROOT)
+def verify_dist(summary, work):
+    require(summary["dist"] == digest(work), "Asset drift")
+
+
+def summary_path(path):
+    if path:
+        path = path.absolute()
+        require(not path.is_symlink() and not path.exists() and path.parent.is_dir()
+                and path.parent.resolve() == path.parent, "Unsafe summary path")
+    return path
+
+
+def arguments(argv):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("command", choices=["preflight", "frontend", "backend", "chrome", "all"])
     parser.add_argument("--summary-out", type=Path)
     parser.add_argument("--test-filter", action="append")
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    os.chdir(ROOT)
+    args = arguments(argv)
     summary = dict(sha=head(), command=args.command, ok=False, seconds={}, stage="checkout")
+    target = None
     try:
+        target = summary_path(args.summary_out)
         run(args, summary)
         summary.update(ok=True, stage="complete")
     except Exception as error:
         summary["error"] = type(error).__name__
-        if isinstance(error, RuntimeError) and re.fullmatch(r"[a-zA-Z ]+", str(error)):
-            summary["reason"] = str(error)
-        return 2
     finally:
         payload = json.dumps(summary, sort_keys=True)
-        print(payload)
-        if args.summary_out:
-            with args.summary_out.open("x") as stream:
-                stream.write(payload+"\n")
-    return 0
+        try:
+            print(payload)
+            if target:
+                with summary_path(target).open("x") as stream:
+                    stream.write(payload+"\n")
+        except Exception:
+            if summary["ok"]:
+                raise
+    return 0 if summary["ok"] else 2
 
 
 if __name__ == "__main__":

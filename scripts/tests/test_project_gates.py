@@ -1,4 +1,8 @@
+import contextlib
 import importlib.util
+import io
+import os
+import tempfile
 import json
 import sys
 import unittest
@@ -88,3 +92,141 @@ class ProjectGates(unittest.TestCase):
         log = log*2 + f"Created pg {a}\nVolume {x}\nCreated pg {b}\nVolume {y}\nRemoved {a} {x}\nRemoved {b} {y}\n"
         with self.assertRaisesRegex(RuntimeError, "Parallel drill"):
             gates.receipts(log, ["pg", "pg"])
+
+    def test_node_reports(self):
+        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(42))]
+        tap = ("TAP version 13\nok 1 - example\n1..43\n# tests 687\n# suites 0\n# pass 687\n"
+               "# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1.2\n")
+        rows = [dict(file=gates.HEALTH, success=True, scriptChecks=17)]
+        for i, file in enumerate(files[1:]):
+            n = 645 if not i else 1
+            rows.append(dict(file=str(file), success=True, counts=dict(
+                tests=n, passed=n, topLevel=1, failed=0, cancelled=0, skipped=0, todo=0)))
+
+        def parse(report=tap, entries=rows):
+            return gates.node_result(report, "\n".join(map(json.dumps, entries)), files)
+
+        self.assertEqual(parse()["passed"], 687)
+        for field in ("fail", "skipped", "cancelled", "todo"):
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "TAP summary"):
+                parse(tap.replace(field+" 0", field+" 1"))
+        for forged in ("# tests 687\n", tap+"# tests 687\n", tap.replace("ok 1", "# tests 687\nok 1"),
+                       tap.replace("ok 1", "not ok 1"), tap.replace("TAP version 13", "stdout")):
+            with self.assertRaisesRegex(RuntimeError, "TAP summary"):
+                parse(forged)
+        with self.assertRaisesRegex(RuntimeError, "file accounting"):
+            parse(entries=rows[:-1])
+        with self.assertRaisesRegex(RuntimeError, "file result"):
+            parse(entries=rows+[rows[-1]])
+        with self.assertRaisesRegex(RuntimeError, "file result"):
+            parse(entries=[dict(rows[0], success=False), *rows[1:]])
+        with self.assertRaisesRegex(RuntimeError, "Health script"):
+            parse(entries=[dict(rows[0], scriptChecks=0), *rows[1:]])
+        rows[-1]["counts"].update(tests=0, passed=0)
+        with self.assertRaisesRegex(RuntimeError, "Node cases"):
+            parse()
+
+    def test_platform_vendor(self):
+        for platform, ci in (("linux", True), ("darwin", False), ("linux", False)):
+            for vendor in ("Temurin", "Homebrew", "unknown"):
+                with self.subTest(platform=platform, ci=ci, vendor=vendor), patch.object(sys, "platform", platform):
+                    valid = dict(gates.CFG, vendor=vendor)
+                    if vendor == "Temurin" or (platform == "darwin" and vendor == "Homebrew"):
+                        gates.versions(valid, ci)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "distribution drift"):
+                            gates.versions(valid, ci)
+
+    def test_stage_identity(self):
+        sha = "a"*40
+        with patch.object(gates, "head", return_value=sha), patch.object(gates, "output", return_value="?? x"):
+            with self.assertRaisesRegex(RuntimeError, "Checkout drift"):
+                gates.checkout(sha)
+        with patch.object(gates, "checkout"), patch.dict(os.environ, {"GITHUB_SHA":"b"*40}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "CI SHA drift"):
+                gates.run(gates.arguments(["preflight"]), {"sha":sha})
+        log = "Verified 40 suites, 361 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
+        with self.assertRaisesRegex(RuntimeError, "Suite drift"):
+            gates.verify_suites(log, 40, 361, sha)
+        child = Mock(returncode=0)
+        child.communicate.return_value = (json.dumps({"sha":"b"*40}), None)
+        with self.assertRaisesRegex(RuntimeError, "Chrome SHA drift"):
+            gates.chrome_result(child, sha)
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder).resolve()
+            (work/"dist").mkdir()
+            index = work/"dist/index.html"
+            index.write_text("first")
+            summary = dict(dist=gates.digest(work))
+            index.write_text("second")
+            with self.assertRaisesRegex(RuntimeError, "Asset drift"):
+                gates.verify_dist(summary, work)
+
+    def test_summary_and_path(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(gates, "head", return_value="a"*40), \
+                patch.object(gates, "run", side_effect=RuntimeError("Arbitrary Secret Text")) as run, \
+                contextlib.redirect_stdout(io.StringIO()) as stream:
+            root = Path(folder).resolve()
+            target = root/"summary"
+            (root/"leaf").symlink_to(target)
+            (root/"parent").symlink_to(root)
+            for path in (root/"leaf", root/"parent/summary"):
+                self.assertEqual(gates.main(["preflight", "--summary-out", str(path)]), 2)
+                run.assert_not_called()
+            self.assertEqual(gates.main(["preflight", "--summary-out", str(target)]), 2)
+            self.assertEqual(json.loads(target.read_text())["error"], "RuntimeError")
+            self.assertNotIn("Secret", target.read_text()+stream.getvalue())
+            self.assertEqual(gates.main(["preflight", "--summary-out", str(target)]), 2)
+            run.assert_called_once()
+            with patch.object(Path, "open", side_effect=OSError):
+                self.assertEqual(gates.main(["preflight", "--summary-out", str(root/"another")]), 2)
+
+    def test_real_parser_and_environment(self):
+        mixed = ["--drill", "--test-filter", "testbase"]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+            gates.arguments(["backend", *mixed])
+        self.assertEqual(error.exception.code, 2)
+        with self.assertRaisesRegex(RuntimeError, "No test arguments"):
+            gates.test_filter.arguments(mixed, {}, drill=True)
+        for key in ("JDY_TEST_FILTER", "TEST_FILTER"):
+            for value in ("", "testbase"):
+                with self.assertRaisesRegex(RuntimeError, "environment injection"):
+                    gates.selection_args("all", None, {key:value})
+
+    def test_python_zero_or_skip(self):
+        for text in ("Ran 0 tests in 0.01s\n\nOK", "Ran 4 tests in 1.0s\n\nOK (skipped=1)"):
+            with self.assertRaisesRegex(RuntimeError, "Python tests failed"):
+                gates.python_result(Mock(returncode=0, stderr=text))
+
+    def test_group_waits_for_descendants(self):
+        proc = Mock(pid=999999)
+        proc.poll.return_value = 0
+        calls = []
+
+        def send(pgid, sig):
+            calls.append(sig)
+            if not sig and gates.signal.SIGKILL in calls:
+                raise ProcessLookupError
+
+        with patch.object(gates.os, "killpg", side_effect=send), \
+                patch.object(gates.time, "monotonic", side_effect=[0, 16, 17]):
+            gates.stop_group(proc)
+        self.assertEqual(calls, [0, gates.signal.SIGTERM, 0, 0, gates.signal.SIGKILL, 0])
+
+    def test_disk_probe_defers_interrupt(self):
+        before = gates.signal.getsignal(gates.signal.SIGTERM)
+
+        def docker(command, *args):
+            if command == "create":
+                gates.signal.raise_signal(gates.signal.SIGTERM)
+                return "a"*64
+            return "disk 1 2 32768\nMemAvailable: 65536 kB"
+
+        with patch.object(gates.db, "docker", side_effect=docker), \
+                patch.object(gates.db, "inspect_owned", return_value=({}, "v")), \
+                patch.object(gates.db, "remove") as remove:
+            with self.assertRaises(SystemExit) as interrupted:
+                gates.disk_probe({})
+            self.assertEqual(interrupted.exception.code, 143)
+            remove.assert_called_once()
+            self.assertIs(gates.signal.getsignal(gates.signal.SIGTERM), before)
