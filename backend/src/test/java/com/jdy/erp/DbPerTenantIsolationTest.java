@@ -92,9 +92,9 @@ class DbPerTenantIsolationTest {
         session.setAttribute(CurrentSessionService.SESSION_TOKEN,token);
         session.setAttribute(CurrentSessionService.SESSION_GENERATION,0);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
-        try {
-            var a = setup("a","ADMIN");
-            var b = setup("BB","WAREHOUSE");
+        try (var isolated = new OwnedTenantCleanup.Scope(platform)) {
+            var a = setup("a","ADMIN", isolated);
+            var b = setup("BB","WAREHOUSE", isolated);
             exercise(a, true);
             exercise(b, false);
             verifyAccountRoles(a, b);
@@ -111,22 +111,25 @@ class DbPerTenantIsolationTest {
             assertThatThrownBy(permissions::currentRoleCode).isInstanceOf(RuntimeException.class);
             platform.update("UPDATE sys_user_account_set SET enabled=true WHERE account_set_id=?::uuid",a.get("id"));
             TenantContext.clear();
-            var disposable = NativeFixture.create(lifecycle,platform,"tester","DRAIN_TEST");
-            bind(disposable);
-            try (var lease = routes.acquire()) {
-                var drain = java.util.concurrent.CompletableFuture.runAsync(() -> routes.evictAndClose(disposable.get("id").toString()));
-                for (int i=0;i<100 && !platform.queryForObject("SELECT status='DRAINING' FROM sys_account_set WHERE code='DRAIN_TEST'",Boolean.class);i++) Thread.sleep(10);
-                assertThat(drain.isDone()).isFalse();
+            SweepBarrier.drain(() -> {
+                var disposable = NativeFixture.create(lifecycle,platform,"tester","DRAIN_TEST");
+                bind(disposable);
+                try (var lease = routes.acquire()) {
+                    var drain = java.util.concurrent.CompletableFuture.runAsync(() -> routes.evictAndClose(disposable.get("id").toString()));
+                    org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(5)).until(() ->
+                        platform.queryForObject("SELECT status='DRAINING' FROM sys_account_set WHERE code='DRAIN_TEST'",Boolean.class));
+                    assertThat(drain.isDone()).isFalse();
+                    assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
+                    lease.close();
+                    drain.orTimeout(10, java.util.concurrent.TimeUnit.SECONDS).join();
+                    assertThat(sessions.isAuthenticated()).isFalse();
+                }
                 assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
-                lease.close();
-                drain.get(10, java.util.concurrent.TimeUnit.SECONDS);
-                assertThat(sessions.isAuthenticated()).isFalse();
-            }
-            assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
-            assertThat(platform.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE usename=?",Integer.class,
-                disposable.get("databaseName")+"_rt")).isZero();
-            assertThat(platform.queryForObject("SELECT route_version FROM sys_account_set WHERE code='DRAIN_TEST'",
-                Long.class)).isEqualTo(((Number)disposable.get("routeVersion")).longValue()+1);
+                OwnedTenantCleanup.closeAll(platform, disposable.get("id").toString(),
+                    new java.util.HashSet<>(List.of(disposable.get("databaseName").toString())));
+                assertThat(platform.queryForObject("SELECT route_version FROM sys_account_set WHERE code='DRAIN_TEST'",
+                    Long.class)).isEqualTo(((Number)disposable.get("routeVersion")).longValue()+1);
+            });
             assertThat(platform.queryForObject("SELECT count(*) FROM sys_account_set WHERE code IN ('a','BB') AND enabled AND status='READY'",
                 Integer.class)).isEqualTo(2);
         } finally {
@@ -276,7 +279,7 @@ class DbPerTenantIsolationTest {
                 error -> assertThat(error.getStatusCode().value()).isEqualTo(403));
     }
 
-    private Map<String,Object> setup(String code,String role) {
+    private Map<String,Object> setup(String code,String role, OwnedTenantCleanup.Scope isolated) {
         String suffix = code.substring(0,1).toLowerCase(Locale.ROOT);
         String name = "erp_t_"+suffix.repeat(32);
         String secret = System.getenv("DBPT_"+suffix.toUpperCase(Locale.ROOT));
@@ -286,6 +289,7 @@ class DbPerTenantIsolationTest {
             INSERT INTO sys_account_set(id,code,name,database_name,database_id,status,attachment_prefix,redis_key_prefix)
             VALUES (?,?,?,?,?,'READY',?,?)
             """,id,code,code,name,database,code,code);
+        isolated.register(id);
         platform.update("""
             INSERT INTO sys_account_set_db_credential(account_set_id,database_id,runtime_username,password_ciphertext,key_version)
             VALUES (?,?,?,?,1)

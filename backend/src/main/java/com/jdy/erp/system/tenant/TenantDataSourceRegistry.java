@@ -132,7 +132,9 @@ public final class TenantDataSourceRegistry {
                 || dbName == null || !dbName.matches("erp_t_[0-9a-f]{32}") || timeout == null || timeout.isNegative())
             throw new IllegalArgumentException("Invalid local route or timeout");
         var key = new Route(account, database, routeVersion);
-        var write = lock(account).writeLock();
+        var local = locks.get(account);
+        if (local == null || local.getReadHoldCount() > 0 || !pools.containsKey(key)) return false;
+        var write = local.writeLock();
         try {
             if (!write.tryLock(timeout.toNanos(), java.util.concurrent.TimeUnit.NANOSECONDS)) return false;
         } catch (InterruptedException interrupted) {
@@ -155,11 +157,12 @@ public final class TenantDataSourceRegistry {
             var route = entry.getKey();
             var pool = entry.getValue();
             var url = pool.getJdbcUrl();
-            var name = url.startsWith(base) ? url.substring(base.length()) : "";
+            var name = url != null && url.startsWith(base) ? url.substring(base.length()) : "";
             var stats = pool.getHikariPoolMXBean();
             return route.account() + "/" + route.database() + "/" + route.version() + "/"
                 + (name.matches("erp_t_[0-9a-f]{32}") ? name : "invalid")
-                + " active=" + stats.getActiveConnections() + " total=" + stats.getTotalConnections();
+                + (stats == null ? " active=? total=?"
+                    : " active=" + stats.getActiveConnections() + " total=" + stats.getTotalConnections());
         }).sorted().toList();
     }
 

@@ -143,7 +143,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
 
     @Test void previewHttp() throws Exception {
         var base = audit(save("P","Q",1));
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         var response = http.perform(post("/api/production/boms/diff-preview").param("baseId",id(base))
@@ -171,7 +171,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         var b = audit(save("P","Q",1));
         String role = "B_"+UUID.randomUUID();
         when(session.currentRoleCode()).thenReturn(role);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         var roleId = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id",UUID.class,role,role);
         try {
@@ -199,7 +199,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         """;
 
     private void authenticated() {
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
     }
@@ -314,7 +314,7 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
                 }
             }
         } finally {
-            TenantContext.setTenant(tenants.getFirst());
+            TenantContext.setTenant(firstTenant);
         }
     }
 

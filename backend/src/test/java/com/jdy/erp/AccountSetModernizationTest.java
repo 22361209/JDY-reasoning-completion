@@ -88,15 +88,18 @@ class AccountSetModernizationTest {
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
         UUID actor=NativeFixture.actor(platform,user);
         org.mockito.Mockito.doThrow(new IllegalStateException()).when(ops).migrate(org.mockito.ArgumentMatchers.startsWith("erp_t_"));
-        var job=lifecycle.create(actor,UUID.randomUUID().toString(),user,user,"TEST","2026-06","2026-06");
-        NativeFixture.await(lifecycle,job,actor,"FAILED");
-        assertThat(lifecycle.job((UUID)job.get("jobId"),actor)).containsEntry("phase","COMPENSATED");
-        assertThat(platform.queryForObject("""
-            SELECT status='FAILED' AND NOT EXISTS(SELECT FROM pg_database WHERE datname=a.database_name)
-              AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=a.database_name||'_rt')
-              AND NOT EXISTS(SELECT FROM sys_account_set_db_credential WHERE account_set_id=a.id)
-            FROM sys_account_set a WHERE id=?
-            """,Boolean.class,job.get("accountSetId"))).isTrue();
+        try (var compensation = new OwnedTenantCleanup.Scope(platform)) {
+            var job=lifecycle.create(actor,UUID.randomUUID().toString(),user,user,"TEST","2026-06","2026-06");
+            compensation.register(job.get("accountSetId"));
+            NativeFixture.await(lifecycle,job,actor,"FAILED");
+            assertThat(lifecycle.job((UUID)job.get("jobId"),actor)).containsEntry("phase","COMPENSATED");
+            assertThat(platform.queryForObject("""
+                SELECT status='FAILED' AND NOT EXISTS(SELECT FROM pg_database WHERE datname=a.database_name)
+                  AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=a.database_name||'_rt')
+                  AND NOT EXISTS(SELECT FROM sys_account_set_db_credential WHERE account_set_id=a.id)
+                FROM sys_account_set a WHERE id=?
+                """,Boolean.class,job.get("accountSetId"))).isTrue();
+        }
     }
 
     @Test void interruptedJobsReleaseUniqueSlot() {
@@ -152,6 +155,7 @@ class AccountSetModernizationTest {
             NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"RESTORE",file),actor,"SUCCEEDED");
             assertThatThrownBy(routes::acquire).isInstanceOf(RuntimeException.class);
             var next=platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",id);
+            OwnedTenantCleanup.current().remember(next);
             assertThat(next.get("databaseId")).isNotEqualTo(row.get("databaseId"));
             TenantContext.setTenant(next);
             assertPartnerPrivileges();

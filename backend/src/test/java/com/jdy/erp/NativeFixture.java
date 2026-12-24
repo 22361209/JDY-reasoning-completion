@@ -42,10 +42,12 @@ final class NativeFixture {
 
     static Map<String,Object> create(AccountLifecycle lifecycle, PlatformJdbc db,String user,String code) {
         var actor=actor(db,user);
+        var scope = OwnedTenantCleanup.current();
         var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
+        scope.register(job.get("accountSetId"));
         await(lifecycle,job,actor,"SUCCEEDED");
         var created = db.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",job.get("accountSetId"));
-        OwnedTenantCleanup.register(created);
+        scope.remember(created);
         return created;
     }
 

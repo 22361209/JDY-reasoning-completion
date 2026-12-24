@@ -15,10 +15,8 @@ import java.util.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.annotation.DirtiesContext;
 
 // Drop the cached test context after this class to release pools for deleted tenant schemas.
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ProductPresetGovernanceTest extends BomTestFixture {
     @Autowired MasterDataController master;
     @Autowired MasterDataImportService imports;
@@ -276,7 +274,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
 
     @Test void httpLifecycleChecksDisplayedVersion() throws Exception {
         presets();
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         var path = "/api/master-data/productName/NAME";
@@ -295,7 +293,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         presets();
         var role = "READ_" + UUID.randomUUID();
         when(session.currentRoleCode()).thenReturn(role);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         var id = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id", UUID.class, role, role);
         try {

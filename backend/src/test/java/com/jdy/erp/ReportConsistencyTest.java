@@ -35,7 +35,6 @@ class ReportConsistencyTest {
     @Autowired TenantDataScopeService scopes;
     @MockitoBean CurrentSessionService session;
 
-    final List<Map<String, Object>> tenants = new ArrayList<>();
 
     final String user = "reports_" + UUID.randomUUID();
     void login() {
@@ -60,7 +59,6 @@ class ReportConsistencyTest {
         TenantContext.clear();
         var name = "reports_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var info = NativeFixture.create(nativeLifecycle,registry,user,name);
-        tenants.add(info);
         TenantContext.setTenant(info);
         assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
         db.update("update tenant_runtime_state set initialized=true");

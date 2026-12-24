@@ -154,6 +154,7 @@
 				<configuration>
 					<reportsDirectory>${jdy.reports.directory}</reportsDirectory>
 					<systemPropertyVariables>
+						<spring.test.context.cache.maxSize>2</spring.test.context.cache.maxSize>
 						<dbpt.run>${jdy.test.run}</dbpt.run>
 						<dbpt.sha>${jdy.test.sha}</dbpt.sha>
 						<spring.autoconfigure.exclude>org.springframework.boot.autoconfigure.session.SessionAutoConfiguration</spring.autoconfigure.exclude>

@@ -12,6 +12,18 @@ public final class SweepBarrier extends ThreadPoolTaskScheduler {
     private static final ReentrantReadWriteLock GATE = new ReentrantReadWriteLock(true);
     private static final AtomicReference<Throwable> FAILURE = new AtomicReference<>();
 
+    private volatile boolean closing;
+
+    public SweepBarrier() {
+        setWaitForTasksToCompleteOnShutdown(true);
+        setAwaitTerminationSeconds(10);
+    }
+
+    @Override public void destroy() {
+        closing = true;
+        super.destroy();
+    }
+
     static void sweep(Runnable action) { guarded(GATE.readLock(), action); }
     static void drain(Runnable action) { guarded(GATE.writeLock(), action); }
     static boolean queued(Thread thread) { return GATE.hasQueuedThread(thread); }
@@ -30,27 +42,32 @@ public final class SweepBarrier extends ThreadPoolTaskScheduler {
     }
 
     static void check() {
-        if (FAILURE.get() != null) throw new AssertionError("Scheduled sweep failed", FAILURE.get());
+        var error = FAILURE.getAndSet(null);
+        if (error != null) throw new AssertionError("Scheduled sweep failed", error);
     }
 
     private final java.util.Set<String> scheduled = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    private static final java.util.List<String> ROUTED = java.util.List.of(
+        "MasterDataImportService.expireOverdueImportBatches", "TenantReconciliation.retry");
+
     void verifyInstalled() {
-        for (String method : java.util.List.of("MasterDataImportService.expireOverdueImportBatches",
-                                              "TenantReconciliation.retry")) {
+        for (String method : ROUTED) {
             if (scheduled.stream().noneMatch(name -> name.endsWith(method)))
                 throw new AssertionError("Missing scheduled method " + method + " in " + scheduled);
         }
     }
 
     // Spring wraps ScheduledMethodRunnable in an outcome-tracking runnable.
-    // Guard all delayed jobs, independent of wrapper type or method name.
     private Runnable guardedTask(Runnable task) {
-        scheduled.add(task.toString());
-        System.out.println("T2 guarded " + task);
+        String name = task.toString();
+        if (ROUTED.stream().noneMatch(name::endsWith)) return task;
+        scheduled.add(name);
         return () -> {
             try { sweep(task); }
             catch (RuntimeException | Error error) {
+                if (closing && (error instanceof java.util.concurrent.CancellationException
+                        || error instanceof IllegalStateException && error.getCause() instanceof InterruptedException)) return;
                 FAILURE.compareAndSet(null, error);
                 throw error;
             }

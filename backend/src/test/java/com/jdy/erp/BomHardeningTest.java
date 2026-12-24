@@ -64,7 +64,7 @@ abstract class BomTestFixture {
     @Autowired TenantDataScopeService scopes;
     @MockitoBean CurrentSessionService session;
 
-    final List<Map<String, Object>> tenants = new ArrayList<>();
+    Map<String, Object> firstTenant;
 
     final String user = "bom_" + UUID.randomUUID();
     void login() {
@@ -89,7 +89,7 @@ abstract class BomTestFixture {
         TenantContext.clear();
         var name = "tenant_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var info = NativeFixture.create(nativeLifecycle,registry,user,name);
-        tenants.add(info);
+        if (firstTenant == null) firstTenant = info;
         TenantContext.setTenant(info);
         assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
         db.update("update tenant_runtime_state set initialized=true");
@@ -497,7 +497,7 @@ class BomHardeningTest extends BomTestFixture {
                 else assertThat(body.get("readOnly").booleanValue()).isFalse();
             }
         } finally {
-            TenantContext.setTenant(tenants.getFirst());
+            TenantContext.setTenant(firstTenant);
             RequestContextHolder.setRequestAttributes(previous);
         }
     }
@@ -510,7 +510,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void orderLocksRejectBadSourcesBeforeCleanupButAllowRelease() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var no = purchaseOrder(1);
         validOrderLocks(no);
         db.update("update purchase_order_line set source_purchase_plan_line_no=1");
@@ -530,7 +530,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void incompletePlanSourceCannotBeSavedRemovedOrVoided() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var order = purchaseOrder(1);
         var target = new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
             "purchase_order","purchase_order_line","order_id","PURCHASE","purchase_order");
@@ -575,7 +575,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void completePlanIdentityMustMatchItsRealLine() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         db.update("insert into purchase_requisition(source_type,bill_no,supplier_id) select 'MANUAL','REQ',id from md_supplier where code='S'");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,qty)
@@ -621,7 +621,7 @@ class BomHardeningTest extends BomTestFixture {
                 assertThat(response.getContentAsString()).contains("PURCHASE_PLAN_RETIRED");
             }
         } finally {
-            TenantContext.setTenant(tenants.getFirst());
+            TenantContext.setTenant(firstTenant);
             RequestContextHolder.setRequestAttributes(previous);
         }
         assertThat(str("select count(*) from purchase_plan")).isEqualTo("1");
@@ -760,7 +760,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void competingOrdersConsumeLastUnitOnce() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var source=newAuditedRequest();
         var drafts=List.of(orders.saveDraft(sourcedDraft("",source)),orders.saveDraft(sourcedDraft("",source)));
         var gate=new CyclicBarrier(2);
@@ -788,7 +788,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void swapRequisitionAndAuditCompeteOnSameOrder() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var first=newAuditedRequest();
         var next=newAuditedRequest();
         var no=orders.saveDraft(sourcedDraft("",first)).get("billNo").toString();
@@ -846,14 +846,14 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void sameVersionAcrossTwoPurchaseConnections() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var no=purchaseOrder(1);
         var body=mapper.createObjectNode().put("documentId",str("select id from purchase_order")).put("expectedVersion",0);
         var barrier=new CyclicBarrier(2);
         var pids=ConcurrentHashMap.<String>newKeySet();
         try (var pool=Executors.newFixedThreadPool(2)) {
             Callable<Integer> update=()->{
-                TenantContext.setTenant(tenants.getFirst());
+                TenantContext.setTenant(firstTenant);
                 login();
                 try {
                     return new TransactionTemplate(routed).execute(tx->{
@@ -877,7 +877,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void commandReplayAndLogInsertFailureAreAtomic() {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var body=mapper.createObjectNode().put("requestId",UUID.randomUUID().toString());
         var first=purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,
             ()->orders.saveDraft(planOrder(null,null,null,null,null)));
@@ -903,7 +903,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void separatePurchaseTargetsAndDeleteReplay() {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var body=mapper.createObjectNode().put("requestId",UUID.randomUUID().toString());
         var order=purchaseWrites.execute("purchaseOrder",null,"SAVE",null,body,
             ()->orders.saveDraft(planOrder(null,null,null,null,null)));
@@ -919,7 +919,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void receiptLineReplacementKeepsEveryPostedField() {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var no=receiptDraft(null);
         receipts.audit(no);
         receipts.reverse(no);
@@ -935,7 +935,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void returnVoidChecksSerializedUtf8BeforeAnyWrite() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         var receipt = receiptDraft(null);
         receipts.audit(receipt);
         var line = new PurchaseReturnLineRequest(null,"P","CK-001",receipt,1,ONE,ONE,ZERO,null);
@@ -970,7 +970,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void genericVoidLocksOriginalPurchaseSources() {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         genericVoid("purchaseOrder",purchaseOrder(1),200);
         var order = purchaseOrder(3);
         orders.audit(order);
@@ -1005,7 +1005,7 @@ class BomHardeningTest extends BomTestFixture {
     }
 
     @Test void concurrentReceiptRedAndReturnFollowOrderBeforeNumbering() throws Exception {
-        enableHttp(tenants.getFirst());
+        enableHttp(firstTenant);
         int rounds = 10;
         var order = purchaseOrder(100);
         orders.audit(order);
@@ -1116,7 +1116,7 @@ class BomHardeningTest extends BomTestFixture {
         configure("salesOrder","NEW",6,10);
         rejects(409, () -> configure("bom","OLD",6,9));
         configure("bom","OLD",6,10);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         var types = List.of("bom","salesOrder","purchaseIn","outsourcingMaterialReturn");
         var barrier = new CyclicBarrier(6);
@@ -1127,7 +1127,7 @@ class BomHardeningTest extends BomTestFixture {
                 int worker=i;
                 jobs.add(executor.submit(() -> {
                     login();
-                    TenantContext.setTenant(tenants.getFirst());
+                    TenantContext.setTenant(firstTenant);
                     try {
                         barrier.await(10,TimeUnit.SECONDS);
                         for (int n=0;n<25;n++) {
@@ -1314,7 +1314,7 @@ class BomHardeningTest extends BomTestFixture {
             var jobs = new ArrayList<Future<?>>();
             for (int index : List.of(0,1)) jobs.add(executor.submit(() -> {
                 login();
-                TenantContext.setTenant(tenants.getFirst());
+                TenantContext.setTenant(firstTenant);
                 try { barrier.await(10,TimeUnit.SECONDS); action.accept(index); return null; }
                 finally { TenantContext.clear(); RequestContextHolder.resetRequestAttributes(); }
             }));
@@ -1384,7 +1384,7 @@ class BomHardeningTest extends BomTestFixture {
         for (var line : List.of(line("",ONE,null),line("Q",valueOf(1,5),null)))
             rejects(400, () -> app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line))));
         var b = save("P","Q",1);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         for (String suffix : List.of("","/export.csv")) {
@@ -1592,7 +1592,7 @@ class BomHardeningTest extends BomTestFixture {
         var draft = save("P","Q",1);
         rejects(400, () -> audit(draft));
         assertThat(str("select audit_status from prod_bom")).isEqualTo("DRAFT");
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         var response = http.perform(post("/api/production/boms").contentType("application/json")
@@ -1606,7 +1606,7 @@ class BomHardeningTest extends BomTestFixture {
         var b = audit(save("P","Q",1));
         var role = "PLAN_" + UUID.randomUUID();
         when(session.currentRoleCode()).thenReturn(role);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         var roleId = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id", UUID.class,role,role);
         try {

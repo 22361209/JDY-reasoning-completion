@@ -77,7 +77,7 @@ class ErpTestRebuildTest {
     static final List<String> FINANCE = List.of("ar_receivable", "ar_receipt", "ar_receipt_fund_line",
         "ar_receipt_allocation", "ap_payable", "ap_payment", "ap_payment_fund_line",
         "ap_payment_allocation", "sales_return_finance_allocation");
-    final List<Map<String, Object>> tenants = new ArrayList<>();
+    Map<String, Object> firstTenant;
 
     final String user = "m1_" + UUID.randomUUID();
     void login() {
@@ -102,7 +102,7 @@ class ErpTestRebuildTest {
         TenantContext.clear();
         var name = "m1_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var info = NativeFixture.create(nativeLifecycle,registry,user,name);
-        tenants.add(info);
+        if (firstTenant == null) firstTenant = info;
         TenantContext.setTenant(info);
         assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
         db.update("update tenant_runtime_state set initialized=true");
@@ -167,7 +167,7 @@ class ErpTestRebuildTest {
 
     List<Integer> race(Runnable left, Runnable right) throws Exception {
         var barrier = new CyclicBarrier(2);
-        var info = tenants.getFirst();
+        var info = firstTenant;
         java.util.function.Function<Runnable, Callable<Integer>> contender = action -> () -> {
             login();
             TenantContext.setTenant(info);

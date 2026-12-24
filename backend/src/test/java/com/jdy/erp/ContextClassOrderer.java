@@ -22,7 +22,6 @@ public final class ContextClassOrderer implements ClassOrderer {
     }
 
     @Override public void orderClasses(ClassOrdererContext context) {
-        EncodeMeter.install();
         boolean reverse = "reverse".equals(System.getProperty("jdy.test.order.intraGroup"));
         var order = order(reverse);
         context.getClassDescriptors().sort((a,b) -> order.compare(a.getTestClass(), b.getTestClass()));

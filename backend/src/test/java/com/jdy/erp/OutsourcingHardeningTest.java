@@ -42,7 +42,7 @@ class OutsourcingHardeningTest {
     @Autowired TenantDataScopeService scopes;
     @MockitoBean CurrentSessionService session;
 
-    final List<Map<String, Object>> tenants = new ArrayList<>();
+    Map<String, Object> firstTenant;
 
     final String user = "outs_" + UUID.randomUUID();
     void login() {
@@ -67,7 +67,7 @@ class OutsourcingHardeningTest {
         TenantContext.clear();
         var name = "outs_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var info = NativeFixture.create(nativeLifecycle,registry,user,name);
-        tenants.add(info);
+        if (firstTenant == null) firstTenant = info;
         TenantContext.setTenant(info);
         assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
         db.update("update tenant_runtime_state set initialized=true");
@@ -205,7 +205,7 @@ class OutsourcingHardeningTest {
         try (var pool = Executors.newFixedThreadPool(2)) {
             var jobs = List.of(first,second).stream().map(action -> pool.submit(() -> {
                 login();
-                TenantContext.setTenant(tenants.get(0));
+                TenantContext.setTenant(firstTenant);
                 try {
                     barrier.await(10,TimeUnit.SECONDS);
                     return no(action.call());
@@ -366,7 +366,7 @@ class OutsourcingHardeningTest {
 
     @Test
     void retiredListAndExportRequireSessionBeforeGone() throws Exception {
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenAnswer(invocation -> {
             var attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
             var requestSession = attributes.getRequest().getSession(false);
@@ -390,7 +390,7 @@ class OutsourcingHardeningTest {
         var w = no(service.saveWorkOrder(draft(null,null,null)));
         var role = "OUT_" + UUID.randomUUID();
         when(session.currentRoleCode()).thenReturn(role);
-        when(session.currentAccountSet()).thenReturn(tenants.getFirst());
+        when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         var id = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id", UUID.class,role,role);
         try {
@@ -411,7 +411,7 @@ class OutsourcingHardeningTest {
                 assertThat(result.getResponse().getStatus()).as("%s %s",permission,result.getResolvedException())
                     .isEqualTo(permission.equals("read") ? 403 : 200);
             }
-            TenantContext.setTenant(tenants.getFirst());
+            TenantContext.setTenant(firstTenant);
             assertThat(service.workOrderDetail(w)).containsEntry("status","VOID");
         } finally {
             registry.update("delete from sys_permission where role_id=?",id);

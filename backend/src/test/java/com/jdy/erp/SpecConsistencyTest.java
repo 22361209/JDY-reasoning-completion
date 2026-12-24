@@ -41,7 +41,7 @@ class SpecConsistencyTest {
     @Autowired TenantDataScopeService scopes;
     @MockitoBean CurrentSessionService session;
 
-    final List<Map<String, Object>> tenants = new ArrayList<>();
+    Map<String, Object> firstTenant;
 
     final String user = "spec_" + UUID.randomUUID();
     void login() {
@@ -66,7 +66,7 @@ class SpecConsistencyTest {
         TenantContext.clear();
         var name = "spec_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         var info = NativeFixture.create(nativeLifecycle,registry,user,name);
-        tenants.add(info);
+        if (firstTenant == null) firstTenant = info;
         TenantContext.setTenant(info);
         assertThat(str("select current_database()")).isEqualTo(info.get("databaseName"));
         db.update("update tenant_runtime_state set initialized=true");
@@ -673,7 +673,7 @@ class SpecConsistencyTest {
             var tasks=List.<Runnable>of(() -> requisitions.reverse("RACE"), () -> purchases.saveDraft(draft));
             var futures=tasks.stream().map(task -> pool.submit(() -> {
                 login();
-                TenantContext.setTenant(tenants.getFirst());
+                TenantContext.setTenant(firstTenant);
                 try {
                     new TransactionTemplate(routed).executeWithoutResult(tx -> {
                         sessions.add(str("select pg_backend_pid()"));

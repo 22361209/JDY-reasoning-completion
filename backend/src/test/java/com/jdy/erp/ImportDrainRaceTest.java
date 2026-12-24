@@ -59,7 +59,37 @@ class ImportDrainRaceTest {
     }
 
     @Test void afterSnapshot() throws Exception { race(false); }
-    @Test void holdingLease() throws Exception { race(true); }
+    @Test void holdingLease() throws Exception {
+        unguardedContention();
+        race(true);
+    }
+
+    private void unguardedContention() throws Exception {
+        var row = create();
+        String id = row.get("id").toString();
+        // No sweep barrier here. The production registry alone must reject
+        // new leases and wait for the old reader before disabling the route.
+        try (var cleanup = (OwnedTenantCleanup.AutoCloseableCleanup) () -> {
+            TenantContext.clear();
+            OwnedTenantCleanup.closeAll(platform, id, new HashSet<>(Set.of(row.get("databaseName").toString())));
+        }) {
+            TenantContext.setTenant(row);
+            var writer = new FutureTask<Void>(() -> { registry.evictAndClose(id); return null; });
+            try (var lease = registry.acquire()) {
+                Thread.ofPlatform().daemon(true).start(writer);
+                org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(5)).until(() ->
+                    platform.queryForObject("SELECT status='DRAINING' FROM sys_account_set WHERE id=?::uuid",
+                        Boolean.class, id));
+                assertThat(writer.isDone()).isFalse();
+                assertThatThrownBy(registry::acquire).isInstanceOf(RuntimeException.class);
+            }
+            writer.get(10, TimeUnit.SECONDS);
+            assertThatThrownBy(registry::acquire).isInstanceOf(RuntimeException.class);
+            org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(3)).until(() ->
+                platform.queryForObject("SELECT status='DISABLED' AND NOT enabled AND route_version=? FROM sys_account_set WHERE id=?::uuid",
+                    Boolean.class, ((Number)row.get("routeVersion")).longValue() + 1, id));
+        }
+    }
 
     private void race(boolean lease) throws Exception {
         var target = create();
@@ -133,14 +163,14 @@ class ImportDrainRaceTest {
                 });
             } finally { TenantContext.clear(); }
         }));
-        await(inside);
         var drained = new FutureTask<Void>(() -> {
             SweepBarrier.drain(() -> registry.evictAndClose(row.get("id").toString()));
             return null;
         });
         var writer = new Thread(drained);
-        writer.start();
         try {
+            await(inside);
+            writer.start();
             org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> SweepBarrier.queued(writer));
         } finally { release.countDown(); }
         assertThatThrownBy(() -> failed.get(10, TimeUnit.SECONDS)).hasCause(failure);
@@ -165,8 +195,28 @@ class ImportDrainRaceTest {
         long old = ((Number)row.get("routeVersion")).longValue();
         TenantContext.setTenant(row);
         try (var held = other.acquire()) {
-            assertThat(LocalPools.close(other,id,database,name,old,Duration.ZERO)).isFalse();
+            org.junit.jupiter.api.Assertions.assertTimeout(Duration.ofSeconds(1), () -> {
+                assertThat(LocalPools.close(other,id,database,name,old,Duration.ofSeconds(5))).isFalse();
+            });
         } finally { TenantContext.clear(); }
+        var acquired = new CountDownLatch(1);
+        var releaseReader = new CountDownLatch(1);
+        var reader = CompletableFuture.runAsync(() -> {
+            TenantContext.setTenant(row);
+            try (var lease = other.acquire()) {
+                acquired.countDown();
+                await(releaseReader);
+            } finally { TenantContext.clear(); }
+        });
+        try {
+            await(acquired);
+            long start = System.nanoTime();
+            assertThat(LocalPools.close(other,id,database,name,old,Duration.ofMillis(100))).isFalse();
+            assertThat(System.nanoTime() - start).isGreaterThanOrEqualTo(TimeUnit.MILLISECONDS.toNanos(90));
+        } finally {
+            releaseReader.countDown();
+            reader.orTimeout(10, TimeUnit.SECONDS).join();
+        }
         SweepBarrier.drain(() -> registry.evictAndClose(id));
         lifecycle.prepareDisabledAccount(UUID.fromString(id), true);
         assertThat(platform.update("UPDATE sys_account_set SET status='READY',enabled=true,route_version=route_version+1 "
