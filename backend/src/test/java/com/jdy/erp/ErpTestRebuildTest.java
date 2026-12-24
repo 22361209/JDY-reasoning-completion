@@ -1,49 +1,99 @@
 package com.jdy.erp;
 
-import static java.math.BigDecimal.*;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import com.jdy.erp.finance.application.CashTransferAppService;
-import com.jdy.erp.inventory.application.*;
-import com.jdy.erp.masterdata.api.MasterDataController;
-import com.jdy.erp.production.application.MaterialScrapAppService;
-import com.jdy.erp.production.application.MaterialIssueAppService;
-import com.jdy.erp.production.application.MaterialReturnAppService;
-import com.jdy.erp.production.application.ProductionTaskAppService;
-import com.jdy.erp.purchase.application.*;
-import com.jdy.erp.reports.api.ReportQueryController;
-import com.jdy.erp.sales.application.*;
-import com.jdy.erp.shared.application.BillLifecycleService;
-import com.jdy.erp.shared.application.PostingContext;
-import com.jdy.erp.shared.application.PostingPipeline;
-import com.jdy.erp.system.application.list.ListQueryRequest;
-import com.jdy.erp.system.application.list.ListQueryService;
-import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.*;
+import com.jdy.erp.inventory.application.*;
+import com.jdy.erp.masterdata.api.MasterDataController;
+import com.jdy.erp.purchase.application.*;
+import com.jdy.erp.sales.application.*;
+import com.jdy.erp.shared.application.PostingContext;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
 
 class ErpTestRebuildTest extends RebuildFixture {
+    @Autowired InventoryPostingService stock;
+    @Autowired SalesOrderAppService orders;
+    @Autowired DeliveryNoticeAppService notices;
+    @Autowired SalesOutAppService outs;
+    @Autowired SalesReturnAppService returns;
+    @Autowired PurchaseOrderAppService purchases;
+    @Autowired PurchaseInAppService receipts;
+    @Autowired PurchaseReturnAppService refunds;
+
+    InventoryPostingCommand cmd(long version, int qty) {
+        return new InventoryPostingCommand("P", W, valueOf(qty), "TEST", "TEST", UUID.randomUUID(), UUID.randomUUID(),
+            "T", LocalDate.now(), InventoryPostingCommand.PostingAction.AUDIT, InventoryPostingCommand.TraceQuality.TEST, version);
+    }
+
+    SalesOutAppService.SalesOutDraftRequest draft(String bill, Long version, String remark, String order, String notice, String id) {
+        var line = new SalesOutAppService.SalesOutLineRequest(id, "P", W, order, order==null?null:1, notice, notice==null?null:1,
+            ONE, ONE, ZERO, null, null, null, null);
+        return new SalesOutAppService.SalesOutDraftRequest(bill, order, "C", DATE, null, null, remark, "CNY", List.of(line), version);
+    }
+
+    Map<String, Object> saveOrder(String bill, JsonNode expected, int qty) {
+        var line = new SalesOrderAppService.SalesOrderLineRequest(null, "P", W, null, null,
+            valueOf(qty), ONE, ZERO, null, null, null, null);
+        return orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(
+            bill, "C", DATE, null, null, "qty" + qty, "CNY", List.of(line), expected));
+    }
+
+    String saleDraft() {
+        var line = new SalesOrderAppService.SalesOrderLineRequest(null, "P", W, null, null, TEN, ONE, ZERO, null, null, null, null);
+        var receipt = orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(null, "C", DATE, null, null, null, "CNY", List.of(line)));
+        var order = no(receipt);
+        assertThat(receipt).containsEntry("status", "DRAFT");
+        assertThat(receipt.get("version")).isInstanceOf(Number.class);
+        var detail = (java.util.Map<?, ?>) orders.detail(order).get("order");
+        assertThat(detail.get("version")).isEqualTo(receipt.get("version"));
+        var audited = orders.audit(order);
+        assertThat(((Number) audited.get("version")).longValue())
+            .isEqualTo(((Number) receipt.get("version")).longValue() + 1);
+        var source = new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null, "P", W, order, 1, TEN, ONE, ZERO, null, null, null, null);
+        var notice = no(notices.saveDraft(new DeliveryNoticeAppService.DeliveryNoticeDraftRequest(null, order, "C", DATE, null, null, null, "CNY", List.of(source))));
+        assertThat(facts()).isZero();
+        notices.audit(notice);
+        balance(10, 10);
+        notices.reverse(notice);
+        balance(10, 0);
+        notices.audit(notice);
+        return no(outs.saveDraft(draft(null, null, null, order, notice, null)));
+    }
+
+    String sale() {
+        var bill = saleDraft();
+        assertThat(facts()).isEqualTo(3);
+        outs.audit(bill);
+        balance(9, 9);
+        return bill;
+    }
+
+    void salesExecution(int shipped, int remaining) {
+        assertThat(num("select shipped_qty from sales_order_line")).isEqualTo(shipped);
+        var detail = notices.detail(str("select bill_no from delivery_notice"));
+        var line = (Map<?, ?>)((List<?>)detail.get("lines")).getFirst();
+        assertThat(new BigDecimal(line.get("remainingQty").toString())).isEqualByComparingTo(valueOf(remaining));
+    }
+
+    String refund(String source) {
+        var line = new PurchaseReturnAppService.PurchaseReturnLineRequest(null, "P", W, source, 1, TEN, ONE, ZERO, null);
+        return no(refunds.saveDraft(new PurchaseReturnAppService.PurchaseReturnDraftRequest(null, "S", DATE, null, null, null, List.of(line))));
+    }
+
+    String salesReturn(String bill) {
+        var line = new SalesReturnAppService.SalesReturnLineRequest(bill, 1, ONE, null);
+        returns.saveDraft(new SalesReturnAppService.SalesReturnDraftRequest(null, null, DATE, null, List.of(line)));
+        return str("select bill_no from sales_return");
+    }
+
+    @Autowired MasterDataController masters;
+
     @Test
     void versionRace() throws Exception {
         int v = num("select min(version) from inv_stock_balance");

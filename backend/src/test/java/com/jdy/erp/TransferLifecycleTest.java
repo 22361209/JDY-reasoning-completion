@@ -1,26 +1,97 @@
 package com.jdy.erp;
 
-import static java.math.BigDecimal.*;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import com.jdy.erp.finance.application.CashTransferAppService;
-import com.jdy.erp.inventory.application.*;
-import com.jdy.erp.purchase.application.*;
-import com.jdy.erp.sales.application.*;
-import com.jdy.erp.system.application.list.ListQueryRequest;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.*;
+import com.jdy.erp.finance.application.CashTransferAppService;
+import com.jdy.erp.masterdata.api.MasterDataController;
+import com.jdy.erp.reports.api.ReportQueryController;
+import com.jdy.erp.system.application.list.ListQueryRequest;
+import com.jdy.erp.system.application.list.ListQueryService;
+import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
+import com.jdy.erp.system.security.*;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.request.*;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 class TransferLifecycleTest extends RebuildFixture {
+    @Autowired StubListSeedRowsProvider provider;
+    @Autowired ListQueryService lists;
+    @Autowired MasterDataController masters;
+    @Autowired CashTransferAppService transfers;
+    @Autowired com.jdy.erp.reports.api.DocumentOutputController output;
+
+    List<String> cashAccounts() {
+        db.update("""
+            insert into md_financial_account(code,name,account_type,audit_status)
+            values ('A','A','CASH','AUDITED'),('B','B','CASH','AUDITED')
+            """);
+        return db.queryForList("select id::text from md_financial_account order by id", String.class);
+    }
+
+    String transferDraft(List<String> ids) {
+        return no(transfers.saveDraft(new CashTransferAppService.CashTransferDraftRequest(
+            null, DATE, ids.getFirst(), ids.getLast(), ONE, null, null)));
+    }
+
+    CashTransferAppService.CashTransferDraftRequest editTransfer(String bill,List<String> ids,JsonNode version) {
+        return new CashTransferAppService.CashTransferDraftRequest(
+            bill, DATE, ids.getFirst(), ids.getLast(), valueOf(2), null, version);
+    }
+
+    // Hold the first resource until the other transaction actually queues behind it.
+    void transferRace(String firstLock, Runnable first, java.util.function.Consumer<org.springframework.transaction.TransactionStatus> second) throws Exception {
+        var ready = new CountDownLatch(1);
+        var otherPid = new CompletableFuture<Integer>();
+        var tx = new TransactionTemplate(productionTx);
+        var results = race(() -> tx.executeWithoutResult(s -> {
+            int pid = num("select pg_backend_pid()");
+            db.queryForList(firstLock);
+            ready.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+            int other = otherPid.orTimeout(5, TimeUnit.SECONDS).join();
+            assertThat(other).isNotEqualTo(pid);
+            while (!db.queryForObject("select pg_backend_pid() = any(pg_blocking_pids(?))", Boolean.class, other)) {
+                if (System.nanoTime() > deadline) throw new AssertionError("No lock wait");
+                try { Thread.sleep(10); } catch (InterruptedException e) { throw new AssertionError(e); }
+            }
+            first.run();
+        }), () -> tx.executeWithoutResult(s -> {
+            otherPid.complete(num("select pg_backend_pid()"));
+            try { assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue(); }
+            catch (InterruptedException e) { throw new AssertionError(e); }
+            second.accept(s);
+        }));
+        assertThat(results).containsExactly(200, 200);
+    }
+
+    @Autowired CurrentPermissionService permissions;
+    @Autowired ReportQueryController reports;
+    @Autowired RequestMappingHandlerMapping requestMappingHandlerMapping;
+
+    void assertTransfer(String status, String action, int sourceDelta, int factCount) {
+        assertThat(str("select status from cash_transfer")).isEqualTo(status);
+        assertThat(num("select count(*) from cash_transfer_fact")).isEqualTo(factCount);
+        assertThat(db.queryForList("""
+            select a.code from cash_transfer_fact f
+            join cash_transfer t on t.id=f.cash_transfer_id and t.version=f.posting_version
+            join md_financial_account a on a.id=f.account_id
+            where f.posting_action=? and f.currency=t.currency and t.amount=1
+              and ((a.id=t.source_account_id and f.amount_delta=?) or
+                   (a.id=t.target_account_id and f.amount_delta=?))
+            order by a.code
+            """, String.class, action, sourceDelta, -sourceDelta)).containsExactly("A", "B");
+    }
+
     @Test
     void transferStale() {
         var ids = cashAccounts();

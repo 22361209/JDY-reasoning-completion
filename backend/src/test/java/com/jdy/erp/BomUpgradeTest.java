@@ -1,22 +1,65 @@
 package com.jdy.erp;
-import com.jdy.erp.production.application.ProductionTaskAppService.*;
-import com.jdy.erp.purchase.application.PurchaseReturnAppService.*;
-import com.jdy.erp.sales.application.SalesOrderAppService.*;
-import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
-import java.util.concurrent.*;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static java.math.BigDecimal.*;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
+import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.web.context.request.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
 
 class BomUpgradeTest extends BomTestFixture {
+    @Autowired OutsourcingDocumentAppService outside;
+    @Autowired com.jdy.erp.production.application.BomQueryService queries;
+    @Autowired com.jdy.erp.production.application.BomDiffService differences;
+    @Autowired com.jdy.erp.production.application.MaterialIssueAppService issues;
+
+    String historicalSnapshots() {
+        return str("""
+            select jsonb_build_array(to_jsonb(t),to_jsonb(s),to_jsonb(w),to_jsonb(c))::text
+            from production_task t join production_task_material_snapshot s on s.task_id=t.id
+            join outsourcing_work_order_line w on w.bom_id=t.bom_id
+            join outsourcing_work_order_component c on c.work_order_id=w.work_order_id
+            join prod_bom_line l on l.bom_id=t.bom_id and l.id=s.source_bom_line_id and l.id=c.source_bom_line_id
+            where t.bom_version_no=1 and w.bom_version_no=1
+            """);
+    }
+
+    void caseMasters() {
+        db.update("insert into md_warehouse(code,name,audit_status) values ('wh-i','Depot','AUDITED')");
+        db.update("""
+            insert into md_product(code,name,unit,unit_id,product_category_id,is_produce,audit_status,
+                default_warehouse_id,default_warehouse_code)
+            select x,x||'Mixed',p.unit,p.unit_id,p.product_category_id,true,'AUDITED',w.id,w.code
+            from md_product p cross join md_warehouse w cross join unnest(array['a01','Ab01','i02','straße']) x
+            where p.code='P' and w.code='wh-i'
+            """);
+    }
+
+    byte[] mixedCodes() throws Exception {
+        return workbook(s -> {
+            var header=s.getRow(1);
+            header.createCell(1).setCellValue("发料仓库编码");
+            header.createCell(5).setCellValue("母件名称");
+            header.createCell(6).setCellValue("子件名称");
+            header.createCell(7).setCellValue("BOM 分类");
+            var parents=List.of(" a01 ","A01","a01","aB01","AB01");
+            var children=List.of("i02","I02","i02","sTraße","STRASSE");
+            var warehouses=List.of(" wh-i ","Wh-I","CK-001","WH-I","");
+            for(int j=0;j<parents.size();j++) {
+                importLine(s,j+2,parents.get(j),children.get(j),"1.2345","MixEd"+j);
+                var row=s.getRow(j+2);
+                row.createCell(1).setCellValue(warehouses.get(j));
+                row.createCell(5).setCellValue(j<3?"a01Mixed":"Ab01Mixed");
+                row.createCell(6).setCellValue(j<3?"i02Mixed":"straßeMixed");
+                row.createCell(7).setCellValue("PartType");
+            }
+        });
+    }
+
     @Test void upgradePreservesHistoricalSnapshots() throws Exception {
         audit(save("P","Q",1));
         var plan=app.createPlan(planFor(app.currentBom("P")));

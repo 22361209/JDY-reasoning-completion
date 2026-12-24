@@ -1,10 +1,5 @@
 package com.jdy.erp;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jdy.erp.masterdata.api.MasterDataController;
 import com.jdy.erp.masterdata.application.MasterDataImportService;
 import com.jdy.erp.system.application.list.*;
@@ -15,13 +10,20 @@ import java.util.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 class ProductPresetGovernanceTest extends BomTestFixture {
+
+
     @Autowired MasterDataController master;
-    @Autowired MasterDataImportService imports;
     @Autowired ListQueryService lists;
     @Autowired StubListSeedRowsProvider rows;
-    @Autowired ObjectMapper mapper;
 
     @Test void unitTemplateUsesTheSameIntegerContract() throws Exception {
         try (var input = getClass().getResourceAsStream("/master-data-import/unit.xlsx");

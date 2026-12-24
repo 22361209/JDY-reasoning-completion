@@ -696,49 +696,54 @@ def flows(data):
     return result
 
 
-def test_subjects(root, data, owners):
+def test_sources(root):
+    return {path[len(TEST):-5].replace("/", "."): normalized(file.read_text())
+            for path, file in files(root, [TEST]) if path.endswith(".java")}
+
+
+def ancestors(name, sources):
+    require(name in sources, "Missing test source " + name)
+    visited = set()
+    while name in sources:
+        require(name not in visited, "Cyclic test inheritance " + name)
+        visited.add(name)
+        yield sources[name]
+        source = masked(sources[name])
+        package, _, simple = name.rpartition(".")
+        declaration = re.search(r"\bclass\s+" + re.escape(simple) +
+                                r"\b(?:\s*<[^{};]*?>)?\s+extends\s+([\w.]+)", source)
+        if not declaration:
+            break
+        parent = declaration[1]
+        if "." in parent:
+            name = parent
+            continue
+        imports = re.findall(r"\bimport\s+([\w.]+)\s*;", source)
+        explicit = [n for n in imports if n.endswith("." + parent)]
+        local = package + "." + parent if package else parent
+        if explicit or local in sources:
+            name = explicit[0] if explicit else local
+            continue
+        candidates = {p + "." + parent for p in re.findall(r"\bimport\s+([\w.]+)\.\*\s*;", source)}
+        candidates.intersection_update(sources)
+        require(len(candidates) <= 1, "Ambiguous test superclass " + parent)
+        if not candidates:
+            break
+        name = candidates.pop()
+
+
+def test_subjects(root, data, owners, sources=None):
     """Explicit Java references include package-private subjects and test mocks."""
     files_by_name = defaultdict(set)
     for path in owners:
         if path.endswith(".java"):
             files_by_name[Path(path).stem].add(path)
-    sources = {path[len(TEST):-5].replace("/", "."): normalized(file.read_text())
-               for path, file in files(root, [TEST]) if path.endswith(".java")}
-
-    def ancestors(name):
-        visited = set()
-        while name in sources:
-            require(name not in visited, "Cyclic test inheritance " + name)
-            visited.add(name)
-            yield sources[name]
-            source = masked(sources[name])
-            package, _, simple = name.rpartition(".")
-            declaration = re.search(r"\bclass\s+" + re.escape(simple) +
-                                    r"\b(?:\s*<[^{};]*?>)?\s+extends\s+([\w.]+)", source)
-            if not declaration:
-                break
-            parent = declaration[1]
-            if "." in parent:
-                name = parent
-                continue
-            imports = re.findall(r"\bimport\s+([\w.]+)\s*;", source)
-            explicit = [n for n in imports if n.endswith("." + parent)]
-            local = package + "." + parent if package else parent
-            if explicit or local in sources:
-                name = explicit[0] if explicit else local
-                continue
-            candidates = {p + "." + parent for p in re.findall(r"\bimport\s+([\w.]+)\.\*\s*;", source)}
-            candidates.intersection_update(sources)
-            require(len(candidates) <= 1, "Ambiguous test superclass " + parent)
-            if not candidates:
-                break
-            name = candidates.pop()
-
+    if sources is None:
+        sources = test_sources(root)
     result = defaultdict(set)
     for suite in data["classes"]:
         name = suite["fqcn"]
-        require(name in sources, "Missing test source " + name)
-        for source in ancestors(name):
+        for source in ancestors(name, sources):
             for token in set(re.findall(r"\b[A-Z]\w+\b", source)):
                 for path in files_by_name[token]:
                     result[path].add(name)
@@ -758,7 +763,7 @@ def downstream(data, consumer, paths, subjects):
 
 def required_layer(source):
     code = masked(normalized(source))
-    if re.search(r"@(?:[\w.]+\.)?(?:SpringBootTest|JdbcTest)\b|extends\s+BomTestFixture\b"
+    if re.search(r"@(?:[\w.]+\.)?(?:SpringBootTest|JdbcTest)\b"
                  r"|new\s+(?:[\w.]+\.)?DriverManagerDataSource\b", code):
         return "pg"
     return "spring" if re.search(r"@(?:[\w.]+\.)?WebMvcTest\b", code) else "pure"
@@ -781,12 +786,13 @@ def validate(root, data, graph):
     members = defaultdict(set)
     for key, item in index.items():
         members[item["capability"]].add(key)
+    sources = test_sources(root)
     for entry in data["classes"]:
         path = TEST + entry["fqcn"].replace(".", "/") + ".java"
         require(path in tests, "Missing test source " + path)
-        required = required_layer((root / path).read_text())
+        required = max((required_layer(src) for src in ancestors(entry["fqcn"], sources)), key=LAYERS.index)
         require(all(at_least(case, required) for case in entry["cases"]), required.upper() + " layer required " + path)
-    subjects = test_subjects(root, data, owners)
+    subjects = test_subjects(root, data, owners, sources)
     require(subjects == graph["testSubjects"], "UNKNOWN test subject drift")
     registered = {}
     links = defaultdict(set)

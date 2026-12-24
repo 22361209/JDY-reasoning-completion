@@ -1,30 +1,62 @@
 package com.jdy.erp;
 
-import static java.math.BigDecimal.*;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import com.jdy.erp.inventory.application.*;
-import com.jdy.erp.production.application.MaterialScrapAppService;
+import com.fasterxml.jackson.databind.node.*;
 import com.jdy.erp.production.application.MaterialIssueAppService;
 import com.jdy.erp.production.application.MaterialReturnAppService;
+import com.jdy.erp.production.application.MaterialScrapAppService;
 import com.jdy.erp.production.application.ProductionTaskAppService;
-import com.jdy.erp.purchase.application.*;
-import com.jdy.erp.sales.application.*;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.system.application.list.ListQueryRequest;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
-import com.fasterxml.jackson.databind.node.*;
+import com.jdy.erp.system.application.list.ListQueryService;
+import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
 import org.springframework.web.server.ResponseStatusException;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
 
 class ProductionPostingTest extends RebuildFixture {
+    @Autowired com.jdy.erp.system.api.ListStubController listApi;
+    @Autowired StubListSeedRowsProvider provider;
+    @Autowired ListQueryService lists;
+
+    private void assertListField(String key, String view, String field, String value, int total) throws Exception {
+        checkListField(lists, provider, listApi, key, view, field, value, total);
+    }
+
+    @Autowired MaterialScrapAppService productionScraps;
+    @Autowired MaterialReturnAppService productionReturns;
+    @Autowired com.jdy.erp.production.application.ProductInAppService productIns;
+    @Autowired ProductionTaskAppService productionTasks;
+    @Autowired com.jdy.erp.production.application.ProductionWriteCoordinator productionWrites;
+
+    void retainFacts(String type,String table,String number,ObjectNode request,Runnable reAudit) {
+        var sql="select * from inv_stock_txn where source_bill_id=(select id from "+table+" where bill_no=?) order by id";
+        var original=db.queryForList(sql,number);
+        assertThat(original).isNotEmpty().allMatch(row->"EXACT".equals(row.get("trace_quality")));
+        request.put("expectedVersion",db.queryForObject("select version from "+table+" where bill_no=?",Long.class,number))
+            .put("billNo",number).put("remark","原凭证留存");
+        productionWrites.execute(type,null,"SAVE",request,()->{throw new AssertionError("history rebuilt");});
+        assertThat(db.queryForList(sql,number)).isEqualTo(original);
+        reAudit.run();
+        assertThat(db.queryForList(sql,number)).containsAll(original).hasSizeGreaterThan(original.size());
+    }
+
+    void redIssue(String source) {
+        var red=no(productionWrites.execute("materialIssue",source,"RED_REVERSE",json.createObjectNode()
+            .put("expectedVersion",num("select version from production_material_issue where red_source_bill_id is null"))
+            .put("requestId",UUID.randomUUID().toString()).put("reason","冲销"),
+            ()->issues.redReverse(source,new MaterialIssueAppService.RedReverseRequest(null))));
+        productionWrites.execute("materialIssue",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->issues.audit(red));
+    }
+
+    @Autowired BillLifecycleService lifecycle;
+
     @Test void lotAggregationAndCsv() throws Exception {
         productionFixture();
         db.update("""

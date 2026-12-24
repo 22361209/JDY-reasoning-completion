@@ -188,3 +188,34 @@ class FilterTest(unittest.TestCase):
             parent.write_text("package suite; class Parent extends Child {}")
             with self.assertRaisesRegex(RuntimeError, "Cyclic test inheritance"):
                 filters.test_subjects(root, data, owners)
+
+    def test_inherited_layers(self):
+        sources = filters.test_sources(filters.ROOT)
+
+        def layer(name):
+            return max((filters.required_layer(src) for src in filters.ancestors(name, sources)),
+                       key=filters.LAYERS.index)
+
+        for name in ("ErpTestRebuildTest", "WeldLossTest", "ProductionPostingTest", "TransferLifecycleTest",
+                     "BomHardeningTest", "BomPurchaseFlowTest", "BomConcurrencyTest", "BomWorkbookTest",
+                     "BomUpgradeTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest"):
+            self.assertEqual(layer("com.jdy.erp." + name), "pg", name)
+        for annotation, expected in (("JdbcTest", "pg"), ("SpringBootTest", "pg"), ("WebMvcTest", "spring")):
+            sources["base.Base"] = "@" + annotation + " abstract class Base<T> {}"
+            sources["model.Mid"] = "abstract class Mid<T> extends base.Base<T> {}"
+            sources["suite.Child"] = "import model.*; class Child extends Mid<String> {}"
+            self.assertEqual(layer("suite.Child"), expected)
+        sources["other.Mid"] = "class Mid {}"
+        sources["suite.Child"] = "import other.*; import model.*; class Child extends Mid<String> {}"
+        with self.assertRaisesRegex(RuntimeError, "Ambiguous test superclass"):
+            layer("suite.Child")
+        sources["suite.Child"] = ('// class Child extends base.Base\nclass Child /* extends base.Base */'
+                                  ' { String text = "class Child extends base.Base"; }')
+        self.assertEqual(layer("suite.Child"), "pure")
+
+    def test_rebuild_downgrade_rejected(self):
+        data = filters.read(filters.ROOT, "test-catalog")
+        item = next(case for name, case in filters.cases(data) if name.endswith(".WeldLossTest"))
+        item["layer"] = "pure"
+        with self.assertRaisesRegex(RuntimeError, "PG layer required .*WeldLossTest"):
+            filters.validate(filters.ROOT, data, filters.read(filters.ROOT, "test-edges"))

@@ -1,31 +1,161 @@
 package com.jdy.erp;
+
+import com.fasterxml.jackson.databind.node.LongNode;
 import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInDraftRequest;
 import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInLineRequest;
+import com.jdy.erp.purchase.application.PurchaseInAppService;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderDraftRequest;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderLineRequest;
-import com.fasterxml.jackson.databind.node.LongNode;
-import com.jdy.erp.production.application.ProductionTaskAppService.*;
+import com.jdy.erp.purchase.application.PurchaseOrderAppService;
 import com.jdy.erp.purchase.application.PurchaseReturnAppService.*;
+import com.jdy.erp.purchase.application.PurchaseReturnAppService;
 import com.jdy.erp.sales.application.SalesOrderAppService.*;
-import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
-import org.springframework.web.server.ResponseStatusException;
+import com.jdy.erp.sales.application.SalesOrderAppService;
+import com.jdy.erp.system.security.*;
+import com.jdy.erp.system.tenant.*;
+import java.util.*;
 import java.util.concurrent.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.request.*;
+import org.springframework.web.server.ResponseStatusException;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static java.math.BigDecimal.*;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
-import java.util.*;
-import org.junit.jupiter.api.*;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
-
 class BomPurchaseFlowTest extends BomTestFixture {
+    @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager routed;
+    @Autowired PurchaseOrderAppService orders;
+    @Autowired PurchaseInAppService receipts;
+    @Autowired com.jdy.erp.shared.application.DocumentLockService locks;
+    @Autowired com.jdy.erp.purchase.application.PurchaseRequisitionAppService requisitions;
+    @Autowired PurchaseReturnAppService returns;
+    @Autowired SalesOrderAppService sales;
+
+    void enableHttp(Map<String,Object> tenant) {
+        when(session.currentAccountSet()).thenReturn(tenant);
+        when(session.isAuthenticated()).thenReturn(true);
+    }
+
+    void purchasePost(String path, String json, int expected) {
+        if (!path.endsWith("/draft")) {
+            TenantContext.setTenant(session.currentAccountSet());
+            var parts=path.split("/");
+            var table=switch(parts[parts.length-3]) {
+                case "purchaseOrder" -> "purchase_order";
+                case "purchaseIn", "purchase-ins" -> "purchase_in";
+                case "purchaseReturn" -> "purchase_return";
+                default -> throw new AssertionError(path);
+            };
+            var row=db.queryForMap("SELECT id,version FROM "+table+" WHERE bill_no=?",parts[parts.length-2]);
+            json="{\"documentId\":\""+row.get("id")+"\",\"expectedVersion\":"+row.get("version")+","+json.substring(1);
+        }
+        var previous = RequestContextHolder.getRequestAttributes();
+        TenantContext.clear();
+        try {
+            var response = http.perform(post(path).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)
+                .contentType("application/json").content(json)).andReturn().getResponse();
+            assertThat(response.getStatus()).as(path + " " + response.getContentAsString()).isEqualTo(expected);
+            if (expected == 200) assertThat(response.getContentAsString()).contains("\"status\":\"VOID\"");
+        } catch (Exception failure) {
+            throw new AssertionError(path,failure);
+        } finally {
+            TenantContext.setTenant(session.currentAccountSet());
+            RequestContextHolder.setRequestAttributes(previous);
+        }
+    }
+
+    void genericVoid(String type, String number, int expected) {
+        purchasePost("/api/document-lifecycle/"+type+"/"+number+"/void",
+            "{\"reason\":\"测试作废\",\"password\":\"fixture\"}",expected);
+    }
+
+    String purchaseOrder(int qty) {
+        var draft = orders.saveDraft(new PurchaseOrderDraftRequest(null,"S","2026-12-21",null,null,
+            List.of(new PurchaseOrderLineRequest(null,"P","CK-001",valueOf(qty),ONE,ZERO,null,null,null,null,null))));
+        return draft.get("billNo").toString();
+    }
+
+    String receiptDraft(String order) {
+        var plain = new PurchaseInLineRequest(null,"P","CK-001",null,null,ONE,ONE,ZERO,null);
+        return receipts.saveDraft(new PurchaseInDraftRequest(null,order,"S","2026-12-21",null,null,List.of(plain)))
+            .get("billNo").toString();
+    }
+
+    @Autowired com.jdy.erp.shared.application.BillLifecycleService lifecycleService;
+    @Autowired com.jdy.erp.purchase.application.PurchasePlanAppService purchasePlans;
+
+    PurchaseOrderDraftRequest planOrder(String bill, String id, String lineId, String no, Integer lineNo) {
+        var line = new PurchaseOrderLineRequest(null,"P","CK-001",ONE,ONE,ZERO,null,null,null,null,null,
+            id,lineId,no,lineNo);
+        return new PurchaseOrderDraftRequest(bill,"S","2026-12-21",null,null,List.of(line));
+    }
+
+    void orderLock(String no, String action, int expected) throws Exception {
+        var path = "/api/document-locks/purchaseOrder/" + no;
+        var request = "release".equals(action) ? delete(path) : post(path + "/" + action);
+        var previous = RequestContextHolder.getRequestAttributes();
+        TenantContext.clear();
+        try {
+            var response = http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                .andReturn().getResponse();
+            assertThat(response.getStatus()).as(action + " " + response.getContentAsString()).isEqualTo(expected);
+            if (expected == 200) {
+                var body = mapper.readTree(response.getContentAsByteArray());
+                if ("release".equals(action)) assertThat(body.get("released").booleanValue()).isTrue();
+                else assertThat(body.get("readOnly").booleanValue()).isFalse();
+            }
+        } finally {
+            TenantContext.setTenant(firstTenant);
+            RequestContextHolder.setRequestAttributes(previous);
+        }
+    }
+
+    void validOrderLocks(String no) throws Exception {
+        orderLock(no,"acquire",200);
+        orderLock(no,"override",200);
+        locks.assertWritable("purchaseOrder",no);
+        orderLock(no,"release",200);
+    }
+
+    @Autowired com.jdy.erp.purchase.application.LegacyPurchaseCleanupService legacy;
+    @Autowired com.jdy.erp.shared.application.PurchaseWriteCoordinator purchaseWrites;
+
+    com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup cleanupRequest(String kind) {
+        var row=legacy.preview(1).stream().filter(r->kind.equals(r.get("kind"))).findFirst().orElseThrow();
+        return new com.jdy.erp.purchase.application.LegacyPurchaseCleanupService.Cleanup(kind,
+            (UUID)row.get("id"),(Long)row.get("version"),row.get("digest").toString(),"历史核查",UUID.randomUUID().toString(),UUID.randomUUID());
+    }
+
+    String newAuditedRequest() {
+        var payload=Map.of("currencyCode","CNY","exchangeRate","1","lines",List.of(
+            Map.of("productCode","P","supplierCode","S","warehouseCode","CK-001","qty",1,"unitPrice",1,"taxRate",0)));
+        String no=requisitions.saveDraft(mapper.convertValue(payload,
+            com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class))
+            .get("billNo").toString();
+        requisitions.audit(no);
+        return no;
+    }
+
+    PurchaseOrderDraftRequest sourcedDraft(String order,String request) {
+        var source=db.queryForMap("""
+            SELECT l.id FROM purchase_requisition_line l JOIN purchase_requisition r
+            ON r.id=l.requisition_id WHERE r.bill_no=?
+            """,request);
+        var line=Map.of("productCode","P","warehouseCode","CK-001","qty",1,"unitPrice",1,"taxRate",0,
+            "sourceOrderNo",request,"sourceLineNo",1,"sourceRequisitionLineId",source.get("id"));
+        return mapper.convertValue(Map.of("billNo",order,"supplierCode","S","billDate","2026-12-23",
+            "currencyCode","CNY","exchangeRate",1,"lines",List.of(line)),PurchaseOrderDraftRequest.class);
+    }
+
+    @Autowired com.jdy.erp.purchase.application.RequisitionOrders conversion;
+
     @Test void orderLocksRejectBadSourcesBeforeCleanupButAllowRelease() throws Exception {
         enableHttp(firstTenant);
         var no = purchaseOrder(1);

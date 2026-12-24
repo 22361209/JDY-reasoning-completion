@@ -1,27 +1,149 @@
 package com.jdy.erp;
 
-import static java.math.BigDecimal.*;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import com.jdy.erp.inventory.application.*;
-import com.jdy.erp.production.application.MaterialScrapAppService;
-import com.jdy.erp.production.application.MaterialIssueAppService;
-import com.jdy.erp.purchase.application.*;
-import com.jdy.erp.sales.application.*;
-import com.jdy.erp.shared.application.BillLifecycleService;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.node.*;
+import com.jdy.erp.production.application.MaterialIssueAppService;
+import com.jdy.erp.production.application.MaterialReturnAppService;
+import com.jdy.erp.production.application.MaterialScrapAppService;
+import com.jdy.erp.production.application.ProductionTaskAppService;
+import com.jdy.erp.shared.application.BillLifecycleService;
+import com.jdy.erp.system.application.list.ListQueryService;
+import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
 import org.springframework.web.server.ResponseStatusException;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 class WeldLossTest extends RebuildFixture {
+    @Autowired com.jdy.erp.system.api.ListStubController listApi;
+    @Autowired StubListSeedRowsProvider provider;
+    @Autowired ListQueryService lists;
+
+    private void assertListField(String key, String view, String field, String value, int total) throws Exception {
+        checkListField(lists, provider, listApi, key, view, field, value, total);
+    }
+
+    @Autowired MaterialScrapAppService productionScraps;
+    @Autowired MaterialReturnAppService productionReturns;
+    @Autowired com.jdy.erp.production.application.ProductInAppService productIns;
+    @Autowired ProductionTaskAppService productionTasks;
+    @Autowired com.jdy.erp.production.application.ProductionWriteCoordinator productionWrites;
+    @Autowired com.jdy.erp.production.api.ProductionController productionApi;
+
+    void weighingFixture() {
+        productionFixture();
+        db.update("update inv_stock_balance set qty_on_hand=100,qty_available=100");
+        db.update("update production_task set qty=100,department_code='CY'");
+        db.update("delete from production_task_material_snapshot where line_no=2");
+        db.update("""
+            update production_task_material_snapshot set unit_qty=0.3755,required_qty=37.55,
+                issue_warehouse_id=(select warehouse_id from production_task),issue_warehouse_code_snapshot='CK-001'
+            """);
+    }
+
+    MaterialIssueAppService.IssueDraftRequest weighing(String qty,String reason,String limit) {
+        var line=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,new BigDecimal(qty),null,"　0045A　","PCS");
+        return new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(line),
+            limit==null?"MANUAL":"SUPPLEMENT",reason,limit);
+    }
+
+    String returnLeftover(String source,String qty) {
+        String line=db.queryForObject("""
+            select l.id::text from production_material_issue_line l join production_material_issue i on l.issue_id=i.id
+            where i.bill_no=?
+            """,String.class,source);
+        return no(productionReturns.saveDraft(new MaterialReturnAppService.ReturnDraftRequest(null,source,LocalDate.now(),null,
+            List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,new BigDecimal(qty),null)))));
+    }
+
+    void materialBalance(String net,String consumed) {
+        assertThat(db.queryForObject("select issued_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(net);
+        assertThat(db.queryForObject("select reconciled_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(consumed);
+    }
+
+    ObjectNode weldRequest(String task,String good,String scrap) {
+        var body=json.createObjectNode().put("sourceOrderNo",task).put("requestId",UUID.randomUUID().toString());
+        body.putArray("lines").addObject().put("productCode","R").put("warehouseCode",W)
+            .put("qty",good).put("scrapQty",scrap).put("scrapReason","焊损");
+        return body;
+    }
+
+    void weldPlan() {
+        db.update("update prod_bom set audit_status='AUDITED',enabled=true,is_current=true");
+        db.update("insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status) select 'PL',bom_id,product_id,warehouse_id,100,'AUDITED' from production_task");
+        db.update("insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no) select id,1,bom_id,product_id,warehouse_id,100,'R','R','B',1 from production_plan");
+        db.update("insert into prod_bom_line(bom_id,line_no,material_id,qty,unit_qty,material_qty,issue_warehouse_id,issue_warehouse_code) select b.id,1,p.id,.3755,.3755,.3755,w.id,w.code from prod_bom b,md_product p,md_warehouse w where p.code='P' and w.code='CK-001'");
+        db.update("""
+            update production_task t set plan_id=l.plan_id,plan_line_id=l.id,root_task_id=t.id,source_kind='PLAN_ROOT',
+                policy_version=2,bom_code_snapshot='B',bom_version_no=1,bom_revision=%s
+            from production_plan_line l,prod_bom b where b.id=t.bom_id
+            """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
+    }
+
+    @Autowired com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService workshop;
+
+    static final com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget TASK_TARGET=
+        new com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget(
+            "production_task","production_task_material_snapshot","task_id","PRODUCTION","production_task");
+
+    void closeTask(String task) {
+        productionWrites.execute("productionTask",task,"CLOSE",json.createObjectNode()
+            .put("expectedVersion",db.queryForObject("select version from production_task where bill_no=?",Long.class,task))
+            .put("reason","余料已清，短关"),()->lifecycle.closeBill(TASK_TARGET,task,"余料已清，短关"));
+    }
+
+    void weldRace(boolean outsourceFirst) throws Exception {
+        weighingFixture();
+        weldPlan();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        String bill=no(productIns.complete("TASK",null));
+        productIns.audit(bill);
+        db.update("update md_product set default_warehouse_id=(select id from md_warehouse where code='CK-001'),default_warehouse_code='CK-001' where code='R'");
+        Runnable wo=()->workshop.saveWorkOrder(new com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService
+            .WorkOrderRequest(null,"S","R",ONE,null,null,bill,null,null,"VENDOR_SUPPLIED"));
+        Runnable red=()->productionWrites.execute("productIn",bill,"RED_REVERSE",json.createObjectNode()
+            .put("expectedVersion",0).put("requestId",UUID.randomUUID().toString()).put("reason","冲销"),
+            ()->productIns.redReverse(bill,new MaterialIssueAppService.RedReverseRequest(null)));
+        var first=outsourceFirst?wo:red;
+        var second=outsourceFirst?red:wo;
+        var ready=new java.util.concurrent.CountDownLatch(1);
+        var outcomes=race(()->new TransactionTemplate(productionTx).executeWithoutResult(status->{
+            first.run();
+            ready.countDown();
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+            while(num("select count(*) from pg_stat_activity where pid<>pg_backend_pid() and pg_backend_pid()=any(pg_blocking_pids(pid))")==0) {
+                db.queryForList("select pg_stat_clear_snapshot()");
+                assertThat(System.nanoTime()).isLessThan(deadline);
+            }
+        }),()->{
+            try { assertThat(ready.await(6,TimeUnit.SECONDS)).isTrue(); } catch(InterruptedException e) {throw new IllegalStateException(e);}
+            second.run();
+        });
+        assertThat(outcomes).containsExactlyInAnyOrder(200,409);
+        assertThat(num("select count(*) from outsourcing_work_order")).isEqualTo(outsourceFirst?1:0);
+        assertThat(num("select count(*) from production_completion where red_source_bill_id is not null")).isEqualTo(outsourceFirst?0:1);
+        assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    String lossBill(String issue,String amount,boolean stockIn) {
+        var line=db.queryForObject("select l.id::text from production_material_issue_line l join production_material_issue h on h.id=l.issue_id where h.bill_no=?",String.class,issue);
+        return no(productionScraps.saveDraft(new MaterialScrapAppService.ScrapDraftRequest(null,issue,LocalDate.now(),"PRODUCTION_SCRAP",
+            List.of(new MaterialScrapAppService.ScrapLineRequest(line,new BigDecimal(amount),"焊损",ZERO,stockIn,stockIn?W:null)))));
+    }
+
+    void assertStatus(int expected,Runnable call) {
+        assertThatThrownBy(call::run).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(expected));
+    }
+
+    @Autowired BillLifecycleService lifecycle;
+
     @Test
     void production() {
         productionFixture();

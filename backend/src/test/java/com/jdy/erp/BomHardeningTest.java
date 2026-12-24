@@ -1,57 +1,23 @@
 package com.jdy.erp;
-import com.jdy.erp.production.application.ProductionTaskAppService;
-import com.jdy.erp.shared.application.NumberingService;
-import com.jdy.erp.purchase.application.PurchaseOrderAppService;
-import com.jdy.erp.purchase.application.PurchaseInAppService;
-import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInDraftRequest;
-import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInLineRequest;
-import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderDraftRequest;
-import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderLineRequest;
-import com.fasterxml.jackson.databind.node.LongNode;
-import com.jdy.erp.production.application.ProductionTaskAppService.*;
-import java.math.BigDecimal;
-import com.jdy.erp.purchase.application.PurchaseReturnAppService;
-import com.jdy.erp.purchase.application.PurchaseReturnAppService.*;
-import com.jdy.erp.sales.application.SalesOrderAppService;
-import com.jdy.erp.sales.application.SalesOrderAppService.*;
-import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
-import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
-import com.jdy.erp.outsourcing.api.OutsourcingController;
-import com.jdy.erp.reports.api.ReportQueryController;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.concurrent.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import com.jdy.erp.system.api.ListStubController;
-import com.jdy.erp.system.application.list.ListQueryContractRegistry;
-import com.jdy.erp.system.application.list.ListQueryRequest;
-import com.jdy.erp.system.application.list.ListQuerySupport;
-import com.jdy.erp.system.application.list.SourceSelectorListQueryAdapter;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static java.math.BigDecimal.*;
-import com.jdy.erp.system.security.*;
-import com.jdy.erp.system.tenant.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
+import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
+import org.springframework.web.server.ResponseStatusException;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
 
 class BomHardeningTest extends BomTestFixture {
+    @Autowired OutsourcingDocumentAppService outside;
+    @Autowired com.jdy.erp.inventory.application.OtherStockOutAppService other;
+    @Autowired com.jdy.erp.production.application.BomDiffService differences;
+
     @Test void issuePolicyAndTeamConsumption() {
         var main=line("Q",ONE,null);
         var common=new BomLineRequest("R",ONE,ONE,ONE,null,"公用辅料",null,ZERO,ZERO,null);

@@ -11,9 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static java.math.BigDecimal.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 class BomPhase2QueryDiffTest extends BomTestFixture {
+
+
     @Autowired BomQueryService query;
     @Autowired BomDiffService diff;
 

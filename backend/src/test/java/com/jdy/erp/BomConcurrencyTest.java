@@ -1,25 +1,40 @@
 package com.jdy.erp;
-import com.jdy.erp.production.application.ProductionTaskAppService.*;
-import com.jdy.erp.purchase.application.PurchaseReturnAppService.*;
-import com.jdy.erp.sales.application.SalesOrderAppService.*;
-import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.concurrent.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static java.math.BigDecimal.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.*;
+import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService;
+import com.jdy.erp.production.application.ProductionTaskAppService.*;
 import com.jdy.erp.system.security.*;
 import com.jdy.erp.system.tenant.*;
 import java.util.*;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.*;
+import org.springframework.web.server.ResponseStatusException;
+import static java.math.BigDecimal.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 class BomConcurrencyTest extends BomTestFixture {
+    @Autowired OutsourcingDocumentAppService outside;
+    @Autowired com.jdy.erp.system.application.list.StubListSeedRowsProvider lists;
+    @Autowired @Qualifier("tenantTransactionManager") PlatformTransactionManager routed;
+    @Autowired com.jdy.erp.purchase.application.PurchaseRequisitionAppService requisitions;
+
+    void protectedBom(Map<String,Object> b) {
+        rejects(409, () -> app.reverseBom(id(b),rev(b)));
+        rejects(409, () -> app.deleteBom(id(b),rev(b)));
+    }
+
+    Map<String,Object> parent(Map<String,Object> child) {
+        var line = new BomLineRequest("Q",ONE,ONE,ONE,null,null,null,ZERO,ZERO,"Q",null,
+            id(child),(Integer)child.get("versionNo"));
+        return app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line)));
+    }
+
     @Test void firstSaveAssignsCodeOnce() {
         rejects(400, () -> app.saveBom(newDraft("MANUAL","Q")));
         rejects(409, () -> app.saveBom(newDraft(null,"P")));
