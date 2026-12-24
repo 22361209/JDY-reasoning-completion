@@ -63,6 +63,45 @@ class RuntimeTest(unittest.TestCase):
                         self.fail("launched")
                 docker.assert_not_called()
 
+        def reject(case, raw, reason, kind="redis"):
+            with self.subTest(case=case), patch.object(Path, "read_text", return_value=raw), \
+                    patch.object(runtime, "docker") as docker:
+                with self.assertRaisesRegex(RuntimeError, "^" + reason + "$"):
+                    with runtime.service(kind, self.run, password=self.run):
+                        self.fail("launched")
+                docker.assert_not_called()
+
+        valid = runtime.runtime()
+        raw = json.dumps(valid)
+        groups = {None: "Runtime keys", "vendors": "Runtime toolchain", "pg": "Runtime keys",
+                  "redis": "Runtime keys", "postgres": "Runtime postgres",
+                  "limitsMiB": "Runtime keys", "expected": "Runtime keys"}
+        for group, reason in groups.items():
+            obj = valid[group] if group else valid
+            for key, value in obj.items():
+                name = f"{group}.{key}" if group else key
+                # Duplicate the raw member with the same value so last-key-wins would pass.
+                member = json.dumps(key) + ": " + json.dumps(value)
+                self.assertEqual(raw.count(member), 1, name)
+                reject("duplicate " + name, raw.replace(member, member + ", " + member),
+                       "Duplicate runtime key")
+                data = json.loads(raw)
+                target = data[group] if group else data
+                del target[key]
+                reject("missing " + name, json.dumps(data), reason)
+
+        for kind in ("pg", "redis"):
+            prefix, digest = valid[kind]["image"].rsplit(":", 1)
+            for invalid in (digest[:-1], digest + "0", "g" + digest[1:], "A" + digest[1:]):
+                data = json.loads(raw)
+                data[kind]["image"] = prefix + ":" + invalid
+                reject((kind, invalid), json.dumps(data), "Runtime image", kind)
+
+        for unknown in ("linux/386", "darwin/arm64"):
+            data = json.loads(raw)
+            data["platforms"] = ["linux/amd64", unknown]
+            reject(unknown, json.dumps(data), "Runtime platforms")
+
     def test_url(self):
         for host in ("127.0.0.1", "localhost"):
             runtime.check_url(f"jdbc:postgresql://{host}:52001/erp_platform", "erp_platform", "52001")
