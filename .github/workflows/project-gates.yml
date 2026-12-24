@@ -76,7 +76,7 @@ jobs:
                "org.junit.platform:junit-platform-launcher"),
           ):
               version, = [item.findtext("{*}version") for item in pom.findall("{*}" + section.replace("/", "/{*}"))
-                          if item.findtext("{*}groupId") == group and item.findtext("{*}artifactId") == artifact]
+                          if item.findtext("{*}groupId", "org.apache.maven.plugins" if section.startswith("build/") else None) == group and item.findtext("{*}artifactId") == artifact]
               if not re.fullmatch(r"\d+\.\d+\.\d+", version):
                   raise ValueError("Invalid managed version")
               subprocess.run(["./mvnw", "-q", "dependency:get", "-Dtransitive=true",
