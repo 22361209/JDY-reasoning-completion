@@ -107,7 +107,10 @@ def remove(cid, run_id, kind, volume):
     require(cid not in docker("ps", "-a", "--no-trunc", "--format", "{{.ID}}").splitlines()
             and volume not in docker("volume", "ls", "--format", "{{.Name}}").splitlines(),
             "DBPT cleanup incomplete")
-    print("Removed", cid, volume, flush=True)
+    try:
+        print("Removed", cid, volume, flush=True)
+    except OSError:
+        pass
 
 
 @contextmanager

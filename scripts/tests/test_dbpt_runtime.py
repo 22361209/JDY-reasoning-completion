@@ -1,7 +1,13 @@
+import importlib.util
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
 import signal
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts import dbpt_runtime as runtime
 
@@ -111,3 +117,126 @@ class RuntimeTest(unittest.TestCase):
                         clear=True):
             runtime.clean_options()
             self.assertEqual(dict(runtime.os.environ), {"DBPT_RUN_ID": self.run, "MAVEN_SKIP_RC": "true"})
+
+    def test_persistent_broken_pipe_preserves_primary(self):
+        with patch.object(runtime, "docker", side_effect=self.docker) as docker, \
+                patch.object(runtime, "ready", return_value=True):
+            with self.assertRaisesRegex(ValueError, "^original failure$"):
+                with patch("builtins.print") as log:
+                    with runtime.service("pg", self.run, "fixture"):
+                        log.side_effect = BrokenPipeError("closed")
+                        raise ValueError("original failure")
+            log.assert_called_with("Removed", self.cid, self.volume, flush=True)
+            self.assertEqual(self.removed, [("rm", "-fv", self.cid)])
+            docker.assert_any_call("ps", "-a", "--no-trunc", "--format", "{{.ID}}")
+            docker.assert_any_call("volume", "ls", "--format", "{{.Name}}")
+
+
+class StopGroupTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(runtime.__file__).with_name("verify-db-per-tenant-slice3a.py")
+        spec = importlib.util.spec_from_file_location("slice3a", path)
+        cls.runner = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, dbpt_runtime=runtime):
+            spec.loader.exec_module(cls.runner)
+
+    def launch(self, script):
+        child = subprocess.Popen([sys.executable, "-c", script], start_new_session=True,
+                                 stdout=subprocess.PIPE, text=True)
+        self.addCleanup(child.stdout.close)
+        self.addCleanup(self.runner.stop_group, child, .2, 1.0)
+        return child
+
+    def stubborn(self):
+        child = self.launch("""
+import signal, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+print("ready", flush=True)
+time.sleep(30)
+""")
+        self.assertEqual(child.stdout.readline().strip(), "ready")
+        return child
+
+    def assert_gone(self, child):
+        self.assertIsNotNone(child.poll())
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(child.pid, 0)
+
+    def test_nonzero_launcher_leaves_grandchild(self):
+        child = self.launch("""
+import subprocess, sys
+subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+sys.exit(7)
+""")
+        self.assertEqual(child.wait(timeout=5), 7)
+        os.killpg(child.pid, 0)
+        with self.assertRaisesRegex(RuntimeError, r"^Backend verification failed \(7\)$"):
+            self.runner.wait_backend(child)
+        self.assert_gone(child)
+
+    def test_term_escalation(self):
+        child = self.stubborn()
+        started = time.monotonic()
+        self.runner.stop_group(child, .2, 1.0)
+        self.assertLess(time.monotonic() - started, 2)
+        self.assertEqual(child.returncode, -signal.SIGKILL)
+        self.assert_gone(child)
+
+    def test_deferred_signal(self):
+        child = self.stubborn()
+        sleep = time.sleep
+        original = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+        def interrupt(seconds):
+            signal.raise_signal(signal.SIGINT)
+            signal.raise_signal(signal.SIGTERM)
+            sleep(seconds)
+
+        with patch.object(self.runner.time, "sleep", interrupt), self.assertRaises(SystemExit) as raised:
+            self.runner.stop_group(child, .2, 1.0)
+        self.assertEqual(raised.exception.code, 128 + signal.SIGINT)
+        self.assert_gone(child)
+        for sig, handler in original.items():
+            self.assertIs(signal.getsignal(sig), handler)
+
+    def test_interrupted_wait_preserves_first_exit(self):
+        child = self.stubborn()
+        killpg = os.killpg
+
+        def interrupt(pgid, sig):
+            if sig == signal.SIGTERM:
+                signal.raise_signal(signal.SIGINT)
+            return killpg(pgid, sig)
+
+        stop = self.runner.stop_group
+        with patch.object(child, "wait", side_effect=SystemExit(143)), \
+                patch.object(self.runner, "stop_group", lambda c: stop(c, .2, 1.0)), \
+                patch.object(os, "killpg", interrupt), self.assertRaises(SystemExit) as raised:
+            self.runner.wait_backend(child)
+        self.assertEqual(raised.exception.code, 143)
+        self.assert_gone(child)
+
+    def test_invalid_group(self):
+        for pid in (None, -1, 0, os.getpgrp()):
+            with self.subTest(pid=pid), patch.object(os, "killpg") as send:
+                with self.assertRaisesRegex(RuntimeError, f"^Unsafe DBPT pgid={pid}$"):
+                    self.runner.stop_group(Mock(pid=pid))
+                send.assert_not_called()
+
+    def test_permission_timeout(self):
+        child = Mock(pid=os.getpgrp() + 1)
+        child.poll.return_value = None
+        with patch.object(os, "killpg", side_effect=PermissionError) as send:
+            with self.assertRaisesRegex(RuntimeError, f"pgid={child.pid} timed out .*SIGKILL"):
+                self.runner.stop_group(child, 0, 0)
+            self.assertEqual([c.args[1] for c in send.call_args_list if c.args[1]],
+                             [signal.SIGTERM, signal.SIGKILL])
+
+    def test_successful_launcher_fast_exit(self):
+        child = self.launch("pass")
+        self.assertEqual(child.wait(timeout=5), 0)
+        with patch.object(os, "killpg", wraps=os.killpg) as send:
+            self.runner.wait_backend(child)
+            send.assert_called_once_with(child.pid, 0)
+        self.assert_gone(child)

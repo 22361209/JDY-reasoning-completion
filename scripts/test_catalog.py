@@ -96,7 +96,7 @@ def check_discovery(classes, discovered):
 
 def discover(work, target, classes):
     classpath = work / "classpath"
-    require(not classpath.is_symlink() and classpath.is_file(), "Unsafe classpath")
+    require(classpath.resolve() == classpath and not classpath.is_symlink() and classpath.is_file(), "Unsafe classpath")
     source = work / "ScanTests.java"
     source.write_text(SCANNER)
     compiled = target / "test-classes"

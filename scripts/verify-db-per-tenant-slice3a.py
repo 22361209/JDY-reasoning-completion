@@ -18,7 +18,6 @@ s = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(s)
 backend = s.ROOT / "backend"
 parent = s.ROOT / "verification/runs/dbpt/s3a"
-parent.mkdir(parents=True, exist_ok=True)
 
 
 def drill(work):
@@ -34,19 +33,67 @@ def drill(work):
                         "--user","postgres","--database","postgres","--target-database",name))
 
 
-def stop_group(child):
-    # The launcher may exit before Maven and its Surefire JVM.
-    try:
-        os.killpg(child.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    child.wait()
-    while True:
+def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
+    """Reap the private launcher and wait for its entire session's process group."""
+    pgid = child.pid
+    if pgid is None or pgid <= 0 or pgid == os.getpgrp():
+        raise RuntimeError(f"Unsafe DBPT pgid={pgid}")
+
+    primary = sys.exc_info()[1]
+    pending = None
+    handlers = {}
+
+    def defer(sig, frame):
+        nonlocal pending
+        if pending is None:
+            pending = sig
+
+    def send(sig):
         try:
-            os.killpg(child.pid, 0)
+            os.killpg(pgid, sig)
         except ProcessLookupError:
-            return
-        time.sleep(.05)
+            return False
+        except PermissionError:
+            # No permission is not proof of exit. Keep the deadline in force.
+            return True
+        return True
+
+    def gone():
+        exited = child.poll() is not None
+        return not send(0) and exited
+
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            handlers[sig] = signal.signal(sig, defer)
+        if not gone():
+            for sig, timeout in ((signal.SIGTERM, term_timeout), (signal.SIGKILL, kill_timeout)):
+                deadline = time.monotonic() + timeout
+                send(sig)
+                while not gone():
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        break
+                    time.sleep(min(.05, remaining))
+                else:
+                    break
+            else:
+                raise RuntimeError(f"DBPT pgid={pgid} timed out after SIGTERM "
+                                   f"({term_timeout}s) and SIGKILL ({kill_timeout}s)")
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+
+    # Never mask the launcher's failure or the original interruption.
+    if pending is not None and primary is None:
+        raise SystemExit(128 + pending)
+
+
+def wait_backend(child):
+    try:
+        status = child.wait()
+        dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
+    finally:
+        stop_group(child)
 
 
 def verify(work):
@@ -92,14 +139,10 @@ def verify(work):
         env.update(JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT=port,
                    DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
         # Stop the whole private Maven process group before dropping its databases.
-        with subprocess.Popen([s.ROOT / "scripts/backend-test.sh"], env=env,
-                              cwd=s.ROOT, start_new_session=True) as child:
-            try:
-                status = child.wait()
-            except BaseException:
-                stop_group(child)
-                raise
-            dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
+        # Popen.__exit__ would wait without a bound after a cleanup timeout.
+        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh"], env=env,
+                                 cwd=s.ROOT, start_new_session=True)
+        wait_backend(child)
         s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")
         assert s.query("erp_platform","SELECT count(*) FROM sys_account_set WHERE code='FIRST' AND status='READY'")=="1"
         print("Platform bootstrap and default accounts checked")
@@ -108,6 +151,7 @@ def verify(work):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions required")
+    parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=parent) as path:
         s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
         bootstrap = {"JDY_DB_PASSWORD": s.KEYS["erp_platform_runtime"],

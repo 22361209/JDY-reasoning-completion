@@ -92,6 +92,16 @@ class CatalogTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Foreign Surefire XML"):
                 self.verify()
             prop.set("value", value)
+            properties = self.suite.find("properties")
+            properties.remove(prop)
+            self.save()
+            with self.assertRaisesRegex(RuntimeError, "Foreign Surefire XML"):
+                self.verify()
+            properties.extend([prop, prop])
+            self.save()
+            with self.assertRaisesRegex(RuntimeError, "Foreign Surefire XML"):
+                self.verify()
+            properties.remove(prop)
 
     def test_symlink_and_reuse(self):
         with self.assertRaises(FileExistsError):
@@ -214,6 +224,15 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unsafe classpath"):
             catalog.discover(self.root, self.root / "target", self.classes)
 
+    def test_classpath_parent_link(self):
+        real = self.root / "real"
+        real.mkdir()
+        (real / "classpath").touch()
+        alias = self.root / "alias"
+        alias.symlink_to(real)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe classpath"):
+            catalog.discover(alias, alias / "target", self.classes)
+
     def test_reject_cli(self):
         with patch.object(catalog.sys, "argv", ["runner", "-Dtest=Foo"]), \
                 patch.object(catalog.subprocess, "run") as run, \
@@ -228,6 +247,7 @@ class CatalogTest(unittest.TestCase):
         def maven(args, **kwargs):
             self.assertIn(f"-Djdy.build.directory={work / 'target'}", args)
             if args[-1] == "test":
+                self.assertIn("-Dspring.test.context.cache.maxSize=2", args)
                 reports = work / ("reports-" + self.run)
                 self.assertIn(f"-Djdy.reports.directory={reports}", args)
                 self.suite.set("private", "never-export")
