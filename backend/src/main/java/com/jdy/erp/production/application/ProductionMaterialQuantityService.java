@@ -131,6 +131,9 @@ public class ProductionMaterialQuantityService {
             SELECT coalesce(sum(l.qty),0) FROM production_completion c JOIN production_completion_line l ON l.completion_id=c.id
                 WHERE c.task_id=?::uuid AND c.status='AUDITED' AND l.consumption_detail IS NULL
             """,BigDecimal.class,taskId);
+        if (legacyCompleted == null || legacyCompleted.signum() < 0) {
+            throw conflict("历史完工核销记录状态不合法");
+        }
         var allocated=new LinkedHashMap<Object,BigDecimal>();
         var lines=jdbc.queryForList("""
             SELECT l.id,l.qty,CASE WHEN h.red_source_bill_id IS NULL THEN l.consumption_detail

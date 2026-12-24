@@ -77,33 +77,90 @@ test("CSV download keeps leading zeros and server formula escapes byte for byte"
   }
 });
 
-import {createRequire} from "node:module";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 import {parseTradeJson} from "../../frontend/src/services/tradeJson.ts";
 
-const ts = createRequire(import.meta.url)("typescript");
-function checkOrder(script,file) {
-  // Parse the complete setup body. Comments, literals and nested callbacks aren't declarations.
-  const tree=ts.createSourceFile("setup.ts",script,ts.ScriptTarget.Latest,true);
-  assert.deepEqual(tree.parseDiagnostics.map(d=>d.messageText),[],file);
-  function check(statements) {
-    let watched=false;
-    function visit(node) {
-      if (ts.isFunctionLike(node)) return;
-      if (ts.isCallExpression(node) && /^(?:watch|watchEffect)$/.test(node.expression.getText())) watched=true;
-      ts.forEachChild(node,visit);
+// Keep only executable tokens. Interpolations may contain nested templates,
+// comments, strings and regular expressions with their own braces.
+function tokens(source) {
+  let i=0;
+  function quoted(end) {
+    while (i<source.length) {
+      const c=source[i++];
+      if (c==="\\") i++;
+      else if (c===end) return;
+      else if (end==="\x60" && c==="$" && source[i]==="{") { i++; code(true); }
     }
-    for (const statement of statements) {
-      if (ts.isVariableStatement(statement)) {
-        for (const d of statement.declarationList.declarations) {
-          assert.ok(!watched,file+" late "+d.name.getText());
-          visit(d);
-        }
-      } else visit(statement);
-      if (ts.isFunctionDeclaration(statement) && statement.name?.text==="useDocumentModule") check(statement.body.statements);
-    }
+    assert.fail("unterminated literal");
   }
-  check(tree.statements);
+  function regex() {
+    let group=false;
+    while (i<source.length) {
+      const c=source[i++];
+      if (c==="\\") i++;
+      else if (c==="[") group=true;
+      else if (c==="]") group=false;
+      else if (!group && c==="/") {
+        while (/[a-z]/i.test(source[i]??"")) i++;
+        return;
+      }
+    }
+    assert.fail("unterminated regex");
+  }
+  function code(interpolation) {
+    const out=[];
+    let depth=0;
+    while (i<source.length) {
+      const c=source[i++];
+      if (/\s/.test(c)) continue;
+      if (c==="/" && source[i]==="/") {
+        while (i<source.length && !/[\r\n\u2028\u2029]/.test(source[i])) i++;
+        continue;
+      }
+      if (c==="/" && source[i]==="*") {
+        const end=source.indexOf("*/",i+1);
+        assert.ok(end>=0,"unterminated comment");
+        i=end+2;
+        continue;
+      }
+      if (c==="'" || c==='"' || c==="\x60") { quoted(c); out.push("literal"); continue; }
+      if (c==="/" && (!out.length || ["return","throw","case","=","(",":",",","!","&","|","?",";",">","{","["].includes(out.at(-1)))) {
+        regex(); out.push("literal"); continue;
+      }
+      if (c==="{") depth++;
+      if (c==="}" && --depth<0 && interpolation) return;
+      const start=i-1;
+      if (/[\w$]/.test(c)) while (/[\w$]/.test(source[i]??"")) i++;
+      out.push(source.slice(start,i));
+    }
+    assert.ok(!interpolation,"unterminated interpolation");
+    return out;
+  }
+  return code(false);
+}
+
+function checkOrder(script,file) {
+  const stream=tokens(script);
+  let braces=0,parens=0,watched=false,moduleBody=false,moduleWatched=false;
+  for (const [i,t] of stream.entries()) {
+    if (!braces && !parens && t==="function" && stream[i+1]==="useDocumentModule") moduleBody=true;
+    if (!parens && (!braces || (moduleBody && braces===1))) {
+      if ((t==="watch" || t==="watchEffect") && stream[i+1]==="(") {
+        if (braces) moduleWatched=true;
+        else watched=true;
+      }
+      if (t==="const" || t==="let") {
+        if (stream[i-1]!=="as") assert.ok(!(braces?moduleWatched:watched),file+" late "+stream[i+1]);
+      }
+    }
+    if (t==="(") parens++;
+    if (t===")") parens--;
+    if (t==="{") braces++;
+    if (t==="}" && --braces===0 && !parens) moduleBody=false;
+    assert.ok(braces>=0 && parens>=0,file+" unmatched delimiter");
+  }
+  assert.equal(braces,0,file);
+  assert.equal(parens,0,file);
 }
 
 test("setup guard scans after closed blocks and ignores lexical noise",()=>{
@@ -169,4 +226,39 @@ test("return conflict keeps input and masks internal identifiers",async()=>{
   assert.equal(handle(result,body,message,()=>true,true,r=>r.message),false);
   assert.equal(message.value,result.message);
   assert.equal(body.qty,"0.01");
+});
+
+test("nested templates and escaped literals cannot mask a late declaration",()=>{
+  const tick=String.fromCharCode(96);
+  const noise="const str="+tick+"watch() "+"$"+"{foo("+tick+"nested }"+tick+", /[}]/)}"+tick+
+    "; // watchEffect(\nconst escaped=\"\\\"watch()\"; function helper(){watch(()=>{});} let ok;";
+  checkOrder(noise,"fixture");
+  assert.throws(()=>checkOrder(noise+"const stop = watch(a,()=>{ const local=1; }); const late=2;","fixture"),/late late/);
+  assert.throws(()=>checkOrder("function useDocumentModule(){watchEffect(()=>{}); let after;}","fixture"),/late after/);
+});
+
+test("production header and detail column labels are registered",()=>{
+  const src=ui("components/list/useDataListDefinition.ts");
+  for (const [prefix,key,title] of [["material-issue-","heatLotNo","炉批号"],["product-in-","moldNo","模具号"]]) {
+    assert.ok(src.includes('if (listKey.startsWith("'+prefix+'")) labels.'+key+' = "'+title+'"'));
+    assert.ok(src.includes('listKey().startsWith("'+prefix+'") ? [{ field:"'+key+'", title:"'+title+'"'));
+  }
+});
+
+test("save blocks supplement without audit before persistence",()=>{
+  const src=ui(documents);
+  const from=src.indexOf('if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT")');
+  const to=src.indexOf("const zeroWarnings",from);
+  assert.ok(from>=0 && to>from && to<src.indexOf("await saveDocumentDraft(",from));
+  const save=Function("config","form","runtime","hasDocumentPermission","message","preparedLines","supplementWarning",
+    src.slice(from,to)+"return true;");
+  const message={value:""};
+  const allowed=(issueType,permission)=>save({saveType:"materialIssue"},
+    {issueType,supplementReason:"称重",approvedSupplementLimit:"2.45"},{hasPermission:()=>permission},
+    (check,type,action)=>{assert.equal(type,"materialIssue");assert.equal(action,"audit");return check();},
+    message,{formLines:[{}]},extract(documents,"supplementWarning"));
+  assert.equal(allowed("SUPPLEMENT",false),false);
+  assert.match(message.value,/审核权限/);
+  assert.equal(allowed("MANUAL",false),true);
+  assert.equal(allowed("SUPPLEMENT",true),true);
 });

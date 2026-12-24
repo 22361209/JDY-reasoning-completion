@@ -416,6 +416,7 @@ class ErpTestRebuildTest {
         unchanged(() -> issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(bill, "TASK", W, null, List.of(first, shortLine))));
         var request = json.<ObjectNode>valueToTree(new MaterialIssueAppService.IssueDraftRequest(bill, "TASK", W, "备注", List.of(first, second)));
         request.put("expectedVersion",num("select version from production_material_issue"));
+        request.putNull("issueType");
         productionWrites.execute("materialIssue",null,"SAVE",request,()->{throw new AssertionError();});
         assertThat(str("select remark from production_material_issue")).isEqualTo("备注");
         assertThat(db.queryForList("select * from inv_stock_txn order by id")).isEqualTo(original);
@@ -533,6 +534,42 @@ class ErpTestRebuildTest {
         materialBalance("1","1");
     }
 
+    @Test void negativeLegacyCompletionRejectsAudit() {
+        weighingFixture();
+        issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
+        var one=new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(null,ONE,null);
+        var original=no(productIns.complete("TASK",one));
+        productIns.audit(original);
+        productIns.audit(no(productIns.redReverse(original,new MaterialIssueAppService.RedReverseRequest(null))));
+        // Simulate missing detail only on the historical red line.
+        assertThat(db.update("update production_completion_line set consumption_detail=null where qty<0")).isOne();
+        assertThat(num("select sum(qty) from production_completion_line where consumption_detail is null")).isEqualTo(-1);
+        var next=no(productIns.complete("TASK",one));
+        int before=facts();
+        assertThatThrownBy(()->productIns.audit(next)).isInstanceOfSatisfying(ResponseStatusException.class,e->{
+            assertThat(e.getStatusCode().value()).isEqualTo(409);
+            assertThat(e.getReason()).isEqualTo("历史完工核销记录状态不合法");
+        });
+        assertThat(facts()).isEqualTo(before);
+        materialBalance("37.55","0");
+    }
+
+    @Test void identifierLimitCountsCodePoints() {
+        weighingFixture();
+        String atLimit="🧱".repeat(128);
+        var line=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,valueOf(40),null,atLimit,"PCS");
+        var draft=new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(line),"SUPPLEMENT","称重","2.45");
+        var tooLong=json.<ObjectNode>valueToTree(draft).put("requestId",UUID.randomUUID().toString());
+        ((ObjectNode)tooLong.at("/lines/0")).put("heatLotNo",atLimit+"🧱");
+        assertStatus(400,()->productionApi.saveIssueDraft(tooLong));
+        issues.audit(no(issues.saveDraft(draft)));
+        assertThat(str("select heat_lot_no from production_material_issue_line")).isEqualTo(atLimit);
+        assertStatus(400,()->productIns.complete("TASK",
+            new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(null,ONE,null,atLimit+"🧱")));
+        productIns.complete("TASK",new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(null,ONE,null,atLimit));
+        assertThat(str("select mold_no from production_completion")).isEqualTo(atLimit);
+    }
+
     @Test void positiveLegacyConsumptionIsNotChargedTwice() {
         weighingFixture();
         db.update("update production_task set qty=3");
@@ -561,7 +598,7 @@ class ErpTestRebuildTest {
         materialBalance("40","0");
         conflict(()->productionApi.redReverseIssue(extra,json.createObjectNode().put("qty","1")));
         issues.reverse(extra);
-        for (String key:List.of("supplementReason","approvedSupplementLimit")) {
+        for (String key:List.of("issueType","supplementReason","approvedSupplementLimit")) {
             var edit=json.createObjectNode().put("billNo",extra).put("sourceOrderNo","TASK")
                 .put("expectedVersion",num("select version from production_material_issue where issue_type='SUPPLEMENT'")).putNull(key);
             edit.putArray("lines").addObject().put("productCode","P").put("warehouseCode",W).put("qty","2.45");
@@ -598,8 +635,11 @@ class ErpTestRebuildTest {
                 List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"P","INVALID",ONE,null)),
                 List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"Q",W,ONE,null,null,"PCS")),
                 List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null,null,"kg"))))
-            assertThatThrownBy(()->issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,lines,
-                "SUPPLEMENT","称重","2.45"))).isInstanceOf(ResponseStatusException.class);
+            assertStatus(400,()->issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,lines,
+                "SUPPLEMENT","称重","2.45")));
+        var otherWarehouse=new MaterialIssueAppService.IssueLineRequest(1,1,"P","CK-002",ONE,null,null,"PCS");
+        assertStatus(409,()->issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,
+            List.of(otherWarehouse),"SUPPLEMENT","称重","2.45")));
         conflict(()->issues.saveDraft(weighing("40","称重","2.44")));
         var body=json.<ObjectNode>valueToTree(draft).put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0);
         body.put("issueType"," backFLUSH ");

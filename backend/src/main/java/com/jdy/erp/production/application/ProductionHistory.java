@@ -30,7 +30,8 @@ final class ProductionHistory {
         var head=db.queryForMap("SELECT * FROM "+table+" WHERE id=?",id);
         for (var entry:Map.of("moldNo","mold_no","issueType","issue_type","supplementReason","supplement_reason").entrySet()) {
             // Legacy manual drafts serialize their unspecified issue mode as null.
-            if (entry.getKey().equals("issueType") && !body.hasNonNull("issueType")) continue;
+            if (entry.getKey().equals("issueType") && "MANUAL".equals(head.get("issue_type"))
+                    && !body.hasNonNull("issueType")) continue;
             if (head.containsKey(entry.getValue()) && body.has(entry.getKey())
                     && !Objects.toString(head.get(entry.getValue()),"").equals(body.path(entry.getKey()).asText(""))) throw immutable();
         }
