@@ -220,7 +220,7 @@ public class ListExportColumnProvider {
         var productionTitles = listKey.matches("(production-.*|material-(issue|return|scrap).*|product-in.*|task-track-report|kit-analysis-list)")
             ? java.util.Map.of("currentProductName","物料现名参考","currentWarehouseName","仓库现名参考",
                 "currentWorkshopName","车间现名参考","currentDepartmentName","部门现名参考",
-                "workshopName","车间","departmentName","部门","ownerName","经办人","auditorName","审核人")
+                "workshopName","车间","departmentName","部门","heatLotNo","炉批号","moldNo","模具号","ownerName","经办人","auditorName","审核人")
             : java.util.Map.<String,String>of();
         return rows.get(0).keySet().stream()
             .filter(field -> !"id".equals(field))

@@ -652,6 +652,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "material-issue-list", "material-issue-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(i.id::text, '-', l.line_no) AS id,
                        i.bill_no AS "billNo",
+                   l.heat_lot_no AS "heatLotNo",
                        to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
                        t.bill_no AS partner,
                        CASE WHEN i.status='DRAFT' THEN '草稿' WHEN i.status='VOID' THEN '已作废' WHEN i.status = 'REVERSED' THEN '已反审核' WHEN i.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
@@ -684,6 +685,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "product-in-list", "product-in-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(c.id::text, '-', l.line_no) AS id,
                        c.bill_no AS "billNo",
+                   c.mold_no AS "moldNo",
                        to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
                        t.bill_no AS partner,
                        CASE WHEN c.status='DRAFT' THEN '草稿' WHEN c.status='VOID' THEN '已作废' WHEN c.status = 'REVERSED' THEN '已反审核' WHEN c.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
@@ -1826,7 +1828,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source materialIssueRows() {
         return source(ProductionSnapshotSql.read("""
 	            SELECT i.id::text AS id,
-	                   i.bill_no AS "billNo", i.version,
+	                   i.bill_no AS "billNo",
+                   (SELECT string_agg(lot.heat_lot_no,'、' ORDER BY lot.first_line)
+                       FROM (SELECT heat_lot_no,min(line_no) AS first_line FROM production_material_issue_line
+                             WHERE issue_id=i.id AND heat_lot_no IS NOT NULL GROUP BY heat_lot_no) lot) AS "heatLotNo", i.version,
                    {display:i.operator_name_snapshot} AS "ownerName",
                    {display:i.auditor_name_snapshot} AS "auditorName",
                    {display:i.workshop_name_snapshot} AS "workshopName",
@@ -1867,7 +1872,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source productInRows() {
         return source(ProductionSnapshotSql.read("""
 	            SELECT c.id::text AS id,
-	                   c.bill_no AS "billNo", c.version,
+	                   c.bill_no AS "billNo",
+                   c.mold_no AS "moldNo", c.version,
                    {display:c.operator_name_snapshot} AS "ownerName",
                    {display:c.auditor_name_snapshot} AS "auditorName",
                    {display:c.workshop_name_snapshot} AS "workshopName",

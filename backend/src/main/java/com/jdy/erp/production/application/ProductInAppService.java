@@ -63,7 +63,7 @@ public class ProductInAppService {
         TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT c.id::text AS id,
-                   c.bill_no AS "billNo", c.version,
+                   c.bill_no AS "billNo", c.version,c.mold_no AS "moldNo",
                    t.bill_no AS "sourceOrderNo",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
@@ -189,6 +189,8 @@ public class ProductInAppService {
         }
         var completionId = String.valueOf(completionRows.get(0).get("id"));
         inventoryTraceLifecycleService.assertNoPostingHistory(completionId);
+        jdbcTemplate.update("UPDATE production_completion SET mold_no=? WHERE id=?::uuid",
+            MaterialIssueAppService.identifier(request.moldNo()),completionId);
         jdbcTemplate.update("DELETE FROM production_completion_line WHERE completion_id = ?::uuid", completionId);
         var totalQty = insertDraftCompletionLines(completionId, task, defaultQty, request.lines(), existingDraft);
         validateCompletionLinesMatchTask(completionId, taskId, totalQty);
@@ -235,7 +237,7 @@ public class ProductInAppService {
             request == null ? null : request.billNo(),
             String.valueOf(issue.get("taskBillNo")),
             request == null ? null : request.qty(),
-            request == null ? null : request.lines()
+            null, request == null ? null : request.lines(),request == null ? null : request.moldNo()
         );
         var result = new LinkedHashMap<String, Object>(saveDraft(completionRequest));
         var linked = jdbcTemplate.update("""
@@ -260,7 +262,7 @@ public class ProductInAppService {
             request == null ? null : request.billNo(),
             validationService.required(billNo, "生产任务单号"),
             request == null ? null : request.qty(),
-            request == null ? null : request.lines()
+            null, request == null ? null : request.lines(),request == null ? null : request.moldNo()
         ));
     }
 
@@ -291,6 +293,7 @@ public class ProductInAppService {
 	        var qty = (BigDecimal) completion.get("qty");
 	        validateCompletionLinesMatchTask(String.valueOf(completion.get("id")), String.valueOf(completion.get("taskId")), qty);
 	        validateCompletionQtyWithinTask(String.valueOf(completion.get("taskId")), qty);
+        quantities.reconcile(completion,false);
         postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE", PostingAction.AUDIT);
         var taskRows = jdbcTemplate.queryForList("""
             UPDATE production_task
@@ -323,6 +326,7 @@ public class ProductInAppService {
 	    private Map<String, Object> auditRedBill(Map<String, Object> completion, String billNo) {
 	        var qty = (BigDecimal) completion.get("qty");
 	        validateRedCompletion(completion, billNo, qty);
+            quantities.reconcile(completion,false);
 	        postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE_RED", PostingAction.RED_AUDIT);
 	        var taskRows = jdbcTemplate.queryForList("""
 	            UPDATE production_task
@@ -368,6 +372,7 @@ public class ProductInAppService {
         quantities.lockExecutableTask(current.get("taskId"));
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
         quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).negate());
+        quantities.reconcile(current,true);
         if (!isRedBill(current)) {
             blockIfOutsourcingDownstream(String.valueOf(currentRows.get(0).get("id")), billNo, "反审核");
         }
@@ -416,6 +421,7 @@ public class ProductInAppService {
 	            RETURNING id::text AS id, bill_no AS "billNo", status, qty
 	            """, redBillNo, sourceRows.get(0).get("taskId"), sourceRows.get(0).get("id"), redQty, BillStatus.DRAFT.name());
 	        copyCompletionLines(billNo, String.valueOf(redRows.get(0).get("id")), true);
+            jdbcTemplate.update("UPDATE production_completion r SET mold_no=c.mold_no FROM production_completion c WHERE r.id=?::uuid AND c.id=r.red_source_bill_id",redRows.getFirst().get("id"));
 	        operationLogService.logCurrent(OperationLogCommand.success(
 	            "PRODUCTION", "CREATE_RED_COMPLETE_DRAFT", "production_completion",
 	            UUID.fromString(String.valueOf(redRows.get(0).get("id"))), redBillNo, Map.of(),
@@ -913,7 +919,8 @@ public class ProductInAppService {
         return value;
     }
 
-    public record CompleteRequest(String billNo, BigDecimal qty, List<CompleteLineRequest> lines) {
+    public record CompleteRequest(String billNo, BigDecimal qty, List<CompleteLineRequest> lines,String moldNo) {
+        public CompleteRequest(String billNo,BigDecimal qty,List<CompleteLineRequest> lines) { this(billNo,qty,lines,null); }
     }
 
     public record CompleteLineRequest(
@@ -934,7 +941,10 @@ public class ProductInAppService {
         }
     }
 
-    public record ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, String remark, List<CompleteLineRequest> lines) {
+    public record ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, String remark, List<CompleteLineRequest> lines,String moldNo) {
+        public ProductInDraftRequest(String billNo,String source,BigDecimal qty,String remark,List<CompleteLineRequest> lines) {
+            this(billNo,source,qty,remark,lines,null);
+        }
         public ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, List<CompleteLineRequest> lines) {
             this(billNo, sourceOrderNo, qty, null, lines);
         }

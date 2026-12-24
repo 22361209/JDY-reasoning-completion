@@ -232,25 +232,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   if (form.tradeType) { form.currency ??= "CNY"; form.exchangeRate = "1"; }
 
   const message = ref("");
-  const versionConflict = ref(false);
-  function clearConflict() {
-    if (!versioned) return;
-    versionConflict.value = false;
-    message.value = "";
-  }
-  function mutationError(result: LifecycleResult) {
-    versionConflict.value = Boolean(versioned && result.versionConflict);
-    return (versionConflict.value ? "操作冲突，已保留当前内容。" : "") + result.message;
-  }
-  function cleanReason() {
-    return lifecycleReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
-  }
-  function requireReason() {
-    if (!versioned || (cleanReason() && cleanReason().length <= 1000)) return true;
-    message.value = "请填写操作原因，最多1000字。";
-    return false;
-  }
-  watch(() => form.billNo, clearConflict, { flush: "sync" });
   const receipt = useDraftReceipt(message);
   const batchWarehouseCode = ref("CK-001");
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
@@ -384,6 +365,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     clearPendingDocumentActions();
   });
 
+  const versionConflict = ref(false);
+  function clearConflict() {
+    if (!versioned) return;
+    versionConflict.value = false;
+    message.value = "";
+  }
+  function mutationError(result: LifecycleResult) {
+    versionConflict.value = Boolean(versioned && result.versionConflict);
+    return (versionConflict.value ? "操作冲突，已保留当前内容。" : "") + result.message;
+  }
+  function cleanReason() {
+    return lifecycleReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
+  }
+  function requireReason() {
+    if (!versioned || (cleanReason() && cleanReason().length <= 1000)) return true;
+    message.value = "请填写操作原因，最多1000字。";
+    return false;
+  }
+  watch(() => form.billNo, clearConflict, { flush: "sync" });
   watch(stockCountSessionKey, () => {
     invalidateStockCountContext();
     invalidateLineTargets();
@@ -452,6 +452,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.closeStatus = "OPEN";
     form.closeMode = null;
     form.frozenStatus = "NORMAL";
+    form.issueType = undefined;
+    form.supplementReason = form.approvedSupplementLimit = form.moldNo = undefined;
     form.productInfo = undefined;
     form.totalAmount = undefined;
     form.lines = config.sourceLockedLines ? [] : [blankLine()];
@@ -517,6 +519,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.closeStatus = document.closeStatus ?? "OPEN";
     form.closeMode = document.closeMode ?? null;
     form.frozenStatus = document.frozenStatus ?? "NORMAL";
+    form.issueType = document.issueType ?? undefined;
+    form.supplementReason = document.supplementReason ?? undefined;
+    form.approvedSupplementLimit = document.approvedSupplementLimit ?? undefined;
+    form.moldNo = document.moldNo ?? undefined;
     form.productInfo = detail.productInfo ? { ...detail.productInfo } : undefined;
     form.lines = detail.lines.length
       ? detail.lines.map((line) => ({
@@ -583,6 +589,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         stockReserved: line.stockReserved,
         stockAvailable: line.stockAvailable,
         stockInTransit: line.stockInTransit,
+        heatLotNo: line.heatLotNo ?? undefined,
         lineRemark: String(line.lineRemark ?? ""),
         planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument(),
         downstreamDocs: normalizeDownstreamDocs(line.downstreamDocs)
@@ -796,6 +803,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = preparedLines.message;
       return;
     }
+    if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {
+      const warning = supplementWarning(preparedLines.formLines.length, form.supplementReason, form.approvedSupplementLimit);
+      if (warning) { message.value = warning; return false; }
+    }
     const zeroWarnings = config.skipZeroEntryWarnings
       ? []
       : zeroEntryWarnings(preparedLines.formLines, Boolean(config.allowZeroQty));
@@ -828,6 +839,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             ownerName: form.ownerName,
             remark: form.remark,
             validUntil: form.validUntil,
+            issueType: form.issueType,
+            supplementReason: form.issueType === "SUPPLEMENT" ? form.supplementReason : undefined,
+            approvedSupplementLimit: form.issueType === "SUPPLEMENT" ? form.approvedSupplementLimit : undefined,
+            moldNo: form.moldNo,
             lines: preparedLines.documentLines
           });
       if (!isCurrent()) return false;
@@ -2279,6 +2294,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ok: true,
       formLines,
       documentLines: formLines.map((line) => ({
+        ...(config.saveType === "materialIssue" ? { heatLotNo: line.heatLotNo } : {}),
         ...(usesStockCountProtocol ? { lineId: line.lineId } : {}),
         lineNo: line.lineNo,
         productCode: line.productCode,
@@ -2590,4 +2606,12 @@ function focusNextAfterSelector(selectorId: string) {
     return;
   }
   void focusAfterEntrySelector(selectorId);
+}
+
+function supplementWarning(count: number, reason = "", limit = "") {
+  if (count !== 1) return "称重补料仅限一行物料，请移除其他分录。";
+  const text = reason.replace(/^[\s\p{Z}\u200b-\u200d]+|[\s\p{Z}\u200b-\u200d]+$/gu, "");
+  if (!text || text.length > 1000 || /[\p{Cc}\p{Cf}]/u.test(text)) return "请填写有效补料原因，最多1000字。";
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(limit) || !/[1-9]/.test(limit)) return "核准补料上限须为正数，最多14位整数和4位小数。";
+  return "";
 }

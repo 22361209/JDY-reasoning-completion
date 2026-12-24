@@ -48,6 +48,22 @@ public class ProductionWriteCoordinator {
         catch (java.io.IOException e) { throw invalid(); }
     }
 
+    public static void checkMaterialFields(JsonNode body) {
+        if (body.isArray()) { body.forEach(ProductionWriteCoordinator::checkMaterialFields); return; }
+        if (!body.isObject()) return;
+        body.fields().forEachRemaining(entry -> {
+            String key=entry.getKey().replaceAll("[^a-zA-Z]","").toLowerCase(java.util.Locale.ROOT);
+            var v=entry.getValue();
+            if (key.contains("backflush") || "BACKFLUSH".equalsIgnoreCase(v.asText("").strip()) && key.contains("issue") || (key.equals("issuestrategy") && !"ISSUE".equals(v.asText())))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持该领料方式");
+            if (key.equals("issuetype") && !v.isNull()) MaterialIssueAppService.issueType(v.asText());
+            if (Set.of("supplementreason","approvedsupplementlimit","heatlotno","moldno").contains(key)
+                    && !v.isNull() && !v.isTextual())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"补料信息和批号、模具号必须使用文本");
+            if (v.isContainerNode()) checkMaterialFields(v);
+        });
+    }
+
     public static String reason(JsonNode body) {
         if (body==null || !body.isObject()) throw invalid();
         for (String k:List.of("reason","voidReason"))
@@ -77,6 +93,7 @@ public class ProductionWriteCoordinator {
 
     @TenantTransactional
     public Map<String,Object> batch(String type,String action,JsonNode body,Function<String,Map<String,Object>> command) {
+        checkMaterialFields(body);
         var targets=body.path("targets");
         if (!targets.isArray() || targets.isEmpty() || targets.size()>100) throw invalid();
         var sorted=new TreeMap<String,JsonNode>();
@@ -99,6 +116,7 @@ public class ProductionWriteCoordinator {
                                       Supplier<Map<String,Object>> write) {
         TenantContext.requireTenant();
         if (body==null || !body.isObject()) throw invalid();
+        checkMaterialFields(body);
         String table=Objects.requireNonNull(TABLES.get(type));
         boolean save=action.equals("SAVE");
         String number=save ? body.path("billNo").asText("").strip() : source.strip();

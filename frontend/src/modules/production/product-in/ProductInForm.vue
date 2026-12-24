@@ -111,7 +111,14 @@
     @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
-  />
+  >
+    <template #productionFields>
+      <div class="form-head-fields">
+        <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
+          :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
+      </div>
+    </template>
+  </DocumentForm>
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="product-in"

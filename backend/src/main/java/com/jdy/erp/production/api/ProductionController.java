@@ -270,13 +270,19 @@ public class ProductionController {
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> issue(@PathVariable String billNo, @RequestBody JsonNode body) {
+        ProductionWriteCoordinator.checkMaterialFields(body);
         var request = writes.parse(body, IssueRequest.class);
+        if (request.issueType()!=null && !"MANUAL".equalsIgnoreCase(request.issueType()))
+            permissions.requirePermission("production.document.audit");
         return writes.execute("productionTask", billNo, "ISSUE", body, () -> materialIssueAppService.issue(billNo, request));
     }
 
     @GetMapping("/tasks/{billNo}/material-issue-preview")
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
-    public Map<String, Object> materialIssuePreview(@PathVariable String billNo) {
+    public Map<String, Object> materialIssuePreview(@PathVariable String billNo,@RequestParam Map<String,String> parameters) {
+        var fields=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        parameters.forEach(fields::put);
+        ProductionWriteCoordinator.checkMaterialFields(fields);
         return materialIssueAppService.previewFromTask(billNo);
     }
 

@@ -357,8 +357,8 @@ export function pushDownProductionPlan(billNo: string, expectedVersion?: string 
   return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/push-down`, { expectedVersion, reason: operationReason });
 }
 
-export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason });
+export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?: string | number, operationReason?: string, moldNo?: string) {
+  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason, moldNo });
 }
 
 export function fetchMaterialScrapDetail(billNo: string) {
@@ -404,7 +404,11 @@ export function fetchMaterialIssuePreviewFromTask(taskBillNo: string) {
   return requestJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/material-issue-preview`, "GET");
 }
 
-export function pushDownProductionTaskMaterialIssue(taskBillNo: string, payload: { billNo?: string; expectedVersion?: string; requestId?: string } = {}) {
+export function pushDownProductionTaskMaterialIssue(taskBillNo: string, payload: {
+  billNo?: string; expectedVersion?: string; requestId?: string;
+  issueType?: "MANUAL" | "SUPPLEMENT"; supplementReason?: string; approvedSupplementLimit?: string;
+  lines?: Array<{sourceLineNo:number; productCode:string; unit:string; warehouseCode:string; qty:string; heatLotNo?:string}>;
+} = {}) {
   return postJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/issue`, compactPayload(payload));
 }
 

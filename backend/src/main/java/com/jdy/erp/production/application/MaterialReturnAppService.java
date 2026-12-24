@@ -91,12 +91,12 @@ public class MaterialReturnAppService {
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             LEFT JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.line_no=l.line_no AND s.product_id=l.product_id
             LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND t.completed_qty>=0 AND t.completed_qty<=t.qty
-                AND s.required_qty>=0 AND s.issued_qty>=0 AND s.issued_qty<=s.required_qty
+                AND s.required_qty>=0 AND s.issued_qty>=0
                 AND s.issued_qty*t.qty>=s.required_qty*t.completed_qty
                 AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other
                     WHERE other.task_id=t.id AND (other.required_qty<0 OR other.issued_qty<0
-                        OR other.issued_qty>other.required_qty OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
-                THEN %s END AS qty) retained ON TRUE
+                        OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
+                THEN greatest(s.reconciled_qty,%s) END AS qty) retained ON TRUE
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
                 JOIN production_material_return r ON r.id=rl.return_id
                 WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
@@ -111,7 +111,7 @@ public class MaterialReturnAppService {
         var source = sourceByBillNo(sourceBillNo);
         requireEligible(source);
         var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
-        if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行");
+        if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行，已核销用料不能退回");
         for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
         return Map.of("action","PREVIEW",
             "document",DocumentSourceProjection.projectRow("material-return-preview-document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
@@ -160,8 +160,11 @@ public class MaterialReturnAppService {
                 .orElseThrow(()->conflict("退料来源行不属于所选领料单"));
             var productCode=ProductionSnapshots.requiredSource(original.get("productCode"));
             var warehouseCode=ProductionSnapshots.requiredSource(original.get("warehouseCode"));
-            if(!java.util.Objects.equals(productCode,line.productCode()) || !java.util.Objects.equals(warehouseCode,line.warehouseCode()))
-                throw bad("退料物料和仓库必须保持原领料来源，不能替换");
+            if(!java.util.Objects.equals(productCode,line.productCode()) || !java.util.Objects.equals(warehouseCode,line.warehouseCode())
+                    || (line.unit()!=null && !line.unit().equals(original.get("unit")))
+                    || (line.productId()!=null && !line.productId().isBlank() && !line.productId().equals(original.get("productId")))
+                    || (line.warehouseId()!=null && !line.warehouseId().equals(original.get("warehouseId"))))
+                throw bad("退料物料、单位和仓库必须保持原领料来源，不能替换");
             var copy=new LinkedHashMap<String,Object>(original); copy.put("qty",line.qty());
             copy.put("lineRemark",validation.optionalText(line.lineRemark())); validated.add(copy);
         }
@@ -281,8 +284,8 @@ public class MaterialReturnAppService {
         for(var row:rows) {
             var count=jdbc.queryForObject("""
                 SELECT count(*) FROM production_material_issue_line l
-                WHERE l.id=?::uuid AND l.issue_id=?::uuid AND l.product_id=?::uuid AND l.warehouse_id=?::uuid AND l.line_no=? AND l.qty>0
-                """,Integer.class,row.get("sourceIssueLineId"),source.get("id"),row.get("productId"),row.get("warehouseId"),row.get("sourceLineNo"));
+                WHERE l.id=?::uuid AND l.issue_id=?::uuid AND l.product_id=?::uuid AND l.warehouse_id=?::uuid AND l.line_no=? AND l.qty>0 AND l.product_unit_snapshot IS NOT DISTINCT FROM ?
+                """,Integer.class,row.get("sourceIssueLineId"),source.get("id"),row.get("productId"),row.get("warehouseId"),row.get("sourceLineNo"),row.get("unit"));
             if(count==null || count!=1) throw conflict("退料分录与原领料来源不一致");
         }
     }
@@ -300,8 +303,8 @@ public class MaterialReturnAppService {
             int updated=jdbc.update("""
                 UPDATE production_task_material_snapshot SET issued_qty=issued_qty+?
                 WHERE task_id=?::uuid AND line_no=? AND product_id=?::uuid
-                  AND issued_qty+? >= 0 AND issued_qty+? <= required_qty
-                """,delta,taskId,row.get("sourceLineNo"),row.get("productId"),delta,delta);
+                  AND issued_qty+? >= reconciled_qty
+                """,delta,taskId,row.get("sourceLineNo"),row.get("productId"),delta);
             if(updated!=1) throw conflict(reverse?"退料后已再次领料或任务数量已变化，反审核会超出需领量":"任务净已领量不足或来源快照已变化，不能退料");
         }
         issues.refreshTaskIssuedSets(taskId);
@@ -377,5 +380,10 @@ public class MaterialReturnAppService {
     private static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,message); }
     private static ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT,message); }
     public record ReturnDraftRequest(String billNo,String sourceOrderNo,LocalDate billDate,String remark,List<ReturnLineRequest> lines) { }
-    public record ReturnLineRequest(String sourceIssueLineId,String productCode,String warehouseCode,BigDecimal qty,String lineRemark) { }
+    public record ReturnLineRequest(String sourceIssueLineId,String productCode,String warehouseCode,BigDecimal qty,String lineRemark,
+                                    String unit,String productId,String warehouseId) {
+        public ReturnLineRequest(String id,String product,String warehouse,BigDecimal qty,String remark) {
+            this(id,product,warehouse,qty,remark,null,null,null);
+        }
+    }
 }

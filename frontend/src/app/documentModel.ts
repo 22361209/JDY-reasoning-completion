@@ -27,6 +27,7 @@ export interface EntryPasteConflict {
 }
 
 export interface OrderLineForm {
+  heatLotNo?: string;
   supplierId?: string;
   lineId?: string;
   lineNo?: number;
@@ -136,6 +137,10 @@ export interface DownstreamTraceState {
 }
 
 export interface OrderForm {
+  issueType?: "MANUAL" | "SUPPLEMENT";
+  supplementReason?: string;
+  approvedSupplementLimit?: string;
+  moldNo?: string;
   billNo: string;
   documentId?: string;
   version?: string;

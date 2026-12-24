@@ -2,7 +2,13 @@ import { productionResponse } from "./productionResponse";
 import { productionAttempt } from "./productionRetry";
 import { fetchOutput } from "./tradeOutput";
 import { parseTradeJson } from "./tradeJson";
-interface DocumentDraftPayload {
+interface ProductionFields {
+  issueType?: "MANUAL" | "SUPPLEMENT";
+  supplementReason?: string;
+  approvedSupplementLimit?: string;
+  moldNo?: string;
+}
+interface DocumentDraftPayload extends ProductionFields {
   billNo: string;
   documentId?: string;
   version?: string;
@@ -43,6 +49,7 @@ interface DocumentDraftPayload {
 	    qty: number | string;
     unitPrice: number | string | null;
     taxRate?: number | string;
+    heatLotNo?: string;
     lineRemark?: string;
     planDeliveryDate?: string;
   }>;
@@ -166,7 +173,7 @@ export interface DownstreamDocumentRef {
 
 export interface DocumentDetail {
   action?: string;
-  document: {
+  document: ProductionFields & {
     id?: string;
     billNo: string;
     version?: string | number;
@@ -262,6 +269,7 @@ export interface DocumentDetail {
     priceTaxTotal?: number | string;
     systemQty?: number | string;
     diffQty?: number | string;
+    heatLotNo?: string;
     lineRemark?: string;
     planDeliveryDate?: string;
     downstreamDocs?: DownstreamDocumentRef[];
@@ -542,6 +550,12 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   const production = ["materialIssue","materialReturn","productIn"].includes(type);
   const base = {
     billNo: payload.billNo,
+    ...(type === "materialIssue" ? {
+      issueType: payload.issueType,
+      supplementReason: payload.supplementReason,
+      approvedSupplementLimit: payload.approvedSupplementLimit
+    } : {}),
+    ...(type === "productIn" ? { moldNo: payload.moldNo } : {}),
     ...(production ? { expectedVersion: payload.version } : {}),
     ...(type.startsWith("purchase") && globalThis.crypto?.randomUUID ? { requestId: globalThis.crypto.randomUUID() } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),

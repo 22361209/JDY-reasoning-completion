@@ -103,6 +103,7 @@
         </FieldRenderer>
       </section>
 
+      <slot name="productionFields" />
       <section v-if="showProductInfoSection" class="master-record-section">
         <h3>产品信息</h3>
         <p v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">

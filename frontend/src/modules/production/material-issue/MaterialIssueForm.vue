@@ -128,7 +128,31 @@
     @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
-  />
+  >
+    <template #productionFields>
+      <fieldset class="weighing-fields" :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo">
+        <label>领料方式
+          <select :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
+            <option value="MANUAL">普通实领</option>
+            <option value="SUPPLEMENT">超额称重补料</option>
+          </select>
+        </label>
+        <template v-if="document.form.issueType === 'SUPPLEMENT'">
+          <label>补料原因<input v-model="document.form.supplementReason" maxlength="1000" @input="document.markDirty()" /></label>
+          <label>核准补料上限<input v-model="document.form.approvedSupplementLimit" inputmode="decimal" @input="document.markDirty()" /></label>
+          <span>仅限一行，填写超出应领量的额度，审核后生效。</span>
+        </template>
+        <template v-if="!document.form.billNo">
+          <input v-model.trim="taskNumber" placeholder="足额后再领，输入任务单号" aria-label="按任务单号领料" />
+          <button type="button" :disabled="!taskNumber || fetchingTask" @click="loadTask">加载任务</button>
+        </template>
+        <label v-for="(line,index) in document.form.lines" :key="index">
+          第{{ index+1 }}行 {{ line.productCode }} 炉批号
+          <input v-model="line.heatLotNo" type="text" placeholder="选填" :data-testid="'issue-heat-'+index" @input="document.markDirty()" />
+        </label>
+      </fieldset>
+    </template>
+  </DocumentForm>
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="material-issue"
@@ -276,42 +300,6 @@ let materialScrapEligibilityRequest = 0;
 const session = useSessionStore();
 const sourceContextRevision = ref(0);
 let wrapperActive = true;
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
-  JSON.stringify(session.permissionCodes.value), document.form.billNo], () => {
-  sourceContextRevision.value += 1;
-}, { flush: "sync" });
-onBeforeUnmount(() => { wrapperActive = false; sourceContextRevision.value += 1; materialScrapEligibilityRequest += 1; });
-
-watch(
-  () => [
-    document.form.billNo,
-    document.form.status,
-    document.form.closeStatus,
-    document.form.frozenStatus,
-    document.form.redSourceBillNo,
-    document.form.redReverseBillNo,
-    sourceContextRevision.value
-  ] as const,
-  async () => {
-    const currentRequest = materialScrapEligibilityRequest + 1;
-    materialScrapEligibilityRequest = currentRequest;
-    materialScrapPushEligible.value = false;
-    if (!wrapperActive || !hasMaterialScrapPushHeader.value) {
-      return;
-    }
-    const checkedBillNo = document.form.billNo;
-    const result = await checkMaterialScrapPushEligibility(checkedBillNo);
-    if (
-      wrapperActive && currentRequest === materialScrapEligibilityRequest
-      && checkedBillNo === document.form.billNo
-      && hasMaterialScrapPushHeader.value
-    ) {
-      materialScrapPushEligible.value = result.ok && result.eligible;
-    }
-  },
-  { immediate: true, flush: "sync" }
-);
-
 const dialogBindings = computed(() => ({
   pendingZeroEntrySave: document.pendingZeroEntrySave.value,
   zeroReasonOptions: document.zeroReasonOptions,
@@ -360,6 +348,70 @@ const dialogHandlers = {
   cancelPendingEntryPaste: document.cancelPendingEntryPaste,
   confirmPendingEntryPaste: document.confirmPendingEntryPaste
 };
+
+const taskNumber = ref("");
+const fetchingTask = ref(false);
+let pushingProduct = false;
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
+  JSON.stringify(session.permissionCodes.value), document.form.billNo], () => {
+  taskNumber.value = "";
+  fetchingTask.value = false;
+  sourceContextRevision.value += 1;
+}, { flush: "sync" });
+onBeforeUnmount(() => { wrapperActive = false; sourceContextRevision.value += 1; materialScrapEligibilityRequest += 1; });
+
+watch(
+  () => [
+    document.form.billNo,
+    document.form.status,
+    document.form.closeStatus,
+    document.form.frozenStatus,
+    document.form.redSourceBillNo,
+    document.form.redReverseBillNo,
+    sourceContextRevision.value
+  ] as const,
+  async () => {
+    const currentRequest = materialScrapEligibilityRequest + 1;
+    materialScrapEligibilityRequest = currentRequest;
+    materialScrapPushEligible.value = false;
+    if (!wrapperActive || !hasMaterialScrapPushHeader.value) {
+      return;
+    }
+    const checkedBillNo = document.form.billNo;
+    const result = await checkMaterialScrapPushEligibility(checkedBillNo);
+    if (
+      wrapperActive && currentRequest === materialScrapEligibilityRequest
+      && checkedBillNo === document.form.billNo
+      && hasMaterialScrapPushHeader.value
+    ) {
+      materialScrapPushEligible.value = result.ok && result.eligible;
+    }
+  },
+  { immediate: true, flush: "sync" }
+);
+
+function changeIssueType(event: Event) {
+  document.form.issueType = (event.target as HTMLSelectElement).value === "SUPPLEMENT" ? "SUPPLEMENT" : "MANUAL";
+  document.form.supplementReason = document.form.approvedSupplementLimit = undefined;
+  document.markDirty();
+}
+
+async function loadTask() {
+  const billNo = taskNumber.value;
+  if (!billNo || fetchingTask.value || !document.canEdit.value || props.locked) return;
+  const context = sourceContextRevision.value;
+  const before = JSON.stringify(document.form);
+  fetchingTask.value = true;
+  try {
+    const result = await fetchMaterialIssuePreviewFromTask(billNo);
+    if (!wrapperActive || context !== sourceContextRevision.value || !document.canEdit.value || props.locked
+        || taskNumber.value !== billNo || JSON.stringify(document.form) !== before) return;
+    if (!result.ok) { document.message.value = result.message; return; }
+    applyMaterialIssuePreview(result.data as MaterialIssuePreview, { billNo });
+  } finally {
+    if (context === sourceContextRevision.value) fetchingTask.value = false;
+  }
+}
 
 function noop() {}
 
@@ -450,7 +502,6 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
   };
 }
 
-let pushingProduct = false;
 async function pushDownProductIn() {
   if (pushingProduct) return;
   pushingProduct = true;
@@ -532,3 +583,10 @@ function setMessage(message: string, conflict = false) {
 
 defineExpose({ loadByBillNo, startNew, applyDetail, setMessage });
 </script>
+
+<style scoped>
+.weighing-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 0; padding: 6px 0; margin: 0; }
+.weighing-fields label { display: inline-flex; gap: 6px; align-items: center; }
+.weighing-fields input, .weighing-fields select { width: 155px; height: 28px; border: 1px solid #c7d2df; border-radius: 3px; padding: 0 6px; }
+.weighing-fields span { color: #885010; }
+</style>

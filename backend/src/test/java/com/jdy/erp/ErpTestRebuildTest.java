@@ -428,6 +428,178 @@ class ErpTestRebuildTest {
         assertThat(str("select distinct status from production_material_issue")).isEqualTo("DRAFT");
     }
 
+    @Autowired com.jdy.erp.production.api.ProductionController productionApi;
+    @Autowired com.jdy.erp.system.api.ListStubController listApi;
+
+    private void weighingFixture() {
+        productionFixture();
+        db.update("update inv_stock_balance set qty_on_hand=100,qty_available=100");
+        db.update("update production_task set qty=100,department_code='CY'");
+        db.update("delete from production_task_material_snapshot where line_no=2");
+        db.update("""
+            update production_task_material_snapshot set unit_qty=0.3755,required_qty=37.55,
+                issue_warehouse_id=(select warehouse_id from production_task),issue_warehouse_code_snapshot='CK-001'
+            """);
+    }
+
+    private MaterialIssueAppService.IssueDraftRequest weighing(String qty,String reason,String limit) {
+        var line=new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,new BigDecimal(qty),null,"　0045A　","PCS");
+        return new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,List.of(line),
+            limit==null?"MANUAL":"SUPPLEMENT",reason,limit);
+    }
+
+    private String returnLeftover(String source,String qty) {
+        String line=db.queryForObject("""
+            select l.id::text from production_material_issue_line l join production_material_issue i on l.issue_id=i.id
+            where i.bill_no=?
+            """,String.class,source);
+        return no(productionReturns.saveDraft(new MaterialReturnAppService.ReturnDraftRequest(null,source,LocalDate.now(),null,
+            List.of(new MaterialReturnAppService.ReturnLineRequest(line,"P",W,new BigDecimal(qty),null)))));
+    }
+
+    private void materialBalance(String net,String consumed) {
+        assertThat(db.queryForObject("select issued_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(net);
+        assertThat(db.queryForObject("select reconciled_qty from production_task_material_snapshot",BigDecimal.class)).isEqualByComparingTo(consumed);
+    }
+
+    @Test void weighedConsumptionAndReturnFloor() throws Exception {
+        weighingFixture();
+        String issue=no(issues.saveDraft(weighing("40","整板称重","2.45")));
+        issues.audit(issue);
+        assertThat(issues.detail(issue).toString()).contains("0045A","整板称重","SUPPLEMENT");
+        var complete=no(productIns.complete("TASK",new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(
+            null,valueOf(100),null," 009M ")));
+        productIns.audit(complete);
+        assertThat(productIns.detail(complete).toString()).contains("009M");
+        assertThat(str("select consumption_detail #>> '{materials,0,consumedQty}' from production_completion_line")).isEqualTo("37.5500");
+        assertThat(str("select jsonb_typeof(consumption_detail #> '{materials,0,consumedQty}') from production_completion_line")).isEqualTo("string");
+        materialBalance("40","37.55");
+        var returned=returnLeftover(issue,"2.45");
+        productionReturns.audit(returned);
+        materialBalance("37.55","37.55");
+        conflict(()->returnLeftover(issue,"0.01"));
+        conflict(()->issues.saveDraft(weighing("2.46",null,null)));
+        var again=no(issues.saveDraft(weighing("2.45",null,null)));
+        issues.audit(again);
+        materialBalance("40","37.55");
+        conflict(()->productionReturns.reverse(returned));
+        var original=db.queryForList("select * from inv_stock_txn order by id");
+        productIns.reverse(complete);
+        materialBalance("40","0");
+        productIns.audit(complete);
+        var red=no(productIns.redReverse(complete,new MaterialIssueAppService.RedReverseRequest(null)));
+        productIns.audit(red);
+        materialBalance("40","0");
+        productIns.reverse(red);
+        materialBalance("40","37.55");
+        assertThat(db.queryForList("select * from inv_stock_txn order by id")).containsAll(original).hasSizeGreaterThan(original.size());
+        assertListField("product-in-form-list","header","moldNo","009M",2);
+    }
+
+    @Test void partialConsumptionCarriesRoundingAfterEarlierReversal() {
+        weighingFixture();
+        db.update("update production_task set qty=3");
+        db.update("update production_task_material_snapshot set required_qty=1");
+        issues.audit(no(issues.saveDraft(weighing("1",null,null))));
+        var one=new com.jdy.erp.production.application.ProductInAppService.CompleteRequest(null,ONE,null);
+        String first=no(productIns.complete("TASK",one));
+        productIns.audit(first);
+        materialBalance("1","0.3333");
+        productIns.audit(no(productIns.complete("TASK",one)));
+        materialBalance("1","0.6667");
+        productIns.reverse(first);
+        materialBalance("1","0.3334");
+        productIns.audit(no(productIns.complete("TASK",null)));
+        materialBalance("1","1");
+    }
+
+    @Test void approvedSupplementIsSymmetric() {
+        weighingFixture();
+        String manual=no(issues.saveDraft(weighing("37.55",null,null)));
+        issues.audit(manual);
+        var extra=no(issues.saveDraft(weighing("2.45","整板称重","2.45")));
+        issues.audit(extra);
+        materialBalance("40","0");
+        issues.reverse(extra);
+        conflict(()->issues.saveDraft(weighing("0.01",null,null)));
+        issues.audit(extra);
+        String red=no(issues.redReverse(extra,new MaterialIssueAppService.RedReverseRequest(null)));
+        issues.audit(red);
+        materialBalance("37.55","0");
+        conflict(()->issues.saveDraft(weighing("0.01",null,null)));
+        issues.reverse(red);
+        materialBalance("40","0");
+    }
+
+    @Test void supplementAuditRace() throws Exception {
+        weighingFixture();
+        var a=no(issues.saveDraft(weighing("40","甲","2.45")));
+        var b=no(issues.saveDraft(weighing("40","乙","2.45")));
+        productionContenders(()->issues.audit(a),()->issues.audit(b));
+        materialBalance("40","0");
+        assertThat(facts()).isOne();
+    }
+
+    @Test void weighingInputGuards() {
+        weighingFixture();
+        for (String reason:List.of(" ","\u200b　","甲\u0001乙","甲".repeat(1001)))
+            assertThatThrownBy(()->issues.saveDraft(weighing("40",reason,"2.45"))).isInstanceOf(ResponseStatusException.class);
+        for (String limit:List.of("0","-1","1e3","2.45001","100000000000000"))
+            assertThatThrownBy(()->issues.saveDraft(weighing("40","称重",limit))).isInstanceOf(ResponseStatusException.class);
+        var draft=weighing("40","称重","2.45");
+        var line=draft.lines().getFirst();
+        for (var lines:List.of(List.of(line,line),
+                List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"Q",W,ONE,null,null,"PCS")),
+                List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null,null,"kg"))))
+            assertThatThrownBy(()->issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,lines,
+                "SUPPLEMENT","称重","2.45"))).isInstanceOf(ResponseStatusException.class);
+        conflict(()->issues.saveDraft(weighing("40","称重","2.44")));
+        var body=json.<ObjectNode>valueToTree(draft).put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0);
+        body.put("issueType"," backFLUSH ");
+        for (Runnable action:List.<Runnable>of(()->productionApi.issue("TASK",body),()->productionApi.saveIssueDraft(body),
+            ()->productionApi.auditIssue("ISSUE",body),()->productionApi.materialIssuePreview("TASK",Map.of("issueType"," Backflush ")),
+            ()->productionApi.materialIssuePreview("TASK",Map.of("backflushCompletionId","1"))))
+            assertThatThrownBy(action::run).isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        body.put("issueType","SUPPLEMENT").put("approvedSupplementLimit",2.45);
+        assertThatThrownBy(()->productionApi.saveIssueDraft(body)).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        body.put("approvedSupplementLimit","2.45");
+        when(session.currentRoleCode()).thenReturn("NO_AUDIT");
+        assertThatThrownBy(()->productionApi.issue("TASK",body)).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(403));
+        assertThat(num("select count(*) from production_material_issue")).isZero();
+        assertThat(facts()).isZero();
+    }
+
+    private void assertListField(String key,String view,String field,String value,int total) throws Exception {
+        var filter=json.writeValueAsString(Map.of(field,Map.of("operator","包含","value",value)));
+        var request=new ListQueryRequest(key,"","",1,1,view,"","",filter,"","","","","","","","",false);
+        var result=lists.query(request,provider);
+        assertThat(result.total()).isEqualTo(total);
+        assertThat(result.rows()).hasSize(1);
+        assertThat(result.rows().getFirst().get(field).toString()).contains(value);
+        var csv=MockMvcBuilders.standaloneSetup(listApi).build().perform(MockMvcRequestBuilders.get("/api/lists/"+key+"/export.csv")
+            .param("view",view).param("columnFilters",filter)).andExpect(MockMvcResultMatchers.status().isOk())
+            .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv).contains(value);
+        if (value.startsWith("=")) assertThat(csv).contains("'"+value);
+    }
+
+    @Test void lotAggregationAndCsv() throws Exception {
+        productionFixture();
+        db.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,product_code_snapshot,product_name_snapshot)
+            select task_id,3,product_id,1,1,'P','P' from production_task_material_snapshot where line_no=1
+            """);
+        var lines=List.of(new MaterialIssueAppService.IssueLineRequest(1,1,"P",W,ONE,null,"0045A","PCS"),
+            new MaterialIssueAppService.IssueLineRequest(2,2,"Q",W,ONE,null,"=1+1","PCS"),
+            new MaterialIssueAppService.IssueLineRequest(3,3,"P",W,ONE,null,"0045A","PCS"));
+        issues.saveDraft(new MaterialIssueAppService.IssueDraftRequest(null,"TASK",W,null,lines));
+        assertListField("material-issue-form-list","header","heatLotNo","0045A、=1+1",1);
+        assertListField("material-issue-form-list","detail","heatLotNo","0045A",2);
+        assertListField("material-issue-form-list","detail","heatLotNo","=1+1",1);
+    }
+
     private void productionFixture() {
         db.update("update md_product set is_produce=true where code='R'");
         db.update("insert into prod_bom(code, product_id) select 'B', id from md_product where code='R'");

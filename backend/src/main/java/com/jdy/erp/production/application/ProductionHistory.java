@@ -28,6 +28,16 @@ final class ProductionHistory {
             " WHERE h.id=?",String.class,id);
         if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
         var head=db.queryForMap("SELECT * FROM "+table+" WHERE id=?",id);
+        for (var entry:Map.of("moldNo","mold_no","issueType","issue_type","supplementReason","supplement_reason").entrySet()) {
+            if (head.containsKey(entry.getValue()) && body.hasNonNull(entry.getKey())
+                    && !Objects.toString(head.get(entry.getValue()),"").equals(body.path(entry.getKey()).asText())) throw immutable();
+        }
+        if (body.hasNonNull("approvedSupplementLimit")) {
+            try {
+                if (!(head.get("approved_supplement_limit") instanceof BigDecimal limit)
+                        || limit.compareTo(new BigDecimal(body.path("approvedSupplementLimit").asText()))!=0) throw immutable();
+            } catch (NumberFormatException e) { throw immutable(); }
+        }
         for (String field:List.of("billDate","businessType")) {
             String keyName=field.equals("billDate")?"bill_date":"business_type";
             if (field.equals("billDate") && !head.containsKey(keyName) && body.has(field)) {
@@ -43,6 +53,8 @@ final class ProductionHistory {
         for(int i=0;i<rows.size();i++) {
             var old=rows.get(i);
             var line=lines.get(i);
+            if (line.has("heatLotNo") && !Objects.toString(old.get("heat_lot_no"),"").equals(line.path("heatLotNo").asText("")))
+                throw immutable();
             String qty=scrap?"scrapQty":"qty";
             if ((line.hasNonNull("lineId") && !old.get("id").toString().equals(line.get("lineId").asText()))
                 || (line.hasNonNull("productId") && !old.get("product_id").toString().equals(line.get("productId").asText()))

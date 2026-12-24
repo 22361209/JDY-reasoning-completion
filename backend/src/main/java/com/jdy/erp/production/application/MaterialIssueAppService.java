@@ -76,7 +76,8 @@ public class MaterialIssueAppService {
         TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT i.id::text AS id,
-                   i.bill_no AS "billNo", i.version,
+                   i.bill_no AS "billNo", i.version, i.issue_type AS "issueType",
+                   i.supplement_reason AS "supplementReason",i.approved_supplement_limit::text AS "approvedSupplementLimit",
                    t.bill_no AS "sourceOrderNo",
                    'SC' AS "customerCode",
                    {display:t.product_name_snapshot} AS customer,
@@ -113,7 +114,7 @@ public class MaterialIssueAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产领料单不存在");
         }
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT l.id::text AS "lineId", l.line_no AS "lineNo",
+            SELECT l.id::text AS "lineId", l.heat_lot_no AS "heatLotNo", l.line_no AS "lineNo",
                    l.product_id::text AS "productId",
                    {display:l.product_code_snapshot} AS "productCode",
                    {display:l.product_name_snapshot} AS "productName",
@@ -182,6 +183,21 @@ public class MaterialIssueAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(IssueDraftRequest request) {
         TenantContext.requireTenant();
+        var type=issueType(request.issueType());
+        var reason=com.jdy.erp.shared.application.OperationReason.clean(request.supplementReason());
+        BigDecimal limit=null;
+        if ("SUPPLEMENT".equals(type)) {
+            if (request.lines()==null || request.lines().size()!=1 || request.lines().getFirst()==null
+                    || (request.lines().getFirst().lineNo()==null && request.lines().getFirst().sourceLineNo()==null)
+                    || (request.lines().getFirst().productCode()==null && request.lines().getFirst().productId()==null)
+                    || request.lines().getFirst().qty()==null || reason.isBlank()
+                    || reason.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c)==Character.FORMAT))
+                throw badIssue("称重补料须选择一行并填写实领量和有效补料原因");
+            var value=request.approvedSupplementLimit();
+            if (value==null || !value.matches("[0-9]{1,14}([.][0-9]{1,4})?") || new BigDecimal(value).signum()<=0)
+                throw badIssue("核准补料上限须为正数，最多14位整数和4位小数");
+            limit=new BigDecimal(value);
+        } else if (!reason.isEmpty() || request.approvedSupplementLimit()!=null) throw badIssue("普通实领不能设置补料额度");
         var issueBillNo = numberingService.assignBillNo("materialIssue", request.billNo());
         var existingDraft = lockExistingDraft(issueBillNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, issueBillNo, "生产领料单");
@@ -221,7 +237,12 @@ public class MaterialIssueAppService {
         assertNoNonVoidMaterialReturn(issueId, "覆盖保存");
         inventoryTraceLifecycleService.assertNoPostingHistory(issueId);
         jdbcTemplate.update("DELETE FROM production_material_issue_line WHERE issue_id = ?::uuid", issueId);
+        jdbcTemplate.update("""
+            UPDATE production_material_issue SET issue_type=?, supplement_reason=nullif(?,''),approved_supplement_limit=?
+            WHERE id=?::uuid
+            """,type,reason,limit,issueId);
         insertSnapshotIssueLines(issueId, taskId, materialWarehouseCode, request.lines(), existingLineRemarks);
+        quantities.assertIssueDelta(issueId,taskId,BigDecimal.ONE);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "SAVE_ISSUE_DRAFT", "production_material_issue",
             UUID.fromString(issueId), issueBillNo, Map.of(),
@@ -335,7 +356,6 @@ public class MaterialIssueAppService {
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid
-              AND s.required_qty - s.issued_qty > 0
             ORDER BY s.line_no
             """), task.get("id"));
         if (lines.isEmpty()) {
@@ -384,7 +404,7 @@ public class MaterialIssueAppService {
 	        }
             productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
                 "production_material_issue_line", "issue_id", "PRODUCTION", BILL_TABLE), billNo, Capability.INVENTORY);
-	        validateIssueQtyWithinTask(billNo, String.valueOf(issue.get("taskId")));
+
 	        postIssueLines(billNo, BigDecimal.ONE.negate(), "PRODUCTION_ISSUE", PostingAction.AUDIT);
 	        applyIssueQtyToTask(issue.get("id"), issue.get("taskId"));
 	        var rows = markAudited(issue.get("id"));
@@ -423,8 +443,9 @@ public class MaterialIssueAppService {
         return saveDraft(new IssueDraftRequest(
             request == null ? null : request.billNo(),
             normalizedTaskBillNo,
-            request == null ? null : request.materialWarehouseCode(),
-            null
+            request == null ? null : request.materialWarehouseCode(), null,
+            request == null ? null : request.lines(), request == null ? null : request.issueType(),
+            request == null ? null : request.supplementReason(), request == null ? null : request.approvedSupplementLimit()
         ));
     }
 
@@ -457,7 +478,7 @@ public class MaterialIssueAppService {
         var lines = jdbcTemplate.queryForList("""
             SELECT s.line_no AS "lineNo",
                    s.product_id::text AS "productId",
-                   s.product_code_snapshot AS "materialCode",
+                   s.product_code_snapshot AS "materialCode", s.product_unit_snapshot AS unit, p.code AS current_code,
                    s.product_name_snapshot AS "materialName",
                    s.product_spec_snapshot AS spec,
                    COALESCE(snapshot_warehouse.code, '') AS "snapshotWarehouseCode",
@@ -528,6 +549,16 @@ public class MaterialIssueAppService {
                     BigDecimal.ONE,
                     resolvedIssueLineRemark(requestLine, line, existingLineRemarks)
                 );
+                if (requestLine!=null) {
+                    if ((requestLine.productId()!=null && !requestLine.productId().isBlank() && !requestLine.productId().equalsIgnoreCase(line.get("productId").toString()))
+                        || (requestLine.warehouseId()!=null && !requestLine.warehouseId().equalsIgnoreCase(warehouseId.toString()))
+                        || (requestLine.productCode()!=null && !requestLine.productCode().equals(line.get("materialCode"))
+                            && !(line.get("materialCode")==null && requestLine.productCode().equals(line.get("current_code"))))
+                        || (requestLine.unit()!=null && !requestLine.unit().equals(line.get("unit"))))
+                        throw badIssue("领料物料或单位与来源行不一致");
+                    jdbcTemplate.update("UPDATE production_material_issue_line SET heat_lot_no=? WHERE issue_id=?::uuid AND line_no=?",
+                        identifier(requestLine.heatLotNo()),issueId,line.get("lineNo"));
+                }
                 insertedLines++;
             }
         }
@@ -614,32 +645,11 @@ public class MaterialIssueAppService {
         if (qty.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "领料数量必须大于 0");
         }
-        if (qty.compareTo(defaultQty) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "领料数量不能超过生产任务剩余用料");
-        }
+        if (qty.stripTrailingZeros().scale()>4 || qty.precision()-qty.scale()>14) throw badIssue("领料数量精度超限");
         return qty;
     }
 
-	    private void validateIssueQtyWithinTask(String billNo, String taskId) {
-	        var violations = jdbcTemplate.queryForList("""
-	            SELECT s.line_no
-            FROM production_task_material_snapshot s
-            JOIN (
-                SELECT line_no, SUM(qty) AS qty
-                FROM production_material_issue_line l
-                JOIN production_material_issue i ON i.id = l.issue_id
-                WHERE i.bill_no = ?
-                GROUP BY line_no
-            ) issued ON issued.line_no = s.line_no
-            WHERE s.task_id = ?::uuid
-              AND s.issued_qty + issued.qty > s.required_qty
-            """, billNo, taskId);
-        if (!violations.isEmpty()) {
-	            throw new ResponseStatusException(HttpStatus.CONFLICT, "领料数量不能超过生产任务剩余用料");
-	        }
-	    }
-
-	    private void validateRedIssueQtyWithinTask(Object issueId, Object taskId) {
+    private void validateRedIssueQtyWithinTask(Object issueId, Object taskId) {
 	        var invalidLines = jdbcTemplate.queryForList("""
 	            SELECT s.line_no
 	            FROM production_task_material_snapshot s
@@ -827,11 +837,15 @@ public class MaterialIssueAppService {
         assertNoNonVoidMaterialReturn(sourceRows.get(0).get("id"), "红冲");
         assertNoNonVoidProductIn(sourceRows.get(0).get("id"));
 	        var redRows = jdbcTemplate.queryForList("""
-	            INSERT INTO production_material_issue (bill_no, task_id, red_source_bill_id, status)
-	            VALUES (?, ?::uuid, ?::uuid, ?)
+	            INSERT INTO production_material_issue (bill_no, task_id, red_source_bill_id, status,issue_type,supplement_reason,approved_supplement_limit)
+                SELECT ?,?::uuid,id,?,issue_type,supplement_reason,approved_supplement_limit FROM production_material_issue WHERE id=?::uuid
 	            RETURNING id::text AS id, bill_no AS "billNo", status
-	            """, redBillNo, sourceRows.get(0).get("taskId"), sourceRows.get(0).get("id"), BillStatus.DRAFT.name());
+	            """, redBillNo, sourceRows.get(0).get("taskId"), BillStatus.DRAFT.name(), sourceRows.get(0).get("id"));
 	        copyIssueLines(billNo, String.valueOf(redRows.get(0).get("id")), true);
+            jdbcTemplate.update("""
+                UPDATE production_material_issue_line r SET heat_lot_no=l.heat_lot_no FROM production_material_issue_line l
+                WHERE r.issue_id=?::uuid AND l.issue_id=?::uuid AND r.line_no=l.line_no
+                """,redRows.getFirst().get("id"),sourceRows.getFirst().get("id"));
 	        operationLogService.logCurrent(OperationLogCommand.success(
 	            "PRODUCTION", "CREATE_RED_ISSUE_DRAFT", "production_material_issue",
 	            UUID.fromString(String.valueOf(redRows.get(0).get("id"))), redBillNo, Map.of(),
@@ -1033,16 +1047,47 @@ public class MaterialIssueAppService {
     }
 
 
-    public record IssueRequest(String billNo, String materialWarehouseCode) {
+    private static ResponseStatusException badIssue(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);
     }
 
-    public record IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, String remark, List<IssueLineRequest> lines) {
+    static String identifier(String raw) {
+        if (raw==null) return null;
+        var text=raw.replaceAll("(?U)^[\\s\\p{Cf}]+|[\\s\\p{Cf}]+$","");
+        if (text.codePoints().anyMatch(Character::isISOControl)) throw badIssue("批号或模具号含有非法字符");
+        return text.isEmpty()?null:text;
+    }
+
+    static String issueType(String raw) {
+        if (raw==null) return "MANUAL";
+        var type=identifier(raw);
+        if ("MANUAL".equalsIgnoreCase(type)) return "MANUAL";
+        if ("SUPPLEMENT".equalsIgnoreCase(type)) return "SUPPLEMENT";
+        throw badIssue("不支持该领料方式");
+    }
+
+    public record IssueRequest(String billNo, String materialWarehouseCode,List<IssueLineRequest> lines,
+                               String issueType,String supplementReason,String approvedSupplementLimit) {
+        public IssueRequest(String billNo,String warehouse) { this(billNo,warehouse,null,null,null,null); }
+    }
+
+    public record IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, String remark, List<IssueLineRequest> lines,
+                                    String issueType,String supplementReason,String approvedSupplementLimit) {
+        public IssueDraftRequest(String billNo,String source,String warehouse,String remark,List<IssueLineRequest> lines) {
+            this(billNo,source,warehouse,remark,lines,null,null,null);
+        }
         public IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, List<IssueLineRequest> lines) {
             this(billNo, sourceOrderNo, materialWarehouseCode, null, lines);
         }
     }
 
-    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty, String lineRemark) {
+    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty, String lineRemark,String heatLotNo,String unit,String productId,String warehouseId) {
+        public IssueLineRequest(Integer lineNo,Integer sourceLineNo,String code,String warehouse,BigDecimal qty,String remark,String lot,String unit) {
+            this(lineNo,sourceLineNo,code,warehouse,qty,remark,lot,unit,null,null);
+        }
+        public IssueLineRequest(Integer lineNo,Integer sourceLineNo,String productCode,String warehouseCode,BigDecimal qty,String remark) {
+            this(lineNo,sourceLineNo,productCode,warehouseCode,qty,remark,null,null);
+        }
         public IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty) {
             this(lineNo, sourceLineNo, productCode, warehouseCode, qty, null);
         }

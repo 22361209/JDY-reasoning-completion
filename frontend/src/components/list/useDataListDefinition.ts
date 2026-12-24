@@ -926,6 +926,8 @@ function withLifecycleDisplayColumns(listKey: string, definition: RawListDefinit
   const hasColumn = (field: string) => columns.some((column) => column.field === field);
   if (/^(production-(plan|task)|task-track|material-(issue|return|scrap)|product-in|kit-analysis)/.test(listKey)) {
     const labels: Record<string,string> = {currentProductName:"物料现名参考",currentWarehouseName:"仓库现名参考"};
+    if (listKey.startsWith("material-issue-")) labels.heatLotNo = "炉批号";
+    if (listKey.startsWith("product-in-")) labels.moldNo = "模具号";
     if (listKey === "material-return-form-list") labels.warehouseName = "仓库名称";
     if (!listKey.startsWith("kit-analysis")) {
       Object.assign(labels,{ownerName:"经办人",auditorName:"审核人"});
@@ -1147,6 +1149,8 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
       { field: "billNo", title: "单据编号", width: 170, fixed: "left", visible: true },
       ...(tradeLists.has(listKey())?[currencyColumn()]:[]),
       ...partyCodeColumn,
+      ...(listKey().startsWith("material-issue-") ? [{ field:"heatLotNo", title:"炉批号", width:140, visible:true }] : []),
+      ...(listKey().startsWith("product-in-") ? [{ field:"moldNo", title:"模具号", width:140, visible:true }] : []),
       ...(/^(material-issue|product-in|material-return|material-scrap)/.test(listKey()) ? [
         { field:"currentProductName", title:"物料现名参考", width:150, visible:true },
         { field:"currentWarehouseName", title:"仓库现名参考", width:140, visible:true },
