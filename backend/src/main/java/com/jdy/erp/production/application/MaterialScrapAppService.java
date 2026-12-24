@@ -365,8 +365,15 @@ public class MaterialScrapAppService {
 
     private Map<String, Object> changeStockIn(String billNo, boolean reverse) {
         var header = requireScrapHeader(validationService.required(billNo, "材料报废单号"), true);
-        if (!"AUDITED".equals(header.get("status"))) {
-            throw conflict("只有已审核材料报废单可以执行报废入库或撤销");
+        if (jdbcTemplate.queryForList("""
+            SELECT t.id FROM production_material_scrap h
+            JOIN production_material_issue i ON i.id=h.source_issue_id JOIN production_task t ON t.id=i.task_id
+            WHERE h.id=?::uuid AND h.status='AUDITED' AND h.close_status='OPEN' AND h.frozen_status='NORMAL'
+              AND i.status='AUDITED' AND i.close_status='OPEN' AND i.frozen_status='NORMAL'
+              AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+            FOR UPDATE OF t,i,h
+            """,header.get("id")).isEmpty()) {
+            throw conflict("请核对材料报废单、领料单与生产任务的审核、关闭及冻结状态");
         }
         var lines = scrapLines(String.valueOf(header.get("id")), true).stream()
             .filter(line -> Boolean.TRUE.equals(line.get("isStockIn")))

@@ -91,6 +91,94 @@ class ProductionPreviewTest {
         return raw;
     }
 
+    @Test void weldHttp() throws Exception {
+        var raw=fixture("MRWELD");
+        raw.execute("""
+            update prod_bom set enabled=true,is_current=true,audit_status='AUDITED' where code='MR-A';
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+              select 'PL',b.id,b.product_id,w.id,30,'AUDITED' from prod_bom b,md_warehouse w where w.code='CK-001' and b.code='MR-A';
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no)
+              select id,1,bom_id,product_id,warehouse_id,30,'MR-A','MR-A','MR-A',1 from production_plan where bill_no='PL';
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_code_snapshot,product_name_snapshot,plan_id,plan_line_id,source_kind,policy_version,bom_code_snapshot,bom_version_no,bom_revision,department_code)
+              select 'WT'||n,b.id,b.product_id,l.warehouse_id,10,'AUDITED','MR-A','MR-A',l.plan_id,l.id,'PLAN_ROOT',2,'MR-A',1,%s,'HJ'
+              from production_plan_line l join prod_bom b on b.id=l.bom_id cross join generate_series(1,3) n where b.code='MR-A';
+            update production_task set root_task_id=id;
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty,reconciled_qty,issue_warehouse_id)
+              select t.id,1,p.id,1,10,10,2,t.warehouse_id from production_task t,md_product p where p.code='MR-B';
+            insert into production_material_issue(bill_no,task_id,status) select 'I'||bill_no,id,'AUDITED' from production_task;
+            insert into production_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty)
+              select i.id,1,m.product_id,t.warehouse_id,10 from production_material_issue i join production_task t on i.task_id=t.id join production_task_material_snapshot m on m.task_id=t.id;
+            insert into production_material_scrap(bill_no,bill_date,source_issue_id,workshop_id,workshop_code_snapshot,workshop_name_snapshot,status)
+              select 'S'||i.bill_no,current_date,i.id,d.id,d.code,d.name,'AUDITED' from production_material_issue i,md_production_department d where d.code='HJ';
+            insert into production_material_scrap_line(scrap_id,line_no,source_issue_line_id,product_id,product_code_snapshot,product_name_snapshot,product_unit_snapshot,source_warehouse_id,source_warehouse_code_snapshot,issue_qty_snapshot,available_scrap_qty_snapshot,scrap_qty,scrap_reason)
+              select h.id,1,l.id,l.product_id,'MR-B','MR-B','PCS',l.warehouse_id,'CK-001',10,10,1,'损失' from production_material_scrap h join production_material_issue_line l on l.issue_id=h.source_issue_id;
+            insert into production_completion(bill_no,task_id,qty,status)
+              select 'C'||bill_no,id,0,'AUDITED' from production_task;
+            insert into production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output,scrap_reason,product_code_snapshot,product_name_snapshot)
+              select c.id,1,t.product_id,t.warehouse_id,0,2,true,'焊损','MR-A','MR-A' from production_completion c join production_task t on c.task_id=t.id;
+            """.formatted(com.jdy.erp.production.application.BomIntegrity.REVISION));
+        var seen=new HashSet<String>();
+        for(int page=1;page<=3;page++) {
+            var response=mvc.perform(get("/api/lists/product-in-task-source-selector").session(session).header(HEADER,id)
+                .param("pageSize","1").param("page",String.valueOf(page))).andExpect(status().isOk()).andReturn().getResponse();
+            var result=json.readTree(response.getContentAsByteArray());
+            assertThat(result.path("total").asInt()).isEqualTo(3);
+            assertThat(result.path("rows").size()).isOne();
+            var row=result.at("/rows/0");
+            seen.add(row.path("billNo").asText());
+            assertThat(new java.math.BigDecimal(row.path("completableQty").asText())).isEqualByComparingTo("7");
+        }
+        assertThat(seen).hasSize(3);
+        raw.update("""
+            update production_completion_line l set warehouse_code_snapshot='CK-001',
+              consumption_detail=jsonb_build_object('schemaVersion',2,'materials',jsonb_build_array(
+                jsonb_build_object('snapshotId',m.id,'consumedQty','2','goodConsumed','0','scrapConsumed','2')))
+            from production_completion c join production_task_material_snapshot m on m.task_id=c.task_id
+            where c.id=l.completion_id and c.bill_no='CWT2'
+            """);
+        call("/api/production/product-ins/CWT2/reverse",json.createObjectNode().put("expectedVersion",0).put("reason","复核"),200);
+        var edit=json.createObjectNode().put("billNo","CWT2").put("sourceOrderNo","WT2").put("expectedVersion",1).put("remark","复核");
+        var history=edit.putArray("lines").addObject().put("productCode","MR-A").put("warehouseCode","CK-001")
+            .put("qty","0").put("scrapQty","2").put("scrapReason","改动");
+        call("/api/production/product-ins/draft",edit,409);
+        history.put("scrapReason","焊损");
+        call("/api/production/product-ins/draft",edit,200);
+        String path="/api/production/product-ins/CWT1/lines/"+raw.queryForObject(
+            "select id::text from production_completion_line where completion_id=(select id from production_completion where bill_no='CWT1')",String.class)+"/replenish";
+        var body=json.createObjectNode().put("expectedVersion",0).put("requestId",UUID.randomUUID().toString()).put("qty","1").put("reason","补产");
+        for(var bad:List.of("\u2060","\u0007","焊损\u202e","字".repeat(1001))) call(path,body.deepCopy().put("reason",bad),400);
+        for(var qty:List.of("0","1.00001","100000000000000","1e1")) call(path,body.deepCopy().put("qty",qty),400);
+        call(path,body.deepCopy().put("sourceType","OTHER"),400);
+        call(path,body.deepCopy().put("qty",1),400);
+        for(String perm:List.of("production.document.read","production.task.create")) {
+            String name=perm.endsWith("read")?"weldread":"weldcreate";
+            platform.update("insert into sys_role(code,name) values (?,?)",name,name);
+            platform.update("insert into sys_user(username,display_name,password_hash) select ?,?,password_hash from sys_user where username=?",name,name,owner);
+            platform.update("insert into sys_permission(role_id,permission_code) select id,? from sys_role where code=?",perm,name);
+            platform.update("insert into sys_user_role select u.id,r.id from sys_user u,sys_role r where u.username=? and r.code=?",name,name);
+            platform.update("insert into sys_user_account_set(user_id,account_set_id,role_id,is_default) select u.id,?::uuid,r.id,true from sys_user u,sys_role r where u.username=? and r.code=?",id,name,name);
+            var reduced=((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(login)).put("username",name);
+            var limited=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(reduced.toString()))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+            mvc.perform(post(path).session(limited).header(HEADER,id).contentType("application/json").content(body.toString())).andExpect(status().isForbidden());
+        }
+        var success=call(path,body,201);
+        var holder=platform.queryForMap("select id,session_generation from sys_user where username='weldread'");
+        raw.update("""
+            insert into doc_edit_lock(document_type,bill_no,holder_user_id,holder_generation,holder_username,holder_display_name,expires_at)
+            values ('productIn','CWT1',?,?,'weldread','限权',now()+interval '1 hour'),
+                   ('productIn','EXPIRED',gen_random_uuid(),0,'test','test',now()-interval '1 hour')
+            """,holder.get("id"),holder.get("session_generation"));
+        var replay=call(path,body,201);
+        assertThat(replay.equals((a,b)->a.isNumber() && b.isNumber()
+            ? a.decimalValue().compareTo(b.decimalValue()) : a.equals(b)?0:1,success)).isTrue();
+        assertThat(raw.queryForObject("select count(*) from production_task where source_kind='SCRAP_REPLENISH'",Integer.class)).isOne();
+        assertThat(raw.queryForObject("select count(*) from doc_edit_lock",Integer.class)).isEqualTo(2);
+        call(path,body.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",1),423);
+        mvc.perform(post(path).session(session).header(HEADER,UUID.randomUUID().toString()).contentType("application/json")
+            .content(body.toString())).andExpect(status().isConflict());
+    }
+
     @Test void mixedRecipeReleasesAndConsumesOnlyMain() throws Exception {
         var raw=fixture("MRMIX");
         raw.update("""

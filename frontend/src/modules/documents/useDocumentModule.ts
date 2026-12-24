@@ -284,7 +284,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
   const canAudit = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
   const canReverse = computed(() => !receipt.blocked && hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
-  const canRedReverse = computed(() => form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canRedReverse = computed(() => !(config.saveType === "productIn" && form.lines.some(line =>
+    line.isFinalScrapOutput || /[1-9]/.test(line.scrapQty ?? ""))) && form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
   const canVoid = computed(() => !receipt.blocked && hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
   const canClose = computed(() => !receipt.blocked && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
   const canUnclose = computed(() => !receipt.blocked && Boolean(
@@ -591,7 +592,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         stockInTransit: line.stockInTransit,
         heatLotNo: line.heatLotNo ?? undefined,
         ...(config.saveType === "productIn" ? {
-          lineId: line.lineId, scrapQty: String(line.scrapQty ?? "0"),
+          lineId: line.lineId, replenishedQty: line.replenishedQty, remainingReplenishQty: line.remainingReplenishQty,
+          scrapQty: String(line.scrapQty ?? "0"),
           scrapReason: line.scrapReason ?? "", isFinalScrapOutput: line.isFinalScrapOutput
         } : {}),
         lineRemark: String(line.lineRemark ?? ""),
@@ -2501,6 +2503,7 @@ function downstreamRedReverseImpact(doc: DownstreamDocumentRef) {
 
 function isBlankEntryLine(line: OrderLineForm) {
   return !entryLineProductCode(line)
+    && !/[1-9]/.test(line.scrapQty ?? "") && !line.scrapReason?.trim()
     && !String(line.productName ?? "").trim()
     && !String(line.spec ?? "").trim()
     && !String(line.lineRemark ?? "").trim()
@@ -2625,8 +2628,9 @@ function focusNextAfterSelector(selectorId: string) {
 
 function validWeldOutput(good: string, scrap: string, reason: string) {
   const decimal = /^\d{1,14}(?:\.\d{1,4})?$/;
-  return decimal.test(good) && decimal.test(scrap) && /[1-9]/.test(good + scrap)
-    && /[1-9]/.test(scrap) === Boolean(reason.trim());
+  const cleaned = reason.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
+  return cleaned.length <= 1000 && !/[\p{Cc}\p{Cf}]/u.test(cleaned) && decimal.test(good) && decimal.test(scrap) && /[1-9]/.test(good + scrap)
+    && /[1-9]/.test(scrap) === Boolean(cleaned);
 }
 
 function validProductionQty(value: string) {

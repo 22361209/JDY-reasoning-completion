@@ -31,6 +31,8 @@ export interface OrderLineForm {
   scrapQty?: string;
   scrapReason?: string;
   isFinalScrapOutput?: boolean;
+  replenishedQty?: string;
+  remainingReplenishQty?: string;
   supplierId?: string;
   lineId?: string;
   lineNo?: number;

@@ -342,8 +342,12 @@ public class ProductionController {
 
     @PostMapping("/product-ins/draft")
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> saveProductInDraft(@RequestBody JsonNode body) {
+    public ResponseEntity<Map<String,Object>> saveProductIn(@RequestBody JsonNode body) {
+        var saved = saveProductInDraft(body);
+        return ResponseEntity.status(body.hasNonNull("expectedVersion") ? HttpStatus.OK : HttpStatus.CREATED).body(saved);
+    }
+
+    public Map<String, Object> saveProductInDraft(JsonNode body) {
         var request = writes.parse(body, ProductInDraftRequest.class);
         return writes.execute("productIn", null, "SAVE", body, () -> productInAppService.saveDraft(request));
     }

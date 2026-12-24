@@ -61,7 +61,9 @@ final class ProductionGraph {
         db.queryForList("SELECT id FROM md_product WHERE id IN (SELECT t.product_id"+task+
             " UNION SELECT material_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")) ORDER BY id FOR SHARE",number,number);
         db.queryForList("SELECT id FROM md_warehouse WHERE id IN (SELECT t.warehouse_id"+task+
-            " UNION SELECT issue_warehouse_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")) ORDER BY id FOR SHARE",number,number);
+            " UNION SELECT issue_warehouse_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")"+
+            " UNION SELECT default_warehouse_id FROM md_product WHERE id IN (SELECT material_id FROM prod_bom_line"+
+            " WHERE bom_id IN (SELECT t.bom_id"+task+"))) ORDER BY id FOR SHARE",number,number,number);
         db.queryForList("SELECT id FROM md_production_department WHERE code IN (SELECT t.department_code"+task+") ORDER BY id FOR SHARE",number);
     }
 

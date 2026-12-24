@@ -63,7 +63,7 @@ public class ProductInAppService {
         TenantContext.requireTenant();
         var billRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT c.id::text AS id,
-                   c.bill_no AS "billNo", c.version,c.mold_no AS "moldNo",
+                   c.bill_no AS "billNo", c.version,c.close_status AS "closeStatus",c.frozen_status AS "frozenStatus",c.mold_no AS "moldNo",
                    t.bill_no AS "sourceOrderNo",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
@@ -113,10 +113,13 @@ public class ProductInAppService {
                    {current:w.name:currentWarehouseName},
                    l.qty,l.scrap_qty::text AS "scrapQty",l.scrap_reason AS "scrapReason",
                    l.is_final_scrap_output AS "isFinalScrapOutput",
+                   used.qty::text AS "replenishedQty",greatest(l.scrap_qty-used.qty,0)::text AS "remainingReplenishQty",
                    l.unit_price AS "unitPrice",
                    l.amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM production_completion_line l
+            CROSS JOIN LATERAL (SELECT coalesce(sum(r.qty),0) AS qty FROM production_task r
+                WHERE r.source_scrap_completion_line_id=l.id AND r.status<>'VOID') used
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN production_completion c ON c.id = l.completion_id
@@ -698,7 +701,7 @@ public class ProductInAppService {
             var warehouseCode = validationService.required(line.warehouseCode(), "完工仓库");
             var lineQty = output(line.qty());
             var scrap = output(line.scrapQty()==null ? BigDecimal.ZERO : line.scrapQty());
-            var reason = com.jdy.erp.shared.application.OperationReason.clean(line.scrapReason());
+            var reason = ProductionWriteCoordinator.outputReason(line.scrapReason());
             if (lineQty.add(scrap).signum()==0 || (scrap.signum()>0)==reason.isEmpty()
                 || line.isFinalScrapOutput()!=null && line.isFinalScrapOutput()!=(scrap.signum()>0)
                 || line.reworkPendingQty()!=null && line.reworkPendingQty().signum()!=0)
@@ -767,6 +770,11 @@ public class ProductInAppService {
                 OR (scrap_qty>0)<>(nullif(btrim(scrap_reason),'') IS NOT NULL)))
             """,Boolean.class,completionId))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请核对报废数和报废原因，不支持待判");
+        for (var row : jdbcTemplate.queryForList(
+            "SELECT scrap_reason FROM production_completion_line WHERE completion_id=?::uuid AND scrap_qty>0",completionId)) {
+            if (ProductionWriteCoordinator.outputReason((String)row.get("scrap_reason")).isBlank())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写报废原因");
+        }
         var summary = jdbcTemplate.queryForMap("""
             SELECT COUNT(line.id) AS "lineCount",
                    COUNT(line.id) FILTER (WHERE line.product_id <> task.product_id) AS "invalidProductCount",

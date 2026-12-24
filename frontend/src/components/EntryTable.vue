@@ -247,10 +247,10 @@
             </template>
             <input v-else-if="column.key === 'scrapQty'" v-model="line.scrapQty" type="text" inputmode="decimal"
               class="entry-number-input" placeholder="0" :disabled="!isDraft || sourceFixedQuantities"
-              :data-testid="`product-in-scrap-qty-${lineIndex}`" @input="emit('markDirty')" />
+              :data-testid="`product-in-scrap-qty-${lineIndex}`" @keydown="handleLineCellKeydown($event, lineIndex)" @input="emit('markDirty')" />
             <input v-else-if="column.key === 'scrapReason'" v-model.trim="line.scrapReason" type="text"
-              placeholder="报废时必填" :disabled="!isDraft || sourceFixedQuantities"
-              :data-testid="`product-in-scrap-reason-${lineIndex}`" @input="emit('markDirty')" />
+              maxlength="1000" placeholder="报废时必填" :disabled="!isDraft || sourceFixedQuantities"
+              :data-testid="`product-in-scrap-reason-${lineIndex}`" @keydown="handleLineCellKeydown($event, lineIndex)" @input="emit('markDirty')" />
             <input
               v-else-if="column.key === 'qty'"
               :value="line.qty"

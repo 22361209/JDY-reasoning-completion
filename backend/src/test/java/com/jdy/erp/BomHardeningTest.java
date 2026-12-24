@@ -286,6 +286,7 @@ class BomHardeningTest extends BomTestFixture {
             if ("实领".equals(method)) {
                 assertThat(job.errorRows()).as(job.rows().toString()).isZero();
                 assertThat(imports.confirm(job.id(),1,100).status()).isEqualTo("COMMITTED");
+                assertThat(str("select count(*) from prod_bom_line where line_no=2 and issue_strategy='ISSUE' and issue_warehouse_id is not null")).isEqualTo("1");
                 db.update("update prod_bom_line set issue_strategy='COMMON',issue_method='公用辅料',issue_warehouse_id=null where line_no=2");
                 assertThat(str("select count(*) from prod_bom_line where issue_strategy='COMMON' and issue_warehouse_id is null")).isEqualTo("1");
             } else {

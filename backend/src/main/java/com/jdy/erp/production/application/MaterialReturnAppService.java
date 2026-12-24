@@ -82,28 +82,32 @@ public class MaterialReturnAppService {
                 l.warehouse_code_snapshot AS "warehouseCode",{current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                 {display:l.warehouse_name_snapshot} AS "warehouseName", l.qty AS "issueQty", l.unit_price AS "unitPrice",
                 t.qty AS "taskQty", t.completed_qty AS "completedQty", s.issued_qty AS "taskNetIssuedQty",
-                retained.qty AS "minimumRetainedQty", l.qty-COALESCE(returned.qty,0) AS "sourceRemainingQty",
-                CASE WHEN retained.qty IS NOT NULL THEN GREATEST(s.issued_qty-retained.qty,0) END AS "taskReturnableQty",
+                retained.consumed_retained AS "minimumRetainedQty", l.qty-COALESCE(returned.qty,0) AS "sourceRemainingQty",
+                CASE WHEN retained.consumed_retained IS NOT NULL THEN GREATEST(s.issued_qty-retained.consumed_retained-retained.task_loss,0) END AS "taskReturnableQty",
                 quota.remaining_qty AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
                 COALESCE(l.line_remark,'') AS "lineRemark", {display:i.workshop_name_snapshot} AS department,
                    (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName"
             FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.issue_strategy='ISSUE' AND s.line_no=l.line_no AND s.product_id=l.product_id
-            LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND t.completed_qty>=0 AND t.completed_qty<=t.qty
+            CROSS JOIN LATERAL (SELECT t.completed_qty+%s AS effective, %s AS task_loss) output
+            LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND output.effective BETWEEN 0 AND t.qty
                 AND s.required_qty>=0 AND s.issued_qty>=0
-                AND s.issued_qty*t.qty>=s.required_qty*t.completed_qty
+                AND (s.issued_qty-output.task_loss)*t.qty>=s.required_qty*output.effective
                 AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other
                     WHERE other.task_id=t.id AND other.issue_strategy='ISSUE' AND (other.required_qty<0 OR other.issued_qty<0
-                        OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
-                THEN greatest(s.reconciled_qty,%s)+%s END AS qty) retained ON TRUE
+                        OR (other.issued_qty-%s)*t.qty<other.required_qty*output.effective))
+                THEN greatest(s.reconciled_qty,%s) END AS consumed_retained, output.task_loss) retained ON TRUE
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
                 JOIN production_material_return r ON r.id=rl.return_id
                 WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
             -- Attribute reconciled consumption to older lots first. A later reissue
             -- must not reopen the consumed portion of an earlier source line.
             LEFT JOIN LATERAL (
-                SELECT coalesce(sum(prev.qty-coalesce(ret.qty,0)),0) AS qty
+                SELECT coalesce(sum(prev.qty-coalesce(ret.qty,0)-(
+                    SELECT coalesce(sum(sl.scrap_qty),0) FROM production_material_scrap_line sl
+                    JOIN production_material_scrap sh ON sh.id=sl.scrap_id AND sh.status='AUDITED'
+                    WHERE sl.source_issue_line_id=prev.id AND sh.source_issue_id=older.id)),0) AS qty
                 FROM production_material_issue older JOIN production_material_issue_line prev ON prev.issue_id=older.id
                 LEFT JOIN LATERAL (SELECT sum(rl.qty) AS qty FROM production_material_return_line rl
                     JOIN production_material_return r ON r.id=rl.return_id
@@ -112,10 +116,12 @@ public class MaterialReturnAppService {
                   AND (older.created_at,older.id)<(i.created_at,i.id) AND prev.line_no=l.line_no AND prev.product_id=l.product_id
                   AND NOT EXISTS (SELECT FROM production_material_issue red WHERE red.red_source_bill_id=older.id AND red.status='AUDITED')
             ) earlier ON TRUE
-            LEFT JOIN LATERAL (SELECT CASE WHEN retained.qty IS NOT NULL
-                THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0)-greatest(retained.qty-earlier.qty,0),s.issued_qty-retained.qty),0)
+            LEFT JOIN LATERAL (SELECT CASE WHEN retained.consumed_retained IS NOT NULL
+                THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0)-greatest(retained.consumed_retained-earlier.qty,0),s.issued_qty-retained.consumed_retained-retained.task_loss),0)
                 END AS remaining_qty) quota ON TRUE
-            """,display).formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"),ProductionMaterialQuantityService.lossSql("s"));
+            """,display).formatted(ProductionMaterialQuantityService.scrapSql("t"),
+                ProductionMaterialQuantityService.lossSql("s"),ProductionMaterialQuantityService.lossSql("other"),
+                ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty","output.effective","t.qty"));
     }
 
     public Map<String,Object> preview(String sourceBillNo) {

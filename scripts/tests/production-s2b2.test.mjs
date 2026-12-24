@@ -350,9 +350,110 @@ test("welding output keeps decimal strings and requires explicit task creation r
   const gate=ui(completion).match(/const canReplenish = computed\(\(\) => ([\s\S]*?)\);/);
   assert.ok(gate);
   const can=Function("props","document","hasDocumentPermission","return "+gate[1]);
-  const doc={form:{status:"AUDITED"},canRead:{value:true}};
+  const doc={form:{status:"AUDITED",billNo:"C1"},canRead:{value:true}};
   assert.equal(can({},doc,()=>false),false);
   assert.equal(can({},doc,(_,type,action)=>type==="productionTask" && action==="create"),true);
   doc.canRead.value=false;
   assert.equal(can({},doc,()=>true),false);
+});
+
+test("welding form gates, cleanup and async generations", async () => {
+  for (const path of [completion, documents, "services/documentApi.ts", "services/productionResponse.ts",
+    "components/EntryTable.vue","components/entry-table/useEntryTableColumns.ts","app/documentModel.ts"])
+    assert.doesNotMatch(ui(path),/reworkPendingQty|待判/,path);
+  const source=ui(completion);
+  const a=source.indexOf("const replenishing ="), b=source.indexOf("const sourceSelectorColumns");
+  assert.ok(a>=0 && b>a);
+  const ref=value=>({value});
+  const document={form:{status:"AUDITED",billNo:"C",version:"1",lines:[{lineId:"L",isFinalScrapOutput:true}]},
+    canRead:ref(true),versionConflict:ref(false),message:ref(""),loadByBillNo:async()=>false};
+  let calls=0,resolve;
+  const state=Function("document","props","ref","computed","hasDocumentPermission","replenishProductIn","cleanProductionReason",
+    stripTypeScriptTypes(source.slice(a,b))+
+    "return {canReplenish,openReplenishment,replenish,requestedQty,requestedReason,resetReplenishment,replenishing,replenishMessage,replenishDialog}")(
+    document,{hasPermission:()=>true},ref,f=>({get value(){return f()}}),()=>true,()=>{calls++;return new Promise(r=>resolve=r)},s=>s.trim());
+  let open=false;
+  state.replenishDialog.value={showModal(){open=true},close(){open=false}};
+  for(const [key,val] of [["billNo"," "],["frozenStatus","FROZEN"],["closeStatus","CLOSED"]]) {
+    const old=document.form[key];document.form[key]=val;assert.equal(state.canReplenish.value,false);document.form[key]=old;
+  }
+  state.openReplenishment("L","0.0000");assert.equal(open,false);
+  state.openReplenishment("L","1.0000");assert.equal(state.requestedQty.value,"1.0000");
+  state.requestedReason.value="补产";
+  const first=state.replenish();await state.replenish();assert.equal(calls,1);
+  resolve({ok:false,message:"冲突",versionConflict:true});await first;
+  assert.equal(document.versionConflict.value,true);assert.equal(state.requestedReason.value,"补产");
+  const stale=state.replenish();state.resetReplenishment();assert.equal(open,false);
+  assert.equal(state.requestedQty.value,"");assert.equal(state.requestedReason.value,"");
+  resolve({ok:false,message:"迟到"});await stale;assert.equal(state.replenishMessage.value,"");
+  state.openReplenishment("L","1");state.requestedReason.value="补产";
+  const failure=state.replenish();resolve({ok:true});await failure;assert.equal(document.message.value,"");
+  assert.match(source,/watch\(\[\(\) => document.form.billNo, document.stockCountContextRevision, canReplenish\],\s*resetReplenishment, \{ flush: "sync" \}/);
+  assert.match(source,/onBeforeUnmount\(resetReplenishment\)/);
+  assert.match(source,/openReplenishment\(line.lineId,line.remainingReplenishQty\)/);
+});
+
+test("replenishment sends four fields, retries server failures and rotates on conflict",async()=>{
+  const {productionAttempt}=await import("../../frontend/src/services/productionRetry.ts");
+  const api="services/productionApi.ts", bodies=[];
+  const requestJson=extract(api,"requestJson",{productionResponse,productionAttempt,fetch:async(path,init)=>{
+    assert.equal(path,"/api/production/product-ins/C/lines/L/replenish");
+    bodies.push(JSON.parse(init.body));
+    return Response.json({code:"PRODUCTION_VERSION_CONFLICT"},{status:bodies.length===1?503:409});
+  }});
+  const send=extract(api,"replenishProductIn",{postJson:extract(api,"postJson",{requestJson})});
+  for(let i=0;i<3;i++) assert.equal((await send("C","L","1","1.0000","补产")).versionConflict,i>0);
+  assert.deepEqual(Object.keys(bodies[0]).sort(),["expectedVersion","qty","reason","requestId"]);
+  assert.deepEqual(bodies[0],bodies[1]);assert.notEqual(bodies[1].requestId,bodies[2].requestId);
+});
+
+test("pure scrap survives save and reload, excludes red reversal and shared column pollution",async()=>{
+  const build=extract("components/entry-table/useEntryTableColumns.ts","buildDefaultEntryColumns");
+  for(const testPrefix of ["product-in","material-issue","sales-order","purchase-order","material-return"])
+    assert.equal(build({testPrefix}).filter(c=>c.key.startsWith("scrap")).length,testPrefix==="product-in"?2:0);
+  const valid=extract(documents,"validWeldOutput");
+  for(const bad of ["\u2060","\u0007","焊损\u202e","字".repeat(1001)])assert.ok(!valid("0","2",bad));
+  const blank=extract(documents,"isBlankEntryLine",{entryLineProductCode:()=>"",normalizedQty:()=>0});
+  assert.ok(!blank({scrapQty:"1"}));assert.ok(!blank({scrapReason:"损失"}));
+  const path="/api/production/product-ins/C";
+  const response=await productionResponse(new Response('{"lines":[{"qty":0,"scrapQty":99999999999999.9999,"taskQty":99999999999999.9999,"remainingReplenishQty":99999999999999.9999,"replenishedQty":0}]}',
+    {headers:{"Content-Type":"application/json"}}),path);
+  const line=response.data.lines[0];
+  for (const k of ["taskQty","scrapQty","remainingReplenishQty"]) assert.equal(line[k],"99999999999999.9999");
+  assert.equal(line.replenishedQty,"0");
+  const gate=ui(documents).match(/const canRedReverse = computed\(\(\) => ([\s\S]*?)\);/);
+  const can=Function("config","form","receipt","hasAction","lifecyclePolicy","return "+gate[1]);
+  for (const l of [line,{scrapQty:"0"}]) assert.equal(can({saveType:"productIn"},{status:"AUDITED",lines:[l]}, {},()=>true,
+    {value:{redReverseAllowed:true}}),l.scrapQty==="0");
+  const task="modules/production/production-task/ProductionTaskForm.vue";
+  const label=ui(task).match(/const sourceKindLabel = computed\(\(\) => ([\s\S]*?)\);/);
+  assert.equal(Function("taskHead","return "+label[1])({sourceKind:"SCRAP_REPLENISH"}),"终废关联补产单");
+  const scope={taskHead:{shortOutput:true},lifecycleActionAllowed:()=>true};
+  for(const k of ["hasError","pendingLifecycleAction","message","lifecycleReason","voidUsername","voidPassword"])scope[k]={value:"old"};
+  extract(task,"openLifecycleAction",scope)("close");
+  assert.equal(scope.lifecycleReason.value,"");assert.match(scope.message.value,/短关原因/);
+});
+
+test("pure scrap editor restores decimal detail, then prepares a zero-good draft",()=>{
+  const src=ui(documents);
+  const from=src.indexOf('...(config.saveType === "productIn" ? {',src.indexOf("function fillFromDetail"));
+  const end=src.indexOf("lineRemark:",from);
+  assert.ok(from>=0 && end>from);
+  const config={saveType:"productIn"};
+  const restore=Function("config","line","return ({"+src.slice(from,end)+"})");
+  const fields=restore(config,{scrapQty:"2.0000",scrapReason:"焊损",replenishedQty:"1.0000",
+    remainingReplenishQty:"1.0000",isFinalScrapOutput:true,lineId:"L"});
+  assert.equal(fields.remainingReplenishQty,"1.0000");assert.equal(fields.replenishedQty,"1.0000");
+  const start=src.indexOf("function prepareEntryLinesForSave("),stop=src.indexOf("\n  }\n}",start);
+  assert.ok(start>=0 && stop>start);
+  const entryLineProductCode=extract(documents,"entryLineProductCode");
+  const deps={config,form:{},usesStockCountProtocol:false,manufacturing:true,entryLineProductCode,
+    isBlankEntryLine:extract(documents,"isBlankEntryLine",{entryLineProductCode,normalizedQty:Number}),
+    validWeldOutput:extract(documents,"validWeldOutput"),supportsPlanDeliveryDate:()=>false};
+  const prepare=Function(...Object.keys(deps),stripTypeScriptTypes(src.slice(start,stop+4))+
+    "\nreturn prepareEntryLinesForSave")(...Object.values(deps));
+  const saved=prepare([{...fields,qty:"0",productCode:"R"}]);
+  assert.ok(saved.ok);
+  const row=saved.documentLines[0];
+  assert.deepEqual([row.qty,row.scrapQty,row.scrapReason],["0","2.0000","焊损"]);
 });

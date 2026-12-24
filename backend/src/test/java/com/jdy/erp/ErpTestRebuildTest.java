@@ -489,6 +489,12 @@ class ErpTestRebuildTest {
         productIns.reverse(bill);
         materialBalance("37.55","0");
         assertThat(facts()).isEqualTo(before);
+        request.put("billNo",bill).put("expectedVersion",num("select version from production_completion"));
+        line.put("scrapReason","更改历史原因");
+        conflict(()->productionApi.saveProductInDraft(request));
+        line.put("scrapReason","焊损");
+        request.put("remark","核对后重存");
+        assertThat(no(productionApi.saveProductInDraft(request))).isEqualTo(bill);
         line.put("scrapQty","3");
         request.put("billNo",bill).put("expectedVersion",num("select version from production_completion"));
         conflict(()->productionApi.saveProductInDraft(request));
@@ -599,6 +605,14 @@ class ErpTestRebuildTest {
             .put("reason","补产").put("qty","2");
         conflict(()->productionWrites.replenish(bill,line,body));
         weldPlan();
+        for (String state:List.of("line_close_status='CLOSED'","line_frozen_status='FROZEN'")) {
+            db.update("update production_plan_line set "+state);
+            conflict(()->productionWrites.replenish(bill,line,body));
+            db.update("update production_plan_line set line_close_status='OPEN',line_frozen_status='NORMAL'");
+        }
+        db.update("update md_warehouse set enabled=false where code=?",W);
+        conflict(()->productionWrites.replenish(bill,line,body));
+        db.update("update md_warehouse set enabled=true where code=?",W);
         var draft=no(productionWrites.replenish(bill,line,body));
         conflict(()->closeTask("TASK"));
         productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),
@@ -671,6 +685,53 @@ class ErpTestRebuildTest {
         assertThat(num("select count(*) from outsourcing_work_order")).isEqualTo(outsourceFirst?1:0);
         assertThat(num("select count(*) from production_completion where red_source_bill_id is not null")).isEqualTo(outsourceFirst?0:1);
         assertThat(num("select deadlocks from pg_stat_database where datname=current_database()")).isZero();
+    }
+
+    private String lossBill(String issue,String amount,boolean stockIn) {
+        var line=db.queryForObject("select l.id::text from production_material_issue_line l join production_material_issue h on h.id=l.issue_id where h.bill_no=?",String.class,issue);
+        return no(productionScraps.saveDraft(new MaterialScrapAppService.ScrapDraftRequest(null,issue,LocalDate.now(),"PRODUCTION_SCRAP",
+            List.of(new MaterialScrapAppService.ScrapLineRequest(line,new BigDecimal(amount),"焊损",ZERO,stockIn,stockIn?W:null)))));
+    }
+
+    @Test void weldExactFloorAndPureReturn() {
+        weighingFixture();
+        db.update("update production_task set qty=3");
+        db.update("update production_task_material_snapshot set required_qty=1");
+        var issue=no(issues.saveDraft(weighing("1",null,null)));
+        issues.audit(issue);
+        for (var bad:List.of("\u2060","\u0007","焊损\u202e")) {
+            var request=weldRequest("TASK","0","1");
+            ((ObjectNode)request.at("/lines/0")).put("scrapReason",bad);
+            assertThatThrownBy(()->productionApi.saveProductInDraft(request)).isInstanceOfSatisfying(ResponseStatusException.class,
+                e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        }
+        productIns.audit(no(productionApi.saveProductInDraft(weldRequest("TASK","0","1"))));
+        var preview=json.valueToTree(productionReturns.preview(issue));
+        assertThat(preview.at("/lines/0/remainingQty").decimalValue()).isEqualByComparingTo("0.6666");
+        conflict(()->returnLeftover(issue,"0.6667"));
+        var loss=lossBill(issue,"0.6667",false);
+        conflict(()->productionScraps.audit(loss));
+        assertThat(str("select status from production_material_scrap")).isEqualTo("DRAFT");
+    }
+
+    @Test void weldFifoLoss() {
+        weighingFixture();
+        db.update("update production_task set qty=2");
+        db.update("update production_task_material_snapshot set required_qty=2");
+        var first=no(issues.saveDraft(weighing("2",null,null)));
+        issues.audit(first);
+        productionReturns.audit(returnLeftover(first,"0.5"));
+        var second=no(issues.saveDraft(weighing("1","损耗补领","0.5")));
+        issues.audit(second);
+        var loss=lossBill(second,"1",true);
+        productionScraps.audit(loss);
+        productionScraps.stockIn(loss);
+        var good=weldRequest("TASK","1","0");
+        ((ObjectNode)good.at("/lines/0")).remove("scrapReason");
+        productIns.audit(no(productionApi.saveProductInDraft(good)));
+        productionReturns.audit(returnLeftover(first,"0.5"));
+        closeTask("TASK");
+        conflict(()->productionScraps.reverseStockIn(loss));
     }
 
     @Test void weldThirdsAndAuditRollback() {

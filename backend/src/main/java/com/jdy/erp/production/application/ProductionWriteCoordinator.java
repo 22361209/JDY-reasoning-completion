@@ -113,10 +113,17 @@ public class ProductionWriteCoordinator {
         return Map.of("results",results,"count",results.size());
     }
 
+    static String outputReason(String raw) {
+        String clean=OperationReason.clean(raw);
+        if (clean.codePoints().anyMatch(c->Character.isISOControl(c) || Character.getType(c)==Character.FORMAT))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"原因不能包含控制符或格式字符");
+        return clean;
+    }
+
     @TenantTransactional
     public Map<String,Object> replenish(String number,UUID line,JsonNode body) {
         if (!(body instanceof ObjectNode input) || input.size()!=4 || !input.hasNonNull("expectedVersion")
-            || !input.hasNonNull("requestId") || reason(input).isBlank()
+            || !input.hasNonNull("requestId") || outputReason(reason(input)).isBlank()
             || !input.path("qty").isTextual() || !input.path("qty").asText().matches("[0-9]{1,14}([.][0-9]{1,4})?"))
             throw invalid();
         var qty=new java.math.BigDecimal(input.path("qty").asText());

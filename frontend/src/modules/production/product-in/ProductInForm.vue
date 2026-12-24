@@ -118,8 +118,8 @@
           :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
         <template v-if="canReplenish">
           <template v-for="(line,index) in document.form.lines" :key="line.lineId ?? index">
-            <button v-if="line.isFinalScrapOutput && line.lineId" type="button" :disabled="replenishing"
-              @click="openReplenishment(line.lineId,line.scrapQty)">第 {{ index + 1 }} 行关联补产单</button>
+            <button v-if="line.isFinalScrapOutput && line.lineId && hasRemaining(line.remainingReplenishQty)" type="button" :disabled="replenishing"
+              @click="openReplenishment(line.lineId,line.remainingReplenishQty)">第 {{ index + 1 }} 行关联补产单</button>
           </template>
         </template>
       </div>
@@ -128,9 +128,9 @@
   <dialog ref="replenishDialog" aria-label="关联补产单" @cancel="replenishing && $event.preventDefault()">
     <form @submit.prevent="replenish">
       <h3>关联补产单</h3>
-      <label>补产数量 <input v-model.trim="requestedQty" inputmode="decimal" required /></label>
-      <label>补产原因 <input v-model="requestedReason" maxlength="1000" required /></label>
-      <p role="alert">{{ replenishMessage }}</p>
+      <label>补产数量 <input :disabled="replenishing" v-model.trim="requestedQty" inputmode="decimal" required /></label>
+      <label>补产原因 <input :disabled="replenishing" v-model="requestedReason" maxlength="1000" required /></label>
+      <p v-if="replenishMessage" role="alert">{{ replenishMessage }}</p>
       <button type="button" :disabled="replenishing" @click="replenishDialog?.close()">取消</button>
       <button type="submit" :disabled="replenishing || !canReplenish">生成补产草稿</button>
     </form>
@@ -169,7 +169,7 @@
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { cleanProductionReason } from "../productionReason";
-import { computed, ref } from "vue";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -208,7 +208,9 @@ const document = useProductInDocument({
 });
 
 const replenishing = ref(false);
-const canReplenish = computed(() => !props.locked && !props.dirty && document.form.status === "AUDITED"
+const canReplenish = computed(() => !props.locked && !props.dirty && !!document.form.billNo?.trim()
+  && document.form.closeStatus !== "CLOSED" && document.form.frozenStatus !== "FROZEN"
+  && document.form.status === "AUDITED"
   && !document.form.redSourceBillNo && !document.form.redReverseBillNo && document.canRead.value
   && hasDocumentPermission(props.hasPermission, "productionTask", "create"));
 
@@ -218,7 +220,21 @@ const requestedReason = ref("");
 const replenishMessage = ref("");
 const sourceLine = ref("");
 
+let contextSeq = 0;
+
+function resetReplenishment() {
+  contextSeq++;
+  replenishDialog.value?.close();
+  sourceLine.value = requestedQty.value = requestedReason.value = replenishMessage.value = "";
+  replenishing.value = false;
+}
+
+function hasRemaining(qty?: string) {
+  return !!qty && /^\d+(?:\.\d+)?$/.test(qty) && /[1-9]/.test(qty);
+}
+
 function openReplenishment(lineId: string, scrap?: string) {
+  if (!canReplenish.value || replenishing.value || !hasRemaining(scrap)) return;
   sourceLine.value = lineId;
   requestedQty.value = scrap ?? "";
   requestedReason.value = replenishMessage.value = "";
@@ -231,23 +247,34 @@ async function replenish() {
   const qty = requestedQty.value;
   const lineId = sourceLine.value;
   const reason = cleanProductionReason(requestedReason.value);
-  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty) || !reason) {
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty) || !reason
+      || reason.length > 1000 || /[\p{Cc}\p{Cf}]/u.test(reason)) {
     replenishMessage.value = "请输入补产原因和正数数量，最多14位整数、4位小数。";
     return;
   }
   if (version == null || !document.form.lines.some(line => line.lineId === lineId && line.isFinalScrapOutput)) return;
+  const seq = contextSeq;
   replenishing.value = true;
   try {
     const result = await replenishProductIn(billNo,lineId,version,qty,reason);
-    if (document.form.billNo !== billNo || document.form.version !== version || !canReplenish.value) return;
-    if (!result.ok) { replenishMessage.value = result.message; return; }
+    if (seq !== contextSeq || document.form.billNo !== billNo || document.form.version !== version || !canReplenish.value) return;
+    if (!result.ok) {
+      document.versionConflict.value = Boolean(result.versionConflict);
+      replenishMessage.value = result.message;
+      return;
+    }
+    // The shared loader invalidates the old context synchronously and only publishes
+    // the supplied message after accepting fresh detail in its own request generation.
+    const message = props.hasPermission("production.task.read") && result.data?.billNo
+      ? `已生成补产草稿 ${result.data.billNo}，可在生产任务单列表查看。` : "已生成补产草稿。";
     replenishDialog.value?.close();
-    await loadByBillNo(billNo);
-    if (document.form.billNo === billNo && document.canRead.value)
-      document.message.value = props.hasPermission("production.task.read") && result.data?.billNo
-        ? `已生成补产草稿 ${result.data.billNo}，可在生产任务单列表查看。` : "已生成补产草稿。";
+    const refresh = document.loadByBillNo(billNo, message);
+    const refreshSeq = contextSeq;
+    const loaded = await refresh;
+    if (!loaded || refreshSeq !== contextSeq) return;
+    resetReplenishment();
   } finally {
-    replenishing.value = false;
+    if (seq === contextSeq) replenishing.value = false;
   }
 }
 
@@ -442,6 +469,10 @@ function startNew() {
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   document.applyDetail(detail, message, sourceLineNo);
 }
+
+watch([() => document.form.billNo, document.stockCountContextRevision, canReplenish],
+  resetReplenishment, { flush: "sync" });
+onBeforeUnmount(resetReplenishment);
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>

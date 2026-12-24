@@ -894,7 +894,10 @@ public class ProductionTaskAppService {
             JOIN production_task t ON c.task_id=t.id JOIN prod_bom b ON b.id=t.bom_id AND b.product_id=t.product_id
             JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
             JOIN production_plan p ON p.id=pl.plan_id
-            WHERE c.bill_no=? AND l.id=? AND l.product_id=t.product_id AND c.status='AUDITED'
+            JOIN md_warehouse w ON w.id=t.warehouse_id AND w.enabled AND w.audit_status='AUDITED'
+            JOIN md_production_department d ON d.code=t.department_code AND d.enabled AND d.audit_status='AUDITED'
+            WHERE pl.line_close_status='OPEN' AND pl.line_frozen_status='NORMAL'
+              AND c.bill_no=? AND l.id=? AND l.product_id=t.product_id AND c.status='AUDITED'
               AND c.red_source_bill_id IS NULL AND c.close_status='OPEN' AND c.frozen_status='NORMAL'
               AND l.is_final_scrap_output AND l.scrap_qty>0 AND l.rework_pending_qty=0
               AND NOT EXISTS(SELECT FROM production_completion r WHERE r.red_source_bill_id=c.id AND r.status<>'VOID')

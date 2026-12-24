@@ -7,6 +7,7 @@ export const numericColumns = new Set<EntryColumnKey>([
   "netWeight",
   "grossWeight",
   "qty",
+  "scrapQty",
   "executedQty",
   "remainingQty",
   "stockOnHand",

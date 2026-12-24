@@ -292,6 +292,8 @@ export interface DocumentDetail {
     returnedQty?: number | string | null;
     availableScrapQty?: number | string;
     isFinalScrapOutput?: boolean;
+    replenishedQty?: string;
+    remainingReplenishQty?: string;
     scrapQty?: number | string;
     scrapReason?: string;
     reissueQty?: number | string;

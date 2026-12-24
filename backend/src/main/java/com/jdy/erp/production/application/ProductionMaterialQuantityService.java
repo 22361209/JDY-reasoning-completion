@@ -42,7 +42,7 @@ public class ProductionMaterialQuantityService {
             (SELECT coalesce(sum(sl.scrap_qty),0) FROM production_material_scrap_line sl
              JOIN production_material_scrap sh ON sh.id=sl.scrap_id AND sh.status='AUDITED'
              JOIN production_material_issue_line il ON il.id=sl.source_issue_line_id AND il.issue_id=sh.source_issue_id
-             JOIN production_material_issue ih ON ih.id=il.issue_id
+             JOIN production_material_issue ih ON ih.id=il.issue_id AND ih.status='AUDITED'
              WHERE ih.task_id=%1$s.task_id AND il.line_no=%1$s.line_no AND il.product_id=%1$s.product_id)
             """.formatted(snapshot);
     }
@@ -58,9 +58,13 @@ public class ProductionMaterialQuantityService {
     static void checkBalance(TenantJdbc db, Object taskId, boolean closing) {
         String comparison=closing?"<>":"<";
         if (Boolean.TRUE.equals(db.queryForObject("""
-            SELECT EXISTS(SELECT FROM production_task_material_snapshot s WHERE s.task_id=?::uuid
-              AND s.issue_strategy<>'COMMON' AND s.issued_qty %s s.reconciled_qty + %s)
-            """.formatted(comparison,lossSql("s")),Boolean.class,taskId)))
+            SELECT EXISTS(SELECT FROM production_task_material_snapshot s
+              JOIN production_task t ON t.id=s.task_id
+              CROSS JOIN LATERAL (SELECT %s AS loss) x
+              WHERE s.task_id=?::uuid AND s.issue_strategy<>'COMMON'
+                AND (s.issued_qty %s s.reconciled_qty + x.loss
+                  OR (s.issued_qty-x.loss)*t.qty < s.required_qty*(t.completed_qty+%s)))
+            """.formatted(lossSql("s"),comparison,scrapSql("t")),Boolean.class,taskId)))
             throw conflict(closing?"请逐行核清领料、耗用及材料损失后关单":"独立材料损失超过未核销净领料");
     }
 
