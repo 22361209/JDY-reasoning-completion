@@ -64,6 +64,24 @@ jobs:
           docker pull "$REDIS_IMAGE"
           cd backend
           ./mvnw -q test-compile dependency:go-offline dependency:build-classpath
+          # Surefire resolves its provider dynamically, after dependency:go-offline.
+          ./mvnw -q help:effective-pom -Doutput=target/gates-effective.xml
+          python3 - <<'PYTHON'
+          import re, subprocess, xml.etree.ElementTree as ET
+          pom = ET.parse("target/gates-effective.xml")
+          for section, group, artifact, fetch in (
+              ("build/plugins/plugin", "org.apache.maven.plugins", "maven-surefire-plugin",
+               "org.apache.maven.surefire:surefire-junit-platform"),
+              ("dependencyManagement/dependencies/dependency", "org.junit.platform", "junit-platform-launcher",
+               "org.junit.platform:junit-platform-launcher"),
+          ):
+              version, = [item.findtext("{*}version") for item in pom.findall("{*}" + section.replace("/", "/{*}"))
+                          if item.findtext("{*}groupId") == group and item.findtext("{*}artifactId") == artifact]
+              if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                  raise ValueError("Invalid managed version")
+              subprocess.run(["./mvnw", "-q", "dependency:get", "-Dtransitive=true",
+                              "-Dartifact=" + fetch + ":" + version], check=True)
+          PYTHON
 
       - name: Run serial gates on this checkout
         env:

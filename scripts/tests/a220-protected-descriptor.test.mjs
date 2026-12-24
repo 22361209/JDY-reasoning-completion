@@ -31,6 +31,14 @@ const failSource = extract('function fail(message, admittedCount = null) {', '\n
 const rejected = error => error?.code === 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED';
 
 test('A220-R9 protected descriptor boundary on native filesystem', async t => {
+  const javaHome = process.env.JAVA_HOME ?? (process.platform === 'darwin' ? '/opt/homebrew/opt/openjdk@21' : '');
+  assert(javaHome && path.isAbsolute(javaHome), 'absolute JAVA_HOME required');
+  for (const tool of ['java', 'javac']) {
+    const executable = path.join(javaHome, 'bin', tool);
+    assert(fs.statSync(executable).isFile(), 'JDK executable required');
+    fs.accessSync(executable, fs.constants.X_OK);
+  }
+  const trustedJavaHome = realpath(javaHome);
   assert(!fs.existsSync(path.join(tmpdir(), 'jdy-erp-regression-suite.lock')), 'active suite');
   const temp = fs.mkdtempSync(path.join(tmpdir(), 'a220-r9-fd-test-'));
   const protectedDir = path.join(temp, 'protected'); fs.mkdirSync(protectedDir);
@@ -81,7 +89,7 @@ test('A220-R9 protected descriptor boundary on native filesystem', async t => {
     trustedReflectApply: Reflect.apply.bind(Reflect), objectDefineProperty: Object.defineProperty.bind(Object),
     trustedJsonParse: JSON.parse.bind(JSON), trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
     maximumDockerIntents: 1024, regressionProtectedSuiteLockDir: realpath(protectedDir),
-    trustedNodeExecutable: realpath(process.execPath), trustedJavaHome: realpath('/opt/homebrew/opt/openjdk@21')
+    trustedNodeExecutable: realpath(process.execPath), trustedJavaHome
   };
   new vm.Script(`${failSource}\n${recordSnapshot}\n${resolver}\nconst expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();\n${boundary}\ninstallSuiteLockFilesystemBoundary(descriptorProof);`)
     .runInNewContext(context, {timeout:10000});

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serial project gates. Persist only allowlisted counters and receipts."""
 import argparse
+import contextlib
 import base64
 from contextlib import contextmanager
 import hashlib
@@ -115,10 +116,14 @@ def child(cmd, *, receipt=None, **options):
             if primary is None:
                 raise
             primary.add_note("Process cleanup: " + type(error).__name__)
+        finally:
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                if pipe is not None:
+                    with contextlib.suppress(OSError):
+                        pipe.close()
 
 
 def chrome(summary, work, values):
-    import contextlib
     import io
     logs = io.StringIO()
     summary["chromeResources"] = []
@@ -167,13 +172,19 @@ def chrome_stack(summary, work, values, reaped):
                             "DBPT_PG_VOLUME", "GATE_SHA", "JDY_BOOTSTRAP_ADMIN", "JDY_BOOTSTRAP_PASSWORD") if k in env}
                 node_env.update(GATE_PORT=db.port_number(match[1]), GATE_WORK_DIR=str(work),
                                 GATE_DIST_DIR=str(work/"dist"))
-                with child(["node", "scripts/chrome-write.mjs"], receipt=reaped, env=node_env, stdout=sp.PIPE, text=True) as node:
+                with child(["node", "scripts/chrome-write.mjs"], receipt=reaped, env=node_env, stdout=sp.PIPE,
+                           stderr=sp.PIPE, text=True) as node:
                     summary["nodePid"] = node.pid
-                    summary["chrome"] = chrome_result(node, summary["sha"])
+                    summary["chrome"] = chrome_result(node, summary["sha"], summary)
 
 
-def chrome_result(node, sha):
-    result, _ = node.communicate(timeout=150)
+def chrome_result(node, sha, summary=None):
+    result, stderr = node.communicate(timeout=150)
+    if summary is not None:
+        detail = failure("chrome", node.returncode)
+        match = re.search(r"^Chrome failure ([a-z-]+) ", (stderr or "")[:8192], re.M)
+        detail["step"] = match[1] if match and match[1] in CHROME_STEPS else "UNKNOWN"
+        summary["failure"] = detail
     require(node.returncode == 0, "Chrome write failed")
     receipt = json.loads(result)
     require(receipt["sha"] == sha, "Chrome SHA drift")
@@ -183,6 +194,8 @@ def chrome_result(node, sha):
                     denied=403, writeDenied=403, stale=409, consoleErrors=0, pageErrors=0,
                     serverErrors=0, requestFailed=0)
     require(json.dumps(receipt, sort_keys=True) == json.dumps(expected, sort_keys=True), "Incomplete Chrome receipt")
+    if summary is not None:
+        summary.pop("failure")
     return expected
 
 
@@ -267,6 +280,15 @@ def preflight(summary):
     exe = Path(output("node", "-p", "require('playwright-core').chromium.executablePath()"))
     require(exe == exe.resolve(strict=True) and os.access(exe, os.X_OK)
             and "chromium-"+CFG["chromium"] in exe.parts, "Browser drift")
+    revision = next(x["revision"] for x in browsers if x["name"] == "chromium-headless-shell")
+    require(revision == CFG["chromium"], "Shell revision drift")
+    mac = sys.platform == "darwin"
+    arch = "arm64" if platform.machine() in ("arm64", "aarch64") else "x64"
+    cache = Path.home() / ("Library/Caches" if mac else ".cache") / "ms-playwright"
+    folders = ["mac-"+arch] if mac else ["linux-"+arch, "linux64"]
+    shells = [cache/("chromium_headless_shell-"+revision)/("chrome-headless-shell-"+folder)/
+              "chrome-headless-shell" for folder in folders]
+    require(any(f.is_file() and f.resolve() == f and os.access(f, os.X_OK) for f in shells), "Shell drift")
     docker_ram = int(db.docker("info", "--format", "{{.MemTotal}}")) // MIB
     disk, ram = shutil.disk_usage(ROOT).free // MIB, host_memory()
     resources(disk, float("inf"), ram, docker_ram)
@@ -321,6 +343,10 @@ def timed(summary, key, action):
     summary["stage"] = key
     try:
         return action()
+    except Exception as error:
+        if key in ("node", "python", "slice1", "slice3a", "drill", "chrome"):
+            summary.setdefault("failure", failure(key, getattr(error, "returncode", None)))
+        raise
     finally:
         summary["seconds"][key] = round(time.monotonic()-start, 3)
 
@@ -334,7 +360,10 @@ export default async function* (events) {
   const health = "scripts/tests/a220-health-request.test.mjs";
   let log = "";
   for await (const {type, data} of events) {
-    if (type === "test:summary" && data.file) {
+    if (type === "test:fail") {
+      const error = data.details?.error;
+      yield JSON.stringify({type, file:data.file, line:data.line, code:error?.cause?.code ?? error?.code}) + "\n";
+    } else if (type === "test:summary" && data.file) {
       yield JSON.stringify(data) + "\n";
     } else if (data.file && resolve(data.file) === resolve(health) && type === "test:stdout") {
       log += data.message;
@@ -363,6 +392,7 @@ def node_result(tap, events, files):
     plan = 0
     for line in events.splitlines():
         row = json.loads(line)
+        require(row.get("type") != "test:fail", "Node failure event")
         file = Path(row["file"])
         name = str(file.relative_to(ROOT) if file.is_absolute() else file)
         require(name in names and name not in per_file and row["success"] is True, "Node file result")
@@ -395,16 +425,127 @@ def python_result(result):
     return int(match[1])
 
 
+PY_TESTS = tuple("scripts/tests/test_" + n + ".py" for n in
+                 ("catalog", "dbpt_runtime", "filter", "edge_mutations", "project_gates"))
+CHROME_STEPS = ("setup", "launch", "login", "draft", "reload", "lock", "audit", "stale",
+                "reverse", "permission", "browser-errors")
+
+
+def failure(stage, status):
+    return dict(stage=stage, exitCode=status if type(status) is int else None, failedFiles=[], failedTests=[])
+
+
+def bounded_lines(path, tail=False, limit=32768):
+    # Never parse fragments of oversize/truncated records.
+    try:
+        with path.open("rb") as stream:
+            if tail and stream.seek(0, os.SEEK_END) > limit:
+                stream.seek(-limit, os.SEEK_END)
+            else:
+                stream.seek(0)
+            partial = stream.tell() != 0
+            for line in stream.read(limit).splitlines(keepends=True):
+                if not partial and len(line) <= 8192 and line.endswith(b"\n"):
+                    yield line.decode("utf-8", errors="replace").rstrip()
+                partial = False
+    except OSError:
+        return
+
+
+def node_failure(work, files, status):
+    result = failure("node", status)
+    names = {key: str(f) for f in files for key in (str(f), str(ROOT/f))
+             if re.fullmatch(r"scripts/tests/[\w.-]+\.test\.mjs", str(f), re.ASCII) and len(str(f)) <= 96}
+
+    def add(path, line=None, code=None):
+        name = names.get(path) if isinstance(path, str) else None
+        if not name or len(result["failedTests"]) >= 20:
+            return
+        if name not in result["failedFiles"]:
+            result["failedFiles"].append(name)
+        if type(line) is not int or not 0 < line <= 999999:
+            line = None
+        if code not in ("ENOENT", "ERR_ASSERTION", "ERR_TEST_FAILURE"):
+            code = "UNKNOWN"
+        item = dict(file=name, line=line, code=code)
+        if item not in result["failedTests"] and (line or not any(
+                row["file"] == name for row in result["failedTests"])):
+            result["failedTests"].append(item)
+
+    for text in bounded_lines(work/"node.jsonl", limit=16384):
+        try:
+            row = json.loads(text)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(row, dict) and (row.get("type") == "test:fail" or row.get("success") is False):
+            add(row.get("file"), row.get("line"), row.get("code"))
+    # TAP fallback for a missing or truncated event stream.
+    location = None
+    for text in bounded_lines(work/"node.tap", tail=True, limit=16384):
+        if re.match(r"^\s*not ok \d+ ", text):
+            location = None
+        match = re.fullmatch(r"""\s*location: ['"]?([^'"]+):(\d{1,6}):\d+['"]?""", text)
+        if match:
+            location = match.groups()
+        if location and text.strip() == "...":
+            add(location[0], int(location[1]))
+            location = None
+    return result
+
+
+def node_tests(summary, work, files):
+    tap, events, reporter = (work/name for name in ("node.tap", "node.jsonl", "reporter.mjs"))
+    reporter.write_text(REPORTER)
+    status = None
+    try:
+        status = sp.run(["node", "--experimental-vm-modules", "--test", "--test-reporter=tap",
+                         "--test-reporter-destination="+str(tap), "--test-reporter="+str(reporter),
+                         "--test-reporter-destination="+str(events), *files],
+                        cwd=ROOT, check=False, stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode
+        if status:
+            raise sp.CalledProcessError(status, "node")
+        summary["node"] = node_result(tap.read_text(), events.read_text(), files)
+    except Exception:
+        summary["failure"] = failure("node", status)
+        with contextlib.suppress(Exception):  # Diagnostics must never replace the runner exception.
+            summary["failure"] = node_failure(work, files, status)
+        raise
+
+
+def backend_failure(stage, status, log):
+    result = failure(stage, status)
+    result["category"] = {"slice1": "migration", "slice3a": "suite", "drill": "restore"}[stage]
+    if stage == "slice3a":
+        lines = [line for line in bounded_lines(log, tail=True) if "[ERROR]" in line]
+        for entry in test_filter.read(ROOT, "test-catalog")["classes"]:
+            name = entry["fqcn"].split(".")[-1]
+            for case in entry["cases"]:
+                if any(re.search(r"\b"+re.escape(name+"."+case["method"])+r"\b", line) for line in lines):
+                    if name not in result["failedFiles"]:
+                        result["failedFiles"].append(name)
+                    result["failedTests"].append(case["caseId"][:96])
+                    if len(result["failedTests"]) == 20:
+                        return result
+    return result
+
+
 def frontend(summary, work):
     def run(key, *cmd, cwd=ROOT):
         return timed(summary, key, lambda: output(*cmd, cwd=cwd))
     run("rootInstall", "npm", "ci", "--ignore-scripts")
     run("frontendInstall", "npm", "ci", "--prefix", "frontend")
-    tests = ["scripts/tests/test_"+n+".py" for n in
-             ("catalog", "dbpt_runtime", "filter", "edge_mutations", "project_gates")]
     def python_tests():
-        result = sp.run([sys.executable, "-B", "-m", "unittest", *tests], capture_output=True, text=True)
-        summary["pythonTests"] = python_result(result)
+        result = sp.run([sys.executable, "-B", "-m", "unittest", *PY_TESTS], capture_output=True, text=True)
+        try:
+            summary["pythonTests"] = python_result(result)
+        except RuntimeError:
+            detail = failure("python", result.returncode)
+            for name in PY_TESTS:
+                module = re.escape(name[:-3].replace("/", "."))
+                if re.search(r"^(?:ERROR|FAIL): .*?\("+module+r"[.)]", result.stderr[-32768:], re.M):
+                    detail["failedFiles"].append(name)
+            summary["failure"] = detail
+            raise
     timed(summary, "python", python_tests)
     summary["static"] = json.loads(run("static", sys.executable, "-B", "scripts/test_filter.py"))
     # Regenerate in isolation so a stale checkout fails without rewriting inputs.
@@ -421,13 +562,10 @@ def frontend(summary, work):
     run("delivery", "node", "scripts/feature-delivery-status-scan.mjs")
     run("whitespace", sys.executable, "scripts/check-whitespace.py", base_sha(), "HEAD")
     files = sorted(Path("scripts/tests").glob("*.test.mjs"))
-    require(len(files) == EXPECTED["nodeFiles"], "Node file count")
-    tap, events, reporter = (work/name for name in ("node.tap", "node.jsonl", "reporter.mjs"))
-    reporter.write_text(REPORTER)
-    run("node", "node", "--experimental-vm-modules", "--test", "--test-reporter=tap",
-        "--test-reporter-destination="+str(tap), "--test-reporter="+str(reporter),
-        "--test-reporter-destination="+str(events), *files)
-    summary["node"] = node_result(tap.read_text(), events.read_text(), files)
+    require(len(files) == EXPECTED["nodeFiles"] and
+            output("git", "ls-files", "--error-unmatch", *files).splitlines() == list(map(str, files)),
+            "Node file count")
+    timed(summary, "node", lambda: node_tests(summary, work, files))
     build(summary, work)
 
 
@@ -481,7 +619,12 @@ def backend(summary, work, selection):
                             monitor.stdin.flush()
                             break
                         time.sleep(.25)
-                    require(proc.wait() == 0, "Backend command failed")
+                    status = proc.wait()
+                    if status:
+                        summary["failure"] = failure(stage, status)
+                        with contextlib.suppress(Exception):
+                            summary["failure"] = backend_failure(stage, status, log)
+                        raise RuntimeError("Backend command failed")
                 finally:
                     if monitor:
                         monitor.stdin.close()
@@ -492,6 +635,7 @@ def backend(summary, work, selection):
                             monitor.wait()
 
         timed(summary, stage, execute)
+        summary["failure"] = dict(failure(stage, 0), category="verification")
         text = log.read_text()
         kinds = {"slice1": ["pg"], "slice3a": ["pg", "redis"], "drill": ["pg", "pg"]}
         summary[stage] = receipts(text, kinds[stage])
@@ -507,6 +651,7 @@ def backend(summary, work, selection):
                                       peak=max(map(int, re.findall(r"^\d+$", samples.read_text(), re.M))))
             require(not summary["backend"]["a143"], "Sweep warning")
         checkout(summary["sha"])
+        summary.pop("failure")
 
 
 def selection_args(command, values, env):
@@ -526,7 +671,7 @@ def run(args, summary):
     require(os.environ.get("GITHUB_SHA", sha) == sha, "CI SHA drift")
     db.clean_options()
     for key in tuple(os.environ):
-        if key.startswith(("JDY_", "DBPT_", "SERVER_", "REDIS_")) or key.upper() in (
+        if key.startswith(("JDY_", "DBPT_", "SERVER_", "REDIS_", "PLAYWRIGHT_")) or key.upper() in (
                 "NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONINSPECT", "PYTHONUSERBASE",
                 "PYTHONSTARTUP", "PYTHONNOUSERSITE", "PLAYWRIGHT_BROWSERS_PATH",
                 "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):

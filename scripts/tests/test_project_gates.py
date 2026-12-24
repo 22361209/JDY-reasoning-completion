@@ -138,6 +138,9 @@ class ProjectGates(unittest.TestCase):
                             gates.versions(valid, ci)
 
     def test_stage_identity(self):
+        for bad in ("HEAD", "A"*40, "a"*39):
+            with self.subTest(sha=bad), self.assertRaisesRegex(RuntimeError, "Checkout drift"):
+                gates.checkout(bad)
         sha = "a"*40
         with patch.object(gates, "head", return_value=sha), patch.object(gates, "output", return_value="?? x"):
             with self.assertRaisesRegex(RuntimeError, "Checkout drift"):
@@ -230,3 +233,71 @@ class ProjectGates(unittest.TestCase):
             self.assertEqual(interrupted.exception.code, 143)
             remove.assert_called_once()
             self.assertIs(gates.signal.getsignal(gates.signal.SIGTERM), before)
+
+    def test_node_failure_reports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            files = sorted(Path("scripts/tests").glob("*.test.mjs"))
+            first, second = map(str, files[:2])
+            secret = "SECRET_MARKER"
+            event = dict(type="test:fail", file=str(gates.ROOT/first), line=33, code="ENOENT",
+                         name=secret, stack=secret)
+            rows = [event, event, dict(event, file="../"+second), dict(event, file="/tmp/"+secret),
+                    dict(event, file="scripts/tests/"+secret+".test.mjs"), dict(event, file=[secret]),
+                    dict(event, line=40, code=secret)]
+            (work/"node.jsonl").write_text("invalid\n" + "\n".join(map(json.dumps, rows)) + "\n{")
+            (work/"node.tap").write_text(f"not ok 1 - {secret}\n  location: '{second}:8:1'\n  ...\n")
+            summary = {}
+            with patch.object(gates.sp, "run", return_value=Mock(returncode=1)), \
+                    self.assertRaises(gates.sp.CalledProcessError) as error:
+                gates.node_tests(summary, work, files)
+            self.assertEqual(error.exception.returncode, 1)
+            self.assertEqual(summary["failure"], dict(stage="node", exitCode=1, failedFiles=[first, second],
+                             failedTests=[dict(file=first, line=33, code="ENOENT"),
+                                          dict(file=first, line=40, code="UNKNOWN"),
+                                          dict(file=second, line=8, code="UNKNOWN")]))
+            self.assertNotIn(secret, json.dumps(summary))
+
+    def test_node_failure_bounds(self):
+        files = sorted(Path("scripts/tests").glob("*.test.mjs"))
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            def event(n):
+                return json.dumps(dict(type="test:fail", file=str(files[n]), line=n+1, code="ERR_ASSERTION"))+"\n"
+            report = work/"node.jsonl"
+            report.write_text(" "*8192 + event(0) + "".join(event(n) for n in range(1, 43)))
+            result = gates.node_failure(work, files, None)
+            self.assertEqual(result["failedFiles"], list(map(str, files[1:21])))
+            self.assertEqual(len(result["failedTests"]), 20)
+            self.assertLessEqual(len(json.dumps(result)), 32768)
+            self.assertTrue(all(len(name) <= 96 for name in result["failedFiles"]))
+            report.write_text("\n"*32768 + event(0))
+            self.assertEqual(gates.node_failure(work, files, 1)["failedTests"], [])
+
+    def test_node_missing_reports_and_false_success(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            files = sorted(Path("scripts/tests").glob("*.test.mjs"))
+            for status in (7, 3, 0):
+                summary = {}
+                if status != 7:
+                    (work/"node.tap").write_text("")
+                    (work/"node.jsonl").write_text("")
+                error = gates.sp.CalledProcessError if status else RuntimeError
+                with patch.object(gates.sp, "run", return_value=Mock(returncode=status)), self.assertRaises(error):
+                    gates.node_tests(summary, work, files)
+                self.assertEqual(summary["failure"], gates.failure("node", status))
+
+    def test_other_failure_receipts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder)/"log"
+            log.write_text("[ERROR] BomQuantityPolicyTest.exactEdges: SECRET\n[ERROR] SecretTest.secret\n")
+            detail = gates.backend_failure("slice3a", 2, log)
+            self.assertEqual(detail["failedTests"], ["BomQuantityPolicyTest.exactEdges"])
+            self.assertNotIn("SECRET", json.dumps(detail))
+        child = Mock(returncode=1)
+        child.communicate.return_value = ("SECRET", "Chrome failure lock SECRET")
+        summary = {}
+        with self.assertRaisesRegex(RuntimeError, "Chrome write failed"):
+            gates.chrome_result(child, "a"*40, summary)
+        self.assertEqual(summary["failure"], dict(gates.failure("chrome", 1), step="lock"))
