@@ -8,4 +8,5 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/java-env.sh"
 ensure_project_java
+unset PYTHONPATH PYTHONINSPECT PYTHONUSERBASE
 exec python3 -B "$ROOT_DIR/scripts/test_catalog.py"

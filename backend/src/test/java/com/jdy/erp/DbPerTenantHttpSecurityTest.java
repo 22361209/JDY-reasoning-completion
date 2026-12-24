@@ -78,7 +78,7 @@ class DbPerTenantHttpSecurityTest {
         String code=prefix+UUID.randomUUID().toString().substring(0,8);
         var target=NativeFixture.create(lifecycle,platform,owner,code);
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         id=target.get("id").toString();
         raw.update("update tenant_runtime_state set initialized=true");
@@ -991,7 +991,7 @@ class DbPerTenantHttpSecurityTest {
             .andExpect(jsonPath("$[0].prices[0].unit_price").value("9.876543"));
         var target=NativeFixture.create(lifecycle,platform,owner,"PRICE1");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         var account=target.get("id").toString();
         var body=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
@@ -1117,7 +1117,7 @@ class DbPerTenantHttpSecurityTest {
     @Test void purchaseLegacyIsolationAndCleanup() throws Exception {
         var target=NativeFixture.create(lifecycle,platform,owner,"PURFIX");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         var account=target.get("id").toString();
         var json=new com.fasterxml.jackson.databind.ObjectMapper();
@@ -1274,16 +1274,16 @@ class DbPerTenantHttpSecurityTest {
     @Test void importSecurityAndDisabledUpgrade() throws Exception {
         var target = NativeFixture.create(lifecycle,platform,owner,"BOMUP");
         var name = target.get("databaseName").toString();
+        var tenantUrl = NativeFixture.tenantUrl(name);
         var targetId = target.get("id").toString();
         String toggle="/api/system/account-sets/BOMUP/enabled";
         mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
             .andExpect(status().isOk());
         var raw = new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",name),System.getenv("JDY_MAINTENANCE_DB_USERNAME"),
+            tenantUrl,System.getenv("JDY_MAINTENANCE_DB_USERNAME"),
             System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         var identity=raw.queryForMap("SELECT * FROM tenant_runtime_state");
         var runtime=name+"_rt";
-        assertThat(name).matches("erp_t_[0-9a-f]{32}");
         var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
@@ -1804,7 +1804,7 @@ class DbPerTenantHttpSecurityTest {
     private PriceWorkbookChecks workbook(String code) throws Exception {
         var target=NativeFixture.create(lifecycle,platform,owner,code);
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         raw.update("UPDATE md_product SET enabled=true,audit_status='AUDITED' WHERE code IN ('CP-001','CP-002')");
         raw.update("INSERT INTO md_customer(code,name,audit_status) VALUES('WBC','工作簿','AUDITED')");
@@ -1929,7 +1929,7 @@ class DbPerTenantHttpSecurityTest {
     @Test void productionBoundaries() throws Exception {
         var target=NativeFixture.create(lifecycle,platform,owner,"S1FIX");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         var json=new com.fasterxml.jackson.databind.ObjectMapper();
         var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","S1FIX"));
@@ -2087,7 +2087,7 @@ class DbPerTenantHttpSecurityTest {
     @Test void purchaseCorrections() throws Exception {
         var target=NativeFixture.create(lifecycle,platform,owner,"S3FIX");
         var raw=new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-            System.getenv("JDY_DB_URL").replace("erp_platform",target.get("databaseName").toString()),
+            NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("JDY_MAINTENANCE_DB_USERNAME"),System.getenv("JDY_MAINTENANCE_DB_PASSWORD")));
         var json=new com.fasterxml.jackson.databind.ObjectMapper();
         var login=json.writeValueAsString(Map.of("username",owner,"password",System.getenv("JDY_BOOTSTRAP_PASSWORD"),"accountSetCode","S3FIX"));

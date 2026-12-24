@@ -88,3 +88,26 @@ class RuntimeTest(unittest.TestCase):
                 except SystemExit as error:
                     self.assertEqual(error.code, 128 + sig)
                 self.assertEqual(self.removed, [("rm", "-fv", self.cid)])
+
+    def test_log_failure_cleanup(self):
+        for stage in ("Created", "Volume"):
+            self.removed.clear()
+
+            def log(label, *args, **kwargs):
+                if label == stage:
+                    raise BrokenPipeError(stage)
+
+            with self.subTest(stage=stage), patch.object(runtime, "docker", self.docker), \
+                    patch("builtins.print", side_effect=log), self.assertRaisesRegex(BrokenPipeError, stage):
+                with runtime.service("pg", self.run, "fixture"):
+                    self.fail("Unexpected service")
+            self.assertEqual(self.removed, [("rm", "-fv", self.cid)])
+
+    def test_clean_options(self):
+        names = ("SPRING_DATA_REDIS_PORT", "SPRING_APPLICATION_JSON", "MAVEN_CUSTOM", "MVNW_REPOURL",
+                 "JDY_SECURITY_PASSWORD_RESET_REDIS_HOST", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
+                 "_JAVA_OPTIONS", "MAVEN_SKIP_RC")
+        with patch.dict(runtime.os.environ, {**dict.fromkeys(names, "6379"), "DBPT_RUN_ID": self.run},
+                        clear=True):
+            runtime.clean_options()
+            self.assertEqual(dict(runtime.os.environ), {"DBPT_RUN_ID": self.run, "MAVEN_SKIP_RC": "true"})

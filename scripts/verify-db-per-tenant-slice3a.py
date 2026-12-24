@@ -9,6 +9,7 @@ import secrets
 import signal
 import subprocess
 import tempfile
+import time
 
 import dbpt_runtime
 
@@ -31,6 +32,21 @@ def drill(work):
             print(s.run(*cli,"verify","--directory",folder))
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
+
+
+def stop_group(child):
+    # The launcher may exit before Maven and its Surefire JVM.
+    try:
+        os.killpg(child.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    child.wait()
+    while True:
+        try:
+            os.killpg(child.pid, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(.05)
 
 
 def verify(work):
@@ -81,8 +97,7 @@ def verify(work):
             try:
                 status = child.wait()
             except BaseException:
-                if child.poll() is None:
-                    os.killpg(child.pid, signal.SIGTERM)
+                stop_group(child)
                 raise
             dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
         s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")

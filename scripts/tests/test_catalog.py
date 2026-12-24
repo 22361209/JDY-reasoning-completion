@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from scripts import test_catalog as catalog
@@ -30,6 +31,8 @@ class CatalogTest(unittest.TestCase):
 
     def save(self):
         ET.ElementTree(self.suite).write(self.xml)
+        fresh = self.identity[1] + 1_000_000_000
+        os.utime(self.xml, ns=(fresh, fresh))
 
     def verify(self, status=0):
         catalog.verify_reports(self.directory, self.identity, self.run, self.sha, self.classes, status)
@@ -49,40 +52,44 @@ class CatalogTest(unittest.TestCase):
             else:
                 classes[0]["expectedTests"] += 1
             path.write_text(json.dumps(data))
-            with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
+            message = {"empty": "Expected the complete 23-class / 354-case catalog",
+                       "duplicate class": "Invalid or duplicate FQCN",
+                       "duplicate ID": "Invalid or duplicate caseId", "wrong count": "Wrong class count"}
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, message[mutation]):
                 catalog.load_catalog(path)
 
     def test_discovery(self):
         catalog.check_discovery(self.classes, {"ExampleTest": ["prices"]})
         for found in ({}, {"ExampleTest": ["prices"], "ExtraIT": ["other"]},
                       {"ExampleTest": ["prices", "inherited"]}):
-            with self.assertRaises(RuntimeError):
+            error = "Compiled class drift" if set(found) != set(self.classes) else "Method drift"
+            with self.assertRaisesRegex(RuntimeError, error):
                 catalog.check_discovery(self.classes, found)
 
     def test_maven_status_independent(self):
         self.verify()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Maven failed [(]1[)]"):
             self.verify(1)
 
     def test_extra_and_missing(self):
         extra = self.directory / "other.xml"
         extra.touch()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Missing or extra Surefire XML"):
             self.verify()
         extra.unlink()
         self.xml.unlink()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Missing or extra Surefire XML"):
             self.verify()
 
     def test_stale(self):
         os.utime(self.xml, (1, 1))
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Stale XML"):
             self.verify()
         for prop in self.suite.findall("properties/property"):
             value = prop.get("value")
             prop.set("value", "old")
             self.save()
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, "Foreign Surefire XML"):
                 self.verify()
             prop.set("value", value)
 
@@ -92,20 +99,20 @@ class CatalogTest(unittest.TestCase):
         moved = self.root / "moved"
         self.directory.rename(moved)
         self.directory.symlink_to(moved)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Report identity changed"):
             self.verify()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Unsafe reports path"):
             catalog.create_reports(self.directory, self.run, self.sha)
 
     def test_parameter_expansion(self):
         second = self.suite.findall("testcase")[1]
         second.set("name", "prices(String)[1]")
         self.save()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Wrong case expansion: ExampleTest"):
             self.verify()
         self.suite.remove(second)
         self.save()
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "Wrong case expansion: ExampleTest"):
             self.verify()
 
     def test_skips_failures_reruns(self):
@@ -113,6 +120,158 @@ class CatalogTest(unittest.TestCase):
         for tag in ("skipped", "failure", "error", "rerunFailure", "flakyError"):
             child = ET.SubElement(case, tag)
             self.save()
-            with self.subTest(tag=tag), self.assertRaises(RuntimeError):
+            with self.subTest(tag=tag), self.assertRaisesRegex(RuntimeError, "Unclean result: ExampleTest"):
                 self.verify()
             case.remove(child)
+
+    def test_catalog_structure(self):
+        path = self.root / "catalog"
+        path.write_text("{")
+        with self.assertRaisesRegex(RuntimeError, "Invalid catalog JSON"):
+            catalog.load_catalog(path)
+        for value, message in [([], "Invalid catalog structure"), ({"classes": {}}, "Invalid catalog structure"),
+                               ({"classes": [None], "expectedClasses": 23, "expectedTests": 354},
+                                "Invalid class entry")]:
+            path.write_text(json.dumps(value))
+            with self.assertRaisesRegex(RuntimeError, message):
+                catalog.load_catalog(path)
+
+    def test_invalid_counts_and_cases(self):
+        path = self.root / "catalog"
+        for location, field, values, message in [
+            ("root", "expectedClasses", [True, 23.0], "Invalid catalog counts"),
+            ("root", "expectedTests", [False, 354.0], "Invalid catalog counts"),
+            ("class", "expectedTests", [True, 5.0], "Invalid class count"),
+            ("class", "cases", [None], "Invalid class entry"),
+            ("class", "cases", [[]], "Wrong class count"),
+            ("class", "cases", [[None]], "Invalid case entry"),
+            ("case", "invocation", [True, 1.0, 0, -1], "Invalid method or expansion"),
+            ("case", "caseId", ["", None], "Invalid or duplicate caseId"),
+            ("case", "caseId", ["wrong.method", "Class.foo[9]"], "Inconsistent caseId"),
+        ]:
+            for value in values:
+                data = json.loads(catalog.CATALOG.read_text())
+                first = data["classes"][0]
+                obj = {"root": data, "class": first, "case": first["cases"][0]}[location]
+                obj[field] = value
+                path.write_text(json.dumps(data))
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(RuntimeError, message):
+                    catalog.load_catalog(path)
+
+    def test_links_and_subdirectory(self):
+        original = self.root / "original"
+        self.xml.rename(original)
+        for link in (self.xml.symlink_to, self.xml.hardlink_to):
+            link(original)
+            with self.assertRaisesRegex(RuntimeError, "Unexpected directory, link or non-file"):
+                self.verify()
+            self.xml.unlink()
+        original.rename(self.xml)
+        (self.directory / "subdir").mkdir()
+        with self.assertRaisesRegex(RuntimeError, "Unexpected directory, link or non-file"):
+            self.verify()
+        parent = self.root / "alias"
+        parent.symlink_to(self.root)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe reports path"):
+            catalog.create_reports(parent / "new", self.run, self.sha)
+        self.directory = parent / "reports"
+        with self.assertRaisesRegex(RuntimeError, "Report identity changed"):
+            self.verify()
+
+    def test_suite_counts(self):
+        for key in ("skipped", "errors", "failures", "reruns", "flakes"):
+            self.suite.set(key, "1")
+            self.save()
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "Unclean result: ExampleTest"):
+                self.verify()
+            self.suite.set(key, "0")
+
+    def test_disabled_class(self):
+        for case in self.suite.findall("testcase"):
+            self.suite.remove(case)
+        self.suite.set("tests", "0")
+        self.save()
+        with self.assertRaisesRegex(RuntimeError, "Wrong case expansion: ExampleTest"):
+            self.verify()
+
+    def test_cross_method_substitution(self):
+        self.classes["ExampleTest"]["other"] = 2
+        self.suite.set("tests", "4")
+        for name in ("prices(String)[3]", "other(String)[1]"):
+            ET.SubElement(self.suite, "testcase", name=name, classname="ExampleTest")
+        self.save()
+        with self.assertRaisesRegex(RuntimeError, "Wrong case expansion: ExampleTest"):
+            self.verify()
+
+    def test_wrong_classname(self):
+        self.suite.find("testcase").set("classname", "OtherTest")
+        self.save()
+        with self.assertRaisesRegex(RuntimeError, "Unexpected case identity"):
+            self.verify()
+
+    def test_classpath_link(self):
+        (self.root / "classpath").symlink_to(self.xml)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe classpath"):
+            catalog.discover(self.root, self.root / "target", self.classes)
+
+    def test_reject_cli(self):
+        with patch.object(catalog.sys, "argv", ["runner", "-Dtest=Foo"]), \
+                patch.object(catalog.subprocess, "run") as run, \
+                self.assertRaisesRegex(RuntimeError, "No test arguments accepted"):
+            catalog.main()
+        run.assert_not_called()
+
+    def invoke_main(self, work):
+        backend = self.root / "backend"
+        env = dict(DBPT_WORK=str(work), DBPT_RUN_ID=self.run, GITHUB_ACTIONS="true")
+
+        def maven(args, **kwargs):
+            self.assertIn(f"-Djdy.build.directory={work / 'target'}", args)
+            if args[-1] == "test":
+                reports = work / ("reports-" + self.run)
+                self.assertIn(f"-Djdy.reports.directory={reports}", args)
+                self.suite.set("private", "never-export")
+                ET.SubElement(self.suite, "system-out").text = "never-export"
+                ET.ElementTree(self.suite).write(reports / self.xml.name)
+            return catalog.subprocess.CompletedProcess(args, 0)
+
+        with patch.dict(os.environ, env), patch.object(catalog.sys, "argv", ["runner"]), \
+                patch.object(catalog, "ROOT", self.root), patch.object(catalog, "BACKEND", backend), \
+                patch.object(catalog.runtime, "verify_environment"), \
+                patch.object(catalog, "load_catalog", return_value=self.classes), \
+                patch.object(catalog.subprocess, "check_output", return_value=self.sha), \
+                patch.object(catalog.subprocess, "run", side_effect=maven) as run, \
+                patch.object(catalog, "discover") as discover:
+            catalog.main()
+            discover.assert_called_once_with(work, work / "target", self.classes)
+            self.assertEqual(run.call_count, 2)
+
+    def test_work_boundary(self):
+        with self.assertRaisesRegex(RuntimeError, "Unexpected DBPT workspace"):
+            self.invoke_main(self.root)
+        self.assertFalse((self.root / "target").exists())
+
+    def test_ci_summary(self):
+        summary = self.root / "backend/target/surefire-reports"
+        summary.mkdir(parents=True)
+        (summary / "TEST-stale.xml").write_text("old")
+        (summary / self.xml.name).write_text("old")
+        (summary / "keep").touch()
+        work = self.root / "verification/runs/dbpt/s3a/run"
+        work.mkdir(parents=True)
+        self.invoke_main(work)
+        self.assertEqual({p.name for p in summary.iterdir()}, {"keep", self.xml.name})
+        suite = ET.parse(summary / self.xml.name).getroot()
+        self.assertEqual(suite.attrib, dict(name="ExampleTest", tests="2", errors="0", failures="0", skipped="0"))
+        self.assertEqual(len(suite), 0)
+        self.assertIn("never-export", (work / ("reports-" + self.run) / self.xml.name).read_text())
+
+    def test_ci_link(self):
+        summary = self.root / "backend/target/surefire-reports"
+        summary.parent.mkdir(parents=True)
+        summary.symlink_to(self.directory)
+        work = self.root / "verification/runs/dbpt/s3a/run"
+        work.mkdir(parents=True)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe CI output"):
+            self.invoke_main(work)
+        self.assertTrue(self.xml.exists())

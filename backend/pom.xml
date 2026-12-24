@@ -30,6 +30,8 @@
 		<java.version>21</java.version>
 		<spring-modulith.version>1.4.12</spring-modulith.version>
 		<jdy.build.directory>${project.basedir}/target</jdy.build.directory>
+		<jdy.test.run/>
+		<jdy.test.sha/>
 		<jdy.reports.directory>${project.build.directory}/surefire-reports</jdy.reports.directory>
 	</properties>
 	<dependencies>

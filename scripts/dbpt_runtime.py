@@ -25,10 +25,11 @@ def require(ok, message):
 
 
 def clean_options():
-    for name in ("MAVEN_ARGS", "MAVEN_OPTS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
-                 "_JAVA_OPTIONS", "SPRING_APPLICATION_JSON", "SPRING_DATASOURCE_URL",
-                 "SPRING_DATASOURCE_HIKARI_JDBC_URL", "SPRING_DATA_REDIS_URL"):
-        os.environ.pop(name, None)
+    prefixes = ("SPRING_", "MAVEN_", "MVNW_", "JDY_SECURITY_PASSWORD_RESET_REDIS_")
+    for name in tuple(os.environ):
+        if name.startswith(prefixes) or name in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"):
+            del os.environ[name]
+    os.environ["MAVEN_SKIP_RC"] = "true"
 
 
 def docker(*args, env=None):
@@ -144,28 +145,16 @@ def service(kind, run_id, password=None, bootstrap=None):
 
     for sig in signals:
         signal.signal(sig, defer)
-    print("Creating DBPT", kind, run_id, flush=True)
     try:
+        print("Creating DBPT", kind, run_id, flush=True)
+        volume = None
         cid = docker(*opts, env=env)
-        require(re.fullmatch("[a-f0-9]{64}", cid), "Invalid create receipt")
-        print("Created", kind, cid, flush=True)
-        # Docker allocates image-declared anonymous volumes on start.
         try:
+            require(re.fullmatch("[a-f0-9]{64}", cid), "Invalid create receipt")
+            print("Created", kind, cid, flush=True)
             docker("start", cid)
             info, volume = inspect_owned(cid, run_id, kind)
-        except BaseException:
-            # An unsuccessful start may have no data mount yet.
-            info, = json.loads(docker("inspect", "--type", "container", cid))
-            require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id,
-                    "Unowned failed start")
-            volumes = {m["Name"] for m in info["Mounts"] if m["Type"] == "volume"}
-            docker("rm", "-fv", cid)
-            require(not docker("ps", "-aq", "--filter", "id=" + cid)
-                    and volumes.isdisjoint(docker("volume", "ls", "--format", "{{.Name}}").splitlines()),
-                    "Failed start remains")
-            raise
-        print("Volume", volume, flush=True)
-        try:
+            print("Volume", volume, flush=True)
             for sig in signals:
                 signal.signal(sig, interrupt)
             if pending:
@@ -186,7 +175,18 @@ def service(kind, run_id, password=None, bootstrap=None):
         finally:
             for sig in signals:
                 signal.signal(sig, defer)
-            remove(cid, run_id, kind, volume)
+            if volume is not None:
+                remove(cid, run_id, kind, volume)
+            elif re.fullmatch("[a-f0-9]{64}", cid):
+                # An unsuccessful start may have no data mount yet.
+                info, = json.loads(docker("inspect", "--type", "container", cid))
+                require(info["Id"] == cid and info["Config"]["Labels"].get(LABEL) == run_id,
+                        "Unowned failed start")
+                volumes = {m["Name"] for m in info["Mounts"] if m["Type"] == "volume"}
+                docker("rm", "-fv", cid)
+                require(not docker("ps", "-aq", "--filter", "id=" + cid)
+                        and volumes.isdisjoint(docker("volume", "ls", "--format", "{{.Name}}").splitlines()),
+                        "Failed start remains")
     finally:
         for sig, handler in handlers.items():
             signal.signal(sig, handler)

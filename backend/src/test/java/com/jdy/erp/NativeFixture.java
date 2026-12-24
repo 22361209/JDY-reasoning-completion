@@ -10,10 +10,22 @@ final class NativeFixture {
     }
 
     static void requireDatabase(String url, String database) {
+        assertThat(database).isIn("erp_platform", "outsourcing_baseline");
+        requireEndpoint(url, database);
+    }
+
+    static String tenantUrl(String database) {
+        requirePlatform();
+        assertThat(database).matches("erp_t_[0-9a-f]{32}");
+        String url = System.getenv("JDY_DB_URL").replace("erp_platform", database);
+        requireEndpoint(url, database);
+        return url;
+    }
+
+    private static void requireEndpoint(String url, String database) {
         String port = System.getenv("DBPT_PG_PORT");
         assertThat(port).matches("[1-9][0-9]{4}");
         assertThat(Integer.parseInt(port)).isBetween(10000, 65535);
-        assertThat(database).isIn("erp_platform", "outsourcing_baseline");
         assertThat(url).isIn("jdbc:postgresql://127.0.0.1:" + port + "/" + database,
                              "jdbc:postgresql://localhost:" + port + "/" + database);
     }

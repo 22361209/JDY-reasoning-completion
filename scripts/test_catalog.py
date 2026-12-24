@@ -20,22 +20,35 @@ CATALOG = ROOT / "config/test-catalog.json"
 
 
 def load_catalog(path=CATALOG):
-    data = json.loads(path.read_text())
+    try:
+        data = json.loads(path.read_text())
+    except json.JSONDecodeError as error:
+        raise RuntimeError("Invalid catalog JSON") from error
+    require(isinstance(data, dict) and isinstance(data.get("classes"), list), "Invalid catalog structure")
+    require(type(data.get("expectedClasses")) is int and type(data.get("expectedTests")) is int,
+            "Invalid catalog counts")
     classes = {}
     ids = set()
     for entry in data["classes"]:
-        name = entry["fqcn"]
-        require(re.fullmatch(r"com\.jdy\.erp(?:\.[A-Za-z_]\w*)+", name)
+        require(isinstance(entry, dict) and isinstance(entry.get("cases"), list), "Invalid class entry")
+        require(type(entry.get("expectedTests")) is int, "Invalid class count")
+        name = entry.get("fqcn")
+        require(isinstance(name, str) and re.fullmatch(r"com\.jdy\.erp(?:\.[A-Za-z_]\w*)+", name)
                 and name not in classes, "Invalid or duplicate FQCN")
         cases = {}
         for case in entry["cases"]:
-            key, method, count = case["caseId"], case["method"], case["invocation"]
+            require(isinstance(case, dict), "Invalid case entry")
+            key, method, count = case.get("caseId"), case.get("method"), case.get("invocation")
             require(isinstance(key, str) and key.strip() and key not in ids, "Invalid or duplicate caseId")
-            require(re.fullmatch(r"[A-Za-z_]\w*", method)
+            require(isinstance(method, str) and re.fullmatch(r"[A-Za-z_]\w*", method)
                     and type(count) is int and count == cases.get(method, 0) + 1, "Invalid method or expansion")
             cases[method] = count
             ids.add(key)
         require(cases and sum(cases.values()) == entry["expectedTests"], "Wrong class count")
+        for case in entry["cases"]:
+            method = case["method"]
+            suffix = f"[{case['invocation']}]" if cases[method] > 1 else ""
+            require(case["caseId"] == f"{name.split('.')[-1]}.{method}{suffix}", "Inconsistent caseId")
         classes[name] = cases
     require(len(classes) == data["expectedClasses"] == 23 and
             sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 354,
@@ -82,10 +95,12 @@ def check_discovery(classes, discovered):
 
 
 def discover(work, target, classes):
+    classpath = work / "classpath"
+    require(not classpath.is_symlink() and classpath.is_file(), "Unsafe classpath")
     source = work / "ScanTests.java"
     source.write_text(SCANNER)
     compiled = target / "test-classes"
-    cp = os.pathsep.join([str(compiled), str(target / "classes"), (work / "classpath").read_text().strip()])
+    cp = os.pathsep.join([str(compiled), str(target / "classes"), classpath.read_text().strip()])
     output = subprocess.check_output(["java", "-cp", cp, source, compiled], text=True)
     discovered = {}
     for line in output.splitlines():
@@ -170,10 +185,15 @@ def main():
     # these summaries as input to verification or export properties/logs.
     if os.environ.get("GITHUB_ACTIONS") == "true":
         summary = BACKEND / "target/surefire-reports"
-        require(summary.resolve() == summary, "Unsafe CI output")
-        summary.mkdir()
+        require(not summary.is_symlink() and summary.resolve() == summary, "Unsafe CI output")
+        summary.mkdir(parents=True, exist_ok=True)
+        for old in summary.glob("TEST-*.xml"):
+            old.unlink()
         for path in reports.glob("TEST-*.xml"):
-            ET.ElementTree(ET.Element("testsuite", ET.parse(path).getroot().attrib)).write(summary / path.name)
+            suite = ET.parse(path).getroot()
+            fields = {key: suite.attrib[key] for key in ("name", "tests", "errors", "failures", "skipped")}
+            with (summary / path.name).open("xb") as output:
+                ET.ElementTree(ET.Element("testsuite", fields)).write(output)
 
 
 if __name__ == "__main__":
