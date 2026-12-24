@@ -344,3 +344,13 @@ class FourDimensionsTest(unittest.TestCase):
                 path.write_text(json.dumps(data))
                 with self.assertRaisesRegex(RuntimeError, reason):
                     catalog.load_catalog(path)
+
+    def test_basic_must_be_exclusive_even_for_pure(self):
+        data = json.loads(catalog.CATALOG.read_text())
+        item = next(c for _, c in catalog.test_filter.cases(data) if c["layer"] == "pure")
+        item["risk"] = ["basic", "acl"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(RuntimeError, "Invalid risk"):
+                catalog.load_catalog(path)

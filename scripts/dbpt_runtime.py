@@ -81,7 +81,8 @@ def wait_mapping(cid, run_id, kind, volume, info, timeout=5.0):
     deadline = time.monotonic() + timeout
     while True:
         state = info["State"]
-        if state.get("Status") in ("exited", "dead", "removing") or state.get("OOMKilled"):
+        if (state.get("Status") in ("exited", "dead", "removing") or state.get("OOMKilled")
+                or (state.get("Running") is False and state.get("ExitCode") not in (None, 0))):
             break
         try:
             return mapped_port(info, kind)

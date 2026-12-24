@@ -54,7 +54,11 @@ class FilterTest(unittest.TestCase):
         graph = filters.read(filters.ROOT, "test-edges")
         suites = {key: filters.select(data, graph, key) for key in graph["filters"]}
         small = ("reporting", "pricing", "bom", "purchase", "architecture", "testbase")
-        self.assertEqual(len({frozenset(suites[k]) for k in small}), len(small))
+        for key in ("pricing", "purchase"):
+            self.assertLessEqual({n for n, c in filters.cases(data) if c["capability"] == "infra.security"},
+                                 suites[key])
+            group = set(small) - ({"pricing", "purchase"} - {key})
+            self.assertEqual(len({frozenset(suites[k]) for k in group}), 5)
         pg = {name for name, c in filters.cases(data) if c["layer"] == "pg"}
         for key in ("security", "migration", "dbpt"):
             self.assertLessEqual(pg, suites[key])
@@ -97,3 +101,49 @@ class FilterTest(unittest.TestCase):
                             for edge in graph["edges"] for _, c in edge["contractFields"]))
         self.assertEqual(sum(x["path"].endswith("/TenantRoutingDataSource.java")
                              for x in graph["dynamicSites"]), 2)
+
+    def test_security_advice_after_multiple_hops(self):
+        graph = {"filters": {"seed": ["a"]}, "edges": [
+            {"producer": "c", "consumer": "reader.infra.security",
+             "contractFields": [["GlobalAdvice.java", "java:com.jdy.erp.Type"]]},
+            {"producer": "b", "consumer": "c"}, {"producer": "a", "consumer": "b"}]}
+        data = {"classes": [{"fqcn": cap, "cases": [{"capability": cap, "layer": "pure", "risk": ["basic"]}]}
+                            for cap in ["a", "b", "c", "infra.security"]]}
+        self.assertIn("infra.security", filters.select(data, graph, "seed"))
+
+    def test_sql_boundaries(self):
+        sql = 'ALTER TABLE public.prod_bom ADD id uuid REFERENCES md_product(id); TRUNCATE TABLE a,\n b, "c";'
+        self.assertEqual(list(filters.sql_writes(sql)), ["prod_bom", "a", "b", "c"])
+        self.assertEqual(filters.SQL_READ.findall(sql), ["md_product"])
+        self.assertEqual(list(filters.sql_writes("please update your profile")), [])
+        self.assertEqual(list(filters.sql_writes("UPDATE md_product AS p SET quantity = 1")), ["md_product"])
+
+    def test_repository_evidence(self):
+        graph = filters.read(filters.ROOT, "test-edges")
+        self.assertEqual(graph["ownership"]["frontend/src/modules/master-data/import/importRegistry.ts"], "F008")
+        fields = [(p, c) for edge in graph["edges"] for p, c in edge["contractFields"]]
+        hooks = {c for _, c in fields if c.startswith("mvc:")}
+        self.assertEqual(len(hooks), 10)
+        self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
+        path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
+        names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
+        self.assertEqual(len(names), 69)
+        self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
+
+    def test_lexical_extensions(self):
+        for prefix in ("return ", "x ? ", "[", "() => "):
+            self.assertNotIn("fake", filters.normalized(prefix + "/fake[{};]/g", ".ts"))
+        for token in ("%I", "%L"):
+            self.assertRegex("EXECUTE format($ddl$ALTER TABLE " + token, filters.DYNAMIC_SQL)
+        self.assertRegex('fetch("/x/" + y)', filters.DYNAMIC_WEB)
+        self.assertNotRegex("void invoke(String x)", filters.DYNAMIC_JAVA)
+        self.assertRegex("method.invoke(target)", filters.DYNAMIC_JAVA)
+        src = ('@RestController @RequestMapping(produces="json", path="/api") class X {'
+               '@PostMapping(consumes="json", value="/x") void go() {} }')
+        self.assertIn("/api/x", list(filters.controller_routes(src)))
+
+    def test_layer_inference(self):
+        for code, layer in [("// @SpringBootTest\n/* @JdbcTest */", "pure"),
+                            ("@WebMvcTest", "spring"), ("@JdbcTest", "pg"),
+                            ("new org.springframework.jdbc.datasource.DriverManagerDataSource()", "pg")]:
+            self.assertEqual(filters.required_layer(code), layer)

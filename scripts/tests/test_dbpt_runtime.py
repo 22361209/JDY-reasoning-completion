@@ -79,8 +79,16 @@ class RuntimeTest(unittest.TestCase):
                 self.assertEqual(runtime.wait_mapping(self.cid, self.run, "pg", self.volume, initial), "52001")
                 inspect.assert_called_once_with(self.cid, self.run, "pg")
 
+    def test_starting_zero_exit_is_transient(self):
+        initial = dict(self.info, State={"Running": False, "ExitCode": 0})
+        with patch.object(runtime, "inspect_owned", return_value=(self.info, self.volume)) as inspect, \
+                patch.object(runtime.time, "sleep") as sleep:
+            self.assertEqual(runtime.wait_mapping(self.cid, self.run, "pg", self.volume, initial), "52001")
+            sleep.assert_called_once()
+            inspect.assert_called_once()
+
     def test_terminal_state_immediate(self):
-        for state in ({"Status": "exited"}, {"Status": "dead"}, {"Status": "removing"}, {"OOMKilled": True}):
+        for state in ({"Running": False, "ExitCode": 1}, {"Status": "exited"}, {"Status": "dead"}, {"Status": "removing"}, {"OOMKilled": True}):
             with patch.object(runtime.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "Docker mapping"):
                 runtime.wait_mapping(self.cid, self.run, "pg", self.volume, dict(self.info, State=state))
             sleep.assert_not_called()

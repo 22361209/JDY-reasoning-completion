@@ -53,6 +53,7 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "frontend/src/modules/master-data/import/": "F008",
     "backend/src/main/java/com/jdy/erp/config/": "infra.dbpt",
     "backend/src/main/java/com/jdy/erp/finance/": "F087",
     "backend/src/main/java/com/jdy/erp/inventory/": "F041",
@@ -158,8 +159,6 @@ EXCEPTIONS = {
     "frontend/src/main.ts": "F098",
     "frontend/src/modules/README.md": "F098",
     "frontend/src/modules/catalog.ts": "F098",
-    "frontend/src/modules/master-data/import/MasterDataImportPage.vue": "F008",
-    "frontend/src/modules/master-data/import/useMasterDataImport.ts": "F008",
     "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue": "F020",
     "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue": "F020",
     "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue": "F020",
@@ -338,17 +337,36 @@ def files(root, folders):
 JAVA_REF = re.compile(r"\bcom\.jdy\.erp\.[\w.*]+")
 SQL_NAME = r'(?:public\.)?"?([a-z_]\w*)'
 CREATE = re.compile(r'(?i)\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?' + SQL_NAME)
-SQL_READ = re.compile(r'(?i)\b(?:from|join)\s+' + SQL_NAME)
-SQL_WRITE = re.compile(r'(?i)\b(?:insert\s+into|update(?!\s+(?:set|of|skip|nowait|on|or)\b)|delete\s+from|truncate(?!\s+on\b)(?:\s+table)?|merge\s+into)\s+(?:only\s+)?' + SQL_NAME)
+SQL_READ = re.compile(r'(?i)\b(?:from|join|references)\s+' + SQL_NAME)
+SQL_WRITE = re.compile(
+    r'(?i)\b(?:insert\s+into|alter\s+table(?:\s+if\s+exists)?|delete\s+from|merge\s+into'
+    r'|update(?=\s+(?:only\s+)?(?:public\.)?"?\w+"?\s+(?:(?:as\s+)?\w+\s+)?set\b))'
+    r'\s+(?:only\s+)?' + SQL_NAME)
+TRUNCATE = re.compile(r'(?i)\btruncate(?!\s+on\b)(?:\s+table)?\s+'
+                      r'((?:public\.)?"?\w+"?(?:\s*,\s*(?:public\.)?"?\w+"?)*)')
+
+
+def truncated_tables(sql):
+    for tables in TRUNCATE.findall(sql):
+        for name in tables.split(","):
+            yield name.strip().split(".")[-1].strip('"')
+
+
+def sql_writes(sql):
+    yield from SQL_WRITE.findall(sql)
+    yield from truncated_tables(sql)
+
+
 TS_REF = re.compile(r"""\b(?:from\s+|import\s+|(?:import|require)\s*\(\s*)["'\x60]([^"'\x60\n]+)["'\x60]""")
 ROUTE = re.compile(r"""/api/(?:\$\{[^}]*\}|[a-zA-Z0-9_./-])+""")
 DYNAMIC_SQL = re.compile(r"""(?ix)
     \b(?:from|join|into|update|references|table|truncate)\s+[(\s\\"]*
     (?:\w+\.)?\w*(?:%[0-9$]*s|["']\s*\+|\$\{|"\s*\)\s*\.append\s*\()
+    | \bformat\s*\([^;]*?%(?:\d+\$)?[IL]
     | \.formatted\s*\(
 """)
-DYNAMIC_WEB = re.compile(r"""\b(?:fetch|import|require|new\s+Request)\s*\(\s*(?!["'\x60\s]|\))|\b(?:fetch|import|require|new\s+Request)\s*\(\s*\x60[^\x60]*?\$\{|/api/[^\s"'\x60]*?(?:\$\{|["'\x60]\s*\+)""")
-DYNAMIC_JAVA = re.compile(r"\b(?:Class\.forName|loadClass|Proxy\.newProxyInstance|invoke|get(?:Declared)?Method|getBean|ServiceLoader\.load)\s*\(")
+DYNAMIC_WEB = re.compile(r"""\b(?:fetch|import|require|new\s+Request)\s*\(\s*(?!["'\x60\s]|\))|\b(?:fetch|import|require|new\s+Request)\s*\(\s*\x60[^\x60]*?\$\{|\bfetch\s*\(\s*(?:"[^"]*"|'[^']*'|\x60[^\x60]*\x60)\s*\+|/api/[^\s"'\x60]*?(?:\$\{|["'\x60]\s*\+)""")
+DYNAMIC_JAVA = re.compile(r"\b(?:Class\.forName|loadClass|Proxy\.newProxyInstance|(?<=\.)invoke|get(?:Declared)?Method|getBean|ServiceLoader\.load)\s*\(")
 
 
 # Dynamic SQL and URL builders are consumers of contract families, not
@@ -398,7 +416,7 @@ LEX = re.compile(r'''(""".*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[
 
 
 SQL_LEX = re.compile(r"('(?:''|[^'])*')|--[^\n]*|/\*.*?\*/", re.S)
-WEB_LEX = re.compile(LEX.pattern + r"|(?<=[=(:,!&|;])\s*/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[dgimsuvy]*", re.S)
+WEB_LEX = re.compile(LEX.pattern + r"|(?:(?<=[=(:,!&|;?\[])|(?<=\breturn)|(?<==>))\s*/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[dgimsuvy]*", re.S)
 
 
 def normalized(text, suffix=".java"):
@@ -422,7 +440,7 @@ def controller_routes(src):
     def paths(mapping):
         if not mapping:
             return [""]
-        value = re.match(r'\s*(?:(?:path|value)\s*=\s*)?(\{(?:[^"]|"[^"]*")*?\}|"[^"]*")', mapping[1] or "")
+        value = re.search(r'(?:^\s*|\b(?:path|value)\s*=\s*)(\{(?:[^"]|"[^"]*")*?\}|"[^"]*")', mapping[1] or "")
         return re.findall(r'"([^"]*)"', value[1]) if value else [""]
 
     for prefix in paths(MAPPING.search(src[:split.start()])):
@@ -522,7 +540,7 @@ def extract(root):
                 if target != path and short in tokens:
                     callers[target].add(path)
                     add(owners[target], "java:" + packages[path] + "." + short)
-            if re.search(r"@RestControllerAdvice\b|(?:implements|extends)\s+(?:HandlerInterceptor|OncePerRequestFilter|WebMvcConfigurer)\b", body):
+            if re.search(r"@(?:Rest)?ControllerAdvice\b|(?:implements|extends)\s+[^{};]*?\b(?:AsyncHandlerInterceptor|HandlerInterceptor|OncePerRequestFilter|WebMvcConfigurer|Filter|GenericFilterBean)\b", body):
                 for controller in set().union(*routes.values()) - {path}:
                     callers[path].add(controller)
                     if owners[path] != owners[controller]:
@@ -550,10 +568,14 @@ def extract(root):
                 if name in tables:
                     readers[name].add(path)
                     add(TABLE_OWNER[name], "sql:" + name)
-            for name in map(str.lower, SQL_WRITE.findall(sql)):
+            for name in map(str.lower, sql_writes(sql)):
                 require(name in tables, f"UNKNOWN SQL write {path} {name}")
                 writers[name].add(path)
                 add(TABLE_OWNER[name], "sql-write:" + name)
+            # Account initialization must account for every table, even
+            # when the clearing service and table have the same owner.
+            for name in map(str.lower, truncated_tables(sql)):
+                refs[TABLE_OWNER[name], consumer].add((path, "sql-write:" + name))
             dynamic = [DYNAMIC_SQL, DYNAMIC_JAVA]
         else:
             for ref in TS_REF.findall(source):
@@ -637,7 +659,7 @@ def scope(root, name):
     for row in rows:
         require(isinstance(row, dict) and isinstance(row.get("id"), str)
                 and re.fullmatch(r"F[0-9]{3}", row["id"]), "Invalid feature ID " + name)
-        if not {row.get("decision"), row.get("state")} & {"later", "deferred"}:
+        if not {row.get("decision"), row.get("state")} & {"later", "deferred", "exclude", "optional"}:
             ids.add(row["id"])
     return ids
 
@@ -701,6 +723,14 @@ def downstream(data, consumer, paths, subjects):
                                        (consumer == cap or at_least(c, "spring"))))
 
 
+def required_layer(source):
+    code = masked(normalized(source))
+    if re.search(r"@(?:[\w.]+\.)?(?:SpringBootTest|JdbcTest)\b|extends\s+BomTestFixture\b"
+                 r"|new\s+(?:[\w.]+\.)?DriverManagerDataSource\b", code):
+        return "pg"
+    return "spring" if re.search(r"@(?:[\w.]+\.)?WebMvcTest\b", code) else "pure"
+
+
 def validate(root, data, graph):
     tags(data, graph, root)
     tests = snapshot(root, [TEST])
@@ -721,9 +751,8 @@ def validate(root, data, graph):
     for entry in data["classes"]:
         path = TEST + entry["fqcn"].replace(".", "/") + ".java"
         require(path in tests, "Missing test source " + path)
-        source = (root / path).read_text()
-        if re.search(r"@(?:[\w.]+\.)?SpringBootTest\b|extends\s+BomTestFixture\b|new\s+DriverManagerDataSource\b", source):
-            require(all(at_least(case, "pg") for case in entry["cases"]), "PG layer required " + path)
+        required = required_layer((root / path).read_text())
+        require(all(at_least(case, required) for case in entry["cases"]), required.upper() + " layer required " + path)
     subjects = test_subjects(root, data, owners)
     require(subjects == graph["testSubjects"], "UNKNOWN test subject drift")
     registered = {}
@@ -766,7 +795,7 @@ def validate(root, data, graph):
         if live != old:
             point = live or old
             raise RuntimeError(f"UNKNOWN dynamic site drift {point['path']}:{point['sha256']}")
-        require(set(live["edges"]) <= edge_ids, "UNKNOWN dynamic edge")
+        require(set(live["edges"]) <= edge_ids, "UNKNOWN dynamic edge orphan " + live["path"])
     for pair, edge in registered.items():
         evidence = refs.get(pair, set())
         require(evidence and sorted(map(list, evidence)) == edge["contractFields"]
@@ -778,7 +807,8 @@ def validate(root, data, graph):
     require(external(callers) == external(graph["callers"]), "UNKNOWN caller drift")
     graph["callers"] = callers
     require(set(refs) == set(registered), "UNKNOWN missing edge")
-    return len(owners), len(refs), len(sites), len(tables), len(routes)
+    mvc = {c for evidence in refs.values() for _, c in evidence if c.startswith("mvc:")}
+    return len(owners), len(refs), len(sites), len(tables), len(routes), len(mvc)
 
 
 def select(data, graph, key):
@@ -794,14 +824,6 @@ def select(data, graph, key):
     # Reach contracts and individual call sites forward only. A changed
     # consumer file propagates to callers of THAT file, not its whole module.
     reached = set(caps)
-    # A direct contract change in a global security interceptor/advice
-    # also exercises security policy tests, including non-PG fixtures.
-    for edge in graph["edges"]:
-        if edge["producer"] in caps and edge["consumer"] == "reader.infra.security":
-            if any(contract.startswith("java:") and path.endswith(("Advice.java", "Interceptor.java",
-                                                                    "ResponseStatusExceptionHandler.java"))
-                   for path, contract in edge["contractFields"]):
-                reached.add("infra.security")
     callers = graph.get("callers", {})
     owners = graph.get("ownership", {})
     paths = set()
@@ -811,6 +833,12 @@ def select(data, graph, key):
         for edge in graph["edges"]:
             if edge["producer"] in reached:
                 reached.add(edge["consumer"])
+                # Include global advice reached through another capability.
+                if edge["consumer"] == "reader.infra.security" and any(
+                        contract.startswith("java:") and path.endswith(
+                            ("Advice.java", "Interceptor.java", "ResponseStatusExceptionHandler.java"))
+                        for path, contract in edge["contractFields"]):
+                    reached.add("infra.security")
                 paths.update(edge.get("sourcePaths", []))
         for path in list(paths):
             paths.update(callers.get(path, []))
@@ -861,5 +889,5 @@ def guard(args, env, root=ROOT, drill=False):
 
 if __name__ == "__main__":
     selected, counts = guard(sys.argv[1:], os.environ)
-    print(json.dumps(dict(paths=counts[0], edges=counts[1], dynamicSites=counts[2], tables=counts[3], routes=counts[4], unowned=0,
+    print(json.dumps(dict(paths=counts[0], edges=counts[1], dynamicSites=counts[2], tables=counts[3], routes=counts[4], mvc=counts[5], unowned=0,
                           unregistered=0, selected=sorted(selected) if selected else "full")))

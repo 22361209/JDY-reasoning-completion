@@ -100,9 +100,18 @@ class Mutations(unittest.TestCase):
 
     def test_invalid_dynamic_edges(self):
         graph = json.loads(self.graph.read_text())
-        graph["dynamicSites"][0]["edges"].append("unregistered")
+        # Keep both live and stored sites identical but remove a dynamic-only
+        # contract from the registry and its reverse case links.
+        edge = next(e for e in graph["edges"] if all(c.startswith("dynamic:") for _, c in e["contractFields"]))
+        graph["edges"].remove(edge)
+        path = self.root / "config/test-catalog.json"
+        data = json.loads(path.read_text())
+        for _, item in filters.cases(data):
+            if edge["edgeId"] in item["edges"]:
+                item["edges"].remove(edge["edgeId"])
+        path.write_text(json.dumps(data))
         self.graph.write_text(json.dumps(graph))
-        self.reject("UNKNOWN dynamic edge")
+        self.reject("UNKNOWN dynamic edge orphan")
 
     def test_comments_do_not_change_dynamic_sites(self):
         path = self.root / "frontend/src/services/tradeOutput.ts"
@@ -180,3 +189,20 @@ class Mutations(unittest.TestCase):
             with self.subTest(rows=rows):
                 path.write_text(json.dumps({"features": rows}))
                 self.reject(reason)
+
+    def test_after_write_evidence(self):
+        graph = json.loads(self.graph.read_text())
+        edge, pair = next((e, pair) for e in graph["edges"] for pair in e["contractFields"]
+                          if pair[1].startswith("sql-after-write:prod_bom:"))
+        edge["contractFields"].remove(pair)
+        self.graph.write_text(json.dumps(graph))
+        self.reject(pair[1])
+
+    def test_alter(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String q="ALTER TABLE prod_bom ADD n int"; }')
+        self.reject("sql-write:prod_bom")
+
+    def test_truncate_second(self):
+        self.append(filters.JAVA + "JdyErpApplication.java",
+                    'class Probe { String q="TRUNCATE TABLE sys_account_set, prod_bom"; }')
+        self.reject("sql-write:prod_bom")
