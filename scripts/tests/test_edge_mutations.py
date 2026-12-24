@@ -1,0 +1,106 @@
+"""Mutate real sources only in private copies. Run the real Slice3a dispatch."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from scripts import test_filter as filters
+
+
+class Mutations(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for tree in (*filters.SOURCES, filters.TEST):
+            shutil.copytree(filters.ROOT / tree, self.root / tree)
+        for name in ("scripts", "config"):
+            (self.root / name).mkdir()
+        for script in ("test_filter", "test_catalog", "dbpt_runtime", "verify-db-per-tenant-slice1",
+                       "verify-db-per-tenant-slice3a"):
+            shutil.copy(filters.ROOT / "scripts" / (script + ".py"), self.root / "scripts")
+        for name in ("test-catalog", "test-edges", "effective-feature-scope", "feature-delivery-status"):
+            shutil.copy(filters.ROOT / "config" / (name + ".json"), self.root / "config")
+        self.graph = self.root / "config/test-edges.json"
+
+    def reject(self, reason):
+        # No Docker/Maven on PATH. Reaching the workspace mkdir is itself a failure.
+        result = subprocess.run([sys.executable, "-B", "scripts/verify-db-per-tenant-slice3a.py",
+                                 "--test-filter", "testbase"], cwd=self.root, env={"PATH": ""},
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr[:500])
+        error = json.loads(result.stderr)
+        self.assertIs(error["fallback_to_full"], True)
+        self.assertIn(reason, error["reason"])
+        self.assertFalse((self.root / "verification").exists())
+        self.assertEqual(result.stdout, "")
+
+    def append(self, path, expression):
+        with (self.root / path).open("a") as out:
+            out.write("\n" + expression + "\n")
+
+    def test_unregistered_test(self):
+        self.append(filters.TEST + "SurpriseTest.java", "class SurpriseTest { @Test void added() {} }")
+        self.reject("Unregistered test source")
+
+    def test_empty(self):
+        graph = json.loads(self.graph.read_text())
+        graph["filters"]["testbase"] = []
+        self.graph.write_text(json.dumps(graph))
+        self.reject("Empty or invalid filter testbase")
+
+    def test_unowned(self):
+        self.append(filters.FRONT + "new.ts", "export const value = 1")
+        self.reject("Unowned or renamed path")
+
+    def test_rename(self):
+        path = self.root / filters.JAVA / "JdyErpApplication.java"
+        path.rename(path.with_name("Renamed.java"))
+        self.reject("Unowned or renamed path")
+
+    def test_java_import(self):
+        path = self.root / filters.JAVA / "JdyErpApplication.java"
+        path.write_text(path.read_text().replace("package com.jdy.erp;",
+                        "package com.jdy.erp;\nimport com.jdy.erp.purchase.api.PurchaseOrderController;"))
+        self.reject("java:com.jdy.erp.purchase.api.PurchaseOrderController")
+
+    def test_java_call(self):
+        self.append(filters.JAVA + "JdyErpApplication.java",
+                    "class Probe { String type = com.jdy.erp.sales.api.SalesOrderController.class.getName(); }")
+        self.reject("java:com.jdy.erp.sales.api.SalesOrderController.class")
+
+    def test_ts(self):
+        self.append(filters.FRONT + "main.ts", 'import "./services/purchaseOrderApi";')
+        self.reject("ts:./services/purchaseOrderApi")
+
+    def test_sql(self):
+        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="SELECT * FROM md_product"; }')
+        self.reject("sql:md_product")
+
+    def test_api(self):
+        self.append(filters.FRONT + "main.ts", 'fetch("/api/sales-orders/new");')
+        self.reject("api:/api/sales-orders/new")
+
+    def test_new_dynamic(self):
+        self.append(filters.FRONT + "main.ts", "fetch(routeFromRuntime());")
+        self.reject("UNKNOWN dynamic site")
+
+    def test_changed_dynamic(self):
+        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path.write_text(path.read_text().replace("fetch(url,", "fetch(changedUrl,"))
+        self.reject("UNKNOWN dynamic site")
+
+    def test_stale_dynamic(self):
+        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path.write_text(path.read_text().replace("fetch(url,", 'fetch("fixed",'))
+        self.reject("UNKNOWN dynamic site")
+
+    def test_invalid_dynamic_edges(self):
+        graph = json.loads(self.graph.read_text())
+        graph["dynamicSites"][0]["edges"].pop()
+        self.graph.write_text(json.dumps(graph))
+        self.reject("UNKNOWN dynamic site")

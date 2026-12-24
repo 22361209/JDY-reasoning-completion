@@ -1,4 +1,4 @@
-"""One exact DBPT suite. No caller-provided Maven arguments or selection."""
+"""One exact DBPT suite. No caller-provided Maven arguments."""
 from collections import Counter
 import json
 import os
@@ -9,9 +9,10 @@ import sys
 import xml.etree.ElementTree as ET
 
 if __package__:
-    from . import dbpt_runtime as runtime
+    from . import dbpt_runtime as runtime, test_filter
 else:
     import dbpt_runtime as runtime
+    import test_filter
 
 require = runtime.require
 ROOT = runtime.ROOT
@@ -53,6 +54,7 @@ def load_catalog(path=CATALOG):
     require(len(classes) == data["expectedClasses"] == 26 and
             sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 361,
             "Expected the complete 26-class / 361-case catalog")
+    test_filter.tags(data, test_filter.read(ROOT, "test-edges"), ROOT)
     return classes
 
 
@@ -157,7 +159,7 @@ def verify_reports(directory, identity, run_id, sha, classes, status):
 
 
 def main():
-    require(len(sys.argv) == 1, "No test arguments accepted")
+    selected, _ = test_filter.guard(sys.argv[1:], os.environ)
     runtime.clean_options()
     classes = load_catalog()
     runtime.verify_environment(os.environ)
@@ -172,6 +174,9 @@ def main():
     maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Djdy.build.directory={target}"]
     subprocess.run([*maven, "test-compile"], cwd=BACKEND, check=True)
     discover(work, target, classes)
+    if selected is not None:
+        classes = {name: methods for name, methods in classes.items() if name in selected}
+        require(classes and set(classes) == selected, "Incomplete subset")
     identity = create_reports(reports, run_id, sha)
     runtime.verify_environment(os.environ)
     print("DBPT", run_id, sha, reports, flush=True)
@@ -180,10 +185,11 @@ def main():
                              f"-Djdy.reports.directory={reports}", f"-Djdy.test.run={run_id}",
                              f"-Djdy.test.sha={sha}", "test"], cwd=BACKEND)
     verify_reports(reports, identity, run_id, sha, classes, result.returncode)
-    print("Verified 26 suites, 361 cases, zero failures/errors/skips/reruns", flush=True)
+    count = sum(sum(methods.values()) for methods in classes.values())
+    print(f"Verified {len(classes)} suites, {count} cases, zero failures/errors/skips/reruns", flush=True)
     # Legacy project-gates.yml reads counters here after --drill. Never use
     # these summaries as input to verification or export properties/logs.
-    if os.environ.get("GITHUB_ACTIONS") == "true":
+    if selected is None and os.environ.get("GITHUB_ACTIONS") == "true":
         summary = BACKEND / "target/surefire-reports"
         require(not summary.is_symlink() and summary.resolve() == summary, "Unsafe CI output")
         summary.mkdir(parents=True, exist_ok=True)

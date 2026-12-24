@@ -236,11 +236,11 @@ class CatalogTest(unittest.TestCase):
     def test_reject_cli(self):
         with patch.object(catalog.sys, "argv", ["runner", "-Dtest=Foo"]), \
                 patch.object(catalog.subprocess, "run") as run, \
-                self.assertRaisesRegex(RuntimeError, "No test arguments accepted"):
+                self.assertRaisesRegex(SystemExit, "2"):
             catalog.main()
         run.assert_not_called()
 
-    def invoke_main(self, work):
+    def invoke_main(self, work, selected=None):
         backend = self.root / "backend"
         env = dict(DBPT_WORK=str(work), DBPT_RUN_ID=self.run, GITHUB_ACTIONS="true")
 
@@ -257,6 +257,7 @@ class CatalogTest(unittest.TestCase):
 
         with patch.dict(os.environ, env), patch.object(catalog.sys, "argv", ["runner"]), \
                 patch.object(catalog, "ROOT", self.root), patch.object(catalog, "BACKEND", backend), \
+                patch.object(catalog.test_filter, "guard", return_value=(selected, None)), \
                 patch.object(catalog.runtime, "verify_environment"), \
                 patch.object(catalog, "load_catalog", return_value=self.classes), \
                 patch.object(catalog.subprocess, "check_output", return_value=self.sha), \
@@ -270,6 +271,14 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unexpected DBPT workspace"):
             self.invoke_main(self.root)
         self.assertFalse((self.root / "target").exists())
+
+    def test_subset_never_exports_summary(self):
+        # Even if a CI flag appears after argument validation, a subset cannot
+        # be exported as the CI result.
+        work = self.root / "verification/runs/dbpt/s3a/run"
+        work.mkdir(parents=True)
+        self.invoke_main(work, {"ExampleTest"})
+        self.assertFalse((self.root / "backend/target/surefire-reports").exists())
 
     def test_ci_summary(self):
         summary = self.root / "backend/target/surefire-reports"
@@ -295,3 +304,26 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unsafe CI output"):
             self.invoke_main(work)
         self.assertTrue(self.xml.exists())
+
+
+class FourDimensionsTest(unittest.TestCase):
+    def test_required_tags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            for field, value, reason in [
+                ("capability", "F032", "Unknown capability"),
+                ("capability", "infra.fake", "Unknown capability"),
+                ("layer", None, "Invalid layer"), ("layer", "db", "Invalid layer"),
+                ("risk", [], "Invalid risk"), ("risk", ["basic"], "Invalid risk"),
+                ("risk", ["unknown"], "Invalid risk"), ("edges", ["missing"], "Unknown edge"),
+                ("edges", None, "Unknown edge"), ("edges", [], "Missing leafReason")]:
+                with self.subTest(field=field, value=value):
+                    data = json.loads(catalog.CATALOG.read_text())
+                    item = data["classes"][0]["cases"][0]
+                    if value is None:
+                        del item[field]
+                    else:
+                        item[field] = value
+                    path.write_text(json.dumps(data))
+                    with self.assertRaisesRegex(RuntimeError, reason):
+                        catalog.load_catalog(path)

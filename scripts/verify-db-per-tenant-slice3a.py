@@ -140,7 +140,7 @@ def verify(work):
                    DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
         # Stop the whole private Maven process group before dropping its databases.
         # Popen.__exit__ would wait without a bound after a cleanup timeout.
-        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh"], env=env,
+        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh", *sys.argv[1:]], env=env,
                                  cwd=s.ROOT, start_new_session=True)
         wait_backend(child)
         s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")
@@ -149,6 +149,8 @@ def verify(work):
 
 
 if __name__ == "__main__":
+    import test_filter
+    test_filter.guard(sys.argv[1:], os.environ, drill=True)
     if not __debug__:
         raise RuntimeError("Assertions required")
     parent.mkdir(parents=True, exist_ok=True)
