@@ -55,8 +55,9 @@ function reset() {
   error.value = "";
 }
 function close() { reset(); emit("close"); }
-watch(() => [props.billNo,props.type,props.version,session.masterDataSessionKey.value,
-  session.accountSetId.value,session.accountSetCode.value,session.userRoleCode.value,session.permissionCodes.value.join(",")],close,{flush:"sync"});
+watch(() => JSON.stringify([props.billNo,props.type,props.version,session.masterDataSessionKey.value,
+  session.accountSetId.value,session.accountSetCode.value,session.userRoleCode.value,
+  [...new Set(session.permissionCodes.value)].sort()]),close,{flush:"sync"});
 onDeactivated(close);
 function escape(event:KeyboardEvent) { if (event.key==="Escape") close(); }
 window.addEventListener("keydown",escape);

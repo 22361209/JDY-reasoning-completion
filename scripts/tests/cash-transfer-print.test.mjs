@@ -181,6 +181,35 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.match(dialog,/stage:"published"/);
   assert.match(dialog,/t.enabled/);
   assert.match(dialog,/session.permissionCodes/);
+  const identity = {billNo:"SO1",type:"sales-out",version:"0:DRAFT"};
+  const auth = {masterDataSessionKey:{value:"user"},accountSetId:{value:"id"},
+    accountSetCode:{value:"FIRST"},userRoleCode:{value:"role"},permissionCodes:{value:["sales.out.read","other"]}};
+  let refresh, closed=0;
+  execute(dialog.slice(dialog.indexOf("watch(() =>"),dialog.indexOf("onDeactivated(close)")),{
+    props:identity,session:auth,close:()=>closed++,
+    watch(read,close,options) {
+      assert.equal(options.flush,"sync");
+      let prior=read();
+      refresh=()=>{ const next=read(); if (!Object.is(prior,next)) close(); prior=next; };
+    }
+  });
+  auth.permissionCodes.value=[...auth.permissionCodes.value];
+  refresh();
+  auth.permissionCodes.value=["other","sales.out.read"];
+  refresh();
+  assert.equal(closed,0);
+  auth.permissionCodes.value=["other"];
+  refresh();
+  assert.equal(closed,1);
+  for (const key of ["masterDataSessionKey","accountSetId","accountSetCode","userRoleCode"]) {
+    auth[key].value+="2";
+    refresh();
+  }
+  identity.version="1:AUDITED";
+  refresh();
+  identity.billNo="SO2";
+  refresh();
+  assert.equal(closed,7);
   assert.match(designer,/no && props.canRead/);
   const folder = new URL("../../frontend/src/modules/print/",import.meta.url);
   for (const file of readdirSync(folder,{recursive:true,withFileTypes:true})) if (file.isFile())
