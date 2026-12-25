@@ -37,9 +37,9 @@ async function bootstrapFixture({ owned = true, marker = "8", prepareFailure = f
   const process = { argv: ["/memory/node", `${helpers}/regression-child-bootstrap.mjs`,
     filenames.manifest, filenames.auth, filenames.guard, filenames.watchdog, filenames.fixture],
     execPath: "/memory/node", pid: 502, ppid: 401, platform: "darwin", cwd: () => repo, stdin,
-    env: { JDY_REGRESSION_PARENT_WATCHDOG_FD: "6", JDY_REGRESSION_CHILD_GUARD_TOKEN: "c".repeat(32) },
+    env: { BLD_REGRESSION_PARENT_WATCHDOG_FD: "6", BLD_REGRESSION_CHILD_GUARD_TOKEN: "c".repeat(32) },
     kill: (...args) => events.push(["kill", ...args]) };
-  if (marker !== null) process.env.JDY_REGRESSION_EXECUTION_BASELINE_FD = marker;
+  if (marker !== null) process.env.BLD_REGRESSION_EXECUTION_BASELINE_FD = marker;
   let resolveStart, rejectStart;
   const context = createContext({ Buffer, process, console: { error: value => errors.push(String(value)) } });
   const api = {
@@ -224,7 +224,7 @@ function dockerGuardFixture(owned = true) {
     trustedArrayIncludes: Function.call.bind(Array.prototype.includes), trustedProcessCwd: () => repo,
     playwrightBrowserLaunchIsAllowed: () => false, trustedNodeExecutable: "/memory/node", memoryHelperDirectory: helpers,
     workspaceRoot: repo, trustedPathJoin: path.join, trustedPath: "/usr/bin:/bin", trustedJavaHome: "/memory/java",
-    process: { env: { JDY_DATABASE_PASSWORD: "OLD_PRIVATE_PASSWORD", JDY_DB_PASSWORD: "OTHER_PRIVATE_PASSWORD", DOCKER_HOST: "tcp://foreign.invalid" } },
+    process: { env: { BLD_DATABASE_PASSWORD: "OLD_PRIVATE_PASSWORD", BLD_DB_PASSWORD: "OTHER_PRIVATE_PASSWORD", DOCKER_HOST: "tcp://foreign.invalid" } },
     controlEnvironmentNames: [], injectionEnvironmentNames: [], regressionChildGuardTokenEnvironment: "GUARD_TOKEN",
     regressionDetachedSpawnLedgerFdEnvironment: "LEDGER_FD" });
   f.run(productionFragment("const allowedRedisCommands =", "function normalizedRedisArguments"));
@@ -252,12 +252,12 @@ test("owned integration guard accepts exact canonical Docker targets and retains
 });
 
 test("owned integration guard overwrites inherited service targets and removes old passwords", () => {
-  const f = dockerGuardFixture(), env = f.context.guardedEnvironment({ JDY_POSTGRES_CONTAINER: "jdy-erp-postgres", JDY_REDIS_CONTAINER: "jdy-erp-redis", DOCKER_CONTEXT: "foreign" });
-  assert.equal(env.JDY_POSTGRES_CONTAINER, f.pg); assert.equal(env.JDY_REDIS_CONTAINER, f.redis);
-  assert.equal(env.JDY_DB_URL, "jdbc:postgresql://127.0.0.1:15432/jdy_erp"); assert.equal(env.JDY_REDIS_PORT, "16379");
-  assert.equal(env.JDY_POSTGRES_USER, "jdy"); assert.equal(env.JDY_POSTGRES_DATABASE, "jdy_erp"); assert.equal(env.JDY_REDIS_DB, "0");
-  for (const key of ["JDY_DATABASE_PASSWORD", "JDY_DB_PASSWORD", "DOCKER_HOST", "DOCKER_CONTEXT"]) assert(!Object.hasOwn(env, key));
-  assert.equal(dockerGuardFixture(false).context.guardedEnvironment({}).JDY_DATABASE_PASSWORD, "OTHER_PRIVATE_PASSWORD");
+  const f = dockerGuardFixture(), env = f.context.guardedEnvironment({ BLD_POSTGRES_CONTAINER: "jdy-erp-postgres", BLD_REDIS_CONTAINER: "jdy-erp-redis", DOCKER_CONTEXT: "foreign" });
+  assert.equal(env.BLD_POSTGRES_CONTAINER, f.pg); assert.equal(env.BLD_REDIS_CONTAINER, f.redis);
+  assert.equal(env.BLD_DB_URL, "jdbc:postgresql://127.0.0.1:15432/jdy_erp"); assert.equal(env.BLD_REDIS_PORT, "16379");
+  assert.equal(env.BLD_POSTGRES_USER, "jdy"); assert.equal(env.BLD_POSTGRES_DATABASE, "jdy_erp"); assert.equal(env.BLD_REDIS_DB, "0");
+  for (const key of ["BLD_DATABASE_PASSWORD", "BLD_DB_PASSWORD", "DOCKER_HOST", "DOCKER_CONTEXT"]) assert(!Object.hasOwn(env, key));
+  assert.equal(dockerGuardFixture(false).context.guardedEnvironment({}).BLD_DATABASE_PASSWORD, "OTHER_PRIVATE_PASSWORD");
 });
 
 test("owned integration guard blocks direct dynamic database TCP ports while allowing owned HTTP", () => {
@@ -317,8 +317,8 @@ test("owned integration watchdog initialization failure preserves pending eviden
     const reference = { device: "7", inode: "8", guardToken: "c".repeat(32), runId: "d".repeat(32), file: "001.detached-processes.jsonl" };
     let descriptor = 10;
     const f = guardFixture({ process: { pid: 502, platform: "darwin", env: {
-      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledgerPath, JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(reference),
-      JDY_REGRESSION_DOCKER_WATCHDOG_PATH: watchdogPath, JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7", OWNER_FD: "9", GUARD_TOKEN: reference.guardToken } },
+      BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledgerPath, BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(reference),
+      BLD_REGRESSION_DOCKER_WATCHDOG_PATH: watchdogPath, BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7", OWNER_FD: "9", GUARD_TOKEN: reference.guardToken } },
       regressionChildGuardTokenEnvironment: "GUARD_TOKEN", regressionDockerWatchdogOwnerFdEnvironment: "OWNER_FD",
       expectedDockerWatchdogPath: watchdogPath, trustedJsonParse: JSON.parse,
       trustedRegExpTest: Function.call.bind(RegExp.prototype.test), trustedPathBasename: path.basename, trustedPathDirname: path.dirname,
@@ -370,8 +370,8 @@ test("owned guard takes sealed baseline once without reading or closing FD8 agai
   for (const owned of [true, false]) {
     let takes = 0, reads = 0, closes = 0;
     const sealed = Object.freeze({ memoryBaseline: true });
-    const f = guardFixture({ process: { env: { JDY_REGRESSION_EXECUTION_BASELINE_FD: "8" } },
-      regressionExecutionBaselineFdEnvironment: "JDY_REGRESSION_EXECUTION_BASELINE_FD", workspaceRoot: repo,
+    const f = guardFixture({ process: { env: { BLD_REGRESSION_EXECUTION_BASELINE_FD: "8" } },
+      regressionExecutionBaselineFdEnvironment: "BLD_REGRESSION_EXECUTION_BASELINE_FD", workspaceRoot: repo,
       takeExecutionBaselineForGuard() { if (++takes > 1 && owned) failOwned(); return owned ? sealed : null; },
       consumeRegressionExecutionBaselineCapabilitySync(fd, root) { reads++; assert.equal(fd, 8); assert.equal(root, repo); return sealed; },
       closeSync(fd) { assert.equal(fd, 8); closes++; } });
@@ -456,8 +456,8 @@ test("owned guard rejects all approved new process entry forms before integrity 
     spawn: () => { native.push("spawn"); return { pid: 900, exitCode: null }; },
     spawnSync: () => { native.push("spawnSync"); return { status: 0, signal: null }; },
     execFileSync: () => { native.push("execFileSync"); return Buffer.from("memory"); } };
-  const f = guardFixture({ childProcess, process: { env: { JDY_REGRESSION_CHILD_GUARD_TOKEN: "c".repeat(32) } },
-    regressionChildGuardTokenEnvironment: "JDY_REGRESSION_CHILD_GUARD_TOKEN", guardStateSymbol: Symbol("memory-guard"),
+  const f = guardFixture({ childProcess, process: { env: { BLD_REGRESSION_CHILD_GUARD_TOKEN: "c".repeat(32) } },
+    regressionChildGuardTokenEnvironment: "BLD_REGRESSION_CHILD_GUARD_TOKEN", guardStateSymbol: Symbol("memory-guard"),
     captureControlDescriptorProof: () => ({}), captureDetachedSpawnSigner: () => ({}), regressionExecutionBaseline: null,
     captureExecutionBaseline: () => { checked.push("baseline-capture"); return {}; },
     activeDetachedSpawnSeal: null, sealDetachedSpawnLedger() {}, trustedProcessOnce() {},

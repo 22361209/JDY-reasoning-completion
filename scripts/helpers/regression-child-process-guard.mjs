@@ -39,28 +39,28 @@ import {
 import { regressionIsolatedBackendOnly } from "./regression-auth.mjs";
 import { takeExecutionBaselineForGuard, assertOwnedAuthLifetime } from "./regression-owned-auth-context.mjs";
 
-export const regressionChildGuardTokenEnvironment = "JDY_REGRESSION_CHILD_GUARD_TOKEN";
-export const regressionDetachedSpawnLedgerFdEnvironment = "JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD";
-export const regressionDetachedSpawnSigningKeyFdEnvironment = "JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD";
-export const regressionExecutionBaselineFdEnvironment = "JDY_REGRESSION_EXECUTION_BASELINE_FD";
-export const regressionDockerWatchdogOwnerFdEnvironment = "JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD";
+export const regressionChildGuardTokenEnvironment = "BLD_REGRESSION_CHILD_GUARD_TOKEN";
+export const regressionDetachedSpawnLedgerFdEnvironment = "BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD";
+export const regressionDetachedSpawnSigningKeyFdEnvironment = "BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD";
+export const regressionExecutionBaselineFdEnvironment = "BLD_REGRESSION_EXECUTION_BASELINE_FD";
+export const regressionDockerWatchdogOwnerFdEnvironment = "BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD";
 const controlEnvironmentNames = [
   regressionChildGuardTokenEnvironment,
   regressionDetachedSpawnLedgerFdEnvironment,
   regressionDetachedSpawnSigningKeyFdEnvironment,
   regressionExecutionBaselineFdEnvironment,
-  "JDY_REGRESSION_RUN_ID",
-  "JDY_REGRESSION_ADMIN_CREDENTIAL_FILE",
-  "JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY",
-  "JDY_REGRESSION_ISOLATED_BACKEND_ONLY",
-  "JDY_REGRESSION_SECRET_REPORT_FD",
-  "JDY_REGRESSION_FIXTURE_LEDGER_PATH",
-  "JDY_REGRESSION_FIXTURE_LEDGER_RUN_ID",
-  "JDY_REGRESSION_PARENT_WATCHDOG_FD",
-  "JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH",
-  "JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE",
-  "JDY_REGRESSION_DOCKER_WATCHDOG_PATH",
-  "JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD",
+  "BLD_REGRESSION_RUN_ID",
+  "BLD_REGRESSION_ADMIN_CREDENTIAL_FILE",
+  "BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY",
+  "BLD_REGRESSION_ISOLATED_BACKEND_ONLY",
+  "BLD_REGRESSION_SECRET_REPORT_FD",
+  "BLD_REGRESSION_FIXTURE_LEDGER_PATH",
+  "BLD_REGRESSION_FIXTURE_LEDGER_RUN_ID",
+  "BLD_REGRESSION_PARENT_WATCHDOG_FD",
+  "BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH",
+  "BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE",
+  "BLD_REGRESSION_DOCKER_WATCHDOG_PATH",
+  "BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD",
   regressionDockerWatchdogOwnerFdEnvironment,
   "NODE_OPTIONS"
 ];
@@ -73,7 +73,7 @@ const injectionEnvironmentNames = [
   "GLOBIGNORE",
   "GRADLE_OPTS",
   "JAVA_HOME",
-  "JDY_JAVA_HOME",
+  "BLD_JAVA_HOME",
   "JAVA_TOOL_OPTIONS",
   "JDK_JAVA_OPTIONS",
   "M2_HOME",
@@ -264,7 +264,7 @@ if [ -e "$cancel_file" ]; then
   /usr/bin/rm -f "$start_file"
   exit 125
 fi
-export JDY_REGRESSION_DOCKER_LEASE="$lease_id"
+export BLD_REGRESSION_DOCKER_LEASE="$lease_id"
 (
   gate_attempt=0
   while [ "$gate_attempt" -lt 3000 ]; do
@@ -423,7 +423,7 @@ function assertDescriptorIdentity(descriptor, expected) {
 }
 
 function captureControlDescriptorProof() {
-  if (process.env.JDY_REGRESSION_SECRET_REPORT_FD !== "3"
+  if (process.env.BLD_REGRESSION_SECRET_REPORT_FD !== "3"
     || process.env[regressionDetachedSpawnLedgerFdEnvironment] !== "4") {
     fail("control descriptor metadata is unavailable");
   }
@@ -431,7 +431,7 @@ function captureControlDescriptorProof() {
     secret: descriptorIdentity(3),
     detachedLedger: descriptorIdentity(4, { regular: true })
   });
-  delete process.env.JDY_REGRESSION_SECRET_REPORT_FD;
+  delete process.env.BLD_REGRESSION_SECRET_REPORT_FD;
   return proof;
 }
 
@@ -1281,25 +1281,25 @@ function guardedEnvironment(environment) {
   };
   const postgres = ownedDocker ? targetFor("postgres") : null;
   const redis = ownedDocker ? targetFor("redis") : null;
-  guarded.JDY_POSTGRES_CONTAINER = postgres?.id ?? regressionDockerPostgresContainer;
-  guarded.JDY_POSTGRES_USER = "jdy";
-  guarded.JDY_POSTGRES_DATABASE = "jdy_erp";
-  guarded.JDY_DATABASE = "jdy_erp";
-  guarded.JDY_DATABASE_USER = "jdy";
+  guarded.BLD_POSTGRES_CONTAINER = postgres?.id ?? regressionDockerPostgresContainer;
+  guarded.BLD_POSTGRES_USER = "jdy";
+  guarded.BLD_POSTGRES_DATABASE = "jdy_erp";
+  guarded.BLD_DATABASE = "jdy_erp";
+  guarded.BLD_DATABASE_USER = "jdy";
   if (ownedDocker) {
-    delete guarded.JDY_DATABASE_PASSWORD;
-    delete guarded.JDY_DB_PASSWORD;
-    guarded.JDY_DB_URL = `jdbc:postgresql://127.0.0.1:${postgres.port}/jdy_erp`;
-    guarded.JDY_DB_USERNAME = "jdy";
-    guarded.JDY_REDIS_HOST = "127.0.0.1";
-    guarded.JDY_REDIS_PORT = trustedString(redis.port);
+    delete guarded.BLD_DATABASE_PASSWORD;
+    delete guarded.BLD_DB_PASSWORD;
+    guarded.BLD_DB_URL = `jdbc:postgresql://127.0.0.1:${postgres.port}/jdy_erp`;
+    guarded.BLD_DB_USERNAME = "jdy";
+    guarded.BLD_REDIS_HOST = "127.0.0.1";
+    guarded.BLD_REDIS_PORT = trustedString(redis.port);
   } else {
-    const password = process.env.JDY_DB_PASSWORD;
-    if (!password || !trustedStringTrim(password)) fail("Set JDY_DB_PASSWORD (see README.md)");
-    guarded.JDY_DB_PASSWORD = guarded.JDY_DATABASE_PASSWORD = password;
+    const password = process.env.BLD_DB_PASSWORD;
+    if (!password || !trustedStringTrim(password)) fail("Set BLD_DB_PASSWORD (see README.md)");
+    guarded.BLD_DB_PASSWORD = guarded.BLD_DATABASE_PASSWORD = password;
   }
-  guarded.JDY_REDIS_CONTAINER = redis?.id ?? regressionDockerRedisContainer;
-  guarded.JDY_REDIS_DB = "0";
+  guarded.BLD_REDIS_CONTAINER = redis?.id ?? regressionDockerRedisContainer;
+  guarded.BLD_REDIS_DB = "0";
   guarded.PATH = trustedPath;
   guarded.JAVA_HOME = trustedJavaHome;
   return guarded;
@@ -1332,7 +1332,7 @@ function guardedOptions(options, { inheritControlDescriptor, allowDetached, rewr
   if (inheritControlDescriptor) {
     const inherited = guardedStdio(guarded.stdio);
     guarded.stdio = inherited.stdio;
-    guarded.env.JDY_REGRESSION_SECRET_REPORT_FD = trustedString(inherited.controlDescriptorIndex);
+    guarded.env.BLD_REGRESSION_SECRET_REPORT_FD = trustedString(inherited.controlDescriptorIndex);
   }
   return guarded;
 }
@@ -1652,9 +1652,9 @@ function startRegressionDockerLeaseWatchdog({
   originalSpawn,
   originalExecFileSync
 }) {
-  const ledgerPath = trustedString(process.env.JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH || "");
-  const encodedReference = trustedString(process.env.JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE || "");
-  const watchdogPath = trustedString(process.env.JDY_REGRESSION_DOCKER_WATCHDOG_PATH || "");
+  const ledgerPath = trustedString(process.env.BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH || "");
+  const encodedReference = trustedString(process.env.BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE || "");
+  const watchdogPath = trustedString(process.env.BLD_REGRESSION_DOCKER_WATCHDOG_PATH || "");
   let reference;
   try {
     reference = trustedJsonParse(encodedReference);
@@ -1663,7 +1663,7 @@ function startRegressionDockerLeaseWatchdog({
   }
   if (!trustedPathIsAbsolute(ledgerPath)
     || watchdogPath !== expectedDockerWatchdogPath
-    || process.env.JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD !== "7"
+    || process.env.BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD !== "7"
     || process.env[regressionDockerWatchdogOwnerFdEnvironment] !== "9"
     || reference?.device !== descriptorProof.detachedLedger.device
     || reference?.inode !== descriptorProof.detachedLedger.inode
@@ -1763,10 +1763,10 @@ function startRegressionDockerLeaseWatchdog({
     }
     try { closeSync(7); } catch { /* A missing ACK capability keeps the runner fail-closed. */ }
     try { closeSync(9); } catch { /* The runner retains the sole watchdog owner writer. */ }
-    delete process.env.JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH;
-    delete process.env.JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE;
-    delete process.env.JDY_REGRESSION_DOCKER_WATCHDOG_PATH;
-    delete process.env.JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD;
+    delete process.env.BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH;
+    delete process.env.BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE;
+    delete process.env.BLD_REGRESSION_DOCKER_WATCHDOG_PATH;
+    delete process.env.BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD;
     delete process.env[regressionDockerWatchdogOwnerFdEnvironment];
   }
   regressionDockerOwnership = Object.freeze({

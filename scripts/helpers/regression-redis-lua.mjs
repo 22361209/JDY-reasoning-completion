@@ -4,7 +4,7 @@ export const regressionRedisPrimaryOwnerBatchLua = `
     end
     local matches = {}
     for index = 1, #KEYS do
-      local actual = redis.call('HGET', KEYS[index], 'sessionAttr:jdy.username')
+      local actual = redis.call('HGET', KEYS[index], 'sessionAttr:bld.username')
       local matched = '0'
       if actual then
         local actual_digest = redis.sha1hex(actual)
@@ -21,7 +21,7 @@ export const regressionRedisPrimaryOwnerBatchLua = `
   `;
 
 export const regressionRedisDeleteOwnedPrimaryLua = `
-    local actual = redis.call('HGET', KEYS[1], 'sessionAttr:jdy.username')
+    local actual = redis.call('HGET', KEYS[1], 'sessionAttr:bld.username')
     if not actual then
       return redis.call('EXISTS', KEYS[1]) == 0 and 0 or -1
     end

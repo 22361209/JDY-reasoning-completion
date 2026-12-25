@@ -21,24 +21,24 @@ type PasswordChangeDialogHandle = {
   resetPasswordForm: () => void;
 };
 
-const SESSION_EXPIRED_EVENT = "jdy:session-expired";
-const SESSION_INVALIDATION_STORAGE_KEY = "jdy:session-invalidation";
+const SESSION_EXPIRED_EVENT = "bld:session-expired";
+const SESSION_INVALIDATION_STORAGE_KEY = "bld:session-invalidation";
 type SessionInvalidationReason = "logout" | "password-changed" | "session-expired";
 type SessionRuntimeWindow = Window & {
-  __jdyFetchWrapped?: boolean;
-  __jdyOriginalFetch?: typeof window.fetch;
-  __jdySessionRequestContext?: object;
+  __bldFetchWrapped?: boolean;
+  __bldOriginalFetch?: typeof window.fetch;
+  __bldSessionRequestContext?: object;
 };
 // Receipt lifetime follows the authenticated account, independently of the list component.
 export async function runListWrite<T>(owner:import("../../stores/tabs").WorkTab, write:()=>Promise<T>, publish:(result:T)=>void) {
   const runtime=window as SessionRuntimeWindow;
   const session=useSessionStore();
-  const context=runtime.__jdySessionRequestContext;
+  const context=runtime.__bldSessionRequestContext;
   const account=session.accountSetId.value;
   owner.pendingWrites=(owner.pendingWrites ?? 0)+1;
   try {
     const result=await write();
-    if (context && context===runtime.__jdySessionRequestContext && account===session.accountSetId.value) publish(result);
+    if (context && context===runtime.__bldSessionRequestContext && account===session.accountSetId.value) publish(result);
     return result;
   } finally {
     owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
@@ -100,8 +100,8 @@ export function useShellSession(handles: {
   onBeforeUnmount(() => {
     disposed = true;
     const runtimeWindow = window as SessionRuntimeWindow;
-    if (runtimeWindow.__jdySessionRequestContext === sessionRequestContext) {
-      delete runtimeWindow.__jdySessionRequestContext;
+    if (runtimeWindow.__bldSessionRequestContext === sessionRequestContext) {
+      delete runtimeWindow.__bldSessionRequestContext;
     }
     window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.removeEventListener("storage", handleSessionStorageEvent);
@@ -111,7 +111,7 @@ export function useShellSession(handles: {
 
   function advanceSessionRequestContext() {
     sessionRequestContext = {};
-    (window as SessionRuntimeWindow).__jdySessionRequestContext = sessionRequestContext;
+    (window as SessionRuntimeWindow).__bldSessionRequestContext = sessionRequestContext;
     return sessionRequestContext;
   }
 
@@ -298,14 +298,14 @@ export function useShellSession(handles: {
 
   function installSessionExpiryInterceptor() {
     const runtimeWindow = window as SessionRuntimeWindow;
-    if (runtimeWindow.__jdyFetchWrapped) {
+    if (runtimeWindow.__bldFetchWrapped) {
       return;
     }
-    runtimeWindow.__jdyFetchWrapped = true;
-    runtimeWindow.__jdyOriginalFetch = window.fetch.bind(window);
+    runtimeWindow.__bldFetchWrapped = true;
+    runtimeWindow.__bldOriginalFetch = window.fetch.bind(window);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       // The wrapper survives shell remounts; compare the request's owner, not a captured component.
-      const context = runtimeWindow.__jdySessionRequestContext;
+      const context = runtimeWindow.__bldSessionRequestContext;
       const rawUrl = typeof input === "string" || input instanceof URL ? String(input) : input.url;
       const url = new URL(rawUrl, window.location.origin);
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
@@ -325,20 +325,20 @@ export function useShellSession(handles: {
       if (owner?.documentType) owner.pendingWrites=(owner.pendingWrites ?? 0)+1;
       let response: Response;
       try {
-        response = await runtimeWindow.__jdyOriginalFetch!(input, init);
+        response = await runtimeWindow.__bldOriginalFetch!(input, init);
         if (response.ok && owner?.documentType && handles.observeDocumentWrite) {
-          await handles.observeDocumentWrite(owner,account,url.pathname,response,()=>context===runtimeWindow.__jdySessionRequestContext
+          await handles.observeDocumentWrite(owner,account,url.pathname,response,()=>context===runtimeWindow.__bldSessionRequestContext
             && account===session.accountSetId.value,method).catch(()=>{});
         }
       } finally {
         if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
       }
       if (privateApi && response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true"
-          && context === runtimeWindow.__jdySessionRequestContext) {
+          && context === runtimeWindow.__bldSessionRequestContext) {
         window.alert("账套已切换，请刷新后重试。");
         reloadAccount();
       }
-      if (privateApi && context && context === runtimeWindow.__jdySessionRequestContext && response.status === 401) {
+      if (privateApi && context && context === runtimeWindow.__bldSessionRequestContext && response.status === 401) {
         window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
       }
       return response;

@@ -46,10 +46,10 @@ try {
       fixtureLedgerSigningPrivateKey: fixtureLedger.signingPrivateKey
     }
   });
-  process.env.JDY_REGRESSION_RUN_ID = runId;
-  process.env.JDY_REGRESSION_ADMIN_CREDENTIAL_FILE = credentialPath;
-  process.env.JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY = `${credentialIdentity.device}:${credentialIdentity.inode}`;
-  delete process.env.JDY_REGRESSION_SECRET_REPORT_FD;
+  process.env.BLD_REGRESSION_RUN_ID = runId;
+  process.env.BLD_REGRESSION_ADMIN_CREDENTIAL_FILE = credentialPath;
+  process.env.BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY = `${credentialIdentity.device}:${credentialIdentity.inode}`;
+  delete process.env.BLD_REGRESSION_SECRET_REPORT_FD;
 
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === "string" || input instanceof URL ? String(input) : input.url;
@@ -65,7 +65,7 @@ try {
       const request = JSON.parse(String(init.body || "{}"));
       requestFenceCalls.push({
         request,
-        capability: headers.get("X-JDY-Regression-Fence-Capability")
+        capability: headers.get("X-BLD-Regression-Fence-Capability")
       });
       return requestFenceResponder(request);
     }
@@ -262,7 +262,7 @@ try {
       if (!rejected.includes("refuses the main backend")) throw new Error("isolated main origin was not rejected");
       const cookie = await auth.loginApi("http://127.0.0.1:49123", "admin", "admin123", "BLD-TEST");
       if (cookie !== "SESSION=isolated-origin-cookie-0001") throw new Error("isolated random origin was rejected");
-      if (process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY) throw new Error("isolated marker leaked to descendants");
+      if (process.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY) throw new Error("isolated marker leaked to descendants");
       process.stdout.write(JSON.stringify({ rejected: true, randomOriginAllowed: true }));
     `,
     helperPath
@@ -270,8 +270,8 @@ try {
     encoding: "utf8",
     env: {
       ...process.env,
-      JDY_REGRESSION_ISOLATED_BACKEND_ONLY: "1",
-      JDY_REGRESSION_SECRET_REPORT_FD: ""
+      BLD_REGRESSION_ISOLATED_BACKEND_ONLY: "1",
+      BLD_REGRESSION_SECRET_REPORT_FD: ""
     }
   });
   assert.deepEqual(JSON.parse(isolatedProbe), { rejected: true, randomOriginAllowed: true });
@@ -287,9 +287,9 @@ try {
   }));
 } finally {
   globalThis.fetch = originalFetch;
-  delete process.env.JDY_REGRESSION_RUN_ID;
-  delete process.env.JDY_REGRESSION_ADMIN_CREDENTIAL_FILE;
-  delete process.env.JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY;
-  delete process.env.JDY_REGRESSION_SECRET_REPORT_FD;
+  delete process.env.BLD_REGRESSION_RUN_ID;
+  delete process.env.BLD_REGRESSION_ADMIN_CREDENTIAL_FILE;
+  delete process.env.BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY;
+  delete process.env.BLD_REGRESSION_SECRET_REPORT_FD;
   await rm(secretDir, { recursive: true, force: true });
 }

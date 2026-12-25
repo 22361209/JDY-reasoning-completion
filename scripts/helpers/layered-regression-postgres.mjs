@@ -77,7 +77,7 @@ export async function startPostgres(run, checkCancellation = () => {}) {
     checkCancellation();
     try {
       docker(["exec", id, "pg_isready", "-U", "a226", "-d", "a226"]);
-      return { resource, password, env: { JDY_DB_URL: `jdbc:postgresql://127.0.0.1:${port[0].HostPort}/a226`, JDY_DB_USERNAME: "a226", JDY_DB_PASSWORD: password } };
+      return { resource, password, env: { BLD_DB_URL: `jdbc:postgresql://127.0.0.1:${port[0].HostPort}/a226`, BLD_DB_USERNAME: "a226", BLD_DB_PASSWORD: password } };
     } catch { await sleep(250); }
   }
   throw Object.assign(new Error("ISOLATED_DATABASE_TIMEOUT"), { code: "ISOLATED_DATABASE_TIMEOUT" });
@@ -367,8 +367,8 @@ export async function startOwnedRuntimeServices(run, checkCancellation = () => {
   checkCancellation();
   run.state.ownedRuntimeServices.phase = "READY"; saveOwned(run);
   const targets = verifyOwnedRuntimeServices(run);
-  return { ...targets, env: { JDY_DB_URL: `jdbc:postgresql://127.0.0.1:${targets.postgres.port}/jdy_erp`,
-    JDY_DB_USERNAME: "jdy", JDY_DB_PASSWORD: password, JDY_REDIS_HOST: "127.0.0.1", JDY_REDIS_PORT: String(targets.redis.port) } };
+  return { ...targets, env: { BLD_DB_URL: `jdbc:postgresql://127.0.0.1:${targets.postgres.port}/jdy_erp`,
+    BLD_DB_USERNAME: "jdy", BLD_DB_PASSWORD: password, BLD_REDIS_HOST: "127.0.0.1", BLD_REDIS_PORT: String(targets.redis.port) } };
 }
 
 export function verifyOwnedRuntimeServices(run) {

@@ -1041,7 +1041,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   const off=ref(false),calls=[];
   let gate=Promise.withResolvers(),reads=0;
   const owner={}, context={}, events=[];
-  const state={listOwner:owner,window:{__jdySessionRequestContext:context,confirm:()=>false},
+  const state={listOwner:owner,window:{__bldSessionRequestContext:context,confirm:()=>false},
     useTabStore:()=>({tabs:ref([{documentType:"purchaseOrder",billNo:"A",dirty:true}])}),
     useSessionStore:()=>({accountSetId:ref("A")}),publishBatch:(...args)=>events.push(args),
     computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
@@ -1090,7 +1090,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   assert.equal(owner.pendingWrites,0);
   assert.equal(events[0][1],"delete");
   const late=state.runListWrite(owner,async()=>true,()=>events.push("late"));
-  state.window.__jdySessionRequestContext={};
+  state.window.__bldSessionRequestContext={};
   await late;
   assert.equal(events.length,1);
   assert.equal(reads,1);

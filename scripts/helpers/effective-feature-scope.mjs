@@ -115,6 +115,13 @@ export function deriveEffectiveFeatureScope({
     if (!EFFECTIVE_DECISIONS.has(effectiveFeature.decision)) {
       throw new Error(`功能 ${feature.id} 的有效 decision 非法：${effectiveFeature.decision}`);
     }
+    // Preserve approval provenance. Only translate the three original display strings.
+    if (feature.id === "F003" && effectiveFeature.description === "像金蝶一样打开多个业务页")
+      effectiveFeature.description = "同时打开多个业务页";
+    if (feature.id === "F070" && effectiveFeature.note === "当前金蝶入口不可见")
+      effectiveFeature.note = "当前入口不可见";
+    if (feature.id === "F104" && effectiveFeature.description === "金蝶特色能力")
+      effectiveFeature.description = "网络控制与多端互联";
     return effectiveFeature;
   });
 

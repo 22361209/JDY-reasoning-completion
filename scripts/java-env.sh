@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ensure_project_java() {
-  local candidate="${JDY_JAVA_HOME:-}"
+  local candidate="${BLD_JAVA_HOME-${JDY_JAVA_HOME:-}}"
 
   if [[ -z "$candidate" ]]; then
     if [[ -x "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java" ]]; then

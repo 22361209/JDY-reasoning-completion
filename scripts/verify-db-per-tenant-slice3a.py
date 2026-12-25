@@ -129,10 +129,10 @@ def verify(work):
         s.run("java", "-cp", s.classpath, java, db, user, location, PGPASSWORD=s.KEYS[user])
 
     s.migrate = migrate
-    env = dict(os.environ, JDY_DB_URL=os.environ["JDY_DB_URL"],
-               JDY_DB_USERNAME="erp_platform_runtime",
-               JDY_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
-    env["JDY_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
+    env = dict(os.environ, BLD_DB_URL=os.environ["BLD_DB_URL"],
+               BLD_DB_USERNAME="erp_platform_runtime",
+               BLD_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    env["BLD_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
     for letter in "ab":
         env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]
     if sys.argv[1:] == ["--drill"]:
@@ -150,9 +150,9 @@ def verify(work):
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
-    env.update(JDY_MAINTENANCE_DB_USERNAME=s.MAINT, JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
-               DBPT_OUTSOURCING_URL=env["JDY_DB_URL"].replace("/erp_platform", "/outsourcing_baseline"),
-               JDY_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), JDY_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32), DBPT_WORK=str(work))
+    env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
+               DBPT_OUTSOURCING_URL=env["BLD_DB_URL"].replace("/erp_platform", "/outsourcing_baseline"),
+               BLD_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), BLD_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32), DBPT_WORK=str(work))
     for name in ("pg_dump", "pg_restore"):
         wrapper = work / name
         wrapper.write_text("#!/bin/sh\nshift 5\nexec docker exec -i -e PGPASSWORD " + s.cid +
@@ -160,7 +160,7 @@ def verify(work):
         wrapper.chmod(0o700)
     env["PATH"] = str(work) + os.pathsep + env["PATH"]
     with dbpt_runtime.service("redis", env["DBPT_RUN_ID"]) as (redis, port, volume):
-        env.update(JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT=port,
+        env.update(BLD_REDIS_HOST="127.0.0.1", BLD_REDIS_PORT=port,
                    DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
         # Stop the whole private Maven process group before dropping its databases.
         # Popen.__exit__ would wait without a bound after a cleanup timeout.
@@ -180,8 +180,8 @@ if __name__ == "__main__":
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=parent) as path:
         s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
-        bootstrap = {"JDY_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
-                     "JDY_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
+        bootstrap = {"BLD_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
+                     "BLD_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
         with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
             backups = verify(Path(path))
         if sys.argv[1:] == ["--drill"]:

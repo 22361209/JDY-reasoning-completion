@@ -45,8 +45,8 @@ async function authFixture({ owned = false, credentials = false, environment = {
     fixtureLedgerSigningPrivateKey: "PRIVATE_SIGNING_KEY_MEMORY_FIXTURE_".repeat(3) };
   if (credentials) {
     files.set(credentialPath, { bytes: Buffer.from(JSON.stringify(credential)), dev: 7, ino: 99, uid: 501, mode: 0o100600, nlink: 1 });
-    Object.assign(env, { JDY_REGRESSION_RUN_ID: suiteId, JDY_REGRESSION_ADMIN_CREDENTIAL_FILE: credentialPath,
-      JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY: "7:99" });
+    Object.assign(env, { BLD_REGRESSION_RUN_ID: suiteId, BLD_REGRESSION_ADMIN_CREDENTIAL_FILE: credentialPath,
+      BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY: "7:99" });
   }
   const stat = value => ({ ...value, size: value.bytes.length, isFile: () => true, isSymbolicLink: () => false });
   const fs = { constants, openSync(file, flags) { assert.equal(file, credentialPath); assert(flags & constants.O_NOFOLLOW); fds.set(12, files.get(file)); return 12; },
@@ -100,8 +100,8 @@ async function authFixture({ owned = false, credentials = false, environment = {
 test("real auth requires standalone credentials and consumes the unchanged legacy private credential schema", async () => {
   const ordinary = await authFixture();
   assert.equal(ordinary.calls.length, 0, "standalone import performs no credential, process or HTTP operation");
-  assert.throws(() => ordinary.api.regressionAdminCredentials(), /JDY_REGRESSION_ADMIN_PASSWORD/);
-  ordinary.env.JDY_REGRESSION_ADMIN_PASSWORD = "memory-only-test";
+  assert.throws(() => ordinary.api.regressionAdminCredentials(), /BLD_REGRESSION_ADMIN_PASSWORD/);
+  ordinary.env.BLD_REGRESSION_ADMIN_PASSWORD = "memory-only-test";
   assert.deepEqual(copy(ordinary.api.regressionAdminCredentials()), { username: "admin", password: "memory-only-test" });
   assert.deepEqual(copy(ordinary.api.resolveRegressionRedisTarget()), { container: "jdy-erp-redis", database: 0 });
   await ordinary.api.loginApi("http://127.0.0.1:8080");
@@ -109,7 +109,7 @@ test("real auth requires standalone credentials and consumes the unchanged legac
   const suite = await authFixture({ credentials: true });
   assert.deepEqual(copy(suite.api.regressionAdminCredentials()), { username: suite.credential.username, password: suite.credential.password });
   assert.equal(suite.files.size, 0); assert.equal(suite.fds.size, 0);
-  for (const name of ["JDY_REGRESSION_RUN_ID", "JDY_REGRESSION_ADMIN_CREDENTIAL_FILE", "JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY"]) assert(!Object.hasOwn(suite.env, name));
+  for (const name of ["BLD_REGRESSION_RUN_ID", "BLD_REGRESSION_ADMIN_CREDENTIAL_FILE", "BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY"]) assert(!Object.hasOwn(suite.env, name));
 });
 
 test("real auth requires the owned API origin for every actor including A86's own identity", async () => {
@@ -160,10 +160,10 @@ test("real auth uses exact owned PostgreSQL and Redis targets with fixed databas
 });
 
 test("real auth rejects PG and Redis environment mixing before a command can run", async () => {
-  for (const [key, value, kind] of [["JDY_POSTGRES_CONTAINER", "jdy-erp-postgres", "pg"], ["JDY_POSTGRES_USER", "foreign", "pg"],
-    ["JDY_DATABASE_USER", "foreign", "pg"], ["JDY_POSTGRES_DATABASE", "foreign", "pg"],
-    ["JDY_DATABASE_PASSWORD", "PRIVATE_SENTINEL", "pg"], ["JDY_DB_PASSWORD", "PRIVATE_SENTINEL", "pg"],
-    ["JDY_REDIS_CONTAINER", "jdy-erp-redis", "redis"], ["JDY_REDIS_DB", "1", "redis"]]) {
+  for (const [key, value, kind] of [["BLD_POSTGRES_CONTAINER", "jdy-erp-postgres", "pg"], ["BLD_POSTGRES_USER", "foreign", "pg"],
+    ["BLD_DATABASE_USER", "foreign", "pg"], ["BLD_POSTGRES_DATABASE", "foreign", "pg"],
+    ["BLD_DATABASE_PASSWORD", "PRIVATE_SENTINEL", "pg"], ["BLD_DB_PASSWORD", "PRIVATE_SENTINEL", "pg"],
+    ["BLD_REDIS_CONTAINER", "jdy-erp-redis", "redis"], ["BLD_REDIS_DB", "1", "redis"]]) {
     const f = await authFixture({ owned: true }); f.env[key] = value;
     assert.throws(() => kind === "pg" ? f.api.captureUserSessionInvariant("a86_MEMORY_admin") : f.api.resolveRegressionRedisTarget());
     assert.equal(f.calls.filter(call => call.op === "exec").length, 0, key);
@@ -181,9 +181,9 @@ test("real auth cannot fallback to default credentials or origins after owned pr
 });
 
 test("owned auth refuses foreign credential tuples before opening or unlinking their file", async () => {
-  for (const [key, value] of [["JDY_REGRESSION_RUN_ID", "f".repeat(32)],
-    ["JDY_REGRESSION_ADMIN_CREDENTIAL_FILE", "/foreign/001.json"],
-    ["JDY_REGRESSION_ADMIN_CREDENTIAL_FILE", `${root}/private/suite.lock/private/parent.json`]]) {
+  for (const [key, value] of [["BLD_REGRESSION_RUN_ID", "f".repeat(32)],
+    ["BLD_REGRESSION_ADMIN_CREDENTIAL_FILE", "/foreign/001.json"],
+    ["BLD_REGRESSION_ADMIN_CREDENTIAL_FILE", `${root}/private/suite.lock/private/parent.json`]]) {
     let observed;
     await assert.rejects(authFixture({ owned: true, credentials: true, bootstrap: true,
       beforeEvaluate: ({ env }) => { env[key] = value; }, observe: state => { observed = state; } }));
@@ -194,7 +194,7 @@ test("owned auth refuses foreign credential tuples before opening or unlinking t
 });
 
 test("owned auth explicitly rejects legacy A105 and isolated backend markers", async () => {
-  for (const environment of [{ JDY_REGRESSION_OWNED_SMOKE_RUN_ID: "a".repeat(32) }, { JDY_REGRESSION_ISOLATED_BACKEND_ONLY: "1" }]) {
+  for (const environment of [{ BLD_REGRESSION_OWNED_SMOKE_RUN_ID: "a".repeat(32) }, { BLD_REGRESSION_ISOLATED_BACKEND_ONLY: "1" }]) {
     await assert.rejects(authFixture({ owned: true, environment }));
   }
 });
@@ -555,7 +555,7 @@ async function contextFixture({ suitePublished = true } = {}) {
       execPath: "/memory/node", execArgv: side === "parent" ? [] : ["--no-addons"],
       argv: side === "parent" ? ["/memory/node", `${repo}/scripts/run-regression-tier.mjs`] : [...childArguments],
       cwd: () => repo, stdin, env: side === "child" ? {
-        JDY_REGRESSION_EXECUTION_BASELINE_FD: "8", JDY_REGRESSION_PARENT_WATCHDOG_FD: "6"
+        BLD_REGRESSION_EXECUTION_BASELINE_FD: "8", BLD_REGRESSION_PARENT_WATCHDOG_FD: "6"
       } : {}, ...processPatch };
     const clock = { now: 0, error: null };
     const context = createContext({ Buffer, process,
@@ -673,7 +673,7 @@ test("real context legacy import and plain descriptor data grant no authority or
   const f = await contextFixture();
   assert.equal(f.parent.api.ownedAuthTargets(), null); assert.equal(f.parent.api.assertOwnedAuthBinding(), null);
   assert.equal(f.parent.api.takeExecutionBaselineForGuard(), null); assert.equal(f.calls.length, 0);
-  f.parent.process.env.JDY_REGRESSION_OWNED_DESCRIPTOR = JSON.stringify(f.state.ownedApplications.descriptor);
+  f.parent.process.env.BLD_REGRESSION_OWNED_DESCRIPTOR = JSON.stringify(f.state.ownedApplications.descriptor);
   assert.equal(f.parent.api.ownedAuthTargets(), null); assert.equal(f.calls.length, 0);
 });
 

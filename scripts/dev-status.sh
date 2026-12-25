@@ -53,7 +53,7 @@ print_pid_file() {
   fi
 }
 
-printf 'JDY dev services\n'
+printf 'BLD dev services\n'
 printf 'Root: %s\n\n' "$ROOT_DIR"
 
 print_port "backend" 8080

@@ -1,3 +1,4 @@
+import { readPreference, resetPreference } from "../../app/storageMigration";
 import { computed, shallowRef, watch } from "vue";
 import type { TableCoreColumn } from "./TableCore.vue";
 import { columnScope } from "./columnScope";
@@ -6,9 +7,13 @@ import { useColumnReorder } from "./useColumnReorder";
 type Setting = Pick<TableCoreColumn, "key" | "width" | "fixed" | "visible">;
 export type LayoutColumn = TableCoreColumn & { visible: boolean };
 
-function readSettings(key: string): Setting[] {
+function previousKey(scope: string) {
+  return columnScope(scope.replace(/^bld:/, "jdy:"));
+}
+
+function readSettings(key: string, previous: string): Setting[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+    const value: unknown = JSON.parse(readPreference(key, previous) || "[]");
     return Array.isArray(value) ? value.filter(item => typeof item?.key === "string") : [];
   } catch { return []; }
 }
@@ -36,9 +41,10 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
   const saved = shallowRef<Setting[]>([]);
   watch(storageKey, key => {
     const legacy = legacyScope?.();
+    const previous = previousKey(scope());
     try {
-      if (legacy && localStorage.getItem(key) === null) {
-        const prior = readSettings(columnScope(legacy));
+      if (legacy && readPreference(key, previous) === null) {
+        const prior = readSettings(columnScope(legacy), previousKey(legacy));
         const mode = legacy.split(":").pop();
         if (mode === "PARTNER" || mode === "BOTH") {
           for (const field of ["productCode","productName","partnerMaterialCode","partnerMaterialName"]) {
@@ -48,7 +54,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
         localStorage.setItem(key, JSON.stringify(prior));
       }
     } catch { /* layout remains session-local */ }
-    saved.value = readSettings(key);
+    saved.value = readSettings(key, previous);
   }, { immediate: true });
   const columns = computed<LayoutColumn[]>(() => {
     const available = new Map(defaults.value.map(c => [c.key, c]));
@@ -83,7 +89,14 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
   }
   function reset() {
     saved.value = [];
-    try { if (legacyScope?.()) localStorage.setItem(storageKey.value,"[]"); else localStorage.removeItem(storageKey.value); } catch { /* session only */ }
+    try {
+      resetPreference(storageKey.value, previousKey(scope()));
+      const legacy = legacyScope?.();
+      if (legacy) {
+        resetPreference(columnScope(legacy), previousKey(legacy));
+        localStorage.setItem(storageKey.value,"[]");
+      }
+    } catch { /* session only */ }
   }
   const reorder = useColumnReorder<LayoutColumn>({
     getColumns: () => columns.value, getKey: c => c.key, canReorder: c => !c.auxiliary,

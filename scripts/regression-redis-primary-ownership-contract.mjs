@@ -20,7 +20,7 @@ const redis = (...args) => execFileSync("docker", [
 ], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 // Fixture setup uses stdin so Java-serialized bytes survive without UTF-8 argv conversion.
 const setOwnerBytes = (sessionKey, value) => execFileSync("docker", [
-  "exec", "-i", ...redisArguments, "-x", "HSET", sessionKey, "sessionAttr:jdy.username"
+  "exec", "-i", ...redisArguments, "-x", "HSET", sessionKey, "sessionAttr:bld.username"
 ], { input: value, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
 
 try {
@@ -32,7 +32,7 @@ try {
   );
   assert.equal(redis("EXISTS", key), "1", "ownership drift must never delete the repurposed key");
 
-  redis("HSET", key, "sessionAttr:jdy.username", "other-user");
+  redis("HSET", key, "sessionAttr:bld.username", "other-user");
   assert.throws(
     () => deleteProvenRedisPrimary(key, "admin"),
     /ownership changed/,
@@ -40,7 +40,7 @@ try {
   );
   assert.equal(redis("EXISTS", key), "1", "a differently owned key must remain intact");
 
-  redis("HSET", key, "sessionAttr:jdy.username", "admin");
+  redis("HSET", key, "sessionAttr:bld.username", "admin");
   assert.equal(deleteProvenRedisPrimary(key, "admin"), 1, "the exact proven owner may be deleted atomically");
   assert.equal(redis("EXISTS", key), "0");
   assert.equal(deleteProvenRedisPrimary(key, "admin"), 0, "natural expiry before deletion is safe");
@@ -54,17 +54,17 @@ try {
   ];
   encodings.forEach((value, index) => setOwnerBytes(keys[index], value));
   redis("HSET", keys[3], "unrelated", "missing-owner");
-  redis("HSET", keys[5], "sessionAttr:jdy.username", "another-user");
+  redis("HSET", keys[5], "sessionAttr:bld.username", "another-user");
   assert.equal(readRedisPrimaryOwnerMask(keys.slice(0, 6), username), "111000",
     "raw, JSON and Java username bytes must match in order; missing/expired/different owners must not");
   setOwnerBytes(keys[63], raw);
   assert.equal(readRedisPrimaryOwnerMask(keys, username), `111${"0".repeat(60)}1`,
     "a full 64-key batch must preserve every submitted position");
 
-  redis("HSET", key, "sessionAttr:jdy.username", "changed-after-batch-read");
+  redis("HSET", key, "sessionAttr:bld.username", "changed-after-batch-read");
   assert.throws(() => deleteProvenRedisPrimary(key, username), /ownership changed/,
     "a successful batch read cannot authorize deletion after the owner changes");
-  assert.equal(redis("HGET", key, "sessionAttr:jdy.username"), "changed-after-batch-read");
+  assert.equal(redis("HGET", key, "sessionAttr:bld.username"), "changed-after-batch-read");
   for (const index of [1, 2, 63]) {
     assert.equal(deleteProvenRedisPrimary(keys[index], username), 1,
       "each supported serialized owner must still pass the atomic deletion check");

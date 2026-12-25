@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export BLD_DB_PASSWORD="${BLD_DB_PASSWORD-${JDY_DB_PASSWORD-}}"
 
-if [[ -z "${JDY_DB_PASSWORD:-}" || ! "$JDY_DB_PASSWORD" =~ [^[:space:]] ]]; then
-  printf 'Set JDY_DB_PASSWORD in your private environment.\n' >&2
+if [[ -z "${BLD_DB_PASSWORD:-}" || ! "$BLD_DB_PASSWORD" =~ [^[:space:]] ]]; then
+  printf 'Set BLD_DB_PASSWORD in your private environment.\n' >&2
   exit 1
 fi
 

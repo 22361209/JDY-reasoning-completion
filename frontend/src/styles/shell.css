@@ -1,7 +1,7 @@
 .erp-shell,
 .login-page {
   --nav-bg: #f3f5f9;
-  --nav-muted: #64748b;
+  --nav-muted: #526075;
   --shell-soft: var(--erp-accent-soft);
   --shell-pad: 22px;
   --shell-panel-radius: 10px;

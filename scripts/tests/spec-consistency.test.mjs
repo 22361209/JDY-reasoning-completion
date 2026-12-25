@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
 const definitions = read("frontend/src/components/list/useDataListDefinition.ts");
-const backend = "backend/src/main/java/com/jdy/erp/system/application/list/";
+const backend = "backend/src/main/java/com/bld/erp/system/application/list/";
 const registry = read(backend + "ListQueryContractRegistry.java");
 const exportsSource = read(backend + "ListExportColumnProvider.java");
 const keys = [

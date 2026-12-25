@@ -1,5 +1,5 @@
-import com.jdy.erp.system.application.AccountSetMaintenanceService;
-import com.jdy.erp.system.tenant.TenantJdbc;
+import com.bld.erp.system.application.AccountSetMaintenanceService;
+import com.bld.erp.system.tenant.TenantJdbc;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class VerifyPurchaseRestore {

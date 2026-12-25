@@ -77,7 +77,7 @@ test("six forms use common conflict, request and reason handling",()=>{
   }
 });
 test("production read SQL never substitutes live master values or constant departments",()=>{
-  const root="backend/src/main/java/com/jdy/erp/";
+  const root="backend/src/main/java/com/bld/erp/";
   for(const file of readdirSync(root,{recursive:true}).filter(x=>x.endsWith(".java"))) {
     const module=file.startsWith("production/");
     if (!module && !/(?:ListQueryAdapter|StubListSeedRowsProvider|ListStubController|DocumentOutputController|PrintRegistry)\.java$/.test(file)) continue;

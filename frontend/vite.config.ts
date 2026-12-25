@@ -51,10 +51,10 @@ export default defineConfig(({ mode }) => {
     plugins: [vue(), productPdfAssets()],
     server: {
       host: "127.0.0.1",
-      port: Number(env.JDY_WEB_PORT || "5173"),
+      port: Number(env.BLD_WEB_PORT ?? env.JDY_WEB_PORT ?? "5173"),
       strictPort: true,
       proxy: {
-        "/api": env.JDY_API_BASE || "http://127.0.0.1:8080"
+        "/api": env.BLD_API_BASE ?? env.JDY_API_BASE ?? "http://127.0.0.1:8080"
       }
     }
   };

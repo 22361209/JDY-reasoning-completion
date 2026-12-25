@@ -250,8 +250,8 @@ function assertPending(h) {
 test("A226 keeps its legacy database, labels and command path", async () => {
   const h = await fixture(), run = new h.RunResources("A226");
   const result = await h.api.startPostgres(run);
-  assert.equal(result.env.JDY_DB_USERNAME, "a226");
-  assert.equal(result.env.JDY_DB_URL, "jdbc:postgresql://127.0.0.1:15432/a226");
+  assert.equal(result.env.BLD_DB_USERNAME, "a226");
+  assert.equal(result.env.BLD_DB_URL, "jdbc:postgresql://127.0.0.1:15432/a226");
   assert(h.calls.every(call => call.ownedMode === false));
   const create = h.calls.find(call => call.args[0] === "create").args;
   assert(create.includes(`jdy.a226.run=${runId}`));

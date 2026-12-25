@@ -15,10 +15,10 @@ assert.deepEqual(assertMainRegressionRedisTarget({}), {
   container: "jdy-erp-redis",
   database: 0
 }, "the main invariant must bind the canonical Redis container and DB 0");
-assert.throws(() => assertMainRegressionRedisTarget({ JDY_REDIS_DB: "1" }),
+assert.throws(() => assertMainRegressionRedisTarget({ BLD_REDIS_DB: "1" }),
   /must be jdy-erp-redis DB 0/,
   "an alternate Redis database must fail before invariant capture");
-assert.throws(() => assertMainRegressionRedisTarget({ JDY_REDIS_CONTAINER: "alternate-redis" }),
+assert.throws(() => assertMainRegressionRedisTarget({ BLD_REDIS_CONTAINER: "alternate-redis" }),
   /must be jdy-erp-redis DB 0/,
   "an alternate Redis container must fail before invariant capture");
 

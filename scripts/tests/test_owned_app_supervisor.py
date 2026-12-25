@@ -125,21 +125,21 @@ class OwnedSupervisorTests(unittest.TestCase):
         self.assertEqual(module.owned_payload(encode(backend), "backend", RUN_ID, NONCE), backend)
         command, environment = module.owned_command_environment(backend, RUN_ROOT)
         self.assertEqual(command, [backend["toolchain"]["cachedMaven"], "-Powned-regression-runtime", "-o", "--no-transfer-progress",
-            "-Dmaven.test.skip=true", f"-Djdy.build.directory={RUN_ROOT}/build",
+            "-Dmaven.test.skip=true", f"-Dbld.build.directory={RUN_ROOT}/build",
             f"-Dspring-boot.run.jvmArguments=-Djava.io.tmpdir=../verification/runs/A227-03/{RUN_ID}/tmp", "spring-boot:run"])
         self.assertEqual(environment["SERVER_ADDRESS"], "127.0.0.1")
-        self.assertEqual(environment["JDY_DB_URL"], "jdbc:postgresql://127.0.0.1:15433/erp_platform")
-        self.assertEqual(environment["JDY_REDIS_PORT"], "16380")
+        self.assertEqual(environment["BLD_DB_URL"], "jdbc:postgresql://127.0.0.1:15433/erp_platform")
+        self.assertEqual(environment["BLD_REDIS_PORT"], "16380")
         self.assertEqual(environment["SPRING_DATA_REDIS_DATABASE"], "0")
         self.assertEqual(environment["TMPDIR"], str(RUN_ROOT / "tmp"))
         self.assertNotIn(str(ROOT), environment["MAVEN_OPTS"])
-        self.assertEqual(environment["JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS"], "BLD-TEST")
+        self.assertEqual(environment["BLD_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS"], "BLD-TEST")
         with patch.dict(module.os.environ, {"JAVA_TOOL_OPTIONS": "bad", "NODE_OPTIONS": "bad", "SPRING_CONFIG_LOCATION": "bad"}):
             self.assertEqual(module.owned_command_environment(backend, RUN_ROOT)[1], environment)
         front = payload("frontend")
         command, environment = module.owned_command_environment(front, RUN_ROOT)
         self.assertEqual(command, [front["toolchain"]["nodeExecutable"], str(ROOT / "scripts/helpers/regression-owned-vite.mjs")])
-        self.assertEqual(set(environment), {"HOME", "PATH", "LANG", "LC_ALL", "TMPDIR", "JDY_WEB_PORT", "JDY_API_BASE"})
+        self.assertEqual(set(environment), {"HOME", "PATH", "LANG", "LC_ALL", "TMPDIR", "BLD_WEB_PORT", "BLD_API_BASE"})
         self.assertEqual(environment["LANG"], "en_US.UTF-8")
         self.assertEqual(environment["LC_ALL"], "en_US.UTF-8")
         self.assertNotIn(backend["password"], str(environment))

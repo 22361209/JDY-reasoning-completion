@@ -37,13 +37,13 @@ test("text identifiers and approval limits remain strings through the actual doc
   assert.equal(draft.moldNo, undefined);
   assert.equal(serialize("productIn",body).moldNo,"009M");
   assert.equal(serialize("materialReturn",body).issueType,undefined);
-  const server = "backend/src/main/java/com/jdy/erp/system/";
+  const server = "backend/src/main/java/com/bld/erp/system/";
   const rows = text(server+"application/list/StubListSeedRowsProvider.java");
   assert.match(rows,/string_agg\(lot\.heat_lot_no,'、' ORDER BY lot\.first_line\)/);
   assert.match(rows,/l\.heat_lot_no AS "heatLotNo"/);
   assert.match(rows,/c\.mold_no AS "moldNo"/);
   assert.match(text(server+"api/ListStubController.java"),/CsvSafety\.startsFormula\(value\)/);
-  const tests = "backend/src/test/java/com/jdy/erp/";
+  const tests = "backend/src/test/java/com/bld/erp/";
   const posting = text(tests+"ProductionPostingTest.java");
   for (const sample of ["0045A、=1+1", "0045A"]) assert.ok(posting.includes('"'+sample+'"'));
   assert.ok(text(tests+"WeldLossTest.java").includes('"009M"'));
@@ -68,7 +68,7 @@ test("production fields initialize before watchers and expose only manual and co
   const bom = ui("components/BomEntryTable.vue").replace(/<!--[\s\S]*?-->/g,"");
   assert.doesNotMatch(bom,/<select[^>]*issueMethod|公用辅料|倒冲领料/);
   assert.match(bom,/设为实领/);
-  const registry = text("backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java");
+  const registry = text("backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportDefinitionRegistry.java");
   assert.match(registry,/enumeration\("method", "发料方式", false, Set\.of\("实领"\), "实领"\)/);
   assert.doesNotMatch(bom,/不领料/);
   assert.match(ui(issue),/value="SUPPLEMENT">超额称重补料/);

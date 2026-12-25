@@ -604,7 +604,7 @@ function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regu
   };
   const scope = {
     process: fakeProcess, workspaceRoot: rootDir, a208BootstrapPath: a220Bootstrap,
-    regressionIsolatedBackendOnly: () => fakeProcess.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY === "1",
+    regressionIsolatedBackendOnly: () => fakeProcess.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY === "1",
     trustedNodeExecutable: "/fixture/node", trustedJavaExecutable: "/fixture/java", trustedJavacExecutable: "/fixture/javac",
     homedir: () => home, tmpdir: () => temporary,
     require: { resolve: name => { assert.equal(name, "playwright-core/package.json"); return `${packageRoot}/package.json`; } },
@@ -669,17 +669,17 @@ for (const proof of [
   { bootstrap: "scripts/helpers/regression-child-bootstrap.mjs" }
 ]) a220BrowserCase("entry cannot be forged after import", () => {
   const f = a220BrowserFixture({ ...proof, regularInstalled: false, environment: {
-    JDY_REGRESSION_ENTRY: a220Entry, JDY_REGRESSION_CHILD_SCRIPT: a220Entry, JDY_REGRESSION_ISOLATED_BACKEND_ONLY: "1"
+    BLD_REGRESSION_ENTRY: a220Entry, BLD_REGRESSION_CHILD_SCRIPT: a220Entry, BLD_REGRESSION_ISOLATED_BACKEND_ONLY: "1"
   } });
   assert.equal(f.vm.proven, false); assert.equal(f.vm.regular, null, "other entries do not require regular Chromium installed");
   f.fakeProcess.argv[1] = a220Bootstrap; f.fakeProcess.argv[2] = a220Entry;
-  f.fakeProcess.env.JDY_REGRESSION_ENTRY = a220Entry; f.fakeProcess.env.JDY_REGRESSION_CHILD_SCRIPT = a220Entry;
+  f.fakeProcess.env.BLD_REGRESSION_ENTRY = a220Entry; f.fakeProcess.env.BLD_REGRESSION_CHILD_SCRIPT = a220Entry;
   assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, env: f.fakeProcess.env }), false);
   assert.equal(f.vm.allowed(f.headless, f.argv(false), f.options), true);
 });
 a220BrowserCase("captured proof does not consult later argv/env", () => {
   const f = a220BrowserFixture();
-  f.fakeProcess.argv[2] = "/forged/later-entry"; f.fakeProcess.env.JDY_REGRESSION_ENTRY = "/forged/later-entry";
+  f.fakeProcess.argv[2] = "/forged/later-entry"; f.fakeProcess.env.BLD_REGRESSION_ENTRY = "/forged/later-entry";
   assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), true);
 });
 for (const registryRevision of ["", "../../1234", "12", "1234567", "1234\n", "not-a-revision"])
@@ -737,11 +737,11 @@ for (const mutate of [
 });
 a220BrowserCase("dangerous env is stripped without inventing blanket env rejection", () => {
   const f = a220BrowserFixture({ entry: "/foreign/entry" });
-  const env = f.vm.environment({ JDY_REGRESSION_ENTRY: a220Entry, JDY_REGRESSION_CHILD_SCRIPT: a220Entry,
-    JDY_REGRESSION_CHILD_GUARD_TOKEN: "forged", NODE_OPTIONS: "--import=/foreign/loader.mjs", NODE_PATH: "/foreign",
+  const env = f.vm.environment({ BLD_REGRESSION_ENTRY: a220Entry, BLD_REGRESSION_CHILD_SCRIPT: a220Entry,
+    BLD_REGRESSION_CHILD_GUARD_TOKEN: "forged", NODE_OPTIONS: "--import=/foreign/loader.mjs", NODE_PATH: "/foreign",
     PLAYWRIGHT_BROWSERS_PATH: "/foreign", DYLD_INSERT_LIBRARIES: "/foreign/lib", LD_PRELOAD: "/foreign/lib",
     DOCKER_HOST: "tcp://foreign", FOO: "inherited-safe-value" });
-  for (const key of ["JDY_REGRESSION_CHILD_GUARD_TOKEN", "NODE_OPTIONS", "NODE_PATH", "PLAYWRIGHT_BROWSERS_PATH", "DYLD_INSERT_LIBRARIES", "LD_PRELOAD", "DOCKER_HOST"])
+  for (const key of ["BLD_REGRESSION_CHILD_GUARD_TOKEN", "NODE_OPTIONS", "NODE_PATH", "PLAYWRIGHT_BROWSERS_PATH", "DYLD_INSERT_LIBRARIES", "LD_PRELOAD", "DOCKER_HOST"])
     assert.equal(Object.hasOwn(env, key), false, `${key} must not reach a browser child`);
   assert.equal(env.FOO, "inherited-safe-value");
   assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, env }), false);
@@ -795,7 +795,7 @@ const guardContractDiagnosticStages = Object.freeze([
   "reparent-pid-start", "reparent-pid-ready", "reparent-exit-start", "reparent-exited", "child-report-ready"
 ]);
 function fixedGuardContractDiagnostics(value) {
-  const prefix = "JDY_GUARD_CONTRACT_STAGE ";
+  const prefix = "BLD_GUARD_CONTRACT_STAGE ";
   const records = [];
   for (const line of value.split(/\r?\n/)) {
     if (!line.startsWith(prefix)) continue;
@@ -813,17 +813,17 @@ const source = `
   import { createRequire } from "node:module";
   import { pathToFileURL } from "node:url";
   const diagnosticStartedAt = Date.now();
-  const diagnosticStage = (stage) => process.stderr.write("JDY_GUARD_CONTRACT_STAGE "
+  const diagnosticStage = (stage) => process.stderr.write("BLD_GUARD_CONTRACT_STAGE "
     + JSON.stringify({ stage, elapsedMs: Date.now() - diagnosticStartedAt }) + "\\n");
   diagnosticStage("child-start");
   // Match production ordering: auth consumes its marker and fd metadata first.
   const auth = await import(${JSON.stringify(new URL("./helpers/regression-auth.mjs", import.meta.url).href)});
   diagnosticStage("auth-ready");
-  process.env.JDY_REGRESSION_SECRET_REPORT_FD = "3";
+  process.env.BLD_REGRESSION_SECRET_REPORT_FD = "3";
   diagnosticStage("guard-import-start");
   const guard = await import(pathToFileURL(process.argv[1]).href);
   diagnosticStage("guard-ready");
-  let bootstrapGuardToken = process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN;
+  let bootstrapGuardToken = process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN;
   guard.assertRegressionChildProcessGuardInstalled(bootstrapGuardToken);
   const globalGuardCapabilityHidden = Object.getOwnPropertySymbols(globalThis).every((symbol) => {
     const state = globalThis[symbol];
@@ -836,18 +836,18 @@ const source = `
   const childProcess = require("node:child_process");
   let a208ForgedEntryBlocked = false;
   const savedArgv = [...process.argv];
-  const savedIsolated = process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY;
+  const savedIsolated = process.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY;
   try {
     process.argv[1] = ${JSON.stringify(path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs"))};
     process.argv[2] = ${JSON.stringify(path.join(rootDir, "scripts/a153-6e-closure-regression.mjs"))};
-    process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY = "1";
+    process.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY = "1";
     guard.captureA208CurrentExecutionIdentitySync();
   } catch (error) {
     a208ForgedEntryBlocked = /installed isolated A153/.test(String(error?.message || error));
   } finally {
     process.argv = savedArgv;
-    if (savedIsolated === undefined) delete process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY;
-    else process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY = savedIsolated;
+    if (savedIsolated === undefined) delete process.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY;
+    else process.env.BLD_REGRESSION_ISOLATED_BACKEND_ONLY = savedIsolated;
   }
   if (!a208ForgedEntryBlocked) throw new Error("manifest argv/env mutation forged the A208 identity capability");
   let a208OtherExecutableBlocked = true;
@@ -964,22 +964,22 @@ const source = `
   if (!accessorNetworkOptionsBlocked) throw new Error("accessor network options bypassed the transport boundary");
   let signingCapabilityClosed = false;
   try { filesystem.fstatSync(5); } catch { signingCapabilityClosed = true; }
-  if (!signingCapabilityClosed || process.env.JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD) {
+  if (!signingCapabilityClosed || process.env.BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD) {
     throw new Error("detached ledger signing capability remained visible to the manifest");
   }
   let watchdogAckCapabilityClosed = false;
   try { filesystem.fstatSync(7); } catch { watchdogAckCapabilityClosed = true; }
-  if (!watchdogAckCapabilityClosed || process.env.JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD) {
+  if (!watchdogAckCapabilityClosed || process.env.BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD) {
     throw new Error("Docker watchdog acknowledgement capability remained visible to the manifest");
   }
   let watchdogOwnerCapabilityClosed = false;
   try { filesystem.fstatSync(9); } catch { watchdogOwnerCapabilityClosed = true; }
-  if (!watchdogOwnerCapabilityClosed || process.env.JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD) {
+  if (!watchdogOwnerCapabilityClosed || process.env.BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD) {
     throw new Error("Docker watchdog owner-control capability remained visible to the manifest");
   }
   let executionCapabilityClosed = false;
   try { filesystem.fstatSync(8); } catch { executionCapabilityClosed = true; }
-  if (!executionCapabilityClosed || process.env.JDY_REGRESSION_EXECUTION_BASELINE_FD) {
+  if (!executionCapabilityClosed || process.env.BLD_REGRESSION_EXECUTION_BASELINE_FD) {
     throw new Error("tracked execution baseline capability remained visible to the manifest");
   }
   // Keep all capability-closure checks above every ordinary open: POSIX may
@@ -1213,7 +1213,7 @@ const source = `
   const nested = spawn(process.execPath, [process.argv[2]], {
     env: {
       PATH: process.env.PATH,
-      JDY_REGRESSION_CHILD_GUARD_PROBE_DELAY_MS: "3000"
+      BLD_REGRESSION_CHILD_GUARD_PROBE_DELAY_MS: "3000"
     },
     stdio: "ignore"
   });
@@ -1238,8 +1238,8 @@ const source = `
   const reparentedRoot = spawn(process.execPath, [process.argv[2]], {
     env: {
       PATH: process.env.PATH,
-      JDY_REGRESSION_CHILD_GUARD_PROBE_DELAY_MS: "600",
-      JDY_REGRESSION_CHILD_GUARD_PROBE_REPARENT: "1"
+      BLD_REGRESSION_CHILD_GUARD_PROBE_DELAY_MS: "600",
+      BLD_REGRESSION_CHILD_GUARD_PROBE_REPARENT: "1"
     },
     stdio: ["ignore", "pipe", "ignore"]
   });
@@ -1331,16 +1331,16 @@ try {
   detached: process.platform !== "win32",
   env: {
     ...process.env,
-    JDY_REGRESSION_CHILD_GUARD_TOKEN: token,
-    JDY_REGRESSION_SECRET_REPORT_FD: "3",
-    JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
-    JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
-    JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: detachedLedger.path,
-    JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(detachedLedger.reference),
-    JDY_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
-    JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
-    JDY_REGRESSION_EXECUTION_BASELINE_FD: "8",
-    JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
+    BLD_REGRESSION_CHILD_GUARD_TOKEN: token,
+    BLD_REGRESSION_SECRET_REPORT_FD: "3",
+    BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
+    BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
+    BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: detachedLedger.path,
+    BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(detachedLedger.reference),
+    BLD_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
+    BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
+    BLD_REGRESSION_EXECUTION_BASELINE_FD: "8",
+    BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
   },
   stdio: [
     "ignore",

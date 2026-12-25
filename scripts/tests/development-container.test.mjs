@@ -40,18 +40,18 @@ test("container development preserves source mounts and dependency caches", () =
   assert(compose.includes("../frontend/src:/app/src:ro"));
   assert(compose.includes("../backend/src:/workspace/src:ro"));
   assert.equal(compose.match(/profiles: \["apps"\]/g)?.length, 2);
-  assert.equal(compose.match(/: \$\{JDY_DB_PASSWORD:\?/g)?.length, 2);
-  for (const key of ["JDY_INIT_DB_PASSWORD", "JDY_MAINTENANCE_DB_PASSWORD", "JDY_TENANT_CREDENTIAL_KEY"])
-    assert(compose.includes(key + ":?"));
-  assert(compose.includes("JDY_DB_USERNAME: erp_platform_runtime"));
-  assert(compose.includes("JDY_MAINTENANCE_DB_USERNAME: erp_maintenance"));
+  assert.equal(compose.match(/: \$\{BLD_DB_PASSWORD:-\$\{JDY_DB_PASSWORD:\?/g)?.length, 2);
+  for (const key of ["BLD_INIT_DB_PASSWORD", "BLD_MAINTENANCE_DB_PASSWORD", "BLD_TENANT_CREDENTIAL_KEY"])
+    assert(compose.includes(key + ":-${" + key.replace("BLD_", "JDY_") + ":?"));
+  assert(compose.includes("BLD_DB_USERNAME: erp_platform_runtime"));
+  assert(compose.includes("BLD_MAINTENANCE_DB_USERNAME: erp_maintenance"));
   assert(compose.includes("postgres:5432/erp_platform"));
-  for (const script of [up, down, backendEntrypoint]) assert(script.includes("Set JDY_DB_PASSWORD"));
+  for (const script of [up, down, backendEntrypoint]) assert(script.includes("Set BLD_DB_PASSWORD"));
   assert(frontendDockerfile.includes("--mount=type=cache,target=/root/.npm npm ci"));
   assert(backendDockerfile.includes("--mount=type=cache,target=/root/.m2"));
   assert(backendDockerfile.includes("-DskipTests test-compile"));
-  assert(backendDockerfile.includes("cp -a /root/.m2/repository /root/.m2/wrapper /opt/jdy-maven"));
-  assert(backendEntrypoint.includes("cp -an /opt/jdy-maven/. /root/.m2/"));
+  assert(backendDockerfile.includes("cp -a /root/.m2/repository /root/.m2/wrapper /opt/bld-maven"));
+  assert(backendEntrypoint.includes("cp -an /opt/bld-maven/. /root/.m2/"));
 });
 
 test("backend hot reload is scoped to the container profile", () => {
@@ -68,8 +68,8 @@ test("backend hot reload is scoped to the container profile", () => {
 });
 
 test("container startup injects build identity and cleanup preserves volumes", () => {
-  assert(up.includes("jdy_backend_build_fingerprint"));
-  assert(up.includes("export JDY_DEV_BUILD_FINGERPRINT="));
+  assert(up.includes("bld_backend_build_fingerprint"));
+  assert(up.includes("export BLD_DEV_BUILD_FINGERPRINT="));
   assert(up.includes("up --build -d postgres redis backend frontend"));
   assert(up.includes("testInventoryAdjustmentApi"));
   assert(down.includes("docker compose -f \"$COMPOSE_FILE\" --profile apps down\n"));

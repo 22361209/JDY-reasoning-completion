@@ -11,7 +11,7 @@ COPY mvnw pom.xml ./
 RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw \
     && ./mvnw -Pcontainer-dev dependency:go-offline \
     && ./mvnw -Pcontainer-dev -DskipTests test-compile \
-    && mkdir /opt/jdy-maven && cp -a /root/.m2/repository /root/.m2/wrapper /opt/jdy-maven/
+    && mkdir /opt/bld-maven && cp -a /root/.m2/repository /root/.m2/wrapper /opt/bld-maven/
 
 COPY src src
 COPY container-dev.sh ./

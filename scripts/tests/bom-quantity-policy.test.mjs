@@ -38,7 +38,7 @@ function section(text,marker) {
 const arithmetic = /\.\s*(?:divide|divideToIntegralValue|doubleValue|floatValue|round|setScale)\s*\(|\bMathContext\b|RoundingMode\./;
 const sql = /\b(?:loss_rate|unit_qty|material_qty|product_qty|fixed_loss_qty|qty_numerator|qty_denominator)\b[^;,]{0,120}?[*/]|[*/][^;,]{0,120}?\b(?:loss_rate|unit_qty|material_qty|product_qty|fixed_loss_qty|qty_numerator|qty_denominator)\b/i;
 test("BOM consumers cannot implement their own rounding or SQL explosion", () => {
-  const root = "backend/src/main/java/com/jdy/erp/";
+  const root = "backend/src/main/java/com/bld/erp/";
   const dir = root+"production/";
   const consumers = new Set(["BomDiffService","BomImportService","BomQueryService","ProductionKitQuery","ProductionTaskAppService"]);
   for (const file of readdirSync(dir,{recursive:true}).filter(f => f.endsWith(".java"))) {

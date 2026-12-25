@@ -1,0 +1,122 @@
+package com.bld.erp.system.application;
+
+import com.bld.erp.system.tenant.PlatformJdbc;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Runs inside the platform user mutation transaction, including employee unlink and audit. */
+public final class AccountGrantRoleService {
+    private final com.bld.erp.system.security.CurrentSessionService sessions;
+    private final PlatformJdbc jdbcTemplate;
+
+    public AccountGrantRoleService(PlatformJdbc jdbcTemplate, com.bld.erp.system.security.CurrentSessionService sessions) {
+        this.sessions = sessions;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    private static void require(boolean allowed) {
+        if (!allowed) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "超出当前授权范围");
+    }
+
+    public void checkRole(String role, List<String> permissions) {
+        var actor = sessions.platformRoleCode();
+        if ("ADMIN".equals(actor)) return;
+        require(!"ADMIN".equals(role) && sessions.permissionCodes(actor).containsAll(permissions));
+    }
+
+    public void checkTarget(String userId) {
+        jdbcTemplate.queryForObject("SELECT id::text FROM sys_user WHERE id=?::uuid FOR UPDATE", String.class, userId);
+        if ("ADMIN".equals(sessions.platformRoleCode())) return;
+        require(!sessions.currentUserId().equals(userId));
+        for (String code : jdbcTemplate.queryForList("""
+            SELECT r.code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id WHERE ur.user_id=?::uuid
+            """, String.class,userId)) checkRole(code,sessions.permissionCodes(code));
+        for (var grant : jdbcTemplate.queryForList("""
+            SELECT account_set_id::text AS id,r.code FROM sys_user_account_set g JOIN sys_role r ON r.id=g.role_id
+            WHERE g.user_id=?::uuid AND g.enabled
+            """,userId)) checkAccount(grant.get("id").toString(),grant.get("code").toString());
+    }
+
+    private void checkAccount(String id, String role) {
+        if ("ADMIN".equals(sessions.platformRoleCode())) return;
+        var actorRoles = jdbcTemplate.queryForList("""
+            SELECT r.code FROM sys_user_account_set g JOIN sys_role r ON r.id=g.role_id AND r.enabled
+            WHERE g.user_id=?::uuid AND g.account_set_id=?::uuid AND g.enabled FOR SHARE
+            """,String.class,sessions.currentUserId(),id);
+        require(actorRoles.size()==1);
+        var held = sessions.permissionCodes(actorRoles.getFirst());
+        require(held.contains("system.account_set.manage"));
+        if (role!=null) {
+            var requested=sessions.permissionCodes(role);
+            checkRole(role,requested);
+            require(held.containsAll(requested));
+        }
+    }
+
+    public void invalidate(String userId) {
+        jdbcTemplate.update("UPDATE sys_user SET session_generation=session_generation+1 WHERE id=?::uuid",userId);
+        jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id=?::uuid",userId);
+    }
+
+    public boolean replace(String userId, List<String> accountSetCodes, Map<String, String> knownAccountSets,
+                        String defaultAccountSetCode, String defaultRole, Map<String, String> requestedRoles) {
+        if (accountSetCodes == null || accountSetCodes.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请至少授权一个账套");
+        checkTarget(userId);
+        var ready = jdbcTemplate.queryForList("SELECT id::text FROM sys_account_set WHERE enabled AND status='READY' ORDER BY id FOR SHARE",String.class);
+        if (!ready.containsAll(knownAccountSets.values())) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        var roles = requestedRoles == null ? Map.<String, String>of() : requestedRoles;
+        if (!knownAccountSets.keySet().containsAll(roles.keySet())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "角色必须对应所选账套");
+        }
+
+        var previous = jdbcTemplate.queryForList("""
+            SELECT a.code, g.role_id::text AS id FROM sys_user_account_set g
+            JOIN sys_account_set a ON a.id=g.account_set_id
+            WHERE g.user_id=?::uuid AND g.enabled AND g.role_id IS NOT NULL AND a.enabled AND a.status='READY'
+            """, userId).stream().collect(java.util.stream.Collectors.toMap(
+                row -> row.get("code").toString(), row -> row.get("id").toString()));
+        boolean hiddenDefault = jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user_account_set g JOIN sys_account_set a ON a.id=g.account_set_id
+              WHERE g.user_id=?::uuid AND g.enabled AND g.is_default AND (a.status<>'READY' OR NOT a.enabled))
+            """,Boolean.class,userId);
+        var next = new java.util.HashMap<String,String>();
+        // Clear only revoked rows and a displaced READY default before assigning its replacement.
+        for (var code : previous.keySet()) {
+            boolean keep = knownAccountSets.containsKey(code);
+            if (keep && code.equals(defaultAccountSetCode)) continue;
+            jdbcTemplate.update("""
+                UPDATE sys_user_account_set g SET enabled=?, is_default=false,updated_at=now(),version=g.version+1
+                FROM sys_account_set a WHERE g.user_id=?::uuid AND g.account_set_id=a.id AND a.code=?
+                  AND a.enabled AND a.status='READY' AND g.enabled AND (g.is_default OR NOT ?)
+                """,keep,userId,code,keep);
+        }
+        for (var accountSetCode : accountSetCodes) {
+            var roleId = roles.getOrDefault(accountSetCode, previous.get(accountSetCode));
+            var matches = jdbcTemplate.queryForList("""
+                SELECT id::text AS id, code FROM sys_role WHERE enabled AND
+                    CASE WHEN ? THEN id::text = ? ELSE code = ? END FOR SHARE
+                """, roles.containsKey(accountSetCode) || roleId != null, roleId, defaultRole);
+            if (matches.size() != 1) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择已启用的账套角色");
+            }
+            var roleCode = matches.get(0).get("code").toString();
+            checkAccount(knownAccountSets.get(accountSetCode),roleCode);
+            next.put(accountSetCode,matches.getFirst().get("id").toString());
+            jdbcTemplate.update("""
+                INSERT INTO sys_user_account_set (user_id, account_set_id, role_code, role_id, is_default, enabled)
+                VALUES (?::uuid, ?::uuid, ?, ?::uuid, ?, TRUE)
+                ON CONFLICT (user_id, account_set_id) DO UPDATE
+                SET role_id = EXCLUDED.role_id, role_code = EXCLUDED.role_code,
+                    is_default = EXCLUDED.is_default,
+                    enabled = TRUE,
+                    updated_at = now(),
+                    version = sys_user_account_set.version + 1
+                WHERE NOT sys_user_account_set.enabled OR sys_user_account_set.role_id<>excluded.role_id
+                    OR sys_user_account_set.is_default<>excluded.is_default
+                """, userId, knownAccountSets.get(accountSetCode), "ADMIN".equals(roleCode) ? "ADMIN" : "MEMBER", matches.get(0).get("id"), !hiddenDefault && accountSetCode.equals(defaultAccountSetCode));
+        }
+        return !next.equals(previous);
+    }
+}

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { currencies, priceReason, partnerMaterialPriceApi } from "../../frontend/src/services/partnerMaterialPriceApi.ts";
 
 const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
-const root = "backend/src/main/java/com/jdy/erp/";
+const root = "backend/src/main/java/com/bld/erp/";
 const domain = root + "masterdata/application/";
 // Match literals before comments, including Java text blocks and TS templates.
 function uncomment(source) {

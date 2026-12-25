@@ -302,9 +302,9 @@ class Runtime:
         self.save()
 
     def prepare(self):
-        password = os.environ.get("JDY_DB_PASSWORD", "")
-        require(all(os.environ.get(k,"").strip() for k in ("JDY_INIT_DB_PASSWORD","JDY_MAINTENANCE_DB_PASSWORD")), "Missing database credentials")
-        require(password.strip(), "Set JDY_DB_PASSWORD before prepare (see README.md)")
+        password = os.environ.get("BLD_DB_PASSWORD", "")
+        require(all(os.environ.get(k,"").strip() for k in ("BLD_INIT_DB_PASSWORD","BLD_MAINTENANCE_DB_PASSWORD")), "Missing database credentials")
+        require(password.strip(), "Set BLD_DB_PASSWORD before prepare (see README.md)")
         if self.load():
             require(self.state["phase"] == "ready" and self.state["pending"] is None,
                     "Existing run is not ready; use restore (with --recover-pending after interruption)")
@@ -359,12 +359,12 @@ class Runtime:
             env_extra = None
             if service == "postgres":
                 arguments += ["--env", "POSTGRES_USER=postgres", "--env", "POSTGRES_DB=postgres",
-                              "--env", "JDY_DB_PASSWORD", "--env", "JDY_MAINTENANCE_DB_PASSWORD",
+                              "--env", "BLD_DB_PASSWORD", "--env", "BLD_MAINTENANCE_DB_PASSWORD",
                               "--mount", f"type=bind,source={self.root}/scripts/dbpt,target=/docker-entrypoint-initdb.d/dbpt,readonly",
                               "--mount", f"type=bind,source={self.root}/scripts/dbpt/init.sh,target=/docker-entrypoint-initdb.d/01-init.sh,readonly", "--env", "POSTGRES_PASSWORD",
                               "--health-cmd", "pg_isready -h 127.0.0.1 -U postgres -d postgres", spec["image"]]
-                env_extra = {"POSTGRES_PASSWORD": os.environ["JDY_INIT_DB_PASSWORD"], "JDY_DB_PASSWORD": password,
-                             "JDY_MAINTENANCE_DB_PASSWORD": os.environ["JDY_MAINTENANCE_DB_PASSWORD"]}
+                env_extra = {"POSTGRES_PASSWORD": os.environ["BLD_INIT_DB_PASSWORD"], "BLD_DB_PASSWORD": password,
+                             "BLD_MAINTENANCE_DB_PASSWORD": os.environ["BLD_MAINTENANCE_DB_PASSWORD"]}
             else:
                 arguments += ["--health-cmd", "redis-cli ping", spec["image"], "redis-server", "--save", "", "--appendonly", "no"]
             def capture(r=record):

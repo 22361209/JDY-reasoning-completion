@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export BLD_DB_PASSWORD="${BLD_DB_PASSWORD-${JDY_DB_PASSWORD-}}"
 
-[[ -n "${JDY_DB_PASSWORD:-}" && "$JDY_DB_PASSWORD" =~ [^[:space:]] ]] || { echo "Set JDY_DB_PASSWORD" >&2; exit 1; }
+[[ -n "${BLD_DB_PASSWORD:-}" && "$BLD_DB_PASSWORD" =~ [^[:space:]] ]] || { echo "Set BLD_DB_PASSWORD" >&2; exit 1; }
 
 application_pid=""
 watcher_pid=""
@@ -24,7 +25,7 @@ shutdown() {
 trap shutdown EXIT TERM INT
 
 mkdir -p /root/.m2
-cp -an /opt/jdy-maven/. /root/.m2/
+cp -an /opt/bld-maven/. /root/.m2/
 
 ./mvnw -Pcontainer-dev spring-boot:run &
 application_pid=$!

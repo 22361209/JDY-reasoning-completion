@@ -59,13 +59,13 @@ same_identity() {
   current_start=$(/usr/bin/awk '{print $22}' "/proc/$candidate_pid/stat" 2>/dev/null) || return 1
   [ "$current_start" = "$candidate_start" ] || return 1
   /usr/bin/tr '\000' '\n' < "/proc/$candidate_pid/environ" 2>/dev/null \
-    | /usr/bin/grep -Fx "JDY_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1
+    | /usr/bin/grep -Fx "BLD_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1
 }
 lease_process_exists() {
   for candidate_environment in /proc/[0-9]*/environ; do
     [ -r "$candidate_environment" ] || continue
     /usr/bin/tr '\000' '\n' < "$candidate_environment" 2>/dev/null \
-      | /usr/bin/grep -Fx "JDY_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1 \
+      | /usr/bin/grep -Fx "BLD_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1 \
       && return 0
   done
   return 1
@@ -227,7 +227,7 @@ while [ "$attempt" -lt 80 ]; do
   observed_start=$(/usr/bin/awk '{print $22}' "/proc/$pid/stat" 2>/dev/null) || { cleanup_status=76; break; }
   if [ "$observed_start" != "$started" ]; then cleanup_status=76; break; fi
   /usr/bin/tr '\000' '\n' < "/proc/$pid/environ" 2>/dev/null \
-    | /usr/bin/grep -Fx "JDY_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1 || { cleanup_status=76; break; }
+    | /usr/bin/grep -Fx "BLD_REGRESSION_DOCKER_LEASE=$lease_id" >/dev/null 2>&1 || { cleanup_status=76; break; }
   if [ "$expected_tool" = "/usr/local/bin/redis-cli" ]; then
     redis_client_address=""
     if capture_redis_client_address; then
@@ -309,7 +309,7 @@ lease_process_exists() {
   for candidate_environment in /proc/[0-9]*/environ; do
     [ -r "$candidate_environment" ] || continue
     /usr/bin/tr '\000' '\n' < "$candidate_environment" 2>/dev/null \
-      | /usr/bin/grep -Fx "JDY_REGRESSION_DOCKER_LEASE=$expected_lease" >/dev/null 2>&1 \
+      | /usr/bin/grep -Fx "BLD_REGRESSION_DOCKER_LEASE=$expected_lease" >/dev/null 2>&1 \
       && return 0
   done
   return 1

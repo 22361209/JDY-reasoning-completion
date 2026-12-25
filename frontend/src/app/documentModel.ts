@@ -245,7 +245,7 @@ export const defaultPrintTemplateForm: PrintTemplateConfig = {
   roleCode: "",
   companyName: "",
   headerNote: "",
-  footerNote: "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
+  footerNote: "本单据由 BLD ERP 生成，请按公司制度完成签字、盖章与归档。",
   showSignature: true,
   showSeal: true,
   isDefault: true,

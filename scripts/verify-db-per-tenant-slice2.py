@@ -29,10 +29,10 @@ def verify(work):
 
     s.migrate = migrate
     s.ops("bootstrap", s.ADMIN, s.ADMIN, s.KEYS[s.MAINT])
-    env = dict(os.environ, JDY_DB_URL=os.environ["JDY_DB_URL"],
-               JDY_DB_USERNAME="erp_platform_runtime",
-               JDY_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
-    env["JDY_DB_PASSWORD"] = s.KEYS[s.provision("erp_platform")]
+    env = dict(os.environ, BLD_DB_URL=os.environ["BLD_DB_URL"],
+               BLD_DB_USERNAME="erp_platform_runtime",
+               BLD_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    env["BLD_DB_PASSWORD"] = s.KEYS[s.provision("erp_platform")]
     for letter in "ab":
         env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]
     subprocess.run(["./mvnw", "-o", "-Dtest=DbPerTenantIsolationTest", "test"],

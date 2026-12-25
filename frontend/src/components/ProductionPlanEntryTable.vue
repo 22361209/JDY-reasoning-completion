@@ -5,7 +5,7 @@
     test-id="production-plan-entry-table-core"
     frame-class="entry-table production-plan-entry-table"
     table-class="entry-native-table"
-    layout-key="jdy:production-plan-entry-columns:v1"
+    layout-key="bld:production-plan-entry-columns:v1"
     :columns="planEntryColumns"
     :filter-value="planEntryColumnValue"
     :rows="lines"

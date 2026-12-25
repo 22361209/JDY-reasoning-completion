@@ -44,8 +44,8 @@ assertBlocked("computed-env", `
   await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify({
-      username: process.env["JDY_" + "ADMIN_USER"],
-      password: process.env["JDY_" + "ADMIN_PASSWORD"]
+      username: process.env["BLD_" + "ADMIN_USER"],
+      password: process.env["BLD_" + "ADMIN_PASSWORD"]
     })
   });
 `, "environment source");
@@ -120,11 +120,11 @@ assertBlocked("runner-signal", `
 `, "child-process guard capability");
 
 assertBlocked("guard-signing-capability", `
-  const descriptor = process.env.JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD;
+  const descriptor = process.env.BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD;
 `, "child-process guard capability");
 
 assertBlocked("owned-control-marker-business-read", `
-  const descriptor = process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;
+  const descriptor = process.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;
 `, "child-process guard capability");
 
 assertBlocked("unsafe-playwright-executable", `
@@ -292,8 +292,8 @@ assertBlocked("login-token-split-admin-environment", `
   await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify({
-      username: process.env.JDY_ADMIN_USER,
-      password: process.env.JDY_ADMIN_PASSWORD
+      username: process.env.BLD_ADMIN_USER,
+      password: process.env.BLD_ADMIN_PASSWORD
     })
   });
 `, "shared admin credential environment source");
@@ -682,7 +682,7 @@ const migrationPortDecoy = classify("scripts/a141-settlement-migration-regressio
   }
   async function decoyBackend() {
     const port = await reserveHttpPort();
-    const env = { JDY_SERVER_PORT: String(port) };
+    const env = { BLD_SERVER_PORT: String(port) };
     return { env, baseUrl: \`http://127.0.0.1:\${port}\` };
   }
   const port = 8000 + 80;
@@ -703,7 +703,7 @@ const migrationDefinePropertyOverride = classify("scripts/a141-settlement-migrat
     return port;
   }
   const port = await reserveHttpPort();
-  const env = { JDY_SERVER_PORT: String(port) };
+  const env = { BLD_SERVER_PORT: String(port) };
   const backend = { env, baseUrl: \`http://127.0.0.1:\${port}\` };
   Object.defineProperty(backend, "baseUrl", { value: "http://127.0.0.1:8080" });
   await loginApi(backend.baseUrl, "admin", "admin123", "BLD-TEST");
@@ -730,7 +730,7 @@ const a208IsolatedSource = `
   }
   async function startBackend() {
     const port = await reserveHttpPort();
-    const env = { JDY_SERVER_PORT: String(port) };
+    const env = { BLD_SERVER_PORT: String(port) };
     const child = spawn("./mvnw", ["spring-boot:run"], {
       cwd: path.join(root, "backend"), env, detached: false
     });
@@ -756,7 +756,7 @@ function assertA208Blocked(label, script, source, expectedReason) {
 for (const [label, source, reason] of [
   ["A153 fixed listen port", a208IsolatedSource.replace('server.listen(0,', 'server.listen(8080,'), "random isolated origin"],
   ["A153 missing reservation", a208IsolatedSource.replace('await reserveHttpPort();', 'readPort();'), "random isolated origin"],
-  ["A153 mismatched backend environment", a208IsolatedSource.replace('JDY_SERVER_PORT: String(port)', 'JDY_SERVER_PORT: String(8080)'), "random isolated origin"],
+  ["A153 mismatched backend environment", a208IsolatedSource.replace('BLD_SERVER_PORT: String(port)', 'BLD_SERVER_PORT: String(8080)'), "random isolated origin"],
   ["A153 main backend login", a208IsolatedSource.replace('loginApi(backend.baseUrl,', 'loginApi("http://127.0.0.1:8080",'), "random isolated origin"],
   ["A153 extra main backend helper", `${a208IsolatedSource}\nawait loginAsAdmin(page);`, "main-target or unresolved auth capability"],
   ["A153 unresolved extra origin", `${a208IsolatedSource}\nawait loginApi(otherBaseUrl, "admin", "admin123", "A208-CONTRACT");`, "main-target or unresolved auth capability"],
@@ -798,7 +798,7 @@ const a136IsolatedSource = `
   }
   async function startBackend() {
     const port = await reserveHttpPort();
-    const env = { JDY_SERVER_PORT: String(port) };
+    const env = { BLD_SERVER_PORT: String(port) };
     const child = spawn("./mvnw", ["spring-boot:run"], {
       cwd: path.join(root, "backend"), env, detached: false
     });
@@ -827,9 +827,9 @@ for (const [label, source] of [
   ["other backend factory", a136IsolatedSource.replace('backend = await startBackend();', 'backend = await otherFactory();')],
   ["wrong spawn environment", a136IsolatedSource.replace('env, detached:', 'env: otherEnvironment, detached:')],
   ["later options spread", a136IsolatedSource.replace('env, detached:', 'env, ...otherOptions, detached:')],
-  ["later environment spread", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), ...overrides }')],
-  ["duplicate port property", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), JDY_SERVER_PORT: 8000 + 80 }')],
-  ["computed environment override", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), [overrideName]: otherPort }')],
+  ["later environment spread", a136IsolatedSource.replace('BLD_SERVER_PORT: String(port) }', 'BLD_SERVER_PORT: String(port), ...overrides }')],
+  ["duplicate port property", a136IsolatedSource.replace('BLD_SERVER_PORT: String(port) }', 'BLD_SERVER_PORT: String(port), BLD_SERVER_PORT: 8000 + 80 }')],
+  ["computed environment override", a136IsolatedSource.replace('BLD_SERVER_PORT: String(port) }', 'BLD_SERVER_PORT: String(port), [overrideName]: otherPort }')],
   ["wrong returned origin", a136IsolatedSource.replace('return processInfo;', 'return otherBackend;')],
   ["wrong server producer", a136IsolatedSource.replace('http.createServer()', 'otherHttp.createServer()')],
   ["forged HTTP import", a136IsolatedSource.replace('import http from "node:http";', 'const http = otherHttp;')],
@@ -843,7 +843,7 @@ for (const [label, source] of [
   ["returned producer alias escape", a136IsolatedSource.replace('return processInfo;', "const escaped = processInfo; const originKey = 'base' + 'Url'; escaped[originKey] = 'http://127.0.0.1:' + (28000 + 80); return processInfo;")],
   ["server producer alias escape", a136IsolatedSource.replace('const address = server.address();', 'const escapedServer = server; escapedServer.address = () => ({ port: 28000 + 80 }); const address = server.address();')],
   ["address producer alias escape", a136IsolatedSource.replace('const port = typeof address', 'const escapedAddress = address; escapedAddress.port = 28000 + 80; const port = typeof address')],
-  ["environment producer alias escape", a136IsolatedSource.replace('const child = spawn', 'const escapedEnvironment = env; escapedEnvironment.JDY_SERVER_PORT = String(28000 + 80); const child = spawn')],
+  ["environment producer alias escape", a136IsolatedSource.replace('const child = spawn', 'const escapedEnvironment = env; escapedEnvironment.BLD_SERVER_PORT = String(28000 + 80); const child = spawn')],
   ["computed origin assignment", `${a136IsolatedSource}\nbackend["baseUrl"] = otherBase;`],
   ["dynamic origin assignment", `${a136IsolatedSource}\nbackend[key] = otherBase;`],
   ["origin reflection", `${a136IsolatedSource}\nReflect.set(backend, key, otherBase);`],
@@ -1106,8 +1106,8 @@ const a227ContextMutations = [
   ["child authorization start gate removed", 'need(mode === "prepared" && gateOpened && pendingFrame);', 'need(mode === "prepared" && pendingFrame);'],
   ["bootstrap namespace escapes globally", 'const capability = await import("./regression-execution-integrity.mjs");', 'const capability = await import("./regression-execution-integrity.mjs"); globalThis.ownedEscape = capability;'],
   ["bootstrap returns privileged namespace", 'finally { native.close(8); }\n    return true;', 'finally { native.close(8); }\n    return capability;'],
-  ["owned control marker changes fixed descriptor", 'processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD === "6"', 'processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD === "7"'],
-  ["owned control marker escapes before deletion", 'delete processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;', 'globalThis.ownedEscape = processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;'],
+  ["owned control marker changes fixed descriptor", 'processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD === "6"', 'processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD === "7"'],
+  ["owned control marker escapes before deletion", 'delete processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;', 'globalThis.ownedEscape = processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;'],
   ["bootstrap extra namespace call", 'need(mode === "preparing");', 'need(mode === "preparing"); capability.unreviewedOwnedOperation();'],
   ["shared proof predicate disabled", "function need(value) { if (!value) fail(); }", "function need(value) { return value; }"],
   ["native capture loses freeze", "const native = Object.freeze({", "const native = ({"],
@@ -1121,7 +1121,7 @@ for (const [label, before, after] of a227ContextMutations) {
   assertOwnedPreflightBlocked(label, a227ContextScript, replaceOwnedFixture(label, before, after));
 }
 assertOwnedPreflightBlocked("owned control marker fragment is not a reviewed context", a227ContextScript,
-  'const descriptor = process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;');
+  'const descriptor = process.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;');
 for (const [label, extra] of [
   ["extra local dynamic import", 'await import("./layered-regression-resources.mjs");'],
   ["extra unresolved dynamic import", "await import(process.env.OWNED_MODULE);"],

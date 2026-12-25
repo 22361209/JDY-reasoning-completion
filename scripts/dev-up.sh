@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${JDY_INIT_DB_PASSWORD:?}" "${JDY_MAINTENANCE_DB_PASSWORD:?}" "${JDY_TENANT_CREDENTIAL_KEY:?}" "${JDY_PRODUCTION_PREVIEW_KEY:?}"
-export JDY_MAINTENANCE_DB_USERNAME=erp_maintenance
+export BLD_DB_PASSWORD="${BLD_DB_PASSWORD-${JDY_DB_PASSWORD-}}"
+export BLD_INIT_DB_PASSWORD="${BLD_INIT_DB_PASSWORD-${JDY_INIT_DB_PASSWORD-}}"
+export BLD_MAINTENANCE_DB_PASSWORD="${BLD_MAINTENANCE_DB_PASSWORD-${JDY_MAINTENANCE_DB_PASSWORD-}}"
+export BLD_TENANT_CREDENTIAL_KEY="${BLD_TENANT_CREDENTIAL_KEY-${JDY_TENANT_CREDENTIAL_KEY-}}"
+export BLD_PRODUCTION_PREVIEW_KEY="${BLD_PRODUCTION_PREVIEW_KEY-${JDY_PRODUCTION_PREVIEW_KEY-}}"
+export BLD_BOOTSTRAP_ADMIN="${BLD_BOOTSTRAP_ADMIN-${JDY_BOOTSTRAP_ADMIN-}}"
+export BLD_BOOTSTRAP_PASSWORD="${BLD_BOOTSTRAP_PASSWORD-${JDY_BOOTSTRAP_PASSWORD-}}"
+: "${BLD_INIT_DB_PASSWORD:?}" "${BLD_MAINTENANCE_DB_PASSWORD:?}" "${BLD_TENANT_CREDENTIAL_KEY:?}" "${BLD_PRODUCTION_PREVIEW_KEY:?}"
+export BLD_MAINTENANCE_DB_USERNAME=erp_maintenance
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
@@ -11,8 +18,8 @@ BACKEND_LOG="$LOG_DIR/backend-dev-live.log"
 FRONTEND_LOG="$LOG_DIR/frontend-dev-live.log"
 BACKEND_PID_FILE="$LOG_DIR/backend-dev.pid"
 FRONTEND_PID_FILE="$LOG_DIR/frontend-dev.pid"
-BACKEND_SESSION="jdy-erp-backend"
-FRONTEND_SESSION="jdy-erp-frontend"
+BACKEND_SESSION="bld-erp-backend"
+FRONTEND_SESSION="bld-erp-frontend"
 FRONTEND_URL="http://127.0.0.1:5173/"
 BACKEND_HEALTH_URL="http://127.0.0.1:8080/actuator/health"
 BACKEND_SYSTEM_HEALTH_URL="http://127.0.0.1:8080/api/system/health"
@@ -26,20 +33,20 @@ if [[ "$#" -gt 1 ]] || { [[ "$#" -eq 1 ]] && [[ "$1" != "--isolated" ]]; }; then
   printf 'Usage: %s [--isolated]\n' "$0" >&2
   exit 64
 fi
-JDY_DB_PASSWORD="${JDY_DB_PASSWORD:-}"
-if [[ -z "${JDY_DB_PASSWORD//[[:space:]]/}" ]]; then
-  printf 'Set JDY_DB_PASSWORD in your private environment (see README.md).\n' >&2
+BLD_DB_PASSWORD="${BLD_DB_PASSWORD:-}"
+if [[ -z "${BLD_DB_PASSWORD//[[:space:]]/}" ]]; then
+  printf 'Set BLD_DB_PASSWORD in your private environment (see README.md).\n' >&2
   exit 64
 fi
 if [[ "${1:-}" == "--isolated" ]]; then
   ISOLATED_RUNTIME=true
   # The isolated containers use the canonical regression ports with fresh volumes.
   # Do not inherit a developer shell's connection to another database.
-  export JDY_DB_URL="jdbc:postgresql://127.0.0.1:5432/erp_platform"
-  export JDY_DB_USERNAME="erp_platform_runtime"
-  export JDY_REDIS_HOST="127.0.0.1" JDY_REDIS_PORT="6379"
-  export JDY_SERVER_PORT="8080" JDY_WEB_PORT="5173"
-  export JDY_API_BASE="http://127.0.0.1:8080"
+  export BLD_DB_URL="jdbc:postgresql://127.0.0.1:5432/erp_platform"
+  export BLD_DB_USERNAME="erp_platform_runtime"
+  export BLD_REDIS_HOST="127.0.0.1" BLD_REDIS_PORT="6379"
+  export BLD_SERVER_PORT="8080" BLD_WEB_PORT="5173"
+  export BLD_API_BASE="http://127.0.0.1:8080"
 fi
 
 source "$ROOT_DIR/scripts/java-env.sh"
@@ -214,14 +221,14 @@ start_backend() {
 
   log "starting backend; log: $BACKEND_LOG"
   if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
-    JDY_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start backend
+    BLD_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start backend
   elif screen_available; then
-    start_screen_session "$BACKEND_SESSION" "cd '$BACKEND_DIR' && exec env JAVA_HOME='$JAVA_HOME' PATH='$PATH' SPRING_PROFILES_ACTIVE='$BACKEND_PROFILE' JDY_DEV_BUILD_FINGERPRINT='$BACKEND_BUILD_FINGERPRINT' JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED='true' JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS='$TEST_ADJUSTMENT_ACCOUNT_SETS' ./mvnw spring-boot:run > '$BACKEND_LOG' 2>&1"
+    start_screen_session "$BACKEND_SESSION" "cd '$BACKEND_DIR' && exec env JAVA_HOME='$JAVA_HOME' PATH='$PATH' SPRING_PROFILES_ACTIVE='$BACKEND_PROFILE' BLD_DEV_BUILD_FINGERPRINT='$BACKEND_BUILD_FINGERPRINT' BLD_TEST_INVENTORY_ADJUSTMENT_API_ENABLED='true' BLD_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS='$TEST_ADJUSTMENT_ACCOUNT_SETS' ./mvnw spring-boot:run > '$BACKEND_LOG' 2>&1"
     printf 'screen:%s\n' "$BACKEND_SESSION" > "$BACKEND_PID_FILE"
   else
     (
       cd "$BACKEND_DIR"
-      nohup env JAVA_HOME="$JAVA_HOME" PATH="$PATH" SPRING_PROFILES_ACTIVE="$BACKEND_PROFILE" JDY_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED=true JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS="$TEST_ADJUSTMENT_ACCOUNT_SETS" ./mvnw spring-boot:run > "$BACKEND_LOG" 2>&1 &
+      nohup env JAVA_HOME="$JAVA_HOME" PATH="$PATH" SPRING_PROFILES_ACTIVE="$BACKEND_PROFILE" BLD_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" BLD_TEST_INVENTORY_ADJUSTMENT_API_ENABLED=true BLD_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS="$TEST_ADJUSTMENT_ACCOUNT_SETS" ./mvnw spring-boot:run > "$BACKEND_LOG" 2>&1 &
       printf '%s\n' "$!" > "$BACKEND_PID_FILE"
     )
   fi
@@ -250,8 +257,8 @@ start_frontend() {
     local pid
     local actual_cwd
     pid="$(listening_pid 5173)"
-    if [[ -z "$pid" ]] || ! jdy_process_cwd_belongs_to "$pid" "$FRONTEND_DIR"; then
-      actual_cwd="$(jdy_pid_working_directory "$pid" 2>/dev/null || printf '<unavailable>')"
+    if [[ -z "$pid" ]] || ! bld_process_cwd_belongs_to "$pid" "$FRONTEND_DIR"; then
+      actual_cwd="$(bld_pid_working_directory "$pid" 2>/dev/null || printf '<unavailable>')"
       log "frontend on 5173 belongs to pid ${pid:-<unknown>} with cwd $actual_cwd; expected $FRONTEND_DIR; refusing to reuse it"
       return 1
     fi
@@ -262,7 +269,7 @@ start_frontend() {
 
   log "starting frontend; log: $FRONTEND_LOG"
   if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
-    JDY_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start frontend
+    BLD_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start frontend
   elif screen_available; then
     start_screen_session "$FRONTEND_SESSION" "cd '$FRONTEND_DIR' && exec npm run dev -- --host 127.0.0.1 --port 5173 > '$FRONTEND_LOG' 2>&1"
     printf 'screen:%s\n' "$FRONTEND_SESSION" > "$FRONTEND_PID_FILE"
@@ -295,7 +302,7 @@ print_summary() {
   fi
 }
 
-BACKEND_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$BACKEND_DIR")"
+BACKEND_BUILD_FINGERPRINT="$(bld_backend_build_fingerprint "$ROOT_DIR" "$BACKEND_DIR")"
 [[ "${#BACKEND_BUILD_FINGERPRINT}" -eq 64 && "$BACKEND_BUILD_FINGERPRINT" != *[!0-9a-f]* ]] || {
   log "could not calculate a valid backend build identity"
   exit 1
@@ -303,6 +310,7 @@ BACKEND_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$BACKEND
 
 ensure_docker_deps
 start_backend
+unset BLD_INIT_DB_PASSWORD BLD_MAINTENANCE_DB_PASSWORD BLD_TENANT_CREDENTIAL_KEY BLD_PRODUCTION_PREVIEW_KEY BLD_BOOTSTRAP_PASSWORD BLD_DB_PASSWORD BLD_REGRESSION_ADMIN_PASSWORD
 unset JDY_INIT_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_TENANT_CREDENTIAL_KEY JDY_PRODUCTION_PREVIEW_KEY JDY_BOOTSTRAP_PASSWORD JDY_DB_PASSWORD JDY_REGRESSION_ADMIN_PASSWORD
 start_frontend
 print_summary

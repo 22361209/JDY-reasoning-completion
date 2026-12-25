@@ -133,9 +133,9 @@ class FakeDocker:
 
 class RuntimeSafetyTests(unittest.TestCase):
     def setUp(self):
-        credentials = patch.dict("os.environ", JDY_DB_PASSWORD=secrets.token_hex(32),
-                                 JDY_INIT_DB_PASSWORD=secrets.token_hex(32),
-                                 JDY_MAINTENANCE_DB_PASSWORD=secrets.token_hex(32))
+        credentials = patch.dict("os.environ", BLD_DB_PASSWORD=secrets.token_hex(32),
+                                 BLD_INIT_DB_PASSWORD=secrets.token_hex(32),
+                                 BLD_MAINTENANCE_DB_PASSWORD=secrets.token_hex(32))
         credentials.start()
         self.addCleanup(credentials.stop)
         self.temp = tempfile.TemporaryDirectory()

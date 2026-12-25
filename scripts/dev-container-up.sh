@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${JDY_PRODUCTION_PREVIEW_KEY:?JDY_PRODUCTION_PREVIEW_KEY must be set}"
-: "${JDY_INIT_DB_PASSWORD:?}" "${JDY_MAINTENANCE_DB_PASSWORD:?}" "${JDY_TENANT_CREDENTIAL_KEY:?}"
-export JDY_MAINTENANCE_DB_USERNAME=erp_maintenance
+export BLD_DB_PASSWORD="${BLD_DB_PASSWORD-${JDY_DB_PASSWORD-}}"
+export BLD_INIT_DB_PASSWORD="${BLD_INIT_DB_PASSWORD-${JDY_INIT_DB_PASSWORD-}}"
+export BLD_MAINTENANCE_DB_PASSWORD="${BLD_MAINTENANCE_DB_PASSWORD-${JDY_MAINTENANCE_DB_PASSWORD-}}"
+export BLD_TENANT_CREDENTIAL_KEY="${BLD_TENANT_CREDENTIAL_KEY-${JDY_TENANT_CREDENTIAL_KEY-}}"
+export BLD_PRODUCTION_PREVIEW_KEY="${BLD_PRODUCTION_PREVIEW_KEY-${JDY_PRODUCTION_PREVIEW_KEY-}}"
+export BLD_BOOTSTRAP_ADMIN="${BLD_BOOTSTRAP_ADMIN-${JDY_BOOTSTRAP_ADMIN-}}"
+export BLD_BOOTSTRAP_PASSWORD="${BLD_BOOTSTRAP_PASSWORD-${JDY_BOOTSTRAP_PASSWORD-}}"
+: "${BLD_PRODUCTION_PREVIEW_KEY:?BLD_PRODUCTION_PREVIEW_KEY must be set}"
+: "${BLD_INIT_DB_PASSWORD:?}" "${BLD_MAINTENANCE_DB_PASSWORD:?}" "${BLD_TENANT_CREDENTIAL_KEY:?}"
+export BLD_MAINTENANCE_DB_USERNAME=erp_maintenance
 
-if [[ -z "${JDY_DB_PASSWORD:-}" || ! "$JDY_DB_PASSWORD" =~ [^[:space:]] ]]; then
-  printf 'Set JDY_DB_PASSWORD in your private environment.\n' >&2
+if [[ -z "${BLD_DB_PASSWORD:-}" || ! "$BLD_DB_PASSWORD" =~ [^[:space:]] ]]; then
+  printf 'Set BLD_DB_PASSWORD in your private environment.\n' >&2
   exit 1
 fi
 
@@ -60,8 +67,8 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-export JDY_DEV_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$ROOT_DIR/backend")"
-[[ "${#JDY_DEV_BUILD_FINGERPRINT}" -eq 64 && "$JDY_DEV_BUILD_FINGERPRINT" != *[!0-9a-f]* ]] || {
+export BLD_DEV_BUILD_FINGERPRINT="$(bld_backend_build_fingerprint "$ROOT_DIR" "$ROOT_DIR/backend")"
+[[ "${#BLD_DEV_BUILD_FINGERPRINT}" -eq 64 && "$BLD_DEV_BUILD_FINGERPRINT" != *[!0-9a-f]* ]] || {
   log "could not calculate a valid backend build identity"
   exit 1
 }
@@ -72,7 +79,7 @@ docker compose -f "$COMPOSE_FILE" --profile apps up --build -d postgres redis ba
 backend_ready=false
 for ((i = 1; i <= 120; i += 1)); do
   health="$(curl -fsS --max-time 3 "$BACKEND_SYSTEM_HEALTH_URL" 2>/dev/null || true)"
-  if [[ "$health" == *"\"devBuildFingerprint\":\"$JDY_DEV_BUILD_FINGERPRINT\""* && "$health" == *'"testInventoryAdjustmentApi":true'* ]]; then
+  if [[ "$health" == *"\"devBuildFingerprint\":\"$BLD_DEV_BUILD_FINGERPRINT\""* && "$health" == *'"testInventoryAdjustmentApi":true'* ]]; then
     backend_ready=true
     break
   fi
@@ -94,7 +101,7 @@ if [[ "$backend_ready" != true || "$frontend_ready" != true ]]; then
   exit 1
 fi
 
-log "ready with backend build ${JDY_DEV_BUILD_FINGERPRINT:0:12}"
+log "ready with backend build ${BLD_DEV_BUILD_FINGERPRINT:0:12}"
 printf 'Frontend: %s\n' "$FRONTEND_URL"
 printf 'Backend:  http://127.0.0.1:8080/\n'
 printf 'Status:   docker compose -f infra/docker-compose.yml ps\n'

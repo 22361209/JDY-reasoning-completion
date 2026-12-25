@@ -1,9 +1,9 @@
 server:
   address: 127.0.0.1
 
-jdy:
+bld:
   security:
     password-reset:
-      global-max-attempts: ${JDY_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:10000}
-      source-max-attempts: ${JDY_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:10000}
-      account-cooldown: ${JDY_PASSWORD_RESET_ACCOUNT_COOLDOWN:10ms}
+      global-max-attempts: ${BLD_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:${JDY_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:10000}}
+      source-max-attempts: ${BLD_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:${JDY_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:10000}}
+      account-cooldown: ${BLD_PASSWORD_RESET_ACCOUNT_COOLDOWN:${JDY_PASSWORD_RESET_ACCOUNT_COOLDOWN:10ms}}

@@ -69,17 +69,17 @@ async function runScenario({ index, mode }) {
         detached: process.platform !== "win32",
         env: {
           ...process.env,
-          JDY_REGRESSION_CHILD_GUARD_TOKEN: token,
-          JDY_REGRESSION_SECRET_REPORT_FD: "3",
-          JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
-          JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
-          JDY_REGRESSION_PARENT_WATCHDOG_FD: "6",
-          JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledger.path,
-          JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(ledger.reference),
-          JDY_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
-          JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
-          JDY_REGRESSION_EXECUTION_BASELINE_FD: "8",
-          JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
+          BLD_REGRESSION_CHILD_GUARD_TOKEN: token,
+          BLD_REGRESSION_SECRET_REPORT_FD: "3",
+          BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
+          BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
+          BLD_REGRESSION_PARENT_WATCHDOG_FD: "6",
+          BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledger.path,
+          BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(ledger.reference),
+          BLD_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
+          BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
+          BLD_REGRESSION_EXECUTION_BASELINE_FD: "8",
+          BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
         },
         stdio: [
           "pipe", "pipe", "pipe", "pipe",

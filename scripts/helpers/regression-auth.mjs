@@ -35,7 +35,7 @@ const capturedFetch = globalThis.fetch.bind(globalThis);
 const ownedRuntimeTargets = ownedAuthTargets();
 const ownedBootstrap = Boolean(ownedRuntimeTargets
   && path.resolve(process.argv[1] ?? "") === path.join(import.meta.dirname, "regression-child-bootstrap.mjs"));
-assert(!ownedRuntimeTargets || !process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID,
+assert(!ownedRuntimeTargets || !process.env.BLD_REGRESSION_OWNED_SMOKE_RUN_ID,
   "owned regression cannot mix legacy owned smoke modes");
 const OwnedURL = URL;
 const OwnedRequest = globalThis.Request;
@@ -72,12 +72,12 @@ export function regressionExecutionTargets() {
 }
 
 const regressionRequestFencePath = "/api/system/regression-request-fence";
-const redisUsernameAttribute = "sessionAttr:jdy.username";
-const runtimeCredentialFileEnvironment = "JDY_REGRESSION_ADMIN_CREDENTIAL_FILE";
-const runtimeCredentialIdentityEnvironment = "JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY";
-const runtimeRunIdEnvironment = "JDY_REGRESSION_RUN_ID";
-const runtimeSecretReportFdEnvironment = "JDY_REGRESSION_SECRET_REPORT_FD";
-const isolatedBackendOnlyEnvironment = "JDY_REGRESSION_ISOLATED_BACKEND_ONLY";
+const redisUsernameAttribute = "sessionAttr:bld.username";
+const runtimeCredentialFileEnvironment = "BLD_REGRESSION_ADMIN_CREDENTIAL_FILE";
+const runtimeCredentialIdentityEnvironment = "BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY";
+const runtimeRunIdEnvironment = "BLD_REGRESSION_RUN_ID";
+const runtimeSecretReportFdEnvironment = "BLD_REGRESSION_SECRET_REPORT_FD";
+const isolatedBackendOnlyEnvironment = "BLD_REGRESSION_ISOLATED_BACKEND_ONLY";
 const fixtureTombstonePasswordHash = disabledPasswordHash;
 const redisInvariantCaptureRaceCode = "REGRESSION_REDIS_INVARIANT_CAPTURE_RACE";
 const regressionRequestFenceHttpErrorCode = "REGRESSION_REQUEST_FENCE_HTTP_ERROR";
@@ -166,18 +166,18 @@ function ownedDatabaseEnvironment(environment = process.env) {
   assertOwnedAuthBinding();
   const { postgres, redis } = ownedRuntimeTargets;
   const expected = {
-    JDY_POSTGRES_CONTAINER: postgres.container, JDY_POSTGRES_USER: postgres.user,
-    JDY_POSTGRES_DATABASE: postgres.database, JDY_DATABASE: postgres.database, JDY_DATABASE_USER: postgres.user,
-    JDY_DB_URL: postgres.jdbcUrl, JDY_DB_USERNAME: postgres.user,
-    JDY_REDIS_CONTAINER: redis.container, JDY_REDIS_DB: String(redis.database),
-    JDY_REDIS_HOST: redis.host, JDY_REDIS_PORT: String(redis.port),
-    JDY_API_BASE: mainApiBase, JDY_WEB_PORT: ownedUrlRead.port(new OwnedURL(mainFrontendBase))
+    BLD_POSTGRES_CONTAINER: postgres.container, BLD_POSTGRES_USER: postgres.user,
+    BLD_POSTGRES_DATABASE: postgres.database, BLD_DATABASE: postgres.database, BLD_DATABASE_USER: postgres.user,
+    BLD_DB_URL: postgres.jdbcUrl, BLD_DB_USERNAME: postgres.user,
+    BLD_REDIS_CONTAINER: redis.container, BLD_REDIS_DB: String(redis.database),
+    BLD_REDIS_HOST: redis.host, BLD_REDIS_PORT: String(redis.port),
+    BLD_API_BASE: mainApiBase, BLD_WEB_PORT: ownedUrlRead.port(new OwnedURL(mainFrontendBase))
   };
   for (const [key, value] of Object.entries(expected)) {
     assert(environment[key] === undefined || environment[key] === value,
       "owned regression refuses mixed database or application targets");
   }
-  assert(environment.JDY_DATABASE_PASSWORD === undefined && environment.JDY_DB_PASSWORD === undefined,
+  assert(environment.BLD_DATABASE_PASSWORD === undefined && environment.BLD_DB_PASSWORD === undefined,
     "owned regression database commands do not accept ambient passwords");
   return ownedRuntimeTargets;
 }
@@ -423,8 +423,8 @@ export function regressionAdminCredentials() {
   if (ownedRuntimeTargets) assertOwnedAuthBinding();
   const runtime = readRuntimeCredentials();
   if (runtime) return { username: runtime.username, password: runtime.password };
-  const password = process.env.JDY_REGRESSION_ADMIN_PASSWORD;
-  assert(password?.trim(), "Set JDY_REGRESSION_ADMIN_PASSWORD for standalone login");
+  const password = process.env.BLD_REGRESSION_ADMIN_PASSWORD;
+  assert(password?.trim(), "Set BLD_REGRESSION_ADMIN_PASSWORD for standalone login");
   return { username: "admin", password };
 }
 
@@ -472,7 +472,7 @@ export async function manageRegressionRequestFence(
         redirect: "error",
         headers: {
           "Content-Type": "application/json",
-          "X-JDY-Regression-Fence-Capability": controlCapability
+          "X-BLD-Regression-Fence-Capability": controlCapability
         },
         body: JSON.stringify({ action, userId, username, generation }),
         signal: AbortSignal.timeout(action === "CLOSE_AND_DRAIN" ? 35_000 : 10_000)
@@ -710,15 +710,15 @@ function commandCleanupFailure(message, error, tool, startedAt) {
 
 function runPsql(sql, label) {
   const owned = ownedDatabaseEnvironment();
-  const postgresUser = owned?.postgres.user ?? (process.env.JDY_POSTGRES_USER || process.env.JDY_DATABASE_USER || "jdy");
-  const postgresDatabase = owned?.postgres.database ?? (process.env.JDY_POSTGRES_DATABASE || "jdy_erp");
+  const postgresUser = owned?.postgres.user ?? (process.env.BLD_POSTGRES_USER || process.env.BLD_DATABASE_USER || "jdy");
+  const postgresDatabase = owned?.postgres.database ?? (process.env.BLD_POSTGRES_DATABASE || "jdy_erp");
   const invocation = dockerInvocation();
   const startedAt = Date.now();
   try {
     return execFileSync(
       invocation.command,
       [
-        ...invocation.prefix, "exec", owned?.postgres.container ?? (process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres"),
+        ...invocation.prefix, "exec", owned?.postgres.container ?? (process.env.BLD_POSTGRES_CONTAINER || "jdy-erp-postgres"),
         "psql", "-X", "-v", "ON_ERROR_STOP=1", "-qAt", "-U", postgresUser, "-d", postgresDatabase,
         "-c", sql
       ],
@@ -759,8 +759,8 @@ export function resolveRegressionRedisTarget(environment = process.env) {
     "regression Redis environment is invalid");
   const owned = ownedDatabaseEnvironment(environment);
   if (owned) return { container: owned.redis.container, database: owned.redis.database };
-  const container = String(environment.JDY_REDIS_CONTAINER || mainRegressionRedisContainer);
-  const databaseText = String(environment.JDY_REDIS_DB || "0");
+  const container = String(environment.BLD_REDIS_CONTAINER || mainRegressionRedisContainer);
+  const databaseText = String(environment.BLD_REDIS_DB || "0");
   assert(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(container),
     "regression Redis container selector is invalid");
   assert(/^(?:0|[1-9][0-9]{0,3})$/.test(databaseText),
@@ -1406,7 +1406,7 @@ export async function loginApi(apiBase, username = "admin", password, accountSet
 }
 
 // Never propagate the retired smoke runner's marker to child processes.
-delete process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID;
+delete process.env.BLD_REGRESSION_OWNED_SMOKE_RUN_ID;
 
 export async function requestWithRegressionAdminConfirmation(
   apiBase,
@@ -2780,7 +2780,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
     }
     let faults = {};
     if (cleanupFaultPending) {
-      assert(process.env.JDY_REGRESSION_ALLOW_CLEANUP_FAULTS === "1",
+      assert(process.env.BLD_REGRESSION_ALLOW_CLEANUP_FAULTS === "1",
         "isolated regression cleanup fault injection requires an explicit test marker");
       faults = {
         operationLog: options.testOnlyCleanupFault === "operation-log",

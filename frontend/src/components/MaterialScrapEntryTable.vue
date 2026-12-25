@@ -5,7 +5,7 @@
     test-id="material-scrap-entry-table-core"
     frame-class="entry-table material-scrap-entry-table"
     table-class="entry-native-table"
-    layout-key="jdy:material-scrap-entry-columns:v1"
+    layout-key="bld:material-scrap-entry-columns:v1"
     :columns="coreColumns"
     :filter-value="columnValue"
     :rows="lines"

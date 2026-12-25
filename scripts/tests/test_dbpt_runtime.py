@@ -184,8 +184,8 @@ class RuntimeTest(unittest.TestCase):
         self.assertEqual(self.removed, [("rm", "-fv", self.cid)])
 
     def test_conflict(self):
-        env = dict(DBPT_RUN_ID=self.run, JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT="52001",
-                   JDY_DB_URL="jdbc:postgresql://127.0.0.1:52001/erp_platform",
+        env = dict(DBPT_RUN_ID=self.run, BLD_REDIS_HOST="127.0.0.1", BLD_REDIS_PORT="52001",
+                   BLD_DB_URL="jdbc:postgresql://127.0.0.1:52001/erp_platform",
                    DBPT_OUTSOURCING_URL="jdbc:postgresql://127.0.0.1:52001/outsourcing_baseline")
         for prefix in ("DBPT_PG", "DBPT_REDIS"):
             env.update({prefix + "_ID": self.cid, prefix + "_VOLUME": self.volume,
@@ -223,7 +223,7 @@ class RuntimeTest(unittest.TestCase):
 
     def test_clean_options(self):
         names = ("SPRING_DATA_REDIS_PORT", "SPRING_APPLICATION_JSON", "MAVEN_CUSTOM", "MVNW_REPOURL",
-                 "JDY_SECURITY_PASSWORD_RESET_REDIS_HOST", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
+                 "BLD_SECURITY_PASSWORD_RESET_REDIS_HOST", "JDY_SECURITY_PASSWORD_RESET_REDIS_HOST", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
                  "_JAVA_OPTIONS", "MAVEN_SKIP_RC")
         with patch.dict(runtime.os.environ, {**dict.fromkeys(names, "6379"), "DBPT_RUN_ID": self.run},
                         clear=True):

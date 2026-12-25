@@ -1,0 +1,116 @@
+package com.bld.erp.shared.api;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import com.bld.erp.shared.application.BillLifecycleService.VoidStateTooLargeException;
+import com.bld.erp.shared.application.OperationLogFailureService;
+import com.bld.erp.system.security.CurrentSessionService;
+import com.bld.erp.system.security.RequireDocumentPermission;
+import com.bld.erp.system.security.RequirePermission;
+import com.bld.erp.system.security.WriteAccess;
+import org.springframework.core.annotation.AnnotationUtils;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.HandlerMapping;
+
+@RestControllerAdvice
+public class ResponseStatusExceptionHandler {
+    private final OperationLogFailureService operationLogFailureService;
+    private final CurrentSessionService currentSessionService;
+
+    public ResponseStatusExceptionHandler(
+        OperationLogFailureService operationLogFailureService,
+        CurrentSessionService currentSessionService
+    ) {
+        this.operationLogFailureService = operationLogFailureService;
+        this.currentSessionService = currentSessionService;
+    }
+
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<?> invalidInput() {
+        return ResponseEntity.badRequest().body(Map.of("status",400,"message","请求参数格式无效"));
+    }
+
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+        org.springframework.web.servlet.NoHandlerFoundException.class})
+    public ResponseEntity<?> missing() {
+        return ResponseEntity.status(404).body(Map.of("status",404,"message","资源不存在"));
+    }
+
+    @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
+    public ResponseEntity<?> locked() {
+        return ResponseEntity.status(409).body(Map.of("status",409,"message","资料正在被其他操作占用，请稍后重试"));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> unexpected(Exception failure) {
+        if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())
+            return ResponseEntity.status(error.getStatusCode()).body(Map.of("status",error.getStatusCode().value(),"message","请求无效"));
+        org.slf4j.LoggerFactory.getLogger(getClass()).error("请求处理失败", failure);
+        return ResponseEntity.status(500).body(Map.of("status",500,"message","服务暂时不可用"));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handle(ResponseStatusException exception, HttpServletRequest request) {
+        String reason = exception.getReason() == null || exception.getReason().isBlank()
+            ? exception.getStatusCode().toString()
+            : exception.getReason();
+        if (exception.getStatusCode().is5xxServerError()) reason = "服务暂时不可用";
+        if (shouldAudit(exception, request)) {
+            operationLogFailureService.logDeclaredWriteFailureOnce(request, reason);
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", exception.getStatusCode().value());
+        body.put("error", exception.getStatusCode().toString());
+        body.put("message", reason);
+        body.put("reason", reason);
+        if (exception instanceof com.bld.erp.production.application.ProductionWriteCoordinator.VersionConflict)
+            body.put("code","PRODUCTION_VERSION_CONFLICT");
+        if (exception instanceof com.bld.erp.shared.application.PurchaseWriteCoordinator.VersionConflict)
+            body.put("code","PURCHASE_VERSION_CONFLICT");
+        if (exception instanceof com.bld.erp.shared.application.PurchasePlanRetired) {
+            body.put("code", "PURCHASE_PLAN_RETIRED");
+        }
+        return ResponseEntity.status(exception.getStatusCode()).contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(body);
+    }
+
+    private boolean shouldAudit(ResponseStatusException exception, HttpServletRequest request) {
+        // Payload size rejection is read-only, including the independent failure-log transaction.
+        if (exception instanceof VoidStateTooLargeException
+                || exception instanceof com.bld.erp.shared.application.OperationReason.TooLong
+                || com.bld.erp.system.tenant.TenantContext.current().isEmpty()) return false;
+        var status = exception.getStatusCode().value();
+        if (!java.util.Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())) {
+            return false;
+        }
+        if (status == 404 || status >= 500) {
+            return false;
+        }
+        if (operationLogFailureService.hasLoggedFailure(request) || !currentSessionService.isAuthenticated()) {
+            return false;
+        }
+        var handler = request.getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);
+        if (!(handler instanceof HandlerMethod handlerMethod)) {
+            return false;
+        }
+        var permission = AnnotationUtils.findAnnotation(handlerMethod.getMethod(), RequirePermission.class);
+        if (permission == null) {
+            permission = AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), RequirePermission.class);
+        }
+        var documentPermission = AnnotationUtils.findAnnotation(handlerMethod.getMethod(), RequireDocumentPermission.class);
+        if (documentPermission == null) {
+            documentPermission = AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), RequireDocumentPermission.class);
+        }
+        var writeAccess = AnnotationUtils.findAnnotation(handlerMethod.getMethod(), WriteAccess.class);
+        return permission != null
+            || documentPermission != null
+            || (writeAccess != null && writeAccess.value().mode() != WriteAccess.Mode.PUBLIC);
+    }
+}

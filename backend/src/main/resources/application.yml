@@ -1,13 +1,13 @@
 spring:
   application:
-    name: jdy-erp
+    name: bld-erp
   datasource:
-    url: ${JDY_DB_URL:jdbc:postgresql://localhost:5432/erp_platform}
-    username: ${JDY_DB_USERNAME:erp_platform_runtime}
-    password: ${JDY_DB_PASSWORD}
+    url: ${BLD_DB_URL:${JDY_DB_URL:jdbc:postgresql://localhost:5432/erp_platform}}
+    username: ${BLD_DB_USERNAME:${JDY_DB_USERNAME:erp_platform_runtime}}
+    password: ${BLD_DB_PASSWORD:${JDY_DB_PASSWORD}}
     hikari:
-      minimum-idle: ${JDY_DB_POOL_MINIMUM_IDLE:0}
-      maximum-pool-size: ${JDY_DB_POOL_MAXIMUM_SIZE:5}
+      minimum-idle: ${BLD_DB_POOL_MINIMUM_IDLE:${JDY_DB_POOL_MINIMUM_IDLE:0}}
+      maximum-pool-size: ${BLD_DB_POOL_MAXIMUM_SIZE:${JDY_DB_POOL_MAXIMUM_SIZE:5}}
       pool-name: platform
   flyway:
     enabled: false
@@ -21,14 +21,14 @@ spring:
       resolve-lazily: true
   data:
     redis:
-      host: ${JDY_REDIS_HOST:localhost}
-      port: ${JDY_REDIS_PORT:6379}
+      host: ${BLD_REDIS_HOST:${JDY_REDIS_HOST:localhost}}
+      port: ${BLD_REDIS_PORT:${JDY_REDIS_PORT:6379}}
 
 server:
-  port: ${JDY_SERVER_PORT:8080}
+  port: ${BLD_SERVER_PORT:${JDY_SERVER_PORT:8080}}
   servlet:
     session:
-      timeout: ${JDY_SESSION_TIMEOUT:30m}
+      timeout: ${BLD_SESSION_TIMEOUT:${JDY_SESSION_TIMEOUT:30m}}
   error:
     include-message: never
     include-stacktrace: never
@@ -48,31 +48,31 @@ management:
       probes:
         enabled: true
 
-jdy:
-  production-preview-key: ${JDY_PRODUCTION_PREVIEW_KEY:}
+bld:
+  production-preview-key: ${BLD_PRODUCTION_PREVIEW_KEY:${JDY_PRODUCTION_PREVIEW_KEY:}}
   dev:
-    build-fingerprint: ${JDY_DEV_BUILD_FINGERPRINT:}
+    build-fingerprint: ${BLD_DEV_BUILD_FINGERPRINT:${JDY_DEV_BUILD_FINGERPRINT:}}
   security:
-    dev-open-api: ${JDY_DEV_OPEN_API:false}
+    dev-open-api: ${BLD_DEV_OPEN_API:${JDY_DEV_OPEN_API:false}}
     password-reset:
-      redis-key-prefix: ${JDY_PASSWORD_RESET_REDIS_KEY_PREFIX:jdy:security:{password-reset}}
-      redis-host: ${JDY_REDIS_HOST:localhost}
-      redis-port: ${JDY_REDIS_PORT:6379}
-      redis-connect-timeout: ${JDY_PASSWORD_RESET_REDIS_CONNECT_TIMEOUT:1s}
-      redis-read-timeout: ${JDY_PASSWORD_RESET_REDIS_READ_TIMEOUT:1s}
-      global-window: ${JDY_PASSWORD_RESET_GLOBAL_WINDOW:1m}
-      global-max-attempts: ${JDY_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:100}
-      source-window: ${JDY_PASSWORD_RESET_SOURCE_WINDOW:10m}
-      source-max-attempts: ${JDY_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:10}
-      account-cooldown: ${JDY_PASSWORD_RESET_ACCOUNT_COOLDOWN:15m}
-      account-max-attempts: ${JDY_PASSWORD_RESET_ACCOUNT_MAX_ATTEMPTS:1}
-      max-pending: ${JDY_PASSWORD_RESET_MAX_PENDING:50}
-      pending-expiry: ${JDY_PASSWORD_RESET_PENDING_EXPIRY:72h}
-      history-retention: ${JDY_PASSWORD_RESET_HISTORY_RETENTION:90d}
-      cleanup-batch-size: ${JDY_PASSWORD_RESET_CLEANUP_BATCH_SIZE:500}
-      cleanup-fixed-delay-ms: ${JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS:3600000}
-      cleanup-initial-delay-ms: ${JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS:60000}
+      redis-key-prefix: ${BLD_PASSWORD_RESET_REDIS_KEY_PREFIX:${JDY_PASSWORD_RESET_REDIS_KEY_PREFIX:bld:security:{password-reset}}}
+      redis-host: ${BLD_REDIS_HOST:${JDY_REDIS_HOST:localhost}}
+      redis-port: ${BLD_REDIS_PORT:${JDY_REDIS_PORT:6379}}
+      redis-connect-timeout: ${BLD_PASSWORD_RESET_REDIS_CONNECT_TIMEOUT:${JDY_PASSWORD_RESET_REDIS_CONNECT_TIMEOUT:1s}}
+      redis-read-timeout: ${BLD_PASSWORD_RESET_REDIS_READ_TIMEOUT:${JDY_PASSWORD_RESET_REDIS_READ_TIMEOUT:1s}}
+      global-window: ${BLD_PASSWORD_RESET_GLOBAL_WINDOW:${JDY_PASSWORD_RESET_GLOBAL_WINDOW:1m}}
+      global-max-attempts: ${BLD_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:${JDY_PASSWORD_RESET_GLOBAL_MAX_ATTEMPTS:100}}
+      source-window: ${BLD_PASSWORD_RESET_SOURCE_WINDOW:${JDY_PASSWORD_RESET_SOURCE_WINDOW:10m}}
+      source-max-attempts: ${BLD_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:${JDY_PASSWORD_RESET_SOURCE_MAX_ATTEMPTS:10}}
+      account-cooldown: ${BLD_PASSWORD_RESET_ACCOUNT_COOLDOWN:${JDY_PASSWORD_RESET_ACCOUNT_COOLDOWN:15m}}
+      account-max-attempts: ${BLD_PASSWORD_RESET_ACCOUNT_MAX_ATTEMPTS:${JDY_PASSWORD_RESET_ACCOUNT_MAX_ATTEMPTS:1}}
+      max-pending: ${BLD_PASSWORD_RESET_MAX_PENDING:${JDY_PASSWORD_RESET_MAX_PENDING:50}}
+      pending-expiry: ${BLD_PASSWORD_RESET_PENDING_EXPIRY:${JDY_PASSWORD_RESET_PENDING_EXPIRY:72h}}
+      history-retention: ${BLD_PASSWORD_RESET_HISTORY_RETENTION:${JDY_PASSWORD_RESET_HISTORY_RETENTION:90d}}
+      cleanup-batch-size: ${BLD_PASSWORD_RESET_CLEANUP_BATCH_SIZE:${JDY_PASSWORD_RESET_CLEANUP_BATCH_SIZE:500}}
+      cleanup-fixed-delay-ms: ${BLD_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS:${JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS:3600000}}
+      cleanup-initial-delay-ms: ${BLD_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS:${JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS:60000}}
   inventory:
     test-adjustment-api:
-      enabled: ${JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED:false}
-      allowed-account-set-codes: ${JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS:}
+      enabled: ${BLD_TEST_INVENTORY_ADJUSTMENT_API_ENABLED:${JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED:false}}
+      allowed-account-set-codes: ${BLD_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS:${JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS:}}

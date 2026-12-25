@@ -208,7 +208,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.equal(calls,1);
   assert.match(host,/loading \|\| conflict \|\| !dirty\) clear\(\)/);
   assert.match(host,/if\(dialog.value\?\.open \|\| controller\) close\(\)/);
-  const backend=name=>read("../../backend/src/main/java/com/jdy/erp/shared/application/"+name+".java");
+  const backend=name=>read("../../backend/src/main/java/com/bld/erp/shared/application/"+name+".java");
   const allowed=new Set([...backend("NumberingService").matchAll(/new NumberingRule\("(\w+)"/g)].map(m=>m[1]));
   assert.match(backend("WorkspaceAssistQueryService"),/NumberingService\.workspaceRules\(\)/);
   for(const excluded of ["bom","purchasePlan"])allowed.delete(excluded);

@@ -21,13 +21,14 @@ CATALOG = ROOT / "config/test-catalog.json"
 
 # Preserve published case IDs when the executable suite changes.
 CASE_ORIGIN = {
-    "com.jdy.erp.VendorPoolTest": "OutsourcingHardeningTest",
-    "com.jdy.erp.OutsourcingSettlementTest": "OutsourcingHardeningTest",
-    "com.jdy.erp.OutsourcingConsumptionTest": "OutsourcingHardeningTest",
-    "com.jdy.erp.TradeHttpTest": "DbPerTenantHttpSecurityTest",
-    "com.jdy.erp.ImportHttpTest": "DbPerTenantHttpSecurityTest",
-    "com.jdy.erp.ProductionHttpTest": "DbPerTenantHttpSecurityTest",
-    "com.jdy.erp.PurchaseHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.bld.erp.BldErpApplicationTests": "JdyErpApplicationTests",
+    "com.bld.erp.VendorPoolTest": "OutsourcingHardeningTest",
+    "com.bld.erp.OutsourcingSettlementTest": "OutsourcingHardeningTest",
+    "com.bld.erp.OutsourcingConsumptionTest": "OutsourcingHardeningTest",
+    "com.bld.erp.TradeHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.bld.erp.ImportHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.bld.erp.ProductionHttpTest": "DbPerTenantHttpSecurityTest",
+    "com.bld.erp.PurchaseHttpTest": "DbPerTenantHttpSecurityTest",
 }
 
 
@@ -47,7 +48,7 @@ def load_catalog(path=None, root=None):
         require(isinstance(entry, dict) and isinstance(entry.get("cases"), list), "Invalid class entry")
         require(type(entry.get("expectedTests")) is int, "Invalid class count")
         name = entry.get("fqcn")
-        require(isinstance(name, str) and re.fullmatch(r"com\.jdy\.erp(?:\.[A-Za-z_]\w*)+", name)
+        require(isinstance(name, str) and re.fullmatch(r"com\.bld\.erp(?:\.[A-Za-z_]\w*)+", name)
                 and name not in classes, "Invalid or duplicate FQCN")
         cases = {}
         for case in entry["cases"]:
@@ -185,7 +186,7 @@ def main():
     reports = work / ("reports-" + run_id)
     target = work / "target"
     target.mkdir(mode=0o700)
-    maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Djdy.build.directory={target}"]
+    maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={target}"]
     subprocess.run([*maven, "test-compile"], cwd=BACKEND, check=True)
     discover(work, target, classes)
     if selected is not None:
@@ -196,8 +197,8 @@ def main():
     print("DBPT", run_id, sha, reports, flush=True)
     result = subprocess.run([*maven, "-Dtest=" + ",".join(classes),
                              "-Dspring.test.context.cache.maxSize=2",
-                             f"-Djdy.reports.directory={reports}", f"-Djdy.test.run={run_id}",
-                             f"-Djdy.test.sha={sha}", "test"], cwd=BACKEND)
+                             f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
+                             f"-Dbld.test.sha={sha}", "test"], cwd=BACKEND)
     verify_reports(reports, identity, run_id, sha, classes, result.returncode)
     count = sum(sum(methods.values()) for methods in classes.values())
     print(f"Verified {len(classes)} suites, {count} cases, zero failures/errors/skips/reruns", flush=True)

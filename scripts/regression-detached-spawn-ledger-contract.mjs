@@ -70,7 +70,7 @@ async function createSealedLedger(index) {
   const source = `
     import { pathToFileURL } from "node:url";
     const guard = await import(pathToFileURL(process.argv[1]).href);
-    guard.assertRegressionChildProcessGuardInstalled(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN);
+    guard.assertRegressionChildProcessGuardInstalled(process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN);
     guard.sealRegressionDetachedSpawnLedger();
   `;
   let child;
@@ -79,16 +79,16 @@ async function createSealedLedger(index) {
       cwd: rootDir,
       env: {
         ...process.env,
-        JDY_REGRESSION_CHILD_GUARD_TOKEN: guardToken,
-        JDY_REGRESSION_SECRET_REPORT_FD: "3",
-        JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
-        JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
-        JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: capability.path,
-        JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(capability.reference),
-        JDY_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
-        JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
-        JDY_REGRESSION_EXECUTION_BASELINE_FD: "8",
-        JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
+        BLD_REGRESSION_CHILD_GUARD_TOKEN: guardToken,
+        BLD_REGRESSION_SECRET_REPORT_FD: "3",
+        BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
+        BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
+        BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: capability.path,
+        BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(capability.reference),
+        BLD_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, "scripts/helpers/regression-docker-lease-watchdog.mjs"),
+        BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
+        BLD_REGRESSION_EXECUTION_BASELINE_FD: "8",
+        BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9"
       },
       stdio: [
         "ignore", "ignore", "pipe", "pipe",

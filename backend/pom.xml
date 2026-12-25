@@ -8,11 +8,11 @@
 		<version>3.5.15</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.jdy</groupId>
-	<artifactId>jdy-erp</artifactId>
+	<groupId>com.bld</groupId>
+	<artifactId>bld-erp</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>jdy-erp</name>
-	<description>JDY inference-completed ERP</description>
+	<name>bld-erp</name>
+	<description>BLD ERP</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -29,10 +29,10 @@
 	<properties>
 		<java.version>21</java.version>
 		<spring-modulith.version>1.4.12</spring-modulith.version>
-		<jdy.build.directory>${project.basedir}/target</jdy.build.directory>
-		<jdy.test.run/>
-		<jdy.test.sha/>
-		<jdy.reports.directory>${project.build.directory}/surefire-reports</jdy.reports.directory>
+		<bld.build.directory>${project.basedir}/target</bld.build.directory>
+		<bld.test.run/>
+		<bld.test.sha/>
+		<bld.reports.directory>${project.build.directory}/surefire-reports</bld.reports.directory>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -142,7 +142,7 @@
 	</dependencyManagement>
 
 	<build>
-		<directory>${jdy.build.directory}</directory>
+		<directory>${bld.build.directory}</directory>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -152,11 +152,11 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<reportsDirectory>${jdy.reports.directory}</reportsDirectory>
+					<reportsDirectory>${bld.reports.directory}</reportsDirectory>
 					<systemPropertyVariables>
 						<spring.test.context.cache.maxSize>2</spring.test.context.cache.maxSize>
-						<dbpt.run>${jdy.test.run}</dbpt.run>
-						<dbpt.sha>${jdy.test.sha}</dbpt.sha>
+						<dbpt.run>${bld.test.run}</dbpt.run>
+						<dbpt.sha>${bld.test.sha}</dbpt.sha>
 						<spring.autoconfigure.exclude>org.springframework.boot.autoconfigure.session.SessionAutoConfiguration</spring.autoconfigure.exclude>
 					</systemPropertyVariables>
 				</configuration>

@@ -1,3 +1,4 @@
+import { readPreference, resetPreference } from "../../../app/storageMigration";
 import { computed, reactive, ref } from "vue";
 import {
   changeSystemPassword,
@@ -179,17 +180,17 @@ export function usePasswordChangeDialog(options: {
 
 export type LoginPageAccountSet = PublicAccountSetChoice;
 
-const CACHED_LOGIN_KEY = "jdy:cached-login";
+const CACHED_LOGIN_KEY = "bld:cached-login";
 
 function readCachedLogin() {
   try {
-    const raw = localStorage.getItem(CACHED_LOGIN_KEY);
+    const raw = readPreference(CACHED_LOGIN_KEY, "jdy:cached-login");
     if (!raw) {
       return { username: "", password: "", accountSetCode: "", rememberCredentials: false };
     }
     const payload = JSON.parse(raw) as Partial<{ username: string; password: string; accountSetCode: string; rememberCredentials: boolean }>;
     if ("password" in payload) {
-      localStorage.removeItem(CACHED_LOGIN_KEY);
+      resetPreference(CACHED_LOGIN_KEY, "jdy:cached-login");
       if (payload.rememberCredentials) cacheLogin(payload.username || "", payload.accountSetCode || "", true);
     }
     return {
@@ -214,7 +215,7 @@ function cacheLogin(username: string, accountSetCode: string, rememberCredential
 
 function forgetCachedLogin() {
   try {
-    localStorage.removeItem(CACHED_LOGIN_KEY);
+    resetPreference(CACHED_LOGIN_KEY, "jdy:cached-login");
   } catch {
     // Ignore storage cleanup failures.
   }

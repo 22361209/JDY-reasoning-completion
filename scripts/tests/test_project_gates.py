@@ -191,7 +191,7 @@ class ProjectGates(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         with self.assertRaisesRegex(RuntimeError, "No test arguments"):
             gates.test_filter.arguments(mixed, {}, drill=True)
-        for key in ("JDY_TEST_FILTER", "TEST_FILTER"):
+        for key in ("BLD_TEST_FILTER", "JDY_TEST_FILTER", "TEST_FILTER"):
             for value in ("", "testbase"):
                 with self.assertRaisesRegex(RuntimeError, "environment injection"):
                     gates.selection_args("all", None, {key:value})

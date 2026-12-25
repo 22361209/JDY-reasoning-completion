@@ -5,7 +5,7 @@ import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
 const front = new URL("frontend/src/modules/master-data/", root);
-const back = new URL("backend/src/main/java/com/jdy/erp/masterdata/application/", root);
+const back = new URL("backend/src/main/java/com/bld/erp/masterdata/application/", root);
 const read = (base, file) => readFileSync(new URL(file, base), "utf8");
 const contract = read(back, "MasterDataFields.java");
 function javaValue(pattern) {

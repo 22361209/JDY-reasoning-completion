@@ -1,5 +1,5 @@
 {
-  "name": "jdy-project-gates",
+  "name": "bld-project-gates",
   "private": true,
   "devDependencies": {
     "playwright-core": "1.62.1"

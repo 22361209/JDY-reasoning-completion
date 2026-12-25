@@ -1,11 +1,6 @@
-# JDY 推理补完 ERP
+# 博莱德 BLD ERP
 
-本项目以已采集的金蝶云星辰/JDY 调研资料和用户审批后的功能范围为基础，建设面向控制臂/摆臂工厂的可运行 ERP。项目已完成复刻骨架，当前目标转为持续完善本项目的业务闭环、数据正确性、安全性、可用性和可维护性；不追求金蝶云星辰的全量或逐页复制。
-
-> **仓库定位**：本仓库是 `JDY-复刻-local`（/Users/linzhenyue/Projects/JDY-复刻-local）的**落地实现**。
-> JDY 资料是业务术语、信息架构、常用流程、关键交互和视觉基线的高优先级参考；用户已确认的业务决策和本仓库的架构、安全、数据一致性规范优先于参考资料。
-> 本仓库负责产品实现与演进。新增功能必须说明其对当前 ERP 的业务价值，不能仅以“JDY 存在该功能”为理由扩张范围；有意差异需记录原因并验收。
-> 详见 `docs/00-项目接手指南.md`、`docs/04-架构决策记录.md` 与 `AGENTS.md`。
+面向控制臂和摆臂工厂的生产、采购、销售与库存管理系统。生产环境仅配置 `BLD_*`。本机开发未设置新变量时可读同名 `JDY_*` 旧值。试算密钥为 `BLD_PRODUCTION_PREVIEW_KEY`，打印公开地址为 `BLD_PUBLIC_BASE_URL`，前端使用 `BLD_WEB_PORT`、`BLD_API_BASE`。
 
 ## 当前阶段
 
@@ -45,7 +40,7 @@
 该页面保留早期审批视图。增补后的当前规划请查[有效范围](config/effective-feature-scope.json)。
 
 ```bash
-cd "/Users/linzhenyue/Projects/JDY 推理补完/app"
+cd "$(git rev-parse --show-toplevel)"
 python3 -m http.server 5088 --bind 127.0.0.1
 ```
 
@@ -65,7 +60,7 @@ http://127.0.0.1:5088/
 - 库存、资金、单据状态以数据库事务为准。
 - UI 不能使用传统后台管理页替代产品前台；正式前端需要做金蝶式多页签、列表、单据、选择器和复杂表格体验。
 - 前端设计见 `docs/10-前端体验与视觉规范.md`。
-- JDY 是产品参考基线而不是唯一需求来源；安全、数据一致性、tenant 隔离、权限和可维护性可以且应当优先于像素级一致。
+- 安全、数据一致性、tenant 隔离、权限和可维护性可以且应当优先于像素级一致。
 
 ## 正式工程骨架
 
@@ -83,7 +78,7 @@ http://127.0.0.1:5088/
 
 ## 本地一键启动
 
-新环境使用 PostgreSQL 16 独立平台库和账套库。首次启动按[双基线初始化说明](docs/plans/dbpt-s4a.md)准备独立凭据，配置 `JDY_INIT_DB_PASSWORD`、`JDY_MAINTENANCE_DB_PASSWORD`、`JDY_DB_PASSWORD`、`JDY_TENANT_CREDENTIAL_KEY`、`JDY_BOOTSTRAP_ADMIN` 和 `JDY_BOOTSTRAP_PASSWORD`。平台首次启动创建具名管理员和 FIRST。旧库不能直接套用新基线。已有环境必须复用保存的数据库凭据和租户加密密钥。
+新环境使用 PostgreSQL 16 独立平台库和账套库。首次启动按[双基线初始化说明](docs/plans/dbpt-s4a.md)准备独立凭据，配置 `BLD_INIT_DB_PASSWORD`、`BLD_MAINTENANCE_DB_PASSWORD`、`BLD_DB_PASSWORD`、`BLD_TENANT_CREDENTIAL_KEY`、`BLD_BOOTSTRAP_ADMIN` 和 `BLD_BOOTSTRAP_PASSWORD`。平台首次启动创建具名管理员和 FIRST。旧库不能直接套用新基线。已有环境必须复用保存的数据库凭据和租户加密密钥。
 
 在仓库根目录执行 `docker compose -f infra/docker-compose.yml --profile apps up -d --build --wait`，访问 `http://127.0.0.1:5173/`。仅用于已完成切换或全新本地环境。
 
@@ -119,7 +114,7 @@ psql -X -d 'service=erp_target' -v ON_ERROR_STOP=1 -f scripts/check-default-acco
 
 ## 可选开发容器
 
-按上文安全导出 `JDY_DB_PASSWORD` 后，在仓库根目录运行 `./scripts/dev-container-up.sh`，停止用 `./scripts/dev-container-down.sh`。两种模式共用开发数据库卷和回环端口，切换前先停止原模式。启动会执行 Flyway，仅可使用允许迁移的开发库。详见[容器开发](docs/guides/local-development.md#容器开发)。
+按上文安全导出 `BLD_DB_PASSWORD` 后，在仓库根目录运行 `./scripts/dev-container-up.sh`，停止用 `./scripts/dev-container-down.sh`。两种模式共用开发数据库卷和回环端口，切换前先停止原模式。启动会执行 Flyway，仅可使用允许迁移的开发库。详见[容器开发](docs/guides/local-development.md#容器开发)。
 
 ## 工程检查
 

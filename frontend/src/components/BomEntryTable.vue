@@ -5,7 +5,7 @@
     test-id="bom-entry-table-core"
     frame-class="entry-table bom-entry-table"
     table-class="entry-native-table"
-    layout-key="jdy:bom-entry-columns:v1"
+    layout-key="bld:bom-entry-columns:v1"
     :columns="bomEntryCoreColumns"
     :filter-value="bomEntryColumnValue"
     :rows="lines"

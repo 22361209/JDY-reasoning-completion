@@ -47,7 +47,7 @@
               <div v-if="sign.showSeal" class="erp-seal">盖章</div>
             </div>
             <footer :style="css(styles.footer,black)">
-              <span>{{ layout.footer.leftText }}</span>
+              <span>{{ printFooter(data.documentType, data.template.templateCode, layout.footer.leftText) }}</span>
               <span v-if="layout.footer.showPageNumber">第 {{ i+1 }} 页 / 共 {{ model.pages.length }} 页</span>
               <span>{{ page.copyMode==='CARBON_SINGLE'||layout.footer.showCopyLabel?copy.label:'' }}</span>
             </footer>
@@ -61,7 +61,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watchPostEffect } from "vue";
 import { useSessionStore } from "../../stores/session";
 import type { PrintData } from "../../services/documentApi";
-import { buildCloudScanQrUrl,isPrintLayoutV2,type PrintLayoutV2 } from "./printLayout";
+import { printFooter,buildCloudScanQrUrl,isPrintLayoutV2,type PrintLayoutV2 } from "./printLayout";
 import { css,paginateMm,widths } from "./printMillimeters";
 import { qrMatrix } from "./printQr";
 import "./printRenderer.css";

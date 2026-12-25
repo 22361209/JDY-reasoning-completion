@@ -131,7 +131,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const types = read("app/documentModel.ts").split("export const printTemplateDocumentTypes = [")[1].split("];")[0];
   assert.deepEqual([...types.matchAll(/documentType: "([^"]+)"/g)].map(m => m[1]).sort(),
     "sales-quote sales-order delivery-notice sales-out sales-return purchase-requisition purchase-order purchase-in purchase-return other-stock-in other-stock-out stock-transfer stock-count-loss material-issue material-return product-in production-plan production-task material-scrap outsourcing-work-order outsourcing-material-issue outsourcing-receipt outsourcing-return outsourcing-scrap".split(" ").sort());
-  const registry = read("../../backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java").split("private final List<Entry> entries = List.of(")[1].split("\n    );")[0];
+  const registry = read("../../backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java").split("private final List<Entry> entries = List.of(")[1].split("\n    );")[0];
   assert.deepEqual([...types.matchAll(/documentType: "([^"]+)", documentTitle: "([^"]+)"/g)].map(m=>m.slice(1)),
     [...registry.matchAll(/(?:trade|trace|new Entry)\("([^"]+)", "([^"]+)"/g)].map(m=>m.slice(1)));
   assert.equal(JSON.parse(read("../../config/feature-delivery-status.json")).features.find(f=>f.id==="F103").exposure,"published");

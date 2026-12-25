@@ -62,7 +62,7 @@ async function fixture({ changeInput, changeState, changeEnvironment, changeFile
     state.resources.push({ kind: "tree", relative, scope, owner: runId, status: "CREATED", identity: identity(node) });
   }
   const environment = { HOME: "/memory/home", PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8",
-    TMPDIR: `${root}/tmp`, JDY_WEB_PORT: "15174", JDY_API_BASE: "http://127.0.0.1:18081",
+    TMPDIR: `${root}/tmp`, BLD_WEB_PORT: "15174", BLD_API_BASE: "http://127.0.0.1:18081",
     ...(platform === "darwin" ? { __CF_USER_TEXT_ENCODING: "0x1F5:0x19:0x34" } : {}) };
   changeInput?.(payload); changeState?.(state); changeRows?.(rows); changeEnvironment?.(environment);
   put(`${root}/resources.json`, JSON.stringify(state) + "\n");
@@ -165,7 +165,7 @@ test("environment injection and changed supervisor ancestry or ledger proof reje
     { changeEnvironment: env => { env.NODE_OPTIONS = "--import=SECRET_SENTINEL"; } },
     { changeEnvironment: env => { env.PATH = "/foreign"; } },
     { changeEnvironment: env => { env.TMPDIR = "/foreign"; } },
-    { changeEnvironment: env => { env.JDY_API_BASE = "http://127.0.0.1:8080"; } },
+    { changeEnvironment: env => { env.BLD_API_BASE = "http://127.0.0.1:8080"; } },
     { changeRows: rows => { rows[1].parentPid = 999; } }, { changeRows: rows => { rows[1].lstart = "reused PID"; } },
     { changeRows: rows => { rows[2].pgid = 999; } }, { changeRows: rows => { rows.splice(0, 1); } },
     { changeState: state => { state.resources[0].launchPayloadSha256 = "0".repeat(64); } },

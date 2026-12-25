@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CI = ("CI", "GITHUB_ACTIONS", "GITLAB_CI", "JENKINS_URL", "BUILD_ID", "TF_BUILD")
 INFRA = ["infra.architecture", "infra.dbpt", "infra.security", "infra.testbase"]
 HIGH = {"acl", "tx", "lock", "migration"}
-JAVA = "backend/src/main/java/com/jdy/erp/"
+JAVA = "backend/src/main/java/com/bld/erp/"
 TEST = "backend/src/test/java/"
 FRONT = "frontend/src/"
 SOURCES = ("backend/src/main", "frontend/src")
@@ -38,7 +38,7 @@ def read(root, name):
 
 
 def arguments(args, env, drill=False):
-    require(not any(key in env for key in ("JDY_TEST_FILTER", "TEST_FILTER")), "filter environment injection")
+    require(not any(key in env for key in ("JDY_TEST_FILTER", "BLD_TEST_FILTER", "TEST_FILTER")), "filter environment injection")
     if not args or (drill and args == ["--drill"]):
         return None
     require(len(args) == 2 and args[0] == "--test-filter" and ID.fullmatch(args[1]),
@@ -55,18 +55,18 @@ def fail(error):
 DIRECTORIES = {
     "frontend/src/modules/print/": "F009",
     "frontend/src/modules/master-data/import/": "F008",
-    "backend/src/main/java/com/jdy/erp/config/": "infra.dbpt",
-    "backend/src/main/java/com/jdy/erp/finance/": "F087",
-    "backend/src/main/java/com/jdy/erp/inventory/": "F041",
-    "backend/src/main/java/com/jdy/erp/masterdata/": "F010",
-    "backend/src/main/java/com/jdy/erp/outsourcing/": "F071",
-    "backend/src/main/java/com/jdy/erp/production/": "F056",
-    "backend/src/main/java/com/jdy/erp/purchase/": "F033",
-    "backend/src/main/java/com/jdy/erp/reports/": "F029",
-    "backend/src/main/java/com/jdy/erp/sales/": "F022",
-    "backend/src/main/java/com/jdy/erp/shared/": "F098",
-    "backend/src/main/java/com/jdy/erp/system/": "infra.security",
-    "backend/src/main/java/com/jdy/erp/system/tenant/": "infra.dbpt",
+    "backend/src/main/java/com/bld/erp/config/": "infra.dbpt",
+    "backend/src/main/java/com/bld/erp/finance/": "F087",
+    "backend/src/main/java/com/bld/erp/inventory/": "F041",
+    "backend/src/main/java/com/bld/erp/masterdata/": "F010",
+    "backend/src/main/java/com/bld/erp/outsourcing/": "F071",
+    "backend/src/main/java/com/bld/erp/production/": "F056",
+    "backend/src/main/java/com/bld/erp/purchase/": "F033",
+    "backend/src/main/java/com/bld/erp/reports/": "F029",
+    "backend/src/main/java/com/bld/erp/sales/": "F022",
+    "backend/src/main/java/com/bld/erp/shared/": "F098",
+    "backend/src/main/java/com/bld/erp/system/": "infra.security",
+    "backend/src/main/java/com/bld/erp/system/tenant/": "infra.dbpt",
     "backend/src/main/resources/db/": "infra.dbpt",
     "backend/src/main/resources/master-data-import/": "F008",
     "frontend/src/app/": "F098",
@@ -90,69 +90,69 @@ DIRECTORIES = {
     "frontend/src/styles/": "F098",
 }
 EXCEPTIONS = {
-    "backend/src/main/java/com/jdy/erp/JdyErpApplication.java": "infra.dbpt",
-    "backend/src/main/java/com/jdy/erp/config/SecurityConfig.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/inventory/application/InventoryMovementReportQuerySpec.java": "F029",
-    "backend/src/main/java/com/jdy/erp/masterdata/api/CustomerMaterialPriceController.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportController.java": "F008",
-    "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportExceptionHandler.java": "F008",
-    "backend/src/main/java/com/jdy/erp/masterdata/api/SupplierMaterialPriceController.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/CustomerMaterialPriceService.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java": "F008",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java": "F008",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportWorkbookService.java": "F008",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerAdjustment.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerMappingRepository.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceAuditQuery.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceImportService.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceResolver.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceRules.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerPriceWriter.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerWriteLock.java": "F020",
-    "backend/src/main/java/com/jdy/erp/masterdata/application/SupplierMaterialPriceService.java": "F020",
-    "backend/src/main/java/com/jdy/erp/production/api/BomQueryController.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomCsv.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomDiffService.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomImportService.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomIntegrity.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomQuantityPolicy.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/BomQueryService.java": "F011",
-    "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java": "F029",
-    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java": "F034",
-    "backend/src/main/java/com/jdy/erp/purchase/api/PurchasePlanController.java": "F031",
-    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseRequisitionController.java": "F031",
-    "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java": "F035",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java": "F034",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java": "F031",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityQuery.java": "F034",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java": "F034",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "F031",
-    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java": "F035",
-    "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java": "F009",
-    "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java": "F009",
-    "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java": "F009",
-    "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java": "F029",
-    "backend/src/main/java/com/jdy/erp/shared/api/WorkspaceAssistController.java": "F098",
-    "backend/src/main/java/com/jdy/erp/shared/application/WorkspaceAssistQueryService.java": "F098",
+    "backend/src/main/java/com/bld/erp/BldErpApplication.java": "infra.dbpt",
+    "backend/src/main/java/com/bld/erp/config/SecurityConfig.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/bld/erp/masterdata/api/CustomerMaterialPriceController.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataImportController.java": "F008",
+    "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataImportExceptionHandler.java": "F008",
+    "backend/src/main/java/com/bld/erp/masterdata/api/SupplierMaterialPriceController.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/CustomerMaterialPriceService.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportDefinitionRegistry.java": "F008",
+    "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java": "F008",
+    "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportWorkbookService.java": "F008",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerAdjustment.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerMappingRepository.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceAuditQuery.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceImportService.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceResolver.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceRules.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceWriter.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/PartnerWriteLock.java": "F020",
+    "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java": "F020",
+    "backend/src/main/java/com/bld/erp/production/api/BomQueryController.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomCsv.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomDiffService.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomImportService.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomIntegrity.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomQuantityPolicy.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/BomQueryService.java": "F011",
+    "backend/src/main/java/com/bld/erp/production/application/MaterialScrapReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/bld/erp/purchase/api/PurchaseInController.java": "F034",
+    "backend/src/main/java/com/bld/erp/purchase/api/PurchasePlanController.java": "F031",
+    "backend/src/main/java/com/bld/erp/purchase/api/PurchaseRequisitionController.java": "F031",
+    "backend/src/main/java/com/bld/erp/purchase/api/PurchaseReturnController.java": "F035",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchaseInAppService.java": "F034",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchasePlanAppService.java": "F031",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java": "F034",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java": "F034",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java": "F031",
+    "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReturnAppService.java": "F035",
+    "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java": "F009",
+    "backend/src/main/java/com/bld/erp/reports/application/PrintLayoutValidator.java": "F009",
+    "backend/src/main/java/com/bld/erp/reports/api/DocumentOutputController.java": "F009",
+    "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java": "F029",
+    "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java": "F098",
+    "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java": "F098",
     "frontend/src/services/workspaceApi.ts": "F098",
-    "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockGuardInterceptor.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/api/NumberingController.java": "F093",
-    "backend/src/main/java/com/jdy/erp/shared/api/PurchaseJsonAdvice.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/application/CsvSafety.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": "infra.security",
-    "backend/src/main/java/com/jdy/erp/shared/application/InventoryPostingHook.java": "F041",
-    "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java": "F093",
-    "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java": "F010",
-    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseAudit.java": "F033",
-    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseOrderPlanSource.java": "F033",
-    "backend/src/main/java/com/jdy/erp/shared/application/PurchasePlanRetired.java": "F031",
-    "backend/src/main/java/com/jdy/erp/shared/application/PurchaseWriteCoordinator.java": "F033",
-    "backend/src/main/java/com/jdy/erp/system/application/list/PurchaseOrderTrackingQuery.java": "F033",
-    "backend/src/main/java/com/jdy/erp/system/application/list/ReportListSql.java": "F029",
-    "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java": "F022",
+    "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/api/DocumentLockGuardInterceptor.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java": "F093",
+    "backend/src/main/java/com/bld/erp/shared/api/PurchaseJsonAdvice.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/application/CsvSafety.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/application/DocumentLockService.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/application/DocumentPermissionPolicy.java": "infra.security",
+    "backend/src/main/java/com/bld/erp/shared/application/InventoryPostingHook.java": "F041",
+    "backend/src/main/java/com/bld/erp/shared/application/NumberingService.java": "F093",
+    "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java": "F010",
+    "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java": "F033",
+    "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java": "F033",
+    "backend/src/main/java/com/bld/erp/shared/application/PurchasePlanRetired.java": "F031",
+    "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java": "F033",
+    "backend/src/main/java/com/bld/erp/system/application/list/PurchaseOrderTrackingQuery.java": "F033",
+    "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java": "F029",
+    "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java": "F022",
     "backend/src/main/resources/application-local.yml": "infra.dbpt",
     "backend/src/main/resources/application.yml": "infra.dbpt",
     "frontend/src/app/partnerCandidates.ts": "F010",
@@ -343,7 +343,7 @@ def files(root, folders):
 
 # Static evidence is keyed by the referencing path and contract, not just
 # module pairs. A new caller of an already registered pair must also fail.
-JAVA_REF = re.compile(r"\bcom\.jdy\.erp\.[\w.*]+")
+JAVA_REF = re.compile(r"\bcom\.bld\.erp\.[\w.*]+")
 SQL_NAME = r'(?:public\.)?"?([a-z_]\w*)'
 CREATE = re.compile(r'(?i)\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?' + SQL_NAME)
 SQL_READ = re.compile(r'(?i)\b(?:from|join|references)\s+' + SQL_NAME)
@@ -1037,7 +1037,7 @@ def select(data, graph, key):
     require(selected, "Empty selection")
     # Platform post-checks still require a real Spring bootstrap for pure-only
     # filters. This infrastructure prerequisite is not a changed capability.
-    selected.add("com.jdy.erp.JdyErpApplicationTests")
+    selected.add("com.bld.erp.BldErpApplicationTests")
     return selected
 
 

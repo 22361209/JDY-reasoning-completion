@@ -36,7 +36,7 @@ class FilterTest(unittest.TestCase):
                     filters.arguments(["--test-filter", "F009"], env)
 
     def test_injection(self):
-        for key in ("TEST_FILTER", "JDY_TEST_FILTER"):
+        for key in ("TEST_FILTER", "BLD_TEST_FILTER", "JDY_TEST_FILTER"):
             for args in ([], ["--drill"], ["--test-filter", "bom"]):
                 with self.assertRaisesRegex(RuntimeError, "environment injection"):
                     filters.arguments(args, {key: "testbase"}, drill=True)
@@ -45,8 +45,8 @@ class FilterTest(unittest.TestCase):
         data = filters.read(filters.ROOT, "test-catalog")
         graph = filters.read(filters.ROOT, "test-edges")
         self.assertEqual(filters.select(data, graph, "testbase"), {
-            "com.jdy.erp.ContextClassOrdererTest", "com.jdy.erp.system.api.SystemHealthControllerTest",
-            "com.jdy.erp.JdyErpApplicationTests"})
+            "com.bld.erp.ContextClassOrdererTest", "com.bld.erp.system.api.SystemHealthControllerTest",
+            "com.bld.erp.BldErpApplicationTests"})
         with self.assertRaisesRegex(RuntimeError, "Unknown filter"):
             filters.select(data, graph, "not-listed")
 
@@ -57,19 +57,19 @@ class FilterTest(unittest.TestCase):
         data = {"classes": [{"fqcn": k, "cases": [
             {"capability": k, "risk": ["lock"]}]} for k in ("a", "b", "c", "report", "other")]}
         self.assertEqual(filters.select(data, graph, "seed"),
-                         {"b", "c", "report", "com.jdy.erp.JdyErpApplicationTests"})
+                         {"b", "c", "report", "com.bld.erp.BldErpApplicationTests"})
 
     def test_real_capabilities(self):
         data = filters.read(filters.ROOT, "test-catalog")
         graph = filters.read(filters.ROOT, "test-edges")
         suites = {key: filters.select(data, graph, key) for key in graph["filters"]}
         def names(text):
-            return {"com.jdy.erp." + short for short in text.split()}
+            return {"com.bld.erp." + short for short in text.split()}
 
         reporting = names("""
             ArapCutTest ArchitectureTest BomConcurrencyTest BomHardeningTest BomPhase2QueryDiffTest
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
-            DbPerTenantIsolationTest ErpTestRebuildTest JdyErpApplicationTests OutsourcingBaselineIT
+            DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest
@@ -83,8 +83,8 @@ class FilterTest(unittest.TestCase):
             system.tenant.BackupFileTest
         """)
         self.assertEqual(suites, {
-            "testbase": names("ContextClassOrdererTest JdyErpApplicationTests system.api.SystemHealthControllerTest"),
-            "architecture": names("ArchitectureTest JdyErpApplicationTests"),
+            "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
+            "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),
             "pricing": security, "purchase": security, "posting": security,
@@ -96,11 +96,11 @@ class FilterTest(unittest.TestCase):
         for key in ("security", "migration", "dbpt"):
             self.assertLessEqual(pg, suites[key])
         for name in ("ProductionPreviewTest", "OutsourcingHardeningTest", "ReportConsistencyTest"):
-            self.assertIn("com.jdy.erp." + name, suites["bom"])
-        self.assertNotIn("com.jdy.erp.BomQuantityPolicyTest", suites["reporting"])
+            self.assertIn("com.bld.erp." + name, suites["bom"])
+        self.assertNotIn("com.bld.erp.BomQuantityPolicyTest", suites["reporting"])
         for suite in ("DbPerTenantHttpSecurityTest", "ProductPresetGovernanceTest", "ArapCutTest",
                       "DbPerTenantIsolationTest"):
-            self.assertIn("com.jdy.erp." + suite, suites["reporting"])
+            self.assertIn("com.bld.erp." + suite, suites["reporting"])
         for key, seeds in graph["filters"].items():
             direct = {test for edge in graph["edges"] if edge["producer"] in seeds
                       for test in edge["upstreamTestIds"] + edge["downstreamTestIds"]}
@@ -147,7 +147,7 @@ class FilterTest(unittest.TestCase):
     def test_security_advice_after_multiple_hops(self):
         graph = {"filters": {"seed": ["a"]}, "edges": [
             {"producer": "c", "consumer": "reader.infra.security",
-             "contractFields": [["GlobalAdvice.java", "java:com.jdy.erp.Type"]]},
+             "contractFields": [["GlobalAdvice.java", "java:com.bld.erp.Type"]]},
             {"producer": "b", "consumer": "c"}, {"producer": "a", "consumer": "b"}]}
         data = {"classes": [{"fqcn": cap, "cases": [{"capability": cap, "layer": "pure", "risk": ["basic"]}]}
                             for cap in ["a", "b", "c", "infra.security"]]}
@@ -273,7 +273,7 @@ class FilterTest(unittest.TestCase):
         for name in ("ErpTestRebuildTest", "WeldLossTest", "ProductionPostingTest", "TransferLifecycleTest",
                      "BomHardeningTest", "BomPurchaseFlowTest", "BomConcurrencyTest", "BomWorkbookTest",
                      "BomUpgradeTest", "BomPhase2QueryDiffTest", "ProductPresetGovernanceTest", *self.split_suites):
-            self.assertEqual(layer("com.jdy.erp." + name), "pg", name)
+            self.assertEqual(layer("com.bld.erp." + name), "pg", name)
         for annotation, expected in (("JdbcTest", "pg"), ("SpringBootTest", "pg"), ("WebMvcTest", "spring")):
             sources["base.Base"] = "@" + annotation + " abstract class Base<T> {}"
             sources["model.Mid"] = "abstract class Mid<T> extends base.Base<T> {}"

@@ -11,7 +11,7 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = "com.jdy.dbpt.run"
+LABEL = "com.bld.dbpt.run"
 SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
 
 
@@ -60,7 +60,7 @@ def require(ok, message):
 
 
 def clean_options():
-    prefixes = ("SPRING_", "MAVEN_", "MVNW_", "JDY_SECURITY_PASSWORD_RESET_REDIS_")
+    prefixes = ("SPRING_", "MAVEN_", "MVNW_", "JDY_SECURITY_PASSWORD_RESET_REDIS_", "BLD_SECURITY_PASSWORD_RESET_REDIS_")
     for name in tuple(os.environ):
         if name.startswith(prefixes) or name in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"):
             del os.environ[name]
@@ -144,10 +144,10 @@ def verify_environment(env):
         info, volume = inspect_owned(env[prefix + "_ID"], run_id, kind)
         require(volume == env[prefix + "_VOLUME"] and
                 mapped_port(info, kind) == env[prefix + "_PORT"], "Mapping drift")
-    check_url(env["JDY_DB_URL"], "erp_platform", env["DBPT_PG_PORT"])
+    check_url(env["BLD_DB_URL"], "erp_platform", env["DBPT_PG_PORT"])
     check_url(env["DBPT_OUTSOURCING_URL"], "outsourcing_baseline", env["DBPT_PG_PORT"])
-    require(env["JDY_REDIS_HOST"] == "127.0.0.1" and
-            env["JDY_REDIS_PORT"] == env["DBPT_REDIS_PORT"] != env["DBPT_PG_PORT"],
+    require(env["BLD_REDIS_HOST"] == "127.0.0.1" and
+            env["BLD_REDIS_PORT"] == env["DBPT_REDIS_PORT"] != env["DBPT_PG_PORT"],
             "Wrong Redis endpoint")
 
 
@@ -193,7 +193,7 @@ def service(kind, run_id, password=None, bootstrap=None):
             env.update(bootstrap)
             opts += ["-v", f"{ops}:/docker-entrypoint-initdb.d/dbpt:ro",
                      "-v", f"{ops}/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro",
-                     "-e", "JDY_DB_PASSWORD", "-e", "JDY_MAINTENANCE_DB_PASSWORD"]
+                     "-e", "BLD_DB_PASSWORD", "-e", "BLD_MAINTENANCE_DB_PASSWORD"]
         opts += [image]
         for key, value in runtime()["postgres"].items():
             opts += ["-c", f"{key}={value}"]
@@ -267,8 +267,8 @@ def postgres(password, bootstrap=None):
     run_id = secrets.token_hex(16)
     with service("pg", run_id, password, bootstrap) as (cid, port, volume):
         values = dict(DBPT_RUN_ID=run_id, DBPT_PG_ID=cid, DBPT_PG_PORT=port,
-                      DBPT_PG_VOLUME=volume, JDY_DB_URL=f"jdbc:postgresql://127.0.0.1:{port}/erp_platform",
-                      JDY_PRODUCTION_PREVIEW_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+                      DBPT_PG_VOLUME=volume, BLD_DB_URL=f"jdbc:postgresql://127.0.0.1:{port}/erp_platform",
+                      BLD_PRODUCTION_PREVIEW_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
         previous = {k: os.environ.get(k) for k in values}
         os.environ.update(values)
         try:

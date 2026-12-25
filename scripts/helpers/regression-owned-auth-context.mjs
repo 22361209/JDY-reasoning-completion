@@ -127,7 +127,7 @@ function assertOwnedControlLifetime() {
 }
 
 function installOwnedControlLifetime() {
-  need(processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD === "6" && ownedControl === null);
+  need(processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD === "6" && ownedControl === null);
   const stdinIdentity = controlIdentity(0), watchdogIdentity = controlIdentity(6);
   const watchdog = new NativeSocket({ fd: 6, readable: true, writable: false });
   ownedControl = { streams: [{ descriptor: 0, stream: stdin, identity: stdinIdentity },
@@ -151,7 +151,7 @@ function installOwnedControlLifetime() {
   // FD0 keeps the pre-start child alive until bootstrap's import finally.
   // Only the private secondary watcher is unreferenced from its creation.
   streamUnref(watchdog);
-  delete processReference.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;
+  delete processReference.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;
   assertOwnedControlLifetime();
 }
 

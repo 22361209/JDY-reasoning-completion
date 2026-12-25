@@ -39,16 +39,16 @@ def head():
 
 
 def credentials():
-    return dict(JDY_DB_PASSWORD=secrets.token_hex(32), JDY_MAINTENANCE_DB_PASSWORD=secrets.token_hex(32),
-                JDY_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), JDY_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32),
-                JDY_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
-                JDY_PRODUCTION_PREVIEW_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    return dict(BLD_DB_PASSWORD=secrets.token_hex(32), BLD_MAINTENANCE_DB_PASSWORD=secrets.token_hex(32),
+                BLD_BOOTSTRAP_ADMIN="owner_"+secrets.token_hex(6), BLD_BOOTSTRAP_PASSWORD=secrets.token_urlsafe(32),
+                BLD_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
+                BLD_PRODUCTION_PREVIEW_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
 
 
 def check_credentials(values):
-    for name in ("JDY_PRODUCTION_PREVIEW_KEY", "JDY_TENANT_CREDENTIAL_KEY"):
+    for name in ("BLD_PRODUCTION_PREVIEW_KEY", "BLD_TENANT_CREDENTIAL_KEY"):
         require(len(base64.b64decode(values.get(name, ""), validate=True)) == 32, "Invalid signing material")
-    for name in ("JDY_BOOTSTRAP_ADMIN", "JDY_BOOTSTRAP_PASSWORD", "JDY_MAINTENANCE_DB_PASSWORD", "JDY_DB_PASSWORD"):
+    for name in ("BLD_BOOTSTRAP_ADMIN", "BLD_BOOTSTRAP_PASSWORD", "BLD_MAINTENANCE_DB_PASSWORD", "BLD_DB_PASSWORD"):
         require(bool(values.get(name)), "Missing temporary credentials")
 
 
@@ -145,31 +145,31 @@ def chrome_stack(summary, work, values, reaped):
     cp = work / "cp"
     target = work / "target"
     output("./mvnw", "-o", "-q", "compile", "dependency:build-classpath", f"-Dmdep.outputFile={cp}",
-           f"-Djdy.build.directory={target}", cwd=BACK)
-    bootstrap = {k: values[k] for k in ("JDY_DB_PASSWORD", "JDY_MAINTENANCE_DB_PASSWORD")}
+           f"-Dbld.build.directory={target}", cwd=BACK)
+    bootstrap = {k: values[k] for k in ("BLD_DB_PASSWORD", "BLD_MAINTENANCE_DB_PASSWORD")}
     with db.postgres(secrets.token_hex(32), bootstrap):
         with db.service("redis", os.environ["DBPT_RUN_ID"]) as (_, port, _):
             env = dict(os.environ, **bootstrap)
             env.update(values)
-            env.update(JDY_DB_USERNAME="erp_platform_runtime", JDY_MAINTENANCE_DB_USERNAME="erp_maintenance",
-                       JDY_SERVER_PORT="0", JDY_REDIS_HOST="127.0.0.1", JDY_REDIS_PORT=port,
+            env.update(BLD_DB_USERNAME="erp_platform_runtime", BLD_MAINTENANCE_DB_USERNAME="erp_maintenance",
+                       BLD_SERVER_PORT="0", BLD_REDIS_HOST="127.0.0.1", BLD_REDIS_PORT=port,
                        SERVER_ADDRESS="127.0.0.1", GATE_SHA=summary["sha"])
             cmd = ["java", "-Xmx"+str(CFG["limitsMiB"]["jvm"])+"m", "-cp",
-                   str(target/"classes")+os.pathsep+cp.read_text().strip(), "com.jdy.erp.JdyErpApplication"]
+                   str(target/"classes")+os.pathsep+cp.read_text().strip(), "com.bld.erp.BldErpApplication"]
             log = work / "startup"
             with log.open("w") as stream, child(cmd, receipt=reaped, env=env, cwd=work, stdout=stream, stderr=sp.STDOUT) as java:
                 summary["javaPid"] = java.pid
                 for _ in range(360):
                     text = log.read_text()
                     match = re.search(r"Tomcat started on port (\d+)", text)
-                    if match and "Started JdyErpApplication" in text:
+                    if match and "Started BldErpApplication" in text:
                         break
                     require(java.poll() is None, "JVM startup failed")
                     time.sleep(.25)
                 else:
                     raise RuntimeError("JVM startup timeout")
                 node_env = {k: env[k] for k in ("PATH", "HOME", "TMPDIR", "DBPT_RUN_ID", "DBPT_PG_ID",
-                            "DBPT_PG_VOLUME", "GATE_SHA", "JDY_BOOTSTRAP_ADMIN", "JDY_BOOTSTRAP_PASSWORD") if k in env}
+                            "DBPT_PG_VOLUME", "GATE_SHA", "BLD_BOOTSTRAP_ADMIN", "BLD_BOOTSTRAP_PASSWORD") if k in env}
                 node_env.update(GATE_PORT=db.port_number(match[1]), GATE_WORK_DIR=str(work),
                                 GATE_DIST_DIR=str(work/"dist"))
                 with child(["node", "scripts/chrome-write.mjs"], receipt=reaped, env=node_env, stdout=sp.PIPE,
@@ -671,7 +671,7 @@ def run(args, summary):
     require(os.environ.get("GITHUB_SHA", sha) == sha, "CI SHA drift")
     db.clean_options()
     for key in tuple(os.environ):
-        if key.startswith(("JDY_", "DBPT_", "SERVER_", "REDIS_", "PLAYWRIGHT_")) or key.upper() in (
+        if key.startswith(("JDY_", "BLD_", "DBPT_", "SERVER_", "REDIS_", "PLAYWRIGHT_")) or key.upper() in (
                 "NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONINSPECT", "PYTHONUSERBASE",
                 "PYTHONSTARTUP", "PYTHONNOUSERSITE", "PLAYWRIGHT_BROWSERS_PATH",
                 "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):

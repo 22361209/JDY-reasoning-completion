@@ -3,7 +3,7 @@
   "expectedTests": 361,
   "classes": [
     {
-      "fqcn": "com.jdy.erp.AccountSetModernizationTest",
+      "fqcn": "com.bld.erp.AccountSetModernizationTest",
       "expectedTests": 5,
       "cases": [
         {
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ArapCutTest",
+      "fqcn": "com.bld.erp.ArapCutTest",
       "expectedTests": 4,
       "cases": [
         {
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ArchitectureTest",
+      "fqcn": "com.bld.erp.ArchitectureTest",
       "expectedTests": 3,
       "cases": [
         {
@@ -135,7 +135,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomHardeningTest",
+      "fqcn": "com.bld.erp.BomHardeningTest",
       "expectedTests": 16,
       "cases": [
         {
@@ -295,7 +295,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomPurchaseFlowTest",
+      "fqcn": "com.bld.erp.BomPurchaseFlowTest",
       "expectedTests": 18,
       "cases": [
         {
@@ -463,7 +463,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomConcurrencyTest",
+      "fqcn": "com.bld.erp.BomConcurrencyTest",
       "expectedTests": 21,
       "cases": [
         {
@@ -660,7 +660,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomWorkbookTest",
+      "fqcn": "com.bld.erp.BomWorkbookTest",
       "expectedTests": 14,
       "cases": [
         {
@@ -794,7 +794,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomUpgradeTest",
+      "fqcn": "com.bld.erp.BomUpgradeTest",
       "expectedTests": 20,
       "cases": [
         {
@@ -980,7 +980,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomPhase2QueryDiffTest",
+      "fqcn": "com.bld.erp.BomPhase2QueryDiffTest",
       "expectedTests": 19,
       "cases": [
         {
@@ -1157,7 +1157,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.BomQuantityPolicyTest",
+      "fqcn": "com.bld.erp.BomQuantityPolicyTest",
       "expectedTests": 4,
       "cases": [
         {
@@ -1207,7 +1207,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ContextClassOrdererTest",
+      "fqcn": "com.bld.erp.ContextClassOrdererTest",
       "expectedTests": 1,
       "cases": [
         {
@@ -1225,7 +1225,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.DbPerTenantHttpSecurityTest",
+      "fqcn": "com.bld.erp.DbPerTenantHttpSecurityTest",
       "expectedTests": 10,
       "cases": [
         {
@@ -1321,7 +1321,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.TradeHttpTest",
+      "fqcn": "com.bld.erp.TradeHttpTest",
       "expectedTests": 8,
       "cases": [
         {
@@ -1399,7 +1399,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ImportHttpTest",
+      "fqcn": "com.bld.erp.ImportHttpTest",
       "expectedTests": 9,
       "cases": [
         {
@@ -1486,7 +1486,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ProductionHttpTest",
+      "fqcn": "com.bld.erp.ProductionHttpTest",
       "expectedTests": 1,
       "cases": [
         {
@@ -1501,7 +1501,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.PurchaseHttpTest",
+      "fqcn": "com.bld.erp.PurchaseHttpTest",
       "expectedTests": 2,
       "cases": [
         {
@@ -1525,7 +1525,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.DbPerTenantIsolationTest",
+      "fqcn": "com.bld.erp.DbPerTenantIsolationTest",
       "expectedTests": 2,
       "cases": [
         {
@@ -1549,7 +1549,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ErpTestRebuildTest",
+      "fqcn": "com.bld.erp.ErpTestRebuildTest",
       "expectedTests": 12,
       "cases": [
         {
@@ -1663,7 +1663,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.WeldLossTest",
+      "fqcn": "com.bld.erp.WeldLossTest",
       "expectedTests": 20,
       "cases": [
         {
@@ -1851,7 +1851,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ProductionPostingTest",
+      "fqcn": "com.bld.erp.ProductionPostingTest",
       "expectedTests": 21,
       "cases": [
         {
@@ -2046,7 +2046,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.TransferLifecycleTest",
+      "fqcn": "com.bld.erp.TransferLifecycleTest",
       "expectedTests": 6,
       "cases": [
         {
@@ -2106,7 +2106,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.FixturePasswordHashTest",
+      "fqcn": "com.bld.erp.FixturePasswordHashTest",
       "expectedTests": 2,
       "cases": [
         {
@@ -2134,7 +2134,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ImportDrainRaceTest",
+      "fqcn": "com.bld.erp.ImportDrainRaceTest",
       "expectedTests": 4,
       "cases": [
         {
@@ -2176,7 +2176,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.JdyErpApplicationTests",
+      "fqcn": "com.bld.erp.BldErpApplicationTests",
       "expectedTests": 1,
       "cases": [
         {
@@ -2191,7 +2191,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.OutsourcingBaselineIT",
+      "fqcn": "com.bld.erp.OutsourcingBaselineIT",
       "expectedTests": 1,
       "cases": [
         {
@@ -2206,7 +2206,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.OutsourcingHardeningTest",
+      "fqcn": "com.bld.erp.OutsourcingHardeningTest",
       "expectedTests": 11,
       "cases": [
         {
@@ -2311,7 +2311,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.VendorPoolTest",
+      "fqcn": "com.bld.erp.VendorPoolTest",
       "expectedTests": 19,
       "cases": [
         {
@@ -2488,7 +2488,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.OutsourcingSettlementTest",
+      "fqcn": "com.bld.erp.OutsourcingSettlementTest",
       "expectedTests": 7,
       "cases": [
         {
@@ -2557,7 +2557,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.OutsourcingConsumptionTest",
+      "fqcn": "com.bld.erp.OutsourcingConsumptionTest",
       "expectedTests": 8,
       "cases": [
         {
@@ -2635,7 +2635,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ProductPresetGovernanceTest",
+      "fqcn": "com.bld.erp.ProductPresetGovernanceTest",
       "expectedTests": 11,
       "cases": [
         {
@@ -2750,7 +2750,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ProductionPreviewTest",
+      "fqcn": "com.bld.erp.ProductionPreviewTest",
       "expectedTests": 6,
       "cases": [
         {
@@ -2810,7 +2810,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.ReportConsistencyTest",
+      "fqcn": "com.bld.erp.ReportConsistencyTest",
       "expectedTests": 8,
       "cases": [
         {
@@ -2888,7 +2888,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.SpecConsistencyTest",
+      "fqcn": "com.bld.erp.SpecConsistencyTest",
       "expectedTests": 16,
       "cases": [
         {
@@ -3042,7 +3042,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.masterdata.application.MasterDataFieldsTest",
+      "fqcn": "com.bld.erp.masterdata.application.MasterDataFieldsTest",
       "expectedTests": 3,
       "cases": [
         {
@@ -3081,7 +3081,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.masterdata.application.PartnerPriceWriterTest",
+      "fqcn": "com.bld.erp.masterdata.application.PartnerPriceWriterTest",
       "expectedTests": 31,
       "cases": [
         {
@@ -3428,7 +3428,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.masterdata.application.ProductFitmentTest",
+      "fqcn": "com.bld.erp.masterdata.application.ProductFitmentTest",
       "expectedTests": 2,
       "cases": [
         {
@@ -3456,7 +3456,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.system.api.SystemHealthControllerTest",
+      "fqcn": "com.bld.erp.system.api.SystemHealthControllerTest",
       "expectedTests": 2,
       "cases": [
         {
@@ -3484,7 +3484,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.system.application.AccountTargetTest",
+      "fqcn": "com.bld.erp.system.application.AccountTargetTest",
       "expectedTests": 1,
       "cases": [
         {
@@ -3501,7 +3501,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.system.security.RegressionOwnedRuntimeContextTest",
+      "fqcn": "com.bld.erp.system.security.RegressionOwnedRuntimeContextTest",
       "expectedTests": 9,
       "cases": [
         {
@@ -3600,7 +3600,7 @@
       ]
     },
     {
-      "fqcn": "com.jdy.erp.system.tenant.BackupFileTest",
+      "fqcn": "com.bld.erp.system.tenant.BackupFileTest",
       "expectedTests": 3,
       "cases": [
         {

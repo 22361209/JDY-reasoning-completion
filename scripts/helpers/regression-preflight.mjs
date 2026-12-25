@@ -160,7 +160,7 @@ function analyzeRegressionLocalAccess(script, sourceFile) {
       };
       const collectPrivateNodes = node => {
         const statement = statementFor(node);
-        if (ts.isPropertyAccessExpression(node) && node.name.text === "JDY_REGRESSION_PARENT_WATCHDOG_FD"
+        if (ts.isPropertyAccessExpression(node) && node.name.text === "BLD_REGRESSION_PARENT_WATCHDOG_FD"
           && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "env"
           && ts.isIdentifier(node.expression.expression) && node.expression.expression.text === "processReference"
           && ts.isFunctionDeclaration(statement) && statement.name?.text === "installOwnedControlLifetime") {
@@ -429,10 +429,10 @@ export function classifyRunScopedAdminUsage(sources) {
       violations.push({ script, reason: "raw shared admin login payload bypasses the static auth helper" });
     }
     const sourceWithoutComments = stripJavaScriptCommentsWithParser(source);
-    if (sourceWithoutComments.includes("JDY_REGRESSION_CHILD_GUARD_TOKEN")
-      || sourceWithoutComments.includes("JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD")
-      || sourceWithoutComments.includes("JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD")
-      || (sourceWithoutComments.includes("JDY_REGRESSION_PARENT_WATCHDOG_FD") && !analysis.ownedParentWatchdogMarkerIsProven)
+    if (sourceWithoutComments.includes("BLD_REGRESSION_CHILD_GUARD_TOKEN")
+      || sourceWithoutComments.includes("BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD")
+      || sourceWithoutComments.includes("BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD")
+      || (sourceWithoutComments.includes("BLD_REGRESSION_PARENT_WATCHDOG_FD") && !analysis.ownedParentWatchdogMarkerIsProven)
       || (script !== "scripts/helpers/regression-process-tree.mjs"
         && /\bprocess\s*\.\s*(?:kill|_kill|_debugProcess|_debugEnd|exit|abort|reallyExit)\s*\(/.test(sourceWithoutComments))
       || /\bprocess\s*\.\s*(?:binding|_linkedBinding|dlopen)\s*\(/.test(sourceWithoutComments)
@@ -1057,7 +1057,7 @@ function analyzeAdminCredentialSource(script, source) {
         ? evaluateString(node.name.expression)
         : propertyName(node.name);
       const initializerText = node.initializer.getText(sourceFile).replace(/\s+/g, "");
-      if (staticName === "JDY_SERVER_PORT" && initializerText === "String(port)") {
+      if (staticName === "BLD_SERVER_PORT" && initializerText === "String(port)") {
         isolatedPortProof.backendPortEnvironmentCount += 1;
       }
       if (staticName === "baseUrl" && initializerText === "`http://127.0.0.1:${port}`") {
@@ -1409,7 +1409,7 @@ function analyzeA136IsolatedAuth(sourceFile, importedAuthLocals) {
       && listenCalls.length === 1 && compact(listenCalls[0].arguments[0]) === "0"
       && literal(listenCalls[0].arguments[1], "127.0.0.1")
       && isAwaitCall(backendPort?.initializer, "reserveHttpPort")
-      && compact(field(env?.initializer, "JDY_SERVER_PORT")) === "String(port)"
+      && compact(field(env?.initializer, "BLD_SERVER_PORT")) === "String(port)"
       && spawnCall && ts.isCallExpression(spawnCall) && identifier(spawnCall.expression, "spawn")
       && spawnCall.arguments.length === 3
       && literal(spawnCall.arguments[0], "./mvnw")
@@ -2097,7 +2097,7 @@ async function workspaceBackendFingerprint(rootDir) {
   const backendDir = path.join(rootDir, "backend");
   const { stdout } = await execFileAsync("bash", [
     "-lc",
-    'source "$1"; jdy_backend_build_fingerprint "$2" "$3"',
+    'source "$1"; bld_backend_build_fingerprint "$2" "$3"',
     "a173-regression-preflight",
     helperPath,
     rootDir,
@@ -2157,26 +2157,26 @@ async function resolveFrontendProxyTarget(rootDir, pid) {
     throw new Error(`Could not inspect frontend listener pid ${pid}`);
   }
   const mode = processDescription.match(/(?:^|\s)--mode(?:=|\s+)([^\s]+)/)?.[1] || "development";
-  const apiEnvironmentValues = [...processDescription.matchAll(/(?:^|\s)JDY_API_BASE=([^\s]+)/g)]
+  const apiEnvironmentValues = [...processDescription.matchAll(/(?:^|\s)BLD_API_BASE=([^\s]+)/g)]
     .map((match) => match[1]);
   const uniqueApiEnvironmentValues = [...new Set(apiEnvironmentValues)];
   if (uniqueApiEnvironmentValues.length > 1) {
-    throw new Error(`Frontend listener exposes ambiguous JDY_API_BASE values on pid ${pid}`);
+    throw new Error(`Frontend listener exposes ambiguous BLD_API_BASE values on pid ${pid}`);
   }
 
   const requireFromFrontend = createRequire(path.join(frontendDir, "package.json"));
   const viteEntry = requireFromFrontend.resolve("vite");
   const { loadConfigFromFile } = await import(pathToFileURL(viteEntry).href);
   const originalCwd = process.cwd();
-  const hadApiBase = Object.hasOwn(process.env, "JDY_API_BASE");
-  const originalApiBase = process.env.JDY_API_BASE;
+  const hadApiBase = Object.hasOwn(process.env, "BLD_API_BASE");
+  const originalApiBase = process.env.BLD_API_BASE;
   let loaded;
   try {
     process.chdir(frontendDir);
     if (uniqueApiEnvironmentValues.length === 1) {
-      process.env.JDY_API_BASE = uniqueApiEnvironmentValues[0];
+      process.env.BLD_API_BASE = uniqueApiEnvironmentValues[0];
     } else {
-      delete process.env.JDY_API_BASE;
+      delete process.env.BLD_API_BASE;
     }
     loaded = await loadConfigFromFile(
       { command: "serve", mode },
@@ -2184,8 +2184,8 @@ async function resolveFrontendProxyTarget(rootDir, pid) {
     );
   } finally {
     process.chdir(originalCwd);
-    if (hadApiBase) process.env.JDY_API_BASE = originalApiBase;
-    else delete process.env.JDY_API_BASE;
+    if (hadApiBase) process.env.BLD_API_BASE = originalApiBase;
+    else delete process.env.BLD_API_BASE;
   }
   const proxyEntry = loaded?.config?.server?.proxy?.["/api"];
   const target = typeof proxyEntry === "string" ? proxyEntry : proxyEntry?.target;

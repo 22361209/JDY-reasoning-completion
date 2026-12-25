@@ -170,7 +170,7 @@ test("production views keep UUIDs internal and all state above watchers",()=>{
   assert.doesNotMatch(between(shell,"<template>","<script setup"),/\{\{[^}]*\b(?:production\w*Id|uuid|previewToken)\b|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
   assert.match(form,/!dirty && canRead/);
   assert.doesNotMatch(panel,/确认落单|下推|pushDown|(?:create|save|audit|submit|confirm)\w*\(|requestId|postJson|fetch\s*\(/i);
-  const root="backend/src/main/java/com/jdy/erp/";
+  const root="backend/src/main/java/com/bld/erp/";
   const sql=read(root+"purchase/application/PurchaseOrderExecutionQuery.java");
   assert.match(sql,/warning=''/);
   assert.match(sql,/source_executable AND NOT q.invalid_basis/);

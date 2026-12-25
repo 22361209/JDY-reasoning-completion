@@ -57,27 +57,27 @@ class Mutations(unittest.TestCase):
         self.reject("Unowned or renamed path")
 
     def test_rename(self):
-        path = self.root / filters.JAVA / "JdyErpApplication.java"
+        path = self.root / filters.JAVA / "BldErpApplication.java"
         path.rename(path.with_name("Renamed.java"))
         self.reject("Unowned or renamed path")
 
     def test_java_import(self):
-        path = self.root / filters.JAVA / "JdyErpApplication.java"
-        path.write_text(path.read_text().replace("package com.jdy.erp;",
-                        "package com.jdy.erp;\nimport com.jdy.erp.purchase.api.PurchaseOrderController;"))
-        self.reject("java:com.jdy.erp.purchase.api.PurchaseOrderController")
+        path = self.root / filters.JAVA / "BldErpApplication.java"
+        path.write_text(path.read_text().replace("package com.bld.erp;",
+                        "package com.bld.erp;\nimport com.bld.erp.purchase.api.PurchaseOrderController;"))
+        self.reject("java:com.bld.erp.purchase.api.PurchaseOrderController")
 
     def test_java_call(self):
-        self.append(filters.JAVA + "JdyErpApplication.java",
-                    "class Probe { String type = com.jdy.erp.sales.api.SalesOrderController.class.getName(); }")
-        self.reject("java:com.jdy.erp.sales.api.SalesOrderController.class")
+        self.append(filters.JAVA + "BldErpApplication.java",
+                    "class Probe { String type = com.bld.erp.sales.api.SalesOrderController.class.getName(); }")
+        self.reject("java:com.bld.erp.sales.api.SalesOrderController.class")
 
     def test_ts(self):
         self.append(filters.FRONT + "main.ts", 'import "./services/purchaseOrderApi";')
         self.reject("ts:./services/purchaseOrderApi")
 
     def test_sql(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="SELECT * FROM md_product"; }')
+        self.append(filters.JAVA + "BldErpApplication.java", 'class Probe { String sql="SELECT * FROM md_product"; }')
         self.reject("sql:md_product")
 
     def test_api(self):
@@ -132,7 +132,7 @@ class Mutations(unittest.TestCase):
     def test_same_package(self):
         self.append(filters.JAVA + "production/application/ProductInAppService.java",
                     "class Probe { BomQuantityPolicy extra; }")
-        self.reject("java:com.jdy.erp.production.application.BomQuantityPolicy")
+        self.reject("java:com.bld.erp.production.application.BomQuantityPolicy")
 
     def test_missing_field(self):
         path = self.root / "config/test-catalog.json"
@@ -147,15 +147,15 @@ class Mutations(unittest.TestCase):
         self.reject("UNKNOWN migration tables")
 
     def test_unknown_write(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="UPDATE unknown_table SET n=1"; }')
+        self.append(filters.JAVA + "BldErpApplication.java", 'class Probe { String sql="UPDATE unknown_table SET n=1"; }')
         self.reject("UNKNOWN SQL write")
 
     def test_unregistered_write(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String sql="UPDATE prod_bom SET n=1"; }')
+        self.append(filters.JAVA + "BldErpApplication.java", 'class Probe { String sql="UPDATE prod_bom SET n=1"; }')
         self.reject("sql-write:prod_bom")
 
     def test_formatted(self):
-        self.append(filters.JAVA + "JdyErpApplication.java",
+        self.append(filters.JAVA + "BldErpApplication.java",
                     'class Probe { String sql="SELECT * FROM (%s)".formatted(query); }')
         self.reject("UNKNOWN dynamic site")
 
@@ -164,11 +164,11 @@ class Mutations(unittest.TestCase):
         self.reject("UNKNOWN dynamic site")
 
     def test_proxy(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", "class Probe { Object p = Proxy.newProxyInstance(a,b,c); }")
+        self.append(filters.JAVA + "BldErpApplication.java", "class Probe { Object p = Proxy.newProxyInstance(a,b,c); }")
         self.reject("UNKNOWN dynamic site")
 
     def test_invoke(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", "class Probe { Object p = method.invoke(target); }")
+        self.append(filters.JAVA + "BldErpApplication.java", "class Probe { Object p = method.invoke(target); }")
         self.reject("UNKNOWN dynamic site")
 
     def test_local_change(self):
@@ -199,10 +199,10 @@ class Mutations(unittest.TestCase):
         self.reject(pair[1])
 
     def test_alter(self):
-        self.append(filters.JAVA + "JdyErpApplication.java", 'class Probe { String q="ALTER TABLE prod_bom ADD n int"; }')
+        self.append(filters.JAVA + "BldErpApplication.java", 'class Probe { String q="ALTER TABLE prod_bom ADD n int"; }')
         self.reject("sql-write:prod_bom")
 
     def test_truncate_second(self):
-        self.append(filters.JAVA + "JdyErpApplication.java",
+        self.append(filters.JAVA + "BldErpApplication.java",
                     'class Probe { String q="TRUNCATE TABLE sys_account_set, prod_bom"; }')
         self.reject("sql-write:prod_bom")

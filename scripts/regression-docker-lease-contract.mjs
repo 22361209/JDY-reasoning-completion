@@ -74,7 +74,7 @@ async function runCompatibilityScenario() {
   const source = String.raw`
     import { pathToFileURL } from "node:url";
     const guard = await import(pathToFileURL(process.argv[1]).href);
-    guard.assertRegressionChildProcessGuardInstalled(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN);
+    guard.assertRegressionChildProcessGuardInstalled(process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN);
     const { execFileSync } = await import("node:child_process");
     const rejected = [];
     const reject = (name, argv) => {
@@ -217,7 +217,7 @@ async function runCrashOwnershipScenario() {
   const source = String.raw`
     import { pathToFileURL } from "node:url";
     const guard = await import(pathToFileURL(process.argv[1]).href);
-    guard.assertRegressionChildProcessGuardInstalled(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN);
+    guard.assertRegressionChildProcessGuardInstalled(process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN);
     const { execFileSync, spawn } = await import("node:child_process");
     const applicationName = process.argv[2];
     const advisoryKey = process.argv[3];
@@ -306,7 +306,7 @@ async function runRedisCrashOwnershipScenario() {
   const source = String.raw`
     import { pathToFileURL } from "node:url";
     const guard = await import(pathToFileURL(process.argv[1]).href);
-    guard.assertRegressionChildProcessGuardInstalled(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN);
+    guard.assertRegressionChildProcessGuardInstalled(process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN);
     const { spawn } = await import("node:child_process");
     const holder = spawn("docker", [
       "exec", "jdy-erp-redis", "redis-cli", "-n", "0", "--raw", "BLPOP", process.argv[2], "300"
@@ -410,16 +410,16 @@ function guardedSpawnOptions({ ledger, token }) {
     detached: process.platform !== "win32",
     env: {
       ...process.env,
-      JDY_REGRESSION_CHILD_GUARD_TOKEN: token,
-      JDY_REGRESSION_SECRET_REPORT_FD: "3",
-      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
-      JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
-      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledger.path,
-      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(ledger.reference),
-      JDY_REGRESSION_DOCKER_WATCHDOG_PATH: watchdogPath,
-      JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
-      JDY_REGRESSION_EXECUTION_BASELINE_FD: "8",
-      JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9",
+      BLD_REGRESSION_CHILD_GUARD_TOKEN: token,
+      BLD_REGRESSION_SECRET_REPORT_FD: "3",
+      BLD_REGRESSION_DETACHED_SPAWN_LEDGER_FD: "4",
+      BLD_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: "5",
+      BLD_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledger.path,
+      BLD_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(ledger.reference),
+      BLD_REGRESSION_DOCKER_WATCHDOG_PATH: watchdogPath,
+      BLD_REGRESSION_DOCKER_WATCHDOG_ACK_FD: "7",
+      BLD_REGRESSION_EXECUTION_BASELINE_FD: "8",
+      BLD_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: "9",
       DOCKER_HOST: "tcp://127.0.0.1:1",
       DOCKER_CONTEXT: "forbidden-remote"
     },

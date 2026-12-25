@@ -12,47 +12,47 @@
     stroke-width="1.8"
   >
     <template v-if="name === '销售管理'">
-      <path d="M3 17l6-6 4 4 8-8" />
-      <path d="M15 7h6v6" />
+      <path vector-effect="non-scaling-stroke" d="M3 17l6-6 4 4 8-8" />
+      <path vector-effect="non-scaling-stroke" d="M15 7h6v6" />
     </template>
     <template v-else-if="name === '采购管理'">
-      <path d="M6 7h12l1 13H5L6 7Z" />
-      <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-      <path d="m9.5 13.5 2 2 3.5-3.5" />
+      <path vector-effect="non-scaling-stroke" d="M6 7h12l1 13H5L6 7Z" />
+      <path vector-effect="non-scaling-stroke" d="M9 7V5a3 3 0 0 1 6 0v2" />
+      <path vector-effect="non-scaling-stroke" d="m9.5 13.5 2 2 3.5-3.5" />
     </template>
     <template v-else-if="name === '库存管理'">
-      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-      <path d="m12 12 8-4.5" />
-      <path d="M12 12v9" />
-      <path d="M12 12 4 7.5" />
+      <path vector-effect="non-scaling-stroke" d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+      <path vector-effect="non-scaling-stroke" d="m12 12 8-4.5" />
+      <path vector-effect="non-scaling-stroke" d="M12 12v9" />
+      <path vector-effect="non-scaling-stroke" d="M12 12 4 7.5" />
     </template>
     <template v-else-if="name === '资金管理'">
-      <rect x="3" y="5" width="18" height="14" rx="2.5" />
-      <path d="M3 10h18" />
-      <circle cx="16.5" cy="14.5" r="1.5" />
+      <rect vector-effect="non-scaling-stroke" x="3" y="5" width="18" height="14" rx="2.5" />
+      <path vector-effect="non-scaling-stroke" d="M3 10h18" />
+      <circle vector-effect="non-scaling-stroke" cx="16.5" cy="14.5" r="1.5" />
     </template>
     <template v-else-if="name === '生产管理'">
-      <path d="M3 20V9l6 4V9l6 4V6h6v14H3Z" />
-      <path d="M7 17h2M12 17h2M17 17h1M17 11h1" />
+      <path vector-effect="non-scaling-stroke" d="M3 20V9l6 4V9l6 4V6h6v14H3Z" />
+      <path vector-effect="non-scaling-stroke" d="M7 17h2M12 17h2M17 17h1M17 11h1" />
     </template>
     <template v-else-if="name === '委外管理'">
-      <path d="M17 4l3 3-3 3" />
-      <path d="M4 11V9a2 2 0 0 1 2-2h14" />
-      <path d="M7 20l-3-3 3-3" />
-      <path d="M20 13v2a2 2 0 0 1-2 2H4" />
+      <path vector-effect="non-scaling-stroke" d="M17 4l3 3-3 3" />
+      <path vector-effect="non-scaling-stroke" d="M4 11V9a2 2 0 0 1 2-2h14" />
+      <path vector-effect="non-scaling-stroke" d="M7 20l-3-3 3-3" />
+      <path vector-effect="non-scaling-stroke" d="M20 13v2a2 2 0 0 1-2 2H4" />
     </template>
     <template v-else-if="name === '基础资料'">
-      <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
-      <path d="m3 12 9 4.5 9-4.5" />
-      <path d="m3 16.5 9 4.5 9-4.5" />
+      <path vector-effect="non-scaling-stroke" d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+      <path vector-effect="non-scaling-stroke" d="m3 12 9 4.5 9-4.5" />
+      <path vector-effect="non-scaling-stroke" d="m3 16.5 9 4.5 9-4.5" />
     </template>
     <template v-else-if="name === '系统设置'">
-      <path d="M4 7h9M17 7h3" />
-      <circle cx="15" cy="7" r="2" />
-      <path d="M4 17h3M11 17h9" />
-      <circle cx="9" cy="17" r="2" />
+      <path vector-effect="non-scaling-stroke" d="M4 7h9M17 7h3" />
+      <circle vector-effect="non-scaling-stroke" cx="15" cy="7" r="2" />
+      <path vector-effect="non-scaling-stroke" d="M4 17h3M11 17h9" />
+      <circle vector-effect="non-scaling-stroke" cx="9" cy="17" r="2" />
     </template>
-    <path v-else :d="paths[name] || paths.工作台" />
+    <path vector-effect="non-scaling-stroke" v-else :d="paths[name] || paths.工作台" />
   </svg>
 </template>
 

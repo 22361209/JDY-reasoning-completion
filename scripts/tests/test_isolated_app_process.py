@@ -268,20 +268,20 @@ class ApplicationProcessTests(unittest.TestCase):
 
     def test_poison_environment_is_removed_and_connections_are_fixed(self):
         source = {"HOME": "/home/test", "PATH": "/usr/bin:/bin", "JAVA_HOME": "/jdk",
-                  "JDY_DEV_BUILD_FINGERPRINT": "c" * 64, "JDY_DB_URL": "poison",
+                  "BLD_DEV_BUILD_FINGERPRINT": "c" * 64, "BLD_DB_URL": "poison",
                   "SPRING_DATASOURCE_URL": "poison", "SPRING_APPLICATION_JSON": "poison",
                   "JAVA_TOOL_OPTIONS": "poison", "JDK_JAVA_OPTIONS": "poison", "MAVEN_OPTS": "poison",
                   "NODE_OPTIONS": "poison", "BASH_ENV": "poison", "SPRING_DATA_REDIS_URL": "poison"}
         with self.assertRaises(module.Refused):
             module.clean_environment(source)
-        source["JDY_DB_PASSWORD"] = "memory-only-test"
-        self.assertNotIn("JDY_DB_PASSWORD", module.clean_environment(source, "frontend"))
+        source["BLD_DB_PASSWORD"] = "memory-only-test"
+        self.assertNotIn("BLD_DB_PASSWORD", module.clean_environment(source, "frontend"))
         environment = module.clean_environment(source)
-        self.assertEqual(environment["SPRING_DATASOURCE_PASSWORD"], source["JDY_DB_PASSWORD"])
+        self.assertEqual(environment["SPRING_DATASOURCE_PASSWORD"], source["BLD_DB_PASSWORD"])
         self.assertNotIn("poison", environment.values())
         self.assertEqual(environment["SPRING_DATASOURCE_URL"], "jdbc:postgresql://127.0.0.1:5432/erp_platform")
         self.assertEqual(environment["SPRING_DATA_REDIS_HOST"], "127.0.0.1")
-        self.assertEqual(environment["JDY_API_BASE"], "http://127.0.0.1:8080")
+        self.assertEqual(environment["BLD_API_BASE"], "http://127.0.0.1:8080")
         self.assertEqual(environment["MAVEN_SKIP_RC"], "true")
         for key in ("SPRING_APPLICATION_JSON", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "MAVEN_OPTS",
                     "NODE_OPTIONS", "BASH_ENV", "SPRING_DATA_REDIS_URL"):

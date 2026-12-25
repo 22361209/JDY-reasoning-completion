@@ -102,7 +102,7 @@ async function fixture(options = {}) {
       for (const [role, port, id] of [["postgres", 15432, "a".repeat(64)], ["redis", 16379, "b".repeat(64)]]) {
         const resource = value.intent("container", `runtime-${role}`); Object.assign(resource, { id, status: "CREATED" }); targets[role] = { resource, port };
       }
-      value.state.ownedRuntimeServices = { phase: "READY" }; return { ...targets, env: { JDY_DB_PASSWORD: "PRIVATE_DB_PASSWORD" } };
+      value.state.ownedRuntimeServices = { phase: "READY" }; return { ...targets, env: { BLD_DB_PASSWORD: "PRIVATE_DB_PASSWORD" } };
     },
     verifyOwnedRuntimeServices() { order.push("services-verify"); requireThat(!control.serviceDrift, "SERVICES_DRIFTED"); },
     closeOwnedRuntimeServices(value) {
@@ -160,7 +160,7 @@ async function fixture(options = {}) {
           assert.equal(timers.size, 1); const [timer] = timers.values(); assert.equal(timer.delay, 2000); now += 2000; timer.callback(); return;
         }
         const body = index === 3 ? '<div id="app"></div><script type="module" src="/src/main.ts"></script>'
-          : JSON.stringify({ status: "UP", service: "jdy-erp", devBuildFingerprint: "f".repeat(64), testInventoryAdjustmentApi: true });
+          : JSON.stringify({ status: "UP", service: "bld-erp", devBuildFingerprint: "f".repeat(64), testInventoryAdjustmentApi: true });
         response.emit("data", Buffer.from(body)); if (index === 3) triggerPostHttp(); response.emit("end");
       });
       return request;

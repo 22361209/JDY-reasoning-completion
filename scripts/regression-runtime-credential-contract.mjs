@@ -34,20 +34,20 @@ const childSource = `
   import { createHash } from "node:crypto";
   import { existsSync } from "node:fs";
   import { pathToFileURL } from "node:url";
-  const credentialPath = process.env.JDY_REGRESSION_ADMIN_CREDENTIAL_FILE;
+  const credentialPath = process.env.BLD_REGRESSION_ADMIN_CREDENTIAL_FILE;
   const auth = await import(pathToFileURL(process.argv[1]).href);
   const credentials = auth.regressionAdminCredentials();
   const identity = auth.regressionAdminIdentity();
-  assert.equal(credentials.username, process.env.JDY_CONTRACT_EXPECTED_USERNAME);
-  assert.equal(identity.username, process.env.JDY_CONTRACT_EXPECTED_USERNAME);
-  assert.equal(identity.userId, process.env.JDY_CONTRACT_EXPECTED_USER_ID);
+  assert.equal(credentials.username, process.env.BLD_CONTRACT_EXPECTED_USERNAME);
+  assert.equal(identity.username, process.env.BLD_CONTRACT_EXPECTED_USERNAME);
+  assert.equal(identity.userId, process.env.BLD_CONTRACT_EXPECTED_USER_ID);
   assert.equal(identity.mode, "run-scoped");
-  assert.equal(createHash("sha256").update(credentials.password).digest("hex"), process.env.JDY_CONTRACT_PASSWORD_DIGEST);
+  assert.equal(createHash("sha256").update(credentials.password).digest("hex"), process.env.BLD_CONTRACT_PASSWORD_DIGEST);
   assert.equal(existsSync(credentialPath), false);
-  assert.equal(Object.hasOwn(process.env, "JDY_REGRESSION_ADMIN_CREDENTIAL_FILE"), false);
-  assert.equal(Object.hasOwn(process.env, "JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY"), false);
-  assert.equal(Object.hasOwn(process.env, "JDY_REGRESSION_RUN_ID"), false);
-  assert.equal(Object.hasOwn(process.env, "JDY_REGRESSION_SECRET_REPORT_FD"), false);
+  assert.equal(Object.hasOwn(process.env, "BLD_REGRESSION_ADMIN_CREDENTIAL_FILE"), false);
+  assert.equal(Object.hasOwn(process.env, "BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY"), false);
+  assert.equal(Object.hasOwn(process.env, "BLD_REGRESSION_RUN_ID"), false);
+  assert.equal(Object.hasOwn(process.env, "BLD_REGRESSION_SECRET_REPORT_FD"), false);
   console.log(JSON.stringify({ ok: true, credentialFileConsumed: true, environmentCapabilityRemoved: true }));
 `;
 
@@ -57,13 +57,13 @@ async function runChild(runtimeCredentialPath, identity) {
       cwd: path.resolve(import.meta.dirname, ".."),
       env: {
         ...process.env,
-        JDY_REGRESSION_RUN_ID: runId,
-        JDY_REGRESSION_ADMIN_CREDENTIAL_FILE: runtimeCredentialPath,
-        JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY: `${identity.dev}:${identity.ino}`,
-        JDY_REGRESSION_SECRET_REPORT_FD: "3",
-        JDY_CONTRACT_EXPECTED_USERNAME: username,
-        JDY_CONTRACT_EXPECTED_USER_ID: userId,
-        JDY_CONTRACT_PASSWORD_DIGEST: secretDigest
+        BLD_REGRESSION_RUN_ID: runId,
+        BLD_REGRESSION_ADMIN_CREDENTIAL_FILE: runtimeCredentialPath,
+        BLD_REGRESSION_ADMIN_CREDENTIAL_IDENTITY: `${identity.dev}:${identity.ino}`,
+        BLD_REGRESSION_SECRET_REPORT_FD: "3",
+        BLD_CONTRACT_EXPECTED_USERNAME: username,
+        BLD_CONTRACT_EXPECTED_USER_ID: userId,
+        BLD_CONTRACT_PASSWORD_DIGEST: secretDigest
       },
       stdio: ["ignore", "pipe", "pipe", "pipe"]
     });

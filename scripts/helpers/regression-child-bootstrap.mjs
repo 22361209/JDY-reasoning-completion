@@ -17,7 +17,7 @@ const parentDeathKill = process.kill.bind(process);
 const bootstrapStdin = process.stdin;
 const resumeBootstrapInput = bootstrapStdin.resume.bind(bootstrapStdin);
 const unrefBootstrapInput = bootstrapStdin.unref?.bind(bootstrapStdin);
-const baselineMarker = process.env.JDY_REGRESSION_EXECUTION_BASELINE_FD;
+const baselineMarker = process.env.BLD_REGRESSION_EXECUTION_BASELINE_FD;
 if (baselineMarker !== undefined && baselineMarker !== "8") {
   throw new Error("regression execution baseline descriptor marker is invalid");
 }
@@ -27,7 +27,7 @@ const owned = baselineMarker === "8" ? await prepareOwnedAuthBootstrap() : false
 let parentWatchdogDescriptorOpen = !owned && process.platform !== "win32";
 
 if (!owned && process.platform !== "win32") {
-  if (process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD !== "6" || !parentWatchdogPath) {
+  if (process.env.BLD_REGRESSION_PARENT_WATCHDOG_FD !== "6" || !parentWatchdogPath) {
     throw new Error("regression parent watchdog capability is unavailable");
   }
   let watchdog;
@@ -40,7 +40,7 @@ if (!owned && process.platform !== "win32") {
     });
     watchdog.unref();
   } finally {
-    delete process.env.JDY_REGRESSION_PARENT_WATCHDOG_FD;
+    delete process.env.BLD_REGRESSION_PARENT_WATCHDOG_FD;
   }
 }
 
@@ -78,12 +78,12 @@ async function runManifest() {
     // soon as it captures fd 3. Re-expose only the fixed descriptor number so
     // the subsequently loaded guard can bind the same inherited pipe, then the
     // guard removes the marker again before the manifest receives control.
-    process.env.JDY_REGRESSION_SECRET_REPORT_FD = "3";
+    process.env.BLD_REGRESSION_SECRET_REPORT_FD = "3";
     if (owned) assertOwnedAuthLifetime();
     guard = await import(pathToFileURL(childGuardPath).href);
     if (owned) assertOwnedAuthLifetime();
     guard.assertRegressionChildProcessGuardInstalled(
-      process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN
+      process.env.BLD_REGRESSION_CHILD_GUARD_TOKEN
     );
     fixtureLedgerHelper.sealRegressionFixtureLedgerPrivilegedPathApi();
     if (parentWatchdogDescriptorOpen) {

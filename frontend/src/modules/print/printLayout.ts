@@ -260,3 +260,9 @@ export function isPrintLayoutV2(input:unknown, capability?:PrintCapability):inpu
         && ["LINE","DATE","TEXT"].includes(v.kind) && num(v.lineWidthMm,5,100));
   } catch { return false; }
 }
+
+export function printFooter(type:string, code:string, text:string) {
+  return code === "STANDARD" && ["sales-order","purchase-order","sales-out","purchase-in","material-issue","product-in"].includes(type)
+    && text === "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。"
+    ? "本单据由 BLD ERP 生成，请按公司制度完成签字、盖章与归档。" : text;
+}

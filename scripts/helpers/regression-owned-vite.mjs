@@ -9,7 +9,7 @@ import { ownedApplicationSourcePaths } from "./regression-owned-app-processes.mj
 const scope = "A227-03";
 const noncePattern = /^[0-9a-f]{32}(?![\s\S])/;
 const hashPattern = /^[0-9a-f]{64}(?![\s\S])/;
-const allowedEnvironment = new Set(["HOME", "PATH", "LANG", "LC_ALL", "TMPDIR", "JDY_WEB_PORT", "JDY_API_BASE", "NODE_ENV"]);
+const allowedEnvironment = new Set(["HOME", "PATH", "LANG", "LC_ALL", "TMPDIR", "BLD_WEB_PORT", "BLD_API_BASE", "NODE_ENV"]);
 const darwinTextEncodingKey = "__CF_USER_TEXT_ENCODING";
 const darwinTextEncodingPattern = /^0x([0-9a-fA-F]{1,8}):0x[0-9a-fA-F]{1,8}:0x[0-9a-fA-F]{1,8}(?![\s\S])/;
 const reject = code => { throw Object.assign(new Error(code), { code }); };
@@ -92,7 +92,7 @@ function authorize(raw, input, targets) {
     && process.env.PATH === "/usr/bin:/bin:/usr/sbin:/sbin" && process.env.LC_ALL === "en_US.UTF-8"
     && (process.env.NODE_ENV === undefined || process.env.NODE_ENV === "development")
     && process.env.HOME === input.toolchain.home && process.env.TMPDIR === targets.paths.tmpDir
-    && process.env.JDY_WEB_PORT === String(input.descriptor.ports.frontend) && process.env.JDY_API_BASE === targets.apiBase,
+    && process.env.BLD_WEB_PORT === String(input.descriptor.ports.frontend) && process.env.BLD_API_BASE === targets.apiBase,
   "OWNED_VITE_ENVIRONMENT_UNPROVEN");
   requireThat(realpathSync(repoRoot) === repoRoot && process.cwd() === path.join(repoRoot, "frontend"), "OWNED_VITE_WORKSPACE_UNPROVEN");
   const file = path.join(targets.paths.runRoot, "resources.json");

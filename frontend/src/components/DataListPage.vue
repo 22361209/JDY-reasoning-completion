@@ -530,6 +530,7 @@
 </template>
 
 <script setup lang="ts">
+import { readPreference } from "../app/storageMigration";
 import {failedBills} from "../modules/workspace/assist";
 import ReviewDrawer from "../modules/workspace/ReviewDrawer.vue";
 import BillNumberCopy from "./BillNumberCopy.vue";
@@ -2127,7 +2128,7 @@ async function loadOperationLogPresets(applyDefault = false) {
     return;
   }
   try {
-    operationLogPresets.value = JSON.parse(localStorage.getItem(operationLogPresetKey()) || "[]") as ListFilterPreset[];
+    operationLogPresets.value = JSON.parse(readPreference(operationLogPresetKey(), "jdy:operation-log-filter-presets") || "[]") as ListFilterPreset[];
   } catch {
     operationLogPresets.value = [];
   }
@@ -2160,7 +2161,7 @@ function persistOperationLogPresets() {
 }
 
 function operationLogPresetKey() {
-  return "jdy:operation-log-filter-presets";
+  return "bld:operation-log-filter-presets";
 }
 
 function resetQuery(shouldReload = true) {

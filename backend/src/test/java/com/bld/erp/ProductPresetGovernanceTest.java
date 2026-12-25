@@ -1,0 +1,320 @@
+package com.bld.erp;
+
+import com.bld.erp.masterdata.api.MasterDataController;
+import com.bld.erp.masterdata.application.MasterDataImportService;
+import com.bld.erp.system.application.list.*;
+import com.bld.erp.system.security.CurrentSessionService;
+import com.bld.erp.system.tenant.TenantContext;
+import java.io.*;
+import java.util.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+class ProductPresetGovernanceTest extends BomTestFixture {
+
+
+    @Autowired MasterDataController master;
+    @Autowired ListQueryService lists;
+    @Autowired StubListSeedRowsProvider rows;
+
+    @Test void unitTemplateUsesTheSameIntegerContract() throws Exception {
+        try (var input = getClass().getResourceAsStream("/master-data-import/unit.xlsx");
+             var book = new XSSFWorkbook(input); var output = new ByteArrayOutputStream()) {
+            var sheet = book.getSheet("导入数据");
+            sheet.createRow(2).createCell(0).setCellValue("U04DEFAULT");
+            var invalid = List.of("-1", "1.5", "2147483648", "abc");
+            for (int i = 0; i < invalid.size(); i++) {
+                var row = sheet.createRow(3 + i);
+                row.createCell(0).setCellValue("U04BAD" + i);
+                row.createCell(1).setCellValue(invalid.get(i));
+            }
+            book.write(output);
+            var job = imports.preview("unit", "unit.xlsx", output.size(),
+                new ByteArrayInputStream(output.toByteArray()), 1, 20);
+            assertThat(job.validRows()).isOne();
+            assertThat(job.errorRows()).isEqualTo(invalid.size());
+            assertThat(job.rows().getFirst().payload()).containsEntry("decimalPlaces", "0").containsEntry("sortNo", "0");
+        }
+    }
+
+    @Test void unitAndCategoryIntegerContracts() throws Exception {
+        var created = master.create("unit", Map.of("code", "U04", "decimalPlaces", "", "sortNo", ""));
+        assertThat(created).containsEntry("decimalPlaces", 0).containsEntry("sortNo", 0).containsEntry("remark", "");
+        assertThat(master.create("unit", Map.of("code", "U04B", "decimalPlaces", "2", "sortNo", "7", "remark", "测试")))
+            .containsEntry("decimalPlaces", 2).containsEntry("sortNo", 7).containsEntry("remark", "测试");
+        assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("0");
+        for (var bad : List.of("-1", "1.5", "2147483648", "abc")) {
+            rejects(400, () -> master.create("unit", Map.of("code", "BAD", "decimalPlaces", bad)));
+        }
+        for (var bad : List.of("null", "-1", "1.5", "2147483648", "true", "\"2\"")) {
+            rejects(400, () -> master.patch("unit", "U04", mapper.readTree(
+                "{\"version\":0,\"changes\":{\"decimalPlaces\":" + bad + "}}")));
+        }
+        for (var key : List.of("code", "status", "systemNo", "unknown", "sortNo")) {
+            var change = mapper.createObjectNode().put("version", 0);
+            change.putObject("changes").putNull(key);
+            rejects(400, () -> master.patch("unit", "U04", change));
+        }
+        master.patch("unit", "U04", mapper.readTree("""
+            {"version":0,"changes":{"decimalPlaces":3}}
+            """));
+        assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("3");
+        master.create("productCategory", Map.of("code", "CAT04", "name", "测试排序", "sortNo", " "));
+        assertThat(str("select sort_no from md_product_category where code='CAT04'")).isEqualTo("0");
+        master.patch("productCategory", "CAT04", mapper.readTree("""
+            {"version":0,"changes":{"sortNo":9}}
+            """));
+        master.patch("productCategory", "CAT04", mapper.readTree("""
+            {"version":1,"changes":{"sortNo":null}}
+            """));
+        assertThat(str("select sort_no from md_product_category where code='CAT04'")).isEqualTo("0");
+    }
+
+    @Test void referencedDictionaryAndProductChangesRemainProtected() throws Exception {
+        presets();
+        product("MAT04");
+        rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
+            {"version":1,"changes":{"name":"非法改名"}}
+            """)));
+        rejects(409, () -> master.delete("productName", "NAME", 1L));
+        rejects(409, () -> master.reverseAudit("productName", "NAME", 1L));
+        rejects(409, () -> master.patch("product", "MAT04", mapper.readTree("""
+            {"version":0,"changes":{"name":"未登记"}}
+            """)));
+        rejects(400, () -> master.patch("product", "MAT04", mapper.readTree("""
+            {"version":0,"changes":{"categoryCode":"NO_SUCH_CATEGORY"}}
+            """)));
+        assertThat(str("select name from md_product where code='MAT04'")).isEqualTo("球销");
+    }
+
+    void presets() {
+        master.create("productCategory", Map.of("code", "CAT", "name", "球销"));
+        master.audit("productCategory", "CAT", null);
+        master.create("productName", Map.of("code", "NAME", "name", "球销"));
+        master.audit("productName", "NAME", 0L);
+    }
+
+    void product(String code) {
+        master.create("product", Map.of("code", code, "name", "球销", "category", "球销", "unit", "PCS"));
+    }
+
+    MasterDataImportService.JobView preview() throws Exception {
+        return preview("CAT");
+    }
+
+    MasterDataImportService.JobView preview(String... categories) throws Exception {
+        try (var input = getClass().getResourceAsStream("/master-data-import/product.xlsx");
+             var book = new XSSFWorkbook(input); var output = new ByteArrayOutputStream()) {
+            for (int i = 0; i < categories.length; i++) {
+                var row = book.getSheet("导入数据").createRow(2 + i);
+                row.createCell(0).setCellValue(i == 0 ? "IM" : "IM" + i);
+                row.createCell(1).setCellValue("球销");
+                row.createCell(2).setCellValue(categories[i]);
+                row.createCell(4).setCellValue("PCS");
+            }
+            book.write(output);
+            return imports.preview("product", "product.xlsx", output.size(), new ByteArrayInputStream(output.toByteArray()), 1, 20);
+        }
+    }
+
+    @Test void previewCannotRebindToAnotherCategoryWithTheSameText() throws Exception {
+        master.create("productName", Map.of("code", "N", "name", "球销"));
+        master.audit("productName", "N", 0L);
+        master.create("productCategory", Map.of("code", "A", "name", "球销"));
+        master.audit("productCategory", "A", null);
+        var pending = preview("YCL", "球销");
+        assertThat(pending.validRows()).isEqualTo(2);
+        assertThat(pending.rows().getLast().payload()).containsEntry("category", "球销")
+            .containsEntry("categoryId", str("select id from md_product_category where code='A'"))
+            .containsEntry("categoryCode", "A").containsEntry("categoryName", "球销");
+        master.reverseAudit("productCategory", "A", null);
+        master.patch("productCategory", "A", mapper.valueToTree(Map.of("version", 2, "changes", Map.of("name", "旧球销"))));
+        master.audit("productCategory", "A", null);
+        master.create("productCategory", Map.of("code", "球销", "name", "其他"));
+        master.audit("productCategory", "球销", null);
+        rejects(409, () -> imports.confirm(pending.id(), 1, 20));
+        assertThat(imports.get(pending.id(), 1, 20).status()).isEqualTo("STALE");
+        assertThat(str("select count(*) from md_product where code in ('IM','IM1')")).isEqualTo("0");
+    }
+
+    @Test void previewRequiresOriginalIdEvenWhenCodeAndNameMatch() throws Exception {
+        presets();
+        var job = preview();
+        assertThat(job.validRows()).isOne();
+        db.update("update md_product_category set id=gen_random_uuid() where code='CAT'");
+        rejects(409, () -> imports.confirm(job.id(), 1, 20));
+        assertThat(str("select count(*) from md_product where code='IM'")).isEqualTo("0");
+    }
+
+    @Test void categoryIdentityAndAmbiguousLegacyText() throws Exception {
+        master.create("productName", Map.of("code", "N", "name", "球销"));
+        master.audit("productName", "N", 0L);
+        master.create("productCategory", Map.of("code", "A", "name", "球销"));
+        master.audit("productCategory", "A", null);
+        var id = str("select id from md_product_category where code='A'");
+        var pending = preview("球销");
+        assertThat(pending.validRows()).isOne();
+        master.create("productCategory", Map.of("code", "球销", "name", "其他"));
+        master.audit("productCategory", "球销", null);
+        rejects(409, () -> imports.confirm(pending.id(), 1, 20));
+        var ambiguous = preview("球销");
+        assertThat(ambiguous.errorRows()).isOne();
+        assertThat(ambiguous.rows().toString()).contains("歧义");
+        rejects(400, () -> product("BAD"));
+        rejects(400, () -> master.create("product", Map.of("code", "BAD", "unit", "PCS", "name", "球销",
+            "categoryCode", "球销", "category", "球销")));
+        var created = master.create("product", Map.of("code", "MAN", "unit", "PCS", "name", "球销",
+            "categoryCode", "A", "category", "球销"));
+        assertThat(created).containsEntry("categoryId", id).containsEntry("category", "球销");
+        for (var fields : List.of(Map.of("category", "球销"), Map.of("categoryId", id, "category", "其他"),
+            Map.of("categoryId", id, "categoryCode", "球销"), Map.of("categoryId", "", "category", "其他"))) {
+            rejects(400, () -> master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", fields))));
+        }
+        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", Map.of("category", "其他"))));
+        assertThat(str("select category from md_product where code='MAN'")).isEqualTo("其他");
+        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 1, "changes",
+            Map.of("categoryId", id, "category", "球销"))));
+        master.audit("product", "MAN", null);
+        assertThat(imports.confirm(preview("A").id(), 1, 20).committedRows()).isOne();
+        assertThat(db.queryForObject("select count(*) from md_product where code in ('MAN','IM') and category='球销' and product_category_id=?::uuid", Integer.class, id)).isEqualTo(2);
+        assertThat(str("select count(*) from md_product where code='BAD'")).isEqualTo("0");
+    }
+
+    @Test void sameTextDistinctDictionaries() throws Exception {
+        presets();
+        product("MAN");
+        master.patch("product", "MAN", mapper.readTree("""
+            {"version":0,"changes":{"category":"球销","name":"球销","spec":"S"}}
+            """));
+        var job = preview();
+        assertThat(job.validRows()).as(job.rows().toString()).isOne();
+        assertThat(imports.confirm(job.id(), 1, 20).committedRows()).isOne();
+        for (var code : List.of("MAN", "IM")) master.audit("product", code, null);
+        db.update("update md_product set name='球销' where code='P'");
+        db.update("update md_product set category='球销' where code='Q'");
+        var filters = """
+            {"category":{"operator":"等于","value":"球销"},"name":{"operator":"等于","value":"球销"}}
+            """;
+        var result = lists.query(new ListQueryRequest("product-master-list", "", "", 1, 20, "header", "", "",
+            filters, "", "", "", "", "", "", "", "", false), rows);
+        assertThat(result.rows()).extracting(row -> row.get("code").toString()).containsExactlyInAnyOrder("MAN", "IM");
+        tenant();
+        rejects(400, () -> product("MAN"));
+        assertThat(preview().errorRows()).isOne();
+        presets();
+        product("MAN");
+    }
+
+    @Test void rejectUnavailablePresetsAndRecheckConfirmation() throws Exception {
+        presets();
+        product("MAN");
+        for (var table : List.of("md_product_name", "md_product_category")) {
+            for (var invalid : List.of("enabled=false", "audit_status='DRAFT'", "name='已移走'")) {
+                var job = preview();
+                assertThat(job.canConfirm()).isTrue();
+                db.update("update " + table + " set " + invalid + " where name='球销'");
+                // Import resolves categories by code, so simulate a missing category code as well.
+                if (table.equals("md_product_category") && invalid.startsWith("name")) {
+                    db.update("update md_product_category set code='MOVED' where code='CAT'");
+                }
+                rejects(400, () -> product("BAD"));
+                assertThat(preview().errorRows()).isOne();
+                rejects(409, () -> imports.confirm(job.id(), 1, 20));
+                var changedField = table.equals("md_product_name") ? "name" : "category";
+                var patch = mapper.createObjectNode().put("version", 0);
+                patch.putObject("changes").put(changedField, "球销");
+                rejects(changedField.equals("name") ? 409 : 400, () -> master.patch("product", "MAN", patch));
+                rejects(409, () -> master.patch("product", "MAN", mapper.readTree("""
+                    {"version":0,"changes":{"spec":"bad"}}
+                    """)));
+                rejects(409, () -> master.audit("product", "MAN", null));
+                assertThat(str("select audit_status from md_product where code='MAN'")).isEqualTo("DRAFT");
+                db.update("update " + table + " set enabled=true, audit_status='AUDITED', name='球销', code=? where code in ('CAT','MOVED','NAME')",
+                    table.equals("md_product_name") ? "NAME" : "CAT");
+            }
+        }
+        assertThat(str("select count(*) from md_product where code in ('BAD','IM')")).isEqualTo("0");
+    }
+
+    @Test void nameVersionAndReferenceProtection() throws Exception {
+        presets();
+        rejects(400, () -> master.reverseAudit("productName", "NAME", null));
+        rejects(409, () -> master.audit("productName", "NAME", 0L));
+        rejects(409, () -> master.reverseAudit("productName", "NAME", 0L));
+        rejects(409, () -> master.delete("productName", "NAME", 0L));
+        for (var status : List.of("启用", "禁用"))
+            rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", status), 0L));
+        master.reverseAudit("productName", "NAME", 1L);
+        rejects(409, () -> master.update("productName", "NAME", mapper.readTree("""
+            {"name":"改名","expectedVersion":1}
+            """)));
+        rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
+            {"version":1,"changes":{"remark":"旧修改"}}
+            """)));
+        master.patch("productName", "NAME", mapper.readTree("""
+            {"version":2,"changes":{"remark":"当前修改"}}
+            """));
+        master.audit("productName", "NAME", 3L);
+        product("MAN");
+        rejects(409, () -> master.update("productName", "NAME", mapper.readTree("""
+            {"name":"改名","expectedVersion":4}
+            """)));
+        rejects(409, () -> master.reverseAudit("productName", "NAME", 4L));
+        rejects(409, () -> master.delete("productName", "NAME", 4L));
+        rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", "禁用"), 4L));
+        assertThat(str("select name from md_product_name where version=4 and enabled and audit_status='AUDITED'")).isEqualTo("球销");
+    }
+
+    @Test void httpLifecycleChecksDisplayedVersion() throws Exception {
+        presets();
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
+        TenantContext.clear();
+        var path = "/api/master-data/productName/NAME";
+        for (var request : List.of(post(path + "/reverse"), post(path + "/audit"), delete(path),
+            patch(path + "/status").contentType("application/json").content("{\"status\":\"禁用\"}"))) {
+            assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+                .param("expectedVersion", "0")).andReturn().getResponse().getStatus()).isEqualTo(409);
+        }
+        var response = http.perform(post(path + "/reverse").header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+            .param("expectedVersion", "1")).andReturn().getResponse();
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(mapper.readTree(response.getContentAsByteArray()).path("version").asLong()).isEqualTo(2);
+    }
+
+    @Test void inventoryCanReadBothButCannotWrite() throws Exception {
+        presets();
+        var role = "READ_" + UUID.randomUUID();
+        when(session.currentRoleCode()).thenReturn(role);
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
+        var id = registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id", UUID.class, role, role);
+        try {
+            TenantContext.clear();
+            registry.update("insert into sys_permission(role_id,permission_code) values (?,'inventory.stock.view')", id);
+            for (var key : List.of("product-category-list", "product-name-list")) {
+                var response = http.perform(get("/api/lists/" + key).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user))
+                    .andReturn().getResponse();
+                assertThat(response.getStatus()).isEqualTo(200);
+                assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("球销");
+            }
+            var path = "/api/master-data/productName/NAME";
+            for (var request : List.of(post("/api/master-data/productCategory"), post("/api/master-data/productName"),
+                post(path + "/audit"), post(path + "/reverse"), patch(path), put(path), patch(path + "/status"), delete(path))) {
+                assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
+                    .contentType("application/json").content("{}")).andReturn().getResponse().getStatus()).isEqualTo(403);
+            }
+        } finally {
+            registry.update("delete from sys_permission where role_id=?", id);
+            registry.update("delete from sys_role where id=?", id);
+        }
+    }
+}

@@ -29,7 +29,7 @@
             <div v-if="model.signatures" class="erp-sign">{{ model.signatures }}</div>
             <div v-if="layout.signatures.showSeal" class="erp-seal">盖章</div>
           </div>
-          <footer>{{ layout.footer.footerNote }}
+          <footer>{{ printFooter(data.documentType, data.template.templateCode, layout.footer.footerNote) }}
             <div>第 {{ sheet.copy }} 联 / 共 {{ layout.page.copies }} 联　<span v-if="layout.footer.showPageNumber">第 {{ sheet.no }} 页 / 共 {{ sheet.count }} 页</span></div>
           </footer>
         </div>
@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { PrintData, PrintLayout } from "../../services/documentApi";
+import { printFooter } from "./printLayout";
 import { paginate } from "./printPagination";
 import "./printRenderer.css";
 

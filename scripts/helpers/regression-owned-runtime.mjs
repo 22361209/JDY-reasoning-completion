@@ -65,7 +65,7 @@ export function prepareOwnedRuntimeInputs() {
   const toolchain = { home, javaHome, cachedMaven: resolveCachedMaven({ mavenUserHome: path.join(home, ".m2") }).executable,
     nodeExecutable: realpathSync(process.execPath) };
   const backendFingerprint = execFileSync("/bin/bash", ["-c",
-    'source "$1"; jdy_backend_build_fingerprint "$2" "$3"', "owned-fingerprint",
+    'source "$1"; bld_backend_build_fingerprint "$2" "$3"', "owned-fingerprint",
     path.join(repoRoot, "scripts/dev-process-identity.sh"), repoRoot, path.join(repoRoot, "backend")], options).trim();
   requireThat(/^[0-9a-f]{64}$/.test(backendFingerprint), "OWNED_BUILD_FINGERPRINT_UNPROVEN");
   requireThat(same(captureOwnedApplicationSources(), sourceBinding), "OWNED_APPLICATION_SOURCE_CHANGED");
@@ -138,7 +138,7 @@ export async function startOwnedRuntime(run, capability, checkCancellation = () 
     requireThat(same(captureOwnedApplicationSources(), context.sourceBinding), "OWNED_APPLICATION_SOURCE_CHANGED");
   };
   checkLaunch();
-  await startOwnedApplication(run, "backend", { ...common, password: services.env.JDY_DB_PASSWORD },
+  await startOwnedApplication(run, "backend", { ...common, password: services.env.BLD_DB_PASSWORD },
     { checkCancellation: checkLaunch, onFailure: notifyFailure });
   checkLaunch();
   await startOwnedApplication(run, "frontend", common, { checkCancellation: checkLaunch, onFailure: notifyFailure });
@@ -187,7 +187,7 @@ export async function verifyOwnedRuntime(run, checkCancellation = () => {}) {
     requireThat(response.status === 200, "OWNED_HEALTH_STATUS_FAILED");
     let body;
     try { body = JSON.parse(response.text); } catch { requireThat(false, "OWNED_HEALTH_BODY_INVALID"); }
-    requireThat(body.status === "UP" && body.service === "jdy-erp" && body.devBuildFingerprint === context.backendFingerprint
+    requireThat(body.status === "UP" && body.service === "bld-erp" && body.devBuildFingerprint === context.backendFingerprint
       && body.testInventoryAdjustmentApi === true, "OWNED_HEALTH_IDENTITY_FAILED");
   }
   const frontend = await requestText(context.targets.frontendBase, "/");

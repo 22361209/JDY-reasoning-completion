@@ -10,11 +10,11 @@ const config = JSON.parse(readFileSync("config/test-runtime.json"));
 const sha = execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
 const cid = env.DBPT_PG_ID;
 assert(sha === env.GATE_SHA && /^[a-f0-9]{64}$/.test(cid));
-assert(/^owner_[a-f0-9]{12}$/.test(env.JDY_BOOTSTRAP_ADMIN) && env.JDY_BOOTSTRAP_PASSWORD);
+assert(/^owner_[a-f0-9]{12}$/.test(env.BLD_BOOTSTRAP_ADMIN) && env.BLD_BOOTSTRAP_PASSWORD);
 assert(/^[a-f0-9]{32}$/.test(env.DBPT_RUN_ID));
 assert(/^[1-9]\d{4}$/.test(env.GATE_PORT) && Number(env.GATE_PORT) <= 65535);
 const inspect = JSON.parse(execFileSync("docker", ["inspect", "--type", "container", cid]))[0];
-assert(inspect.Id === cid && inspect.Config.Labels["com.jdy.dbpt.run"] === env.DBPT_RUN_ID);
+assert(inspect.Id === cid && inspect.Config.Labels["com.bld.dbpt.run"] === env.DBPT_RUN_ID);
 assert(inspect.Config.Image === config.pg.image && inspect.State.Running);
 assert.equal(inspect.HostConfig.Memory, config.pg.memoryMiB * 1024**2);
 assert(!Object.keys(inspect.HostConfig.Tmpfs || {}).length && !inspect.Mounts.some(m => m.Type === "tmpfs"));
@@ -118,9 +118,9 @@ try {
     return result.text ? JSON.parse(result.text) : null;
   }
   step = "login";
-  const login = await api("system/login",{username:env.JDY_BOOTSTRAP_ADMIN,password:env.JDY_BOOTSTRAP_PASSWORD,accountSetCode:"FIRST"});
+  const login = await api("system/login",{username:env.BLD_BOOTSTRAP_ADMIN,password:env.BLD_BOOTSTRAP_PASSWORD,accountSetCode:"FIRST"});
   assert(login.authenticated === true && login.tenant.code === "FIRST" && login.tenant.id === account);
-  assert(login.user.username === env.JDY_BOOTSTRAP_ADMIN);
+  assert(login.user.username === env.BLD_BOOTSTRAP_ADMIN);
   const balance = () => Number(sql(db,"select coalesce(sum(qty_on_hand),0) from inv_stock_balance b join md_product p on p.id=b.product_id join md_warehouse w on w.id=b.warehouse_id where p.code='CP-001' and w.code='CK-001'"));
   const initial = balance();
   assert.equal(initial, 0);
@@ -156,9 +156,9 @@ try {
   const lock = "document-locks/purchaseIn/"+no;
   assert.equal((await api(lock+"/acquire",{})).readOnly,false);
   const held = await api(lock);
-  assert(held.readOnly === false && held.holderUsername === env.JDY_BOOTSTRAP_ADMIN);
+  assert(held.readOnly === false && held.holderUsername === env.BLD_BOOTSTRAP_ADMIN);
   const holder = () => sql(db,"select holder_username from doc_edit_lock where document_type='purchaseIn' and bill_no='"+no+"'");
-  assert.equal(holder(), env.JDY_BOOTSTRAP_ADMIN);
+  assert.equal(holder(), env.BLD_BOOTSTRAP_ADMIN);
   assert.equal((await api(lock,undefined,200,"DELETE")).released,true);
   assert.equal(holder(), "");
   assert.equal((await api(lock)).holderUsername, undefined);
@@ -176,10 +176,10 @@ try {
   step = "permission";
   const permission = () => page.request.get(origin+"/api/system/backup-location");
   assert.equal((await permission()).status(),200);
-  assert.equal(sql(platform,"update sys_user_role set role_id=(select id from sys_role where code='WAREHOUSE') where user_id=(select id from sys_user where username='"+env.JDY_BOOTSTRAP_ADMIN+"') returning 1"),"1");
+  assert.equal(sql(platform,"update sys_user_role set role_id=(select id from sys_role where code='WAREHOUSE') where user_id=(select id from sys_user where username='"+env.BLD_BOOTSTRAP_ADMIN+"') returning 1"),"1");
   assert.equal((await permission()).status(),403);
   assert.equal(sql(platform, "update sys_user_account_set set role_id=(select id from sys_role where code='WAREHOUSE') "+
-    "where account_set_id='"+account+"' and user_id=(select id from sys_user where username='"+env.JDY_BOOTSTRAP_ADMIN+"') returning 1"),"1");
+    "where account_set_id='"+account+"' and user_id=(select id from sys_user where username='"+env.BLD_BOOTSTRAP_ADMIN+"') returning 1"),"1");
   const snapshot = () => sql(db, ["purchase_order","purchase_in","inv_stock_txn","inv_stock_balance"]
     .map(table => "select row_to_json(t)::text from " + table + " t order by 1;").join("\n"));
   const before = snapshot();

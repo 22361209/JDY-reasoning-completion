@@ -39,7 +39,7 @@ export const featureScope: FeatureScopeItem[] = [
     "id": "F003",
     "module": "首页工作台",
     "feature": "多页签工作区",
-    "description": "像金蝶一样打开多个业务页",
+    "description": "同时打开多个业务页",
     "approval": "要",
     "decision": "build",
     "priority": "P0",
@@ -649,7 +649,7 @@ export const featureScope: FeatureScopeItem[] = [
     "decision": "later",
     "priority": "P2",
     "targetVersion": "第二版",
-    "note": "当前金蝶入口不可见"
+    "note": "当前入口不可见"
   },
   {
     "id": "F071",
@@ -886,7 +886,7 @@ export const featureScope: FeatureScopeItem[] = [
     "id": "F104",
     "module": "系统设置",
     "feature": "网络控制/多端互联",
-    "description": "金蝶特色能力",
+    "description": "网络控制与多端互联",
     "approval": "要",
     "decision": "build",
     "priority": "P3",

@@ -263,11 +263,11 @@ class CatalogTest(unittest.TestCase):
         env = dict(DBPT_WORK=str(work), DBPT_RUN_ID=self.run, GITHUB_ACTIONS="true")
 
         def maven(args, **kwargs):
-            self.assertIn(f"-Djdy.build.directory={work / 'target'}", args)
+            self.assertIn(f"-Dbld.build.directory={work / 'target'}", args)
             if args[-1] == "test":
                 self.assertIn("-Dspring.test.context.cache.maxSize=2", args)
                 reports = work / ("reports-" + self.run)
-                self.assertIn(f"-Djdy.reports.directory={reports}", args)
+                self.assertIn(f"-Dbld.reports.directory={reports}", args)
                 self.suite.set("private", "never-export")
                 ET.SubElement(self.suite, "system-out").text = "never-export"
                 ET.ElementTree(self.suite).write(reports / self.xml.name)

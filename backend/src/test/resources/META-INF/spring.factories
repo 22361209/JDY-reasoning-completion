@@ -1,2 +1,2 @@
-org.springframework.context.ApplicationContextInitializer=com.jdy.erp.ContextBudgetListener
-org.springframework.test.context.TestExecutionListener=com.jdy.erp.ContextBudgetListener
+org.springframework.context.ApplicationContextInitializer=com.bld.erp.ContextBudgetListener
+org.springframework.test.context.TestExecutionListener=com.bld.erp.ContextBudgetListener
