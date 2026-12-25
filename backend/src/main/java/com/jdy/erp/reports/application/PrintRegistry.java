@@ -210,6 +210,7 @@ public class PrintRegistry {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "暂不支持该单据模板");
         }
         var templateCode = request.templateCode == null || request.templateCode.isBlank() ? "STANDARD" : request.templateCode.trim();
+        if (request.templateName!=null) singleLine(request.templateName);
         var templateName = request.templateName == null || request.templateName.isBlank() ? "标准套打模板" : request.templateName.trim();
         var roleCode = request.roleCode == null || request.roleCode.isBlank() ? null : request.roleCode.trim();
         var companyName = request.companyName == null || request.companyName.isBlank() ? "" : request.companyName.trim();
@@ -302,11 +303,7 @@ public class PrintRegistry {
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo,
             DisplayMode displayMode) {
         var payload = payload(documentType, billNo, displayMode);
-        String role = session.currentRoleCode();
-        var active = selected(rows(documentType,role,false),role);
-        if (active != null && Integer.valueOf(2).equals(active.get("publishedSchema")))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"新版模板请使用浏览器打印或另存为 PDF");
-        var template = withCompany(active == null ? builtin("STANDARD") : templateFromRow(active));
+        var template = effectiveTemplate(documentType);
         var fileName = documentType + "-" + billNo + ".pdf";
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fileName, StandardCharsets.UTF_8).build().toString())
@@ -444,7 +441,7 @@ public class PrintRegistry {
         var role = viewRole(requestedRole);
         var active = selected(rows(type,role,false),role);
         if ("draft".equals(stage) && code == null && active != null) code = (String)active.get("templateCode");
-        var row = code == null ? active : BUILTIN.equals(code) ? null : find(type,code,canManage());
+        var row = code == null ? active : BUILTIN.equalsIgnoreCase(code) ? null : find(type,code,canManage());
         var layout = layout(type,row,"draft".equals(stage));
         var display = mode == null ? DisplayMode.valueOf(layout.get("codeMode").asText()) : mode;
         require(meta.supportsDisplayMode().contains(display));
@@ -949,17 +946,22 @@ public class PrintRegistry {
         return new DocumentPayload(header.get(0), lines);
     }
 
-    private static String publicBaseUrl() {
-        String configured = System.getenv("JDY_PUBLIC_BASE_URL");
-        if (configured==null || configured.length()>512) return "";
+    static String publicBaseUrl(String configured) {
+        if (configured==null || configured.length()>512
+            || !configured.matches("(?i)https?://[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9_-]+)*/?")) return "";
         try {
             var uri = java.net.URI.create(configured);
             String host = uri.getHost();
-            if (host==null || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                || uri.getRawUserInfo()!=null || uri.getRawQuery()!=null || uri.getRawFragment()!=null
-                || uri.getPort()>65535 || uri.getPort()==0 || !uri.getRawPath().matches("(/[A-Za-z0-9_-]+)*/?")
-                || host.toLowerCase(java.util.Locale.ROOT).matches("(.*[.])?localhost[.]?|127[.].*|0[.]0[.]0[.]0|.*:.*"))
-                return "";
+            if (host==null || host.length()>253 || uri.getPort()>65535 || uri.getPort()==0) return "";
+            String[] labels = host.toLowerCase(java.util.Locale.ROOT).split("[.]",-1);
+            if (labels.length<2 || labels[0].equals("0") || labels[0].equals("127")
+                || labels[labels.length-1].equals("localhost")) return "";
+            boolean numeric = labels[labels.length-1].matches("[0-9]+");
+            if (numeric && labels.length!=4) return "";
+            for (String label:labels) {
+                if (!label.matches("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?") || label.matches("0x[a-f0-9]+")) return "";
+                if (numeric && (!label.matches("0|[1-9][0-9]{0,2}") || Integer.parseInt(label)>255)) return "";
+            }
             return uri.toASCIIString();
         } catch (IllegalArgumentException invalid) { return ""; }
     }
@@ -967,7 +969,7 @@ public class PrintRegistry {
     private Map<String, Object> templateResponse(String documentType, PrintTemplate template) {
         var response = new LinkedHashMap<String, Object>();
         response.put("documentType", documentType);
-        response.put("publicBaseUrl",publicBaseUrl());
+        response.put("publicBaseUrl",publicBaseUrl(System.getenv("JDY_PUBLIC_BASE_URL")));
         response.put("documentTitle", title(documentType));
         response.put("templateCode", template.templateCode());
         response.put("templateName", template.templateName());
@@ -1004,7 +1006,11 @@ public class PrintRegistry {
     }
 
     private PrintTemplate effectiveTemplate(String type) {
-        return withCompany(printTemplate(type));
+        String role = session.currentRoleCode();
+        var active = selected(rows(type,role,false),role);
+        if (active != null && Integer.valueOf(2).equals(active.get("publishedSchema")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"新版模板请使用浏览器打印或另存为 PDF");
+        return withCompany(active == null ? builtin("STANDARD") : templateFromRow(active));
     }
 
     private PrintTemplate withCompany(PrintTemplate t) {
@@ -1202,6 +1208,11 @@ public class PrintRegistry {
         conflict(row.get("version").equals(body.get("expectedVersion").intValue()));
     }
 
+    private static String singleLine(String name) {
+        require(!name.contains("\n") && !name.contains("\r"));
+        return name;
+    }
+
     private static String optional(ObjectNode body, String key, String fallback, int max) {
         if (key.equals("roleCode") && body.path(key).isNull()) return null;
         return body.has(key) ? text(body,key,max) : fallback;
@@ -1215,10 +1226,10 @@ public class PrintRegistry {
         var code = text(body,"templateCode",64);
         require(code.matches("[A-Za-z0-9_-]{2,64}") && !BUILTIN.equalsIgnoreCase(code));
         var source = optional(body,"sourceTemplateCode",BUILTIN,80);
-        var row = BUILTIN.equals(source) ? null : find(type,source,true);
+        var row = BUILTIN.equalsIgnoreCase(source) ? null : find(type,source,true);
         var scope = role(optional(body,"roleCode",row == null ? null : (String)row.get("roleCode"),80));
         var name = optional(body,"templateName","标准模板副本",120);
-        require(!name.isBlank());
+        require(!singleLine(name).isBlank());
         var copy = validate(metadata(type,true,true),layout(type,row,row != null && row.get("draft") != null));
         int n = jdbcTemplate.update("""
             INSERT INTO sys_print_template(document_type,template_code,template_name,role_code,company_name,
@@ -1238,7 +1249,7 @@ public class PrintRegistry {
     @TenantTransactional
     public Map<String,Object> saveDraft(String type,String code,String raw) {
         lock(type);
-        require(!BUILTIN.equals(code));
+        require(!BUILTIN.equalsIgnoreCase(code));
         var body = parse(raw);
         keys(body,"expectedVersion","layout","templateName","roleCode");
         var row = find(type,code,true);
@@ -1246,7 +1257,7 @@ public class PrintRegistry {
         var next = validate(metadata(type,true,true),body.path("layout"));
         var name = optional(body,"templateName",(String)row.get("templateName"),120);
         var scope = role(optional(body,"roleCode",(String)row.get("roleCode"),80));
-        require(!name.isBlank());
+        require(!singleLine(name).isBlank());
         if (Boolean.TRUE.equals(row.get("enabled"))) {
             require(name.equals(row.get("templateName")) && java.util.Objects.equals(scope,row.get("roleCode")));
         }
@@ -1269,7 +1280,7 @@ public class PrintRegistry {
     @TenantTransactional
     public Map<String,Object> publish(String type,String code,String raw) {
         lock(type);
-        require(!BUILTIN.equals(code));
+        require(!BUILTIN.equalsIgnoreCase(code));
         var body = parse(raw);
         keys(body,"expectedVersion","changeSummary","setAsDefault");
         var row = find(type,code,true);
@@ -1316,7 +1327,7 @@ public class PrintRegistry {
         keys(body,"templateCode","roleCode","expectedVersion");
         var role = role(optional(body,"roleCode",null,80));
         var code = text(body,"templateCode",80);
-        var row = BUILTIN.equals(code) ? null : find(type,code,true);
+        var row = BUILTIN.equalsIgnoreCase(code) ? null : find(type,code,true);
         if (row != null) {
             version(body,row);
             require(java.util.Objects.equals(role,row.get("roleCode")));
@@ -1359,13 +1370,13 @@ public class PrintRegistry {
     @TenantTransactional
     public Map<String,Object> rename(String type,String code,String raw) {
         lock(type);
-        require(!BUILTIN.equals(code));
+        require(!BUILTIN.equalsIgnoreCase(code));
         var body = parse(raw);
         keys(body,"expectedVersion","templateName");
         var row = find(type,code,true);
         version(body,row);
-        var name = text(body,"templateName",120).strip();
-        require(!name.isBlank());
+        var name = singleLine(text(body,"templateName",120)).strip();
+        require(!singleLine(name).isBlank());
         conflict(jdbcTemplate.update("""
             UPDATE sys_print_template SET template_name=?, version=version+1, updated_by=?, updated_at=now()
             WHERE id=? AND version=? AND archived_at IS NULL AND NOT builtin_pointer
@@ -1378,7 +1389,7 @@ public class PrintRegistry {
     @TenantTransactional
     public Map<String,Object> archive(String type,String code,String raw) {
         lock(type);
-        require(!BUILTIN.equals(code));
+        require(!BUILTIN.equalsIgnoreCase(code));
         var body = parse(raw);
         keys(body,"expectedVersion");
         var row = find(type,code,true);
@@ -1397,7 +1408,7 @@ public class PrintRegistry {
     @TenantTransactional(readOnly=true)
     public List<Map<String,Object>> revisions(String type,String code,Integer no) {
         manage();
-        require(supportedDocumentTypes().contains(type) && !BUILTIN.equals(code));
+        require(supportedDocumentTypes().contains(type) && !BUILTIN.equalsIgnoreCase(code));
         var templates = jdbcTemplate.queryForList("""
             SELECT id FROM sys_print_template WHERE document_type=? AND template_code=? AND NOT builtin_pointer
             """,type,code);

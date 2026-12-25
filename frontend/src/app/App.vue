@@ -370,7 +370,7 @@
             </div>
             <div class="print-template-head__actions pt-bar">
               <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
-              <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
+              <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || isV2PrintTemplate || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.hasDraft || printTemplateEdited" data-testid="print-template-publish" @click="persistPrintTemplate('publish')">发布生效</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.enabled || printTemplateEdited" data-testid="print-template-default" @click="persistPrintTemplate('default')">设为当前范围默认</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateEdited" data-testid="print-template-restore" @click="persistPrintTemplate('restore')">恢复为系统内置默认</button>
@@ -396,16 +396,16 @@
               </label>
               <label>
                 作用范围
-                <select v-model="printTemplateForm.roleCode" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" @change="printTemplateEdited = true" data-testid="print-template-role-code">
+                <select v-model="printTemplateForm.roleCode" :disabled="printBusy || isV2PrintTemplate || !printTemplateForm.editLayout || printTemplateForm.enabled" @change="printTemplateEdited = true" data-testid="print-template-role-code">
                   <option value="">通用</option>
                   <option v-for="code in printRoleOptions" :key="code" :value="code">{{ code }}</option>
                 </select>
               </label>
               <label>
                 模板名称
-                <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
+                <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || isV2PrintTemplate || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
               </label>
-              <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
+              <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || isV2PrintTemplate || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
           </section>
           <p v-if="printTemplateMessage" class="form-message" data-testid="print-template-message">{{ printTemplateMessage }}</p>
           <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
@@ -1297,6 +1297,7 @@ const printTemplates = ref<PrintTemplateConfig[]>([]);
 const printTemplateEdited = ref(false);
 const printTemplateMessage = ref("");
 const printTemplateForm = reactive<PrintTemplateConfig>({ ...defaultPrintTemplateForm });
+const isV2PrintTemplate = computed(() => printTemplateForm.editLayout?.schemaVersion === 2);
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const visibleModules = [...typedModuleCatalog, ...typedExcludedModules];
@@ -2423,7 +2424,7 @@ async function loadPrintTemplates() {
   enabledPrintRoles.value = roles;
   printTemplates.value = result.data;
   if (!printTemplateEdited.value) selectPrintTemplate(printTemplateForm.documentType);
-  printTemplateMessage.value = result.ok ? "" : result.message;
+  printTemplateMessage.value = result.message;
 }
 function selectPrintTemplate(documentType: string, templateCode?: string) {
   printSaveEpoch++;
@@ -2507,7 +2508,11 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
   if ((action === "publish" && !template.hasDraft) || (action === "default" && !template.enabled)) return;
   if (printTemplateEdited.value && ["publish","default","restore"].includes(action)) return;
   if (action === "draft") {
-    if (!template.editLayout || template.editLayout.schemaVersion===2) return;
+    if (template.editLayout?.schemaVersion===2) {
+      printTemplateMessage.value = "当前模板为 V2 布局，请待新版设计器就绪后编辑";
+      return;
+    }
+    if (!template.editLayout) return;
     if (!template.templateName.trim() || template.templateName.length>120) {
       printTemplateMessage.value = "请填写不超过 120 字的模板名称。";
       return;
@@ -2553,6 +2558,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
       return;
     }
     let saved = result.data;
+    let warning = "";
     if (action === "publish" || action === "default" || restore) {
       const fresh = await fetchPrintTemplates(pending.signal);
       if (!pending.current()) return;
@@ -2562,6 +2568,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
         printTemplateMessage.value = "操作已完成，列表刷新失败，请重新打开。";
         return;
       }
+      warning = fresh.message;
       saved = fresh.data.find(row => row.documentType === type && row.templateCode === saved.templateCode) ?? saved;
     } else {
       upsertPrintTemplate(saved);
@@ -2570,7 +2577,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
     applyPrintTemplateToForm(saved);
     if (action === "draft") printTemplateForm.isDefault = form.isDefault;
     printTemplateEdited.value = false;
-    printTemplateMessage.value = { clone: "已新建草稿副本", draft: "草稿已保存，发布后生效", publish: "模板已发布",
+    printTemplateMessage.value = warning || { clone: "已新建草稿副本", draft: "草稿已保存，发布后生效", publish: "模板已发布",
       default: "已设为当前范围默认", restore: (roleCode || "通用") + "范围已恢复系统内置默认" }[action];
   } finally {
     pending.finish();

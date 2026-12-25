@@ -28,20 +28,35 @@ export const carbonDefaults = {copyMode:"CARBON_SINGLE",copies:1,carbonPlacement
 const hundredths = (n:number) => Math.round(n*100);
 
 export function upgradeV1LayoutToV2(v1:PrintLayoutV1, docType:string):PrintLayoutV2 {
+  const {layout,adjustments} = reviewV1LayoutUpgrade(v1,docType);
+  if (adjustments.length) throw Object.assign(new Error(adjustments.join("；")),{adjustments});
+  return layout;
+}
+
+export function reviewV1LayoutUpgrade(v1:PrintLayoutV1, docType:string):{layout:PrintLayoutV2;adjustments:string[]} {
   // Copy only the editable arrays. Vue reactive proxies cannot be structured-cloned.
   const {page,signatures,summary,footer,header} = v1;
   const table = {...v1.table,columns:v1.table.columns.map(c=>({...c}))};
   const {size,orientation,copies} = page;
+  if (!["A4","A5"].includes(size) || !["PORTRAIT","LANDSCAPE"].includes(orientation))
+    throw new Error("旧模板纸张或方向无效");
   const [short,long] = paperPresets[size];
   const [widthMm,heightMm] = orientation==="PORTRAIT" ? [short,long] : [long,short];
   const [topMm,rightMm,bottomMm,leftMm] = page.marginMm;
   const available = hundredths(widthMm)-hundredths(leftMm)-hundredths(rightMm);
+  if (!Number.isFinite(available) || available<6000 || page.marginMm.length!==4 ||
+      page.marginMm.some(n=>!Number.isFinite(n) || n<0 || n>50) ||
+      hundredths(heightMm)-hundredths(topMm)-hundredths(bottomMm)<6000) throw new Error("旧模板版心须至少为 60mm");
+  if (table.columns.some(c=>!Number.isFinite(c.widthPct) || c.widthPct<(c.visible?3:0) || c.widthPct>80))
+    throw new Error("旧模板列宽百分比无效");
+  const adjustments = header.fields.filter(f=>f.label.length>24).map(f=>"表头「"+f.label+"」须缩短至 24 字以内");
+  if (footer.footerNote.length>120) adjustments.push("页脚须缩短至 120 字以内");
   for (const suffix of ["Code","Name"]) {
     const own = table.columns.find(c=>c.key==="own"+suffix);
     const partner = table.columns.find(c=>c.key==="partner"+suffix);
-    if (!own || !partner || v1.codeMode==="BOTH" || !(own.visible || partner.visible)) continue;
-    own.visible = v1.codeMode==="OWN";
-    partner.visible = !own.visible;
+    if (v1.codeMode==="BOTH" || !(own?.visible || partner?.visible)) continue;
+    if (own) own.visible = v1.codeMode==="OWN";
+    if (partner) partner.visible = v1.codeMode==="PARTNER";
   }
   const weights = table.columns.map(c=>c.visible ? c.widthPct || 3 : 0);
   const total = weights.reduce((a,b)=>a+b,0);
@@ -54,7 +69,7 @@ export function upgradeV1LayoutToV2(v1:PrintLayoutV1, docType:string):PrintLayou
   const slots:PrintLayoutV2["signature"]["slots"] = signatures.slots.map(s=>({...s,kind:"LINE",lineWidthMm:25}));
   if (docType==="sales-out") slots.push({key:"custom_receipt_date",label:"收货日期",kind:"DATE",visible:true,lineWidthMm:40});
   const shown = (key:string)=>summary.visible && summary.fields.some(f=>f.key===key && f.visible);
-  return {schemaVersion:2,documentType:docType,codeMode:v1.codeMode,
+  return {adjustments,layout:{schemaVersion:2,documentType:docType,codeMode:v1.codeMode,
     page:{size,orientation,widthMm,heightMm,margins:{topMm,rightMm,bottomMm,leftMm},offset:{xMm:0,yMm:0},
       copies,copyMode:"PLAIN_MULTI",copyLabels:Array.from({length:copies},(_,i)=>"第 "+(i+1)+" 联"),
       preset:"LASER",qrCode:{enabled:false,placement:"TOP_RIGHT"}},
@@ -63,23 +78,107 @@ export function upgradeV1LayoutToV2(v1:PrintLayoutV1, docType:string):PrintLayou
     header:{...header,fields:header.fields.map(f=>({...f})),columns:3},table:{columns,repeatHead:table.repeatHead,headMinHeightMm:6,rowMinHeightMm:6,fixedRowsPerPage:0,overflowMode:"WRAP"},
     summary:{showTotalQty:shown("totalQty"),showTotalAmount:shown("totalAmount"),showPageSubtotal:false,showAmountUpper:summary.visible && summary.showInWords},
     signature:{visible:signatures.visible,showSeal:signatures.showSeal,placement:"AFTER_SUMMARY",columns:3,gapMm:4,slots},
-    footer:{leftText:footer.footerNote,showPageNumber:footer.showPageNumber,showCopyLabel:true}};
+    footer:{leftText:footer.footerNote,showPageNumber:footer.showPageNumber,showCopyLabel:true}}};
 }
 
-export function buildPrintExportFilename(partnerName:string|undefined|null,docLabel:string,billNo:string) {
-  const safe = (s:string)=>s.replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu,"").trim().replace(/[. ]+$/,"");
-  return (safe(partnerName??"") || safe(docLabel) || "单据")+"_"+safe(billNo)+".pdf";
+type OptionalText = string|null|undefined;
+export function buildPrintExportFilename(partnerName?:OptionalText,docLabel?:OptionalText,billNo?:OptionalText) {
+  const safe = (s:OptionalText)=>(s??"").replace(/[\\/:*?"<>|\p{Cc}\p{Cf}\p{Cs}]/gu,"")
+    .replace(/\.{2,}/g,"").trim().replace(/^[. ]+|[. ]+$/g,"");
+  const bill = safe(billNo);
+  const base = (safe(partnerName) || safe(docLabel) || "单据")+(bill?"_"+bill:"");
+  let name = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(?:\.|$)/i.test(base) ? "_" : "";
+  const encoder = new TextEncoder();
+  let remaining = 196-name.length;
+  for (const point of base) {
+    remaining -= encoder.encode(point).length;
+    if (remaining<0) break;
+    name += point;
+  }
+  return name.replace(/[. ]+$/,"")+".pdf";
 }
 
-export function buildCloudScanQrUrl(publicBaseUrl:string,accountSetId:string,docType:string,billNo:string) {
-  if (!/^https?:\/\/[a-z0-9.-]+(:\d+)?(\/[a-z0-9_-]+)*\/?$/i.test(publicBaseUrl) ||
-      ![accountSetId,docType,billNo].every(s=>s.trim())) return "";
+// Validate the raw authority before URL normalizes shorthand, hex or octal IPv4.
+export function buildCloudScanQrUrl(publicBaseUrl:OptionalText,accountSetId:OptionalText,docType:OptionalText,billNo:OptionalText) {
   try {
-    const url = new URL(publicBaseUrl);
-    if (/(^|\.)localhost\.?$|^127\.|^0\.0\.0\.0$/.test(url.hostname) || url.port==="0") return "";
-    url.search = new URLSearchParams({scan:"1",accountSetId,docType,billNo}).toString();
+    if (typeof publicBaseUrl!=="string" || publicBaseUrl.length>512) return "";
+    const base = publicBaseUrl.trim();
+    const match = /^https?:\/\/([a-z0-9.-]+)(:\d+)?(\/[a-z0-9_-]+)*\/?$/i.exec(base);
+    if (!match || base!==publicBaseUrl || match[1].length>253) return "";
+    const labels = match[1].toLowerCase().split(".");
+    const last = labels.at(-1)!;
+    if (labels.length<2 || ["0","127"].includes(labels[0]) || last==="localhost" ||
+        labels.some(l=>!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(l) || /^0x[a-f0-9]+$/.test(l))) return "";
+    if (/^\d+$/.test(last) && (labels.length!==4 || labels.some(l=>!/^(0|[1-9]\d{0,2})$/.test(l) || Number(l)>255))) return "";
+    const url = new URL(base);
+    if (url.port==="0" || !accountSetId?.trim() || !docType?.trim() || !billNo?.trim()) return "";
+    url.search = new URLSearchParams({scan:"1",accountSetId:accountSetId.trim(),docType:docType.trim(),billNo:billNo.trim()}).toString();
     return url.href;
   } catch { return ""; }
+}
+
+// HTML 4 named references plus PrintLayoutValidator.decodeEntity aliases.
+// Pure lookup keeps browser and Node validation identical without an HTML sink.
+const entities:Readonly<Record<string,number>> = {
+  AElig:198,AMP:38,Aacute:193,Acirc:194,Agrave:192,Alpha:913,Aring:197,Atilde:195,
+  Auml:196,Beta:914,Ccedil:199,Chi:935,Dagger:8225,Delta:916,ETH:208,Eacute:201,
+  Ecirc:202,Egrave:200,Epsilon:917,Eta:919,Euml:203,GT:62,Gamma:915,Iacute:205,
+  Icirc:206,Igrave:204,Iota:921,Iuml:207,Kappa:922,LT:60,Lambda:923,Mu:924,
+  NewLine:10,Ntilde:209,Nu:925,OElig:338,Oacute:211,Ocirc:212,Ograve:210,Omega:937,
+  Omicron:927,Oslash:216,Otilde:213,Ouml:214,Phi:934,Pi:928,Prime:8243,Psi:936,
+  QUOT:34,Rho:929,Scaron:352,Sigma:931,THORN:222,Tab:9,Tau:932,Theta:920,
+  Uacute:218,Ucirc:219,Ugrave:217,Upsilon:933,Uuml:220,Xi:926,Yacute:221,Yuml:376,
+  Zeta:918,aacute:225,acirc:226,acute:180,aelig:230,agrave:224,alefsym:8501,alpha:945,
+  amp:38,and:8743,ang:8736,apos:39,aring:229,asymp:8776,atilde:227,auml:228,
+  bdquo:8222,beta:946,brvbar:166,bull:8226,cap:8745,ccedil:231,cedil:184,cent:162,
+  chi:967,circ:710,clubs:9827,colon:58,cong:8773,copy:169,crarr:8629,cup:8746,
+  curren:164,dArr:8659,dagger:8224,darr:8595,deg:176,delta:948,diams:9830,divide:247,
+  eacute:233,ecirc:234,egrave:232,empty:8709,emsp:8195,ensp:8194,epsilon:949,equiv:8801,
+  eta:951,eth:240,euml:235,euro:8364,exist:8707,fnof:402,forall:8704,frac12:189,
+  frac14:188,frac34:190,frasl:8260,gamma:947,ge:8805,gt:62,hArr:8660,harr:8596,
+  hearts:9829,hellip:8230,iacute:237,icirc:238,iexcl:161,igrave:236,image:8465,infin:8734,
+  int:8747,iota:953,iquest:191,isin:8712,iuml:239,kappa:954,lArr:8656,lambda:955,
+  lang:9001,laquo:171,larr:8592,lceil:8968,ldquo:8220,le:8804,lfloor:8970,lowast:8727,
+  loz:9674,lrm:8206,lsaquo:8249,lsquo:8216,lt:60,macr:175,mdash:8212,micro:181,
+  middot:183,minus:8722,mu:956,nabla:8711,nbsp:160,ndash:8211,ne:8800,ni:8715,
+  not:172,notin:8713,nsub:8836,ntilde:241,nu:957,oacute:243,ocirc:244,oelig:339,
+  ograve:242,oline:8254,omega:969,omicron:959,oplus:8853,or:8744,ordf:170,ordm:186,
+  oslash:248,otilde:245,otimes:8855,ouml:246,para:182,part:8706,period:46,permil:8240,
+  perp:8869,phi:966,pi:960,piv:982,plusmn:177,pound:163,prime:8242,prod:8719,
+  prop:8733,psi:968,quot:34,rArr:8658,radic:8730,rang:9002,raquo:187,rarr:8594,
+  rceil:8969,rdquo:8221,real:8476,reg:174,rfloor:8971,rho:961,rlm:8207,rsaquo:8250,
+  rsquo:8217,sbquo:8218,scaron:353,sdot:8901,sect:167,shy:173,sigma:963,sigmaf:962,
+  sim:8764,sol:47,spades:9824,sub:8834,sube:8838,sum:8721,sup:8835,sup1:185,
+  sup2:178,sup3:179,supe:8839,szlig:223,tau:964,there4:8756,theta:952,thetasym:977,
+  thinsp:8201,thorn:254,tilde:732,times:215,trade:8482,uArr:8657,uacute:250,uarr:8593,
+  ucirc:251,ugrave:249,uml:168,upsih:978,upsilon:965,uuml:252,weierp:8472,xi:958,
+  yacute:253,yen:165,yuml:255,zeta:950,zwj:8205,zwnj:8204
+};
+const ENTITY = /&[^;\t-\r &]+;|&#(?:[xX][0-9a-fA-F]+|[0-9]+)/g;
+const GAP = "[\\t-\\r \\p{Z}]*";
+const protocols = ["data","http","https","ftp","ftps","file","mailto","blob","about","ws","wss","view-source","jar"]
+  .map(word=>word.split("").join(GAP));
+protocols.push("ftp".split("").join(GAP)+GAP+"s?"+GAP+"[+](?:[a-z0-9+.-]"+GAP+")+");
+const EXTERNAL = new RegExp("(?<![a-z])(?:"+protocols.join("|")+")"+GAP+":","u");
+const UNSAFE = /[<>]|(?:java|vb|live)script:|\/\/|www\./i;
+function decodeEntity(token:string) {
+  const digits = /^&#([xX][\da-fA-F]+|\d+);?$/.exec(token)?.[1];
+  const key = token.slice(1,-1);
+  const point = digits ? Number(/^x/i.test(digits)?"0"+digits:digits) : Object.hasOwn(entities,key) ? entities[key] : NaN;
+  if (!Number.isInteger(point) || point<0 || point>0x10ffff || (point>=0xd800 && point<=0xdfff))
+    throw new Error("打印模板字符不合法");
+  return String.fromCodePoint(point);
+}
+function text(s:string,max:number) {
+  if (typeof s!=="string" || s.length>max) return false;
+  let check = s;
+  for (let round=0;round<6;round++) {
+    const decoded = check.replace(ENTITY,decodeEntity);
+    if (decoded===check) break;
+    check = decoded;
+  }
+  return !check.match(ENTITY) && !/[\p{Cf}\p{Cs}\x00-\x09\x0b-\x1f\x7f-\x9f]/u.test(check)
+    && !EXTERNAL.test(check.replace(/[A-Z]/g,c=>c.toLowerCase())) && !UNSAFE.test(check.replace(/[\t-\r \p{Z}]/gu,""));
 }
 
 // Validate parsed JSON before it reaches layout controls. The server also checks raw duplicate JSON keys.
@@ -90,9 +189,6 @@ export function isPrintLayoutV2(input:unknown, capability?:PrintCapability):inpu
   const num = (n:number,min:number,max:number)=>Number.isFinite(n) && n>=min && n<=max && hundredths(n)/100===n;
   const int = (n:number,min:number,max:number)=>Number.isInteger(n) && num(n,min,max);
   const bool = (b:unknown)=>typeof b==="boolean";
-  const text = (s:string,max:number)=>typeof s==="string" && s.length<=max
-    && !/[<>]|[\p{Cf}\p{Cs}]|[\x00-\x09\x0b-\x1f\x7f-\x9f]|&(?:#|[^;\s&]+;)/u.test(s)
-    && !/\/\/|www\.|(?:javascript|vbscript|livescript|https?|data|file|ftps?|mailto|blob|about|wss?|view-source|jar):/i.test(s.replace(/\s/g,""));
   const align = (s:string)=>["left","center","right"].includes(s);
   const unique = (items:PrintLayoutField[])=>Array.isArray(items) && new Set(items.map(i=>i.key)).size===items.length;
   const field = (f:PrintLayoutField,max:number)=>text(f.key,80) && !!f.key && text(f.label,max) && bool(f.visible);
@@ -110,7 +206,7 @@ export function isPrintLayoutV2(input:unknown, capability?:PrintCapability):inpu
     if (carbon) {
       if (p.copies!==1 || !text(p.carbonText,60) || !["RIGHT_VERTICAL","FOOTER_RIGHT","NONE"].includes(p.carbonPlacement)) return false;
     } else if (p.copyMode!=="PLAIN_MULTI" || !Array.isArray(p.copyLabels) || p.copyLabels.length!==p.copies ||
-        !p.copyLabels.every(v=>text(v,12) && v.trim())) return false;
+        !p.copyLabels.every(v=>text(v,12) && /[^\n \u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/u.test(v))) return false;
     const portrait = p.orientation==="PORTRAIT";
     if (!["PORTRAIT","LANDSCAPE"].includes(p.orientation) || (portrait ? p.widthMm>p.heightMm : p.widthMm<p.heightMm)) return false;
     if (p.size!=="CUSTOM" && (!["A4","A5"].includes(p.size) || paperPresets[p.size][portrait?0:1]!==p.widthMm ||

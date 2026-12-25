@@ -294,6 +294,79 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.equal(upgraded.styles.company.sizePt,16);
   assert.equal(v2.isPrintLayoutV2(upgraded),true);
   assert.equal(v2.isPrintLayoutV2({...upgraded,other:true}),false);
+  const copy = structuredClone(upgraded);
+  for (const label of ["Screws: M6","Rows: 8","Profile: AL6061","Metadata: V2","R&amp;D","&copy; 2026","&#65;","&amp;copy;"]) {
+    copy.footer.leftText=label;
+    assert.equal(v2.isPrintLayoutV2(copy),true,label);
+    assert.equal(copy.footer.leftText,label);
+  }
+  for (const label of ["&amp;lt;script&gt;","&#x68;ttps&colon;","ftps+ssl:","f t p +s s l :","&#xD800;","&Tab;","&unknown;"]) {
+    copy.footer.leftText=label;
+    assert.equal(v2.isPrintLayoutV2(copy),false,label);
+  }
+  copy.footer.leftText="A &amp; B";
+  copy.table.columns[0].label="Screws: M6";
+  const row={documentType:"sales-out",templateCode:"V2",editLayout:copy};
+  const listing=api.slice(api.indexOf("async function fetchPrintTemplates("),api.indexOf("export async function savePrintTemplate("));
+  const requests=[];
+  const responses=[Response.json(row),Response.json([row,{...row,editLayout:{schemaVersion:2}}]),
+    Response.json(row),Response.json(row),Response.json({...row,archived:true}),Response.json({message:"冲突"},{status:409})];
+  const lifecycle=execute(actions+client+listing+"\nreturn {savePrintDraft,fetchPrintTemplates,renamePrintTemplate,archivePrintTemplate};",{
+    isPrintLayoutV2:v2.isPrintLayoutV2,useSessionStore:()=>({accountSetId:{value:"A"}}),businessReason:s=>s,
+    fetch:async(url,init)=>{requests.push({url,init});return responses.shift();}
+  });
+  assert.equal((await lifecycle.savePrintDraft("sales-out","V2",{expectedVersion:1,layout:{...copy,unknown:1}})).ok,false);
+  assert.equal(requests.length,0);
+  const savedLayout=await lifecycle.savePrintDraft("sales-out","V2",{expectedVersion:1,layout:copy},signal);
+  assert.deepEqual(savedLayout.data.editLayout,JSON.parse(requests[0].init.body).layout);
+  const loaded=await lifecycle.fetchPrintTemplates(signal);
+  assert.equal(loaded.ok,true);
+  assert.deepEqual(loaded.data,[row]);
+  assert.match(loaded.message,/跳过 1/);
+  assert.equal((await lifecycle.renamePrintTemplate("sales-out","V2",{expectedVersion:2,templateName:"签收"},signal)).ok,true);
+  for (const expected of [false,true])
+    assert.equal((await lifecycle.archivePrintTemplate("sales-out","V2",{expectedVersion:3},signal)).ok,expected);
+  assert.equal((await lifecycle.renamePrintTemplate("sales-out","V2",{expectedVersion:1,templateName:"冲突"},signal)).versionConflict,true);
+  assert.match(requests[2].url,/V2\/rename$/);
+  assert.match(requests[3].url,/V2\/archive$/);
+  for (const {init} of requests) {
+    assert.equal(init.headers["X-Account-Set-Id"],"A");
+    assert.equal(init.signal,signal);
+  }
+  const legacy=structuredClone(source);
+  legacy.header.fields=[{key:"billNo",label:"字".repeat(25),visible:true}];
+  legacy.footer.footerNote="文".repeat(121);
+  const review=v2.reviewV1LayoutUpgrade(legacy,"sales-out");
+  assert.equal(review.adjustments.length,2);
+  assert.equal(review.layout.footer.leftText,legacy.footer.footerNote);
+  assert.throws(()=>v2.upgradeV1LayoutToV2(legacy,"sales-out"),/表头.*页脚/);
+  const sparse=structuredClone(source);
+  sparse.table.columns[0].key="partnerCode";
+  assert.equal(v2.upgradeV1LayoutToV2(sparse,"sales-out").table.columns[0].visible,false);
+  sparse.table.columns[3].widthPct=NaN;
+  assert.throws(()=>v2.upgradeV1LayoutToV2(sparse,"sales-out"),/列宽/);
+  sparse.page.size="CUSTOM";
+  assert.throws(()=>v2.upgradeV1LayoutToV2(sparse,"sales-out"),/纸张/);
+  sparse.page.size="A5";
+  sparse.page.marginMm=[10,50,10,50];
+  assert.throws(()=>v2.upgradeV1LayoutToV2(sparse,"sales-out"),/版心/);
+  for (const host of ["127.1","0177.0.0.1","0x7f000001","2130706433","0.2.3.4","localhost..","a.localhost",
+    "example..com","-a.example","example.com.","0x7f.0.0.1","256.1.2.3","01.2.3.4",".","a".repeat(64)+".example"])
+    assert.equal(v2.buildCloudScanQrUrl("http://"+host,"A","sales-out","S"),"",host);
+  for (let i=0;i<4;i++) {
+    const args=["https://example.com","A","sales-out","S"];
+    args[i]=null;
+    assert.equal(v2.buildCloudScanQrUrl(...args),"");
+  }
+  assert.equal(v2.buildCloudScanQrUrl("https://erp.example.com/"+"a".repeat(520),"A","x","S"),"");
+  assert.match(v2.buildCloudScanQrUrl("http://192.168.1.2:8080","A","x","S"),/^http:\/\/192\.168\.1\.2:8080\//);
+  assert.equal(v2.buildPrintExportFilename(null,null,null),"单据.pdf");
+  assert.equal(v2.buildPrintExportFilename(".. con.txt. ",null,""),"_con.txt.pdf");
+  assert.equal(v2.buildPrintExportFilename("../LPT9",undefined,".."),"_LPT9.pdf");
+  const filename=v2.buildPrintExportFilename("😀".repeat(100),null,"X");
+  assert.ok(Buffer.byteLength(filename)<=200 && filename.isWellFormed() && filename.endsWith(".pdf"));
+  assert.equal(app.match(/:disabled="[^"]*isV2PrintTemplate/g).length,4);
+  assert.match(designer,/disabled="!layout[^"]*">真实预演/);
   upgraded.table.columns[0].widthMm+=0.01;
   assert.equal(v2.isPrintLayoutV2(upgraded),false);
   assert.equal(source.table.columns[0].widthPct,33.33);

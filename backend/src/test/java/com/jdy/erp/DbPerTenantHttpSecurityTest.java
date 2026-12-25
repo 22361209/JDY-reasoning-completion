@@ -255,6 +255,13 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         String base="/api/documents/sales-order/";
         String root=base+"print-templates/";
         String target=root+"V2COPY/";
+        var baseUrl=com.jdy.erp.reports.application.PrintRegistry.class.getDeclaredMethod("publicBaseUrl",String.class);
+        baseUrl.setAccessible(true);
+        for (String invalid:List.of("127.1","0177.0.0.1","0x7f000001","2130706433","0.2.3.4","localhost..",
+                "a.localhost","example..com","-a.example","example.com.","0x7f.0.0.1","256.1.2.3","01.2.3.4"))
+            assertThat(baseUrl.invoke(null,"https://"+invalid)).isEqualTo("");
+        for (String valid:List.of("https://erp.example.com/app","http://192.168.1.2:8080"))
+            assertThat(baseUrl.invoke(null,valid)).isEqualTo(valid);
         var json=new com.fasterxml.jackson.databind.ObjectMapper();
         var list=mvc.perform(get("/api/documents/print-templates").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
@@ -295,14 +302,27 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         company.put("color","red");
         saveV2(target,l,1,400);
         company.put("color","#ffffff");
-        slots.add(slots.get(0));
+        column.put("key","partnerCode");
+        saveV2(target,l,1,400);
+        column.put("key","qty");
+        var slot=(com.fasterxml.jackson.databind.node.ObjectNode)slots.get(1);
+        slot.put("key","custom_0");
+        saveV2(target,l,1,400);
+        slot.put("key","custom_1");
+        slots.add(slot.deepCopy().put("key","custom_12"));
         saveV2(target,l,1,400);
         slots.remove(12);
+        column.put("label","Screws: M6");
+        ((com.fasterxml.jackson.databind.node.ObjectNode)l.get("footer")).put("leftText","A &amp; B");
         saveV2(target,l,1,200);
+        mvc.perform(get(base+"print-sample-data").param("stage","draft").param("templateCode","V2COPY").session(session).header(HEADER,id))
+            .andExpect(jsonPath("$.layout.footer.leftText").value("A &amp; B"))
+            .andExpect(jsonPath("$.layout.table.columns[0].label").value("Screws: M6"));
         String old="{\"templateCode\":\"V2COPY\"}";
         mvc.perform(put(base+"print-template").session(session).header(HEADER,id).contentType("application/json").content(old))
             .andExpect(status().isConflict());
         actionV2(target+"publish",2,",\"setAsDefault\":true",200);
+        mvc.perform(get(base+"PRINT-S/print.html").session(session).header(HEADER,id)).andExpect(status().isConflict());
         mvc.perform(get(base+"PRINT-S/print.pdf").session(session).header(HEADER,id)).andExpect(status().isConflict());
         mvc.perform(get(base+"PRINT-S/print-data").session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.layout.page.qrCode.enabled").value(true)).andExpect(jsonPath("$.template.paperSize").value("CUSTOM"))
@@ -312,6 +332,11 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         actionV2(root+"BUILTIN_STANDARD/rename",1,",\"templateName\":\"X\"",400);
         mvc.perform(post(target+"rename").session(session).header(HEADER,UUID.randomUUID()).contentType("application/json")
             .content("{}")).andExpect(status().isConflict());
+        actionV2(root+"builtin_standard/rename",1,",\"templateName\":\"X\"",400);
+        for (String invalid:List.of("  ","A\\nB","X\\n","A\\rB"))
+            actionV2(target+"rename",3,",\"templateName\":\""+invalid+"\"",400);
+        mvc.perform(post(target+"archive").session(session).header(HEADER,UUID.randomUUID()).contentType("application/json")
+            .content("{\"expectedVersion\":3}")).andExpect(status().isConflict());
         concurrentTransfer(target+"rename","{\"expectedVersion\":3,\"templateName\":\"签收\"}",200);
         actionV2(target+"rename",3,",\"templateName\":\"过期\"",409);
         page.remove(List.of("carbonText","carbonPlacement"));
@@ -337,6 +362,8 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .andExpect(status().isConflict());
         mvc.perform(put(base+"print-template").session(session).header(HEADER,id).contentType("application/json").content(old))
             .andExpect(status().isConflict());
+        actionV2(root+"default",8,",\"templateCode\":\"V2COPY\"",404);
+        actionV2(target+"archive",8,"",404);
         saveV2(target,l,8,404);
         actionV2(target+"rename",8,",\"templateName\":\"X\"",404);
     }

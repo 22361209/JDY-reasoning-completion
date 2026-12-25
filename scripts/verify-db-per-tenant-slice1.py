@@ -213,6 +213,22 @@ def provision(db, upgrade=False, reset_fixture=False):
         run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','10',PGPASSWORD=KEYS[MAINT])
         assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','v10']
         assert query(db, "SELECT conname FROM pg_constraint WHERE conrelid='sys_print_template_revision'::regclass AND conname='sys_print_template_revision_schema_version_check'")
+        # Existing V10 publication and draft must survive the constraint replacement byte for byte.
+        query(db, """INSERT INTO sys_print_template_revision
+            (template_id,revision_no,schema_version,status,layout_json,published_by,published_at)
+            SELECT id,n,1,CASE n WHEN 1 THEN 'PUBLISHED' ELSE 'DRAFT' END,
+                jsonb_build_object('schemaVersion',1,'documentType',document_type,'footer',
+                    jsonb_build_object('footerNote',CASE n WHEN 1 THEN '已发布原文' ELSE '待发布原文' END)),
+                CASE WHEN n=1 THEN 'fixture' END, CASE WHEN n=1 THEN now() END
+            FROM sys_print_template CROSS JOIN generate_series(1,2) n
+            WHERE document_type='purchase-order' AND template_code='STANDARD';
+            UPDATE sys_print_template SET published_revision_no=1,draft_revision_no=2
+            WHERE document_type='purchase-order' AND template_code='STANDARD'""", MAINT)
+        revisions = """SELECT t.id,t.is_default,t.published_revision_no,t.draft_revision_no,to_jsonb(r)
+            FROM sys_print_template t JOIN sys_print_template_revision r ON r.template_id=t.id
+            WHERE document_type='purchase-order' AND template_code='STANDARD' ORDER BY r.revision_no"""
+        saved = query(db,revisions,MAINT)
+        assert len(saved.splitlines())==2 and all('|t|1|2|' in row for row in saved.splitlines())
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     ops('grant', db)
     if reset_fixture:
@@ -227,13 +243,21 @@ def provision(db, upgrade=False, reset_fixture=False):
         assert query(db,"SELECT indisvalid FROM pg_index WHERE indexrelid='idx_md_product_upper_code_prefix'::regclass") == 't'
         assert query(db,"SELECT count(*) FROM sys_print_template WHERE template_code='STANDARD' AND archived_at IS NULL") == '6'
     if upgrade:
-        print('V10 to V11 template upgrade and prefix index verified')
+        assert query(db,revisions,role)==saved
+        assert query(db,"""SELECT count(*) FROM pg_constraint WHERE conrelid='sys_print_template'::regclass
+            AND confrelid='sys_print_template_revision'::regclass AND contype='f' AND convalidated
+            AND cardinality(conkey)=2""",role)=='2'
+        assert query(db,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
+            SELECT id,3,2,'DRAFT','{"schemaVersion":2}' FROM sys_print_template
+            WHERE document_type='purchase-order' AND template_code='STANDARD' RETURNING schema_version""",role)=='2'
+        print('V10 to V11 snapshots, pointers, defaults, keys, V2 and prefix index verified')
         assert query(db,"""SELECT template_code,margin_left_mm,coalesce(role_code,'')
             FROM sys_print_template WHERE company_name='Existing' AND version=1 AND published_revision_no IS NULL
             AND draft_revision_no IS NULL ORDER BY template_code""",role) == 'ROLE_CUSTOM|12.00|WAREHOUSE\nSTANDARD|19.00|'
         query(db,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
             SELECT id,1,1,'DRAFT','{}' FROM sys_print_template WHERE template_code='ROLE_CUSTOM';
-            UPDATE sys_print_template_revision SET status='PUBLISHED',published_by='fixture',published_at=now();""",role)
+            UPDATE sys_print_template_revision SET status='PUBLISHED',published_by='fixture',published_at=now()
+            WHERE template_id=(SELECT id FROM sys_print_template WHERE template_code='ROLE_CUSTOM');""",role)
         query(db,"UPDATE sys_print_template_revision SET layout_json='{}'",role,"Published revision is immutable")
         assert query(db,"""SELECT bool_and(has_table_privilege('sys_print_template_revision',priv))
             FROM unnest(array['SELECT','INSERT','UPDATE','TRUNCATE']) priv""",role)=='t'

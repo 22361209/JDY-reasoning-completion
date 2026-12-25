@@ -32,6 +32,8 @@ class FilterTest(unittest.TestCase):
                 self.assertIsNone(filters.arguments(["--drill"], env, drill=True))
                 with self.assertRaisesRegex(RuntimeError, "CI forbids"):
                     filters.arguments(["--test-filter", "bom"], env)
+                with self.assertRaisesRegex(RuntimeError, "CI forbids"):
+                    filters.arguments(["--test-filter", "F009"], env)
 
     def test_injection(self):
         for key in ("TEST_FILTER", "JDY_TEST_FILTER"):

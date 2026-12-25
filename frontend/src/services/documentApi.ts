@@ -173,10 +173,15 @@ function validTemplate(value: unknown) {
     && layout.page.marginMm.length === 4);
 }
 async function templateRequest<T>(type: string, path: string, method: string, body?: unknown, signal?: AbortSignal) {
+  if (method==="PUT" && printObject(body) && printObject(body.layout) && body.layout.schemaVersion===2
+      && (!isPrintLayoutV2(body.layout) || body.layout.documentType!==type)) {
+    return {ok:false,status:400,versionConflict:false,accountConflict:false,message:"新版打印模板版式不合法，请检查后保存。",data:undefined};
+  }
   const url = "/api/documents/" + encodeURIComponent(type) + "/" + path;
   const result = await callDocument(url, method, body, signal, useSessionStore().accountSetId.value);
   const data = result.data;
   const valid = path.split("?")[0].endsWith("/revisions") ? Array.isArray(data) && data.every(printObject)
+    : path.endsWith("/archive") ? printObject(data) && data.archived===true && validTemplate(data)
     : path.startsWith("print-sample-data") ? printObject(data) : validTemplate(data);
   if (result.ok && !valid) return { ...result, ok: false, message: "打印模板响应格式异常。", data: undefined };
   return { ...result, data: result.ok ? data as T : undefined };
@@ -676,10 +681,12 @@ export async function getDocumentPrintData(type: string, billNo: string, display
 
 export async function fetchPrintTemplates(signal?: AbortSignal, documentType?: string): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
   const result = await callDocument("/api/documents/print-templates" + (documentType ? "?documentType=" + encodeURIComponent(documentType) : ""), "GET", undefined, signal, useSessionStore().accountSetId.value);
-  if (!result.ok || !Array.isArray(result.data) || !result.data.every(validTemplate)) {
+  if (!result.ok || !Array.isArray(result.data)) {
     return { ok: false, message: result.message || "打印模板加载失败。", data: [] };
   }
-  return { ok: true, message: "", data: result.data as PrintTemplateConfig[] };
+  const data = result.data.filter(validTemplate) as PrintTemplateConfig[];
+  const invalid = result.data.length-data.length;
+  return {ok:!invalid || data.length>0,message:invalid ? "已跳过 "+invalid+" 个格式异常的打印模板，请联系管理员核查。" : "",data};
 }
 
 export async function savePrintTemplate(documentType: string, payload: Omit<PrintTemplateConfig, "documentType" | "documentTitle" | "enabled">): Promise<{ ok: boolean; message: string; data?: PrintTemplateConfig }> {
@@ -745,7 +752,7 @@ async function callDocument(url: string, method: string, body?: unknown, signal?
     }
     if (!response.ok) {
       if (response.status < 500) attempt?.settle();
-      return { ok: false, status: response.status, accountConflict: response.headers?.get?.("X-Account-Conflict") === "true", ...await documentError(response) };
+      return { ok: false, status: response.status, accountConflict: response.headers?.get?.("X-Account-Conflict") === "true", ...await documentError(response,url) };
     }
     const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json();
     return { ok:true,status:response.status,versionConflict:false,accountConflict:false,message:"",data };
@@ -766,16 +773,16 @@ async function readDocumentErrorMessage(response: Response) {
   return (await documentError(response)).message;
 }
 
-async function documentError(response: Response) {
+async function documentError(response: Response, url = "") {
   const status = response.status;
-  const fallback = { versionConflict: false, message: status === 401 ? "登录已失效，请重新登录。"
+  const fallback = { versionConflict: status===409 && url.includes("/print-template") && response.headers?.get?.("X-Account-Conflict")!=="true", message: status === 401 ? "登录已失效，请重新登录。"
     : status === 403 ? "无权执行此操作。" : status >= 500 ? "服务暂时不可用，请稍后再试。" : "单据操作失败，请刷新后核对。" };
   if (status === 401 || status === 403 || status >= 500) return fallback;
   try {
     const payload = JSON.parse(await response.text());
     const reason = payload?.reason || payload?.message || payload?.detail;
     const message = typeof reason === "string" ? reason.trim() : "";
-    return { versionConflict: status === 409 && (payload?.code === "PURCHASE_VERSION_CONFLICT" || payload?.code === "PRODUCTION_VERSION_CONFLICT"),
+    return { versionConflict: fallback.versionConflict || status === 409 && (payload?.code === "PURCHASE_VERSION_CONFLICT" || payload?.code === "PRODUCTION_VERSION_CONFLICT"),
       message: message && !/<[^>]*>|failed to convert|type mismatch|exception|java\.|org\.springframework|no enum constant/i.test(message) ? businessReason(message) : fallback.message };
   } catch { return fallback; }
 }

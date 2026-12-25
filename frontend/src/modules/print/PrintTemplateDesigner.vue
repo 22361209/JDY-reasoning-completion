@@ -60,8 +60,8 @@
     <section class="pt-view">
       <div class="pt-bar">
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
-        <button @click="load(bill)" :disabled="!canRead || !bill">真实预演</button>
-        <button @click="bill=''; load('')">脱敏样例</button>
+        <button @click="load(bill)" :disabled="!layout || !canRead || !bill">真实预演</button>
+        <button :disabled="!layout" @click="bill=''; load('')">脱敏样例</button>
         <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
