@@ -189,6 +189,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .master-lookup-menu, .master-selector__menu { border-radius: 7px; box-shadow: var(--erp-shadow-popover); }
 
 .list-head { margin-bottom: 8px; }
+.list-head > :is(button, .action-bar) { flex: 0 0 auto; width: auto; }
 .list-filter { padding: 11px 14px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .list-filter > label:first-child { flex: 0 1 305px; }
 .list-toolbar { gap: 10px; padding: 9px 12px; border-top: 1px solid var(--erp-color-border-subtle); border-radius: 9px 9px 0 0; }
