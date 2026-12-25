@@ -987,7 +987,7 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
     const defineProps=()=>({columns:[]}),defineEmits=()=>()=>{};
     import {fetch,document,URL,setTimeout} from "transport";
     ${source}
-    export {download,mode};
+    export {download,outputMode};
   `, {
     transport:{
       fetch:async url=>{urls.push(url);return new Response(csv,{headers:{"Content-Type":"text/csv"}});},
@@ -995,9 +995,12 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
     },
     vue:{...vue,onMounted:()=>{},onBeforeUnmount:()=>{}},
     "../../stores/session":{useSessionStore:()=>({accountSetId:vue.ref("a"),authenticatedUsername:vue.ref("user")})},
-    "../../app/displayMode":compile(read("app/displayMode.ts"))
+    "../../app/displayMode":compile(`
+      const localStorage = {getItem:key=>key.endsWith(":output") ? "PARTNER" : "OWN"};
+      ${read("app/displayMode.ts")}
+    `)
   });
-  component.mode.value="PARTNER";
+  assert.equal(component.outputMode(),"PARTNER");
   await Promise.all([component.download(),component.download()]);
   assert.equal(urls.length,1);
   assert.match(urls[0],/displayMode=PARTNER/);

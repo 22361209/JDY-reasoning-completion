@@ -233,6 +233,7 @@ const emit = defineEmits<{
   queryBom: [row: {id:string; productCode:string}];
 }>();
 
+const bomGrid = ref<InstanceType<typeof BomEntryTable>>();
 const message = ref("");
 let formGeneration = 0;
 let editSeq = 0;
@@ -951,7 +952,6 @@ rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>fo
 defineExpose({ startNew, loadBom, copyFromBom });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
-const bomGrid = ref<InstanceType<typeof BomEntryTable>>();
 useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value && !writing.value,dirty:markDirty,
   add:()=>{ if (!bomGrid.value?.filtered()) insertLineAfter(form.lines.length-1); },paste:index=>({documentType:"bom",
     async verify(code,signal){

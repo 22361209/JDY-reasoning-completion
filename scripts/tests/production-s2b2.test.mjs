@@ -263,13 +263,13 @@ test("save blocks supplement without audit before persistence",()=>{
   const from=src.indexOf('if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT")');
   const to=src.indexOf("const zeroWarnings",from);
   assert.ok(from>=0 && to>from && to<src.indexOf("await saveDocumentDraft(",from));
-  const save=Function("config","form","runtime","hasDocumentPermission","message","preparedLines","supplementWarning",
+  const save=Function("config","form","runtime","hasDocumentPermission","receipt","preparedLines","supplementWarning",
     src.slice(from,to)+"return true;");
   const message={value:""};
   const allowed=(issueType,permission)=>save({saveType:"materialIssue"},
     {issueType,supplementReason:"称重",approvedSupplementLimit:"2.45"},{hasPermission:()=>permission},
     (check,type,action)=>{assert.equal(type,"materialIssue");assert.equal(action,"audit");return check();},
-    message,{formLines:[{}]},extract(documents,"supplementWarning"));
+    {fail(reason){message.value=reason;}},{formLines:[{}]},extract(documents,"supplementWarning"));
   assert.equal(allowed("SUPPLEMENT",false),false);
   assert.match(message.value,/审核权限/);
   assert.equal(allowed("MANUAL",false),true);
