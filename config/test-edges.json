@@ -59,9 +59,7 @@
       "com.jdy.erp.ImportHttpTest"
     ],
     "backend/src/main/java/com/jdy/erp/masterdata/application/CustomerMaterialPriceService.java": ["com.jdy.erp.ImportHttpTest", "com.jdy.erp.TradeHttpTest", "com.jdy.erp.masterdata.application.PartnerPriceWriterTest"],
-    "backend/src/main/java/com/jdy/erp/masterdata/application/FitmentReads.java": [
-      "com.jdy.erp.ImportHttpTest"
-    ],
+    "backend/src/main/java/com/jdy/erp/masterdata/application/FitmentReads.java": ["com.jdy.erp.ImportHttpTest", "com.jdy.erp.TradeHttpTest"],
     "backend/src/main/java/com/jdy/erp/masterdata/application/FitmentWriteLock.java": ["com.jdy.erp.BomWorkbookTest", "com.jdy.erp.ImportHttpTest", "com.jdy.erp.ProductPresetGovernanceTest", "com.jdy.erp.TradeHttpTest"],
     "backend/src/main/java/com/jdy/erp/masterdata/application/MasterCodePolicy.java": [
       "com.jdy.erp.masterdata.application.PartnerPriceWriterTest"
@@ -177,9 +175,7 @@
     ],
     "backend/src/main/java/com/jdy/erp/shared/application/DocumentFxCalculator.java": ["com.jdy.erp.ImportHttpTest", "com.jdy.erp.SpecConsistencyTest", "com.jdy.erp.masterdata.application.PartnerPriceWriterTest"],
     "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": ["com.jdy.erp.ArapCutTest", "com.jdy.erp.BomPurchaseFlowTest", "com.jdy.erp.DbPerTenantHttpSecurityTest", "com.jdy.erp.DbPerTenantIsolationTest", "com.jdy.erp.ProductionHttpTest", "com.jdy.erp.ProductionPreviewTest", "com.jdy.erp.PurchaseHttpTest", "com.jdy.erp.TradeHttpTest"],
-    "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": [
-      "com.jdy.erp.ArapCutTest"
-    ],
+    "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": ["com.jdy.erp.ArapCutTest", "com.jdy.erp.TradeHttpTest"],
     "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java": [
       "com.jdy.erp.TradeHttpTest"
     ],
@@ -3133,9 +3129,9 @@
     "backend/src/test/java/com/jdy/erp/PurchaseHttpTest.java": "d8bc3d122e3f6659c6347c75c88c18a3708876b20dc451447a7fd33b47b23a5c",
     "backend/src/test/java/com/jdy/erp/RebuildFixture.java": "d258c031bb35732f2e39abcb9cbb837239614a98e6524e0732873db11e94ed9d",
     "backend/src/test/java/com/jdy/erp/ReportConsistencyTest.java": "5fa908fc39c04037839a5c2922b64ea0bbc61262539627009a2b3335a77cd6e5",
-    "backend/src/test/java/com/jdy/erp/SpecConsistencyTest.java": "700fc425d985683f4fd87f5ad7f2aa3c61e5a24a226df478aed628b9656b5cea",
+    "backend/src/test/java/com/jdy/erp/SpecConsistencyTest.java": "9411c747b9bd32f6e8563e25e5e29e8a989192455ee94ce159c4abd8dde83960",
     "backend/src/test/java/com/jdy/erp/SweepBarrier.java": "fdd04175d1f017ce6134a659168735d8b43c2653ba0d6ff0f733191858567337",
-    "backend/src/test/java/com/jdy/erp/TradeHttpTest.java": "bef04bcffad8d716e97e70bc2ee9dfdc8cb0b2459b769e3fc9aed534dbf7f620",
+    "backend/src/test/java/com/jdy/erp/TradeHttpTest.java": "d29c6bd01fa5c7eaddfd56d85353f485b3879636cd6a9d68273c6eaf75d1f123",
     "backend/src/test/java/com/jdy/erp/TransferLifecycleTest.java": "3dfb9d3657ead5c63b26ba6124cfd624f722f72ba4d89ac1dad668d51303389b",
     "backend/src/test/java/com/jdy/erp/VendorPoolTest.java": "1dfd318aa22ca4b7ed171b5f26c24cb0ebfe22afaa369cce90a8b3dfa64f07f9",
     "backend/src/test/java/com/jdy/erp/WeldLossTest.java": "8a01fe1b86df6c4e6eaa752e2133fac759d0b3264aac4d15da95a226dec205f3",

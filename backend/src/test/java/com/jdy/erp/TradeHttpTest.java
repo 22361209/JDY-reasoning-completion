@@ -68,8 +68,64 @@ class TradeHttpTest extends HttpSecurityFixture {
         }
     }
 
+    private void workspaceBoundary(String body) throws Exception {
+        for (var route:List.of("paste-resolve","line-context","quick-search")) {
+            String url="/api/workspace/"+route;
+            for (var value:Arrays.asList(null,"","   ",UUID.randomUUID().toString(),id)) {
+                var request=route.equals("paste-resolve") ? post(url).contentType("application/json").content(body)
+                    : get(url).param("documentType","salesOut").param("productCode","CP-001").param("q","CP-");
+                if (value!=null) request.header(HEADER,value);
+                if (id.equals(value)) mvc.perform(request).andExpect(status().isUnauthorized());
+                else mvc.perform(request.session(session)).andExpect(status().isConflict())
+                    .andExpect(header().string("X-Account-Conflict","true"));
+            }
+        }
+    }
+
+    private void searchBudget() {
+        var permissions=org.mockito.Mockito.mock(com.jdy.erp.system.security.CurrentPermissionService.class);
+        org.mockito.Mockito.when(permissions.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
+        var calls=new ArrayList<String>();
+        var db=org.mockito.Mockito.mock(TenantJdbc.class, invocation -> {
+            if (invocation.getMethod().getName().equals("query")) {
+                var callback=invocation.getArgument(1,org.springframework.jdbc.core.RowCallbackHandler.class);
+                var row=org.mockito.Mockito.mock(java.sql.ResultSet.class);
+                for (var type:List.of("salesQuote","salesOrder","salesOut","purchaseOrder","purchaseIn")) {
+                    org.mockito.Mockito.when(row.getString(1)).thenReturn(type);
+                    org.mockito.Mockito.when(row.getString(2)).thenReturn("SHARED");
+                    callback.processRow(row);
+                }
+            } else if (invocation.getMethod().getName().equals("queryForList")) {
+                String sql=invocation.getArgument(0);
+                calls.add(sql);
+                if (sql.contains("'document'")) return Collections.nCopies(sql.contains("bill_no = ?") ? 1 : 5,Map.of("kind","document"));
+                return List.of();
+            }
+            return org.mockito.Mockito.RETURNS_DEFAULTS.answer(invocation);
+        });
+        var queries=new com.jdy.erp.shared.application.WorkspaceAssistQueryService(db,permissions,
+            new com.jdy.erp.shared.application.DocumentPermissionPolicy(permissions),
+            org.mockito.Mockito.mock(com.jdy.erp.masterdata.application.FitmentReads.class));
+        queries.search("CP-001X");
+        assertThat(calls).singleElement().asString().contains("md_product");
+        calls.clear();
+        queries.search("PRIOR001");
+        assertThat(calls).hasSize(6);
+        calls.clear();
+        queries.search("XSCK-A36-20260624102716");
+        assertThat(calls).hasSize(2);
+        assertThat(calls.getLast()).contains("FROM sales_out WHERE bill_no = ?");
+        calls.clear();
+        assertThat((List<?>)queries.search("SHARED").get("items")).hasSize(20);
+        assertThat(calls).hasSize(4).allMatch(sql->sql.contains("'document'"));
+    }
+
     private void workspaceAccess() throws Exception {
+        searchBudget();
+        String supplier;
         String customer;
+        String oldPrefix;
+        String oldWarehouseName;
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
             var manager=context.getBean("tenantTransactionManager",org.springframework.transaction.PlatformTransactionManager.class);
@@ -81,11 +137,37 @@ class TradeHttpTest extends HttpSecurityFixture {
                     """,String.class,"cp-00%");
                 assertThat(String.join(" ",plan)).contains("idx_md_product_upper_code_prefix","Index Cond");
             });
+            oldPrefix=tenant.queryForObject("select (select prefix from document_number_sequence where document_type='salesOut')",String.class);
+            oldWarehouseName=tenant.queryForObject("select name from md_warehouse where code='CK-003'",String.class);
+            supplier=tenant.queryForObject("select id from md_supplier where code='GYS-001'",String.class);
+            tenant.update("""
+                insert into purchase_in(bill_no,supplier_id,bill_date,status,currency,exchange_rate,fx_status)
+                values ('CGRK-HX001',?::uuid,current_date,'AUDITED','CNY',1,'KNOWN')
+                """,supplier);
+            tenant.update("""
+                insert into purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,
+                    tax_rate,price_tax_total,product_unit_snapshot,currency_code,exchange_rate,fx_status)
+                select h.id,1,p.id,w.id,1,7.123456,7.12,0,7.12,p.unit,'CNY',1,'KNOWN'
+                from purchase_in h,md_product p,md_warehouse w where h.bill_no='CGRK-HX001' and p.code='CP-001' limit 1
+                """);
+            tenant.update("""
+                insert into sales_order(bill_no,customer_id,bill_date,status)
+                select 'XSDD-HX001',id,current_date,'AUDITED' from md_customer where code='HX-C'
+                """);
+            tenant.update("""
+                insert into sales_out(bill_no,customer_id,source_order_id,bill_date,status)
+                select x,customer_id,id,current_date,case when x='OLD002' then 'VOID' else 'AUDITED' end
+                from sales_order,unnest(array['OLD001','OLD002']) x where bill_no='XSDD-HX001'
+                """);
+            tenant.update("""
+                insert into document_number_sequence(document_type,prefix) values('salesOut','HXNEW')
+                on conflict(document_type) do update set prefix=excluded.prefix
+                """);
             customer=tenant.queryForObject("select id from md_customer where code='HX-C'",String.class);
             tenant.update("""
                 insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,enabled)
                 select x,x,unit,unit_id,product_category_id,case when x='HXD' then 'DRAFT' else 'AUDITED' end,x<>'HXN'
-                from md_product,unnest(array['001','HXD','HXN','HXO','HXA']) x where code='CP-001'
+                from md_product,unnest(array['001','HXD','HXN','HXO','HXA','CP-001X'] || array(select 'OEX'||i from generate_series(11,22) i)) x where code='CP-001'
                 """);
             tenant.update("update md_warehouse set name='同名仓' where code in ('CK-001','CK-002')");
             tenant.update("""
@@ -97,6 +179,8 @@ class TradeHttpTest extends HttpSecurityFixture {
                 insert into md_product_oe(product_id,oe_no)
                 select id,case when code='HXO' then '001' else 'OE'||code end from md_product where code in ('HXO','HXN','HXD','HXA')
                 """);
+            tenant.update("insert into md_product_oe(product_id,oe_no) select id,'001' from md_product where code like 'OEX%'");
+            tenant.update("update md_warehouse set name='CK-001' where code='CK-003'");
             tenant.update("update sales_out_line set tax_rate=0 where bill_id=(select id from sales_out where bill_no='HX-1')");
         } finally { TenantContext.clear(); }
         String route="/api/workspace/paste-resolve";
@@ -105,7 +189,10 @@ class TradeHttpTest extends HttpSecurityFixture {
             {"rowIndex":0,"rawCode":"001","rawWarehouse":"同名仓"},{"rowIndex":1,"rawCode":"　AbC ","rawWarehouse":"CK-001"},
             {"rowIndex":2,"rawCode":"HXD"},{"rowIndex":3,"rawCode":"HXN"}]}
             """.formatted(customer);
+        workspaceBoundary(body);
         var items=purchasePost(route,body,200).path("items");
+        assertThat(items.at("/0/candidates").size()).isEqualTo(10);
+        for (int i=2;i<10;i++) assertThat(items.at("/0/candidates/"+i+"/matchKind").asText()).isEqualTo("OE");
         assertThat(items.at("/0/status").asText()).isEqualTo("CANDIDATES");
         assertThat(items.at("/0/warehouseStatus").asText()).isEqualTo("WAREHOUSE_UNRESOLVED");
         assertThat(items.at("/1/warehouseCode").asText()).isEqualTo("CK-001");
@@ -118,10 +205,30 @@ class TradeHttpTest extends HttpSecurityFixture {
         assertThat(new com.jdy.erp.shared.api.WorkspaceAssistController(queries).search("SLOW"))
             .isEqualTo(Map.of("items",List.of(),"message","检索超时，请缩小范围"));
         String quick="/api/workspace/quick-search";
-        for (String q:List.of("HX","HXN","HXD","OEHXN","OEHXD","HX%","HX_"))
+        for (String q:List.of("HX","HXN","HXD","OEHXN","OEHXD","HX%","HX_","HX!"))
             mvc.perform(get(quick).session(session).header(HEADER,id).param("q",q)).andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty());
         mvc.perform(get(quick).session(session).header(HEADER,id).param("q","x".repeat(65))).andExpect(status().isBadRequest());
         mvc.perform(get(quick).session(session).header(HEADER,id).param("q","OEHXA")).andExpect(jsonPath("$.items[0].kind").value("oe"));
+        var line="/api/workspace/line-context";
+        mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","purchaseOrder")
+            .param("productCode","CP-001").param("partnerId",supplier)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.recentPrices[0].taxUnitPrice").value("7.123456"))
+            .andExpect(result->assertThat(result.getResponse().getContentAsString().toLowerCase(Locale.ROOT)).doesNotContain("cost"));
+        mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","salesOrder")
+            .param("productCode","CP-001").param("billNo"," XSDD-HX001 ")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.documentChain.length()").value(1))
+            .andExpect(jsonPath("$.documentChain[0].length()").value(5))
+            .andExpect(jsonPath("$.documentChain[0].relation").value("DOWNSTREAM"))
+            .andExpect(jsonPath("$.documentChain[0].billNo").value("OLD001"));
+        mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","salesOut")
+            .param("productCode","CP-001").param("billNo","OLD001")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.documentChain[0].relation").value("UPSTREAM"))
+            .andExpect(jsonPath("$.documentChain[0].billNo").value("XSDD-HX001"));
+        mvc.perform(get(quick).session(session).header(HEADER,id).param("q","CP-001X"))
+            .andExpect(jsonPath("$.items[0].kind").value("product"));
+        for (String q:List.of("XSDD-HX","XSDD-HX001","OLD001"))
+            mvc.perform(get(quick).session(session).header(HEADER,id).param("q",q)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].billNo").value(q.startsWith("OLD")?q:"XSDD-HX001"));
         String access="update sys_permission set enabled=? where role_id=(select id from sys_role where code='ADMIN') and permission_code=?";
         var disabled=new java.util.ArrayList<String>();
         try {
@@ -147,18 +254,46 @@ class TradeHttpTest extends HttpSecurityFixture {
                     .param("partnerId",customer).param("productCode","CP-001")).andExpect(status().isOk())
                     .andExpect(jsonPath("$.recentPrices").isEmpty());
             }
-            for (var key:List.of("sales.out.read","purchase.in.read"))
+            for (var key:List.of("master.customerMaterialPrice.manage","master.supplierMaterialPrice.read","master.supplierMaterialPrice.manage"))
+                if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
+            mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json").content(body.replace("BOTH","PARTNER")))
+                .andExpect(status().isForbidden());
+            for (var type:List.of("salesOrder","purchaseOrder"))
+                mvc.perform(get(line).session(session).header(HEADER,id).param("documentType",type)
+                    .param("partnerId",type.equals("salesOrder")?customer:supplier).param("productCode","CP-001"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.recentPrices").doesNotExist());
+            for (var key:List.copyOf(disabled)) if (key.contains("MaterialPrice") || key.equals("inventory.stock.view")) {
+                platform.update(access,true,key);
+                disabled.remove(key);
+            }
+            for (var key:List.of("sales.out.read","purchase.in.read","master.data.manage"))
                 if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
             mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json").content(body)).andExpect(status().isForbidden());
+            mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","salesOut")
+                .param("productCode","CP-001")).andExpect(status().isForbidden());
+            mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","salesOrder")
+                .param("productCode","CP-001").param("billNo","XSDD-HX001")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentChain").doesNotExist());
+            mvc.perform(get(quick).session(session).header(HEADER,id).param("q","OLD001")).andExpect(jsonPath("$.items").isEmpty());
             for (var type:List.of("salesOrder","purchaseOrder"))
                 mvc.perform(get(context).session(session).header(HEADER,id).param("documentType",type)
                     .param("partnerId",customer).param("productCode","CP-001")).andExpect(status().isOk())
                     .andExpect(jsonPath("$.recentPrices").doesNotExist());
+            if (platform.update(access+" and enabled",false,"sales.order.read")>0) disabled.add("sales.order.read");
+            for (String q:List.of("XSDD-HX","XSDD-HX001"))
+                mvc.perform(get(quick).session(session).header(HEADER,id).param("q",q))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty());
         } finally {
             for (String key:disabled) platform.update(access,true,key);
             try {
                 TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
-                tenant.update("delete from sales_out where bill_no='HX-RED'");
+                if (oldPrefix==null) tenant.update("delete from document_number_sequence where document_type='salesOut'");
+                else tenant.update("update document_number_sequence set prefix=? where document_type='salesOut'",oldPrefix);
+                tenant.update("update md_warehouse set name=? where code='CK-003'",oldWarehouseName);
+                tenant.update("delete from sales_out where bill_no in ('HX-RED','OLD001','OLD002')");
+                tenant.update("delete from sales_order where bill_no='XSDD-HX001'");
+                tenant.update("delete from purchase_in_line where bill_id=(select id from purchase_in where bill_no='CGRK-HX001')");
+                tenant.update("delete from purchase_in where bill_no='CGRK-HX001'");
                 tenant.update("update sales_out set status='AUDITED' where bill_no='HX-1'");
             } finally { TenantContext.clear(); }
         }
@@ -202,7 +337,7 @@ class TradeHttpTest extends HttpSecurityFixture {
                 """)).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].status").value("UNIQUE"));
         mvc.perform(get("/api/workspace/line-context").session(session).header(HEADER,id)
             .param("documentType","salesOut").param("productCode","CP-001").param("billNo","HX-1"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.stocks").isArray());
+            .andExpect(status().isOk()).andExpect(jsonPath("$.stocks").isArray()).andExpect(jsonPath("$.documentChain").doesNotExist());
         mvc.perform(get("/api/workspace/quick-search").session(session).header(HEADER,id).param("q","CP-"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].kind").value("product"));
         workspaceAccess();

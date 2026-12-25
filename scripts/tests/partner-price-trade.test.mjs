@@ -214,11 +214,15 @@ test("reverse filters by exact partner code and bulk count excludes locked price
     const stopped={ok:false,status:0,accountConflict:false,aborted:true,message:""};
     assert.deepEqual(await workspace.quickSearchWorkspace("",{...options,signal:AbortSignal.abort()}),stopped);
     for(const rowIndex of [-1,1.2]) assert.equal((await workspace.resolvePasteItems({items:[{rowIndex}]},options)).status,400);
+    assert.equal((await workspace.quickSearchWorkspace("001",{accountSetId:"  "})).accountConflict,true);
     assert.equal(sent,0);
     assert.deepEqual(await workspace.quickSearchWorkspace("",options),stopped);
     assert.equal(sent,1);
+    globalThis.fetch=async()=>({ok:true,status:200,json:async()=>({items:[{rowIndex:-1,status:"NOT_FOUND",candidates:[]}]})});
+    assert.equal((await workspace.resolvePasteItems({items:[{rowIndex:0}]},options)).ok,false);
     globalThis.fetch = async () => ({ok:false,status:409,headers:{get:()=>"true"}});
     assert.equal((await workspace.resolvePasteItems({items:[]},options)).accountConflict,true);
+    assert.equal((await load("../services/outsourcingApi").postJson("/test",{})).accountConflict,true);
   } finally { globalThis.fetch = original; }
   let query;
   const trade=load("trade",{

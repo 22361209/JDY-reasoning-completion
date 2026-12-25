@@ -258,6 +258,16 @@ public class WorkspaceAssistQueryService {
         return q.replace("!", "!!").replace("_", "!_").replace("%", "!%") + "%";
     }
 
+    // Historical fixture numbers also occur as RED-A36-XSCK-... and XSCK-A36-...
+    private static final Map<String,String> LEGACY = Map.of(
+        "XSCK","salesOut", "SCLL","materialIssue", "CPRK","productIn", "DBD","stockTransfer");
+
+    private static String historicalType(String q) {
+        String base = q.replaceFirst("^RED-(?:A[0-9]+-)?", "");
+        int separator = base.indexOf('-');
+        return separator > 0 ? LEGACY.get(base.substring(0, separator)) : null;
+    }
+
     public Map<String,Object> search(String q) {
         check(q.length() <= 64);
         var items = new ArrayList<Map<String,Object>>();
@@ -269,11 +279,16 @@ public class WorkspaceAssistQueryService {
             db.query("SELECT document_type,prefix FROM document_number_sequence", rs -> {
                 configured.put(rs.getString(1),rs.getString(2));
             });
+            // A complete number has a 1..24 character prefix, optional date and 3..12 digit sequence.
+            boolean complete = q.matches("[A-Za-z0-9_-]{1,24}(?:[0-9]{8}-?)?[0-9]{3,12}");
+            String historical = historicalType(q);
             for (var rule : RULES.values()) {
-                if (!readable(rule.documentType())) continue;
-                String custom = configured.getOrDefault(rule.documentType(), "");
-                matches.put(rule, Math.max(q.startsWith(custom) ? custom.length() : 0,
-                    q.startsWith(rule.prefix()) ? rule.prefix().length() : 0));
+                String custom = configured.getOrDefault(rule.documentType(), rule.prefix());
+                int length = Math.max(q.startsWith(custom) ? custom.length() : 0,
+                    q.startsWith(rule.prefix()) ? rule.prefix().length() : 0);
+                boolean fallback = complete && (historical == null
+                    ? !custom.equals(rule.prefix()) : historical.equals(rule.documentType()));
+                if ((length > 0 || fallback) && readable(rule.documentType())) matches.put(rule, length);
             }
         }
         int longest = matches.values().stream().mapToInt(Integer::intValue).max().orElse(0);
@@ -294,7 +309,7 @@ public class WorkspaceAssistQueryService {
                 }
             }
         }
-        if (longest == 0 && items.size()<20 && q.chars().anyMatch(Character::isDigit)) {
+        if (longest == 0 && !matches.isEmpty() && items.size()<20) {
             documents(items, matches, 0, q);
         }
         return Map.of("items", items);

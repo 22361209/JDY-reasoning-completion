@@ -367,7 +367,11 @@ class SpecConsistencyTest {
     @Autowired com.jdy.erp.shared.api.BillLifecycleController actions;
 
     private void listVersion(String key,String no,int version) throws Exception {
-        assertThat(page(key,"keyword",no).at("/rows/0/version").asInt(-1)).as(key).isEqualTo(version);
+        for (var view : List.of("header","detail")) {
+            var value = page(key,"keyword",no,"view",view).at("/rows/0/version");
+            assertThat(value.isIntegralNumber()).as("%s %s version",key,view).isTrue();
+            assertThat(value.asInt()).isEqualTo(version);
+        }
     }
 
     private void rejectStale(Map<String,Object> draft,String no,Runnable save,java.util.function.Consumer<Long> audit) {
@@ -459,7 +463,16 @@ class SpecConsistencyTest {
         var out=shipments.saveDraft(json.convertValue(request,SalesOutAppService.SalesOutDraftRequest.class))
             .get("billNo").toString();
         assertThat(str("select owner_name from sales_out")).isEqualTo("测试");
+        var stock=str("select sum(qty_on_hand) from inv_stock_balance");
+        var movements=str("select count(*) from inv_stock_txn");
+        for (Long v : Arrays.asList(null,99L)) {
+            assertThatThrownBy(()->shipments.audit(out,v)).hasMessageContaining("409");
+            assertThat(str("select status from sales_out")).isEqualTo("DRAFT");
+            assertThat(str("select sum(qty_on_hand) from inv_stock_balance")).isEqualTo(stock);
+            assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(movements);
+        }
         shipments.audit(out, 0L);
+        listVersion("sales-out-list",out,1);
         modes("sales-out",out);
         if (redCase) {
             db.update("update sales_out_line set partner_material_code='ONLYOUT'");
