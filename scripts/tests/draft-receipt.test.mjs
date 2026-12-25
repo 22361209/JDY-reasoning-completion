@@ -704,7 +704,8 @@ test("采购明细批审按表头去重并使用表头标识和版本", async ()
   const page=read("components/DataListPage.vue");
   const docs=[{billNo:"A"},{billNo:"B"}];
   const published=[];
-  const ctx={AbortController,selectedUniqueBillRows:ref(docs),selectedRows:ref(docs),reviewNumber:r=>r.billNo,
+  const ctx={query:{page:1,pageSize:200},pendingProductRestore:null,appliedReport:ref(null),quietRefresh:false,reviewNo:ref("A"),
+    AbortController,selectedUniqueBillRows:ref(docs),selectedRows:ref(docs),reviewNumber:r=>r.billNo,
     session:{accountSetId:ref("current")},singleDocumentType:()=>"salesOrder",listUnmounted:false,
     documentBatchBusy:ref(false),batchSerial:0,batchController:null,listOwner:{},batchMessage:ref(""),
     masterListContext:()=>1,refreshInPlace:noop,runListWrite:async(_,f,p)=>{const r=await f();p(r);return r;},
@@ -712,16 +713,25 @@ test("采购明细批审按表头去重并使用表头标识和版本", async ()
     publishBatch:(_,verb,items)=>published.push([verb,...items])};
   run(read("modules/workspace/assist.ts")+section(page,"function auditMutation","function purchaseMutation")+
     section(page,"async function runAuditBatch","async function submitBatchLifecycle"),ctx);
+  run(section(page,"function changePageSize(","function handleListAction(")+
+    section(page,"async function reload()", "  if (!silent) reportTotals.value")+"}",ctx);
   const id="abcde123-1234-1234-1234-123456789abc";
-  for(const version of ["",null,"01","-1",undefined]) assert.equal(ctx.auditMutation("salesOrder",{version},"x"),undefined);
+  for(const version of ["",null,"01","-1",undefined,[1],"9223372036854775808",Number.MAX_SAFE_INTEGER+1]) assert.equal(ctx.auditMutation("salesOrder",{version},"x"),undefined);
+  assert.equal(ctx.auditMutation("salesOrder",{version:"9223372036854775807"},"x").expectedVersion,"9223372036854775807");
+  assert.equal(ctx.auditMutation("stockCount",{documentId:[id],version:1},"x"),undefined);
   assert.equal(ctx.auditMutation("stockCount",{id:id+"-1",version:1},"x"),undefined);
   assert.equal(ctx.auditMutation("stockCountLoss",{documentId:id,version:0},"x").version,"0");
   const first=ctx.runAuditBatch("audit");
+  const serial=ctx.batchSerial;
+  ctx.goPage(2);ctx.changePageSize({target:{value:"500"}});await ctx.reload();
+  assert.deepEqual(ctx.query,{page:1,pageSize:200});
+  assert.equal(ctx.reviewNo.value,"A");assert.equal(ctx.batchSerial,serial);
   assert(ctx.documentBatchBusy.value);await ctx.runAuditBatch("audit");await first;
+  assert.match(ctx.batchMessage.value,/审核完成 1\/2，失败：B/);
   assert.deepEqual(published,[["audit","A"]]);assert.deepEqual(ctx.selectedRows.value,[docs[1]]);
   ctx.auditDocument=async()=>({ok:true});await ctx.runAuditBatch("audit");
   assert.equal(ctx.selectedRows.value.length,0);assert(!ctx.documentBatchBusy.value);
-  assert(page.includes("if (!silent) invalidateBatch()") && page.includes("if (result.ok) selectedRows.value=[]"));
+  assert(!page.includes("if (!silent) invalidateBatch()") && page.includes("if (result.ok) selectedRows.value=[]"));
 
   const source = read("components/DataListPage.vue");
   const rows = [1, 7].map(n => ({id: "P1-" + n, documentId: "P1", billNo: "PO", version: 0}));

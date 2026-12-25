@@ -21,9 +21,17 @@ export function pushOverlay(close:()=>void,modal?:HTMLElement) {
   };
 }
 export function restoreFocus(previous:Element|null) {
-  if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true});
-  if (!previous || document.activeElement!==previous || previous===document.body)
-    document.querySelector<HTMLElement>('[data-testid="toggle-review"],.work-tab.active .tab-open,.global-search input')?.focus({preventScroll:true});
+  function focus(target: Element | null) {
+    if (!(target instanceof HTMLElement) || !target.isConnected || target === document.body
+      || target.closest("[inert]") || target.matches(":disabled")) return false;
+    target.focus({preventScroll:true});
+    return document.activeElement === target;
+  }
+  if (focus(previous)) return;
+  const fallback = '[data-testid="toggle-review"]:not(:disabled),.work-tab.active .tab-open:not(:disabled),.global-search input:not(:disabled)';
+  for (const target of document.querySelectorAll<HTMLElement>(fallback)) {
+    if (focus(target)) return;
+  }
 }
 export function modalLayer(element:HTMLElement,close:()=>void) {
   const previous=document.activeElement;

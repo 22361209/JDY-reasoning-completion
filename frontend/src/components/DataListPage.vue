@@ -53,6 +53,7 @@
     </p>
 
     <ListQueryBar
+      :inert="documentBatchBusy"
       v-model:keyword="query.keyword"
       :keyword-placeholder="definition.keywordPlaceholder"
       :supports-quick-date-filter="definition.supportsQuickDateFilter"
@@ -189,7 +190,7 @@
         @select="selectProductPreset"
       />
 
-      <div class="data-list-main">
+      <div class="data-list-main" :inert="documentBatchBusy">
         <TableCore
           :key="columnPreferenceKey()"
           kind="list"
@@ -392,14 +393,14 @@
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
             已知净采购含税金额 {{ purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—' }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
           <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
-          <select v-model.number="query.pageSize" @change="isStockReport ? reloadFromFirstPage() : submitQuery()">
+          <select :value="query.pageSize" :disabled="documentBatchBusy" @change="changePageSize">
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>
             <option :value="1000">1000条/页</option>
           </select>
-          <button type="button" :disabled="query.page === 1" @click="goPage(query.page - 1)">上一页</button>
+          <button type="button" :disabled="documentBatchBusy || query.page === 1" @click="goPage(query.page - 1)">上一页</button>
           <span>第 {{ query.page }} 页</span>
-          <button type="button" :disabled="query.page * query.pageSize >= total" @click="goPage(query.page + 1)">下一页</button>
+          <button type="button" :disabled="documentBatchBusy || query.page * query.pageSize >= total" @click="goPage(query.page + 1)">下一页</button>
         </footer>
       </div>
     </div>
@@ -710,6 +711,7 @@ const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";
 
 function sortReport(field: string) {
+  if (documentBatchBusy.value) return;
   reportSort.value = {
     sortField: field,
     sortOrder: reportSort.value.sortField === field && reportSort.value.sortOrder === "asc" ? "desc" : "asc"
@@ -718,6 +720,7 @@ function sortReport(field: string) {
 }
 
 function reloadFromFirstPage() {
+  if (documentBatchBusy.value) return;
   query.page = 1;
   void reload();
 }
@@ -1523,6 +1526,7 @@ const unsubscribeMutation = onDocumentMutated(event => {
 });
 onBeforeUnmount(() => {
   unsubscribeMutation();
+  invalidateBatch();
   if (documentListType && canReadCurrentList.value && !loading.value && ["ready","empty"].includes(listState.value)) {
     listSlot.set("list",JSON.stringify({
       committedKeyword, analysis:kitAnalysisMode.value, kitInput:kitInput.value, task:kitTask.value,
@@ -1673,9 +1677,9 @@ async function reload() {
   if (pendingProductRestore) return;
   appliedReport.value = null;
   const silent = quietRefresh;
-  if (!silent && !documentBatchBusy.value) reviewNo.value="";
   quietRefresh = false;
-  if (!silent) invalidateBatch();
+  if (documentBatchBusy.value && !silent) return;
+  if (!silent) reviewNo.value = "";
   if (!silent) reportTotals.value = [];
   if (listUnmounted) return;
   exportSerial += 1;
@@ -2044,6 +2048,7 @@ const draftFilterActive = computed(()=>{
   return filter?.operator==="等于" && [isBomList.value ? "未审核" : "草稿","DRAFT"].includes(filter.value);
 });
 function filterDrafts(drafts:boolean) {
+  if (documentBatchBusy.value) return;
   delete columnFilters.auditStatus;
   if (isBomList.value) {
     if (drafts) columnFilters.auditStatus = {operator:"等于", value:"未审核"};
@@ -2064,6 +2069,7 @@ defineExpose({locateProduct(code:string) {
 }});
 
 function submitQuery() {
+  if (documentBatchBusy.value) return;
   if (isStockReport.value) committedKeyword = query.keyword;
   if (isOperationLogList.value) operationLogQueryRevision += 1;
   query.page = 1;
@@ -2158,6 +2164,7 @@ function operationLogPresetKey() {
 }
 
 function resetQuery(shouldReload = true) {
+  if (shouldReload && documentBatchBusy.value) return;
   kitTask.value = "";
   kitInput.value = "";
   trackingMode.value = "all";
@@ -2264,12 +2271,14 @@ function closeOperationLogDetail() {
 }
 
 function applyQueryBarDateRange(range: { from: string; to: string }) {
+  if (documentBatchBusy.value) return;
   query.dateFrom = range.from;
   query.dateTo = range.to;
   submitQuery();
 }
 
 function toggleDetailView() {
+  if (documentBatchBusy.value) return;
   if (activePendingTodo.value) return;
   persistCurrentColumnFilters();
   closeColumnControls();
@@ -2298,7 +2307,15 @@ function saveDetailViewPreference() {
   try { localStorage.setItem(detailViewPreferenceKey(), isDetailView.value ? "detail" : "header"); } catch { /* session only */ }
 }
 
+function changePageSize(event: Event) {
+  if (documentBatchBusy.value) return;
+  query.pageSize = Number((event.target as HTMLSelectElement).value);
+  if (isStockReport.value) reloadFromFirstPage();
+  else submitQuery();
+}
+
 function goPage(page: number) {
+  if (documentBatchBusy.value) return;
   query.page = page;
   reload();
 }
@@ -2538,10 +2555,13 @@ function closePendingAction() {
 }
 
 function auditMutation(type:string,row:Record<string,unknown>,account:string) {
-  const version=String(row.version ?? "");
-  if (!/^(0|[1-9][0-9]{0,18})$/.test(version) || typeof row.version==="number" && !Number.isSafeInteger(row.version)) return;
+  const raw = row.version;
+  if (typeof raw !== "string" && !Number.isSafeInteger(raw)) return;
+  const version = String(raw);
+  if (!/^(0|[1-9][0-9]{0,18})$/.test(version) || BigInt(version) > 9223372036854775807n) return;
   if (type.startsWith("stockCount")) {
-    const documentId=String(row.documentId ?? row.id ?? "");
+    const documentId = row.documentId ?? row.id;
+    if (typeof documentId !== "string") return;
     if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(documentId) || !account) return;
     return {documentId,version,expectedAccountSetId:account};
   }
@@ -2880,6 +2900,7 @@ function startListColumnMouseDrag(column: TableCoreColumn, event: MouseEvent) {
 }
 
 function openListColumnFilter(column: TableCoreColumn, event: MouseEvent) {
+  if (documentBatchBusy.value) return;
   const listColumn = columns.value.find((item) => item.field === column.key);
   if (listColumn) {
     openColumnFilter(listColumn, event);
@@ -2901,6 +2922,7 @@ function finishListColumnResize({ column, width }: { column: TableCoreColumn; wi
 }
 
 function afterColumnFilterChange(fields: string[] = [activeFilterColumn.value?.field ?? ""]) {
+  if (documentBatchBusy.value) return;
   if (isStockReport.value) return reloadFromFirstPage();
   if (fields.some(field => !isPageFilterField(field))) {
     submitQuery();
@@ -2913,6 +2935,7 @@ function afterColumnFilterChange(fields: string[] = [activeFilterColumn.value?.f
 }
 
 function removeColumnFilters(fields: string[]) {
+  if (documentBatchBusy.value) return;
   if (!fields.length) return;
   for (const field of fields) delete columnFilters[field];
   afterColumnFilterChange(fields);

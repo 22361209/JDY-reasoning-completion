@@ -70,7 +70,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert.equal(nextReview("A",["A","B"],false,true),"A");
   assert.equal(nextReview("A",["A","B"],true,true),"B");
   assert.deepEqual([...failedBills(["A","B","C"],[{ok:true},{ok:false,message:"版本冲突"},{ok:true}])],[["B","版本冲突"]]);
-  const {pushOverlay}=await load("workspace/overlayStack");
+  const {pushOverlay,restoreFocus}=await load("workspace/overlayStack");
   const closed=[];
   let listener;
   globalThis.window={addEventListener:(_,fn)=>listener=fn,removeEventListener:()=>listener=null};
@@ -84,7 +84,22 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
     listener(esc);listener({...esc,repeat:true});
     assert.deepEqual(closed,["search"]);
     listener(esc);assert.deepEqual(closed,["search","review"]);assert.equal(listener,null);
-  } finally {delete globalThis.window;delete globalThis.document;}
+    globalThis.HTMLElement=class {
+      isConnected=true;
+      closest(selector){return selector==="[inert]" && this.inert;}
+      matches(selector){return selector===":disabled" && this.disabled;}
+      focus(){document.activeElement=this;}
+    };
+    const inert=Object.assign(new HTMLElement(),{inert:true});
+    const disabled=Object.assign(new HTMLElement(),{disabled:true});
+    const available=new HTMLElement();
+    document.querySelectorAll=()=>[inert,available];
+    for (const previous of [inert,disabled]) {
+      document.activeElement=null;
+      restoreFocus(previous);
+      assert.equal(document.activeElement,available);
+    }
+  } finally {delete globalThis.HTMLElement;delete globalThis.window;delete globalThis.document;}
   const { createQuickLookup,searchGroups } = await load("shell/quickLookup");
   const {shortcut} = await load("entry/useEntryKeyboard");
   assert.equal(shortcut("T",true,true,false,false),undefined);
