@@ -1,5 +1,5 @@
 // Preserve the original token before JSON.parse rounds large decimal amounts.
-const decimals = new Set(["completableQty","sourceLimit","total","inFlightDraftQty","value","qty","sourceQty","remainingQty","shippedQty","receivedQty","orderQty","returnQty","inQty","totalAmount","orderAmount","inAmount","returnAmount","netPurchaseAmount","unitPrice","originalUnitPrice","taxInclusiveUnitPrice","taxRate",
+const decimals = new Set(["stockAvailable","completableQty","sourceLimit","total","inFlightDraftQty","value","qty","sourceQty","remainingQty","shippedQty","receivedQty","orderQty","returnQty","inQty","totalAmount","orderAmount","inAmount","returnAmount","netPurchaseAmount","unitPrice","originalUnitPrice","taxInclusiveUnitPrice","taxRate",
   "exchangeRate","amount","taxAmount","priceTaxTotal","baseAmount","baseNetAmount","baseTaxAmount"]);
 export function parseTradeJson(text:string) {
   return JSON.parse(text,(key:string,value:unknown,context?:{source?:string}) => {

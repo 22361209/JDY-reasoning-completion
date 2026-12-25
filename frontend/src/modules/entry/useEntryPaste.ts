@@ -14,6 +14,7 @@ export type PasteOptions={
 };
 export type Grid={
   rows:()=>unknown[];
+  party?:()=>{partyCode?:string;partyId?:string};
   emptyPaste?:()=>boolean;
   snapshot?:()=>unknown;
   restore?:(data:any)=>void;

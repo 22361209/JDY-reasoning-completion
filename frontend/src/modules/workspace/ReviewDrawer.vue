@@ -1,0 +1,140 @@
+<template>
+  <aside ref="drawer" tabindex="-1" class="review" data-testid="review" aria-label="单据速览" @keydown="move">
+    <header>
+      <button type="button" :disabled="busy || index<=0" @click="turn(-1)">上一单</button>
+      <button type="button" :disabled="busy || index<0 || index>=numbers.length-1" @click="turn(1)">下一单</button>
+      <button type="button" :disabled="busy" @click="close">关闭速览</button>
+    </header>
+    <h3 data-testid="review-no">{{no}}</h3>
+    <p v-if="error" role="alert">{{error}} <button type="button" @click="revision++">刷新最新单据</button></p>
+    <template v-if="detail">
+      <p>{{head.billDate}} · {{status}} <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
+      <p>{{head.customerName || head.supplierName || head.customerCode || head.supplierCode || head.department}} {{head.remark}}</p>
+      <div class="details">
+        <table>
+          <thead><tr><th>物料编码</th><th>名称</th><th>规格</th><th>仓库</th><th>数量</th><th>单位</th></tr></thead>
+          <tbody><tr v-for="(line,i) in detail.lines" :key="i">
+            <td>{{line.productCode ?? line.materialCode}}</td><td>{{line.productName ?? line.materialName}}</td>
+            <td>{{line.spec}}</td><td>{{line.warehouseCode ?? line.sourceWarehouseCode}}<span v-if="line.targetWarehouseCode"> → {{line.targetWarehouseCode}}</span></td>
+            <td>{{line.qty ?? line.actualQty ?? line.requiredQty}}</td><td>{{line.unit}}</td>
+          </tr></tbody>
+        </table>
+      </div>
+      <footer v-if="eligible" @keydown.enter.prevent.stop>
+        <button type="button" :disabled="busy" @click="approve(false)">审核通过</button>
+        <button type="button" data-testid="review-next" :disabled="busy" @click="approve(true)">审核通过并跳下一待审单</button>
+      </footer>
+    </template>
+    <p v-else-if="!error">正在加载最新单据…</p>
+  </aside>
+</template>
+<script setup lang="ts">
+import {computed,ref,watch,onMounted,onBeforeUnmount} from "vue";
+import {auditDocument,previewDocument,type DocumentType} from "../../services/documentApi";
+import {runListWrite} from "../shell/useShellSession";
+import {emitDocumentMutated,onDocumentMutated} from "./workspaceEvents";
+import {pushOverlay} from "./overlayStack";
+import {nextReview} from "./assist";
+import type {WorkTab} from "../../stores/tabs";
+
+const props=defineProps<{type:string;no:string;account:string;owner:WorkTab;canAudit:boolean;busy:boolean;
+  numbers:string[];drafts:string[]}>();
+const emit=defineEmits<{select:[no:string];busy:[value:boolean]}>();
+const drawer=ref<HTMLElement>();
+const detail=ref<Awaited<ReturnType<typeof previewDocument>>>();
+const head=computed(()=>detail.value?.head ?? {});
+const status=computed(()=>({DRAFT:"待审核",AUDITED:"已审核",VOID:"已作废"}[String(head.value.status)] ?? String(head.value.status ?? "")));
+const index=computed(()=>props.numbers.indexOf(props.no));
+const error=ref(""),revision=ref(0),submitting=ref(false);
+const version=computed(()=>{
+  const v=head.value.version;
+  return /^\d+$/.test(String(v)) && Number.isSafeInteger(Number(v)) ? Number(v) : undefined;
+});
+// Sales returns and other stock in/out accept only a bill number. Keep them preview-only.
+const cas=new Set<string>(["purchaseOrder","purchaseIn","purchaseReturn","salesOrder","salesQuote","salesOut","deliveryNotice",
+  "stockTransfer","stockCount","stockCountGain","stockCountLoss","materialIssue","materialReturn","productIn","materialScrap"]);
+const eligible=computed(()=>!submitting.value && !error.value && props.canAudit && cas.has(props.type) && head.value.status==="DRAFT"
+  && version.value!==undefined && head.value.billNo===props.no && typeof head.value.id==="string" && !!head.value.id && detail.value?.lines.length);
+let epoch=0;
+watch(()=>[props.no,props.type,props.account,revision.value],async (_,__,cleanup)=>{
+  const token=++epoch;
+  const controller=new AbortController();
+  cleanup(()=>controller.abort());
+  detail.value=undefined;
+  error.value="";
+  drawer.value?.focus({preventScroll:true});
+  const latest=await previewDocument(props.type,props.no,controller.signal,props.account);
+  if (controller.signal.aborted || epoch!==token) return;
+  if (latest) detail.value=latest;
+  else error.value="未能读取最新单据，请刷新后核对。";
+},{immediate:true,flush:"sync"});
+
+const close=()=>{if(!props.busy) emit("select","");};
+const pop=pushOverlay(close);
+onMounted(()=>drawer.value?.focus({preventScroll:true}));
+const unsubscribe=onDocumentMutated(event=>{
+  if (!submitting.value && event.accountSetId===props.account && event.documentType===props.type && event.billNo===props.no)
+    revision.value++;
+});
+onBeforeUnmount(()=>{++epoch;pop();unsubscribe();});
+function turn(delta:number) {
+  const target=props.numbers[index.value+delta];
+  if(!props.busy && index.value>=0 && target) emit("select",target);
+}
+function move(event:KeyboardEvent) {
+  if (event.isComposing || event.keyCode===229 || (event.target as Element).closest("input,textarea,select,[contenteditable]")) return;
+  if (event.repeat && event.key==="Enter") {
+    event.preventDefault();
+    return;
+  }
+  if(event.key==="ArrowUp" || event.key==="ArrowDown"){
+    event.preventDefault();
+    turn(event.key==="ArrowDown"?1:-1);
+  }
+}
+async function approve(advance:boolean){
+  if (!eligible.value || props.busy) return;
+  const {type,no,account,numbers,drafts}=props;
+  const token=epoch, expectedVersion=String(version.value),documentId=String(head.value.id);
+  const mutation=type.startsWith("stockCount") ? {documentId,version:expectedVersion,expectedAccountSetId:account}
+    : type.startsWith("sales") || type==="deliveryNotice" || type==="stockTransfer" ? {expectedVersion} : {expectedVersion,documentId};
+  const pending=numbers.filter(n=>n===no || drafts.includes(n));
+  drawer.value?.focus({preventScroll:true});
+  submitting.value=true;
+  emit("busy",true);
+  try {
+    const result=await runListWrite(props.owner,()=>auditDocument(type as DocumentType,no,mutation),receipt=>{
+      if (!receipt.ok) return;
+      const payload=receipt.data as {version?:number;document?:{version?:number}}|undefined;
+      const raw=payload?.document?.version ?? payload?.version;
+      const v=/^\d+$/.test(String(raw)) ? Number(raw) : undefined;
+      emitDocumentMutated({accountSetId:account,documentType:type,billNo:no,action:"approved",
+        version:Number.isSafeInteger(v)?v:undefined});
+    });
+    if (epoch!==token) return;
+    if (!result.ok) {
+      error.value=result.accountConflict?"账套已切换，请刷新后重试":(result.status===409?"审核冲突，请核对最新版本。":"")+result.message;
+      return;
+    }
+    const target=nextReview(no,pending,result.ok,advance);
+    if (target===no) revision.value++;
+    else emit("select",target);
+  } catch {
+    if (epoch===token) error.value="审核结果未确认，请刷新核对。";
+  } finally { submitting.value=false; emit("busy",false); }
+}
+</script>
+<style scoped>
+.review{position:fixed;right:0;top:104px;bottom:0;width:min(640px,52vw);z-index:18;background:white;padding:18px;
+  box-shadow:-6px 8px 26px #10263e24;display:flex;flex-direction:column;gap:12px;overflow:auto;outline:none}
+.review :is(header,footer){display:flex;gap:8px;flex-wrap:wrap}
+.review button{height:32px;white-space:nowrap;flex-shrink:0}
+.review :is(header,footer) button:last-child{margin-left:auto}
+.review footer button:last-child{background:#185ba0;color:white;border-radius:5px}
+.review [role=alert]{background:#fff0ea;padding:10px;color:#982e10}
+.review :is(p,h3){margin:0;overflow-wrap:anywhere}
+.details{overflow:auto;flex:1}
+.details table{width:100%;border-collapse:collapse;text-align:left}
+.details :is(th,td){white-space:nowrap;padding:8px;border-bottom:1px solid #dde4ed}
+.details th{background:#f3f6fb;position:sticky;top:0}
+</style>

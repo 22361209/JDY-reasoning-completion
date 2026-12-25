@@ -1,10 +1,13 @@
 <template>
   <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
-    @click.capture="beforeAction" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
+    @focusin="selectRow" @click.capture="selectRow($event); beforeAction($event)" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
     <button v-if="undoable && grid.grid?.editable()" type="button" class="step" data-testid="entry-undo" @click="undo">撤回上一步表格改动</button>
     <input v-if="grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
       data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
     <slot/>
+    <LinePanel v-if="grid.grid && tab.documentType && !['bom','cashTransfer'].includes(tab.documentType)
+        && !tab.loadingDetail && !tab.loadFailed && !tab.externalConflict && tabs.activeTab.value.id===tab.id"
+      :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()" />
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
         <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>
@@ -26,6 +29,8 @@
   </div>
 </template>
 <script setup lang="ts">
+import {shallowRef} from "vue";
+import LinePanel from "../workspace/LinePanel.vue";
 import {computed,nextTick,onBeforeUnmount,onMounted,provide,ref,shallowReactive,watch} from "vue";
 import {useTabStore,type WorkTab} from "../../stores/tabs";
 import {useSessionStore} from "../../stores/session";
@@ -91,6 +96,23 @@ const ready=computed(()=>rows.value.filter(row=>!row.error));
 function close(){
   controller?.abort();controller=undefined;options=undefined;
   dialog.value?.close();inputs.value=[];results.value=[];choices.value={};onlyErrors.value=false;busy.value=false;
+}
+const chosen=shallowRef<unknown>();
+const contextRow=computed(()=>{
+  const rows=grid.grid?.rows() || [];
+  return (rows.includes(chosen.value) ? chosen.value : rows[0]) as {productCode?:string;warehouseCode?:string}|undefined;
+});
+function selectRow(event:Event) {
+  const row=(event.target as Element).closest<HTMLTableRowElement>(".entry-table:not(.component-demand-table) tbody tr");
+  if (!row || !grid.grid) return;
+  const rows=grid.grid.rows();
+  if (row.dataset.gridIndex!==undefined) {
+    chosen.value=rows[Number(row.dataset.gridIndex)];
+    return;
+  }
+  const no=row.dataset.lineNo;
+  chosen.value=no ? rows.find(item=>String((item as {lineNo?:number}).lineNo)===no) ?? rows[Number(no)-1]
+    : rows[row.sectionRowIndex];
 }
 function specialPaste(event:ClipboardEvent){
   const input=event.target as HTMLElement;

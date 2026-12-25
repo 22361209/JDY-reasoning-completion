@@ -858,3 +858,22 @@ async function callBlobDocument(url: string): Promise<{ ok: boolean; message: st
     return { ok: false, message: "网络异常，单据输出失败。" };
   }
 }
+
+// Special forms expose either a flat header or a nested task document.
+const previewPaths:Record<string,string>={
+  productionPlan:"production/plans", productionTask:"production/tasks", purchaseRequisition:"purchase-requisitions",
+  outsourcingWorkOrder:"outsourcing/work-orders", outsourcingIssue:"outsourcing/issues",
+  outsourcingIn:"outsourcing/receipts", outsourcingReturn:"outsourcing/returns", outsourcingScrap:"outsourcing/scraps"
+};
+export async function previewDocument(type:string,no:string,signal:AbortSignal,account:string) {
+  const path=isRoutableDocument(type) ? detailEndpointByType[type] :
+    Object.hasOwn(previewPaths,type) ? "/api/"+previewPaths[type] : "";
+  if (!path) return;
+  const result=await callDocument(path+"/"+encodeURIComponent(no),"GET",undefined,signal,account);
+  if (!result.ok || !result.data) return;
+  const data=result.data as Record<string,unknown>;
+  const head=(data.document ?? data.order ?? data) as Record<string,unknown>;
+  const rows=data.lines ?? data.materialLines ?? data.components;
+  if (head.billNo!==no || !Array.isArray(rows) || !rows.every(item=>item && typeof item==="object")) return;
+  return {head,lines:rows as Record<string,unknown>[]};
+}

@@ -264,7 +264,7 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-            <span v-if="warnings.has(stockKey(line))" class="stock-hint" role="img" aria-label="超过当前仓可用量"
+            <span v-if="shortage(line.qty,0) && warnings.has(stockKey(line))" class="stock-hint" role="img" aria-label="超过当前仓可用量"
               :title="warnings.get(stockKey(line))">⚠</span>
             </span>
             </template>
@@ -477,8 +477,9 @@
 </template>
 
 <script setup lang="ts">
-import { getWorkspaceLineContext } from "../services/workspaceApi";
-import { stockKey, stockWarnings } from "../modules/workspace/lineHints";
+import { fetchListRows } from "../services/listApi";
+import { fetchMasterCandidates } from "../services/masterCandidateApi";
+import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
 import type { DisplayMode } from "../app/displayMode";
@@ -664,7 +665,7 @@ const knownStock=computed(()=>{
 });
 const warnings=computed(()=>stockScope.value ? stockWarnings(props.lines,new Map([...available.value,...knownStock.value])) : new Map<string,string>());
 const stockKeys=computed(()=>JSON.stringify([...new Set(props.lines.filter(l=>l.productCode?.trim() && l.warehouseCode?.trim() && !knownStock.value.has(stockKey(l))).map(stockKey))].sort()));
-const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
+const beginUndo=useEntryGrid({rows:()=>props.lines,party:()=>props.tradeForm ?? {},editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const focusedLine=ref<EntryLine>();
 const table = ref<InstanceType<typeof TableCore> | null>(null);
@@ -759,15 +760,29 @@ watch([stockScope,stockKeys],([scope,keys],[prior],cleanup)=>{
   const pairs:string[]=JSON.parse(keys);
   for (const key of available.value.keys()) if (!pairs.includes(key)) available.value.delete(key);
   const timer=setTimeout(async ()=>{
+    const names=new Map<string,string>();
     for (const key of pairs) {
       if (signal.aborted) return;
       if (available.value.has(key)) continue;
       const [productCode,warehouseCode]=key.split("\0");
-      const result=await getWorkspaceLineContext({documentType:outbound[props.testPrefix],productCode,warehouseCode},{accountSetId,signal});
+      // The inventory list identifies warehouses by name. Never use an ambiguous match.
+      const exact=(value:string)=>({operator:"等于",value});
+      const base={keyword:"",page:1,pageSize:2};
+      let name=names.get(warehouseCode);
+      if (!name) {
+        const warehouse=await fetchMasterCandidates("warehouse-master-selector",{...base,columnFilters:{code:exact(warehouseCode)}},signal);
+        name=String(warehouse.data?.rows[0]?.name ?? "");
+        if (signal.aborted || !name || warehouse.data?.rows[0]?.code!==warehouseCode) continue;
+        const unique=await fetchMasterCandidates("warehouse-master-selector",{...base,columnFilters:{name:exact(name)}},signal);
+        if (signal.aborted || unique.data?.total!==1 || unique.data.rows[0]?.code!==warehouseCode) continue;
+        names.set(warehouseCode,name);
+      }
+      const result=await fetchListRows("inventory-query-list",{...base,columnFilters:{code:exact(productCode),warehouse:exact(name)}},
+        {signal,parseResponse:text=>JSON.parse(text,(key,value,ctx?:{source?:string})=>key==="available"?ctx?.source ?? String(value):value)});
       if (signal.aborted || scope!==stockScope.value || accountSetId!==stockSession.accountSetId.value) return;
-      if (!result.ok) { if (result.accountConflict || result.status===403) return; continue; }
-      const row=result.data.stocks?.find(s=>s.warehouseCode===warehouseCode);
-      if (row) available.value.set(key,row.available);
+      if (!result.ok) { if (result.status===409 || result.status===403) return; continue; }
+      const row=result.data?.total===1 ? result.data.rows[0] : undefined;
+      available.value.set(key,row?.code===productCode && row.warehouse===name ? String(row.available) : "");
     }
   },250);
   cleanup(()=>{clearTimeout(timer);controller.abort();});

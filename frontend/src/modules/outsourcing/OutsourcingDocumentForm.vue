@@ -541,7 +541,7 @@ async function refreshSourceBalance() {
   if (!batch.value || !sourceBillNo || !billNo || rawStatus.value!=="DRAFT" || !canRead.value) return;
   const epoch=accessEpoch, target=lines[0];
   const result=await fetchOutsourcingWorkOrder(sourceBillNo);
-  if (!accessStillCurrent(epoch) || target!==lines[0] || form.sourceBillNo!==sourceBillNo || form.billNo!==billNo ||
+  if (!accessStillCurrent(epoch) || rawStatus.value!=="DRAFT" || target!==lines[0] || form.sourceBillNo!==sourceBillNo || form.billNo!==billNo ||
       !result.ok || result.data?.billNo!==sourceBillNo || result.data.supplierCode!==supplierCode) return;
   const rows=props.kind==="issue" ? result.data.components : result.data.lines;
   if (!Array.isArray(rows)) return;
@@ -668,6 +668,7 @@ async function voidDraft() {
     const result = await voidOutsourcingDraft(path, form.billNo, version.value);
     if (!accessStillCurrent(epoch, "delete")) return;
     if (result.ok) {
+      ++accessEpoch;
       rawStatus.value = "VOID";
       if (result.data?.version != null) version.value = safeVersion(result.data.version);
     }

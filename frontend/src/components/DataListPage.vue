@@ -5,11 +5,17 @@
     @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
     @receive="(row,notify) => emit('pushDownPurchaseIn',row,notify)" />
   <div v-else-if="listKey !== 'purchase-order-tracking'" class="data-list-page" :data-testid="`list-page-${listKey}`">
+    <ReviewDrawer v-if="reviewNo && canPreview" :key="listContext" :owner="listOwner" :type="documentListType"
+      :account="session.accountSetId.value" :no="reviewNo" :can-audit="hasListDocumentAction('audit')"
+      :busy="documentBatchBusy" @busy="documentBatchBusy=$event" :numbers="reviewNumbers" :drafts="draftNumbers"
+      @select="reviewNo=$event" />
     <div class="business-head list-head">
       <div>
         <h2>{{ definition.title }}</h2>
         <p v-if="definition.subtitle && !/承载查询|用于验证/.test(definition.subtitle)">{{ definition.subtitle }}</p>
       </div>
+      <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
+        @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
       <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
       <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
     </div>
@@ -136,7 +142,7 @@
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
-      <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
+      <span v-if="batchMessage" class="list-export-message" style="white-space:normal;max-height:96px;overflow:auto;overflow-wrap:anywhere" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div v-if="!activePendingTodo && (documentPermissionTypeByListKey[listKey] || isBomList)" class="audit-switch" role="group" aria-label="审核快筛">
         <button type="button" :aria-pressed="!columnFilters.auditStatus && (isBomList || (!columnFilters.status && !query.status))" @click="filterDrafts(false)">全部</button>
         <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
@@ -199,7 +205,7 @@
           header-row-class="vxe-header--row"
           row-class="vxe-body--row"
           :columns="listCoreColumns"
-          :rows="displayedRows"
+          :rows="displayedRows" :row-attrs="reviewAttrs"
           :min-width="listTableMinWidth"
           :row-key="rowKey"
           :cell-title="listCellTitle"
@@ -315,12 +321,12 @@
                 class="list-cell-link"
                 type="button"
                 :data-testid="`open-document-${cellValue(row, listColumnByKey(column.key))}`"
-                @click.stop="openDocument(row)"
+                @click.stop="reviewNo ? selectReview(row) : openDocument(row)"
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
               <span v-else>{{ cellValue(row, listColumnByKey(column.key)) }}</span>
-              <BillNumberCopy :bill-no="String(row.billNo ?? '')" compact />
+              <BillNumberCopy :bill-no="String(cellValue(row, listColumnByKey(column.key)) ?? '')" compact />
               </template>
               <button
                 v-else-if="isOpenableMasterCodeColumn(column.key)"
@@ -528,6 +534,8 @@
 </template>
 
 <script setup lang="ts">
+import {failedBills} from "../modules/workspace/assist";
+import ReviewDrawer from "../modules/workspace/ReviewDrawer.vue";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import { parseTradeJson } from "../services/tradeJson";
 import { tabSessions, useTabStore } from "../stores/tabs";
@@ -1447,6 +1455,22 @@ const listOwner = useTabStore().activeTab.value;
 const listSlot = tabSessions.slot(listOwner.id);
 const documentListType = documentPermissionTypeByListKey[props.listKey] || readOnlyDocumentListTypes[props.listKey]
   || (isBomList.value ? "bom" : isInventoryList.value ? "inventory" : "");
+const reviewNo=ref("");
+const canPreview=computed(()=>!!documentPermissionTypeByListKey[props.listKey] && canReadCurrentList.value
+  && !props.masterContextSwitching && !!session.accountSetId.value && isOpenableListRecord.value);
+function reviewNumber(row:Record<string,unknown>){return String(row.billNo ?? row.bill_no ?? "");}
+const reviewNumbers=computed(()=>[...new Set(displayedRows.value.map(reviewNumber).filter(Boolean))]);
+const draftNumbers=computed(()=>displayedRows.value.filter(isDraftBillStatus).map(reviewNumber));
+function selectReview(row:Record<string,unknown>){
+  if (!documentBatchBusy.value && reviewNo.value && reviewNumber(row)) reviewNo.value=reviewNumber(row);
+}
+function reviewAttrs(row:Record<string,unknown>){
+  return reviewNo.value ? {onClick:(event:MouseEvent)=>{
+    if (!(event.target as Element).closest("input,button,a")) selectReview(row);
+  },"aria-current":reviewNumber(row)===reviewNo.value} : {};
+}
+watch([listContext,()=>props.masterContextSwitching,()=>session.permissionCodes.value.slice().sort().join(",")],
+  ()=>{reviewNo.value="";},{flush:"sync"});
 const cache = listSlot.get("list") as string | undefined;
 let restoredList = false;
 let quietRefresh = false;
@@ -1646,6 +1670,7 @@ async function reload() {
   if (pendingProductRestore) return;
   appliedReport.value = null;
   const silent = quietRefresh;
+  if (!silent && !documentBatchBusy.value) reviewNo.value="";
   quietRefresh = false;
   invalidateBatch();
   if (!silent) reportTotals.value = [];
@@ -2508,7 +2533,15 @@ function closePendingAction() {
   pendingActionMessage.value = "";
 }
 
-function purchaseMutation(type: string, billNo: string) {
+function auditMutation(type: string, billNo: string) {
+  if (type.startsWith("stockCount")) {
+    const row=selectedUniqueBillRows.value.find(item=>item.billNo===billNo);
+    return {documentId:String(row?.documentId ?? row?.id ?? ""),version:String(row?.version ?? ""),expectedAccountSetId:session.accountSetId.value};
+  }
+  if(type==="salesOrder") return {expectedVersion:String(selectedUniqueBillRows.value.find(item=>item.billNo===billNo)?.version ?? "")};
+  return purchaseMutation(type,billNo);
+}
+function purchaseMutation(type:string,billNo:string) {
   if (!type.startsWith("purchase") && !["salesQuote","deliveryNotice","salesOut","stockTransfer","productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
   const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
   return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
@@ -2529,12 +2562,13 @@ async function submitBatchAudit() {
     batchMessage.value = "请选择可审核的草稿单据。";
     return;
   }
-  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => auditDocument(type, billNo, purchaseMutation(type, billNo)))),
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => auditDocument(type, billNo, auditMutation(type, billNo)))),
     results => { publishBatch(type,"audit",targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  const failed = results.filter((result) => !result.ok);
-  batchMessage.value = failed.length
-    ? `审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
+  const failed = failedBills(targets,results);
+  if (failed.size) selectedRows.value=selectedRows.value.filter(row=>failed.has(reviewNumber(row)));
+  batchMessage.value = failed.size
+    ? "审核完成 "+(targets.length-failed.size)+"/"+targets.length+"，失败："+[...failed].map(([no,reason])=>no+" · "+reason).join("；")
     : `已审核 ${targets.length} 张单据。`;
   await refreshInPlace();
 }
@@ -2551,12 +2585,13 @@ async function submitBatchReverse() {
     batchMessage.value = "请选择已审核单据再反审核。";
     return;
   }
-  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => reverseDocument(type, billNo, purchaseMutation(type, billNo)))),
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => reverseDocument(type, billNo, auditMutation(type, billNo)))),
     results => { publishBatch(type,"reverse",targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  const failed = results.filter((result) => !result.ok);
-  batchMessage.value = failed.length
-    ? `反审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查下游单据约束"}`
+  const failed = failedBills(targets,results);
+  if (failed.size) selectedRows.value=selectedRows.value.filter(row=>failed.has(reviewNumber(row)));
+  batchMessage.value = failed.size
+    ? "反审核完成 "+(targets.length-failed.size)+"/"+targets.length+"，失败："+[...failed].map(([no,reason])=>no+" · "+reason).join("；")
     : `已反审核 ${targets.length} 张单据，状态回到草稿。`;
   await refreshInPlace();
 }

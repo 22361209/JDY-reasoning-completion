@@ -258,6 +258,7 @@
 </template>
 
 <script setup lang="ts">
+import {useEntryGrid} from "../../entry/useEntryPaste";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason, cleanProductionReason } from "../productionReason";
@@ -362,6 +363,7 @@ const hasError = ref(false);
 const productInfo = reactive<TaskProductInfo>({});
 const taskHead = reactive<TaskHeadInfo>({});
 const materialLines = ref<MaterialIssuePreviewLine[]>([]);
+useEntryGrid({rows:()=>materialLines.value,editable:()=>false,dirty:()=>{}});
 const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
 const draftId = ref<string>(productionDraftId());
 const saving = ref(false);

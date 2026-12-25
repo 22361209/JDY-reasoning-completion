@@ -21,6 +21,7 @@
         :aria-expanded="Boolean(ready && focused && modelValue.trim())"
         data-testid="home-feature-search"
         @click="focused = true"
+        @compositionstart="composing=true" @compositionend="updateKeyword($event); composing=false"
         @input="updateKeyword"
         @keydown.enter="openFirstResult"
       />
@@ -66,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import {pushOverlay} from "../workspace/overlayStack";
 import { quickSearchWorkspace, type SearchHit } from "../../services/workspaceApi";
 import { createQuickLookup, searchGroups } from "./quickLookup";
 import { useSessionStore } from "../../stores/session";
@@ -107,13 +109,15 @@ watch(() => JSON.stringify([props.switching, session.accountSetId.value, session
   focused.value = false;
   emit("update:modelValue", "");
 }, {flush:"sync"});
-watch([focused, () => props.modelValue], ([open, value]) => {
+watch(focused,(open,_,cleanup)=>{if(open) cleanup(pushOverlay(closeSearch));},{flush:"sync"});
+const composing=ref(false);
+watch([focused, () => props.modelValue, composing], ([open, value]) => {
   lookup.cancel();
   hits.value = [];
   note.value = "";
   const accountSetId = session.accountSetId.value;
   const scope=session.masterDataSessionKey.value;
-  if (!ready.value || !open || !accountSetId || value.trim().length < 3) return;
+  if (!ready.value || !open || composing.value || !accountSetId || value.trim().length < 3) return;
   note.value = "正在查找…";
   lookup.schedule(value, (q, signal) => quickSearchWorkspace(q, {accountSetId, signal}), result => {
     if (!ready.value || !focused.value || scope!==session.masterDataSessionKey.value || accountSetId !== session.accountSetId.value) return;
@@ -129,7 +133,7 @@ onMounted(() => window.addEventListener("keydown", focusSearch));
 onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
 
 function blocked(event:KeyboardEvent) {
-  return !ready.value || event.isComposing || event.keyCode===229 ||
+  return !ready.value || composing.value || event.isComposing || event.keyCode===229 ||
     !!input.value?.closest("[inert]") || (event.target instanceof Element && !!event.target.closest("[inert]"));
 }
 function focusSearch(event: KeyboardEvent) {
@@ -155,7 +159,9 @@ function moveFocus(event: KeyboardEvent, step: number) {
 }
 
 function closeSearch() {
-  (previous?.isConnected && !previous.closest("[inert]") ? previous : input.value)?.focus();
+  const target=previous;
+  if (target?.isConnected && !target.closest("[inert]")) target.focus();
+  if (!target || document.activeElement !== target) input.value?.focus();
   previous = null;
   focused.value = false;
 }

@@ -10,7 +10,7 @@ export async function productionResponse(response: Response, path: string) {
   try {
     const data = /\/(?:material-issues|material-returns|product-ins|material-issue-preview|materialIssue|materialReturn|productIn)(?:\/|$)/.test(path)
       ? JSON.parse(await response.text(), (key, value, context?: {source?: string}) =>
-          typeof value === "number" && ["qty", "scrapQty", "replenishedQty", "remainingReplenishQty", "taskQty", "remainingQty", "approvedSupplementLimit"].includes(key)
+          typeof value === "number" && ["stockAvailable", "qty", "scrapQty", "replenishedQty", "remainingReplenishQty", "taskQty", "remainingQty", "approvedSupplementLimit"].includes(key)
             ? context?.source ?? String(value) : value)
       : await response.json() as Record<string, unknown>;
     if (!data || typeof data !== "object" || Array.isArray(data)) return invalid;

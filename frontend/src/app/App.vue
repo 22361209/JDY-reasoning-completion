@@ -1136,6 +1136,7 @@ function openForm(entryId:string,title:string,module:string,billNo?:string) {
   return tabs.openDocumentTab({entryId,title,module,billNo,documentType:workspaceType(entryId)});
 }
 const lastMold = ref("");
+provide("workspaceDirect",openDirect);
 provide("lastProductMold",lastMold);
 watch(() => JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.loginEpoch.value]), scope => {
   lastMold.value = "";
@@ -1265,6 +1266,7 @@ let pendingTodoRevision = 0;
 const activePendingTodo = computed(() => pendingTodosByList[tabs.activeTabId.value] ?? null);
 const selectedAccountSetCode = ref(session.accountSetCode.value);
 const accountSetSwitching = ref(false);
+provide("workspaceSwitching",accountSetSwitching);
 const accountSetSwitchMessage = ref("");
 const activeModuleName = ref("销售管理");
 const modulePanelOpen = ref(false);
