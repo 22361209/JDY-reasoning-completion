@@ -82,9 +82,7 @@
                 :disabled="Boolean(form.id) || writing"
                 @focus="openParentMaterialLookup"
                 @input="handleParentMaterialInput"
-                @keydown.down.prevent="moveParentMaterialLookup(1)"
-                @keydown.up.prevent="moveParentMaterialLookup(-1)"
-                @keydown.enter.prevent="confirmParentMaterialLookup"
+                @keydown="parentLookupKey"
                 @blur="closeParentMaterialLookupLater"
               />
               <button
@@ -218,7 +216,7 @@ import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import { compareBom } from "./bomQuery";
-import { duplicateCodes, scaled, unitQuantity } from "./bomDecimal";
+import { bomPasteError, duplicateCodes, scaled, unitQuantity } from "./bomDecimal";
 import { watch, computed, reactive, ref, onBeforeUnmount } from "vue";
 import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
@@ -876,6 +874,15 @@ async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq
   }
 }
 
+function parentLookupKey(event:KeyboardEvent) {
+  if(event.isComposing || event.keyCode===229 || !parentMaterialLookupOpen.value) return;
+  if(event.key==="Escape"){parentMaterialLookupOpen.value=false;resetParentMaterialLookup();return;}
+  if(!filteredParentMaterialOptions.value.length || !["ArrowUp","ArrowDown","Enter"].includes(event.key)) return;
+  event.preventDefault();
+  if(event.key==="Enter") confirmParentMaterialLookup();
+  else moveParentMaterialLookup(event.key==="ArrowDown"?1:-1);
+}
+
 function moveParentMaterialLookup(delta: number) {
   const options = filteredParentMaterialOptions.value;
   if (!options.length) {
@@ -948,9 +955,18 @@ rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>fo
 defineExpose({ startNew, loadBom, copyFromBom });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
-useEntryGrid({rows:()=>form.lines,editable:()=>!isAudited.value && !writing.value,dirty:markDirty,
-  add:()=>insertLineAfter(form.lines.length-1),paste:index=>({documentType:"bom",apply(items){
-    form.lines.splice(index,items.length,...items.map(item=>({...blankLine(),materialCode:item.productCode,
+useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value && !writing.value,dirty:markDirty,
+  add:()=>insertLineAfter(form.lines.length-1),paste:index=>({documentType:"bom",
+    async verify(code,signal){
+      const result=await fetchProductCandidates({keyword:"",page:1,pageSize:2,columnFilters:{code:{operator:"等于",value:code}}},"inventory",signal);
+      const row=result.data?.rows[0];
+      if(!result.ok || result.data?.total!==1 || !row || row.code!==code) return;
+      return {code,productId:String(row.id),name:String(row.name),spec:String(row.spec??""),unit:String(row.unit??""),matchKind:"OWN"};
+    },
+    validate:(code,qty)=>bomPasteError(code,form.productCode,qty),
+    apply(items){
+    if(!form.enabled || items.some(item=>bomPasteError(item.productCode,form.productCode,String(item.qty)))) return "请检查母件和用量";
+    form.lines.splice(index,items.length,...items.map(item=>({...blankLine(),materialCode:item.productCode,materialName:item.productName??"",spec:item.spec??"",unit:item.unit??"",
       materialQty:String(item.qty),unitQty:String(item.qty),issueWarehouseCode:item.warehouseCode})));
     markDirty();
   }})});

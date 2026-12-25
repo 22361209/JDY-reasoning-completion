@@ -405,7 +405,7 @@ function mountSalesWindows() {
   const masterDataSessionKey=ref("user");
   const vm = {
     ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
-    onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
+    cancelSearch:noop, onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
     session:{masterDataSessionKey}, snapshots:new Map(),useTabStore:()=>({activeTab:ref({id:"one"})}),tabSessions:{slot:()=>vm.snapshots,promote:noop},
     watch:(source,fn,options)=>{
       if (source===masterDataSessionKey && options.flush==="sync") onLoginChange=fn;
@@ -471,7 +471,7 @@ for (const early of [true,false]) {
     detail.resolve({ok:true,data:orderDetail(2)});
     await settled();
     assert.equal(doc.form.version,"2");
-    assert.equal(doc.form.lines[0].qty,10);
+    assert.equal(doc.form.lines[0].qty,"10");
     assert.equal(doc.canReverse.value,true);
     assert.equal(w.records.size,0);
   });
@@ -508,7 +508,7 @@ test("销售订单重读失败后恢复最低版本，隔离账套、单号和�
   assert.equal(doc.canSave.value,false);
   assert.equal(await doc.retryDraft.value(),true);
   assert.equal(doc.form.version,"2");
-  assert.equal(doc.form.lines[0].qty,10);
+  assert.equal(doc.form.lines[0].qty,"10");
   assert.equal(doc.canReverse.value,true);
   assert.equal(w.records.size,0);
 });
@@ -617,7 +617,7 @@ for (const source of ["列表","模块"]) {
     assert.equal(await doc.loadByBillNo("A1"),false);
     assert.equal(doc.form.version,"2");
     assert.equal(doc.form.status,"DRAFT");
-    assert.equal(doc.form.lines[0].qty,10);
+    assert.equal(doc.form.lines[0].qty,"10");
     assert.equal(doc.form.remark,"等锁期间编辑");
     assert.equal(doc.canSave.value,true);
     assert.equal(tab.dirty,true);
@@ -1101,7 +1101,7 @@ function purchaseDraft(type, snapshots = new Map()) {
     batchWarehouseCode:ref(""), batchPlanDeliveryDate:ref(""), highlightedSourceBillNo:ref(""), highlightedSourceLineNo:ref(null),
     applyConfiguredParty:noop, clearConflict:noop, clearPendingDocumentActions:noop, resumeSalesOrder:noop,
     markDocumentDirty:noop, todayText:()=>"2026-12-24", blankLine:()=>({}), defaultLine:()=>({}),
-    onMounted:fn=>{s.mount=fn;}, onBeforeUnmount:fn=>{s.unmount=fn;},
+    onMounted:fn=>{s.mount=fn;}, cancelSearch:noop, onBeforeUnmount:fn=>{s.unmount=fn;},
     watch:(key,fn)=>{s[key===s.stockCountSessionKey ? "sessionChanged" : "permissionsChanged"]=fn;}
   });
   s.config.initialForm = {};

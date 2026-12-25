@@ -1,5 +1,5 @@
 import { requestPaste } from "../entry/useEntryPaste";
-import { masterSearch } from "../entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { tabSessions, useTabStore } from "../../stores/tabs";
 import { resetProductionInteraction } from "../production/productionInteraction";
 import { resetProductionDraft } from "../../services/productionRetry";
@@ -364,6 +364,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   });
 
   onBeforeUnmount(() => {
+    cancelSearch(form);
     const snapshotKey = `${config.documentType}:${stockCountSessionKey.value}`;
     if (canRead.value && documentSessionKey.value === stockCountSessionKey.value
       && (!usesStockCountProtocol || (form.expectedAccountSetId === session.accountSetId.value && stockCountFormSessionKey === stockCountSessionKey.value))) {
@@ -574,7 +575,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? ""),
         supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
         customerOrderNo: String(line.customerOrderNo ?? ""),
-        qty: manufacturing ? String(line.qty ?? "") : form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
+        qty: String(line.qty ?? ""),
         executedQty: documentLineExecutedQty(line),
         remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
           ? undefined : documentLineRemainingQty(line),
@@ -784,7 +785,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
-	      qty: manufacturing || form.tradeType ? String(line.qty ?? "") : normalizedQty(line.qty),
+	      qty: String(line.qty ?? ""),
       ...snapshot(line),
       taxRate: line.taxRate ?? 13,
       lineRemark: String(line.lineRemark ?? ""),
@@ -1510,7 +1511,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     entryPasteRequestSeq = requestSeq;
     const isCurrent = captureStockCountRequest("create", false);
     requestPaste(event, {
-      documentType:config.documentType, partnerId:form.partyId,
+      documentType:config.documentType, partnerId:form.partyId, partyCode:form.tradeType ? form.partyCode : undefined,
       fallback:batchWarehouseCode.value.trim() || "CK-001",
       apply(lines) {
         if (!isCurrent() || requestSeq!==entryPasteRequestSeq || !canEdit.value || form.lines[startIndex]!==targetLine) return "分录已变化，请重新粘贴";
@@ -1598,9 +1599,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       pageSize: 20
     };
     const isCurrent = captureStockCountRequest("create", false);
+    const accountAtSearch=session.accountSetId.value;
     const result = await masterSearch(form, signal=>type==="product" ? fetchProductCandidates(query,productSelection,signal)
       : fetchMasterCandidates(masterSelectorListKey(type),query,signal));
-    if (!result) return;
+    if(accountAtSearch!==session.accountSetId.value) return;
+  if (!result) return;
     if (!isCurrent() || !canEdit.value) return;
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
@@ -1646,7 +1649,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
-    if (!canEdit.value) return;
+    if (event.isComposing || event.keyCode===229 || !canEdit.value) return;
     if (event.key === "Escape") {
       activeSelector.value = "";
       return;
@@ -2334,7 +2337,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
-        qty: manufacturing || form.tradeType ? String(line.qty) : Number(line.qty || 0),
+        qty: String(line.qty ?? ""),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined

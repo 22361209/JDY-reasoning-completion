@@ -40,3 +40,7 @@ export function duplicateCodes(lines: { materialCode: string }[]) {
   }
   return [...repeated].join("、");
 }
+
+export function bomPasteError(code:string,parent:string,qty:string) {
+  return code===parent.trim() ? "母件不能作为自身子件" : !scaled(qty) || (qty.split(".")[1]?.length??0)>4 ? "用量必须大于零且最多四位小数" : "";
+}

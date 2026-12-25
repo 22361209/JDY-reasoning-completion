@@ -1,20 +1,20 @@
 <template>
   <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
-    @click.capture="beforeAction" @keydown.capture="reverse" @keydown="move" @input="clearError">
+    @click.capture="beforeAction" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
     <button v-if="undoable && grid.grid?.editable()" type="button" class="step" data-testid="entry-undo" @click="undo">撤回上一步表格改动</button>
-    <input v-if="grid.grid?.paste && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
+    <input v-if="grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
       data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
     <slot/>
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
         <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>
         <button type="button" :disabled="busy" @click="close">取消</button>
-        <button type="button" data-testid="apply-paste" :disabled="busy || !ready.length" @click="apply">确认粘贴 {{ ready.length }} 行</button>
+        <button type="button" data-testid="apply-paste" :disabled="busy || !ready.length || !active() || !grid.grid?.editable()" @click="apply">确认粘贴 {{ ready.length }} 行</button>
       </header>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
-      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
+      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价（按手工价写入）</th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
         <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
-          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td>{{ row.rawWarehouse }}</td>
+          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td>
           <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
             <option :value="undefined">请选择</option>
             <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
@@ -32,8 +32,9 @@ import {onDocumentMutated} from "../workspace/workspaceEvents";
 import {pasteColumns,isStructuredEntryClipboard} from "../../app/entryPaste";
 import {resolvePasteItems,type PasteCandidate,type PasteRow} from "../../services/workspaceApi";
 import {cancelSearch} from "./useMasterTypeahead";
-import {gridMove,shortcut,canSubmit,fieldError,type EntryError} from "./useEntryKeyboard";
-import {oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
+import {fetchMasterCandidates} from "../../services/masterCandidateApi";
+import {verticalTarget,nativeArrow,gridMove,shortcut,canSubmit,fieldError,type EntryError} from "./useEntryKeyboard";
+import {pasteRowsVisible,oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
 const props=defineProps<{tab:WorkTab}>();
 const tabs=useTabStore(), session=useSessionStore();
 const grid=shallowReactive<GridScope>({capture});
@@ -42,18 +43,19 @@ const root=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>();
 const active=()=>tabs.activeTab.value.id===props.tab.id && !props.tab.externalConflict && !props.tab.loadingDetail && !props.tab.loadFailed && !props.tab.lockReadOnly;
 const undoable=ref(false), history=oneStep();
 let revision=0;
-function clear(){revision++;history.clear();undoable.value=false;}
+function clear(){clearError();revision++;history.clear();undoable.value=false;}
 function capture(){
   const g=grid.grid;
   if (!active() || !g?.editable()) return;
   const started=revision;
-  const before=JSON.stringify(g.rows());
+  const before=JSON.stringify(g.snapshot?.() ?? g.rows());
   return ()=>{
-    if (started!==revision || !active() || grid.grid!==g || before===JSON.stringify(g.rows())) return;
+    if (started!==revision || !active() || grid.grid!==g || before===JSON.stringify(g.snapshot?.() ?? g.rows())) return;
     revision++;
     history.record(()=>{
       const lines=g.rows();
-      lines.splice(0,lines.length,...JSON.parse(before));
+      if(g.restore) g.restore(JSON.parse(before));
+      else lines.splice(0,lines.length,...JSON.parse(before));
       g.dirty();
     });
     undoable.value=true;
@@ -67,13 +69,21 @@ const off=onDocumentMutated(event=>{
   if(event.accountSetId===session.accountSetId.value && event.documentType===props.tab.documentType && event.billNo===props.tab.billNo) clear();
 });
 watch(()=>props.tab.billNo,clear);
+watch(()=>[props.tab.loadingDetail,props.tab.externalConflict,props.tab.dirty],([loading,conflict,dirty])=>{
+  if(loading || conflict || !dirty) clear();
+},{flush:"sync"});
 let controller:AbortController|undefined, options:PasteOptions|undefined;
 const inputs=ref<ReturnType<typeof pasteColumns>>([]), results=ref<PasteRow[]>([]);
 const choices=ref<Record<number,PasteCandidate>>({});
 const notice=ref(""),busy=ref(false),onlyErrors=ref(false);
+const hasPrice=computed(()=>inputs.value.some(row=>!!row.price));
+watch(()=>active() && !!grid.grid?.editable(),ok=>{
+  if(!ok){clear();if(dialog.value?.open || controller) close();}
+},{flush:"sync"});
+watch(()=>session.accountSetId.value,()=>{clear();close();},{flush:"sync"});
 const rows=computed(()=>results.value.map(result=>{
   const input=inputs.value[result.rowIndex];
-  return {...input,result,...previewRow(input,result,choices.value[result.rowIndex])};
+  return {...input,result,...previewRow(input,result,choices.value[result.rowIndex],options)};
 }));
 const visible=computed(()=>rows.value.filter(row=>!onlyErrors.value || exceptional(row)));
 const ready=computed(()=>rows.value.filter(row=>!row.error));
@@ -87,16 +97,19 @@ function specialPaste(event:ClipboardEvent){
   const text=event.clipboardData?.getData("text/plain") || "";
   if(!isStructuredEntryClipboard(text)) return;
   const row=input.closest("tr");
-  const number=row?.dataset.testid?.match(/-row-(\d+)$/)?.[1];
-  const index=number ? parseInt(number,10)-1 : row?.sectionRowIndex ?? 0;
+  const number=row?.dataset.lineNo || row?.dataset.testid?.match(/-row-(\d+)$/)?.[1];
+  const index=row?.dataset.gridIndex!=null ? parseInt(row.dataset.gridIndex,10) : number ? parseInt(number,10)-1 : row?.sectionRowIndex ?? 0;
   const config=grid.grid.paste(index);
   if(!config) return;
   event.preventDefault();
+  const body=row?.closest("tbody");
+  config.current=()=>!body || (body.isConnected && pasteRowsVisible(Array.from(body.rows)));
   void preview(text,config);
 }
 function open(e:Event){const {text,options}= (e as CustomEvent).detail;void preview(text,options);}
+const filterWarning="当前表格已启用列筛选，请先清除筛选后再批量粘贴";
 async function preview(text:string,config:PasteOptions){
-  if(!active()) return;
+  if(!active() || !grid.grid?.editable()) return;
   close();
   controller=new AbortController();
   const {signal}=controller;
@@ -104,13 +117,29 @@ async function preview(text:string,config:PasteOptions){
   dialog.value?.showModal();
   notice.value="正在核对编码…";
   try {
+    if(config.current && !config.current()){notice.value=filterWarning;return;}
     inputs.value=pasteColumns(text);
     if(!inputs.value.length || inputs.value.length>200){notice.value="请一次粘贴 1 至 200 行";return;}
-    if(config.documentType==="bom" || config.local){
-      results.value=inputs.value.map(({rowIndex,rawCode,rawWarehouse})=>({rowIndex,status:"UNIQUE",warehouseCode:rawWarehouse,
-        candidates:[{productId:"",code:rawCode,name:"本地编码",spec:"",unit:"",matchKind:"OWN"}]}));
+    if(config.verify){
+      const found=new Map<string,PasteCandidate|undefined>();
+      for(const code of new Set(inputs.value.map(row=>row.rawCode).filter(Boolean))){
+        found.set(code,await config.verify(code,signal));
+        if(signal.aborted) return;
+      }
+      results.value=inputs.value.map(({rowIndex,rawCode,rawWarehouse})=>{
+        const item=found.get(rawCode);
+        return {rowIndex,status:item?"UNIQUE":"NOT_FOUND",warehouseCode:rawWarehouse,candidates:item?[item]:[]};
+      });
     } else {
       const mode=grid.grid?.mode?.() ?? "BOTH";
+      if(mode!=="OWN" && !config.partnerId && config.partyCode){
+        const code=config.partyCode.trim();
+        const source=config.documentType.startsWith("purchase")?"supplier-master-selector":"customer-master-list";
+        const result=await fetchMasterCandidates(source,{keyword:"",columnFilters:{code:{operator:"等于",value:code}},page:1,pageSize:2},signal);
+        if(signal.aborted) return;
+        const match=result.data?.rows[0];
+        if(result.data?.total===1 && match?.code===code && match.id) config.partnerId=String(match.id);
+      }
       if(mode==="PARTNER" && !config.partnerId){notice.value="请先选择往来方";return;}
       const valid=inputs.value.filter(row=>row.rawCode && row.rawCode.length<=256 && row.rawWarehouse.length<=256);
       if(!valid.length){
@@ -121,7 +150,7 @@ async function preview(text:string,config:PasteOptions){
         items:valid.map(({rowIndex,rawCode,rawWarehouse})=>({rowIndex,rawCode,rawWarehouse:rawWarehouse||undefined}))},
         {accountSetId:session.accountSetId.value,signal});
       if(signal.aborted) return;
-      if(!response.ok || response.data.items.some((r,i)=>r.rowIndex!==valid[i].rowIndex)){notice.value="解析失败，请核对编码、往来方与权限后重试";return;}
+      if(!response.ok || response.data.items.length!==valid.length || response.data.items.some((r,i)=>r.rowIndex!==valid[i].rowIndex)){notice.value=!response.ok && response.accountConflict?"账套已切换，请刷新后重试":"解析失败，请核对编码、往来方与权限后重试";return;}
       results.value=inputs.value.map(({rowIndex})=>response.data.items.find(r=>r.rowIndex===rowIndex) ??
         {rowIndex,status:"NOT_FOUND",candidates:[]});
     }
@@ -130,19 +159,20 @@ async function preview(text:string,config:PasteOptions){
 }
 async function apply(){
   const op=options;
-  if(!op || busy.value || !ready.value.length || !active() || !grid.grid?.editable()) return;
+  if(op?.current && !op.current()){notice.value=filterWarning;return;}
+  if(!op || !controller || busy.value || !ready.value.length || !active() || !grid.grid?.editable()) return;
   busy.value=true;
   const done=capture();
   try {
     const error=await op.apply(ready.value.map(({result,item,qty,price})=>({
       productId:item!.productId,productCode:item!.code,productName:item!.name,spec:item!.spec,unit:item!.unit,
       warehouseCode:result.warehouseCode || op.fallback || "",qty,unitPrice:price||null,priceSource:price?"MANUAL":"UNPRICED",taxRate:13,lineRemark:""
-    })));
+    })),controller.signal);
     if(op!==options) return;
     if(error) notice.value=error;
     else {done?.();close();}
-  } catch {notice.value="分录未能写入，请检查后重试。";}
-  finally {busy.value=false;}
+  } catch {if(op===options) notice.value="分录未能写入，请检查后重试。";}
+  finally {if(op===options) busy.value=false;}
 }
 const controls="input:not([disabled]):not([readonly]):not([type=hidden]):not([type=checkbox]),select:not([disabled]),textarea:not([disabled]):not([readonly])";
 const fields=(el:Element)=>Array.from(el.querySelectorAll<HTMLElement>(controls)).filter(x=>x.getClientRects().length);
@@ -153,7 +183,7 @@ function focus(el?:HTMLElement){
   if(el instanceof HTMLInputElement && el.type==="text") el.select();
 }
 function reverse(e:KeyboardEvent){
-  if(e.key!=="Enter" || e.isComposing || menu(e.target as HTMLElement)) return;
+  if(e.key!=="Enter" || (e.isComposing || e.keyCode===229) || menu(e.target as HTMLElement)) return;
   if(e.shiftKey) {move(e); if(e.defaultPrevented) e.stopPropagation();}
   else if((e.target as HTMLElement).closest('[data-testid="entry-table-core"] tbody')){
     const count=grid.grid?.rows().length;
@@ -161,16 +191,23 @@ function reverse(e:KeyboardEvent){
      requestAnimationFrame(()=>{if(count!==grid.grid?.rows().length) done?.();});
   }
 }
-const menu=(el:HTMLElement)=>!!el.closest(".master-selector")?.querySelector(".master-selector__menu button");
+const menu=(el:HTMLElement)=>!!el.closest(".master-selector, .master-lookup-control")?.querySelector(".master-selector__menu button, [role=option], .master-lookup-menu button");
 function move(e:KeyboardEvent){
   const el=e.target as HTMLInputElement;
-  if(!props.tab.documentType || !active() || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !el.matches(controls) ||
+  if(!props.tab.documentType || !active() || e.defaultPrevented || (e.isComposing || e.keyCode===229) || e.ctrlKey || e.metaKey || e.altKey || !el.matches(controls) ||
      el.closest("dialog,.modal-mask,thead") || el.tagName==="TEXTAREA") return;
   const table=el.closest("tbody");
+  if(nativeArrow(el.tagName,e.key) || menu(el)) return;
   if(!table && e.key!=="Enter") return;
   const getRows=()=>table ? Array.from(table.rows).map(fields).filter(r=>r.length) : [fields(root.value!)];
   const current=getRows(),r=current.findIndex(row=>row.includes(el));
   if(r<0) return;
+  if(table && (e.key==="ArrowUp" || e.key==="ArrowDown")){
+    const index=(x:HTMLElement)=>x.closest("td")?.cellIndex??-1;
+    e.preventDefault();
+    focus(verticalTarget(current,r,index(el),e.key==="ArrowUp"?-1:1,index));
+    return;
+  }
   const target=gridMove(e.key,e.shiftKey,current.map(row=>row.length),r,current[r].indexOf(el),
     el.selectionStart===0 && el.selectionEnd===0,el.selectionStart===el.value.length && el.selectionEnd===el.value.length,menu(el));
   if(!target) return;
@@ -180,11 +217,19 @@ function move(e:KeyboardEvent){
   } else focus(current[target.row]?.[target.col]);
 }
 let marked:HTMLElement|undefined;
+function blurLookup(event:FocusEvent){
+  if((event.target as Element).closest(".master-selector,.master-lookup-control")) cancelSearch();
+}
+function edited(event:Event){
+  const el=event.target as HTMLElement;
+  if(el===marked) clearError();
+  if(el.closest(".entry-table tbody")){revision++;history.clear();undoable.value=false;}
+}
 function clearError(){marked?.removeAttribute("aria-invalid");marked=undefined;}
 function locate(error:EntryError){
   const page=root.value;
   if(!page || !active()) return;
-  const rows=Array.from(page.querySelectorAll("tbody tr"));
+  const rows=Array.from(page.querySelectorAll(".entry-table tbody tr"));
   const region=error.rowKey ? rows.find(row=>row.getAttribute("data-line-no")===error.rowKey)
     ?? rows[parseInt(error.rowKey,10)-1] : page;
   const candidates=Array.from((region??page).querySelectorAll<HTMLElement>(controls));
@@ -195,15 +240,21 @@ function locate(error:EntryError){
   clearError();
   el.closest("details")?.setAttribute("open","");
   el.setAttribute("aria-invalid","true");marked=el;
-  focus(el);
+  reveal(el);
+}
+function reveal(el:HTMLElement){
+  if(!el.getClientRects().length && el.closest(".compact-fields")){
+    el.closest(".compact-fields")?.querySelector<HTMLButtonElement>('.field-collapse[aria-expanded="false"]')?.click();
+    void nextTick(()=>{if(active() && el.isConnected) focus(el);});
+  } else focus(el);
 }
 function firstInvalid(){
   const page=root.value;
-  if(!page) return;
+  if(!page || !active()) return;
   const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
-  if(invalid){focus(invalid);return;}
+  if(invalid && invalid!==marked){reveal(invalid);return;}
   const msg=page.querySelector<HTMLElement>(".form-message,.document-message")?.innerText;
-  if(msg && /第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
+  if(msg && /报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
 }
 function beforeAction(event:MouseEvent){
   const button=(event.target as HTMLElement).closest("button");
@@ -218,15 +269,17 @@ function beforeAction(event:MouseEvent){
   }
 }
 function hotkey(e:KeyboardEvent){
-  if(e.isComposing || tabs.activeTab.value.id!==props.tab.id) return;
+  if((e.isComposing || e.keyCode===229) || tabs.activeTab.value.id!==props.tab.id) return;
   const typing=(e.target as HTMLElement)?.matches?.("input,textarea,select,[contenteditable=true]");
   const action=shortcut(e.altKey?e.code:e.key,e.ctrlKey||e.metaKey,e.shiftKey,e.altKey,typing);
   if(!action) return;
+  if(action==="save" && !props.tab.documentType) return;
   if(action==="save") e.preventDefault();
   if(document.querySelector("dialog[open],.modal-mask,[role=dialog]:not([hidden])") || !active()) return;
   if(action==="previous" || action==="next"){
     e.preventDefault();
     const list=tabs.tabs.value,index=list.findIndex(t=>t.id===props.tab.id);
+    if(index<0 || list.length<2 || props.tab.pendingWrites || props.tab.settling) return;
     tabs.activeTabId.value=list[(index+(action==="next"?1:-1)+list.length)%list.length].id;
   } else if(action==="undo" && undoable.value){e.preventDefault();undo();}
   else if(action==="save" && props.tab.documentType && canSubmit(active(),!!props.tab.pendingWrites,!!props.tab.settling,e.repeat)){
@@ -235,8 +288,18 @@ function hotkey(e:KeyboardEvent){
     else save?.click();
   }
 }
-onMounted(()=>window.addEventListener("keydown",hotkey,true));
-onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
+let observer:MutationObserver|undefined;
+onMounted(()=>{
+  window.addEventListener("keydown",hotkey,true);
+  if(!root.value || !props.tab.documentType) return;
+  const selector=".form-message,.document-message";
+  observer=new MutationObserver(records=>{
+    if(active() && !dialog.value?.open && records.some(r=>(r.target instanceof Element?r.target:r.target.parentElement)?.closest(selector)
+        || Array.from(r.addedNodes).some(n=>n instanceof Element && n.matches(selector)))) void nextTick(firstInvalid);
+  });
+  observer.observe(root.value,{subtree:true,childList:true,characterData:true});
+});
+onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
 </script>
 <style scoped>
 .paste-start{height:30px;max-width:228px;border:1px solid #bccbdd;padding-inline:10px}

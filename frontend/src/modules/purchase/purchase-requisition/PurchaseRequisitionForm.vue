@@ -74,7 +74,7 @@
         <button v-if="canRetire && manual" @click="retire(false)">删除</button>
       </div>
       <PurchasePlanningEntryTable
-        mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
+        mode="requisition" @display-mode="pasteMode=$event" :manual-entry="manual" @replace-product="selectReplacement"
         :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
@@ -152,6 +152,7 @@ const session = useSessionStore();
 const active = ref(true);
 const productOpen=ref(false);
 const converting=ref(false);
+const pasteMode=ref<"OWN"|"PARTNER"|"BOTH">("OWN");
 const manual=ref(false);
 const busy=ref(false);
 watch(busy, value=>{ props.cache.settling(value); },{flush:"sync"});
@@ -438,7 +439,8 @@ async function searchSupplierOptions(keyword: string, index: number) {
   supplierLookupCursor.value = 0;
   const requestSeq = supplierLookupRequestSeq + 1;
   supplierLookupRequestSeq = requestSeq;
-  const result = await masterSearch(entryLines,signal=>fetchListRows("supplier-master-selector", {
+  const accountAtSearch=session.accountSetId.value;
+    const result = await masterSearch(entryLines,signal=>fetchListRows("supplier-master-selector", {
     keyword,
     status: "启用",
     page: 1,
@@ -447,6 +449,7 @@ async function searchSupplierOptions(keyword: string, index: number) {
       auditStatus: { operator: "等于", value: "已审核" }
     }
   },{signal}));
+  if(accountAtSearch!==session.accountSetId.value) return;
   if (!result || !accessStillCurrent(requestEpoch, "create") || requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
     return;
   }
@@ -458,7 +461,7 @@ async function searchSupplierOptions(keyword: string, index: number) {
 
 function handleSupplierKeydown(event: KeyboardEvent, index: number) {
   if (!canEdit.value) return;
-  if (event.isComposing) {
+  if ((event.isComposing || event.keyCode===229)) {
     return;
   }
   if (event.key === "Escape") {
@@ -492,7 +495,9 @@ function selectInlineSupplier(option: MasterOption, index: number) {
   applySupplierOption(option, index);
 }
 
+onBeforeUnmount(()=>cancelSearch(entryLines));
 function closeSupplierLookupLater() {
+  cancelSearch(entryLines);
   if (supplierLookupCloseTimer != null) {
     window.clearTimeout(supplierLookupCloseTimer);
   }
@@ -540,7 +545,7 @@ async function save() {
     documentId: form.documentId, expectedVersion: optionalNumber(form.version),
     lines: entryLines.value.map((line) => ({
       ...pricePayload(line as unknown as OrderLineForm),
-      ...(!form.billNo?{priceSource:undefined}:{}),
+      ...(!form.billNo && line.priceSource!=="MANUAL"?{priceSource:undefined}:{}),
       id: line.id||undefined,
       productId:manual.value?line.productId:undefined,productCode:manual.value?line.productCode:undefined,
       warehouseCode:line.warehouseCode,needDate:line.needDate||null,planDeliveryDate:line.planDeliveryDate||null,
@@ -670,17 +675,19 @@ function text(value: unknown) {
 
 defineExpose({ startNew, loadDocument });
 
-import { masterSearch } from "../../entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useEntryGrid } from "../../entry/useEntryPaste";
-useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
-  paste:index=>({documentType:"purchaseRequisition",apply(items){
-    if(!manual.value || items.some((_,i)=>entryLines.value[index+i]?.id)){
+useEntryGrid({mode:()=>pasteMode.value,emptyPaste:()=>manual.value,rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
+  paste:index=>({documentType:"purchaseRequisition",partnerId:entryLines.value[index]?.supplierId,
+    partyCode:entryLines.value[index]?.supplierCode,apply(items){
+    if(!manual.value){
       if(items.some((item,i)=>entryLines.value[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
       items.forEach((item,i)=>entryLines.value[index+i].qty=String(item.qty));
     } else {
       entryLines.value.splice(index,items.length,...items.map((item,i)=>({localId:crypto.randomUUID(),id:"",lineNo:index+i+1,
         productId:item.productId??"",productCode:item.productCode,productName:item.productName??"",spec:item.spec??"",unit:item.unit??"",
-        qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:"",supplierName:"",
+        qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:entryLines.value[index]?.supplierCode??"",supplierName:entryLines.value[index]?.supplierName??"",supplierId:entryLines.value[index]?.supplierId,
+        priceSource:item.unitPrice==null?"UNPRICED" as const:"MANUAL" as const,
         unitPrice:item.unitPrice==null?null:String(item.unitPrice),taxRate:"13"})));
     }
     markDirty();

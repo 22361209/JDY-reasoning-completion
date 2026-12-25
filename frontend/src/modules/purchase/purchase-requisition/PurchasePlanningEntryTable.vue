@@ -1,5 +1,5 @@
 <template>
-  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event" @dirty="emit('markDirty')" />
+  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event; emit('displayMode',$event)" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
@@ -198,6 +198,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  displayMode:[mode:"OWN"|"PARTNER"|"BOTH"];
   markDirty: [];
   replaceProduct:[index:number];
   removeLine: [index: number];

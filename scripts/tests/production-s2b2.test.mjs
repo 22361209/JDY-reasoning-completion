@@ -204,7 +204,7 @@ test("source and document quantities round trip without binary conversion",async
   for (const value of ["0.","0.0","99999999999999.9999"]) {
     write(line,true,false,{target:{value}});assert.equal(line.qty,value);
   }
-  write(line,false,false,{target:{value:"12"}});assert.equal(line.qty,12);
+  write(line,false,false,{target:{value:"12"}});assert.equal(line.qty,"12"); write(line,false,false,{target:{value:"999999999999.999999"}}); assert.equal(line.qty,"999999999999.999999");
 });
 
 test("task lookup accepts only latest request, resets on new and denies unauthorized supplement",async()=>{

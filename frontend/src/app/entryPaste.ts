@@ -47,11 +47,11 @@ export function clipboardRows(text:string) {
   return rows;
 }
 
-export function pasteDecimal(raw:string, unit="") {
+export function pasteDecimal(raw:string, unit="", integers=12) {
   const token=unit && raw.endsWith(unit) ? raw.slice(0,-unit.length).trim() : raw.trim();
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/.test(token)) return "";
   const value=token.replaceAll(",","");
-  return value.split(".")[0].length<=12 ? value : "";
+  return value.split(".")[0].length<=integers ? value : "";
 }
 
 export function pasteColumns(text:string) {
@@ -59,7 +59,7 @@ export function pasteColumns(text:string) {
   const header=rows.length ? detectEntryPasteHeader(rows[0]) : null;
   return (header ? rows.slice(1) : rows).map((cells,rowIndex)=>{
     const get=(key:string,index:number)=>cellByHeader(cells,header,key,header ? -1 : index);
-    return {rowIndex,rawCode:get("productCode",0),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
+    return {rowIndex,rawCode:get("productCode",0)||get("productName",-1),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
       quantity:get("qty",cells.length===2?1:2),price:get("unitPrice",3)};
   });
 }

@@ -36,7 +36,7 @@
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
             <template v-if="tradeForm && column.key === 'partnerMaterialCode'">
-              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护"
+              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
             </template>
@@ -259,7 +259,7 @@
               class="entry-number-input"
               :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
-              @input.capture="line.qty=tradeForm || productionQty ? ($event.target as HTMLInputElement).value : Number(($event.target as HTMLInputElement).value)"
+              @input.capture="line.qty=($event.target as HTMLInputElement).value"
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
@@ -634,7 +634,7 @@ const {
 } = createEntryTableTestIds(() => props.testPrefix);
 
 import { useEntryGrid } from "../modules/entry/useEntryPaste";
-const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>display.value,
+const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? display.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const focusedLine=ref<EntryLine>();
 const table = ref<InstanceType<typeof TableCore> | null>(null);
@@ -934,8 +934,8 @@ function applyBulkDate() {
 
 function applyBulkQty() {
   if (props.sourceFixedQuantities || !bulkQtyValue.value.trim()) return;
-  const value = props.tradeForm || productionQty.value ? bulkQtyValue.value.trim() : Number(bulkQtyValue.value);
-  if (typeof value==="string" ? !validPrice(value) : !Number.isFinite(value) || value < 0) {
+  const value = bulkQtyValue.value.trim();
+  if (!validPrice(value)) {
     return;
   }
   const indexes = bulkTargetIndexes.value;
@@ -1196,7 +1196,7 @@ function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
   const targets = captureEntryPasteTargets(startIndex, () => {
     const grid = table.value;
     if (!grid || !props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities
-      || !grid.rendered.some(column => column.key === "productCode")) return null;
+      || !grid.rendered.some(column => column.key === "productCode" || column.key === "partnerMaterialCode")) return null;
     return {
       lines: props.lines,
       billNo: props.currentBillNo,
@@ -1219,7 +1219,7 @@ function insertLineAfter(index: number) {
 }
 
 function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, selectorId = "") {
-  if (event.isComposing) return;
+  if ((event.isComposing || event.keyCode===229)) return;
   const selectorWasOpen = Boolean(selectorId && props.activeSelector === selectorId && props.selectorOptions.length > 0);
   if (selectorId) emit("handleSelectorKeydown", event, selectorId);
   if (!props.isDraft || selectorWasOpen || event.defaultPrevented) return;
@@ -1243,7 +1243,7 @@ function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, selector
 }
 
 function handleLineDateKeydown(event: KeyboardEvent, line: EntryLine, lineIndex: number) {
-  if (event.isComposing) return;
+  if ((event.isComposing || event.keyCode===229)) return;
   if (event.key === "Enter" || event.key === "ArrowDown" || event.key === "ArrowUp") {
     commitLineDate(line);
   }

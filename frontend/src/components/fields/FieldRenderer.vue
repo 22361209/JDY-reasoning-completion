@@ -208,6 +208,7 @@ function emitValue(value: string) {
 }
 
 function handleLookupKeydown(event: KeyboardEvent) {
+  if(event.isComposing || event.keyCode===229) return;
   if (props.lookupKeyboardMode === "native") {
     emit("lookupKeydown", props.field, event);
     return;

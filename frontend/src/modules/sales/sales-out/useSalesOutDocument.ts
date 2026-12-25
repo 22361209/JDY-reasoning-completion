@@ -1,5 +1,5 @@
 import { requestPaste } from "../../entry/useEntryPaste";
-import { masterSearch } from "../../entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { rememberForm } from "../../workspace/tabState";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../../app/trade";
 import { tradeAmounts, sumMoney } from "../../../app/tradeMath";
@@ -134,7 +134,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const selectorOptions = ref<MasterOption[]>([]);
   const selectorMessage = ref("");
   const productSelection = "sale-inventory" as const;
-  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); });
+  onBeforeUnmount(() => {
+    cancelSearch(form); active.value = false; accessEpoch += 1; invalidateLineTargets(); });
   const selectorCursorIndex = ref(0);
   const masterSelectorDialogOpen = ref(false);
   const masterSelectorDialogType = ref("");
@@ -271,7 +272,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
         sourceDeliveryNoticeNo: String(line.sourceDeliveryNoticeNo ?? ""),
         sourceDeliveryLineNo: normalizedOptionalInt(line.sourceDeliveryLineNo),
-        qty: form.tradeType ? line.qty ?? "" : Number(line.qty ?? 0),
+        qty: String(line.qty ?? ""),
         executedQty: line.shippedQty === undefined ? undefined : normalizedQty(line.shippedQty),
         remainingQty: line.remainingQty === undefined ? undefined : normalizedQty(line.remainingQty),
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
@@ -1000,7 +1001,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
     requestPaste(event, {
-      documentType:"salesOut", partnerId:form.partyId,
+      documentType:"salesOut", partnerId:form.partyId, partyCode:form.tradeType ? form.partyCode : undefined,
       fallback:batchWarehouseCode.value.trim() || "CK-001",
       apply(lines) {
         if (requestSeq!==entryPasteRequestSeq || !canEdit.value || form.lines[startIndex]!==targetLine) return "分录已变化，请重新粘贴";
@@ -1120,9 +1121,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     const requestSeq = selectorRequestSeq + 1;
     selectorRequestSeq = requestSeq;
     const query = { keyword: keywordValue, page: 1, pageSize: 20 };
+    const accountAtSearch=session.accountSetId.value;
     const result = await masterSearch(form, signal=>type==="product" ? fetchProductCandidates(query,productSelection,signal)
       : fetchMasterCandidates(masterSelectorListKey(type),query,signal));
-    if (!result) return;
+    if(accountAtSearch!==session.accountSetId.value) return;
+  if (!result) return;
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
     }
@@ -1182,7 +1185,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
-    if (!canEdit.value) return;
+    if (event.isComposing || event.keyCode===229 || !canEdit.value) return;
     if (event.key === "Escape") {
       activeSelector.value = "";
       return;

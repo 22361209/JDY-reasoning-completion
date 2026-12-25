@@ -79,6 +79,54 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.equal(shortcut("T",true,true,false,false),undefined);
   assert.equal(shortcut("z",true,false,false,true),undefined);
   assert.deepEqual(fieldError("第 2 行数量无效"),{rowKey:"2",field:"qty",message:"第 2 行数量无效"});
+  const {verticalTarget,nativeArrow}=load("../modules/entry/useEntryKeyboard");
+  assert.equal(verticalTarget([[0,2],[1],[1,2]],0,2,1,c=>c),2);
+  assert.equal(verticalTarget([[0,2],[0],[1,2]],2,1,-1,c=>c),undefined);
+  for(const key of ["ArrowUp","ArrowDown"])assert(nativeArrow("SELECT",key));
+  assert(!nativeArrow("INPUT","ArrowUp"));
+  assert.equal(fieldError("第 2 行报废仓不能为空").field,"warehouse");
+  const {bomPasteError}=load("../modules/production/bom/bomDecimal");
+  assert(bomPasteError("X"," X ","1"));
+  assert(bomPasteError("Y","X","1.00001"));
+  assert.equal(bomPasteError("Y","X","99999999999999.9999"),"");
+  const resolved={status:"UNIQUE",candidates:[b]};
+  assert.equal(parser.pasteColumns("物料名称\t数量\n00145\t2")[0].rawCode,"00145");
+  for(const quantity of ["1.00001","100000000000000","999999999999.999999"])
+    assert(paste.previewRow({...csv,quantity},resolved).error);
+  assert(paste.previewRow({...csv,price:"1000000000000"},resolved).error);
+  assert(!paste.pasteRowsVisible([{style:{display:""}},{style:{display:"none"}}]));
+  const host=read("modules/entry/EntryTools.vue");
+  const keyboard=read("components/EntryTable.vue");
+  assert.match(keyboard,/partnerMaterialCode.*@paste="handleEntryPaste/);
+  assert.match(keyboard,/props.tradeForm \? display.value : "BOTH"/);
+  assert.match(host,/!config.partnerId && config.partyCode/);
+  assert.match(host,/match\?\.code===code/);
+  assert.match(host,/手工价写入/);
+  assert.match(host,/keyCode===229/);
+  assert.match(host,/new MutationObserver[\s\S]*nextTick\(firstInvalid\)/);
+  const reveal=Function("nextTick","focus","active",stripTypeScriptTypes(host.slice(host.indexOf("function reveal("),host.indexOf("function firstInvalid(")))+"return reveal");
+  const sequence=[];
+  reveal(fn=>fn(),()=>sequence.push("focus"),()=>true)({getClientRects:()=>[],isConnected:true,closest:()=>({querySelector:()=>({click:()=>sequence.push("expand")})})});
+  assert.deepEqual(sequence,["expand","focus"]);
+  const edit=Function("history","undoable","marked","clearError","let revision=0;"+stripTypeScriptTypes(host.slice(host.indexOf("function edited("),host.indexOf("function clearError(")))+"return edited");
+  const dirtyInput={closest:()=>true};
+  history.record(()=>calls++);
+  edit(history,{value:true},{},()=>assert.fail())({target:dirtyInput});history.undo();
+  assert.equal(calls,1);
+  assert.match(host,/loading \|\| conflict \|\| !dirty\) clear\(\)/);
+  assert.match(host,/if\(dialog.value\?\.open \|\| controller\) close\(\)/);
+  const backend=name=>read("../../backend/src/main/java/com/jdy/erp/shared/application/"+name+".java");
+  const allowed=new Set([...backend("NumberingService").matchAll(/new NumberingRule\("(\w+)"/g)].map(m=>m[1]));
+  assert.match(backend("WorkspaceAssistQueryService"),/NumberingService\.workspaceRules\(\)/);
+  for(const excluded of ["bom","purchasePlan"])allowed.delete(excluded);
+  const outsourcing=read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  const resolve=Function("props","documentType","return "+outsourcing.match(/paste:index=>\(\{documentType:([^,]+),/)[1]);
+  for(const [,kind,type] of outsourcing.matchAll(/case "(\w+)": return "(outsourcing\w+)"/g)){
+    const actual=resolve({kind},{value:type});
+    assert(allowed.has(actual),actual);
+    if(kind==="receipt")assert.equal(actual,"outsourcingReceipt");
+  }
+  for(const type of ["purchaseOrder","deliveryNotice","salesOrder","salesQuote","purchaseIn","purchaseReturn","salesOut","salesReturn","otherStockIn","otherStockOut","stockCount","stockCountGain","stockCountLoss","stockTransfer","materialIssue","materialReturn","productIn","purchaseRequisition","productionPlan","materialScrap"])assert(allowed.has(type),type);
   assert.doesNotMatch(read("modules/sales/sales-out/useSalesOutDocument.ts"),/function parseEntry|function selectEntryPasteCandidate|function confirmPendingEntryPaste/);
   const {parseEntryClipboard} = load("entryPaste");
   const parse = (value,defaultUnitPrice) => parseEntryClipboard("P\tW\t1\t"+value,

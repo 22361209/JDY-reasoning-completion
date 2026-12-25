@@ -4,11 +4,17 @@ import { pasteDecimal } from "../../app/entryPaste";
 import type { PasteCandidate, PasteRow, PasteRequest } from "../../services/workspaceApi";
 
 export type PasteOptions={
-  local?:boolean; documentType:string; partnerId?:string; fallback?:string;
-  apply:(lines:OrderLineForm[])=>string|void|Promise<string|void>;
+  documentType:string; partnerId?:string; partyCode?:string;
+  verify?:(code:string,signal:AbortSignal)=>Promise<PasteCandidate|undefined>;
+  validate?:(code:string,qty:string)=>string;
+  current?:()=>boolean; fallback?:string;
+  apply:(lines:OrderLineForm[],signal:AbortSignal)=>string|void|Promise<string|void>;
 };
 export type Grid={
   rows:()=>unknown[];
+  emptyPaste?:()=>boolean;
+  snapshot?:()=>unknown;
+  restore?:(data:any)=>void;
   editable:()=>boolean;
   dirty:()=>void;
   mode?:()=>PasteRequest["codeMode"];
@@ -16,6 +22,10 @@ export type Grid={
   add?:()=>void;
 };
 export type GridScope={grid?:Grid; capture?:()=>undefined|(()=>void)};
+export function useUndoCapture(){
+  const scope=inject<GridScope>("entry-grid",{});
+  return ()=>scope.capture?.();
+}
 export function useEntryGrid(grid:Grid) {
   const scope=inject<GridScope>("entry-grid",{});
   scope.grid=grid;
@@ -25,13 +35,16 @@ export function useEntryGrid(grid:Grid) {
 export function requestPaste(event:ClipboardEvent,options:PasteOptions) {
   event.target?.dispatchEvent(new CustomEvent("entry-preview",{bubbles:true,detail:{text:event.clipboardData?.getData("text/plain"),options}}));
 }
-export function previewRow(input:{quantity:string;price:string;rawCode:string;rawWarehouse:string},row:PasteRow,choice?:PasteCandidate) {
+export function previewRow(input:{quantity:string;price:string;rawCode:string;rawWarehouse:string},row:PasteRow,choice?:PasteCandidate,options?:PasteOptions) {
   const item=row.status==="UNIQUE"?row.candidates[0]:row.candidates.find(c=>c.productId===choice?.productId);
-  const qty=pasteDecimal(input.quantity,item?.unit);
+  const trade=options && /^(sales|purchase(?!Requisition)|deliveryNotice)/.test(options.documentType);
+  const qty=pasteDecimal(input.quantity,item?.unit,trade?12:14);
   const price=pasteDecimal(input.price);
   const error=!input.rawCode?"缺少编码":row.status==="NOT_FOUND"?"未找到物料":
     row.warehouseStatus || input.rawWarehouse && !row.warehouseCode?"仓库未匹配":
-    !item?"请选择物料":!qty || !/[1-9]/.test(qty)?"数量无效":input.price && !price?"单价无效":"";
+    !item?"请选择物料":!qty || !/[1-9]/.test(qty)?"数量无效":(qty.split(".")[1]?.length??0)>4?"数量最多四位小数":
+    input.price && options && /^(bom|productionPlan|outsourcing|materialScrap)/.test(options.documentType)?"此单不支持粘贴单价":
+    input.price && !price?"单价无效":options?.validate?.(item.code,qty)??"";
   return {item,qty,price,error};
 }
 export function exceptional(row:{error:string;result:PasteRow}){
@@ -44,4 +57,8 @@ export function oneStep() {
     clear(){restore=undefined;},
     undo(){const fn=restore;restore=undefined;fn?.();}
   };
+}
+
+export function pasteRowsVisible(rows:ReadonlyArray<{style:{display:string}}>) {
+  return rows.every(row=>row.style.display!=="none");
 }

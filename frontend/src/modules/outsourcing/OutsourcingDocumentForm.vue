@@ -114,7 +114,7 @@
         table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column }">
           <span v-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
-            <input v-model.trim="line.productCode" aria-label="母件物料编码"
+            <input v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码"
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
               @input="handleMasterInput('product', line.productCode, 'parent-product')"
               @blur="invalidateLineTargets" @keydown="handleSelectorKeydown($event, 'parent-product')" />
@@ -125,15 +125,15 @@
               </button>
             </span>
           </span>
-          <select v-else-if="column.key === 'warehouseCode' && batchEditable" v-model="line.warehouseId" @change="markDirty">
+          <select v-else-if="column.key === 'warehouseCode' && batchEditable" :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @change="markDirty">
             <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || line.warehouseId }}</option>
             <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
           </select>
           <button v-else-if="column.key === 'remove' && batchEditable && lines.length > 1" @click="lines.splice(lines.findIndex(l => l.lineNo === line.lineNo),1); markDirty()">移除</button>
           <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model="line.qty"
-            type="text" inputmode="decimal" aria-label="数量" @input="recalculate" />
+            type="text" inputmode="decimal" :data-testid="testPrefix+'-qty-' + line.lineNo" aria-label="数量" @input="recalculate" />
           <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
-            type="date" aria-label="计划交货日期" @input="markDirty" />
+            :data-testid="testPrefix+'-date-' + line.lineNo" type="date" aria-label="计划交货日期" @input="markDirty" />
           <span v-else class="entry-cell-value">{{ line[column.key as keyof EntryLine] }}</span>
         </template>
       </TableCore>
@@ -192,7 +192,7 @@
 
 <script setup lang="ts">
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
-import { masterSearch } from "../entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
@@ -923,7 +923,9 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
   message.value = result.message || `${prefix} ${String(result.data?.billNo ?? "")}`;
 }
 
+onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
+  cancelSearch(form);
   activeSelector.value = "";
   selectorOptions.value = [];
   selectorCursorIndex.value = 0;
@@ -945,7 +947,9 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
   selectorCursorIndex.value = 0;
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
-  const result=await masterSearch(form,signal=>fetchMasterCandidates(type==="warehouse"?"warehouse-master-selector":"product-master-list",{keyword,page:1,pageSize:20},signal));
+  const accountAtSearch=session.accountSetId.value;
+    const result=await masterSearch(form,signal=>fetchMasterCandidates(type==="warehouse"?"warehouse-master-selector":"product-master-list",{keyword,page:1,pageSize:20},signal));
+  if(accountAtSearch!==session.accountSetId.value) return;
   if(!result) return;
   if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
     return;
@@ -955,7 +959,7 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
 }
 
 function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
-  if (!canEdit.value) return;
+  if (event.isComposing || event.keyCode===229 || !canEdit.value) return;
   if (event.key === "Escape") {
     activeSelector.value = "";
     return;
@@ -1153,15 +1157,21 @@ rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,w
 defineExpose({ startNew, loadDocument });
 
 import { useEntryGrid } from "../entry/useEntryPaste";
-useEntryGrid({rows:()=>lines,editable:()=>canEdit.value,dirty:markDirty,
-  paste:index=>({documentType:documentType.value,apply(items){
+useEntryGrid({rows:()=>lines,editable:()=>canEdit.value && !submitting.value && (props.kind!=="issue" || batchEditable.value),dirty:markDirty,
+  snapshot:()=>({lines,componentLines,recalc:form.recalc}),
+  restore:data=>{
+    lines.splice(0,lines.length,...data.lines);
+    componentLines.splice(0,componentLines.length,...data.componentLines);
+    form.recalc=data.recalc;
+  },
+  paste:index=>({documentType:props.kind==="receipt"?"outsourcingReceipt":documentType.value,apply(items){
     if(props.kind==="workOrder"){
-      if(items.length!==1) return "加工单只允许一个母件";
+      if(!lines[0] || index!==0 || items.length!==1) return "加工单只允许一个母件";
       const item=items[0];
       selectLineProduct({code:item.productCode,name:item.productName??"",unit:item.unit,spec:item.spec});
     } else if(items.some((item,i)=>lines[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
     items.forEach((item,i)=>lines[index+i].qty=String(item.qty));
-    markDirty();
+    recalculate();
   }})});
 </script>
 

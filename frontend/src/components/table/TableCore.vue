@@ -58,6 +58,7 @@
             <tbody>
               <tr
                 v-for="(row, rowIndex) in rows"
+                :data-grid-index="rowIndex"
                 :key="rowKey(row, rowIndex)"
                 v-show="rowDisplayed(row, rowIndex)"
                 @focusin="editingRow = row"

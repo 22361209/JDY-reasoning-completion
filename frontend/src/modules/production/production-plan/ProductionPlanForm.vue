@@ -119,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { masterSearch } from "../../entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
 import { rememberForm } from "../../workspace/tabState";
 
@@ -609,7 +609,9 @@ async function searchProductOptions(keyword: string, index: number) {
   productLookupCursor.value = 0;
   const requestSeq = productLookupRequestSeq + 1;
   productLookupRequestSeq = requestSeq;
-  const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce",signal));
+  const accountAtSearch=session.accountSetId.value;
+    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce",signal));
+  if(accountAtSearch!==session.accountSetId.value) return;
   if(!result) return;
   if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
     return;
@@ -624,7 +626,7 @@ async function searchProductOptions(keyword: string, index: number) {
 
 function handleProductKeydown(event: KeyboardEvent, index: number) {
   if (!canEdit.value) return;
-  if (event.isComposing) {
+  if ((event.isComposing || event.keyCode===229)) {
     return;
   }
   if (event.key === "Escape") {
@@ -661,7 +663,9 @@ async function selectInlineProduct(option: MasterOption, index: number) {
   }
 }
 
+onBeforeUnmount(()=>cancelSearch(props));
 function closeProductLookupLater() {
+  cancelSearch(props);
   if (productLookupCloseTimer != null) {
     window.clearTimeout(productLookupCloseTimer);
   }
@@ -924,13 +928,13 @@ defineExpose({ startNew, loadPlan });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
 useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,add:appendLine,
-  paste:index=>({documentType:"productionPlan",async apply(items){
+  paste:index=>({documentType:"productionPlan",async apply(items,signal){
     if(form.sourceType==="SALES") return "销售来源行请通过选单调整";
     const epoch=accessEpoch;
     const pending=[];
     for(const item of items){
       const result=await resolveCurrentBom(item.productCode);
-      if(!accessStillCurrent(epoch,"create") || !canEdit.value) return "单据已变化";
+      if(signal.aborted || !accessStillCurrent(epoch,"create") || !canEdit.value) return "单据已变化";
       if(!result.ok || !result.bom) return item.productCode+" 没有可用的当前 BOM";
       const b=result.bom;
       pending.push({...blankLine(),productCode:item.productCode,productName:item.productName??"",productId:item.productId??"",

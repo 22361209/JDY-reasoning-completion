@@ -105,10 +105,11 @@
 </template>
 
 <script setup lang="ts">
-import { masterSearch } from "../modules/entry/useMasterTypeahead";
+import { cancelSearch, masterSearch } from "../modules/entry/useMasterTypeahead";
 import { lossUsage, unitQuantity } from "../modules/production/bom/bomDecimal";
 import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
-import { computed, ref } from "vue";
+import {useSessionStore} from "../stores/session";
+import { computed, ref, onBeforeUnmount } from "vue";
 import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
 import { useEntryGrid } from "./entry-table/useEntryTableColumns";
 import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
@@ -239,7 +240,9 @@ async function searchMaterialOptions(index: number) {
   const seq = ++materialLookupSeq;
   materialLookupOptions.value = [];
   materialLookupMessage.value = "正在查询物料…";
-  const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory",signal));
+  const accountAtSearch=session.accountSetId.value;
+    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory",signal));
+  if(accountAtSearch!==session.accountSetId.value) return;
   if(!result) return;
   if (seq !== materialLookupSeq || activeMaterialLookupIndex.value !== index
     || keyword !== props.lines[index]?.materialCode) return;
@@ -253,7 +256,10 @@ async function searchMaterialOptions(index: number) {
   applyExactMaterialMatch(props.lines[index]!, result.ok && result.data?.total === 1);
 }
 
+const session=useSessionStore();
+onBeforeUnmount(()=>cancelSearch(props));
 function closeMaterialLookupLater() {
+  cancelSearch(props);
   window.setTimeout(() => {
     activeMaterialLookupIndex.value = null;
   }, 120);
@@ -272,7 +278,7 @@ function filteredMaterialOptions(_keyword: string) {
 }
 
 function materialKey(event:KeyboardEvent,line:BomEntryLine,index:number) {
-  if(event.isComposing || activeMaterialLookupIndex.value!==index) return;
+  if((event.isComposing || event.keyCode===229) || activeMaterialLookupIndex.value!==index) return;
   if(event.key==="Escape") {activeMaterialLookupIndex.value=null;return;}
   if(!materialLookupOptions.value.length || !["ArrowDown","ArrowUp","Enter"].includes(event.key)) return;
   event.preventDefault();

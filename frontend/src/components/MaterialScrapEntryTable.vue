@@ -148,6 +148,8 @@ const defaultColumns: TableCoreColumn[] = [
   { key: "stockInStatus", title: "入库状态", width: 118, minWidth: 96, align: "center", visible: true }
 ];
 
+import { useUndoCapture } from "../modules/entry/useEntryPaste";
+const beginUndo=useUndoCapture();
 const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const editable = computed(() => props.editable);
@@ -234,6 +236,7 @@ function applyBulkFill() {
   const key = activeBulkColumn.value?.key;
   const targets = bulkTargets.value;
   if (!key || !targets.length) return;
+  const finish=beginUndo();
   if (key === "scrapQty" || key === "reissueQty") {
     const value = decimalValue(bulkFillValue.value);
     if (value == null || value < 0) {
@@ -270,6 +273,7 @@ function applyBulkFill() {
     targets.forEach((line) => { if (line.targetWarehouseCode !== warehouse) clearTargetName(line); line.targetWarehouseCode = warehouse; });
   }
   markDirty();
+  finish?.();
   closeBulkFill();
 }
 
