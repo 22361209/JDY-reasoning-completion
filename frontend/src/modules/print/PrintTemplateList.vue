@@ -11,6 +11,7 @@
       <span>共 {{ rows.length }} 个模板</span>
     </div>
     <form v-if="target" class="pt-bar pt-name" @submit.prevent="submit">
+      <span v-if="creating">适用角色 · {{ role==="*"||!role?"通用":role }}</span>
       <label>{{ creating?'新模板名称':'重命名模板' }}<input ref="nameInput" v-model="name" maxlength="120" required /></label>
       <button class="primary-action" :disabled="busy || !name.trim()">确定</button>
       <button type="button" @click="target=undefined">取消</button>
@@ -45,7 +46,7 @@ import {computed,ref,nextTick,watch} from "vue";
 import type {PrintTemplateConfig as Template} from "../../services/documentApi";
 import {paperPresets} from "./printLayout";
 const props=defineProps<{templates:Template[];types:Template[];roles:string[];busy:boolean}>();
-const emit=defineEmits<{action:[action:string,template:Template,name?:string]}>();
+const emit=defineEmits<{action:[action:string,template:Template,name?:string,scope?:string]}>();
 const type=ref("sales-out"),role=ref("*");
 const target=ref<Template>(),creating=ref(false),name=ref(""),nameInput=ref<HTMLInputElement>();
 watch([type,role,()=>props.templates],()=>{target.value=undefined;});
@@ -57,7 +58,7 @@ function startName(row:Template,create:boolean) {
 }
 function submit(){
   if(!target.value || !name.value.trim() || props.busy) return;
-  emit("action",creating.value?"new":"rename",target.value,name.value.trim());
+  emit("action",creating.value?"new":"rename",target.value,name.value.trim(),role.value==="*"?"":role.value);
   target.value=undefined;
 }
 const all=computed(()=>props.templates.filter(t=>t.documentType===type.value));

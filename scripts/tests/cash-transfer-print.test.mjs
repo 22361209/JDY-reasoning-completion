@@ -270,6 +270,36 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     cancel();
     assert.equal(removed,1);
   }
+  for(const overflow of [true,false]) {
+    const target=new EventTarget(),link=new EventTarget(),style={};
+    target.document={head:{append(){}},createElement:k=>k==="style"?style:link,fonts:{ready:Promise.resolve()},
+      querySelectorAll:()=>overflow?[{querySelector:()=>({clientWidth:50,scrollWidth:60})}]:[]};
+    const doc={title:"ERP",body:{append(){}},createElement:()=>({style:{},contentWindow:target,remove(){}})};
+    const win=Object.assign(new EventTarget(),{setTimeout,clearTimeout});
+    const print=execute(bridge+"\nreturn printSheets;",{window:win,document:doc});
+    let printed=false;
+    target.focus=()=>{};
+    target.print=()=>{printed=doc.title===target.document.title && doc.title==="订单.pdf";target.dispatchEvent(new Event("afterprint"));};
+    const result=new Promise(resolve=>print({querySelectorAll:()=>[]},(failed,reason)=>resolve({failed,reason}),
+      {width:241,height:140,title:"订单.pdf"}));
+    link.dispatchEvent(new Event("load"));
+    assert.deepEqual(await result,{failed:overflow,reason:overflow?"打印版面溢出":undefined});
+    assert.equal(style.textContent,"@page { size: 241mm 140mm; margin: 0; }");
+    assert.equal(printed,!overflow);
+    assert.equal(doc.title,"ERP");
+  }
+  const actionSource=app.slice(app.indexOf("function templateFailure("),app.indexOf("async function loadPrintTemplates("));
+  for(const action of ["archive","rename"]) for(const scenario of ["account","version","refresh"]) {
+    const row={documentType:"purchase-order",templateCode:"T",version:1}, rows=[row];
+    const printTemplates={value:rows},printTemplateMessage={};
+    const mutation=async()=>({ok:scenario==="refresh",status:409,accountConflict:scenario==="account"});
+    const runAction=execute(actionSource+"\nreturn templateAction;",{printBusy:{},printTemplateEdited:{},printDesigning:{},
+      printTemplates,printTemplateMessage,confirm:()=>true,selectPrintTemplate(){},beginTemplateSave:()=>({current:()=>true,finish(){}}),
+      renamePrintTemplate:mutation,archivePrintTemplate:mutation,fetchPrintTemplates:async()=>({ok:false})});
+    await runAction(action,row,"改名");
+    assert.equal(printTemplates.value,rows);
+    assert.match(printTemplateMessage.value,{account:/账套已切换/,version:/模板版本或状态冲突/,refresh:/操作已完成，列表刷新失败/}[scenario]);
+  }
   const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function").replace("export const widthWarning","const widthWarning");
   const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
     execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{});
@@ -383,6 +413,18 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const invoice={header:{},template:{documentTitle:"销售"},lines:Array(3).fill({qty:"0.1",amount:"11.13",c0:"物料".repeat(10)}),summary:{totalAmount:"33.39"}};
   Object.assign(spec.summary,{showTotalQty:true,showPageSubtotal:true,showAmountUpper:true});
   const run=()=>mm.paginateMm(spec,invoice,[0,2],true,"12:00",t=>t.length*14);
+  const fx=structuredClone(source);
+  fx.summary.fields=["totalAmount","exchangeRate","baseAmount"].map((key,i)=>({key,label:["合计金额","汇率","本位币含税合计"][i],visible:true}));
+  const fxData={...invoice,displayMode:"OWN",summary:{totalAmount:"33.39",exchangeRate:"7.1000",baseAmount:"237.07"}};
+  const oldSummary=paginate(fx,fxData).summary;
+  const modernSummary=mm.paginateMm(v2.upgradeV1LayoutToV2(fx,"sales-out"),fxData,[0],false,"",t=>t.length*10).pages.at(-1).total;
+  for(const f of fx.summary.fields) {
+    assert.ok(oldSummary.includes(f.label+"："+fxData.summary[f.key]));
+    assert.ok(modernSummary.includes(f.label+" "+fxData.summary[f.key]));
+  }
+  fx.summary.fields[1].visible=false;
+  fx.summary.fields[2].label="自定义";
+  assert.equal(v2.reviewV1LayoutUpgrade(fx,"sales-out").adjustments.length,2);
   const model=run();
   assert.equal(model.used,186);
   assert.deepEqual(model.copies.map(c=>c.label),["包装","分拣"]);
@@ -407,7 +449,18 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const codes=[{key:"ownCode",visible:true,widthMm:24},{key:"partnerCode",visible:false,widthMm:12}];
   assert.equal(mm.modeColumns(codes,"PARTNER")[1].widthMm,24);
   assert.equal(mm.modeColumns(codes,"BOTH").filter(c=>c.visible).length,2);
+  const fullColumns=[codes[0],{key:"qty",visible:true,widthMm:1},{key:"ownName",visible:true,widthMm:75}];
+  for(const mode of ["BOTH","PARTNER"]) {
+    const visible=mm.modeColumns(fullColumns,mode,100).filter(c=>c.visible);
+    assert.equal(visible.reduce((sum,c)=>sum+Math.round(c.widthMm*100),0),10000);
+    assert.ok(visible.every(c=>c.widthMm>=1));
+    assert.equal(visible.filter(c=>c.key.startsWith("partner")).length,2);
+  }
+  assert.equal(fullColumns.length,3);
+  assert.match(v2.buildPrintExportFilename("甲".repeat(66),"采购","CG000123"),/_CG000123.pdf$/);
   const {qrMatrix}=await loadModule("printQr");
+  for(const [n,side] of [[17,21],[18,25],[230,53],[231,57],[2953,177]]) assert.equal(qrMatrix("a".repeat(n)).length,side);
+  assert.throws(()=>qrMatrix("a".repeat(2954)),/过长/);
   const matrix=qrMatrix("https://erp.example.com/?scan=1");
   assert.equal(matrix.length,25);
   assert.equal(matrix[0].slice(0,8).join(""),"11111110");
@@ -415,11 +468,18 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.match(read("modules/print/PrintMillimeterRenderer.vue"),/<svg[\s\S]*<rect/);
   assert.match(read("modules/print/printRenderer.css"),/\.erp-paper table \{ min-width: 0/);
   const reorderSource=read("modules/print/usePrintReorder.ts").replace(/^import .*$/m,"").replaceAll("export function","function");
-  const {handle,drop}=execute(reorderSource+"\nreturn usePrintReorder(()=>true,()=>{});",{ref:value=>({value})});
+  const {handle,drop}=execute(reorderSource+"\nreturn usePrintReorder(()=>true,()=>{});",{ref:value=>({value}),window:new EventTarget(),onBeforeUnmount(){},nextTick:fn=>fn()});
   const items=[1,2,3],other=[4,5,6],evt={preventDefault(){}};
   handle(items,0).onDragstart(evt);
   drop(other,2).onDrop(evt);
   assert.deepEqual(other,[4,5,6]);
+  drop(items,2).onDrop(evt);
+  assert.deepEqual(items,[1,2,3]);
+  let focused=false;
+  handle(items,0).onKeydown({...evt,key:"ArrowDown",currentTarget:{focus(){focused=true;}}});
+  assert.ok(focused);
+  assert.deepEqual(items,[2,1,3]);
+  handle(items,1).onDragstart(evt);
   drop(items,2).onDrop(evt);
   assert.deepEqual(items,[2,3,1]);
   handle(items,0).onDragstart(evt);

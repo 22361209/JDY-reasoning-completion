@@ -2403,7 +2403,12 @@ function canOpenEntry(entry: ShellEntry) {
   if (canonical.id === "account-set-settings") return isAdminUser.value;
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }
-async function templateAction(action:string,row:PrintTemplateConfig,name?:string) {
+function templateFailure(result:{accountConflict?:boolean;status?:number;message?:string}) {
+  const conflict=result.accountConflict?"账套已切换":"模板版本或状态冲突";
+  const detail=result.message||"请刷新后重试。";
+  return result.status===409?(detail.includes(conflict)?detail:conflict+"。"+detail):result.message||"打印模板操作失败。";
+}
+async function templateAction(action:string,row:PrintTemplateConfig,name?:string,scope?:string) {
   if(printBusy.value || printTemplateEdited.value || printDesigning.value || !printTemplates.value.includes(row)) return;
   selectPrintTemplate(row.documentType,row.templateCode);
   if(action==="design" || action==="history") {
@@ -2415,6 +2420,7 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
   if(action==="default" || action==="restore") return persistPrintTemplate(action);
   if(action==="clone" || action==="new") {
     if(action==="new" && (!name || name.length>120)) return;
+    if(action==="new") printTemplateForm.roleCode=scope||"";
     const created=await persistPrintTemplate("clone",name);
     if(!created || !printTemplateForm.editLayout || activeEntryId.value!=="print-template-settings") return;
     printDesigning.value=true;
@@ -2439,10 +2445,11 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
     const result=archive?await archivePrintTemplate(row.documentType,row.templateCode,{expectedVersion},pending.signal)
       :await renamePrintTemplate(row.documentType,row.templateCode,{expectedVersion,templateName:templateName!},pending.signal);
     if(!pending.current()) return;
-    if(!result.ok) {printTemplateMessage.value=result.message||"操作失败，请刷新后重试";return;}
+    if(!result.ok) {printTemplateMessage.value=templateFailure(result);return;}
     const fresh=await fetchPrintTemplates(pending.signal);
     if(!pending.current()) return;
-    printTemplates.value=fresh.ok?fresh.data:[];
+    if(!fresh.ok) {printTemplateMessage.value="操作已完成，列表刷新失败，请重新打开。";return;}
+    printTemplates.value=fresh.data;
     printTemplateMessage.value=fresh.message || (archive?"已归档，历史修订保留":"模板已重命名");
   } finally {pending.finish();}
 }
@@ -2590,11 +2597,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
     if (!pending.current()) return;
     if (!result.ok || !result.data) {
       if (!pending.unchanged()) return;
-      const conflict = result.accountConflict ? "账套已切换" : "模板版本或状态冲突";
-      const detail = result.message || "请刷新后重试。";
-      printTemplateMessage.value = result.status === 409
-        ? (detail.includes(conflict) ? detail : conflict + "。" + detail)
-        : result.message || "打印模板操作失败。";
+      printTemplateMessage.value = templateFailure(result);
       return;
     }
     let saved = result.data;

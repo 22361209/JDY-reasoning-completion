@@ -67,9 +67,16 @@ export function reviewV1LayoutUpgrade(v1:PrintLayoutV1, docType:string):{layout:
   for (const {i} of order.slice(0,available-units.reduce((a,b)=>a+b,0))) units[i]++;
   if (table.columns.some((c,i)=>c.visible && units[i]<100)) throw new Error("升级后可见列宽不能小于 1.00mm，请调整原模板");
   const columns = table.columns.map(({widthPct,...c},i)=>({...c,widthMm:(c.visible ? units[i] : Math.round(available*widthPct/100))/100}));
+  const shown = (key:string)=>summary.visible && summary.fields.some(f=>f.key===key && f.visible);
+  const summaryLabels:Record<string,string>={totalQty:"合计数量",totalAmount:"合计金额",exchangeRate:"汇率",baseAmount:"本位币含税合计"};
+  for(const f of summary.fields) {
+    const label=summaryLabels[f.key];
+    if(label && f.label!==label) adjustments.push("汇总「"+f.label+"」升级后使用标准标签「"+label+"」，请先调整标签");
+    if(summary.visible && ["exchangeRate","baseAmount"].includes(f.key) && shown(f.key)!==shown("totalAmount"))
+      adjustments.push(label+"将随合计金额一起显示，请先统一显隐设置");
+  }
   const slots:PrintLayoutV2["signature"]["slots"] = signatures.slots.map(s=>({...s,kind:"LINE",lineWidthMm:25}));
   if (docType==="sales-out") slots.push({key:"custom_receipt_date",label:"收货日期",kind:"DATE",visible:true,lineWidthMm:40});
-  const shown = (key:string)=>summary.visible && summary.fields.some(f=>f.key===key && f.visible);
   return {adjustments,layout:{schemaVersion:2,documentType:docType,codeMode:v1.codeMode,
     page:{size,orientation,widthMm,heightMm,margins:{topMm,rightMm,bottomMm,leftMm},offset:{xMm:0,yMm:0},
       copies,copyMode:"PLAIN_MULTI",copyLabels:Array.from({length:copies},(_,i)=>"第 "+(i+1)+" 联"),
@@ -86,17 +93,24 @@ type OptionalText = string|null|undefined;
 export function buildPrintExportFilename(partnerName?:OptionalText,docLabel?:OptionalText,billNo?:OptionalText) {
   const safe = (s:OptionalText)=>(s??"").replace(/[\\/:*?"<>|\p{Cc}\p{Cf}\p{Cs}]/gu,"")
     .replace(/\.{2,}/g,"").trim().replace(/^[. ]+|[. ]+$/g,"");
-  const bill = safe(billNo);
-  const base = (safe(partnerName) || safe(docLabel) || "单据")+(bill?"_"+bill:"");
-  let name = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(?:\.|$)/i.test(base) ? "_" : "";
-  const encoder = new TextEncoder();
-  let remaining = 196-name.length;
-  for (const point of base) {
-    remaining -= encoder.encode(point).length;
-    if (remaining<0) break;
-    name += point;
+  const encoder=new TextEncoder();
+  function clip(value:string,budget:number) {
+    let out="";
+    for(const point of value) {
+      budget-=encoder.encode(point).length;
+      if(budget<0) break;
+      out+=point;
+    }
+    return out.replace(/[. ]+$/,"");
   }
-  return name.replace(/[. ]+$/,"")+".pdf";
+  const prefix=safe(partnerName)||safe(docLabel)||"单据";
+  const bill=clip(safe(billNo),190);
+  const suffix=bill?"_"+bill:"";
+  const budget=196-encoder.encode(suffix).length;
+  let base=clip(prefix,budget)+suffix;
+  if(/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(?:\.|$)/i.test(base))
+    base="_"+clip(prefix,budget-1)+suffix;
+  return base+".pdf";
 }
 
 // Validate the raw authority before URL normalizes shorthand, hex or octal IPv4.

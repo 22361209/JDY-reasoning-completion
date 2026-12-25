@@ -11,7 +11,7 @@
       </div>
     </section>
     <p v-if="message" class="form-message" data-testid="print-template-message">{{ message }}</p>
-    <PrintTemplateList v-show="!designing" v-bind="{templates,types,roles,busy}" @action="(a,t,n)=>emit('action',a,t,n)" />
+    <PrintTemplateList v-show="!designing" v-bind="{templates,types,roles,busy}" @action="(a,t,n,r)=>emit('action',a,t,n,r)" />
     <slot v-if="designing" />
   </div>
 </template>
@@ -20,7 +20,7 @@ import type {PrintTemplateConfig as Template} from "../../services/documentApi";
 import PrintTemplateList from "./PrintTemplateList.vue";
 import "./printControls.css";
 const props=defineProps<{templates:Template[];types:Template[];roles:string[];busy:boolean;dirty:boolean;designing:boolean;title:string;message:string}>();
-const emit=defineEmits<{action:[action:string,template:Template,name?:string];back:[]}>();
+const emit=defineEmits<{action:[action:string,template:Template,name?:string,scope?:string];back:[]}>();
 function back(){
   if(!props.dirty || confirm("有未保存的修改，确定放弃并返回列表？")) emit("back");
 }

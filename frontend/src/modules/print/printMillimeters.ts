@@ -4,16 +4,45 @@ import type { PrintData } from "../../services/documentApi";
 type Style=Layout["styles"]["title"];
 type Column=Layout["table"]["columns"][number];
 const round=(x:number)=>Math.round(x*100)/100;
-export function modeColumns(columns:Column[],mode:Layout["codeMode"]) {
+export function modeColumns(columns:Column[],mode:Layout["codeMode"],availableMm?:number) {
   const result=columns.map(c=>({...c}));
   for(const suffix of ["Name","Code"]) {
-    const own=result.find(c=>c.key==="own"+suffix),partner=result.find(c=>c.key==="partner"+suffix);
-    if(!own || !partner || !(own.visible||partner.visible)) continue;
+    let own=result.find(c=>c.key==="own"+suffix),partner=result.find(c=>c.key==="partner"+suffix);
+    if(!own?.visible && !partner?.visible) continue;
+    const label=suffix==="Code"?"物料编码":"物料名称";
+    if(!own && partner && mode!=="PARTNER") {
+      own={...partner,key:"own"+suffix,label:"我方"+label,visible:false};
+      result.splice(result.indexOf(partner),0,own);
+    }
+    if(!partner && own && mode!=="OWN") {
+      partner={...own,key:"partner"+suffix,label:"对方"+label,visible:false};
+      result.splice(result.indexOf(own)+1,0,partner);
+    }
+    if(!own || !partner) continue;
     const slot=own.visible?own:partner;
     for(const c of [own,partner]) {
       const show=mode==="BOTH" || (c===own)===(mode==="OWN");
-      if(show && !c.visible && (mode!=="BOTH" || !c.widthMm)) c.widthMm=slot.widthMm;
+      if(show && !c.visible && (mode!=="BOTH" || c.widthMm<1)) c.widthMm=slot.widthMm;
       c.visible=show;
+    }
+  }
+  if(availableMm!==undefined) {
+    const visible=result.filter(c=>c.visible);
+    let budget=Math.round(availableMm*100);
+    let pool=visible.map(c=>({c,weight:Math.round(c.widthMm*100)}));
+    let total=pool.reduce((n,v)=>n+v.weight,0);
+    // Freeze narrow columns at 1 mm before distributing residual hundredths.
+    while(total>budget && pool.length && budget>=100*pool.length) {
+      const small=pool.filter(v=>v.weight*budget<100*total);
+      if(small.length) {
+        for(const v of small) {v.c.widthMm=1;budget-=100;total-=v.weight;}
+        pool=pool.filter(v=>!small.includes(v));
+        continue;
+      }
+      const shares=pool.map(({c,weight})=>({c,units:Math.floor(weight*budget/total),rest:weight*budget%total}));
+      const left=budget-shares.reduce((n,v)=>n+v.units,0);
+      shares.sort((a,b)=>b.rest-a.rest).forEach(({c,units},i)=>c.widthMm=(units+Number(i<left))/100);
+      break;
     }
   }
   return result;
@@ -147,8 +176,12 @@ export function paginateMm(l:Layout,data:PrintData,selected:number[],qr:boolean,
   }
   fixed+=signs;
   const qty=data.summary.totalQty||sum(data.lines,"qty",4), amount=data.summary.totalAmount;
+  const upper=totals.showAmountUpper && amount && amountUpper(amount);
+  const {exchangeRate,baseAmount}=data.summary;
   const total=[totals.showTotalQty&&qty&&"总数量 "+qty,totals.showTotalAmount&&amount&&"合计金额 "+amount,
-    totals.showAmountUpper&&amount&&"人民币大写 "+amountUpper(amount)].filter(Boolean).join("　");
+    totals.showTotalAmount&&exchangeRate&&"汇率 "+exchangeRate,
+    totals.showTotalAmount&&baseAmount&&"本位币含税合计 "+baseAmount,
+    upper&&"人民币大写 "+upper].filter(Boolean).join("　");
   fixed+=size(total,s.summary);
   if(totals.showPageSubtotal) fixed+=size("本页小计　数量 00000000000000.0000　金额 00000000000000.00",s.summary);
   // A wrapped record may span sheets. Count its amount only on the final fragment.

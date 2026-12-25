@@ -1,22 +1,25 @@
 const stylesheet = new URL("./printRenderer.css?no-inline", import.meta.url).href;
+const titles=new Map<HTMLElement,string>();
+let baseline="";
 const active = new WeakSet<HTMLElement>();
 
-export function printSheets(host: HTMLElement, done: (failed:boolean) => void, paper?:{width:number;height:number;title:string}) {
+export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string}) {
   if (active.has(host)) return () => {};
   active.add(host);
   const frame = document.createElement("iframe");
   const abort = new AbortController();
   const {signal} = abort;
-  const prior=document.title;
   const timeout = window.setTimeout(() => dispose(true), 120_000);
-  function dispose(failed:boolean) {
+  function dispose(failed:boolean,reason?:string) {
     if (signal.aborted) return;
     window.clearTimeout(timeout);
     abort.abort();
     active.delete(host);
     frame.remove();
-    if(paper && document.title===paper.title) document.title=prior;
-    done(failed);
+    const current=Array.from(titles.values()).at(-1);
+    if(titles.delete(host) && document.title===current)
+      document.title=Array.from(titles.values()).at(-1)??baseline;
+    done(failed,reason);
   }
   const cancel = () => dispose(true);
   async function run() {
@@ -50,14 +53,17 @@ export function printSheets(host: HTMLElement, done: (failed:boolean) => void, p
       if (signal.aborted) return;
       if(paper) {
         for(const sheet of doc.querySelectorAll<HTMLElement>(".mm-paper .erp-sheet")) {
-          if(sheet.scrollHeight>sheet.clientHeight+1 || sheet.querySelector("table")!.getBoundingClientRect().right>sheet.getBoundingClientRect().right+1)
+          const footer=sheet.querySelector("footer");
+          if((footer && footer.scrollWidth>footer.clientWidth+1) || sheet.scrollHeight>sheet.clientHeight+1 || sheet.querySelector("table")!.getBoundingClientRect().right>sheet.getBoundingClientRect().right+1)
             throw new Error("打印版面溢出");
         }
+        if(!titles.size) baseline=document.title;
+        titles.set(host,paper.title);
         document.title=paper.title;
       }
       target.focus();
       if (!signal.aborted) target.print();
-    } catch { cancel(); }
+    } catch(e) { dispose(true,e instanceof Error && e.message==="打印版面溢出"?e.message:undefined); }
   }
   void run();
   return cancel;

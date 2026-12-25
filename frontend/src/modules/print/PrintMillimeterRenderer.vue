@@ -83,13 +83,24 @@ onMounted(async()=>{observer.observe(host.value!);await document.fonts.ready;rea
 let drag:AbortController|undefined;
 onBeforeUnmount(()=>{observer.disconnect();drag?.abort();});
 function resize(event:PointerEvent,c:PrintLayoutV2["table"]["columns"][number]) {
-  drag?.abort();
+  if(event.button!==0 || drag && !drag.signal.aborted) return;
   drag=new AbortController();
-  const {signal}=drag,ratio=25.4/96/scale.value,start=c.widthMm;
+  const controller=drag,{signal}=controller,ratio=25.4/96/scale.value,start=c.widthMm;
+  const {available,used}=widths(props.layout);
+  const maxW=Math.max(1,Math.round((available-used+start)*100)/100);
+  const rollback=()=>{
+    controller.abort();
+    if(props.design) emit("resize",c.key,start);
+  };
   window.addEventListener("pointermove",e=>{
-    if(props.design) emit("resize",c.key,Math.min(500,Math.max(1,Math.round((start+(e.clientX-event.clientX)*ratio)*100)/100)));
+    if(e.pointerId!==event.pointerId) return;
+    if((e.buttons&1)===0) return controller.abort();
+    if(props.design) emit("resize",c.key,Math.min(maxW,Math.max(1,Math.round((start+(e.clientX-event.clientX)*ratio)*100)/100)));
   },{signal});
-  for(const name of ["pointerup","pointercancel","blur"]) window.addEventListener(name,()=>drag?.abort(),{signal});
+  window.addEventListener("pointerup",e=>{if(e.pointerId===event.pointerId) controller.abort();},{signal});
+  window.addEventListener("pointercancel",rollback,{signal});
+  window.addEventListener("blur",rollback,{signal});
+  window.addEventListener("keydown",e=>{if(e.key==="Escape") rollback();},{signal});
 }
 const result=computed(()=>{
   if(!ready.value) return {};

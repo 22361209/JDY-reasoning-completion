@@ -37,7 +37,7 @@ import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
 import { modes, type DisplayMode } from "../../app/displayMode";
 import { buildPrintExportFilename } from "./printLayout";
-import {modeColumns} from "./printMillimeters";
+import {modeColumns,widths} from "./printMillimeters";
 import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
 import PrintRenderer from "./PrintRenderer.vue";
 import { printSheets } from "./printBridge";
@@ -61,7 +61,7 @@ const selected=ref<number[]>([]);
 const layout=computed(()=>{
   const l=data.value?.layout;
   if(l?.schemaVersion!==2) return;
-  return {...l,codeMode:mode.value,table:{...l.table,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value)}};
+  return {...l,codeMode:mode.value,table:{...l.table,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available)}};
 });
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
 const printing = ref(false);
@@ -122,9 +122,9 @@ function print() {
   const title=buildPrintExportFilename(d.header.counterparty,d.template.documentTitle,props.billNo);
   error.value = "";
   printing.value = true;
-  dispose = printSheets(r.host, failed => {
+  dispose = printSheets(r.host, (failed,reason) => {
     printing.value = false;
-    if (failed) error.value = "打印准备失败，请重试。";
+    if (failed) error.value = reason || "打印准备失败，请重试。";
   },{width,height,title});
 }
 async function pdf() {

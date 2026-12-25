@@ -67,7 +67,7 @@
       </div>
       <div v-for="(c,i) in t.columns" :key="c.key" class="pt-row pt-column" v-bind="drop(t.columns,i)">
         <button v-bind="handle(t.columns,i)">⋮⋮</button>
-        <input type="checkbox" v-model="c.visible" :disabled="excluded(c.key)" @change="if(c.visible&&!c.widthMm)c.widthMm=12;" />
+        <input type="checkbox" v-model="c.visible" :disabled="excluded(c.key)" @change="if(c.visible&&!(c.widthMm>=1))c.widthMm=12;" />
         <input v-model="c.label" maxlength="40" />
         <select :value="c.align||''" @change="align(c,$event)"><option value="">随区</option><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
         <input type="number" aria-label="列宽毫米" v-model.number="c.widthMm" step=".01" />mm
@@ -94,7 +94,7 @@
       <div v-for="(item,i) in s.slots" :key="item.key" class="pt-row" v-bind="drop(s.slots,i)">
         <button v-bind="handle(s.slots,i)">⋮⋮</button>
         <input v-model="item.visible" type="checkbox" /><input v-model="item.label" maxlength="24" />
-        <select v-model="item.kind"><option value="LINE">签字线</option><option value="DATE">日期</option><option value="TEXT">文字</option></select>
+        <select v-model="item.kind" @change="normalizeLine(item)"><option value="LINE">签字线</option><option value="DATE">日期</option><option value="TEXT">文字</option></select>
         <input v-if="item.kind==='LINE'" type="number" title="线宽 mm" v-model.number="item.lineWidthMm" />
         <button @click="s.slots.splice(i,1);edit()">移除</button>
       </div>
@@ -153,9 +153,14 @@ function align(c:PrintLayoutV2["table"]["columns"][number],event:Event) {
   if(value) c.align=value as typeof c.align;
   else delete c.align;
 }
+let serial=0;
+function normalizeLine(item:PrintLayoutV2["signature"]["slots"][number]) {
+  const n=item.lineWidthMm;
+  if(item.kind!=="LINE" && (!Number.isFinite(n)||n<5||n>100||Math.round(n*100)/100!==n)) item.lineWidthMm=25;
+}
 function add() {
   s.value.visible=true;
-  s.value.slots.push({key:"custom_"+Date.now(),visible:true,label:"收货人签字",kind:"LINE",lineWidthMm:25});
+  s.value.slots.push({key:"custom_"+Date.now()+"_"+(++serial),visible:true,label:"收货人签字",kind:"LINE",lineWidthMm:25});
   edit();
 }
 </script>

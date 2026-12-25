@@ -172,6 +172,7 @@ function balance() {
 const real = ref(false);
 let request: AbortController | undefined;
 async function load(no:string) {
+  large.value=false;
   request?.abort();
   request = new AbortController();
   const {signal} = request;
@@ -217,6 +218,6 @@ async function compare(no?:number) {
   else history.value = result.data?.filter(r => r.status==="PUBLISHED");
 }
 defineExpose({openHistory: () => { history.value=[]; void compare(); }});
-watch(() => props.canRead, () => { bill.value=""; closeHistory(); void load(""); }, {immediate:true,flush:"sync"});
+watch(() => props.canRead, () => { large.value=false; bill.value=""; closeHistory(); void load(""); }, {immediate:true,flush:"sync"});
 onBeforeUnmount(() => { request?.abort(); closeHistory(); });
 </script>

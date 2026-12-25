@@ -31,7 +31,7 @@
 .mm-paper table { border-collapse: separate; border-spacing: 0; order: 1; margin: 1mm 0 0; }
 .mm-paper :is(td,th) { border: 0; border-right: .2mm solid; border-bottom: .2mm solid; padding: 0 .35mm; text-align: inherit; font: inherit; position: relative; }
 .mm-paper :is(td,th):first-child { border-left: .2mm solid; }
-.mm-paper table > :first-of-type + :is(thead,tbody) > tr:first-child > * { border-top: .2mm solid; }
+.mm-paper table > :first-of-type + :is(thead,tbody) > tr:first-child > * { border-top-width: .2mm; border-top-style: solid; }
 .mm-paper.dot th { background: white; }
 .mm-paper:not(.dot) :is(td,th) { border-color: #788796; }
 .mm-paper table + div { order: 2; }
