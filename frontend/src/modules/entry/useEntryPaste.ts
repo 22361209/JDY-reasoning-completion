@@ -44,6 +44,7 @@ export function entryQuantity(raw:string,type:string,unit="") {
 }
 
 export function validBatchQuantity(raw:string,type:string){
+  raw=raw.trim();
   return /^\d+(?:\.\d{1,4})?$/.test(raw) && !!entryQuantity(raw,type);
 }
 

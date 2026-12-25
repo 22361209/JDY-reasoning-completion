@@ -137,9 +137,9 @@
         :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
-      <div v-if="documentPermissionTypeByListKey[listKey] || isBomList" class="audit-switch" role="group" aria-label="审核快筛">
+      <div v-if="!activePendingTodo && (documentPermissionTypeByListKey[listKey] || isBomList)" class="audit-switch" role="group" aria-label="审核快筛">
         <button type="button" :aria-pressed="!columnFilters.auditStatus && (isBomList || (!columnFilters.status && !query.status))" @click="filterDrafts(false)">全部</button>
-        <button type="button" data-testid="drafts-only" :aria-pressed="isBomList ? columnFilters.auditStatus?.value==='未审核' : columnFilters.status?.value==='草稿'" @click="filterDrafts(true)">待审核</button>
+        <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
       </div>
       <div class="list-toolbar-utilities">
         <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
@@ -319,7 +319,7 @@
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
-              <span v-else>{{ row.billNo }}</span>
+              <span v-else>{{ cellValue(row, listColumnByKey(column.key)) }}</span>
               <BillNumberCopy :bill-no="String(row.billNo ?? '')" compact />
               </template>
               <button
@@ -2011,6 +2011,10 @@ function closeKitDemandSources() {
   kitSourceRow.value = null;
 }
 
+const draftFilterActive = computed(()=>{
+  const filter = isBomList.value ? columnFilters.auditStatus : columnFilters.status;
+  return filter?.operator==="等于" && [isBomList.value ? "未审核" : "草稿","DRAFT"].includes(filter.value);
+});
 function filterDrafts(drafts:boolean) {
   delete columnFilters.auditStatus;
   if (isBomList.value) {
@@ -2026,6 +2030,7 @@ function filterDrafts(drafts:boolean) {
 defineExpose({locateProduct(code:string) {
   if (!isProductMasterList.value) return;
   resetQuery(false);
+  pinnedCategory.value = pinnedName.value = undefined;
   columnFilters.code = {operator:"等于", value:code};
   submitQuery();
 }});

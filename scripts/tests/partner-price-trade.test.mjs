@@ -98,7 +98,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   const host=read("modules/entry/EntryTools.vue");
   const keyboard=read("components/EntryTable.vue");
   assert.match(keyboard,/partnerMaterialCode.*@paste="handleEntryPaste/);
-  assert.match(keyboard,/props.tradeForm \? display.value : "BOTH"/);
+  assert.match(keyboard,/props.tradeForm \? businessMode.value : "BOTH"/);
   assert.match(host,/!config.partnerId && config.partyCode/);
   assert.match(host,/match\?\.code===code/);
   assert.equal(parser.pasteColumns("物料编码\t物料名称\t数量\n\t00145\t2")[0].rawCode,"");

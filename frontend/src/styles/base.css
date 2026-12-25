@@ -2049,7 +2049,7 @@ textarea:focus-visible {
 }
 
 .master-record-page--product .master-record-fields .field-wide {
-  grid-column: span 4;
+  grid-column: 1 / -1;
 }
 
 .master-record-page--product .master-record-fields input,
@@ -2325,7 +2325,7 @@ textarea:focus-visible {
 }
 
 .form-head-field-wide {
-  grid-column: span 3;
+  grid-column: 1 / -1;
 }
 
 .form-head-fields input,

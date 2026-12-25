@@ -2344,7 +2344,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
-        qty: String(line.qty ?? ""),
+        qty: String(line.qty ?? "").trim(),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined

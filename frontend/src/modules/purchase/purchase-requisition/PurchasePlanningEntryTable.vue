@@ -1,5 +1,5 @@
 <template>
-  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @mode="display=$event; emit('displayMode',$event)" @dirty="emit('markDirty')" />
+  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @preview="previewBoth=$event" @mode="businessMode=$event; emit('displayMode',$event)" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
@@ -18,8 +18,6 @@
     :row-draggable="false"
   >
     <template #cell="{ row: line, column, rowIndex }">
-      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
-      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
       <span v-if="column.key === 'rowNo'" class="purchase-planning-row-no">
         <span>{{ rowIndex + 1 }}</span>
         <button
@@ -139,6 +137,8 @@
         class="entry-cell-value"
         :data-testid="`purchase-requisition-supplier-name-${rowIndex + 1}`"
       >{{ line.supplierName }}</span>
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
     </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
@@ -222,7 +222,9 @@ import TradeBar from "../../../components/TradeBar.vue";
 import type { OrderForm } from "../../../app/documentModel";
 import { labels, manual, canLookup, lookup, clearPrice } from "../../../app/trade";
 import { ref as modeRef } from "vue";
-const display=modeRef("OWN");
+const businessMode=modeRef("OWN");
+const previewBoth=modeRef(false);
+const display=computed(()=>previewBoth.value ? "BOTH" : businessMode.value);
 const planningColumns = computed(() => defaultColumns(props.mode).map(column => ({
   ...column, ...entryColumnTestIds(testPrefix.value, column.key)
 })));

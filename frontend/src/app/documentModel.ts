@@ -108,7 +108,6 @@ export interface OrderLineForm {
   stockAvailable?: number | string;
   stockProduct?: string;
   stockWarehouse?: string;
-  checkWeight?: string;
   stockInTransit?: number | string;
 }
 

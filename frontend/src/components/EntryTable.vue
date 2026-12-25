@@ -1,5 +1,5 @@
 <template>
-  <TradeBar :can-output="canOutput" v-if="tradeForm" :form="tradeForm" :editable="isDraft && !sourceLockedLines" @mode="display=$event" @dirty="emit('markDirty')" />
+  <TradeBar :can-output="canOutput" v-if="tradeForm" :form="tradeForm" :editable="isDraft && !sourceLockedLines" @preview="previewBoth=$event" @mode="businessMode=$event" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
@@ -35,8 +35,6 @@
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
-      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
-      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
             <template v-if="tradeForm && column.key === 'partnerMaterialCode'">
               <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
@@ -266,9 +264,8 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-            <span v-if="isDraft && ['sales-out','material-issue','other-stock-out','stock-transfer','purchase-return','stock-count-loss'].includes(testPrefix)
-              && line.productCode && line.warehouseCode && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode
-              && shortage(line.qty,line.stockAvailable)" class="stock-hint" role="img" aria-label="超过当前仓可用量" :title="'当前仓可用量 '+line.stockAvailable">⚠</span>
+            <span v-if="warnings.has(stockKey(line))" class="stock-hint" role="img" aria-label="超过当前仓可用量"
+              :title="warnings.get(stockKey(line))">⚠</span>
             </span>
             </template>
             <template v-else-if="column.key === 'executedQty'">
@@ -347,6 +344,8 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
     </template>
     <template #footer="{ columns, cellStyle }">
       <tr class="entry-total-row">
@@ -478,13 +477,16 @@
 </template>
 
 <script setup lang="ts">
-import { shortage } from "../modules/workspace/lineHints";
+import { getWorkspaceLineContext } from "../services/workspaceApi";
+import { stockKey, stockWarnings } from "../modules/workspace/lineHints";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
 import type { DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
-const display = ref<DisplayMode>("OWN");
+const businessMode = ref<DisplayMode>("OWN");
+const previewBoth = ref(false);
+const display = computed(() => previewBoth.value ? "BOTH" : businessMode.value);
 import { sumMoney } from "../app/tradeMath";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
@@ -643,7 +645,26 @@ const {
 } = createEntryTableTestIds(() => props.testPrefix);
 
 import { useEntryGrid, validBatchQuantity } from "../modules/entry/useEntryPaste";
-const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? display.value : "BOTH",
+const outbound:Record<string,string> = {
+  "sales-out":"salesOut", "material-issue":"materialIssue", "purchase-return":"purchaseReturn",
+  "stock-transfer":"stockTransfer", "stock-count-loss":"stockCountLoss", "other-stock-out":"otherStockOut"
+};
+const stockSession=useSessionStore();
+const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission("inventory.stock.view")
+  ? JSON.stringify([stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
+      [...stockSession.permissionCodes.value].sort()]) : "");
+const available=ref(new Map<string,string>());
+const knownStock=computed(()=>{
+  const stock=new Map<string,string>();
+  if (stockScope.value) for (const line of props.lines) {
+    if (line.stockAvailable!=null && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode)
+      stock.set(stockKey(line),String(line.stockAvailable));
+  }
+  return stock;
+});
+const warnings=computed(()=>stockScope.value ? stockWarnings(props.lines,new Map([...available.value,...knownStock.value])) : new Map<string,string>());
+const stockKeys=computed(()=>JSON.stringify([...new Set(props.lines.filter(l=>l.productCode?.trim() && l.warehouseCode?.trim() && !knownStock.value.has(stockKey(l))).map(stockKey))].sort()));
+const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const focusedLine=ref<EntryLine>();
 const table = ref<InstanceType<typeof TableCore> | null>(null);
@@ -729,6 +750,28 @@ const datePickerDays = computed(() => {
   });
 });
 
+watch([stockScope,stockKeys],([scope,keys],[prior],cleanup)=>{
+  if (scope!==prior) available.value.clear();
+  if (!scope || !stockSession.accountSetId.value) return;
+  const accountSetId=stockSession.accountSetId.value;
+  const controller=new AbortController();
+  const {signal}=controller;
+  const pairs:string[]=JSON.parse(keys);
+  for (const key of available.value.keys()) if (!pairs.includes(key)) available.value.delete(key);
+  const timer=setTimeout(async ()=>{
+    for (const key of pairs) {
+      if (signal.aborted) return;
+      if (available.value.has(key)) continue;
+      const [productCode,warehouseCode]=key.split("\0");
+      const result=await getWorkspaceLineContext({documentType:outbound[props.testPrefix],productCode,warehouseCode},{accountSetId,signal});
+      if (signal.aborted || scope!==stockScope.value || accountSetId!==stockSession.accountSetId.value) return;
+      if (!result.ok) { if (result.accountConflict || result.status===403) return; continue; }
+      const row=result.data.stocks?.find(s=>s.warehouseCode===warehouseCode);
+      if (row) available.value.set(key,row.available);
+    }
+  },250);
+  cleanup(()=>{clearTimeout(timer);controller.abort();});
+},{immediate:true});
 watch([
   () => table.value?.storageKey,
   () => props.currentBillNo,

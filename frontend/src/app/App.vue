@@ -149,7 +149,7 @@
           </template>
           <strong>{{ tabs.activeTab.value.title }}</strong>
         </div>
-        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
+        <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <div data-slot="shell-topbar-collab-slot"></div>
         <details ref="tenantMenu" class="tenant-switcher">
           <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">

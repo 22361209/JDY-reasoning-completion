@@ -45,6 +45,8 @@ export interface EntryLine {
   stockOnHand?: number | string;
   stockReserved?: number | string;
   stockAvailable?: number | string;
+  stockProduct?: string;
+  stockWarehouse?: string;
   stockInTransit?: number | string;
 }
 

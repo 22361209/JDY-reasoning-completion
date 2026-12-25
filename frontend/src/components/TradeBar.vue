@@ -9,7 +9,7 @@ import { tradeOutput } from "../services/tradeOutput";
 import { validRate, allocateFx, tradeAmounts } from "../app/tradeMath";
 import { confirmCurrency, changeCurrency, lookup, sourceLocked } from "../app/trade";
 const props=defineProps<{form:OrderForm; canOutput?:boolean; editable:boolean}>();
-const emit=defineEmits<{dirty:[]; mode:[DisplayMode]}>();
+const emit=defineEmits<{dirty:[]; mode:[DisplayMode]; preview:[boolean]}>();
 const preview = inject<(() => void) | undefined>("openTradePrintPreview", undefined);
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
@@ -17,12 +17,12 @@ const mode=ref<DisplayMode>("OWN");
 const previewBoth = ref(false);
 function hold() {
   previewBoth.value=true;
-  emit("mode","BOTH");
+  emit("preview",true);
 }
 function release() {
   if (!previewBoth.value) return;
   previewBoth.value=false;
-  emit("mode",mode.value);
+  emit("preview",false);
 }
 function altDown(e:KeyboardEvent) {
   if (e.key!=="Alt" || e.repeat || e.ctrlKey || e.metaKey || e.isComposing ||

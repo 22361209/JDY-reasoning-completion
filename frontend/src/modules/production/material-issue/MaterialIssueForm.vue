@@ -146,16 +146,17 @@
           <input v-model.trim="taskNumber" placeholder="足额后再领，输入任务单号" aria-label="按任务单号领料" />
           <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask">加载任务</button>
         </template>
-        <label v-for="(line,index) in document.form.lines" :key="index">
+        <div class="weighing-row" v-for="(line,index) in document.form.lines" :key="index"><label>
           第{{ index+1 }}行 {{ line.productCode }} 炉批号
-          <input v-model="line.heatLotNo" type="text" placeholder="选填" :data-testid="'issue-heat-'+index" @input="document.markDirty()" />
-          <button type="button" v-if="index>0" :disabled="!previousHeat(document.form.lines,index)"
+          <input v-model="line.heatLotNo" type="text" placeholder="选填" :data-testid="'issue-heat-'+index" @input="document.markDirty()" /></label>
+          <button type="button" v-if="index>0" :disabled="!line.productCode.trim() || !previousHeat(document.form.lines,index)"
             @click="line.heatLotNo=previousHeat(document.form.lines,index); document.markDirty()">沿用上行</button>
           <template v-if="line.netWeight && ['件','只','个','片','套','支','PCS'].includes(String(line.unit).toUpperCase())">
-            实称总重<input v-model.trim="line.checkWeight" inputmode="decimal" placeholder="仅核对，不保存" />
-            <span role="status">{{ weightWarning(line.checkWeight,line.qty,line.netWeight) }}</span>
+            <label>实称总重<input :value="weights.get(line)" inputmode="decimal" placeholder="仅核对，不保存"
+              @input="weights.set(line,($event.target as HTMLInputElement).value.trim())" /></label>
+            <span role="status">{{ weightWarning(weights.get(line),line.qty,line.netWeight) }}</span>
           </template>
-        </label>
+        </div>
       </fieldset>
     </template>
   </DocumentForm>
@@ -309,6 +310,7 @@ const canPushDownMaterialScrap = computed(() => (
   hasMaterialScrapPushHeader.value && materialScrapPushEligible.value
 ));
 let materialScrapEligibilityRequest = 0;
+const weights=ref(new Map<object,string>());
 const session = useSessionStore();
 const sourceContextRevision = ref(0);
 let wrapperActive = true;
@@ -367,6 +369,10 @@ const canSupplement = computed(() => hasDocumentPermission(props.hasPermission, 
 const loadingNumber = ref("");
 let loadTaskSeq = 0;
 let pushingProduct = false;
+watch(()=>document.form.lines.map(line=>[line,line.productCode] as const), (rows,previous)=>{
+  const current=new Map(rows);
+  for (const [line,code] of previous) if (current.get(line)!==code) weights.value.delete(line);
+});
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
   JSON.stringify(session.permissionCodes.value), document.form.billNo, document.stockCountContextRevision.value], () => {
   resetTaskLoad();
@@ -613,7 +619,7 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 
 <style scoped>
 .weighing-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 0; padding: 6px 0; margin: 0; }
-.weighing-fields label { display: inline-flex; gap: 6px; align-items: center; }
+.weighing-fields label, .weighing-row { display: inline-flex; gap: 6px; align-items: center; }
 .weighing-fields input, .weighing-fields select { width: 155px; height: 28px; border: 1px solid #c7d2df; border-radius: 3px; padding: 0 6px; }
 .weighing-fields span { color: #885010; }
 </style>

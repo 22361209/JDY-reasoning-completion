@@ -110,7 +110,7 @@
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <button v-if="canVoid" :disabled="submitting" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
-      <small v-if="lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
+      <small v-if="lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column }">
@@ -148,6 +148,7 @@
         <TableCore
           kind="entry"
           test-id="outsourcing-component-demand-table"
+          :row-attrs="()=>({ 'data-entry-kind': 'outsourcing-component' })"
           frame-class="entry-table component-demand-table"
           table-class="entry-native-table"
           :columns="componentDemandColumns"
@@ -192,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { pendingIssue } from "../workspace/lineHints";
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
@@ -383,7 +385,7 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "spec", title: "规格型号", width: 135 },
   { key: "unit", title: "单位", width: 80 },
   { key: "warehouseCode", title: "仓库", width: 108 },
-  ...(lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : "可退 / 可核销",width:150 }] : []),
+  ...(lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 116 },
   ...(props.kind === "issue" && batchEditable.value ? [{ key: "remove", title: "操作", width: 68 }] : []),
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
@@ -531,6 +533,24 @@ function applyDetail(data: Record<string, unknown>) {
   lines.splice(0, lines.length, ...detailLines.map(lineFromDetail));
   const detailComponents = Array.isArray(data.components) ? data.components : [];
   componentLines.splice(0, componentLines.length, ...detailComponents.map(componentFromDetail));
+  void refreshSourceBalance();
+}
+
+async function refreshSourceBalance() {
+  const {sourceBillNo,supplierCode,billNo}=form;
+  if (!batch.value || !sourceBillNo || !billNo || rawStatus.value!=="DRAFT" || !canRead.value) return;
+  const epoch=accessEpoch, target=lines[0];
+  const result=await fetchOutsourcingWorkOrder(sourceBillNo);
+  if (!accessStillCurrent(epoch) || target!==lines[0] || form.sourceBillNo!==sourceBillNo || form.billNo!==billNo ||
+      !result.ok || result.data?.billNo!==sourceBillNo || result.data.supplierCode!==supplierCode) return;
+  const rows=props.kind==="issue" ? result.data.components : result.data.lines;
+  if (!Array.isArray(rows)) return;
+  for (const line of lines) {
+    const matches=rows.filter(r=>r.productCode===line.productCode && (props.kind!=="issue" || Number(r.lineNo)===line.lineNo));
+    if (matches.length!==1) continue;
+    const row=matches[0];
+    line.sourceBalance=props.kind==="issue" ? pendingIssue(row.qty,row.issuedQty) : textValue(row.remainingQty);
+  }
 }
 
 async function loadWarehouses() {
@@ -600,7 +620,7 @@ async function save() {
       })
       : batchEditable.value ? await postJson(`/api/outsourcing/${props.kind === "issue" ? "issues" : "receipts"}/${encodeURIComponent(form.billNo)}`, {
           expectedVersion: version.value, billDate: form.billDate, remark: form.remark, supplyMode: form.mode,
-          qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines,
+          qty: lines[0].qty, warehouseId: lines[0].warehouseId, lines:lines.map(({sourceBalance,...line})=>line),
           consumptions: form.mode==="VENDOR_SUPPLIED" ? [] : form.consumptions?.map(c=>({
             lineNo:c.lineNo, materialId:c.materialId, warehouseId:c.warehouseId,
             actualQty:c.manualActual===false ? undefined : textValue(c.actualQty)
@@ -773,7 +793,7 @@ async function selectSource(source: SourceOption) {
     warehouseCode: source.warehouseCode,
     sourceOrderNo: source.billNo,
     sourceLineNo: source.sourceLineNo,
-    sourceBalance: ["return","scrap"].includes(props.kind) ? source.remainingQty : undefined,
+    sourceBalance: ["receipt","return","scrap"].includes(props.kind) ? source.remainingQty : undefined,
     qty: source.remainingQty || 0
   });
   sourceSelector.commitLocalAllocation();
@@ -1039,7 +1059,7 @@ function lineFromDetail(raw: unknown): EntryLine & {warehouseId?: string} {
     spec: textValue(row.spec),
     unit: textValue(row.unit),
     warehouseCode: textValue(row.warehouseCode),
-    sourceBalance: props.kind==="receipt" ? textValue(row.remainingQty) : undefined,
+    sourceBalance: props.kind==="receipt" && rawStatus.value==="AUDITED" ? textValue(row.remainingQty) : undefined,
     qty: typeof row.qty==="string" ? row.qty : numberValue(row.qty),
     planDeliveryDate: textValue(row.planDeliveryDate)
   };
@@ -1062,11 +1082,7 @@ function componentFromDetail(raw: unknown): ComponentDemandLine {
 
 function lineFromComponentSource(sourceBillNo: string, raw: unknown): EntryLine {
   const row = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
-  const scaled=(value:unknown)=>{
-    const [whole,part=""]=String(value || 0).split(".");
-    return BigInt(whole)*10000n+BigInt(part.padEnd(4,"0"));
-  };
-  const delta=scaled(row.qty)-scaled(row.issuedQty);
+  const balance=pendingIssue(row.qty,row.issuedQty);
   return {
     ...emptyLine(),
     lineNo: numberValue(row.lineNo) || undefined,
@@ -1077,8 +1093,8 @@ function lineFromComponentSource(sourceBillNo: string, raw: unknown): EntryLine 
     warehouseCode: textValue(row.warehouseCode),
     sourceOrderNo: sourceBillNo,
     sourceLineNo: numberValue(row.lineNo) || undefined,
-    sourceBalance: delta>0n ? String(delta/10000n)+"."+String(delta%10000n).padStart(4,"0") : "0",
-    qty: delta>0n ? String(delta/10000n)+"."+String(delta%10000n).padStart(4,"0") : 0
+    sourceBalance: balance,
+    qty: balance
   };
 }
 
@@ -1157,7 +1173,7 @@ function backendStatusLabel(status: string) {
 }
 
 
-onMounted(()=>{ if (batch.value && canRead.value && !warehouses.value.length) void loadWarehouses(); });
+onMounted(()=>{ if (batch.value && canRead.value && !warehouses.value.length) void loadWarehouses(); if (!lines.some(line=>line.sourceBalance)) void refreshSourceBalance(); });
 rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
 

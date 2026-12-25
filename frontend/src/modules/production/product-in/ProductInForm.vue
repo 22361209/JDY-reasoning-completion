@@ -71,7 +71,7 @@
     :highlighted-source-bill-no="document.highlightedSourceBillNo.value"
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
     @create="document.startNew"
-    @save="document.save()"
+    @save="saveProduct()"
     @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
     @red-reverse="document.openRiskyAction('redReverse')"
@@ -171,7 +171,7 @@
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { cleanProductionReason } from "../productionReason";
-import { onDocumentMutated } from "../../workspace/workspaceEvents";
+import { useSessionStore } from "../../../stores/session";
 import { computed, ref, watch, onBeforeUnmount, inject } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -211,10 +211,13 @@ const document = useProductInDocument({
 });
 
 const lastMold = inject("lastProductMold",ref(""));
-onBeforeUnmount(onDocumentMutated(event=>{
-  if (event.documentType==="productIn" && event.action==="saved" && document.form.moldNo?.trim()
-    && (!document.form.billNo || event.billNo===document.form.billNo)) lastMold.value=document.form.moldNo.trim();
-}));
+const session=useSessionStore();
+async function saveProduct() {
+  const account=session.accountSetId.value, scope=session.masterDataSessionKey.value;
+  const mold=document.form.moldNo?.trim();
+  if (await document.save() && mold && account===session.accountSetId.value && scope===session.masterDataSessionKey.value)
+    lastMold.value=mold;
+}
 const replenishing = ref(false);
 const canReplenish = computed(() => !props.locked && !props.dirty && !!document.form.billNo?.trim()
   && document.form.closeStatus !== "CLOSED" && document.form.frozenStatus !== "FROZEN"

@@ -1,3 +1,4 @@
+import { validBatchQuantity } from "../../entry/useEntryPaste";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { initialStockCountForm } from "../../../app/documentModel";
 import type { OrderLineForm } from "../../../app/documentModel";
@@ -139,10 +140,10 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     }
     const missing = preview.lines.find((line) => {
       const value = recountQuantities.value[line.lineId]?.trim() ?? "";
-      return !/^(?:\d+\.?\d*|\.\d+)$/.test(value) || !Number.isFinite(Number(value));
+      return !validBatchQuantity(value,"stockCount");
     });
     if (missing) {
-      recountError.value = `请重新输入 ${missing.productCode} / ${missing.warehouseCode} 的实盘数量（不小于 0）。`;
+      recountError.value = `请重新输入 ${missing.productCode} / ${missing.warehouseCode} 的实盘数量（非负，最多11位整数、4位小数）。`;
       return;
     }
     const context = requestContext.value;

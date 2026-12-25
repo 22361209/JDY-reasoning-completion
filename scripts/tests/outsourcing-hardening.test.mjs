@@ -71,18 +71,19 @@ test("only a persisted clean draft with void permission can be confirmed", () =>
 
 import { stripTypeScriptTypes } from "node:module";
 import { runInNewContext } from "node:vm";
+import { pendingIssue } from "../../frontend/src/modules/workspace/lineHints.ts";
 import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outsourcing/outsourcingQuantities.ts";
 
 // Execute the form handlers against the actual API, with only the Vue context stubbed.
 function workOrderWindow() {
   const state = {
-    ...api, crypto, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
+    ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, crypto, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "safeVersion", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -393,12 +394,18 @@ test("export follows successful filters and warehouse scope survives view change
   assert.equal(s.flows.value.length,0);
 });
 
-test("decimal text survives entry, subtraction and the numeric boundary",()=>{
+test("decimal text survives entry, subtraction and the numeric boundary",async()=>{
   const s=workOrderWindow();
+  s.props.kind="issue";s.batch.value=true;
+  Object.assign(s.form,{supplierCode:"A",sourceBillNo:"WO"});
+  s.lines=[{lineNo:1,productCode:"P"}];
+  s.fetchOutsourcingWorkOrder=async()=>({ok:true,data:{billNo:"WO",supplierCode:"A",components:[{lineNo:1,productCode:"P",qty:"12",issuedQty:"2"}]}});
+  await s.refreshSourceBalance();
+  assert.equal(s.lines[0].sourceBalance,"10");
   for (const q of ["99999999999999.9999","0.0001","0.3"]) assert.equal(api.validQuantity(q),true);
   for (const q of ["100000000000000","99999999999999.99999","0.0000","1e3"]) assert.equal(api.validQuantity(q),false);
   assert.equal(s.lineFromDetail({qty:"99999999999999.9999"}).qty,"99999999999999.9999");
-  assert.equal(s.lineFromComponentSource("W",{qty:"0.3",issuedQty:"0.1"}).qty,"0.2000");
+  assert.equal(s.lineFromComponentSource("W",{qty:"0.3",issuedQty:"0.1"}).qty,"0.2");
   assert.equal(s.lineFromComponentSource("W",{qty:"99999999999999.9999",issuedQty:"0.0001"}).qty,"99999999999999.9998");
 });
 

@@ -1046,7 +1046,7 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
 }
 
 .bom-fields .wide {
-  grid-column: span 4;
+  grid-column: 1 / -1;
 }
 
 .bom-product-section {

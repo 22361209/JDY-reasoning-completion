@@ -331,6 +331,6 @@ table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px;bord
 .good td:last-child{color:#087344}.bad td:last-child{color:#b42318}.choose td:last-child{color:#935700}
 :deep([aria-invalid=true]){outline:2px solid #ce3030!important;outline-offset:-2px}
 :deep(.entry-table tbody tr[data-testid$="-entry-row"] td),
-:deep(.entry-table tbody tr[data-entry-kind="bom"] td){padding-block:0!important;height:32px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;line-height:16px}
+:deep(.entry-table tbody tr[data-entry-kind] td){padding-block:0!important;height:32px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;line-height:16px}
 :deep(.entry-table tbody td > *){vertical-align:middle}
 </style>

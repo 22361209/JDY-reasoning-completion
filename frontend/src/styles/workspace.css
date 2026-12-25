@@ -151,7 +151,7 @@
 .form-head-fields .source-order-field:has(.currency-field) { order: 1; display: block; }
 .form-head-fields .document-field:has(textarea) { order: 2; }
 .form-head-fields label, .form-head-field { gap: 5px; font-weight: 500; color: var(--erp-color-text-secondary); }
-.form-head-fields :is(input:not([type=checkbox]), textarea, select), .source-selector-toolbar input, .column-filter-popover :is(input, select) {
+.form-head-fields :is(input:not([type=checkbox]), select), .source-selector-toolbar input, .column-filter-popover :is(input, select) {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--erp-color-border);
@@ -163,7 +163,10 @@
   font-size: 13px;
   font-weight: 400;
 }
-.form-head-fields textarea { min-height: var(--erp-control-height-regular); padding-top: 6px; }
+.form-head-fields textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: 48px; padding: 6px 9px;
+  border: 1px solid var(--erp-color-border); border-radius: var(--erp-radius-sm); font-size: 13px;
+}
 .form-head-fields .master-lookup-control input { padding-right: 32px; }
 .form-head-fields .master-selector__open { height: 26px; min-width: 25px; }
 .form-head-fields :is(input, select, textarea):is(:disabled, [readonly]), .column-filter-popover input:disabled {
@@ -451,7 +454,7 @@
 .entry-paste-candidates tbody tr:focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: -2px; }
 
 /* Keep command labels intact. Wrap groups instead of individual glyphs. */
-.erp-shell :is(.work-tab, .work-tab > button, .action-bar > button, .command-trigger,
+.erp-shell :is(.work-tab, .work-tab > .tab-close, .action-bar > button, .command-trigger,
   .trade-bar button, .audit-switch button, .list-toolbar button, .document-command-actions button,
   .form-head-fields > button:not(.field-collapse), .weighing-fields button,
   [data-slot="doc-collab-action-slot"], [data-slot="shell-topbar-collab-slot"]) {
@@ -461,7 +464,11 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.erp-shell .work-tabs .work-tab { min-height: var(--erp-control-height-regular); }
+.erp-shell .work-tabs button.tab-open {
+  height: var(--erp-control-height-regular); white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden;
+}
+.erp-shell .work-tabs button.tab-open > span { overflow: hidden; text-overflow: ellipsis; }
+.erp-shell .work-tabs .work-tab { overflow: hidden; box-sizing: border-box; min-height: var(--erp-control-height-regular); }
 .erp-shell .work-tabs .tab-close { height: var(--erp-control-height-regular); }
 .erp-shell .document-page .form-head-fields:not(.compact-fields) {
   grid-template-columns: repeat(auto-fit, minmax(min(216px,100%), 1fr));
@@ -470,6 +477,7 @@
 .erp-shell .document-head, .erp-shell .list-toolbar, .erp-shell .action-bar { flex-wrap: wrap; }
 .erp-shell .document-command-actions { max-width: 100%; }
 [data-slot="doc-collab-action-slot"] { display: flex; align-items: center; margin-left: auto; }
+.erp-shell .action-bar .command-panel [data-slot="doc-collab-action-slot"] { margin-left: 0; height: auto; min-height: 0; }
 [data-slot="doc-collab-action-slot"]:empty { display: none; }
 .erp-shell .home-feature-search__results { overflow: auto; padding: 12px; }
 .home-feature-search__results > section + section { margin-top: 10px; }
@@ -480,7 +488,7 @@
 .audit-switch button:first-child { border-radius: 16px 0 0 16px; }
 .audit-switch button:last-child { border-radius: 0 16px 16px 0; }
 .audit-switch button[aria-pressed=true] { background: var(--erp-color-primary); color: white; }
-.erp-shell .table-core-frame td:has(.copy-inline) { position: relative; padding-right: 25px; }
+.erp-shell .table-core-frame.entry-table tbody tr td:has(.copy-inline), .erp-shell .table-core-frame td:has(.copy-inline) { position: relative; padding-right: 25px; }
 .erp-shell .table-core-frame button.copy-inline {
   position: absolute; top: 50%; right: 1px; transform: translateY(-50%);
   width: 22px; min-width: 0; height: 24px; padding: 0; border: 0; color: #246691;

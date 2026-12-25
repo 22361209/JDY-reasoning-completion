@@ -44,7 +44,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   for (const name of await readdir(src,{recursive:true})) {
     if (!/\.(vue|ts)$/.test(name)) continue;
     const code = await read("frontend/src/"+name);
-    assert.doesNotMatch(code,/\.(?:key|code)(?:\.toLowerCase\(\))?\s*={2,3}\s*["'](?:[Tt]|KeyT)["']|@key(?:down|up)\.[^=\s]*shift\.t=/,name);
+    assert.doesNotMatch(code,/\.(?:key|code)(?:\.toLowerCase\(\))?\s*={2,3}\s*["'](?:[Tt]|KeyT)["']|@key(?:down|up)(?=[^=\s]*\.shift\b)(?=[^=\s]*\.t\b)[^=\s]*=/,name);
   }
   const { previousHeat,shortage,weightWarning } = await load("workspace/lineHints");
   assert.equal(previousHeat([{heatLotNo:"000145"}],1),"000145");
@@ -60,7 +60,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   const loadHit = (q,signal)=>new Promise(resolve=>{calls.push([q,signal]);finish=resolve});
   for(const q of ["12","old"," ABC "]) lookup.schedule(q,loadHit,x=>results.push(x));
   assert.equal(calls.length,0);
-  await new Promise(resolve=>setTimeout(resolve,220));
+  await new Promise(resolve=>setTimeout(resolve,260));
   assert.deepEqual(calls.map(([q])=>q),["ABC"]);
   lookup.cancel();
   assert(calls[0][1].aborted);
@@ -70,7 +70,25 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   const modeEvents=[];
   const holdRelease=stripTypeScriptTypes(bar.slice(bar.indexOf("function hold()"),bar.indexOf("function altDown")));
   Function("emit","previewBoth","mode",holdRelease+"hold(); release(); release();")((_,m)=>modeEvents.push(m),{value:false},{value:"PARTNER"});
-  assert.deepEqual(modeEvents,["BOTH","PARTNER"]);
+  assert.deepEqual(modeEvents,[true,false]);
+  assert(holdRelease.includes('emit("preview",true)') && !holdRelease.includes('emit("mode"'));
+  const entry=await read("frontend/src/components/EntryTable.vue");
+  assert(entry.includes('mode:()=>props.tradeForm ? businessMode.value : "BOTH"'));
+  assert(entry.includes('previewBoth.value ? "BOTH" : businessMode.value'));
+  assert(css.includes(".work-tab > .tab-close") && !css.includes(".work-tab > button"));
+  assert.match(css,/\.form-head-fields textarea\s*\{[^}]*height: auto; min-height: 48px/);
+  assert.doesNotMatch(css,/\.form-head-fields [^{}]*textarea[^{}]*\{[^}]*\bheight:\s*(?:32px|var\(--erp-control-height-regular\))/);
+  for(const [file,slot] of [[shell,"shell-topbar-collab-slot"],[css,"doc-collab-action-slot"],[host,"collaboration-banner"]])
+    assert(file.replaceAll(/\s/g,"").replaceAll(";}","}").includes('[data-slot="'+slot+'"]:empty{display:none}'));
+  const {stockWarnings,stockKey,pendingIssue}=await load("workspace/lineHints");
+  const item={productCode:"P",warehouseCode:"W",qty:"6"};
+  const key=stockKey(item), stock=new Map([[key,"10"]]);
+  assert.equal(stockWarnings([item,{...item,warehouseCode:"B"}],stock).size,0);
+  assert.match(stockWarnings([item,item],stock).get(key),/合计 12.*10/);
+  assert.equal(pendingIssue("99999999999999.0001","99999999999999"),"0.0001");
+  assert.equal(pendingIssue("bad","1"),"");
+  assert(search.includes("event.keyCode===229") && search.includes("props.switching") && search.includes('maxlength="64"'));
+  assert((await read("frontend/src/modules/inventory/stock-count/useStockCountDocument.ts")).includes('validBatchQuantity(value,"stockCount")'));
 
   for (const token of [
     "--erp-color-primary",
@@ -157,7 +175,7 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
 
 test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
   assert.equal(actionBar.match(/:title="action.title"/g)?.length, 2);
-  assert(actionBar.includes('v-if="moreActions.length || (compactActions && $slots.collaboration)"'));
+  assert(actionBar.includes('v-if="moreActions.length || (compactActions && hasCollaboration())"'));
   assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
 });
 
