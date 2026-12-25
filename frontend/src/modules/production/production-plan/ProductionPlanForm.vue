@@ -129,7 +129,7 @@ import { productionDraftId, resetProductionDraft } from "../../../services/produ
 import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { nextTick, onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
+import { provide, nextTick, onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import { focusAfterEntrySelector } from "../../../components/entry-table/entryFocus";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
@@ -177,6 +177,8 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
   return epoch === accessEpoch && hasAction(action);
 }
 const message = ref("");
+const validationAttempt = ref(0);
+provide("document-validation", validationAttempt);
 const hasError = ref(false);
 const status = ref("DRAFT");
 const productSelectorOpen = ref(false);
@@ -705,10 +707,12 @@ function isEligibleProductOption(option: MasterOption) {
 }
 
 async function save() {
+  message.value = "";
   if (!canSave.value) return;
   const requestEpoch = accessEpoch;
   if (requestedLines.value.some((line) => !line.productId.trim())) {
     hasError.value = true;
+    validationAttempt.value++;
     message.value = "请从输入联想或完整物料选择器中选择生产计划母件。";
     return;
   }
@@ -732,6 +736,7 @@ async function save() {
     }));
   if (lines.length === 0) {
     hasError.value = true;
+    validationAttempt.value++;
     message.value = "请至少选择一个生产计划母件。";
     return;
   }
@@ -764,6 +769,7 @@ async function save() {
 }
 
 async function audit() {
+  message.value = "";
   if (!canAudit.value) return;
   const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || !isDraft.value) {

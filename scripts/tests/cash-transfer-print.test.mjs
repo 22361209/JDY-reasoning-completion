@@ -14,10 +14,10 @@ function transfer(reply) {
     .split("</script>")[0].replace(/^import .*$/gm, "");
   const calls = [], events = [];
   const noop = () => {};
-  const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message };", {
+  const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message, validationAttempt };", {
     defineProps: () => ({ hasPermission: () => true }), defineEmits: () => event => events.push(event),
     ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }),
-    rememberForm:noop, useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
+    provide:noop, rememberForm:noop, useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
     fetch: async (url, init) => {
       if (init.body) calls.push(JSON.parse(init.body));
       return reply(url, init);
@@ -30,6 +30,12 @@ function transfer(reply) {
 
 test("转账提交已加载版本，409 保留输入且不清除脏状态", async () => {
   const { state, calls, events } = transfer(() => Response.json({}, { status: 409 }));
+  state.form.amount = "-1";
+  await state.save();
+  await state.save();
+  assert.equal(state.validationAttempt.value,2);
+  assert.match(state.message.value,/金额不能小于/);
+  state.form.amount = "13";
   const before = { ...state.form };
   await state.save();
   assert.deepEqual(calls.map(call => call.expectedVersion), [7]);

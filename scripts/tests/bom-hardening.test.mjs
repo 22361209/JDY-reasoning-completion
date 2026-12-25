@@ -37,7 +37,7 @@ function windowState() {
   const calls = [];
   const state = {
     productionResponse, productionAttempt, calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
-    props: { dirty: false }, message: {}, hasError: {},
+    props: { dirty: false }, message: {}, hasError: {}, validationAttempt: {value:0},
     fetch: async (url, options) => {
       calls.push([url, options.method, JSON.parse(options.body ?? "{}")]);
       return Response.json({message:"已被引用，请升版修改"}, {status:409});
@@ -321,6 +321,8 @@ test("empty BOM details retain edits and show a validation message without savin
   Object.assign(s.form, { productCode: "P", bomCategory: "总成" });
   const original = structuredClone(s.form);
   await s.save();
+  await s.save();
+  assert.equal(s.validationAttempt.value, 2);
   assert.deepEqual(s.form, original);
   assert.equal(s.hasError.value, true);
   assert.match(s.message.value, /子件/);

@@ -213,7 +213,7 @@ import TableCore from "../../../components/table/TableCore.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import { compareBom } from "./bomQuery";
 import { bomPasteError, duplicateCodes, scaled, unitQuantity } from "./bomDecimal";
-import { watch, computed, reactive, ref, onBeforeUnmount } from "vue";
+import { provide, watch, computed, reactive, ref, onBeforeUnmount } from "vue";
 import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
@@ -235,6 +235,8 @@ const emit = defineEmits<{
 
 const bomGrid = ref<InstanceType<typeof BomEntryTable>>();
 const message = ref("");
+const validationAttempt = ref(0);
+provide("document-validation", validationAttempt);
 let formGeneration = 0;
 let editSeq = 0;
 const writing = ref(false);
@@ -522,16 +524,19 @@ function normalizeLookupText(value: string) {
 }
 
 async function save() {
+  message.value = "";
   await guardedWrite(async current => {
     const missing = form.lines.findIndex(line => !line.materialCode.trim());
     if (!form.lines.length || missing >= 0) {
       hasError.value = true;
+      validationAttempt.value++;
       message.value = `第 ${Math.max(1, missing + 1)} 行缺少子件编码，请补齐或删除空行。`;
       return;
     }
     const warning = issuePolicyWarning();
     if (warning) {
       hasError.value = true;
+      validationAttempt.value++;
       message.value = warning;
       return;
     }
@@ -541,6 +546,7 @@ async function save() {
       scaled(line.lossRate ?? 0, 5) === null);
     if (!scaled(form.qty) || invalid >= 0) {
       hasError.value = true;
+      validationAttempt.value++;
       message.value = (invalid >= 0 ? `第 ${invalid + 1} 行` : "母件") +
         "用量须为正，损耗不得为负，最多四位小数，单位用量四舍五入后须大于零且不能超出范围。";
       return;
@@ -582,6 +588,7 @@ function canAuditSaved() {
 }
 
 async function audit() {
+  message.value = "";
   await guardedWrite(async current => {
     if (!canAuditSaved()) return;
     const { id, revision } = form;
@@ -589,6 +596,7 @@ async function audit() {
     if (!current() || id !== form.id || revision !== form.revision || !canAuditSaved()) return;
     if (!preview.ok) {
       hasError.value = true;
+      validationAttempt.value++;
       message.value = preview.message || "BOM 审核预检失败。";
       return;
     }

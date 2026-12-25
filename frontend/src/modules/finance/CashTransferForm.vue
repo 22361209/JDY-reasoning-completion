@@ -65,7 +65,7 @@ import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
 import { useSessionStore } from "../../stores/session";
-import { computed, watch, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { provide, computed, watch, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import StandardDocument from "../../components/StandardDocument.vue";
 import { fetchSnapshotListRows } from "../../services/listApi";
 
@@ -76,6 +76,8 @@ const accounts = ref<Account[]>([]);
 const accountsLoading = ref(true);
 const accountsLoadError = ref("");
 const message = ref("");
+const validationAttempt = ref(0);
+provide("document-validation", validationAttempt);
 const form = reactive({ billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
 const session = useSessionStore();
 const busy = ref(false);
@@ -173,15 +175,17 @@ function validation(auditing: boolean) {
   return "";
 }
 async function save() {
+  message.value = "";
   if (!canEdit.value) return;
   const error = validation(false);
-  if (error) { message.value = error; return; }
+  if (error) { validationAttempt.value++; message.value = error; return; }
   await mutate("draft", "单据已保存");
 }
 async function audit() {
+  message.value = "";
   if (!canAudit.value) return;
   const error = validation(true);
-  if (error) { message.value = error; return; }
+  if (error) { validationAttempt.value++; message.value = error; return; }
   await mutate("audit", "审核成功，已写入同币种双边资金事实。");
 }
 async function reverse() {

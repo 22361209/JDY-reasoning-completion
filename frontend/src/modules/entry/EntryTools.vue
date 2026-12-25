@@ -298,7 +298,7 @@ function firstInvalid(msg = ""){
   }
   const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
   if(invalid && invalid!==marked){reveal(invalid);return;}
-  if(msg && /请输入|请核对|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
+  if(msg && /请输入|请核对|请先核对|实发量须大于|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
 }
 function beforeAction(event:MouseEvent){
   const button=(event.target as HTMLElement).closest("button");

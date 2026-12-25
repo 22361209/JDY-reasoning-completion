@@ -192,7 +192,7 @@ watch(() => [props.locked, props.canCreate, props.showCreate], () => {
 }, { flush: "sync" });
 
 const validate = inject<(message:string)=>void>("entry-validation", () => {});
-const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆|详情加载失败/.test(props.message || ""));
+const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆|详情(?:加载|刷新|读取)失败|加载完整详情失败/.test(props.message || ""));
 const visible = ref(false);
 const validationAttempt = inject("document-validation", ref(0));
 // A synchronous retry may end with exactly the same message after Vue batches updates.

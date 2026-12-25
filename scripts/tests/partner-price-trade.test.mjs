@@ -163,12 +163,33 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   const remove = module.slice(module.indexOf("function removeLine("),module.indexOf("function handleLineDragStart("));
   const locked = read("modules/production/material-return/useMaterialReturnDocument.ts");
   assert.match(locked,/sourceLockedLines: true/);
-  for (const sourceLockedLines of [true,false]) {
-    const form={lines:[{productCode:"A"}]};
-    Function("form","config","canEdit","isFixedStockCountSource","invalidateLineTargets","markDocumentDirty",
-      stripTypeScriptTypes(remove)+"removeLine(0)")(form,{sourceLockedLines,initialForm:{lines:[]}}, {value:true},{value:false},()=>{},()=>{});
-    assert.equal(form.lines.length,0);
+  const persistent = read("components/StandardDocument.vue").match(/const persistent = computed\(\(\) => \/(.+?)\/\.test/);
+  const detailFailure = new RegExp(persistent[1]);
+  for (const text of ["详情加载失败，已保留当前内容", "操作已完成，但详情刷新失败。", "单据详情刷新失败", "详情读取失败", "单据已保存，但加载完整详情失败。"])
+    assert(detailFailure.test(text), text);
+  assert(!detailFailure.test("草稿已保存"));
+  const removeFirst = Function("form","config","canEdit","isFixedStockCountSource","invalidateLineTargets","markDocumentDirty","receipt",
+    stripTypeScriptTypes(remove)+"removeLine(0)");
+  for (const identity of [{},{billNo:"SCTL1"},{documentId:"ret1"},{id:"ret1"}]) {
+    const form={...identity,lines:[{productCode:"A"},{productCode:"B"}]};
+    const failures=[];
+    const drop=()=>removeFirst(form,{documentType:"materialReturn",sourceLockedLines:true,initialForm:{lines:[]}},
+      {value:true},{value:false},()=>{},()=>{},{fail:reason=>failures.push(reason)});
+    drop();
+    assert.equal(form.lines.length,1);
+    drop();
+    if (Object.keys(identity).length) {
+      drop();
+      assert.deepEqual(form.lines,[{productCode:"B"}]);
+      assert.deepEqual(failures,Array(2).fill("已保存退料单至少保留一行来源明细。"));
+    } else {
+      assert.equal(form.lines.length,0);
+      assert.deepEqual(failures,[]);
+    }
   }
+  const emptyStart={lines:[{}]};
+  removeFirst(emptyStart,{initialForm:{lines:[]}},{value:true},{value:false},()=>{},()=>{},{});
+  assert.equal(emptyStart.lines.length,0);
   assert.match(host,/source\.focus\(\)/);
   assert.match(read("modules/documents/useDocumentModule.ts"), /receipt\.fail\(preparedLines.message\)/);
   assert.match(read("components/EntryTable.vue"), /reset && table.value\?\.activeCount.*clearFilters/);

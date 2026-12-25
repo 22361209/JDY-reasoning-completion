@@ -173,7 +173,7 @@
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { ref } from "vue";
+import { provide, ref } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import MaterialScrapEntryTable from "../../../components/MaterialScrapEntryTable.vue";
@@ -211,6 +211,8 @@ const document = useMaterialScrapDocument({
   isLocked: () => props.locked,
   accountSetKey: () => props.accountSetKey
 });
+
+provide("document-validation", document.validationAttempt);
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },

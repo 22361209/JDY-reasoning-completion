@@ -1420,6 +1420,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!canEdit.value || isFixedStockCountSource.value) {
       return;
     }
+    if (config.documentType === "materialReturn" && form.lines.length === 1
+        && (form.billNo || form.documentId || ("id" in form && form.id))) {
+      receipt.fail("已保存退料单至少保留一行来源明细。");
+      return;
+    }
     invalidateLineTargets();
     form.lines.splice(index, 1);
     if (!form.lines.length && !config.sourceLockedLines && config.initialForm.lines.length > 0) form.lines.push(blankLine());

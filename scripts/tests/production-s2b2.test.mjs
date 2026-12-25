@@ -314,7 +314,7 @@ test("BOM save and diff refuse ambiguous rows before transport, then send only s
     "\nshowDiff.value=true;return {diffMessage,issuePolicyWarning};");
   const state=setup(form,value=>({value}),(_,cb)=>{callback=cb;},{setTimeout:fn=>{timer=fn;}},{dirty:true},{value:false},
     async (_,__,body)=>{sent.push(body); throw new Error("服务端业务提示");});
-  const save=extract(bomForm,"save",{form,message,hasError:{},guardedWrite:fn=>fn(()=>false),issuePolicyWarning:state.issuePolicyWarning,
+  const save=extract(bomForm,"save",{form,message,validationAttempt:{value:0},hasError:{},guardedWrite:fn=>fn(()=>false),issuePolicyWarning:state.issuePolicyWarning,
     scaled:()=>1,calculatedUnitQty:()=>"1",saveBom:body=>sent.push(body)});
   await save();
   callback(null,null,()=>{});

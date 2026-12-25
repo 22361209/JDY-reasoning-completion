@@ -199,7 +199,7 @@ import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
-import { onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { provide, onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number; sourceBalance?:string};
 import type { EntryLine as BaseEntryLine, MasterOption } from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
@@ -330,6 +330,8 @@ function safeVersion(value:unknown) {
   return Number.isSafeInteger(Number(value)) && Number(value)>=0 ? Number(value) : undefined;
 }
 const message = ref("");
+const validationAttempt = ref(0);
+provide("document-validation", validationAttempt);
 type Consumption = {
   lineNo:number; materialId:string; warehouseId:string|null; warehouseCode?:string;
   manualActual?:boolean; actualQty:string; theoreticalQty:string; productName:string; productCode:string;
@@ -584,19 +586,23 @@ async function orderAction(action: string) {
 }
 
 async function save() {
+  message.value = "";
   await submitOnce(async () => {
     if (!canSave.value) return;
     const requestEpoch = accessEpoch;
     if (props.kind === "issue" && batchEditable.value && lines.some(line => !validQuantity(line.qty))) {
+      validationAttempt.value++;
       message.value = "实发量须大于零且最多四位小数，不发的行请移除。";
       return;
     }
     if (props.kind !== "issue" && !validQuantity(lines[0]?.qty)) {
+      validationAttempt.value++;
       message.value = "数量必须大于 0 且最多四位小数。";
       return;
     }
     if (props.kind==="receipt" && form.mode!=="VENDOR_SUPPLIED" && form.consumptions?.some(c=>
         c.manualActual && !validQuantity(c.actualQty) && !(/^0(?:\.0{1,4})?$/.test(c.theoreticalQty) && /^0(?:\.0{1,4})?$/.test(String(c.actualQty))))) {
+      validationAttempt.value++;
       message.value="请核对实际耗用量，整数最多十四位、小数最多四位。";
       return;
     }
@@ -678,6 +684,7 @@ async function voidDraft() {
 }
 
 async function audit() {
+  message.value = "";
   await submitOnce(async () => {
     if (!canAudit.value) return;
     const requestEpoch = accessEpoch;

@@ -264,7 +264,7 @@ import { productionDraftId, resetProductionDraft } from "../../../services/produ
 import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { provide, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../../../services/documentApi";
 import type { EntryPasteConflict, LifecycleDocumentAction } from "../../../app/documentModel";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -356,6 +356,8 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
 
 const message = ref("");
+const validationAttempt = ref(0);
+provide("document-validation", validationAttempt);
 const hasError = ref(false);
 const productInfo = reactive<TaskProductInfo>({});
 const taskHead = reactive<TaskHeadInfo>({});
@@ -481,6 +483,7 @@ function startNew() {
 }
 
 async function save() {
+  message.value = "";
   if (!canSave.value) return;
   const requestEpoch = accessEpoch;
   if (saving.value) {
@@ -488,7 +491,11 @@ async function save() {
   }
   saving.value = true;
   try {
-    if (!form.billNo && form.planNo && selectedPlan.value!==form.planNo.trim()) { applyError("请先核对计划行"); return; }
+    if (!form.billNo && form.planNo && selectedPlan.value!==form.planNo.trim()) {
+      validationAttempt.value++;
+      applyError("请先核对计划行");
+      return;
+    }
     const result = await createProductionTask({
       expectedVersion: expectedVersion.value,
       ...(form.bomCode === productInfo.bomCode ? { expectedBomId: productInfo.bomId,
@@ -524,6 +531,7 @@ async function save() {
 }
 
 async function audit() {
+  message.value = "";
   const requestEpoch = accessEpoch;
   if (!canAudit.value) {
     return;

@@ -84,6 +84,7 @@ function createRuntime(accountSetKey: string): MaterialScrapRuntime {
 }
 
 export function useMaterialScrapDocument(runtime: RuntimeOptions) {
+  const validationAttempt = ref(0);
   const versionConflict = ref(false);
   const ownerAccountSetKey = runtime.accountSetKey();
   const shared = createRuntime(ownerAccountSetKey);
@@ -230,9 +231,11 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   async function save() {
+    message.value = "";
     if (saving.value || !canSave.value) return;
     const validation = validateDraft();
     if (validation) {
+      validationAttempt.value++;
       message.value = validation;
       return;
     }
@@ -285,9 +288,11 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   async function audit() {
+    message.value = "";
     if (operationInFlight.value || !canAudit.value) return;
     const validation = validateAudit();
     if (validation) {
+      validationAttempt.value++;
       message.value = validation;
       return;
     }
@@ -462,6 +467,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     canEdit: editable,
     state,
     message,
+    validationAttempt,
     pendingAction,
     voidReason,
     voidUsername,

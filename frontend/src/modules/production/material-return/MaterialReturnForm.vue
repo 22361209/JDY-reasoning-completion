@@ -49,7 +49,7 @@
     :can-delete="document.canDelete.value"
     :show-delete="document.showDelete.value"
     :show-source-select="true"
-    :can-source-select="document.canEdit.value && !document.form.billNo"
+    :can-source-select="document.canEdit.value && !document.form.billNo && !document.form.documentId"
     source-select-label="选择领料来源"
     source-select-test-id="material-return-open-source-selector"
     :can-trace-source-order="document.canTraceSourceOrder.value"
