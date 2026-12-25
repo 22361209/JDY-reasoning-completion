@@ -1,3 +1,4 @@
+import {businessReason} from "../modules/workspace/assist";
 import type { DisplayMode } from "../app/displayMode";
 import { useSessionStore } from "../stores/session";
 import { productionResponse } from "./productionResponse";
@@ -534,8 +535,8 @@ export async function fetchStockCountBookQuantity(
 
 export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; lineId?: string; reason?: string };
 
-export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation);
+export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation, account?:string) {
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation, undefined, account);
 }
 
 export async function fetchDocumentDetail(type: RoutableDocumentType, billNo: string): Promise<{ ok: boolean; message: string; data?: DocumentDetail }> {
@@ -767,7 +768,7 @@ async function documentError(response: Response) {
     const reason = payload?.reason || payload?.message || payload?.detail;
     const message = typeof reason === "string" ? reason.trim() : "";
     return { versionConflict: status === 409 && (payload?.code === "PURCHASE_VERSION_CONFLICT" || payload?.code === "PRODUCTION_VERSION_CONFLICT"),
-      message: message && !/<[^>]*>|failed to convert|type mismatch|exception|java\.|org\.springframework|no enum constant/i.test(message) ? message : fallback.message };
+      message: message && !/<[^>]*>|failed to convert|type mismatch|exception|java\.|org\.springframework|no enum constant/i.test(message) ? businessReason(message) : fallback.message };
   } catch { return fallback; }
 }
 

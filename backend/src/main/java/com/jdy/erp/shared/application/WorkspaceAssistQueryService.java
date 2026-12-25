@@ -151,7 +151,7 @@ public class WorkspaceAssistQueryService {
         return result;
     }
 
-    public Map<String,Object> context(String type, String code, UUID id, String warehouse, UUID partner, String no) {
+    public Map<String,Object> context(String type, String code, UUID id, String warehouse, UUID partner, String partnerCode, String no) {
         if (!readable(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         check(code == null || code.length() <= 256);
         check(id != null || code != null && !code.isBlank());
@@ -169,7 +169,14 @@ public class WorkspaceAssistQueryService {
                 ORDER BY (w.code=?) DESC, w.code LIMIT 20
                 """, product, warehouse));
         }
-        if (partner != null && priceAccess(type) && readable(sales(type) ? "salesOut" : "purchaseIn")) {
+        String ownerCode = partnerCode == null ? "" : partnerCode.strip();
+        check(ownerCode.length() <= 64);
+        boolean prices = priceAccess(type) && readable(sales(type) ? "salesOut" : "purchaseIn");
+        if (prices && partner == null && !ownerCode.isEmpty()) {
+            String owner = sales(type) ? "md_customer" : "md_supplier";
+            partner = db.queryForObject("SELECT (SELECT id FROM " + owner + " WHERE code=?)", UUID.class, ownerCode);
+        }
+        if (prices && partner != null) {
             boolean sale = sales(type);
             String table = sale ? "sales_out" : "purchase_in";
             result.put("recentPrices", db.queryForList("""

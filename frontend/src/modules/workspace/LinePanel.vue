@@ -4,7 +4,7 @@
     <template v-if="open">
       <strong>{{line?.productCode || '请选择物料行'}}</strong>
       <p v-if="note" role="status">{{note}}</p>
-      <section v-for="key in sections" :key="key" :data-testid="'line-'+key">
+      <section v-for="key in builtins" :key="key" :data-testid="'line-'+key">
         <h4>{{titles[key]}}</h4>
         <template v-if="key==='stocks'">
           <p v-for="s in context.stocks" :key="s.warehouseCode">{{s.warehouseName}} · {{s.warehouseCode}}<br>
@@ -22,24 +22,26 @@
         </template>
         <p v-if="!context[key]?.length">暂无记录</p>
       </section>
-      <slot name="extra-sections" />
+      <component v-for="section in props.sections" :key="section.key" :is="section.component" v-bind="scope" />
+      <slot name="extra-sections" v-bind="scope" />
     </template>
   </aside>
 </template>
 <script setup lang="ts">
 import {computed,inject,ref,watch} from "vue";
 import {getWorkspaceLineContext,type LineContext,type SearchHit} from "../../services/workspaceApi";
-import {fetchMasterCandidates} from "../../services/masterCandidateApi";
+import type {Component} from "vue";
 import {useSessionStore} from "../../stores/session";
 import {scheduleContext,visibleSections} from "./assist";
 
-const props=defineProps<{type:string;billNo?:string;line?:{productCode?:string;warehouseCode?:string};party?:{partyCode?:string;partyId?:string}}>();
+const props=defineProps<{sections?:ReadonlyArray<{key:string;component:Component}>;type:string;billNo?:string;line?:{productCode?:string;warehouseCode?:string};party?:{partyCode?:string;partyId?:string}}>();
 const direct=inject<(hit:SearchHit)=>void>("workspaceDirect")!;
 const session=useSessionStore();
 const switching=inject("workspaceSwitching",ref(false));
 const open=ref(false), note=ref(""), context=ref<LineContext>({});
+const scope=computed(()=>({type:props.type,billNo:props.billNo,line:props.line,context:context.value}));
 const titles={stocks:"各仓库存",recentPrices:"近 3 次已审含税单价",documentChain:"上下游单据"};
-const sections=computed(()=>visibleSections(context.value));
+const builtins=computed(()=>visibleSections(context.value));
 let generation=0;
 watch(()=>[switching.value,open.value,props.line,props.line?.productCode,props.line?.warehouseCode,props.type,props.billNo,
   props.party?.partyId,props.party?.partyCode,session.accountSetId.value,session.masterDataSessionKey.value,
@@ -50,23 +52,18 @@ watch(()=>[switching.value,open.value,props.line,props.line?.productCode,props.l
   const accountSetId=session.accountSetId.value;
   const documentType=props.type==="outsourcingIn"?"outsourcingReceipt":props.type;
   const productCode=props.line?.productCode?.trim();
-  if (switching.value || !accountSetId || !productCode || !open.value) return;
+  if (switching.value || !accountSetId || !productCode || productCode.length>256 || !open.value) return;
   note.value="正在查询…";
   cleanup(scheduleContext(open.value,async signal=>{
     const current=()=>!signal.aborted && generation===id && accountSetId===session.accountSetId.value;
-    let partnerId=props.party?.partyId || undefined;
-    const code=props.party?.partyCode?.trim();
-    if (!partnerId && code && /^(purchase|sales|delivery)/.test(documentType)) {
-      const source=documentType.startsWith("purchase")?"supplier-master-selector":"customer-master-list";
-      const match=await fetchMasterCandidates(source,{keyword:"",page:1,pageSize:2,columnFilters:{code:{operator:"等于",value:code}}},signal);
-      if (!current()) return;
-      const row=match.data?.rows[0];
-      if (match.data?.total===1 && row?.code===code && row.id) partnerId=String(row.id);
-    }
-    const result=await getWorkspaceLineContext({documentType,productCode,warehouseCode:props.line?.warehouseCode,partnerId,billNo:props.billNo},{accountSetId,signal});
+    const partnerId=props.party?.partyId || undefined;
+    const partnerCode=props.party?.partyCode?.trim() || undefined;
+    const result=await getWorkspaceLineContext({documentType,productCode,warehouseCode:props.line?.warehouseCode,partnerId,partnerCode,billNo:props.billNo},{accountSetId,signal});
     if (!current()) return;
     if (result.ok) context.value=result.data;
-    note.value=result.ok || result.aborted ? "" : result.message;
+    note.value=result.ok ? (builtins.value.length ? "" : "暂无可显示的记录") : result.aborted ? ""
+      : result.accountConflict ? result.message : result.status===403 ? "无权查看该单据"
+      : result.status===400 ? "未匹配到物料，请核对编码" : "查询失败，请稍后重试";
   }));
 },{flush:"sync"});
 </script>

@@ -110,7 +110,7 @@
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <button v-if="canVoid" :disabled="submitting" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
-      <small v-if="lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
+      <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column }">
@@ -385,7 +385,7 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "spec", title: "规格型号", width: 135 },
   { key: "unit", title: "单位", width: 80 },
   { key: "warehouseCode", title: "仓库", width: 108 },
-  ...(lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
+  ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 116 },
   ...(props.kind === "issue" && batchEditable.value ? [{ key: "remove", title: "操作", width: 68 }] : []),
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
@@ -669,6 +669,7 @@ async function voidDraft() {
     if (!accessStillCurrent(epoch, "delete")) return;
     if (result.ok) {
       ++accessEpoch;
+      for (const line of lines) line.sourceBalance=undefined;
       rawStatus.value = "VOID";
       if (result.data?.version != null) version.value = safeVersion(result.data.version);
     }

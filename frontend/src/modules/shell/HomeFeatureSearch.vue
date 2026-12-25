@@ -104,6 +104,7 @@ let previous: HTMLElement | null = null;
 watch(() => JSON.stringify([props.switching, session.accountSetId.value, session.masterDataSessionKey.value,
   session.loginEpoch.value, [...session.permissionCodes.value].sort()]), () => {
   lookup.cancel();
+  composing.value=false;
   previous=null;
   hits.value=[];
   focused.value = false;
@@ -172,7 +173,7 @@ function updateKeyword(event: Event) {
 }
 
 function handleFocusOut(event: FocusEvent) {
-  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) { focused.value = false; previous=null; }
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) { focused.value = false; composing.value=false; previous=null; }
 }
 
 function openHit(hit:SearchHit) {

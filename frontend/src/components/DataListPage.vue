@@ -485,7 +485,7 @@
       </div>
     </div>
 
-    <div v-if="pendingAction" class="modal-mask" data-testid="batch-confirm-dialog" @keydown.esc.stop.prevent="closePendingAction">
+    <div v-if="pendingAction" ref="batchModal" class="modal-mask" data-testid="batch-confirm-dialog" @keydown.esc.stop.prevent="closePendingAction">
       <div class="dialog">
         <h3>操作确认</h3>
         <template v-if="pendingAction === '删除'">
@@ -567,7 +567,8 @@ import {
   type ListFilterPreset,
   type OperationLogDetail
 } from "../services/listApi";
-import { purchaseBatch, auditDocument, deleteDocument, lifecycleDocument, reverseDocument, voidDocumentHardened, type DocumentType } from "../services/documentApi";
+import {modalLayer} from "../modules/workspace/overlayStack";
+import { previewDocument, purchaseBatch, auditDocument, deleteDocument, lifecycleDocument, reverseDocument, voidDocumentHardened, type DocumentType } from "../services/documentApi";
 import { setBomEnabled } from "../services/productionApi";
 import {
   isAuditedBillStatus,
@@ -664,6 +665,8 @@ function invalidateBatch() {
   if (pendingAction.value && !isMasterList.value) closePendingAction();
 }
 const pendingAction = ref("");
+const batchModal=ref<HTMLElement>();
+watch(batchModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,closePendingAction));},{flush:"post"});
 const pendingReason = ref("");
 const pendingVoidUsername = ref("");
 const pendingVoidPassword = ref("");
@@ -1466,7 +1469,7 @@ function selectReview(row:Record<string,unknown>){
 }
 function reviewAttrs(row:Record<string,unknown>){
   return reviewNo.value ? {onClick:(event:MouseEvent)=>{
-    if (!(event.target as Element).closest("input,button,a")) selectReview(row);
+    if (!(event.target as Element).closest("input,button,a,[role=checkbox]")) selectReview(row);
   },"aria-current":reviewNumber(row)===reviewNo.value} : {};
 }
 watch([listContext,()=>props.masterContextSwitching,()=>session.permissionCodes.value.slice().sort().join(",")],
@@ -1672,7 +1675,7 @@ async function reload() {
   const silent = quietRefresh;
   if (!silent && !documentBatchBusy.value) reviewNo.value="";
   quietRefresh = false;
-  invalidateBatch();
+  if (!silent) invalidateBatch();
   if (!silent) reportTotals.value = [];
   if (listUnmounted) return;
   exportSerial += 1;
@@ -2483,6 +2486,7 @@ async function submitPendingAction() {
       const result = await runListWrite(listOwner, () => purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal),
         result => { if (result.ok) publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo)); });
       if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
+      if (result.ok) selectedRows.value=[];
       batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。`
         : result.status >= 400 && result.status < 500 ? `批量${action}已回滚，整批未修改。${result.message}`
         : `批量${action}结果未确认，请刷新核对后再操作。`;
@@ -2533,13 +2537,15 @@ function closePendingAction() {
   pendingActionMessage.value = "";
 }
 
-function auditMutation(type: string, billNo: string) {
+function auditMutation(type:string,row:Record<string,unknown>,account:string) {
+  const version=String(row.version ?? "");
+  if (!/^(0|[1-9][0-9]{0,18})$/.test(version) || typeof row.version==="number" && !Number.isSafeInteger(row.version)) return;
   if (type.startsWith("stockCount")) {
-    const row=selectedUniqueBillRows.value.find(item=>item.billNo===billNo);
-    return {documentId:String(row?.documentId ?? row?.id ?? ""),version:String(row?.version ?? ""),expectedAccountSetId:session.accountSetId.value};
+    const documentId=String(row.documentId ?? row.id ?? "");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(documentId) || !account) return;
+    return {documentId,version,expectedAccountSetId:account};
   }
-  if(type==="salesOrder") return {expectedVersion:String(selectedUniqueBillRows.value.find(item=>item.billNo===billNo)?.version ?? "")};
-  return purchaseMutation(type,billNo);
+  if (["salesOrder","salesQuote","deliveryNotice","salesOut","stockTransfer"].includes(type)) return {expectedVersion:version};
 }
 function purchaseMutation(type:string,billNo:string) {
   if (!type.startsWith("purchase") && !["salesQuote","deliveryNotice","salesOut","stockTransfer","productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
@@ -2554,46 +2560,49 @@ function singleDocumentType() {
 }
 
 async function submitBatchAudit() {
-  if (!canBatchAudit.value) return;
-  const context = masterListContext();
-  const type = singleDocumentType();
-  const targets = selectedUniqueBillRows.value.map((row) => String(row.billNo));
-  if (!type || targets.length === 0) {
-    batchMessage.value = "请选择可审核的草稿单据。";
-    return;
-  }
-  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => auditDocument(type, billNo, auditMutation(type, billNo)))),
-    results => { publishBatch(type,"audit",targets.filter((_,index)=>results[index].ok)); });
-  if (listUnmounted || context !== masterListContext()) return;
-  const failed = failedBills(targets,results);
-  if (failed.size) selectedRows.value=selectedRows.value.filter(row=>failed.has(reviewNumber(row)));
-  batchMessage.value = failed.size
-    ? "审核完成 "+(targets.length-failed.size)+"/"+targets.length+"，失败："+[...failed].map(([no,reason])=>no+" · "+reason).join("；")
-    : `已审核 ${targets.length} 张单据。`;
-  await refreshInPlace();
+  if (canBatchAudit.value) await runAuditBatch("audit");
 }
-
 async function submitBatchReverse() {
-  if (!canBatchReverse.value) return;
-  const context = masterListContext();
-  const type = singleDocumentType();
-  const targets = selectedUniqueBillRows.value
-    .filter(isAuditedRow)
-    .map((row) => String(row.billNo ?? ""))
-    .filter(Boolean);
-  if (!type || targets.length === 0) {
-    batchMessage.value = "请选择已审核单据再反审核。";
-    return;
+  if (canBatchReverse.value) await runAuditBatch("reverse");
+}
+async function runAuditBatch(action:"audit"|"reverse") {
+  const type=singleDocumentType();
+  const account=session.accountSetId.value;
+  if (documentBatchBusy.value || !type || !account) return;
+  const context=masterListContext();
+  const targets=selectedUniqueBillRows.value.map(row=>({no:reviewNumber(row),mutation:auditMutation(type,row,account)}));
+  const numbers=targets.map(t=>t.no);
+  if (!numbers.length || numbers.some(no=>!no)) return;
+  const serial=++batchSerial;
+  const controller=batchController=new AbortController();
+  const current=()=>serial===batchSerial && !listUnmounted && context===masterListContext() && account===session.accountSetId.value;
+  documentBatchBusy.value=true;
+  try {
+    const results=await runListWrite(listOwner,()=>Promise.all(targets.map(async ({no,mutation})=>{
+      // Stock counts require a real header UUID even when the list only supplies a composite line key.
+      if (!mutation && (type.startsWith("stockCount") || type==="salesOrder")) {
+        const detail=await previewDocument(type,no,controller.signal,account);
+        if (!current() || detail?.head.status!==(action==="audit"?"DRAFT":"AUDITED"))
+          return {ok:false,message:"单据状态已变化，请刷新核对"};
+        mutation=auditMutation(type,detail.head,account);
+        if (!mutation) return {ok:false,message:"缺少有效单据版本，请刷新核对"};
+      }
+      return action==="audit" ? auditDocument(type,no,mutation,account) : reverseDocument(type,no,mutation);
+    })),results=>publishBatch(type,action,numbers.filter((_,index)=>results[index].ok)));
+    if (!current()) return;
+    const failed=failedBills(numbers,results);
+    selectedRows.value=selectedRows.value.filter(row=>failed.has(reviewNumber(row)));
+    const label=action==="audit"?"审核":"反审核";
+    batchMessage.value=failed.size
+      ? label+"完成 "+(numbers.length-failed.size)+"/"+numbers.length+"，失败："+[...failed].map(([no,reason])=>no+" · "+reason).join("；")
+      : "已"+label+" "+numbers.length+" 张单据。";
+    await refreshInPlace();
+  } finally {
+    if (serial===batchSerial) {
+      batchController=undefined;
+      documentBatchBusy.value=false;
+    }
   }
-  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => reverseDocument(type, billNo, auditMutation(type, billNo)))),
-    results => { publishBatch(type,"reverse",targets.filter((_,index)=>results[index].ok)); });
-  if (listUnmounted || context !== masterListContext()) return;
-  const failed = failedBills(targets,results);
-  if (failed.size) selectedRows.value=selectedRows.value.filter(row=>failed.has(reviewNumber(row)));
-  batchMessage.value = failed.size
-    ? "反审核完成 "+(targets.length-failed.size)+"/"+targets.length+"，失败："+[...failed].map(([no,reason])=>no+" · "+reason).join("；")
-    : `已反审核 ${targets.length} 张单据，状态回到草稿。`;
-  await refreshInPlace();
 }
 
 async function submitBatchLifecycle(action: string, reasonInput: string) {

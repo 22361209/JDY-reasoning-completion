@@ -13,7 +13,7 @@ export type PasteRow = {
   warehouseCode?: string; warehouseStatus?: "WAREHOUSE_UNRESOLVED";
 };
 export type LineQuery = {
-  documentType: string; productCode?: string; productId?: string; warehouseCode?: string; partnerId?: string; billNo?: string;
+  documentType: string; productCode?: string; productId?: string; warehouseCode?: string; partnerId?: string; partnerCode?: string; billNo?: string;
 };
 export type LineContext = {
   stocks?: { warehouseCode: string; warehouseName: string; onHand: string; reserved: string; available: string }[];

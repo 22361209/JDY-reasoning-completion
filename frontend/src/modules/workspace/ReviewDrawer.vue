@@ -8,15 +8,15 @@
     <h3 data-testid="review-no">{{no}}</h3>
     <p v-if="error" role="alert">{{error}} <button type="button" @click="revision++">刷新最新单据</button></p>
     <template v-if="detail">
-      <p>{{head.billDate}} · {{status}} <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
-      <p>{{head.customerName || head.supplierName || head.customerCode || head.supplierCode || head.department}} {{head.remark}}</p>
+      <p>{{head.billDate || head.createdDate}} · {{status}} <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
+      <p>{{head.customerName || head.supplierName || head.customer || head.supplier || head.customerCode || head.supplierCode || head.department}} {{head.remark}}</p>
       <div class="details">
         <table>
           <thead><tr><th>物料编码</th><th>名称</th><th>规格</th><th>仓库</th><th>数量</th><th>单位</th></tr></thead>
           <tbody><tr v-for="(line,i) in detail.lines" :key="i">
             <td>{{line.productCode ?? line.materialCode}}</td><td>{{line.productName ?? line.materialName}}</td>
             <td>{{line.spec}}</td><td>{{line.warehouseCode ?? line.sourceWarehouseCode}}<span v-if="line.targetWarehouseCode"> → {{line.targetWarehouseCode}}</span></td>
-            <td>{{line.qty ?? line.actualQty ?? line.requiredQty}}</td><td>{{line.unit}}</td>
+            <td>{{line.scrapQty ?? line.qty ?? line.actualQty ?? line.requiredQty}}</td><td>{{line.unit}}</td>
           </tr></tbody>
         </table>
       </div>
@@ -33,7 +33,7 @@ import {computed,ref,watch,onMounted,onBeforeUnmount} from "vue";
 import {auditDocument,previewDocument,type DocumentType} from "../../services/documentApi";
 import {runListWrite} from "../shell/useShellSession";
 import {emitDocumentMutated,onDocumentMutated} from "./workspaceEvents";
-import {pushOverlay} from "./overlayStack";
+import {pushOverlay,restoreFocus} from "./overlayStack";
 import {nextReview} from "./assist";
 import type {WorkTab} from "../../stores/tabs";
 
@@ -70,13 +70,14 @@ watch(()=>[props.no,props.type,props.account,revision.value],async (_,__,cleanup
 },{immediate:true,flush:"sync"});
 
 const close=()=>{if(!props.busy) emit("select","");};
+const previous=document.activeElement;
 const pop=pushOverlay(close);
 onMounted(()=>drawer.value?.focus({preventScroll:true}));
 const unsubscribe=onDocumentMutated(event=>{
   if (!submitting.value && event.accountSetId===props.account && event.documentType===props.type && event.billNo===props.no)
     revision.value++;
 });
-onBeforeUnmount(()=>{++epoch;pop();unsubscribe();});
+onBeforeUnmount(()=>{++epoch;pop();unsubscribe();restoreFocus(previous);});
 function turn(delta:number) {
   const target=props.numbers[index.value+delta];
   if(!props.busy && index.value>=0 && target) emit("select",target);
@@ -103,7 +104,7 @@ async function approve(advance:boolean){
   submitting.value=true;
   emit("busy",true);
   try {
-    const result=await runListWrite(props.owner,()=>auditDocument(type as DocumentType,no,mutation),receipt=>{
+    const result=await runListWrite(props.owner,()=>auditDocument(type as DocumentType,no,mutation,account),receipt=>{
       if (!receipt.ok) return;
       const payload=receipt.data as {version?:number;document?:{version?:number}}|undefined;
       const raw=payload?.document?.version ?? payload?.version;
@@ -125,7 +126,7 @@ async function approve(advance:boolean){
 }
 </script>
 <style scoped>
-.review{position:fixed;right:0;top:104px;bottom:0;width:min(640px,52vw);z-index:18;background:white;padding:18px;
+.review{position:fixed;right:0;top:calc(var(--shell-height,52px) + 33px);bottom:0;width:min(640px,52vw);z-index:16;background:white;padding:18px;
   box-shadow:-6px 8px 26px #10263e24;display:flex;flex-direction:column;gap:12px;overflow:auto;outline:none}
 .review :is(header,footer){display:flex;gap:8px;flex-wrap:wrap}
 .review button{height:32px;white-space:nowrap;flex-shrink:0}

@@ -7,7 +7,9 @@
     <slot/>
     <LinePanel v-if="grid.grid && tab.documentType && !['bom','cashTransfer'].includes(tab.documentType)
         && !tab.loadingDetail && !tab.loadFailed && !tab.externalConflict && tabs.activeTab.value.id===tab.id"
-      :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()" />
+      :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()">
+      <template #extra-sections="scope"><slot name="extra-sections" v-bind="scope" /></template>
+    </LinePanel>
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
         <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>

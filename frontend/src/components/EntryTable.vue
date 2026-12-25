@@ -477,6 +477,7 @@
 </template>
 
 <script setup lang="ts">
+import {onDocumentMutated} from "../modules/workspace/workspaceEvents";
 import { fetchListRows } from "../services/listApi";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
@@ -651,14 +652,18 @@ const outbound:Record<string,string> = {
   "stock-transfer":"stockTransfer", "stock-count-loss":"stockCountLoss", "other-stock-out":"otherStockOut"
 };
 const stockSession=useSessionStore();
+const stockRevision=ref(0);
+onBeforeUnmount(onDocumentMutated(event=>{
+  if(event.accountSetId===stockSession.accountSetId.value) stockRevision.value++;
+}));
 const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission("inventory.stock.view")
-  ? JSON.stringify([stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
+  ? JSON.stringify([stockRevision.value,stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
       [...stockSession.permissionCodes.value].sort()]) : "");
 const available=ref(new Map<string,string>());
 const knownStock=computed(()=>{
   const stock=new Map<string,string>();
   if (stockScope.value) for (const line of props.lines) {
-    if (line.stockAvailable!=null && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode)
+    if (!stockRevision.value && line.stockAvailable!=null && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode)
       stock.set(stockKey(line),String(line.stockAvailable));
   }
   return stock;
@@ -778,11 +783,11 @@ watch([stockScope,stockKeys],([scope,keys],[prior],cleanup)=>{
         names.set(warehouseCode,name);
       }
       const result=await fetchListRows("inventory-query-list",{...base,columnFilters:{code:exact(productCode),warehouse:exact(name)}},
-        {signal,parseResponse:text=>JSON.parse(text,(key,value,ctx?:{source?:string})=>key==="available"?ctx?.source ?? String(value):value)});
+        {signal,parseResponse:text=>JSON.parse(text,(key,value,ctx?:{source?:string})=>key==="available" && typeof value==="number"?ctx?.source ?? String(value):value)});
       if (signal.aborted || scope!==stockScope.value || accountSetId!==stockSession.accountSetId.value) return;
       if (!result.ok) { if (result.status===409 || result.status===403) return; continue; }
       const row=result.data?.total===1 ? result.data.rows[0] : undefined;
-      available.value.set(key,row?.code===productCode && row.warehouse===name ? String(row.available) : "");
+      available.value.set(key,result.data?.total===0 ? "0" : row?.code===productCode && row.warehouse===name ? String(row.available) : "");
     }
   },250);
   cleanup(()=>{clearTimeout(timer);controller.abort();});

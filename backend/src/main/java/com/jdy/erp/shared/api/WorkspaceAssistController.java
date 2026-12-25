@@ -27,8 +27,9 @@ public class WorkspaceAssistController {
     @GetMapping("/line-context")
     public Object context(@RequestParam String documentType, @RequestParam(required=false) String productCode,
             @RequestParam(required=false) UUID productId, @RequestParam(required=false) String warehouseCode,
-            @RequestParam(required=false) UUID partnerId, @RequestParam(required=false) String billNo) {
-        return queries.context(documentType, productCode, productId, warehouseCode, partnerId, billNo);
+            @RequestParam(required=false) UUID partnerId, @RequestParam(required=false) String partnerCode,
+            @RequestParam(required=false) String billNo) {
+        return queries.context(documentType, productCode, productId, warehouseCode, partnerId, partnerCode, billNo);
     }
 
     @GetMapping("/quick-search")

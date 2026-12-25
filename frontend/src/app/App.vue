@@ -932,14 +932,14 @@
         </template>
       </section>
     </main>
-    <div v-if="tabs.overflowMessage.value" class="modal-mask" data-testid="tab-overflow-modal">
+    <div v-if="tabs.overflowMessage.value" ref="overflowModal" class="modal-mask" data-testid="tab-overflow-modal">
       <div class="dialog">
         <h3>提示</h3>
         <p>{{ tabs.overflowMessage.value }}</p>
         <button class="primary-action" type="button" @click="tabs.clearOverflow">确定</button>
       </div>
     </div>
-    <div v-if="tabs.pendingCloseTab.value" class="modal-mask" data-testid="dirty-close-modal">
+    <div v-if="tabs.pendingCloseTab.value" ref="dirtyModal" class="modal-mask" data-testid="dirty-close-modal">
       <div class="dialog">
         <h3>关闭确认</h3>
         <p>{{ tabs.pendingCloseTab.value.title }} 有未保存内容，关闭后将丢失本次修改。</p>
@@ -1090,7 +1090,11 @@ import { bindProductionOwner, resetProductionAttempts } from "../services/produc
 const session = useSessionStore();
 watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
   session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
+import {modalLayer} from "../modules/workspace/overlayStack";
 const tabs = useTabStore();
+const overflowModal=ref<HTMLElement>(),dirtyModal=ref<HTMLElement>();
+watch(overflowModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.clearOverflow()));},{flush:"post"});
+watch(dirtyModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.cancelClose()));},{flush:"post"});
 onBeforeUnmount(bindProductionOwner(() => tabs.activeTab.value));
 const stopMutations = onDocumentMutated(event => {
   if (event.accountSetId !== session.accountSetId.value) return;

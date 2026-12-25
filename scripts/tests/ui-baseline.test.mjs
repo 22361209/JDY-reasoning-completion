@@ -38,6 +38,14 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   const load = async path => import("data:text/javascript,"+encodeURIComponent(stripTypeScriptTypes(await read("frontend/src/modules/"+path+".ts"))));
   const {parseTradeJson}=await load("../services/tradeJson");
   assert.equal(parseTradeJson('{"stockAvailable":99999999999999.9998}').stockAvailable,"99999999999999.9998");
+  const {productionResponse}=await load("../services/productionResponse");
+  const stockResponse=()=>new Response('{"stockAvailable":99999999999999.9998}',{headers:{"Content-Type":"application/json"}});
+  assert.equal((await productionResponse(stockResponse(),"/api/production/material-issues")).data.stockAvailable,"99999999999999.9998");
+  const parse=JSON.parse;
+  try {
+    JSON.parse=(value,reviver)=>parse(value,(k,v)=>reviver?reviver(k,v):v);
+    assert.equal((await productionResponse(stockResponse(),"/api/production/material-issues")).data.stockAvailable,"100000000000000");
+  } finally {JSON.parse=parse;}
   const {scheduleContext,visibleSections,failedBills,nextReview}=await load("workspace/assist");
   let lineCalls=0,signal;
   const query=async s=>{lineCalls++;signal=s;};
@@ -52,6 +60,11 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert.deepEqual(visibleSections({recentPrices:[],documentChain:[{}]}),["recentPrices","documentChain"]);
   const panel=await read("frontend/src/modules/workspace/LinePanel.vue");
   assert(panel.includes('<slot name="extra-sections"') && panel.includes('generation===id'));
+  assert(panel.includes("props.sections") && panel.includes("partnerCode") && !panel.includes("fetchMasterCandidates"));
+  assert((await read("frontend/src/modules/entry/EntryTools.vue")).includes("#extra-sections"));
+  assert(search.includes("composing.value=false"));
+  assert((await read("frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue")).includes("line.sourceBalance=undefined"));
+  assert(![...failedBills(["A"],[{ok:false,message:"版本冲突 abcde123-1234-1234-1234-123456789abc"}]).values()][0].includes("abcde123"));
   const drawer=await read("frontend/src/modules/workspace/ReviewDrawer.vue");
   assert(drawer.includes("@keydown.enter.prevent.stop") && drawer.includes("result.status===409"));
   assert.equal(nextReview("A",["A","B"],false,true),"A");
@@ -66,6 +79,8 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
     const first=pushOverlay(()=>{closed.push("review");first();});
     const second=pushOverlay(()=>{closed.push("search");second();});
     const esc={key:"Escape",preventDefault(){},stopImmediatePropagation(){}};
+    globalThis.document.querySelector=selector=>selector.includes("[role=dialog]")?{}:null;
+    listener(esc);assert.deepEqual(closed,[]);globalThis.document.querySelector=()=>null;
     listener(esc);listener({...esc,repeat:true});
     assert.deepEqual(closed,["search"]);
     listener(esc);assert.deepEqual(closed,["search","review"]);assert.equal(listener,null);

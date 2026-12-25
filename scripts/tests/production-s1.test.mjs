@@ -194,13 +194,24 @@ test("production task and plan selections submit a single atomic batch and repor
       between(src,"async function submitPendingAction()","function closePendingAction()"),
       between(src,"function purchaseMutation(","function singleDocumentType(")
     ].join("\n")),ctx);
+    ctx.selectedRows={value:[...ctx.selectedUniqueBillRows.value]};
+    const events=[];
+    ctx.publishBatch=(...args)=>events.push(args);
+    ctx.runListWrite=async(_,write,publish)=>{const receipt=await write();publish(receipt);return receipt;};
     await ctx.submitPendingAction();
     assert.equal(calls.length,1);
     assert.equal(calls[0][0],type);
     assert.equal(calls[0][1],"reverse");
     assert.deepEqual(Array.from(calls[0][2],x=>x.expectedVersion),["0","5"]);
     assert.equal(calls[0][3],"复核");
+    assert.equal(ctx.selectedRows.value.length,2);
+    assert.deepEqual(events,[]);
     assert.match(ctx.batchMessage.value,/整批未修改/);
+    assert.equal(ctx.documentBatchBusy.value,false);
+    ctx.purchaseBatch=async()=>({ok:true});
+    await ctx.submitPendingAction();
+    assert.equal(ctx.selectedRows.value.length,0);
+    assert.deepEqual(Array.from(events[0][2]),["A","B"]);
     assert.equal(ctx.documentBatchBusy.value,false);
   }
 });

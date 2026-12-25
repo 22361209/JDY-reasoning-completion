@@ -232,6 +232,30 @@ class TradeHttpTest extends HttpSecurityFixture {
         String access="update sys_permission set enabled=? where role_id=(select id from sys_role where code='ADMIN') and permission_code=?";
         var disabled=new java.util.ArrayList<String>();
         try {
+            for (var key:List.of("master.data.manage","purchase.order.create","sales.order.create","purchase.in.create",
+                    "sales.out.create","master.customerMaterialPrice.manage","master.supplierMaterialPrice.manage"))
+                if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
+            for (var sale:List.of(false,true)) {
+                String table=sale?"md_customer":"md_supplier";
+                String code=sale?"HX-C":"GYS-001";
+                TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+                boolean enabled;
+                try {
+                    enabled=tenant.queryForObject("select enabled from "+table+" where code=?",Boolean.class,code);
+                    tenant.update("update "+table+" set enabled=false where code=?",code);
+                } finally { TenantContext.clear(); }
+                try {
+                    mvc.perform(get(line).session(session).header(HEADER,id).param("documentType",sale?"salesOrder":"purchaseOrder")
+                        .param("productCode","CP-001").param("partnerCode"," "+code+" ")).andExpect(status().isOk())
+                        .andExpect(jsonPath("$.recentPrices[0].taxUnitPrice").value(sale?"999999999999.123456":"7.123456"));
+                } finally {
+                    TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+                    try { tenant.update("update "+table+" set enabled=? where code=?",enabled,code); }
+                    finally { TenantContext.clear(); }
+                }
+            }
+            for (String key:disabled) platform.update(access,true,key);
+            disabled.clear();
             for (var key:List.of("master.customerMaterialPrice.read","inventory.stock.view","master.fitment.read","master.fitment.manage"))
                 if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
             assertThat(purchasePost(route,body.replace("BOTH","PARTNER"),200).at("/items/1/status").asText()).isEqualTo("UNIQUE");
@@ -262,6 +286,9 @@ class TradeHttpTest extends HttpSecurityFixture {
                 mvc.perform(get(line).session(session).header(HEADER,id).param("documentType",type)
                     .param("partnerId",type.equals("salesOrder")?customer:supplier).param("productCode","CP-001"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.recentPrices").doesNotExist());
+            mvc.perform(get(line).session(session).header(HEADER,id).param("documentType","purchaseOrder")
+                .param("partnerCode","GYS-001").param("productCode","CP-001"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.recentPrices").doesNotExist());
             for (var key:List.copyOf(disabled)) if (key.contains("MaterialPrice") || key.equals("inventory.stock.view")) {
                 platform.update(access,true,key);
                 disabled.remove(key);
