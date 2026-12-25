@@ -196,6 +196,22 @@ test("output inherits display mode and adjustment preview handles temporary cont
 });
 
 test("reverse filters by exact partner code and bulk count excludes locked prices",async()=>{
+  const workspace = load("../services/workspaceApi");
+  const original = globalThis.fetch;
+  const signal = new AbortController().signal;
+  const options = {accountSetId:"A",signal};
+  try {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(init.headers["X-Account-Set-Id"],"A");
+      assert.equal(init.signal,signal);
+      assert.doesNotMatch(url,/undefined/);
+      return {ok:true,status:200,json:async()=>({})};
+    };
+    assert.deepEqual(await workspace.getWorkspaceLineContext({documentType:"salesOut",productCode:"001",partnerId:undefined},options),{ok:true,data:{}});
+    assert.equal((await workspace.quickSearchWorkspace("001",options)).ok,false);
+    globalThis.fetch = async () => ({ok:false,status:409,headers:{get:()=>"true"}});
+    assert.equal((await workspace.resolvePasteItems({items:[]},options)).accountConflict,true);
+  } finally { globalThis.fetch = original; }
   let query;
   const trade=load("trade",{
     "../stores/session":{useSessionStore:()=>({accountSetId:{},masterDataSessionKey:{},permissionCodes:{},hasPermission:()=>true})},

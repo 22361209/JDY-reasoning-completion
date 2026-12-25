@@ -209,6 +209,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const purchase = config.saveType?.startsWith("purchase");
   let purchaseRetry: PurchaseDraftRetry | undefined = purchase ? {} : undefined;
   const manufacturing = ["materialIssue","materialReturn","productIn"].includes(config.saveType ?? "");
+  const usesSalesVersion = ["salesOrder", "salesQuote", "deliveryNotice", "stockTransfer"].includes(config.saveType ?? "");
   const versioned = purchase || manufacturing;
   const snapshotInfo = ref("");
   function syncPurchaseReceipt(data: unknown) {
@@ -219,7 +220,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   function lifecycleMutation(lineNo?: number, reason?: string): LifecycleMutation | undefined {
     if (versioned) return { ...(reason ? { reason } : {}), documentId: form.documentId, expectedVersion: form.version ?? "",
       lineId: lineNo == null ? undefined : form.lines.find(line => line.lineNo === lineNo)?.lineId };
-    if (config.saveType === "salesOrder") return { expectedVersion: form.version ?? "" };
+    if (usesSalesVersion) return { expectedVersion: form.version ?? "" };
     if (!usesStockCountProtocol) return undefined;
     return {
       documentId: form.documentId ?? "",
@@ -844,7 +845,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         : await saveDocumentDraft(config.saveType, {
             billNo: form.billNo,
             ...(versioned && form.billNo ? { documentId: form.documentId, version: form.version } : {}),
-            ...(config.saveType === "salesOrder" && form.billNo ? { version: form.version } : {}),
+            ...(usesSalesVersion && form.billNo ? { version: form.version } : {}),
             ...(usesStockCountProtocol ? {
               documentId: form.documentId,
               version: form.version,
@@ -936,7 +937,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(message.value);
           return;
         }
-        if (versioned) syncPurchaseReceipt(result.data);
+        if (versioned || usesSalesVersion) syncPurchaseReceipt(result.data);
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
           if (config.documentType === "purchaseReturn") {
             form.status = "AUDITED";
@@ -1083,7 +1084,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(message.value);
           return;
         }
-        if (versioned) syncPurchaseReceipt(result.data);
+        if (versioned || usesSalesVersion) syncPurchaseReceipt(result.data);
         if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
           if (config.documentType === "purchaseReturn") {
             form.status = "DRAFT";

@@ -541,27 +541,27 @@ public class OutsourcingDocumentAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> auditReturn(String billNo) {
+    public Map<String, Object> auditReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
-        return auditReceiptAdjustment("return", billNo);
+        return auditReceiptAdjustment("return", billNo, expectedVersion);
     }
 
     @TenantTransactional
-    public Map<String, Object> auditScrap(String billNo) {
+    public Map<String, Object> auditScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
-        return auditReceiptAdjustment("scrap", billNo);
+        return auditReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 
     @TenantTransactional
-    public Map<String, Object> reverseReturn(String billNo) {
+    public Map<String, Object> reverseReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
-        return reverseReceiptAdjustment("return", billNo);
+        return reverseReceiptAdjustment("return", billNo, expectedVersion);
     }
 
     @TenantTransactional
-    public Map<String, Object> reverseScrap(String billNo) {
+    public Map<String, Object> reverseScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
-        return reverseReceiptAdjustment("scrap", billNo);
+        return reverseReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 
     @TenantTransactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -711,7 +711,7 @@ public class OutsourcingDocumentAppService {
         return adjustment;
     }
 
-    private Map<String, Object> auditReceiptAdjustment(String kind, String billNo) {
+    private Map<String, Object> auditReceiptAdjustment(String kind, String billNo, Long expectedVersion) {
         var table = "return".equals(kind) ? "outsourcing_return" : "outsourcing_scrap";
         var lineTable = "return".equals(kind) ? "outsourcing_return_line" : "outsourcing_scrap_line";
         var fkColumn = "return".equals(kind) ? "return_id" : "scrap_id";
@@ -720,7 +720,7 @@ public class OutsourcingDocumentAppService {
         var context = adjustmentContextForSourceLock(table, billNo, BillStatus.DRAFT.name());
         lockAuditedReceiptById(String.valueOf(context.get("sourceReceiptId")));
         var lines = adjustmentLinesForUpdate(lineTable, fkColumn, String.valueOf(context.get("id")), String.valueOf(context.get("sourceReceiptId")));
-        var adjustment = transition(table, billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), action);
+        var adjustment = transition(table, billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), action, expectedVersion);
         for (var line : lines) {
             claimReceiptAdjustmentCapacity(
                 sourceColumn,
@@ -736,7 +736,7 @@ public class OutsourcingDocumentAppService {
         return adjustment;
     }
 
-    private Map<String, Object> reverseReceiptAdjustment(String kind, String billNo) {
+    private Map<String, Object> reverseReceiptAdjustment(String kind, String billNo, Long expectedVersion) {
         var table = "return".equals(kind) ? "outsourcing_return" : "outsourcing_scrap";
         var lineTable = "return".equals(kind) ? "outsourcing_return_line" : "outsourcing_scrap_line";
         var fkColumn = "return".equals(kind) ? "return_id" : "scrap_id";
@@ -745,7 +745,7 @@ public class OutsourcingDocumentAppService {
         var context = adjustmentContextForSourceLock(table, billNo, BillStatus.AUDITED.name());
         lockAuditedReceiptById(String.valueOf(context.get("sourceReceiptId")));
         var lines = adjustmentLinesForUpdate(lineTable, fkColumn, String.valueOf(context.get("id")), String.valueOf(context.get("sourceReceiptId")));
-        var adjustment = transition(table, billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), action);
+        var adjustment = transition(table, billNo, BillStatus.AUDITED.name(), BillStatus.DRAFT.name(), action, expectedVersion);
         for (var line : lines) {
             releaseReceiptAdjustmentCapacity(
                 sourceColumn,
@@ -909,12 +909,18 @@ public class OutsourcingDocumentAppService {
     }
 
     private Map<String, Object> transition(String table, String billNo, String from, String to, String action) {
+        return transition(table, billNo, from, to, action, null);
+    }
+
+    private Map<String, Object> transition(String table, String billNo, String from, String to, String action, Long version) {
+        boolean adjustment = table.equals("outsourcing_return") || table.equals("outsourcing_scrap");
+        if (adjustment && !action.equals("VOID_DRAFT") && version == null) throw conflict();
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
             SET status = ?, updated_at = now(), version = version + 1
-            WHERE bill_no = ? AND status = ?
+            WHERE bill_no = ? AND status = ? AND version = COALESCE(?::bigint, version)
             RETURNING id::text AS id, bill_no AS "billNo", bill_date AS "billDate", status, version
-            """.formatted(table), to, billNo, from);
+            """.formatted(table), to, billNo, from, version);
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "单据不存在或状态不允许当前操作");
         }

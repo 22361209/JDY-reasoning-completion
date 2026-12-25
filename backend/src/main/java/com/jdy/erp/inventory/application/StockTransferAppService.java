@@ -64,7 +64,7 @@ public class StockTransferAppService {
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.department,
                    b.business_type AS "businessType",
-                   b.status,
+                   b.status, b.version,
                    b.owner_name AS "ownerName",
                    COALESCE(b.remark, '') AS remark
             FROM stock_transfer b
@@ -101,6 +101,7 @@ public class StockTransferAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(StockTransferDraftRequest request) {
+        lifecycleService.requireDraftVersion("stock_transfer", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("stockTransfer", request.billNo());
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO stock_transfer (bill_no, bill_date, department, transfer_type, business_type, status, owner_name, remark)
@@ -115,8 +116,8 @@ public class StockTransferAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = stock_transfer.version + 1
-            WHERE stock_transfer.status = ?
-            RETURNING id::text AS id, bill_no AS "billNo"
+            WHERE stock_transfer.status = ? AND stock_transfer.version = ?
+            RETURNING version, id::text AS id, bill_no AS "billNo"
             """,
             billNo,
             LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
@@ -126,7 +127,7 @@ public class StockTransferAppService {
             BillStatus.DRAFT.name(),
             request.ownerName(),
             validationService.optionalText(request.remark()),
-            BillStatus.DRAFT.name()
+            BillStatus.DRAFT.name(), request.expectedVersion()
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿调拨单可以覆盖保存");
@@ -140,9 +141,9 @@ public class StockTransferAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String billNo, Long expectedVersion) {
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
-        var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
+        var row = lifecycleService.transitionVersioned(expectedVersion, BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "stock_transfer", "调拨单不存在或已审核");
         for (var line : postingLines(billNo)) {
             var qty = (BigDecimal) line.get("qty");
@@ -153,8 +154,8 @@ public class StockTransferAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
-        var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
+    public Map<String, Object> reverse(String billNo, Long expectedVersion) {
+        var row = lifecycleService.transitionVersioned(expectedVersion, BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "stock_transfer", "调拨单不存在或不能反审核");
         for (var line : postingLines(billNo)) {
             var qty = (BigDecimal) line.get("qty");
@@ -241,9 +242,9 @@ public class StockTransferAppService {
         return price;
     }
 
-    public record StockTransferDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockTransferLineRequest> lines) {
+    public record StockTransferDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockTransferLineRequest> lines, Long expectedVersion) {
         public StockTransferDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<StockTransferLineRequest> lines) {
-            this(billNo, supplierCode, billDate, department, ownerName, null, lines);
+            this(billNo, supplierCode, billDate, department, ownerName, null, lines, null);
         }
 
         public StockTransferDraftRequest {

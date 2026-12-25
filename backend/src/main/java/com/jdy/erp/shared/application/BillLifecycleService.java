@@ -133,6 +133,40 @@ public class BillLifecycleService {
         String targetType,
         String conflictMessage
     ) {
+        return transitionLocked(table, billNo, from, to, returning, module, action, targetType, conflictMessage, null);
+    }
+
+    public record VersionRequest(Long expectedVersion) {}
+
+    public void requireDraftVersion(String table, String billNo, Long version) {
+        if (billNo != null && !billNo.isBlank()) {
+            requireVersion(table, billNo.trim(), BillStatus.DRAFT, version);
+        } else if (version != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "新单无需版本");
+        }
+    }
+
+    private void requireVersion(String table, String no, BillStatus status, Long version) {
+        guardTable(table);
+        if (version == null || jdbcTemplate.queryForList("SELECT id FROM " + table
+                + " WHERE bill_no = ? AND status = ? AND version = ? FOR UPDATE", no, status.name(), version).size() != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "单据已变化，请刷新后重试");
+        }
+    }
+
+    public Map<String, Object> transitionVersioned(Long version, String table, String billNo, BillStatus from,
+            BillStatus to, String returning, String module, String action, String targetType, String conflictMessage) {
+        try {
+            requireVersion(table, billNo, from, version);
+        } catch (ResponseStatusException conflict) {
+            logLifecycleFailure(module, action, targetType, billNo, lifecycleState(table, billNo), conflict.getReason());
+            throw conflict;
+        }
+        return transitionLocked(table, billNo, from, to, returning, module, action, targetType, conflictMessage, version);
+    }
+
+    private Map<String, Object> transitionLocked(String table, String billNo, BillStatus from, BillStatus to,
+            String returning, String module, String action, String targetType, String conflictMessage, Long version) {
         guardTable(table);
         var timestampAssignment = switch (to) {
             case REVERSED -> ", reversed_at = now()";
@@ -145,9 +179,10 @@ public class BillLifecycleService {
         var rows = jdbcTemplate.queryForList("""
             UPDATE %s
             SET status = ?, updated_at = now(), version = version + 1%s
-            WHERE bill_no = ? AND status = ?
+            WHERE bill_no = ? AND status = ? AND version = COALESCE(?::bigint, version)
             RETURNING %s
-            """.formatted(table, timestampAssignment, returningClause), to.name(), billNo, from.name());
+            """.formatted(table, timestampAssignment, returningClause + (version == null ? "" : ", version")),
+            to.name(), billNo, from.name(), version);
         if (rows.isEmpty()) {
             var reason = conflictMessage == null ? "单据状态已变化，请刷新后重试" : conflictMessage;
             logLifecycleFailure(module, action, targetType, billNo, lifecycleState(table, billNo), reason);

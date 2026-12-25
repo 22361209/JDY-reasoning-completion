@@ -1,5 +1,6 @@
 package com.jdy.erp.sales.api;
 
+import com.jdy.erp.shared.application.BillLifecycleService.VersionRequest;
 import java.util.Map;
 
 import com.jdy.erp.sales.application.DeliveryNoticeAppService;
@@ -47,14 +48,14 @@ public class DeliveryNoticeController {
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return appService.audit(billNo, version == null ? null : version.expectedVersion());
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return appService.reverse(billNo, version == null ? null : version.expectedVersion());
     }
 
     @DeleteMapping("/{billNo}")

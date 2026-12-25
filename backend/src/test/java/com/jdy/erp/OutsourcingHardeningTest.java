@@ -38,18 +38,18 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         stock("P",14);
         var a = no(service.pushReturn(r,qty(1)));
         var b = no(service.pushScrap(r,qty(3)));
-        service.auditReturn(a);
+        service.auditReturn(a, 0L);
         stock("P",13);
-        service.auditScrap(b);
+        service.auditScrap(b, 0L);
         stock("P",10);
         var response = MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")
             .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).param("dateFrom","2001-01-01").param("dateTo","2099-12-31"))
             .andReturn().getResponse();
         assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("委外产品退货");
         fails(409, () -> service.reverseReceipt(r,1L));
-        service.reverseScrap(b);
+        service.reverseScrap(b, 1L);
         stock("P",13);
-        service.reverseReturn(a);
+        service.reverseReturn(a, 1L);
         stock("P",14);
         fails(409, () -> service.reverseReceipt(r,1L));
         service.voidDraft("returns",a,2L);
@@ -81,8 +81,8 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         var a = no(service.pushReturn(r,qty(2)));
         var b = no(service.pushScrap(r,qty(2)));
         db.update("update inv_stock_balance set qty_on_hand=0,qty_available=0");
-        fails(409, () -> service.auditReturn(a));
-        fails(409, () -> service.auditScrap(b));
+        fails(409, () -> service.auditReturn(a, 0L));
+        fails(409, () -> service.auditScrap(b, 0L));
         assertThat(service.returnDetail(a)).containsEntry("status","DRAFT");
         assertThat(service.scrapDetail(b)).containsEntry("status","DRAFT");
         assertThat(str("select count(*) from outsourcing_receipt_line where returned_qty+scrapped_qty=0")).isEqualTo("1");
@@ -105,7 +105,7 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         stock("P",14);
         var a = no(service.pushReturn(r,qty(3)));
         var b = no(service.pushScrap(r,qty(3)));
-        assertThat(race(() -> service.auditReturn(a),() -> service.auditScrap(b))).containsExactlyInAnyOrder("blocked:409",
+        assertThat(race(() -> service.auditReturn(a, 0L),() -> service.auditScrap(b, 0L))).containsExactlyInAnyOrder("blocked:409",
             "AUDITED".equals(service.returnDetail(a).get("status")) ? a : b);
         stock("P",11);
         assertThat(str("select count(*) from outsourcing_receipt_line where returned_qty+scrapped_qty=3")).isEqualTo("1");

@@ -854,9 +854,9 @@ async function auditByKind() {
     return auditOutsourcingReceipt(form.billNo,version.value);
   }
   if (props.kind === "return") {
-    return auditOutsourcingReturn(form.billNo);
+    return auditOutsourcingReturn(form.billNo, version.value);
   }
-  return auditOutsourcingScrap(form.billNo);
+  return auditOutsourcingScrap(form.billNo, version.value);
 }
 
 async function reverseByKind() {
@@ -870,9 +870,9 @@ async function reverseByKind() {
     return reverseOutsourcingReceipt(form.billNo,version.value);
   }
   if (props.kind === "return") {
-    return reverseOutsourcingReturn(form.billNo);
+    return reverseOutsourcingReturn(form.billNo, version.value);
   }
-  return reverseOutsourcingScrap(form.billNo);
+  return reverseOutsourcingScrap(form.billNo, version.value);
 }
 
 async function fetchDetailByKind(billNo: string) {

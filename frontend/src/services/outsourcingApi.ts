@@ -225,24 +225,24 @@ export function pushOutsourcingScrap(billNo: string, qty: number|string) {
   return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, { qty }, fetchOutsourcingScrap);
 }
 
-export function auditOutsourcingReturn(billNo: string) {
-  return postJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}/audit`, {});
+export function auditOutsourcingReturn(billNo: string, expectedVersion: number | undefined) {
+  return postJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}/audit`, { expectedVersion });
 }
 
-export function reverseOutsourcingReturn(billNo: string) {
-  return postJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}/reverse`, {});
+export function reverseOutsourcingReturn(billNo: string, expectedVersion: number | undefined) {
+  return postJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
 }
 
 export function fetchOutsourcingReturn(billNo: string) {
   return getJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}`);
 }
 
-export function auditOutsourcingScrap(billNo: string) {
-  return postJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}/audit`, {});
+export function auditOutsourcingScrap(billNo: string, expectedVersion: number | undefined) {
+  return postJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}/audit`, { expectedVersion });
 }
 
-export function reverseOutsourcingScrap(billNo: string) {
-  return postJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}/reverse`, {});
+export function reverseOutsourcingScrap(billNo: string, expectedVersion: number | undefined) {
+  return postJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
 }
 
 export function fetchOutsourcingScrap(billNo: string) {

@@ -1,5 +1,9 @@
 package com.jdy.erp.inventory.api;
 
+import com.jdy.erp.system.tenant.TenantContextInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import com.jdy.erp.shared.application.BillLifecycleService.VersionRequest;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
@@ -30,7 +34,9 @@ public class StockTransferController {
 
     @GetMapping("/{billNo}")
     @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.READ)
-    public Map<String, Object> detail(@PathVariable String billNo) {
+    public Map<String, Object> detail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return appService.detail(billNo);
     }
 
@@ -46,14 +52,14 @@ public class StockTransferController {
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return appService.audit(billNo, version == null ? null : version.expectedVersion());
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return appService.reverse(billNo, version == null ? null : version.expectedVersion());
     }
 
     @PostMapping("/{billNo}/void")

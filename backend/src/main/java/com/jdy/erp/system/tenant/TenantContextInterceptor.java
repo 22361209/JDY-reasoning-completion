@@ -15,6 +15,14 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
 @Component
 public class TenantContextInterceptor implements AsyncHandlerInterceptor {
+    public static void requireCurrentAccount(HttpServletRequest request, HttpServletResponse response) {
+        String expected = request.getHeader("X-Account-Set-Id");
+        if (expected == null || expected.isBlank() || !expected.equals(TenantContext.requireTenant().accountSetId())) {
+            response.setHeader("X-Account-Conflict", "true");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "账套已切换，请刷新后重试");
+        }
+    }
+
     private static final Set<String> PLATFORM_EXACT_PATHS = Set.of(
         "/api/system/health",
         "/api/system/backup-location",
@@ -83,7 +91,11 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         boolean print = pattern.startsWith("/api/documents/") && (request.getRequestURI().startsWith("/api/documents/outsourcing-")
             || pattern.contains("/print-template")
             || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
-        if ((expected != null || print || production || partner || BOM_QUERY_PATHS.contains(pattern)
+        boolean scopedRead = pattern.startsWith("/api/workspace/")
+            || pattern.startsWith("/api/outsourcing/") && pattern.endsWith("/{billNo}")
+            || Set.of("/api/sales-outs/{billNo}", "/api/stock-transfers/{billNo}",
+                "/api/cash-transfers/{billNo}").contains(pattern);
+        if ((expected != null || scopedRead || print || production || partner || BOM_QUERY_PATHS.contains(pattern)
                 || pattern.startsWith("/api/lists/purchase-order-tracking")
                 || (request.getAttribute(org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
                     instanceof java.util.Map<?,?> variables && Set.of("purchase-order-tracking","purchase-summary-report").contains(String.valueOf(variables.get("listKey")))) || pattern.startsWith("/api/purchase-requisitions/") || pattern.startsWith("/api/purchase-legacy")

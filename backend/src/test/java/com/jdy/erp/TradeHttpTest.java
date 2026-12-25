@@ -84,6 +84,31 @@ class TradeHttpTest extends HttpSecurityFixture {
                 FROM sales_out h,md_product p,md_warehouse w WHERE h.bill_no='HX-1' AND p.code='CP-001' LIMIT 1
                 """);
         } finally { TenantContext.clear(); }
+        for (var route : List.of("sales-outs", "stock-transfers", "cash-transfers", "outsourcing/returns")) {
+            for (var value : Arrays.asList(null, "", "  ", UUID.randomUUID().toString())) {
+                var request = get("/api/" + route + "/HX-1").session(session);
+                if (value != null) request.header(HEADER, value);
+                mvc.perform(request).andExpect(status().isConflict()).andExpect(header().string("X-Account-Conflict","true"));
+            }
+        }
+        for (var body : List.of("{}", "{\"expectedVersion\":42}")) {
+            mvc.perform(post("/api/sales-outs/HX-1/reverse").session(session).header(HEADER,id)
+                .contentType("application/json").content(body)).andExpect(status().isConflict());
+        }
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            assertThat(tenant.queryForObject("SELECT status FROM sales_out WHERE bill_no='HX-1'",String.class)).isEqualTo("AUDITED");
+            assertThat(tenant.queryForObject("SELECT count(*) FROM inv_stock_txn WHERE source_bill_no='HX-1'",Long.class)).isZero();
+        } finally { TenantContext.clear(); }
+        mvc.perform(post("/api/workspace/paste-resolve").session(session).header(HEADER,id)
+            .contentType("application/json").content("""
+                {"documentType":"salesOut","codeMode":"BOTH","items":[{"rowIndex":0,"rawCode":" CP-001 "}]}
+                """)).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].status").value("UNIQUE"));
+        mvc.perform(get("/api/workspace/line-context").session(session).header(HEADER,id)
+            .param("documentType","salesOut").param("productCode","CP-001").param("billNo","HX-1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.stocks").isArray());
+        mvc.perform(get("/api/workspace/quick-search").session(session).header(HEADER,id).param("q","CP-"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.items").isArray());
         for (var currency:List.of("CNY","USD")) {
             var filters=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("currency",Map.of("operator","等于","value",currency)));

@@ -1,5 +1,8 @@
 package com.jdy.erp.finance.api;
 
+import com.jdy.erp.system.tenant.TenantContextInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.TextNode;
@@ -32,7 +35,9 @@ public class CashTransferController {
 
     @GetMapping("/{billNo}")
     @RequirePermission("finance.cash_transfer.audit")
-    public Map<String, Object> detail(@PathVariable String billNo) {
+    public Map<String, Object> detail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return appService.detail(billNo);
     }
 

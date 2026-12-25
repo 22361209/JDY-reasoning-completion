@@ -197,7 +197,7 @@ async function requestJson<T>(
       return {
         ok: false,
         status: response.status,
-        accountConflict: response.headers.get("X-Account-Conflict") === "true",
+        accountConflict: response.headers?.get?.("X-Account-Conflict") === "true",
         message: responseErrorMessage(response.status, raw, fallbackMessage),
         data: null,
         aborted: false
@@ -240,7 +240,7 @@ async function requestDownload(
       return {
         ok: false,
         status: response.status,
-        accountConflict: response.headers.get("X-Account-Conflict") === "true",
+        accountConflict: response.headers?.get?.("X-Account-Conflict") === "true",
         message: responseErrorMessage(response.status, raw, fallbackMessage),
         blob: null,
         fileName: "",

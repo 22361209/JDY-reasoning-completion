@@ -591,7 +591,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       return;
     }
     return receipt.runLifecycle(async () => {
-      const result = await auditDocument("salesOut", form.billNo);
+      const result = await auditDocument("salesOut", form.billNo, { expectedVersion: form.version ?? "" });
       if (!accessStillCurrent(requestEpoch, "audit")) return;
       message.value = result.ok ? "审核成功" : result.message;
       if (result.ok) {
@@ -694,7 +694,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!canReverse.value) return;
     const requestEpoch = accessEpoch;
     return receipt.runLifecycle(async () => {
-      const result = await reverseDocument("salesOut", form.billNo);
+      const result = await reverseDocument("salesOut", form.billNo, { expectedVersion: form.version ?? "" });
       if (!accessStillCurrent(requestEpoch, "reverse")) return;
       message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
       if (result.ok) {

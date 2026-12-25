@@ -108,7 +108,7 @@ public class DeliveryNoticeAppService {
                    c.name AS customer,
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",
                    dn.department,
-                   dn.status,
+                   dn.status, dn.version,
                    dn.close_status AS "closeStatus",
                    dn.frozen_status AS "frozenStatus",
                    dn.total_amount AS "totalAmount",
@@ -130,6 +130,7 @@ public class DeliveryNoticeAppService {
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
         var previous = snapshots.before(KIND, request);
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
+        lifecycleService.requireDraftVersion("delivery_notice", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("deliveryNotice", request.billNo());
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var totalAmount = request.lines().stream()
@@ -150,8 +151,8 @@ public class DeliveryNoticeAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = delivery_notice.version + 1
-            WHERE delivery_notice.status = 'DRAFT'
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency
+            WHERE delivery_notice.status = 'DRAFT' AND delivery_notice.version = ?
+            RETURNING version, id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency
             """,
             billNo,
             customerId,
@@ -162,7 +163,7 @@ public class DeliveryNoticeAppService {
             currency,
             currentSessionService.currentDisplayName(),
             validationService.optionalText(request.remark()),
-            currentSessionService.currentUserId(), currentSessionService.currentDisplayName()
+            currentSessionService.currentUserId(), currentSessionService.currentDisplayName(), request.expectedVersion()
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿发货通知单可以覆盖保存");
@@ -176,12 +177,12 @@ public class DeliveryNoticeAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String rawBillNo) {
+    public Map<String, Object> audit(String rawBillNo, Long expectedVersion) {
         var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
-        var row = lifecycleService.transition(
+        var row = lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.DRAFT,
@@ -212,12 +213,12 @@ public class DeliveryNoticeAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, Long expectedVersion) {
         snapshots.lock();
         if (downstreamSalesOutCount(billNo) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知单已有下游销售出库，不能反审核");
         }
-        var row = lifecycleService.transition(
+        var row = lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.AUDITED,
@@ -523,10 +524,11 @@ public class DeliveryNoticeAppService {
         @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         List<DeliveryNoticeLineRequest> lines,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus,
+        Long expectedVersion
     ) implements TradeSnapshots.Draft {
         public DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, String currency, List<DeliveryNoticeLineRequest> lines) {
-            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, currency, lines, null, null);
+            this(billNo, sourceOrderNo, customerCode, billDate, department, ownerName, remark, currency, lines, null, null, null);
         }
 
         public DeliveryNoticeDraftRequest(String billNo, String sourceOrderNo, String customerCode, String billDate, String department, String ownerName, String remark, List<DeliveryNoticeLineRequest> lines) {

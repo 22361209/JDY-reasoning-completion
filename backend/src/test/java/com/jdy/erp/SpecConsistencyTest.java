@@ -364,7 +364,7 @@ class SpecConsistencyTest {
         request.put("validUntil","2099-01-01");
         var quote=quotes.saveDraft(json.convertValue(request,SalesQuoteAppService.SalesQuoteDraftRequest.class))
             .get("billNo").toString();
-        quotes.audit(quote);
+        quotes.audit(quote, 0L);
         modes("sales-quote",quote);
         request.remove("validUntil");
         line.put("sourceOrderNo",quote);
@@ -391,7 +391,7 @@ class SpecConsistencyTest {
         request.put("sourceOrderNo",order);
         var notice=notices.saveDraft(json.convertValue(request,DeliveryNoticeAppService.DeliveryNoticeDraftRequest.class))
             .get("billNo").toString();
-        notices.audit(notice);
+        notices.audit(notice, 0L);
         modes("delivery-notice",notice);
         line.put("sourceDeliveryNoticeNo",notice);
         line.put("sourceDeliveryLineNo",1);
@@ -399,7 +399,7 @@ class SpecConsistencyTest {
         var out=shipments.saveDraft(json.convertValue(request,SalesOutAppService.SalesOutDraftRequest.class))
             .get("billNo").toString();
         assertThat(str("select owner_name from sales_out")).isEqualTo("测试");
-        shipments.audit(out);
+        shipments.audit(out, 0L);
         modes("sales-out",out);
         if (redCase) {
             db.update("update sales_out_line set partner_material_code='ONLYOUT'");
@@ -413,12 +413,12 @@ class SpecConsistencyTest {
                 .contains(","+signed).doesNotContain("'"+signed);
             assertThat(str("select owner_name from sales_out where red_source_bill_id is not null")).isEqualTo("测试");
             db.update("update sales_out_line set base_tax_amount=1 where bill_id=(select id from sales_out where red_source_bill_id is not null)");
-            assertThatThrownBy(() -> shipments.audit(red)).hasMessageContaining("409");
+            assertThatThrownBy(() -> shipments.audit(red, 0L)).hasMessageContaining("409");
             db.update("""
                 update sales_out_line set base_tax_amount=base_amount-base_net_amount
                 where bill_id=(select id from sales_out where red_source_bill_id is not null)
                 """);
-            shipments.audit(red);
+            shipments.audit(red, 0L);
             assertThat(memory.unitPrice("C","P",onlyOut).get("unitPrice")).isNull();
             return;
         }

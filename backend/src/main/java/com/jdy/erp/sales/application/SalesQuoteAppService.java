@@ -67,6 +67,7 @@ public class SalesQuoteAppService {
     public Map<String, Object> saveDraft(SalesQuoteDraftRequest request) {
         var previous = snapshots.before(KIND, request);
         request.lines().forEach(line -> validationService.positive(line.qty(), "报价数量"));
+        lifecycleService.requireDraftVersion("sales_quote", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("salesQuote", request.billNo());
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
         var validUntil = LocalDate.parse(validationService.required(request.validUntil(), "报价有效期"));
@@ -75,7 +76,7 @@ public class SalesQuoteAppService {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var ownerName = currentSessionService.currentDisplayName();
         var createdBy = currentSessionService.currentUserId();
-        var quote = jdbcTemplate.queryForMap("""
+        var quotes = jdbcTemplate.queryForList("""
             INSERT INTO sales_quote (bill_no, customer_id, bill_date, valid_until, department, status, enabled, total_amount, owner_name, remark, created_by, created_by_name)
             VALUES (?, ?::uuid, ?, ?, ?, ?, TRUE, ?, ?, ?, ?::uuid, ?)
             ON CONFLICT (bill_no) DO UPDATE
@@ -89,7 +90,8 @@ public class SalesQuoteAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = sales_quote.version + 1
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount"
+            WHERE sales_quote.status = 'DRAFT' AND sales_quote.version = ?
+            RETURNING version, id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount"
             """,
             billNo,
             customerId,
@@ -100,8 +102,10 @@ public class SalesQuoteAppService {
             totalAmount,
             ownerName,
             validationService.optionalText(request.remark()),
-            createdBy, currentSessionService.currentDisplayName()
+            createdBy, currentSessionService.currentDisplayName(), request.expectedVersion()
         );
+        if (quotes.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "报价单已变化");
+        var quote = quotes.getFirst();
         var quoteId = quote.get("id");
         jdbcTemplate.update("DELETE FROM sales_quote_line WHERE quote_id = ?::uuid", quoteId);
         var lineNo = 1;
@@ -137,12 +141,12 @@ public class SalesQuoteAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String rawBillNo) {
+    public Map<String, Object> audit(String rawBillNo, Long expectedVersion) {
         var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "报价数量必须大于 0");
-        return lifecycleService.transition(
+        return lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.DRAFT,
@@ -156,9 +160,9 @@ public class SalesQuoteAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, Long expectedVersion) {
         snapshots.lock();
-        return lifecycleService.transition(
+        return lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.AUDITED,
@@ -212,7 +216,7 @@ public class SalesQuoteAppService {
                    to_char(sq.bill_date, 'YYYY-MM-DD') AS "billDate",
                    to_char(sq.valid_until, 'YYYY-MM-DD') AS "validUntil",
                    sq.department,
-                   sq.status,
+                   sq.status, sq.version,
                    sq.enabled,
                    sq.total_amount AS "totalAmount",
                    sq.owner_name AS "ownerName",
@@ -345,7 +349,8 @@ public class SalesQuoteAppService {
         List<SalesQuoteLineRequest> lines,
         @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus,
+        Long expectedVersion
     ) implements TradeSnapshots.Draft {
         public SalesQuoteDraftRequest(String billNo,
                 String customerCode,
@@ -355,7 +360,7 @@ public class SalesQuoteAppService {
                 String remark,
                 String validUntil,
                 List<SalesQuoteLineRequest> lines) {
-            this(billNo, customerCode, billDate, department, ownerName, remark, validUntil, lines, null, null, null);
+            this(billNo, customerCode, billDate, department, ownerName, remark, validUntil, lines, null, null, null, null);
         }
 
         public SalesQuoteDraftRequest {

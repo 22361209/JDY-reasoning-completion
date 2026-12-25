@@ -270,10 +270,10 @@ public class SalesOutAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String rawBillNo) {
+    public Map<String, Object> audit(String rawBillNo, Long expectedVersion) {
         var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
-        var row = lifecycleService.transition(
+        var row = lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.DRAFT,
@@ -320,7 +320,7 @@ public class SalesOutAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, Long expectedVersion) {
         snapshots.lock();
         var lockedSource = lockSourceHeader(billNo, "销售出库单不存在或不能反审核");
         if (!BillStatus.AUDITED.name().equals(String.valueOf(lockedSource.get("status")))) {
@@ -328,7 +328,7 @@ public class SalesOutAppService {
         }
         assertNoNonVoidSalesReturn(lockedSource.get("id"), "反审核");
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "销售出库单", "反审核");
-        var row = lifecycleService.transition(
+        var row = lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,
             BillStatus.AUDITED,

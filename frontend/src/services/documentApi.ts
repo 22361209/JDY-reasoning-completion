@@ -693,7 +693,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     ...(type === "productIn" ? { moldNo: payload.moldNo } : {}),
     ...(production ? { expectedVersion: payload.version } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
-    ...(type === "salesOut" || (type === "salesOrder" && payload.billNo) ? { expectedVersion: payload.version } : {}),
+    ...(type === "salesOut" || (["salesOrder", "salesQuote", "deliveryNotice", "stockTransfer"].includes(type) && payload.billNo) ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {
       documentId: payload.documentId,
       version: payload.version,

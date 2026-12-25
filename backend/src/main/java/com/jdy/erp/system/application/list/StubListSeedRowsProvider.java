@@ -312,7 +312,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source documentDetailRows(String listKey) {
         return switch (listKey) {
             case "sales-quote-form-list" -> queryDetailRows("""
-                SELECT concat(sq.id::text, '-', l.line_no) AS id,
+                SELECT concat(sq.id::text, '-', l.line_no) AS id, sq.version,
                        sq.bill_no AS "billNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
@@ -447,7 +447,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 ORDER BY po.updated_at DESC, l.line_no
                 """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_LINE), PurchaseReceiptQuantityQuery.sql()));
             case "sales-out-list", "sales-out-form-list" -> queryDetailRows("""
-                SELECT concat(so.id::text, '-', l.line_no) AS id,
+                SELECT concat(so.id::text, '-', l.line_no) AS id, so.version,
                        so.bill_no AS "billNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
@@ -491,7 +491,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 ORDER BY so.updated_at DESC, l.line_no
                 """);
             case "delivery-notice-form-list" -> queryDetailRows("""
-                SELECT concat(dn.id::text, '-', l.line_no) AS id,
+                SELECT concat(dn.id::text, '-', l.line_no) AS id, dn.version,
                        dn.bill_no AS "billNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
@@ -725,7 +725,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "other-in-list", "other-in-form-list" -> inventoryDetailRows("other_stock_in", "other_stock_in_line", "warehouse_id", "其他入库");
             case "other-out-list", "other-out-form-list" -> inventoryDetailRows("other_stock_out", "other_stock_out_line", "warehouse_id", "其他出库");
             case "stock-transfer-list", "stock-transfer-form-list" -> queryDetailRows("""
-                SELECT concat(b.id::text, '-', l.line_no) AS id,
+                SELECT concat(b.id::text, '-', l.line_no) AS id, b.version,
                        b.bill_no AS "billNo",
                        to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                        COALESCE(b.department, '') AS partner,
@@ -1268,7 +1268,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source salesQuoteRows() {
         return source("""
-            SELECT sq.id::text AS id,
+            SELECT sq.id::text AS id, sq.version,
                    sq.bill_no AS "billNo",
                    sq.currency_code AS currency, sq.currency_code AS "currencyCode", sq.exchange_rate AS "exchangeRate", sq.fx_status AS "fxStatus",
                    sq.base_amount AS "baseAmount", sq.base_net_amount AS "baseNetAmount", sq.base_tax_amount AS "baseTaxAmount",
@@ -1466,7 +1466,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source salesOutRows() {
         return source("""
-            SELECT so.id::text AS id,
+            SELECT so.id::text AS id, so.version,
                    so.bill_no AS "billNo",
                    so.currency AS "currencyCode", so.exchange_rate AS "exchangeRate", so.fx_status AS "fxStatus",
                    so.base_amount AS "baseAmount", so.base_net_amount AS "baseNetAmount", so.base_tax_amount AS "baseTaxAmount",
@@ -1557,7 +1557,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source deliveryNoticeRows() {
         return source("""
-            SELECT dn.id::text AS id,
+            SELECT dn.id::text AS id, dn.version,
                    dn.bill_no AS "billNo",
                    dn.currency AS "currencyCode", dn.exchange_rate AS "exchangeRate", dn.fx_status AS "fxStatus",
                    dn.base_amount AS "baseAmount", dn.base_net_amount AS "baseNetAmount", dn.base_tax_amount AS "baseTaxAmount",
@@ -1674,7 +1674,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source stockTransferRows() {
         return source("""
-            SELECT b.id::text AS id,
+            SELECT b.id::text AS id, b.version,
                    b.bill_no AS "billNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.business_type AS "businessType",

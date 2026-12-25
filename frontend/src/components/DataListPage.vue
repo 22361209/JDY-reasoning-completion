@@ -2365,7 +2365,7 @@ function closePendingAction() {
 }
 
 function purchaseMutation(type: string, billNo: string) {
-  if (!type.startsWith("purchase") && !["productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
+  if (!type.startsWith("purchase") && !["salesQuote","deliveryNotice","salesOut","stockTransfer","productionPlan","productionTask","materialIssue","materialReturn","materialScrap","productIn"].includes(type)) return undefined;
   const row = selectedUniqueBillRows.value.find(item => item.billNo === billNo);
   return { documentId: String(row?.documentId ?? row?.id ?? ""), expectedVersion: String(row?.version ?? "") };
 }

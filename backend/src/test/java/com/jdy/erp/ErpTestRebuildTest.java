@@ -58,18 +58,18 @@ class ErpTestRebuildTest extends RebuildFixture {
         var source = new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null, "P", W, order, 1, TEN, ONE, ZERO, null, null, null, null);
         var notice = no(notices.saveDraft(new DeliveryNoticeAppService.DeliveryNoticeDraftRequest(null, order, "C", DATE, null, null, null, "CNY", List.of(source))));
         assertThat(facts()).isZero();
-        notices.audit(notice);
+        notices.audit(notice, 0L);
         balance(10, 10);
-        notices.reverse(notice);
+        notices.reverse(notice, 1L);
         balance(10, 0);
-        notices.audit(notice);
+        notices.audit(notice, 2L);
         return no(outs.saveDraft(draft(null, null, null, order, notice, null)));
     }
 
     String sale() {
         var bill = saleDraft();
         assertThat(facts()).isEqualTo(3);
-        outs.audit(bill);
+        outs.audit(bill, 0L);
         balance(9, 9);
         return bill;
     }
@@ -120,9 +120,9 @@ class ErpTestRebuildTest extends RebuildFixture {
         assertThat(num("select version from sales_out")).isEqualTo((int)v+1);
         unchanged(() -> outs.saveDraft(draft(bill, null, "missing", order, notice, null)));
         assertThat(facts()).isEqualTo(initial);
-        race(() -> outs.audit(bill));
+        race(() -> outs.audit(bill, v+1));
         // Rejected transitions deliberately retain a separate failure audit record.
-        conflict(() -> outs.audit(bill));
+        conflict(() -> outs.audit(bill, v+1));
         assertThat(num("select count(*) from sys_operation_log where target_type='sales_out' and action_code='AUDIT' and not success")).isEqualTo(2);
         salesExecution(1, 9);
         assertThat(str("select status from sales_out")).isEqualTo("AUDITED");
@@ -243,15 +243,15 @@ class ErpTestRebuildTest extends RebuildFixture {
     void sales() {
         var bill = sale();
         salesExecution(1, 9);
-        outs.reverse(bill);
+        outs.reverse(bill, 1L);
         salesExecution(0, 9);
         balance(10, 10);
-        outs.audit(bill);
+        outs.audit(bill, 2L);
         var red = no(outs.redReverse(bill, new SalesOutAppService.RedReverseRequest(null, DATE, null)));
-        outs.audit(red);
+        outs.audit(red, 0L);
         salesExecution(0, 10);
         balance(10, 10);
-        outs.reverse(red);
+        outs.reverse(red, 1L);
         salesExecution(1, 10);
         balance(9, 9);
     }
@@ -301,9 +301,9 @@ class ErpTestRebuildTest extends RebuildFixture {
         assertThatThrownBy(() -> outs.saveDraft(draft(clean, v, "foreign", order, notice, product)))
             .isInstanceOf(ResponseStatusException.class);
         assertThat(snapshot()).isEqualTo(before);
-        outs.audit(clean);
+        outs.audit(clean, v);
         balance(9, 9);
-        outs.reverse(clean);
+        outs.reverse(clean, v+1);
         balance(10, 10);
     }
 }

@@ -295,11 +295,11 @@ export function useShellSession(handles: {
         && !publicSessionRequests.has(`${method} ${url.pathname}`);
       if (privateApi && session.accountSetId.value) {
         const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-        headers.set("X-Account-Set-Id", session.accountSetId.value);
+        if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
       const response = await runtimeWindow.__jdyOriginalFetch!(input, init);
-      if (privateApi && response.status === 409 && response.headers.get("X-Account-Conflict") === "true"
+      if (privateApi && response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true"
           && context === runtimeWindow.__jdySessionRequestContext) {
         window.alert("账套已切换，请刷新后重试。");
         reloadAccount();

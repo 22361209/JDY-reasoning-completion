@@ -1,5 +1,8 @@
 package com.jdy.erp.outsourcing.api;
 
+import com.jdy.erp.system.tenant.TenantContextInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import com.jdy.erp.outsourcing.application.VendorPoolQuery;
 import com.jdy.erp.outsourcing.application.OutsourcingDocumentAppService.Settlement;
@@ -61,7 +64,9 @@ public class OutsourcingController {
 
     @GetMapping("/work-orders/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String, Object> workOrderDetail(@PathVariable String billNo) {
+    public Map<String, Object> workOrderDetail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.workOrderDetail(billNo);
     }
 
@@ -100,7 +105,9 @@ public class OutsourcingController {
 
     @GetMapping("/issues/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String, Object> issueDetail(@PathVariable String billNo) {
+    public Map<String, Object> issueDetail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.issueDetail(billNo);
     }
 
@@ -118,7 +125,9 @@ public class OutsourcingController {
 
     @GetMapping("/receipts/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String, Object> receiptDetail(@PathVariable String billNo) {
+    public Map<String, Object> receiptDetail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.receiptDetail(billNo);
     }
 
@@ -150,38 +159,42 @@ public class OutsourcingController {
 
     @PostMapping("/returns/{billNo}/audit")
     @RequirePermission({"production.document.read", "production.document.audit"})
-    public Map<String, Object> auditReturn(@PathVariable String billNo) {
-        return documentAppService.auditReturn(billNo);
+    public Map<String, Object> auditReturn(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return documentAppService.auditReturn(billNo, version == null ? null : version.expectedVersion());
     }
 
     @GetMapping("/returns/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String, Object> returnDetail(@PathVariable String billNo) {
+    public Map<String, Object> returnDetail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.returnDetail(billNo);
     }
 
     @PostMapping("/returns/{billNo}/reverse")
     @RequirePermission({"production.document.read", "production.document.reverse"})
-    public Map<String, Object> reverseReturn(@PathVariable String billNo) {
-        return documentAppService.reverseReturn(billNo);
+    public Map<String, Object> reverseReturn(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return documentAppService.reverseReturn(billNo, version == null ? null : version.expectedVersion());
     }
 
     @PostMapping("/scraps/{billNo}/audit")
     @RequirePermission({"production.document.read", "production.document.audit"})
-    public Map<String, Object> auditScrap(@PathVariable String billNo) {
-        return documentAppService.auditScrap(billNo);
+    public Map<String, Object> auditScrap(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return documentAppService.auditScrap(billNo, version == null ? null : version.expectedVersion());
     }
 
     @GetMapping("/scraps/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String, Object> scrapDetail(@PathVariable String billNo) {
+    public Map<String, Object> scrapDetail(@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.scrapDetail(billNo);
     }
 
     @PostMapping("/scraps/{billNo}/reverse")
     @RequirePermission({"production.document.read", "production.document.reverse"})
-    public Map<String, Object> reverseScrap(@PathVariable String billNo) {
-        return documentAppService.reverseScrap(billNo);
+    public Map<String, Object> reverseScrap(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
+        return documentAppService.reverseScrap(billNo, version == null ? null : version.expectedVersion());
     }
 
     @PostMapping("/surface-processes/draft")
@@ -256,7 +269,9 @@ public class OutsourcingController {
 
     @GetMapping("/{kind:material-returns|pool-scraps}/{billNo}")
     @RequirePermission("production.document.read")
-    public Map<String,Object> detail(@PathVariable String kind,@PathVariable String billNo) {
+    public Map<String,Object> detail(@PathVariable String kind,@PathVariable String billNo,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
         return documentAppService.settlementDetail(kind.equals("pool-scraps"),billNo);
     }
 
