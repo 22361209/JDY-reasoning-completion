@@ -53,6 +53,7 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "frontend/src/modules/print/": "F009",
     "frontend/src/modules/master-data/import/": "F008",
     "backend/src/main/java/com/jdy/erp/config/": "infra.dbpt",
     "backend/src/main/java/com/jdy/erp/finance/": "F087",

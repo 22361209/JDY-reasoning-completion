@@ -365,31 +365,16 @@
               <h2>打印模板</h2>
               <p>草稿仅维护员可见，发布后生效。新副本首次发布前可选择角色和修改名称。</p>
             </div>
-            <div class="print-template-head__actions">
-              <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于此模板新建副本</button>
+            <div class="print-template-head__actions pt-bar">
+              <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
               <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.hasDraft || printTemplateEdited" data-testid="print-template-publish" @click="persistPrintTemplate('publish')">发布生效</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.enabled || printTemplateEdited" data-testid="print-template-default" @click="persistPrintTemplate('default')">设为当前范围默认</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateEdited" data-testid="print-template-restore" @click="persistPrintTemplate('restore')">恢复为系统内置默认</button>
-              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin" @click="persistPrintTemplate('history')">最近发布记录</button>
+              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin" @click="persistPrintTemplate('history')">修订历史</button>
             </div>
           </section>
-          <section class="print-template-body">
-            <aside class="print-template-list" aria-label="单据类型">
-              <button
-                v-for="template in printDocumentOptions"
-                :disabled="printBusy"
-                :key="template.documentType"
-                type="button"
-                :class="{ active: template.documentType === printTemplateForm.documentType }"
-                :data-testid="`print-template-row-${template.documentType}`"
-                @click="selectPrintTemplate(template.documentType)"
-              >
-                <strong>{{ template.documentTitle }}</strong>
-                <span>{{ template.templateName }}{{ template.roleCode ? ` / ${template.roleCode}` : "" }}</span>
-              </button>
-            </aside>
-            <form class="print-template-form" @submit.prevent="saveActivePrintTemplate">
+          <section class="pt-bar">
               <label>
                 单据类型
                 <select :disabled="printBusy" v-model="printTemplateForm.documentType" data-testid="print-template-document-type" @change="selectPrintTemplate(printTemplateForm.documentType)">
@@ -417,79 +402,15 @@
                 模板名称
                 <input v-model="printTemplateForm.templateName" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
               </label>
-              <label>
-                纸张
-                <select v-model="printTemplateForm.paperSize" :disabled="printBusy || !printTemplateForm.editLayout" @change="printTemplateEdited = true" data-testid="print-template-paper-size">
-                  <option value="A4">A4</option>
-                  <option value="A5">A5</option>
-                </select>
-              </label>
-              <label>
-                方向
-                <select v-model="printTemplateForm.pageOrientation" :disabled="printBusy || !printTemplateForm.editLayout" @change="printTemplateEdited = true" data-testid="print-template-page-orientation">
-                  <option value="PORTRAIT">纵向</option>
-                  <option value="LANDSCAPE">横向</option>
-                </select>
-              </label>
-              <label>
-                联次
-                <input v-model.number="printTemplateForm.copyCount" :disabled="printBusy || !printTemplateForm.editLayout" type="number" min="1" max="5" step="1" @input="printTemplateEdited = true" data-testid="print-template-copy-count" />
-              </label>
-              <label>
-                公司抬头
-                <input v-model="printTemplateForm.companyName" :disabled="printBusy || !printTemplateForm.editLayout" data-testid="print-template-company" @input="printTemplateEdited = true" />
-              </label>
-              <div class="print-template-margin-grid print-template-form__wide">
-                <label>
-                  上边距 mm
-                  <input v-model="printTemplateForm.marginTopMm" :disabled="printBusy || !printTemplateForm.editLayout" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-top" />
-                </label>
-                <label>
-                  右边距 mm
-                  <input v-model="printTemplateForm.marginRightMm" :disabled="printBusy || !printTemplateForm.editLayout" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-right" />
-                </label>
-                <label>
-                  下边距 mm
-                  <input v-model="printTemplateForm.marginBottomMm" :disabled="printBusy || !printTemplateForm.editLayout" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-bottom" />
-                </label>
-                <label>
-                  左边距 mm
-                  <input v-model="printTemplateForm.marginLeftMm" :disabled="printBusy || !printTemplateForm.editLayout" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-left" />
-                </label>
-              </div>
-              <label>
-                页眉说明
-                <input v-model="printTemplateForm.headerNote" :disabled="printBusy || !printTemplateForm.editLayout" data-testid="print-template-header-note" @input="printTemplateEdited = true" />
-              </label>
-              <label class="print-template-form__wide">
-                页脚说明
-                <textarea v-model="printTemplateForm.footerNote" :disabled="printBusy || !printTemplateForm.editLayout" rows="3" data-testid="print-template-footer-note" @input="printTemplateEdited = true"></textarea>
-              </label>
-              <div class="print-template-switches">
-                <label>
-                  <input v-model="printTemplateForm.showSignature" :disabled="printBusy || !printTemplateForm.editLayout" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-show-signature" />
-                  签字栏
-                </label>
-                <label>
-                  <input v-model="printTemplateForm.showSeal" :disabled="printBusy || !printTemplateForm.editLayout" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-show-seal" />
-                  公司章区域
-                </label>
-                <label>
-                  <input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-is-default" />
-                  发布时设为默认模板
-                </label>
-              </div>
-              <div class="print-template-preview" data-testid="print-template-preview">
-                <strong>{{ activePrintTemplateTitle }}</strong>
-                <span>{{ printTemplateForm.companyName }}</span>
-                <span>{{ printTemplateForm.templateName }}</span>
-                <span>{{ printTemplateForm.paperSize }} / {{ printTemplateForm.pageOrientation === "LANDSCAPE" ? "横向" : "纵向" }} / {{ printTemplateForm.copyCount }}联</span>
-                <small>边距 {{ printTemplateForm.marginTopMm }} / {{ printTemplateForm.marginRightMm }} / {{ printTemplateForm.marginBottomMm }} / {{ printTemplateForm.marginLeftMm }} mm</small>
-                <small>{{ printTemplateForm.footerNote }}</small>
-              </div>
-              <p v-if="printTemplateMessage" class="form-message" data-testid="print-template-message">{{ printTemplateMessage }}</p>
-            </form>
+              <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
           </section>
+          <p v-if="printTemplateMessage" class="form-message" data-testid="print-template-message">{{ printTemplateMessage }}</p>
+          <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
+            :key="JSON.stringify([printTemplateForm.documentType,printTemplateForm.templateCode,printTemplateForm.version,printTemplateForm.hasDraft])"
+            :form="printTemplateForm" :busy="printBusy" :dirty="printTemplateEdited"
+            :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
+            :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
+            @edit="printTemplateEdited=true" />
         </div>
         <BomQueryPage v-else-if="tabs.activeTabId.value === 'bom-query'"
           :key="session.masterDataSessionKey.value" :seed="bomSeed" :manage="session.hasPermission('master.data.manage')" />
@@ -1110,7 +1031,9 @@ import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixP
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
-import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoles, fetchPrintTemplates, getPrintCapabilities, overrideDocumentLock, releaseDocumentLock, clonePrintTemplate, savePrintDraft, publishPrintTemplate, setPrintDefault, printRevisions, type PrintLayout, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
+import PrintTemplateDesigner from "../modules/print/PrintTemplateDesigner.vue";
+import { validateDraftLayoutLocally } from "../modules/print/printPagination";
+import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoles, fetchPrintTemplates, getPrintCapabilities, overrideDocumentLock, releaseDocumentLock, clonePrintTemplate, savePrintDraft, publishPrintTemplate, setPrintDefault, type PrintCapability, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
 import { auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
@@ -1507,7 +1430,9 @@ const currentDocumentTemplates = computed(() => {
 });
 const activeTemplateDefault = computed(() => currentDocumentTemplates.value.some(row =>
   row.templateCode === printTemplateForm.templateCode && row.isDefault && row.enabled));
-const activePrintTemplateTitle = computed(() => printTypes.value.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
+const designer = ref<InstanceType<typeof PrintTemplateDesigner>>();
+const printCapabilities = ref<PrintCapability[]>([]);
+const printCapability = computed(() => printCapabilities.value.find(c => c.documentType===printTemplateForm.documentType));
 const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
 let printLoadEpoch = 0;
 let printSaveRequest = 0;
@@ -1532,6 +1457,7 @@ watch(() => [
   if (!canManagePrintTemplates.value) tabs.closeNow("print-template-settings");
   printSaveRequest++;
   printTemplateSaving.value = false;
+  printCapabilities.value = [];
   printTypes.value = printTemplateDocumentTypes;
   enabledPrintRoles.value = [];
   printTemplates.value = [];
@@ -2659,6 +2585,7 @@ async function loadPrintTemplates() {
   ]);
   if (signal.aborted || accountSetSwitching.value || !canManagePrintTemplates.value || accountCode !== session.accountSetCode.value
       || epoch !== printLoadEpoch || account !== session.accountSetId.value || role !== session.userRoleCode.value) return;
+  printCapabilities.value = capabilities ?? [];
   printTypes.value = capabilities?.map(({ documentType, label }) => ({ documentType, documentTitle: label })) ?? printTemplateDocumentTypes;
   enabledPrintRoles.value = roles;
   printTemplates.value = result.data;
@@ -2675,7 +2602,13 @@ function selectPrintTemplate(documentType: string, templateCode?: string) {
   printTemplateMessage.value = "";
 }
 function applyPrintTemplateToForm(template: PrintTemplateConfig) {
-  const layout = template.editLayout;
+  const layout: PrintTemplateConfig["editLayout"] = template.editLayout && JSON.parse(JSON.stringify(template.editLayout));
+  if (layout) {
+    const slots = layout.signatures.slots;
+    const labels = {maker:"制单",auditor:"审核",finance:"财务",warehouse:"仓管",receiver:"签收"};
+    for (const key of Object.keys(labels) as (keyof typeof labels)[])
+      if (!slots.some(slot => slot.key===key)) slots.push({key,label:labels[key],visible:false});
+  }
   Object.assign(printTemplateForm, { version: template.version, isBuiltin: template.isBuiltin, editLayout: layout,
     hasDraft: template.hasDraft, publishedRevisionNo: template.publishedRevisionNo, draftRevisionNo: template.draftRevisionNo });
   if (layout) template = { ...template, companyName: layout.header.companyName, headerNote: layout.header.headerNote,
@@ -2742,12 +2675,8 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
   if (printTemplateEdited.value && ["publish","default","restore"].includes(action)) return;
   if (action === "draft") {
     if (!template.editLayout) return;
-    const margins = [template.marginTopMm,template.marginRightMm,template.marginBottomMm,template.marginLeftMm];
-    if (margins.some(v => !String(v).trim() || !Number.isFinite(Number(v)) || Number(v)<0 || Number(v)>50)
-        || !Number.isInteger(template.copyCount) || template.copyCount < 1 || template.copyCount > 5) {
-      printTemplateMessage.value = "请填写有效边距和 1 至 5 的整数联次。";
-      return;
-    }
+    const error = validateDraftLayoutLocally(template.editLayout);
+    if (error) { printTemplateMessage.value = error; return; }
   }
   if (action === "clone" && printTemplateEdited.value && printTemplateForm.editLayout) {
     printTemplateMessage.value = "请先保存当前草稿，再基于该版本新建副本。";
@@ -2758,12 +2687,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
     const form = { ...printTemplateForm };
     const { documentType: type, templateCode: code, roleCode } = form;
     if (action === "history") {
-      const result = await printRevisions(type, code, undefined, pending.signal);
-      if (!pending.current() || !pending.unchanged()) return;
-      const last = result.data?.find(item => item.status === "PUBLISHED");
-      printTemplateMessage.value = !result.ok ? result.message : last
-        ? "最近发布 V" + last.revisionNo + " · " + last.publishedBy + " · " + new Date(last.publishedAt!).toLocaleString() + " " + last.changeSummary
-        : "尚无发布修订";
+      designer.value?.openHistory();
       return;
     }
     const expectedVersion = form.version!;
@@ -2775,7 +2699,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
       ? await clonePrintTemplate(type, { sourceTemplateCode: code, templateCode: "COPY-" + Date.now(),
           templateName: (form.templateName || "标准模板").slice(0, 115) + " 副本", roleCode }, pending.signal)
       : action === "draft"
-      ? await savePrintDraft(type, code, { expectedVersion, layout: editedLayout(form), roleCode, templateName: form.templateName }, pending.signal)
+      ? await savePrintDraft(type, code, { expectedVersion, layout: form.editLayout!, roleCode, templateName: form.templateName }, pending.signal)
       : action === "publish"
       ? await publishPrintTemplate(type, code, { expectedVersion, setAsDefault: form.isDefault }, pending.signal)
       : await setPrintDefault(type, { roleCode, templateCode: restore ? "BUILTIN_STANDARD" : code,
@@ -2813,17 +2737,6 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
   } finally {
     pending.finish();
   }
-}
-function editedLayout(form: PrintTemplateConfig) {
-  const layout = form.editLayout!;
-  return {
-    ...layout,
-    page: { ...layout.page, size: form.paperSize, orientation: form.pageOrientation, copies: Number(form.copyCount),
-      marginMm: [form.marginTopMm, form.marginRightMm, form.marginBottomMm, form.marginLeftMm].map(Number) },
-    header: { ...layout.header, companyName: form.companyName, headerNote: form.headerNote },
-    footer: { ...layout.footer, footerNote: form.footerNote },
-    signatures: { ...layout.signatures, visible: form.showSignature, showSeal: form.showSeal }
-  } as PrintLayout;
 }
 function upsertPrintTemplate(saved: PrintTemplateConfig) {
   const others = printTemplates.value

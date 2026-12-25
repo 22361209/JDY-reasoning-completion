@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, inject, ref, watch } from "vue";
 import { currencies } from "../services/partnerMaterialPriceApi";
 import { useSessionStore } from "../stores/session";
 import { modes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
@@ -10,6 +10,7 @@ import { validRate, allocateFx, tradeAmounts } from "../app/tradeMath";
 import { confirmCurrency, changeCurrency, lookup, sourceLocked } from "../app/trade";
 const props=defineProps<{form:OrderForm; canOutput?:boolean; editable:boolean}>();
 const emit=defineEmits<{dirty:[]; mode:[DisplayMode]}>();
+const preview = inject<() => void>("openTradePrintPreview");
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
 const mode=ref<DisplayMode>("OWN");
@@ -57,6 +58,7 @@ function rateInput(event:Event) {
     <div><button v-for="(title,k) in modes" :key="k" type="button" :aria-pressed="mode===k" @click="select(k)">{{ title }}</button></div>
     <template v-if="form.billNo && canOutput">
       <label>打印导出 <select v-model="output"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}</option></select></label>
+      <button v-if="preview" type="button" @click="preview()">打印预览</button>
       <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="tradeOutput(form,path,!!canOutput)">{{ path.split('.')[1].toUpperCase() }}</button>
     </template>
   </div>

@@ -1,0 +1,115 @@
+<template>
+  <Teleport to="body">
+    <section class="pt-overlay" role="dialog" aria-modal="true" aria-label="单据打印预览" @keydown.esc="emit('close')">
+      <div class="pt-bar">
+        <strong>打印预览 · {{ billNo }}</strong>
+        <select v-model="code" aria-label="打印模板" :disabled="printing" @change="load(null)">
+          <option v-for="row in templates" :key="row.templateCode" :value="row.templateCode">
+            {{ row.isBuiltin ? "系统内置" : row.templateName }}{{ row.effective ? " · 当前默认" : "" }}
+          </option>
+        </select>
+        <select v-if="type!=='material-issue'" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
+          <option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option>
+        </select>
+        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
+        <button class="pt-primary" :disabled="!renderer?.model || printing" @click="print">打印 / 另存为 PDF</button>
+        <button :disabled="!data || downloading" @click="pdf">下载传统 PDF</button>
+        <button @click="emit('close')">关闭</button>
+      </div>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
+      <PrintRenderer v-if="data" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
+    </section>
+  </Teleport>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch, onBeforeUnmount, onDeactivated } from "vue";
+import { useSessionStore } from "../../stores/session";
+import { getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
+import { modes, type DisplayMode } from "../../app/displayMode";
+import PrintRenderer from "./PrintRenderer.vue";
+import { printSheets } from "./printBridge";
+import "./printControls.css";
+
+const props = defineProps<{type:string;billNo:string;version?:string;initialMode?:DisplayMode}>();
+const emit = defineEmits<{close:[]}>();
+const session = useSessionStore();
+const templates = ref<PrintTemplateConfig[]>([]);
+const code = ref("");
+const mode = ref<DisplayMode>(props.type==="material-issue" ? "OWN" : props.initialMode ?? "OWN");
+const zoom = ref(0);
+const error = ref("");
+const data = ref<PrintData>();
+const renderer = ref<InstanceType<typeof PrintRenderer>>();
+const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
+const printing = ref(false);
+const downloading = ref(false);
+let dispose: (() => void) | undefined;
+let request: AbortController | undefined;
+function reset() {
+  request?.abort();
+  dispose?.();
+  data.value = undefined;
+  downloading.value = false;
+  error.value = "";
+}
+function close() { reset(); emit("close"); }
+watch(() => [props.billNo,props.type,props.version,session.masterDataSessionKey.value,
+  session.accountSetId.value,session.userRoleCode.value,session.permissionCodes.value.join(",")],close,{flush:"sync"});
+onDeactivated(close);
+onBeforeUnmount(reset);
+async function load(requested: DisplayMode | null) {
+  reset();
+  request = new AbortController();
+  const {signal} = request;
+  if (!templates.value.length) {
+    const list = await fetchPrintTemplates(signal,props.type);
+    if (signal.aborted) return;
+    templates.value = list.data.filter(t => t.documentType===props.type && t.enabled &&
+      (!t.roleCode || t.roleCode===session.userRoleCode.value)).map(t => ({
+        ...t,editLayout:undefined,hasDraft:undefined,draftRevisionNo:undefined
+      }));
+    if (!templates.value.length) { error.value = list.message || "暂无可用模板"; return; }
+  }
+  const result = await getDocumentPrintData(props.type,props.billNo,requested,signal,
+    {stage:"published",templateCode:code.value || undefined});
+  if (signal.aborted) return;
+  if (!result.ok || !result.data?.layout || !Array.isArray(result.data.lines)) {
+    error.value = result.message || "无法读取打印数据。";
+    return;
+  }
+  mode.value = result.data.displayMode;
+  data.value = result.data;
+  code.value = result.data.template.templateCode;
+}
+function print() {
+  if (!renderer.value?.host || printing.value) return;
+  printing.value = true;
+  dispose = printSheets(renderer.value.host, failed => {
+    printing.value = false;
+    if (failed) error.value = "打印准备失败，请重试。";
+  });
+}
+async function pdf() {
+  const signal = request!.signal;
+  downloading.value = true;
+  try {
+    const result = await fetch("/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?displayMode="+mode.value,
+      {signal,headers:{"X-Account-Set-Id":session.accountSetId.value}});
+    if (!result.ok) throw new Error();
+    const blob = await result.blob();
+    if (signal.aborted) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = props.billNo+".pdf";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),1000);
+  } catch {
+    if (!signal.aborted) error.value = "传统 PDF 下载失败，请核对单据及权限。";
+  } finally {
+    if (!signal.aborted) downloading.value = false;
+  }
+}
+void load(props.initialMode ?? null);
+</script>

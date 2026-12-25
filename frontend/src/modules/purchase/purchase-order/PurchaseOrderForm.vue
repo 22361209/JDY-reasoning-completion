@@ -76,7 +76,7 @@
     @source-select="openSourceSelector"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
+    @print-document="previewOpen = true"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"
@@ -180,14 +180,18 @@
   <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
     type="purchaseOrder" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
+  <DocumentPrintPreviewDialog v-if="previewOpen && document.canRead.value && document.form.billNo"
+    type="purchase-order" :bill-no="document.form.billNo" :version="document.form.version"
+    :initial-mode="document.form.outputMode" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
+import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText, scaled } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { useSessionStore } from "../../../stores/session";
-import { computed, ref, watch, onDeactivated } from "vue";
+import { computed, watchEffect, provide, ref, watch, onDeactivated } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -198,6 +202,7 @@ import type { DocumentDetail, OpenableDocumentType } from "../../../services/doc
 import { fetchSelectablePurchaseRequisitionLines, type SelectablePurchaseOrderLine } from "../../../services/purchaseOrderApi";
 import { usePurchaseOrderDocument } from "./usePurchaseOrderDocument";
 
+const previewOpen = ref(false);
 const props = defineProps<{
   title: string;
   subtitle: string;
@@ -559,6 +564,8 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
+provide("openTradePrintPreview", () => { previewOpen.value = true; });
+watchEffect(() => { if (!document.canRead.value || !document.form.billNo) previewOpen.value = false; });
 </script>
 
 <style scoped>

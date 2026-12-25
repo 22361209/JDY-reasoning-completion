@@ -1,0 +1,32 @@
+.print-renderer { background: #e5ebf1; padding: 12px; overflow: auto; min-height: 0; text-align: center; }
+.print-stage { display: block; font-size: 12px; color: #436485; margin-bottom: 8px; }
+.erp-paper, .erp-paper * { box-sizing: border-box; margin: 0; padding: 0; }
+.erp-paper { display: block; margin: 0 auto 16px; background: white; box-shadow: 0 2px 10px #20354b26; color: #161e26; text-align: left; font: 2.6mm/4mm Arial, "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-wrap; }
+.erp-sheet { display: flex; flex-direction: column; height: 100%; outline: 1px dashed #cad4dd; }
+.erp-sheet > * { flex-shrink: 0; }
+.erp-company { font: bold 3.4mm/5mm sans-serif; text-align: center; }
+.erp-title { font: bold 4.6mm/7mm sans-serif; text-align: center; }
+.erp-fields { display: grid; margin: 1mm 0; }
+.erp-paper table { margin-top: 1mm; width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 4mm; }
+.erp-paper th, .erp-paper td { padding: 0 .35mm; border: .2mm solid #35404a; white-space: pre; vertical-align: middle; font: inherit; }
+.erp-paper th { background: #edf1f5; text-align: center; font-weight: 600; }
+.erp-paper .missing { color: #874700; background: #fff3ce; }
+.erp-end { margin-top: 2mm; text-align: right; }
+.erp-sign { margin-top: 3mm; line-height: 5mm; text-align: left; }
+.erp-seal { margin: 1mm 0 0 auto; border: .2mm dashed; width: 22mm; text-align: center; line-height: 10mm; }
+.erp-sheet footer { margin-top: auto; border-top: .2mm solid; }
+.erp-sheet footer div { text-align: right; }
+@page erpA4P { size: A4 portrait; margin: 0; }
+@page erpA4L { size: A4 landscape; margin: 0; }
+@page erpA5P { size: A5 portrait; margin: 0; }
+@page erpA5L { size: A5 landscape; margin: 0; }
+@media print {
+  body { padding: 0; margin: 0; }
+  .erp-paper { margin: 0; box-shadow: none; break-after: page; print-color-adjust: exact; }
+  .erp-paper:last-child { break-after: auto; }
+  .erp-sheet { outline: none; }
+  .A4-PORTRAIT { page: erpA4P; }
+  .A4-LANDSCAPE { page: erpA4L; }
+  .A5-PORTRAIT { page: erpA5P; }
+  .A5-LANDSCAPE { page: erpA5L; }
+}

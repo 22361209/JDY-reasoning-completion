@@ -1,0 +1,23 @@
+.pt-designer { display: grid; grid-template-columns: minmax(385px, 34%) minmax(0, 1fr); height: max(520px, calc(100vh - 292px)); border-top: 1px solid #d8e1ec; }
+.pt-designer fieldset { min-width: 0; margin: 0; padding: 12px; border: 0; overflow: auto; }
+.pt-designer summary { font-weight: 600; color: #244c72; cursor: pointer; padding: 10px 0; }
+.pt-designer details { border-bottom: 1px solid #dae3ee; padding-bottom: 8px; }
+.pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pt-designer label, .pt-row, .pt-bar { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pt-designer label, .pt-row { margin: 4px 0; }
+.pt-designer progress { width: 100%; }
+.pt-designer :is(input:not([type=checkbox]), textarea,select), .pt-bar :is(input:not([type=checkbox]),select) { min-width: 0; height: 32px; border: 1px solid #c7d4e2; border-radius: 4px; padding: 0 5px; }
+.pt-designer fieldset :is(input:not([type=checkbox]),textarea,select) { width: 100%; flex: 1; }
+.pt-designer fieldset .pt-column select { flex: 0 0 48px; }
+.pt-designer fieldset .pt-column input[type=number] { flex: 0 0 70px; }
+.pt-bar, .print-template-page .pt-bar { padding: 8px; flex-wrap: wrap; gap: 8px; }
+.pt-bar > *, .pt-bar label, .pt-bar :is(input,select,button), .pt-row button { flex-shrink: 0; white-space: nowrap; }
+.pt-bar select { max-width: 360px; }
+.pt-bar button, .print-template-page .pt-bar button, .pt-row button { height: 32px; padding: 0 9px; border-radius: 4px; background: white; border: 1px solid #bbcbd9; cursor: pointer; }
+.pt-bar button.pt-primary, .print-template-page .pt-bar button.primary-action { background: #1965ae; color: white; }
+.pt-bar :disabled, .pt-designer fieldset :disabled { opacity: .65; cursor: not-allowed; background: #f2f5f8; }
+.pt-view, .pt-overlay { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: white; }
+.pt-view .print-renderer, .pt-overlay .print-renderer { flex: 1; }
+.pt-overlay { position: fixed; inset: 4vh 4vw; z-index: 10000; box-shadow: 0 0 0 100vmax #10233780; border-radius: 6px; overflow: auto; }
+.pt-overlay .pt-bar { max-height: 30vh; overflow: auto; }
+.pt-warning, .pt-view p, .pt-designer fieldset p, .pt-overlay p { color: #875617; background: #fff4cf; padding: 8px; margin: 0; }

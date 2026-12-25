@@ -166,10 +166,72 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.doesNotMatch(saves, /querySelector|syncPrintTemplateTextInputs/);
   const controls = [...app.matchAll(/<(?:input|select|textarea) v-model(?:[.]number)?="printTemplateForm[.](\w+)"[^>]*>/g)]
     .filter(([,name]) => !["documentType","templateCode"].includes(name));
-  assert.equal(controls.length,15);
+  assert.deepEqual(controls.map(([,name])=>name),["roleCode","templateName","isDefault"]);
+  const designer = read("modules/print/PrintTemplateDesigner.vue");
+  const dialog = read("modules/print/DocumentPrintPreviewDialog.vue");
+  assert.match(designer, /<fieldset[^>]+form.isBuiltin[^>]+@input="edited" @change="edited"/);
+  for (const field of ["page.size","page.orientation","page.marginMm[i]","page.copies","header.companyName",
+    "header.headerNote","footer.footerNote","signatures.visible","signatures.showSeal","codeMode","table.repeatHead"])
+    assert.ok(designer.includes('="layout.'+field+'"'));
+  for (const source of [designer,dialog]) {
+    assert.match(source,/request\?\.abort/);
+    assert.match(source,/signal.aborted/);
+    assert.match(source,/<PrintRenderer /);
+  }
+  assert.match(dialog,/stage:"published"/);
+  assert.match(dialog,/t.enabled/);
+  assert.match(dialog,/session.permissionCodes/);
+  assert.match(designer,/no && props.canRead/);
+  assert.doesNotMatch(designer+dialog+read("modules/print/PrintRenderer.vue")+read("modules/print/printBridge.ts"),/v-html|document\.write|innerHTML/);
+  const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function");
+  const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
+    execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{});
+  const layout = {
+    page:{size:"A4",orientation:"PORTRAIT",marginMm:[10,10,10,10],copies:1},
+    header:{fields:[]},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},
+    signatures:{visible:true,slots:[{label:"审核",visible:true}],showSeal:true},
+    table:{repeatHead:true,columns:["spec","qty"].map(key=>({key,label:key,widthPct:50,visible:true}))}
+  };
+  const data={template:{documentTitle:"采购订单"},displayMode:"OWN",summary:{amount:"1.2300"},
+    lines:[{spec:"中文规格".repeat(700),qty:"1.2300"}]};
+  for (const [size,w,h] of [["A4",210,297],["A5",148,210]]) for (const orientation of ["PORTRAIT","LANDSCAPE"]) {
+    Object.assign(layout.page,{size,orientation});
+    const box=paperBox(layout.page);
+    assert.equal(box.innerWidth,(orientation==="PORTRAIT"?w:h)-20);
+    assert.equal(box.innerHeight,(orientation==="PORTRAIT"?h:w)-20);
+    for (let copies=1;copies<=5;copies++) {
+      layout.page.copies=copies;
+      const {pages,summary}=paginate(layout,data);
+      assert.ok(summary.includes("1.2300"));
+      assert.equal(pages.filter(p=>p.end).length,copies);
+      assert.ok(pages.every(p=>p.repeat && p.remaining>=0 && p.end===(p.no===p.count)));
+      const last=pages.filter(p=>p.copy===copies);
+      assert.ok(last.length>1 && last[0].no===1);
+      assert.equal(last.flatMap(p=>p.rows.map(r=>r.cells[0])).join("").replaceAll("\n",""),data.lines[0].spec);
+    }
+  }
+  assert.equal(validate(layout),"");
+  layout.page.marginMm=[50,10,50,10];
+  assert.match(validate(layout),/版心/);
+  layout.page.marginMm=[10,10,10,10];
+  layout.table.columns[0].widthPct=50.01;
+  assert.equal(validate(layout),"");
+  layout.table.columns[0].widthPct=50.02;
+  assert.match(validate(layout),/100%/);
+  layout.table.columns=normalizeColumnWidths(layout.table.columns);
+  assert.equal(validate(layout),"");
+  layout.table.columns[0].widthPct=1;
+  layout.table.columns[1].widthPct=99;
+  layout.table.columns=normalizeColumnWidths(layout.table.columns);
+  assert.deepEqual(layout.table.columns.map(c=>c.widthPct),[20,80]);
+  layout.table.repeatHead=false;
+  const noRepeat=paginate(layout,data);
+  assert.ok(noRepeat.pages.every(p=>p.repeat===(p.no===1)));
+  layout.table.columns.forEach(c=>c.visible=false);
+  assert.match(validate(layout),/至少/);
   for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);
   assert.equal(app.match(/<button[^>]*:disabled="printBusy [^"]*!printTemplatesReady/g).length,6);
-  assert.equal(app.match(/:disabled="printBusy"/g).length,3);
+  assert.equal(app.match(/:disabled="printBusy"/g).length,2);
   assert.match(saves,/restore \? current\?\.version/);
   assert.match(saves,/fresh\.ok \? fresh\.data : \[\]/);
   assert.equal((await governance.clonePrintTemplate("sales-order",{})).ok,false);
@@ -195,7 +257,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     let change, finish;
     let pending = new Promise(resolve => { finish = resolve; });
     const bindings = {
-      ref, computed:fn=>({get value(){return fn();}}), accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      ref, computed:fn=>({get value(){return fn();}}), accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printCapabilities: ref([]), printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
       printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "", documentType: "sales-order", templateCode: "STANDARD" },
       printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
       fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],

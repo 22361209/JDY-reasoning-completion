@@ -1,0 +1,58 @@
+<template>
+  <div ref="host" class="print-renderer">
+    <span v-if="stageBadge" class="print-stage">{{ { draft:"草稿预览", published:"已发布", builtin:"系统内置" }[stageBadge] }}</span>
+    <p v-if="!model" role="alert">版心不足，请减少列数、缩短文字或调整纸张方向及边距。</p>
+    <div v-else class="print-pages" :style="{ zoom: zoom || Math.min(1, width / (model.box.width*96/25.4+24)) }">
+      <article v-for="sheet in model.pages" :key="sheet.copy+'-'+sheet.no" class="erp-paper"
+        :class="layout.page.size + '-' + layout.page.orientation"
+        :style="{width:model.box.width+'mm',height:model.box.height+'mm',padding:layout.page.marginMm.map(n=>n+'mm').join(' ')}">
+        <div class="erp-sheet">
+          <div v-if="layout.header.companyName" class="erp-company">{{ layout.header.companyName }}</div>
+          <div class="erp-title">{{ model.title }}</div>
+          <div class="erp-fields" :style="{gridTemplateColumns:'repeat('+model.grid+',minmax(0,1fr))'}">
+            <template v-for="field in layout.header.fields" :key="field.key">
+              <span v-if="field.visible">{{ field.label }}：{{ data.header[field.key] }}</span>
+            </template>
+            <span v-if="layout.header.showPrintTime">打印时间：{{ time }}</span>
+          </div>
+          <div v-if="layout.header.headerNote">{{ layout.header.headerNote }}</div>
+          <table :style="{fontSize:model.font+'mm'}">
+            <colgroup><col v-for="c in model.columns" :key="c.key" :style="{width:c.widthPct+'%'}" /></colgroup>
+            <thead v-if="sheet.repeat"><tr :style="{height:model.headHeight+'mm'}"><th v-for="(label,i) in model.labels" :key="i">{{ label }}</th></tr></thead>
+            <tbody><tr v-for="(row,index) in sheet.rows" :key="index" :style="{height:row.height+'mm'}">
+              <td v-for="(value,i) in row.cells" :key="i" :style="{textAlign:model.columns[i].align}"
+                :class="{missing:/未维护|历史未留存/.test(value.replaceAll('\n',''))}">{{ value }}</td>
+            </tr></tbody>
+          </table>
+          <div v-if="sheet.end" class="erp-end">
+            <div v-if="model.summary">{{ model.summary }}</div>
+            <div v-if="model.signatures" class="erp-sign">{{ model.signatures }}</div>
+            <div v-if="layout.signatures.showSeal" class="erp-seal">盖章</div>
+          </div>
+          <footer>{{ layout.footer.footerNote }}
+            <div>第 {{ sheet.copy }} 联 / 共 {{ layout.page.copies }} 联　<span v-if="layout.footer.showPageNumber">第 {{ sheet.no }} 页 / 共 {{ sheet.count }} 页</span></div>
+          </footer>
+        </div>
+      </article>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import type { PrintData, PrintLayout } from "../../services/documentApi";
+import { paginate } from "./printPagination";
+import "./printRenderer.css";
+
+const props = defineProps<{layout:PrintLayout; data:PrintData; zoom?:number; stageBadge?:"draft"|"published"|"builtin"}>();
+const time = new Date().toLocaleString("zh-CN",{hour12:false});
+const host = ref<HTMLElement>();
+const width = ref(640);
+const observer = new ResizeObserver(entries => { width.value = Math.max(100, entries[0].contentRect.width); });
+onMounted(() => observer.observe(host.value!));
+onBeforeUnmount(() => observer.disconnect());
+const model = computed(() => {
+  try { return paginate(props.layout,props.data); } catch { return null; }
+});
+defineExpose({host,model});
+</script>

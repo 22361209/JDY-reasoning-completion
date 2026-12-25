@@ -82,7 +82,7 @@
     @source-select="openSourceSelector"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
+    @print-document="previewOpen = true"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"
@@ -194,9 +194,13 @@
     @cancel-pending-entry-paste="document.cancelPendingEntryPaste"
     @confirm-pending-entry-paste="document.confirmPendingEntryPaste"
   />
+  <DocumentPrintPreviewDialog v-if="previewOpen && document.canRead.value && document.form.billNo"
+    type="sales-out" :bill-no="document.form.billNo" :version="document.form.version"
+    :initial-mode="document.form.outputMode" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
+import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import { sourceFx, snapshot } from "../../../app/trade";
 import { unitText } from "../../../app/tradeMath";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -207,8 +211,9 @@ import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectableDeliveryNoticeLines, type SelectableDeliveryNoticeLine } from "../../../services/salesOrderApi";
 import { useSalesOutDocument, type SalesOutPushDownDraft } from "./useSalesOutDocument";
-import { computed, ref } from "vue";
+import { computed, watchEffect, provide, ref } from "vue";
 
+const previewOpen = ref(false);
 const props = defineProps<{
   title: string;
   subtitle: string;
@@ -401,4 +406,6 @@ defineExpose({
   applyPushDownDraft,
   applyDetail
 });
+provide("openTradePrintPreview", () => { previewOpen.value = true; });
+watchEffect(() => { if (!document.canRead.value || !document.form.billNo) previewOpen.value = false; });
 </script>

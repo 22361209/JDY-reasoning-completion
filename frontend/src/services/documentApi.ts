@@ -650,10 +650,10 @@ export async function getPrintCapabilities(signal?: AbortSignal): Promise<PrintC
     ? result.data as PrintCapability[] : null;
 }
 
-export async function getDocumentPrintData(type: string, billNo: string, displayMode: DisplayMode = "OWN", signal?: AbortSignal, options?: PreviewOptions) {
+export async function getDocumentPrintData(type: string, billNo: string, displayMode: DisplayMode | null = "OWN", signal?: AbortSignal, options?: PreviewOptions) {
   const account = useSessionStore().accountSetId.value;
-  const url = `/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data?displayMode=${encodeURIComponent(displayMode)}`
-    + queryString(options ?? {}, "&");
+  const url = `/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data`
+    + queryString({ displayMode: displayMode ?? undefined, ...options });
   const result = await callDocument(url, "GET", undefined, signal, account);
   const data = result.data;
   if (result.ok && (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length)) {

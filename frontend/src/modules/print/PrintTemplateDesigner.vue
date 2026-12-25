@@ -1,0 +1,173 @@
+<template>
+  <div class="pt-designer">
+    <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited">
+      <p v-if="form.isBuiltin">系统内置模板只读，点击右上角『基于当前克隆副本』即可开始自定义</p>
+      <details open>
+        <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
+        <div class="pt-grid">
+          <label>纸张<select v-model="layout.page.size" data-testid="print-template-paper-size"><option>A4</option><option>A5</option></select></label>
+          <label>方向<select v-model="layout.page.orientation" data-testid="print-template-orientation"><option value="PORTRAIT">纵向</option><option value="LANDSCAPE">横向</option></select></label>
+          <label>联次<input type="number" min="1" max="5" v-model.number="layout.page.copies" data-testid="print-template-copies" /></label>
+          <label>编码<select v-model="layout.codeMode" @change="switchMode" :disabled="!trade"><option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option></select></label>
+          <label v-for="(label,i) in ['上','右','下','左']" :key="label">{{ label }}边距 mm<input v-model.number="layout.page.marginMm[i]" type="number" min="0" max="50" step="0.01" /></label>
+        </div>
+      </details>
+      <details>
+        <summary>抬头与页眉</summary>
+        <label>公司名称<input v-model="layout.header.companyName" maxlength="200" placeholder="留空时按当前账套真实名称打印" /></label>
+        <label>标题覆写<input v-model="layout.header.titleOverride" maxlength="120" /></label>
+        <label>页眉备注<textarea v-model="layout.header.headerNote" maxlength="240" /></label>
+        <label><input v-model="layout.header.showPrintTime" type="checkbox" />打印时间</label>
+        <div v-for="(f,i) in layout.header.fields" :key="f.key" class="pt-row">
+          <input v-model="f.visible" type="checkbox" /><input v-model="f.label" maxlength="40" :aria-label="f.key" />
+          <button :disabled="!i" @click="move(layout.header.fields,i,-1)">↑</button>
+          <button :disabled="i===layout.header.fields.length-1" @click="move(layout.header.fields,i,1)">↓</button>
+        </div>
+      </details>
+      <details open>
+        <summary>明细列 · 可见合计 {{ total.toFixed(2) }}%</summary>
+        <div class="pt-row">
+          <label><input v-model="layout.table.repeatHead" type="checkbox" />重复表头</label>
+          <button @click="balance">按比例配平至 100%</button>
+        </div>
+        <progress :value="total" max="100"></progress>
+        <div v-for="(c,i) in layout.table.columns" :key="c.key" class="pt-row pt-column">
+          <input v-model="c.visible" type="checkbox" :aria-label="'显示'+c.label" />
+          <input v-model="c.label" maxlength="40" :aria-label="c.key" />
+          <select v-model="c.align"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
+          <input type="number" v-model.number="c.widthPct" step="0.01" max="80" min="0" aria-label="列宽百分比" />%
+          <button :disabled="!i" @click="move(layout.table.columns,i,-1)">↑</button>
+          <button :disabled="i===layout.table.columns.length-1" @click="move(layout.table.columns,i,1)">↓</button>
+        </div>
+      </details>
+      <details>
+        <summary>汇总、签章与页脚</summary>
+        <label><input type="checkbox" v-model="layout.summary.visible" />显示汇总</label>
+        <div v-for="f in layout.summary.fields" :key="f.key" class="pt-row">
+          <input type="checkbox" v-model="f.visible" /><input v-model="f.label" maxlength="40" />
+        </div>
+        <label><input type="checkbox" v-model="layout.signatures.visible" />签字栏</label>
+        <label><input type="checkbox" v-model="layout.signatures.showSeal" />印章框</label>
+        <div v-for="slot in layout.signatures.slots" :key="slot.key" class="pt-row">
+          <input type="checkbox" v-model="slot.visible" /><input v-model="slot.label" maxlength="24" />
+        </div>
+        <label>页脚备注<textarea v-model="layout.footer.footerNote" maxlength="240" /></label>
+        <label><input type="checkbox" v-model="layout.footer.showPageNumber" />显示页码</label>
+      </details>
+    </fieldset>
+    <div v-else>正在加载版式</div>
+    <section class="pt-view">
+      <div class="pt-bar">
+        <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
+        <button @click="load(bill)" :disabled="!canRead || !bill">真实预演</button>
+        <button @click="bill=''; load('')">脱敏样例</button>
+        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
+      </div>
+      <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
+      <p v-if="error || validation" role="alert">{{ error || validation }}</p>
+      <PrintRenderer v-if="preview && layout && (!validation || validation.includes('100%'))" :layout="preview.layout" :data="preview" :zoom="zoom"
+        :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
+    </section>
+    <div v-if="history" class="pt-overlay" role="dialog" aria-label="修订历史">
+      <div class="pt-bar"><strong>修订历史 · 只读</strong><button @click="closeHistory">关闭</button></div>
+      <div class="pt-bar">
+        <button v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
+          V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
+        </button>
+        <span v-if="!history.length">尚无发布修订</span>
+      </div>
+      <p v-if="historyError">{{ historyError }}</p>
+      <PrintRenderer v-if="historical && data" :layout="historical" :data="{...data,displayMode:historical.codeMode}" :zoom=".75" />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { useSessionStore } from "../../stores/session";
+import { modes } from "../../app/displayMode";
+import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintData, type PrintRevision, type PrintTemplateConfig, type PrintLayout } from "../../services/documentApi";
+import { paperBox, normalizeColumnWidths, validateDraftLayoutLocally } from "./printPagination";
+import PrintRenderer from "./PrintRenderer.vue";
+import "./printControls.css";
+
+const session = useSessionStore();
+const props = defineProps<{form:PrintTemplateConfig; busy:boolean; dirty:boolean; canRead:boolean; trade:boolean}>();
+const emit = defineEmits<{edit:[]}>();
+const edited = () => emit("edit");
+const bill = ref("");
+const zoom = ref(0);
+const data = ref<PrintData>();
+const error = ref("");
+const layout = computed(() => props.form.editLayout ?? data.value?.layout);
+const box = computed(() => layout.value && paperBox(layout.value.page));
+const validation = computed(() => layout.value && validateDraftLayoutLocally(layout.value));
+const total = computed(() => layout.value?.table.columns.reduce((s,c) => s+(c.visible ? Number(c.widthPct) : 0),0) ?? 0);
+const preview = computed(() => {
+  if (!data.value || !layout.value) return;
+  const l = layout.value;
+  const header = {...l.header,companyName:l.header.companyName || (real.value ? session.tenantName.value : "")};
+  return {...data.value,layout:{...l,header},displayMode:l.codeMode};
+});
+function move<T>(fields:T[],i:number,step:number) {
+  fields.splice(i+step,0,...fields.splice(i,1));
+  edited();
+}
+function switchMode() {
+  const {codeMode,table} = layout.value!;
+  for (const c of table.columns) {
+    if (c.key.startsWith("partner")) c.visible = codeMode!=="OWN";
+    if (c.key.startsWith("own")) c.visible = codeMode!=="PARTNER";
+    if (c.visible && !c.widthPct) c.widthPct = 5;
+  }
+  balance();
+}
+function balance() {
+  const table = layout.value!.table;
+  table.columns = normalizeColumnWidths(table.columns);
+  edited();
+}
+const real = ref(false);
+let request: AbortController | undefined;
+async function load(no:string) {
+  request?.abort();
+  request = new AbortController();
+  const {signal} = request;
+  data.value = undefined;
+  error.value = "";
+  const {documentType:type,templateCode,hasDraft} = props.form;
+  const stage = hasDraft ? "draft" : "published";
+  const displayMode = props.trade ? "BOTH" : "OWN";
+  const result = no && props.canRead
+    ? await getDocumentPrintData(type,no,displayMode,signal,{templateCode,stage})
+    : await getPrintSampleData(type,{templateCode,stage,displayMode},signal);
+  if (signal.aborted) return;
+  real.value = !!no && props.canRead;
+  if (result.ok && result.data?.layout) data.value = result.data;
+  else error.value = result.message || "无法加载预演，请检查权限或单号。";
+}
+const history = ref<PrintRevision[]>();
+const historical = ref<PrintLayout>();
+const historyError = ref("");
+let revisionRequest:AbortController | undefined;
+function closeHistory() {
+  revisionRequest?.abort();
+  history.value = historical.value = undefined;
+  historyError.value = "";
+}
+async function compare(no?:number) {
+  revisionRequest?.abort();
+  revisionRequest = new AbortController();
+  const {signal} = revisionRequest;
+  historical.value = undefined;
+  historyError.value = "";
+  const result = await printRevisions(props.form.documentType,props.form.templateCode,no,signal);
+  if (signal.aborted) return;
+  if (!result.ok) historyError.value = result.message;
+  else if (no) historical.value = result.data?.find(r => r.revisionNo===no)?.layout;
+  else history.value = result.data?.filter(r => r.status==="PUBLISHED");
+}
+defineExpose({openHistory: () => { history.value=[]; void compare(); }});
+watch(() => props.canRead, () => { bill.value=""; closeHistory(); void load(""); }, {immediate:true,flush:"sync"});
+onBeforeUnmount(() => { request?.abort(); closeHistory(); });
+</script>

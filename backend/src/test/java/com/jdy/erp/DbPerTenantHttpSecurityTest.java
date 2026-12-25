@@ -170,7 +170,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .add(new java.math.BigDecimal("1.111")).add(10).add(10).add(10);
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
             .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",precise)))).andExpect(status().isBadRequest());
-        String safeNote="A &amp; B";
+        String safeNote="A &amp; B · IATF 16949:2016 · ISO 9001:2015 · Tel: 0574-88888888 · OE: 31126852991 · AM 09:00";
         var header=(com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header");
         header.put("headerNote",safeNote);
         header.put("titleOverride","R&D / A & B / &quot; &apos; &nbsp; &#65; &#x42;");

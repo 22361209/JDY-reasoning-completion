@@ -99,7 +99,7 @@
     @extra-action="pushDownMaterialScrap"
     @delete-document="noop"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
+    @print-document="previewOpen = true"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"
@@ -181,13 +181,17 @@
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.form.billNo)"
     type="materialIssue" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
+  <DocumentPrintPreviewDialog v-if="previewOpen && document.canRead.value && document.form.billNo"
+    type="material-issue" :bill-no="document.form.billNo" :version="document.form.version"
+    :initial-mode="document.form.outputMode" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
+import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, watchEffect, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -205,6 +209,7 @@ import {
 } from "../../../services/productionApi";
 import { useMaterialIssueDocument } from "./useMaterialIssueDocument";
 
+const previewOpen = ref(false);
 const props = defineProps<{
   title: string;
   subtitle: string;
@@ -595,6 +600,7 @@ function setMessage(message: string, conflict = false) {
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail, setMessage });
+watchEffect(() => { if (!document.canRead.value || !document.form.billNo) previewOpen.value = false; });
 </script>
 
 <style scoped>
