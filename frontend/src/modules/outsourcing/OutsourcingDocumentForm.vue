@@ -311,7 +311,7 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
   editRevision++;
   invalidateLineTargets();
   warehouses.value = [];
-  if (canRead.value) void loadWarehouses();
+  if (batch.value && canRead.value) void loadWarehouses();
   closeSourcePicker();
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); closeSourcePicker(); });
@@ -1150,7 +1150,7 @@ function backendStatusLabel(status: string) {
 }
 
 
-onMounted(()=>{ if (!warehouses.value.length) void loadWarehouses(); });
+onMounted(()=>{ if (batch.value && canRead.value && !warehouses.value.length) void loadWarehouses(); });
 rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
 </script>

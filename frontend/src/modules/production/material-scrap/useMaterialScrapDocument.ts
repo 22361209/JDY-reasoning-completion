@@ -202,7 +202,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function applyDetail(detail: MaterialScrapDetail | DocumentDetail, loadedMessage = "", _sourceLineNo: number | null = null) {
-    if (!canRead.value || !accountSetStillCurrent()) return;
+    if (!canRead.value || !accountSetStillCurrent()) return false;
     retryBillNo.value = "";
     const payload = detail as MaterialScrapDetail;
     const document = normalizeDocument(payload.document ?? {});

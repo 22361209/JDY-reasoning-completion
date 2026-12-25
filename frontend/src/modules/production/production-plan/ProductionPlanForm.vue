@@ -412,14 +412,14 @@ function startNew() {
 async function loadPlan(billNo: string, internal=false) {
   if (!internal) invalidateCommand();
   if (!canRead.value) return false;
-  closeSources(); planId.value="";
+  closeSources();
   const requestEpoch = ++accessEpoch;
   closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
   const result = await fetchProductionPlanDetail(billNo);
   if (!accessStillCurrent(requestEpoch)) return false;
-  if (!result.ok || !result.data) {
+  if (!result.ok || !result.data || result.data.billNo !== billNo) {
     hasError.value = true;
     message.value = result.message || "生产计划加载失败。";
     return false;
@@ -429,7 +429,7 @@ async function loadPlan(billNo: string, internal=false) {
   hasError.value = false;
   message.value = "";
   emit("clearDirty");
-  return form.billNo===billNo;
+  return true;
 }
 
 function appendLine() {

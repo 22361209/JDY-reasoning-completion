@@ -27,6 +27,7 @@ export interface WorkTab {
   settling?: boolean;
   stale?: boolean;
   externalConflict?: boolean;
+  externallyDeleted?: boolean;
   loadFailed?: boolean;
   loadingDetail?: boolean;
   sourceLineNo?: number;

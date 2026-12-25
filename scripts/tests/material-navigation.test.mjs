@@ -652,8 +652,11 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   assert.equal(guard.blocked(third,{pathname:"/api/purchase-orders/draft"}).status,409);
   assert.equal(guard.blocked(third,{pathname:"/api/document-locks/purchaseOrder/PO-003"}),undefined);
   await events.observeDocumentWrite(third,"account-A","/api/purchase-orders/PO-003",new Response(null,{status:204}),()=>true,"DELETE");
-  assert(!registry.tabs.value.includes(third));
-  assert.equal(third.documentKey,undefined);
+  assert(registry.tabs.value.includes(third));
+  assert(third.externallyDeleted && third.externalConflict && third.dirty && third.documentKey);
+  mutate(second,"deleted");
+  assert(!registry.tabs.value.includes(second));
+  assert.equal(second.documentKey,undefined);
   unbind();
   const refresh=compile("export function loader(tabs,createListRecordTarget){const nextTick=async()=>{},documentTypeByFormTabId=()=>undefined,documentAppUnmounted=false;"+
     app.slice(app.indexOf("async function refreshTab("),app.indexOf("async function openCreateListRecord("))+"return refreshTab}");
@@ -666,6 +669,31 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   succeed=true;
   await reload(retry);
   assert(!retry.loadFailed);
+  const stock=read("modules/inventory/stock-count/StockCountForm.vue");
+  const reject=compile("export function run(document){"+stock.slice(stock.indexOf("function applyDetail("),stock.indexOf("\n}",stock.indexOf("function applyDetail("))+2)+"return applyDetail({})}");
+  assert.equal(reject.run({applyDetail:()=>false}),false);
+  const generic=compile("export function load(tabs){const nextTick=async()=>{},documentTypeByFormTabId=()=> 'stockCount',documentAppUnmounted=false,"+
+    "captureDocumentAccess=()=>()=>true,fetchDocumentDetail=async()=>({ok:true,data:{document:{billNo:'A'}}}),applyDocumentLock=async()=>true,"+
+    "openableDocumentTarget=()=>({ref:{value:{applyDetail:()=>false}}});"+
+    app.slice(app.indexOf("async function refreshTab("),app.indexOf("async function openCreateListRecord("))+"return refreshTab}");
+  retry.pendingWrites=2;
+  retry.dirty=true;
+  await generic.load({activeTabId:{value:"a"},activeTab:{value:retry}})(retry);
+  assert(retry.loadFailed && retry.dirty);
+  assert.equal(retry.pendingWrites,2);
+  for (const [path,name] of [["production-plan/ProductionPlanForm.vue","loadPlan"],["bom/BomForm.vue","loadBom"]]) {
+    const src=read("modules/production/"+path);
+    const i=src.indexOf("async function "+name+"(");
+    const testLoader=compile("export function load(form,emit){const noop=()=>{},canRead={value:true},planId={value:'old'},closeSources=noop,closeProductLookup=noop,"+
+      "invalidateCommand=noop,closeProductSelector=noop,productApplyRequestSeq=new Map(),accessStillCurrent=()=>true,"+
+      "pendingCopiedAuditConfirm={},pendingAuditPreviewMessage={},pendingAuditLatestBomCode={},pendingAuditLatestVersionNo={},pendingAuditBlocked={},pendingAuditBlockMessage={},"+
+      "closeMaterialSelector=noop,closeParentMaterialSelector=noop,resetParentMaterialLookup=noop,hasError={},message={},versionConflict={},"+
+      "fetchBomDetail=async()=>({ok:true,data:{id:'wrong'}}),fetchProductionPlanDetail=async()=>({ok:true,data:{billNo:'wrong'}}),applyPlanData=emit,applyBomData=emit;"+
+      "let formGeneration=0,editSeq=0,accessEpoch=0;"+src.slice(i,src.indexOf("\n}",i)+2)+"return "+name+"}");
+    const form={baseBomId:"original",billNo:"A"};
+    assert.equal(await testLoader.load(form,()=>assert.fail("错单不得写入或清脏"))("A"),false);
+    assert.equal(form.baseBomId,"original");
+  }
   const host=read("modules/workspace/DocumentTabHost.vue");
   assert.match(host,/:inert="tab.loadingDetail \|\| tab.loadFailed \|\| tab.externalConflict"/);
   const scroll=compile("export function leave(slot,scrollRestored){const props={tab:{kind:'list'}},scrollers=()=>[],onBeforeUnmount=fn=>fn();"+

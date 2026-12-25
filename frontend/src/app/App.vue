@@ -1103,7 +1103,11 @@ const stopMutations = onDocumentMutated(event => {
     tab.lockMessage = "";
   }
   if (event.action==="deleted") {
-    tabs.closeNow(tab.id);
+    if (tab.dirty && tab.id !== tabs.activeTabId.value) {
+      tab.externallyDeleted=true;
+      tab.externalConflict=true;
+      tab.stale=false;
+    } else tabs.closeNow(tab.id);
   } else if (tab.id !== tabs.activeTabId.value) {
     if (tab.dirty || tab.externalConflict) tab.externalConflict=true;
     else {
@@ -1509,7 +1513,7 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
       || (/supplierMaterialPrice/.test(code) && /^purchase/.test(type))
       || (/customerMaterialPrice/.test(code) && /^(sales|delivery)/.test(type))
       || (/cost/i.test(code) && /^(purchase|sales|delivery)/.test(type)));
-    if (restricted || (sensitive && (tab.documentType || tab.kind==="list"))) tabs.closeNow(tab.id);
+    if (restricted || (sensitive && (tab.documentType || tab.kind==="list" || tab.kind==="report"))) tabs.closeNow(tab.id);
   }
 }, {flush:"sync"});
 onBeforeUnmount(() => { documentAppUnmounted = true; documentPermissionRevision += 1; });
@@ -2093,14 +2097,14 @@ watch(tabs.activeTabId,()=>{
 },{flush:"post"});
 
 async function refreshTab(tab:WorkTab) {
-  if (!tab.billNo || tab.loadingDetail || tab.id!==tabs.activeTabId.value) return;
+  if (!tab.billNo || tab.externallyDeleted || tab.loadingDetail || tab.id!==tabs.activeTabId.value) return;
   if (tab.externalConflict && !window.confirm("重新加载将丢弃当前未保存修改，确认继续？")) return;
   const no=tab.billNo;
   const type=documentTypeByFormTabId(tab.entryId ?? "");
   const current=()=>tabs.activeTab.value===tab && tab.billNo===no && !documentAppUnmounted;
   tab.stale=false;
   tab.loadingDetail=true;
-  tab.pendingWrites=1;
+  tab.pendingWrites = Math.max(0, (tab.pendingWrites ?? 0) + 1);
   tab.loadFailed=false;
   try {
     await nextTick();
@@ -2129,7 +2133,7 @@ async function refreshTab(tab:WorkTab) {
   } finally {
     tab.loadFailed=!!tab.loadingDetail;
     tab.loadingDetail=false;
-    tab.pendingWrites=0;
+    tab.pendingWrites = Math.max(0, (tab.pendingWrites ?? 0) - 1);
   }
 }
 
@@ -2158,11 +2162,11 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   if (opened?.created) {
     await nextTick();
     if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
-    opened.tab.pendingWrites = 1;
+    opened.tab.pendingWrites = Math.max(0, (opened.tab.pendingWrites ?? 0) + 1);
     try {
       await target.open(payload.row, payload.mode);
     } finally {
-      opened.tab.pendingWrites = 0;
+      opened.tab.pendingWrites = Math.max(0, (opened.tab.pendingWrites ?? 0) - 1);
     }
     if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
     if (!payload.row) {
@@ -2587,7 +2591,7 @@ async function openDocumentFromModule(
     return;
   }
   tab.loadingDetail=true;
-  tab.pendingWrites=1;
+  tab.pendingWrites = Math.max(0, (tab.pendingWrites ?? 0) + 1);
   try {
     if (!await applyDocumentLock(tab.id,type,billNo,current,result.data)) return;
     await nextTick();
@@ -2600,9 +2604,9 @@ async function openDocumentFromModule(
     scrollHighlightedSourceLineIntoView();
     if (type!=="salesOrder") clearActiveDirty();
   } finally {
-    tab.loadFailed=!!tab.loadingDetail && !tab.dirty;
+    tab.loadFailed=!!tab.loadingDetail;
     tab.loadingDetail=false;
-    tab.pendingWrites=0;
+    tab.pendingWrites = Math.max(0, (tab.pendingWrites ?? 0) - 1);
   }
 }
 

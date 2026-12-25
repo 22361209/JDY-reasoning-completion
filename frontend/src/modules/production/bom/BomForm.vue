@@ -442,7 +442,7 @@ async function loadBom(id: string) {
   const edit = editSeq;
   const result = await fetchBomDetail(id);
   if (sequence !== formGeneration || edit !== editSeq) return false;
-  if (!result.ok || !result.data) {
+  if (!result.ok || !result.data || result.data.id !== id) {
     hasError.value = true;
     message.value = result.message || "BOM 加载失败。";
     return false;
@@ -452,7 +452,7 @@ async function loadBom(id: string) {
   hasError.value = false;
   message.value = "";
   emit("clearDirty");
-  return form.id===id;
+  return true;
 }
 
 async function copyFromBom(id: string) {

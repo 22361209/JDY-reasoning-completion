@@ -992,7 +992,11 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   const src=read("components/DataListPage.vue");
   const off=ref(false),calls=[];
   let gate=Promise.withResolvers(),reads=0;
-  const state={computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
+  const owner={}, context={}, events=[];
+  const state={listOwner:owner,window:{__jdySessionRequestContext:context,confirm:()=>false},
+    useTabStore:()=>({tabs:ref([{documentType:"purchaseOrder",billNo:"A",dirty:true}])}),
+    useSessionStore:()=>({accountSetId:ref("A")}),publishBatch:(...args)=>events.push(args),
+    computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
     pendingDocumentContext:"A",pendingReason:ref("核查"),pendingVoidUsername:ref(""),pendingVoidPassword:ref(""),
     pendingActionMessage:ref(""),pendingActionRequiresReason:ref(true),batchMessage:ref(""),purchaseBatchType:ref("purchaseOrder"),
     props:{listKey:"purchase-order-form-list"},purchaseBatchActions:{"删除":"delete"},
@@ -1008,10 +1012,15 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
     section(src,"const canBatchDelete =", "const selectedBomRows")+
     'const pendingAction=ref("删除");globalThis.pending=pendingAction;'+
     section(src,"function canSubmitDocumentAction(","async function submitBatchAudit"),state);
+  run(section(read("modules/shell/useShellSession.ts"),"async function runListWrite","const publicSessionRequests"),state);
   state.selectedBillRows.value[0].status="已审核";
   assert.equal(state.canSubmitDocumentAction("删除"),false);
   state.selectedBillRows.value[0].status="草稿";
+  await state.submitPendingAction();
+  assert.equal(calls.length,0);
+  state.window.confirm=()=>true;
   const request=state.submitPendingAction();
+  assert.equal(owner.pendingWrites,1);
   state.closePendingAction();
   await state.submitPendingAction();
   assert.equal(state.pending.value,"删除");
@@ -1026,10 +1035,16 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   state.pending.value="删除";
   state.pendingReason.value="核查";
   const next=state.submitPendingAction();
-  state.invalidateBatch();
-  assert.equal(calls[1].at(-1).aborted,true);
+  state.listUnmounted=true;
+  assert.equal(owner.pendingWrites,1);
   gate.resolve({ok:true});
   await next;
+  assert.equal(owner.pendingWrites,0);
+  assert.equal(events[0][1],"delete");
+  const late=state.runListWrite(owner,async()=>true,()=>events.push("late"));
+  state.window.__jdySessionRequestContext={};
+  await late;
+  assert.equal(events.length,1);
   assert.equal(reads,1);
 });
 

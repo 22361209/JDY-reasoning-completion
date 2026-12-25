@@ -523,6 +523,7 @@
 <script setup lang="ts">
 import { parseTradeJson } from "../services/tradeJson";
 import { tabSessions, useTabStore } from "../stores/tabs";
+import { runListWrite } from "../modules/shell/useShellSession";
 import { onDocumentMutated, emitDocumentMutated, type DocumentMutation } from "../modules/workspace/workspaceEvents";
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { columnScope } from "./table/columnScope";
@@ -1591,7 +1592,7 @@ watch(masterListContext, () => {
 }, { flush: "sync" });
 
 onUnmounted(() => {
-  invalidateBatch();
+  // Let dispatched writes settle even when the list is unmounted.
   listUnmounted = true;
   documentContextRevision += 1;
   reloadSerial += 1;
@@ -2406,6 +2407,12 @@ async function submitPendingAction() {
   const voidUsername = pendingVoidUsername.value.trim();
   const voidPassword = pendingVoidPassword.value;
   const type = purchaseBatchType.value;
+  if (action==="删除" && !isMasterList.value) {
+    const targetType=type ?? singleDocumentType();
+    const selected=new Set(selectedUniqueBillRows.value.map(row=>String(row.billNo)));
+    const dirty=useTabStore().tabs.value.some(tab=>tab.documentType===targetType && tab.dirty && tab.billNo && selected.has(tab.billNo));
+    if (dirty && !window.confirm("所选单据中有未保存的编辑。删除后这些内容仅保留在只读页签中，确认继续删除？")) return;
+  }
   if (!isMasterList.value && type && purchaseBatchActions[action]) {
     const context = masterListContext();
     const targets = selectedUniqueBillRows.value.map(row => {
@@ -2416,9 +2423,9 @@ async function submitPendingAction() {
     const controller = batchController = new AbortController();
     documentBatchBusy.value = true;
     try {
-      const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal);
+      const result = await runListWrite(listOwner, () => purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal),
+        result => { if (result.ok) publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo)); });
       if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
-      if (result.ok) publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo));
       batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。`
         : result.status >= 400 && result.status < 500 ? `批量${action}已回滚，整批未修改。${result.message}`
         : `批量${action}结果未确认，请刷新核对后再操作。`;
@@ -2490,9 +2497,9 @@ async function submitBatchAudit() {
     batchMessage.value = "请选择可审核的草稿单据。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => auditDocument(type, billNo, purchaseMutation(type, billNo))));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => auditDocument(type, billNo, purchaseMutation(type, billNo)))),
+    results => { publishBatch(type,"audit",targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  publishBatch(type,"audit",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
@@ -2512,9 +2519,9 @@ async function submitBatchReverse() {
     batchMessage.value = "请选择已审核单据再反审核。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => reverseDocument(type, billNo, purchaseMutation(type, billNo))));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => reverseDocument(type, billNo, purchaseMutation(type, billNo)))),
+    results => { publishBatch(type,"reverse",targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  publishBatch(type,"reverse",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `反审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查下游单据约束"}`
@@ -2539,9 +2546,9 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
     return;
   }
   const reason = reasonInput || `列表批量${action}`;
-  const results = await Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason, purchaseMutation(type, billNo))));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason, purchaseMutation(type, billNo)))),
+    results => { publishBatch(type,apiAction,targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  publishBatch(type,apiAction,targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${action}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
@@ -2563,9 +2570,9 @@ async function submitBatchVoid(reason: string, username: string, password: strin
     username,
     password
   };
-  const results = await Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload, purchaseMutation(type, billNo))));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload, purchaseMutation(type, billNo)))),
+    results => { publishBatch(type,"void",targets.filter((_,index)=>results[index].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  publishBatch(type,"void",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `作废完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查账号密码或下游约束"}`
@@ -2589,9 +2596,9 @@ async function submitBatchDelete() {
     batchMessage.value = "请选择可删除的草稿单据。";
     return;
   }
-  const results = await Promise.all(targets.map((billNo) => deleteDocument(type, billNo, purchaseMutation(type, billNo))));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map((billNo) => deleteDocument(type, billNo, purchaseMutation(type, billNo)))),
+    results => { publishBatch(type,"delete",targets.filter((_,i)=>results[i].ok)); });
   if (listUnmounted || context !== masterListContext()) return;
-  publishBatch(type,"delete",targets.filter((_,i)=>results[i].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `删除完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "只有草稿单据可以删除"}`
@@ -2743,9 +2750,9 @@ async function submitBomStatus(enabled: boolean) {
     return;
   }
   const context=masterListContext();
-  const results = await Promise.all(targets.map(row => setBomEnabled(String(row.id), String(row.revision), enabled)));
+  const results = await runListWrite(listOwner, () => Promise.all(targets.map(row => setBomEnabled(String(row.id), String(row.revision), enabled))),
+    results => { publishBatch("bom","validity",targets.filter((_,i)=>results[i].ok).map(row=>String(row.id))); });
   if (listUnmounted || context!==masterListContext()) return;
-  publishBatch("bom","validity",targets.filter((_,i)=>results[i].ok).map(row=>String(row.id)));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${enabled ? "启用" : "禁用"}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查 BOM 状态"}`

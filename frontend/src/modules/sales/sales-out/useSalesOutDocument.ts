@@ -312,7 +312,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
-    if (!canRead.value) return;
+    if (!canRead.value) return false;
     receipt.retry.value = null;
     accessEpoch += 1;
     clearPendingDocumentActions();

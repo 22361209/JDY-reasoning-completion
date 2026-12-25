@@ -472,7 +472,7 @@ function startNew() {
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   availabilityBasisOpen.value = false;
   actionError.value = "";
-  document.applyDetail(detail, message, sourceLineNo);
+  return document.applyDetail(detail, message, sourceLineNo);
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail });

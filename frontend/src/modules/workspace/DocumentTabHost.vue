@@ -9,8 +9,8 @@
       </slot>
     </div>
     <div v-if="tab.loadingDetail || tab.loadFailed || tab.externalConflict" class="warning" role="alert">
-      {{ tab.loadingDetail ? "正在加载单据…" : tab.loadFailed ? "单据加载失败，请重新加载。" : "该单据已在其他页面变更，请重新加载最新数据后再操作" }}
-      <button v-if="!tab.loadingDetail" type="button" @click="emit('reload')">{{ tab.loadFailed ? "重新加载" : "刷新最新单据" }}</button>
+      {{ tab.loadingDetail ? "正在加载单据…" : tab.externallyDeleted ? "该单据已在其他页面被删除，当前未保存内容已保留只读，请另存新单或手动关闭。" : tab.loadFailed ? "单据加载失败，请重新加载。" : "该单据已在其他页面变更，请重新加载最新数据后再操作" }}
+      <button v-if="!tab.loadingDetail && !tab.externallyDeleted" type="button" @click="emit('reload')">{{ tab.loadFailed ? "重新加载" : "刷新最新单据" }}</button>
     </div>
     <div style="display:contents" :inert="tab.loadingDetail || tab.loadFailed || tab.externalConflict"><slot /></div>
   </div>

@@ -29,6 +29,22 @@ type SessionRuntimeWindow = Window & {
   __jdyOriginalFetch?: typeof window.fetch;
   __jdySessionRequestContext?: object;
 };
+// Receipt lifetime follows the authenticated account, independently of the list component.
+export async function runListWrite<T>(owner:import("../../stores/tabs").WorkTab, write:()=>Promise<T>, publish:(result:T)=>void) {
+  const runtime=window as SessionRuntimeWindow;
+  const session=useSessionStore();
+  const context=runtime.__jdySessionRequestContext;
+  const account=session.accountSetId.value;
+  owner.pendingWrites=(owner.pendingWrites ?? 0)+1;
+  try {
+    const result=await write();
+    if (context && context===runtime.__jdySessionRequestContext && account===session.accountSetId.value) publish(result);
+    return result;
+  } finally {
+    owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
+  }
+}
+
 const publicSessionRequests = new Set([
   "GET /api/system/health",
   "GET /api/system/session",
@@ -312,7 +328,7 @@ export function useShellSession(handles: {
         response = await runtimeWindow.__jdyOriginalFetch!(input, init);
         if (response.ok && owner?.documentType && handles.observeDocumentWrite) {
           await handles.observeDocumentWrite(owner,account,url.pathname,response,()=>context===runtimeWindow.__jdySessionRequestContext
-            && account===session.accountSetId.value && tabs.tabs.value.includes(owner),method).catch(()=>{});
+            && account===session.accountSetId.value,method).catch(()=>{});
         }
       } finally {
         if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);

@@ -94,7 +94,7 @@ test("save sends identity and keeps the local form on conflict", async () => {
 
 test("list selection sends the selected historical identity", async () => {
   const s = windowState();
-  Object.assign(s,{refreshInPlace(){},listUnmounted:false,masterListContext:()=>1,publishBatch(){},selectedBomRows:{value:[s.form]},batchMessage:{},isBomRowEnabled:()=>false,reload(){}});
+  Object.assign(s,{listOwner:{},runListWrite:(_,fn)=>fn(),refreshInPlace(){},listUnmounted:false,masterListContext:()=>1,publishBatch(){},selectedBomRows:{value:[s.form]},batchMessage:{},isBomRowEnabled:()=>false,reload(){}});
   handlers(list,["submitBomStatus"],s);
   await s.submitBomStatus(true);
   assert.deepEqual(s.calls[0],["/api/production/boms/key/enable","POST",{expectedRevision:"rev"}]);

@@ -186,7 +186,7 @@ test("production task and plan selections submit a single atomic batch and repor
       pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionMessage:{},isMasterList:{value:false},
       pendingDocumentContext:1,masterListContext:()=>1,canSubmitDocumentAction:()=>true,listUnmounted:false,
       selectedUniqueBillRows:{value:[{id:1,billNo:"A",version:0},{id:2,billNo:"B",version:5}]},
-      batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},refreshInPlace(){},
+      listOwner:{},runListWrite:(_,fn)=>fn(),batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},refreshInPlace(){},
       purchaseBatch:async(...args)=>{ calls.push(args); return {ok:false,status:409,message:"请刷新"}; }};
     runInNewContext(stripTypeScriptTypes([
       between(src,"const documentActionTypeByListKey:","const deleteSupportedDocumentTypes"),

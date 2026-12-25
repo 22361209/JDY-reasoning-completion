@@ -481,7 +481,7 @@ function startNew() {
 }
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
-  document.applyDetail(detail, message, sourceLineNo);
+  return document.applyDetail(detail, message, sourceLineNo);
 }
 
 watch([() => document.form.billNo, document.stockCountContextRevision, canReplenish],
