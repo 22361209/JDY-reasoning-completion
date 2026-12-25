@@ -3165,7 +3165,7 @@
     "backend/src/test/java/com/bld/erp/BomWorkbookTest.java": "9760da5aab9371958f01454284fdd80bc7d3690765da6119478587251519f671",
     "backend/src/test/java/com/bld/erp/ContextBudgetListener.java": "8c2a47cb746f934202dbef2f484b5c90bdd26ce682d2aa8f87ae93972e234c7d",
     "backend/src/test/java/com/bld/erp/ContextClassOrderer.java": "5bebb20af10ea57f694c8f20f3668bd70954e338d8bbf58ab2c5c38a78f05de6",
-    "backend/src/test/java/com/bld/erp/ContextClassOrdererTest.java": "4b53ded43c2a54027b2cbc8aac2d952e5b4efd8a769c984a20f9a285515d42a2",
+    "backend/src/test/java/com/bld/erp/ContextClassOrdererTest.java": "7ec7996e0fb6ae5f11898b093fdab1c6bcea13ac847f70b7743347126ca750a2",
     "backend/src/test/java/com/bld/erp/DbPerTenantHttpSecurityTest.java": "bb03669f01d8a7d9b3f6244cd6d843c1816a16510d2faa1d0a2efcf9270a1e5a",
     "backend/src/test/java/com/bld/erp/DbPerTenantIsolationTest.java": "f9dd337c494a90cf2ec57005b69fae52c82e1477bdf0a034207b8cab1038df8d",
     "backend/src/test/java/com/bld/erp/ErpTestRebuildTest.java": "a6e5c5364f9fd5be4244ba73a41994e1699e3c7683f3acb1740821369e0d70ff",

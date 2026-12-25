@@ -58,7 +58,7 @@ class ContextClassOrdererTest {
                 "BomConcurrencyTest", "BomHardeningTest", "BomPhase2QueryDiffTest", "BomPurchaseFlowTest", "BomUpgradeTest", "BomWorkbookTest", "OutsourcingConsumptionTest", "OutsourcingSettlementTest", "ProductPresetGovernanceTest", "VendorPoolTest",
                 "OutsourcingHardeningTest",
                 "ErpTestRebuildTest", "ProductionPostingTest", "TransferLifecycleTest", "WeldLossTest",
-                "AccountSetModernizationTest", "ArapCutTest", "DbPerTenantIsolationTest", "ImportDrainRaceTest", "BldErpApplicationTests", "ProductionPreviewTest");
+                "AccountSetModernizationTest", "ArapCutTest", "BldErpApplicationTests", "DbPerTenantIsolationTest", "ImportDrainRaceTest", "ProductionPreviewTest");
         assertThat(classes.stream().sorted(ContextClassOrderer.order(true)).map(Class::getSimpleName).toList())
             .containsExactly(
                 "BackupFileTest", "RegressionOwnedRuntimeContextTest", "AccountTargetTest", "SystemHealthControllerTest", "ProductFitmentTest", "PartnerPriceWriterTest", "MasterDataFieldsTest", "OutsourcingBaselineIT", "FixturePasswordHashTest", "ContextClassOrdererTest", "BomQuantityPolicyTest", "ArchitectureTest",
@@ -67,6 +67,6 @@ class ContextClassOrdererTest {
                 "VendorPoolTest", "ProductPresetGovernanceTest", "OutsourcingSettlementTest", "OutsourcingConsumptionTest", "BomWorkbookTest", "BomUpgradeTest", "BomPurchaseFlowTest", "BomPhase2QueryDiffTest", "BomHardeningTest", "BomConcurrencyTest",
                 "OutsourcingHardeningTest",
                 "WeldLossTest", "TransferLifecycleTest", "ProductionPostingTest", "ErpTestRebuildTest",
-                "ProductionPreviewTest", "BldErpApplicationTests", "ImportDrainRaceTest", "DbPerTenantIsolationTest", "ArapCutTest", "AccountSetModernizationTest");
+                "ProductionPreviewTest", "ImportDrainRaceTest", "DbPerTenantIsolationTest", "BldErpApplicationTests", "ArapCutTest", "AccountSetModernizationTest");
     }
 }
