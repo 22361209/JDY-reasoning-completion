@@ -11,32 +11,21 @@
   >
     <div class="navigation-zone" @mouseleave="closeNavigation">
       <aside class="primary-nav" aria-label="主模块导航">
-        <div class="brand-toggle"><ShellBrand v-if="!navCollapsed" />
-        <button
-          class="shell-icon-button"
-          type="button"
-          :aria-label="navCollapsed ? '展开导航' : '收起导航'"
-          :title="navCollapsed ? '展开导航' : '收起导航'"
-          aria-controls="primary-modules"
-          :aria-expanded="!navCollapsed"
-          @click="navCollapsed = !navCollapsed"
-        >
-          <ShellIcon name="导航" :size="19" />
-        </button>
+        <div class="brand-toggle">
+          <ShellBrand @mouseenter="closeNavigation" @focus="closeNavigation" @click="tabs.activeTabId.value = 'home'" />
+          <button
+            class="shell-icon-button"
+            type="button"
+            :aria-label="navCollapsed ? '展开导航' : '收起导航'"
+            :title="navCollapsed ? '展开导航' : '收起导航'"
+            aria-controls="primary-modules"
+            :aria-expanded="!navCollapsed"
+            @click="navCollapsed = !navCollapsed"
+          >
+            <ShellIcon name="导航" :size="19" />
+          </button>
         </div>
         <nav id="primary-modules" aria-label="业务模块">
-          <button
-            class="primary-nav__item"
-            :class="{ active: !modulePanelOpen && tabs.activeTab.value.kind === 'home' }"
-            type="button"
-            title="首页工作台"
-            aria-label="首页工作台"
-            @mouseenter="closeNavigation"
-            @focus="closeNavigation"
-            @click="tabs.activeTabId.value = 'home'"
-          >
-            <ShellIcon name="工作台" /><span>工作台</span>
-          </button>
           <template v-for="module in visibleModules" :key="module.name">
             <div v-if="module.name === '销售管理' || module.name === '基础资料'" class="nav-label">
               {{ module.name === '销售管理' ? '业务管理' : '资料与设置' }}
@@ -1364,8 +1353,15 @@ const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) =>
 const activeEntryGroups = computed(() => activeModule.value.groups
   .map((group) => ({ ...group, entries: group.entries.filter(canShowEntry) }))
   .filter((group) => group.entries.length > 0));
-const homeSearchGroups = computed(() => isAuthenticated.value && session.masterDataSessionKey.value && !accountSetSwitching.value
-  ? searchHomeNavigation(typedModuleCatalog, keyword.value, canShowEntry) : []);
+const homeSearchGroups = computed(() => {
+  if (!isAuthenticated.value || !session.masterDataSessionKey.value || accountSetSwitching.value) return [];
+  const groups = searchHomeNavigation(typedModuleCatalog, keyword.value, canShowEntry);
+  const query = keyword.value.trim();
+  if (query && "首页工作台".includes(query)) {
+    groups.unshift({ module: "工作台", entries: [{ id: "home", label: "首页工作台", module: "工作台", mode: "home" }] });
+  }
+  return groups;
+});
 const authorizedHomePendingTodos = computed(() => {
   if (!isAuthenticated.value || !session.masterDataSessionKey.value) return [];
   const entries = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries));
@@ -1692,7 +1688,13 @@ async function openDirect(hit: SearchHit) {
 }
 
 function openHomeSearchEntry(entry: ShellEntry) {
-  if (!isAuthenticated.value || !session.masterDataSessionKey.value || accountSetSwitching.value || !isImplementedHomeEntry(entry) || !canOpenEntry(entry)) return;
+  if (!isAuthenticated.value || !session.masterDataSessionKey.value || accountSetSwitching.value) return;
+  if (entry.id === "home") {
+    keyword.value = "";
+    tabs.activeTabId.value = "home";
+    return;
+  }
+  if (!isImplementedHomeEntry(entry) || !canOpenEntry(entry)) return;
   keyword.value = "";
   void openEntry(entry);
 }

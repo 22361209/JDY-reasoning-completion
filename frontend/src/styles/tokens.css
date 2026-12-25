@@ -6,9 +6,11 @@
   --erp-font-size-lg: 16px;
   --erp-font-size-xl: 20px;
 
-  --erp-color-primary: #007970;
-  --erp-color-primary-hover: #006860;
-  --erp-color-primary-active: #045952;
+  --erp-color-primary: #2563eb;
+  --erp-color-primary-hover: #1d4ed8;
+  --erp-color-primary-active: #1e40af;
+  --erp-accent-soft: #eff6ff;
+  --erp-accent-border: #bfdbfe;
   --erp-color-danger: #ba403c;
   --erp-color-danger-hover: #9f3928;
   --erp-color-success: #16734a;
@@ -24,7 +26,7 @@
   --erp-color-surface-subtle: #f6f9fb;
   --erp-color-workspace: #f2f5f8;
   --erp-color-disabled: #edf1f5;
-  --erp-color-focus-ring: rgba(0, 121, 112, 0.24);
+  --erp-color-focus-ring: rgba(37, 99, 235, 0.2);
 
   --erp-space-1: 4px;
   --erp-space-2: 6px;

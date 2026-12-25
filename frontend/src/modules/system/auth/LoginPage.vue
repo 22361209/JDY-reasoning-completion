@@ -2,21 +2,21 @@
   <section class="login-page" data-testid="login-page">
     <div class="login-workspace">
       <div class="login-art">
-        <ShellBrand />
+        <ShellBrand static-logo />
         <svg aria-hidden="true" viewBox="0 0 460 490" preserveAspectRatio="xMidYMid slice">
           <defs>
             <pattern id="drafting" width="84" height="48" patternUnits="userSpaceOnUse">
-              <path d="M0 0l84 48M84 0 0 48" fill="none" stroke="#8ce5d2" stroke-opacity=".12" stroke-width=".8" />
+              <path d="M0 0l84 48M84 0 0 48" fill="none" stroke="#93c5fd" stroke-opacity=".12" stroke-width=".8" />
             </pattern>
             <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#a7f4df" /><stop offset="1" stop-color="#259d96" />
+              <stop stop-color="#bfdbfe" /><stop offset="1" stop-color="#2563eb" />
             </linearGradient>
             <g id="plate" stroke-linejoin="round" stroke-width="1.2">
-              <path d="M102 82l128 73v19l-128-73Z" fill="#225868" />
-              <path d="M230 155l128-73v19l-128 73Z" fill="#133349" />
+              <path d="M102 82l128 73v19l-128-73Z" fill="#224c89" />
+              <path d="M230 155l128-73v19l-128 73Z" fill="#132d49" />
               <path fill-rule="evenodd" d="M230 9 358 82 230 155 102 82ZM230 49a57 33 0 1 0 .1 0Z" />
               <path d="M175 91a57 33 0 0 1 110 0M102 91l128 73 128-73" fill="none" />
-              <g fill="#123044">
+              <g fill="#122644">
                 <ellipse cx="230" cy="32" rx="7" ry="4" />
                 <ellipse cx="230" cy="132" rx="7" ry="4" />
                 <ellipse cx="140" cy="82" rx="7" ry="4" />
@@ -25,16 +25,16 @@
             </g>
           </defs>
           <rect width="460" height="490" fill="url(#drafting)" />
-          <g fill="none" stroke="#62b2aa" stroke-width=".8">
+          <g fill="none" stroke="#6099d9" stroke-width=".8">
             <path d="M-10 243 230 106 470 243M-10 277l240 137 240-137" />
             <ellipse cx="230" cy="322" rx="204" ry="117" />
             <ellipse cx="230" cy="322" rx="189" ry="108" stroke-dasharray="2 5" />
             <path d="M230 28v438M102 111v288M358 111v288M140 161v161M320 161v161" stroke-dasharray="7 6" />
           </g>
-          <use href="#plate" y="240" fill="#18505e" stroke="#7dc8c3" />
-          <use href="#plate" y="164" fill="#317c7d" stroke="#a8eee2" />
-          <use href="#plate" y="88" fill="url(#edge)" stroke="#a8eee2" />
-          <path d="M230 53v318M78 170h304" stroke="#bfeee7" stroke-width=".8" stroke-dasharray="10 4 2 4" opacity=".72" />
+          <use href="#plate" y="240" fill="#183e73" stroke="#7db6fa" />
+          <use href="#plate" y="164" fill="#3164ad" stroke="#a8d2ff" />
+          <use href="#plate" y="88" fill="url(#edge)" stroke="#a8d2ff" />
+          <path d="M230 53v318M78 170h304" stroke="#dbeafe" stroke-width=".8" stroke-dasharray="10 4 2 4" opacity=".72" />
         </svg>
       </div>
       <form class="login-panel" @submit.prevent="submitLogin">
@@ -172,7 +172,7 @@ defineExpose({
 .login-art {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at 60% 70%, #165354, transparent 66%), var(--nav-bg);
+  background: radial-gradient(ellipse at 60% 70%, #1e40af, transparent 66%), #14283b;
 }
 .login-art .shell-brand { margin: 14px 24px; }
 .login-art > svg {

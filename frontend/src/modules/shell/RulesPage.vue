@@ -63,8 +63,8 @@ const matches = computed(() => rules.filter(row => row.join(" ").includes(query.
 <style scoped>
 .rules-page { overflow: auto; padding: 16px 28px; background: white; flex: 1; }
 input { width: min(360px,100%); height:32px; padding:0 12px; border-radius:7px; border:1px solid #cedee7; background:#f6f9fb; color:inherit; font:inherit; }
-input:focus { outline:2px solid #138479; }
+input:focus { outline:2px solid var(--erp-color-primary); }
 section { border-top: 1px solid #e3ebef; margin-top: 14px; }
-h3 { color: #106b64; margin: 12px 0 5px; }
+h3 { color: var(--erp-color-primary-hover); margin: 12px 0 5px; }
 p { margin: 0; line-height: 1.7; }
 </style>

@@ -50,6 +50,6 @@ function output(path:string) {
 </template>
 <style scoped>
 .output-menu { position: relative; }
-.output-menu > button { cursor:pointer; color:#076e63; }
+.output-menu > button { cursor:pointer; color:var(--erp-color-primary); }
 .command-panel { min-width: 155px; }
 </style>

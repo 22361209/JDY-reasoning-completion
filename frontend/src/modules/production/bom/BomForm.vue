@@ -583,6 +583,7 @@ async function save() {
 function canAuditSaved() {
   if (form.id && !props.dirty) return true;
   hasError.value = true;
+  validationAttempt.value++;
   message.value = "请先保存修改，再审核 BOM。";
   return false;
 }
@@ -596,7 +597,6 @@ async function audit() {
     if (!current() || id !== form.id || revision !== form.revision || !canAuditSaved()) return;
     if (!preview.ok) {
       hasError.value = true;
-      validationAttempt.value++;
       message.value = preview.message || "BOM 审核预检失败。";
       return;
     }

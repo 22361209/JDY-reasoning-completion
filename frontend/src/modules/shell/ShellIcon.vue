@@ -9,22 +9,56 @@
     stroke="currentColor"
     stroke-linecap="round"
     stroke-linejoin="round"
-    stroke-width="1.75"
+    stroke-width="1.8"
   >
-    <path :d="paths[name] || paths.工作台" />
+    <template v-if="name === '销售管理'">
+      <path d="M3 17l6-6 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </template>
+    <template v-else-if="name === '采购管理'">
+      <path d="M6 7h12l1 13H5L6 7Z" />
+      <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+      <path d="m9.5 13.5 2 2 3.5-3.5" />
+    </template>
+    <template v-else-if="name === '库存管理'">
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+      <path d="m12 12 8-4.5" />
+      <path d="M12 12v9" />
+      <path d="M12 12 4 7.5" />
+    </template>
+    <template v-else-if="name === '资金管理'">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M3 10h18" />
+      <circle cx="16.5" cy="14.5" r="1.5" />
+    </template>
+    <template v-else-if="name === '生产管理'">
+      <path d="M3 20V9l6 4V9l6 4V6h6v14H3Z" />
+      <path d="M7 17h2M12 17h2M17 17h1M17 11h1" />
+    </template>
+    <template v-else-if="name === '委外管理'">
+      <path d="M17 4l3 3-3 3" />
+      <path d="M4 11V9a2 2 0 0 1 2-2h14" />
+      <path d="M7 20l-3-3 3-3" />
+      <path d="M20 13v2a2 2 0 0 1-2 2H4" />
+    </template>
+    <template v-else-if="name === '基础资料'">
+      <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
+    </template>
+    <template v-else-if="name === '系统设置'">
+      <path d="M4 7h9M17 7h3" />
+      <circle cx="15" cy="7" r="2" />
+      <path d="M4 17h3M11 17h9" />
+      <circle cx="9" cy="17" r="2" />
+    </template>
+    <path v-else :d="paths[name] || paths.工作台" />
   </svg>
 </template>
 
 <script lang="ts">
 const paths: Record<string, string> = {
   工作台: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  销售管理: "M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6a1 1 0 0 1 1 1v3H8V4a1 1 0 0 1 1-1ZM8 11h.2m3.8 0h4M8 16h.2m3.8 0h4",
-  采购管理: "M2 3h3l3 12h10a2 2 0 0 0 2-1.6L22 7H6M10 20a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm10 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z",
-  库存管理: "M3 21V8l9-5 9 5v13H3ZM7 21V11h10v10M7 14.5h10M7 18h10",
-  生产管理: "M3 21V3h4l1 9 6-4v4l7-4v13H3ZM7 17h1m3.5 0h1m3.5 0h1",
-  委外管理: "M2 17V5h12v12H9m-7 0h2m10 0h1m5 0h2v-5l-4-4h-4M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm11 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z",
-  基础资料: "M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5",
-  系统设置: "M9.5 2h5l.5 2.6 2 1.2 2.6-.8 2.4 4.2-2 1.8v2l2 1.8-2.4 4.2-2.6-.8-2 1.2-.5 2.6h-5L9 19.4l-2-1.2-2.6.8L2 14.8 4 13v-2L2 9.2 4.4 5l2.6.8 2-1.2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z",
   账套: "M3 6a9 3.5 0 0 0 18 0 9 3.5 0 0 0-18 0Zm0 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0",
   搜索: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5",
   导航: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16",

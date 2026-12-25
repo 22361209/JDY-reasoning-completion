@@ -53,8 +53,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", help));
 </script>
 <style scoped>
 .quick-help { position: relative; }
-.erp-shell .global-bar .quick-help > button { text-align:center; padding:0; display:grid; place-items:center; width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 700; color: #076e63; background: #e4f5f0; }
+.erp-shell .global-bar .quick-help > button { text-align:center; padding:0; display:grid; place-items:center; width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 700; color: var(--erp-color-primary); background: var(--erp-accent-soft); }
 section { position: absolute; top: 36px; right: 0; z-index: 100; background: white; padding: 18px; width: min(368px, 88vw); box-shadow: 0 6px 26px #193c5530; border-radius: 10px; outline: none; }
 kbd { float: right; padding: 2px 6px; background: #eef4f7; border-radius: 4px; }
-.erp-shell .global-bar .quick-help section button { color: #06766a; font-weight: 600; }
+.erp-shell .global-bar .quick-help section button { color: var(--erp-color-primary); font-weight: 600; }
 </style>
