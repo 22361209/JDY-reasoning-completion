@@ -87,7 +87,7 @@
         <strong v-if="form.closed">已结案</strong>
         <span v-if="form.billNo">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
         <button :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
-        <button :disabled="submitting" v-if="hasAction('audit') && statusLabel === '已审核'" @click="orderAction(form.closed ? 'reopen' : 'close')">{{ form.closed ? '反结案' : '手动结案' }}</button>
+        <button :disabled="submitting" v-if="hasAction('audit') && rawStatus === 'AUDITED'" @click="orderAction(form.closed ? 'reopen' : 'close')">{{ form.closed ? '反结案' : '手动结案' }}</button>
       </div>
       <button v-if="intent?.billNo" :disabled="submitting" @click="retryDetail">重试加载详情 {{ intent.billNo }}</button>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
@@ -108,7 +108,7 @@
         </template>
       </section>
 
-      <span v-if="statusLabel === '已审核' && pushState.hint" role="status">{{ pushState.hint }}</span>
+      <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <button v-if="canVoid" :disabled="submitting" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         table-class="entry-native-table" :columns="lineColumns" :rows="lines">
@@ -191,6 +191,8 @@
 </template>
 
 <script setup lang="ts">
+import { rememberForm } from "../workspace/tabState";
+
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
 import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number};
@@ -303,7 +305,7 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), props.kind], () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...session.permissionCodes.value].sort(), props.kind]), () => {
   intent.value=undefined;
   accessEpoch += 1;
   editRevision++;
@@ -315,7 +317,12 @@ onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTa
 
 const printTypes = { workOrder:"outsourcing-work-order", issue:"outsourcing-material-issue",
   receipt:"outsourcing-receipt", return:"outsourcing-return", scrap:"outsourcing-scrap" };
-const statusLabel = ref("草稿");
+const rawStatus = ref("DRAFT");
+const statusLabel = computed(()=>backendStatusLabel(rawStatus.value));
+function safeVersion(value:unknown) {
+  if (typeof value!=="number" && (typeof value!=="string" || !/^\d+$/.test(value))) return undefined;
+  return Number.isSafeInteger(Number(value)) && Number(value)>=0 ? Number(value) : undefined;
+}
 const message = ref("");
 type Consumption = {
   lineNo:number; materialId:string; warehouseId:string|null; warehouseCode?:string;
@@ -342,16 +349,16 @@ const componentLines = reactive<ComponentDemandLine[]>([]);
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const batch = computed(() => props.kind === "issue" || props.kind === "receipt");
 const batchEditable = computed(() => batch.value && !!form.billNo && canEdit.value);
-const canEdit = computed(() => !intent.value?.billNo && canCreate.value && statusLabel.value === "草稿" && (props.kind === "workOrder" || batch.value || !form.billNo));
+const canEdit = computed(() => !intent.value?.billNo && canCreate.value && rawStatus.value === "DRAFT" && (props.kind === "workOrder" || batch.value || !form.billNo));
 const canSave = computed(() => canEdit.value && (props.kind === "workOrder" || Boolean(form.sourceBillNo.trim())));
-const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "草稿");
-const canReverse = computed(() => !form.closed && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "已审核");
+const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && rawStatus.value === "DRAFT");
+const canReverse = computed(() => !form.closed && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && rawStatus.value === "AUDITED");
 const canSourceSelect = computed(() => !submitting.value && canEdit.value && props.kind !== "workOrder" && !form.billNo);
 const showPrimaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
 const pushState = computed(() => pushAvailability(props.kind, Number(remainingQty.value)));
-const canPrimaryPush = computed(() => !intent.value?.billNo && !form.closed && (props.kind !== "workOrder" || form.mode === "VENDOR_POOL") && pushState.value.primary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canPrimaryPush = computed(() => !intent.value?.billNo && !form.closed && (props.kind !== "workOrder" || form.mode === "VENDOR_POOL") && pushState.value.primary && canCreate.value && !props.dirty && rawStatus.value === "AUDITED" && Boolean(form.billNo.trim()));
 const showSecondaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canSecondaryPush = computed(() => !intent.value?.billNo && !form.closed && pushState.value.secondary && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canSecondaryPush = computed(() => !intent.value?.billNo && !form.closed && pushState.value.secondary && canCreate.value && !props.dirty && rawStatus.value === "AUDITED" && Boolean(form.billNo.trim()));
 const primaryPushLabel = computed(() => props.kind === "receipt" ? "下推退货" : "下推发料（支持分批）");
 const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库（支持分批）");
 const sourceLabel = computed(() => {
@@ -470,7 +477,7 @@ function startNew() {
   form.remark = "";
   lines.splice(0, lines.length, emptyLine());
   componentLines.splice(0, componentLines.length);
-  statusLabel.value = "草稿";
+  rawStatus.value = "DRAFT";
   message.value = "";
   closeSourcePicker();
   emit("markDirty");
@@ -495,13 +502,13 @@ async function loadDocument(billNo: string) {
 
 function applyDetail(data: Record<string, unknown>) {
   invalidateLineTargets();
-  version.value = Number(data.version);
+  version.value = safeVersion(data.version);
   form.billNo = textValue(data.billNo);
   form.sourceBillNo = textValue(data.sourceBillNo);
   form.supplierCode = textValue(data.supplierCode);
   form.billDate = textValue(data.billDate) || todayText();
   form.remark = textValue(data.remark);
-  statusLabel.value = backendStatusLabel(textValue(data.status) || "DRAFT");
+  rawStatus.value = textValue(data.status) || "DRAFT";
   const detailLines = Array.isArray(data.lines) ? data.lines : [];
   form.mode = String(data.supplyMode || "VENDOR_POOL");
   form.closed = data.closeStatus === "CLOSED";
@@ -614,8 +621,8 @@ async function save() {
         }
       } else {
         form.billNo = textValue(result.data.billNo);
-        version.value = Number(result.data.version);
-        statusLabel.value = backendStatusLabel(textValue(result.data.status) || "DRAFT");
+        version.value = safeVersion(result.data.version);
+        rawStatus.value = textValue(result.data.status) || "DRAFT";
       }
       message.value = `单据 ${form.billNo} 已保存，后续修改请再次保存。`;
       emit("markDirty");
@@ -635,8 +642,8 @@ async function voidDraft() {
     const result = await voidOutsourcingDraft(path, form.billNo, version.value);
     if (!accessStillCurrent(epoch, "delete")) return;
     if (result.ok) {
-      statusLabel.value = "已作废";
-      if (result.data?.version != null) version.value = Number(result.data.version);
+      rawStatus.value = "VOID";
+      if (result.data?.version != null) version.value = safeVersion(result.data.version);
     }
     message.value = result.ok ? `草稿 ${form.billNo} 已作废。` : result.message;
   });
@@ -656,8 +663,8 @@ async function audit() {
       if (!result.data) return;
       applyDetail(result.data);
     } else {
-      version.value = Number(result.data?.version);
-      statusLabel.value = "已审核";
+      version.value = safeVersion(result.data?.version);
+      rawStatus.value = "AUDITED";
     }
     message.value = `${props.title}已审核：${form.billNo}`;
     emit("clearDirty");
@@ -681,8 +688,8 @@ async function reverse() {
       if (!result.data) return;
       applyDetail(result.data);
     } else {
-      statusLabel.value = backendStatusLabel(String(result.data?.status ?? "DRAFT"));
-      version.value = Number(result.data?.version);
+      rawStatus.value = String(result.data?.status ?? "DRAFT");
+      version.value = safeVersion(result.data?.version);
     }
     message.value = `${props.title}已反审核，状态回到草稿：${form.billNo}`;
     emit("clearDirty");
@@ -1141,6 +1148,7 @@ function backendStatusLabel(status: string) {
 }
 
 
+rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
 </script>
 

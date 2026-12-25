@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import DocumentPrintPreviewDialog from "../modules/print/DocumentPrintPreviewDialog.vue";
 import type { DisplayMode } from "../app/displayMode";
-import { provide, computed, onBeforeUnmount, ref, watch } from "vue";
+import { inject, provide, computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions } from "./actions/documentActionRules";
@@ -205,8 +205,10 @@ function handleAction(key: string) {
   handlers[key]?.();
 }
 
+const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);
 function requestCreate() {
   if (disposed || props.locked || !props.canCreate || !props.showCreate) return;
+  if (newTab) return newTab();
   if (props.dirty) {
     pendingCreateConfirm.value = true;
     return;

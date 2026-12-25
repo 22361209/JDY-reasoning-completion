@@ -39,6 +39,7 @@ const publicSessionRequests = new Set([
 ]);
 
 export function useShellSession(handles: {
+  observeDocumentWrite?: typeof import("../workspace/workspaceEvents").observeDocumentWrite;
   loginPageRef: Ref<LoginPageHandle | null>;
   passwordChangeDialogRef: Ref<PasswordChangeDialogHandle | null>;
 }) {
@@ -114,7 +115,8 @@ export function useShellSession(handles: {
     session.isPlatformAdmin.value = remoteSession.isPlatformAdmin === true;
     session.platformRoleCode.value = remoteSession.platformRoleCode || "";
     session.userRoleCode.value = remoteSession.user.roleCode || "";
-    session.permissionCodes.value = remoteSession.user.permissionCodes ?? [];
+    const permissions=[...new Set(remoteSession.user.permissionCodes ?? [])].sort();
+    if (permissions.join("|")!==session.permissionCodes.value.join("|")) session.permissionCodes.value=permissions;
     session.tenantName.value = remoteSession.tenant.name;
     session.accountSetCode.value = remoteSession.tenant.code || "";
     session.accountSetId.value = remoteSession.tenant.id || "";
@@ -298,7 +300,19 @@ export function useShellSession(handles: {
         if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
-      const response = await runtimeWindow.__jdyOriginalFetch!(input, init);
+      const owner = privateApi && (method==="POST" || method==="PUT") ? tabs.activeTab.value : undefined;
+      const account=session.accountSetId.value;
+      if (owner?.documentType) owner.pendingWrites=(owner.pendingWrites ?? 0)+1;
+      let response: Response;
+      try {
+        response = await runtimeWindow.__jdyOriginalFetch!(input, init);
+        if (response.ok && owner?.documentType && handles.observeDocumentWrite) {
+          await handles.observeDocumentWrite(owner,account,url.pathname,response,()=>context===runtimeWindow.__jdySessionRequestContext
+            && account===session.accountSetId.value && tabs.tabs.value.includes(owner)).catch(()=>{});
+        }
+      } finally {
+        if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
+      }
       if (privateApi && response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true"
           && context === runtimeWindow.__jdySessionRequestContext) {
         window.alert("账套已切换，请刷新后重试。");

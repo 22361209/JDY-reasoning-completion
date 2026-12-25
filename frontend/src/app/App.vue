@@ -150,6 +150,7 @@
           <strong>{{ tabs.activeTab.value.title }}</strong>
         </div>
         <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
+        <div data-slot="shell-topbar-collab-slot"></div>
         <details ref="tenantMenu" class="tenant-switcher">
           <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
             <ShellIcon name="账套" :size="16" />
@@ -213,13 +214,13 @@
           </button>
         </div>
       </nav>
-      <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
-        <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === tabs.activeTab.value.id && canOpenEntry(e))"
-          :entry-id="tabs.activeTab.value.id" />
+      <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(activeEntryId)?.notice) }" data-testid="content-area">
+        <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === activeEntryId && canOpenEntry(e))"
+          :entry-id="activeEntryId" />
         <template v-for="entry in partnerEntries" :key="entry.id">
           <component v-if="partnerTab(entry.id) && canOpenEntry(entry)"
             :is="entry.id === 'customer-material-price' ? CustomerMaterialPricePage : SupplierMaterialPricePage"
-            v-show="tabs.activeTab.value.id === entry.id"
+            v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partnerManage(entry.id)])"
             :revision="importRevisions[entry.id]" :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
@@ -227,7 +228,7 @@
         </template>
         <ProductFitmentPage
           v-if="fitmentTab && fitmentAllowed"
-          v-show="tabs.activeTab.value.id === 'product-fitment'"
+          v-show="activeEntryId === 'product-fitment'"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.hasPermission(fitmentPermissions.manage)])"
           :account="session.accountSetId.value"
           :manage="session.hasPermission(fitmentPermissions.manage)"
@@ -239,7 +240,7 @@
         <MasterDataImportPage
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess])"
           v-if="hasMasterDataImportTab && importAccess.some(Boolean)"
-          v-show="tabs.activeTab.value.id === masterDataImportTabId"
+          v-show="activeEntryId === masterDataImportTabId"
           ref="masterDataImportPageRef"
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
@@ -254,12 +255,14 @@
         />
         <NumberingRuleSettingsPage
           v-if="hasNumberingRuleSettingsTab"
-          v-show="tabs.activeTab.value.id === numberingRuleSettingsTabId"
+          v-show="activeEntryId === numberingRuleSettingsTabId"
           :can-manage="canManageNumberingRules"
           @dirty-change="markNumberingRuleSettingsDirty"
         />
-        <template v-if="!partnerEntries.some(e => e.id === tabs.activeTab.value.id) && tabs.activeTab.value.id !== 'product-fitment' && tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
-        <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="tabs.activeTab.value.id" />
+        <template v-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value"
+          @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
+        <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
         <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
           <section class="home-head">
@@ -323,12 +326,12 @@
           <p>模块功能面板在统一工作容器内打开，左侧和顶部全局区保持稳定。</p>
           <div class="empty-shell">请选择功能名称、查询小按钮或直达新增入口继续。</div>
         </div>
-        <div v-else-if="tabs.activeTab.value.kind === 'shell' && !implementedShellEntryIds.has(tabs.activeTab.value.id)" class="panel-page">
+        <div v-else-if="tabs.activeTab.value.kind === 'shell' && !implementedShellEntryIds.has(activeEntryId)" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
           <div class="empty-shell">首版范围裁剪：该入口仅保留壳层，不进入深层业务页。</div>
         </div>
         <AccountSetSettingsPage
-          v-else-if="tabs.activeTab.value.id === 'account-set-settings'"
+          v-else-if="activeEntryId === 'account-set-settings'"
           :account-sets="accountSets"
           :current-account-set-code="session.accountSetCode.value"
           :is-admin="session.isPlatformAdmin.value"
@@ -339,27 +342,27 @@
           @account-set-switch-requested="requestAccountSetSwitch"
         />
         <OpeningStockPage
-          v-else-if="tabs.activeTab.value.id === 'opening-stock-settings'"
+          v-else-if="activeEntryId === 'opening-stock-settings'"
         />
         <SecuritySettingsPage
-          v-else-if="tabs.activeTab.value.id === 'security-settings'"
+          v-else-if="activeEntryId === 'security-settings'"
           :can-manage="canManageSecuritySettings"
           @password-policy-updated="activePasswordPolicy = $event"
         />
         <NotificationProviderSettingsPage
-          v-else-if="tabs.activeTab.value.id === 'notification-provider-settings'"
+          v-else-if="activeEntryId === 'notification-provider-settings'"
           :can-manage="canManageNotificationProviderSettings"
         />
         <UserManagementPage
-          v-else-if="tabs.activeTab.value.id === 'user-role-list'"
+          v-else-if="activeEntryId === 'user-role-list'"
           :can-manage="canManageRolePermissions"
           :current-account-set-code="session.accountSetCode.value"
         />
         <PermissionMatrixPage
-          v-else-if="tabs.activeTab.value.id === 'role-permission-settings'"
+          v-else-if="activeEntryId === 'role-permission-settings'"
           :can-manage="canManageRolePermissions"
         />
-        <div v-else-if="tabs.activeTab.value.id === 'print-template-settings' && canManagePrintTemplates" class="print-template-page">
+        <div v-else-if="activeEntryId === 'print-template-settings' && canManagePrintTemplates" class="print-template-page">
           <section class="print-template-head">
             <div>
               <h2>打印模板</h2>
@@ -505,7 +508,7 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = 'sales-order-form'"
+          @show-existing="showDocumentList('sales-order-form')"
           @override-lock="overrideActiveDocumentLock"
           @push-down-delivery-notice="openDeliveryNoticeFromSalesOrder"
           @request-open-document="openDocumentFromModule"
@@ -524,12 +527,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = salesQuoteTabId"
+          @show-existing="showDocumentList(salesQuoteTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <SalesOutForm
-          v-else-if="tabs.activeTab.value.id === outboundTabId"
+          v-else-if="activeEntryId === outboundTabId"
           ref="outboundFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -542,12 +545,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = outboundTabId"
+          @show-existing="showDocumentList(outboundTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <SalesReturnForm
-          v-else-if="tabs.activeTab.value.id === salesReturnTabId"
+          v-else-if="activeEntryId === salesReturnTabId"
           ref="salesReturnFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -560,12 +563,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = salesReturnTabId"
+          @show-existing="showDocumentList(salesReturnTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <DeliveryNoticeForm
-          v-else-if="tabs.activeTab.value.id === deliveryNoticeTabId"
+          v-else-if="activeEntryId === deliveryNoticeTabId"
           ref="deliveryNoticeFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -578,13 +581,13 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = deliveryNoticeTabId"
+          @show-existing="showDocumentList(deliveryNoticeTabId)"
           @override-lock="overrideActiveDocumentLock"
           @push-down-sales-out="openOutboundFromDeliveryNotice"
           @request-open-document="openDocumentFromModule"
         />
         <PurchaseOrderForm
-          v-else-if="tabs.activeTab.value.id === purchaseOrderTabId"
+          v-else-if="activeEntryId === purchaseOrderTabId"
           ref="purchaseOrderFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -597,12 +600,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = purchaseOrderTabId"
+          @show-existing="showDocumentList(purchaseOrderTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <PurchaseInForm
-          v-else-if="tabs.activeTab.value.id === purchaseInTabId"
+          v-else-if="activeEntryId === purchaseInTabId"
           ref="purchaseInFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -615,12 +618,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = purchaseInTabId"
+          @show-existing="showDocumentList(purchaseInTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <PurchaseRequisitionForm
-          v-else-if="tabs.activeTab.value.id === purchaseRequisitionTabId"
+          v-else-if="activeEntryId === purchaseRequisitionTabId"
           ref="purchaseRequisitionFormRef"
           :cache="requisitionCache"
           @open-order="billNo => openDocumentFromList({type:'purchaseOrder',row:{billNo}})"
@@ -628,10 +631,10 @@
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.closeNow(purchaseRequisitionTabId)"
+          @show-existing="tabs.closeNow(tabs.activeTabId.value)"
         />
         <CashTransferForm
-          v-else-if="tabs.activeTab.value.id === cashTransferTabId"
+          v-else-if="activeEntryId === cashTransferTabId"
           ref="cashTransferFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -642,7 +645,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <PurchaseReturnForm
-          v-else-if="tabs.activeTab.value.id === purchaseReturnTabId"
+          v-else-if="activeEntryId === purchaseReturnTabId"
           ref="purchaseReturnFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -655,12 +658,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = purchaseReturnTabId"
+          @show-existing="showDocumentList(purchaseReturnTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <MaterialIssueForm
-          v-else-if="tabs.activeTab.value.id === materialIssueTabId"
+          v-else-if="activeEntryId === materialIssueTabId"
           ref="materialIssueFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -673,13 +676,13 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = materialIssueTabId"
+          @show-existing="showDocumentList(materialIssueTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
           @request-push-material-scrap="pushMaterialScrapFromIssue"
         />
         <MaterialReturnForm
-          v-else-if="tabs.activeTab.value.id === materialReturnTabId"
+          v-else-if="activeEntryId === materialReturnTabId"
           ref="materialReturnFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -692,12 +695,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = materialReturnTabId"
+          @show-existing="showDocumentList(materialReturnTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <MaterialScrapForm
-          v-else-if="tabs.activeTab.value.id === materialScrapTabId"
+          v-else-if="activeEntryId === materialScrapTabId"
           ref="materialScrapFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -709,10 +712,10 @@
           :account-set-key="session.accountSetId.value || session.accountSetCode.value"
           :has-permission="session.hasPermission"
           @override-lock="overrideActiveDocumentLock"
-          @request-start-new="startNewMaterialScrapFromPage"
+          @request-start-new="newSibling"
         />
         <ProductInForm
-          v-else-if="tabs.activeTab.value.id === productInTabId"
+          v-else-if="activeEntryId === productInTabId"
           ref="productInFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -725,31 +728,31 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = productInTabId"
+          @show-existing="showDocumentList(productInTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <BomForm
           @query-bom="openBomQuery"
-          v-else-if="tabs.activeTab.value.id === bomFormTabId"
+          v-else-if="activeEntryId === bomFormTabId"
           ref="bomFormRef"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = 'bom-list'"
+          @show-existing="showDocumentList('bom-list')"
         />
         <ProductionPlanForm
-          v-else-if="tabs.activeTab.value.id === productionPlanTabId"
+          v-else-if="activeEntryId === productionPlanTabId"
           ref="productionPlanFormRef"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = 'production-plan-list'"
+          @show-existing="showDocumentList('production-plan-list')"
         />
         <ProductionTaskForm
-          v-else-if="tabs.activeTab.value.id === productionTaskTabId"
+          v-else-if="activeEntryId === productionTaskTabId"
           ref="productionTaskFormRef"
           :key="session.accountSetId.value || session.accountSetCode.value"
           @new-plan="openCreateListRecord({listKey:'production-plan-list'})"
@@ -761,7 +764,7 @@
           @request-open-document="openDocumentFromModule"
         />
         <OutsourcingDocumentForm
-          v-else-if="tabs.activeTab.value.id === outsourcingWorkOrderTabId"
+          v-else-if="activeEntryId === outsourcingWorkOrderTabId"
           ref="outsourcingWorkOrderFormRef"
           kind="workOrder"
           :title="tabs.activeTab.value.title"
@@ -770,7 +773,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <OutsourcingDocumentForm
-          v-else-if="tabs.activeTab.value.id === outsourcingIssueTabId"
+          v-else-if="activeEntryId === outsourcingIssueTabId"
           ref="outsourcingIssueFormRef"
           kind="issue"
           :title="tabs.activeTab.value.title"
@@ -779,7 +782,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <OutsourcingDocumentForm
-          v-else-if="tabs.activeTab.value.id === outsourcingReceiptTabId"
+          v-else-if="activeEntryId === outsourcingReceiptTabId"
           ref="outsourcingReceiptFormRef"
           kind="receipt"
           :title="tabs.activeTab.value.title"
@@ -788,7 +791,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <OutsourcingDocumentForm
-          v-else-if="tabs.activeTab.value.id === outsourcingReturnTabId"
+          v-else-if="activeEntryId === outsourcingReturnTabId"
           ref="outsourcingReturnFormRef"
           kind="return"
           :title="tabs.activeTab.value.title"
@@ -797,7 +800,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <OutsourcingDocumentForm
-          v-else-if="tabs.activeTab.value.id === outsourcingScrapTabId"
+          v-else-if="activeEntryId === outsourcingScrapTabId"
           ref="outsourcingScrapFormRef"
           kind="scrap"
           :title="tabs.activeTab.value.title"
@@ -806,7 +809,7 @@
           @clear-dirty="clearActiveDirty"
         />
         <OtherStockInForm
-          v-else-if="tabs.activeTab.value.id === otherStockInTabId"
+          v-else-if="activeEntryId === otherStockInTabId"
           ref="otherStockInFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -819,12 +822,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = otherStockInTabId"
+          @show-existing="showDocumentList(otherStockInTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <OtherStockOutForm
-          v-else-if="tabs.activeTab.value.id === otherStockOutTabId"
+          v-else-if="activeEntryId === otherStockOutTabId"
           ref="otherStockOutFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -837,12 +840,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = otherStockOutTabId"
+          @show-existing="showDocumentList(otherStockOutTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <StockTransferForm
-          v-else-if="tabs.activeTab.value.id === stockTransferTabId"
+          v-else-if="activeEntryId === stockTransferTabId"
           ref="stockTransferFormRef"
           :title="tabs.activeTab.value.title"
           :subtitle="pageSubtitle"
@@ -857,12 +860,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = stockTransferTabId"
+          @show-existing="showDocumentList(stockTransferTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <StockCountForm
-          v-else-if="tabs.activeTab.value.id === stockCountTabId"
+          v-else-if="activeEntryId === stockCountTabId"
           ref="stockCountFormRef"
           variant="count"
           :title="tabs.activeTab.value.title"
@@ -876,12 +879,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = stockCountTabId"
+          @show-existing="showDocumentList(stockCountTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <StockCountForm
-          v-else-if="tabs.activeTab.value.id === stockCountGainTabId"
+          v-else-if="activeEntryId === stockCountGainTabId"
           ref="stockCountGainFormRef"
           variant="gain"
           :title="tabs.activeTab.value.title"
@@ -895,12 +898,12 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = stockCountGainTabId"
+          @show-existing="showDocumentList(stockCountGainTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
         <StockCountForm
-          v-else-if="tabs.activeTab.value.id === stockCountLossTabId"
+          v-else-if="activeEntryId === stockCountLossTabId"
           ref="stockCountLossFormRef"
           variant="loss"
           :title="tabs.activeTab.value.title"
@@ -914,7 +917,7 @@
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
-          @show-existing="tabs.activeTabId.value = stockCountLossTabId"
+          @show-existing="showDocumentList(stockCountLossTabId)"
           @override-lock="overrideActiveDocumentLock"
           @request-open-document="openDocumentFromModule"
         />
@@ -925,6 +928,7 @@
           <h2>{{ tabs.activeTab.value.title }}</h2>
           <p>该入口保留统一工作区页签，等待后续批次接入。</p>
         </div>
+        </DocumentTabHost>
         </template>
       </section>
     </main>
@@ -975,14 +979,6 @@ import StockTransferForm from "../modules/inventory/stock-transfer/StockTransfer
 import MaterialIssueForm from "../modules/production/material-issue/MaterialIssueForm.vue";
 import MaterialReturnForm from "../modules/production/material-return/MaterialReturnForm.vue";
 import MaterialScrapForm from "../modules/production/material-scrap/MaterialScrapForm.vue";
-import {
-  applyMaterialScrapSharedDetail,
-  materialScrapSharedBusy,
-  materialScrapSharedDirty,
-  materialScrapSharedDirtyRevision,
-  resetMaterialScrapRuntime,
-  startNewMaterialScrapSharedRuntime
-} from "../modules/production/material-scrap/useMaterialScrapDocument";
 import BomQueryPage from "../modules/production/bom/BomQueryPage.vue";
 import BomForm from "../modules/production/bom/BomForm.vue";
 import ProductionPlanForm from "../modules/production/production-plan/ProductionPlanForm.vue";
@@ -1018,7 +1014,9 @@ import LoginPage from "../modules/system/auth/LoginPage.vue";
 import PasswordChangeDialog from "../modules/system/auth/PasswordChangeDialog.vue";
 import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/formatters";
 import { useShellSession } from "../modules/shell/useShellSession";
-import { useSourceTraceWindows } from "../modules/shell/useSourceTraceWindows";
+import DocumentTabHost from "../modules/workspace/DocumentTabHost.vue";
+import { observeDocumentWrite, onDocumentMutated } from "../modules/workspace/workspaceEvents";
+import { tabSessions, type CollaborationContext } from "../stores/tabs";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -1053,37 +1051,6 @@ interface ShellEntry {
   permission?: string;
   permissions?: string[];
 }
-interface MaterialScrapTabReplacementOptions {
-  nextAction: string;
-  nextBillNo?: string;
-  dirtyAlreadyConfirmed?: boolean;
-  confirmedSnapshot?: MaterialScrapTabSnapshot;
-  allowDuringPush?: boolean;
-  prepare?: () => Promise<{ ok: boolean; message: string; data?: DocumentDetail }>;
-  apply: (detail: DocumentDetail | null, isCurrent: () => boolean) => Promise<boolean | void> | boolean | void;
-}
-interface MaterialScrapTabSnapshot {
-  accountSetKey: string;
-  sessionKey: string;
-  accessRevision: number;
-  exists: boolean;
-  dirty: boolean;
-  lockedObjectId: string;
-  lockReadOnly: boolean;
-  lockMessage: string;
-  lockCanOverride: boolean;
-  dirtyRevision: number;
-}
-interface MaterialScrapTabReplacementResult {
-  ok: boolean;
-  cancelled: boolean;
-  message: string;
-}
-interface DocumentOpenOptions {
-  materialScrapDirtyAlreadyConfirmed?: boolean;
-  materialScrapConfirmedSnapshot?: MaterialScrapTabSnapshot;
-  materialScrapAllowDuringPush?: boolean;
-}
 interface EntryGroup {
   title: string;
   entries: ShellEntry[];
@@ -1117,13 +1084,47 @@ interface MasterRecordState {
   originalForm: Record<string, string>;
   error: string;
 }
-import { resetProductionAttempts } from "../services/productionRetry";
+import { bindProductionOwner, resetProductionAttempts } from "../services/productionRetry";
 const session = useSessionStore();
 watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
   session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
 const tabs = useTabStore();
+onBeforeUnmount(bindProductionOwner(() => tabs.activeTab.value));
+const stopMutations = onDocumentMutated(event => {
+  if (event.accountSetId !== session.accountSetId.value) return;
+  const tab = tabs.tabs.value.find(t=>t.documentType===event.documentType && t.billNo===event.billNo);
+  if (!tab || !["saved","approved","voided"].includes(event.action)) return;
+  const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
+  if (type && tab.lockedObjectId && !tab.lockReadOnly && event.action !== "saved")
+    void releaseDocumentLock(type,tab.lockedObjectId);
+  tab.lockedObjectId = undefined;
+  tab.lockReadOnly = false;
+  tab.lockCanOverride = false;
+  tab.lockMessage = "";
+});
+onBeforeUnmount(stopMutations);
+const activeEntryId = computed(() => tabs.activeTab.value.entryId ?? tabs.activeTabId.value);
+function workspaceType(entryId:string) {
+  if (entryId === "bom-form") return "bom";
+  if (entryId === "cash-transfer-form") return "cashTransfer";
+  return documentPermissionTypeByTabId(entryId);
+}
+function newSibling() {
+  const tab = tabs.activeTab.value;
+  if (!tab.entryId || !tab.documentType) return;
+  const entry = typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id===tab.entryId);
+  if (entry) void openEntry(entry);
+  else void openCreateListRecord({listKey:tab.entryId.replace(/-form$/, "-list")});
+}
+function openForm(entryId:string,title:string,module:string,billNo?:string) {
+  return tabs.openDocumentTab({entryId,title,module,billNo,documentType:workspaceType(entryId)});
+}
+watch(() => JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.loginEpoch.value]), scope => {
+  tabs.resetTabsSilently();
+  tabSessions.reset(scope);
+}, {immediate:true,flush:"sync"});
 // Master record tabs append a record code or timestamp after a colon. Layouts belong to the page.
-provide("erp-table-layout-page", computed(() => `${tabs.activeTab.value.kind}:${tabs.activeTab.value.id.split(":", 1)[0]}`));
+provide("erp-table-layout-page", computed(() => `${tabs.activeTab.value.kind}:${activeEntryId.value.split(":", 1)[0]}`));
 const preferences = usePreferenceStore();
 const outboundTabId = "sales-out-form";
 const outboundDocumentType = ("sales" + "Out") as OpenableDocumentType;
@@ -1167,14 +1168,8 @@ const canMaintainActiveMasterRecord = computed(() => {
   return Boolean(record && canMaintainMasterRecord(record));
 });
 tabs.onBeforeClose((tab) => {
-  if (tab.id === materialScrapTabId) {
-    if (!materialScrapInternalRollbackClose) {
-      materialScrapOpenRequestSerial += 1;
-    }
-    resetMaterialScrapRuntime(currentMaterialScrapAccountSetKey());
-  }
-  const type = documentTypeByFormTabId(tab.id);
-  if (type && tab.lockedObjectId && !(tab.id === materialScrapTabId && materialScrapInternalRollbackClose)) {
+  const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
+  if (type && tab.lockedObjectId) {
     void releaseDocumentLock(type, tab.lockedObjectId);
   }
   if (masterRecords[tab.id]) {
@@ -1195,13 +1190,8 @@ const materialIssueFormRef = ref<InstanceType<typeof MaterialIssueForm> | null>(
 const materialReturnFormRef = ref<InstanceType<typeof MaterialReturnForm> | null>(null);
 const materialScrapFormRef = ref<InstanceType<typeof MaterialScrapForm> | null>(null);
 const materialScrapPushInFlight = ref(false);
-const materialScrapReplacementInFlight = ref(false);
 const materialScrapOverrideInFlight = ref(false);
-const materialScrapMutationInFlight = materialScrapSharedBusy;
-let materialScrapOpenRequestSerial = 0;
-let materialScrapReplacementPendingCount = 0;
-let materialScrapInternalRollbackClose = false;
-let materialScrapReplacementQueue: Promise<void> = Promise.resolve();
+const materialScrapMutationInFlight = computed(() => Boolean(materialScrapFormRef.value?.operationInFlight));
 const productInFormRef = ref<InstanceType<typeof ProductInForm> | null>(null);
 const bomFormRef = ref<InstanceType<typeof BomForm> | null>(null);
 const productionPlanFormRef = ref<InstanceType<typeof ProductionPlanForm> | null>(null);
@@ -1221,7 +1211,7 @@ const masterDataImportPageRef = ref<InstanceType<typeof MasterDataImportPage> | 
 const masterDataImportCommitting = ref(false);
 const loginPageRef = ref<InstanceType<typeof LoginPage> | null>(null);
 const passwordChangeDialogRef = ref<InstanceType<typeof PasswordChangeDialog> | null>(null);
-const shellSession = useShellSession({ loginPageRef, passwordChangeDialogRef });
+const shellSession = useShellSession({ loginPageRef, passwordChangeDialogRef, observeDocumentWrite });
 function protectDirtyTabsOnRefresh(event: BeforeUnloadEvent) {
   if (!masterDataImportCommitting.value && !tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
     return;
@@ -1235,14 +1225,13 @@ const activePasswordPolicy = shellSession.activePasswordPolicy;
 const loginAccountSets = shellSession.loginAccountSets;
 const accountSets = shellSession.accountSets;
 const isAuthenticated = shellSession.isAuthenticated;
-const requisitionCache = {
-  value:"",
-  available:()=>isAuthenticated.value && tabs.tabs.value.some(tab=>tab.id===purchaseRequisitionTabId)
-};
-watch([session.masterDataSessionKey,session.accountSetId,session.loginEpoch,isAuthenticated,
-  requisitionCache.available,()=>session.permissionCodes.value.join()],()=>{
-  requisitionCache.value="";
-},{flush:"sync"});
+const requisitionCache = computed(() => {
+  const tab = tabs.activeTab.value;
+  const slot = tabSessions.slot(tab.id);
+  return { get value() { return String(slot.get("requisition") ?? ""); },
+    set value(text:string) { slot.set("requisition",text); },
+    available:()=>isAuthenticated.value && tabs.tabs.value.includes(tab) };
+});
 const loginPageMessage = shellSession.loginPageMessage;
 const handleLoginSuccess = shellSession.handleLoginSuccess;
 function logoutCurrentUser() {
@@ -1257,10 +1246,6 @@ const activePendingTodo = computed(() => pendingTodosByList[tabs.activeTabId.val
 const selectedAccountSetCode = ref(session.accountSetCode.value);
 const accountSetSwitching = ref(false);
 const accountSetSwitchMessage = ref("");
-watch(materialScrapSharedDirty, (dirty) => {
-  const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  if (tab) tab.dirty = dirty;
-}, { flush: "sync" });
 const activeModuleName = ref("销售管理");
 const modulePanelOpen = ref(false);
 const navCollapsed = ref(window.matchMedia("(max-width: 1060px)").matches);
@@ -1272,7 +1257,8 @@ const savedProductFilters = ref<ProductFilters>();
 const recentIds = ref<string[]>([]);
 const recentTabs = computed(() => recentIds.value.flatMap(id => tabs.tabs.value.filter(tab => tab.id === id)));
 watch(tabs.activeTabId, id => {
-  if (id !== "home" && showInNavigation(id) && isAuthenticated.value) {
+  if (id !== "home" && showInNavigation(activeEntryId.value) && isAuthenticated.value) {
+    activeModuleName.value = tabs.activeTab.value.module;
     recentIds.value = [id, ...recentIds.value.filter(other => other !== id)].slice(0, 3);
   }
   workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -1368,7 +1354,7 @@ const homeSessionContext = computed(() => JSON.stringify([
   isAuthenticated.value, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
   session.permissionCodes.value, accountSetSwitching.value
 ]));
-const openSourceTraceWindow = useSourceTraceWindows(() => homeSessionContext.value);
+
 const { states: homePendingTodoStates } = useHomePendingTodos({
   isActive: () => isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
   contextKey: () => homeSessionContext.value,
@@ -1390,7 +1376,7 @@ const homeCreateEntries = computed(() => {
   const entries = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries));
   return [purchaseOrderTabId, "sales-order-form"].flatMap(id => {
     const entry = entries.find(candidate => candidate.id === id);
-    if (!entry || !canShowEntry(entry) || tabs.tabs.value.some(tab => tab.id === id)) return [];
+    if (!entry || !canShowEntry(entry)) return [];
     return hasDocumentPermission(session.hasPermission, documentPermissionTypeByTabId(id), "create") ? [entry] : [];
   });
 });
@@ -1485,6 +1471,21 @@ const documentAcquireSerials = new Map<string, number>();
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
   documentPermissionRevision += 1;
 }, { flush: "sync" });
+watch(() => session.permissionCodes.value.slice().sort().join("|"), (now, before) => {
+  if (!before || now===before) return;
+  const allowed = new Set(session.permissionCodes.value);
+  if (!before.split("|").some(code=>!allowed.has(code))) return;
+  // Remove cached data synchronously, including hidden price and stock fields.
+  for (const tab of [...tabs.tabs.value]) {
+    const type = tab.documentType || documentPermissionTypeByTabId(tab.id);
+    const lost = before.split("|").filter(code=>!allowed.has(code));
+    const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has("master.data.manage")
+      : type === "cashTransfer" ? !allowed.has("finance.cash_transfer.audit")
+      : type && !hasDocumentPermission(session.hasPermission,type,"read");
+    const sensitive = lost.some(code=>code.startsWith("master.") || code.startsWith("inventory.") || /price|cost/i.test(code));
+    if (restricted || (sensitive && (tab.documentType || tab.kind==="list"))) tabs.closeNow(tab.id);
+  }
+}, {flush:"sync"});
 onBeforeUnmount(() => { documentAppUnmounted = true; documentPermissionRevision += 1; });
 function documentPermissionTypeByTabId(tabId: string): string {
   const existing = documentTypeByFormTabId(tabId) || documentTypeByListTabId(tabId);
@@ -1502,7 +1503,7 @@ function documentPermissionTypeByTabId(tabId: string): string {
   return special[tabId] || "";
 }
 const activeDocumentReadAllowed = computed(() => {
-  const id = tabs.activeTab.value.id;
+  const id = activeEntryId.value;
   if (id === "bom-query") return typedModuleCatalog.some(m => m.groups.some(g => g.entries.some(e => e.id === id && canOpenEntry(e))));
   if (["bom-form", "bom-list"].includes(id) && !session.hasPermission("master.data.manage")) return false;
   const delivery = deliveryPolicyForEntry(id);
@@ -1510,7 +1511,7 @@ const activeDocumentReadAllowed = computed(() => {
   const reportTypes: Record<string, string> = {
     "purchase-order-tracking": "purchaseOrder", "purchase-summary-report": "purchaseOrder", "kit-analysis-list": "productionTask", "task-track-report": "productionTask"
   };
-  const type = documentPermissionTypeByTabId(tabs.activeTab.value.id) || reportTypes[tabs.activeTab.value.id];
+  const type = documentPermissionTypeByTabId(activeEntryId.value) || reportTypes[activeEntryId.value];
   return !type || hasDocumentPermission(session.hasPermission, type, "read");
 });
 function documentDeliveryPolicy(type: string) {
@@ -1531,11 +1532,10 @@ const activeLockReadOnly = computed(() => Boolean(tabs.activeTab.value.lockReadO
 const activeLockMessage = computed(() => tabs.activeTab.value.lockMessage ?? "");
 const activeLockCanOverride = computed(() => Boolean(tabs.activeTab.value.lockCanOverride)
   && session.hasPermission("document.lock.override")
-  && hasDocumentPermission(session.hasPermission, documentTypeByFormTabId(tabs.activeTab.value.id), "lock"));
+  && hasDocumentPermission(session.hasPermission, documentTypeByFormTabId(activeEntryId.value), "lock"));
 const materialScrapConcurrentOperationInFlight = computed(() => (
   accountSetSwitching.value
   || materialScrapMutationInFlight.value
-  || materialScrapReplacementInFlight.value
   || materialScrapPushInFlight.value
   || materialScrapOverrideInFlight.value
 ));
@@ -1543,7 +1543,6 @@ const materialScrapFormLocked = computed(() => activeLockReadOnly.value || mater
 const materialScrapFormLockMessage = computed(() => {
   if (accountSetSwitching.value) return "正在切换账套，材料报废单暂不可操作。";
   if (materialScrapMutationInFlight.value) return "材料报废单操作正在处理中，请等待最终结果。";
-  if (materialScrapReplacementInFlight.value) return "正在切换材料报废单，请等待页面加载完成。";
   if (materialScrapPushInFlight.value) return "正在下推生成材料报废单，请等待最终结果。";
   if (materialScrapOverrideInFlight.value) return "正在取得材料报废单编辑锁，请等待最终结果。";
   return activeLockMessage.value;
@@ -1553,8 +1552,8 @@ const materialScrapCanOverrideLock = computed(() => (
   && activeLockCanOverride.value
   && !materialScrapConcurrentOperationInFlight.value
 ));
-const isSalesOrderForm = computed(() => tabs.activeTab.value.id === "sales-order-form");
-const isSalesQuoteForm = computed(() => tabs.activeTab.value.id === salesQuoteTabId);
+const isSalesOrderForm = computed(() => activeEntryId.value === "sales-order-form");
+const isSalesQuoteForm = computed(() => activeEntryId.value === salesQuoteTabId);
 watch(() => session.accountSetCode.value, (code) => {
   selectedAccountSetCode.value = code;
   stockAlertProductContext.value = null;
@@ -1651,24 +1650,14 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   activeModuleName.value = effectiveEntry.module;
   const isQuery = effectiveEntry.mode === "list" || effectiveEntry.mode === "report";
   const id = effectiveEntry.mode === "list" && effectiveEntry.id !== "purchase-order-tracking" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
-  if (effectiveEntry.mode === "form" && id === materialScrapTabId) {
-    const replacement = await openNewMaterialScrapDocument({
-      title: effectiveEntry.label,
-      module: effectiveEntry.module,
-      nextAction: "继续会新建空白材料报废单"
-    });
-    if (replacement.ok) {
-      modulePanelOpen.value = false;
-      suppressNavigationUntil.value = Date.now() + 250;
-    }
-    return;
-  }
   const previousPendingTodo = pendingTodosByList[id];
   if (effectiveEntry.mode === "list") {
     if (pendingTodo) pendingTodosByList[id] = pendingTodo;
     else delete pendingTodosByList[id];
   }
-  const opened = tabs.openTab({
+  const opened = effectiveEntry.mode==="form" && workspaceType(id)
+    ? openForm(id,effectiveEntry.label,effectiveEntry.module)?.created
+    : tabs.openTab({
     id,
     title: isQuery && !effectiveEntry.label.includes("表") && !effectiveEntry.label.includes("查询") ? `${effectiveEntry.label}列表` : effectiveEntry.label,
     module: effectiveEntry.module,
@@ -1680,7 +1669,8 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     else delete pendingTodosByList[id];
   }
   if (opened && effectiveEntry.mode === "form") {
-    void nextTick().then(() => startNewModuleDocument(effectiveEntry.id));
+    const owner=tabs.activeTabId.value;
+    void nextTick().then(() => { if (tabs.activeTabId.value===owner) startNewModuleDocument(effectiveEntry.id); });
   }
   if (opened && effectiveEntry.id === "print-template-settings") {
     void loadPrintTemplates();
@@ -1699,6 +1689,11 @@ function openActiveProductStockAlert() {
   });
 }
 
+function showDocumentList(id: string) {
+  const entry = typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(item=>item.id===id);
+  if (entry) openQueryEntry(entry);
+}
+
 function openQueryEntry(entry: ShellEntry) {
   openEntry(entry.mode === "report" ? entry : { ...entry, mode: "list" });
 }
@@ -1709,7 +1704,7 @@ async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
     return;
   }
   if (payload.type==="outsourcingReceipt") {
-    if (confirmDirtyTabReplacement(outsourcingReceiptTabId,"打开委外入库单"))
+
       await openCreateListRecord({listKey:"outsourcing-receipt-list",row:{billNo:payload.billNo}});
     return;
   }
@@ -1721,12 +1716,6 @@ async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
     await nextTick();
     if (account===session.masterDataSessionKey.value && tabs.activeTabId.value===entry.id)
       await poolRef.value?.openReturn(payload.billNo);
-    return;
-  }
-  const targetTabId = payload.type === outboundDocumentType
-    ? outboundTabId
-    : openableDocumentTarget(payload.type).tabId;
-  if (!confirmDirtyTabReplacement(targetTabId, `继续会打开来源单 ${payload.billNo}`)) {
     return;
   }
   void openDocumentFromModule({
@@ -1748,7 +1737,6 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
   if (
     accountSetSwitching.value
     || materialScrapMutationInFlight.value
-    || materialScrapReplacementInFlight.value
     || materialScrapOverrideInFlight.value
   ) {
     const message = "材料报废单正在保存、预览、切换账套/单据或取得编辑锁，完成后才能再次下推。";
@@ -1758,10 +1746,6 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
   }
   materialScrapPushInFlight.value = true;
   try {
-    if (!confirmDirtyTabReplacement(materialScrapTabId, `继续会由生产领料单 ${issueBillNo} 生成并打开新的材料报废草稿`)) {
-      return;
-    }
-    const confirmedSnapshot = snapshotMaterialScrapTab();
     if (!current()) return;
     const result = await pushDownMaterialIssueScrap(issueBillNo,payload.expectedVersion);
     if (!current()) return;
@@ -1779,32 +1763,10 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
       return;
     }
     materialIssueFormRef.value?.setMessage(`已下推生成材料报废草稿 ${billNo}`);
-    const opened = await openMaterialScrapDocument(
-      { billNo },
-      {
-        materialScrapDirtyAlreadyConfirmed: true,
-        materialScrapConfirmedSnapshot: confirmedSnapshot,
-        materialScrapAllowDuringPush: true
-      }
-    );
-    if (!opened.ok) {
-      const recoveryMessage = `材料报废草稿 ${billNo} 已生成，但当前页面未覆盖。${opened.message || "请从材料报废单列表重新打开。"}`;
-      formMessage.value = recoveryMessage;
-      materialIssueFormRef.value?.setMessage(recoveryMessage);
-    }
+    await openDocumentFromModule({type:"materialScrap", billNo, createdDraft:true});
   } finally {
     materialScrapPushInFlight.value = false;
   }
-}
-
-async function startNewMaterialScrapFromPage(payload: { dirtyAlreadyConfirmed: boolean }) {
-  const snapshot = snapshotMaterialScrapTab();
-  const dirtyAlreadyConfirmed = Boolean(payload?.dirtyAlreadyConfirmed && snapshot.dirty);
-  await openNewMaterialScrapDocument({
-    nextAction: "继续会在当前页面新建空白材料报废单",
-    dirtyAlreadyConfirmed,
-    confirmedSnapshot: dirtyAlreadyConfirmed ? snapshot : undefined
-  });
 }
 
 function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
@@ -1836,11 +1798,10 @@ function requestTabClose(tabId: string) {
     return;
   }
   if (
-    tabId === materialScrapTabId
+    tabId === tabs.activeTabId.value && activeEntryId.value === materialScrapTabId
     && (
       accountSetSwitching.value
       || materialScrapMutationInFlight.value
-      || materialScrapReplacementInFlight.value
       || materialScrapPushInFlight.value
       || materialScrapOverrideInFlight.value
     )
@@ -1860,11 +1821,10 @@ function closePendingTabWithoutSaving() {
     return;
   }
   if (
-    pendingTab.id === materialScrapTabId
+    pendingTab.entryId === materialScrapTabId
     && (
       accountSetSwitching.value
       || materialScrapMutationInFlight.value
-      || materialScrapReplacementInFlight.value
       || materialScrapPushInFlight.value
       || materialScrapOverrideInFlight.value
     )
@@ -1951,13 +1911,16 @@ async function requestAccountSetSwitch(accountSetCode: string) {
   }
   if (
     materialScrapMutationInFlight.value
-    || materialScrapReplacementInFlight.value
     || materialScrapPushInFlight.value
     || materialScrapOverrideInFlight.value
   ) {
     selectedAccountSetCode.value = session.accountSetCode.value;
     accountSetSwitchMessage.value = "材料报废单正在保存、预览、切换或下推，完成前不能切换账套。";
     formMessage.value = accountSetSwitchMessage.value;
+    return;
+  }
+  if (tabs.tabs.value.some(tab=>tab.settling || tab.pendingWrites)) {
+    accountSetSwitchMessage.value = "请等待当前单据提交完成后切换账套。";
     return;
   }
   const target = accountSets.value.find((accountSet) => accountSet.code === accountSetCode);
@@ -1979,7 +1942,7 @@ async function requestAccountSetSwitch(accountSetCode: string) {
   accountSetSwitchMessage.value = "";
   const epoch = session.loginEpoch.value;
   for (const tab of [...tabs.tabs.value]) {
-    const type = documentTypeByFormTabId(tab.id);
+    const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
     if (type && tab.lockedObjectId && !tab.lockReadOnly) {
       const released = await releaseDocumentLock(type, tab.lockedObjectId);
       if (epoch !== session.loginEpoch.value) {
@@ -2012,12 +1975,6 @@ async function requestAccountSetSwitch(accountSetCode: string) {
 }
 
 function applyAccountSetSummary(accountSet: SystemAccountSet) {
-  const accountSetChanged = accountSet.code !== session.accountSetCode.value
-    || Boolean(session.accountSetId.value && accountSet.id && accountSet.id !== session.accountSetId.value);
-  if (accountSetChanged) {
-    materialScrapOpenRequestSerial += 1;
-    resetMaterialScrapRuntime(currentMaterialScrapAccountSetKey());
-  }
   session.tenantName.value = accountSet.name;
   session.accountSetCode.value = accountSet.code;
   session.accountSetId.value = accountSet.id || "";
@@ -2056,6 +2013,8 @@ function startNewModuleDocument(entryId: string) {
     purchaseReturnFormRef.value?.startNew();
   } else if (entryId === materialReturnTabId) {
     materialReturnFormRef.value?.startNew();
+  } else if (entryId === materialScrapTabId) {
+    materialScrapFormRef.value?.startNew();
   } else if (entryId === materialIssueTabId) {
     materialIssueFormRef.value?.startNew();
   } else if (entryId === productInTabId) {
@@ -2091,36 +2050,13 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
   const current = captureDocumentAccess(payload.type, "create", payload.type);
   if (!current()) return;
   const target = openableDocumentTarget(payload.type);
-  if (payload.type === "materialScrap") {
-    await openNewMaterialScrapDocument({
-      title: target.title,
-      module: target.module,
-      nextAction: "继续会从材料报废列表新建空白单据"
-    });
-    return;
-  }
-  const opened = tabs.openTab({
-    id: target.tabId,
-    title: target.title,
-    module: target.module,
-    kind: "form",
-    dirty: true
-  });
+  const opened = openForm(target.tabId,target.title,target.module);
+  if (!opened?.created) return;
   activeModuleName.value = target.module;
-  if (opened) {
-    const tab = tabs.tabs.value.find((item) => item.id === target.tabId);
-    if (tab) {
-      tab.dirty = true;
-      tab.lockedObjectId = undefined;
-      tab.lockReadOnly = false;
-      tab.lockMessage = "";
-      tab.lockCanOverride = false;
-    }
-    await nextTick();
-    if (!current()) return;
-    target.ref.value?.startNew();
-    markActiveDirty();
-  }
+  await nextTick();
+  if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
+  target.ref.value?.startNew();
+  markActiveDirty();
 }
 
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
@@ -2130,30 +2066,25 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   const revision = documentPermissionRevision;
   const current = payload.listKey === "bom-list"
     ? () => !documentAppUnmounted && revision === documentPermissionRevision && session.hasPermission("master.data.manage") && isDeliveryEntryAccessible("bom-list")
-    : type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create", type) : () => true;
+    : type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create") : () => true;
   if (!current()) return;
   const target = createListRecordTarget(payload.listKey);
   if (!target) {
     return;
   }
-  if (
-    target.tabId === purchaseRequisitionTabId
-    && !confirmDirtyTabReplacement(target.tabId, payload.row ? "继续会打开列表中的采购申请单" : "继续将放弃当前未保存的采购请购内容并新建空白请购单")
-  ) {
-    return;
-  }
-  const opened = tabs.openTab({
-    id: target.tabId,
-    title: target.title,
-    module: target.module,
-    kind: "form",
-    dirty: !payload.row
-  });
+  const no=payload.mode==="copy" ? "" : String(payload.row?.billNo ?? payload.row?.id ?? "");
+  const opened = openForm(target.tabId,target.title,target.module,no);
   activeModuleName.value = target.module;
-  if (opened) {
+  if (opened?.created) {
     await nextTick();
-    if (!current()) return;
-    target.open(payload.row, payload.mode);
+    if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
+    opened.tab.pendingWrites = 1;
+    try {
+      await target.open(payload.row, payload.mode);
+    } finally {
+      opened.tab.pendingWrites = 0;
+    }
+    if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
     if (!payload.row) {
       markActiveDirty();
     }
@@ -2169,7 +2100,7 @@ function createListRecordTarget(listKey: string) {
       open: (row?: Record<string, unknown>) => {
         const billNo = row?.billNo == null ? "" : String(row.billNo);
         if (billNo) {
-          void purchaseRequisitionFormRef.value?.loadDocument(billNo);
+          return purchaseRequisitionFormRef.value?.loadDocument(billNo);
         } else purchaseRequisitionFormRef.value?.startNew();
       }
     };
@@ -2182,12 +2113,10 @@ function createListRecordTarget(listKey: string) {
       open: (row?: Record<string, unknown>, mode?: "copy") => {
         const id = row?.id == null ? "" : String(row.id);
         if (mode === "copy" && id) {
-          void bomFormRef.value?.copyFromBom(id);
-          return;
+          return bomFormRef.value?.copyFromBom(id);
         }
         if (id) {
-          void bomFormRef.value?.loadBom(id);
-          return;
+          return bomFormRef.value?.loadBom(id);
         }
         bomFormRef.value?.startNew();
       }
@@ -2201,8 +2130,7 @@ function createListRecordTarget(listKey: string) {
       open: (row?: Record<string, unknown>) => {
         const billNo = row?.billNo == null ? "" : String(row.billNo);
         if (billNo) {
-          void productionPlanFormRef.value?.loadPlan(billNo);
-          return;
+          return productionPlanFormRef.value?.loadPlan(billNo);
         }
         productionPlanFormRef.value?.startNew();
       }
@@ -2216,8 +2144,7 @@ function createListRecordTarget(listKey: string) {
       open: (row?: Record<string, unknown>) => {
         const billNo = row?.billNo == null ? "" : String(row.billNo);
         if (billNo) {
-          void productionTaskFormRef.value?.loadByBillNo(billNo);
-          return;
+          return productionTaskFormRef.value?.loadByBillNo(billNo);
         }
         productionTaskFormRef.value?.startNew();
       }
@@ -2266,233 +2193,10 @@ function createListRecordTarget(listKey: string) {
   return null;
 }
 
-function confirmDirtyTabReplacement(tabId: string, nextAction: string) {
-  const existing = tabs.tabs.value.find((tab) => tab.id === tabId);
-  return !existing?.dirty || window.confirm(`${existing.title}有未保存内容，${nextAction}。确定继续吗？`);
-}
-
-function snapshotMaterialScrapTab(): MaterialScrapTabSnapshot {
-  const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  return {
-    accountSetKey: currentMaterialScrapAccountSetKey(),
-    sessionKey: session.masterDataSessionKey.value,
-    accessRevision: documentPermissionRevision,
-    exists: Boolean(tab),
-    dirty: Boolean(tab?.dirty),
-    lockedObjectId: String(tab?.lockedObjectId ?? ""),
-    lockReadOnly: Boolean(tab?.lockReadOnly),
-    lockMessage: String(tab?.lockMessage ?? ""),
-    lockCanOverride: Boolean(tab?.lockCanOverride),
-    dirtyRevision: materialScrapSharedDirtyRevision.value
-  };
-}
-
-function materialScrapSnapshotMatches(snapshot: MaterialScrapTabSnapshot) {
-  const current = snapshotMaterialScrapTab();
-  return current.accountSetKey === snapshot.accountSetKey
-    && materialScrapSnapshotAccessCurrent(snapshot)
-    && current.exists === snapshot.exists
-    && current.dirty === snapshot.dirty
-    && current.lockedObjectId === snapshot.lockedObjectId
-    && current.lockReadOnly === snapshot.lockReadOnly
-    && current.lockMessage === snapshot.lockMessage
-    && current.lockCanOverride === snapshot.lockCanOverride
-    && current.dirtyRevision === snapshot.dirtyRevision;
-}
-
-function materialScrapSnapshotOwnerCurrent(snapshot: MaterialScrapTabSnapshot) {
-  return !documentAppUnmounted
-    && currentMaterialScrapAccountSetKey() === snapshot.accountSetKey
-    && session.masterDataSessionKey.value === snapshot.sessionKey;
-}
-
-function materialScrapSnapshotAccessCurrent(snapshot: MaterialScrapTabSnapshot) {
-  return materialScrapSnapshotOwnerCurrent(snapshot)
-    && documentPermissionRevision === snapshot.accessRevision;
-}
-
-function currentMaterialScrapAccountSetKey() {
-  return session.accountSetId.value || session.accountSetCode.value;
-}
-
-function replaceMaterialScrapTab(
-  options: MaterialScrapTabReplacementOptions
-): Promise<MaterialScrapTabReplacementResult> {
-  const accessCurrent = captureDocumentAccess("materialScrap", options.nextBillNo ? "read" : "create");
-  if (!accessCurrent()) return Promise.resolve({ ok: false, cancelled: false, message: "没有材料报废单的读取或录单权限。" });
-  const blockedMessage = accountSetSwitching.value
-    ? "账套正在切换，完成前不能打开或新建材料报废单。"
-    : materialScrapPushInFlight.value && !options.allowDuringPush
-      ? "材料报废下推正在等待最终结果，完成前不能替换材料报废页。"
-      : materialScrapMutationInFlight.value
-        ? "材料报废单正在执行保存、预览或生命周期操作，完成前不能替换页面。"
-        : materialScrapOverrideInFlight.value
-          ? "材料报废单正在取得编辑锁，完成前不能替换页面。"
-          : "";
-  if (blockedMessage) {
-    formMessage.value = blockedMessage;
-    return Promise.resolve({ ok: false, cancelled: false, message: blockedMessage });
-  }
-  const requestId = materialScrapOpenRequestSerial + 1;
-  materialScrapOpenRequestSerial = requestId;
-  materialScrapReplacementPendingCount += 1;
-  materialScrapReplacementInFlight.value = true;
-  const execute = async (): Promise<MaterialScrapTabReplacementResult> => {
-    let confirmedSnapshotForRestore: MaterialScrapTabSnapshot | null = null;
-    let releasedPreviousLockBillNo = "";
-    if (!accessCurrent() || requestId !== materialScrapOpenRequestSerial) {
-      return { ok: false, cancelled: true, message: "打开请求已被后续材料报废单请求替代。" };
-    }
-    if (materialScrapMutationInFlight.value) {
-      return { ok: false, cancelled: false, message: "材料报废单正在执行保存或生命周期操作，完成前不能替换页面。" };
-    }
-    try {
-      if (
-        !options.dirtyAlreadyConfirmed
-        && !confirmDirtyTabReplacement(materialScrapTabId, options.nextAction)
-      ) {
-        return { ok: false, cancelled: true, message: "" };
-      }
-      if (options.dirtyAlreadyConfirmed && !options.confirmedSnapshot) {
-        return { ok: false, cancelled: false, message: "材料报废页缺少已确认状态快照，已阻止覆盖。" };
-      }
-      const confirmedSnapshot = options.confirmedSnapshot ?? snapshotMaterialScrapTab();
-      confirmedSnapshotForRestore = confirmedSnapshot;
-      if (!materialScrapSnapshotMatches(confirmedSnapshot)) {
-        return { ok: false, cancelled: false, message: "确认后材料报废页内容已变化，已阻止覆盖。" };
-      }
-
-      let detail: DocumentDetail | null = null;
-      if (options.prepare) {
-        const prepared = await options.prepare();
-        if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
-        if (!prepared.ok || !prepared.data) {
-          const message = prepared.message || "材料报废单详情加载失败。";
-          formMessage.value = message;
-          return { ok: false, cancelled: false, message };
-        }
-        detail = prepared.data;
-      }
-      if (!accessCurrent() || requestId !== materialScrapOpenRequestSerial) {
-        return { ok: false, cancelled: true, message: "打开请求已被后续材料报废单请求替代。" };
-      }
-      if (!materialScrapSnapshotMatches(confirmedSnapshot)) {
-        return { ok: false, cancelled: false, message: "加载期间材料报废页内容已变化，已阻止覆盖。" };
-      }
-      if (materialScrapMutationInFlight.value) {
-        return { ok: false, cancelled: false, message: "材料报废单操作尚未完成，已阻止覆盖。" };
-      }
-
-      const existing = tabs.tabs.value.find((tab) => tab.id === materialScrapTabId);
-      const previousLockBillNo = existing?.lockedObjectId;
-      if (previousLockBillNo && previousLockBillNo !== options.nextBillNo) {
-        const released = await releaseDocumentLock("materialScrap", previousLockBillNo);
-        if (!released.ok) {
-          if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
-          const message = `材料报废单 ${previousLockBillNo} 的编辑锁释放失败，已阻止覆盖当前页面：${released.message || "锁服务未返回成功状态。"}`;
-          formMessage.value = message;
-          return { ok: false, cancelled: false, message };
-        }
-        releasedPreviousLockBillNo = previousLockBillNo;
-      }
-
-      if (
-        !accessCurrent() || requestId !== materialScrapOpenRequestSerial
-        || !materialScrapSnapshotMatches(confirmedSnapshot)
-        || materialScrapMutationInFlight.value
-      ) {
-        await restoreReleasedMaterialScrapLock(releasedPreviousLockBillNo, confirmedSnapshot);
-        return { ok: false, cancelled: false, message: "释放旧锁期间材料报废页状态已变化，已阻止覆盖。" };
-      }
-
-      const applied = await options.apply(detail, () => (
-        accessCurrent() && requestId === materialScrapOpenRequestSerial
-        && currentMaterialScrapAccountSetKey() === confirmedSnapshot.accountSetKey
-      ));
-      if (applied === false) {
-        await restoreReleasedMaterialScrapLock(releasedPreviousLockBillNo, confirmedSnapshot);
-        rollbackMaterialScrapTabMetadata(confirmedSnapshot);
-        const message = formMessage.value || "材料报废页签打开失败。";
-        return { ok: false, cancelled: false, message };
-      }
-      return { ok: true, cancelled: false, message: "" };
-    } catch (error) {
-      const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-      if (confirmedSnapshotForRestore && materialScrapSnapshotOwnerCurrent(confirmedSnapshotForRestore)
-        && options.nextBillNo && tab?.lockedObjectId === options.nextBillNo) {
-        await releaseDocumentLock("materialScrap", options.nextBillNo);
-      }
-      if (confirmedSnapshotForRestore) {
-        await restoreReleasedMaterialScrapLock(releasedPreviousLockBillNo, confirmedSnapshotForRestore);
-        rollbackMaterialScrapTabMetadata(confirmedSnapshotForRestore);
-      }
-      if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
-      const message = error instanceof Error ? error.message : "材料报废页替换失败。";
-      formMessage.value = message;
-      return { ok: false, cancelled: false, message };
-    }
-  };
-  const result = materialScrapReplacementQueue.then(execute, execute);
-  const trackedResult = result.finally(() => {
-    materialScrapReplacementPendingCount = Math.max(0, materialScrapReplacementPendingCount - 1);
-    materialScrapReplacementInFlight.value = materialScrapReplacementPendingCount > 0;
-  });
-  materialScrapReplacementQueue = trackedResult.then(() => undefined, () => undefined);
-  return trackedResult;
-}
-
-function rollbackMaterialScrapTabMetadata(snapshot: MaterialScrapTabSnapshot) {
-  if (!materialScrapSnapshotAccessCurrent(snapshot)) return;
-  const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  if (!snapshot.exists) {
-    if (tab) {
-      materialScrapInternalRollbackClose = true;
-      try {
-        tabs.closeNow(materialScrapTabId);
-      } finally {
-        materialScrapInternalRollbackClose = false;
-      }
-    }
-    return;
-  }
-  if (!tab || currentMaterialScrapAccountSetKey() !== snapshot.accountSetKey) return;
-  tab.dirty = snapshot.dirty;
-  tab.lockedObjectId = snapshot.lockedObjectId || undefined;
-  if (!snapshot.lockedObjectId) {
-    tab.lockReadOnly = snapshot.lockReadOnly;
-    tab.lockMessage = snapshot.lockMessage;
-    tab.lockCanOverride = snapshot.lockCanOverride;
-  }
-}
-
-async function restoreReleasedMaterialScrapLock(
-  previousLockBillNo: string,
-  snapshot: MaterialScrapTabSnapshot
-) {
-  if (!previousLockBillNo || !materialScrapSnapshotAccessCurrent(snapshot)) return;
-  const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  if (!tab || snapshot.lockedObjectId !== previousLockBillNo) return;
-  const restored = await applyMaterialScrapDocumentLock(previousLockBillNo, () => (
-    materialScrapSnapshotAccessCurrent(snapshot)
-    && tabs.tabs.value.some((item) => item.id === materialScrapTabId)
-  ));
-  if (!materialScrapSnapshotAccessCurrent(snapshot)) return;
-  const restoredTab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  if (restoredTab) {
-    restoredTab.dirty = snapshot.dirty;
-  }
-  if (!restored) {
-    tab.lockReadOnly = true;
-    tab.lockCanOverride = false;
-    tab.lockMessage = `材料报废单 ${previousLockBillNo} 的编辑锁恢复失败，已转只读。`;
-  }
-}
-
 function openOutsourcingForm(row: Record<string, unknown> | undefined, refValue: InstanceType<typeof OutsourcingDocumentForm> | null) {
   const billNo = row?.billNo == null ? "" : String(row.billNo);
   if (billNo) {
-    void refValue?.loadDocument(billNo);
-    return;
+    return refValue?.loadDocument(billNo);
   }
   refValue?.startNew();
 }
@@ -2761,287 +2465,56 @@ function closeNavigation() {
   suppressNavigationUntil.value = 0;
 }
 function noop() {}
-async function openNewMaterialScrapDocument(options: {
-  title?: string;
-  module?: string;
-  nextAction: string;
-  dirtyAlreadyConfirmed?: boolean;
-  confirmedSnapshot?: MaterialScrapTabSnapshot;
-}) {
-  const title = options.title || "材料报废单";
-  const module = options.module || "生产管理";
-  return replaceMaterialScrapTab({
-    nextAction: options.nextAction,
-    dirtyAlreadyConfirmed: options.dirtyAlreadyConfirmed,
-    confirmedSnapshot: options.confirmedSnapshot,
-    apply: async () => {
-      const opened = tabs.openTab({
-        id: materialScrapTabId,
-        title,
-        module,
-        kind: "form",
-        dirty: true
-      });
-      if (!opened) {
-        formMessage.value = "页签数量已达上限，未新建材料报废单。";
-        return false;
-      }
-      const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-      if (tab) {
-        tab.dirty = true;
-        tab.lockedObjectId = undefined;
-        tab.lockReadOnly = false;
-        tab.lockMessage = "";
-        tab.lockCanOverride = false;
-      }
-      activeModuleName.value = module;
-      const started = startNewMaterialScrapSharedRuntime(currentMaterialScrapAccountSetKey());
-      if (!started) formMessage.value = "材料报废页状态已变化，未能新建空白草稿。";
-      return started;
-    }
-  });
-}
-
-async function openMaterialScrapDocument(
-  payload: { billNo: string; sourceLineNo?: number | null },
-  options: DocumentOpenOptions = {}
-): Promise<MaterialScrapTabReplacementResult> {
-  const billNo = payload.billNo.trim();
-  if (!billNo) {
-    return { ok: false, cancelled: false, message: "材料报废单号不能为空。" };
-  }
-  return replaceMaterialScrapTab({
-    nextAction: `继续会打开材料报废单 ${billNo}`,
-    nextBillNo: billNo,
-    dirtyAlreadyConfirmed: options.materialScrapDirtyAlreadyConfirmed,
-    confirmedSnapshot: options.materialScrapConfirmedSnapshot,
-    allowDuringPush: options.materialScrapAllowDuringPush,
-    prepare: () => fetchDocumentDetail("materialScrap", billNo),
-    apply: async (detail, isCurrent) => {
-      if (!detail) {
-        return false;
-      }
-      if (!isCurrent()) {
-        return false;
-      }
-      const target = openableDocumentTarget("materialScrap");
-      const opened = tabs.openTab({
-        id: target.tabId,
-        title: target.title,
-        module: target.module,
-        kind: "form",
-        dirty: false,
-        lockedObjectId: billNo
-      });
-      if (!opened) {
-        formMessage.value = `页签数量已达上限，未打开材料报废单 ${billNo}。`;
-        return false;
-      }
-      const lockApplied = await applyMaterialScrapDocumentLock(billNo, isCurrent);
-      if (!lockApplied) {
-        formMessage.value = `材料报废单 ${billNo} 的编辑锁获取期间页签已变化，当前请求已取消。`;
-        return false;
-      }
-      activeModuleName.value = target.module;
-      await nextTick();
-      if (!isCurrent() || !tabs.tabs.value.some((tab) => tab.id === materialScrapTabId)) {
-        await releaseDocumentLock("materialScrap", billNo);
-        return false;
-      }
-      const loadedMessage = payload.sourceLineNo
-        ? `已追踪打开${target.title} ${billNo}，定位到第 ${payload.sourceLineNo} 行`
-        : `已打开${target.title} ${billNo}`;
-      if (!applyMaterialScrapSharedDetail(currentMaterialScrapAccountSetKey(), detail, billNo, loadedMessage)) {
-        formMessage.value = `材料报废单 ${billNo} 加载期间状态已变化，当前请求已取消。`;
-        await releaseDocumentLock("materialScrap", billNo);
-        return false;
-      }
-      highlightedSourceBillNo.value = billNo;
-      highlightedSourceLineNo.value = payload.sourceLineNo ?? null;
-      if (tabs.activeTab.value.id === materialScrapTabId) {
-        scrollHighlightedSourceLineIntoView();
-      }
-      formMessage.value = loadedMessage;
-      return true;
-    }
-  });
-}
-
 async function openDocumentFromList(payload: { type: OpenableDocumentType; row: Record<string, unknown> }) {
-  if (payload.type==="productIn" && !session.hasPermission("production.document.read")) return;
-  const current = captureDocumentAccess(payload.type, "read", payload.type);
-  if (!current()) return;
-  const billNo = String(payload.row.billNo ?? "");
-  if (!billNo) {
-    return;
-  }
-  if (payload.type === "materialScrap") {
-    await openMaterialScrapDocument({ billNo });
-    return;
-  }
-  if (payload.type === outboundDocumentType) {
-    const result = await fetchDocumentDetail(payload.type, billNo);
-    if (!current()) return;
-    if (!result.ok || !result.data) {
-      formMessage.value = result.message || "单据详情加载失败。";
-      return;
-    }
-    tabs.openTab({
-      id: outboundTabId,
-      title: "销售" + "出库单",
-      module: "销售管理",
-      kind: "form",
-      dirty: false,
-      lockedObjectId: billNo
-    });
-    await applyDocumentLock(outboundTabId, payload.type, billNo, current);
-    if (!current()) return;
-    activeModuleName.value = "销售管理";
-    await nextTick();
-    if (!current()) return;
-    outboundFormRef.value?.applyDetail(result.data, `已打开${"销售"}${"出库单"} ${billNo}`);
-    clearActiveDirty();
-    return;
-  }
-  const result = await fetchDocumentDetail(payload.type, billNo);
-    if (!current()) return;
-  if (!result.ok || !result.data) {
-    window.alert(result.message || "单据详情加载失败。");
-    return;
-  }
-  const target = openableDocumentTarget(payload.type);
-  if (payload.type==="purchaseOrder" && !confirmDirtyTabReplacement(purchaseOrderTabId,"继续将打开采购订单 "+billNo)) return;
-  if (!tabs.openTab({
-    id: target.tabId,
-    title: target.title,
-    module: target.module,
-    kind: "form",
-    dirty: false,
-    lockedObjectId: billNo
-  })) return;
-  await applyDocumentLock(target.tabId, payload.type, billNo, current, result.data);
-    if (!current() || tabs.activeTabId.value!==target.tabId) return;
-  activeModuleName.value = target.module;
-  await nextTick();
-    if (!current() || tabs.activeTabId.value!==target.tabId) return;
-  if (target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`) === false) return;
-  formMessage.value = `已打开${target.title} ${billNo}`;
-  if (payload.type !== "salesOrder") clearActiveDirty();
+  return openDocumentFromModule({type:payload.type,billNo:String(payload.row.billNo ?? "")});
 }
 async function openDocumentFromModule(
-  payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean },
-  options: DocumentOpenOptions = {}
+  payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean; collaborationContext?: CollaborationContext },
 ) {
-  if (payload.type==="productIn" && !session.hasPermission("production.document.read")) return;
-  const current = captureDocumentAccess(payload.type, "read", payload.type);
-  if (!current()) return;
-  if (payload.type === "materialScrap") {
-    return openMaterialScrapDocument(payload, options);
-  }
-  if (
-    ((tabs.activeTab.value.id === outboundTabId || tabs.activeTab.value.id === deliveryNoticeTabId) && (payload.type === "salesOrder" || payload.type === "deliveryNotice"))
-    || (tabs.activeTab.value.id === purchaseInTabId && payload.type === "purchaseOrder")
-    || (tabs.activeTab.value.id === purchaseReturnTabId && payload.type === "purchaseIn")
-  ) {
-    const tracePage = `trace:${tabs.activeTab.value.id}:${payload.type}`;
-    const result = await fetchDocumentDetail(payload.type, payload.billNo);
-    if (!current()) return;
-    if (!result.ok || !result.data) {
-      window.alert(result.message || "源单详情加载失败。");
-      return;
-    }
-    const opened = openSourceTraceWindow(tracePage, sourceTraceTitle(payload.type), result.data, payload.sourceLineNo ?? null, documentDeliveryPolicy(payload.type));
-    if (!opened) {
-      window.alert("无法打开源单，请允许此站点打开新窗口后重试。");
-      return;
-    }
-    formMessage.value = payload.sourceLineNo ? `已在新页签打开源单 ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已在新页签打开源单 ${payload.billNo}`;
+  const {type,collaborationContext}=payload;
+  const billNo=payload.billNo.trim();
+  if (!billNo || !captureDocumentAccess(type)()) return;
+  const target=openableDocumentTarget(type);
+  const request={entryId:target.tabId,documentType:type,title:target.title,module:target.module,billNo,collaborationContext};
+  if (tabs.tabs.value.some(t=>t.documentType===type && t.billNo===billNo)) {
+    tabs.openDocumentTab(request);
     return;
   }
-  if (payload.type === outboundDocumentType) {
-    const result = await fetchDocumentDetail(payload.type, payload.billNo);
-    if (!current()) return;
-    if (!result.ok || !result.data) {
-      window.alert(result.message || "单据详情加载失败。");
-      return;
-    }
-    tabs.openTab({
-      id: outboundTabId,
-      title: "销售" + "出库单",
-      module: "销售管理",
-      kind: "form",
-      dirty: false,
-      lockedObjectId: payload.billNo
-    });
-    await applyDocumentLock(outboundTabId, payload.type, payload.billNo, current);
-    if (!current()) return;
-    activeModuleName.value = "销售管理";
-    await nextTick();
-    if (!current()) return;
-    outboundFormRef.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${"销售"}${"出库单"} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${"销售"}${"出库单"} ${payload.billNo}`, payload.sourceLineNo ?? null);
-    clearActiveDirty();
-    return;
-  }
-  const result = await fetchDocumentDetail(payload.type, payload.billNo);
-    if (!current()) return;
+  const current=captureDocumentAccess(type,"read",type+":"+billNo);
+  const origin = tabs.activeTabId.value;
+  const result=await fetchDocumentDetail(type,billNo);
+  if (!current() || tabs.activeTabId.value !== origin) return;
   if (!result.ok || !result.data) {
     window.alert(result.message || "单据详情加载失败。");
     return;
   }
-  const target = openableDocumentTarget(payload.type);
-  if (payload.createdDraft && !confirmDirtyTabReplacement(target.tabId, "打开新生成的草稿将替换当前编辑")) {
-    window.alert("已生成草稿 " + payload.billNo + "，当前编辑已保留。");
+  const opened=tabs.openDocumentTab(request);
+  if (!opened?.created) {
+    if (!opened && payload.createdDraft) tabs.overflowMessage.value=createdDraftTabOverflowMessage(target.title,billNo);
     return false;
   }
-  const opened = tabs.openTab({
-    id: target.tabId,
-    title: target.title,
-    module: target.module,
-    kind: "form",
-    dirty: false,
-    lockedObjectId: payload.billNo
-  }, payload.createdDraft ? createdDraftTabOverflowMessage(target.title, payload.billNo) : undefined);
-  if (!opened) {
-    if (payload.createdDraft) {
-      formMessage.value = createdDraftTabOverflowMessage(target.title, payload.billNo);
-    }
-    return false;
-  }
-  await applyDocumentLock(target.tabId, payload.type, payload.billNo, current, result.data);
-    if (!current()) return;
-  activeModuleName.value = target.module;
-  await nextTick();
-    if (!current()) return;
-  if (target.ref.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`, payload.sourceLineNo ?? null) === false) return;
-  highlightedSourceBillNo.value = payload.billNo;
-  highlightedSourceLineNo.value = payload.sourceLineNo ?? null;
-  scrollHighlightedSourceLineIntoView();
-  formMessage.value = payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`;
-  if (payload.type !== "salesOrder") clearActiveDirty();
+  const tab=opened.tab;
+  activeModuleName.value=target.module;
+  tab.pendingWrites=1;
+  try {
+    await applyDocumentLock(tab.id,type,billNo,current,result.data);
+    await nextTick();
+    if (!current() || tabs.activeTabId.value!==tab.id) return;
+    if (target.ref.value?.applyDetail(result.data,"已打开"+target.title+" "+billNo,payload.sourceLineNo ?? null)===false) return;
+    highlightedSourceBillNo.value=billNo;
+    highlightedSourceLineNo.value=payload.sourceLineNo ?? null;
+    scrollHighlightedSourceLineIntoView();
+    if (type!=="salesOrder") clearActiveDirty();
+  } finally { tab.pendingWrites=0; }
 }
 
 function createdDraftTabOverflowMessage(title: string, billNo: string) {
   return `已生成${title}草稿 ${billNo}，但当前页签已满，未自动打开。请关闭非必要页签后，从${title}列表查询该单据。`;
 }
 
-function sourceTraceTitle(type: OpenableDocumentType) {
-  if (type === "salesQuote") {
-    return "销售报价单";
-  }
-  if (type === "purchaseOrder") {
-    return "采购订单";
-  }
-  if (type === "purchaseIn") {
-    return "采购入库单";
-  }
-  if (type === "deliveryNotice") {
-    return "发货通知单";
-  }
-  return "销售订单";
-}
-
 function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; title: string; module: string; ref: { value: { applyDetail: (detail: DocumentDetail, message?: string, sourceLineNo?: number | null) => boolean | void; startNew: () => void } | null } } {
   switch (type) {
+    case "salesOut": return {tabId:outboundTabId,title:"销售出库单",module:"销售管理",ref:outboundFormRef};
     case "salesQuote":
       return { tabId: salesQuoteTabId, title: "销售报价单", module: "销售管理", ref: salesQuoteFormRef };
     case "deliveryNotice":
@@ -3091,7 +2564,7 @@ async function applyDocumentLock(tabId: string, type: OpenableDocumentType, bill
     tab.lockMessage = "历史采购计划来源订单仅可查询";
     return true;
   }
-  const writable = hasDocumentPermission(session.hasPermission, type, "lock");
+  const writable = detail?.document.status !== "AUDITED" && hasDocumentPermission(session.hasPermission, type, "lock");
   const ownerContext = JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value]);
   const acquireKey = JSON.stringify([ownerContext, type, billNo]);
   const acquireSerial = writable ? (documentAcquireSerials.get(acquireKey) || 0) + 1 : 0;
@@ -3108,7 +2581,7 @@ async function applyDocumentLock(tabId: string, type: OpenableDocumentType, bill
     }
     return false;
   }
-  tab.lockedObjectId = billNo;
+  tab.lockedObjectId = writable || lock.data?.readOnly ? billNo : undefined;
   // SalesOrderForm clears dirty only after accepting a detail. A prefetched revision may be stale.
   if (type !== "salesOrder") tab.dirty = false;
   if (!lock.ok || !lock.data) {
@@ -3119,11 +2592,6 @@ async function applyDocumentLock(tabId: string, type: OpenableDocumentType, bill
   }
   applyLockStateToTab(tabId, lock.data);
   return true;
-}
-
-async function applyMaterialScrapDocumentLock(billNo: string, isCurrent: () => boolean) {
-  const accessCurrent = captureDocumentAccess("materialScrap");
-  return applyDocumentLock(materialScrapTabId, "materialScrap", billNo, () => accessCurrent() && isCurrent());
 }
 
 function applyLockStateToTab(tabId: string, lock: DocumentLockState) {
@@ -3137,7 +2605,7 @@ function applyLockStateToTab(tabId: string, lock: DocumentLockState) {
 
 async function overrideActiveDocumentLock() {
   const tab = tabs.activeTab.value;
-  const type = documentTypeByFormTabId(tab.id);
+  const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
   if (!type || !tab.lockedObjectId || !activeLockCanOverride.value) {
     return;
   }
@@ -3203,16 +2671,11 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
     formMessage.value = `销售订单 ${sourceBillNo} 已无剩余可通知数量`;
     return;
   }
-  tabs.openTab({
-    id: deliveryNoticeTabId,
-    title: "发货通知单",
-    module: "销售管理",
-    kind: "form",
-    dirty: true
-  });
-  activeModuleName.value = "销售管理";
+  const opened=openForm(deliveryNoticeTabId,"发货通知单","销售管理");
+  if (!opened?.created) return;
+  activeModuleName.value="销售管理";
   await nextTick();
-  if (!current()) return;
+  if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
   deliveryNoticeFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
@@ -3281,16 +2744,11 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     formMessage.value = `发货通知单 ${sourceBillNo} 已无剩余可出数量`;
     return;
   }
-  tabs.openTab({
-    id: outboundTabId,
-    title: "销售" + "出库单",
-    module: "销售管理",
-    kind: "form",
-    dirty: true
-  });
-  activeModuleName.value = "销售管理";
+  const opened=openForm(outboundTabId,"销售出库单","销售管理");
+  if (!opened?.created) return;
+  activeModuleName.value="销售管理";
   await nextTick();
-  if (!current()) return;
+  if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
   outboundFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
@@ -3353,19 +2811,12 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>, not
     blocked("订单行已关闭、冻结或无剩余可入数量");
     return;
   }
-  if (!confirmDirtyTabReplacement(purchaseInTabId, "继续会替换当前入库草稿")) return;
-  const opened=tabs.openTab({
-    id: purchaseInTabId,
-    title: "采购入库单",
-    module: "采购管理",
-    kind: "form",
-    dirty: true
-  });
+  const opened=openForm(purchaseInTabId,"采购入库单","采购管理");
   if (!opened) return blocked("无法打开采购入库单，请检查未保存内容或关闭部分页签（上限 20 个）");
   activeModuleName.value = "采购管理";
   await nextTick();
   if (!current()) return;
-  if (tabs.activeTabId.value !== purchaseInTabId || !purchaseInFormRef.value)
+  if (tabs.activeTabId.value !== opened.tab.id || !purchaseInFormRef.value)
     return blocked("入库页签未就绪，请重新选择订单行");
   purchaseInFormRef.value.applyPushDownDraft({
     billNo: "",
@@ -4145,4 +3596,9 @@ function markNumberingRuleSettingsDirty(dirty: boolean) {
 .content-area--with-boundary > :deep(.data-list-page),
 .content-area--with-boundary > :deep(.panel-page) { flex: 1 1 auto; height: auto; min-height: 0; }
 .delivery-entry-label { font-size: 11px; font-weight: 400; }
+</style>
+
+<style scoped>
+[data-slot="shell-topbar-collab-slot"] {height:32px;flex-shrink:0;display:flex;align-items:center}
+[data-slot="shell-topbar-collab-slot"]:empty {display:none}
 </style>

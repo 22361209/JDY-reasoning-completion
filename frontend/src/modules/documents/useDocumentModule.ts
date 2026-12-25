@@ -1,3 +1,4 @@
+import { tabSessions, useTabStore } from "../../stores/tabs";
 import { resetProductionInteraction } from "../production/productionInteraction";
 import { resetProductionDraft } from "../../services/productionRetry";
 import { normalizeDocumentCurrency } from "../../app/documentModel";
@@ -132,6 +133,7 @@ type PreparedEntryLines = {
 };
 
 type DocumentModuleSnapshot = {
+  conflict: boolean;
   purchaseRetry?: PurchaseDraftRetry;
   form: OrderForm;
   hasPersistedDraft: boolean;
@@ -142,8 +144,6 @@ type DocumentModuleSnapshot = {
   highlightedSourceBillNo: string;
   highlightedSourceLineNo: number | null;
 };
-
-const documentModuleSnapshots = new Map<string, DocumentModuleSnapshot>();
 
 // The receipt belongs to the order, not the component instance sending the POST.
 type LifecycleResult = { versionConflict?: boolean; ok: boolean; message: string; data?: unknown };
@@ -157,7 +157,6 @@ const salesRecoveries = new Map<string, SalesRecovery>();
 // Called by the shell even when no document component is mounted.
 export function clearDocumentSessionState() {
   salesRecoveries.clear();
-  documentModuleSnapshots.clear();
 }
 
 function plainClone<T>(value: T): T {
@@ -178,6 +177,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   // Purchase return lifecycle reloads must reject stale responses as well as explicit review requests.
   const protectsResponseContext = usesStockCountProtocol || config.documentType === "purchaseReturn";
   const session = useSessionStore();
+  const ownerTab=useTabStore().activeTab.value;
+  const documentModuleSnapshots=tabSessions.slot(ownerTab.id) as Map<string,DocumentModuleSnapshot>;
   const stockCountSessionKey = computed(() => JSON.stringify([session.accountSetId.value || session.accountSetCode.value, session.masterDataSessionKey.value]));
   const documentSessionKey = ref(stockCountSessionKey.value);
   let stockCountFormSessionKey = stockCountSessionKey.value;
@@ -390,6 +391,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     return false;
   }
   watch(() => form.billNo, clearConflict, { flush: "sync" });
+  watch(()=>form.billNo,no=>{ if (no && !ownerTab.documentKey) tabSessions.promote(ownerTab,no); });
+  watch(receipt.writing, busy => { ownerTab.settling = busy; }, {flush:"sync"});
   watch(stockCountSessionKey, () => {
     if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
@@ -1245,13 +1248,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : mutationError(result);
       if (result.ok) {
         pendingRiskyDocumentAction.value = null;
-        if (generatedBillNo) {
-          if (versioned) {
-            form.billNo = generatedBillNo;
-            syncPurchaseReceipt(result.data);
-          }
-          await loadByBillNo(generatedBillNo, `红字草稿已生成：${generatedBillNo}，审核后生效`);
-        }
+        if (generatedBillNo) runtime.requestOpenDocument({ type:config.documentType as OpenableDocumentType, billNo:generatedBillNo });
       }
     });
   }
@@ -1289,7 +1286,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     if (result.ok && result.data) {
-      window.open(result.data, "_blank", "noopener");
+      const link=document.createElement("a");
+      link.href=result.data;
+      link.download=form.billNo+".pdf";
+      link.click();
+      if (result.data.startsWith("blob:")) URL.revokeObjectURL(result.data);
     }
     message.value = result.ok ? "PDF 打印文件已生成" : result.message;
   }
@@ -2244,6 +2245,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function snapshotState(): DocumentModuleSnapshot {
     return {
+      conflict: versionConflict.value,
       purchaseRetry: purchaseRetry?.pending ? { pending: { ...purchaseRetry.pending } } : undefined,
       form: plainClone(form),
       hasPersistedDraft: hasPersistedDraft.value,
@@ -2278,8 +2280,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
-    message.value = versioned ? "" : snapshot.message;
-    versionConflict.value = false;
+    message.value = snapshot.message;
+    versionConflict.value = snapshot.conflict;
     receipt.needsDetail.value = false;
     resumeSalesOrder();
     batchWarehouseCode.value = snapshot.batchWarehouseCode;

@@ -204,14 +204,14 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   const s = {
     ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
     hasDocumentPermission:()=>true, useSessionStore:()=>({}),
-    crypto,resetProductionDraft:noop,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
+    rememberForm:noop,useTabStore:()=>({activeTab:ref({})}),crypto,resetProductionDraft:noop,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
     fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
   };
   run(src.slice(src.indexOf("type PendingAction")) + `
     globalThis.doc = useMaterialScrapDocument({ accountSetKey:()=>"one", isLocked:()=>false });
-    globalThis.dirty = materialScrapSharedDirty;
-    globalThis.revision = materialScrapSharedDirtyRevision;
-    globalThis.busy = materialScrapSharedBusy;
+    globalThis.dirty = doc.dirty;
+    globalThis.revision = doc.dirtyRevision;
+    globalThis.busy = doc.mutationInFlight;
   `, s);
   const doc = s.doc;
   const detail = { document:{billNo:"BF1",sourceIssueNo:"LL1"},lines:[{scrapQty:1,scrapReason:"旧内容"}] };
@@ -406,7 +406,7 @@ function mountSalesWindows() {
   const vm = {
     ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
     onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
-    session:{masterDataSessionKey},
+    session:{masterDataSessionKey}, snapshots:new Map(),useTabStore:()=>({activeTab:ref({id:"one"})}),tabSessions:{slot:()=>vm.snapshots,promote:noop},
     watch:(source,fn,options)=>{
       if (source===masterDataSessionKey && options.flush==="sync") onLoginChange=fn;
     },
@@ -420,7 +420,7 @@ function mountSalesWindows() {
     receipt.slice(receipt.indexOf("export function useDraftReceipt")),
     tradeDependencies, shared.slice(shared.indexOf("type DocumentModuleSnapshot")),
     read("app/App.vue").split("\n").find(line=>line.startsWith("watch(session.masterDataSessionKey, clearDocumentSessionState")),
-    "globalThis.records=salesRecoveries;globalThis.snapshots=documentModuleSnapshots;"
+    "globalThis.records=salesRecoveries;"
   ].join("\n"),vm);
   function mount(account="A",runtime={}) {
     session={accountSetId:ref(account),masterDataSessionKey,permissionCodes:ref([])};
@@ -433,6 +433,7 @@ function mountSalesWindows() {
   }
   function changeLogin(key) {
     masterDataSessionKey.value=key;
+    vm.snapshots.clear();
     onLoginChange();
   }
   return {post,reads,replies,mount,records:vm.records,snapshots:vm.snapshots,changeLogin};
@@ -570,21 +571,21 @@ for (const source of ["列表","模块"]) {
       outboundTabId:"sales-out",deliveryNoticeTabId:"notice",purchaseInTabId:"purchase-in",purchaseReturnTabId:"purchase-return",
       fetchDocumentDetail:async()=>({ok:true,data:audited}),
       openableDocumentTarget:()=>target,
-      tabs:{tabs:ref([tab]),activeTab:ref(tab),activeTabId:ref(tab.id),openTab(){
+      tabs:{tabs:ref([tab]),activeTab:ref(tab),activeTabId:ref(tab.id),openDocumentTab(){
         if (!target.ref.value) target.ref.value=w.mount("A",{
           markDirty:shell.markActiveDirty,clearDirty:shell.clearActiveDirty
         }).doc;
-        return true;
+        return {created:true,tab};
       }},
       session:{masterDataSessionKey:ref("user"),accountSetId:ref("A")},
       documentAcquireSerials:new Map(),hasDocumentPermission:()=>true,
-      acquireDocumentLock:()=>lock.promise,activeModuleName:ref(""),nextTick:noop,formMessage:ref(""),
+      fetchDocumentLockStatus:()=>lock.promise,activeModuleName:ref(""),nextTick:noop,formMessage:ref(""),
       highlightedSourceBillNo:ref(""),highlightedSourceLineNo:ref(null),scrollHighlightedSourceLineIntoView:noop
     };
     const app=read("app/App.vue");
     run([
       section(app,"async function openDocumentFromList(","function createdDraftTabOverflowMessage("),
-      section(app,"async function applyDocumentLock(","async function applyMaterialScrapDocumentLock("),
+      section(app,"async function applyDocumentLock(","function applyLockStateToTab("),
       section(app,"function applyLockStateToTab(","async function overrideActiveDocumentLock("),
       section(app,"function markActiveDirty(","function markMasterDataImportDirty(")
     ].join("\n"),shell);
@@ -608,7 +609,7 @@ for (const source of ["列表","模块"]) {
     assert.equal(tab.dirty,true);
     lock.resolve({ok:true,data:{readOnly:false}});
     await opening;
-    assert.equal(tab.lockedObjectId,"A1");
+    assert.equal(tab.lockedObjectId,undefined);
     assert.equal(tab.lockReadOnly,false);
     assert.equal(tab.dirty,true);
     assert.equal(shell.formMessage.value,"");
@@ -998,7 +999,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
     selectedBillRows:ref([{billNo:"A",status:"草稿"}]),selectedContainsLockedRow:off,hasListDocumentAction:a=>a==="delete",
     selectedUniqueBillRows:ref([{billNo:"A",id:"first",version:2}]),canBatchAudit:off,canBatchReverse:off,
     canBatchClose:off,canBatchUnclose:off,canBatchFreeze:off,canBatchUnfreeze:off,canBatchVoid:off,
-    purchaseBatch:(...args)=>{calls.push(args);return gate.promise},reload:async()=>{reads++}};
+    purchaseBatch:(...args)=>{calls.push(args);return gate.promise},refreshInPlace:async()=>{reads++}};
   run(section(src,"const documentBatchBusy =","const pendingAction =")+
     section(src,"const documentActionTypeByListKey","function closeColumnControls")+
     section(read("app/documentLifecyclePolicy.ts"),"const normalizedStatusByText","export function isAuditedBillStatus")+

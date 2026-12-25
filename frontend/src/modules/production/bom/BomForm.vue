@@ -212,6 +212,8 @@
 </template>
 
 <script setup lang="ts">
+import { rememberForm } from "../../workspace/tabState";
+
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
@@ -941,6 +943,7 @@ function selectMaterialSelectorRow(option: MasterOption) {
   markDirty();
 }
 
+rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>form.id, writing);
 defineExpose({ startNew, loadBom, copyFromBom });
 </script>
 

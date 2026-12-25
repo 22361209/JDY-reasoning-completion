@@ -1,3 +1,5 @@
+import { rememberForm } from "../../workspace/tabState";
+import { useTabStore } from "../../../stores/tabs";
 import { resetProductionInteraction } from "../productionInteraction";
 import { resetProductionDraft } from "../../../services/productionRetry";
 import { askProductionReason, cleanProductionReason } from "../productionReason";
@@ -33,7 +35,7 @@ interface MaterialScrapState {
   lines: MaterialScrapLine[];
 }
 
-interface MaterialScrapSharedRuntime {
+interface MaterialScrapRuntime {
   accountSetKey: string;
   state: MaterialScrapState;
   message: Ref<string>;
@@ -50,112 +52,41 @@ interface MaterialScrapSharedRuntime {
   epoch: Ref<number>;
 }
 
-let sharedRuntime: MaterialScrapSharedRuntime | null = null;
-export const materialScrapSharedBusy = ref(false);
-export const materialScrapSharedDirty = ref(false);
-export const materialScrapSharedDirtyRevision = ref(0);
-
-function syncMaterialScrapSharedBusy(target: MaterialScrapSharedRuntime) {
-  if (sharedRuntime !== target) return;
-  materialScrapSharedBusy.value = target.saving.value
-    || target.operationInFlight.value
-    || target.previewing.value
-    || target.retrying.value;
-}
-
-function setMaterialScrapSharedDirty(target: MaterialScrapSharedRuntime, dirty: boolean, touch = false) {
+function setMaterialScrapDirty(target: MaterialScrapRuntime, dirty: boolean, touch = false) {
   target.dirty.value = dirty;
   if (touch) target.dirtyRevision.value += 1;
-  if (sharedRuntime !== target) return;
-  materialScrapSharedDirty.value = dirty;
-  materialScrapSharedDirtyRevision.value = target.dirtyRevision.value;
 }
 
-function clearMaterialScrapSharedActionState(target: MaterialScrapSharedRuntime) {
+function clearMaterialScrapActionState(target: MaterialScrapRuntime) {
   target.pendingAction.value = "";
   target.voidReason.value = "";
   target.voidUsername.value = "";
   target.voidPassword.value = "";
 }
 
-function materialScrapSharedRuntime(accountSetKey: string) {
-  if (!sharedRuntime || sharedRuntime.accountSetKey !== accountSetKey) {
-    if (sharedRuntime) sharedRuntime.epoch.value += 1;
-    sharedRuntime = {
-      accountSetKey,
-      state: reactive<MaterialScrapState>(blankState()),
-      message: ref(""),
-      pendingAction: ref<PendingAction>(""),
-      voidReason: ref(""),
-      voidUsername: ref(""),
-      voidPassword: ref(""),
-      saving: ref(false),
-      operationInFlight: ref(false),
-      previewing: ref(false),
-      retrying: ref(false),
-      dirty: ref(false),
-      dirtyRevision: ref(0),
-      epoch: ref(0)
-    };
-    materialScrapSharedBusy.value = false;
-    materialScrapSharedDirty.value = false;
-    materialScrapSharedDirtyRevision.value = 0;
-  }
-  return sharedRuntime;
-}
-
-export function resetMaterialScrapRuntime(accountSetKey?: string) {
-  if (!sharedRuntime || (accountSetKey && sharedRuntime.accountSetKey !== accountSetKey)) return;
-  sharedRuntime.epoch.value += 1;
-  sharedRuntime = null;
-  materialScrapSharedBusy.value = false;
-  materialScrapSharedDirty.value = false;
-  materialScrapSharedDirtyRevision.value = 0;
-}
-
-export function startNewMaterialScrapSharedRuntime(accountSetKey: string) {
-  const session = useSessionStore();
-  if (!accountSetKey || accountSetKey !== (session.accountSetId.value || session.accountSetCode.value)
-    || !hasDocumentPermission(session.hasPermission, "materialScrap", "create")) return false;
-  const target = materialScrapSharedRuntime(accountSetKey);
-  if (target.saving.value || target.operationInFlight.value || target.previewing.value || target.retrying.value) return false;
-  target.epoch.value += 1;
-  const blank = blankState();
-  target.state.document = blank.document;
-  target.state.lines = blank.lines;
-  clearMaterialScrapSharedActionState(target);
-  setMaterialScrapSharedDirty(target, true, true);
-  target.message.value = "请先选择已审核且仍有可报废数量的生产领料单。";
-  return true;
-}
-
-export function applyMaterialScrapSharedDetail(
-  accountSetKey: string,
-  detail: MaterialScrapDetail | DocumentDetail,
-  expectedBillNo: string,
-  loadedMessage = ""
-) {
-  const session = useSessionStore();
-  if (!accountSetKey || accountSetKey !== (session.accountSetId.value || session.accountSetCode.value)
-    || !hasDocumentPermission(session.hasPermission, "materialScrap", "read")) return false;
-  const payload = detail as MaterialScrapDetail;
-  const document = normalizeDocument(payload.document ?? {});
-  if (!expectedBillNo || document.billNo !== expectedBillNo) return false;
-  const target = materialScrapSharedRuntime(accountSetKey);
-  if (target.saving.value || target.operationInFlight.value || target.previewing.value || target.retrying.value) return false;
-  target.epoch.value += 1;
-  target.state.document = document;
-  target.state.lines = Array.isArray(payload.lines) ? payload.lines.map(normalizeLine) : [];
-  clearMaterialScrapSharedActionState(target);
-  setMaterialScrapSharedDirty(target, false);
-  target.message.value = loadedMessage;
-  return true;
+function createRuntime(accountSetKey: string): MaterialScrapRuntime {
+  return {
+    accountSetKey,
+    state: reactive<MaterialScrapState>(blankState()),
+    message: ref(""),
+    pendingAction: ref<PendingAction>(""),
+    voidReason: ref(""),
+    voidUsername: ref(""),
+    voidPassword: ref(""),
+    saving: ref(false),
+    operationInFlight: ref(false),
+    previewing: ref(false),
+    retrying: ref(false),
+    dirty: ref(false),
+    dirtyRevision: ref(0),
+    epoch: ref(0)
+  };
 }
 
 export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const versionConflict = ref(false);
   const ownerAccountSetKey = runtime.accountSetKey();
-  const shared = materialScrapSharedRuntime(ownerAccountSetKey);
+  const shared = createRuntime(ownerAccountSetKey);
   const { state, message, pendingAction, voidReason, voidUsername, voidPassword, saving, operationInFlight, previewing, retrying, dirty, dirtyRevision } = shared;
 
   const session = useSessionStore();
@@ -168,6 +99,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const retryBillNo = ref("");
   const canRetryDetail = computed(() => Boolean(retryBillNo.value && retryBillNo.value === state.document.billNo
     && !dirty.value && !mutationInFlight.value && canRead.value && accountSetStillCurrent()));
+  const owner = useTabStore().activeTab.value;
+  rememberForm({state,message,dirty,dirtyRevision,retryBillNo,versionConflict},()=>state.document.billNo);
+  watch(dirty,value=>{ owner.dirty=value; },{flush:"sync"});
   function hasAction(action: DocumentPermissionAction) {
     return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
   }
@@ -175,16 +109,15 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     // Returning from the print frame refreshes the session even when access is unchanged.
     if (previous && next.every((value,index) => value === previous[index])) return;
     retryBillNo.value = "";
-    resetProductionInteraction(versionConflict,message,() => setMaterialScrapSharedDirty(shared,false));
+    resetProductionInteraction(versionConflict,message,() => setMaterialScrapDirty(shared,false));
     shared.epoch.value += 1;
     Object.assign(state,blankState());
-    setMaterialScrapSharedDirty(shared,false);
+    setMaterialScrapDirty(shared,false);
     message.value = "";
     saving.value = operationInFlight.value = previewing.value = retrying.value = false;
-    syncMaterialScrapSharedBusy(shared);
     accessEpoch += 1;
     detailRequestSeq += 1;
-    clearMaterialScrapSharedActionState(shared);
+    clearMaterialScrapActionState(shared);
   }, { flush: "sync" });
   onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
 
@@ -235,20 +168,18 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     detailRequestSeq += 1;
     resetProductionDraft("materialScrap");
     replaceState(blankState());
-    clearMaterialScrapSharedActionState(shared);
+    clearMaterialScrapActionState(shared);
     message.value = "请先选择已审核且仍有可报废数量的生产领料单。";
-    setMaterialScrapSharedDirty(shared, true, true);
+    setMaterialScrapDirty(shared, true, true);
   }
 
   async function retryDetail() {
     if (!canRetryDetail.value) return;
     retrying.value = true;
-    syncMaterialScrapSharedBusy(shared);
     try {
       await loadByBillNo(retryBillNo.value);
     } finally {
       retrying.value = false;
-      syncMaterialScrapSharedBusy(shared);
     }
   }
 
@@ -279,9 +210,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     versionConflict.value=false;
     state.document = document;
     state.lines = lines;
-    clearMaterialScrapSharedActionState(shared);
+    clearMaterialScrapActionState(shared);
     message.value = loadedMessage;
-    setMaterialScrapSharedDirty(shared, false);
+    setMaterialScrapDirty(shared, false);
   }
 
   function applyPreview(detail: MaterialScrapDetail) {
@@ -292,9 +223,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     previewDocument.stockInStatus = "NOT_REQUIRED";
     state.document = previewDocument;
     state.lines = (detail.lines ?? []).map(normalizeLine);
-    clearMaterialScrapSharedActionState(shared);
+    clearMaterialScrapActionState(shared);
     message.value = `已从生产领料单 ${state.document.sourceIssueNo} 带出 ${state.lines.length} 条可报废分录；首次保存时生成报废单号。`;
-    setMaterialScrapSharedDirty(shared, true, true);
+    setMaterialScrapDirty(shared, true, true);
   }
 
   async function save() {
@@ -308,7 +239,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     retryBillNo.value = "";
     const detailSeq = ++detailRequestSeq;
     saving.value = true;
-    syncMaterialScrapSharedBusy(shared);
     try {
       const result = await saveMaterialScrapDraft({
         expectedVersion: state.document.version,
@@ -334,7 +264,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       const savedHeader = result.data as Partial<MaterialScrapDocument>;
       const billNo = stringValue(savedHeader.billNo || state.document.billNo);
       state.document = normalizeDocument({ ...state.document, ...savedHeader, billNo });
-      setMaterialScrapSharedDirty(shared, false);
+      setMaterialScrapDirty(shared, false);
       message.value = "材料报废草稿已保存。草稿数量可为 0，审核前须补齐正数数量和原因。";
 
       const refreshed = await fetchMaterialScrapDetail(billNo);
@@ -350,7 +280,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       );
     } finally {
       if (shared.epoch.value === requestEpoch) saving.value = false;
-      syncMaterialScrapSharedBusy(shared);
     }
   }
 
@@ -363,7 +292,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     }
     const requestEpoch = beginOperationEpoch();
     operationInFlight.value = true;
-    syncMaterialScrapSharedBusy(shared);
     try {
       const result = await auditMaterialScrap(state.document.billNo, state.document.version);
       if (!operationStillCurrent(requestEpoch)) return;
@@ -375,7 +303,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       await loadByBillNo(state.document.billNo, "审核成功；报废数量已进入统计，审核本身未重复扣减库存。");
     } finally {
       if (shared.epoch.value === requestEpoch) operationInFlight.value = false;
-      syncMaterialScrapSharedBusy(shared);
     }
   }
 
@@ -413,7 +340,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     }
     const requestEpoch = beginOperationEpoch();
     operationInFlight.value = true;
-    syncMaterialScrapSharedBusy(shared);
     try {
       const billNo = state.document.billNo;
       const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? await askProductionReason() : "无需原因";
@@ -440,7 +366,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       cancelAction();
       if (action === "delete") {
         replaceState(blankState());
-        setMaterialScrapSharedDirty(shared, false);
+        setMaterialScrapDirty(shared, false);
         message.value = `已删除材料报废草稿 ${billNo}。`;
         return;
       }
@@ -453,7 +379,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       await loadByBillNo(billNo, success);
     } finally {
       if (shared.epoch.value === requestEpoch) operationInFlight.value = false;
-      syncMaterialScrapSharedBusy(shared);
     }
   }
 
@@ -483,7 +408,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function markDirty() {
     // A queued editor event can arrive after the controls have been disabled.
-    if (editable.value || retrying.value) setMaterialScrapSharedDirty(shared, true, true);
+    if (editable.value || retrying.value) setMaterialScrapDirty(shared, true, true);
   }
 
   function pendingActionAllowed(action: PendingAction) {
@@ -505,7 +430,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function accountSetStillCurrent() {
-    return active.value && canRead.value && runtime.accountSetKey() === ownerAccountSetKey && sharedRuntime === shared;
+    return active.value && canRead.value && runtime.accountSetKey() === ownerAccountSetKey;
   }
 
   function beginOperationEpoch() {
@@ -522,17 +447,15 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     if (!canSourceSelect.value || mutationInFlight.value) return 0;
     const epoch = beginOperationEpoch();
     previewing.value = true;
-    syncMaterialScrapSharedBusy(shared);
     return epoch;
   }
 
   function finishPreviewOperation(epoch: number) {
     if (shared.epoch.value === epoch) previewing.value = false;
-    syncMaterialScrapSharedBusy(shared);
   }
 
   return {
-    canRead, versionConflict,
+    canRead, versionConflict, dirty, dirtyRevision,
     canCreate,
     canRetryDetail,
     retryDetail,

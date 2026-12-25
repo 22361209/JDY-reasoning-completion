@@ -83,27 +83,26 @@ test("非 CSV 和中止无下载，操作成功后断网不清屏，禁用原因
 
 const app=read("app/App.vue");
 const push=app.slice(app.indexOf("async function openPurchaseInFromPurchaseOrder"),app.indexOf("function remainingLineQty"));
-const dirty=app.slice(app.indexOf("function confirmDirtyTabReplacement"),app.indexOf("function snapshotMaterialScrapTab"));
 test("快捷收货保护脏单、页签上限、切页及旧版本，并只传入命中行",async()=>{
   for(const scenario of ["cancel","overflow","switched","version","missing","closed","empty","fx","network","ok"]){
     let opened=0,notice="",payload,prompts=0;
     const current=ref("tracking");
-    const handler=instantiate(dirty+push+"\nreturn openPurchaseInFromPurchaseOrder",{
+    const handler=instantiate(push+"\nreturn openPurchaseInFromPurchaseOrder",{
       captureDocumentAccess:()=>()=>true,sourceFx:()=>({fxStatus:scenario==="fx"?"LEGACY_UNKNOWN":"KNOWN"}),
       fetchDocumentDetail:async()=>({ok:scenario!=="network",data:{
         document:{id:"order",version:scenario==="version"?9:8,status:"AUDITED"},
         lines:[{lineId:"other",remainingQty:5},{lineId:scenario==="missing"?"gone":"line",
           lineCloseStatus:scenario==="closed"?"CLOSED":"OPEN",remainingQty:scenario==="empty"?0:2}]}}),
       tabs:{tabs:ref(scenario==="cancel"?[{id:"in",title:"采购入库",dirty:true}]:[]),activeTabId:current,
-        openTab:()=>{opened++;current.value="in";return scenario!=="overflow";}},
+        },openForm:()=>{opened++;current.value="in";return scenario==="overflow"?undefined:{tab:{id:"in"}};},
       window:{confirm:()=>{prompts++;return false;}},purchaseInTabId:"in",nextTick:async()=>{if(scenario==="switched")current.value="home";},
       activeModuleName:ref(""),formMessage:ref(""),session:{userName:ref("测试")},toPendingPushLine:l=>l,
       purchaseInFormRef:ref({applyPushDownDraft:d=>{payload=d;}})
     });
     await handler(row,text=>{notice=text;});
-    if(scenario==="ok"){assert.equal(payload.lines.length,1);assert.equal(payload.lines[0].lineId,"line");continue;}
+    if(scenario==="ok"||scenario==="cancel"){assert.equal(prompts,0);assert.equal(opened,1);assert.equal(payload.lines.length,1);assert.equal(payload.lines[0].lineId,"line");continue;}
     assert.equal(payload,undefined);
-    if(scenario==="cancel"){assert.equal(prompts,1);assert.equal(opened,0);continue;}
+
     assert.match(notice,scenario==="overflow"?/20/:/[一-龥]/);
   }
 });

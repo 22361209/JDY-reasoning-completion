@@ -119,6 +119,8 @@
 </template>
 
 <script setup lang="ts">
+import { rememberForm } from "../../workspace/tabState";
+
 import { askProductionReason } from "../productionReason";
 import { resetProductionInteraction } from "../productionInteraction";
 import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
@@ -235,6 +237,7 @@ function invalidateCommand() {
   pushing.value=false;
   resetProductionDraft("productionPlan");
 }
+const restored=rememberForm({form,message,entryLines,expectedVersion,status,hasError,planId,legacySales,signers,historyReference,versionConflict},()=>form.billNo, saving);
 let sourceEpoch=0;
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort().join("\0")], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
@@ -895,7 +898,7 @@ function todayText() {
 }
 
 onMounted(() => {
-  if (!form.billNo) {
+  if (!restored && !form.billNo) {
     startNew();
   }
 });

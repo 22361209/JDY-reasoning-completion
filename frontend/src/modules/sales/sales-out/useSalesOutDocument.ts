@@ -1,3 +1,4 @@
+import { rememberForm } from "../../workspace/tabState";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../../app/trade";
 import { tradeAmounts, sumMoney } from "../../../app/tradeMath";
 import { useDraftReceipt } from "../../documents/useDraftReceipt";
@@ -155,6 +156,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const highlightedSourceBillNo = ref("");
   const highlightedSourceLineNo = ref<number | null>(null);
   let selectorRequestSeq = 0;
+  rememberForm({form,message,hasPersistedDraft,locallyDirty,batchWarehouseCode,batchPlanDeliveryDate,highlightedSourceBillNo,highlightedSourceLineNo},()=>form.billNo, receipt.writing);
   let entryPasteRequestSeq = 0;
 
   watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
@@ -783,18 +785,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       const generatedBillNo = String(saved?.billNo ?? "");
       message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
       if (result.ok) {
-        if (generatedBillNo) {
-          const detail = await fetchDocumentDetail("salesOut", generatedBillNo);
-          if (!accessStillCurrent(requestEpoch)) return;
-          if (detail.ok && detail.data) {
-            fillFromDetail(detail.data);
-          } else {
-            form.version = undefined;
-            hasPersistedDraft.value = false;
-            form.billNo = generatedBillNo;
-            form.status = "DRAFT";
-          }
-        }
+        if (generatedBillNo) options.requestOpenDocument({ type:"salesOut", billNo:generatedBillNo });
         clearDocumentDirty();
       }
     });
@@ -829,7 +820,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     const result = await printDocument("salesOut", form.billNo, form.outputMode);
     if (!accessStillCurrent(requestEpoch)) return;
     if (result.ok && result.data) {
-      window.open(result.data, "_blank", "noopener");
+      const link=document.createElement("a");
+      link.href=result.data;
+      link.download=form.billNo+".pdf";
+      link.click();
+      if (result.data.startsWith("blob:")) URL.revokeObjectURL(result.data);
     }
     message.value = result.ok ? "PDF 打印文件已生成" : result.message;
   }

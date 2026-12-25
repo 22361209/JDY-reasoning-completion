@@ -78,12 +78,12 @@ function workOrderWindow() {
   const state = {
     ...api, crypto, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
-    canAudit: { value: true }, canReverse: { value: true }, statusLabel: { value: "草稿" },
+    canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
   const handlers = ["pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
-    "componentFromDetail", "emptyLine", "todayText", "textValue", "numberValue", "backendStatusLabel"];
+    "componentFromDetail", "emptyLine", "todayText", "safeVersion", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
     assert.notEqual(start, -1, name);
@@ -125,7 +125,7 @@ test("failed or conflicting reload leaves the entire old form intact", async t =
   for (conflict of [false, true]) {
     await state.audit();
     assert.equal(state.version.value, 0);
-    assert.equal(state.statusLabel.value, "草稿");
+    assert.equal(state.rawStatus.value, "DRAFT");
     assert.deepEqual(state.form, {billNo:"W",remark:"原表"});
     assert.deepEqual(state.lines, [{qty:1}]);
     assert.deepEqual(state.componentLines, [{qty:"2"}]);
@@ -269,7 +269,7 @@ test("late draft acknowledgements preserve queued edits and advance the next sav
     state.markDirty();
     pending.resolve({ok:true,data:{billNo:"B",version:3,status:"AUDITED",lines:[{qty:3}]}});
     await auditing;
-    assert.equal(state.statusLabel.value,"已审核");
+    assert.equal(state.rawStatus.value,"AUDITED");
     assert.equal(state.version.value,3);
   }
 });
@@ -283,7 +283,7 @@ test("switching documents invalidates an in-flight approval",async ()=>{
   state.form.billNo="B";
   pending.resolve({ok:true,data:{billNo:"W",version:1,status:"AUDITED",lines:[{qty:3}]}});
   await auditing;
-  assert.equal(state.statusLabel.value,"草稿");
+  assert.equal(state.rawStatus.value,"DRAFT");
   assert.equal(state.form.billNo,"B");
   assert.equal(state.version.value,0);
 });

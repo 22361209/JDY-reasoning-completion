@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 
 const requireFrontend = createRequire(new URL("../../frontend/package.json", import.meta.url));
@@ -31,7 +31,7 @@ test("navigation, home search, shortcuts and recents hide dictionary lists and t
   assert.match(app, /activeEntryGroups = computed[^;]+filter\(canShowEntry\)/);
   assert.match(app, /searchHomeNavigation\(typedModuleCatalog, keyword.value, canShowEntry\)/);
   assert.match(app, /homeQuickGroups = computed[^;]+filter\(canShowEntry\)/);
-  assert.match(app, /showInNavigation\(id\) && isAuthenticated.value/);
+  assert.match(app, /showInNavigation\(activeEntryId.value\) && isAuthenticated.value/);
   assert.match(app, /showInNavigation\(entry.id\) && canOpenEntry\(entry\)/);
 });
 
@@ -564,8 +564,73 @@ test("fitment follows the three material entries and requires its own permission
   assert.match(app, /fitmentTab && fitmentAllowed/);
 });
 
-test("unsaved record fitment guards the inner tab, workspace navigation and close", () => {
-  const { useTabStore } = compile(read("stores/tabs.ts"), { vue });
+test("unsaved record fitment guards the inner tab, workspace navigation and close", async () => {
+  for (const page of ["outsourcing/OutsourcingDocumentForm.vue","purchase/purchase-requisition/PurchaseRequisitionForm.vue"]) {
+    const source=read("modules/"+page);
+    assert.match(source,/watch\(\(\) => JSON.stringify.*permissionCodes.value.*sort/);
+  }
+  const stores = compile(read("stores/tabs.ts"), { vue });
+  const { useTabStore, tabSessions } = stores;
+  const registry = useTabStore();
+  tabSessions.reset("account-A/session-1");
+  const request = {entryId:"purchase-order-form",documentType:"purchaseOrder",title:"采购订单",module:"采购管理"};
+  const [first,second,third] = Array.from({length:3},()=>registry.openDocumentTab(request).tab);
+  assert.equal(registry.openDocumentTab(request),undefined);
+  assert.equal(registry.activeTab.value,first);
+  assert.notEqual(first.draftId,third.draftId);
+  const stable = first.id;
+  tabSessions.promote(first,"PO-001");
+  tabSessions.promote(second,"PO-002");
+  assert.equal(first.id,stable);
+  assert.equal(first.draftId,undefined);
+  tabSessions.slot(first.id).set("v",1);
+  tabSessions.slot(second.id).set("v",2);
+  const reopened = registry.openDocumentTab({...request,billNo:"PO-001",collaborationContext:{summary:"待办"}});
+  assert.equal(reopened.created,false);
+  assert.equal(reopened.tab.collaborationContext.summary,"待办");
+  assert.equal(tabSessions.slot(reopened.tab.id).get("v"),1);
+  first.dirty=true;
+  registry.requestClose(stable);
+  assert.equal(registry.pendingCloseTab.value,first);
+  registry.cancelClose();
+  const events=compile(read("modules/workspace/workspaceEvents.ts"),{"../../stores/tabs":stores});
+  let calls=0;
+  const stop=events.onDocumentMutated(()=>calls++);
+  const saved=Response.json({billNo:"PO-003",version:0});
+  await events.observeDocumentWrite(third,"account-A","/api/purchase-orders/draft",saved,()=>false);
+  assert(third.draftId);
+  await events.observeDocumentWrite(third,"account-A","/api/purchase-orders/draft",saved,()=>true);
+  assert.equal(third.billNo,"PO-003");
+  assert.equal(third.draftId,undefined);
+  assert.equal(calls,1);
+  calls=0;
+  events.emitDocumentMutated({action:"saved"});
+  stop();
+  events.emitDocumentMutated({action:"approved"});
+  assert.equal(calls,1);
+  let destroy;
+  const state=compile(read("modules/workspace/tabState.ts"),{"../../stores/tabs":stores,
+    vue:{...vue,onBeforeUnmount:fn=>{destroy=fn;},watch:()=>{}}});
+  for (const path of ["sales/sales-out/useSalesOutDocument.ts","outsourcing/OutsourcingDocumentForm.vue",
+    "finance/CashTransferForm.vue","production/production-plan/ProductionPlanForm.vue",
+    "production/production-task/ProductionTaskForm.vue","production/bom/BomForm.vue"]) {
+    const fields=read("modules/"+path).match(/rememberForm\(\{([^}]+)\}/)[1].split(",");
+    const sample=value=>Object.fromEntries(fields.map(k=>[k,k==="form"?vue.reactive({remark:value}):vue.ref([value])]));
+    tabSessions.slot(stable).delete("form");
+    state.rememberForm(sample(path),()=>"");
+    destroy();
+    const fresh=sample("");
+    assert.equal(state.rememberForm(fresh,()=>""),true);
+    assert.equal(fresh.form.remark,path);
+    assert.deepEqual(fresh.message.value,[path]);
+  }
+  assert.match(list,/if \(!silent \|\| filters.conflict\)/);
+  assert.match(list,/initial !== signature\(\)/);
+  for(const path of readdirSync(new URL("../../frontend/src/",import.meta.url),{recursive:true}).filter(p=>/\.(ts|vue)$/.test(p)))
+    assert.doesNotMatch(read(path),/window\.open\s*\(/,path);
+  registry.resetTabsSilently();
+  assert.equal(tabSessions.slot(stable).size,0);
+  assert.equal(registry.tabs.value.length,1);
   const tabs = useTabStore();
   const original = globalThis.window;
   let discard = false;

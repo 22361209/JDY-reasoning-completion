@@ -258,6 +258,8 @@
 </template>
 
 <script setup lang="ts">
+import { rememberForm } from "../../workspace/tabState";
+
 import { askProductionReason, cleanProductionReason } from "../productionReason";
 import { resetProductionInteraction } from "../productionInteraction";
 import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
@@ -875,6 +877,7 @@ function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
   return { "data-testid": `production-task-material-row-${index + 1}` };
 }
 
+rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, saving);
 defineExpose({ startNew, loadByBillNo });
 </script>
 

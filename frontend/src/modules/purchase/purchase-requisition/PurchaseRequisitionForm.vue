@@ -165,7 +165,7 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...session.permissionCodes.value].sort()]), () => {
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
   accessEpoch += 1;

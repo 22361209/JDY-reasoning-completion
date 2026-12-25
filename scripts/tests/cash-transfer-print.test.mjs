@@ -17,7 +17,7 @@ function transfer(reply) {
   const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message };", {
     defineProps: () => ({ hasPermission: () => true }), defineEmits: () => event => events.push(event),
     ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }),
-    useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
+    rememberForm:noop, useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
     fetch: async (url, init) => {
       if (init.body) calls.push(JSON.parse(init.body));
       return reply(url, init);

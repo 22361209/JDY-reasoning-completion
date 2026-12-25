@@ -62,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+import { rememberForm } from "../workspace/tabState";
+
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
 import { useSessionStore } from "../../stores/session";
 import { computed, watch, onBeforeUnmount, onMounted, reactive, ref } from "vue";
@@ -251,6 +253,7 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   }
 }
 function today() { return new Date().toISOString().slice(0, 10); }
+rememberForm({form,message,retryMessage},()=>form.billNo, busy);
 defineExpose({ startNew, loadByBillNo });
 </script>
 

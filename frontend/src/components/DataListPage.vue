@@ -522,7 +522,9 @@
 
 <script setup lang="ts">
 import { parseTradeJson } from "../services/tradeJson";
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { tabSessions, useTabStore } from "../stores/tabs";
+import { onDocumentMutated, emitDocumentMutated, type DocumentMutation } from "../modules/workspace/workspaceEvents";
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { columnScope } from "./table/columnScope";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
@@ -1432,7 +1434,89 @@ watch(listContext, () => {
   selectedProductName.value = "";
 }, { flush: "sync" });
 
+const listOwner = useTabStore().activeTab.value;
+const listSlot = tabSessions.slot(listOwner.id);
+const documentListType = documentPermissionTypeByListKey[props.listKey] || readOnlyDocumentListTypes[props.listKey]
+  || (isBomList.value ? "bom" : isInventoryList.value ? "inventory" : "");
+const cache = listSlot.get("list") as string | undefined;
+let restoredList = false;
+let quietRefresh = false;
+if (cache && canReadCurrentList.value && documentListType) {
+  const saved = JSON.parse(cache);
+  if (saved.context === listContext.value) {
+    isDetailView.value = saved.detail;
+    committedKeyword = saved.committedKeyword;
+    kitAnalysisMode.value = saved.analysis;
+    kitInput.value = saved.kitInput;
+    kitTask.value = saved.task;
+    trackingMode.value = saved.tracking;
+    reportTotals.value = saved.reportTotals;
+    resetColumns();
+    Object.assign(query,saved.query);
+    reportSort.value = saved.sort;
+    replaceColumnFilters(saved.columns);
+    rows.value = saved.rows;
+    selectedRows.value = rows.value.filter(row => saved.keys.includes(rowKey(row)));
+    total.value = saved.total;
+    listState.value = rows.value.length ? "ready" : "empty";
+    loading.value = false;
+    restoredList = true;
+  }
+}
+function refreshInPlace() {
+  quietRefresh = true;
+  return reload();
+}
+const mutationActions:Record<string, DocumentMutation["action"]> = {
+  audit:"approved", reverse:"unapproved", void:"voided", close:"closed", unclose:"reopened", freeze:"frozen", unfreeze:"unfrozen"
+};
+let publishingBatch = false;
+function publishBatch(type:string, verb:string, numbers:string[]) {
+  const action = mutationActions[verb];
+  if (!action) return;
+  publishingBatch = true;
+  try {
+    for (const billNo of numbers) emitDocumentMutated({accountSetId:session.accountSetId.value,documentType:type,billNo,action});
+  } finally {
+    publishingBatch = false;
+  }
+}
+const unsubscribeMutation = onDocumentMutated(event => {
+  if (publishingBatch) return;
+  if (event.accountSetId === session.accountSetId.value && event.documentType === documentListType) refreshInPlace();
+});
+onBeforeUnmount(() => {
+  unsubscribeMutation();
+  if (documentListType && canReadCurrentList.value && !loading.value && ["ready","empty"].includes(listState.value)) {
+    listSlot.set("list",JSON.stringify({
+      committedKeyword, analysis:kitAnalysisMode.value, kitInput:kitInput.value, task:kitTask.value,
+      tracking:trackingMode.value, reportTotals:reportTotals.value,
+      context:listContext.value, detail:isDetailView.value, query, columns:snapshotColumnFilters(), sort:reportSort.value,
+      rows:rows.value, total:total.value, keys:selectedRows.value.map(row=>rowKey(row))
+    }));
+  } else listSlot.delete("list");
+});
+function preserveListAnchor() {
+  const viewport = document.querySelector<HTMLElement>('[data-testid="list-page-'+CSS.escape(props.listKey)+'"] .table-core-inner');
+  if (!viewport) return;
+  const top = viewport.getBoundingClientRect().top;
+  const anchor = Array.from(viewport.querySelectorAll<HTMLElement>('[data-testid^="list-select-toggle-"]'))
+    .find(el=>el.getBoundingClientRect().bottom > top);
+  const key = anchor?.dataset.testid;
+  const offset = anchor?.getBoundingClientRect().top ?? 0;
+  const {scrollTop,scrollLeft} = viewport;
+  return () => {
+    if (!viewport.isConnected) return;
+    const target = key && viewport.querySelector<HTMLElement>('[data-testid="'+CSS.escape(key)+'"]');
+    viewport.scrollTo(scrollLeft, target ? viewport.scrollTop + target.getBoundingClientRect().top - offset : scrollTop);
+  };
+}
 async function loadCurrentList() {
+  if (!isProductMasterList.value && restoredList) {
+    restoredList = false;
+    refreshInPlace();
+    return;
+  }
   if (props.listKey === "purchase-order-tracking") return;
   if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
   loadDetailViewPreference();
@@ -1552,8 +1636,10 @@ async function reload() {
   // Coalesce filter changes during preset verification into the final live query.
   if (pendingProductRestore) return;
   appliedReport.value = null;
+  const silent = quietRefresh;
+  quietRefresh = false;
   invalidateBatch();
-  reportTotals.value = [];
+  if (!silent) reportTotals.value = [];
   if (listUnmounted) return;
   exportSerial += 1;
   if (!canReadCurrentList.value) {
@@ -1573,12 +1659,14 @@ async function reload() {
   if (isKitAnalysisList.value) closeKitDemandSources();
   const filters = listFilters.value;
   exportMessage.value = "";
-  loading.value = true;
+  loading.value = !silent;
   listState.value = "ready";
   stateMessage.value = "";
-  if (!isMasterList.value) selectedRows.value = [];
-  rows.value = [];
-  total.value = 0;
+  if (!silent || filters.conflict) {
+    if (!isMasterList.value) selectedRows.value = [];
+    rows.value = [];
+    total.value = 0;
+  }
   if ((analysisMode !== undefined || isInventoryList.value) && props.masterContextSwitching) return;
   if (filters.conflict) {
     selectedRows.value = [];
@@ -1590,8 +1678,10 @@ async function reload() {
     ...query, view, ...(analysisMode ? { analysisMode, ...reportSort.value } : {}), columnFilters: { ...filters.request, ...productionFilters() },
     ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
   };
+  const signature = () => JSON.stringify([query,listFilters.value.request,reportSort.value]);
+  const initial = signature();
   const response = await fetchListRows(listKey, request, /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? {parseResponse:parseTradeJson} : {});
-  if (listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
+  if ((silent && initial !== signature()) || listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
     || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;
   }
@@ -1600,11 +1690,18 @@ async function reload() {
       appliedReport.value = request;
       reportTotals.value = response.data.totals ?? [];
     }
+    const restore = silent && preserveListAnchor();
+    const keys = new Set(selectedRows.value.map(row=>rowKey(row)));
     rows.value = response.data.rows.map(normalizeListRow);
+    if (silent) selectedRows.value = rows.value.filter(row=>keys.has(rowKey(row)));
+    if (restore) void nextTick(restore);
     if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
     listState.value = response.data.rows.length ? "ready" : "empty";
+  } else if (silent && !response.forbidden) {
+    exportMessage.value = response.message;
   } else {
+    selectedRows.value = [];
     rows.value = [];
     total.value = 0;
     listState.value = response.forbidden ? "forbidden" : "error";
@@ -2314,6 +2411,7 @@ async function submitPendingAction() {
     try {
       const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal);
       if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
+      if (result.ok && action !== "删除") publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo));
       batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。`
         : result.status >= 400 && result.status < 500 ? `批量${action}已回滚，整批未修改。${result.message}`
         : `批量${action}结果未确认，请刷新核对后再操作。`;
@@ -2327,7 +2425,7 @@ async function submitPendingAction() {
         closePendingAction();
       }
     }
-    await reload();
+    await refreshInPlace();
     return;
   }
   closePendingAction();
@@ -2387,11 +2485,12 @@ async function submitBatchAudit() {
   }
   const results = await Promise.all(targets.map((billNo) => auditDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
+  publishBatch(type,"audit",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
     : `已审核 ${targets.length} 张单据。`;
-  await reload();
+  await refreshInPlace();
 }
 
 async function submitBatchReverse() {
@@ -2408,11 +2507,12 @@ async function submitBatchReverse() {
   }
   const results = await Promise.all(targets.map((billNo) => reverseDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
+  publishBatch(type,"reverse",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `反审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查下游单据约束"}`
     : `已反审核 ${targets.length} 张单据，状态回到草稿。`;
-  await reload();
+  await refreshInPlace();
 }
 
 async function submitBatchLifecycle(action: string, reasonInput: string) {
@@ -2434,11 +2534,12 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
   const reason = reasonInput || `列表批量${action}`;
   const results = await Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
+  publishBatch(type,apiAction,targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${action}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
     : `已${action} ${targets.length} 张单据。`;
-  await reload();
+  await refreshInPlace();
 }
 
 async function submitBatchVoid(reason: string, username: string, password: string) {
@@ -2457,11 +2558,12 @@ async function submitBatchVoid(reason: string, username: string, password: strin
   };
   const results = await Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
+  publishBatch(type,"void",targets.filter((_,index)=>results[index].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `作废完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查账号密码或下游约束"}`
     : `已作废 ${targets.length} 张单据。`;
-  await reload();
+  await refreshInPlace();
 }
 
 async function submitBatchDelete() {

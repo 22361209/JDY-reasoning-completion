@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
-import {productionAttempt, resetProductionAttempts, resetProductionDraft} from "../../frontend/src/services/productionRetry.ts";
+import {bindProductionOwner, productionAttempt, resetProductionAttempts, resetProductionDraft} from "../../frontend/src/services/productionRetry.ts";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 import {cleanProductionReason} from "../../frontend/src/modules/production/productionReason.ts";
 
@@ -12,7 +12,13 @@ const ui = file => read("frontend/src/"+file);
 const production = file => ui("modules/production/"+file);
 test("production request keys survive ambiguous responses only for the same draft and payload",async()=>{
   const attempt = (qty,draftId="a") => productionAttempt("/draft",{draftId,qty});
+  const one={},two={};
+  let active=one;
+  const unbind=bindProductionOwner(()=>active);
   const a = await attempt(1);
+  active=two;
+  assert.notEqual((await attempt(1)).body.requestId,a.body.requestId);
+  active=one;
   assert.equal((await attempt(1)).body.requestId,a.body.requestId);
   const b = await attempt(2);
   assert.notEqual(a.body.requestId,b.body.requestId);
@@ -25,6 +31,7 @@ test("production request keys survive ambiguous responses only for the same draf
   assert.notEqual(c.body.requestId,d.body.requestId);
   resetProductionAttempts();
   assert.notEqual((await attempt(2,"b")).body.requestId,d.body.requestId);
+  unbind();
 });
 test("production transport rejects HTML success, sanitizes errors and recognizes only structured conflicts",async()=>{
   for (const status of [401,403,500,502,200,409]) {
@@ -179,7 +186,7 @@ test("production task and plan selections submit a single atomic batch and repor
       pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionMessage:{},isMasterList:{value:false},
       pendingDocumentContext:1,masterListContext:()=>1,canSubmitDocumentAction:()=>true,listUnmounted:false,
       selectedUniqueBillRows:{value:[{id:1,billNo:"A",version:0},{id:2,billNo:"B",version:5}]},
-      batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},reload(){},
+      batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},refreshInPlace(){},
       purchaseBatch:async(...args)=>{ calls.push(args); return {ok:false,status:409,message:"请刷新"}; }};
     runInNewContext(stripTypeScriptTypes([
       between(src,"const documentActionTypeByListKey:","const deleteSupportedDocumentTypes"),
