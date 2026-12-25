@@ -32,7 +32,7 @@ export function gridMove(key:string,shift:boolean,rows:number[],row:number,col:n
 export function fieldError(message:string):EntryError {
   const rowKey=message.match(/第\s*(\d+)\s*行/)?.[1];
   const field=/账户/.test(message)?"account":/数量|用量/.test(message)?"qty":/仓库|报废仓/.test(message)?"warehouse":/单价|取价/.test(message)?"price":
-    /税率/.test(message)?"tax":/供应商|客户/.test(message)?"party":/汇率/.test(message)?"exchange":
+    /税率/.test(message)?"tax":/供应商|客户/.test(message)?"party":/币种/.test(message)?"currency":/汇率/.test(message)?"exchange":
     /有效期/.test(message)?"valid":/日期/.test(message)?"date":/金额/.test(message)?"amount":"product";
   return {rowKey,field,message};
 }

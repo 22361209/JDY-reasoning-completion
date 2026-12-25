@@ -9,10 +9,8 @@
       :account="session.accountSetId.value" :no="reviewNo" :can-audit="hasListDocumentAction('audit')"
       :busy="documentBatchBusy" @busy="documentBatchBusy=$event" :numbers="reviewNumbers" :drafts="draftNumbers"
       @select="reviewNo=$event" />
+    <h2 class="semantic-title">{{ definition.title }}</h2>
     <div class="business-head list-head">
-      <div>
-        <h2 class="semantic-title">{{ definition.title }}</h2>
-      </div>
       <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
         @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
       <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
@@ -1657,7 +1655,12 @@ function resetColumns() {
       visible: savedColumn.visible !== false
     });
   });
-  columns.value = normalizeListColumns(mergeSavedColumnsWithDefaults(restored, defaults));
+  const merged = mergeSavedColumnsWithDefaults(restored, defaults);
+  if (props.listKey === "purchase-summary-report") {
+    const codes = merged.filter(c => ["productCode","partnerMaterialCode"].includes(c.field));
+    if (codes.length && !codes.some(c => c.visible)) codes[0].visible = true;
+  }
+  columns.value = normalizeListColumns(merged);
 }
 
 function defaultColumnsForCurrentView() {

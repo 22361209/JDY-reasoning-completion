@@ -455,7 +455,7 @@
 
 /* Keep command labels intact. Wrap groups instead of individual glyphs. */
 .erp-shell :is(.work-tab, .work-tab > .tab-close, .action-bar > button, .command-trigger,
-  .trade-bar button, .audit-switch button, .list-toolbar button, .document-command-actions button,
+  .output-menu > button, .audit-switch button, .list-toolbar button, .document-command-actions button,
   .form-head-fields > button:not(.field-collapse), .weighing-fields button,
   [data-slot="doc-collab-action-slot"], [data-slot="shell-topbar-collab-slot"]) {
   box-sizing: border-box;
@@ -483,7 +483,7 @@
 .home-feature-search__results > section + section { margin-top: 10px; }
 .erp-shell .global-menu button.direct-result { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
 .erp-shell .global-menu button:focus-visible { background: #eaf3ff; }
-.trade-bar > div, .audit-switch { display: inline-flex; flex-shrink: 0; align-items: center; }
+.audit-switch { display: inline-flex; flex-shrink: 0; align-items: center; }
 .audit-switch button { background: white; color: #40566b; border: 1px solid #c6d4e1; padding: 0 12px; }
 .audit-switch button:first-child { border-radius: 16px 0 0 16px; }
 .audit-switch button:last-child { border-radius: 0 16px 16px 0; }
@@ -511,7 +511,7 @@
 .document-head:has(.semantic-title) .document-title-row { flex: none; }
 .document-head:has(.semantic-title) .document-command-actions { flex: 1; }
 .doc-toast {
-  position: fixed; z-index: 1100; top: 84px; left: 50%; transform: translateX(-50%);
+  position: fixed; z-index: 280; top: 84px; left: 50%; transform: translateX(-50%);
   max-width: min(600px, 90vw); padding: 10px 16px; border-radius: 8px;
   color: white; background: #214052; box-shadow: 0 4px 16px #10334230;
 }
@@ -526,11 +526,11 @@
 }
 .erp-shell .gear-anchor button:hover { color: #03645c; background: #d1ece7; }
 .modal-mask.column-settings-mask { background: #1234420d; }
-.column-settings-mask .dialog.column-dialog { width: min(350px, 94vw); max-height: min(510px, 90vh); padding: 14px; }
+.column-settings-mask .dialog.column-dialog { height: auto; border-radius: 10px; width: min(350px, 94vw); max-height: min(510px, 90vh); padding: 14px; }
 :where(.erp-shell, .dialog, dialog, .modal-mask) :where(button, select) {
   font: inherit; color: #245b65; background: #edf5f6; border: 1px solid #d6e6ea; border-radius: 5px; padding: 4px 8px;
 }
-.table-core-frame td span button:not([class]), .entry-table td button:not([class], [data-testid]) {
+.entry-table .entry-inline-pill {
   margin-inline: 5px; border: 0; border-radius: 12px; background: #def3ed; color: #08675c; padding: 3px 8px; font: inherit;
 }
 .form-head-fields .source-order-field:empty { display: none; }
@@ -548,11 +548,8 @@
 .document-page .form-head-fields.compact-fields :is(.trade-rate,.trade-currency) { display:none; }
 .document-page .form-head-fields [data-field="remark"],
 .document-page .form-head-fields .requisition-remark { order: 2; grid-column: 1 / -1; }
-.document-page .form-head-fields textarea { height: 32px; min-height: 32px; padding-block: 5px; resize: vertical; }
-.document-page .form-head-fields textarea:focus { min-height: 64px; }
-.document-page .form-head-fields:has(textarea:focus) { align-items: start; }
 .document-page .form-head-fields .form-head-field-wide:has(textarea) { order: 2; grid-column: 1 / -1; }
-.document-page .form-head-fields .wide:has([data-testid="bom-remark"]) { grid-column: auto; }
+.document-page .form-head-fields .wide:has([data-testid="bom-remark"]) { grid-column: 1 / -1; }
 .document-page .form-head-fields.production-plan-fields label:has([maxlength="1000"]) { grid-column: 1 / -1; }
 @media (min-width: 1200px) {
   .document-page .form-head-fields:not(.compact-fields):has(.trade-currency) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -562,7 +559,6 @@
   .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]) { grid-template-columns: repeat(5, minmax(0,1fr)); }
   .document-page .form-head-fields:not(:has(.trade-rate,[data-field="partyName"])) [data-field="remark"] { grid-column: -2 / -1; }
   .document-page .form-head-fields .requisition-remark { grid-column: 2 / -1; }
-  .document-page .outsourcing-head-fields:has(select) .form-head-field-wide:has(textarea) { grid-column: 2 / -1; }
 }
 .entry-table .fx-total td, .table-core-frame .fx-total td { padding-inline:12px; color:#385870; background:#edf5f6; text-align:left; }
 .fx-total td > * { position: sticky; left:12px; }
@@ -574,3 +570,7 @@
 @media (min-width: 1200px) {
   .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]):not(:has([data-field="sourceOrderNo"])) [data-field="remark"] { grid-column: 4 / -1; }
 }
+
+.erp-shell .brand-toggle button.shell-icon-button:hover { background: #ffffff24; }
+.erp-shell .brand-toggle button.shell-icon-button:focus-visible { outline: 2px solid #d1fff6; outline-offset: 1px; }
+.fx-total:not(:has(td > *)) { display: none; }

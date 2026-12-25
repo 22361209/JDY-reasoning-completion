@@ -147,7 +147,7 @@
         <div v-if="fitments[form.productCode]?.summary" :title="fitments[form.productCode]?.details" tabindex="0">
           母件适配 · {{ fitments[form.productCode]?.summary }}
         </div>
-        <BomEntryTable
+        <BomEntryTable ref="bomGrid"
           :fitments="fitments"
           :lines="form.lines"
           :is-draft="!isAudited && !writing"
@@ -951,8 +951,9 @@ rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>fo
 defineExpose({ startNew, loadBom, copyFromBom });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
+const bomGrid = ref<InstanceType<typeof BomEntryTable>>();
 useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value && !writing.value,dirty:markDirty,
-  add:()=>insertLineAfter(form.lines.length-1),paste:index=>({documentType:"bom",
+  add:()=>{ if (!bomGrid.value?.filtered()) insertLineAfter(form.lines.length-1); },paste:index=>({documentType:"bom",
     async verify(code,signal){
       const result=await fetchProductCandidates({keyword:"",page:1,pageSize:2,columnFilters:{code:{operator:"等于",value:code}}},"inventory",signal);
       if(!result.ok && !signal.aborted) throw new Error("子件查询失败，请稍后重试");

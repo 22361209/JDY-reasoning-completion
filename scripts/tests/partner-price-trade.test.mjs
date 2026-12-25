@@ -12,6 +12,18 @@ function load(name,imports={}) {
 }
 const math = load("tradeMath");
 test("six-place price and HALF_UP for both tax bases", () => {
+  const bar = read("components/TradeBar.vue");
+  const calc = bar.slice(bar.indexOf("const base="),bar.indexOf("function change("));
+  const line = {qty:1,unitPrice:"10",taxRate:13,amount:"10.00",priceTaxTotal:"11.30",sourceOrderNo:"OUT"};
+  const form = {billNo:"RETURN",lines:[line],exchangeRate:"1"};
+  const evaluate = Function("props","computed","allocateFx","tradeAmounts",stripTypeScriptTypes(calc)+"return base")(
+    {form,editable:true},fn=>fn,math.allocateFx,math.tradeAmounts);
+  assert.equal(evaluate().amount,"10.00");
+  line.qty=5;
+  assert.equal(evaluate().priceTaxTotal,"56.50");
+  form.exchangeRate="7.2";
+  assert.deepEqual([evaluate().amount,evaluate().taxAmount,evaluate().priceTaxTotal],["360.00","46.80","406.80"]);
+  assert.match(read("components/EntryTable.vue"), /TradeBar summary :form="tradeForm" :editable="isDraft"/);
   assert.deepEqual(math.tradeAmounts("3","1.234567","13"), {
     amount:"3.70", taxAmount:"0.48", priceTaxTotal:"4.18", taxInclusiveUnitPrice:"1.395061"
   });
@@ -84,6 +96,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.equal(verticalTarget([[0,2],[0],[1,2]],2,1,-1,c=>c),undefined);
   for(const key of ["ArrowUp","ArrowDown"])assert(nativeArrow("SELECT",key));
   assert(!nativeArrow("INPUT","ArrowUp"));
+  assert.equal(fieldError("请选择币种").field,"currency");
   assert.equal(fieldError("第 2 行报废仓不能为空").field,"warehouse");
   const {bomPasteError}=load("../modules/production/bom/bomDecimal");
   assert(bomPasteError("X"," X ","1"));
@@ -146,10 +159,20 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.match(host,/手工价写入/);
   assert.match(host,/keyCode===229/);
   assert.doesNotMatch(host,/new MutationObserver|entry-undo/);
+  const module = read("modules/documents/useDocumentModule.ts");
+  const remove = module.slice(module.indexOf("function removeLine("),module.indexOf("function handleLineDragStart("));
+  const locked = read("modules/production/material-return/useMaterialReturnDocument.ts");
+  assert.match(locked,/sourceLockedLines: true/);
+  for (const sourceLockedLines of [true,false]) {
+    const form={lines:[{productCode:"A"}]};
+    Function("form","config","canEdit","isFixedStockCountSource","invalidateLineTargets","markDocumentDirty",
+      stripTypeScriptTypes(remove)+"removeLine(0)")(form,{sourceLockedLines,initialForm:{lines:[]}}, {value:true},{value:false},()=>{},()=>{});
+    assert.equal(form.lines.length,0);
+  }
   assert.match(host,/source\.focus\(\)/);
   assert.match(read("modules/documents/useDocumentModule.ts"), /receipt\.fail\(preparedLines.message\)/);
   assert.match(read("components/EntryTable.vue"), /reset && table.value\?\.activeCount.*clearFilters/);
-  assert.match(read("modules/production/production-plan/ProductionPlanForm.vue"), /revealBlank\(\);\s*entryLines.value.push/);
+  assert.match(read("modules/production/production-plan/ProductionPlanForm.vue"), /filtered\(\)\) return;\s*entryLines.value.push/);
   const reload = read("modules/sales/sales-out/useSalesOutDocument.ts").split("async function loadByBillNo")[1].split("function applyDetail")[0];
   assert(!reload.includes("form.lines = []") && reload.includes("receipt.refresh") && reload.includes("needsDetail.value = true"));
   assert.match(host,/provide\("entry-validation"[\s\S]*nextTick\(\(\) => firstInvalid\(message\)\)/);

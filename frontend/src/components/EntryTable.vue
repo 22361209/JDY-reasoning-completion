@@ -30,7 +30,7 @@
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
-            <template v-if="!line.productCode && ['priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
+            <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
             <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
               <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
@@ -42,8 +42,8 @@
             <span v-else-if="tradeForm && column.key === 'priceSource'">
               <button v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
               <span v-else>{{ line.priceHint || labels[line.priceSource || (line.unitPrice == null ? 'UNPRICED' : 'MANUAL')] }}</span>
-              <template v-if="isDraft && !sourceLockedLines && !priceLocked(line)">
-                <button type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</button>
+              <template v-if="line.productCode && isDraft && !sourceLockedLines && !priceLocked(line)">
+                <button class="entry-inline-pill" type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</button>
                 <button v-if="line.partnerMappingId" type="button" @click="clearPrice(line,true); emit('markDirty')">解绑</button>
                 <button v-if="canReadHistory(line) && !tradeForm.tradeType?.startsWith('purchase')" type="button" @click="lookup(tradeForm,line,undefined,true).then(changed=>{if(changed) emit('markDirty')})">历史成交</button>
               </template>
@@ -289,7 +289,8 @@
             <span v-else-if="column.key === 'stockInTransit'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockInTransit) }}</span>
             <input
               v-else-if="column.key === 'unitPrice'"
-              v-model="line.unitPrice"
+              :value="!line.productCode && Number(line.unitPrice) === 0 ? '' : line.unitPrice"
+              @input.capture="line.unitPrice=($event.target as HTMLInputElement).value"
               :placeholder="line.productCode ? '未取价' : ''"
               class="entry-number-input"
               :disabled="!isDraft || sourceLockedLines || (!!tradeForm && priceLocked(line))"
@@ -361,7 +362,7 @@
           <template v-else-if="column.key === 'priceTaxTotal'">{{ totalPriceTaxAmount }}</template>
         </td>
       </tr>
-      <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><TradeBar summary :form="tradeForm" :editable="isDraft && !sourceLockedLines" /></td></tr>
+      <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><TradeBar summary :form="tradeForm" :editable="isDraft" /></td></tr>
     </template>
   </TableCore>
 
@@ -482,15 +483,13 @@ import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
-import { useSessionStore as useLayoutSession } from "../stores/session";
 import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
-import { sumMoney } from "../app/tradeMath";
+import { adjustedPrice, sumMoney } from "../app/tradeMath";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
-import { adjustedPrice } from "../app/tradeMath";
 import { type SalesUnitPriceSource } from "../services/documentApi";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 import {
@@ -667,8 +666,7 @@ const knownStock=computed(()=>{
 });
 const warnings=computed(()=>stockScope.value ? stockWarnings(props.lines,new Map([...available.value,...knownStock.value])) : new Map<string,string>());
 const stockKeys=computed(()=>JSON.stringify([...new Set(props.lines.filter(l=>l.productCode?.trim() && l.warehouseCode?.trim() && !knownStock.value.has(stockKey(l))).map(stockKey))].sort()));
-const layoutSession=useLayoutSession();
-const legacyMode=computed(() => props.tradeForm ? readMode(preferenceKey(layoutSession.authenticatedUsername.value,layoutSession.accountSetId.value,props.tradeForm.tradeType!)) : "OWN");
+const legacyMode=computed(() => props.tradeForm ? readMode(preferenceKey(stockSession.authenticatedUsername.value,stockSession.accountSetId.value,props.tradeForm.tradeType!)) : "OWN");
 const businessMode=computed<DisplayMode>(() => {
   const columns=table.value?.rendered ?? [];
   const partner=columns.some(c=>c.key==="partnerMaterialCode");
@@ -698,7 +696,7 @@ const datePickerMonth = ref(new Date().getMonth());
 const weekDays = ["一", "二", "三", "四", "五", "六", "日"];
 const displayLineCloseStatus = computed(() => props.showLineCloseStatus !== false);
 
-const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props,props.tradeForm ? legacyMode.value : undefined)
+const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props,props.tradeForm ? "OWN" : undefined)
   .filter(column => isColumnAvailable(column, props) && !(props.tradeForm && ["customerMaterialCode","supplierMaterialCode"].includes(column.key)))
   .map(column => ({
     ...column,
@@ -731,7 +729,7 @@ const bulkTargetIndexes = computed(() => {
 });
 
 const totalQty = computed(() => formatQty(props.lines.reduce((sum, line) => sum + Number(line.qty || 0), 0)));
-const previewPriceAmounts = computed(() => Boolean(props.dirty));
+const previewPriceAmounts = computed(() => Boolean(props.isDraft || props.dirty));
 const totalNetAmount = computed(() => sumMoney(props.lines.map(line => entryLineAmountValue(line, previewPriceAmounts.value))));
 const totalTaxAmount = computed(() => sumMoney(props.lines.map(line => entryLineTaxAmountValue(line, previewPriceAmounts.value))));
 const totalPriceTaxAmount = computed(() => sumMoney(props.lines.map(line => entryLinePriceTaxTotalValue(line, previewPriceAmounts.value))));
@@ -808,6 +806,7 @@ watch([() => props.currentBillNo, () => props.lines], () => table.value?.clearFi
 onBeforeUnmount(closeFloatingPanels);
 
 function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: number) {
+  if (!line.productCode && key !== "rowNo") return key === "priceSource" ? line.priceHint || "" : "";
   switch (key) {
     case "scrapQty": return line.scrapQty || "0";
     case "scrapReason": return line.scrapReason ?? "";

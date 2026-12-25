@@ -13,18 +13,18 @@ const emit = defineEmits<{order:[Row]; requisition:[string]; receive:[Row,(text:
 const session = useSessionStore();
 const account = session.accountSetId.value;
 const preference = preferenceKey(session.authenticatedUsername.value, account, "purchaseOrder");
-const mode = ref(readMode(preference));
+const outputMode = () => readMode(preference + ":output");
+const summaryFields = new Set(["matched","orders","missingFxCount","missingFxOrders"]);
 const columnsKey=preference+":tracking-columns-v2";
 const columnTitles:Record<string,string>={productCode:"我方编码",productName:"我方名称",partnerMaterialCode:"对方编码",partnerMaterialName:"对方名称"};
 function defaults() {
-  return props.columns.map(c=>({...c,title:columnTitles[c.field] || c.title,visible:trackingFieldVisible(c.field,mode.value)}));
+  return props.columns.filter(c => !summaryFields.has(c.field)).map(c=>({...c,title:columnTitles[c.field] || c.title,visible:trackingFieldVisible(c.field,"OWN")}));
 }
 const current=ref(defaults());
 try {
   const hidden=JSON.parse(localStorage.getItem(columnsKey) || "null");
   if(Array.isArray(hidden) && !(hidden.includes("productCode") && hidden.includes("partnerMaterialCode"))) {
     current.value=current.value.map(c=>({...c,visible:!hidden.includes(c.field)}));
-    mode.value=hidden.includes("productCode")?"PARTNER":hidden.includes("partnerMaterialCode")?"OWN":"BOTH";
   }
 } catch { /* storage unavailable */ }
 const draft=ref(defaults());
@@ -34,7 +34,13 @@ function configure(){
   draft.value=current.value.map(c=>({...c}));
   settings.value=true;
 }
-const details = computed(()=>visible.value.filter(c=>!["matched","orders","missingFxCount","missingFxOrders"].includes(c.field)));
+const details = visible;
+const footer = computed(() => [...visible.value, ...props.columns.filter(c => summaryFields.has(c.field))]);
+function reset() {
+  current.value = defaults();
+  settings.value = false;
+  try { localStorage.removeItem(columnsKey); } catch { /* session only */ }
+}
 const textFields = {supplier:"供应商",material:"物料或对方料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
 const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
 const labels:Row = {OPEN:"开放",CLOSED:"关闭",NORMAL:"正常",FROZEN:"冻结"};
@@ -54,9 +60,6 @@ let query = {columnFilters:"{}",sortField:"billNo",sortOrder:"asc"};
 function remember() {
   current.value=draft.value;
   settings.value=false;
-  const own=visible.value.some(c=>c.field==="productCode");
-  const partner=visible.value.some(c=>c.field==="partnerMaterialCode");
-  mode.value=partner?(own?"BOTH":"PARTNER"):"OWN";
   try { localStorage.setItem(columnsKey,JSON.stringify(current.value.filter(c=>!c.visible).map(c=>c.field))); } catch { /* private browsing */ }
 }
 function clear() {
@@ -117,7 +120,7 @@ function sort(field:string) {
 }
 function download() {
   return run(async()=>{
-    const result=await request(path+"/export.csv?"+new URLSearchParams({...query,displayMode:mode.value}));
+    const result=await request(path+"/export.csv?"+new URLSearchParams({...query,displayMode:outputMode()}));
     const blob=await result.blob();
     if (controller.signal.aborted || blob.type.split(";")[0] !== "text/csv") throw Error();
     const link=document.createElement("a");
@@ -207,11 +210,11 @@ onMounted(search);
     </div>
     </TableCoreFrame>
     <ColumnSettingsDialog :open="settings" :columns="draft" :allow-fixed="false" title="列设置"
-      dialog-test-id="tracking-settings" ok-test-id="tracking-confirm" @cancel="settings=false" @confirm="remember" @reset="draft=defaults()" />
+      dialog-test-id="tracking-settings" ok-test-id="tracking-confirm" @cancel="settings=false" @confirm="remember" @reset="reset" />
     <footer>
       <div v-for="(group,i) in totals" :key="i">
         <b>{{ group.billNo }} {{ group.currency || group.unit }}</b>
-        <template v-for="c in visible" :key="c.field">
+        <template v-for="c in footer" :key="c.field">
           <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ group[c.field] ?? '' }}</span>
         </template>
       </div>

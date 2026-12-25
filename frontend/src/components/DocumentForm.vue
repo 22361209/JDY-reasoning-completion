@@ -572,7 +572,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
     sourceFields.push({
       name: "remark",
       label: "单据备注",
-      type: "textarea",
+      type: "text",
       testId: `${props.testPrefix}-remark`,
       span: 2
     });
@@ -630,7 +630,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
   fields.push({
     name: "remark",
     label: "单据备注",
-    type: "textarea",
+    type: "text",
     testId: `${props.testPrefix}-remark`,
     span: 2
   });

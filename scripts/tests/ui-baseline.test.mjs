@@ -25,7 +25,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   const bar = await read("frontend/src/components/TradeBar.vue");
   const search = await read("frontend/src/modules/shell/HomeFeatureSearch.vue");
   const controls = css.slice(css.indexOf(".erp-shell :is(.work-tab," )).split("}")[0];
-  for (const token of [".work-tab", ".trade-bar button", ".action-bar > button", ".audit-switch button",
+  for (const token of [".work-tab", ".output-menu > button", ".action-bar > button", ".audit-switch button",
     "height: var(--erp-control-height-regular)", "white-space: nowrap", "flex-shrink: 0"]) assert(controls.includes(token),token);
   for (const [file,slot] of [[shell,"shell-topbar-collab-slot"],[actionBar,"doc-collab-action-slot"],[host,"collaboration-banner"]])
     assert(file.includes('data-slot="'+slot+'"'));
@@ -135,8 +135,34 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert(entry.includes('mode:()=>props.tradeForm ? businessMode.value : "BOTH"'));
   assert(entry.includes("table.value?.rendered") && entry.includes("legacy-layout-key"));
   assert(css.includes(".work-tab > .tab-close") && !css.includes(".work-tab > button"));
-  assert.match(css,/document-page \.form-head-fields textarea.*height: 32px/);
-  assert(css.includes("resize: vertical"));
+  assert.match(css,/\.form-head-fields textarea\s*\{[^}]*height: auto; min-height: 48px/);
+  assert.doesNotMatch(css,/\.form-head-fields [^{}]*textarea[^{}]*\{[^}]*\bheight:\s*(?:32px|var\(--erp-control-height-regular\))/);
+  assert(!css.includes("td span button:not") && css.includes(".entry-inline-pill"));
+  for (const path of ["modules/shell/QuickHelp","components/TradeOutputMenu","components/table/ColumnSettingsDialog"]) {
+    const source = await read("frontend/src/"+path+".vue");
+    assert(source.includes("pushOverlay(") && source.includes("restoreFocus(prior)"));
+    if (path.endsWith("Dialog")) {
+      const guard = source.slice(source.indexOf("function missingCode"),source.indexOf("export interface"));
+      const missing = Function(stripTypeScriptTypes(guard)+"return missingCode")();
+      assert(missing([{key:"productCode",visible:false},{field:"partnerMaterialCode",visible:false}]));
+      assert(!missing([{key:"productCode",visible:true},{field:"partnerMaterialCode",visible:false}]));
+    } else assert(source.includes("pointerdown"));
+  }
+  const layoutSource = await read("frontend/src/components/table/useTableLayout.ts");
+  const storage = new Map();
+  const makeLayout = Function("computed","shallowRef","watch","columnScope","useColumnReorder","localStorage",
+    stripTypeScriptTypes(layoutSource.replace(/^import .*$/gm,"").replace(/^export /gm,""))+"return useTableLayout")(
+    fn=>({get value(){return fn();}}), value=>({value}), (key,cb)=>cb(key.value), key=>key, ()=>({}),
+    {getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)});
+  const createLayout = () => makeLayout(()=>"new",()=>[
+    {key:"productCode",title:"我方编码",visible:true},{key:"partnerMaterialCode",title:"对方编码",visible:false}
+  ],()=>"old:PARTNER");
+  const layout = createLayout();
+  assert.deepEqual(layout.columns.value.map(c=>c.visible),[false,true]);
+  layout.persist(layout.columns.value.map(c=>({...c,visible:false})));
+  assert.deepEqual(layout.columns.value.map(c=>c.visible),[true,false]);
+  layout.reset();
+  assert.deepEqual(createLayout().columns.value.map(c=>c.visible),[true,false]);
   for(const [file,slot] of [[shell,"shell-topbar-collab-slot"],[css,"doc-collab-action-slot"],[host,"collaboration-banner"]])
     assert(file.replaceAll(/\s/g,"").replaceAll(";}","}").includes('[data-slot="'+slot+'"]:empty{display:none}'));
   const {stockWarnings,stockKey,pendingIssue}=await load("workspace/lineHints");

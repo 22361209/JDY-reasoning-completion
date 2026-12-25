@@ -16,7 +16,7 @@
       </template>
     </DocumentCommandHeader>
 
-    <div v-if="persistent" class="form-message document-message" role="alert">{{ message }}</div>
+    <div v-if="persistent" data-testid="form-message" class="form-message document-message" role="alert">{{ message }}</div>
     <Transition name="feedback">
       <div v-if="visible && message && !persistent" class="doc-toast" data-testid="form-message" role="status">
         {{ message }} <button type="button" aria-label="关闭提示" @click="visible=false">×</button>
@@ -192,18 +192,15 @@ watch(() => [props.locked, props.canCreate, props.showCreate], () => {
 }, { flush: "sync" });
 
 const validate = inject<(message:string)=>void>("entry-validation", () => {});
-const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆/.test(props.message || ""));
+const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆|详情加载失败/.test(props.message || ""));
 const visible = ref(false);
 const validationAttempt = inject("document-validation", ref(0));
-const submitted = ref(0);
 // A synchronous retry may end with exactly the same message after Vue batches updates.
-watch([() => props.message, validationAttempt, submitted], ([message], [previous], cleanup) => {
-  visible.value = Boolean(message);
-  if (!message || persistent.value || (message === previous && /成功|已保存|已复制/.test(message))) {
-    visible.value = false;
-    return;
-  }
+watch([() => props.message, validationAttempt], ([message], _, cleanup) => {
+  visible.value = Boolean(message) && !persistent.value;
+  if (!message) return;
   validate(message);
+  if (persistent.value) return;
   const timer = window.setTimeout(() => visible.value = false, 3800);
   cleanup(() => window.clearTimeout(timer));
 }, { flush: "post" });
@@ -231,7 +228,6 @@ function handleAction(key: string) {
     print: openPrint
   };
   handlers[key]?.();
-  if (key === "save" || key === "audit") submitted.value++;
 }
 
 const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);

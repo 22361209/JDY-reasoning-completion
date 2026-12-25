@@ -39,6 +39,12 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     try {
       if (legacy && localStorage.getItem(key) === null) {
         const prior = readSettings(columnScope(legacy));
+        const mode = legacy.split(":").pop();
+        if (mode === "PARTNER" || mode === "BOTH") {
+          for (const field of ["productCode","productName","partnerMaterialCode","partnerMaterialName"]) {
+            if (!prior.some(c => c.key === field)) prior.push({key:field, visible:mode === "BOTH" || field.startsWith("partner")});
+          }
+        }
         localStorage.setItem(key, JSON.stringify(prior));
       }
     } catch { /* layout remains session-local */ }
@@ -61,7 +67,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     result.push(...remaining.filter(c => !c.auxiliary));
     const own = result.find(c => c.key === "productCode");
     const partner = result.find(c => c.key === "partnerMaterialCode");
-    if (own && partner && !own.visible && !partner.visible) own.visible = true;
+    if (own && partner && !own.visible && !partner.visible) result[result.indexOf(own)] = { ...own, visible: true };
     if (!result.some(c => c.visible) && result[0]) result[0] = { ...result[0], visible: true };
     return [
       ...remaining.filter(c => c.auxiliary && c.fixed === "left"),

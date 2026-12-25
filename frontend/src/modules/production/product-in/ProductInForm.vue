@@ -161,7 +161,7 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
-  <p v-if="document.canRead.value && document.form.billNo && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
+  <p v-if="document.canRead.value && document.form.status === 'AUDITED' && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.form.billNo)"
     type="productIn" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />

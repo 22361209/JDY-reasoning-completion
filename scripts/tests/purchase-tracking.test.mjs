@@ -16,7 +16,7 @@ function tracking(reply) {
   const calls=[],revoked=[],timers=new Map();
   let unmount;
   const state=instantiate(source+`
-    return {search,sort,load,download,changeLine,filters,rows,totals,selected,reason,message,mode,controller,receiveReason}
+    return {search,sort,load,download,changeLine,filters,rows,totals,selected,reason,message,outputMode,controller,receiveReason}
   `,{
     ref,computed:fn=>({get value(){return fn();}}),reactive:x=>x,defineProps:()=>({columns:[]}),defineEmits:()=>()=>{},
     onMounted:()=>{},onBeforeUnmount:fn=>{unmount=fn;},preferenceKey:()=>"",readMode:()=>"OWN",
@@ -45,6 +45,7 @@ test("跟踪查询、排序与导出使用相同筛选，下载完成及卸载�
   const q=t.calls.at(-1).url.searchParams;
   assert.equal(q.get("sortOrder"),"desc");assert.equal(q.get("sortField"),"lineNo");
   assert.equal(q.has("page"),false);
+  assert.equal(q.get("displayMode"),"OWN");
   t.timers.get(1)();assert.equal(t.revoked.length,1);
   await t.download();t.unmount();assert.equal(t.revoked.length,2);assert.equal(t.timers.size,0);
 });

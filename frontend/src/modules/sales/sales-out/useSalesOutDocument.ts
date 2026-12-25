@@ -516,12 +516,12 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   async function save(allowZeroValues = false) {
     if (receipt.writing.value) return false;
+    message.value = "";
     if (!canSave.value) return;
     const requestEpoch = accessEpoch;
     if (!allowZeroValues) {
       pendingZeroEntrySave.value = null;
     }
-    message.value = "";
     const invalid = checkTrade(form);
     if (invalid) { receipt.fail(invalid); return; }
     const preparedLines = prepareEntryLinesForSave(form.lines);
@@ -530,7 +530,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       return;
     }
     if (preparedLines.formLines.some((line) => !String(line.sourceDeliveryNoticeNo ?? "").trim())) {
-      message.value = "销售出库单必须从已审核发货通知单选源生成，不能保存无来源分录。";
+      receipt.fail("销售出库单必须从已审核发货通知单选源生成，不能保存无来源分录。");
       return;
     }
     const zeroWarnings = zeroEntryWarnings(preparedLines.formLines);
@@ -563,7 +563,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       const saved = result.data as { billNo?: string; version?: unknown; status?: string; id?: string } | undefined;
       const billNo = saved?.billNo || form.billNo;
       if (!billNo) {
-        message.value = "保存回执缺少单号，请先从列表核对。";
+        receipt.fail("保存回执缺少单号，请先从列表核对。");
         return false;
       }
       const changed = submitted !== JSON.stringify(form);
@@ -587,9 +587,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   async function audit() {
     if (receipt.writing.value) return;
+    message.value = "";
     const requestEpoch = accessEpoch;
     if (!canAudit.value) {
-      message.value = "当前角色无权审核该单据。";
+      receipt.fail("当前角色无权审核该单据。");
       return;
     }
     return receipt.runLifecycle(async () => {

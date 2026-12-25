@@ -800,29 +800,29 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   async function save(allowZeroValues = false) {
     if (receipt.blocked) return false;
+    message.value = "";
     if (!canSave.value) {
-      message.value = "当前角色无权保存，或单据不是可编辑草稿。";
+      receipt.fail("当前角色无权保存，或单据不是可编辑草稿。");
       return false;
     }
     if (usesStockCountProtocol && stockCountBusy.value) return false;
     if (usesStockCountProtocol && (form.expectedAccountSetId !== session.accountSetId.value || stockCountFormSessionKey !== stockCountSessionKey.value)) {
-      message.value = "账套已变化，请重新打开单据或新增单据。";
+      receipt.fail("账套已变化，请重新打开单据或新增单据。");
       return false;
     }
     if (config.documentType === "stockCount" && form.lines.some((line) => line.stockCountBookQuantityPending || line.stockCountBookQuantityError)) {
-      message.value = "请等待账面数量查询完成；查询失败时点击“重试账面查询”后再保存。";
+      receipt.fail("请等待账面数量查询完成；查询失败时点击“重试账面查询”后再保存。");
       return false;
     }
     if (!config.saveType) {
-      message.value = "当前单据由生产任务生成，不能直接保存草稿。";
+      receipt.fail("当前单据由生产任务生成，不能直接保存草稿。");
       return;
     }
     if (!allowZeroValues) {
       pendingZeroEntrySave.value = null;
     }
-    message.value = "";
     if (config.documentType === "salesQuote" && !String(form.validUntil ?? "").trim()) {
-      message.value = "报价有效期不能为空。";
+      receipt.fail("报价有效期不能为空。");
       return;
     }
     const invalid = checkTrade(form);
@@ -834,11 +834,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {
       if (!hasDocumentPermission(runtime.hasPermission, "materialIssue", "audit")) {
-        message.value = "补料需要生产单据审核权限。";
+        receipt.fail("补料需要生产单据审核权限。");
         return false;
       }
       const warning = supplementWarning(preparedLines.formLines.length, form.supplementReason, form.approvedSupplementLimit);
-      if (warning) { message.value = warning; return false; }
+      if (warning) { receipt.fail(warning); return false; }
     }
     const zeroWarnings = config.skipZeroEntryWarnings
       ? []
@@ -887,7 +887,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const saved = result.data as { billNo?: string; version?: unknown; status?: string; id?: string } | undefined;
       const billNo = saved?.billNo || form.billNo;
       if (!billNo) {
-        message.value = "保存回执缺少单号，请先从列表核对。";
+        receipt.fail("保存回执缺少单号，请先从列表核对。");
         return false;
       }
       const changed = submitted !== JSON.stringify(form);
@@ -922,17 +922,18 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   async function audit() {
     if (receipt.blocked) return;
+    message.value = "";
     if (hasUnsavedChanges.value) {
-      message.value = "请先保存当前修改，再审核单据。";
+      receipt.fail("请先保存当前修改，再审核单据。");
       return;
     }
     if (!canAudit.value) {
-      message.value = "当前角色无权审核，或尚未保存草稿。";
+      receipt.fail("当前角色无权审核，或尚未保存草稿。");
       return;
     }
     if (usesStockCountProtocol && stockCountBusy.value) return;
     if (!config.saveType) {
-      message.value = "当前单据由生产任务生成，不能在此直接审核。";
+      receipt.fail("当前单据由生产任务生成，不能在此直接审核。");
       return;
     }
     const isCurrent = captureStockCountRequest("audit");
@@ -941,7 +942,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const result = await trackLifecycle(auditDocument(saveType, form.billNo, lifecycleMutation()));
       if (!isCurrent()) return;
       if (hasUnsavedChanges.value) {
-        message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
+        receipt.fail("审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。");
         return;
       }
       message.value = result.ok ? "审核成功" : mutationError(result);
@@ -1421,7 +1422,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
-    if (!form.lines.length && !config.sourceLockedLines) form.lines.push(blankLine());
+    if (!form.lines.length && !config.sourceLockedLines && config.initialForm.lines.length > 0) form.lines.push(blankLine());
     markDocumentDirty();
   }
 
@@ -2288,17 +2289,18 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const nonBlankLines = lines
       .map((line, index) => ({ line, index }))
       .filter(({ line }) => !isBlankEntryLine(line));
+    const sourceLabel = config.documentType === "materialReturn" ? "领料来源" : "销售出库源单";
     if (nonBlankLines.length === 0) {
-      return { ok: false, message: config.sourceLockedLines ? "请先选择至少一行销售出库源单。" : "至少保留一行有效分录。" };
+      return { ok: false, message: config.sourceLockedLines ? `请先选择至少一行${sourceLabel}。` : "至少保留一行有效分录。" };
     }
     if (config.sourceLockedLines) {
       const missingSource = nonBlankLines.find(({ line }) => !String(line.sourceOrderNo ?? "").trim() || !normalizedOptionalInt(line.sourceLineNo));
       if (missingSource) {
-        return { ok: false, message: `第 ${missingSource.index + 1} 行必须来自销售出库源单。` };
+        return { ok: false, message: `第 ${missingSource.index + 1} 行必须来自${sourceLabel}。` };
       }
       const invalidQty = nonBlankLines.find(({ line }) => !Number.isFinite(Number(line.qty)) || Number(line.qty) <= 0);
       if (invalidQty) {
-        return { ok: false, message: `第 ${invalidQty.index + 1} 行退货数量必须大于 0。` };
+        return { ok: false, message: `第 ${invalidQty.index + 1} 行${config.qtyLabel || "退货数量"}必须大于 0。` };
       }
     }
     const missingProduct = nonBlankLines.find(({ line }) => !entryLineProductCode(line));

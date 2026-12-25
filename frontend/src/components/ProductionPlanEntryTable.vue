@@ -211,7 +211,7 @@ function revealBlank() {
   if (table.value?.activeCount) table.value.clearFilters();
   void nextTick(() => table.value?.$el.querySelector("tbody tr:last-child input:enabled")?.focus());
 }
-defineExpose({ revealBlank });
+defineExpose({ revealBlank, filtered: () => Boolean(table.value?.activeCount) });
 function insertLineAfter(index: number) {
   void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));
 }

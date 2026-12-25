@@ -165,6 +165,7 @@ const materialLookupOptions = ref<BomMaterialOption[]>([]);
 const materialLookupMessage = ref("");
 let materialLookupSeq = 0;
 const table = useEntryGrid(() => props.lines);
+defineExpose({ filtered: () => Boolean(table.value?.activeCount) });
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 

@@ -42,15 +42,15 @@
       <span v-else-if="column.key === 'sourceBomLineNo'" class="entry-cell-value number-text">
         {{ displayValue(line.sourceBomLineNo) }}
       </span>
-      <template v-else-if="!line.productCode && (['priceSource','partnerMaterialName','taxRate','taxIncluded'].includes(column.key) || column.key in amounts(line))"></template>
+      <template v-else-if="!line.productCode && !(column.key==='priceSource' && (line.priceHint || line.mappingRequired)) && (['priceSource','partnerMaterialName','taxRate','taxIncluded'].includes(column.key) || column.key in amounts(line))"></template>
             <template v-else-if="column.key==='partnerMaterialCode'">
         <input v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''"
           @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value);emit('markDirty')" />
         <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
-      <input v-else-if="column.key==='unitPrice'" :placeholder="line.productCode ? '待定价' : ''" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
-      <button v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
+      <input v-else-if="column.key==='unitPrice'" :placeholder="line.productCode ? '待定价' : ''" class="entry-number-input" style="text-align:right" :value="!line.productCode && Number(line.unitPrice) === 0 ? '' : line.unitPrice" @input.capture="line.unitPrice=($event.target as HTMLInputElement).value" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <button class="entry-inline-pill" v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
       <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
       <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
       <span v-else-if="column.key==='priceSource'">{{ line.priceHint || labels[line.priceSource || 'UNPRICED'] }}
@@ -180,6 +180,7 @@ export interface PurchasePlanningEntryLine {
   qty: number|string;
   taxIncluded?: boolean;
   mappingRequired?: boolean;
+  priceHint?: string;
   orderedQty?: number | string;
   plannedQty?: number | string;
   remainingQty?: number | string;
@@ -196,6 +197,7 @@ const props = defineProps<{
   mode: "requisition" | "plan";
   lines: PurchasePlanningEntryLine[];
   isDraft: boolean;
+  showExecution: boolean;
   supplierOptions: MasterOption[];
   activeSupplierLookupIndex: number | null;
   supplierLookupCursor: number;
@@ -226,7 +228,7 @@ import { useSessionStore } from "../../../stores/session";
 import { preferenceKey, readMode } from "../../../app/displayMode";
 const layoutSession=useSessionStore();
 const legacyMode=computed(()=>readMode(preferenceKey(layoutSession.authenticatedUsername.value,layoutSession.accountSetId.value,props.tradeForm.tradeType!)));
-const planningColumns = computed(() => defaultColumns(props.mode).map(column => ({
+const planningColumns = computed(() => defaultColumns(props.mode).filter(c => props.showExecution || !["plannedQty","remainingQty","orderedQty"].includes(c.key)).map(column => ({
   ...column, ...entryColumnTestIds(testPrefix.value, column.key)
 })));
 
@@ -240,8 +242,8 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
           { key: "sourceBomCode", title: "来源 BOM", width: 140, minWidth: 110, visible: true },
           { key: "sourceBomLineNo", title: "BOM 行号", width: 96, minWidth: 82, align: "right" as const, visible: true }
         ]),
-    { key: "productCode", title: "我方编码", width: 150, minWidth: 120, visible: legacyMode.value!=="PARTNER" },
-    { key: "productName", title: "我方名称", width: 180, minWidth: 120, visible: legacyMode.value!=="PARTNER" },
+    { key: "productCode", title: "我方编码", width: 150, minWidth: 120, visible: true },
+    { key: "productName", title: "我方名称", width: 180, minWidth: 120, visible: true },
     { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
     { key: "unit", title: "单位", width: 72, minWidth: 60, visible: true },
     { key: "qty", title: currentMode === "requisition" ? "申请数量" : "历史数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -266,8 +268,8 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
   ];
   const index=common.findIndex(c=>c.key==="productCode");
   common.splice(index+2,0,
-    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:legacyMode.value!=="OWN"},
-    {key:"partnerMaterialName",title:"对方名称",width:170,visible:legacyMode.value!=="OWN"});
+    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:false},
+    {key:"partnerMaterialName",title:"对方名称",width:170,visible:false});
   common.push({key:"unitPrice",title:"单价",width:190,visible:true},
     {key:"taxIncluded",title:"税口径",width:92,visible:true,cellClass:"entry-number-cell"},
     {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},
@@ -308,6 +310,7 @@ const totals=computed<Record<string,string>>(()=>{
 });
 
 function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {
+  if (!line.productCode && key !== "rowNo") return key === "priceSource" ? line.priceHint || "" : "";
   const values: Record<string, unknown> = {
     rowNo: rowIndex + 1,
     sourceRequisitionLineNo: line.sourceRequisitionLineNo,

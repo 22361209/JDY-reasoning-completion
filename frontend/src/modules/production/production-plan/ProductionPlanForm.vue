@@ -436,7 +436,7 @@ async function loadPlan(billNo: string, internal=false) {
 
 function appendLine() {
   if (!canEdit.value) return;
-  planGrid.value?.revealBlank();
+  if (planGrid.value?.filtered()) return;
   entryLines.value.push(blankLine());
   markDirty();
 }

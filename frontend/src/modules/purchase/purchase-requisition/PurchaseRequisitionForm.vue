@@ -72,7 +72,7 @@
       <PurchasePlanningEntryTable
         mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
         :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
-        :is-draft="canEdit"
+        :is-draft="canEdit" :show-execution="status === 'AUDITED'"
         :supplier-options="supplierLookupOptions"
         :active-supplier-lookup-index="activeSupplierLookupIndex"
         :supplier-lookup-cursor="supplierLookupCursor"
@@ -115,7 +115,7 @@ import { retireRequest } from "../../../services/purchasePlanningApi";
 import { validEntry, summary, canGenerate, retryKey } from "../../../app/requisition";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { provide, onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
@@ -530,11 +530,14 @@ function isEligibleSupplierOption(option: MasterOption) {
     && text(option.status) === "启用";
 }
 
+const validation = ref(0);
+provide("document-validation", validation);
 async function save() {
+  message.value = "";
   if (!canSave.value) return;
   const requestEpoch = ++accessEpoch;
   const invalid=checkTrade(tradeForm);
-  if (invalid) { message.value=invalid; return; }
+  if (invalid) { validation.value++; message.value=invalid; return; }
   busy.value=true;
   const result = await savePurchaseRequisitionDraft({
     requestId:form.billNo?undefined:requestKey.get(),remark:form.remark,
@@ -564,6 +567,7 @@ async function save() {
 }
 
 async function audit() {
+  message.value = "";
   if (!canAudit.value) return;
   const requestEpoch = ++accessEpoch;
   busy.value=true;

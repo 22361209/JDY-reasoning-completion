@@ -38,7 +38,7 @@ function rateInput(event:Event) {
   </template>
   <template v-else>
     <PartnerCandidateModal :form="form" />
-    <label class="trade-currency">币种 <select :value="form.currency || ''" :disabled="locked" @change="change"><option v-if="!form.currency" disabled value="">请选择</option><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
+    <label class="trade-currency">币种 <select data-testid="trade-currency" :value="form.currency || ''" :disabled="locked" @change="change"><option v-if="!form.currency" disabled value="">请选择</option><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
     <label class="trade-rate">汇率 <input :value="form.exchangeRate" :readonly="locked || form.currency==='CNY'" data-testid="exchange-rate" inputmode="decimal" placeholder="请输入正汇率" @input="rateInput"></label>
     <strong v-if="form.fxStatus==='LEGACY_UNKNOWN'">汇率缺失，补齐前暂停退冲</strong>
   </template>
