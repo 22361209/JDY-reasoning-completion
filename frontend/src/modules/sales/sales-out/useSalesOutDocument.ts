@@ -909,11 +909,12 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function removeLine(index: number) {
-    if (!canEdit.value || form.lines.length <= 1) {
+    if (!canEdit.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
+    if (!form.lines.length) form.lines.push(blankLine());
     markDocumentDirty();
   }
 

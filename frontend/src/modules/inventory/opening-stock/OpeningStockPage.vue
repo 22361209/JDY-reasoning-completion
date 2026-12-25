@@ -1,6 +1,6 @@
 <template>
   <section class="role-permission-page settings-page opening-stock-page" data-testid="opening-stock-page">
-    <DocumentCommandHeader title="库存期初数" subtitle="按当前账套录入期初库存。保存后同步库存余额，并记录一条期初库存流水。" show-subtitle>
+    <DocumentCommandHeader title="库存期初数">
       <template #actions>
         <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
       </template>

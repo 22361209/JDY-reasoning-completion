@@ -2,8 +2,6 @@
   <div class="role-permission-page">
     <DocumentCommandHeader
       title="通知供应商"
-      subtitle="维护通知 outbox 的供应商参数，影响找回密码通知的发送标记、重发和自动重试。"
-      show-subtitle
       status-label="设置"
       status-class="draft"
     >

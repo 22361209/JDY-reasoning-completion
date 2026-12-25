@@ -2,8 +2,6 @@
   <div class="role-permission-page">
     <DocumentCommandHeader
       title="权限矩阵"
-      subtitle="按岗位分配读取、录单、审核、反审核和删除权限。"
-      show-subtitle
       status-label="设置"
       status-class="draft"
     >

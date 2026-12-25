@@ -77,7 +77,8 @@
       </span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
-      <input v-else-if="column.key === 'productQty'" v-model.trim="line.productQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
+      <template v-else-if="!line.materialCode && ['productQty','materialQty','lossUsage','unitQty','issueMethod','issueWarehouseCode','fixedLossQty','lossRate'].includes(column.key)"></template>
+            <input v-else-if="column.key === 'productQty'" v-model.trim="line.productQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
       <input v-else-if="column.key === 'materialQty'" v-model.trim="line.materialQty" :disabled="!isDraft" :data-testid="`bom-line-qty-${rowIndex + 1}`" type="text" inputmode="decimal" @input="updateUnitQty(line)" />
       <span v-else-if="column.key === 'lossUsage'">{{ lossUsage(line) }}</span>
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />

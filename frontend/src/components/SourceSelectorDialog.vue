@@ -13,7 +13,6 @@
           @keydown.enter="handleKeywordEnter"
         />
         <button type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</button>
-        <button v-if="showColumnSettings" type="button" :data-testid="`${testPrefix}-source-selector-column-settings`" @click="openSettings">列设置</button>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</button>
         <strong :data-testid="`${testPrefix}-source-selector-count`">{{ loading ? "数量加载中..." : countLabel }}</strong>
       </div>
@@ -22,7 +21,7 @@
           <slot name="sidebar" />
         </aside>
         <div class="source-selector-table">
-          <TableCore
+          <TableCore :external-settings="showColumnSettings ? openSettings : undefined" :settings-id="`${testPrefix}-source-selector-column-settings`"
             kind="list"
             :test-id="`${testPrefix}-source-selector-table-core`"
             frame-class="vxe-wrap source-selector-table-core"

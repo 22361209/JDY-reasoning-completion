@@ -503,3 +503,34 @@
 }
 .erp-shell .table-core-frame .list-cell-link:has(+ .copy-inline) { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
 .erp-shell .table-core-frame .list-cell-link + button.copy-inline { position: static; transform: none; flex: none; }
+
+.semantic-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.erp-shell .document-head:has(.semantic-title) {
+  display: flex; align-items: center; justify-content: flex-start; min-height: 38px; padding-block: 2px; gap: 12px;
+}
+.document-head:has(.semantic-title) .document-title-row { flex: none; }
+.document-head:has(.semantic-title) .document-command-actions { flex: 1; }
+.doc-toast {
+  position: fixed; z-index: 1100; top: 84px; left: 50%; transform: translateX(-50%);
+  max-width: min(600px, 90vw); padding: 10px 16px; border-radius: 8px;
+  color: white; background: #214052; box-shadow: 0 4px 16px #10334230;
+}
+.doc-toast button { margin-left: 12px; background: transparent; color: inherit; border: 0; }
+.feedback-leave-active { transition: opacity .25s; }
+.feedback-leave-to { opacity: 0; }
+.table-core-frame:has(> .gear-anchor) { padding-right: 34px; }
+.gear-anchor { height: 0; flex: none; position: relative; z-index: 8; }
+.erp-shell .gear-anchor button {
+  position: absolute; top: 1px; right: -33px; width: 32px; height: 32px; padding: 0;
+  background: var(--erp-grid-head); color: #326075; font: 21px/1 system-ui; border: 0; cursor: pointer;
+}
+.erp-shell .gear-anchor button:hover { color: #03645c; background: #d1ece7; }
+.modal-mask.column-settings-mask { background: #1234420d; }
+.column-settings-mask .dialog.column-dialog { width: min(350px, 94vw); max-height: min(510px, 90vh); padding: 14px; }
+:where(.erp-shell, .dialog, dialog, .modal-mask) :where(button, select) {
+  font: inherit; color: #245b65; background: #edf5f6; border: 1px solid #d6e6ea; border-radius: 5px; padding: 4px 8px;
+}
+.table-core-frame td span button:not([class]), .entry-table td button:not([class], [data-testid]) {
+  margin-inline: 5px; border: 0; border-radius: 12px; background: #def3ed; color: #08675c; padding: 3px 8px; font: inherit;
+}
+.form-head-fields .source-order-field:empty { display: none; }

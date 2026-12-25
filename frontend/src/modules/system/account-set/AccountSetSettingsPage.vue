@@ -1,6 +1,6 @@
 <template>
   <section class="accounts" data-testid="account-set-settings-page">
-    <DocumentCommandHeader title="账套管理" subtitle="切换账套会刷新业务页签。备份、正式启用与重置仅针对当前登录账套。" show-subtitle>
+    <DocumentCommandHeader title="账套管理">
       <template #actions>
         <LegacyPurchaseCleanup v-if="canMaintain" :key="currentAccountSetCode" :account="currentAccountSetCode" />
         <select aria-label="快捷切换账套" :disabled="busy || !canManage" @change="quickSwitch">

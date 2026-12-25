@@ -135,7 +135,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.match(host,/rawWarehouse \|\| item\?\.defaultWarehouseCode/);
   assert.match(host,/warehouseStatus:invalid\?"WAREHOUSE_UNRESOLVED"/);
   const runKey=Function("props","tabs","shortcut","canSubmit","document","active","root","grid",
-    stripTypeScriptTypes(host.slice(host.indexOf("function hotkey("),host.indexOf("let observer:")))+"return hotkey");
+    stripTypeScriptTypes(host.slice(host.indexOf("function hotkey("),host.indexOf('provide("entry-validation"')))+"return hotkey");
   let prevented=0,clicked=0;
   const save={disabled:false,getClientRects:()=>[{}],closest:()=>null,click:()=>clicked++};
   const hotkey=runKey({tab:{id:1,documentType:"purchaseOrder"}},{activeTab:{value:{id:1}}},shortcut,canSubmit,
@@ -145,7 +145,8 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   save.disabled=false;hotkey(event);assert.equal(prevented,1);assert.equal(clicked,1);
   assert.match(host,/手工价写入/);
   assert.match(host,/keyCode===229/);
-  assert.match(host,/new MutationObserver[\s\S]*nextTick\(firstInvalid\)/);
+  assert.doesNotMatch(host,/new MutationObserver|entry-undo/);
+  assert.match(host,/provide\("entry-validation"[\s\S]*nextTick\(\(\) => firstInvalid\(message\)\)/);
   const reveal=Function("nextTick","focus","active",stripTypeScriptTypes(host.slice(host.indexOf("function reveal("),host.indexOf("function firstInvalid(")))+"return reveal");
   const sequence=[];
   reveal(fn=>fn(),()=>sequence.push("focus"),()=>true)({getClientRects:()=>[],isConnected:true,closest:()=>({querySelector:()=>({click:()=>sequence.push("expand")})})});

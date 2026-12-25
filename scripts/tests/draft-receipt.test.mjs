@@ -968,11 +968,13 @@ test("冻结蓝字草稿保留编辑删除，红字草稿头行只读且可审�
 });
 
 test("采购收退区分单据金额和库存成本，旧汇率缺失有警示", () => {
-  for (const path of ["purchase-in/PurchaseInForm.vue","purchase-return/PurchaseReturnForm.vue"]) {
-    const source=read("modules/purchase/"+path);
-    assert.match(source,/库存成本未核算/);
-    assert.match(source,/不会自动重开或解冻原订单/);
+  const rules = read("modules/shell/RulesPage.vue");
+  for (const title of ["采购入库单", "采购退货与额度恢复"]) {
+    const rule = rules.split("\n").find(line => line.includes(`["${title}",`));
+    assert.match(rule,/库存成本未核算/);
+    assert.match(rule,/不会自动重开或解冻原订单/);
   }
+  assert.match(read("modules/purchase/purchase-return/PurchaseReturnForm.vue"), /replenishmentError/);
   assert.match(read("components/TradeBar.vue"),/LEGACY_UNKNOWN.*汇率缺失/);
 });
 

@@ -118,9 +118,9 @@
           @click="historyPlan = billNo"
         >{{ billNo }}</button>
       </span>
-      <div class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
+      <div v-if="document.form.billNo" class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
         <p v-if="document.form.billNo">整单{{ document.form.closeStatus === 'CLOSED' ? '已关闭' : '未关闭' }} · {{ document.form.frozenStatus === 'FROZEN' ? '已冻结' : '未冻结' }}。整单操作保留各行状态，历史行请逐行核对后重开或解冻。</p>
-        <p>订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。</p>
+
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
           <summary>查看累计入库、退货与历史待复核数量</summary>
           <TableCore

@@ -1,0 +1,46 @@
+<template>
+  <div class="quick-help">
+    <button ref="trigger" type="button" title="快捷键与帮助 (?)" aria-label="快捷键与帮助" :aria-expanded="open" @click="open = !open">?</button>
+    <section v-if="open" ref="card" role="dialog" aria-label="快捷键速查" tabindex="-1" @focusout="leave">
+      <strong>快捷键速查</strong>
+      <p>工作台 · 搜索 <kbd>Ctrl / ⌘ + K</kbd></p>
+      <p>工作台 · 切换页签 <kbd>Alt + [ / ]</kbd></p>
+      <p>可编辑单据 · 保存 <kbd>Ctrl / ⌘ + S</kbd></p>
+      <p>明细表 · 确认候选 <kbd>Enter</kbd></p>
+      <p>速览抽屉 · 上一单 / 下一单 <kbd>↑ ↓</kbd></p>
+      <button type="button" @click="open = false; $emit('rules')">功能 / 规则说明 →</button>
+    </section>
+  </div>
+</template>
+<script setup lang="ts">
+import { ref, watch, onMounted, onBeforeUnmount } from "vue";
+import { pushOverlay } from "../workspace/overlayStack";
+defineEmits<{ rules: [] }>();
+const trigger = ref<HTMLButtonElement>();
+const card = ref<HTMLElement>();
+const open = ref(false);
+function leave(event: FocusEvent) {
+  if (!card.value?.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.value) open.value = false;
+}
+function help(event: KeyboardEvent) {
+  if (event.key !== "?" || event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey
+    || (event.target as HTMLElement)?.closest?.("input,textarea,select,[contenteditable]")
+    || document.querySelector("dialog[open],.modal-mask,[aria-modal=true]")) return;
+  event.preventDefault();
+  open.value = !open.value;
+}
+watch(card, (node, _, cleanup) => {
+  if (!node) return;
+  cleanup(pushOverlay(() => { open.value = false; trigger.value?.focus(); }, node));
+  node.focus();
+}, {flush:"post"});
+onMounted(() => window.addEventListener("keydown", help));
+onBeforeUnmount(() => window.removeEventListener("keydown", help));
+</script>
+<style scoped>
+.quick-help { position: relative; }
+.quick-help > button { width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 700; color: #076e63; background: #e4f5f0; }
+section { position: absolute; top: 36px; right: 0; z-index: 100; background: white; padding: 18px; width: min(320px, 88vw); box-shadow: 0 6px 26px #193c5530; border-radius: 10px; outline: none; }
+kbd { float: right; padding: 2px 6px; background: #eef4f7; border-radius: 4px; }
+section button { color: #06766a; font-weight: 600; }
+</style>

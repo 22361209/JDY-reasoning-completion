@@ -1,7 +1,7 @@
 <template>
   <div class="business-head document-head">
     <div class="document-title-row">
-      <div>
+      <div :class="{ 'semantic-title': compactTitle }">
         <h2>{{ title }}</h2>
         <p v-if="showSubtitle && subtitle">{{ subtitle }}</p>
       </div>
@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 withDefaults(defineProps<{
+  compactTitle?: boolean;
   title: string;
   subtitle?: string;
   showSubtitle?: boolean;

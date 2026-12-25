@@ -1,11 +1,13 @@
 <template>
-  <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId">
-    <div v-if="managed && (showTools || activeCount)" class="grid-tools">
-      <slot name="tools" />
-      <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
-      <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
-      <button v-if="showTools" type="button" :data-testid="`${testId}-settings`" @click="openSettings">列设置</button>
-    </div>
+  <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId"
+    :settings="managed && showTools ? openSettings : externalSettings" :settings-id="settingsId || testId + '-settings'">
+    <template #tools>
+      <div v-if="managed && ((showTools && $slots.tools) || activeCount)" class="grid-tools">
+        <slot name="tools" />
+        <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
+        <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
+      </div>
+    </template>
     <div class="table-core-inner" :class="innerClass">
       <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
@@ -165,6 +167,8 @@ const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId: string;
   showTools?: boolean;
+  externalSettings?: () => void;
+  settingsId?: string;
   layoutKey?: string;
   filterScope?: string;
   serverFilters?: boolean;

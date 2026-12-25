@@ -1,6 +1,6 @@
 <template>
   <div class="business-page document-page">
-    <DocumentCommandHeader
+    <DocumentCommandHeader compact-title
       :title="title"
       :subtitle="subtitle"
       :show-subtitle="showSubtitle"
@@ -15,7 +15,12 @@
       </template>
     </DocumentCommandHeader>
 
-    <div v-if="message" class="form-message document-message" data-testid="form-message" role="status">{{ message }}</div>
+    <div v-if="persistent" class="form-message document-message" role="alert">{{ message }}</div>
+    <Transition name="feedback">
+      <div v-if="visible && message && !persistent" class="doc-toast" data-testid="form-message" role="status">
+        {{ message }} <button type="button" aria-label="关闭提示" @click="visible=false">×</button>
+      </div>
+    </Transition>
     <div v-if="locked" class="lock-banner" data-testid="lock-banner">
       {{ lockMessage || "单据已被他人打开，只读" }}
       <button v-if="canOverrideLock" type="button" data-testid="override-document-lock" @click="$emit('overrideLock')">踢走并编辑</button>
@@ -182,6 +187,22 @@ watch(() => [props.locked, props.canCreate, props.showCreate], () => {
   if (props.locked || !props.canCreate || !props.showCreate) pendingCreateConfirm.value = false;
 }, { flush: "sync" });
 
+const validate = inject<(message:string)=>void>("entry-validation", () => {});
+const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆/.test(props.message || ""));
+const visible = ref(false);
+const validationAttempt = ref(0);
+// A synchronous retry may end with exactly the same message after Vue batches updates.
+watch([() => props.message, validationAttempt], ([message], [previous], cleanup) => {
+  visible.value = Boolean(message);
+  if (!message || persistent.value || (message === previous && /成功|已保存|已复制/.test(message))) {
+    visible.value = false;
+    return;
+  }
+  validate(message);
+  const timer = window.setTimeout(() => visible.value = false, 3800);
+  cleanup(() => window.clearTimeout(timer));
+}, { flush: "post" });
+
 function handleAction(key: string) {
   if (disposed) return;
   const action = documentActions.value.find(item => item.key === key);
@@ -205,6 +226,9 @@ function handleAction(key: string) {
     print: openPrint
   };
   handlers[key]?.();
+  if ((key === "save" || key === "audit") && /请输入|请核对|第\s*\d+\s*行|不能为空|至少保留|请选择|必须|无效|必填/.test(props.message)) {
+    validationAttempt.value++;
+  }
 }
 
 const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);

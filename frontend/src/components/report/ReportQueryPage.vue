@@ -11,7 +11,6 @@
         <button type="button" :disabled="loading || exporting || !hasLoaded" data-testid="report-export" @click="exportCsv">
           {{ exporting ? "正在引出…" : "引出 CSV" }}
         </button>
-        <button type="button" data-testid="report-column-settings" :disabled="!reportGrid" @click="reportGrid?.openSettings()">列设置</button>
       </div>
     </header>
 
@@ -87,7 +86,7 @@
       </div>
       <div v-if="loading && !hasLoaded" class="report-state-card" data-testid="report-loading">正在按当前账套查询…</div>
       <div v-else-if="hasLoaded" ref="reportTableWrap" class="report-table-wrap">
-        <TableCore
+        <TableCore settings-id="report-column-settings"
           kind="list"
           test-id="report-result-table"
           table-class="report-result-table"
@@ -100,7 +99,6 @@
           :filter-snapshot="appliedQuery.columnFilters"
           @filters-changed="reportQueryColumns"
           filter-scope="本页 · "
-          :show-tools="false"
           :rows="rows"
           :row-key="reportRowKey"
           :cell-title="cellTitle"

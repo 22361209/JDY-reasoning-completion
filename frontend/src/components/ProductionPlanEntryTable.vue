@@ -16,15 +16,6 @@
     :cell-attrs="planCellAttrs"
     :row-draggable="false"
   >
-    <template #tools>
-      <button
-        v-if="isDraft"
-        type="button"
-        class="primary-action"
-        data-testid="production-plan-add-line"
-        @click="appendLine"
-      >新增型号</button>
-    </template>
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">
         <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
@@ -38,7 +29,7 @@
           >+</button>
           <button
             type="button"
-            :disabled="!isDraft || lines.length <= 1"
+            :disabled="!isDraft"
             :data-testid="`production-plan-remove-line-${rowIndex + 1}`"
             title="删除本行"
             @click.stop="emit('removeLine', rowIndex)"
@@ -214,9 +205,6 @@ const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 
-function appendLine() {
-  void insertAndFocusEntryRow(table.value, props.lines, props.lines.length, () => emit("appendLine"));
-}
 
 function insertLineAfter(index: number) {
   void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));

@@ -1,7 +1,6 @@
 <template>
   <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
     @focusin="selectRow" @click.capture="selectRow($event); beforeAction($event)" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
-    <button v-if="undoable && grid.grid?.editable()" type="button" class="step" data-testid="entry-undo" @click="undo">撤回上一步表格改动</button>
     <input v-if="grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
       data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
     <slot/>
@@ -288,12 +287,11 @@ function reveal(el:HTMLElement){
     void nextTick(()=>{if(active() && el.isConnected) focus(el);});
   } else focus(el);
 }
-function firstInvalid(){
+function firstInvalid(msg = ""){
   const page=root.value;
   if(!page || !active()) return;
   const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
   if(invalid && invalid!==marked){reveal(invalid);return;}
-  const msg=page.querySelector<HTMLElement>(".form-message,.document-message")?.innerText;
   if(msg && /请输入|请核对|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
 }
 function beforeAction(event:MouseEvent){
@@ -302,7 +300,7 @@ function beforeAction(event:MouseEvent){
   const id=button.dataset.testid??"";
   if(/^(save|audit)-/.test(id)){
     clearError();
-    requestAnimationFrame(firstInvalid);
+    requestAnimationFrame(() => firstInvalid());
   } else if(/insert|delete-line|remove|copy-line|add-line|line-copy|line-delete/.test(id) ||
       /插入|删除本行|删除行|移除|复制本行|新增行|批量填充/.test(button.title+button.innerText)){
     const done=capture();requestAnimationFrame(()=>done?.());
@@ -328,22 +326,15 @@ function hotkey(e:KeyboardEvent){
     save.click();
   }
 }
-let observer:MutationObserver|undefined;
-onMounted(()=>{
-  window.addEventListener("keydown",hotkey,true);
-  if(!root.value || !props.tab.documentType) return;
-  const selector=".form-message,.document-message";
-  observer=new MutationObserver(records=>{
-    if(active() && !dialog.value?.open && records.some(r=>(r.target instanceof Element?r.target:r.target.parentElement)?.closest(selector)
-        || Array.from(r.addedNodes).some(n=>n instanceof Element && n.matches(selector)))) void nextTick(firstInvalid);
-  });
-  observer.observe(root.value,{subtree:true,childList:true,characterData:true});
+provide("entry-validation", (message:string) => {
+  if (props.tab.documentType && !dialog.value?.open) void nextTick(() => firstInvalid(message));
 });
-onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
+onMounted(()=>window.addEventListener("keydown",hotkey,true));
+onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
 </script>
 <style scoped>
 .paste-start{height:30px;max-width:228px;border:1px solid #bccbdd;padding-inline:10px}
-.step{align-self:flex-end;height:26px;color:#195bad;background:white;border:1px solid #b7cdeb;border-radius:4px}
+
 .paste{width:min(780px,90vw);border:0;border-radius:8px;padding:18px;color:#203552}
 .paste::backdrop{background:#14203966}
 header{display:flex;align-items:center;gap:16px}header strong{margin-right:auto}

@@ -139,8 +139,7 @@ onMounted(search);
   <section class="tracking" data-testid="list-page-purchase-order-tracking">
     <header><h2>采购订单执行跟踪</h2>
       <select v-model="mode" aria-label="物料显示" @change="remember"><option v-for="(name,key) in modes" :key :value="key">{{ name }}</option></select>
-      <button :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="download">导出全部 CSV</button>
-      <small>导出按已查询条件读取最新数据，有变动请刷新核对。</small>
+      <button :disabled="busy" :title="busy?'正在处理，请稍候':'导出按已查询条件读取最新数据，有变动请刷新核对。'" @click="download">导出全部 CSV</button>
     </header>
     <form @submit.prevent="search">
       <input v-for="(title,key) in textFields" :key v-model.trim="filters[key]" :placeholder="title" :aria-label="title">

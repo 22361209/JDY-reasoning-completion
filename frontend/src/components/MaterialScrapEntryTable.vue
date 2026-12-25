@@ -16,9 +16,6 @@
     :row-draggable="false"
     @column-bulk-fill="openBulkFill"
   >
-    <template #tools>
-      <span class="material-scrap-entry-tools__hint">数量为 0 的草稿可保存。审核前每行必须大于 0 并填写原因。</span>
-    </template>
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
@@ -325,10 +322,7 @@ function stockInStatusLabel(value: string) {
 </script>
 
 <style scoped>
-.material-scrap-entry-tools__hint {
-  color: #64748b;
-  font-size: 12px;
-}
+
 
 .material-scrap-checkbox {
   display: inline-flex;

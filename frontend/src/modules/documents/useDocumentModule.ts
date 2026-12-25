@@ -1416,11 +1416,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function removeLine(index: number) {
-    if (!canEdit.value || isFixedStockCountSource.value || (!config.sourceLockedLines && form.lines.length <= 1)) {
+    if (!canEdit.value || isFixedStockCountSource.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
+    if (!form.lines.length && !config.sourceLockedLines) form.lines.push(blankLine());
     markDocumentDirty();
   }
 

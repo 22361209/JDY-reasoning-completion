@@ -11,7 +11,19 @@
   >
     <div class="navigation-zone" @mouseleave="closeNavigation">
       <aside class="primary-nav" aria-label="主模块导航">
-        <ShellBrand />
+        <div class="brand-toggle"><ShellBrand v-if="!navCollapsed" />
+        <button
+          class="shell-icon-button"
+          type="button"
+          :aria-label="navCollapsed ? '展开导航' : '收起导航'"
+          :title="navCollapsed ? '展开导航' : '收起导航'"
+          aria-controls="primary-modules"
+          :aria-expanded="!navCollapsed"
+          @click="navCollapsed = !navCollapsed"
+        >
+          <ShellIcon name="导航" :size="19" />
+        </button>
+        </div>
         <nav id="primary-modules" aria-label="业务模块">
           <button
             class="primary-nav__item"
@@ -131,26 +143,9 @@
     </div>
     <main class="workbench">
       <header class="global-bar">
-        <button
-          class="shell-icon-button"
-          type="button"
-          :aria-label="navCollapsed ? '展开导航' : '收起导航'"
-          :title="navCollapsed ? '展开导航' : '收起导航'"
-          aria-controls="primary-modules"
-          :aria-expanded="!navCollapsed"
-          @click="navCollapsed = !navCollapsed"
-        >
-          <ShellIcon name="导航" :size="19" />
-        </button>
-        <div class="shell-breadcrumb">
-          <template v-if="tabs.activeTab.value.kind !== 'home'">
-            <span>{{ tabs.activeTab.value.module }}</span>
-            <ShellIcon name="右侧" :size="14" />
-          </template>
-          <strong>{{ tabs.activeTab.value.title }}</strong>
-        </div>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
-        <div data-slot="shell-topbar-collab-slot"></div>
+        <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
+        <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
         <details ref="tenantMenu" class="tenant-switcher">
           <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
             <ShellIcon name="账套" :size="16" />
@@ -259,7 +254,8 @@
           :can-manage="canManageNumberingRules"
           @dirty-change="markNumberingRuleSettingsDirty"
         />
-        <template v-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <RulesPage v-if="activeEntryId === 'rules'" />
+        <template v-else-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -999,6 +995,8 @@ import { useShellSession } from "../modules/shell/useShellSession";
 import DocumentTabHost from "../modules/workspace/DocumentTabHost.vue";
 import { observeDocumentWrite, onDocumentMutated } from "../modules/workspace/workspaceEvents";
 import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/tabs";
+import QuickHelp from "../modules/shell/QuickHelp.vue";
+import RulesPage from "../modules/shell/RulesPage.vue";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";

@@ -1,6 +1,6 @@
 <template>
   <div class="role-permission-page">
-    <DocumentCommandHeader title="用户角色" subtitle="维护员工账号、启停状态和角色归属，角色权限细项在权限矩阵中维护。" show-subtitle>
+    <DocumentCommandHeader title="用户角色">
       <template #actions>
         <ActionBar :actions="userActions" @action="handleAction" />
       </template>

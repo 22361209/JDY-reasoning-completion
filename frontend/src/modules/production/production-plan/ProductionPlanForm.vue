@@ -449,11 +449,9 @@ function insertLineAfter(index: number) {
 function removeLine(index: number) {
   closeSources();
   if (!canEdit.value) return;
-  if (entryLines.value.length <= 1) {
-    return;
-  }
   productApplyRequestSeq.delete(entryLines.value[index]?.localId ?? "");
   entryLines.value.splice(index, 1);
+  if (!entryLines.value.length) entryLines.value.push(blankLine());
   markDirty();
 }
 

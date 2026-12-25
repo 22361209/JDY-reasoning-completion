@@ -228,6 +228,9 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
   for (const part of ["TableCoreHeaderCell", "ColumnFilterPopover", "ColumnSettingsDialog", "useTableLayout", "startColumnResize"]) {
     assert(core.includes(part), `共享表格缺少 ${part}`);
   }
+  const frame = await read("frontend/src/components/table/TableCoreFrame.vue");
+  assert(frame.includes('aria-label="列设置"') && frame.includes("gear-anchor"));
+  assert(core.includes("externalSettings") && !core.includes(">列设置</button>"));
   assert(layout.includes("useColumnReorder"));
   assert(layout.includes("filterable: !auxiliary"));
   assert(layout.includes("resizable: !auxiliary"));
@@ -238,7 +241,8 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
 });
 
 test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
-  assert.equal(actionBar.match(/:title="action.title"/g)?.length, 2);
+  assert.equal(actionBar.match(/:title="[^"]*action.title"/g)?.length, 2);
+  assert(actionBar.includes("保存 (Ctrl+S)"));
   assert(actionBar.includes('v-if="moreActions.length || (compactActions && hasCollaboration())"'));
   assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
 });

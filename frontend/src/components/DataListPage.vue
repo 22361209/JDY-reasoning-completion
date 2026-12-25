@@ -12,7 +12,6 @@
     <div class="business-head list-head">
       <div>
         <h2>{{ definition.title }}</h2>
-        <p v-if="definition.subtitle && !/承载查询|用于验证/.test(definition.subtitle)">{{ definition.subtitle }}</p>
       </div>
       <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
         @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
@@ -152,7 +151,6 @@
         <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
           {{ isDetailView ? "整单视图" : "明细视图" }}
         </button>
-        <button type="button" data-testid="column-settings" @click="openColumnSettings">列设置</button>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
     </div>
@@ -191,7 +189,7 @@
       />
 
       <div class="data-list-main" :inert="documentBatchBusy">
-        <TableCore
+        <TableCore :external-settings="openColumnSettings" settings-id="column-settings"
           :key="columnPreferenceKey()"
           kind="list"
           test-id="vxe-list-table"
@@ -445,7 +443,6 @@
     <div v-if="stockAlertSettingsOpen" class="modal-mask" data-testid="stock-alert-settings-dialog">
       <div class="dialog stock-alert-settings-dialog">
         <h3>安全库存设置</h3>
-        <p class="form-message" data-testid="stock-alert-warehouse-hint">每个物料、仓库单独设置。请明确填写仓库编码，不会自动使用物料的默认仓库。</p>
         <p v-if="!canMaintainStockAlert" class="form-message" data-testid="stock-alert-readonly-hint">当前仅可查看按仓设置，没有库存预警维护权限。</p>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
           <label>

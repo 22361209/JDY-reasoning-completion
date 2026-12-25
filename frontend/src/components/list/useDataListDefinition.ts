@@ -79,7 +79,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   ...masterListDefinitions,
   "sales-order-form-list": {
     title: "销售订单列表",
-    subtitle: "销售订单列表承载查询、批量动作、列设置、页签锁定和分页。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、商品",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -100,7 +100,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "sales-quote-form-list": {
     title: "销售报价单列表",
-    subtitle: "销售报价单保存客户报价，审核且有效期内可作为销售订单选源单依据。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、商品",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -119,7 +119,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-order-form-list": {
     title: "采购订单列表",
-    subtitle: "订单净已入库按累计入库扣除已生效退货计算；历史待复核退货不自动恢复额度，可继续入库仅计已审核且未关闭/冻结的行。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、供应商、商品",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -143,7 +143,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-requisition-list": {
     title: "采购申请单列表",
-    subtitle: "采购申请由生产计划下推生成，可逐行维护数量和供应商，审核后可用于采购订单选源。",
+    subtitle: "",
     keywordPlaceholder: "申请单号、生产计划、供应商",
     statuses: ["草稿", "已审核"],
     columns: [
@@ -161,7 +161,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-return-form-list": {
     title: "采购退货单",
-    subtitle: "采购退货单从已审核采购入库单选源，审核后扣减库存。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、供应商、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -181,7 +181,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-in-list": {
     title: "采购入库单",
-    subtitle: "采购入库单用于验证业务列表的供应商、仓库、金额和状态列。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、供应商、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -198,7 +198,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-in-form-list": {
     title: "采购入库单",
-    subtitle: "采购入库单读取真实单据，审核后增加库存。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、供应商、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -214,7 +214,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     ]
   },
   "purchase-order-tracking": {
-    title: "采购订单执行跟踪", subtitle: "按订单行查看收退与待收", keywordPlaceholder: "订单号、请购号、物料",
+    title: "采购订单执行跟踪", subtitle: "", keywordPlaceholder: "订单号、请购号、物料",
     statuses: ["全部"],
     columns: [
       { field: "billNo", title: "订单号", width: 132, visible: true },
@@ -274,7 +274,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-summary-report": {
     title: "采购汇总表",
-    subtitle: "按供应商和物料汇总实际入库与退货；可继续入库汇总原订单可执行额度，历史退货复核前不释放额度。",
+    subtitle: "",
     keywordPlaceholder: "供应商、物料编码、物料名称",
     statuses: ["全部"],
     columns: [
@@ -308,7 +308,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "delivery-notice-form-list": {
     title: "发货通知单",
-    subtitle: "发货通知单读取真实单据，审核后锁定库存，不扣减现存量。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -326,7 +326,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "sales-out-list": {
     title: "销售出库单",
-    subtitle: "销售出库单读取真实单据，审核后减少库存。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已红冲", "已作废"],
     columns: [
@@ -343,7 +343,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "sales-out-form-list": {
     title: "销售出库单",
-    subtitle: "销售出库单读取真实单据，审核后减少库存。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已红冲"],
     columns: [
@@ -360,7 +360,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "sales-return-form-list": {
     title: "销售退货单",
-    subtitle: "销售退货单从已审核销售出库单选源，审核后回补原出库仓。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、客户、销售出库单、物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -380,7 +380,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "inventory-query-list": {
     title: "库存查询",
-    subtitle: "库存查询只展示数据库余额口径的现存量和可用量，不做业务结果缓存。",
+    subtitle: "",
     keywordPlaceholder: "物料编码、物料名称、仓库",
     statuses: ["正常", "低库存"],
     columns: [
@@ -398,7 +398,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "stock-alert-list": {
     title: "库存预警查询表",
-    subtitle: "按物料与仓库的安全库存阈值直查当前库存余额，低于安全库存或高于上限时进入预警列表。",
+    subtitle: "",
     keywordPlaceholder: "物料编码、物料名称、仓库",
     statuses: ["低于安全库存", "高于库存上限"],
     columns: [
@@ -419,7 +419,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "production-plan-list": {
     title: "生产计划",
-    subtitle: "生产计划只负责形成自发计划和分解生产任务，不直接领料或入库。",
+    subtitle: "",
     keywordPlaceholder: "计划单号、BOM、物料、生产部门",
     statuses: ["草稿", "已审核"],
     columns: [
@@ -445,7 +445,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "kit-analysis-list": {
     title: "齐套分析",
-    subtitle: "按每张已审核计划合并相同子件、发料仓的总需求，与当前可用库存比较；不扣已领料，不占用库存。",
+    subtitle: "",
     keywordPlaceholder: "计划单号、BOM、成品、子件",
     statuses: ["齐套", "缺料"],
     columns: [
@@ -466,7 +466,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "production-task-form-list": {
     title: "生产任务单",
-    subtitle: "生产任务展示 BOM、计划数、已领套数、完工数和执行状态。",
+    subtitle: "",
     keywordPlaceholder: "任务单号、生产计划、BOM、物料",
     statuses: ["草稿", "未领料", "部分领料", "完全领料", "已完工", "已关闭", "已冻结", "已作废"],
     columns: [
@@ -491,7 +491,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "material-issue-form-list": {
     title: "生产领料单",
-    subtitle: "生产领料单展示来源任务、领料仓库、金额和审核/冲销状态。",
+    subtitle: "",
     keywordPlaceholder: "领料单号、生产任务单、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已红冲"],
     columns: [
@@ -505,7 +505,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "material-return-form-list": {
     title: "生产退料单",
-    subtitle: "从已审核领料办理原仓退料，审核后回补库存并更新任务净已领量。",
+    subtitle: "",
     keywordPlaceholder: "退料单号、领料单号、任务、物料、仓库",
     statuses: ["草稿", "已审核", "已作废"],
     columns: [
@@ -523,7 +523,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "material-scrap-form-list": {
     title: "材料报废单",
-    subtitle: "材料报废单按来源领料记录报废数量；审核不重复扣库，报废入库作为独立整单动作。",
+    subtitle: "",
     keywordPlaceholder: "报废单号、来源领料单、生产车间、商品、报废原因",
     statuses: ["草稿", "已审核", "已作废"],
     columns: [
@@ -543,7 +543,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "product-in-form-list": {
     title: "产品入库单",
-    subtitle: "产品入库单展示来源任务、入库仓库、金额和审核/冲销状态。",
+    subtitle: "",
     keywordPlaceholder: "入库单号、生产任务单、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已红冲", "已作废"],
     columns: [
@@ -557,7 +557,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "outsourcing-work-order-list": {
     title: "委外加工单",
-    subtitle: "委外加工单是 A118 委外闭环主单，后续将承载供应商、母件、BOM 子件需求和下推发料。",
+    subtitle: "",
     keywordPlaceholder: "委外加工单号、供应商、母件物料",
     statuses: ["草稿", "已审核", "已结案", "已作废"],
     columns: [
@@ -580,7 +580,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "outsourcing-issue-list": {
     title: "委外发料单",
-    subtitle: "委外发料单由委外加工单下推，审核后按 BOM 子件从默认仓库发出。",
+    subtitle: "",
     keywordPlaceholder: "委外发料单号、委外加工单、供应商、子件物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -598,7 +598,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "outsourcing-receipt-list": {
     title: "委外产品入库单",
-    subtitle: "委外产品入库单从委外加工链路选源，审核后母件入默认仓库。",
+    subtitle: "",
     keywordPlaceholder: "委外入库单号、委外加工单、供应商、母件物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -616,7 +616,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "outsourcing-return-list": {
     title: "委外产品退货单",
-    subtitle: "委外产品退货单来源于已审核委外产品入库单，用于不良品退回供应商。",
+    subtitle: "",
     keywordPlaceholder: "委外退货单号、委外入库单、供应商、母件物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -634,7 +634,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "outsourcing-scrap-list": {
     title: "委外产品报废单",
-    subtitle: "委外产品报废单来源于已审核委外产品入库单，用于确认无法退回或需内部报废的不良品。",
+    subtitle: "",
     keywordPlaceholder: "委外报废单号、委外入库单、供应商、母件物料",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -652,7 +652,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "other-in-form-list": {
     title: "其他入库单列表",
-    subtitle: "其他入库单按库存业务列表范式展示，审核后只增加库存数量。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、物料编码、物料名称、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -675,7 +675,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "other-out-form-list": {
     title: "其他出库单列表",
-    subtitle: "其他出库单按库存业务列表范式展示，审核后只减少库存数量。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、物料编码、物料名称、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -698,7 +698,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "stock-transfer-form-list": {
     title: "调拨单列表",
-    subtitle: "调拨单按库存业务列表范式展示，审核后源仓减少、目标仓增加。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、物料编码、物料名称、源仓、目标仓",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -720,7 +720,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "stock-count-form-list": {
     title: "盘点单列表",
-    subtitle: "盘点单展示系统库存、实盘数量和差异，审核后生成盘盈/盘亏草稿。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、物料编码、物料名称、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -742,7 +742,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "stock-count-gain-form-list": {
     title: "盘盈单列表",
-    subtitle: "盘盈单按库存业务列表范式展示，审核后增加库存数量。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、源盘点单、物料编码、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -762,7 +762,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "stock-count-loss-form-list": {
     title: "盘亏单列表",
-    subtitle: "盘亏单按库存业务列表范式展示，审核后减少库存数量。",
+    subtitle: "",
     keywordPlaceholder: "单据编号、源盘点单、物料编码、仓库",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -782,7 +782,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "bom-list": {
     title: "BOM维护",
-    subtitle: "BOM 维护以已审核、启用、当前版本作为生产计划可用口径。",
+    subtitle: "",
     keywordPlaceholder: "BOM编码、母件物料编码、物料名称、BOM分类",
     statuses: ["启用", "禁用"],
     columns: [
@@ -806,7 +806,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "user-role-list": {
     title: "用户角色",
-    subtitle: "角色和权限码以最小 RBAC 口径展示，后续可扩展到授权矩阵。",
+    subtitle: "",
     keywordPlaceholder: "角色编码、角色名称、权限码",
     statuses: ["启用", "禁用"],
     columns: [
@@ -818,7 +818,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "operation-log-list": {
     title: "操作日志",
-    subtitle: "关键审核、冲销、生产动作写入操作日志，供追溯审计。",
+    subtitle: "",
     keywordPlaceholder: "模块、动作、对象、时间",
     statuses: ["成功", "失败"],
     columns: [
@@ -842,7 +842,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "task-track-report": {
     title: "生产任务跟踪表",
-    subtitle: "生产任务跟踪表只读展示任务来源、BOM、计划数、已领套数、完工数和状态。",
+    subtitle: "",
     keywordPlaceholder: "任务单号、生产计划、BOM、物料",
     statuses: ["未领料", "部分领料", "完全领料", "已完工"],
     columns: [
@@ -879,7 +879,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
 
 const unavailableDefinition: ListDefinition = {
   title: "列表不可用",
-  subtitle: "当前列表未定义或尚未开放。",
+  subtitle: "",
   keywordPlaceholder: "",
   statuses: [],
   columns: [],
@@ -897,7 +897,7 @@ export type KitAnalysisMode = "PLAN" | "TASK";
 
 const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
   title: "齐套分析",
-  subtitle: "净未领齐套按现货与逐行净未领量比较。损耗后缺料仅用于评估补料，不增加领料额度。",
+  subtitle: "",
   keywordPlaceholder: "任务单号、计划单号、成品、子件、发料仓库",
   statuses: ["齐套", "缺料"],
   columns: [

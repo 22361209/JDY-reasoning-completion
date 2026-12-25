@@ -2,8 +2,6 @@
   <div class="role-permission-page">
     <DocumentCommandHeader
       title="安全设置"
-      subtitle="维护登录安全策略，影响同账号在多个浏览器或设备上的在线方式。"
-      show-subtitle
       status-label="设置"
       status-class="draft"
     >

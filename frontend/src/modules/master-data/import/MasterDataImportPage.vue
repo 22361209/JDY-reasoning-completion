@@ -2,8 +2,6 @@
   <section ref="pageRef" class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
     <DocumentCommandHeader
       title="Excel 导入"
-      subtitle="请使用预置模板，预检不会写入业务资料。"
-      show-subtitle
       :status-label="importState.statusLabel.value"
       :status-class="importState.statusTone.value"
     >

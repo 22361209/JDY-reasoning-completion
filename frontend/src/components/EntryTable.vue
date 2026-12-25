@@ -24,21 +24,17 @@
   >
     <template #tools>
       <strong>物料明细</strong>
-      <button
-        v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities"
-        type="button"
-        data-testid="entry-add-line"
-        @click="appendLine"
-      >新增行</button>
+
       <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && focusedLine && !focusedLine.sourceOrderNo && !focusedLine.sourceDeliveryNoticeNo && !priceLocked(focusedLine) && lines.includes(focusedLine)"
         type="button" data-testid="entry-copy-line" @click="emit('copyLine',lines.indexOf(focusedLine))">复制本行</button>
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
-            <template v-if="tradeForm && column.key === 'partnerMaterialCode'">
-              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护" @paste="handleEntryPaste($event,lineIndex)"
+            <template v-if="!line.productCode && ['priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
+            <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
+              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
-              <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
+              <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
@@ -101,7 +97,7 @@
                 >+</button>
                 <button
                   type="button"
-                  :disabled="!isDraft || sourceFixedQuantities || (!sourceLockedLines && lines.length <= 1)"
+                  :disabled="!isDraft || sourceFixedQuantities"
                   :data-testid="lineDeleteTestId(lineIndex)"
                   title="删除本行"
                   @click.stop="closeFloatingPanels(); emit('removeLine', lineIndex)"
@@ -256,7 +252,7 @@
             <template v-else-if="column.key === 'qty'">
             <span class="qty-with-hint">
             <input
-              :value="line.qty"
+              :value="!line.productCode && line.qty === 0 ? '' : line.qty"
               class="entry-number-input"
               :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
@@ -292,7 +288,7 @@
             <input
               v-else-if="column.key === 'unitPrice'"
               v-model="line.unitPrice"
-              placeholder="未取价"
+              :placeholder="line.productCode ? '未取价' : ''"
               class="entry-number-input"
               :disabled="!isDraft || sourceLockedLines || (!!tradeForm && priceLocked(line))"
               :data-testid="linePriceTestId(lineIndex)"

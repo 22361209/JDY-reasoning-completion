@@ -14,7 +14,7 @@
         :value="modelValue"
         type="search" maxlength="64" :disabled="!ready"
         autocomplete="off"
-        placeholder="功能、单号、物料、OE"
+        title="搜索 (Ctrl+K)" placeholder="搜索菜单 / 单号 / 物料 / OE (Ctrl+K)"
         aria-label="搜索功能、单号、物料或 OE"
         aria-keyshortcuts="Control+K Meta+K"
         aria-controls="home-feature-search-results"

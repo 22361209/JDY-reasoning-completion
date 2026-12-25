@@ -42,10 +42,11 @@
       <span v-else-if="column.key === 'sourceBomLineNo'" class="entry-cell-value number-text">
         {{ displayValue(line.sourceBomLineNo) }}
       </span>
-      <template v-else-if="column.key==='partnerMaterialCode'">
-        <input v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护"
+      <template v-else-if="!line.productCode && (['priceSource','partnerMaterialName','taxRate','taxIncluded'].includes(column.key) || column.key in amounts(line))"></template>
+            <template v-else-if="column.key==='partnerMaterialCode'">
+        <input v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''"
           @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value);emit('markDirty')" />
-        <span v-else>{{ line.partnerMaterialCode || '未维护' }}</span>
+        <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
       <input v-else-if="column.key==='unitPrice'" placeholder="待定价" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />

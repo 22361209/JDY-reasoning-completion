@@ -1,8 +1,8 @@
 <template>
   <aside ref="drawer" tabindex="-1" class="review" data-testid="review" aria-label="单据速览" @keydown="move">
     <header>
-      <button type="button" :disabled="busy || index<=0" @click="turn(-1)">上一单</button>
-      <button type="button" :disabled="busy || index<0 || index>=numbers.length-1" @click="turn(1)">下一单</button>
+      <button type="button" :disabled="busy || index<=0" title="上一单 (↑)" @click="turn(-1)">上一单</button>
+      <button type="button" :disabled="busy || index<0 || index>=numbers.length-1" title="下一单 (↓)" @click="turn(1)">下一单</button>
       <button type="button" :disabled="busy" @click="close">关闭速览</button>
     </header>
     <h3 data-testid="review-no">{{no}}</h3>

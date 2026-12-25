@@ -6,7 +6,7 @@
       :variant="action.variant"
       :size="size"
       :class="buttonClass(action)"
-      :disabled="!action.enabled" :title="action.title"
+      :disabled="!action.enabled" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
       :data-testid="action.testId"
       @click="emit('action', action.key)"
     >

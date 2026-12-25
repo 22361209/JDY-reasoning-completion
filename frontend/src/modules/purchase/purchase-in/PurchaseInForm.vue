@@ -105,12 +105,10 @@
     @add-line="document.addLine"
   >
     <template #sourceActions>
-      <span>库存成本未核算，过账只记录数量。</span>
       <span v-if="document.form.redSourceBillNo">红字入库只读，按原单全额冲回。不会自动重开或解冻原订单。</span>
       <span v-else-if="document.isDraft.value && document.form.lines.some(line => line.sourceFrozen)" role="status">
         来源订单或行已冻结。可减量、移出冻结行、删除或作废草稿，不可新增、扩量或审核。
       </span>
-      <span v-else-if="document.form.status === 'AUDITED'">退货或红冲不会自动重开或解冻原订单。</span>
     </template>
   </DocumentForm>
   <SourceSelectorDialog

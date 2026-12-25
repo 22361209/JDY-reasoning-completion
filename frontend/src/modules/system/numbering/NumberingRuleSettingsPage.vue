@@ -2,8 +2,6 @@
   <section class="role-permission-page settings-page" data-testid="numbering-rule-settings-page">
     <DocumentCommandHeader
       title="单据编号规则"
-      subtitle="所有单据在这里总览。未单独编辑时使用系统默认规则；变更规则必须先点开单个单据，避免误改整表。"
-      show-subtitle
       status-label="设置"
       status-class="draft"
     >

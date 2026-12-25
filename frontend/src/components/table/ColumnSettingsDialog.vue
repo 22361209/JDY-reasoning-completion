@@ -24,12 +24,20 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { pushOverlay } from "../../modules/workspace/overlayStack";
 const panel = ref<HTMLElement>();
 watch(panel, (element, _, cleanup) => {
   if (!element) return;
   const prior = element.ownerDocument.activeElement as HTMLElement | null;
+  const pop = pushOverlay(() => emit("cancel"), element);
+  const rect = prior?.closest(".gear-anchor")?.getBoundingClientRect();
+  if (rect) {
+    element.style.position = "fixed";
+    element.style.right = Math.max(8, window.innerWidth - rect.right) + "px";
+    element.style.top = Math.max(8, Math.min(rect.top + 34, window.innerHeight - element.offsetHeight - 8)) + "px";
+  }
   element.focus();
-  cleanup(() => prior?.focus?.({ preventScroll: true }));
+  cleanup(() => { pop(); prior?.focus?.({ preventScroll: true }); });
 }, { flush: "post" });
 
 export interface ColumnSettingItem {
