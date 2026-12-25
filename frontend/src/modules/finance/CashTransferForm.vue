@@ -33,7 +33,6 @@
   >
     <button v-if="retryMessage" type="button" :disabled="busy" @click="loadByBillNo(form.billNo, retryMessage)">重试加载详情</button>
     <section class="cash-transfer-form" data-testid="cash-transfer-form">
-      <p class="cash-transfer-tip">仅允许 CNY/USD 的同币种账户互转。草稿不产生资金事实，审核后才写入双边资金事实。</p>
       <p v-if="accountsLoading" class="cash-transfer-account-state" data-testid="cash-transfer-account-loading">正在加载可用资金账户…</p>
       <p v-else-if="accountsLoadError" class="cash-transfer-account-state is-error" data-testid="cash-transfer-account-error">
         <span>{{ accountsLoadError }}</span>
@@ -55,7 +54,7 @@
         <label><span>币种</span><input :value="form.currency || '随账户确定'" disabled data-testid="cash-transfer-currency" /></label>
         <label><span>转账金额</span><input v-model="form.amount" type="text" inputmode="decimal" :disabled="!canEdit" data-testid="cash-transfer-amount" @input="markDirty" /></label>
         <label class="cash-transfer-remark"><span>备注</span><input v-model="form.remark" :disabled="!canEdit" data-testid="cash-transfer-remark" @input="markDirty" /></label>
-        <label><span>状态 / 版本</span><input :value="`${statusLabel} / v${form.version}`" disabled data-testid="cash-transfer-status-version" /></label>
+        <details v-if="form.billNo"><summary>单据详情</summary><span data-testid="cash-transfer-status-version">{{ statusLabel }} / v{{ form.version }}</span></details>
       </div>
     </section>
   </StandardDocument>

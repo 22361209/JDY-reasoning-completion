@@ -1,5 +1,5 @@
 <template>
-  <StandardDocument
+  <StandardDocument :trade-form="form.tradeType ? (form as OrderForm) : undefined"
     :print-target="printType ? {type:printType,billNo:form.billNo,version:String(form.version ?? '')+':'+form.status,mode:form.outputMode} : undefined"
     :confirmation-context="() => form.billNo"
     :title="title"
@@ -83,6 +83,7 @@
         <FieldRenderer
           v-for="field in documentHeadFields"
           :key="field.name"
+          :data-field="field.name"
           v-show="!fieldsCollapsed || ['billNo', 'partyName', 'billDate'].includes(field.name)"
           :field="field"
           :value="documentHeadFieldValue(field.name)"
@@ -105,6 +106,7 @@
         >
           <BillNumberCopy v-if="field.name === 'billNo'" :bill-no="form.billNo" />
         </FieldRenderer>
+        <TradeBar v-if="form.tradeType" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
       </section>
 
       <slot name="productionFields" />
@@ -181,7 +183,7 @@
         :show-customer-order-no-column="showCustomerOrderNoColumn"
         :show-source-line-column="showSourceLineColumn"
         :show-delivery-notice-source="showDeliveryNoticeSource"
-        :show-execution-columns="showExecutionColumns"
+        :show-execution-columns="showExecutionColumns && (!['purchaseOrder','salesOrder'].includes(form.tradeType || '') || form.status === 'AUDITED')"
         :show-target-warehouse-column="showTargetWarehouseColumn"
         :show-plan-delivery-date-column="showPlanDeliveryDateColumn"
         :show-stock-columns="showStockColumns"
@@ -255,6 +257,7 @@ import EntryTable, { type EntryLine, type MasterOption } from "./EntryTable.vue"
 import type { EntryColumnKey } from "./entry-table/types";
 import { retryDraftKey } from "../modules/documents/useDraftReceipt";
 import BillNumberCopy from "./BillNumberCopy.vue";
+import TradeBar from "./TradeBar.vue";
 import FieldRenderer from "./fields/FieldRenderer.vue";
 import type { FieldDefinition, FieldLookupOption } from "./fields/types";
 import MasterSelectorDialog from "./MasterSelectorDialog.vue";

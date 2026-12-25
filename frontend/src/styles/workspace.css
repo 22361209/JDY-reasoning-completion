@@ -534,3 +534,43 @@
   margin-inline: 5px; border: 0; border-radius: 12px; background: #def3ed; color: #08675c; padding: 3px 8px; font: inherit;
 }
 .form-head-fields .source-order-field:empty { display: none; }
+
+/* Put the business fields before optional history and keep notes aligned. */
+.document-page .form-head-fields > .source-order-field { order: 5; grid-column: 1 / -1 !important; }
+.document-page .form-head-fields [data-field="department"] { order: 1; }
+.document-page .form-head-fields [data-field="ownerName"] { order: 1; }
+.document-page .form-head-fields .trade-rate { order: 1; }
+.document-page .form-head-fields .trade-currency,
+.document-page .form-head-fields .trade-rate { display: grid; min-width: 0; }
+.document-page .form-head-fields .trade-rate input,
+.document-page .form-head-fields .trade-currency select { width:100%; min-width:0; }
+.document-page .form-head-fields > strong { order: 4; }
+.document-page .form-head-fields.compact-fields :is(.trade-rate,.trade-currency) { display:none; }
+.document-page .form-head-fields [data-field="remark"],
+.document-page .form-head-fields .requisition-remark { order: 2; grid-column: 1 / -1; }
+.document-page .form-head-fields textarea { height: 32px; min-height: 32px; padding-block: 5px; resize: vertical; }
+.document-page .form-head-fields textarea:focus { min-height: 64px; }
+.document-page .form-head-fields:has(textarea:focus) { align-items: start; }
+.document-page .form-head-fields .form-head-field-wide:has(textarea) { order: 2; grid-column: 1 / -1; }
+.document-page .form-head-fields .wide:has([data-testid="bom-remark"]) { grid-column: auto; }
+.document-page .form-head-fields.production-plan-fields label:has([maxlength="1000"]) { grid-column: 1 / -1; }
+@media (min-width: 1200px) {
+  .document-page .form-head-fields:not(.compact-fields):has(.trade-currency) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .document-page .form-head-fields:not(.compact-fields):has([data-field="validUntil"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .document-page .form-head-fields:has(.trade-rate) [data-field="remark"] { grid-column: 4 / -1; }
+  .document-page .form-head-fields:not(:has(.trade-rate)):has([data-field="partyName"]) [data-field="remark"] { grid-column: 3 / -1; }
+  .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]) { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  .document-page .form-head-fields:not(:has(.trade-rate,[data-field="partyName"])) [data-field="remark"] { grid-column: -2 / -1; }
+  .document-page .form-head-fields .requisition-remark { grid-column: 2 / -1; }
+  .document-page .outsourcing-head-fields:has(select) .form-head-field-wide:has(textarea) { grid-column: 2 / -1; }
+}
+.entry-table .fx-total td, .table-core-frame .fx-total td { padding-inline:12px; color:#385870; background:#edf5f6; text-align:left; }
+.fx-total td > * { position: sticky; left:12px; }
+.erp-shell .list-head { min-height:0; justify-content:flex-end; gap:8px; padding-block:0; }
+.erp-shell .list-head:not(:has(button)) { display:none; }
+
+.document-page .form-head-fields:not(:has([data-field="partyName"])) [data-field="billDate"] { order:-1; }
+.document-page .form-head-fields:not(:has([data-field="partyName"])) [data-field="sourceOrderNo"] { order:-2; }
+@media (min-width: 1200px) {
+  .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]):not(:has([data-field="sourceOrderNo"])) [data-field="remark"] { grid-column: 4 / -1; }
+}

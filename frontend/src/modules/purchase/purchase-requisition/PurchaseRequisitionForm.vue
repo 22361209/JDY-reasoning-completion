@@ -1,5 +1,5 @@
 <template>
-  <StandardDocument
+  <StandardDocument :trade-form="tradeForm"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -55,16 +55,12 @@
           部门
           <input v-model="form.department" data-testid="purchase-requisition-department" readonly />
         </label>
-        <label>
-          单据状态
-          <input :value="statusLabel" data-testid="purchase-requisition-status" readonly />
-        </label>
+        <TradeBar :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
+        <label class="requisition-remark">备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
       <div>
         <button v-if="manual && canEdit" @click="selectReplacement(-1)">添加物料</button>
-        <label>备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
-        已定价小计 {{ amounts.subtotal }} · 待定价 {{ amounts.missing }} 行
         <span role="alert" v-if="quantityError">{{ quantityError }}</span>
         <span v-if="generated.length">本次生成
           <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
@@ -74,7 +70,7 @@
         <button v-if="canRetire && manual" @click="retire(false)">删除</button>
       </div>
       <PurchasePlanningEntryTable
-        mode="requisition" @display-mode="pasteMode=$event" :manual-entry="manual" @replace-product="selectReplacement"
+        mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
         :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
@@ -88,7 +84,9 @@
         @handle-supplier-keydown="handleSupplierKeydown"
         @close-supplier-lookup-later="closeSupplierLookupLater"
         @select-supplier-option="selectInlineSupplier"
-      />
+      >
+        <template #pricing>已定价小计 {{ amounts.subtotal }} · 待定价 {{ amounts.missing }} 行</template>
+      </PurchasePlanningEntryTable>
     </div>
   </StandardDocument>
 
@@ -111,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import TradeBar from "../../../components/TradeBar.vue";
 import RequisitionConversion from "./RequisitionConversion.vue";
 import { retireRequest } from "../../../services/purchasePlanningApi";
 import { validEntry, summary, canGenerate, retryKey } from "../../../app/requisition";
@@ -152,7 +151,6 @@ const session = useSessionStore();
 const active = ref(true);
 const productOpen=ref(false);
 const converting=ref(false);
-const pasteMode=ref<"OWN"|"PARTNER"|"BOTH">("OWN");
 const manual=ref(false);
 const busy=ref(false);
 watch(busy, value=>{ props.cache.settling(value); },{flush:"sync"});
@@ -678,7 +676,6 @@ import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useEntryGrid } from "../../entry/useEntryPaste";
 useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
   paste:index=>({documentType:"purchaseRequisition",
-    hint:pasteMode.value==="PARTNER"?"请购单粘贴按我方编码/OE 精确解析":"",
     validate:(_code,_qty,price)=>!manual.value && price ? "生产来源请购不能粘贴单价" : "",
     apply(items){
     if(!manual.value){

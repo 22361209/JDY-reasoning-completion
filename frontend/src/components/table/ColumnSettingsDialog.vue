@@ -13,10 +13,11 @@
           </select>
         </div>
       </div>
+      <span v-if="missingCode(columns)" role="alert">至少保留一个编码列</span>
       <div class="dialog-actions">
         <button type="button" @click="emit('reset')">恢复默认</button>
         <button type="button" @click="emit('cancel')">取消</button>
-        <button :disabled="!columns.some(c => c.configurable !== false && c.visible)" class="primary-action" type="button" :data-testid="okTestId" @click="emit('confirm')">确定</button>
+        <button :disabled="missingCode(columns) || !columns.some(c => c.configurable !== false && c.visible)" class="primary-action" type="button" :data-testid="okTestId" @click="emit('confirm')">确定</button>
       </div>
     </div>
   </div>
@@ -39,6 +40,11 @@ watch(panel, (element, _, cleanup) => {
   element.focus();
   cleanup(() => { pop(); prior?.focus?.({ preventScroll: true }); });
 }, { flush: "post" });
+
+function missingCode(columns: ColumnSettingItem[]) {
+  const codes = columns.filter(c => ["productCode","partnerMaterialCode"].includes(c.key ?? c.field ?? ""));
+  return codes.length === 2 && !codes.some(c => c.visible);
+}
 
 export interface ColumnSettingItem {
   key?: string;

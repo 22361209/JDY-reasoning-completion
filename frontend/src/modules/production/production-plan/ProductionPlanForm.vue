@@ -42,7 +42,7 @@
     @reverse="reverse"
 
   >
-    <p v-if="form.billNo && signers">{{ signers }}</p>
+    <p v-if="status === 'AUDITED' && signers">{{ signers }}</p>
     <p v-if="historyReference">现名参考　{{ historyReference }}</p>
     <div class="form-layout production-plan-form">
       <section class="form-head-fields production-plan-fields">
@@ -71,7 +71,7 @@
       </section>
       <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId"
         ref="panel" :pending="pushing" :can-tasks="canTasks" :can-buy="canBuy" @generate="generate" />
-      <ProductionPlanEntryTable
+      <ProductionPlanEntryTable ref="planGrid"
         :can-sales="canSales" :sales="form.sourceType==='SALES'" @pick-source="openSources"
         :lines="entryLines"
         :is-draft="canEdit"
@@ -150,6 +150,7 @@ import {
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
 import { useSessionStore } from "../../../stores/session";
+const planGrid = ref<InstanceType<typeof ProductionPlanEntryTable>>();
 const versionConflict = ref(false);
 const pushing = ref(false);
 
@@ -435,6 +436,7 @@ async function loadPlan(billNo: string, internal=false) {
 
 function appendLine() {
   if (!canEdit.value) return;
+  planGrid.value?.revealBlank();
   entryLines.value.push(blankLine());
   markDirty();
 }
@@ -449,6 +451,7 @@ function insertLineAfter(index: number) {
 function removeLine(index: number) {
   closeSources();
   if (!canEdit.value) return;
+  if (entryLines.value.length === 1) planGrid.value?.revealBlank();
   productApplyRequestSeq.delete(entryLines.value[index]?.localId ?? "");
   entryLines.value.splice(index, 1);
   if (!entryLines.value.length) entryLines.value.push(blankLine());

@@ -118,7 +118,7 @@
           @click="historyPlan = billNo"
         >{{ billNo }}</button>
       </span>
-      <div v-if="document.form.billNo" class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
+      <div v-if="document.form.status === 'AUDITED'" class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
         <p v-if="document.form.billNo">整单{{ document.form.closeStatus === 'CLOSED' ? '已关闭' : '未关闭' }} · {{ document.form.frozenStatus === 'FROZEN' ? '已冻结' : '未冻结' }}。整单操作保留各行状态，历史行请逐行核对后重开或解冻。</p>
 
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { modes, preferenceKey, readMode, trackingFieldVisible } from "../../app/displayMode";
+import TableCoreFrame from "../../components/table/TableCoreFrame.vue";
+import ColumnSettingsDialog from "../../components/table/ColumnSettingsDialog.vue";
+import { preferenceKey, readMode, trackingFieldVisible } from "../../app/displayMode";
 import { useSessionStore } from "../../stores/session";
 import type { ListColumn } from "../../components/list/useDataListDefinition";
 import PurchasePlanForm from "./purchase-plan/PurchasePlanForm.vue";
@@ -12,7 +14,26 @@ const session = useSessionStore();
 const account = session.accountSetId.value;
 const preference = preferenceKey(session.authenticatedUsername.value, account, "purchaseOrder");
 const mode = ref(readMode(preference));
-const visible = computed(()=>props.columns.filter(c=>trackingFieldVisible(c.field,mode.value)));
+const columnsKey=preference+":tracking-columns-v2";
+const columnTitles:Record<string,string>={productCode:"我方编码",productName:"我方名称",partnerMaterialCode:"对方编码",partnerMaterialName:"对方名称"};
+function defaults() {
+  return props.columns.map(c=>({...c,title:columnTitles[c.field] || c.title,visible:trackingFieldVisible(c.field,mode.value)}));
+}
+const current=ref(defaults());
+try {
+  const hidden=JSON.parse(localStorage.getItem(columnsKey) || "null");
+  if(Array.isArray(hidden) && !(hidden.includes("productCode") && hidden.includes("partnerMaterialCode"))) {
+    current.value=current.value.map(c=>({...c,visible:!hidden.includes(c.field)}));
+    mode.value=hidden.includes("productCode")?"PARTNER":hidden.includes("partnerMaterialCode")?"OWN":"BOTH";
+  }
+} catch { /* storage unavailable */ }
+const draft=ref(defaults());
+const settings=ref(false);
+const visible=computed(()=>current.value.filter(c=>c.visible));
+function configure(){
+  draft.value=current.value.map(c=>({...c}));
+  settings.value=true;
+}
 const details = computed(()=>visible.value.filter(c=>!["matched","orders","missingFxCount","missingFxOrders"].includes(c.field)));
 const textFields = {supplier:"供应商",material:"物料或对方料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
 const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
@@ -31,7 +52,12 @@ const controller = new AbortController();
 const path = "/api/lists/purchase-order-tracking";
 let query = {columnFilters:"{}",sortField:"billNo",sortOrder:"asc"};
 function remember() {
-  try { localStorage.setItem(preference,mode.value); } catch { /* private browsing */ }
+  current.value=draft.value;
+  settings.value=false;
+  const own=visible.value.some(c=>c.field==="productCode");
+  const partner=visible.value.some(c=>c.field==="partnerMaterialCode");
+  mode.value=partner?(own?"BOTH":"PARTNER"):"OWN";
+  try { localStorage.setItem(columnsKey,JSON.stringify(current.value.filter(c=>!c.visible).map(c=>c.field))); } catch { /* private browsing */ }
 }
 function clear() {
   rows.value=[]; totals.value=[]; total.value=0; history.value=""; selected.value=undefined; reason.value="";
@@ -138,7 +164,6 @@ onMounted(search);
 <template>
   <section class="tracking" data-testid="list-page-purchase-order-tracking">
     <header><h2>采购订单执行跟踪</h2>
-      <select v-model="mode" aria-label="物料显示" @change="remember"><option v-for="(name,key) in modes" :key :value="key">{{ name }}</option></select>
       <button :disabled="busy" :title="busy?'正在处理，请稍候':'导出按已查询条件读取最新数据，有变动请刷新核对。'" @click="download">导出全部 CSV</button>
     </header>
     <form @submit.prevent="search">
@@ -158,7 +183,8 @@ onMounted(search);
       <button :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
       <button type="button" @click="selected=undefined">取消</button>
     </form>
-    <div class="grid">
+    <TableCoreFrame :settings="configure" class="tracking-frame">
+    <div class="grid table-core-inner">
       <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
         <tbody><tr v-for="r in rows" :key="r.orderLineId">
           <td>
@@ -179,6 +205,9 @@ onMounted(search);
       </table>
       <p v-if="!rows.length">{{ busy?'查询中…':'暂无匹配订单行' }}</p>
     </div>
+    </TableCoreFrame>
+    <ColumnSettingsDialog :open="settings" :columns="draft" :allow-fixed="false" title="列设置"
+      dialog-test-id="tracking-settings" ok-test-id="tracking-confirm" @cancel="settings=false" @confirm="remember" @reset="draft=defaults()" />
     <footer>
       <div v-for="(group,i) in totals" :key="i">
         <b>{{ group.billNo }} {{ group.currency || group.unit }}</b>
@@ -204,6 +233,7 @@ input,select,button{border:1px solid #cdd8e3;border-radius:4px;padding:5px 8px;b
 input{width:136px}
 button,th{cursor:pointer;color:#1168a6}
 button:disabled{opacity:.45;cursor:default}
+.tracking-frame{flex:1;min-height:190px}
 .grid{overflow:auto;scroll-padding-left:160px;flex:1;min-height:140px}
 table{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;white-space:nowrap}
 td,th{height:auto;padding:7px 10px;border-bottom:1px solid #e2e8ef;text-align:left;background:white}

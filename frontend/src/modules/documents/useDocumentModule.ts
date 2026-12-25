@@ -826,10 +826,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     const invalid = checkTrade(form);
-    if (invalid) { message.value = invalid; return; }
+    if (invalid) { receipt.fail(invalid); return; }
     const preparedLines = prepareEntryLinesForSave(form.lines);
     if (!preparedLines.ok) {
-      message.value = preparedLines.message;
+      receipt.fail(preparedLines.message);
       return;
     }
     if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {

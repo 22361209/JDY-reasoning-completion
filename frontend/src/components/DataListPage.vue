@@ -11,7 +11,7 @@
       @select="reviewNo=$event" />
     <div class="business-head list-head">
       <div>
-        <h2>{{ definition.title }}</h2>
+        <h2 class="semantic-title">{{ definition.title }}</h2>
       </div>
       <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
         @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>

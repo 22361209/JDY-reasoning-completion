@@ -146,6 +146,12 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.match(host,/手工价写入/);
   assert.match(host,/keyCode===229/);
   assert.doesNotMatch(host,/new MutationObserver|entry-undo/);
+  assert.match(host,/source\.focus\(\)/);
+  assert.match(read("modules/documents/useDocumentModule.ts"), /receipt\.fail\(preparedLines.message\)/);
+  assert.match(read("components/EntryTable.vue"), /reset && table.value\?\.activeCount.*clearFilters/);
+  assert.match(read("modules/production/production-plan/ProductionPlanForm.vue"), /revealBlank\(\);\s*entryLines.value.push/);
+  const reload = read("modules/sales/sales-out/useSalesOutDocument.ts").split("async function loadByBillNo")[1].split("function applyDetail")[0];
+  assert(!reload.includes("form.lines = []") && reload.includes("receipt.refresh") && reload.includes("needsDetail.value = true"));
   assert.match(host,/provide\("entry-validation"[\s\S]*nextTick\(\(\) => firstInvalid\(message\)\)/);
   const reveal=Function("nextTick","focus","active",stripTypeScriptTypes(host.slice(host.indexOf("function reveal("),host.indexOf("function firstInvalid(")))+"return reveal");
   const sequence=[];
@@ -305,7 +311,9 @@ test("currency groups, independent columns and unmapped fallback",()=>{
   assert.equal(summary.cellValue({unitPrice:"1.123456",taxRate:0},{field:"taxInclusiveUnitPrice"}),"1.123456");
   const {buildDefaultEntryColumns}=load("../components/entry-table/useEntryTableColumns");
   for(const mode of ["OWN","PARTNER","BOTH"]){
-    const keys=buildDefaultEntryColumns({},mode).map(c=>c.key);
+    const columns=buildDefaultEntryColumns({},mode);
+    assert.equal(columns.filter(c=>["productCode","productName","partnerMaterialCode","partnerMaterialName"].includes(c.key)).length,4);
+    const keys=columns.filter(c=>c.visible).map(c=>c.key);
     assert.equal(keys.includes("productCode"),mode!=="PARTNER");
     assert.equal(keys.includes("partnerMaterialCode"),mode!=="OWN");
   }

@@ -290,6 +290,12 @@ function reveal(el:HTMLElement){
 function firstInvalid(msg = ""){
   const page=root.value;
   if(!page || !active()) return;
+  const source = page.querySelector<HTMLButtonElement>('[data-action="sourceSelect"]:enabled');
+  if (msg && source && grid.grid && !grid.grid.rows().length) {
+    clearError();
+    source.focus();
+    return;
+  }
   const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
   if(invalid && invalid!==marked){reveal(invalid);return;}
   if(msg && /请输入|请核对|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));

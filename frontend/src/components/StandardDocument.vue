@@ -9,6 +9,7 @@
     >
       <template #actions>
         <span v-if="dirty" class="dirty-tip">未保存</span>
+        <TradeOutputMenu v-if="tradeForm" :form="tradeForm" :allowed="canOutput" />
         <ActionBar document-mode :actions="documentActions" @action="handleAction">
           <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
         </ActionBar>
@@ -45,6 +46,8 @@
 </template>
 
 <script setup lang="ts">
+import TradeOutputMenu from "./TradeOutputMenu.vue";
+import type { OrderForm } from "../app/documentModel";
 import DocumentPrintPreviewDialog from "../modules/print/DocumentPrintPreviewDialog.vue";
 import type { DisplayMode } from "../app/displayMode";
 import { inject, provide, computed, onBeforeUnmount, ref, watch } from "vue";
@@ -77,6 +80,7 @@ const props = withDefaults(defineProps<{
   canUnfreeze?: boolean;
   canDelete: boolean;
   canOutput: boolean;
+  tradeForm?: OrderForm;
   printTarget?: {type:string; billNo:string; version:string; mode?:DisplayMode};
   showCreate?: boolean;
   showSave?: boolean;
@@ -190,9 +194,10 @@ watch(() => [props.locked, props.canCreate, props.showCreate], () => {
 const validate = inject<(message:string)=>void>("entry-validation", () => {});
 const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆/.test(props.message || ""));
 const visible = ref(false);
-const validationAttempt = ref(0);
+const validationAttempt = inject("document-validation", ref(0));
+const submitted = ref(0);
 // A synchronous retry may end with exactly the same message after Vue batches updates.
-watch([() => props.message, validationAttempt], ([message], [previous], cleanup) => {
+watch([() => props.message, validationAttempt, submitted], ([message], [previous], cleanup) => {
   visible.value = Boolean(message);
   if (!message || persistent.value || (message === previous && /成功|已保存|已复制/.test(message))) {
     visible.value = false;
@@ -226,9 +231,7 @@ function handleAction(key: string) {
     print: openPrint
   };
   handlers[key]?.();
-  if ((key === "save" || key === "audit") && /请输入|请核对|第\s*\d+\s*行|不能为空|至少保留|请选择|必须|无效|必填/.test(props.message)) {
-    validationAttempt.value++;
-  }
+  if (key === "save" || key === "audit") submitted.value++;
 }
 
 const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);

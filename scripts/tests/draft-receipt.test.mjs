@@ -111,6 +111,20 @@ for (const type of ["salesOrder","salesOut"]) {
     s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1",version:0}}});
     assert.ok(await s.receipt.retry.value());
     assert.ok(s.filled);
+    if (type === "salesOut") {
+      Object.assign(s, {canRead:ref(true), clearPendingDocumentActions:noop, filled:false,
+        fetchDocumentDetail:async()=>({ok:false,message:"加载中断"})});
+      run(section(read("modules/sales/sales-out/useSalesOutDocument.ts"),"async function loadByBillNo","function applyDetail"),s);
+      const oldLines=s.form.lines;
+      assert.equal(await s.loadByBillNo("A1"),false);
+      assert.equal(s.form.lines,oldLines);
+      assert.equal(s.receipt.blocked,true);
+      assert.equal(s.filled,false);
+      s.fetchDocumentDetail=async()=>({ok:true,data:{document:{billNo:"A1",version:1}}});
+      assert.equal(await s.receipt.retry.value(),true);
+      assert.equal(s.receipt.blocked,false);
+      assert.equal(s.filled,true);
+    }
   });
   test(type + " 旧单据回执丢弃", async () => {
     const s = draft(type);

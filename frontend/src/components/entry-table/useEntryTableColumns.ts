@@ -72,9 +72,12 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
   ];
   if (display) {
     columns.splice(3,0,{key:"priceSource",title:"价格来源",width:250,visible:true});
-    if (display !== "OWN") columns.splice(1,display === "PARTNER" ? 2 : 0,
-      {key:"partnerMaterialCode",title:"对方编码",width:176,visible:true},
-      {key:"partnerMaterialName",title:"对方名称",width:174,visible:true});
+    columns[1].title="我方编码";
+    columns[2].title="我方名称";
+    columns[1].visible=columns[2].visible=display!=="PARTNER";
+    columns.splice(3,0,
+      {key:"partnerMaterialCode",title:"对方编码",width:176,visible:display!=="OWN"},
+      {key:"partnerMaterialName",title:"对方名称",width:174,visible:display!=="OWN"});
   }
   const requiredVisibleKeys = new Set(options.requiredVisibleColumnKeys ?? []);
   return columns.map((column) => requiredVisibleKeys.has(column.key)

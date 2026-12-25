@@ -141,6 +141,7 @@
 import { computed } from "vue";
 import type { MasterOption } from "./entry-table/types";
 import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
+import { nextTick } from "vue";
 import { useEntryGrid } from "./entry-table/useEntryTableColumns";
 import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
@@ -206,6 +207,11 @@ const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 
 
+function revealBlank() {
+  if (table.value?.activeCount) table.value.clearFilters();
+  void nextTick(() => table.value?.$el.querySelector("tbody tr:last-child input:enabled")?.focus());
+}
+defineExpose({ revealBlank });
 function insertLineAfter(index: number) {
   void insertAndFocusEntryRow(table.value, props.lines, index + 1, () => emit("insertLineAfter", index));
 }

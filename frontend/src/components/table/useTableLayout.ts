@@ -19,7 +19,7 @@ export function isAuxiliary(column: TableCoreColumn) {
 }
 
 /** Merge only safe layout fields with live definitions, never resurrect removed or restricted columns. */
-export function useTableLayout(scope: () => string, source: () => TableCoreColumn[]) {
+export function useTableLayout(scope: () => string, source: () => TableCoreColumn[], legacyScope?: () => string) {
   const storageKey = computed(() => columnScope(scope()));
   const defaults = computed<LayoutColumn[]>(() => source().map(c => {
     const auxiliary = isAuxiliary(c);
@@ -34,7 +34,16 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     };
   }));
   const saved = shallowRef<Setting[]>([]);
-  watch(storageKey, key => { saved.value = readSettings(key); }, { immediate: true });
+  watch(storageKey, key => {
+    const legacy = legacyScope?.();
+    try {
+      if (legacy && localStorage.getItem(key) === null) {
+        const prior = readSettings(columnScope(legacy));
+        localStorage.setItem(key, JSON.stringify(prior));
+      }
+    } catch { /* layout remains session-local */ }
+    saved.value = readSettings(key);
+  }, { immediate: true });
   const columns = computed<LayoutColumn[]>(() => {
     const available = new Map(defaults.value.map(c => [c.key, c]));
     const result: LayoutColumn[] = [];
@@ -50,6 +59,9 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     }
     const remaining = Array.from(available.values());
     result.push(...remaining.filter(c => !c.auxiliary));
+    const own = result.find(c => c.key === "productCode");
+    const partner = result.find(c => c.key === "partnerMaterialCode");
+    if (own && partner && !own.visible && !partner.visible) own.visible = true;
     if (!result.some(c => c.visible) && result[0]) result[0] = { ...result[0], visible: true };
     return [
       ...remaining.filter(c => c.auxiliary && c.fixed === "left"),
@@ -65,7 +77,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
   }
   function reset() {
     saved.value = [];
-    try { localStorage.removeItem(storageKey.value); } catch { /* session only */ }
+    try { if (legacyScope?.()) localStorage.setItem(storageKey.value,"[]"); else localStorage.removeItem(storageKey.value); } catch { /* session only */ }
   }
   const reorder = useColumnReorder<LayoutColumn>({
     getColumns: () => columns.value, getKey: c => c.key, canReorder: c => !c.auxiliary,

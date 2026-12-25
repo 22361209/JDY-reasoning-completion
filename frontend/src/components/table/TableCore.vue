@@ -170,6 +170,7 @@ const props = withDefaults(defineProps<{
   externalSettings?: () => void;
   settingsId?: string;
   layoutKey?: string;
+  legacyLayoutKey?: string;
   filterScope?: string;
   serverFilters?: boolean;
   filterSnapshot?: string;
@@ -220,7 +221,8 @@ const managed = !useSlots()["header-cell"];
 const moduleKey = inject<Ref<string> | null>("erp-table-layout-page", null);
 const layout = useTableLayout(
   () => managed ? [moduleKey?.value, props.layoutKey || props.testId].join("/") : "external",
-  () => managed ? props.columns : []
+  () => managed ? props.columns : [],
+  () => props.legacyLayoutKey ? [moduleKey?.value, props.legacyLayoutKey].join("/") : ""
 );
 const { reorder } = layout;
 const rendered = computed(() => managed ? layout.columns.value.filter(c => c.visible) : props.columns);

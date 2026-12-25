@@ -21,6 +21,7 @@ const rules = [
   ["发货通知单", "发货通知单审核后锁定库存，不扣减现存量。"],
   ["销售出库单", "销售出库单审核后减少库存。"],
   ["销售退货单", "销售退货单从已审核销售出库单选源，审核后回补原出库仓。"],
+  ["资金转账", "仅允许 CNY/USD 的同币种账户互转。草稿不产生资金流水，审核后才写入双边资金流水。"],
   ["库存查询", "库存查询只展示数据库余额口径的现存量和可用量，不做业务结果缓存。"],
   ["库存预警查询表", "按物料与仓库的安全库存阈值直查当前库存余额，低于安全库存或高于上限时进入预警列表。"],
   ["生产计划", "生产计划只负责形成自发计划和分解生产任务，不直接领料或入库。"],
@@ -61,6 +62,8 @@ const matches = computed(() => rules.filter(row => row.join(" ").includes(query.
 </script>
 <style scoped>
 .rules-page { overflow: auto; padding: 16px 28px; background: white; flex: 1; }
+input { width: min(360px,100%); height:32px; padding:0 12px; border-radius:7px; border:1px solid #cedee7; background:#f6f9fb; color:inherit; font:inherit; }
+input:focus { outline:2px solid #138479; }
 section { border-top: 1px solid #e3ebef; margin-top: 14px; }
 h3 { color: #106b64; margin: 12px 0 5px; }
 p { margin: 0; line-height: 1.7; }

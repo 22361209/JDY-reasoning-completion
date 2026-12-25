@@ -58,10 +58,6 @@
             <span>版本号</span>
             <input :value="form.versionNo || '保存后生成'" disabled />
           </label>
-          <label>
-            <span>状态</span>
-            <input :value="statusText" disabled />
-          </label>
           <label class="wide">
             <span>BOM 备注</span>
             <textarea v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />

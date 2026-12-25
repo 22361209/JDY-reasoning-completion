@@ -33,7 +33,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert(search.includes("quickSearchWorkspace") && search.includes("lookup.cancel") && !search.includes("v-html"));
   assert(shell.includes("openDocumentFromModule({type,billNo})") && shell.includes("locateProduct(hit.code)"));
   assert(dataList.includes("filterDrafts(true)") && dataList.includes("<BillNumberCopy"));
-  assert(bar.includes('addEventListener("blur",release)') && bar.includes('addEventListener("visibilitychange",release)'));
+  assert.doesNotMatch(bar,/altDown|previewBoth|按住双显/);
   const { stripTypeScriptTypes } = await import("node:module");
   const load = async path => import("data:text/javascript,"+encodeURIComponent(stripTypeScriptTypes(await read("frontend/src/modules/"+path+".ts"))));
   const {parseTradeJson}=await load("../services/tradeJson");
@@ -131,17 +131,12 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   finish("stale");
   await Promise.resolve();
   assert.deepEqual(results,[]);
-  const modeEvents=[];
-  const holdRelease=stripTypeScriptTypes(bar.slice(bar.indexOf("function hold()"),bar.indexOf("function altDown")));
-  Function("emit","previewBoth","mode",holdRelease+"hold(); release(); release();")((_,m)=>modeEvents.push(m),{value:false},{value:"PARTNER"});
-  assert.deepEqual(modeEvents,[true,false]);
-  assert(holdRelease.includes('emit("preview",true)') && !holdRelease.includes('emit("mode"'));
   const entry=await read("frontend/src/components/EntryTable.vue");
   assert(entry.includes('mode:()=>props.tradeForm ? businessMode.value : "BOTH"'));
-  assert(entry.includes('previewBoth.value ? "BOTH" : businessMode.value'));
+  assert(entry.includes("table.value?.rendered") && entry.includes("legacy-layout-key"));
   assert(css.includes(".work-tab > .tab-close") && !css.includes(".work-tab > button"));
-  assert.match(css,/\.form-head-fields textarea\s*\{[^}]*height: auto; min-height: 48px/);
-  assert.doesNotMatch(css,/\.form-head-fields [^{}]*textarea[^{}]*\{[^}]*\bheight:\s*(?:32px|var\(--erp-control-height-regular\))/);
+  assert.match(css,/document-page \.form-head-fields textarea.*height: 32px/);
+  assert(css.includes("resize: vertical"));
   for(const [file,slot] of [[shell,"shell-topbar-collab-slot"],[css,"doc-collab-action-slot"],[host,"collaboration-banner"]])
     assert(file.replaceAll(/\s/g,"").replaceAll(";}","}").includes('[data-slot="'+slot+'"]:empty{display:none}'));
   const {stockWarnings,stockKey,pendingIssue}=await load("workspace/lineHints");

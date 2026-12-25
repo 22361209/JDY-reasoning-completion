@@ -55,7 +55,7 @@
       <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
         @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
     </p>
-    <p v-if="form.billNo">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName ?? "历史未留存" }}</p>
+    <p v-if="form.status === 'AUDITED'">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName ?? "历史未留存" }}</p>
     <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
       产品现名参考　{{ productInfo.currentProductName }}
     </p>
@@ -64,9 +64,6 @@
     </p>
     <div class="form-layout production-task-form">
       <button v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
-      <section class="master-record-section">
-        <h3>表头</h3>
-      </section>
       <section class="form-head-fields production-task-head-fields">
         <label>
           <span>任务单号</span>

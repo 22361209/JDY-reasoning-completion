@@ -1,5 +1,5 @@
 <template>
-  <p v-if="document.canRead.value && document.state.document.billNo">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName ?? "历史未留存" }}</p>
+  <p v-if="document.canRead.value && document.state.document.status === 'AUDITED'">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName ?? "历史未留存" }}</p>
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
     type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
@@ -96,7 +96,7 @@
             <input :value="document.state.document.workshopName" readonly data-testid="material-scrap-workshop-name" />
             <small v-if="document.state.document.currentWorkshopName">现名参考　{{ document.state.document.currentWorkshopName }}</small>
           </label>
-          <label>
+          <label v-if="document.state.document.status === 'AUDITED'">
             报废入库状态
             <input :value="stockInStatusLabel(document.state.document.stockInStatus)" readonly data-testid="material-scrap-stock-in-status" />
           </label>

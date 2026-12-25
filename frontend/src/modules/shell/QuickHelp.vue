@@ -7,6 +7,10 @@
       <p>工作台 · 切换页签 <kbd>Alt + [ / ]</kbd></p>
       <p>可编辑单据 · 保存 <kbd>Ctrl / ⌘ + S</kbd></p>
       <p>明细表 · 确认候选 <kbd>Enter</kbd></p>
+      <p>明细表 · 右移 / 左移 <kbd>Enter / Shift+Enter</kbd></p>
+      <p>行末换行，允许增行时在末行插入</p>
+      <p>明细表 · 同列上下移动 <kbd>↑ ↓</kbd></p>
+      <p>帮助 · 打开 / 关闭 <kbd>? / Esc</kbd></p>
       <p>速览抽屉 · 上一单 / 下一单 <kbd>↑ ↓</kbd></p>
       <button type="button" @click="open = false; $emit('rules')">功能 / 规则说明 →</button>
     </section>
@@ -40,7 +44,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", help));
 <style scoped>
 .quick-help { position: relative; }
 .quick-help > button { width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 700; color: #076e63; background: #e4f5f0; }
-section { position: absolute; top: 36px; right: 0; z-index: 100; background: white; padding: 18px; width: min(320px, 88vw); box-shadow: 0 6px 26px #193c5530; border-radius: 10px; outline: none; }
+section { position: absolute; top: 36px; right: 0; z-index: 100; background: white; padding: 18px; width: min(368px, 88vw); box-shadow: 0 6px 26px #193c5530; border-radius: 10px; outline: none; }
 kbd { float: right; padding: 2px 6px; background: #eef4f7; border-radius: 4px; }
 section button { color: #06766a; font-weight: 600; }
 </style>

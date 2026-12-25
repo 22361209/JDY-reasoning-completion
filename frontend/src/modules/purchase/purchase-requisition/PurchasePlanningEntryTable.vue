@@ -1,12 +1,12 @@
 <template>
-  <TradeBar :can-output="canOutput" :form="tradeForm" :editable="isDraft && mode==='requisition'" @preview="previewBoth=$event" @mode="businessMode=$event; emit('displayMode',$event)" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
     :test-id="`${testPrefix}-entry-table-core`"
     :frame-class="`entry-table purchase-planning-entry-table ${testPrefix}-entry-table`"
     table-class="entry-native-table"
-    :layout-key="`jdy:${testPrefix}-entry-columns:v2:${display}`"
+    :layout-key="`jdy:${testPrefix}-entry-columns:v3`"
+    :legacy-layout-key="`jdy:${testPrefix}-entry-columns:v2:${legacyMode}`"
     :columns="planningColumns"
     :filter-value="columnValue"
     :rows="lines"
@@ -49,7 +49,7 @@
         <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
-      <input v-else-if="column.key==='unitPrice'" placeholder="待定价" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
+      <input v-else-if="column.key==='unitPrice'" :placeholder="line.productCode ? '待定价' : ''" class="entry-number-input" style="text-align:right" v-model="line.unitPrice" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
       <button v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
       <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
       <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
@@ -143,6 +143,7 @@
     </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
+      <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><span><slot name="pricing" />　<TradeBar summary :form="tradeForm" :editable="isDraft && mode==='requisition'" /></span></td></tr>
     </template>
   </TableCore>
 </template>
@@ -201,7 +202,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  displayMode:[mode:"OWN"|"PARTNER"|"BOTH"];
   markDirty: [];
   replaceProduct:[index:number];
   removeLine: [index: number];
@@ -222,10 +222,10 @@ import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import TradeBar from "../../../components/TradeBar.vue";
 import type { OrderForm } from "../../../app/documentModel";
 import { labels, manual, canLookup, lookup, clearPrice } from "../../../app/trade";
-import { ref as modeRef } from "vue";
-const businessMode=modeRef("OWN");
-const previewBoth=modeRef(false);
-const display=computed(()=>previewBoth.value ? "BOTH" : businessMode.value);
+import { useSessionStore } from "../../../stores/session";
+import { preferenceKey, readMode } from "../../../app/displayMode";
+const layoutSession=useSessionStore();
+const legacyMode=computed(()=>readMode(preferenceKey(layoutSession.authenticatedUsername.value,layoutSession.accountSetId.value,props.tradeForm.tradeType!)));
 const planningColumns = computed(() => defaultColumns(props.mode).map(column => ({
   ...column, ...entryColumnTestIds(testPrefix.value, column.key)
 })));
@@ -240,8 +240,8 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
           { key: "sourceBomCode", title: "来源 BOM", width: 140, minWidth: 110, visible: true },
           { key: "sourceBomLineNo", title: "BOM 行号", width: 96, minWidth: 82, align: "right" as const, visible: true }
         ]),
-    { key: "productCode", title: "物料编码", width: 150, minWidth: 120, visible: true },
-    { key: "productName", title: "物料名称", width: 180, minWidth: 120, visible: true },
+    { key: "productCode", title: "我方编码", width: 150, minWidth: 120, visible: legacyMode.value!=="PARTNER" },
+    { key: "productName", title: "我方名称", width: 180, minWidth: 120, visible: legacyMode.value!=="PARTNER" },
     { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
     { key: "unit", title: "单位", width: 72, minWidth: 60, visible: true },
     { key: "qty", title: currentMode === "requisition" ? "申请数量" : "历史数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -265,9 +265,9 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
       : [])
   ];
   const index=common.findIndex(c=>c.key==="productCode");
-  if (display.value!=="OWN") common.splice(index,display.value==="PARTNER"?2:0,
-    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:true},
-    {key:"partnerMaterialName",title:"对方名称",width:170,visible:true});
+  common.splice(index+2,0,
+    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:legacyMode.value!=="OWN"},
+    {key:"partnerMaterialName",title:"对方名称",width:170,visible:legacyMode.value!=="OWN"});
   common.push({key:"unitPrice",title:"单价",width:190,visible:true},
     {key:"taxIncluded",title:"税口径",width:92,visible:true,cellClass:"entry-number-cell"},
     {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},
@@ -304,7 +304,7 @@ function amounts(line:PurchasePlanningEntryLine) {
 }
 const totals=computed<Record<string,string>>(()=>{
   const rows=props.lines.filter(line=>validPrice(line.unitPrice)).map(amounts);
-  return {rowNo:"合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
+  return {rowNo:"全单合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
 });
 
 function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {

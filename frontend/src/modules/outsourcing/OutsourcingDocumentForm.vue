@@ -71,31 +71,31 @@
           业务日期
           <input type="date" v-model="form.billDate" :disabled="!batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
         </label>
-        <label class="form-head-field-wide">
-          单据备注
-          <textarea v-model.trim="form.remark" :disabled="!canEdit || (kind !== 'workOrder' && !batchEditable)" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
-        </label>
-        <label v-if="kind === 'workOrder' || (kind === 'receipt' && form.billNo)">供料方式
+        <label v-if="kind === 'workOrder' || (kind === 'receipt' && form.billNo)" class="supply-method">供料方式
           <select v-model="form.mode" :disabled="!canEdit" @change="recalculate">
             <option value="VENDOR_POOL">核销外协已发毛坯</option>
             <option value="BACKFLUSH_WAREHOUSE">入库直扣本厂毛坯</option>
             <option value="VENDOR_SUPPLIED">外协自带料</option>
           </select>
         </label>
+        <label class="form-head-field-wide">
+          单据备注
+          <textarea v-model.trim="form.remark" :disabled="!canEdit || (kind !== 'workOrder' && !batchEditable)" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
+        </label>
       </section>
       <div v-if="kind === 'workOrder'" class="pool-actions">
         <strong v-if="form.closed">已结案</strong>
-        <span v-if="form.billNo">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
+        <span v-if="rawStatus === 'AUDITED'">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
         <button :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
         <button :disabled="submitting" v-if="hasAction('audit') && rawStatus === 'AUDITED'" @click="orderAction(form.closed ? 'reopen' : 'close')">{{ form.closed ? '反结案' : '手动结案' }}</button>
       </div>
       <button v-if="intent?.billNo" :disabled="submitting" @click="retryDetail">重试加载详情 {{ intent.billNo }}</button>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
       <strong v-if="message.includes('在制余额')" role="alert" style="color:#bb291d">{{ message }}</strong>
-      <section v-if="kind === 'receipt' && form.billNo">
+      <section v-if="kind === 'receipt' && (rawStatus === 'AUDITED' || (rawStatus === 'DRAFT' && form.mode !== 'VENDOR_SUPPLIED' && form.consumptions.length))">
         <b v-if="form.mode === 'VENDOR_SUPPLIED'">本单不扣减我方毛坯</b>
         <template v-else>
-          <b>毛坯核销 / 倒冲明细</b>
+          <b>{{ rawStatus === 'AUDITED' ? '毛坯核销 / 倒冲明细' : '实际耗用录入' }}</b>
           <span v-if="form.recalc">　保存后按本次数量重算明细</span>
           <div class="pool-actions" v-for="item in form.consumptions" :key="item.lineNo">
             {{ item.productCode }} {{ item.productName }}　理论耗用 {{ item.theoreticalQty }}

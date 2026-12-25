@@ -1,12 +1,12 @@
 <template>
-  <TradeBar :can-output="canOutput" v-if="tradeForm" :form="tradeForm" :editable="isDraft && !sourceLockedLines" @preview="previewBoth=$event" @mode="businessMode=$event" @dirty="emit('markDirty')" />
   <TableCore
     ref="table"
     kind="entry"
     test-id="entry-table-core"
     frame-class="entry-table"
     table-class="entry-native-table"
-    :layout-key="`jdy:entry-columns:${testPrefix}:${display}`"
+    :layout-key="`jdy:entry-columns:${testPrefix}:${tradeForm ? 'codes-v3' : 'OWN'}`"
+    :legacy-layout-key="tradeForm ? `jdy:entry-columns:${testPrefix}:${legacyMode}` : undefined"
     :columns="entryCoreColumns"
     :filter-value="entryColumnValue"
     :rows="lines"
@@ -35,6 +35,8 @@
               <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
+              <button v-if="businessMode==='PARTNER' && isDraft && !sourceLockedLines && !sourceFixedQuantities" type="button"
+                title="选择物料" @mousedown.prevent @click="emit('openMasterSelectorDialog','product',selectorIdForLine(lineIndex,'product'),line.productCode)">…</button>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
@@ -100,7 +102,7 @@
                   :disabled="!isDraft || sourceFixedQuantities"
                   :data-testid="lineDeleteTestId(lineIndex)"
                   title="删除本行"
-                  @click.stop="closeFloatingPanels(); emit('removeLine', lineIndex)"
+                  @click.stop="removeEntry(lineIndex)"
                 >-</button>
               </span>
             </span>
@@ -343,7 +345,7 @@
       <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
       <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
     </template>
-    <template #footer="{ columns, cellStyle }">
+    <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row">
         <td
           v-for="column in columns"
@@ -359,6 +361,7 @@
           <template v-else-if="column.key === 'priceTaxTotal'">{{ totalPriceTaxAmount }}</template>
         </td>
       </tr>
+      <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><TradeBar summary :form="tradeForm" :editable="isDraft && !sourceLockedLines" /></td></tr>
     </template>
   </TableCore>
 
@@ -479,14 +482,12 @@ import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
-import type { DisplayMode } from "../app/displayMode";
+import { useSessionStore as useLayoutSession } from "../stores/session";
+import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
-const businessMode = ref<DisplayMode>("OWN");
-const previewBoth = ref(false);
-const display = computed(() => previewBoth.value ? "BOTH" : businessMode.value);
 import { sumMoney } from "../app/tradeMath";
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
 import { adjustedPrice } from "../app/tradeMath";
@@ -666,6 +667,13 @@ const knownStock=computed(()=>{
 });
 const warnings=computed(()=>stockScope.value ? stockWarnings(props.lines,new Map([...available.value,...knownStock.value])) : new Map<string,string>());
 const stockKeys=computed(()=>JSON.stringify([...new Set(props.lines.filter(l=>l.productCode?.trim() && l.warehouseCode?.trim() && !knownStock.value.has(stockKey(l))).map(stockKey))].sort()));
+const layoutSession=useLayoutSession();
+const legacyMode=computed(() => props.tradeForm ? readMode(preferenceKey(layoutSession.authenticatedUsername.value,layoutSession.accountSetId.value,props.tradeForm.tradeType!)) : "OWN");
+const businessMode=computed<DisplayMode>(() => {
+  const columns=table.value?.rendered ?? [];
+  const partner=columns.some(c=>c.key==="partnerMaterialCode");
+  return partner ? (columns.some(c=>c.key==="productCode") ? "BOTH" : "PARTNER") : "OWN";
+});
 const beginUndo=useEntryGrid({rows:()=>props.lines,party:()=>props.tradeForm ?? {},editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const focusedLine=ref<EntryLine>();
@@ -690,7 +698,7 @@ const datePickerMonth = ref(new Date().getMonth());
 const weekDays = ["一", "二", "三", "四", "五", "六", "日"];
 const displayLineCloseStatus = computed(() => props.showLineCloseStatus !== false);
 
-const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props,props.tradeForm ? display.value : undefined)
+const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props,props.tradeForm ? legacyMode.value : undefined)
   .filter(column => isColumnAvailable(column, props) && !(props.tradeForm && ["customerMaterialCode","supplierMaterialCode"].includes(column.key)))
   .map(column => ({
     ...column,
@@ -1274,6 +1282,14 @@ function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
     };
   });
   emit("entryPaste", event, startIndex, targets);
+}
+
+function removeEntry(index: number) {
+  closeFloatingPanels();
+  const reset = props.lines.length === 1 && !props.sourceLockedLines && !props.sourceFixedQuantities;
+  if (reset && table.value?.activeCount) table.value.clearFilters();
+  emit("removeLine", index);
+  if (reset) void nextTick(() => table.value?.$el.querySelector("tbody input:enabled")?.focus());
 }
 
 function appendLine() {

@@ -7,7 +7,7 @@
       :size="size"
       :class="buttonClass(action)"
       :disabled="!action.enabled" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
-      :data-testid="action.testId"
+      :data-action="action.key" :data-testid="action.testId"
       @click="emit('action', action.key)"
     >
       {{ action.label }}
@@ -19,7 +19,7 @@
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
-          :size="size" :disabled="!action.enabled" :title="action.title" :data-testid="action.testId"
+          :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
         <div v-if="compactActions && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /></div>
       </div>
