@@ -222,7 +222,7 @@ import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
-import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
+import { fetchMasterCandidates, fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import { resolveIssuePolicy, auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
 const props = defineProps<{
@@ -959,9 +959,15 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
   add:()=>insertLineAfter(form.lines.length-1),paste:index=>({documentType:"bom",
     async verify(code,signal){
       const result=await fetchProductCandidates({keyword:"",page:1,pageSize:2,columnFilters:{code:{operator:"等于",value:code}}},"inventory",signal);
+      if(!result.ok && !signal.aborted) throw new Error("子件查询失败，请稍后重试");
       const row=result.data?.rows[0];
       if(!result.ok || result.data?.total!==1 || !row || row.code!==code) return;
-      return {code,productId:String(row.id),name:String(row.name),spec:String(row.spec??""),unit:String(row.unit??""),matchKind:"OWN"};
+      return {code,defaultWarehouseCode:String(row.defaultWarehouseCode??""),productId:String(row.id),name:String(row.name),spec:String(row.spec??""),unit:String(row.unit??""),matchKind:"OWN"};
+    },
+    async warehouse(code,signal){
+      const result=await fetchMasterCandidates("warehouse-master-selector",{keyword:"",page:1,pageSize:2,columnFilters:{code:{operator:"等于",value:code}}},signal);
+      if(!result.ok && !signal.aborted) throw new Error("仓库查询失败，请稍后重试");
+      return result.data?.total===1 && result.data.rows[0]?.code===code;
     },
     validate:(code,qty)=>bomPasteError(code,form.productCode,qty),
     apply(items){

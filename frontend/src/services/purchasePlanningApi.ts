@@ -128,11 +128,21 @@ export function fetchPurchaseRequisitionDetail(billNo: string) {
   );
 }
 
+const manualFields = new Set([
+  "qty","productId","productCode","supplierId","supplierCode","warehouseCode","unitPrice",
+  "taxRate","taxIncluded","originalUnitPrice","partnerMappingId","mappingVersion","priceVersion",
+  "partnerMaterialCode","partnerMaterialName","needDate","planDeliveryDate","lineRemark","currencyCode","exchangeRate","fxStatus"
+]);
+
+export function manualRequisitionBody(payload: PurchaseRequisitionDraftPayload) {
+  const {currency,exchangeRate,remark,requestId,lines}=payload;
+  return {currency,exchangeRate,remark,requestId,lines:lines.map(line=>
+    Object.fromEntries(Object.entries(line).filter(([key])=>manualFields.has(key))))};
+}
+
 export function savePurchaseRequisitionDraft(payload: PurchaseRequisitionDraftPayload) {
   if (payload.billNo) return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/draft", "POST", payload);
-  const {currency,exchangeRate,remark,requestId,lines}=payload;
-  return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/manual","POST",
-    {currency,exchangeRate,remark,requestId,lines});
+  return requestJson<PurchaseRequisitionDetail>("/api/purchase-requisitions/manual","POST",manualRequisitionBody(payload));
 }
 
 export interface Conversion {

@@ -545,7 +545,6 @@ async function save() {
     documentId: form.documentId, expectedVersion: optionalNumber(form.version),
     lines: entryLines.value.map((line) => ({
       ...pricePayload(line as unknown as OrderLineForm),
-      ...(!form.billNo && line.priceSource!=="MANUAL"?{priceSource:undefined}:{}),
       id: line.id||undefined,
       productId:manual.value?line.productId:undefined,productCode:manual.value?line.productCode:undefined,
       warehouseCode:line.warehouseCode,needDate:line.needDate||null,planDeliveryDate:line.planDeliveryDate||null,
@@ -677,16 +676,19 @@ defineExpose({ startNew, loadDocument });
 
 import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useEntryGrid } from "../../entry/useEntryPaste";
-useEntryGrid({mode:()=>pasteMode.value,emptyPaste:()=>manual.value,rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
-  paste:index=>({documentType:"purchaseRequisition",partnerId:entryLines.value[index]?.supplierId,
-    partyCode:entryLines.value[index]?.supplierCode,apply(items){
+useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
+  paste:index=>({documentType:"purchaseRequisition",
+    hint:pasteMode.value==="PARTNER"?"请购单粘贴按我方编码/OE 精确解析":"",
+    validate:(_code,_qty,price)=>!manual.value && price ? "生产来源请购不能粘贴单价" : "",
+    apply(items){
     if(!manual.value){
+      if(items.some(item=>item.unitPrice!=null)) return "生产来源请购不能粘贴单价";
       if(items.some((item,i)=>entryLines.value[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
       items.forEach((item,i)=>entryLines.value[index+i].qty=String(item.qty));
     } else {
       entryLines.value.splice(index,items.length,...items.map((item,i)=>({localId:crypto.randomUUID(),id:"",lineNo:index+i+1,
         productId:item.productId??"",productCode:item.productCode,productName:item.productName??"",spec:item.spec??"",unit:item.unit??"",
-        qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:entryLines.value[index]?.supplierCode??"",supplierName:entryLines.value[index]?.supplierName??"",supplierId:entryLines.value[index]?.supplierId,
+        qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:entryLines.value[index+i]?.supplierCode??"",supplierName:entryLines.value[index+i]?.supplierName??"",supplierId:entryLines.value[index+i]?.supplierId,
         priceSource:item.unitPrice==null?"UNPRICED" as const:"MANUAL" as const,
         unitPrice:item.unitPrice==null?null:String(item.unitPrice),taxRate:"13"})));
     }

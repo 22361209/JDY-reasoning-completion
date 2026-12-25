@@ -59,7 +59,7 @@ export function pasteColumns(text:string) {
   const header=rows.length ? detectEntryPasteHeader(rows[0]) : null;
   return (header ? rows.slice(1) : rows).map((cells,rowIndex)=>{
     const get=(key:string,index:number)=>cellByHeader(cells,header,key,header ? -1 : index);
-    return {rowIndex,rawCode:get("productCode",0)||get("productName",-1),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
+    return {rowIndex,rawCode:header && header.productCode===undefined ? get("productName",-1) : get("productCode",0),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
       quantity:get("qty",cells.length===2?1:2),price:get("unitPrice",3)};
   });
 }

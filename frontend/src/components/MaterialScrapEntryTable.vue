@@ -102,7 +102,7 @@
     <span v-if="!bulkTargets.length" role="status">
       {{ bulkFillColumnKey === 'targetWarehouseCode' ? '可见行中没有勾选入库的分录。' : '没有可填充的可见分录。' }}
     </span>
-    <p v-if="bulkFillMessage" class="form-message">{{ bulkFillMessage }}</p>
+    <p v-if="bulkFillMessage" class="bulk-fill-message" role="status">{{ bulkFillMessage }}</p>
     <div class="dialog-actions">
       <button type="button" @click="closeBulkFill">取消</button>
       <button class="primary-action" type="button" :disabled="!bulkTargets.length" data-testid="material-scrap-bulk-apply" @click="applyBulkFill">应用到 {{ bulkTargets.length }} 条可见分录</button>

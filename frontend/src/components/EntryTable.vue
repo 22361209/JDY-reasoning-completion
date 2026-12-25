@@ -479,7 +479,7 @@ import { sumMoney } from "../app/tradeMath";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
-import { validPrice, adjustedPrice } from "../app/tradeMath";
+import { adjustedPrice } from "../app/tradeMath";
 import { type SalesUnitPriceSource } from "../services/documentApi";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 import {
@@ -603,7 +603,6 @@ let nextEntryRowKey = 1;
 const bulkPriceManualEditSeq = new WeakMap<EntryLine, number>();
 let bulkPriceRequestSeq = 0;
 let bulkController:AbortController | undefined;
-const productionQty = computed(() => ["material-issue","material-return","product-in"].includes(props.testPrefix));
 
 const {
   selectorIdForLine,
@@ -633,7 +632,7 @@ const {
   columnCellTestId
 } = createEntryTableTestIds(() => props.testPrefix);
 
-import { useEntryGrid } from "../modules/entry/useEntryPaste";
+import { useEntryGrid, validBatchQuantity } from "../modules/entry/useEntryPaste";
 const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? display.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const focusedLine=ref<EntryLine>();
@@ -935,7 +934,7 @@ function applyBulkDate() {
 function applyBulkQty() {
   if (props.sourceFixedQuantities || !bulkQtyValue.value.trim()) return;
   const value = bulkQtyValue.value.trim();
-  if (!validPrice(value)) {
+  if (!validBatchQuantity(value,props.tradeForm?.tradeType || props.testPrefix)) {
     return;
   }
   const indexes = bulkTargetIndexes.value;

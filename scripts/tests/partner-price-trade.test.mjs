@@ -101,6 +101,48 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.match(keyboard,/props.tradeForm \? display.value : "BOTH"/);
   assert.match(host,/!config.partnerId && config.partyCode/);
   assert.match(host,/match\?\.code===code/);
+  assert.equal(parser.pasteColumns("物料编码\t物料名称\t数量\n\t00145\t2")[0].rawCode,"");
+  const api=load("../services/purchasePlanningApi");
+  const body=api.manualRequisitionBody({requestId:"req",billNo:"",documentId:"D",
+    lines:[{id:"x",priceSource:"MANUAL",productCode:"A",qty:"3",unitPrice:"12.000001",unknown:true}]});
+  assert.deepEqual(Object.keys(body.lines[0]).sort(),["productCode","qty","unitPrice"]);
+  assert.equal(body.lines[0].unitPrice,"12.000001");
+  assert(!("documentId" in body));
+  const req=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
+  const adapter=req.slice(req.indexOf("useEntryGrid({"));
+  assert.match(adapter,/mode:\(\)=>"BOTH"/);
+  assert.doesNotMatch(adapter,/partnerId:|partyCode:/);
+  const validate=Function("manual","return "+adapter.match(/validate:(.*),\n/)[1])({value:false});
+  assert(validate("A","3","0"));assert.equal(validate("A","3",""),"");
+  for(const [type,limit] of [["purchaseRequisition",12],["otherStockIn",11],["other-stock-in",11],["stockTransfer",11],["materialIssue",14]]){
+    const max="9".repeat(limit)+".9999";
+    assert(paste.validBatchQuantity(max,type));
+    assert.equal(paste.previewRow({...csv,quantity:max},resolved,undefined,{documentType:type}).qty,max);
+    for(const bad of ["1"+max,"1.00001"]){
+      assert(!paste.validBatchQuantity(bad,type));
+      assert(paste.previewRow({...csv,quantity:bad},resolved,undefined,{documentType:type}).error);
+    }
+  }
+  const bom=read("modules/production/bom/BomForm.vue");
+  const verifier=Function("fetchProductCandidates","fetchMasterCandidates",
+    "return {"+bom.slice(bom.indexOf("async verify(code"),bom.indexOf("validate:(code,qty)"))+"}");
+  let attempts=0;
+  const source=verifier(async()=>{attempts++;return {ok:false}},async()=>({ok:true,data:{total:0,rows:[]}}));
+  const signal=new AbortController().signal;
+  await assert.rejects(paste.verifyPasteCodes(["A","B"],signal,source.verify),/子件查询失败/);
+  assert.equal(attempts,1);
+  assert.equal(await source.warehouse("BAD",signal),false);
+  assert.match(host,/rawWarehouse \|\| item\?\.defaultWarehouseCode/);
+  assert.match(host,/warehouseStatus:invalid\?"WAREHOUSE_UNRESOLVED"/);
+  const runKey=Function("props","tabs","shortcut","canSubmit","document","active","root","grid",
+    stripTypeScriptTypes(host.slice(host.indexOf("function hotkey("),host.indexOf("let observer:")))+"return hotkey");
+  let prevented=0,clicked=0;
+  const save={disabled:false,getClientRects:()=>[{}],closest:()=>null,click:()=>clicked++};
+  const hotkey=runKey({tab:{id:1,documentType:"purchaseOrder"}},{activeTab:{value:{id:1}}},shortcut,canSubmit,
+    {querySelector:()=>null},()=>true,{value:{querySelector:()=>save}},{grid:{editable:()=>!save.disabled}});
+  const event={key:"s",ctrlKey:true,preventDefault:()=>prevented++};
+  save.disabled=true;hotkey(event);assert.equal(prevented,0);
+  save.disabled=false;hotkey(event);assert.equal(prevented,1);assert.equal(clicked,1);
   assert.match(host,/手工价写入/);
   assert.match(host,/keyCode===229/);
   assert.match(host,/new MutationObserver[\s\S]*nextTick\(firstInvalid\)/);

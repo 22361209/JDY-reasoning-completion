@@ -11,8 +11,9 @@
         <button type="button" :disabled="busy" @click="close">取消</button>
         <button type="button" data-testid="apply-paste" :disabled="busy || !ready.length || !active() || !grid.grid?.editable()" @click="apply">确认粘贴 {{ ready.length }} 行</button>
       </header>
+      <p v-if="options?.hint">{{ options.hint }}</p>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
-      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价（按手工价写入）</th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
+      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
         <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
           <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td>
           <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
@@ -34,7 +35,7 @@ import {resolvePasteItems,type PasteCandidate,type PasteRow} from "../../service
 import {cancelSearch} from "./useMasterTypeahead";
 import {fetchMasterCandidates} from "../../services/masterCandidateApi";
 import {verticalTarget,nativeArrow,gridMove,shortcut,canSubmit,fieldError,type EntryError} from "./useEntryKeyboard";
-import {pasteRowsVisible,oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
+import {verifyPasteCodes,pasteRowsVisible,oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
 const props=defineProps<{tab:WorkTab}>();
 const tabs=useTabStore(), session=useSessionStore();
 const grid=shallowReactive<GridScope>({capture});
@@ -93,7 +94,7 @@ function close(){
 }
 function specialPaste(event:ClipboardEvent){
   const input=event.target as HTMLElement;
-  if ((!input.closest("tbody") && input.dataset.testid!=="paste-start") || !grid.grid?.paste || !grid.grid.editable() || !active()) return;
+  if ((!input.closest(".entry-table:not(.component-demand-table) tbody") && input.dataset.testid!=="paste-start") || !grid.grid?.paste || !grid.grid.editable() || !active()) return;
   const text=event.clipboardData?.getData("text/plain") || "";
   if(!isStructuredEntryClipboard(text)) return;
   const row=input.closest("tr");
@@ -121,22 +122,26 @@ async function preview(text:string,config:PasteOptions){
     inputs.value=pasteColumns(text);
     if(!inputs.value.length || inputs.value.length>200){notice.value="请一次粘贴 1 至 200 行";return;}
     if(config.verify){
-      const found=new Map<string,PasteCandidate|undefined>();
-      for(const code of new Set(inputs.value.map(row=>row.rawCode).filter(Boolean))){
-        found.set(code,await config.verify(code,signal));
-        if(signal.aborted) return;
-      }
+      const found=await verifyPasteCodes(inputs.value.map(row=>row.rawCode),signal,config.verify);
+      if(signal.aborted) return;
+      const warehouses=config.warehouse
+        ? await verifyPasteCodes(inputs.value.map(row=>row.rawWarehouse),signal,config.warehouse) : undefined;
+      if(signal.aborted) return;
       results.value=inputs.value.map(({rowIndex,rawCode,rawWarehouse})=>{
         const item=found.get(rawCode);
-        return {rowIndex,status:item?"UNIQUE":"NOT_FOUND",warehouseCode:rawWarehouse,candidates:item?[item]:[]};
+        const invalid=rawWarehouse && warehouses?.get(rawWarehouse)!==true;
+        return {rowIndex,status:item?"UNIQUE":"NOT_FOUND",candidates:item?[item]:[],
+          warehouseCode:invalid?undefined:rawWarehouse || item?.defaultWarehouseCode,
+          warehouseStatus:invalid?"WAREHOUSE_UNRESOLVED":undefined};
       });
     } else {
       const mode=grid.grid?.mode?.() ?? "BOTH";
-      if(mode!=="OWN" && !config.partnerId && config.partyCode){
+      if(mode!=="OWN" && !config.partnerId && config.partyCode?.trim()){
         const code=config.partyCode.trim();
         const source=config.documentType.startsWith("purchase")?"supplier-master-selector":"customer-master-list";
         const result=await fetchMasterCandidates(source,{keyword:"",columnFilters:{code:{operator:"等于",value:code}},page:1,pageSize:2},signal);
         if(signal.aborted) return;
+        if(!result.ok){notice.value=result.message || "往来方查询失败，请稍后重试";return;}
         const match=result.data?.rows[0];
         if(result.data?.total===1 && match?.code===code && match.id) config.partnerId=String(match.id);
       }
@@ -150,12 +155,23 @@ async function preview(text:string,config:PasteOptions){
         items:valid.map(({rowIndex,rawCode,rawWarehouse})=>({rowIndex,rawCode,rawWarehouse:rawWarehouse||undefined}))},
         {accountSetId:session.accountSetId.value,signal});
       if(signal.aborted) return;
-      if(!response.ok || response.data.items.length!==valid.length || response.data.items.some((r,i)=>r.rowIndex!==valid[i].rowIndex)){notice.value=!response.ok && response.accountConflict?"账套已切换，请刷新后重试":"解析失败，请核对编码、往来方与权限后重试";return;}
+      if(!response.ok){
+        notice.value=response.accountConflict?"账套已切换，请刷新后重试"
+          :response.status===403?"无权解析此单据的粘贴内容":"解析失败，请核对编码、往来方与权限后重试";
+        return;
+      }
+      if(response.data.items.length!==valid.length || response.data.items.some((r,i)=>r.rowIndex!==valid[i].rowIndex)){
+        notice.value="解析结果与粘贴行不一致，请重试";
+        return;
+      }
       results.value=inputs.value.map(({rowIndex})=>response.data.items.find(r=>r.rowIndex===rowIndex) ??
         {rowIndex,status:"NOT_FOUND",candidates:[]});
     }
     notice.value="";
-  } catch {if(!signal.aborted) notice.value="请检查粘贴格式及引号。";}
+  } catch(error){
+    if(!signal.aborted) notice.value=error instanceof Error && /^(子件|仓库)查询失败，请稍后重试$/.test(error.message)
+      ?error.message:"请检查粘贴格式及引号。";
+  }
 }
 async function apply(){
   const op=options;
@@ -254,7 +270,7 @@ function firstInvalid(){
   const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
   if(invalid && invalid!==marked){reveal(invalid);return;}
   const msg=page.querySelector<HTMLElement>(".form-message,.document-message")?.innerText;
-  if(msg && /报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
+  if(msg && /请输入|请核对|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
 }
 function beforeAction(event:MouseEvent){
   const button=(event.target as HTMLElement).closest("button");
@@ -273,19 +289,19 @@ function hotkey(e:KeyboardEvent){
   const typing=(e.target as HTMLElement)?.matches?.("input,textarea,select,[contenteditable=true]");
   const action=shortcut(e.altKey?e.code:e.key,e.ctrlKey||e.metaKey,e.shiftKey,e.altKey,typing);
   if(!action) return;
-  if(action==="save" && !props.tab.documentType) return;
-  if(action==="save") e.preventDefault();
   if(document.querySelector("dialog[open],.modal-mask,[role=dialog]:not([hidden])") || !active()) return;
   if(action==="previous" || action==="next"){
-    e.preventDefault();
     const list=tabs.tabs.value,index=list.findIndex(t=>t.id===props.tab.id);
     if(index<0 || list.length<2 || props.tab.pendingWrites || props.tab.settling) return;
-    tabs.activeTabId.value=list[(index+(action==="next"?1:-1)+list.length)%list.length].id;
+    const target=list[(index+(action==="next"?1:-1)+list.length)%list.length];
+    tabs.activeTabId.value=target.id;
+    if(tabs.activeTabId.value===target.id) e.preventDefault();
   } else if(action==="undo" && undoable.value){e.preventDefault();undo();}
   else if(action==="save" && props.tab.documentType && canSubmit(active(),!!props.tab.pendingWrites,!!props.tab.settling,e.repeat)){
     const save=root.value?.querySelector<HTMLButtonElement>('[data-testid="save-sales-order"],[data-testid="save-document"]');
-    if(save?.disabled && grid.grid?.editable()) firstInvalid();
-    else save?.click();
+    if(!save || save.disabled || !save.getClientRects().length || save.closest("[inert]") || grid.grid && !grid.grid.editable()) return;
+    e.preventDefault();
+    save.click();
   }
 }
 let observer:MutationObserver|undefined;
