@@ -1,0 +1,117 @@
+name: bld-erp
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: "20m", max-file: "5"}
+
+services:
+  postgres:
+    <<: *runtime
+    image: postgres:16
+    cpus: 6
+    mem_limit: 10g
+    shm_size: 1g
+    networks: [data]
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_PASSWORD: ${BLD_INIT_DB_PASSWORD:?Set BLD_INIT_DB_PASSWORD}
+      BLD_DB_PASSWORD: ${BLD_DB_PASSWORD:?Set BLD_DB_PASSWORD}
+      BLD_MAINTENANCE_DB_PASSWORD: ${BLD_MAINTENANCE_DB_PASSWORD:?Set BLD_MAINTENANCE_DB_PASSWORD}
+    volumes:
+      - ${BLD_PGDATA_DIR:-/data/erp/pgdata}:/var/lib/postgresql/data
+      - ../scripts/dbpt:/docker-entrypoint-initdb.d/dbpt:ro
+      - ../scripts/dbpt/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "erp_platform"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    <<: *runtime
+    image: redis:7
+    cpus: 1
+    mem_limit: 2g
+    networks: [data]
+    environment:
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    <<: *runtime
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.prod
+      args:
+        APT_MIRROR: ${APT_MIRROR:-}
+        MAVEN_MIRROR_URL: ${MAVEN_MIRROR_URL:-}
+    cpus: 7
+    mem_limit: 10g
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [edge, data]
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      BLD_COOKIE_SECURE: ${BLD_COOKIE_SECURE:-false}
+      BLD_PUBLIC_BASE_URL: ${BLD_PUBLIC_BASE_URL:-}
+      BLD_DB_URL: jdbc:postgresql://postgres:5432/erp_platform
+      BLD_DB_USERNAME: erp_platform_runtime
+      BLD_DB_PASSWORD: ${BLD_DB_PASSWORD:?Set BLD_DB_PASSWORD}
+      BLD_MAINTENANCE_DB_USERNAME: erp_maintenance
+      BLD_MAINTENANCE_DB_PASSWORD: ${BLD_MAINTENANCE_DB_PASSWORD:?Set BLD_MAINTENANCE_DB_PASSWORD}
+      BLD_TENANT_CREDENTIAL_KEY: ${BLD_TENANT_CREDENTIAL_KEY:?Set BLD_TENANT_CREDENTIAL_KEY}
+      BLD_PRODUCTION_PREVIEW_KEY: ${BLD_PRODUCTION_PREVIEW_KEY:?Set BLD_PRODUCTION_PREVIEW_KEY}
+      BLD_BOOTSTRAP_ADMIN: ${BLD_BOOTSTRAP_ADMIN:-}
+      BLD_BOOTSTRAP_PASSWORD: ${BLD_BOOTSTRAP_PASSWORD:-}
+      BLD_REDIS_HOST: redis
+      BLD_REDIS_PORT: 6379
+      BLD_BACKUP_DEFAULT_DIRECTORY: /data/backups/tenant
+    volumes:
+      - type: bind
+        source: ${BLD_BACKUP_HOST_DIR:-/data/backups/tenant}
+        target: /data/backups/tenant
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    <<: *runtime
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile.prod
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    cpus: 2
+    mem_limit: 512m
+    environment:
+      TZ: Asia/Shanghai
+    networks: [edge]
+    ports:
+      - "${BLD_HTTP_BIND:-0.0.0.0:80}:80"
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/index.html"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  edge:
+    name: ${COMPOSE_PROJECT_NAME}-edge
+  data:
+    name: ${COMPOSE_PROJECT_NAME}-data
+    internal: true

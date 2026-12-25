@@ -17,3 +17,7 @@ verification/*
 
 # Private complete database backup sets; never commit business data or hashes.
 /backups/
+
+# Production environment secrets
+.env.prod
+.env.prod.local

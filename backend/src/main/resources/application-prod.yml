@@ -1,0 +1,16 @@
+server:
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${BLD_COOKIE_SECURE:false}
+
+bld:
+  security:
+    dev-open-api: false
+  inventory:
+    test-adjustment-api:
+      enabled: false
+      allowed-account-set-codes: ""

@@ -33,7 +33,9 @@ public class BackupLocationService {
 
     public Map<String, Object> settings() {
         var values = jdbc.queryForList("SELECT setting_value FROM sys_setting WHERE setting_key = ?", String.class, KEY);
-        return Map.of("directory", values.isEmpty() ? "" : values.getFirst());
+        if (!values.isEmpty()) return Map.of("directory", values.getFirst());
+        var configured = System.getenv("BLD_BACKUP_DEFAULT_DIRECTORY");
+        return Map.of("directory", configured == null || configured.isBlank() ? "" : validateDirectory(configured));
     }
 
     @PlatformTransactional

@@ -154,6 +154,7 @@ EXCEPTIONS = {
     "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java": "F029",
     "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java": "F022",
     "backend/src/main/resources/application-local.yml": "infra.dbpt",
+    "backend/src/main/resources/application-prod.yml": "infra.dbpt",
     "backend/src/main/resources/application.yml": "infra.dbpt",
     "frontend/src/app/partnerCandidates.ts": "F010",
     "frontend/src/components/BomEntryTable.vue": "F011",

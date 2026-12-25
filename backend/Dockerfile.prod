@@ -1,0 +1,30 @@
+FROM eclipse-temurin:21-jdk-noble AS build
+WORKDIR /build
+ARG MAVEN_MIRROR_URL
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+COPY src src
+RUN --mount=type=cache,target=/root/.m2/repository \
+    set -eu; chmod +x mvnw; \
+    if [ -n "$MAVEN_MIRROR_URL" ]; then \
+      export MVNW_REPOURL="${MAVEN_MIRROR_URL%/}"; \
+      printf '<settings><mirrors><mirror><id>build-mirror</id><mirrorOf>*</mirrorOf><url>%s</url></mirror></mirrors></settings>' "$MVNW_REPOURL" > /root/.m2/settings.xml; \
+    fi; \
+    ./mvnw -B -ntp -DskipTests clean package
+
+FROM eclipse-temurin:21-jre-noble
+ARG APT_MIRROR
+ENV PATH="/usr/lib/postgresql/16/bin:${PATH}"
+RUN set -eu; \
+    if [ -n "$APT_MIRROR" ]; then \
+      sed -Ei "s|https?://(archive.ubuntu.com|security.ubuntu.com|ports.ubuntu.com)/(ubuntu-ports|ubuntu)/?|${APT_MIRROR%/}/|g" /etc/apt/sources.list.d/ubuntu.sources; \
+    fi; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl postgresql-client-16; \
+    rm -rf /var/lib/apt/lists/*; \
+    pg_dump --version | grep -E ' 16[.]'; pg_restore --version | grep -E ' 16[.]'; \
+    groupadd -g 10001 bld; useradd -m -u 10001 -g 10001 -s /usr/sbin/nologin bld
+WORKDIR /app
+COPY --from=build /build/target/bld-erp-*.jar /app/erp.jar
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app/erp.jar"]

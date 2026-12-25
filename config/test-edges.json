@@ -681,6 +681,7 @@
     "backend/src/main/java/com/bld/erp/system/tenant/TenantRoutingDataSource.java": "infra.dbpt",
     "backend/src/main/java/com/bld/erp/system/tenant/TenantTransactional.java": "infra.dbpt",
     "backend/src/main/resources/application-local.yml": "infra.dbpt",
+    "backend/src/main/resources/application-prod.yml": "infra.dbpt",
     "backend/src/main/resources/application.yml": "infra.dbpt",
     "backend/src/main/resources/db/platform/migration/V1__platform_baseline.sql": "infra.dbpt",
     "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql": "infra.dbpt",

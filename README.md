@@ -124,3 +124,56 @@ node scripts/docs-governance-check.mjs --current
 ```
 
 [保留的检查](docs/guides/test-execution-policy.md)用于核对工程与记录，不能证明当前业务正确。旧耗时登记工具见[归档索引](docs/archive/README.md#2026-12-12-退出全项目耗时登记)。
+
+## Ubuntu 24.04 生产部署
+
+面向 16 核、30 GiB 内存、200 GB 数据盘的单机安装。使用 Docker Engine 和 Compose v2，在仓库根目录运行。确认独立数据盘已经挂载到 `/data`，首次安装使用空目录。已有数据库须复用原凭据和密钥。开发栈和生产栈不能共用数据目录。
+
+```bash
+mountpoint /data && df -h /data
+# 确认挂载正确后再继续
+sudo install -d -m 0700 /data/erp/pgdata
+sudo install -d -m 0700 -o 10001 -g 10001 /data/backups/tenant
+umask 077
+cp -n .env.prod.example .env.prod
+chmod 600 .env.prod
+```
+
+在受控终端编辑 `.env.prod`。以下命令每个变量单独运行一次，将结果填入对应变量，勿将输出写入日志。
+
+| 变量 | 生成或设置方式 |
+| --- | --- |
+| `BLD_INIT_DB_PASSWORD`、`BLD_MAINTENANCE_DB_PASSWORD`、`BLD_DB_PASSWORD` | 各用 `openssl rand -hex 32`，分别供 PostgreSQL 初始化、运维、平台运行使用，三者必须互异 |
+| `BLD_TENANT_CREDENTIAL_KEY`、`BLD_PRODUCTION_PREVIEW_KEY` | 各用 `openssl rand -base64 32`，均须解码为 32 字节。独立离线保存，租户凭据密钥丢失将影响已有账套连接 |
+| `BLD_BOOTSTRAP_ADMIN` | 4 至 64 位，以英文字母开头，仅用英文字母、数字、下划线或短横线，不能使用 admin、warehouse、finance（不区分大小写） |
+| `BLD_BOOTSTRAP_PASSWORD` | 用 `openssl rand -hex 32`，至少 20 位且包含 10 个以上不同字符，首次登录后在系统中更换 |
+| `BLD_PGDATA_DIR`、`BLD_BACKUP_HOST_DIR` | 默认使用上述宿主机目录。应用以 UID/GID 10001 运行，未手动保存备份设置时使用容器内 `BLD_BACKUP_DEFAULT_DIRECTORY=/data/backups/tenant`，目录必须归该用户且权限为 0700 |
+| `BLD_HTTP_BIND`、`BLD_COOKIE_SECURE`、`BLD_PUBLIC_BASE_URL` | 示例仅监听回环地址。HTTPS 上线设 `true` 并填写外部地址，如 `https://erp.example.com`。纯 IP HTTP 调试可暂设 `false`，仅在隔离网络使用 |
+
+```bash
+prod_compose() { docker compose --env-file .env.prod -f infra/docker-compose.prod.yml "$@"; }
+prod_compose config --quiet
+prod_compose build
+prod_compose up -d --wait
+prod_compose ps
+prod_compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d erp_platform < scripts/check-default-accounts.sql
+prod_compose exec -T postgres psql -X -U postgres -d erp_platform -c "SELECT code,status FROM sys_account_set WHERE code='FIRST'"
+```
+
+确认四个服务健康、默认账号查询返回零行、脚本退出码为 0、FIRST 为 READY 且具名管理员能登录。任一失败保持入口关闭，检查服务日志，禁止为重试删除数据目录。初始化 SQL 只在空盘运行。确认后从 `.env.prod` 移除两项 `BLD_BOOTSTRAP_*`，执行 `prod_compose up -d --force-recreate --wait backend frontend`。登录 FIRST 做一次备份并核对备份列表。另行将备份和平台数据安全复制到独立介质，同盘备份无法防止整盘故障。
+
+只开放宿主机 TLS 反代。示例将前端绑定在 `127.0.0.1:8088`，宿主机 Nginx 的 HTTPS 虚拟主机应限定域名，覆盖转发头并保留原始 Host。容器入口会信任上游协议头，不能让外部绕过宿主机代理。若省略绑定变量，Compose 会使用 `0.0.0.0:80`。内部 API、PostgreSQL 和 Redis 都不映射主机端口。
+
+```nginx
+location / {
+    client_max_body_size 15m;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_pass http://127.0.0.1:8088;
+}
+```
+
+写请求须带同源 Origin，缺失时须有同源 Referer。切换 HTTPS 时同步更新 Cookie 和公开地址并重建后端、前端。默认构建使用官方源，国内 amd64 主机可取消示例文件末尾三行注释后执行 `prod_compose build`。ARM64 主机须选择相应的 ubuntu-ports 源。更新前先验证备份可恢复，再执行构建、启动和上述上线检查。
