@@ -729,11 +729,11 @@ async function callDocument(url: string, method: string, body?: unknown, signal?
     if (url.startsWith("/api/production/") || /^\/api\/document-lifecycle\/(productionPlan|productionTask|materialIssue|materialReturn|materialScrap|productIn)\//.test(url)) {
       const result = await productionResponse(response,url);
       if (result.ok || (result.status >= 400 && result.status < 500)) attempt?.settle();
-      return { ...result, accountConflict: response.headers.get("X-Account-Conflict") === "true" };
+      return { ...result, accountConflict: response.headers?.get?.("X-Account-Conflict") === "true" };
     }
     if (!response.ok) {
       if (response.status < 500) attempt?.settle();
-      return { ok: false, status: response.status, accountConflict: response.headers.get("X-Account-Conflict") === "true", ...await documentError(response) };
+      return { ok: false, status: response.status, accountConflict: response.headers?.get?.("X-Account-Conflict") === "true", ...await documentError(response) };
     }
     const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json();
     return { ok:true,status:response.status,versionConflict:false,accountConflict:false,message:"",data };
