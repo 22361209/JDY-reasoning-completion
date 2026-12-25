@@ -359,15 +359,15 @@
           v-else-if="tabs.activeTab.value.id === 'role-permission-settings'"
           :can-manage="canManageRolePermissions"
         />
-        <div v-else-if="tabs.activeTab.value.id === 'print-template-settings'" class="print-template-page">
+        <div v-else-if="tabs.activeTab.value.id === 'print-template-settings' && canManagePrintTemplates" class="print-template-page">
           <section class="print-template-head">
             <div>
               <h2>打印模板</h2>
               <p>维护单据 PDF/HTML 输出的公司抬头、模板名、页脚、签字栏、公司章和默认模板。</p>
             </div>
             <div class="print-template-head__actions">
-              <button type="button" :disabled="!canManagePrintTemplates" data-testid="print-template-copy" @click="copyActivePrintTemplate">另存为副本</button>
-              <button class="primary-action" type="button" :disabled="!canManagePrintTemplates" data-testid="print-template-save" @click="saveActivePrintTemplate">保存</button>
+              <button type="button" :disabled="!canManagePrintTemplates || printTemplateSaving || accountSetSwitching" data-testid="print-template-copy" @click="copyActivePrintTemplate">另存为副本</button>
+              <button class="primary-action" type="button" :disabled="!canManagePrintTemplates || printTemplateSaving || accountSetSwitching" data-testid="print-template-save" @click="saveActivePrintTemplate">保存</button>
             </div>
           </section>
           <section class="print-template-body">
@@ -401,7 +401,7 @@
               </label>
               <label>
                 作用范围
-                <select v-model="printTemplateForm.roleCode" data-testid="print-template-role-code">
+                <select v-model="printTemplateForm.roleCode" @change="printTemplateEdited = true" data-testid="print-template-role-code">
                   <option value="">通用</option>
                   <option v-for="code in printRoleOptions" :key="code" :value="code">{{ code }}</option>
                 </select>
@@ -412,21 +412,21 @@
               </label>
               <label>
                 纸张
-                <select v-model="printTemplateForm.paperSize" data-testid="print-template-paper-size">
+                <select v-model="printTemplateForm.paperSize" @change="printTemplateEdited = true" data-testid="print-template-paper-size">
                   <option value="A4">A4</option>
                   <option value="A5">A5</option>
                 </select>
               </label>
               <label>
                 方向
-                <select v-model="printTemplateForm.pageOrientation" data-testid="print-template-page-orientation">
+                <select v-model="printTemplateForm.pageOrientation" @change="printTemplateEdited = true" data-testid="print-template-page-orientation">
                   <option value="PORTRAIT">纵向</option>
                   <option value="LANDSCAPE">横向</option>
                 </select>
               </label>
               <label>
                 联次
-                <input v-model.number="printTemplateForm.copyCount" type="number" min="1" max="5" step="1" data-testid="print-template-copy-count" />
+                <input v-model.number="printTemplateForm.copyCount" type="number" min="1" max="5" step="1" @input="printTemplateEdited = true" data-testid="print-template-copy-count" />
               </label>
               <label>
                 公司抬头
@@ -435,19 +435,19 @@
               <div class="print-template-margin-grid print-template-form__wide">
                 <label>
                   上边距 mm
-                  <input v-model="printTemplateForm.marginTopMm" inputmode="decimal" data-testid="print-template-margin-top" />
+                  <input v-model="printTemplateForm.marginTopMm" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-top" />
                 </label>
                 <label>
                   右边距 mm
-                  <input v-model="printTemplateForm.marginRightMm" inputmode="decimal" data-testid="print-template-margin-right" />
+                  <input v-model="printTemplateForm.marginRightMm" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-right" />
                 </label>
                 <label>
                   下边距 mm
-                  <input v-model="printTemplateForm.marginBottomMm" inputmode="decimal" data-testid="print-template-margin-bottom" />
+                  <input v-model="printTemplateForm.marginBottomMm" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-bottom" />
                 </label>
                 <label>
                   左边距 mm
-                  <input v-model="printTemplateForm.marginLeftMm" inputmode="decimal" data-testid="print-template-margin-left" />
+                  <input v-model="printTemplateForm.marginLeftMm" inputmode="decimal" @input="printTemplateEdited = true" data-testid="print-template-margin-left" />
                 </label>
               </div>
               <label>
@@ -460,15 +460,15 @@
               </label>
               <div class="print-template-switches">
                 <label>
-                  <input v-model="printTemplateForm.showSignature" type="checkbox" data-testid="print-template-show-signature" />
+                  <input v-model="printTemplateForm.showSignature" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-show-signature" />
                   签字栏
                 </label>
                 <label>
-                  <input v-model="printTemplateForm.showSeal" type="checkbox" data-testid="print-template-show-seal" />
+                  <input v-model="printTemplateForm.showSeal" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-show-seal" />
                   公司章区域
                 </label>
                 <label>
-                  <input v-model="printTemplateForm.isDefault" type="checkbox" data-testid="print-template-is-default" />
+                  <input v-model="printTemplateForm.isDefault" type="checkbox" @change="printTemplateEdited = true" data-testid="print-template-is-default" />
                   默认模板
                 </label>
               </div>
@@ -1501,6 +1501,8 @@ const currentDocumentTemplates = computed(() => {
 const activePrintTemplateTitle = computed(() => printTypes.value.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
 const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
 let printLoadEpoch = 0;
+let printSaveRequest = 0;
+const printTemplateSaving = ref(false);
 watch(() => [
   session.masterDataSessionKey.value,
   session.accountSetId.value || session.accountSetCode.value,
@@ -1508,6 +1510,9 @@ watch(() => [
   canManagePrintTemplates.value
 ], () => {
   printLoadEpoch++;
+  if (!canManagePrintTemplates.value) tabs.closeNow("print-template-settings");
+  printSaveRequest++;
+  printTemplateSaving.value = false;
   printTypes.value = printTemplateDocumentTypes;
   enabledPrintRoles.value = [];
   printTemplates.value = [];
@@ -2620,6 +2625,7 @@ function canOpenEntry(entry: ShellEntry) {
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }
 async function loadPrintTemplates() {
+  if (printTemplateSaving.value || accountSetSwitching.value || !canManagePrintTemplates.value) return;
   const epoch = ++printLoadEpoch;
   const account = session.accountSetId.value;
   const role = session.userRoleCode.value;
@@ -2636,6 +2642,7 @@ async function loadPrintTemplates() {
   printTemplateMessage.value = result.ok ? "" : result.message;
 }
 function selectPrintTemplate(documentType: string, templateCode?: string) {
+  printSaveEpoch++;
   const template = printTemplates.value.find((item) => item.documentType === documentType && item.templateCode === templateCode)
     ?? printDocumentOptions.value.find((item) => item.documentType === documentType)
     ?? { ...defaultPrintTemplateForm, documentType, documentTitle: documentType };
@@ -2666,82 +2673,58 @@ function applyPrintTemplateToForm(template: PrintTemplateConfig) {
 }
 let printSaveEpoch = 0;
 watch(printTemplateForm, () => { printSaveEpoch++; }, { flush: "sync" });
+onBeforeUnmount(() => {
+  printLoadEpoch++;
+  printSaveEpoch++;
+  printSaveRequest++;
+});
 function beginTemplateSave() {
-  const epoch = ++printSaveEpoch;
-  const load = printLoadEpoch;
-  const account = session.accountSetId.value;
+  const load = ++printLoadEpoch;
+  const request = ++printSaveRequest;
+  const edit = printSaveEpoch;
+  const account = session.accountSetId.value || session.accountSetCode.value;
   const role = session.userRoleCode.value;
-  return () => epoch === printSaveEpoch && load === printLoadEpoch && canManagePrintTemplates.value
-    && account === session.accountSetId.value && role === session.userRoleCode.value;
+  printTemplateSaving.value = true;
+  return {
+    current: () => request === printSaveRequest && load === printLoadEpoch && canManagePrintTemplates.value
+      && !accountSetSwitching.value && account === (session.accountSetId.value || session.accountSetCode.value)
+      && role === session.userRoleCode.value,
+    unchanged: () => edit === printSaveEpoch,
+    finish: () => { if (request === printSaveRequest) printTemplateSaving.value = false; }
+  };
 }
-async function saveActivePrintTemplate() {
-  if (!canManagePrintTemplates.value) {
-    printTemplateMessage.value = "当前角色无权维护打印模板。";
-    return;
-  }
-  const current = beginTemplateSave();
-  const result = await savePrintTemplate(printTemplateForm.documentType, {
-    templateCode: printTemplateForm.templateCode,
-    templateName: printTemplateForm.templateName,
-    roleCode: printTemplateForm.roleCode,
-    companyName: printTemplateForm.companyName,
-    headerNote: printTemplateForm.headerNote,
-    footerNote: printTemplateForm.footerNote,
-    showSignature: printTemplateForm.showSignature,
-    showSeal: printTemplateForm.showSeal,
-    isDefault: printTemplateForm.isDefault,
-    paperSize: printTemplateForm.paperSize,
-    pageOrientation: printTemplateForm.pageOrientation,
-    marginTopMm: printTemplateForm.marginTopMm,
-    marginRightMm: printTemplateForm.marginRightMm,
-    marginBottomMm: printTemplateForm.marginBottomMm,
-    marginLeftMm: printTemplateForm.marginLeftMm,
-    copyCount: Number(printTemplateForm.copyCount) || 1
-  });
-  if (!current()) return;
-  if (!result.ok || !result.data) {
-    printTemplateMessage.value = result.message || "打印模板保存失败。";
-    return;
-  }
-  applyPrintTemplateToForm(result.data);
-  upsertPrintTemplate(result.data);
-  printTemplateEdited.value = false;
-  printTemplateMessage.value = "打印模板已保存";
-}
+function saveActivePrintTemplate() { return persistPrintTemplate(false); }
+function copyActivePrintTemplate() { return persistPrintTemplate(true); }
 
-async function copyActivePrintTemplate() {
+async function persistPrintTemplate(copy: boolean) {
+  if (printTemplateSaving.value || accountSetSwitching.value) return;
   if (!canManagePrintTemplates.value) {
     printTemplateMessage.value = "当前角色无权维护打印模板。";
     return;
   }
-  const suffix = Date.now().toString().slice(-8);
-  const current = beginTemplateSave();
-  const result = await savePrintTemplate(printTemplateForm.documentType, {
-    templateCode: `COPY-${suffix}`,
-    templateName: `${printTemplateForm.templateName} 副本`,
-    roleCode: printTemplateForm.roleCode,
-    companyName: printTemplateForm.companyName,
-    headerNote: printTemplateForm.headerNote,
-    footerNote: printTemplateForm.footerNote,
-    showSignature: printTemplateForm.showSignature,
-    showSeal: printTemplateForm.showSeal,
-    isDefault: false,
-    paperSize: printTemplateForm.paperSize,
-    pageOrientation: printTemplateForm.pageOrientation,
-    marginTopMm: printTemplateForm.marginTopMm,
-    marginRightMm: printTemplateForm.marginRightMm,
-    marginBottomMm: printTemplateForm.marginBottomMm,
-    marginLeftMm: printTemplateForm.marginLeftMm,
-    copyCount: Number(printTemplateForm.copyCount) || 1
-  });
-  if (!current()) return;
-  if (!result.ok || !result.data) {
-    printTemplateMessage.value = result.message || "模板副本保存失败。";
-    return;
+  const pending = beginTemplateSave();
+  try {
+    const { documentType, documentTitle, enabled, ...draft } = printTemplateForm;
+    const result = await savePrintTemplate(documentType, {
+      ...draft,
+      templateCode: copy ? `COPY-${Date.now().toString().slice(-8)}` : draft.templateCode,
+      templateName: copy ? `${draft.templateName} 副本` : draft.templateName,
+      isDefault: copy ? false : draft.isDefault,
+      copyCount: Number(draft.copyCount) || 1
+    });
+    if (!pending.current()) return;
+    if (result.ok && result.data) upsertPrintTemplate(result.data);
+    if (!pending.unchanged()) return;
+    if (!result.ok || !result.data) {
+      printTemplateMessage.value = result.message || "打印模板保存失败。";
+      return;
+    }
+    applyPrintTemplateToForm(result.data);
+    printTemplateEdited.value = false;
+    printTemplateMessage.value = copy ? "模板副本已保存" : "打印模板已保存";
+  } finally {
+    pending.finish();
   }
-  applyPrintTemplateToForm(result.data);
-  upsertPrintTemplate(result.data);
-  printTemplateMessage.value = "模板副本已保存";
 }
 function upsertPrintTemplate(saved: PrintTemplateConfig) {
   const others = printTemplates.value

@@ -158,15 +158,33 @@ class SpecConsistencyTest {
             select 'T',b.id,b.product_id,w.id,1 from prod_bom b,md_warehouse w where w.code='CK-001'
             """);
         verifyList("production_task","production-task-form-list","task-track-report");
+        db.update("insert into production_material_issue(bill_no,task_id) select 'ISS',id from production_task where bill_no='T'");
+        db.update("insert into production_material_issue(bill_no,task_id,red_source_bill_id) select 'RED',task_id,id from production_material_issue where bill_no='ISS'");
+        db.update("insert into production_material_return(bill_no,bill_date,source_issue_id) select 'RET',current_date,id from production_material_issue where bill_no='ISS'");
+        db.update("insert into production_completion(bill_no,task_id,qty) select 'FIN',id,1 from production_task where bill_no='T'");
+        assertThat(output.printData("material-issue","RED",DisplayMode.OWN).header()).containsEntry("redSourceBillNo","ISS");
+        assertThat(output.printData("material-return","RET",DisplayMode.OWN).header()).containsEntry("billNo","RET");
+        assertThat(output.printData("product-in","FIN",DisplayMode.OWN).header()).containsEntry("billNo","FIN");
+        db.update("update production_material_issue set status='RED_REVERSED' where bill_no='ISS'");
+        assertThatThrownBy(() -> output.printData("material-issue","ISS",DisplayMode.OWN)).hasMessageContaining("409");
         for (String table : List.of("other_stock_in","other_stock_out","stock_transfer")) {
             db.update("insert into " + table + "(bill_no,bill_date) values ('ST',current_date)");
             boolean transfer = table.equals("stock_transfer");
+            if (transfer) assertThat(output.printData("stock-transfer","ST",DisplayMode.OWN).summary())
+                .containsEntry("totalAmount","0");
             String columns = transfer ? "source_warehouse_id,target_warehouse_id" : "warehouse_id";
             String values = transfer ? "w.id,(select id from md_warehouse where code<>'CK-001' limit 1)" : "w.id";
             db.update("insert into " + table + "_line(bill_id,line_no,product_id,qty," + columns + ") select h.id,1,p.id,1,"
                 + values + " from " + table + " h,md_product p,md_warehouse w where p.code='P' and w.code='CK-001'");
             String key = table.replace("other_stock","other").replace('_','-') + "-form-list";
             verifyList(table + "_line", key);
+            db.update("update "+table+"_line set product_name_snapshot=null,product_code_snapshot=' ',product_unit_snapshot=' '");
+            db.update("update md_product set name='现名' where code='P'");
+            var row=output.printData(table.replace('_','-'),"ST",DisplayMode.OWN).lines().getFirst();
+            assertThat(row).containsEntry("spec","历史未留存").containsEntry("productName","历史未留存")
+                .containsEntry("productCode","历史未留存").containsEntry("unit","历史未留存")
+                .containsEntry("warehouse","历史未留存").doesNotContainValue("现名");
+            assertThat(new java.util.ArrayList<>(row.keySet()).indexOf("unit")).isLessThan(new java.util.ArrayList<>(row.keySet()).indexOf("qty"));
             db.update("insert into " + table + "_line(bill_id,line_no,product_id,qty," + columns + ") select h.id,2,p.id,1,"
                 + values + " from " + table + " h,md_product p,md_warehouse w where p.code='Q' and w.code='CK-001'");
             assertThat(page(key).at("/rows/0/spec").asText()).isEmpty();
@@ -464,6 +482,8 @@ class SpecConsistencyTest {
         line.remove("unitPrice");
         requisitions.saveDraft(json.convertValue(req,PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest.class));
         assertThat(str("select unit_price from purchase_requisition_line")).isNull();
+        assertThat(output.printData("purchase-requisition","REQ",DisplayMode.OWN).lines().getFirst())
+            .containsEntry("unitPrice","").containsEntry("taxInclusiveUnitPrice","").containsEntry("amount","");
         line.put("supplierCode","S");
         line.put("unitPrice","1.234567");
         req.put("version",1);
@@ -641,10 +661,14 @@ class SpecConsistencyTest {
             select r.id,n,p.id,w.id,1,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w,generate_series(1,2) n
             where p.code='P' and w.code='CK-001'
             """);
+        db.update("update purchase_requisition_line set product_name_snapshot=NULL,product_code_snapshot=' ',product_spec_snapshot=NULL");
+        db.update("update md_product set name='新主档名' where code='P'");
         var legacy=output.printData("purchase-requisition","GROUP",DisplayMode.BOTH);
         assertThat(legacy.summary()).containsEntry("exchangeRate","历史未留存");
         assertThat(legacy.lines()).hasSize(2).allSatisfy(row -> assertThat(row)
-            .containsEntry("originalUnitPrice","历史未留存").containsEntry("partnerCode","未维护"));
+            .containsEntry("originalUnitPrice","历史未留存").containsEntry("partnerCode","未维护")
+            .containsEntry("ownName","历史未留存").containsEntry("ownCode","历史未留存")
+            .containsEntry("spec","历史未留存").doesNotContainValue("新主档名"));
         var lines=db.queryForList("""
             select l.id,l.qty,s.id as "supplierId",1.1 as "unitPrice" from purchase_requisition_line l
             join md_supplier s on s.code=case l.line_no when 1 then 'S' else 'S2' end

@@ -122,7 +122,25 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             mvc.perform(get("/api/documents/"+type+"/X/print-data").session(session).header(HEADER,id)).andExpect(status().isBadRequest());
         }
         mvc.perform(get("/api/documents/sales-order/MISSING/print-data").session(session).header(HEADER,id)).andExpect(status().isNotFound());
-        raw.update("insert into stock_count_loss(bill_no,bill_date,status) values ('LOSS',current_date,'VOIDED')");
+        raw.update("insert into md_customer(code,name) values ('PRINT-C','当前客户')");
+        raw.update("insert into sales_order(bill_no,customer_id,bill_date) select 'PRINT-S',id,current_date from md_customer where code='PRINT-C'");
+        String sales="/api/documents/sales-order/PRINT-S/print-data";
+        mvc.perform(get(sales).session(session)).andExpect(status().isConflict())
+            .andExpect(header().string("X-Account-Conflict","true"));
+        for (String expected:List.of(" ",UUID.randomUUID().toString()))
+            mvc.perform(get(sales).session(session).header(HEADER,expected)).andExpect(status().isConflict())
+                .andExpect(header().string("X-Account-Conflict","true"));
+        mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.header.billNo").value("PRINT-S"));
+        mvc.perform(get(sales).param("displayMode","INVALID").session(session).header(HEADER,id))
+            .andExpect(status().isBadRequest());
+        for (String type:List.of("cash-transfer","purchase-plan"))
+            mvc.perform(get("/api/documents/"+type+"/X/print-data").session(session).header(HEADER,id))
+                .andExpect(status().isBadRequest());
+        for (String mode:List.of("PARTNER","BOTH"))
+            mvc.perform(get("/api/documents/stock-transfer/MISSING/print-data").param("displayMode",mode)
+                .session(session).header(HEADER,id)).andExpect(status().isBadRequest());
+        raw.update("insert into stock_count_loss(bill_no,bill_date,status) values ('LOSS',current_date,'VOID')");
         mvc.perform(get("/api/documents/stock-count-loss/LOSS/print-data").session(session).header(HEADER,id)).andExpect(status().isConflict());
         raw.update("update stock_count_loss set status='DRAFT' where bill_no='LOSS'");
         String accountName=platform.queryForObject("select name from sys_account_set where id=?::uuid",String.class,id);
@@ -131,6 +149,16 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get("/api/documents/stock-count-loss/LOSS/print.html").session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(content().string(org.hamcrest.Matchers.containsString(accountName)))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("博莱德机械测试账套"))));
+        for (String company:List.of(accountName,"自定义打印抬头")) {
+            if (!company.equals(accountName))
+                mvc.perform(put("/api/documents/stock-count-loss/print-template").session(session).header(HEADER,id)
+                    .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper()
+                        .writeValueAsString(Map.of("companyName",company)))).andExpect(status().isOk());
+            byte[] bytes=mvc.perform(get("/api/documents/stock-count-loss/LOSS/print.pdf").session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+            assertThat(new String(bytes,java.nio.charset.StandardCharsets.ISO_8859_1)).contains(
+                HexFormat.of().withUpperCase().formatHex(company.getBytes(java.nio.charset.StandardCharsets.UTF_16BE)));
+        }
         for (String type:List.of("purchase-requisition","material-return")) {
             String path="/api/documents/"+type+"/print-template";
             mvc.perform(put(path).session(session).header(HEADER,id).contentType("application/json").content("{}"))

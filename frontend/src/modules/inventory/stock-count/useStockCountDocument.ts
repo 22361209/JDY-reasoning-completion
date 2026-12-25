@@ -9,7 +9,6 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   const document = useDocumentModule({
     documentType: "stockCount",
     saveType: "stockCount",
-    outputType: "stockCount",
     title: "盘点单",
     testPrefix: "stock-count",
     partyKind: "supplier",

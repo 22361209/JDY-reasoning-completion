@@ -89,7 +89,7 @@ test("管理页动态角色含当前及已选角色，仅角色模板与空单�
   const ref = value => ({ value });
   const manager = ref(true);
   const state = execute(code + "\nreturn { enabledPrintRoles, printRoleOptions, selectPrintTemplate };", {
-    ref, computed: fn => ({ get value() { return fn(); } }), printTemplateForm,
+    printSaveEpoch: 0, ref, computed: fn => ({ get value() { return fn(); } }), printTemplateForm,
     session: { userRoleCode: ref("MGR") }, defaultPrintTemplateForm: defaults,
     canManagePrintTemplates: manager, printTemplateMessage: ref(""), printTemplateEdited: ref(true),
     printTemplateDocumentTypes: [{documentType: "sales-order"}, {documentType: "sales-out"}],
@@ -126,9 +126,31 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.deepEqual([...types.matchAll(/documentType: "([^"]+)"/g)].map(m => m[1]).sort(),
     "sales-quote sales-order delivery-notice sales-out sales-return purchase-requisition purchase-order purchase-in purchase-return other-stock-in other-stock-out stock-transfer stock-count-loss material-issue material-return product-in".split(" ").sort());
   assert.match(read("modules/inventory/stock-count/StockCountForm.vue"), /variant === 'loss' && document.canOutput/);
+  const api = read("services/documentApi.ts");
+  const client = api.slice(api.indexOf("async function getDocumentPrintData("),api.indexOf("export async function fetchPrintTemplates("))
+    + api.slice(api.indexOf("async function callDocument("),api.indexOf("async function callDocumentLock("))
+    + api.slice(api.indexOf("async function documentError("),api.indexOf("function normalizeDocumentDetail("));
+  const {signal} = new AbortController();
+  const callsSeen = [];
+  const replies = [Response.json({}),Response.json({header:{billNo:"S"}}),
+    Response.json({message:" Failed to convert value of type java.lang.String "},{status:400})];
+  const getData = execute(client + "\nreturn getDocumentPrintData;", {
+    useSessionStore:()=>({accountSetId:{value:"ACCOUNT"}}),
+    fetch:async (url,init)=>{callsSeen.push({url,init});return replies.shift();}
+  });
+  assert.equal((await getData("sales-order","S","OWN&bad",signal)).ok,false);
+  assert.match(callsSeen[0].url,/OWN%26bad$/);
+  assert.equal(callsSeen[0].init.headers["X-Account-Set-Id"],"ACCOUNT");
+  assert.equal(callsSeen[0].init.signal,signal);
+  assert.equal((await getData("sales-order","S")).data.header.billNo,"S");
+  assert.doesNotMatch((await getData("sales-order","S")).message,/convert|java/);
   const saves = app.slice(app.indexOf("let printSaveEpoch ="), app.indexOf("function upsertPrintTemplate("));
   assert.doesNotMatch(saves, /querySelector|syncPrintTemplateTextInputs/);
-  assert.equal(saves.match(/if \(!current\(\)\) return;/g).length, 2);
+  const controls = [...app.matchAll(/<(?:input|select|textarea) v-model(?:[.]number)?="printTemplateForm[.](\w+)"[^>]*>/g)]
+    .filter(([,name]) => !["documentType","templateCode"].includes(name));
+  assert.equal(controls.length,15);
+  for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);
+  assert.equal(app.match(/:disabled="!canManagePrintTemplates [^"]*printTemplateSaving[^"]*" data-testid="print-template-(?:save|copy)"/g).length,2);
   const permission = app.indexOf("const canManagePrintTemplates =");
   const start = app.indexOf("let printLoadEpoch =");
   assert.ok(permission >= 0 && start > permission);
@@ -144,34 +166,51 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     let change, finish;
     const pending = new Promise(resolve => { finish = resolve; });
     const bindings = {
-      session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      ref, accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
       printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "" },
       printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
       fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
       selectPrintTemplate: () => assert.fail("迟到响应不得回填"),
       watch(read, clear, options) {
         assert.equal(options.flush, "sync");
+        if (typeof read !== "function") return;
         const before = read();
         change = () => { assert.notDeepEqual(read(), before); clear(); };
       }
     };
-    const begin = execute(saves + "\nreturn beginTemplateSave;", { ...bindings, printLoadEpoch: 0, watch() {} });
-    const old = begin();
-    const current = begin();
-    assert.equal(old(), false);
-    assert.equal(current(), true);
-    const load = execute(watchSource + loader + "\nreturn loadPrintTemplates;", bindings);
+    let resolveSave, calls=0;
+    bindings.savePrintTemplate = () => { calls++; return new Promise(resolve=>{ resolveSave=resolve; }); };
+    bindings.applyPrintTemplateToForm = data => Object.assign(bindings.printTemplateForm,data);
+    bindings.upsertPrintTemplate = data => { bindings.printTemplates.value=[data]; };
+    const {load,save,copy,begin,saving} = execute(watchSource + loader + saves +
+      "\nreturn {load:loadPrintTemplates,save:saveActivePrintTemplate,copy:copyActivePrintTemplate,begin:beginTemplateSave,saving:printTemplateSaving};", bindings);
+    const stale = load();
+    const first = copy();
+    await save();
+    assert.equal(calls,1);
+    assert.equal(saving.value,true);
+    resolveSave({ok:true,data:{companyName:"副本"}});
+    await first;
+    assert.equal(saving.value,false);
+    assert.equal(bindings.printTemplateEdited.value,false);
+    finish({ok:true,data:["stale"]});
+    await stale;
+    assert.deepEqual(bindings.printTemplates.value,[{companyName:"副本"}]);
+    bindings.fetchPrintTemplates = () => new Promise(resolve=>{finish=resolve;});
     const request = load();
+    const current = begin();
+    assert.equal(current.current(),true);
     const previous = session[field].value;
     session[field].value = "NEW";
     change();
-    if (field !== "accountSetCode") assert.equal(current(), false);
+    assert.equal(current.current(),false);
     assert.deepEqual(bindings.printTemplates.value, []);
     assert.deepEqual(bindings.enabledPrintRoles.value, []);
     assert.deepEqual(bindings.printTemplateForm, bindings.defaultPrintTemplateForm);
     assert.equal(bindings.printTemplateEdited.value, false);
     assert.equal(bindings.printTemplateMessage.value, "");
     session[field].value = previous;
+    assert.equal(current.current(),false);
     finish({ ok: true, data: ["stale"] });
     await request;
     assert.deepEqual(bindings.printTemplates.value, []);

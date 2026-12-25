@@ -344,12 +344,17 @@ public class PrintRegistry {
         String unit = switch (key) {
             case "taxRate" -> "%";
             case "qty" -> "unit";
+            case "grossWeight", "netWeight" -> "kg";
             case "exchangeRate" -> "";
             case "baseAmount" -> "本位币";
             default -> decimal ? "单据币种" : "";
         };
-        String missing = decimal || key.equals("currency") || key.equals("taxIncluded") ? "历史未留存"
-            : key.startsWith("partner") ? "未维护" : "";
+        String missing = switch (key) {
+            case "partnerCode", "partnerName" -> "未维护";
+            case "ownCode", "ownName", "productCode", "productName", "spec", "unit", "warehouse",
+                 "counterparty", "currency", "taxIncluded" -> "历史未留存";
+            default -> decimal ? "历史未留存" : "";
+        };
         return new PrintFieldDef(key, column.title(), level, decimal ? "decimal" : key.equals("billDate") ? "date" : "text",
             precision, unit, !key.startsWith("partner"), missing);
     }
@@ -360,12 +365,15 @@ public class PrintRegistry {
         boolean production = category.equals("生产");
         var header = new ArrayList<>(List.of(new Column("billNo","单据编号"), new Column("billDate","业务日期"),
             new Column("status","状态"), new Column("counterparty","往来单位"), new Column("createdByName","制单")));
-        if (production) header.addAll(List.of(new Column("auditorName","审核"), new Column("currentWorkshopName","车间现名参考")));
+        if (production) header.addAll(List.of(new Column("auditorName","审核"), new Column("currentWorkshopName","车间现名参考"),
+            new Column("redSourceBillNo","红冲原单号")));
         if (trade) header.add(new Column("currency","币种"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
         var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null));
-        if (!trade) columns.add(new Column("unit","单位"));
+        if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
+        columns.add(new Column("netWeight","净重",true));
+        columns.add(new Column("grossWeight","毛重",true));
         String permission = documentPermissionPolicy.permissionCode(permissionDocumentType(type), DocumentAction.READ);
         return new PrintDocumentMeta(type, title(type), category, permission.substring(0, permission.lastIndexOf('.')),
             type.equals("stock-count-loss") ? List.of("DRAFT","AUDITED") : List.of("DRAFT","AUDITED","REVERSED"),
@@ -379,24 +387,34 @@ public class PrintRegistry {
         for (var field : fields) {
             String key = field.key();
             if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && key.startsWith("own")) continue;
+            if ("UNPRICED".equals(row.get("priceSource")) && switch (key) {
+                case "originalUnitPrice", "unitPrice", "taxInclusiveUnitPrice", "amount", "taxAmount",
+                     "priceTaxTotal", "baseAmount", "taxIncluded", "taxRate" -> true;
+                default -> false;
+            }) {
+                result.put(key, "");
+                continue;
+            }
             Object raw = row.get(key);
             String text = raw instanceof BigDecimal number ? number.toPlainString() : java.util.Objects.toString(raw, "");
             result.put(key, text.isBlank()
                 ? field.missingPolicy() : text);
         }
-        return Map.copyOf(result);
+        return java.util.Collections.unmodifiableMap(new LinkedHashMap<>(result));
     }
 
     @TenantTransactional(readOnly = true)
     public PrintDocumentPayload printData(String documentType, String billNo, DisplayMode mode) {
         if (!supportedDocumentTypes().contains(documentType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "暂不支持该单据输出");
-        var data = payload(documentType, billNo, mode);
+        if (!canRead(documentType)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权读取此单据");
         var meta = metadata(documentType, true, canManage());
-        if (!meta.allowedStatuses().contains(data.header().get("status")))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前单据状态不允许打印");
         if (!meta.supportsDisplayMode().contains(mode))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "该单据不支持此编码模式");
+        TenantContext.requireTenant();
+        var data = entry(documentType).loader().load(billNo, mode, true);
+        if (!meta.allowedStatuses().contains(data.header().get("status")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前单据状态不允许打印");
         return new PrintDocumentPayload(documentType, mode, values(data.header(), meta.headerFields(), mode),
             data.lines().stream().map(row -> values(row, meta.lineColumns(), mode)).toList(),
             values(data.header(), meta.summaryFields(), mode),
@@ -405,14 +423,14 @@ public class PrintRegistry {
 
     @FunctionalInterface
     private interface Loader {
-        DocumentPayload load(String billNo, DisplayMode mode);
+        DocumentPayload load(String billNo, DisplayMode mode, boolean historical);
     }
 
     private record Entry(String type, String label, String category, String permissionKey, Loader loader) {}
 
     private Entry trade(String type, String label, String category, String key) {
         // Only these internal constants can become SQL identifiers.
-        return new Entry(type, label, category, key, (bill, mode) -> tradePayload(type.replace('-', '_'), bill, mode));
+        return new Entry(type, label, category, key, (bill, mode, historical) -> tradePayload(type.replace('-', '_'), bill, mode, historical));
     }
 
     private final Entry retiredPlan = trade("purchase-plan", "采购计划单", "采购", "purchasePlan");
@@ -427,19 +445,19 @@ public class PrintRegistry {
         trade("purchase-in", "采购入库单", "采购", "purchaseIn"),
         trade("purchase-return", "采购退货单", "采购", "purchaseReturn"),
         new Entry("other-stock-in", "其他入库单", "库存", "otherStockIn",
-            (billNo, mode) -> inventoryBillPayload("other_stock_in", "other_stock_in_line", "其他入库单", billNo)),
+            (billNo, mode, historical) -> inventoryBillPayload("other_stock_in", "other_stock_in_line", "其他入库单", billNo, historical)),
         new Entry("other-stock-out", "其他出库单", "库存", "otherStockOut",
-            (billNo, mode) -> inventoryBillPayload("other_stock_out", "other_stock_out_line", "其他出库单", billNo)),
+            (billNo, mode, historical) -> inventoryBillPayload("other_stock_out", "other_stock_out_line", "其他出库单", billNo, historical)),
         new Entry("stock-transfer", "调拨单", "库存", "stockTransfer",
-            (billNo, mode) -> stockTransferPayload(billNo)),
+            (billNo, mode, historical) -> stockTransferPayload(billNo, historical)),
         new Entry("stock-count-loss", "盘亏单", "库存", "stockCountLoss",
-            (billNo, mode) -> stockCountLossPayload(billNo)),
+            (billNo, mode, historical) -> stockCountLossPayload(billNo, historical)),
         new Entry("material-issue", "生产领料单", "生产", "materialIssue",
-            (billNo, mode) -> productionBillPayload("production_material_issue", "production_material_issue_line", "issue_id", "生产领料单", billNo)),
+            (billNo, mode, historical) -> productionBillPayload("production_material_issue", "production_material_issue_line", "issue_id", "生产领料单", billNo)),
         new Entry("material-return", "生产退料单", "生产", "materialReturn",
-            (billNo, mode) -> materialReturnPayload(billNo)),
+            (billNo, mode, historical) -> materialReturnPayload(billNo)),
         new Entry("product-in", "产品入库单", "生产", "productIn",
-            (billNo, mode) -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo))
+            (billNo, mode, historical) -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo))
     );
 
     private Entry entry(String type) {
@@ -464,7 +482,7 @@ public class PrintRegistry {
         var entry = entry(documentType);
         if (!canRead(documentType)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权读取此单据");
         TenantContext.requireTenant();
-        return entry.loader().load(billNo, mode);
+        return entry.loader().load(billNo, mode, false);
     }
 
     private static String counterparty(DocumentPayload payload) {
@@ -496,8 +514,8 @@ public class PrintRegistry {
         return new DocumentPayload(headers.getFirst(),lines);
     }
 
-    private DocumentPayload stockCountLossPayload(String billNo) {
-        var payload = inventoryBillPayload("stock_count_loss", "stock_count_loss_line", "盘亏单", billNo);
+    private DocumentPayload stockCountLossPayload(String billNo, boolean historical) {
+        var payload = inventoryBillPayload("stock_count_loss", "stock_count_loss_line", "盘亏单", billNo, historical);
         var status = String.valueOf(payload.header().get("status"));
         if (!"DRAFT".equals(status) && !"AUDITED".equals(status)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "当前盘亏单状态不允许输出");
@@ -505,7 +523,8 @@ public class PrintRegistry {
         return payload;
     }
 
-    private DocumentPayload tradePayload(String table, String billNo, DisplayMode mode) {
+    // The structured API disables live lookup joins. Legacy renderers retain their original fallback.
+    private DocumentPayload tradePayload(String table, String billNo, DisplayMode mode, boolean historical) {
         TenantContext.requireTenant();
         boolean purchase = table.startsWith("purchase_");
         String partner = purchase ? "supplier" : "customer";
@@ -518,12 +537,12 @@ public class PrintRegistry {
         };
         var header = jdbcTemplate.queryForList("""
             SELECT b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name','') AS "createdByName",
-                   coalesce(to_jsonb(b)->>'supplier_name_snapshot', to_jsonb(b)->>'customer_name_snapshot', c.name, '') AS counterparty,
+                   coalesce(to_jsonb(b)->>'supplier_name_snapshot', to_jsonb(b)->>'customer_name_snapshot', CASE WHEN NOT ? THEN c.name END) AS counterparty,
                    b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
                    b.exchange_rate AS "exchangeRate", b.base_amount AS "baseAmount",
                    coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','历史未留存') AS currency
             FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
-            """.formatted(table, partner, partner), billNo.trim());
+            """.formatted(table, partner, partner), historical, billNo.trim());
         if (header.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         var tax = table.equals("purchase_plan") ? "tax_rate_snapshot" : "tax_rate";
         var price = table.equals("purchase_plan") ? "unit_price_snapshot" : "unit_price";
@@ -532,12 +551,14 @@ public class PrintRegistry {
                    to_jsonb(l)->>'source_delivery_notice_no',to_jsonb(l)->>'source_purchase_plan_no',
                    to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no',
                    nullif(btrim(to_jsonb(l)->>'source_plan_no'),''),'') AS "sourceOrderNo",
+                   l.price_source AS "priceSource",
+                   to_jsonb(l)->>'net_weight_snapshot' AS "netWeight", to_jsonb(l)->>'gross_weight_snapshot' AS "grossWeight",
                    coalesce(nullif(l.product_code_snapshot,''),p.code,'') AS "ownCode",
                    coalesce(nullif(l.product_name_snapshot,''),p.name,'') AS "ownName",
                    coalesce(nullif(trim(l.partner_material_code),''),'未维护') AS "partnerCode",
                    coalesce(nullif(trim(l.partner_material_name),''),'未维护') AS "partnerName",
                    coalesce(l.product_spec_snapshot,p.spec,'') AS spec, coalesce(l.product_unit_snapshot,p.unit,'') AS unit,
-                   coalesce(w.name,'') AS warehouse, coalesce(trim_scale(l.qty)::text,'') AS qty,
+                   coalesce(w.name,to_jsonb(l)->>'warehouse_name_snapshot') AS warehouse, coalesce(trim_scale(l.qty)::text,'') AS qty,
                    l.exchange_rate AS "exchangeRate", CASE WHEN l.tax_included THEN '是' WHEN NOT l.tax_included THEN '否' END AS "taxIncluded",
                    trim_scale(l.original_unit_price) AS "originalUnitPrice",
                    CASE WHEN l.price_source='UNPRICED' THEN NULL ELSE trim_scale(l.%1$s) END AS "unitPrice",
@@ -545,14 +566,14 @@ public class PrintRegistry {
                         ELSE trim_scale(round(l.%1$s*(1+l.%2$s/100),6)) END AS "taxInclusiveUnitPrice",
                    trim_scale(l.%2$s) AS "taxRate", l.amount, l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal", l.base_amount AS "baseAmount", to_jsonb(l)->>'line_remark' AS "lineRemark"
-            FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
-            LEFT JOIN md_product p ON p.id=l.product_id
+            FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON NOT ? AND w.id=l.warehouse_id
+            LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
-            """.formatted(price, tax, table, fk), billNo.trim());
+            """.formatted(price, tax, table, fk), historical, historical, billNo.trim());
         return new DocumentPayload(header.getFirst(), lines, mode);
     }
 
-    private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo) {
+    private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo, boolean historical) {
         var header = jdbcTemplate.queryForList("""
             SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
                    COALESCE(b.department, ?) AS counterparty,
@@ -561,7 +582,7 @@ public class PrintRegistry {
                    b.total_amount AS "totalAmount"
             FROM %s b
             WHERE b.bill_no = ?
-            """.formatted(table), documentLabel, billNo);
+            """.formatted(table), historical ? null : documentLabel, billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
         }
@@ -574,31 +595,31 @@ public class PrintRegistry {
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   w.name AS warehouse,
+                   coalesce(w.name,to_jsonb(l)->>'warehouse_name_snapshot') AS warehouse,
                    l.qty::text AS qty,
                    l.unit_price::text AS "unitPrice",
                    l.amount::text AS amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM %s l
             JOIN %s b ON b.id = l.bill_id
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
+            LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id
+            LEFT JOIN md_warehouse w ON NOT ? AND w.id = l.warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """.formatted(lineTable, table), billNo);
+            """.formatted(lineTable, table), historical, historical, billNo);
         return new DocumentPayload(header.get(0), lines);
     }
 
-    private DocumentPayload stockTransferPayload(String billNo) {
+    private DocumentPayload stockTransferPayload(String billNo, boolean historical) {
         var header = jdbcTemplate.queryForList("""
             SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
-                   COALESCE(b.department, '仓储部') AS counterparty,
+                   COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
-                   (SELECT SUM(amount) FROM stock_transfer_line WHERE bill_id=b.id) AS "totalAmount"
+                   (SELECT COALESCE(SUM(amount), 0) FROM stock_transfer_line WHERE bill_id=b.id) AS "totalAmount"
             FROM stock_transfer b
             WHERE b.bill_no = ?
-            """, billNo);
+            """, historical ? null : "仓储部", billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "调拨单不存在");
         }
@@ -611,19 +632,20 @@ public class PrintRegistry {
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
-                   sw.name || ' -> ' || tw.name AS warehouse,
+                   coalesce(sw.name,to_jsonb(l)->>'source_warehouse_name_snapshot') || ' -> ' ||
+                   coalesce(tw.name,to_jsonb(l)->>'target_warehouse_name_snapshot') AS warehouse,
                    l.qty::text AS qty,
                    l.unit_price::text AS "unitPrice",
                    l.amount::text AS amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM stock_transfer_line l
             JOIN stock_transfer b ON b.id = l.bill_id
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse sw ON sw.id = l.source_warehouse_id
-            JOIN md_warehouse tw ON tw.id = l.target_warehouse_id
+            LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id
+            LEFT JOIN md_warehouse sw ON NOT ? AND sw.id = l.source_warehouse_id
+            LEFT JOIN md_warehouse tw ON NOT ? AND tw.id = l.target_warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, historical, historical, historical, billNo);
         return new DocumentPayload(header.get(0), lines);
     }
 
@@ -712,7 +734,8 @@ public class PrintRegistry {
     private PrintTemplate effectiveTemplate(String type) {
         var t = printTemplate(type);
         if (!t.companyName().isBlank()) return t;
-        String name = java.util.Objects.toString(session.currentAccountSet().get("name"), "").trim();
+        var account = session.currentAccountSet();
+        String name = account == null ? "" : java.util.Objects.toString(account.get("name"), "").trim();
         return new PrintTemplate(t.templateCode(), t.templateName(), t.roleCode(), name, t.headerNote(), t.footerNote(),
             t.showSignature(), t.showSeal(), t.isDefault(), t.paperSize(), t.pageOrientation(), t.marginTopMm(),
             t.marginRightMm(), t.marginBottomMm(), t.marginLeftMm(), t.copyCount(), t.enabled());
@@ -970,7 +993,7 @@ public class PrintRegistry {
     }
 
     private int mmToPt(String value) {
-        return BigDecimal.valueOf(Double.parseDouble(value)).multiply(BigDecimal.valueOf(72)).divide(BigDecimal.valueOf(25.4), 0, java.math.RoundingMode.HALF_UP).intValue();
+        return new BigDecimal(value).multiply(BigDecimal.valueOf(72)).divide(new BigDecimal("25.4"), 0, java.math.RoundingMode.HALF_UP).intValue();
     }
 
     private String normalizePaperSize(String value) {

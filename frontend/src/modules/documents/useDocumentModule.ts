@@ -54,7 +54,7 @@ import {
 export interface DocumentModuleOptions {
   documentType: OpenableDocumentType;
   saveType?: DocumentType;
-  outputType: OutputDocumentType;
+  outputType?: OutputDocumentType;
   title: string;
   testPrefix: string;
   partyKind: "customer" | "supplier" | "organization";
@@ -312,7 +312,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.billNo
   ));
   const canOutput = computed(() => Boolean(
-    canRead.value &&
+    config.outputType && canRead.value &&
     documentSessionKey.value === stockCountSessionKey.value &&
     hasPersistedDraft.value &&
     form.billNo.trim() &&
@@ -1256,7 +1256,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function exportCurrent() {
-    if (!canOutput.value) {
+    if (!config.outputType || !canOutput.value) {
       message.value = "请先保存单据后再引出。";
       return;
     }
@@ -1277,7 +1277,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function printCurrent() {
-    if (!canOutput.value) {
+    if (!config.outputType || !canOutput.value) {
       message.value = "请先保存单据后再打印。";
       return;
     }

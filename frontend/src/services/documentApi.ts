@@ -1,3 +1,5 @@
+import type { DisplayMode } from "../app/displayMode";
+import { useSessionStore } from "../stores/session";
 import { productionResponse } from "./productionResponse";
 import { productionAttempt } from "./productionRetry";
 import { fetchOutput } from "./tradeOutput";
@@ -115,8 +117,6 @@ const outputTypeByDocumentType = {
   otherStockIn: "other-stock-in",
   otherStockOut: "other-stock-out",
   stockTransfer: "stock-transfer",
-  stockCount: "stock-count",
-  stockCountGain: "stock-count-gain",
   stockCountLoss: "stock-count-loss"
 } as const;
 
@@ -568,29 +568,34 @@ export async function fetchPrintTemplateRoles(): Promise<string[]> {
     : [];
 }
 
-type PrintMode = "OWN" | "PARTNER" | "BOTH";
-interface PrintFieldDef {
+export interface PrintFieldDef {
   key: string; label: string; level: string; type: string; precision: number | null;
   unit: string; defaultVisible: boolean; missingPolicy: string;
 }
 export interface PrintCapability {
   documentType: string; label: string; category: string; permissionPrefix: string;
-  allowedStatuses: string[]; supportsDisplayMode: PrintMode[]; supportsPrice: boolean; supportsCurrency: boolean;
+  allowedStatuses: string[]; supportsDisplayMode: DisplayMode[]; supportsPrice: boolean; supportsCurrency: boolean;
   headerFields: PrintFieldDef[]; lineColumns: PrintFieldDef[]; summaryFields: PrintFieldDef[];
   canRead: boolean; canManage: boolean;
 }
 export interface PrintData {
-  documentType: string; displayMode: PrintMode; header: Record<string, string>;
-  lines: Record<string, string>[]; summary: Record<string, string>; template: PrintTemplateConfig;
+  documentType: string; displayMode: DisplayMode; header: Record<string, string>;
+  lines: Partial<Record<string, string>>[]; summary: Record<string, string>; template: PrintTemplateConfig;
 }
 export async function getPrintCapabilities(): Promise<PrintCapability[] | null> {
   const result = await callDocument("/api/documents/print-capabilities", "GET");
   return result.ok && Array.isArray(result.data) ? result.data as PrintCapability[] : null;
 }
 
-export async function getDocumentPrintData(type: string, billNo: string, displayMode: PrintMode = "OWN") {
-  const result = await callDocument(`/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data?displayMode=${displayMode}`, "GET");
-  return { ...result, data: result.ok ? result.data as PrintData : undefined };
+export async function getDocumentPrintData(type: string, billNo: string, displayMode: DisplayMode = "OWN", signal?: AbortSignal) {
+  const account = useSessionStore().accountSetId.value;
+  const url = `/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data?displayMode=${encodeURIComponent(displayMode)}`;
+  const result = await callDocument(url, "GET", undefined, signal, account);
+  const data = result.data;
+  if (result.ok && (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length)) {
+    return { ...result, ok: false, data: undefined, message: "打印数据格式异常。" };
+  }
+  return { ...result, data: result.ok ? data as PrintData : undefined };
 }
 
 export async function fetchPrintTemplates(): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
@@ -645,13 +650,13 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   return { ...base, supplierCode: payload.partyCode };
 }
 
-async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean }> {
+async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal, account?: string): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean }> {
   try {
     const attempt = method==="POST" && url.startsWith("/api/production/") && body
       ? await productionAttempt(url,body as Record<string,unknown>) : undefined;
     const response = await fetch(url, {
       method, signal,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
+      headers: account !== undefined ? { "X-Account-Set-Id": account } : body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(attempt?.body ?? body) : undefined
     });
     if (url.startsWith("/api/production/") || /^\/api\/document-lifecycle\/(productionPlan|productionTask|materialIssue|materialReturn|materialScrap|productIn)\//.test(url)) {
@@ -689,9 +694,10 @@ async function documentError(response: Response) {
   if (status === 401 || status === 403 || status >= 500) return fallback;
   try {
     const payload = JSON.parse(await response.text());
-    const message = payload?.reason || payload?.message || payload?.detail;
+    const reason = payload?.reason || payload?.message || payload?.detail;
+    const message = typeof reason === "string" ? reason.trim() : "";
     return { versionConflict: status === 409 && (payload?.code === "PURCHASE_VERSION_CONFLICT" || payload?.code === "PRODUCTION_VERSION_CONFLICT"),
-      message: typeof message === "string" && !/<[^>]*>/.test(message) ? message : fallback.message };
+      message: message && !/<[^>]*>|failed to convert|type mismatch|exception|java\.|org\.springframework|no enum constant/i.test(message) ? message : fallback.message };
   } catch { return fallback; }
 }
 

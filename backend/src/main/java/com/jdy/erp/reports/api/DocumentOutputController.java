@@ -31,8 +31,26 @@ public class DocumentOutputController {
     }
 
     @GetMapping("/{documentType}/{billNo}/print-data")
-    public PrintRegistry.PrintDocumentPayload printData(@PathVariable String documentType, @PathVariable String billNo,
-            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+    public PrintRegistry.PrintDocumentPayload printDataHttp(@PathVariable String documentType, @PathVariable String billNo,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") String displayMode,
+            @org.springframework.web.bind.annotation.RequestHeader(value = "X-Account-Set-Id", required = false) String expected,
+            jakarta.servlet.http.HttpServletResponse response) {
+        if (!com.jdy.erp.system.tenant.TenantContext.requireTenant().accountSetId().equals(expected)) {
+            response.setHeader("X-Account-Conflict", "true");
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                "账套已切换，请刷新后重试");
+        }
+        DisplayMode mode;
+        try {
+            mode = DisplayMode.valueOf(displayMode);
+        } catch (IllegalArgumentException invalid) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                "不支持的编码模式");
+        }
+        return printData(documentType, billNo, mode);
+    }
+
+    public PrintRegistry.PrintDocumentPayload printData(String documentType, String billNo, DisplayMode displayMode) {
         return registry.printData(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
     }
 

@@ -28,6 +28,8 @@
     :show-unfreeze="showUnfreeze"
     :show-delete="showDelete"
     :can-delete="canDelete"
+    :show-export="showExport"
+    :show-print="showPrint"
     :can-output="isDocumentForm && canOutput"
     :show-push-down="showPushDown"
     :can-push-down="canPushDown"
@@ -310,6 +312,8 @@ const props = withDefaults(defineProps<{
   isDraft: boolean;
   canCreate?: boolean;
   canEdit?: boolean;
+  showExport?: boolean;
+  showPrint?: boolean;
   canOutput?: boolean;
   canAudit: boolean;
   canReverse: boolean;
@@ -438,6 +442,8 @@ const props = withDefaults(defineProps<{
   sourceOrderNoHeadReadonly: false,
   showOwnerNameHeadField: true,
   showPriceAmountColumns: true,
+  showExport: true,
+  showPrint: true,
   canOutput: true,
   canCreate: true,
   canEdit: true,

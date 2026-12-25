@@ -5,7 +5,6 @@ export function useStockCountGainDocument(options: Parameters<typeof useDocument
   return useDocumentModule({
     documentType: "stockCountGain",
     saveType: "stockCountGain",
-    outputType: "stockCountGain",
     title: "盘盈单",
     testPrefix: "stock-count-gain",
     partyKind: "supplier",
