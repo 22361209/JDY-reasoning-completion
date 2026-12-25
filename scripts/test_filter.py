@@ -125,6 +125,7 @@ EXCEPTIONS = {
     "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java": "F034",
     "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "F031",
     "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java": "F035",
+    "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java": "F009",
     "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java": "F009",
     "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java": "F029",
     "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "infra.security",

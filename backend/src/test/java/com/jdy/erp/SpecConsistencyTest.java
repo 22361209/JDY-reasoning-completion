@@ -274,6 +274,14 @@ class SpecConsistencyTest {
 
     private void modes(String type, String no) {
         for (var mode:DisplayMode.values()) {
+            var data=output.printData(type,no,mode);
+            assertThat(data.summary()).containsEntry("exchangeRate","0.051234");
+            assertThat(data.lines()).isNotEmpty();
+            for (var row:data.lines()) {
+                assertThat(row.get("qty")).matches("-?[0-9]+([.][0-9]+)?");
+                assertThat(row.containsKey("ownCode")).isEqualTo(mode!=DisplayMode.PARTNER);
+                assertThat(row.containsKey("partnerCode")).isEqualTo(mode!=DisplayMode.OWN);
+            }
             var csv=output.exportCsv(type,no,mode).getBody();
             var html=output.printHtml(type,no,mode).getBody();
             var pdf=new String(output.printPdf(type,no,mode).getBody(),StandardCharsets.ISO_8859_1);
@@ -599,6 +607,8 @@ class SpecConsistencyTest {
             select price_source from sales_quote_line where price_version is null and partner_mapping_id is null
             and partner_material_code is null and customer_material_code is null
             """)).isEqualTo("MANUAL");
+        assertThat(output.printData("sales-quote",no,DisplayMode.PARTNER).lines().getFirst())
+            .containsEntry("partnerCode","未维护").doesNotContainKey("ownCode");
         assertThat(output.exportCsv("sales-quote",no,DisplayMode.PARTNER).getBody()).contains("未维护");
     }
 
@@ -631,6 +641,10 @@ class SpecConsistencyTest {
             select r.id,n,p.id,w.id,1,p.code,p.name from purchase_requisition r,md_product p,md_warehouse w,generate_series(1,2) n
             where p.code='P' and w.code='CK-001'
             """);
+        var legacy=output.printData("purchase-requisition","GROUP",DisplayMode.BOTH);
+        assertThat(legacy.summary()).containsEntry("exchangeRate","历史未留存");
+        assertThat(legacy.lines()).hasSize(2).allSatisfy(row -> assertThat(row)
+            .containsEntry("originalUnitPrice","历史未留存").containsEntry("partnerCode","未维护"));
         var lines=db.queryForList("""
             select l.id,l.qty,s.id as "supplierId",1.1 as "unitPrice" from purchase_requisition_line l
             join md_supplier s on s.code=case l.line_no when 1 then 'S' else 'S2' end

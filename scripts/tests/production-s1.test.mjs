@@ -73,7 +73,7 @@ test("production read SQL never substitutes live master values or constant depar
   const root="backend/src/main/java/com/jdy/erp/";
   for(const file of readdirSync(root,{recursive:true}).filter(x=>x.endsWith(".java"))) {
     const module=file.startsWith("production/");
-    if (!module && !/(?:ListQueryAdapter|StubListSeedRowsProvider|ListStubController|DocumentOutputController)\.java$/.test(file)) continue;
+    if (!module && !/(?:ListQueryAdapter|StubListSeedRowsProvider|ListStubController|DocumentOutputController|PrintRegistry)\.java$/.test(file)) continue;
     const src=read(root+file);
     const queries=module?[src]:[...src.matchAll(/"""([\s\S]*?)"""/g)].map(m=>m[1]).filter(q=>/\bproduction_/.test(q));
     for(const sql of queries) {

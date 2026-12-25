@@ -83,7 +83,7 @@ test("管理页动态角色含当前及已选角色，仅角色模板与空单�
   const app = read("app/App.vue");
   const code = app.slice(app.indexOf("const enabledPrintRoles ="), app.indexOf("const currentDocumentTemplates ="))
     + app.match(/function preferredPrintTemplate\([\s\S]*?\n}/)[0]
-    + app.slice(app.indexOf("function selectPrintTemplate("), app.indexOf("async function saveActivePrintTemplate("));
+    + app.slice(app.indexOf("function selectPrintTemplate("), app.indexOf("let printSaveEpoch ="));
   const printTemplateForm = { documentType: "old", companyName: "Old", roleCode: "OLD", headerNote: "Old" };
   const defaults = { templateCode: "STANDARD", roleCode: "", companyName: "", headerNote: "", footerNote: "" };
   const ref = value => ({ value });
@@ -122,6 +122,13 @@ test("转账忽略 HTML 与英文错误状态，使用安全原因或中文兜�
 
 test("模板监听在权限声明后同步初始化，切账套或角色清空并拒绝迟到响应", async () => {
   const app = read("app/App.vue");
+  const types = read("app/documentModel.ts").split("export const printTemplateDocumentTypes = [")[1].split("];")[0];
+  assert.deepEqual([...types.matchAll(/documentType: "([^"]+)"/g)].map(m => m[1]).sort(),
+    "sales-quote sales-order delivery-notice sales-out sales-return purchase-requisition purchase-order purchase-in purchase-return other-stock-in other-stock-out stock-transfer stock-count-loss material-issue material-return product-in".split(" ").sort());
+  assert.match(read("modules/inventory/stock-count/StockCountForm.vue"), /variant === 'loss' && document.canOutput/);
+  const saves = app.slice(app.indexOf("let printSaveEpoch ="), app.indexOf("function upsertPrintTemplate("));
+  assert.doesNotMatch(saves, /querySelector|syncPrintTemplateTextInputs/);
+  assert.equal(saves.match(/if \(!current\(\)\) return;/g).length, 2);
   const permission = app.indexOf("const canManagePrintTemplates =");
   const start = app.indexOf("let printLoadEpoch =");
   assert.ok(permission >= 0 && start > permission);
@@ -137,7 +144,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     let change, finish;
     const pending = new Promise(resolve => { finish = resolve; });
     const bindings = {
-      session, canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
       printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "" },
       printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
       fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
@@ -148,11 +155,17 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
         change = () => { assert.notDeepEqual(read(), before); clear(); };
       }
     };
+    const begin = execute(saves + "\nreturn beginTemplateSave;", { ...bindings, printLoadEpoch: 0, watch() {} });
+    const old = begin();
+    const current = begin();
+    assert.equal(old(), false);
+    assert.equal(current(), true);
     const load = execute(watchSource + loader + "\nreturn loadPrintTemplates;", bindings);
     const request = load();
     const previous = session[field].value;
     session[field].value = "NEW";
     change();
+    if (field !== "accountSetCode") assert.equal(current(), false);
     assert.deepEqual(bindings.printTemplates.value, []);
     assert.deepEqual(bindings.enabledPrintRoles.value, []);
     assert.deepEqual(bindings.printTemplateForm, bindings.defaultPrintTemplateForm);

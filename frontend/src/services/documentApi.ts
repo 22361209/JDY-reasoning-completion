@@ -568,6 +568,31 @@ export async function fetchPrintTemplateRoles(): Promise<string[]> {
     : [];
 }
 
+type PrintMode = "OWN" | "PARTNER" | "BOTH";
+interface PrintFieldDef {
+  key: string; label: string; level: string; type: string; precision: number | null;
+  unit: string; defaultVisible: boolean; missingPolicy: string;
+}
+export interface PrintCapability {
+  documentType: string; label: string; category: string; permissionPrefix: string;
+  allowedStatuses: string[]; supportsDisplayMode: PrintMode[]; supportsPrice: boolean; supportsCurrency: boolean;
+  headerFields: PrintFieldDef[]; lineColumns: PrintFieldDef[]; summaryFields: PrintFieldDef[];
+  canRead: boolean; canManage: boolean;
+}
+export interface PrintData {
+  documentType: string; displayMode: PrintMode; header: Record<string, string>;
+  lines: Record<string, string>[]; summary: Record<string, string>; template: PrintTemplateConfig;
+}
+export async function getPrintCapabilities(): Promise<PrintCapability[] | null> {
+  const result = await callDocument("/api/documents/print-capabilities", "GET");
+  return result.ok && Array.isArray(result.data) ? result.data as PrintCapability[] : null;
+}
+
+export async function getDocumentPrintData(type: string, billNo: string, displayMode: PrintMode = "OWN") {
+  const result = await callDocument(`/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data?displayMode=${displayMode}`, "GET");
+  return { ...result, data: result.ok ? result.data as PrintData : undefined };
+}
+
 export async function fetchPrintTemplates(): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
   const result = await callDocument("/api/documents/print-templates", "GET");
   if (!result.ok || !Array.isArray(result.data)) {

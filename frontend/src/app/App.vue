@@ -1103,7 +1103,7 @@ import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixP
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
-import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoles, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
+import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoles, fetchPrintTemplates, getPrintCapabilities, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
 import { auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
@@ -1487,7 +1487,8 @@ const enabledPrintRoles = ref<string[]>([]);
 const printRoleOptions = computed(() => [...new Set([
   ...enabledPrintRoles.value, printTemplateForm.roleCode, session.userRoleCode.value
 ].filter(Boolean))]);
-const printDocumentOptions = computed(() => printTemplateDocumentTypes.map((document) => {
+const printTypes = ref(printTemplateDocumentTypes);
+const printDocumentOptions = computed(() => printTypes.value.map((document) => {
   const templates = printTemplates.value.filter((template) => template.documentType === document.documentType);
   return preferredPrintTemplate(templates)
     ?? (canManagePrintTemplates.value ? templates[0] : undefined)
@@ -1497,7 +1498,7 @@ const currentDocumentTemplates = computed(() => {
   const rows = printTemplates.value.filter((item) => item.documentType === printTemplateForm.documentType);
   return rows.length ? rows : [printTemplateForm];
 });
-const activePrintTemplateTitle = computed(() => printTemplateDocumentTypes.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
+const activePrintTemplateTitle = computed(() => printTypes.value.find((template) => template.documentType === printTemplateForm.documentType)?.documentTitle ?? printTemplateForm.documentTitle);
 const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
 let printLoadEpoch = 0;
 watch(() => [
@@ -1507,6 +1508,7 @@ watch(() => [
   canManagePrintTemplates.value
 ], () => {
   printLoadEpoch++;
+  printTypes.value = printTemplateDocumentTypes;
   enabledPrintRoles.value = [];
   printTemplates.value = [];
   printTemplateEdited.value = false;
@@ -2621,11 +2623,13 @@ async function loadPrintTemplates() {
   const epoch = ++printLoadEpoch;
   const account = session.accountSetId.value;
   const role = session.userRoleCode.value;
-  const [result, roles] = await Promise.all([
+  const [result, roles, capabilities] = await Promise.all([
     fetchPrintTemplates(),
-    canManagePrintTemplates.value ? fetchPrintTemplateRoles() : []
+    canManagePrintTemplates.value ? fetchPrintTemplateRoles() : [],
+    getPrintCapabilities()
   ]);
   if (epoch !== printLoadEpoch || account !== session.accountSetId.value || role !== session.userRoleCode.value) return;
+  printTypes.value = capabilities?.map(({ documentType, label }) => ({ documentType, documentTitle: label })) ?? printTemplateDocumentTypes;
   enabledPrintRoles.value = roles;
   printTemplates.value = result.data;
   if (!printTemplateEdited.value) selectPrintTemplate(printTemplateForm.documentType);
@@ -2660,12 +2664,22 @@ function applyPrintTemplateToForm(template: PrintTemplateConfig) {
   printTemplateForm.copyCount = template.copyCount || 1;
   printTemplateForm.enabled = template.enabled;
 }
+let printSaveEpoch = 0;
+watch(printTemplateForm, () => { printSaveEpoch++; }, { flush: "sync" });
+function beginTemplateSave() {
+  const epoch = ++printSaveEpoch;
+  const load = printLoadEpoch;
+  const account = session.accountSetId.value;
+  const role = session.userRoleCode.value;
+  return () => epoch === printSaveEpoch && load === printLoadEpoch && canManagePrintTemplates.value
+    && account === session.accountSetId.value && role === session.userRoleCode.value;
+}
 async function saveActivePrintTemplate() {
   if (!canManagePrintTemplates.value) {
     printTemplateMessage.value = "当前角色无权维护打印模板。";
     return;
   }
-  syncPrintTemplateTextInputs();
+  const current = beginTemplateSave();
   const result = await savePrintTemplate(printTemplateForm.documentType, {
     templateCode: printTemplateForm.templateCode,
     templateName: printTemplateForm.templateName,
@@ -2684,6 +2698,7 @@ async function saveActivePrintTemplate() {
     marginLeftMm: printTemplateForm.marginLeftMm,
     copyCount: Number(printTemplateForm.copyCount) || 1
   });
+  if (!current()) return;
   if (!result.ok || !result.data) {
     printTemplateMessage.value = result.message || "打印模板保存失败。";
     return;
@@ -2694,18 +2709,13 @@ async function saveActivePrintTemplate() {
   printTemplateMessage.value = "打印模板已保存";
 }
 
-function syncPrintTemplateTextInputs() {
-  printTemplateForm.templateName = document.querySelector<HTMLInputElement>("[data-testid='print-template-name']")?.value ?? printTemplateForm.templateName;
-  printTemplateForm.companyName = document.querySelector<HTMLInputElement>("[data-testid='print-template-company']")?.value ?? printTemplateForm.companyName;
-  printTemplateForm.headerNote = document.querySelector<HTMLTextAreaElement>("[data-testid='print-template-header-note']")?.value ?? printTemplateForm.headerNote;
-  printTemplateForm.footerNote = document.querySelector<HTMLTextAreaElement>("[data-testid='print-template-footer-note']")?.value ?? printTemplateForm.footerNote;
-}
 async function copyActivePrintTemplate() {
   if (!canManagePrintTemplates.value) {
     printTemplateMessage.value = "当前角色无权维护打印模板。";
     return;
   }
   const suffix = Date.now().toString().slice(-8);
+  const current = beginTemplateSave();
   const result = await savePrintTemplate(printTemplateForm.documentType, {
     templateCode: `COPY-${suffix}`,
     templateName: `${printTemplateForm.templateName} 副本`,
@@ -2724,6 +2734,7 @@ async function copyActivePrintTemplate() {
     marginLeftMm: printTemplateForm.marginLeftMm,
     copyCount: Number(printTemplateForm.copyCount) || 1
   });
+  if (!current()) return;
   if (!result.ok || !result.data) {
     printTemplateMessage.value = result.message || "模板副本保存失败。";
     return;

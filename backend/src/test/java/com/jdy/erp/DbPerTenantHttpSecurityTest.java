@@ -104,7 +104,41 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get(list)).andExpect(status().isUnauthorized());
         String roles="/api/system/print-template-roles";
         mvc.perform(get(roles)).andExpect(status().isUnauthorized());
-        openProbe("PRINTROLE");
+        String capabilities="/api/documents/print-capabilities";
+        mvc.perform(get(capabilities)).andExpect(status().isUnauthorized());
+        var raw=openProbe("PRINTROLE");
+        mvc.perform(get(capabilities).session(session)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(16))
+            .andExpect(jsonPath("$[*].documentType").value(org.hamcrest.Matchers.containsInAnyOrder(
+                "sales-quote","sales-order","delivery-notice","sales-out","sales-return",
+                "purchase-requisition","purchase-order","purchase-in","purchase-return",
+                "other-stock-in","other-stock-out","stock-transfer","stock-count-loss",
+                "material-issue","material-return","product-in")))
+            .andExpect(jsonPath("$[0].headerFields").isNotEmpty()).andExpect(jsonPath("$[0].lineColumns").isNotEmpty())
+            .andExpect(jsonPath("$[0].summaryFields").isNotEmpty())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("purchase-plan"))));
+        for (String type:List.of("stock-count","stock-count-gain")) {
+            mvc.perform(get("/api/documents/"+type+"/print-template").session(session)).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/documents/"+type+"/X/print-data").session(session)).andExpect(status().isBadRequest());
+        }
+        mvc.perform(get("/api/documents/sales-order/MISSING/print-data").session(session)).andExpect(status().isNotFound());
+        raw.update("insert into stock_count_loss(bill_no,bill_date,status) values ('LOSS',current_date,'VOIDED')");
+        mvc.perform(get("/api/documents/stock-count-loss/LOSS/print-data").session(session)).andExpect(status().isConflict());
+        raw.update("update stock_count_loss set status='DRAFT' where bill_no='LOSS'");
+        String accountName=platform.queryForObject("select name from sys_account_set where id=?::uuid",String.class,id);
+        mvc.perform(get("/api/documents/stock-count-loss/LOSS/print-data").session(session)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.template.companyName").value(accountName));
+        mvc.perform(get("/api/documents/stock-count-loss/LOSS/print.html").session(session)).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString(accountName)))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("博莱德机械测试账套"))));
+        for (String type:List.of("purchase-requisition","material-return")) {
+            String path="/api/documents/"+type+"/print-template";
+            mvc.perform(put(path).session(session).header(HEADER,id).contentType("application/json").content("{}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.companyName").value(""));
+            mvc.perform(get(path).session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.companyName").value(""));
+        }
+        mvc.perform(put("/api/documents/purchase-plan/print-template").session(session).header(HEADER,id)
+            .contentType("application/json").content("{}")).andExpect(status().isGone());
         String account=id;
         String grant="update sys_user_account_set set role_id=(select id from sys_role where code=?) where account_set_id=?::uuid";
         String permission="system.print_template.manage";
@@ -133,6 +167,13 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QAADMIN")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QASALES")));
             platform.update(grant,"SALES",id);
+            mvc.perform(get(capabilities).session(session)).andExpect(jsonPath("$[0].canRead").value(false))
+                .andExpect(jsonPath("$[0].canManage").value(false));
+            mvc.perform(get(config).session(session)).andExpect(status().isForbidden());
+            mvc.perform(get("/api/documents/sales-order/MISSING/print-data").session(session)).andExpect(status().isForbidden());
+            mvc.perform(put(config).session(session).header(HEADER,id).contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+            platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,'sales.order.read',true from sys_role where code='SALES'");
             mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
             mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QAADMIN"))));
@@ -148,7 +189,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             platform.update(toggle,adminEnabled,permission);
             platform.update(grant,"ADMIN",account);
             platform.update("update sys_user_account_set set enabled=true where account_set_id=?::uuid",account);
-            platform.update("delete from sys_permission where role_id=(select id from sys_role where code='PRINT_QA')");
+            platform.update("delete from sys_permission where role_id in (select id from sys_role where code in ('PRINT_QA','SALES'))");
             platform.update("delete from sys_role where code in ('PRINT_QA','SALES','PRINT_DISABLED')");
         }
         openProbe("PRINTOTHER");

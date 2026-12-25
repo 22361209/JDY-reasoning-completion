@@ -212,19 +212,19 @@ export const printTemplateDocumentTypes = [
   { documentType: "sales-quote", documentTitle: "销售报价单" },
   { documentType: "sales-order", documentTitle: "销售订单" },
   { documentType: "delivery-notice", documentTitle: "发货通知单" },
-  { documentType: "purchase-order", documentTitle: "采购订单" },
   { documentType: "sales-out", documentTitle: "销售出库单" },
   { documentType: "sales-return", documentTitle: "销售退货单" },
+  { documentType: "purchase-requisition", documentTitle: "采购申请单" },
+  { documentType: "purchase-order", documentTitle: "采购订单" },
   { documentType: "purchase-in", documentTitle: "采购入库单" },
   { documentType: "purchase-return", documentTitle: "采购退货单" },
-  { documentType: "material-issue", documentTitle: "生产领料单" },
-  { documentType: "product-in", documentTitle: "产品入库单" },
   { documentType: "other-stock-in", documentTitle: "其他入库单" },
   { documentType: "other-stock-out", documentTitle: "其他出库单" },
   { documentType: "stock-transfer", documentTitle: "调拨单" },
-  { documentType: "stock-count", documentTitle: "盘点单" },
-  { documentType: "stock-count-gain", documentTitle: "盘盈单" },
-  { documentType: "stock-count-loss", documentTitle: "盘亏单" }
+  { documentType: "stock-count-loss", documentTitle: "盘亏单" },
+  { documentType: "material-issue", documentTitle: "生产领料单" },
+  { documentType: "material-return", documentTitle: "生产退料单" },
+  { documentType: "product-in", documentTitle: "产品入库单" }
 ];
 
 export const defaultPrintTemplateForm: PrintTemplateConfig = {
@@ -233,7 +233,7 @@ export const defaultPrintTemplateForm: PrintTemplateConfig = {
   templateCode: "STANDARD",
   templateName: "标准套打模板",
   roleCode: "",
-  companyName: "博莱德机械测试账套",
+  companyName: "",
   headerNote: "",
   footerNote: "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
   showSignature: true,

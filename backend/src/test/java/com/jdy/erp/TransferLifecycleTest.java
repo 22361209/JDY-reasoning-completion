@@ -157,16 +157,26 @@ class TransferLifecycleTest extends RebuildFixture {
             insert into sys_print_template(document_type,template_code,template_name,company_name,role_code,is_default)
             values ('sales-order','ADM','Admin','','ADMIN',true),('sales-order','BIZ','Business','','SALES',true)
             """);
-        for (var entry : Map.of("ADMIN","ADM","SALES","BIZ","OTHER","STANDARD").entrySet()) {
-            when(session.currentRoleCode()).thenReturn(entry.getKey());
-            assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", entry.getValue());
-            assertThat(output.printTemplates().stream().filter(row -> "sales-order".equals(row.get("documentType")))
-                .findFirst().orElseThrow()).containsEntry("templateCode", entry.getValue());
+        registry.update("insert into sys_role(code,name) values ('SALES','销售'),('OTHER','通用')");
+        try {
+            registry.update("""
+                insert into sys_permission(role_id,permission_code,enabled)
+                select id,'sales.order.read',true from sys_role where code in ('SALES','OTHER')
+                """);
+            for (var entry : Map.of("ADMIN","ADM","SALES","BIZ","OTHER","STANDARD").entrySet()) {
+                when(session.currentRoleCode()).thenReturn(entry.getKey());
+                assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", entry.getValue());
+                assertThat(output.printTemplates().stream().filter(row -> "sales-order".equals(row.get("documentType")))
+                    .findFirst().orElseThrow()).containsEntry("templateCode", entry.getValue());
+            }
+            when(session.currentRoleCode()).thenReturn("OTHER");
+            db.update("update sys_print_template set enabled=false where document_type='sales-order' and role_code is null");
+            assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", "STANDARD");
+            assertThat(output.printTemplates()).noneMatch(row -> "sales-order".equals(row.get("documentType")));
+        } finally {
+            registry.update("delete from sys_permission where role_id in (select id from sys_role where code in ('SALES','OTHER'))");
+            registry.update("delete from sys_role where code in ('SALES','OTHER')");
         }
-        when(session.currentRoleCode()).thenReturn("OTHER");
-        db.update("update sys_print_template set enabled=false where document_type='sales-order' and role_code is null");
-        assertThat(output.printTemplateConfig("sales-order")).containsEntry("templateCode", "STANDARD");
-        assertThat(output.printTemplates()).noneMatch(row -> "sales-order".equals(row.get("documentType")));
     }
 
     @Test

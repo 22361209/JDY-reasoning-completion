@@ -124,6 +124,9 @@ class FilterTest(unittest.TestCase):
 
     def test_contract_indexes(self):
         graph = filters.read(filters.ROOT, "test-edges")
+        self.assertEqual(graph["ownership"][filters.JAVA + "reports/application/PrintRegistry.java"], "F009")
+        for route in ("/api/documents/print-capabilities", "/api/documents/{}/{}/print-data"):
+            self.assertEqual(graph["routes"][route], ["F009"])
         self.assertEqual(graph["tables"]["prod_bom_line"], "F011")
         self.assertTrue(all(caps == ["F011"] for route, caps in graph["routes"].items()
                             if route.startswith("/api/production/boms")))
