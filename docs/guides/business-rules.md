@@ -4,10 +4,10 @@
 
 | 主题 | 规则 | 核对入口 |
 | --- | --- | --- |
-| 生产计划与编号 | [单据编号](#单据编号) | [空白新增页](../../frontend/src/modules/production/production-plan/ProductionPlanForm.vue#L208)、[保存时分配编号](../../backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java#L1463) |
-| 审核与权限 | [生命周期](bill-lifecycle-unification-protocol.md#单据能力分类)和[动作权限](action-button-rules.md#权限规则) | [生命周期策略](../../backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java) |
-| 主数据 | [基础资料](#基础资料)和[导入协议](master-data-import-protocol.md) | [基础资料](../../backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java)、[导入接口](../../backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportController.java) |
-| 库存及资金 | [库存口径](../06-数据一致性与库存原则.md#可用库存口径)和[结算边界](../07-模块契约与边界.md#正式收付款与结算边界) | [过账实现](../../backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java) |
+| 生产计划与编号 | [单据编号](#单据编号) | [空白新增页](../../frontend/src/modules/production/production-plan/ProductionPlanForm.vue#L208)、[保存时分配编号](../../backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java#L1463) |
+| 审核与权限 | [生命周期](bill-lifecycle-unification-protocol.md#单据能力分类)和[动作权限](action-button-rules.md#权限规则) | [生命周期策略](../../backend/src/main/java/com/bld/erp/shared/application/BillLifecyclePolicy.java) |
+| 主数据 | [基础资料](#基础资料)和[导入协议](master-data-import-protocol.md) | [基础资料](../../backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java)、[导入接口](../../backend/src/main/java/com/bld/erp/masterdata/api/MasterDataImportController.java) |
+| 库存及资金 | [库存口径](../06-数据一致性与库存原则.md#可用库存口径)和[结算边界](../07-模块契约与边界.md#正式收付款与结算边界) | [过账实现](../../backend/src/main/java/com/bld/erp/inventory/application/InventoryPostingService.java) |
 
 ## 云星空业务骨架优先级
 
@@ -83,7 +83,7 @@ A170 起采购需求先汇入一张可编辑采购申请，允许调整数量、
 - 单据编号由后端统一生成，前端不得自行拼号。
 - BOM 新建和复制时编码留空，首次保存由后端按账套规则取号（默认 BOM 加六位流水），修改草稿不重新取号。母件版本号单独计算。
 - **生产计划首次保存草稿时取号**（2026-12-12 用户确认）。打开新增页时计划单号留空，放弃未保存的录入不占号。首次保存由后端分配编号，再次保存同一草稿沿用原号。A116 中打开新增页预取号的记录仅适用于当时版本。
-- 一经分配并保存的编号不再复用，删除草稿也不回收编号。前端不调用已退役的[预取号接口](../../backend/src/main/java/com/jdy/erp/shared/api/NumberingController.java#L26)。
+- 一经分配并保存的编号不再复用，删除草稿也不回收编号。前端不调用已退役的[预取号接口](../../backend/src/main/java/com/bld/erp/shared/api/NumberingController.java#L26)。
 - 编号格式第一版采用固定前缀 + 6 位流水号，例如 `XSDD000001`、`XSCKD000001`。
 - 单据编号规则页面只做总览和单据级编辑，不允许在总览表格里直接批量改全部单据规则；用户必须点开某个单据后，才能修改该单据的前缀、流水位数、当前流水和启用状态。
 - 后续新增任何正式单据页面时，必须同步注册到后端编号规则注册表，让编号规则页面显示中文单据名称并可编辑；未人工编辑时使用系统默认前缀和流水规则。
@@ -153,7 +153,7 @@ A170 起采购需求先汇入一张可编辑采购申请，允许调整数量、
 
 - 物料资料、客户、供应商、仓库是所有单据的共享主数据，不为单个业务模块维护私有副本。
 - 主数据启用/禁用只影响后续选择器和新增单据引用；历史单据继续显示原编码/名称快照或关联资料。
-- 新增主数据先保存草稿，审核且启用后才能被选择器、BOM 或单据引用，历史单据保留快照。修改已审核资料须先正式反审核。已审核物料例外，仅允许更新参考价格、默认仓库或供应商、库存预警及附件，保存后仍为已审核。前端[可维护字段](../../frontend/src/modules/master-data/auditedMaintenance.ts)须与[后端白名单和版本校验](../../backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java#L22)一致。
+- 新增主数据先保存草稿，审核且启用后才能被选择器、BOM 或单据引用，历史单据保留快照。修改已审核资料须先正式反审核。已审核物料例外，仅允许更新参考价格、默认仓库或供应商、库存预警及附件，保存后仍为已审核。前端[可维护字段](../../frontend/src/modules/master-data/auditedMaintenance.ts)须与[后端白名单和版本校验](../../backend/src/main/java/com/bld/erp/masterdata/application/MasterDataPatchService.java#L22)一致。
 - 物料资料引用的物料类别、计量单位、默认仓库、默认供应商和默认生产车间必须在后端解析为已审核、已启用主数据 UUID，同时保留用户可见编码/名称快照。前端选择器只负责体验，后端必须再次校验；被物料引用的这些主数据不得直接禁用或反审核，必须先调整引用它的物料。
 - 主数据列表点击业务编码应打开该资料的只读详情页；用户点击“编辑”后才进入可修改状态。同一条已保存资料只能复用一个资料页签，查看态和编辑态是同一页签的两种状态，不得为同一资料重复开查看页和编辑页。保存、审核、反审核、启用、禁用后都停留在当前页，关闭必须由用户明确触发。主数据列表“复制”用于从选中资料新建草稿，系统编号和业务编码不得复制，其他可维护字段按当前行资料带入；复制草稿首次保存后变为该新资料的唯一已保存页签，继续留页等待审核。
 - 物料删除只允许已保存、未审核、且没有任何业务引用的物料。已审核物料、已有库存/BOM/单据/任务/映射等外键引用的物料不得物理删除，只能禁用；删除前必须确认，后端必须按引用关系再次校验。

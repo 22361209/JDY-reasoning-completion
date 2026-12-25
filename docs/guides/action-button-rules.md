@@ -106,7 +106,7 @@
 
 ## 权限规则
 
-- 单据动作以[后端权限策略](../../backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java)为准。[前端权限映射](../../frontend/src/app/documentPermissions.ts)只负责交互提示。
+- 单据动作以[后端权限策略](../../backend/src/main/java/com/bld/erp/shared/application/DocumentPermissionPolicy.java)为准。[前端权限映射](../../frontend/src/app/documentPermissions.ts)只负责交互提示。
 - 对接共享权限的单据，读操作要求 `.read`，写操作还要对应的 `.create`、`.audit`、`.reverse` 或 `.delete`。收款单和付款单沿用 `finance.settle`。
 - 共享关闭、冻结及逆操作按审核权限，作废按删除权限。单据类型、状态、下游与锁条件须同时满足。
 - 所有 `/api/**` 的 `POST/PUT/PATCH/DELETE` handler 必须且只能声明一种访问语义：固定 `@RequirePermission`、按单据类型的 `@RequireDocumentPermission`、请求/资源作用域权限、已认证自助写或明确公开写。未声明写接口由后端统一返回 403，不能再按“无注解即放行”处理。

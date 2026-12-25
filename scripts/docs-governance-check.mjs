@@ -147,6 +147,13 @@ async function checkCurrentLinks() {
           await access(path.resolve(path.dirname(filePath), target));
         } catch (error) {
           if (error.code !== "ENOENT") throw error;
+          // The signed-off review predates the package rename. Verify each moved source exists.
+          if (relative === "docs/plans/erp-product-review-20261212.md"
+            && target.startsWith("../../backend/src/main/java/com/jdy/erp/")
+            && createHash("sha256").update(source).digest("hex") === "20d5d7354514cf26b55c2ecfb6c34df6d80ce521353cf7d146eb8ce7d8205f6f") {
+            await access(path.resolve(path.dirname(filePath), target.replace("/com/jdy/erp/", "/com/bld/erp/")));
+            continue;
+          }
           // Only the original plan can refer to this retired driver in current mode.
           // Strict mode still reports the missing path. A change anywhere in the
           // source invalidates this compatibility record.

@@ -56,7 +56,7 @@
 | 普通库存事实 | 销售退货单、采购退货单、生产退料单、材料报废单、其他入库单、其他出库单、调拨单、盘点单、盘盈单、盘亏单 | 否 | 否 | 否 | 是 |
 | 资金核销事实 | 收款单、付款单 | 否 | 否 | 否，退款后续另单 | 否。普通草稿可删，历史直接结算记录不可删 |
 
-表格按[共享控制器](../../backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java#L22)、[后端能力表](../../backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java)和[前端策略](../../frontend/src/app/documentLifecyclePolicy.ts)核对。作废只适用于符合前置条件的已保存草稿。生产任务使用共享关闭、冻结和作废守卫，用料快照和下推仍由生产模块处理。
+表格按[共享控制器](../../backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java#L22)、[后端能力表](../../backend/src/main/java/com/bld/erp/shared/application/BillLifecyclePolicy.java)和[前端策略](../../frontend/src/app/documentLifecyclePolicy.ts)核对。作废只适用于符合前置条件的已保存草稿。生产任务使用共享关闭、冻结和作废守卫，用料快照和下推仍由生产模块处理。
 
 能力登记只说明技术接入。正式范围与交付等级分别查[有效范围](../../config/effective-feature-scope.json)和[交付登记](../../config/feature-delivery-status.json)。未接入共享控制器的单据也须在各自 AppService 校验保存只落草稿、审核后才可选源或下推。
 
@@ -220,4 +220,4 @@
 | 来源保护 | 非 VOID 退料阻断原领料覆盖保存/反审核/红冲/作废及材料报废选源；报废也阻断退料 |
 | 追溯与输出 | 来源领料单/行可追溯；库存收发明细标记 materialReturn/EXACT；沿用 CSV/PDF 输出，不增加成本核算 |
 
-[A200 报告](../验收报告/验收报告-A200-生产退料-20260915.md)中的“未完工且无非作废产品入库”是当时的保守边界。A217 已支持部分完工退余料，见[数量计算](../../backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java#L79)。仍不支持按实际耗用计算、全部完工节料、跨仓或成本核算。F058 保持 [hold](../../config/feature-delivery-status.json)。
+[A200 报告](../验收报告/验收报告-A200-生产退料-20260915.md)中的“未完工且无非作废产品入库”是当时的保守边界。A217 已支持部分完工退余料，见[数量计算](../../backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java#L79)。仍不支持按实际耗用计算、全部完工节料、跨仓或成本核算。F058 保持 [hold](../../config/feature-delivery-status.json)。

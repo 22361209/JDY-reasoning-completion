@@ -1,6 +1,6 @@
 # 基础资料 Excel 导入协议
 
-本协议覆盖 F008 导入/导出中的基础资料 Excel 导入。业务范围看[有效范围](../../config/effective-feature-scope.json)，交付结论看[交付登记](../../config/feature-delivery-status.json)。字段和模板以 [MasterDataImportDefinitionRegistry](../../backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java) 为准。当前任务清单只记录本批验证。
+本协议覆盖 F008 导入/导出中的基础资料 Excel 导入。业务范围看[有效范围](../../config/effective-feature-scope.json)，交付结论看[交付登记](../../config/feature-delivery-status.json)。字段和模板以 [MasterDataImportDefinitionRegistry](../../backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportDefinitionRegistry.java) 为准。当前任务清单只记录本批验证。
 
 ## 适用范围
 

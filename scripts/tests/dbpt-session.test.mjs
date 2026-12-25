@@ -17,23 +17,29 @@ const vue = { ref: value => ({ value }), reactive: value => value, computed: fn 
 
 test("login purges legacy passwords and persists only account details", async () => {
   const password = randomUUID();
-  let stored = JSON.stringify({ username: "u", password, accountSetCode: "A", rememberCredentials: true });
+  const stored = new Map([["jdy:cached-login", JSON.stringify({ username: "u", password, accountSetCode: "A", rememberCredentials: true })]]);
+  const writes = [];
   let submitted;
   const env = { ...vue, localStorage: {
-    getItem: () => stored, setItem: (_, value) => { stored = value; }, removeItem: () => { stored = null; }
+    getItem: key => stored.get(key) ?? null,
+    setItem: (key, value) => { writes.push(value); stored.set(key, value); },
+    removeItem: key => stored.delete(key)
   }, loginSystemUser: async (...args) => {
     submitted = args;
     return { ok: true, session: { authenticated: true, user: {} } };
   } };
+  load("app/storageMigration", env);
   load("modules/system/auth/useAuthForms", env);
   const auth = env.useLoginPage();
   assert.equal(auth.loginForm.password, "");
-  assert.equal("password" in JSON.parse(stored), false);
+  assert.equal("password" in JSON.parse(stored.get("bld:cached-login")), false);
   auth.loginForm.password = password;
   await auth.loginCurrentUser();
   assert.ok(submitted[1] === password && submitted[2] === "A");
-  assert.equal("password" in JSON.parse(stored), false);
-  stored = null;
+  assert.equal("password" in JSON.parse(stored.get("bld:cached-login")), false);
+  assert(!stored.has("jdy:cached-login"));
+  assert(writes.every(value => !value.includes(password)));
+  stored.clear();
   assert.equal(env.useLoginPage().loginForm.rememberCredentials, false);
 });
 

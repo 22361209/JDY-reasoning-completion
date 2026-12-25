@@ -1,4 +1,4 @@
-import { readPreference, resetPreference } from "../../../app/storageMigration";
+import { resetPreference } from "../../../app/storageMigration";
 import { computed, reactive, ref } from "vue";
 import {
   changeSystemPassword,
@@ -184,12 +184,14 @@ const CACHED_LOGIN_KEY = "bld:cached-login";
 
 function readCachedLogin() {
   try {
-    const raw = readPreference(CACHED_LOGIN_KEY, "jdy:cached-login");
+    // Never copy a historical password into the new key, even transiently.
+    const current = localStorage.getItem(CACHED_LOGIN_KEY);
+    const raw = current ?? localStorage.getItem("jdy:cached-login");
     if (!raw) {
       return { username: "", password: "", accountSetCode: "", rememberCredentials: false };
     }
     const payload = JSON.parse(raw) as Partial<{ username: string; password: string; accountSetCode: string; rememberCredentials: boolean }>;
-    if ("password" in payload) {
+    if (current === null || "password" in payload) {
       resetPreference(CACHED_LOGIN_KEY, "jdy:cached-login");
       if (payload.rememberCredentials) cacheLogin(payload.username || "", payload.accountSetCode || "", true);
     }

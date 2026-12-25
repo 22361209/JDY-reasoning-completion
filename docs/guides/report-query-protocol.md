@@ -4,7 +4,7 @@
 
 ## 1. 所有权与边界
 
-1. 报表传输协议、分页/排序/过滤白名单、CSV 引出和统一错误形态属于现有 `com.jdy.erp.reports.api/application` 模块，不得搬入 `system` 或另造平行报表底座。
+1. 报表传输协议、分页/排序/过滤白名单、CSV 引出和统一错误形态属于现有 `com.bld.erp.reports.api/application` 模块，不得搬入 `system` 或另造平行报表底座。
 2. 每个报表的数据 SQL、字段口径、权限和钻取目标仍由对应业务域维护：销售、库存、财务、生产分别拥有自己的 adapter/definition。
 3. Controller 只做 HTTP 参数、权限前置和响应封装；SQL、聚合和金额公式不得写进 Controller 或前端。
 4. 前端只渲染服务端返回的 rows/totals，不在浏览器重新聚合金额、推断库存结存或混算币种。

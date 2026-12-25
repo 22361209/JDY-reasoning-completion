@@ -148,15 +148,24 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
       assert(!missing([{key:"productCode",visible:true},{field:"partnerMaterialCode",visible:false}]));
     } else assert(source.includes("pointerdown"));
   }
-  const layoutSource = await read("frontend/src/components/table/useTableLayout.ts");
+  const layoutSource = await read("frontend/src/app/storageMigration.ts") + "\n" +
+    await read("frontend/src/components/table/useTableLayout.ts");
   const storage = new Map();
   const makeLayout = Function("computed","shallowRef","watch","columnScope","useColumnReorder","localStorage",
     stripTypeScriptTypes(layoutSource.replace(/^import .*$/gm,"").replace(/^export /gm,""))+"return useTableLayout")(
     fn=>({get value(){return fn();}}), value=>({value}), (key,cb)=>cb(key.value), key=>key, ()=>({}),
-    {getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)});
+    {getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)});
   const createLayout = () => makeLayout(()=>"new",()=>[
     {key:"productCode",title:"我方编码",visible:true},{key:"partnerMaterialCode",title:"对方编码",visible:false}
   ],()=>"old:PARTNER");
+  const seeded = () => makeLayout(()=>"bld:bom-entry-columns:v1",()=>[{key:"part",title:"配件"},{key:"qty",title:"数量"}]);
+  storage.set("jdy:bom-entry-columns:v1",'[{"key":"part","visible":false}]');
+  assert.equal(seeded().columns.value[0].visible,false);
+  storage.set("jdy:bom-entry-columns:v1","[]");
+  assert.equal(seeded().columns.value[0].visible,false);
+  seeded().reset();
+  assert(!storage.has("jdy:bom-entry-columns:v1"));
+  assert.equal(seeded().columns.value[0].visible,true);
   const layout = createLayout();
   assert.deepEqual(layout.columns.value.map(c=>c.visible),[false,true]);
   layout.persist(layout.columns.value.map(c=>({...c,visible:false})));

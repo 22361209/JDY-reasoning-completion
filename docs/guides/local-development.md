@@ -36,10 +36,10 @@ python3 -B scripts/verify-db-per-tenant-slice3a.py
 验证本机 JDK：
 
 ```bash
-JDY_JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" ./scripts/backend-test.sh -version
+BLD_JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" ./scripts/backend-test.sh -version
 ```
 
-如需临时覆盖项目默认 JDK，可设置 `JDY_JAVA_HOME=/path/to/jdk`，不建议改系统全局环境。
+如需临时覆盖项目默认 JDK，可设置 `BLD_JAVA_HOME=/path/to/jdk`，不建议改系统全局环境。
 
 ## Docker Desktop
 
@@ -88,7 +88,7 @@ docker compose up -d postgres redis
 默认连接：
 
 ```text
-PostgreSQL: 127.0.0.1:5432 / erp_platform / erp_platform_runtime / JDY_DB_PASSWORD
+PostgreSQL: 127.0.0.1:5432 / erp_platform / erp_platform_runtime / BLD_DB_PASSWORD
 Redis: localhost:6379
 ```
 
@@ -100,7 +100,8 @@ Redis: localhost:6379
 ./scripts/dev-container-up.sh
 docker compose -f infra/docker-compose.yml --profile apps ps
 ./scripts/dev-container-down.sh
-unset JDY_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_INIT_DB_PASSWORD JDY_TENANT_CREDENTIAL_KEY JDY_BOOTSTRAP_ADMIN JDY_BOOTSTRAP_PASSWORD
+unset JDY_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_INIT_DB_PASSWORD JDY_TENANT_CREDENTIAL_KEY JDY_BOOTSTRAP_ADMIN JDY_BOOTSTRAP_PASSWORD JDY_PRODUCTION_PREVIEW_KEY
+unset BLD_PRODUCTION_PREVIEW_KEY BLD_DB_PASSWORD BLD_MAINTENANCE_DB_PASSWORD BLD_INIT_DB_PASSWORD BLD_TENANT_CREDENTIAL_KEY BLD_BOOTSTRAP_ADMIN BLD_BOOTSTRAP_PASSWORD
 ```
 
 - 默认 Compose 只启动 PostgreSQL 和 Redis。应用脚本启用 `apps`，四个端口 5432、6379、8080、5173 均仅发布至 127.0.0.1。访问 http://127.0.0.1:5173/ 。默认账号检查和换密要求见 README。
@@ -110,7 +111,7 @@ unset JDY_DB_PASSWORD JDY_MAINTENANCE_DB_PASSWORD JDY_INIT_DB_PASSWORD JDY_TENAN
 
 ## 后端
 
-宿主机启动还须导出 `JDY_MAINTENANCE_DB_USERNAME=erp_maintenance`，Compose 已配置该角色。
+宿主机启动还须导出 `BLD_MAINTENANCE_DB_USERNAME=erp_maintenance`，Compose 已配置该角色。
 
 运行：
 
@@ -131,7 +132,7 @@ curl http://127.0.0.1:8080/actuator/health
 - 后端使用 Spring Boot 3.5.15、Java 21、Maven Wrapper。
 - 第一版 Redis 用于登录态/会话和平台级密码找回限流，不缓存库存、单据、资金等业务结果。
 - Flyway 会自动执行 `backend/src/main/resources/db/platform/migration`（17 表）和 `backend/src/main/resources/db/tenant/migration`（每账套 88 表）下的迁移。
-- `scripts/dev-up.sh` 是本地开发入口，会显式使用 `local` profile，并且只为 `BLD-TEST` 开启受控库存造数能力。启动前脚本对当前 workspace 路径及 backend 构建输入计算确定性 fingerprint，通过 `JDY_DEV_BUILD_FINGERPRINT` 注入后由 `/api/system/health` 的 `devBuildFingerprint` 回传。复用 8080 时 fingerprint 必须与当前工作区及源码完全一致，且 `testInventoryAdjustmentApi` 必须为 `true`；默认或外部启动的 fingerprint 为空，旧构建、跨工作区进程和生产式配置都会被拒绝复用。
+- `scripts/dev-up.sh` 是本地开发入口，会显式使用 `local` profile，并且只为 `BLD-TEST` 开启受控库存造数能力。启动前脚本对当前 workspace 路径及 backend 构建输入计算确定性 fingerprint，通过 `BLD_DEV_BUILD_FINGERPRINT` 注入后由 `/api/system/health` 的 `devBuildFingerprint` 回传。复用 8080 时 fingerprint 必须与当前工作区及源码完全一致，且 `testInventoryAdjustmentApi` 必须为 `true`；默认或外部启动的 fingerprint 为空，旧构建、跨工作区进程和生产式配置都会被拒绝复用。
 - 复用 5173 时，脚本会通过监听进程的 cwd 核对它属于当前 `frontend/`；另一个工作区的 Vite 进程会被拒绝，当前工作区内由 Vite 热更新的进程可继续复用。
 - 该库存能力不是生产功能。应用默认配置始终是 `enabled=false`、测试账套 allowlist 为空；生产部署不得设置 local/test/regression profile，也不得开放 `/api/inventory/adjustments`。管理员权限本身不能绕过环境、开关和账套门禁。
 
@@ -148,7 +149,7 @@ A135 已验证密码找回 Redis 门禁的生产默认值：
 - 只有 active profiles 非空且全部属于 `local/test/regression` 时才允许放宽上述上限或缩短窗口。无 profile 的默认启动、`production`、以及 `local,production` 这类混合 profile 只要配置放宽，都必须在 health 可用前拒绝启动。
 - `source` 以应用实际连接的 `remoteAddr` 为准；本地反向代理测试不能用伪造 `X-Forwarded-For` 绕过 source 门禁。
 - 密码找回限流器使用独立的 raw RESP 客户端，只支持 standalone Redis 的 host/port 连接。当前合同不支持 AUTH、TLS、Sentinel、Cluster、Redis DB select 或连接池；部署需要这些能力时必须先更换实现，不能只改连接参数。
-- 该接口发生在登录和账套选择之前，`JDY_PASSWORD_RESET_REDIS_KEY_PREFIX` 必须是带 hash tag 的平台安全前缀，不得使用任一账套的 tenant Redis 前缀。
+- 该接口发生在登录和账套选择之前，`BLD_PASSWORD_RESET_REDIS_KEY_PREFIX` 必须是带 hash tag 的平台安全前缀，不得使用任一账套的 tenant Redis 前缀。
 
 ## 前端
 
