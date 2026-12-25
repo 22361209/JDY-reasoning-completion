@@ -23,24 +23,42 @@ final class PrintLayoutValidator {
     private static final ObjectMapper JSON = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final Pattern UNSAFE = Pattern.compile(
-        "[<>]|(?:java|vb)script:|(?:data|https?|file):|//|www\\.",Pattern.CASE_INSENSITIVE);
+        "[<>]|[a-z][a-z0-9+.-]*:|//|www\\.",Pattern.CASE_INSENSITIVE);
     private static final Pattern CONTROL = Pattern.compile("[\\p{Cc}&&[^\\n]]|\\p{Cf}|\\p{Cs}");
-    private static final Pattern ENTITY = Pattern.compile("&#(x[0-9a-f]+|[0-9]+);?",Pattern.CASE_INSENSITIVE);
+    // Match complete tokens first so a malformed numeric suffix cannot be ignored.
+    private static final Pattern ENTITY = Pattern.compile("&[^;\\s&]+;|&#(?:[xX][0-9a-fA-F]+|[0-9]+)");
+    private static final Pattern NUMBER = Pattern.compile("&#([xX][0-9a-fA-F]+|[0-9]+);?");
 
-    private static String decode(String value) {
-        String numeric = ENTITY.matcher(value).replaceAll(match -> {
-            String digits = match.group(1);
+    private static String decodeEntity(String token) {
+        if (token.startsWith("&#")) {
+            var number = NUMBER.matcher(token);
+            require(number.matches());
+            String digits = number.group(1);
             boolean hex = !Character.isDigit(digits.charAt(0));
             try {
                 int point = Integer.parseInt(hex ? digits.substring(1) : digits,hex ? 16 : 10);
-                return java.util.regex.Matcher.quoteReplacement(Character.toString(point));
-            } catch (IllegalArgumentException invalid) {
+                require(Character.isValidCodePoint(point)
+                    && (point < Character.MIN_SURROGATE || point > Character.MAX_SURROGATE));
+                return Character.toString(point);
+            } catch (NumberFormatException invalid) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"打印模板字符不合法");
             }
-        });
-        return org.springframework.web.util.HtmlUtils.htmlUnescape(numeric
-            .replace("&colon;",":").replace("&Tab;","\t").replace("&NewLine;","\n")
-            .replace("&sol;","/").replace("&period;",".").replace("&LT;","<").replace("&GT;",">").replace("&AMP;","&"));
+        }
+        String decoded = switch (token) {
+            case "&apos;" -> "'";
+            case "&colon;" -> ":";
+            case "&Tab;" -> "\t";
+            case "&NewLine;" -> "\n";
+            case "&sol;" -> "/";
+            case "&period;" -> ".";
+            case "&LT;" -> "<";
+            case "&GT;" -> ">";
+            case "&AMP;" -> "&";
+            case "&QUOT;" -> "\"";
+            default -> org.springframework.web.util.HtmlUtils.htmlUnescape(token);
+        };
+        require(!decoded.equals(token));
+        return decoded;
     }
 
     static void require(boolean ok) {
@@ -72,12 +90,12 @@ final class PrintLayoutValidator {
     static String clean(String s, int length) {
         require(s != null && s.length() <= length);
         String check = s;
-        for (int i=0; i<6; i++) {
-            String next = decode(check);
-            if (next.equals(check)) break;
-            require(i < 5);
-            check = next;
+        for (int round=0; round<6; round++) {
+            var entities = ENTITY.matcher(check);
+            if (!entities.find()) break;
+            check = entities.replaceAll(match -> java.util.regex.Matcher.quoteReplacement(decodeEntity(match.group())));
         }
+        require(!ENTITY.matcher(check).find());
         require(!CONTROL.matcher(check).find() && !UNSAFE.matcher(check.replaceAll("[\\s\\p{Z}]","")).find());
         return s;
     }

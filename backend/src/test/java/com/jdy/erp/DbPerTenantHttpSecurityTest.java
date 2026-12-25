@@ -152,7 +152,9 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         ((com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header")).put("companyName","修订抬头");
         var first=(com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0");
         for (String value:List.of("&amp;lt;script&amp;gt;","jav&#x61;script:","&#60;b&#62;","java\nscript:",
-                "h t t p :x","https:x","vbscript:x","data:x","file:x","www.example","http&colon;x")) {
+                "h t t p :x","https:x","vbscript:x","data:x","file:x","www.example","http&colon;x",
+                "JaVaScRiPt:alert(1)","ftp:x","mailto:x","F T P+X.1-Y:x","&#xZZ;","&#;","&#12bad;",
+                "&#1114112;","&#xD800;","&#9999999999999999999;","&unknown;","&"+"amp;".repeat(6)+"quot;")) {
             first.put("label",value);
             mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
                 .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",layout)))).andExpect(status().isBadRequest());
@@ -168,9 +170,14 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .add(new java.math.BigDecimal("1.111")).add(10).add(10).add(10);
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
             .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",precise)))).andExpect(status().isBadRequest());
+        String safeNote="A &amp; B";
+        var header=(com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header");
+        header.put("headerNote",safeNote);
+        header.put("titleOverride","R&D / A & B / &quot; &apos; &nbsp; &#65; &#x42;");
         String valid="{\"expectedVersion\":1,\"layout\":"+layout+"}";
         String exact=valid+" ".repeat(65536-valid.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
         for (String bad:List.of(exact+" ",valid.replace("\"layout\":","\"expectedVersion\":1,\"layout\":"),
+                valid.replace("\"copies\":1","\"copies\":1e999999"),valid.replace("\"copies\":1","\"copies\":-1e999999"),
                 valid.replace("\"copies\":1","\"copies\":NaN"),valid.replace("\"copies\":1","\"copies\":Infinity"),
                 valid.replace("\"marginMm\":[","\"marginMm\":[1.111,"))) {
             mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
@@ -184,6 +191,11 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         }
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
             .content(exact)).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+        assertThat(raw.queryForObject("""
+            SELECT layout_json #>> '{header,headerNote}' FROM sys_print_template_revision
+            WHERE template_id=(SELECT id FROM sys_print_template WHERE document_type='sales-order' AND template_code='S42')
+              AND status='DRAFT'
+            """,String.class)).isEqualTo(safeNote);
         concurrentTransfer(root+"S42/publish","{\"expectedVersion\":2,\"setAsDefault\":true}",200);
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.layout.header.companyName").value("修订抬头"));
