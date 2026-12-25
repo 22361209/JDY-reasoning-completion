@@ -62,6 +62,7 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
+    usesSalesVersion:["salesOrder","salesQuote","deliveryNotice","stockTransfer"].includes(type),
     snapshotInfo:ref(""), manufacturing:false, versioned:type.startsWith("purchase"), purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,

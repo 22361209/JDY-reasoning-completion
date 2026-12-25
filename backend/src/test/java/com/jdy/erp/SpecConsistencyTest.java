@@ -598,7 +598,8 @@ class SpecConsistencyTest {
         line.put("taxIncluded",true);
         var data=bill("C",line);
         data.put("validUntil","2099-12-31");
-        var no=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)).get("billNo").toString();
+        var saved=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        var no=saved.get("billNo").toString();
         db.update("update md_product_partner_price set unit_price=8,version=version+1");
         assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
             .hasMessageContaining("409");
@@ -607,15 +608,18 @@ class SpecConsistencyTest {
         assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
             .hasMessageContaining("403");
         data.put("billNo",no);
+        data.put("expectedVersion",saved.get("version"));
         line.remove("partnerMappingId");
         line.put("qty","10");
-        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        saved=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        data.put("expectedVersion",saved.get("version"));
         var frozen=json.valueToTree(quotes.detail(no)).at("/lines/0");
         assertThat(frozen.path("priceSource").asText()).isEqualTo("MAPPING");
         assertThat(frozen.path("unitPrice").decimalValue()).isEqualByComparingTo("1.092537");
         assertThat(frozen.path("priceTaxTotal").decimalValue()).isEqualByComparingTo("12.35");
         line.put("unitPrice","2.222222");
-        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        saved=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        data.put("expectedVersion",saved.get("version"));
         assertThat(str("select price_source from sales_quote_line")).isEqualTo("MANUAL");
         line.put("partnerMappingId",mapping);
         line.put("priceSource","MAPPING");
@@ -624,7 +628,8 @@ class SpecConsistencyTest {
         assertThatThrownBy(() -> quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class)))
             .hasMessageContaining("403");
         when(session.currentRoleCode()).thenReturn("ADMIN");
-        quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        saved=quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));
+        data.put("expectedVersion",saved.get("version"));
         assertThat(str("select price_source from sales_quote_line where price_version=1 and original_unit_price=8")).isEqualTo("MAPPING");
         line.put("partnerMappingId",null);
         quotes.saveDraft(json.convertValue(data,SalesQuoteAppService.SalesQuoteDraftRequest.class));

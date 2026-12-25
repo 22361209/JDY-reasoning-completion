@@ -73,7 +73,9 @@ class OutsourcingConsumptionTest extends OutsourcingFixture {
         var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
         var max="99999999999999.9999";
         for(int version=0;version<=2;version++) {
-            var response=mvc.perform(get(path).sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+            var response=mvc.perform(get(path).header("X-Account-Set-Id",session.currentAccountSetId())
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(200);
             var usage=mapper.readTree(response.getContentAsByteArray()).path("consumptions").get(0);
             assertThat(usage.has("qty")).isFalse();
             assertThat(usage.path("actualQty").isTextual()).isTrue();

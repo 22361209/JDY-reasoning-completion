@@ -2,6 +2,7 @@ package com.jdy.erp.shared.application;
 
 import java.util.*;
 
+import com.jdy.erp.masterdata.application.FitmentReads;
 import com.jdy.erp.shared.application.NumberingService.NumberingRule;
 import com.jdy.erp.system.security.CurrentPermissionService;
 import com.jdy.erp.system.tenant.TenantJdbc;
@@ -24,7 +25,11 @@ public class WorkspaceAssistQueryService {
         }
     }
 
-    public WorkspaceAssistQueryService(TenantJdbc db, CurrentPermissionService user, DocumentPermissionPolicy policy) {
+    private final FitmentReads fitment;
+
+    public WorkspaceAssistQueryService(TenantJdbc db, CurrentPermissionService user, DocumentPermissionPolicy policy,
+            FitmentReads fitment) {
+        this.fitment = fitment;
         this.db = db;
         this.user = user;
         this.policy = policy;
@@ -44,6 +49,10 @@ public class WorkspaceAssistQueryService {
         return type.startsWith("sales") || type.equals("deliveryNotice");
     }
 
+    private boolean productAccess() {
+        return user.hasPermission("master.data.manage") || user.hasPermission("inventory.stock.view");
+    }
+
     private boolean priceAccess(String type) {
         return sales(type) ? user.hasPermission("master.customerMaterialPrice.read")
             : Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
@@ -55,7 +64,7 @@ public class WorkspaceAssistQueryService {
 
     public Map<String,Object> resolve(Paste request) {
         String type = request.documentType();
-        if (!readable(type) && !user.hasPermission("master.product.read")
+        if (!readable(type) && !productAccess()
                 && !user.hasPermission(type.startsWith("outsourcing") ? "production.document.create"
                     : policy.permissionCode(type, DocumentAction.CREATE))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
@@ -90,7 +99,7 @@ public class WorkspaceAssistQueryService {
             args.add(request.partnerId());
             args.add(sales(type) ? "CUSTOMER" : "SUPPLIER");
         }
-        if (both && user.hasPermission("master.fitment.read")) {
+        if (both && fitment.allowed()) {
             sources.add("SELECT product_id, 'OE', 3 FROM md_product_oe WHERE oe_no_norm=oe_key_v1(i.raw)");
         }
         var hits = db.queryForList("""
@@ -259,12 +268,12 @@ public class WorkspaceAssistQueryService {
                     rule.documentType(), rule.label(), longest==0 ? q : prefix(q)));
             }
         }
-        if (user.hasPermission("master.product.read")) {
+        if (productAccess()) {
             items.addAll(db.queryForList("""
                 SELECT 'product' AS kind, code, name AS "displayName" FROM md_product
                 WHERE upper(code) LIKE upper(?) ESCAPE '!' ORDER BY code LIMIT 5
                 """, prefix(q)));
-            if (user.hasPermission("master.fitment.read")) {
+            if (fitment.allowed()) {
                 String normalized = db.queryForObject("SELECT oe_key_v1(?)", String.class, q);
                 if (normalized != null && normalized.length()>=3) {
                     items.addAll(db.queryForList("""

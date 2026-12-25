@@ -108,7 +108,7 @@ class TradeHttpTest extends HttpSecurityFixture {
             .param("documentType","salesOut").param("productCode","CP-001").param("billNo","HX-1"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.stocks").isArray());
         mvc.perform(get("/api/workspace/quick-search").session(session).header(HEADER,id).param("q","CP-"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.items").isArray());
+            .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].kind").value("product"));
         for (var currency:List.of("CNY","USD")) {
             var filters=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("currency",Map.of("operator","等于","value",currency)));
