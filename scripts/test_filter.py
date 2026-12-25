@@ -25,7 +25,7 @@ FLOWS = {
     "purchase-quota-receipt-tracking": (["F031", "F033"], ["F033", "F034", "F035", "F029", "F041", "F009"]),
     "posting-tax-number-reversal": (["F041", "F098", "F093"], ["F022", "F033", "F071", "F087", "F029", "F056", "F031"]),
 }
-ID = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}", re.ASCII)
+ID = re.compile(r"(?:F009|[a-z0-9][a-z0-9._-]{1,63})", re.ASCII)
 
 
 def require(ok, reason):

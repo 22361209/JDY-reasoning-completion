@@ -233,6 +233,17 @@ public class PrintRegistry {
         clean(footerNote,240);
         clean(templateName,120);
         role(roleCode);
+        var previousRows = jdbcTemplate.queryForList("""
+            SELECT t.archived_at, max(r.schema_version) AS schema_version
+            FROM sys_print_template t LEFT JOIN sys_print_template_revision r ON r.template_id=t.id
+              AND r.revision_no IN (t.published_revision_no,t.draft_revision_no)
+            WHERE t.document_type=? AND t.template_code=? GROUP BY t.id
+            """,documentType,templateCode);
+        for (var existing:previousRows) {
+            conflict(existing.get("archived_at")==null);
+            if (Integer.valueOf(2).equals(existing.get("schema_version")))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"新版模板请使用打印模板设计器维护");
+        }
         if (isDefault) clearDefaults(documentType,roleCode,templateCode);
         jdbcTemplate.update("""
             INSERT INTO sys_print_template (
@@ -259,12 +270,12 @@ public class PrintRegistry {
                 copy_count = EXCLUDED.copy_count,
                 enabled = TRUE,
                 updated_at = now()
-            WHERE NOT sys_print_template.builtin_pointer
+            WHERE NOT sys_print_template.builtin_pointer AND sys_print_template.archived_at IS NULL
             """, documentType, templateCode, templateName, roleCode, companyName, headerNote, footerNote, showSignature, showSeal, isDefault,
             paperSize, pageOrientation, marginTopMm, marginRightMm, marginBottomMm, marginLeftMm, copyCount);
         var row = find(documentType,templateCode,true);
         var meta = metadata(documentType,true,true);
-        var previous = row.get("published") == null ? null : stored((String)row.get("published"));
+        var previous = row.get("published") == null ? null : (ObjectNode)row.get("published");
         var next = validate(meta,merge(meta,templateResponse(documentType,templateFromRow(row)),previous));
         int no = revision(row.get("id"),next,true);
         // The compatibility endpoint publishes immediately. Keep any pending layout separate
@@ -291,7 +302,11 @@ public class PrintRegistry {
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo,
             DisplayMode displayMode) {
         var payload = payload(documentType, billNo, displayMode);
-        var template = effectiveTemplate(documentType);
+        String role = session.currentRoleCode();
+        var active = selected(rows(documentType,role,false),role);
+        if (active != null && Integer.valueOf(2).equals(active.get("publishedSchema")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"新版模板请使用浏览器打印或另存为 PDF");
+        var template = withCompany(active == null ? builtin("STANDARD") : templateFromRow(active));
         var fileName = documentType + "-" + billNo + ".pdf";
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fileName, StandardCharsets.UTF_8).build().toString())
@@ -934,9 +949,25 @@ public class PrintRegistry {
         return new DocumentPayload(header.get(0), lines);
     }
 
+    private static String publicBaseUrl() {
+        String configured = System.getenv("JDY_PUBLIC_BASE_URL");
+        if (configured==null || configured.length()>512) return "";
+        try {
+            var uri = java.net.URI.create(configured);
+            String host = uri.getHost();
+            if (host==null || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                || uri.getRawUserInfo()!=null || uri.getRawQuery()!=null || uri.getRawFragment()!=null
+                || uri.getPort()>65535 || uri.getPort()==0 || !uri.getRawPath().matches("(/[A-Za-z0-9_-]+)*/?")
+                || host.toLowerCase(java.util.Locale.ROOT).matches("(.*[.])?localhost[.]?|127[.].*|0[.]0[.]0[.]0|.*:.*"))
+                return "";
+            return uri.toASCIIString();
+        } catch (IllegalArgumentException invalid) { return ""; }
+    }
+
     private Map<String, Object> templateResponse(String documentType, PrintTemplate template) {
         var response = new LinkedHashMap<String, Object>();
         response.put("documentType", documentType);
+        response.put("publicBaseUrl",publicBaseUrl());
         response.put("documentTitle", title(documentType));
         response.put("templateCode", template.templateCode());
         response.put("templateName", template.templateName());
@@ -973,7 +1004,10 @@ public class PrintRegistry {
     }
 
     private PrintTemplate effectiveTemplate(String type) {
-        var t = printTemplate(type);
+        return withCompany(printTemplate(type));
+    }
+
+    private PrintTemplate withCompany(PrintTemplate t) {
         if (!t.companyName().isBlank()) return t;
         var account = session.currentAccountSet();
         String name = account == null ? "" : java.util.Objects.toString(account.get("name"), "").trim();
@@ -1019,7 +1053,7 @@ public class PrintRegistry {
     }
 
     private List<Map<String,Object>> rows(String type, String role, boolean all) {
-        return jdbcTemplate.queryForList("""
+        var result = jdbcTemplate.queryForList("""
             SELECT t.id, t.template_code AS "templateCode", t.template_name AS "templateName",
                    t.role_code AS "roleCode", company_name AS "companyName", header_note AS "headerNote",
                    footer_note AS "footerNote", show_signature AS "showSignature", show_seal AS "showSeal",
@@ -1028,14 +1062,31 @@ public class PrintRegistry {
                    margin_bottom_mm AS "marginBottomMm", margin_left_mm AS "marginLeftMm",
                    copy_count AS "copyCount", enabled, builtin_pointer, version,
                    published_revision_no AS "publishedRevisionNo", draft_revision_no AS "draftRevisionNo",
+                   p.schema_version AS "publishedSchema", d.schema_version AS "draftSchema",
                    p.layout_json::text AS published, d.layout_json::text AS draft
             FROM sys_print_template t
             LEFT JOIN sys_print_template_revision p ON p.template_id=t.id AND p.revision_no=t.published_revision_no AND p.status='PUBLISHED'
             LEFT JOIN sys_print_template_revision d ON ? AND d.template_id=t.id AND d.revision_no=t.draft_revision_no AND d.status='DRAFT'
-            WHERE document_type=? AND (? OR (enabled AND (role_code IS NULL OR role_code=?)))
+            WHERE archived_at IS NULL AND document_type=? AND (? OR (enabled AND (role_code IS NULL OR role_code=?)))
             ORDER BY CASE WHEN role_code=? AND is_default THEN 0 WHEN role_code IS NULL AND is_default THEN 1
                           WHEN role_code=? THEN 2 ELSE 3 END, t.updated_at DESC,t.template_code
             """,all,type,all,role,role,role);
+        for (var row:result) {
+            for (var stage:List.of("published","draft")) {
+                if (stage.equals("draft") && !all) continue;
+                if (row.get(stage+"RevisionNo")!=null)
+                    row.put(stage,checkedLayout(row.get(stage),row.get(stage+"Schema")));
+            }
+        }
+        return result;
+    }
+
+    private static ObjectNode checkedLayout(Object raw, Object version) {
+        conflict(raw!=null && version!=null);
+        var layout = stored(raw.toString());
+        var schema = layout.path("schemaVersion");
+        conflict(schema.isInt() && version.equals(schema.intValue()));
+        return layout;
     }
 
     private Map<String,Object> selected(List<Map<String,Object>> rows, String role) {
@@ -1081,7 +1132,7 @@ public class PrintRegistry {
                 result.put("draftRevisionNo",row.get("draftRevisionNo"));
                 result.put("hasDraft",row.get("draftRevisionNo") != null);
                 var json = row.get("draft") != null ? row.get("draft") : row.get("published");
-                result.put("editLayout",json == null ? merge(metadata(type,true,true),result,null) : stored(json.toString()));
+                result.put("editLayout",json == null ? merge(metadata(type,true,true),result,null) : (ObjectNode)json);
             }
         }
         return result;
@@ -1117,13 +1168,13 @@ public class PrintRegistry {
         if (draft) {
             manage();
             conflict(row != null && row.get("draft") != null);
-            return stored((String)row.get("draft"));
+            return (ObjectNode)row.get("draft");
         }
         if (row != null) {
             conflict(Boolean.TRUE.equals(row.get("enabled")));
             if (row.get("publishedRevisionNo") != null) {
                 conflict(row.get("published") != null);
-                return stored((String)row.get("published"));
+                return (ObjectNode)row.get("published");
             }
         }
         return merge(metadata(type,true,true),describe(type,row,false,false),null);
@@ -1132,7 +1183,7 @@ public class PrintRegistry {
     private void clearDefaults(String type, String role, String exceptCode) {
         jdbcTemplate.update("""
             UPDATE sys_print_template SET is_default=false,version=version+1,updated_by=?,updated_at=now()
-            WHERE document_type=? AND role_code IS NOT DISTINCT FROM ? AND is_default AND template_code<>?
+            WHERE archived_at IS NULL AND document_type=? AND role_code IS NOT DISTINCT FROM ? AND is_default AND template_code<>?
             """,session.currentUsername(),type,role,exceptCode);
     }
 
@@ -1140,9 +1191,9 @@ public class PrintRegistry {
         return jdbcTemplate.queryForObject("""
             INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json,
                 created_by,published_by,published_at)
-            SELECT ?,coalesce(max(revision_no),0)+1,1,?,?::jsonb,?,?,CASE WHEN ? THEN now() END
+            SELECT ?,coalesce(max(revision_no),0)+1,?,?,?::jsonb,?,?,CASE WHEN ? THEN now() END
             FROM sys_print_template_revision WHERE template_id=? RETURNING revision_no
-            """,Integer.class,id,published ? "PUBLISHED" : "DRAFT",layout.toString(),session.currentUsername(),
+            """,Integer.class,id,layout.get("schemaVersion").intValue(),published ? "PUBLISHED" : "DRAFT",layout.toString(),session.currentUsername(),
             published ? session.currentUsername() : null,published,id);
     }
 
@@ -1179,7 +1230,7 @@ public class PrintRegistry {
         int no = revision(created.get("id"),copy,false);
         jdbcTemplate.update("UPDATE sys_print_template SET draft_revision_no=? WHERE id=?",no,created.get("id"));
         created.put("draftRevisionNo",no);
-        created.put("draft",copy.toString());
+        created.put("draft",copy);
         audit("PRINT_CLONE",type,code,scope);
         return describe(type,created,true,false);
     }
@@ -1203,9 +1254,9 @@ public class PrintRegistry {
         var no = row.get("draftRevisionNo");
         if (no == null) no = revision(id,next,false);
         else conflict(jdbcTemplate.update("""
-            UPDATE sys_print_template_revision SET layout_json=?::jsonb
+            UPDATE sys_print_template_revision SET schema_version=?,layout_json=?::jsonb
             WHERE template_id=? AND revision_no=? AND status='DRAFT'
-            """,next.toString(),id,no) == 1);
+            """,next.get("schemaVersion").intValue(),next.toString(),id,no) == 1);
         jdbcTemplate.update("""
             UPDATE sys_print_template SET version=version+1,draft_revision_no=?,updated_by=?,template_name=?,role_code=? WHERE id=?
             """,no,session.currentUsername(),name,scope,id);
@@ -1229,7 +1280,13 @@ public class PrintRegistry {
         var page = next.get("page");
         var margins = page.get("marginMm");
         var header = next.get("header");
-        var signatures = next.get("signatures");
+        boolean v2 = next.get("schemaVersion").asInt()==2;
+        var signatures = next.get(v2 ? "signature" : "signatures");
+        if (v2) {
+            var values = next.arrayNode();
+            for (var side:List.of("topMm","rightMm","bottomMm","leftMm")) values.add(page.path("margins").get(side));
+            margins = values;
+        }
         var role = role((String)row.get("roleCode"));
         var user = session.currentUsername();
         boolean makeDefault = body.path("setAsDefault").asBoolean() || Boolean.TRUE.equals(row.get("isDefault"));
@@ -1244,7 +1301,7 @@ public class PrintRegistry {
                 footer_note=?,show_signature=?,show_seal=?,paper_size=?,page_orientation=?,copy_count=?,
                 margin_top_mm=?,margin_right_mm=?,margin_bottom_mm=?,margin_left_mm=? WHERE id=?
             """,makeDefault,user,header.get("companyName").asText(),header.get("headerNote").asText(),
-            next.at("/footer/footerNote").asText(),signatures.get("visible").asBoolean(),signatures.get("showSeal").asBoolean(),
+            next.at(v2 ? "/footer/leftText" : "/footer/footerNote").asText(),signatures.get("visible").asBoolean(),signatures.get("showSeal").asBoolean(),
             page.get("size").asText(),page.get("orientation").asText(),page.get("copies").asInt(),
             margins.get(0).decimalValue(),margins.get(1).decimalValue(),margins.get(2).decimalValue(),
             margins.get(3).decimalValue(),row.get("id"));
@@ -1266,7 +1323,7 @@ public class PrintRegistry {
             conflict(Boolean.TRUE.equals(row.get("enabled")));
         } else {
             var current = jdbcTemplate.queryForList("""
-                SELECT id,version FROM sys_print_template WHERE document_type=? AND role_code IS NOT DISTINCT FROM ?
+                SELECT id,version FROM sys_print_template WHERE archived_at IS NULL AND document_type=? AND role_code IS NOT DISTINCT FROM ?
                 AND enabled AND is_default AND NOT builtin_pointer FOR UPDATE
                 """,type,role);
             if (current.isEmpty()) conflict(!body.has("expectedVersion"));
@@ -1284,7 +1341,7 @@ public class PrintRegistry {
             // A marker distinguishes explicit restore from a legacy scope with no default.
             int n = jdbcTemplate.update("""
                 UPDATE sys_print_template SET is_default=true,updated_by=?,updated_at=now()
-                WHERE builtin_pointer AND document_type=? AND role_code IS NOT DISTINCT FROM ?
+                WHERE archived_at IS NULL AND builtin_pointer AND document_type=? AND role_code IS NOT DISTINCT FROM ?
                 """,session.currentUsername(),type,role);
             if (n == 0) jdbcTemplate.update("""
                 INSERT INTO sys_print_template(document_type,template_code,template_name,role_code,company_name,builtin_pointer,updated_by)
@@ -1299,21 +1356,67 @@ public class PrintRegistry {
         return describe(type,row == null ? null : find(type,code,true),true,true);
     }
 
+    @TenantTransactional
+    public Map<String,Object> rename(String type,String code,String raw) {
+        lock(type);
+        require(!BUILTIN.equals(code));
+        var body = parse(raw);
+        keys(body,"expectedVersion","templateName");
+        var row = find(type,code,true);
+        version(body,row);
+        var name = text(body,"templateName",120).strip();
+        require(!name.isBlank());
+        conflict(jdbcTemplate.update("""
+            UPDATE sys_print_template SET template_name=?, version=version+1, updated_by=?, updated_at=now()
+            WHERE id=? AND version=? AND archived_at IS NULL AND NOT builtin_pointer
+            """,name,session.currentUsername(),row.get("id"),row.get("version"))==1);
+        audit("PRINT_RENAME",type,code,(String)row.get("roleCode"));
+        var active = selected(rows(type,session.currentRoleCode(),false),session.currentRoleCode());
+        return describe(type,find(type,code,true),true,active!=null && active.get("id").equals(row.get("id")));
+    }
+
+    @TenantTransactional
+    public Map<String,Object> archive(String type,String code,String raw) {
+        lock(type);
+        require(!BUILTIN.equals(code));
+        var body = parse(raw);
+        keys(body,"expectedVersion");
+        var row = find(type,code,true);
+        version(body,row);
+        if (Boolean.TRUE.equals(row.get("isDefault")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"请先切换默认模板后再删除");
+        conflict(jdbcTemplate.update("""
+            UPDATE sys_print_template SET archived_at=now(),enabled=false,is_default=false,
+                version=version+1,updated_by=?,updated_at=now()
+            WHERE id=? AND version=? AND archived_at IS NULL AND NOT is_default AND NOT builtin_pointer
+            """,session.currentUsername(),row.get("id"),row.get("version"))==1);
+        audit("PRINT_ARCHIVE",type,code,(String)row.get("roleCode"));
+        return Map.of("documentType",type,"templateCode",code,"archived",true);
+    }
+
     @TenantTransactional(readOnly=true)
     public List<Map<String,Object>> revisions(String type,String code,Integer no) {
         manage();
         require(supportedDocumentTypes().contains(type) && !BUILTIN.equals(code));
-        var row = find(type,code,true);
+        var templates = jdbcTemplate.queryForList("""
+            SELECT id FROM sys_print_template WHERE document_type=? AND template_code=? AND NOT builtin_pointer
+            """,type,code);
+        if (templates.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"模板不存在");
+        var row = templates.get(0);
         var history = jdbcTemplate.queryForList("""
             SELECT revision_no AS "revisionNo",schema_version AS "schemaVersion",status,change_summary AS "changeSummary",
                    created_by AS "createdBy",published_by AS "publishedBy",created_at AS "createdAt",published_at AS "publishedAt",
+                   layout_json->>'schemaVersion' AS "jsonVersion",
                    CASE WHEN revision_no=? THEN layout_json::text END AS layout
             FROM sys_print_template_revision WHERE template_id=? AND (?::integer IS NULL OR revision_no=?)
             ORDER BY revision_no DESC
             """,no,row.get("id"),no,no);
         if (no != null) {
             if (history.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"修订不存在");
-            history.forEach(item -> item.put("layout",stored((String)item.get("layout"))));
+        }
+        for (var item:history) {
+            conflict(item.get("schemaVersion").toString().equals(item.remove("jsonVersion")));
+            if (no!=null) item.put("layout",checkedLayout(item.get("layout"),item.get("schemaVersion")));
         }
         return history;
     }

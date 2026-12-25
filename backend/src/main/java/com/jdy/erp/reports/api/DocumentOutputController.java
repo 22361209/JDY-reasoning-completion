@@ -127,6 +127,18 @@ public class DocumentOutputController {
         return registry.saveDraft(documentType,templateCode,body);
     }
 
+    @PostMapping("/{documentType}/print-templates/{templateCode}/rename")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> rename(@PathVariable String documentType, @PathVariable String templateCode, @RequestBody String body) {
+        return registry.rename(documentType,templateCode,body);
+    }
+
+    @PostMapping("/{documentType}/print-templates/{templateCode}/archive")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> archive(@PathVariable String documentType, @PathVariable String templateCode, @RequestBody String body) {
+        return registry.archive(documentType,templateCode,body);
+    }
+
     @PostMapping("/{documentType}/print-templates/{templateCode}/publish")
     @RequirePermission("system.print_template.manage")
     public Map<String,Object> publish(@PathVariable String documentType, @PathVariable String templateCode, @RequestBody String body) {

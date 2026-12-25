@@ -2436,7 +2436,7 @@ function selectPrintTemplate(documentType: string, templateCode?: string) {
 }
 function applyPrintTemplateToForm(template: PrintTemplateConfig) {
   const layout: PrintTemplateConfig["editLayout"] = template.editLayout && JSON.parse(JSON.stringify(template.editLayout));
-  if (layout) {
+  if (layout?.schemaVersion===1) {
     const slots = layout.signatures.slots;
     const labels = {maker:"制单",auditor:"审核",finance:"财务",warehouse:"仓管",receiver:"签收"};
     for (const key of Object.keys(labels) as (keyof typeof labels)[])
@@ -2444,7 +2444,7 @@ function applyPrintTemplateToForm(template: PrintTemplateConfig) {
   }
   Object.assign(printTemplateForm, { version: template.version, isBuiltin: template.isBuiltin, editLayout: layout,
     hasDraft: template.hasDraft, publishedRevisionNo: template.publishedRevisionNo, draftRevisionNo: template.draftRevisionNo });
-  if (layout) template = { ...template, companyName: layout.header.companyName, headerNote: layout.header.headerNote,
+  if (layout?.schemaVersion===1) template = { ...template, companyName: layout.header.companyName, headerNote: layout.header.headerNote,
     footerNote: layout.footer.footerNote, showSignature: layout.signatures.visible, showSeal: layout.signatures.showSeal,
     paperSize: layout.page.size, pageOrientation: layout.page.orientation, copyCount: layout.page.copies,
     marginTopMm: String(layout.page.marginMm[0]), marginRightMm: String(layout.page.marginMm[1]),
@@ -2507,7 +2507,7 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
   if ((action === "publish" && !template.hasDraft) || (action === "default" && !template.enabled)) return;
   if (printTemplateEdited.value && ["publish","default","restore"].includes(action)) return;
   if (action === "draft") {
-    if (!template.editLayout) return;
+    if (!template.editLayout || template.editLayout.schemaVersion===2) return;
     if (!template.templateName.trim() || template.templateName.length>120) {
       printTemplateMessage.value = "请填写不超过 120 字的模板名称。";
       return;

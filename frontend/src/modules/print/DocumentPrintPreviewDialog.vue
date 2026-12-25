@@ -13,12 +13,13 @@
         </select>
         <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
         <button class="pt-primary" :disabled="!renderer?.model || printing" @click="print">打印 / 另存为 PDF</button>
-        <button :disabled="!data || downloading" @click="pdf">下载传统 PDF</button>
+        <button :disabled="!data || data.layout.schemaVersion===2 || downloading" @click="pdf">下载传统 PDF</button>
         <button @click="close">关闭</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
-      <PrintRenderer v-if="data" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
+      <p v-if="data?.layout.schemaVersion===2" role="alert">新版模板需要新版打印预览</p>
+      <PrintRenderer v-else-if="data" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
     </section>
   </Teleport>
 </template>

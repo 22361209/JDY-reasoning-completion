@@ -83,6 +83,7 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest JdyErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest JdyErpApplicationTests"),
+            "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),
             "pricing": security, "purchase": security, "posting": security,
             "dbpt": security, "security": security, "migration": security,
@@ -130,6 +131,7 @@ class FilterTest(unittest.TestCase):
         for route in ("/api/documents/print-capabilities", "/api/documents/{}/{}/print-data",
                       "/api/documents/{}/print-sample-data", "/api/documents/{}/print-templates/clone",
                       "/api/documents/{}/print-templates/{}/draft", "/api/documents/{}/print-templates/{}/publish",
+                      "/api/documents/{}/print-templates/{}/rename", "/api/documents/{}/print-templates/{}/archive",
                       "/api/documents/{}/print-templates/default", "/api/documents/{}/print-templates/{}/revisions"):
             self.assertEqual(graph["routes"][route], ["F009"])
         self.assertEqual(graph["tables"]["prod_bom_line"], "F011")

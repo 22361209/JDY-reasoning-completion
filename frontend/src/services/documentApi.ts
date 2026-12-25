@@ -1,3 +1,4 @@
+import { isPrintLayoutV2, type PrintLayout as VersionedLayout } from "../modules/print/printLayout";
 import {businessReason} from "../modules/workspace/assist";
 import type { DisplayMode } from "../app/displayMode";
 import { useSessionStore } from "../stores/session";
@@ -152,7 +153,7 @@ export interface PrintLayout {
 }
 export interface PrintRevision {
   revisionNo: number; status: "DRAFT" | "PUBLISHED"; changeSummary: string;
-  createdBy: string; createdAt: string; publishedBy?: string; publishedAt?: string; layout?: PrintLayout;
+  createdBy: string; createdAt: string; publishedBy?: string; publishedAt?: string; schemaVersion: 1 | 2; layout?: VersionedLayout;
 }
 type PreviewOptions = { templateCode?: string; stage?: "published" | "draft"; roleCode?: string };
 function queryString(params: Record<string,string | undefined>, prefix = "?") {
@@ -166,7 +167,8 @@ function printObject(value: unknown): value is Record<string,unknown> {
 function validTemplate(value: unknown) {
   if (!printObject(value) || typeof value.documentType !== "string" || typeof value.templateCode !== "string") return false;
   const layout = value.editLayout;
-  return layout === undefined || (printObject(layout) && printObject(layout.header) && printObject(layout.footer)
+  if (printObject(layout) && layout.schemaVersion===2) return isPrintLayoutV2(layout);
+  return layout === undefined || (printObject(layout) && layout.schemaVersion===1 && printObject(layout.header) && printObject(layout.footer)
     && printObject(layout.signatures) && printObject(layout.page) && Array.isArray(layout.page.marginMm)
     && layout.page.marginMm.length === 4);
 }
@@ -182,8 +184,14 @@ async function templateRequest<T>(type: string, path: string, method: string, bo
 export function clonePrintTemplate(type: string, body: { templateCode: string; sourceTemplateCode: string; templateName: string; roleCode?: string }, signal?: AbortSignal) {
   return templateRequest<PrintTemplateConfig>(type, "print-templates/clone", "POST", body, signal);
 }
-export function savePrintDraft(type: string, code: string, body: { expectedVersion: number; layout: PrintLayout; templateName?: string; roleCode?: string }, signal?: AbortSignal) {
+export function savePrintDraft(type: string, code: string, body: { expectedVersion: number; layout: VersionedLayout; templateName?: string; roleCode?: string }, signal?: AbortSignal) {
   return templateRequest<PrintTemplateConfig>(type, "print-templates/" + encodeURIComponent(code) + "/draft", "PUT", body, signal);
+}
+export function renamePrintTemplate(type:string, code:string, body:{expectedVersion:number;templateName:string},signal?:AbortSignal) {
+  return templateRequest<PrintTemplateConfig>(type,"print-templates/"+encodeURIComponent(code)+"/rename","POST",body,signal);
+}
+export function archivePrintTemplate(type:string, code:string, body:{expectedVersion:number},signal?:AbortSignal) {
+  return templateRequest<{documentType:string;templateCode:string;archived:true}>(type,"print-templates/"+encodeURIComponent(code)+"/archive","POST",body,signal);
 }
 export function publishPrintTemplate(type: string, code: string, body: { expectedVersion: number; setAsDefault: boolean; changeSummary?: string }, signal?: AbortSignal) {
   return templateRequest<PrintTemplateConfig>(type, "print-templates/" + encodeURIComponent(code) + "/publish", "POST", body, signal);
@@ -201,7 +209,7 @@ export function getPrintSampleData(type: string, options: PreviewOptions & { dis
 
 export interface PrintTemplateConfig {
   version?: number; isBuiltin?: boolean; hasDraft?: boolean; effective?: boolean;
-  publishedRevisionNo?: number; draftRevisionNo?: number; editLayout?: PrintLayout;
+  publishedRevisionNo?: number; draftRevisionNo?: number; editLayout?: VersionedLayout; publicBaseUrl?: string;
   documentType: string;
   documentTitle: string;
   templateCode: string;
@@ -645,7 +653,7 @@ export interface PrintCapability {
 }
 export interface PrintData {
   documentType: string; displayMode: DisplayMode; header: Record<string, string>;
-  lines: Partial<Record<string, string>>[]; summary: Record<string, string>; template: PrintTemplateConfig; layout: PrintLayout;
+  lines: Partial<Record<string, string>>[]; summary: Record<string, string>; template: PrintTemplateConfig; layout: VersionedLayout;
 }
 export async function getPrintCapabilities(signal?: AbortSignal): Promise<PrintCapability[] | null> {
   const result = await callDocument("/api/documents/print-capabilities", "GET", undefined, signal, useSessionStore().accountSetId.value);

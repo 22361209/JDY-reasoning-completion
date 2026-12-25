@@ -279,6 +279,31 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     signatures:{visible:true,slots:[{key:"auditor",label:"审核",visible:true}],showSeal:true},
     table:{repeatHead:true,columns:["spec","qty"].map(key=>({key,label:key,widthPct:50,visible:true}))}
   };
+  const v2 = await import("data:text/javascript;base64,"+
+    Buffer.from(stripTypeScriptTypes(read("modules/print/printLayout.ts"))).toString("base64"));
+  const source = structuredClone(layout);
+  Object.assign(source,{documentType:"sales-out",schemaVersion:1,codeMode:"OWN"});
+  Object.assign(source.header,{showPrintTime:true});
+  source.page.marginMm=[12,12,12,12];
+  source.footer.showPageNumber=true;
+  source.summary.showInWords=false;
+  source.table.columns=[33.33,33.33,33.34,10].map((widthPct,i)=>({key:"c"+i,label:"列",widthPct,visible:i<3}));
+  const upgraded=v2.upgradeV1LayoutToV2(source,"sales-out");
+  assert.deepEqual(upgraded.table.columns.map(c=>c.widthMm),[62,61.99,62.01,18.6]);
+  assert.equal(upgraded.signature.slots.at(-1).kind,"DATE");
+  assert.equal(upgraded.styles.company.sizePt,16);
+  assert.equal(v2.isPrintLayoutV2(upgraded),true);
+  assert.equal(v2.isPrintLayoutV2({...upgraded,other:true}),false);
+  upgraded.table.columns[0].widthMm+=0.01;
+  assert.equal(v2.isPrintLayoutV2(upgraded),false);
+  assert.equal(source.table.columns[0].widthPct,33.33);
+  assert.equal(v2.buildPrintExportFilename("甲/乙","销售出库","S:01"),"甲乙_S01.pdf");
+  assert.equal(v2.buildPrintExportFilename(" ","销售出库","S01"),"销售出库_S01.pdf");
+  const scan=new URL(v2.buildCloudScanQrUrl("https://erp.example.com/erp","账号","sales-out","S&x=1"));
+  assert.deepEqual(Object.fromEntries(scan.searchParams),{scan:"1",accountSetId:"账号",docType:"sales-out",billNo:"S&x=1"});
+  for (const invalid of ["","javascript:alert(1)","https://a:b@example.com","http://localhost:8080",
+    "http://127.0.0.1","https://example.com?token=x","https://example.com/#secret"])
+    assert.equal(v2.buildCloudScanQrUrl(invalid,"a","sales-order","S"),"");
   const data={header:{},template:{documentTitle:"采购订单"},displayMode:"OWN",summary:{amount:"1.2300"},
     lines:[{spec:"中文规格".repeat(700),qty:"1.2300"}]};
   for (const [size,w,h] of [["A4",210,297],["A5",148,210]]) for (const orientation of ["PORTRAIT","LANDSCAPE"]) {

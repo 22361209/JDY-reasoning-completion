@@ -251,6 +251,107 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get(history).session(session).header(HEADER,id)).andExpect(jsonPath("$.length()").value(3));
     }
 
+    private void printV2(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
+        String base="/api/documents/sales-order/";
+        String root=base+"print-templates/";
+        String target=root+"V2COPY/";
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        var list=mvc.perform(get("/api/documents/print-templates").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        int count=0;
+        for (var t:json.readTree(list)) if (t.path("isBuiltin").asBoolean()) count++;
+        assertThat(count).isEqualTo(24);
+        var clone=mvc.perform(post(root+"clone").session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"templateCode\":\"V2COPY\"}")).andExpect(status().isOk()).andReturn().getResponse();
+        var l=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(clone.getContentAsByteArray()).get("editLayout");
+        l.put("schemaVersion",2);
+        var page=l.putObject("page").put("size","CUSTOM").put("orientation","LANDSCAPE").put("widthMm",241)
+            .put("heightMm",140).put("preset","DOT_MATRIX").put("copyMode","CARBON_SINGLE").put("copies",1)
+            .put("carbonPlacement","RIGHT_VERTICAL").put("carbonText","白联：存根 ｜ 红联：财务 ｜ 黄联：客户回单");
+        page.putObject("margins").put("topMm",10).put("bottomMm",10).put("leftMm",10).put("rightMm",10);
+        page.putObject("offset").put("xMm",-1.25).put("yMm",2);
+        page.putObject("qrCode").put("enabled",true).put("placement","TOP_RIGHT");
+        var styles=l.putObject("styles");
+        for (String key:List.of("company","title","header","tableHead","tableBody","summary","footer","signature"))
+            styles.putObject(key).put("fontId","SONG").put("sizePt",9.5).put("color","#000000").put("bold",true).put("align","left");
+        ((com.fasterxml.jackson.databind.node.ObjectNode)l.get("header")).put("columns",3);
+        var table=l.putObject("table").put("headMinHeightMm",6).put("rowMinHeightMm",6).put("repeatHead",true)
+            .put("fixedRowsPerPage",8).put("overflowMode","WRAP");
+        var column=table.putArray("columns").addObject().put("key","qty").put("visible",true).put("label","数量").put("widthMm",221);
+        l.putObject("summary").put("showTotalQty",true).put("showPageSubtotal",true).put("showAmountUpper",false).put("showTotalAmount",true);
+        l.putObject("footer").put("leftText","备注").put("showPageNumber",true).put("showCopyLabel",true);
+        l.remove("signatures");
+        var slots=l.putObject("signature").put("placement","PAGE_BOTTOM").put("columns",3).put("gapMm",5)
+            .put("visible",true).put("showSeal",true).putArray("slots");
+        for (int i=0;i<12;i++) slots.addObject().put("key","custom_"+i).put("label","收货日期")
+            .put("visible",true).put("kind","DATE").put("lineWidthMm",30);
+        for (var bad:List.of(column.deepCopy().put("widthMm",221.01),column.deepCopy().put("unknown",1),
+                column.deepCopy().put("label","https://invalid.example"),column.deepCopy().put("label","x".repeat(65537)))) {
+            var copy=l.deepCopy();
+            ((com.fasterxml.jackson.databind.node.ArrayNode)copy.at("/table/columns")).set(0,bad);
+            saveV2(target,copy,1,400);
+        }
+        var company=(com.fasterxml.jackson.databind.node.ObjectNode)styles.get("company");
+        company.put("color","red");
+        saveV2(target,l,1,400);
+        company.put("color","#ffffff");
+        slots.add(slots.get(0));
+        saveV2(target,l,1,400);
+        slots.remove(12);
+        saveV2(target,l,1,200);
+        String old="{\"templateCode\":\"V2COPY\"}";
+        mvc.perform(put(base+"print-template").session(session).header(HEADER,id).contentType("application/json").content(old))
+            .andExpect(status().isConflict());
+        actionV2(target+"publish",2,",\"setAsDefault\":true",200);
+        mvc.perform(get(base+"PRINT-S/print.pdf").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(get(base+"PRINT-S/print-data").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.layout.page.qrCode.enabled").value(true)).andExpect(jsonPath("$.template.paperSize").value("CUSTOM"))
+            .andExpect(jsonPath("$.template.marginLeftMm").value("10"));
+        actionV2(target+"archive",3,"",409);
+        actionV2(root+"BUILTIN_STANDARD/archive",1,"",400);
+        actionV2(root+"BUILTIN_STANDARD/rename",1,",\"templateName\":\"X\"",400);
+        mvc.perform(post(target+"rename").session(session).header(HEADER,UUID.randomUUID()).contentType("application/json")
+            .content("{}")).andExpect(status().isConflict());
+        concurrentTransfer(target+"rename","{\"expectedVersion\":3,\"templateName\":\"签收\"}",200);
+        actionV2(target+"rename",3,",\"templateName\":\"过期\"",409);
+        page.remove(List.of("carbonText","carbonPlacement"));
+        page.put("copyMode","PLAIN_MULTI").put("copies",2).put("heightMm",93).putArray("copyLabels").add("包装联").add("核对联");
+        saveV2(target,l,4,200);
+        actionV2(target+"publish",5,"",200);
+        mvc.perform(put(base+"print-template").session(session).header(HEADER,id).contentType("application/json").content(old))
+            .andExpect(status().isConflict());
+        actionV2(root+"default",6,",\"templateCode\":\"BUILTIN_STANDARD\"",200);
+        actionV2(target+"archive",6,"",409);
+        actionV2(target+"archive",7,"",200);
+        assertThat(raw.queryForObject("SELECT count(*) FROM sys_print_template WHERE template_code='V2COPY' AND archived_at IS NOT NULL AND NOT enabled AND NOT is_default AND template_name='签收'",Integer.class)).isOne();
+        for (int no:List.of(1,2))
+            mvc.perform(get(target+"revisions").param("revisionNo",String.valueOf(no)).session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].schemaVersion").value(2))
+                .andExpect(jsonPath("$[0].layout.schemaVersion").value(2))
+                .andExpect(jsonPath("$[0].layout.page.heightMm").value(no==1?140:93));
+        mvc.perform(get("/api/documents/print-templates").session(session).header(HEADER,id))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("V2COPY"))));
+        mvc.perform(post(root+"clone").session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"templateCode\":\"NEWCOPY\",\"sourceTemplateCode\":\"V2COPY\"}")).andExpect(status().isNotFound());
+        mvc.perform(post(root+"clone").session(session).header(HEADER,id).contentType("application/json").content(old))
+            .andExpect(status().isConflict());
+        mvc.perform(put(base+"print-template").session(session).header(HEADER,id).contentType("application/json").content(old))
+            .andExpect(status().isConflict());
+        saveV2(target,l,8,404);
+        actionV2(target+"rename",8,",\"templateName\":\"X\"",404);
+    }
+
+    private void saveV2(String target,Object layout,int version,int expected) throws Exception {
+        mvc.perform(put(target+"draft").session(session).header(HEADER,id).contentType("application/json")
+            .content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of("layout",layout,"expectedVersion",version))))
+            .andExpect(status().is(expected));
+    }
+
+    private void actionV2(String path,int version,String extra,int expected) throws Exception {
+        mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"expectedVersion\":"+version+extra+"}")).andExpect(status().is(expected));
+    }
+
     private void tracePrinting(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
         raw.execute("""
             insert into md_unit(code,name) values ('S44','试件');
@@ -361,6 +462,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.header.billNo").value("PRINT-S"));
         tracePrinting(raw);
         printGovernance(sales,raw);
+        printV2(raw);
         mvc.perform(get(sales).param("displayMode","INVALID").session(session).header(HEADER,id))
             .andExpect(status().isBadRequest());
         for (String type:List.of("cash-transfer","purchase-plan"))
@@ -435,6 +537,8 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QAADMIN")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QASALES")));
             platform.update(grant,"SALES",id);
+            for (String action:List.of("rename","archive"))
+                actionV2("/api/documents/sales-order/print-templates/S42/"+action,1,"",403);
             mvc.perform(get("/api/documents/sales-order/print-templates/S42/revisions").session(session).header(HEADER,id))
                 .andExpect(status().isForbidden());
             mvc.perform(get(capabilities).session(session).header(HEADER,id)).andExpect(jsonPath("$[0].canRead").value(false))

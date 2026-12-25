@@ -309,6 +309,7 @@
     }
   },
   "filters": {
+    "F009": ["F009"],
     "testbase": [
       "infra.testbase"
     ],
@@ -963,7 +964,9 @@
     "frontend/src/styles/base.css": "F098",
     "frontend/src/styles/shell.css": "F098",
     "frontend/src/styles/tokens.css": "F098",
-    "frontend/src/styles/workspace.css": "F098"
+    "frontend/src/styles/workspace.css": "F098",
+    "backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql": "infra.dbpt",
+    "frontend/src/modules/print/printLayout.ts": "F009"
   },
   "callers": {
     "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java": ["backend/src/main/java/com/jdy/erp/config/SecurityConfig.java", "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java", "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java", "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java", "backend/src/main/java/com/jdy/erp/masterdata/application/CustomerMaterialPriceService.java", "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java", "backend/src/main/java/com/jdy/erp/masterdata/application/PartnerMappingRepository.java", "backend/src/main/java/com/jdy/erp/masterdata/application/ProductFitmentService.java", "backend/src/main/java/com/jdy/erp/masterdata/application/SupplierMaterialPriceService.java", "backend/src/main/java/com/jdy/erp/masterdata/application/VehicleModelService.java", "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java", "backend/src/main/java/com/jdy/erp/production/application/BomImportService.java", "backend/src/main/java/com/jdy/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/jdy/erp/production/application/ProductionPreviewService.java", "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java", "backend/src/main/java/com/jdy/erp/purchase/application/LegacyPurchaseCleanupService.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java", "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryService.java", "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/jdy/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java", "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java", "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java", "backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java", "backend/src/main/java/com/jdy/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/jdy/erp/system/api/AccountSetController.java", "backend/src/main/java/com/jdy/erp/system/api/ListFilterPresetController.java", "backend/src/main/java/com/jdy/erp/system/api/NotificationProviderSettingsController.java", "backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java", "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java", "backend/src/main/java/com/jdy/erp/system/api/SecuritySettingsController.java", "backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java", "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java", "backend/src/main/java/com/jdy/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/jdy/erp/system/application/AccountSetInventoryActivationService.java", "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/jdy/erp/system/application/BackupLocationService.java", "backend/src/main/java/com/jdy/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/jdy/erp/system/application/ListFilterPresetAccessPolicy.java", "backend/src/main/java/com/jdy/erp/system/application/NotificationProviderService.java", "backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java", "backend/src/main/java/com/jdy/erp/system/security/CurrentPermissionService.java", "backend/src/main/java/com/jdy/erp/system/security/PasswordPolicy.java", "backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java", "backend/src/main/java/com/jdy/erp/system/security/SessionAuthInterceptor.java", "backend/src/main/java/com/jdy/erp/system/security/SessionAuthenticationAuthorizationManager.java", "backend/src/main/java/com/jdy/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java"],
@@ -1266,7 +1269,7 @@
     ],
     "frontend/src/modules/master-data/materialNavigation.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/ProductPresetSidebar.vue", "frontend/src/components/useProductCategoryFacet.ts", "frontend/src/modules/master-data/MasterDataRecordPage.vue"],
     "frontend/src/services/workspaceApi.ts": ["frontend/src/app/App.vue", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/entry/useEntryPaste.ts", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/quickLookup.ts", "frontend/src/modules/workspace/LinePanel.vue"],
-    "frontend/src/services/documentApi.ts": ["frontend/src/app/App.vue", "frontend/src/app/documentLifecyclePolicy.ts", "frontend/src/app/documentModel.ts", "frontend/src/app/historyPrice.ts", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/documents/useDraftReceipt.ts", "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue", "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
+    "frontend/src/services/documentApi.ts": ["frontend/src/app/App.vue", "frontend/src/app/documentLifecyclePolicy.ts", "frontend/src/app/documentModel.ts", "frontend/src/app/historyPrice.ts", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/documents/useDraftReceipt.ts", "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue", "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
     "frontend/src/components/DataListPage.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -1897,7 +1900,9 @@
     "backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java": [
       "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java"
     ],
-    "backend/src/main/java/com/jdy/erp/system/tenant/TenantReconciliation.java": ["backend/src/main/java/com/jdy/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java", "backend/src/main/java/com/jdy/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java", "backend/src/main/java/com/jdy/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/jdy/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java", "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java", "backend/src/main/java/com/jdy/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java"]
+    "backend/src/main/java/com/jdy/erp/system/tenant/TenantReconciliation.java": ["backend/src/main/java/com/jdy/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java", "backend/src/main/java/com/jdy/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java", "backend/src/main/java/com/jdy/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/jdy/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java", "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java", "backend/src/main/java/com/jdy/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java"],
+    "backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql": ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql"],
+    "frontend/src/modules/print/printLayout.ts": ["frontend/src/services/documentApi.ts"]
   },
   "tables": {
     "cash_transfer": "F087",
@@ -3120,7 +3125,9 @@
     ],
     "/api/workspace/quick-search": [
       "F098"
-    ]
+    ],
+    "/api/documents/{}/print-templates/{}/archive": ["F009"],
+    "/api/documents/{}/print-templates/{}/rename": ["F009"]
   },
   "testSources": {
     "backend/src/test/java/com/jdy/erp/AccountSetModernizationTest.java": "582a5f1b8287a5262eed8baf90f09ed0efed34d30d6f93416832ab17894d619e",
@@ -3137,17 +3144,17 @@
     "backend/src/test/java/com/jdy/erp/ContextBudgetListener.java": "901e9b43bc1186c9ffff90e57d08fc3100562ddcf0069347564eaa8bf7ffda07",
     "backend/src/test/java/com/jdy/erp/ContextClassOrderer.java": "87c471a041fdedc43f309b15de536a666719f1e170cace7dd7a5f7730fbb4ad4",
     "backend/src/test/java/com/jdy/erp/ContextClassOrdererTest.java": "8a39b3e7ed5aa191e74fdb1c62fdf662c89c361f9edc3105a162824cc5a2a137",
-    "backend/src/test/java/com/jdy/erp/DbPerTenantHttpSecurityTest.java": "0a11c1288e5f3c314fe740b60b362ce6ffd668814ed76ad00dba992c0e22a366",
+    "backend/src/test/java/com/jdy/erp/DbPerTenantHttpSecurityTest.java": "5369140a46d13f21c00229b3127fac1bc391a8b18c3878f621a4700c603f867b",
     "backend/src/test/java/com/jdy/erp/DbPerTenantIsolationTest.java": "18d3de8ae94ea010311e745fd84d5d17c424eb65d6f66c2f1f7a04a9b311c350",
     "backend/src/test/java/com/jdy/erp/ErpTestRebuildTest.java": "cb778ab0b57aff51a4068fe238f36e775eaadf8ecd1e6c57107356ff9be82b3d",
     "backend/src/test/java/com/jdy/erp/FixturePasswordHash.java": "acd29f8d92b66f1e22f530f2d4959917bdf352ca72edae377eb5a8131a9abe1c",
     "backend/src/test/java/com/jdy/erp/FixturePasswordHashTest.java": "b22ed03397311ea997e6719dca2a8d500e5cfb3a56dc92dcbe45ab173ef78069",
     "backend/src/test/java/com/jdy/erp/HttpSecurityFixture.java": "2e8f3edefb0068411083417fd161ccf5ee5a60f823748d3976b83b54a2177aa4",
     "backend/src/test/java/com/jdy/erp/ImportDrainRaceTest.java": "b1eec810273b497da0e03c284e164247b36fced15017cf091adf3c6f59346da6",
-    "backend/src/test/java/com/jdy/erp/ImportHttpTest.java": "ff9a6d033da32f37d82aab04c9111c02b2c2302fbdef945c78908d298d679ce8",
+    "backend/src/test/java/com/jdy/erp/ImportHttpTest.java": "79ce04ba486886533529ee18f9d8e180e63c11b82c12105e650072f8120b7d35",
     "backend/src/test/java/com/jdy/erp/JdyErpApplicationTests.java": "71eca341ab72f7838759b7a54ed79c0ba07209d0a5d8bf27d8a28edf1b0aa83a",
     "backend/src/test/java/com/jdy/erp/NativeFixture.java": "2bbacadc328aeaaeb939f0cdf70208b715c3ba500fd8a4aead9a09e3a387040b",
-    "backend/src/test/java/com/jdy/erp/OutsourcingBaselineIT.java": "f1c147bf5589487aa0257fcaa577a7ce927a30d8509aced491158300cca8816e",
+    "backend/src/test/java/com/jdy/erp/OutsourcingBaselineIT.java": "f8d157d8a52a9a2ba74923a073f1dc1e4eade5684af58342c1d19e0d3e177b8e",
     "backend/src/test/java/com/jdy/erp/OutsourcingConsumptionTest.java": "0e076ba5bbe32315d98ca0d9770cd9980cc7a1c81abd467e78dc1b8281579d04",
     "backend/src/test/java/com/jdy/erp/OutsourcingFixture.java": "babcb3b04111c9e551fb0bade99e3be0ef28e92b9d6650539d731e0d061f8a27",
     "backend/src/test/java/com/jdy/erp/OutsourcingHardeningTest.java": "8f234a07fe6a8127e988c64735ad0474e3f90a546d873900713da40f64ed7cfb",
@@ -3857,6 +3864,7 @@
         ["frontend/src/services/documentApi.ts", "dynamic:e5414d8a977108b97641cfbd6a4e8aca23dacfe7030cbe6102191c8592851887"],
         ["frontend/src/services/documentApi.ts", "dynamic:e7d82a392282da1d3b2b5fe684cc5767fdca2e97238725d768e55aaad1fe6241"],
         ["frontend/src/services/documentApi.ts", "dynamic:eb00dc29e006f8ac7bcde35632dad60c1f0d6b88b82c672ea35e61c3ed6ec28b"],
+        ["frontend/src/services/documentApi.ts", "ts:../modules/print/printLayout"],
         ["frontend/src/services/documentApi.ts", "ts:./tradeOutput"],
         ["frontend/src/services/listApi.ts", "dynamic:0af6573cb394c46f16a1b49269478aad8d807f096826ade5b720d5062acc508a"],
         ["frontend/src/services/listApi.ts", "dynamic:2bf7459a9e6855d45f47ebe41894ea59d1e9bcc8ca08e6e76277468e7745e143"],
@@ -3882,8 +3890,10 @@
       "edgeId": "f009-to-reader.infra.dbpt",
       "producer": "F009",
       "consumer": "reader.infra.dbpt",
-      "sourcePaths": ["backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql", "backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql"],
+      "sourcePaths": ["backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql", "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql", "backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql"],
       "contractFields": [
+        ["backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql", "sql-write:sys_print_template"],
+        ["backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql", "sql-write:sys_print_template_revision"],
         ["backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql", "sql-write:sys_print_template"],
         ["backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql", "sql-write:sys_print_template"],
         ["backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql", "sql:sys_print_template"],
@@ -8201,7 +8211,7 @@
       "edgeId": "f031-to-f009",
       "producer": "F031",
       "consumer": "F009",
-      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
+      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
       "contractFields": [
         ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "flow:purchase-quota-receipt-tracking"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "flow:purchase-quota-receipt-tracking"],
@@ -8211,6 +8221,7 @@
         ["frontend/src/modules/print/PrintTemplateDesigner.vue", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printBridge.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printControls.css", "flow:purchase-quota-receipt-tracking"],
+        ["frontend/src/modules/print/printLayout.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printPagination.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printRenderer.css", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/services/tradeOutput.ts", "flow:purchase-quota-receipt-tracking"]
@@ -9173,7 +9184,7 @@
       "edgeId": "f033-to-f009",
       "producer": "F033",
       "consumer": "F009",
-      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
+      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
       "contractFields": [
         ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "flow:purchase-quota-receipt-tracking"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "flow:purchase-quota-receipt-tracking"],
@@ -9183,6 +9194,7 @@
         ["frontend/src/modules/print/PrintTemplateDesigner.vue", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printBridge.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printControls.css", "flow:purchase-quota-receipt-tracking"],
+        ["frontend/src/modules/print/printLayout.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printPagination.ts", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/modules/print/printRenderer.css", "flow:purchase-quota-receipt-tracking"],
         ["frontend/src/services/tradeOutput.ts", "flow:purchase-quota-receipt-tracking"]
@@ -15274,7 +15286,7 @@
       "edgeId": "f098-to-reader.f009",
       "producer": "F098",
       "consumer": "reader.F009",
-      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printPagination.ts", "frontend/src/services/tradeOutput.ts"],
+      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/services/tradeOutput.ts"],
       "contractFields": [
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "dynamic:071c6e515ae51d2a524999d3b228e776bb081258793c18ec7a8e876ef7986df8"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "dynamic:1b05222ad2a8b346c356b1b32c1ee4c3d71f8a7124fd0dd5847ba711f030970f"],
@@ -15302,6 +15314,7 @@
         ["frontend/src/modules/print/PrintRenderer.vue", "ts:../../services/documentApi"],
         ["frontend/src/modules/print/PrintTemplateDesigner.vue", "ts:../../app/displayMode"],
         ["frontend/src/modules/print/PrintTemplateDesigner.vue", "ts:../../services/documentApi"],
+        ["frontend/src/modules/print/printLayout.ts", "ts:../../services/documentApi"],
         ["frontend/src/modules/print/printPagination.ts", "ts:../../services/documentApi"],
         ["frontend/src/services/tradeOutput.ts", "dynamic:b4e8a54ea7fdc343e9716f8b7c9b61c51f9bf68bf26ae40ac77f250a82f44b83"],
         ["frontend/src/services/tradeOutput.ts", "dynamic:c58f57d7831469d4261f14a20882dda359676430fa87a8a735e9864fea9baba1"],
@@ -16573,8 +16586,10 @@
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:stock_transfer:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:stock_transfer_line:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"],
+        ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:sys_print_template:backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:sys_print_template:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:sys_print_template:backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql"],
+        ["backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "sql-after-write:sys_print_template_revision:backend/src/main/resources/db/tenant/migration/V11__print_layout_v2.sql"],
         ["frontend/src/services/tradeOutput.ts", "dynamic:b4e8a54ea7fdc343e9716f8b7c9b61c51f9bf68bf26ae40ac77f250a82f44b83"],
         ["frontend/src/services/tradeOutput.ts", "dynamic:c58f57d7831469d4261f14a20882dda359676430fa87a8a735e9864fea9baba1"]
       ],
@@ -18623,7 +18638,7 @@
       "edgeId": "infra.security-to-f009",
       "producer": "infra.security",
       "consumer": "F009",
-      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
+      "sourcePaths": ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/printBridge.ts", "frontend/src/modules/print/printControls.css", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/print/printRenderer.css", "frontend/src/services/tradeOutput.ts"],
       "contractFields": [
         ["backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java", "flow:session-controller-print-import"],
         ["backend/src/main/java/com/jdy/erp/reports/application/PrintLayoutValidator.java", "flow:session-controller-print-import"],
@@ -18633,6 +18648,7 @@
         ["frontend/src/modules/print/PrintTemplateDesigner.vue", "flow:session-controller-print-import"],
         ["frontend/src/modules/print/printBridge.ts", "flow:session-controller-print-import"],
         ["frontend/src/modules/print/printControls.css", "flow:session-controller-print-import"],
+        ["frontend/src/modules/print/printLayout.ts", "flow:session-controller-print-import"],
         ["frontend/src/modules/print/printPagination.ts", "flow:session-controller-print-import"],
         ["frontend/src/modules/print/printRenderer.css", "flow:session-controller-print-import"],
         ["frontend/src/services/tradeOutput.ts", "flow:session-controller-print-import"]

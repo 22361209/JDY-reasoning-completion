@@ -56,7 +56,7 @@
         <label><input type="checkbox" v-model="layout.footer.showPageNumber" />显示页码</label>
       </details>
     </fieldset>
-    <div v-else>正在加载版式</div>
+    <div v-else>{{ current?.schemaVersion===2 ? "新版模板需要新版设计器" : "正在加载版式" }}</div>
     <section class="pt-view">
       <div class="pt-bar">
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
@@ -113,7 +113,8 @@ const bill = ref("");
 const zoom = ref(0);
 const data = ref<PrintData>();
 const error = ref("");
-const layout = computed(() => props.form.editLayout ?? data.value?.layout);
+const current = computed(() => props.form.editLayout ?? data.value?.layout);
+const layout = computed(() => current.value?.schemaVersion===1 ? current.value : undefined);
 const box = computed(() => layout.value && paperBox(layout.value.page));
 const validation = computed(() => layout.value && validateDraftLayoutLocally(layout.value,props.capability));
 const total = computed(() => layout.value?.table.columns.reduce((s,c) => s+(c.visible ? Number(c.widthPct) : 0),0) ?? 0);
@@ -186,7 +187,11 @@ async function compare(no?:number) {
   if (signal.aborted) return;
   historyLoading.value = false;
   if (!result.ok) historyError.value = result.message;
-  else if (no) historical.value = result.data?.find(r => r.revisionNo===no)?.layout;
+  else if (no) {
+    const snapshot = result.data?.find(r => r.revisionNo===no)?.layout;
+    if (snapshot?.schemaVersion===2) historyError.value = "新版模板需要新版设计器";
+    else historical.value = snapshot;
+  }
   else history.value = result.data?.filter(r => r.status==="PUBLISHED");
 }
 defineExpose({openHistory: () => { history.value=[]; void compare(); }});
