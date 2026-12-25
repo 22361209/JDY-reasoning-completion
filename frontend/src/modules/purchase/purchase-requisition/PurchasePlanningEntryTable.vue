@@ -18,6 +18,8 @@
     :row-draggable="false"
   >
     <template #cell="{ row: line, column, rowIndex }">
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
       <span v-if="column.key === 'rowNo'" class="purchase-planning-row-no">
         <span>{{ rowIndex + 1 }}</span>
         <button
@@ -215,6 +217,7 @@ const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
 const mode = computed(() => props.mode);
 const testPrefix = computed(() => "purchase-requisition");
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import TradeBar from "../../../components/TradeBar.vue";
 import type { OrderForm } from "../../../app/documentModel";
 import { labels, manual, canLookup, lookup, clearPrice } from "../../../app/trade";

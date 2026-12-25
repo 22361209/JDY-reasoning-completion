@@ -18,7 +18,60 @@ const [tokens, main, button, input, actionBar, queryBar, dataList, documentForm,
   read("docs/10-前端体验与视觉规范.md")
 ]);
 
-test("设计变量提供统一色彩、控件和表格密度", () => {
+test("设计变量提供统一色彩、控件和表格密度", async () => {
+  const css = await read("frontend/src/styles/workspace.css");
+  const shell = await read("frontend/src/app/App.vue");
+  const host = await read("frontend/src/modules/workspace/DocumentTabHost.vue");
+  const bar = await read("frontend/src/components/TradeBar.vue");
+  const search = await read("frontend/src/modules/shell/HomeFeatureSearch.vue");
+  const controls = css.slice(css.indexOf(".erp-shell :is(.work-tab," )).split("}")[0];
+  for (const token of [".work-tab", ".trade-bar button", ".action-bar > button", ".audit-switch button",
+    "height: var(--erp-control-height-regular)", "white-space: nowrap", "flex-shrink: 0"]) assert(controls.includes(token),token);
+  for (const [file,slot] of [[shell,"shell-topbar-collab-slot"],[actionBar,"doc-collab-action-slot"],[host,"collaboration-banner"]])
+    assert(file.includes('data-slot="'+slot+'"'));
+  assert(search.includes("event.shiftKey") && search.includes('!== "k"'));
+  assert(search.includes("quickSearchWorkspace") && search.includes("lookup.cancel") && !search.includes("v-html"));
+  assert(shell.includes("openDocumentFromModule({type,billNo})") && shell.includes("locateProduct(hit.code)"));
+  assert(dataList.includes("filterDrafts(true)") && dataList.includes("<BillNumberCopy"));
+  assert(bar.includes('addEventListener("blur",release)') && bar.includes('addEventListener("visibilitychange",release)'));
+  const { stripTypeScriptTypes } = await import("node:module");
+  const load = async path => import("data:text/javascript,"+encodeURIComponent(stripTypeScriptTypes(await read("frontend/src/modules/"+path+".ts"))));
+  const { createQuickLookup,searchGroups } = await load("shell/quickLookup");
+  const {shortcut} = await load("entry/useEntryKeyboard");
+  assert.equal(shortcut("T",true,true,false,false),undefined);
+  const {readdir} = await import("node:fs/promises");
+  const src = new URL("frontend/src/",root);
+  for (const name of await readdir(src,{recursive:true})) {
+    if (!/\.(vue|ts)$/.test(name)) continue;
+    const code = await read("frontend/src/"+name);
+    assert.doesNotMatch(code,/\.(?:key|code)(?:\.toLowerCase\(\))?\s*={2,3}\s*["'](?:[Tt]|KeyT)["']|@key(?:down|up)\.[^=\s]*shift\.t=/,name);
+  }
+  const { previousHeat,shortage,weightWarning } = await load("workspace/lineHints");
+  assert.equal(previousHeat([{heatLotNo:"000145"}],1),"000145");
+  assert.equal(shortage("99999999999999.0001","99999999999999"),true);
+  assert.equal(shortage("2.00","2"),false);
+  assert.equal(shortage("2",""),false);
+  assert.equal(weightWarning("2.1","2","1"),"");
+  assert.equal(weightWarning("1","2",""),"");
+  assert.match(weightWarning("1.8999","2","1"),/5%/);
+  assert.deepEqual(searchGroups([{kind:"oe"},{kind:"document"},{kind:"product"}]).map(x=>x.title),["业务单据","物料档案","OE 号码"]);
+  const lookup = createQuickLookup(), calls = [], results = [];
+  let finish;
+  const loadHit = (q,signal)=>new Promise(resolve=>{calls.push([q,signal]);finish=resolve});
+  for(const q of ["12","old"," ABC "]) lookup.schedule(q,loadHit,x=>results.push(x));
+  assert.equal(calls.length,0);
+  await new Promise(resolve=>setTimeout(resolve,220));
+  assert.deepEqual(calls.map(([q])=>q),["ABC"]);
+  lookup.cancel();
+  assert(calls[0][1].aborted);
+  finish("stale");
+  await Promise.resolve();
+  assert.deepEqual(results,[]);
+  const modeEvents=[];
+  const holdRelease=stripTypeScriptTypes(bar.slice(bar.indexOf("function hold()"),bar.indexOf("function altDown")));
+  Function("emit","previewBoth","mode",holdRelease+"hold(); release(); release();")((_,m)=>modeEvents.push(m),{value:false},{value:"PARTNER"});
+  assert.deepEqual(modeEvents,["BOTH","PARTNER"]);
+
   for (const token of [
     "--erp-color-primary",
     "--erp-color-danger",
@@ -26,7 +79,7 @@ test("设计变量提供统一色彩、控件和表格密度", () => {
     "--erp-control-height-compact: 28px",
     "--erp-control-height-regular: 32px",
     "--erp-table-row-list: 35px",
-    "--erp-table-row-entry: 37px",
+    "--erp-table-row-entry: 32px",
     "--erp-table-row-header: 36px"
   ]) assert(tokens.includes(token), `缺少设计变量 ${token}`);
   assert(main.indexOf('import "./styles/tokens.css"') < main.indexOf('import "./styles/base.css"'));
@@ -104,7 +157,7 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
 
 test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
   assert.equal(actionBar.match(/:title="action.title"/g)?.length, 2);
-  assert(actionBar.includes('v-if="moreActions.length"'));
+  assert(actionBar.includes('v-if="moreActions.length || (compactActions && $slots.collaboration)"'));
   assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
 });
 

@@ -12,7 +12,7 @@
     >
       {{ action.label }}
     </AppButton>
-    <div v-if="moreActions.length" ref="menu" class="command-menu"
+    <div v-if="moreActions.length || (compactActions && $slots.collaboration)" ref="menu" class="command-menu"
       @keydown.esc.stop="closeMenu" @focusout="closeWhenLeaving">
       <button ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
         :aria-expanded="expanded" @click="expanded = !expanded">更多 <span aria-hidden="true">⌄</span></button>
@@ -21,14 +21,16 @@
           :class="{ 'command-critical': critical.has(action.key) }"
           :size="size" :disabled="!action.enabled" :title="action.title" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
+        <div v-if="compactActions && $slots.collaboration" data-slot="doc-collab-action-slot"><slot name="collaboration" /></div>
       </div>
     </div>
+    <div v-if="documentMode && !(compactActions && $slots.collaboration)" data-slot="doc-collab-action-slot"><slot name="collaboration" /></div>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
 import AppButton from "./ui/AppButton.vue";
 import type { ActionBarItem } from "./actions/actionRegistry";
 import { normalizeActions } from "./actions/actionRegistry";
@@ -50,6 +52,11 @@ const emit = defineEmits<{
   action: [key: string];
 }>();
 
+const narrow = props.documentMode ? window.matchMedia("(max-width: 1120px)") : null;
+const compactActions = ref(narrow?.matches);
+function resizeActions(e:MediaQueryListEvent) { compactActions.value = e.matches; }
+narrow?.addEventListener("change",resizeActions);
+onBeforeUnmount(()=>narrow?.removeEventListener("change",resizeActions));
 const menu = ref<HTMLElement>();
 const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);

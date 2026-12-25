@@ -63,6 +63,7 @@
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
   >
+    <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
     <div v-if="isDocumentForm" class="form-layout">
       <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
         <button v-if="retryDraft" type="button" @click="retryDraft()">重试加载详情</button>

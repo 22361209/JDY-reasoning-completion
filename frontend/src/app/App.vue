@@ -149,7 +149,7 @@
           </template>
           <strong>{{ tabs.activeTab.value.title }}</strong>
         </div>
-        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
+        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <div data-slot="shell-topbar-collab-slot"></div>
         <details ref="tenantMenu" class="tenant-switcher">
           <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
@@ -426,7 +426,7 @@
         />
         <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
-        <DataListPage
+        <DataListPage ref="directList"
           @open-fitment="openFitment"
           @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
@@ -968,6 +968,8 @@ import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel } from "./deliveryEntryPolicy";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import { hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
+import type { SearchHit } from "../services/workspaceApi";
+import { isRoutableDocument } from "../services/documentApi";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
 import ReportQueryPage from "../components/report/ReportQueryPage.vue";
@@ -1133,7 +1135,10 @@ function newSibling() {
 function openForm(entryId:string,title:string,module:string,billNo?:string) {
   return tabs.openDocumentTab({entryId,title,module,billNo,documentType:workspaceType(entryId)});
 }
+const lastMold = ref("");
+provide("lastProductMold",lastMold);
 watch(() => JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.loginEpoch.value]), scope => {
+  lastMold.value = "";
   tabs.resetTabsSilently();
   tabSessions.reset(scope);
 }, {immediate:true,flush:"sync"});
@@ -1648,6 +1653,40 @@ function selectModule(name: string) {
   activeModuleName.value = name;
   modulePanelOpen.value = true;
 }
+const directList = ref<{ locateProduct(code:string): void }>();
+async function openDirect(hit: SearchHit) {
+  if (!isAuthenticated.value || accountSetSwitching.value || !session.masterDataSessionKey.value) return;
+  const scope = session.masterDataSessionKey.value;
+  const account = session.accountSetId.value;
+  keyword.value = "";
+  const type = hit.documentType || "";
+  const billNo = hit.billNo || "";
+  if (hit.kind === "document" && !billNo) return;
+  if (hit.kind === "document" && isRoutableDocument(type)) return openDocumentFromModule({type,billNo});
+  const special: Record<string,string> = {
+    productionTask:"production-task-form-list", productionPlan:"production-plan-list",
+    purchaseRequisition:"purchase-requisition-list", outsourcingWorkOrder:"outsourcing-work-order-list",
+    outsourcingReceipt:"outsourcing-receipt-list", outsourcingIssue:"outsourcing-issue-list",
+    outsourcingReturn:"outsourcing-return-list", outsourcingScrap:"outsourcing-scrap-list"
+  };
+  if (hit.kind === "document" && Object.hasOwn(special,type))
+    return openCreateListRecord({listKey:special[type],row:{billNo}});
+  const id = hit.kind !== "document" ? "product-master-list" : type === "cashTransfer" ? cashTransferTabId
+    : type === "outsourcingMaterialReturn" ? "outsourcing-material-return-list" : type === "outsourcingPoolScrap" ? "outsourcing-vendor-pool" : "";
+  const entry = typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id===id);
+  if (!entry || !canOpenEntry(entry) || (hit.kind==="oe" && !fitmentAllowed.value)) return;
+  if (id === cashTransferTabId) {
+    const opened = openForm(id,entry.label,entry.module,billNo);
+    if (opened && (opened.created || opened.tab.loadFailed)) await refreshTab(opened.tab);
+    return;
+  }
+  await openEntry(entry);
+  await nextTick();
+  if (scope !== session.masterDataSessionKey.value || account !== session.accountSetId.value || tabs.activeTabId.value !== id) return;
+  if (hit.kind !== "document") directList.value?.locateProduct(hit.code);
+  else await poolRef.value?.openReturn(billNo,type==="outsourcingPoolScrap");
+}
+
 function openHomeSearchEntry(entry: ShellEntry) {
   if (!isAuthenticated.value || !session.masterDataSessionKey.value || accountSetSwitching.value || !isImplementedHomeEntry(entry) || !canOpenEntry(entry)) return;
   keyword.value = "";

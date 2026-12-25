@@ -9,7 +9,9 @@
     >
       <template #actions>
         <span v-if="dirty" class="dirty-tip">未保存</span>
-        <ActionBar document-mode :actions="documentActions" @action="handleAction" />
+        <ActionBar document-mode :actions="documentActions" @action="handleAction">
+          <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
+        </ActionBar>
       </template>
     </DocumentCommandHeader>
 

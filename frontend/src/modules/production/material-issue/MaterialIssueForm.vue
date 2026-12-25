@@ -149,6 +149,12 @@
         <label v-for="(line,index) in document.form.lines" :key="index">
           第{{ index+1 }}行 {{ line.productCode }} 炉批号
           <input v-model="line.heatLotNo" type="text" placeholder="选填" :data-testid="'issue-heat-'+index" @input="document.markDirty()" />
+          <button type="button" v-if="index>0" :disabled="!previousHeat(document.form.lines,index)"
+            @click="line.heatLotNo=previousHeat(document.form.lines,index); document.markDirty()">沿用上行</button>
+          <template v-if="line.netWeight && ['件','只','个','片','套','支','PCS'].includes(String(line.unit).toUpperCase())">
+            实称总重<input v-model.trim="line.checkWeight" inputmode="decimal" placeholder="仅核对，不保存" />
+            <span role="status">{{ weightWarning(line.checkWeight,line.qty,line.netWeight) }}</span>
+          </template>
         </label>
       </fieldset>
     </template>
@@ -187,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { previousHeat, weightWarning } from "../../workspace/lineHints";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
@@ -516,6 +523,7 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
     remainingQty: numberValue(line.remainingQty),
     stockOnHand: line.stockOnHand,
     stockReserved: line.stockReserved,
+    stockProduct: line.productCode, stockWarehouse: line.warehouseCode,
     stockAvailable: line.stockAvailable,
     stockInTransit: line.stockInTransit,
     unitPrice: 0,

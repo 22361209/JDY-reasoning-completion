@@ -277,7 +277,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         remainingQty: line.remainingQty === undefined ? undefined : normalizedQty(line.remainingQty),
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
-        ...snapshot(line),
+        ...snapshot(line), ...stockHint(line),
         amount: line.amount,
         taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
         taxRate: line.taxRate ?? 13,
@@ -358,7 +358,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       sourceDeliveryNoticeNo: line.sourceDeliveryNoticeNo ?? draft.sourceOrderNo,
       sourceDeliveryLineNo: line.sourceDeliveryLineNo ?? line.sourceLineNo,
       qty: String(line.qty ?? ""),
-      ...snapshot(line),
+      ...snapshot(line), ...stockHint(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
       taxAmount: line.taxAmount,
@@ -400,7 +400,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       sourceOrderNo: order.billNo,
       sourceLineNo: line.sourceLineNo,
       qty: String(line.remainingQty ?? ""),
-      ...snapshot(line),
+      ...snapshot(line), ...stockHint(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
       taxAmount: line.taxAmount,
@@ -442,7 +442,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       sourceOrderNo: order.billNo,
       sourceLineNo: line.sourceLineNo,
       qty: String(line.remainingQty ?? ""),
-      ...snapshot(line),
+      ...snapshot(line), ...stockHint(line),
       amount: line.amount,
       taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
       taxAmount: line.taxAmount,
@@ -1506,6 +1506,10 @@ function sourceSelectorLineKey(line: SelectableDeliveryNoticeLine) {
   return `${line.billNo}:${line.lineNo}`;
 }
 
+function stockHint(line: {productCode?:string; warehouseCode?:string; stockAvailable?:string|number}) {
+  return {stockProduct:line.productCode, stockWarehouse:line.warehouseCode, stockAvailable:line.stockAvailable};
+}
+
 function salesOrderLineToPendingPushLine(line: SalesOrderDetail["lines"][number]): PendingPushLine {
   const sourceQty = normalizedQty(line.qty);
   const executedQty = normalizedQty(line.shippedQty);
@@ -1524,7 +1528,7 @@ function salesOrderLineToPendingPushLine(line: SalesOrderDetail["lines"][number]
     executedQty,
     remainingQty,
     qty: String(line.remainingQty ?? remainingQty),
-    ...snapshot(line),
+    ...snapshot(line), ...stockHint(line),
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxAmount: line.taxAmount,
@@ -1552,7 +1556,7 @@ function selectableLineToFormLine(line: SelectableDeliveryNoticeLine): OrderLine
     sourceDeliveryNoticeNo: String(line.billNo ?? ""),
     sourceDeliveryLineNo: normalizedOptionalInt(line.lineNo),
     qty: String(line.remainingQty ?? ""),
-    ...snapshot(line), priceSource:"SOURCE",
+    ...snapshot(line), ...stockHint(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
     taxAmount: line.taxAmount,
@@ -1564,7 +1568,6 @@ function selectableLineToFormLine(line: SelectableDeliveryNoticeLine): OrderLine
     planDeliveryDate: String(line.planDeliveryDate ?? ""),
     stockOnHand: line.stockOnHand,
     stockReserved: line.stockReserved,
-    stockAvailable: line.stockAvailable,
     stockInTransit: line.stockInTransit
   };
 }

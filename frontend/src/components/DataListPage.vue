@@ -137,6 +137,10 @@
         :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
+      <div v-if="documentPermissionTypeByListKey[listKey] || isBomList" class="audit-switch" role="group" aria-label="审核快筛">
+        <button type="button" :aria-pressed="!columnFilters.auditStatus && (isBomList || (!columnFilters.status && !query.status))" @click="filterDrafts(false)">全部</button>
+        <button type="button" data-testid="drafts-only" :aria-pressed="isBomList ? columnFilters.auditStatus?.value==='未审核' : columnFilters.status?.value==='草稿'" @click="filterDrafts(true)">待审核</button>
+      </div>
       <div class="list-toolbar-utilities">
         <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
           {{ isDetailView ? "整单视图" : "明细视图" }}
@@ -306,8 +310,8 @@
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
-              <button
-                v-else-if="isOpenableListRecord && column.key === 'billNo'"
+              <template v-else-if="column.key === 'billNo'">
+              <button v-if="isOpenableListRecord"
                 class="list-cell-link"
                 type="button"
                 :data-testid="`open-document-${cellValue(row, listColumnByKey(column.key))}`"
@@ -315,6 +319,9 @@
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
+              <span v-else>{{ row.billNo }}</span>
+              <BillNumberCopy :bill-no="String(row.billNo ?? '')" compact />
+              </template>
               <button
                 v-else-if="isOpenableMasterCodeColumn(column.key)"
                 class="list-cell-link"
@@ -521,6 +528,7 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "./BillNumberCopy.vue";
 import { parseTradeJson } from "../services/tradeJson";
 import { tabSessions, useTabStore } from "../stores/tabs";
 import { runListWrite } from "../modules/shell/useShellSession";
@@ -2002,6 +2010,25 @@ function openKitDemandSources(row: Record<string, unknown>) {
 function closeKitDemandSources() {
   kitSourceRow.value = null;
 }
+
+function filterDrafts(drafts:boolean) {
+  delete columnFilters.auditStatus;
+  if (isBomList.value) {
+    if (drafts) columnFilters.auditStatus = {operator:"等于", value:"未审核"};
+  } else {
+    query.status = "";
+    delete columnFilters.status;
+    if (drafts) columnFilters.status = {operator:"等于", value:"草稿"};
+  }
+  submitQuery();
+}
+
+defineExpose({locateProduct(code:string) {
+  if (!isProductMasterList.value) return;
+  resetQuery(false);
+  columnFilters.code = {operator:"等于", value:code};
+  submitQuery();
+}});
 
 function submitQuery() {
   if (isStockReport.value) committedKeyword = query.keyword;

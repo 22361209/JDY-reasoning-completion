@@ -1,12 +1,13 @@
 <template>
-  <AppButton class="bill-number-copy" v-if="billNo.trim()" size="compact" type="button" aria-live="polite" @click.stop.prevent="copy">{{ hint || "复制单号" }}</AppButton>
+  <AppButton class="bill-number-copy" :class="{'copy-inline': compact}" :title="hint || '复制'+(label || '单号')" :aria-label="'复制'+(label || '单号')" v-if="billNo.trim()" size="compact" type="button" aria-live="polite" @click.stop.prevent="copy">{{ compact ? "⧉" : hint || "复制单号" }}</AppButton>
+  <Teleport to="body" v-if="compact && hint"><span class="copy-feedback" role="status">{{ hint }}</span></Teleport>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import AppButton from "./ui/AppButton.vue";
 
-const props = defineProps<{ billNo: string }>();
+const props = defineProps<{ billNo: string; compact?:boolean; label?:string }>();
 const hint = ref("");
 watch(hint, (value, _, cleanup) => {
   if (!value) return;
@@ -38,7 +39,7 @@ async function copy() {
       if (previous instanceof HTMLElement) previous.focus();
     }
   }
-  if (number === props.billNo.trim()) hint.value = copied ? "已复制单号" : "请手动复制";
+  if (number === props.billNo.trim()) hint.value = copied ? "已复制"+(props.label || "单号") : "请手动复制";
 }
 </script>
 

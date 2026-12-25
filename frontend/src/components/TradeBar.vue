@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { currencies } from "../services/partnerMaterialPriceApi";
 import { useSessionStore } from "../stores/session";
 import { modes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
@@ -14,8 +14,38 @@ const preview = inject<(() => void) | undefined>("openTradePrintPreview", undefi
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
 const mode=ref<DisplayMode>("OWN");
+const previewBoth = ref(false);
+function hold() {
+  previewBoth.value=true;
+  emit("mode","BOTH");
+}
+function release() {
+  if (!previewBoth.value) return;
+  previewBoth.value=false;
+  emit("mode",mode.value);
+}
+function altDown(e:KeyboardEvent) {
+  if (e.key!=="Alt" || e.repeat || e.ctrlKey || e.metaKey || e.isComposing ||
+      document.activeElement?.closest("input,select,textarea,[contenteditable=true]") ||
+      document.querySelector("dialog[open],.modal-mask,[aria-modal=true]")) return;
+  hold();
+}
+function altUp(e:KeyboardEvent) { if (e.key==="Alt") release(); }
+onMounted(()=>{
+  window.addEventListener("keydown",altDown);
+  window.addEventListener("keyup",altUp);
+  window.addEventListener("blur",release);
+  document.addEventListener("visibilitychange",release);
+});
+onBeforeUnmount(()=>{
+  window.removeEventListener("keydown",altDown);
+  window.removeEventListener("keyup",altUp);
+  window.removeEventListener("blur",release);
+  document.removeEventListener("visibilitychange",release);
+});
 const output=ref<DisplayMode>("OWN");
 function select(value:DisplayMode, persist=true) {
+  release();
   output.value=mode.value=value;
   props.form.outputMode=value;
   emit("mode",value);
@@ -55,7 +85,11 @@ function rateInput(event:Event) {
     <label>汇率 <input :value="form.exchangeRate" :readonly="locked || form.currency==='CNY'" inputmode="decimal" placeholder="请输入正汇率" @input="rateInput"></label>
     <strong v-if="form.fxStatus==='LEGACY_UNKNOWN'">汇率缺失，补齐前暂停退冲</strong>
     <span v-else-if="base">本位币参考 · 金额 {{ base.amount }}　税额 {{ base.taxAmount }}　含税金额 {{ base.priceTaxTotal }}</span>
-    <div><button v-for="(title,k) in modes" :key="k" type="button" :aria-pressed="mode===k" @click="select(k)">{{ title }}</button></div>
+    <div><button v-for="(title,k) in modes" :key="k" type="button" :aria-pressed="(previewBoth?'BOTH':mode)===k" @click="select(k)">{{ title }}</button>
+      <button type="button" title="按住 Alt 临时查看双编码" @pointerdown="($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId); hold()"
+        @pointerup="release" @pointercancel="release" @lostpointercapture="release" @blur="release"
+        @keydown.space.prevent="hold" @keyup.space.prevent="release">按住双显</button>
+    </div>
     <template v-if="form.billNo && canOutput">
       <label>打印导出 <select v-model="output"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}</option></select></label>
       <button v-if="preview" type="button" @click="preview()">打印预览</button>

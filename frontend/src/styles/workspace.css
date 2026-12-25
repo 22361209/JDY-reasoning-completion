@@ -449,3 +449,49 @@
 }
 .table-core-frame .column-header-cell:has(.column-filter-button.active) .column-filter-button:hover { color: #fff; }
 .entry-paste-candidates tbody tr:focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: -2px; }
+
+/* Keep command labels intact. Wrap groups instead of individual glyphs. */
+.erp-shell :is(.work-tab, .work-tab > button, .action-bar > button, .command-trigger,
+  .trade-bar button, .audit-switch button, .list-toolbar button, .document-command-actions button,
+  .form-head-fields > button:not(.field-collapse), .weighing-fields button,
+  [data-slot="doc-collab-action-slot"], [data-slot="shell-topbar-collab-slot"]) {
+  box-sizing: border-box;
+  height: var(--erp-control-height-regular);
+  min-height: var(--erp-control-height-regular);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.erp-shell .work-tabs .work-tab { min-height: var(--erp-control-height-regular); }
+.erp-shell .work-tabs .tab-close { height: var(--erp-control-height-regular); }
+.erp-shell .document-page .form-head-fields:not(.compact-fields) {
+  grid-template-columns: repeat(auto-fit, minmax(min(216px,100%), 1fr));
+}
+.erp-shell .document-page .form-head-fields > label { min-width: 0; }
+.erp-shell .document-head, .erp-shell .list-toolbar, .erp-shell .action-bar { flex-wrap: wrap; }
+.erp-shell .document-command-actions { max-width: 100%; }
+[data-slot="doc-collab-action-slot"] { display: flex; align-items: center; margin-left: auto; }
+[data-slot="doc-collab-action-slot"]:empty { display: none; }
+.erp-shell .home-feature-search__results { overflow: auto; padding: 12px; }
+.home-feature-search__results > section + section { margin-top: 10px; }
+.erp-shell .global-menu button.direct-result { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
+.erp-shell .global-menu button:focus-visible { background: #eaf3ff; }
+.trade-bar > div, .audit-switch { display: inline-flex; flex-shrink: 0; align-items: center; }
+.audit-switch button { background: white; color: #40566b; border: 1px solid #c6d4e1; padding: 0 12px; }
+.audit-switch button:first-child { border-radius: 16px 0 0 16px; }
+.audit-switch button:last-child { border-radius: 0 16px 16px 0; }
+.audit-switch button[aria-pressed=true] { background: var(--erp-color-primary); color: white; }
+.erp-shell .table-core-frame td:has(.copy-inline) { position: relative; padding-right: 25px; }
+.erp-shell .table-core-frame button.copy-inline {
+  position: absolute; top: 50%; right: 1px; transform: translateY(-50%);
+  width: 22px; min-width: 0; height: 24px; padding: 0; border: 0; color: #246691;
+}
+.copy-feedback { position: fixed; bottom: 32px; left: 50%; z-index: 1500; background: #234262; color: white; padding: 6px 12px; border-radius: 5px; }
+.qty-with-hint { display: flex; align-items: center; min-width: 0; }
+.qty-with-hint input { min-width: 0; }
+.stock-hint { color: #ad5a00; background: #fff2cf; padding: 0 3px; cursor: help; }
+.erp-shell .table-core-frame td:has(.list-cell-link + .copy-inline) { padding-right: 4px; }
+.erp-shell .table-core-frame .vxe-cell:has(> .list-cell-link + .copy-inline) {
+  display: flex; align-items: center; gap: 3px; min-width: 0;
+}
+.erp-shell .table-core-frame .list-cell-link:has(+ .copy-inline) { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
+.erp-shell .table-core-frame .list-cell-link + button.copy-inline { position: static; transform: none; flex: none; }

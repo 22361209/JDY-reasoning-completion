@@ -227,9 +227,9 @@ async function act(row:Row,action:string) {
   busy.value=false;
   if(result.ok) await refresh(page.value); else error.value=result.message;
 }
-defineExpose({async openReturn(billNo:string) {
+defineExpose({async openReturn(billNo:string, scrap=false) {
   if (!can("read") || busy.value) return;
-  open("returns");
+  open(scrap ? "scraps" : "returns");
   await detail({billNo});
 }});
 </script>

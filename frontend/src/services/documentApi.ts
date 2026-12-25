@@ -121,6 +121,9 @@ const outputTypeByDocumentType = {
 } as const;
 
 export type DocumentType = keyof typeof endpointByType;
+export function isRoutableDocument(type: string): type is RoutableDocumentType {
+  return Object.prototype.hasOwnProperty.call(detailEndpointByType, type);
+}
 export type RoutableDocumentType = keyof typeof detailEndpointByType;
 export type OpenableDocumentType = Exclude<RoutableDocumentType, "materialScrap">;
 export type OutputDocumentType = keyof typeof outputTypeByDocumentType;

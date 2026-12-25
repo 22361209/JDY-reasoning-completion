@@ -114,6 +114,8 @@
   >
     <template #productionFields>
       <div class="form-head-fields">
+        <button v-if="lastMold && !locked && document.canEdit.value && !document.form.redSourceBillNo"
+          type="button" @click="document.form.moldNo=lastMold; document.markDirty()">沿用上次模具号 {{ lastMold }}</button>
         <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
           :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
         <template v-if="canReplenish">
@@ -169,7 +171,8 @@
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { cleanProductionReason } from "../productionReason";
-import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { onDocumentMutated } from "../../workspace/workspaceEvents";
+import { computed, ref, watch, onBeforeUnmount, inject } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -207,6 +210,11 @@ const document = useProductInDocument({
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
 
+const lastMold = inject("lastProductMold",ref(""));
+onBeforeUnmount(onDocumentMutated(event=>{
+  if (event.documentType==="productIn" && event.action==="saved" && document.form.moldNo?.trim()
+    && (!document.form.billNo || event.billNo===document.form.billNo)) lastMold.value=document.form.moldNo.trim();
+}));
 const replenishing = ref(false);
 const canReplenish = computed(() => !props.locked && !props.dirty && !!document.form.billNo?.trim()
   && document.form.closeStatus !== "CLOSED" && document.form.frozenStatus !== "FROZEN"

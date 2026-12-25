@@ -35,6 +35,8 @@
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
             <template v-if="tradeForm && column.key === 'partnerMaterialCode'">
               <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" placeholder="未维护" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
@@ -253,8 +255,9 @@
             <input v-else-if="column.key === 'scrapReason'" v-model.trim="line.scrapReason" type="text"
               maxlength="1000" placeholder="报废时必填" :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="`product-in-scrap-reason-${lineIndex}`" @keydown="handleLineCellKeydown($event, lineIndex)" @input="emit('markDirty')" />
+            <template v-else-if="column.key === 'qty'">
+            <span class="qty-with-hint">
             <input
-              v-else-if="column.key === 'qty'"
               :value="line.qty"
               class="entry-number-input"
               :disabled="!isDraft || sourceFixedQuantities"
@@ -263,6 +266,11 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
+            <span v-if="isDraft && ['sales-out','material-issue','other-stock-out','stock-transfer','purchase-return','stock-count-loss'].includes(testPrefix)
+              && line.productCode && line.warehouseCode && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode
+              && shortage(line.qty,line.stockAvailable)" class="stock-hint" role="img" aria-label="超过当前仓可用量" :title="'当前仓可用量 '+line.stockAvailable">⚠</span>
+            </span>
+            </template>
             <template v-else-if="column.key === 'executedQty'">
               <button
                 v-if="line.downstreamDocs?.length"
@@ -470,6 +478,8 @@
 </template>
 
 <script setup lang="ts">
+import { shortage } from "../modules/workspace/lineHints";
+import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
 import type { DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";

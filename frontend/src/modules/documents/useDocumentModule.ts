@@ -1,4 +1,4 @@
-import { requestPaste } from "../entry/useEntryPaste";
+import { requestPaste, validBatchQuantity } from "../entry/useEntryPaste";
 import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { tabSessions, useTabStore } from "../../stores/tabs";
 import { resetProductionInteraction } from "../production/productionInteraction";
@@ -607,6 +607,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         priceTaxTotal: line.priceTaxTotal,
         stockOnHand: line.stockOnHand,
         stockReserved: line.stockReserved,
+        stockProduct: line.productCode, stockWarehouse: line.warehouseCode,
         stockAvailable: line.stockAvailable,
         stockInTransit: line.stockInTransit,
         heatLotNo: line.heatLotNo ?? undefined,
@@ -682,6 +683,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       line.stockOnHand = stock.stockOnHand;
       line.stockReserved = stock.stockReserved;
+      line.stockProduct = stock.productCode;
+      line.stockWarehouse = stock.warehouseCode;
       line.stockAvailable = stock.stockAvailable;
       line.stockInTransit = stock.stockInTransit;
     });
@@ -2312,6 +2315,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         return {ok:false, message:"良品数和报废数须为非负数，最多14位整数、4位小数，合计须为正。仅报废时填写报废原因。"};
     } else if (manufacturing && nonBlankLines.some(({line}) => !validProductionQty(String(line.qty)))) {
       return {ok:false, message:"数量须为正数，整数最多14位、小数最多4位。"};
+    }
+    if (/^(stock|otherStock)/.test(config.documentType)) {
+      const invalid = nonBlankLines.find(({line}) => !validBatchQuantity(String(line.qty), config.documentType));
+      if (invalid) return {ok:false, message:"第 "+(invalid.index+1)+" 行数量最多11位整数、4位小数。"};
     }
     const formLines = nonBlankLines.map(({ line }) => line);
     return {
