@@ -119,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTabStore } from "../../../stores/tabs";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason } from "../productionReason";
@@ -237,11 +238,24 @@ function invalidateCommand() {
   pushing.value=false;
   resetProductionDraft("productionPlan");
 }
-const restored=rememberForm({form,message,entryLines,expectedVersion,status,hasError,planId,legacySales,signers,historyReference,versionConflict},()=>form.billNo, saving);
+const restored=rememberForm({form,message,entryLines,expectedVersion,status,hasError,planId,legacySales,signers,historyReference,versionConflict},()=>form.billNo, computed(()=>saving.value || pushing.value));
 let sourceEpoch=0;
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort().join("\0")], (next, previous) => {
+function redactSources() {
+  if (canSales.value) return;
+  closeSources();
+  for (const line of entryLines.value) {
+    delete line.sourceSalesOrderId;
+    delete line.sourceSalesOrderNo;
+    delete line.sourceSalesOrderLineId;
+    delete line.sourceLine;
+    delete line.allocatableQty;
+  }
+}
+watch(canSales,redactSources,{immediate:true,flush:"sync"});
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
+  if (previous && canRead.value && next.slice(0,3).every((value,index) => value === previous[index])) return;
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   invalidateCommand();
   accessEpoch += 1;
@@ -408,14 +422,14 @@ async function loadPlan(billNo: string, internal=false) {
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "生产计划加载失败。";
-    return;
+    return false;
   }
   versionConflict.value = false;
   applyPlanData(result.data);
   hasError.value = false;
   message.value = "";
   emit("clearDirty");
-  return true;
+  return form.billNo===billNo;
 }
 
 function appendLine() {
@@ -835,6 +849,7 @@ function applyPlanData(data: Record<string, unknown>) {
   ].filter(Boolean).join(" · ")).filter(Boolean).join("，");
   const lines = rows.map(lineFromData);
   entryLines.value.splice(0, entryLines.value.length, ...(lines.length ? lines : [blankLine()]));
+  redactSources();
 }
 
 function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
@@ -898,7 +913,7 @@ function todayText() {
 }
 
 onMounted(() => {
-  if (!restored && !form.billNo) {
+  if (!restored && !form.billNo && !useTabStore().activeTab.value.billNo) {
     startNew();
   }
 });

@@ -443,9 +443,10 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort().join("\0")], (next, previous) => {
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
+  if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) return;
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   selectedPlan.value="";
   retryPreview.value = false;
@@ -610,26 +611,27 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
 }
 
 async function loadByBillNo(billNo: string) {
-  if (!canRead.value) return;
+  if (!canRead.value) return false;
   retryPreview.value = false;
   const requestEpoch = ++accessEpoch;
   cancelLifecycleAction();
   if (!billNo) {
-    return;
+    return false;
   }
   const result = await fetchProductionTaskDetail(billNo);
-  if (!accessStillCurrent(requestEpoch)) return;
+  if (!accessStillCurrent(requestEpoch)) return false;
   versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
     clearPreview();
     applyError(result.message || "生产任务单详情加载失败。");
-    return;
+    return false;
   }
   applyPreview(result.data as MaterialIssuePreview | undefined);
   hasError.value = false;
   message.value = `已打开生产任务单 ${billNo}`;
   versionConflict.value = false;
   emit("clearDirty");
+  return form.billNo===billNo;
 }
 
 async function pushDownMaterialIssue() {

@@ -123,9 +123,9 @@ test("plan source selection preserves entries and drops stale work on permission
   s.legacySales.value=true;
   assert.equal(canPush(),false);
   const watch=between(form,"watch(() => [session.",'flush: "sync" });');
-  assert.match(watch,/permissionCodes[^]*?planId.value=""/);
-  runInNewContext(watch,s);
-  assert.deepEqual(Array.from(s.keys()),["session","a","code","read"]);
+  assert.match(watch,/canRead.value,canCreate.value[^]*?planId.value=""/);
+  s.canRead=ref(true); s.canCreate=ref(true); runInNewContext(watch,s);
+  assert.deepEqual(Array.from(s.keys()),["session","a","code",true,true]);
   const deferred=Promise.withResolvers();
   s.resolveCurrentBom=()=>deferred.promise;
   const pending=s.pickSource(row);

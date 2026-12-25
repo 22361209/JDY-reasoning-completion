@@ -146,7 +146,7 @@ export function validQuantity(value: unknown) {
 }
 
 export function canVoidDraft(permitted: boolean, status: string, billNo: string, dirty: boolean, version?: number) {
-  return permitted && status === "草稿" && !!billNo && !dirty && Number.isSafeInteger(version);
+  return permitted && status === "DRAFT" && !!billNo && !dirty && Number.isSafeInteger(version);
 }
 
 export function voidOutsourcingDraft(kind: string, billNo: string, expectedVersion: number) {

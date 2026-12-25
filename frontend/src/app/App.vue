@@ -260,7 +260,7 @@
           @dirty-change="markNumberingRuleSettingsDirty"
         />
         <template v-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
-        <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value"
+        <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
         <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
@@ -1016,7 +1016,7 @@ import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/fo
 import { useShellSession } from "../modules/shell/useShellSession";
 import DocumentTabHost from "../modules/workspace/DocumentTabHost.vue";
 import { observeDocumentWrite, onDocumentMutated } from "../modules/workspace/workspaceEvents";
-import { tabSessions, type CollaborationContext } from "../stores/tabs";
+import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/tabs";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -1093,14 +1093,24 @@ onBeforeUnmount(bindProductionOwner(() => tabs.activeTab.value));
 const stopMutations = onDocumentMutated(event => {
   if (event.accountSetId !== session.accountSetId.value) return;
   const tab = tabs.tabs.value.find(t=>t.documentType===event.documentType && t.billNo===event.billNo);
-  if (!tab || !["saved","approved","voided"].includes(event.action)) return;
-  const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
-  if (type && tab.lockedObjectId && !tab.lockReadOnly && event.action !== "saved")
-    void releaseDocumentLock(type,tab.lockedObjectId);
-  tab.lockedObjectId = undefined;
-  tab.lockReadOnly = false;
-  tab.lockCanOverride = false;
-  tab.lockMessage = "";
+  if (!tab) return;
+  if (["approved","voided","deleted"].includes(event.action)) {
+    const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
+    if (type && tab.lockedObjectId && !tab.lockReadOnly) void releaseDocumentLock(type,tab.lockedObjectId);
+    tab.lockedObjectId = undefined;
+    tab.lockReadOnly = false;
+    tab.lockCanOverride = false;
+    tab.lockMessage = "";
+  }
+  if (event.action==="deleted") {
+    tabs.closeNow(tab.id);
+  } else if (tab.id !== tabs.activeTabId.value) {
+    if (tab.dirty || tab.externalConflict) tab.externalConflict=true;
+    else {
+      tabSessions.drop(tab.id);
+      tab.stale=true;
+    }
+  }
 });
 onBeforeUnmount(stopMutations);
 const activeEntryId = computed(() => tabs.activeTab.value.entryId ?? tabs.activeTabId.value);
@@ -1169,7 +1179,7 @@ const canMaintainActiveMasterRecord = computed(() => {
 });
 tabs.onBeforeClose((tab) => {
   const type = documentTypeByFormTabId(tab.entryId ?? tab.id);
-  if (type && tab.lockedObjectId) {
+  if (type && tab.lockedObjectId && !tab.lockReadOnly) {
     void releaseDocumentLock(type, tab.lockedObjectId);
   }
   if (masterRecords[tab.id]) {
@@ -1230,6 +1240,7 @@ const requisitionCache = computed(() => {
   const slot = tabSessions.slot(tab.id);
   return { get value() { return String(slot.get("requisition") ?? ""); },
     set value(text:string) { slot.set("requisition",text); },
+    settling:(value:boolean)=>{ tab.settling=value; },
     available:()=>isAuthenticated.value && tabs.tabs.value.includes(tab) };
 });
 const loginPageMessage = shellSession.loginPageMessage;
@@ -1468,21 +1479,36 @@ let documentPermissionRevision = 0;
 let documentAppUnmounted = false;
 const documentOpenSerials = new Map<string, number>();
 const documentAcquireSerials = new Map<string, number>();
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort()]), () => {
   documentPermissionRevision += 1;
 }, { flush: "sync" });
-watch(() => session.permissionCodes.value.slice().sort().join("|"), (now, before) => {
+watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, before) => {
   if (!before || now===before) return;
   const allowed = new Set(session.permissionCodes.value);
-  if (!before.split("|").some(code=>!allowed.has(code))) return;
-  // Remove cached data synchronously, including hidden price and stock fields.
+  const lost = before.split("|").filter(code=>!allowed.has(code));
+  if (!lost.length) return;
+  if (!allowed.has("sales.order.read")) {
+    for (const tab of tabs.tabs.value.filter(t=>t.documentType==="productionPlan")) {
+      const slot=tabSessions.slot(tab.id);
+      const saved=slot.get("form");
+      if (typeof saved==="string") {
+        const state=JSON.parse(saved);
+        for (const line of state.entryLines) {
+          for (const field of ["sourceSalesOrderId","sourceSalesOrderLineId","sourceSalesOrderNo","sourceLine","allocatableQty"]) delete line[field];
+        }
+        slot.set("form",JSON.stringify(state));
+      }
+    }
+  }
   for (const tab of [...tabs.tabs.value]) {
     const type = tab.documentType || documentPermissionTypeByTabId(tab.id);
-    const lost = before.split("|").filter(code=>!allowed.has(code));
     const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has("master.data.manage")
       : type === "cashTransfer" ? !allowed.has("finance.cash_transfer.audit")
       : type && !hasDocumentPermission(session.hasPermission,type,"read");
-    const sensitive = lost.some(code=>code.startsWith("master.") || code.startsWith("inventory.") || /price|cost/i.test(code));
+    const sensitive = lost.some(code=> (code==="inventory.stock.view" && ["inventory-query-list","stock-alert-list"].includes(tab.id))
+      || (/supplierMaterialPrice/.test(code) && /^purchase/.test(type))
+      || (/customerMaterialPrice/.test(code) && /^(sales|delivery)/.test(type))
+      || (/cost/i.test(code) && /^(purchase|sales|delivery)/.test(type)));
     if (restricted || (sensitive && (tab.documentType || tab.kind==="list"))) tabs.closeNow(tab.id);
   }
 }, {flush:"sync"});
@@ -1491,6 +1517,8 @@ function documentPermissionTypeByTabId(tabId: string): string {
   const existing = documentTypeByFormTabId(tabId) || documentTypeByListTabId(tabId);
   if (existing) return existing;
   const special: Record<string, string> = {
+    "kit-analysis-list":"productionTask", "task-track-report":"productionTask",
+    "purchase-summary-report":"purchaseOrder", "purchase-order-tracking":"purchaseOrder",
     "purchase-requisition-form": "purchaseRequisition", "purchase-requisition-list": "purchaseRequisition",
     "production-plan-form": "productionPlan", "production-plan-list": "productionPlan",
     "production-task-form": "productionTask", "production-task-form-list": "productionTask",
@@ -2059,6 +2087,52 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
   markActiveDirty();
 }
 
+watch(tabs.activeTabId,()=>{
+  const tab=tabs.activeTab.value;
+  if (tab.stale && !tab.loadingDetail) void refreshTab(tab);
+},{flush:"post"});
+
+async function refreshTab(tab:WorkTab) {
+  if (!tab.billNo || tab.loadingDetail || tab.id!==tabs.activeTabId.value) return;
+  if (tab.externalConflict && !window.confirm("重新加载将丢弃当前未保存修改，确认继续？")) return;
+  const no=tab.billNo;
+  const type=documentTypeByFormTabId(tab.entryId ?? "");
+  const current=()=>tabs.activeTab.value===tab && tab.billNo===no && !documentAppUnmounted;
+  tab.stale=false;
+  tab.loadingDetail=true;
+  tab.pendingWrites=1;
+  tab.loadFailed=false;
+  try {
+    await nextTick();
+    let loaded=false;
+    if (type) {
+      const access=captureDocumentAccess(type);
+      const result=await fetchDocumentDetail(type,no);
+      if (!current() || !access() || !result.ok || result.data?.document.billNo!==no) return;
+      if (!await applyDocumentLock(tab.id,type,no,()=>current() && access(),result.data) || !current()) return;
+      const form=openableDocumentTarget(type).ref.value;
+      loaded=!!form && form.applyDetail(result.data,"已刷新最新单据",tab.sourceLineNo)!==false;
+    } else if (tab.documentType==="cashTransfer") {
+      loaded=await cashTransferFormRef.value?.loadByBillNo(no)===true;
+    } else {
+      const key=tab.listKey ?? (tab.documentType==="productionTask" ? "production-task-form-list" : tab.entryId?.replace(/-form$/, "-list"));
+      const target=key ? createListRecordTarget(key) : undefined;
+      loaded=await target?.open({billNo:no,id:no})===true;
+    }
+    if (current() && loaded) {
+      tab.externalConflict=false;
+      tab.dirty=false;
+      tab.loadingDetail=false;
+    }
+  } catch {
+    // Keep the failed document read-only. Never render transport errors.
+  } finally {
+    tab.loadFailed=!!tab.loadingDetail;
+    tab.loadingDetail=false;
+    tab.pendingWrites=0;
+  }
+}
+
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
   if (payload.listKey==="production-task-form-list" && (!payload.row || payload.mode==="copy"))
     payload={listKey:"production-plan-list"};
@@ -2072,9 +2146,15 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   if (!target) {
     return;
   }
-  const no=payload.mode==="copy" ? "" : String(payload.row?.billNo ?? payload.row?.id ?? "");
+  const no=payload.mode==="copy" ? "" : String((payload.listKey==="bom-list" ? payload.row?.id : payload.row?.billNo) ?? "").trim();
+  if (payload.row && !no && payload.mode!=="copy") return;
   const opened = openForm(target.tabId,target.title,target.module,no);
   activeModuleName.value = target.module;
+  if (opened) opened.tab.listKey=payload.listKey;
+  if (opened && no) {
+    if (opened.created || opened.tab.loadFailed) await refreshTab(opened.tab);
+    return;
+  }
   if (opened?.created) {
     await nextTick();
     if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
@@ -2477,17 +2557,23 @@ async function openDocumentFromModule(
   const target=openableDocumentTarget(type);
   const request={entryId:target.tabId,documentType:type,title:target.title,module:target.module,billNo,collaborationContext};
   if (tabs.tabs.value.some(t=>t.documentType===type && t.billNo===billNo)) {
-    tabs.openDocumentTab(request);
+    const existing=tabs.openDocumentTab(request);
+    if (!existing) return;
+    if (existing.tab.loadFailed) await refreshTab(existing.tab);
+    if (payload.sourceLineNo && tabs.activeTab.value===existing.tab) {
+      await nextTick();
+      existing.tab.sourceLineNo=payload.sourceLineNo;
+      highlightedSourceBillNo.value=billNo;
+      highlightedSourceLineNo.value=payload.sourceLineNo;
+      await nextTick();
+      scrollHighlightedSourceLineIntoView();
+    }
     return;
   }
   const current=captureDocumentAccess(type,"read",type+":"+billNo);
   const origin = tabs.activeTabId.value;
   const result=await fetchDocumentDetail(type,billNo);
   if (!current() || tabs.activeTabId.value !== origin) return;
-  if (!result.ok || !result.data) {
-    window.alert(result.message || "单据详情加载失败。");
-    return;
-  }
   const opened=tabs.openDocumentTab(request);
   if (!opened?.created) {
     if (!opened && payload.createdDraft) tabs.overflowMessage.value=createdDraftTabOverflowMessage(target.title,billNo);
@@ -2495,17 +2581,29 @@ async function openDocumentFromModule(
   }
   const tab=opened.tab;
   activeModuleName.value=target.module;
+  tab.sourceLineNo=payload.sourceLineNo ?? undefined;
+  if (!result.ok || result.data?.document.billNo!==billNo) {
+    tab.loadFailed=true;
+    return;
+  }
+  tab.loadingDetail=true;
   tab.pendingWrites=1;
   try {
-    await applyDocumentLock(tab.id,type,billNo,current,result.data);
+    if (!await applyDocumentLock(tab.id,type,billNo,current,result.data)) return;
     await nextTick();
     if (!current() || tabs.activeTabId.value!==tab.id) return;
-    if (target.ref.value?.applyDetail(result.data,"已打开"+target.title+" "+billNo,payload.sourceLineNo ?? null)===false) return;
+    const form=target.ref.value;
+    if (!form || form.applyDetail(result.data,"已打开"+target.title+" "+billNo,payload.sourceLineNo ?? null)===false) return;
+    tab.loadingDetail=false;
     highlightedSourceBillNo.value=billNo;
     highlightedSourceLineNo.value=payload.sourceLineNo ?? null;
     scrollHighlightedSourceLineIntoView();
     if (type!=="salesOrder") clearActiveDirty();
-  } finally { tab.pendingWrites=0; }
+  } finally {
+    tab.loadFailed=!!tab.loadingDetail && !tab.dirty;
+    tab.loadingDetail=false;
+    tab.pendingWrites=0;
+  }
 }
 
 function createdDraftTabOverflowMessage(title: string, billNo: string) {

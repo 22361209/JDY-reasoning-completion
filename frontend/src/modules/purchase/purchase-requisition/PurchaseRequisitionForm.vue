@@ -136,7 +136,7 @@ import { hasDocumentPermission, type DocumentPermissionAction } from "../../../a
 import { useSessionStore } from "../../../stores/session";
 
 const props = defineProps<{
-  cache:{value:string;available:()=>boolean};
+  cache:{value:string;available:()=>boolean;settling:(busy:boolean)=>void};
   title: string;
   dirty: boolean;
 }>();
@@ -154,6 +154,7 @@ const productOpen=ref(false);
 const converting=ref(false);
 const manual=ref(false);
 const busy=ref(false);
+watch(busy, value=>{ props.cache.settling(value); },{flush:"sync"});
 const versionConflict=ref(false);
 const requestKey=retryKey();
 const canRead = computed(() => hasAction("read"));
@@ -165,7 +166,7 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...session.permissionCodes.value].sort()]), () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("purchase.order.")))].sort()]), () => {
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
   accessEpoch += 1;
@@ -338,7 +339,7 @@ async function loadDocument(billNo: string) {
   applyDetail(result.data);
   message.value = "";
   emit("clearDirty");
-  return true;
+  return form.billNo===billNo;
 }
 
 function markDirty() {

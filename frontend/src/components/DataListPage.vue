@@ -1468,7 +1468,7 @@ function refreshInPlace() {
   return reload();
 }
 const mutationActions:Record<string, DocumentMutation["action"]> = {
-  audit:"approved", reverse:"unapproved", void:"voided", close:"closed", unclose:"reopened", freeze:"frozen", unfreeze:"unfrozen"
+  delete:"deleted", validity:"validity-changed", audit:"approved", reverse:"unapproved", void:"voided", close:"closed", unclose:"reopened", freeze:"frozen", unfreeze:"unfrozen"
 };
 let publishingBatch = false;
 function publishBatch(type:string, verb:string, numbers:string[]) {
@@ -1660,8 +1660,10 @@ async function reload() {
   const filters = listFilters.value;
   exportMessage.value = "";
   loading.value = !silent;
-  listState.value = "ready";
-  stateMessage.value = "";
+  if (!silent) {
+    listState.value = "ready";
+    stateMessage.value = "";
+  }
   if (!silent || filters.conflict) {
     if (!isMasterList.value) selectedRows.value = [];
     rows.value = [];
@@ -1724,7 +1726,12 @@ function resetProductionColumns() {
   persistCurrentColumnFilters();
 }
 
-watch(() => JSON.stringify(session.permissionCodes.value), () => {
+watch(() => JSON.stringify([
+  canReadCurrentList.value, hasListDocumentAction("create"), hasListDocumentAction("audit"),
+  hasListDocumentAction("reverse"), hasListDocumentAction("delete"),
+  (props.listKey==="task-track-report" || isKitAnalysisList.value) && session.hasPermission("production.document.read"),
+  isInventoryList.value && session.hasPermission("inventory.stock_alert.manage")
+]), () => {
   if (!isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
   if (props.listKey === "task-track-report" || isKitAnalysisList.value) resetProductionColumns();
   invalidateListState();
@@ -2411,7 +2418,7 @@ async function submitPendingAction() {
     try {
       const result = await purchaseBatch(type, purchaseBatchActions[action], targets, reason, voidUsername, voidPassword, controller.signal);
       if (serial !== batchSerial || listUnmounted || context !== masterListContext()) return;
-      if (result.ok && action !== "删除") publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo));
+      if (result.ok) publishBatch(type,purchaseBatchActions[action],targets.map(t=>t.billNo));
       batchMessage.value = result.ok ? `已${action} ${targets.length} 张单据。`
         : result.status >= 400 && result.status < 500 ? `批量${action}已回滚，整批未修改。${result.message}`
         : `批量${action}结果未确认，请刷新核对后再操作。`;
@@ -2584,11 +2591,12 @@ async function submitBatchDelete() {
   }
   const results = await Promise.all(targets.map((billNo) => deleteDocument(type, billNo, purchaseMutation(type, billNo))));
   if (listUnmounted || context !== masterListContext()) return;
+  publishBatch(type,"delete",targets.filter((_,i)=>results[i].ok));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `删除完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "只有草稿单据可以删除"}`
     : `已删除 ${targets.length} 张草稿单据。`;
-  await reload();
+  await refreshInPlace();
 }
 
 function isAuditedRow(row: Record<string, unknown>) {
@@ -2734,12 +2742,15 @@ async function submitBomStatus(enabled: boolean) {
     batchMessage.value = enabled ? "请选择禁用 BOM 再启用。" : "请选择启用 BOM 再禁用。";
     return;
   }
+  const context=masterListContext();
   const results = await Promise.all(targets.map(row => setBomEnabled(String(row.id), String(row.revision), enabled)));
+  if (listUnmounted || context!==masterListContext()) return;
+  publishBatch("bom","validity",targets.filter((_,i)=>results[i].ok).map(row=>String(row.id)));
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${enabled ? "启用" : "禁用"}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查 BOM 状态"}`
     : `已${enabled ? "启用" : "禁用"} ${targets.length} 条 BOM。${results[0]?.data?.warning ?? ""}`;
-  await reload();
+  await refreshInPlace();
 }
 
 function isBomRowEnabled(row: Record<string, unknown>) {

@@ -16,8 +16,8 @@
     :can-reverse="canReverse && !submitting"
     :can-void="false"
     :can-delete="false"
-    :can-output="canRead && !!form.billNo && ['草稿','已审核'].includes(statusLabel)"
-    :print-target="{type:printTypes[kind],billNo:form.billNo,version:String(version ?? '')+':'+statusLabel}"
+    :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(rawStatus)"
+    :print-target="{type:printTypes[kind],billNo:form.billNo,version:String(version ?? '')+':'+rawStatus}"
     :show-reverse="hasAction('reverse')"
     :show-audit="hasAction('audit')"
     :show-save="canCreate"
@@ -194,7 +194,7 @@
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
-import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number};
 import type { EntryLine as BaseEntryLine, MasterOption } from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
@@ -305,12 +305,13 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...session.permissionCodes.value].sort(), props.kind]), () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("production.document.")))].sort(), props.kind]), () => {
   intent.value=undefined;
   accessEpoch += 1;
   editRevision++;
   invalidateLineTargets();
   warehouses.value = [];
+  if (canRead.value) void loadWarehouses();
   closeSourcePicker();
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); closeSourcePicker(); });
@@ -344,7 +345,7 @@ const selectorCursorIndex = ref(0);
 let selectorRequestSeq = 0;
 const version = ref<number>();
 const remainingQty = ref<number|string>(0);
-const canVoid = computed(() => canVoidDraft(hasAction("delete"), statusLabel.value, form.billNo, props.dirty, version.value));
+const canVoid = computed(() => canVoidDraft(hasAction("delete"), rawStatus.value, form.billNo, props.dirty, version.value));
 const componentLines = reactive<ComponentDemandLine[]>([]);
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const batch = computed(() => props.kind === "issue" || props.kind === "receipt");
@@ -484,20 +485,21 @@ function startNew() {
 }
 
 async function loadDocument(billNo: string) {
-  if (!canRead.value) return;
+  if (!canRead.value) return false;
   const revision = ++editRevision;
   intent.value=undefined;
   const requestEpoch = ++accessEpoch;
   invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
-  if (revision !== editRevision || !accessStillCurrent(requestEpoch)) return;
+  if (revision !== editRevision || !accessStillCurrent(requestEpoch)) return false;
   if (!result.ok || !result.data || !Array.isArray(result.data.lines) || !result.data.lines.length) {
     message.value = result.message || "委外单据详情加载失败。";
-    return;
+    return false;
   }
   applyDetail(result.data);
   message.value = `已打开${props.title} ${billNo}`;
   emit("clearDirty");
+  return form.billNo===billNo;
 }
 
 function applyDetail(data: Record<string, unknown>) {
@@ -1148,6 +1150,7 @@ function backendStatusLabel(status: string) {
 }
 
 
+onMounted(()=>{ if (!warehouses.value.length) void loadWarehouses(); });
 rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
 </script>

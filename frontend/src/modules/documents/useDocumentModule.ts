@@ -133,6 +133,7 @@ type PreparedEntryLines = {
 };
 
 type DocumentModuleSnapshot = {
+  snapshotInfo: string;
   conflict: boolean;
   purchaseRetry?: PurchaseDraftRetry;
   form: OrderForm;
@@ -392,20 +393,23 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
   watch(() => form.billNo, clearConflict, { flush: "sync" });
   watch(()=>form.billNo,no=>{ if (no && !ownerTab.documentKey) tabSessions.promote(ownerTab,no); });
+  watch(()=>ownerTab.sourceLineNo,line=>{
+    if (line) { highlightedSourceBillNo.value=form.billNo; highlightedSourceLineNo.value=line; }
+  });
   watch(receipt.writing, busy => { ownerTab.settling = busy; }, {flush:"sync"});
   watch(stockCountSessionKey, () => {
     if (purchase) purchaseRetry = {};
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    if (manufacturing) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
+    if (manufacturing && !canRead.value) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
     if (versioned) clearConflict();
     else message.value = "登录或账套已变化，请重新打开单据或新增单据。";
   }, { flush: "sync" });
 
-  watch(() => JSON.stringify(session.permissionCodes.value), () => {
+  watch(() => JSON.stringify([canRead.value,canCreate.value,hasAction("audit"),hasAction("reverse"),hasAction("delete")]), () => {
     if (purchase && !canCreate.value) purchaseRetry = {};
-    if (manufacturing) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
+    if (manufacturing && !canRead.value) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
     clearConflict();
     invalidateStockCountContext();
     invalidateLineTargets();
@@ -712,10 +716,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
     clearConflict();
-    if (!canRead.value) return;
+    if (!canRead.value) return false;
     if (usesStockCountProtocol && detail.document.expectedAccountSetId !== session.accountSetId.value) {
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
-      return;
+      return false;
     }
     if (!acceptOpenedDetail(detail)) return false;
     highlightedSourceBillNo.value = sourceLineNo ? form.billNo : "";
@@ -1139,8 +1143,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         return;
       }
       pendingDeleteDocument.value = false;
-      clearDocumentDirty();
-      resetToEmptyDocument();
       message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
     });
   }
@@ -1298,14 +1300,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   async function openRedReverseBill() {
     const billNo = form.redReverseBillNo?.trim();
     if (billNo) {
-      await loadByBillNo(billNo, `已打开红字单 ${billNo}`);
+      runtime.requestOpenDocument({type:config.documentType,billNo});
     }
   }
 
   async function openRedSourceBill() {
     const billNo = form.redSourceBillNo?.trim();
     if (billNo) {
-      await loadByBillNo(billNo, `已打开来源原单 ${billNo}`);
+      runtime.requestOpenDocument({type:config.documentType,billNo});
     }
   }
 
@@ -2245,6 +2247,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function snapshotState(): DocumentModuleSnapshot {
     return {
+      snapshotInfo: snapshotInfo.value,
       conflict: versionConflict.value,
       purchaseRetry: purchaseRetry?.pending ? { pending: { ...purchaseRetry.pending } } : undefined,
       form: plainClone(form),
@@ -2281,6 +2284,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = snapshot.message;
+    snapshotInfo.value = snapshot.snapshotInfo;
     versionConflict.value = snapshot.conflict;
     receipt.needsDetail.value = false;
     resumeSalesOrder();

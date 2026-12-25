@@ -526,7 +526,7 @@ test("production filters reset with the visible query and permission changes pru
   extract(file,"resetProductionColumns",{reportSort,columnFilters,definition:{value:{columns:[{field:"billNo"}]}},
     resetColumns:()=>seq.push("columns"),persistCurrentColumnFilters:()=>seq.push("saved")})();
   assert.deepEqual(seq,["columns","saved"]);assert.deepEqual(reportSort.value,{});assert.deepEqual(columnFilters,{billNo:{}});
-  assert.match(ui(file),/watch\(\(\) => JSON.stringify\(session.permissionCodes.value\)[^}]*resetProductionColumns\(\);\s*invalidateListState\(\);\s*void reload\(\)/);
+  assert.match(ui(file),/watch\(\(\) => JSON.stringify\(\[\s*canReadCurrentList.value[^}]*resetProductionColumns\(\);\s*invalidateListState\(\);\s*void reload\(\)/);
   const noop=()=>{};
   const empty=Function("kitTask","query","kitAnalysisMode","kitOnlyShortage","columnFilters",
     "return (()=>{"+ui(file).split("const kitEmptyState = computed(() => {")[1].split("\n});")[0]+"})()") ;

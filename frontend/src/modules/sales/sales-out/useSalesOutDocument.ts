@@ -159,7 +159,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   rememberForm({form,message,hasPersistedDraft,locallyDirty,batchWarehouseCode,batchPlanDeliveryDate,highlightedSourceBillNo,highlightedSourceLineNo},()=>form.billNo, receipt.writing);
   let entryPasteRequestSeq = 0;
 
-  watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+  watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")]), () => {
     receipt.retry.value = null;
     accessEpoch += 1;
     invalidateLineTargets();
@@ -647,18 +647,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         message.value = result.message || "删除失败。";
         return;
       }
-      clearDocumentDirty();
-      const clearedEpoch = accessEpoch + 1;
-      if (canCreate.value) {
-        await startNew();
-      } else {
-        receipt.retry.value = null;
-        accessEpoch += 1;
-        invalidateLineTargets();
-        Object.assign(form, initialSalesOutForm, { billNo: "", version: undefined, lines: [] });
-        hasPersistedDraft.value = false;
-      }
-      if (!accessStillCurrent(clearedEpoch)) return;
       message.value = `已删除草稿销售出库单 ${deletedBillNo}。`;
     });
   }
@@ -832,14 +820,14 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   async function openRedReverseBill() {
     const billNo = form.redReverseBillNo?.trim();
     if (billNo) {
-      await loadByBillNo(billNo);
+      options.requestOpenDocument({type:"salesOut",billNo});
     }
   }
 
   async function openRedSourceBill() {
     const billNo = form.redSourceBillNo?.trim();
     if (billNo) {
-      await loadByBillNo(billNo);
+      options.requestOpenDocument({type:"salesOut",billNo});
     }
   }
 

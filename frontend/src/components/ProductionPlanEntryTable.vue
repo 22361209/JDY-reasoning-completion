@@ -47,8 +47,8 @@
       </span>
       <span v-else-if="column.key === 'source'">
         <button v-if="sales && isDraft" :disabled="!canSales" :title="canSales ? undefined : '需要销售订单查看权限'" type="button" @click="emit('pickSource',rowIndex)">选销售行</button>
-        {{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
-        {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}
+        <template v-if="canSales">{{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
+        {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}</template>
       </span>
       <input v-else-if="column.key === 'priority'" v-model.number="line.priority" type="number" step="1"
         :disabled="!isDraft" @input="emit('markDirty')" />
@@ -266,7 +266,7 @@ function planCellAttrs(_line: ProductionPlanEntryLine, column: TableCoreColumn) 
 function planEntryColumnValue(line: ProductionPlanEntryLine, { key }: TableCoreColumn, rowIndex: number) {
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
-    source: line.sourceSalesOrderNo ?? "", priority: String(line.priority ?? 0),
+    source: props.canSales ? line.sourceSalesOrderNo ?? "" : "", priority: String(line.priority ?? 0),
     productCode: line.productCode,
     productName: line.productName,
     spec: line.spec,

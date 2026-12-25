@@ -589,6 +589,10 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   assert.equal(reopened.created,false);
   assert.equal(reopened.tab.collaborationContext.summary,"待办");
   assert.equal(tabSessions.slot(reopened.tab.id).get("v"),1);
+  first.settling=true;
+  assert.equal(registry.openDocumentTab({...request,billNo:"PO-002",collaborationContext:{summary:"未切换"}}),undefined);
+  assert.equal(second.collaborationContext,undefined);
+  first.settling=false;
   first.dirty=true;
   registry.requestClose(stable);
   assert.equal(registry.pendingCloseTab.value,first);
@@ -608,6 +612,90 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   stop();
   events.emitDocumentMutated({action:"approved"});
   assert.equal(calls,1);
+  const seen=[];
+  const unsubscribe=events.onDocumentMutated(e=>seen.push(e));
+  for (const [verb,type] of Object.entries({"generate-tasks":"productionTask","generate-requisition":"purchaseRequisition",
+    issue:"materialIssue","push-product-in":"productIn","push-material-scrap":"materialScrap",replenish:"productionTask",orders:"purchaseOrder"})) {
+    const doc={billNo:"target",version:"4"};
+    const data=verb==="orders"?{orders:[doc]}:verb==="generate-tasks"?{productionTasks:[doc]}:verb==="generate-requisition"?{requisitionNo:"target"}:doc;
+    await events.observeDocumentWrite(first,"account-A","/api/production/"+verb,Response.json(data),()=>true);
+    assert.equal(seen.at(-2).documentType,type);
+    assert.equal(seen.at(-2).billNo,"target");
+  }
+  for (const version of [null,"",false,"3e2","9007199254740992",0,"42"]) {
+    for (const verb of ["stock-in","reverse-stock-in","recount","audit-and-issue"]) {
+      const before=seen.length;
+      await events.observeDocumentWrite(first,"account-A","/api/outsourcing/"+verb,Response.json({version}),()=>true);
+      assert.equal(seen.length,before+1);
+      assert.equal(seen.at(-1).version,version==="42"?42:version===0?0:undefined);
+    }
+  }
+  unsubscribe();
+  const bind=compile("export function bind(tabs,session,onDocumentMutated,tabSessions,documentTypeByFormTabId,releaseDocumentLock){"+
+    app.slice(app.indexOf("const stopMutations ="),app.indexOf("onBeforeUnmount(stopMutations)"))+"return stopMutations}");
+  const releases=[];
+  const unbind=bind.bind(registry,{accountSetId:vue.ref("account-A")},events.onDocumentMutated,tabSessions,()=>request.documentType,(_,no)=>releases.push(no));
+  const mutate=(tab,action)=>events.emitDocumentMutated({accountSetId:"account-A",documentType:request.documentType,billNo:tab.billNo,action});
+  first.lockedObjectId="PO-001";
+  mutate(first,"saved");
+  assert.equal(first.lockedObjectId,"PO-001");
+  second.dirty=false;
+  mutate(second,"approved");
+  assert(second.stale);
+  assert.equal(tabSessions.slot(second.id).size,0);
+  third.dirty=true;
+  mutate(third,"approved");
+  assert(third.externalConflict);
+  assert(third.dirty);
+  const shellSource=read("modules/shell/useShellSession.ts");
+  const guard=compile("export function blocked(owner,url){"+shellSource.slice(shellSource.indexOf("if (owner?.documentType && (owner.externalConflict"),shellSource.indexOf("if (owner?.documentType) owner.pendingWrites="))+"}");
+  assert.equal(guard.blocked(third,{pathname:"/api/purchase-orders/draft"}).status,409);
+  assert.equal(guard.blocked(third,{pathname:"/api/document-locks/purchaseOrder/PO-003"}),undefined);
+  await events.observeDocumentWrite(third,"account-A","/api/purchase-orders/PO-003",new Response(null,{status:204}),()=>true,"DELETE");
+  assert(!registry.tabs.value.includes(third));
+  assert.equal(third.documentKey,undefined);
+  unbind();
+  const refresh=compile("export function loader(tabs,createListRecordTarget){const nextTick=async()=>{},documentTypeByFormTabId=()=>undefined,documentAppUnmounted=false;"+
+    app.slice(app.indexOf("async function refreshTab("),app.indexOf("async function openCreateListRecord("))+"return refreshTab}");
+  const retry={id:"a",listKey:"production-plan-list",billNo:"A"};
+  let succeed=false;
+  const reload=refresh.loader({activeTabId:{value:"a"},activeTab:{value:retry}},()=>({open:async row=>row.billNo==="A" && succeed}));
+  await reload(retry);
+  assert(retry.loadFailed);
+  assert.equal(guard.blocked({...retry,documentType:"productionPlan"},{pathname:"/api/production/plans"}).status,409);
+  succeed=true;
+  await reload(retry);
+  assert(!retry.loadFailed);
+  const host=read("modules/workspace/DocumentTabHost.vue");
+  assert.match(host,/:inert="tab.loadingDetail \|\| tab.loadFailed \|\| tab.externalConflict"/);
+  const scroll=compile("export function leave(slot,scrollRestored){const props={tab:{kind:'list'}},scrollers=()=>[],onBeforeUnmount=fn=>fn();"+
+    host.slice(host.indexOf("onBeforeUnmount(()=>"),host.indexOf("onMounted(async"))+"}");
+  const positions=new Map([["scroll",[[0,77]]]]);
+  scroll.leave(positions,false);
+  assert.deepEqual(positions.get("scroll"),[[0,77]]);
+  scroll.leave(positions,true);
+  assert.deepEqual(positions.get("scroll"),[]);
+  const silent=compile("export function begin(silent,listState){const loading={},stateMessage={};"+
+    list.slice(list.indexOf("loading.value = !silent;"),list.indexOf("if (!silent || filters.conflict)"))+"}");
+  const empty={value:"empty"};
+  silent.begin(true,empty);
+  assert.equal(empty.value,"empty");
+  silent.begin(false,empty);
+  assert.equal(empty.value,"ready");
+  const cash=read("modules/finance/CashTransferForm.vue");
+  const accounts=compile("export async function resume(form){const accounts={},accountsLoading={},accountsLoadError={},accountEpoch=1,fetchSnapshotListRows=async()=>({ok:true,data:{rows:[],total:0}});"+
+    cash.slice(cash.indexOf("async function loadAccountsOnce"),cash.indexOf("function accountChanged"))+"await loadAccountsOnce()}");
+  const transfer={sourceAccountId:"A",targetAccountId:"B",currency:"USD"};
+  await accounts.resume(transfer);
+  assert.deepEqual(transfer,{sourceAccountId:"A",targetAccountId:"B",currency:"USD"});
+  const plan=read("modules/production/production-plan/ProductionPlanForm.vue");
+  const redact=compile("export function clean(entryLines,canSales){const closeSources=()=>{};"+
+    plan.slice(plan.indexOf("function redactSources"),plan.indexOf("watch(canSales"))+"redactSources()}");
+  const lines={value:[{sourceSalesOrderNo:"SO",sourceLine:1,allocatableQty:3,remark:"local"}]};
+  redact.clean(lines,{value:true});
+  assert.equal(lines.value[0].sourceSalesOrderNo,"SO");
+  redact.clean(lines,{value:false});
+  assert.deepEqual(lines.value,[{remark:"local"}]);
   let destroy;
   const state=compile(read("modules/workspace/tabState.ts"),{"../../stores/tabs":stores,
     vue:{...vue,onBeforeUnmount:fn=>{destroy=fn;},watch:()=>{}}});

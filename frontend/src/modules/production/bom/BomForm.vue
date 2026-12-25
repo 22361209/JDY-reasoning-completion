@@ -244,7 +244,8 @@ let formGeneration = 0;
 let editSeq = 0;
 const writing = ref(false);
 type WriteGuard = (result?: { ok: boolean; data?: Record<string, unknown> }) => boolean;
-onBeforeUnmount(() => { formGeneration++; });
+let disposed=false;
+onBeforeUnmount(() => { disposed=true; formGeneration++; resetParentMaterialLookup(); });
 
 async function guardedWrite(action: (current: WriteGuard) => Promise<void>) {
   if (writing.value) return;
@@ -440,17 +441,18 @@ async function loadBom(id: string) {
   const sequence = ++formGeneration;
   const edit = editSeq;
   const result = await fetchBomDetail(id);
-  if (sequence !== formGeneration || edit !== editSeq) return;
+  if (sequence !== formGeneration || edit !== editSeq) return false;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "BOM 加载失败。";
-    return;
+    return false;
   }
   form.baseBomId = "";
   applyBomData(result.data);
   hasError.value = false;
   message.value = "";
   emit("clearDirty");
+  return form.id===id;
 }
 
 async function copyFromBom(id: string) {
@@ -678,8 +680,6 @@ async function remove() {
       message.value = result.message || "BOM 删除失败。";
       return;
     }
-    startNew();
-    emit("clearDirty");
     message.value = "BOM 已删除。";
   });
 }
@@ -820,6 +820,7 @@ function handleParentMaterialInput(event: Event) {
 }
 
 function scheduleParentMaterialLookup(keywordSource: string) {
+  if (disposed) return;
   if (parentMaterialLookupTimer != null) {
     window.clearTimeout(parentMaterialLookupTimer);
     parentMaterialLookupTimer = undefined;
@@ -849,7 +850,7 @@ function resetParentMaterialLookup() {
 async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq: number) {
   const keyword = keywordSource.trim();
   const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "produce");
-  if (requestSeq !== parentMaterialLookupRequestSeq) {
+  if (disposed || requestSeq !== parentMaterialLookupRequestSeq) {
     return;
   }
   if (keyword !== form.productCode.trim()) {

@@ -17,6 +17,11 @@ export function rememberForm(fields: Record<string, unknown>, identity: () => st
   }
   // Copying a BOM temporarily assigns the source ID before clearing it.
   watch(identity, no => { if (no && !tab.documentKey) tabSessions.promote(tab,no); });
+  if (isRef(fields.highlightedSourceLineNo) && isRef(fields.highlightedSourceBillNo)) {
+    const line = fields.highlightedSourceLineNo;
+    const bill = fields.highlightedSourceBillNo;
+    watch(()=>tab.sourceLineNo,no=>{ if (no) { line.value=no; bill.value=tab.billNo; } });
+  }
   if (writing) watch(writing, busy => { tab.settling = busy; }, {flush:"sync"});
   onBeforeUnmount(() => {
     slot.set("form",JSON.stringify(Object.fromEntries(Object.entries(fields)

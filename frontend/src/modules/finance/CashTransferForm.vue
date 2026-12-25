@@ -88,7 +88,7 @@ function invalidate() {
   retryMessage.value = "";
   busy.value = false;
 }
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.hasPermission("finance.cash_transfer.audit")]), () => {
   accountEpoch++;
   accounts.value = [];
   accountsLoadPromise = null;
@@ -102,7 +102,7 @@ const canReverse = computed(() => !busy.value && props.hasPermission("finance.ca
 const targetAccounts = computed(() => accounts.value.filter((account) => !form.sourceAccountId || account.id === form.sourceAccountId || account.currency === form.currency));
 
 let accountsLoadPromise: Promise<void> | null = null;
-onMounted(() => { void loadAccounts(); });
+onMounted(() => { if (restored || !accountsLoadPromise) void loadAccounts(); });
 function loadAccounts(): Promise<void> {
   if (accountsLoadPromise) return accountsLoadPromise;
   const pending = loadAccountsOnce().finally(() => {
@@ -116,7 +116,6 @@ async function loadAccountsOnce() {
   accountsLoading.value = true;
   accountsLoadError.value = "";
   accounts.value = [];
-  Object.assign(form, { sourceAccountId: "", targetAccountId: "", currency: "" });
   try {
     const pageSize = 200;
     const result = await fetchSnapshotListRows("financial-account-settlement-selector", {
@@ -214,18 +213,19 @@ async function loadByBillNo(billNo: string, success = "") {
   try {
     retryMessage.value = "";
     const result = await call(`/api/cash-transfers/${encodeURIComponent(billNo)}`, "GET");
-    if (request !== epoch) return;
+    if (request !== epoch) return false;
     if (!result.ok || result.data?.document?.billNo !== billNo) {
       retryMessage.value = success;
       message.value = success
         ? `${success}（单号 ${billNo}），但加载完整详情失败。${result.message}`
         : result.message || "资金转账单加载失败。";
-      return;
+      return false;
     }
     message.value = success;
     const document = result.data.document;
     Object.assign(form, { billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
     emit("clearDirty");
+    return true;
   } finally {
     if (request === epoch) busy.value = false;
   }
@@ -253,7 +253,7 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   }
 }
 function today() { return new Date().toISOString().slice(0, 10); }
-rememberForm({form,message,retryMessage},()=>form.billNo, busy);
+const restored = rememberForm({form,message,retryMessage},()=>form.billNo, busy);
 defineExpose({ startNew, loadByBillNo });
 </script>
 

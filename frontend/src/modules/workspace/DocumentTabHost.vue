@@ -8,14 +8,18 @@
         </template>
       </slot>
     </div>
-    <slot />
+    <div v-if="tab.loadingDetail || tab.loadFailed || tab.externalConflict" class="warning" role="alert">
+      {{ tab.loadingDetail ? "正在加载单据…" : tab.loadFailed ? "单据加载失败，请重新加载。" : "该单据已在其他页面变更，请重新加载最新数据后再操作" }}
+      <button v-if="!tab.loadingDetail" type="button" @click="emit('reload')">{{ tab.loadFailed ? "重新加载" : "刷新最新单据" }}</button>
+    </div>
+    <div style="display:contents" :inert="tab.loadingDetail || tab.loadFailed || tab.externalConflict"><slot /></div>
   </div>
 </template>
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted, nextTick, provide, watch } from "vue";
 import { tabSessions, type WorkTab } from "../../stores/tabs";
 const props = defineProps<{tab:WorkTab}>();
-const emit = defineEmits<{dismiss:[];create:[]}>();
+const emit = defineEmits<{dismiss:[];create:[];reload:[]}>();
 const host = ref<HTMLElement>();
 const slot = tabSessions.slot(props.tab.id);
 provide("workspace-new", props.tab.documentType ? () => emit("create") : undefined);
@@ -45,7 +49,9 @@ watch(() => props.tab.documentKey, (key, oldKey, cleanup) => {
 }, {flush:"post"});
 const scrollers = () => Array.from(host.value?.querySelectorAll<HTMLElement>("div,section,main,tbody") ?? [])
   .filter(el => /(auto|scroll)/.test(getComputedStyle(el).overflow + getComputedStyle(el).overflowY));
+let scrollRestored=false;
 onBeforeUnmount(()=>{
+  if (!scrollRestored) return;
   if (props.tab.documentType || props.tab.kind==="list")
     slot.set("scroll",scrollers().map(el=>[el.scrollLeft,el.scrollTop]));
 });
@@ -56,9 +62,11 @@ onMounted(async()=>{
   if (typeof key==="string") host.value.querySelector<HTMLElement>('[data-testid="'+CSS.escape(key)+'"]')?.focus({preventScroll:true});
   const offsets=slot.get("scroll") as number[][] | undefined;
   if (offsets) scrollers().forEach((el,i)=>{ if(offsets[i]) el.scrollTo(offsets[i][0],offsets[i][1]); });
+  scrollRestored=true;
 });
 </script>
 <style scoped>
+.warning {padding:10px;background:#fff0d6;color:#862e05;font-weight:600}
 .document-tab-host {display:contents}
 [data-slot="collaboration-banner"]:empty {display:none}
 .filled {display:flex;align-items:center;gap:10px;height:32px;padding:0 12px;background:#e9f4ff;color:#154372;flex-shrink:0}

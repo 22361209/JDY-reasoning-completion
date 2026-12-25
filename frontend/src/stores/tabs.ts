@@ -25,6 +25,12 @@ export interface WorkTab {
   collaborationContext?: CollaborationContext;
   pendingWrites?: number;
   settling?: boolean;
+  stale?: boolean;
+  externalConflict?: boolean;
+  loadFailed?: boolean;
+  loadingDetail?: boolean;
+  sourceLineNo?: number;
+  listKey?: string;
   id: string;
   title: string;
   module: string;
@@ -108,8 +114,9 @@ export function useTabStore() {
     const existing = key && tabs.value.find(tab => tab.documentKey === key);
     if (existing) {
       activeTabId.value = existing.id;
+      if (activeTabId.value !== existing.id) return;
       if (collaborationContext) existing.collaborationContext = collaborationContext;
-      return activeTabId.value === existing.id ? {tab:existing,created:false} : undefined;
+      return {tab:existing,created:false};
     }
     const drafts = tabs.value.filter(tab => tab.documentType === documentType && tab.draftId);
     if (!key && drafts.length >= 3) {
@@ -146,19 +153,12 @@ export function useTabStore() {
     }
     beforeCloseHandlers.forEach((handler) => handler(tabs.value[index]));
     tabSessions.drop(tabId);
+    tabs.value[index].documentKey = undefined;
     tabs.value.splice(index, 1);
     if (activeTabId.value === tabId) {
       activeTabId.value = tabs.value[Math.max(0, index - 1)]?.id ?? "home";
     }
     pendingCloseTab.value = null;
-  }
-
-  function closeBusinessTabsForAccountSwitch() {
-    const closableTabIds = tabs.value.filter((tab) => tab.id !== "home").map((tab) => tab.id);
-    closableTabIds.forEach((tabId) => closeNow(tabId));
-    activeTabId.value = "home";
-    pendingCloseTab.value = null;
-    overflowMessage.value = "";
   }
 
   function onBeforeClose(handler: (tab: WorkTab) => void) {
@@ -191,7 +191,6 @@ export function useTabStore() {
     openTab,
     requestClose,
     closeNow,
-    closeBusinessTabsForAccountSwitch,
     onBeforeClose,
     cancelClose,
     clearOverflow

@@ -99,15 +99,17 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const retryBillNo = ref("");
   const canRetryDetail = computed(() => Boolean(retryBillNo.value && retryBillNo.value === state.document.billNo
     && !dirty.value && !mutationInFlight.value && canRead.value && accountSetStillCurrent()));
+  const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value || retrying.value);
   const owner = useTabStore().activeTab.value;
-  rememberForm({state,message,dirty,dirtyRevision,retryBillNo,versionConflict},()=>state.document.billNo);
+  rememberForm({state,message,dirty,dirtyRevision,retryBillNo,versionConflict},()=>state.document.billNo,mutationInFlight);
   watch(dirty,value=>{ owner.dirty=value; },{flush:"sync"});
   function hasAction(action: DocumentPermissionAction) {
     return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
   }
-  watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, [...new Set(session.permissionCodes.value)].sort().join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], (next, previous) => {
+  watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], (next, previous) => {
     // Returning from the print frame refreshes the session even when access is unchanged.
     if (previous && next.every((value,index) => value === previous[index])) return;
+    if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) return;
     retryBillNo.value = "";
     resetProductionInteraction(versionConflict,message,() => setMaterialScrapDirty(shared,false));
     shared.epoch.value += 1;
@@ -121,7 +123,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }, { flush: "sync" });
   onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
 
-  const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value || retrying.value);
   const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
   const editable = computed(() => canCreate.value && draftActionable.value);
   const persisted = computed(() => Boolean(state.document.billNo));
@@ -365,8 +366,6 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       }
       cancelAction();
       if (action === "delete") {
-        replaceState(blankState());
-        setMaterialScrapDirty(shared, false);
         message.value = `已删除材料报废草稿 ${billNo}。`;
         return;
       }

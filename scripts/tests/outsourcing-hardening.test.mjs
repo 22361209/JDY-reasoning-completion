@@ -58,12 +58,12 @@ test("edit and void retain version zero and surface conflicts", async t => {
 });
 
 test("only a persisted clean draft with void permission can be confirmed", () => {
-  const allowed = [true, "草稿", "B", false, 0];
+  const allowed = [true, "DRAFT", "B", false, 0];
   assert.equal(api.canVoidDraft(...allowed), true);
-  [false, "已审核", "", true, undefined].forEach((value, index) => {
+  [false, "AUDITED", "", true, undefined].forEach((value, index) => {
     assert.equal(api.canVoidDraft(...allowed.with(index, value)), false);
   });
-  assert.equal(api.canVoidDraft(true, "已作废", "B", false, 1), false);
+  assert.equal(api.canVoidDraft(true, "VOID", "B", false, 1), false);
   assert.match(form, /canVoidDraft\(hasAction\("delete"\)/);
   assert.match(form, /v-if="canVoid"[^>]*@click="voidDraft">作废草稿/);
   assert.match(form, /window.confirm/);

@@ -63,7 +63,7 @@ test("six forms use common conflict, request and reason handling",()=>{
   for(const src of [production("production-plan/ProductionPlanForm.vue"),production("production-task/ProductionTaskForm.vue"),
     production("material-scrap/useMaterialScrapDocument.ts"),ui("modules/documents/useDocumentModule.ts")]) {
     assert.match(src,/resetProductionInteraction\(/);
-    assert.match(src,/permissionCodes/);
+    assert.match(src,/permissionCodes|canRead.value,\s*canCreate.value/);
   }
   assert.match(production("material-issue/MaterialIssueForm.vue"),/requestPushMaterialScrap".*expectedVersion: document.form.version/);
   assert.match(production("production-task/ProductionTaskForm.vue"),/!blocker.documentType \|\| !blocker.billNo">\{\{ blocker.reason \}\}/);
