@@ -199,7 +199,7 @@ public class SalesQuoteAppService {
             SET enabled = ?, updated_at = now(), version = version + 1
             WHERE bill_no = ?
               AND status = ?
-            RETURNING id::text AS id, bill_no AS "billNo", enabled
+            RETURNING id::text AS id, bill_no AS "billNo", enabled, version
             """, valid, billNo, BillStatus.AUDITED.name());
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只有已审核销售报价单可以设为有效或失效");

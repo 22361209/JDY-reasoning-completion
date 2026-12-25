@@ -698,6 +698,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       if (!accessStillCurrent(requestEpoch, "reverse")) return;
       message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
       if (result.ok) {
+        const reversed = result.data as { version?: number; status?: string };
+        form.version = reversed?.version == null ? undefined : String(reversed.version);
+        form.status = formStatusByBackendStatus[reversed?.status ?? ""] ?? "DRAFT";
         await loadByBillNo(form.billNo, message.value);
       }
     });

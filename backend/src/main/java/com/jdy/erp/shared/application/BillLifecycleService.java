@@ -955,17 +955,15 @@ public class BillLifecycleService {
     }
 
     private Map<String, Object> lifecycleState(String table, String billNo) {
-        var closeModeExpression = "sales_order".equals(table) ? "close_mode" : "NULL::varchar";
+        // Quotes have no close/freeze fields. Conflict logging must preserve the original 409.
+        String fields = switch (table) {
+            case "sales_quote" -> "";
+            case "sales_order" -> ", close_status AS \"closeStatus\", frozen_status AS \"frozenStatus\", close_mode AS \"closeMode\"";
+            default -> ", close_status AS \"closeStatus\", frozen_status AS \"frozenStatus\"";
+        };
         var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
-                   bill_no AS "billNo",
-                   status,
-                   close_status AS "closeStatus",
-                   %s AS "closeMode",
-                   frozen_status AS "frozenStatus"
-            FROM %s
-            WHERE bill_no = ?
-            """.formatted(closeModeExpression, table), billNo);
+            SELECT id::text AS id, bill_no AS "billNo", status%s FROM %s WHERE bill_no = ?
+            """.formatted(fields, table), billNo);
         return rows.isEmpty() ? Map.of() : rows.get(0);
     }
 

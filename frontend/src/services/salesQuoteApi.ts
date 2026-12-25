@@ -43,8 +43,14 @@ export async function fetchSelectableSalesQuoteLines(
   return { ok: result.ok, message: result.message || "销售报价单选单列表加载失败。", data: result.rows as unknown as SelectableSalesQuoteLine[] };
 }
 
-export async function setSalesQuoteValid(billNo: string, valid: boolean): Promise<{ ok: boolean; message: string; data?: unknown }> {
-  return callSalesQuote(`/api/sales-quotes/${encodeURIComponent(billNo)}/valid`, "POST", { valid });
+export async function setSalesQuoteValid(billNo: string, valid: boolean) {
+  const result = await callSalesQuote(`/api/sales-quotes/${encodeURIComponent(billNo)}/valid`, "POST", { valid });
+  const doc = (result.data as { document?: { version?: number; enabled?: boolean } } | undefined)?.document;
+  if (!result.ok) return { ok: false as const, message: result.message };
+  if (!doc || !Number.isSafeInteger(doc.version) || doc.enabled !== valid) {
+    return { ok: false as const, message: "报价单回执异常，请刷新后核对。" };
+  }
+  return { ok: true as const, message: "", version: String(doc.version), enabled: doc.enabled };
 }
 
 async function callSalesQuote(url: string, method: string, body?: unknown): Promise<{ ok: boolean; message: string; data?: unknown }> {

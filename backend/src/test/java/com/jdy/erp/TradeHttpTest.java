@@ -68,6 +68,102 @@ class TradeHttpTest extends HttpSecurityFixture {
         }
     }
 
+    private void workspaceAccess() throws Exception {
+        String customer;
+        try {
+            TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+            var manager=context.getBean("tenantTransactionManager",org.springframework.transaction.PlatformTransactionManager.class);
+            new org.springframework.transaction.support.TransactionTemplate(manager).executeWithoutResult(tx->{
+                tenant.execute("SET LOCAL enable_seqscan=off");
+                var plan=tenant.queryForList("""
+                    EXPLAIN SELECT name FROM md_product p WHERE p.enabled AND p.audit_status='AUDITED'
+                        AND upper(p.code) LIKE upper(?) ESCAPE '!'
+                    """,String.class,"cp-00%");
+                assertThat(String.join(" ",plan)).contains("idx_md_product_upper_code_prefix","Index Cond");
+            });
+            customer=tenant.queryForObject("select id from md_customer where code='HX-C'",String.class);
+            tenant.update("""
+                insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,enabled)
+                select x,x,unit,unit_id,product_category_id,case when x='HXD' then 'DRAFT' else 'AUDITED' end,x<>'HXN'
+                from md_product,unnest(array['001','HXD','HXN','HXO','HXA']) x where code='CP-001'
+                """);
+            tenant.update("update md_warehouse set name='同名仓' where code in ('CK-001','CK-002')");
+            tenant.update("""
+                insert into md_product_partner_code(partner_type,customer_id,product_id,partner_product_code)
+                select 'CUSTOMER',c.id,p.id,x from md_product p,md_customer c,unnest(array['001','abc']) x
+                where c.code='HX-C' and p.code='CP-001'
+                """);
+            tenant.update("""
+                insert into md_product_oe(product_id,oe_no)
+                select id,case when code='HXO' then '001' else 'OE'||code end from md_product where code in ('HXO','HXN','HXD','HXA')
+                """);
+            tenant.update("update sales_out_line set tax_rate=0 where bill_id=(select id from sales_out where bill_no='HX-1')");
+        } finally { TenantContext.clear(); }
+        String route="/api/workspace/paste-resolve";
+        String body="""
+            {"documentType":"salesOut","codeMode":"BOTH","partnerId":"%s","items":[
+            {"rowIndex":0,"rawCode":"001","rawWarehouse":"同名仓"},{"rowIndex":1,"rawCode":"　AbC ","rawWarehouse":"CK-001"},
+            {"rowIndex":2,"rawCode":"HXD"},{"rowIndex":3,"rawCode":"HXN"}]}
+            """.formatted(customer);
+        var items=purchasePost(route,body,200).path("items");
+        assertThat(items.at("/0/status").asText()).isEqualTo("CANDIDATES");
+        assertThat(items.at("/0/warehouseStatus").asText()).isEqualTo("WAREHOUSE_UNRESOLVED");
+        assertThat(items.at("/1/warehouseCode").asText()).isEqualTo("CK-001");
+        assertThat(items.at("/0/candidates/0/code").asText()).isEqualTo("001");
+        for (int i=0;i<3;i++) assertThat(items.at("/0/candidates/"+i+"/matchKind").asText()).isEqualTo(List.of("OWN","PARTNER","OE").get(i));
+        for (int i=2;i<4;i++) assertThat(items.at("/"+i+"/status").asText()).isEqualTo("NOT_FOUND");
+        var queries=org.mockito.Mockito.mock(com.jdy.erp.shared.application.WorkspaceAssistQueryService.class);
+        org.mockito.Mockito.when(queries.search("SLOW")).thenThrow(new org.springframework.dao.QueryTimeoutException(
+            "SQL",new java.sql.SQLException("private","57014")));
+        assertThat(new com.jdy.erp.shared.api.WorkspaceAssistController(queries).search("SLOW"))
+            .isEqualTo(Map.of("items",List.of(),"message","检索超时，请缩小范围"));
+        String quick="/api/workspace/quick-search";
+        for (String q:List.of("HX","HXN","HXD","OEHXN","OEHXD","HX%","HX_"))
+            mvc.perform(get(quick).session(session).header(HEADER,id).param("q",q)).andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get(quick).session(session).header(HEADER,id).param("q","x".repeat(65))).andExpect(status().isBadRequest());
+        mvc.perform(get(quick).session(session).header(HEADER,id).param("q","OEHXA")).andExpect(jsonPath("$.items[0].kind").value("oe"));
+        String access="update sys_permission set enabled=? where role_id=(select id from sys_role where code='ADMIN') and permission_code=?";
+        var disabled=new java.util.ArrayList<String>();
+        try {
+            for (var key:List.of("master.customerMaterialPrice.read","inventory.stock.view","master.fitment.read","master.fitment.manage"))
+                if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
+            assertThat(purchasePost(route,body.replace("BOTH","PARTNER"),200).at("/items/1/status").asText()).isEqualTo("UNIQUE");
+            mvc.perform(get(quick).session(session).header(HEADER,id).param("q","OEHXA")).andExpect(jsonPath("$.items").isEmpty());
+            var context="/api/workspace/line-context";
+            var data=mvc.perform(get(context).session(session).header(HEADER,id).param("documentType","salesOrder")
+                .param("partnerId",customer).param("productCode","CP-001")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.stocks").doesNotExist()).andExpect(jsonPath("$.recentPrices[0].taxUnitPrice").value("999999999999.123456"));
+            assertThat(data.andReturn().getResponse().getContentAsString().toLowerCase(java.util.Locale.ROOT)).doesNotContain("cost");
+            for (var state:List.of("DRAFT","VOID","AUDITED")) {
+                try {
+                    TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+                    tenant.update("update sales_out set status=? where bill_no='HX-1'",state);
+                    if (state.equals("AUDITED")) tenant.update("""
+                        insert into sales_out(bill_no,customer_id,bill_date,status,currency,exchange_rate,fx_status,red_source_bill_id)
+                        select 'HX-RED',customer_id,bill_date,'AUDITED',currency,exchange_rate,fx_status,id from sales_out where bill_no='HX-1'
+                        """);
+                } finally { TenantContext.clear(); }
+                mvc.perform(get(context).session(session).header(HEADER,id).param("documentType","salesOrder")
+                    .param("partnerId",customer).param("productCode","CP-001")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.recentPrices").isEmpty());
+            }
+            for (var key:List.of("sales.out.read","purchase.in.read"))
+                if (platform.update(access+" and enabled",false,key)>0) disabled.add(key);
+            mvc.perform(post(route).session(session).header(HEADER,id).contentType("application/json").content(body)).andExpect(status().isForbidden());
+            for (var type:List.of("salesOrder","purchaseOrder"))
+                mvc.perform(get(context).session(session).header(HEADER,id).param("documentType",type)
+                    .param("partnerId",customer).param("productCode","CP-001")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.recentPrices").doesNotExist());
+        } finally {
+            for (String key:disabled) platform.update(access,true,key);
+            try {
+                TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
+                tenant.update("delete from sales_out where bill_no='HX-RED'");
+                tenant.update("update sales_out set status='AUDITED' where bill_no='HX-1'");
+            } finally { TenantContext.clear(); }
+        }
+    }
+
     @Test void preciseHistory() throws Exception {
         try {
             TenantContext.setTenant(platform.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE code='FIRST'"));
@@ -109,6 +205,7 @@ class TradeHttpTest extends HttpSecurityFixture {
             .andExpect(status().isOk()).andExpect(jsonPath("$.stocks").isArray());
         mvc.perform(get("/api/workspace/quick-search").session(session).header(HEADER,id).param("q","CP-"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].kind").value("product"));
+        workspaceAccess();
         for (var currency:List.of("CNY","USD")) {
             var filters=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("currency",Map.of("operator","等于","value",currency)));

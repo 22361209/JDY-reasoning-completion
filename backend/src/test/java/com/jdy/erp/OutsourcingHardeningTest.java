@@ -38,6 +38,11 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         stock("P",14);
         var a = no(service.pushReturn(r,qty(1)));
         var b = no(service.pushScrap(r,qty(3)));
+        for (Long stale : java.util.Arrays.asList(null,99L)) {
+            fails(409, () -> service.auditReturn(a,stale));
+            fails(409, () -> service.auditScrap(b,stale));
+            stock("P",14);
+        }
         service.auditReturn(a, 0L);
         stock("P",13);
         service.auditScrap(b, 0L);
@@ -47,6 +52,16 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
             .andReturn().getResponse();
         assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("委外产品退货");
         fails(409, () -> service.reverseReceipt(r,1L));
+        for (Long stale : java.util.Arrays.asList(null,99L)) {
+            fails(409, () -> service.reverseReturn(a,stale));
+            fails(409, () -> service.reverseScrap(b,stale));
+            stock("P",10);
+        }
+        for (var key:List.of("outsourcing-return-list","outsourcing-scrap-list")) {
+            MockMvcBuilders.standaloneSetup(lists).build().perform(get("/api/lists/"+key)
+                .sessionAttr(CurrentSessionService.SESSION_USERNAME,user))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.rows[0].version").value(1));
+        }
         service.reverseScrap(b, 1L);
         stock("P",13);
         service.reverseReturn(a, 1L);

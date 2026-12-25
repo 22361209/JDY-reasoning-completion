@@ -2030,7 +2030,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source outsourcingReturnRows() {
         return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
-                   h.bill_no AS "billNo",
+                   h.bill_no AS "billNo", h.version,
                    h.source_receipt_no AS "sourceOrderNo",
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",
@@ -2055,7 +2055,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source outsourcingScrapRows() {
         return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
-                   h.bill_no AS "billNo",
+                   h.bill_no AS "billNo", h.version,
                    h.source_receipt_no AS "sourceOrderNo",
                    h.supplier_name_snapshot AS "supplierName",
                    l.product_code_snapshot AS "productCode",

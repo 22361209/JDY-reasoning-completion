@@ -50,6 +50,8 @@ def restore(backups):
                     AND cardinality(conkey)=2 AND convalidated""") == "2"
                 assert s.query(name,"""SELECT indisunique AND indisvalid AND indpred IS NOT NULL FROM pg_index
                     WHERE indexrelid='uq_sys_print_template_builtin_pointer'::regclass""") == "t"
+                assert s.query(name, "SELECT indisvalid FROM pg_index WHERE indexrelid='idx_md_product_upper_code_prefix'::regclass") == "t"
+                print("V10 prefix index verified")
                 print("V9 restored published revision guard, both composite keys and pointer index verified")
 
 

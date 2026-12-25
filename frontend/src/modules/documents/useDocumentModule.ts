@@ -1214,7 +1214,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           await refreshSalesOrder(lifecycleSuccessMessage(action, lineNo));
           return;
         }
-        if (versioned) {
+        if (versioned || usesSalesVersion) {
           syncPurchaseReceipt(result.data);
           cancelLifecycleAction();
           await loadByBillNo(form.billNo, lifecycleSuccessMessage(action, lineNo));

@@ -54,9 +54,12 @@ public class WorkspaceAssistQueryService {
     }
 
     private boolean priceAccess(String type) {
-        return sales(type) ? user.hasPermission("master.customerMaterialPrice.read")
-            : Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
-                && user.hasPermission("master.supplierMaterialPrice.read");
+        String permission;
+        if (sales(type)) permission = "master.customerMaterialPrice.";
+        else if (Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)) {
+            permission = "master.supplierMaterialPrice.";
+        } else return false;
+        return user.hasPermission(permission + "read") || user.hasPermission(permission + "manage");
     }
 
     public record Item(Integer rowIndex, String rawCode, String rawWarehouse) {}
@@ -64,11 +67,7 @@ public class WorkspaceAssistQueryService {
 
     public Map<String,Object> resolve(Paste request) {
         String type = request.documentType();
-        if (!readable(type) && !productAccess()
-                && !user.hasPermission(type.startsWith("outsourcing") ? "production.document.create"
-                    : policy.permissionCode(type, DocumentAction.CREATE))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        if (!readable(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var items = request.items();
         check(items != null && !items.isEmpty() && items.size() <= 200 && request.codeMode() != null
             && Set.of("OWN","PARTNER","BOTH").contains(request.codeMode()));
@@ -94,7 +93,7 @@ public class WorkspaceAssistQueryService {
             sources.add("""
                 SELECT m.product_id AS id, 'PARTNER' AS kind, 2 AS priority FROM md_product_partner_code m
                 JOIN %s a ON a.id=m.partner_id AND a.enabled AND a.audit_status='AUDITED'
-                WHERE m.enabled AND m.partner_id=? AND m.partner_type=? AND m.partner_product_code=i.raw
+                WHERE m.enabled AND m.partner_id=? AND m.partner_type=? AND m.partner_code_norm=partner_code_norm(i.raw)
                 """.formatted(owner));
             args.add(request.partnerId());
             args.add(sales(type) ? "CUSTOMER" : "SUPPLIER");
@@ -105,18 +104,18 @@ public class WorkspaceAssistQueryService {
         var hits = db.queryForList("""
             SELECT i.raw, h.* FROM (SELECT DISTINCT unnest(?::text[]) AS raw) i
             CROSS JOIN LATERAL (
-                SELECT DISTINCT ON (p.id) p.id::text AS "productId", p.code, p.name, coalesce(p.spec,'') spec,
-                       coalesce(p.unit,'') unit, m.kind AS "matchKind"
+                SELECT p.id::text AS "productId", p.code, p.name, coalesce(p.spec,'') spec,
+                       coalesce(p.unit,'') unit, (ARRAY['OWN','PARTNER','OE'])[min(m.priority)] AS "matchKind"
                 FROM (%s) m JOIN md_product p ON p.id=m.id
                 WHERE p.enabled AND p.audit_status='AUDITED'
-                ORDER BY p.id, m.priority LIMIT 10
+                GROUP BY p.id ORDER BY min(m.priority), p.code LIMIT 10
             ) h
             """.formatted(String.join(" UNION ALL ", sources)), args.toArray());
         var grouped = new HashMap<String,Map<Object,Map<String,Object>>>();
         for (var hit : hits) grouped.computeIfAbsent((String)hit.remove("raw"), k -> new LinkedHashMap<>())
             .put(hit.get("productId"), hit);
         var result = new ArrayList<Map<String,Object>>();
-        var warehouses = new HashMap<String,List<String>>();
+        var warehouses = warehouses(items);
         for (var item : items) {
             var candidates = grouped.getOrDefault(item.rawCode().strip(), Map.of()).values();
             var row = new LinkedHashMap<String,Object>();
@@ -125,11 +124,9 @@ public class WorkspaceAssistQueryService {
             row.put("status", switch (candidates.size()) { case 0 -> "NOT_FOUND"; case 1 -> "UNIQUE"; default -> "CANDIDATES"; });
             if (item.rawWarehouse() != null && !item.rawWarehouse().isBlank()) {
                 String raw = item.rawWarehouse().strip();
-                var codes = warehouses.computeIfAbsent(raw, key -> db.queryForList("""
-                    SELECT code FROM md_warehouse WHERE enabled AND audit_status='AUDITED' AND (code=? OR name=?)
-                    ORDER BY (code=?) DESC, code LIMIT 2
-                    """, String.class, key, key, key));
-                if (codes.size()==1 || codes.contains(raw)) row.put("warehouseCode", codes.getFirst());
+                var codes = warehouses.getOrDefault(raw, Set.of());
+                if (codes.contains(raw)) row.put("warehouseCode", raw);
+                else if (codes.size()==1) row.put("warehouseCode", codes.iterator().next());
                 else row.put("warehouseStatus", "WAREHOUSE_UNRESOLVED");
             }
             result.add(row);
@@ -137,8 +134,26 @@ public class WorkspaceAssistQueryService {
         return Map.of("items", result);
     }
 
+    private Map<String,Set<String>> warehouses(List<Item> items) {
+        String[] keys = items.stream().map(Item::rawWarehouse).filter(Objects::nonNull)
+            .map(String::strip).filter(k -> !k.isEmpty()).distinct().toArray(String[]::new);
+        var result = new HashMap<String,Set<String>>();
+        if (keys.length > 0) {
+            db.query("""
+                SELECT code, name FROM md_warehouse WHERE enabled AND audit_status='AUDITED'
+                    AND (code=ANY(?::text[]) OR name=ANY(?::text[]))
+                """, rs -> {
+                    String code = rs.getString("code");
+                    result.computeIfAbsent(code, k -> new HashSet<>()).add(code);
+                    result.computeIfAbsent(rs.getString("name"), k -> new HashSet<>()).add(code);
+                }, keys, keys);
+        }
+        return result;
+    }
+
     public Map<String,Object> context(String type, String code, UUID id, String warehouse, UUID partner, String no) {
         if (!readable(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        check(code == null || code.length() <= 256);
         check(id != null || code != null && !code.isBlank());
         var products = db.queryForList("SELECT id FROM md_product WHERE " + (id == null ? "code=?" : "id=?"),
             UUID.class, id == null ? code.strip() : id);
@@ -154,7 +169,7 @@ public class WorkspaceAssistQueryService {
                 ORDER BY (w.code=?) DESC, w.code LIMIT 20
                 """, product, warehouse));
         }
-        if (partner != null && priceAccess(type)) {
+        if (partner != null && priceAccess(type) && readable(sales(type) ? "salesOut" : "purchaseIn")) {
             boolean sale = sales(type);
             String table = sale ? "sales_out" : "purchase_in";
             result.put("recentPrices", db.queryForList("""
@@ -171,9 +186,11 @@ public class WorkspaceAssistQueryService {
                 """.formatted(table, sale ? "customer_id" : "supplier_id"),
                 sale ? "sales-out" : "purchase-in", product, partner));
         }
+        if (no != null) no = no.strip();
         if (no != null && !no.isBlank() && Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM "
-                + RULES.get(type).tableName() + " WHERE bill_no=?)", Boolean.class, no))) {
-            result.put("documentChain", chain(type, no));
+                + RULES.get(type).tableName() + " WHERE bill_no=? AND status<>'VOID')", Boolean.class, no))) {
+            var nodes = chain(type, no);
+            if (!nodes.isEmpty()) result.put("documentChain", nodes);
         }
         return result;
     }
@@ -228,7 +245,7 @@ public class WorkspaceAssistQueryService {
             nodes.addAll(db.queryForList("""
                 SELECT ? AS relation, ? AS "documentType", %1$s.bill_no AS "billNo", %1$s.status,
                     %1$s.%2$s::text AS "billDate"
-                FROM %3$s p JOIN %4$s c ON %5$s WHERE %6$s.bill_no=? ORDER BY %1$s.bill_no LIMIT ?
+                FROM %3$s p JOIN %4$s c ON %5$s WHERE %6$s.bill_no=? AND %1$s.status<>'VOID' ORDER BY %1$s.bill_no LIMIT ?
                 """.formatted(up ? "p":"c", date, RULES.get(link.parent).tableName(),
                     RULES.get(link.child).tableName(), link.join, up ? "c":"p"),
                 up ? "UPSTREAM":"DOWNSTREAM", target, no, 10-nodes.size()));
@@ -246,44 +263,52 @@ public class WorkspaceAssistQueryService {
         var items = new ArrayList<Map<String,Object>>();
         if (q.length()<3) return Map.of("items", items);
         db.execute("SET LOCAL statement_timeout = '80ms'");
+        var matches = new LinkedHashMap<NumberingRule,Integer>();
         if (q.matches("[A-Za-z0-9_-]+")) {
             var configured = new HashMap<String,String>();
             db.query("SELECT document_type,prefix FROM document_number_sequence", rs -> {
                 configured.put(rs.getString(1),rs.getString(2));
             });
-            var matches = new LinkedHashMap<NumberingRule,Integer>();
             for (var rule : RULES.values()) {
                 if (!readable(rule.documentType())) continue;
                 String custom = configured.getOrDefault(rule.documentType(), "");
                 matches.put(rule, Math.max(q.startsWith(custom) ? custom.length() : 0,
                     q.startsWith(rule.prefix()) ? rule.prefix().length() : 0));
             }
-            int longest = matches.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-            for (var rule : matches.keySet()) {
-                if (matches.get(rule)!=longest || items.size()>=20) continue;
-                items.addAll(db.queryForList("""
-                    SELECT 'document' AS kind, ? AS "documentType", bill_no AS "billNo", bill_no AS code,
-                        ? AS "displayName", status FROM %s WHERE bill_no %s ORDER BY bill_no LIMIT 5
-                    """.formatted(rule.tableName(), longest==0 ? "= ?" : "LIKE ? ESCAPE '!'"),
-                    rule.documentType(), rule.label(), longest==0 ? q : prefix(q)));
-            }
         }
-        if (productAccess()) {
+        int longest = matches.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        if (longest > 0) documents(items, matches, longest, q);
+        if (items.size()<20 && productAccess()) {
             items.addAll(db.queryForList("""
-                SELECT 'product' AS kind, code, name AS "displayName" FROM md_product
-                WHERE upper(code) LIKE upper(?) ESCAPE '!' ORDER BY code LIMIT 5
-                """, prefix(q)));
-            if (fitment.allowed()) {
+                SELECT 'product' AS kind, code, name AS "displayName" FROM md_product p
+                WHERE p.enabled AND p.audit_status='AUDITED' AND upper(p.code) LIKE upper(?) ESCAPE '!' ORDER BY code LIMIT ?
+                """, prefix(q), Math.min(5,20-items.size())));
+            if (items.size()<20 && fitment.allowed()) {
                 String normalized = db.queryForObject("SELECT oe_key_v1(?)", String.class, q);
                 if (normalized != null && normalized.length()>=3) {
                     items.addAll(db.queryForList("""
                         SELECT 'oe' AS kind, p.code, p.name AS "displayName", o.oe_no AS "matchedOe"
                         FROM md_product_oe o JOIN md_product p ON o.product_id=p.id
-                        WHERE o.oe_no_norm LIKE ? ESCAPE '!' ORDER BY o.oe_no_norm,p.code LIMIT 5
-                        """, prefix(normalized)));
+                        WHERE p.enabled AND p.audit_status='AUDITED' AND o.oe_no_norm LIKE ? ESCAPE '!' ORDER BY o.oe_no_norm,p.code LIMIT ?
+                        """, prefix(normalized), Math.min(5,20-items.size())));
                 }
             }
         }
-        return Map.of("items", items.stream().limit(20).toList());
+        if (longest == 0 && items.size()<20 && q.chars().anyMatch(Character::isDigit)) {
+            documents(items, matches, 0, q);
+        }
+        return Map.of("items", items);
+    }
+
+    private void documents(List<Map<String,Object>> items, Map<NumberingRule,Integer> matches, int longest, String q) {
+        for (var rule : matches.keySet()) {
+            if (items.size()>=20) break;
+            if (matches.get(rule)!=longest) continue;
+            items.addAll(db.queryForList("""
+                SELECT 'document' AS kind, ? AS "documentType", bill_no AS "billNo", bill_no AS code,
+                    ? AS "displayName", status FROM %s WHERE bill_no %s ORDER BY bill_no LIMIT ?
+                """.formatted(rule.tableName(), longest==0 ? "= ?" : "LIKE ? ESCAPE '!'"),
+                rule.documentType(), rule.label(), longest==0 ? q : prefix(q), Math.min(5,20-items.size())));
+        }
     }
 }

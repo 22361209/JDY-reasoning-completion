@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.jdy.erp.reports.api.DocumentOutputController;
 import com.jdy.erp.purchase.application.*;
 import com.jdy.erp.sales.application.*;
+import com.jdy.erp.inventory.application.StockTransferAppService;
+import com.jdy.erp.inventory.application.StockTransferAppService.StockTransferDraftRequest;
 import com.jdy.erp.shared.application.DocumentFxCalculator.Currency;
 import com.jdy.erp.reports.api.DocumentOutputController.DisplayMode;
 import com.jdy.erp.masterdata.application.MasterDataPatchService;
@@ -343,7 +345,45 @@ class SpecConsistencyTest {
     }
 
     @Test
-    void salesFxChain() { salesFxChain(false); }
+    void salesFxChain() throws Exception {
+        salesFxChain(false);
+        var draft=new HashMap<String,Object>();
+        draft.put("billDate","2026-12-22");
+        draft.put("lines",List.of(Map.of("productCode","Q","warehouseCode","CK-001","targetWarehouseCode","CK-002","qty",1,"unitPrice",2)));
+        var no=transfers.saveDraft(json.convertValue(draft,StockTransferDraftRequest.class)).get("billNo").toString();
+        var before=str("select count(*) from inv_stock_txn");
+        rejectStale(draft,no,()->transfers.saveDraft(json.convertValue(draft,StockTransferDraftRequest.class)),
+            v->transfers.audit(no,v));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(before);
+        transfers.audit(no,0L);
+        var posted=str("select count(*) from inv_stock_txn");
+        rejectReverse(v->transfers.reverse(no,v));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(posted);
+        listVersion("stock-transfer-list",no,1);
+        transfers.reverse(no,1L);
+    }
+
+    @Autowired StockTransferAppService transfers;
+    @Autowired com.jdy.erp.shared.api.BillLifecycleController actions;
+
+    private void listVersion(String key,String no,int version) throws Exception {
+        assertThat(page(key,"keyword",no).at("/rows/0/version").asInt(-1)).as(key).isEqualTo(version);
+    }
+
+    private void rejectStale(Map<String,Object> draft,String no,Runnable save,java.util.function.Consumer<Long> audit) {
+        draft.put("billNo",no);
+        for (Long v:Arrays.asList(null,99L)) {
+            draft.put("expectedVersion",v);
+            assertThatThrownBy(save::run).hasMessageContaining("409");
+            assertThatThrownBy(()->audit.accept(v)).hasMessageContaining("409");
+        }
+        draft.remove("expectedVersion");
+        draft.remove("billNo");
+    }
+
+    private void rejectReverse(java.util.function.Consumer<Long> reverse) {
+        for (Long v:Arrays.asList(null,99L)) assertThatThrownBy(()->reverse.accept(v)).hasMessageContaining("409");
+    }
 
     @Test void negativeCountDifferenceAndText() {
         db.update("insert into stock_count(bill_no,bill_date,department) values('SC-N',current_date,'-12.34')");
@@ -356,15 +396,24 @@ class SpecConsistencyTest {
             .contains("'-12.34",",-2.5").doesNotContain("'-2.5");
     }
 
-    @Test void redSalesExcludedFromHistory() { salesFxChain(true); }
+    @Test void redSalesExcludedFromHistory() throws Exception { salesFxChain(true); }
 
-    private void salesFxChain(boolean redCase) {
+    private void salesFxChain(boolean redCase) throws Exception {
         var line=tradeLine();
         var request=bill("C",line);
         request.put("validUntil","2099-01-01");
         var quote=quotes.saveDraft(json.convertValue(request,SalesQuoteAppService.SalesQuoteDraftRequest.class))
             .get("billNo").toString();
+        rejectStale(request,quote,()->quotes.saveDraft(json.convertValue(request,SalesQuoteAppService.SalesQuoteDraftRequest.class)),
+            v->quotes.audit(quote,v));
         quotes.audit(quote, 0L);
+        rejectReverse(v->quotes.reverse(quote,v));
+        var next=json.valueToTree(quotes.setValid(quote,false)).at("/document/version").asLong();
+        assertThat(next).isEqualTo(2);
+        listVersion("sales-quote-form-list",quote,2);
+        quotes.reverse(quote,next);
+        quotes.audit(quote,3L);
+        assertThat(json.valueToTree(quotes.setValid(quote,true)).at("/document/version").asLong()).isEqualTo(5);
         modes("sales-quote",quote);
         request.remove("validUntil");
         line.put("sourceOrderNo",quote);
@@ -391,7 +440,18 @@ class SpecConsistencyTest {
         request.put("sourceOrderNo",order);
         var notice=notices.saveDraft(json.convertValue(request,DeliveryNoticeAppService.DeliveryNoticeDraftRequest.class))
             .get("billNo").toString();
+        rejectStale(request,notice,()->notices.saveDraft(json.convertValue(request,DeliveryNoticeAppService.DeliveryNoticeDraftRequest.class)),
+            v->notices.audit(notice,v));
         notices.audit(notice, 0L);
+        rejectReverse(v->notices.reverse(notice,v));
+        var reason=json.createObjectNode().put("reason","版本验证");
+        actions.close("deliveryNotice",notice,reason);
+        actions.unclose("deliveryNotice",notice,reason);
+        actions.freeze("deliveryNotice",notice,reason);
+        actions.unfreeze("deliveryNotice",notice,reason);
+        listVersion("delivery-notice-form-list",notice,5);
+        notices.reverse(notice,5L);
+        notices.audit(notice,6L);
         modes("delivery-notice",notice);
         line.put("sourceDeliveryNoticeNo",notice);
         line.put("sourceDeliveryLineNo",1);

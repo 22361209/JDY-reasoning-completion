@@ -199,16 +199,24 @@ test("reverse filters by exact partner code and bulk count excludes locked price
   const workspace = load("../services/workspaceApi");
   const original = globalThis.fetch;
   const signal = new AbortController().signal;
-  const options = {accountSetId:"A",signal};
+  const options = {accountSetId:" A ",signal};
   try {
     globalThis.fetch = async (url, init) => {
       assert.equal(init.headers["X-Account-Set-Id"],"A");
       assert.equal(init.signal,signal);
-      assert.doesNotMatch(url,/undefined/);
+      assert.doesNotMatch(url,/undefined|warehouseCode|partnerId|billNo/);
       return {ok:true,status:200,json:async()=>({})};
     };
-    assert.deepEqual(await workspace.getWorkspaceLineContext({documentType:"salesOut",productCode:"001",partnerId:undefined},options),{ok:true,data:{}});
+    assert.deepEqual(await workspace.getWorkspaceLineContext({documentType:"salesOut",productCode:"001",partnerId:"  ",warehouseCode:"",billNo:undefined},options),{ok:true,data:{}});
     assert.equal((await workspace.quickSearchWorkspace("001",options)).ok,false);
+    let sent=0;
+    globalThis.fetch=async()=>{sent++;throw Object.assign(new Error(),{name:"AbortError"})};
+    const stopped={ok:false,status:0,accountConflict:false,aborted:true,message:""};
+    assert.deepEqual(await workspace.quickSearchWorkspace("",{...options,signal:AbortSignal.abort()}),stopped);
+    for(const rowIndex of [-1,1.2]) assert.equal((await workspace.resolvePasteItems({items:[{rowIndex}]},options)).status,400);
+    assert.equal(sent,0);
+    assert.deepEqual(await workspace.quickSearchWorkspace("",options),stopped);
+    assert.equal(sent,1);
     globalThis.fetch = async () => ({ok:false,status:409,headers:{get:()=>"true"}});
     assert.equal((await workspace.resolvePasteItems({items:[]},options)).accountConflict,true);
   } finally { globalThis.fetch = original; }

@@ -231,6 +231,9 @@ async function loadByBillNo(billNo: string, success = "") {
 async function call(url: string, method: string, body?: unknown): Promise<{ ok: boolean; data?: any; message: string }> {
   try {
     const response = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+    if (response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true") {
+      return { ok: false, message: "账套已切换，请刷新后重试。" };
+    }
     const data = await response.json().catch(() => null);
     if (response.status === 401 || response.status === 403) {
       return { ok: false, message: response.status === 401 ? "登录已失效，请重新登录。" : "当前用户无权执行此操作。" };

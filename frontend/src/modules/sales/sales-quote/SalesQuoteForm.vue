@@ -207,11 +207,14 @@ const dialogHandlers = {
 };
 
 async function toggleEnabled() {
+  const { billNo, version } = document.form;
   const nextEnabled = document.form.enabled === false;
-  const result = await setSalesQuoteValid(document.form.billNo, nextEnabled);
+  const result = await setSalesQuoteValid(billNo, nextEnabled);
+  if (billNo !== document.form.billNo || version !== document.form.version) return;
   document.message.value = result.ok ? `销售报价单已${nextEnabled ? "设为有效" : "设为失效"}` : result.message;
   if (result.ok) {
-    document.form.enabled = nextEnabled;
+    document.form.enabled = result.enabled;
+    document.form.version = result.version;
   }
 }
 

@@ -897,6 +897,16 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   await state.confirmLifecycleAction();
   assert.equal(calls[0].at(-1).expectedVersion,3);
   assert.equal(calls[1],"PO");
+  Object.assign(state,{versioned:false,usesSalesVersion:true,config:{saveType:"deliveryNotice",documentType:"deliveryNotice"},
+    loadByBillNo:()=>{state.form.version=4;}});
+  await state.confirmLifecycleAction();
+  assert.equal(state.form.version,4);
+  const quote={document:{form:{billNo:"Q",enabled:true,version:1},message:ref("")},
+    setSalesQuoteValid:async()=>({ok:true,version:2,enabled:false})};
+  run(section(read("modules/sales/sales-quote/SalesQuoteForm.vue"),"async function toggleEnabled()", "function todayText()"),quote);
+  await quote.toggleEnabled();
+  assert.equal(quote.document.form.version,2);
+  assert.equal(quote.document.form.enabled,false);
   assert.equal(line.lineFrozenStatus,"FROZEN");
   state.form.frozenStatus="NORMAL";
   for (const verb of ["unfreeze","unclose"]) assert.equal(state.lifecycleActionAllowed(verb,7),true);

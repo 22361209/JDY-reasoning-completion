@@ -50,7 +50,7 @@ onBeforeUnmount(()=>{controller.abort(); releaseDownloads(); clear();});
 async function conflict(result:Response) {
   const fallback="当前执行条件已变化，请刷新并核对后再操作";
   try {
-    if (!result.headers.get("Content-Type")?.includes("application/json")) return fallback;
+    if (!result.headers?.get?.("Content-Type")?.includes("application/json")) return fallback;
     const body=await result.json();
     if (body.code==="PURCHASE_VERSION_CONFLICT") return "订单版本已变化，请刷新并核对后再操作";
     const text=body.message;
@@ -62,7 +62,7 @@ async function conflict(result:Response) {
 async function request(url:string,body?:object) {
   const result=await fetch(url,{signal:controller.signal,method:body?"POST":"GET",
     headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
-  if (result.status===401 || result.status===403 || result.headers.get("X-Account-Conflict")) {
+  if (result.status===401 || result.status===403 || (result.status===409 && result.headers?.get?.("X-Account-Conflict")==="true")) {
     clear(); releaseDownloads(); controller.abort(); message.value=result.status===401?"登录已失效，请重新登录":"账套或权限已变化，请重新打开"; throw Error();
   }
   if (result.status===409) message.value=await conflict(result);
