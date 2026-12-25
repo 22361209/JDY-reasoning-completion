@@ -2,6 +2,7 @@
   <div class="pt-designer">
     <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
+      <div v-if="editable()" class="pt-row"><button @click="upgrade">升级为 V2 毫米版式</button></div>
       <p v-if="form.isBuiltin">系统内置模板只读，点击右上角『基于当前克隆副本』即可开始自定义</p>
       <details open>
         <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
@@ -19,10 +20,9 @@
         <label>标题覆写<input v-model="layout.header.titleOverride" maxlength="120" /></label>
         <label>页眉备注<textarea v-model="layout.header.headerNote" maxlength="240" /></label>
         <label><input v-model="layout.header.showPrintTime" type="checkbox" />打印时间</label>
-        <div v-for="(f,i) in layout.header.fields" :key="f.key" class="pt-row">
+        <div v-for="(f,i) in layout.header.fields" :key="f.key" class="pt-row" v-bind="drop(layout.header.fields,i)">
+          <button v-bind="handle(layout.header.fields,i)">⋮⋮</button>
           <input v-model="f.visible" type="checkbox" /><input v-model="f.label" maxlength="40" :aria-label="f.key" />
-          <button :disabled="!i" @click="move(layout.header.fields,i,-1)">↑</button>
-          <button :disabled="i===layout.header.fields.length-1" @click="move(layout.header.fields,i,1)">↓</button>
         </div>
       </details>
       <details open>
@@ -32,13 +32,12 @@
           <button @click="balance">按比例配平至 100%</button>
         </div>
         <progress :value="total" max="100"></progress>
-        <div v-for="(c,i) in layout.table.columns" :key="c.key" class="pt-row pt-column">
+        <div v-for="(c,i) in layout.table.columns" :key="c.key" class="pt-row pt-column" v-bind="drop(layout.table.columns,i)">
+          <button v-bind="handle(layout.table.columns,i)">⋮⋮</button>
           <input v-model="c.visible" type="checkbox" :aria-label="'显示'+c.label" />
           <input v-model="c.label" maxlength="40" :aria-label="c.key" />
           <select v-model="c.align"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
           <input type="number" v-model.number="c.widthPct" step="0.01" max="80" min="0" aria-label="列宽百分比" />%
-          <button :disabled="!i" @click="move(layout.table.columns,i,-1)">↑</button>
-          <button :disabled="i===layout.table.columns.length-1" @click="move(layout.table.columns,i,1)">↓</button>
         </div>
       </details>
       <details>
@@ -49,23 +48,29 @@
         </div>
         <label><input type="checkbox" v-model="layout.signatures.visible" />签字栏</label>
         <label><input type="checkbox" v-model="layout.signatures.showSeal" />印章框</label>
-        <div v-for="slot in layout.signatures.slots" :key="slot.key" class="pt-row">
+        <div v-for="(slot,i) in layout.signatures.slots" :key="slot.key" class="pt-row" v-bind="drop(layout.signatures.slots,i)">
+          <button v-bind="handle(layout.signatures.slots,i)">⋮⋮</button>
           <input type="checkbox" v-model="slot.visible" /><input v-model="slot.label" maxlength="24" />
         </div>
         <label>页脚备注<textarea v-model="layout.footer.footerNote" maxlength="240" /></label>
         <label><input type="checkbox" v-model="layout.footer.showPageNumber" />显示页码</label>
       </details>
     </fieldset>
-    <div v-else>{{ current?.schemaVersion===2 ? "新版模板需要新版设计器" : "正在加载版式" }}</div>
+    <PrintLayoutEditor v-else-if="v2" :layout="v2" :busy="!editable()" :trade="trade" @edit="edited" />
+    <div v-else>正在加载版式</div>
     <section class="pt-view">
       <div class="pt-bar">
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
-        <button @click="load(bill)" :disabled="!layout || !canRead || !bill">真实预演</button>
-        <button :disabled="!layout" @click="bill=''; load('')">脱敏样例</button>
-        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
+        <button @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</button>
+        <button :disabled="!current" @click="bill=''; load('')">脱敏样例</button>
+        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
+        <button v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</button>
+        <span v-if="v2">毫米标尺 · {{ dirty||form.hasDraft?'草稿':'已发布' }}</span>
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
       <p v-if="error || validation" role="alert">{{ error || validation }}</p>
+      <DocumentPrintPreviewDialog v-if="large && data && real" :type="form.documentType" :bill-no="data.header.billNo" :initial-code="form.templateCode" @close="large=false" />
+      <PrintMillimeterRenderer v-if="data && v2 && view" :layout="view" :data="data" :zoom="zoom" :design="editable()" @resize="resize" data-testid="print-template-preview" />
       <PrintRenderer v-if="preview && layout && (!validation || validation===widthWarning)" :allow-unbalanced-widths="true" :layout="preview.layout" :data="preview" :zoom="zoom"
         :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
     </section>
@@ -80,7 +85,8 @@
       </div>
       <p v-if="!data">预演数据不可用，请关闭历史并切回脱敏样例。</p>
       <p v-if="historyError">{{ historyError }}</p>
-      <PrintRenderer v-if="historical && data" :layout="historical" :data="{...data,displayMode:historical.codeMode}" :zoom=".75" />
+      <PrintMillimeterRenderer v-if="historical?.schemaVersion===2 && data" :layout="historical" :data="data" :zoom=".75" />
+      <PrintRenderer v-else-if="historical?.schemaVersion===1 && data" :layout="historical" :data="{...data,displayMode:historical.codeMode}" :zoom=".75" />
     </div>
   </div>
 </template>
@@ -89,8 +95,13 @@
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { modes } from "../../app/displayMode";
-import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintCapability, type PrintData, type PrintRevision, type PrintTemplateConfig, type PrintLayout } from "../../services/documentApi";
+import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintCapability, type PrintData, type PrintRevision, type PrintTemplateConfig } from "../../services/documentApi";
 import { widthWarning, paperBox, normalizeColumnWidths, validateDraftLayoutLocally } from "./printPagination";
+import {upgradeV1LayoutToV2,type PrintLayout} from "./printLayout";
+import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
+import PrintLayoutEditor from "./PrintLayoutEditor.vue";
+import DocumentPrintPreviewDialog from "./DocumentPrintPreviewDialog.vue";
+import {usePrintReorder} from "./usePrintReorder";
 import PrintRenderer from "./PrintRenderer.vue";
 import "./printControls.css";
 
@@ -124,10 +135,22 @@ const preview = computed(() => {
   const header = {...l.header,companyName:l.header.companyName || (real.value ? session.tenantName.value : "")};
   return {...data.value,layout:{...l,header},displayMode:l.codeMode};
 });
-function move<T>(fields:T[],i:number,step:number) {
-  if (!editable()) return;
-  fields.splice(i+step,0,...fields.splice(i,1));
-  edited();
+const {handle,drop}=usePrintReorder(editable,edited);
+const large=ref(false);
+const v2=computed(()=>current.value?.schemaVersion===2?current.value:undefined);
+const view=computed(()=>v2.value && ({...v2.value,header:{...v2.value.header,
+  companyName:v2.value.header.companyName || (real.value?session.tenantName.value:"")}}));
+function resize(key:string,width:number) {
+  const column=v2.value?.table.columns.find(c=>c.key===key);
+  if(column && editable()) {column.widthMm=width;edited();}
+}
+function upgrade() {
+  if(!editable() || !layout.value) return;
+  try {
+    props.form.editLayout=upgradeV1LayoutToV2(layout.value,props.form.documentType);
+    error.value="";
+    edited();
+  } catch(e) {error.value=(e as Error).message;}
 }
 function switchMode() {
   if (!editable()) return;
@@ -189,8 +212,7 @@ async function compare(no?:number) {
   if (!result.ok) historyError.value = result.message;
   else if (no) {
     const snapshot = result.data?.find(r => r.revisionNo===no)?.layout;
-    if (snapshot?.schemaVersion===2) historyError.value = "新版模板需要新版设计器";
-    else historical.value = snapshot;
+    historical.value = snapshot;
   }
   else history.value = result.data?.filter(r => r.status==="PUBLISHED");
 }

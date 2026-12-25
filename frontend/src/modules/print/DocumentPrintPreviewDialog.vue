@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <section class="pt-overlay" role="dialog" aria-modal="true" aria-label="单据打印预览">
+    <section class="pt-overlay" :class="{clean}" role="dialog" aria-modal="true" aria-label="单据打印预览">
       <div class="pt-bar">
         <strong>打印预览 · {{ billNo }}</strong>
         <select v-model="code" aria-label="打印模板" :disabled="printing" @change="load(null)">
@@ -11,15 +11,22 @@
         <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
           <option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option>
         </select>
-        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
-        <button class="pt-primary" :disabled="!renderer?.model || printing" @click="print">打印 / 另存为 PDF</button>
-        <button :disabled="!data || data.layout.schemaVersion===2 || downloading" @click="pdf">下载传统 PDF</button>
+        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
+        <button @click="clean=!clean">{{ clean?'退出全屏':'全屏白底' }}</button>
+        <template v-if="layout?.page.copyMode==='PLAIN_MULTI'">
+          <button :disabled="printing" @click="selected=layout.page.copyLabels.map((_,i)=>i)">全选连打</button>
+          <label class="pt-chip" v-for="(label,i) in layout.page.copyLabels" :key="i"><input type="checkbox" v-model="selected" :value="i" :disabled="printing" />{{ label }}</label>
+        </template>
+        <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
+        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">打印</button>
+        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">导出 PDF</button>
+        <button v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
         <button @click="close">关闭</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
-      <p v-if="data?.layout.schemaVersion===2" role="alert">新版模板需要新版打印预览</p>
-      <PrintRenderer v-else-if="data" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
+      <PrintMillimeterRenderer v-if="data && layout" ref="modern" :layout="layout" :data="data" :zoom="zoom" :selected="selected" />
+      <PrintRenderer v-else-if="data?.layout.schemaVersion===1" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
     </section>
   </Teleport>
 </template>
@@ -29,21 +36,33 @@ import { ref, computed, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
 import { modes, type DisplayMode } from "../../app/displayMode";
+import { buildPrintExportFilename } from "./printLayout";
+import {modeColumns} from "./printMillimeters";
+import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
 import PrintRenderer from "./PrintRenderer.vue";
 import { printSheets } from "./printBridge";
 import "./printControls.css";
 
-const props = defineProps<{type:string;billNo:string;version?:string;initialMode?:DisplayMode}>();
+const props = defineProps<{type:string;billNo:string;version?:string;initialMode?:DisplayMode;initialCode?:string}>();
 const emit = defineEmits<{close:[]}>();
 const session = useSessionStore();
 const templates = ref<PrintTemplateConfig[]>([]);
-const code = ref("");
+const code = ref(props.initialCode||"");
 const trade = ref(false);
 const mode = ref<DisplayMode>("OWN");
 const zoom = ref(0);
 const error = ref("");
 const data = ref<PrintData>();
 const renderer = ref<InstanceType<typeof PrintRenderer>>();
+const modern=ref<InstanceType<typeof PrintMillimeterRenderer>>();
+const active=computed(()=>modern.value??renderer.value);
+const clean=ref(false);
+const selected=ref<number[]>([]);
+const layout=computed(()=>{
+  const l=data.value?.layout;
+  if(l?.schemaVersion!==2) return;
+  return {...l,codeMode:mode.value,table:{...l.table,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value)}};
+});
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
 const printing = ref(false);
 const downloading = ref(false);
@@ -89,17 +108,24 @@ async function load(requested: DisplayMode | null) {
     return;
   }
   mode.value = result.data.displayMode;
+  selected.value=Array.from({length:result.data.layout.page.copies},(_,i)=>i);
   data.value = result.data;
   code.value = result.data.template.templateCode;
 }
 function print() {
-  if (!renderer.value?.host || printing.value) return;
+  const r=active.value,d=data.value;
+  if (!r?.host || !r.model || printing.value || !d) return;
+  const box=renderer.value?.model?.box;
+  const width=layout.value?.page.widthMm??box?.width;
+  const height=layout.value?.page.heightMm??box?.height;
+  if(!width||!height) return;
+  const title=buildPrintExportFilename(d.header.counterparty,d.template.documentTitle,props.billNo);
   error.value = "";
   printing.value = true;
-  dispose = printSheets(renderer.value.host, failed => {
+  dispose = printSheets(r.host, failed => {
     printing.value = false;
     if (failed) error.value = "打印准备失败，请重试。";
-  });
+  },{width,height,title});
 }
 async function pdf() {
   const signal = request!.signal;

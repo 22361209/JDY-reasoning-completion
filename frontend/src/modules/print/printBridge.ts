@@ -1,12 +1,13 @@
 const stylesheet = new URL("./printRenderer.css?no-inline", import.meta.url).href;
 const active = new WeakSet<HTMLElement>();
 
-export function printSheets(host: HTMLElement, done: (failed:boolean) => void) {
+export function printSheets(host: HTMLElement, done: (failed:boolean) => void, paper?:{width:number;height:number;title:string}) {
   if (active.has(host)) return () => {};
   active.add(host);
   const frame = document.createElement("iframe");
   const abort = new AbortController();
   const {signal} = abort;
+  const prior=document.title;
   const timeout = window.setTimeout(() => dispose(true), 120_000);
   function dispose(failed:boolean) {
     if (signal.aborted) return;
@@ -14,6 +15,7 @@ export function printSheets(host: HTMLElement, done: (failed:boolean) => void) {
     abort.abort();
     active.delete(host);
     frame.remove();
+    if(paper && document.title===paper.title) document.title=prior;
     done(failed);
   }
   const cancel = () => dispose(true);
@@ -24,6 +26,14 @@ export function printSheets(host: HTMLElement, done: (failed:boolean) => void) {
       document.body.append(frame);
       const target = frame.contentWindow!;
       const doc = target.document;
+      if(paper) {
+        const {width,height,title}=paper;
+        if(![width,height].every(n=>Number.isFinite(n)&&n>=60&&n<=500&&Math.round(n*100)/100===n)) throw new Error();
+        const rule=doc.createElement("style");
+        rule.textContent="@page { size: "+width+"mm "+height+"mm; margin: 0; }";
+        doc.head.append(rule);
+        doc.title=title;
+      }
       const link = doc.createElement("link");
       target.addEventListener("afterprint", () => dispose(false), {signal});
       window.addEventListener("pagehide", cancel, {signal});
@@ -38,6 +48,13 @@ export function printSheets(host: HTMLElement, done: (failed:boolean) => void) {
       });
       await doc.fonts.ready;
       if (signal.aborted) return;
+      if(paper) {
+        for(const sheet of doc.querySelectorAll<HTMLElement>(".mm-paper .erp-sheet")) {
+          if(sheet.scrollHeight>sheet.clientHeight+1 || sheet.querySelector("table")!.getBoundingClientRect().right>sheet.getBoundingClientRect().right+1)
+            throw new Error("打印版面溢出");
+        }
+        document.title=paper.title;
+      }
       target.focus();
       if (!signal.aborted) target.print();
     } catch { cancel(); }

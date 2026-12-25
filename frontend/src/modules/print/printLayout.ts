@@ -65,6 +65,7 @@ export function reviewV1LayoutUpgrade(v1:PrintLayoutV1, docType:string):{layout:
   const units = exact.map(Math.floor);
   const order = units.map((n,i)=>({i,fraction:exact[i]-n})).sort((a,b)=>b.fraction-a.fraction);
   for (const {i} of order.slice(0,available-units.reduce((a,b)=>a+b,0))) units[i]++;
+  if (table.columns.some((c,i)=>c.visible && units[i]<100)) throw new Error("升级后可见列宽不能小于 1.00mm，请调整原模板");
   const columns = table.columns.map(({widthPct,...c},i)=>({...c,widthMm:(c.visible ? units[i] : Math.round(available*widthPct/100))/100}));
   const slots:PrintLayoutV2["signature"]["slots"] = signatures.slots.map(s=>({...s,kind:"LINE",lineWidthMm:25}));
   if (docType==="sales-out") slots.push({key:"custom_receipt_date",label:"收货日期",kind:"DATE",visible:true,lineWidthMm:40});
