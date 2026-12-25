@@ -92,6 +92,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             || pattern.contains("/print-template")
             || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
         boolean scopedRead = pattern.startsWith("/api/workspace/")
+            || pattern.startsWith("/api/master-data/tube-sheet-costing/")
             || pattern.startsWith("/api/outsourcing/") && pattern.endsWith("/{billNo}")
             || Set.of("/api/sales-outs/{billNo}", "/api/stock-transfers/{billNo}",
                 "/api/cash-transfers/{billNo}").contains(pattern);

@@ -45,7 +45,6 @@ class CostHttpTest extends HttpSecurityFixture {
         platform.update(ACCESS,m,M);
     }
     @Test void splitAccessAndCny() throws Exception {
-        var first=session;
         var firstId=id;
         var raw=open();
         var product=raw.queryForObject("""
@@ -78,6 +77,8 @@ class CostHttpTest extends HttpSecurityFixture {
             request(post(API+"/quotes/preview"),"{}",403);
             request(get(API+"/audit"),"",403);
             request(put(path+"/geometry"),full,400);
+            request(post(API+"/weights/preview"),"{\"geometry\":"+geometry+"}",200);
+            request(post(API+"/weights/preview"),"{\"geometry\":"+geometry.replace("\"2\"","2e0")+"}",400);
             request(put(path+"/geometry"),"{\"expectedVersion\":0,\"geometry\":"+geometry+"}",200);
             for (var url:List.of("/cards","/cards/"+product,"/grades/basic","/cards/"+product+"/bom-reference"))
                 assertThat(request(get(API+url),"",200).toString().toLowerCase(Locale.ROOT))
@@ -104,8 +105,12 @@ class CostHttpTest extends HttpSecurityFixture {
             grant(false,false,false);
             request(get(path),"",403);
         } finally { grant(true,true,true); }
+        mvc.perform(get(path).session(session).header(HEADER,firstId)).andExpect(status().isConflict())
+            .andExpect(header().string("X-Account-Conflict","true"));
+        // A second login can replace the previous session. Verify isolation with a live FIRST session.
+        var first=loginAccount("FIRST");
+        mvc.perform(get(API+"/cards").session(first).header(HEADER,firstId)).andExpect(status().isOk());
         mvc.perform(get(path).session(first).header(HEADER,firstId)).andExpect(status().isNotFound());
-        mvc.perform(get(path).session(session).header(HEADER,firstId)).andExpect(status().isConflict());
     }
 
     private String rule(int revision) {
