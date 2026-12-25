@@ -3078,7 +3078,7 @@
     "backend/src/test/java/com/jdy/erp/ContextBudgetListener.java": "901e9b43bc1186c9ffff90e57d08fc3100562ddcf0069347564eaa8bf7ffda07",
     "backend/src/test/java/com/jdy/erp/ContextClassOrderer.java": "87c471a041fdedc43f309b15de536a666719f1e170cace7dd7a5f7730fbb4ad4",
     "backend/src/test/java/com/jdy/erp/ContextClassOrdererTest.java": "8a39b3e7ed5aa191e74fdb1c62fdf662c89c361f9edc3105a162824cc5a2a137",
-    "backend/src/test/java/com/jdy/erp/DbPerTenantHttpSecurityTest.java": "4eb78920cfbf4cbc5ca943f4ebb1e80f2d896b28ce43eb731a4387e3e3607cdf",
+    "backend/src/test/java/com/jdy/erp/DbPerTenantHttpSecurityTest.java": "34abe9d8a5661c8b1a63e9be35f0e505f801bdd7e5b2c94326a2d0a53d3439d0",
     "backend/src/test/java/com/jdy/erp/DbPerTenantIsolationTest.java": "18d3de8ae94ea010311e745fd84d5d17c424eb65d6f66c2f1f7a04a9b311c350",
     "backend/src/test/java/com/jdy/erp/ErpTestRebuildTest.java": "d3ca066fa8fd14ad689b8895847a05d4b1f935e0c1eb35d3e2762d46cbdb5050",
     "backend/src/test/java/com/jdy/erp/FixturePasswordHash.java": "acd29f8d92b66f1e22f530f2d4959917bdf352ca72edae377eb5a8131a9abe1c",

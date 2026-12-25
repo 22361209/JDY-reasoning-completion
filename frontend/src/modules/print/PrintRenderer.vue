@@ -1,7 +1,7 @@
 <template>
   <div ref="host" class="print-renderer">
     <span v-if="stageBadge" class="print-stage">{{ { draft:"草稿预览", published:"已发布", builtin:"系统内置" }[stageBadge] }}</span>
-    <p v-if="!model" role="alert">版心不足，请减少列数、缩短文字或调整纸张方向及边距。</p>
+    <p v-if="!model" role="alert">{{ result.error }}</p>
     <div v-else class="print-pages" :style="{ zoom: zoom || Math.min(1, width / (model.box.width*96/25.4+24)) }">
       <article v-for="sheet in model.pages" :key="sheet.copy+'-'+sheet.no" class="erp-paper"
         :class="layout.page.size + '-' + layout.page.orientation"
@@ -51,8 +51,10 @@ const width = ref(640);
 const observer = new ResizeObserver(entries => { width.value = Math.max(100, entries[0].contentRect.width); });
 onMounted(() => observer.observe(host.value!));
 onBeforeUnmount(() => observer.disconnect());
-const model = computed(() => {
-  try { return paginate(props.layout,props.data); } catch { return null; }
+const result = computed(() => {
+  try { return {model:paginate(props.layout,props.data)}; }
+  catch (e) { return {error:e instanceof Error ? e.message : "无法分页"}; }
 });
+const model = computed(() => result.value.model);
 defineExpose({host,model});
 </script>

@@ -76,7 +76,7 @@
     @source-select="openSourceSelector"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="previewOpen = true"
+    @print-document="previewOpen = document.canOutput.value"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"
@@ -180,8 +180,8 @@
   <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
     type="purchaseOrder" :bill-no="document.form.billNo" :version="document.form.version"
     @reload="loadByBillNo(document.form.billNo)" />
-  <DocumentPrintPreviewDialog v-if="previewOpen && document.canRead.value && document.form.billNo"
-    type="purchase-order" :bill-no="document.form.billNo" :version="document.form.version"
+  <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
+    type="purchase-order" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
     :initial-mode="document.form.outputMode" @close="previewOpen=false" />
 </template>
 
@@ -564,8 +564,8 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
-provide("openTradePrintPreview", () => { previewOpen.value = true; });
-watchEffect(() => { if (!document.canRead.value || !document.form.billNo) previewOpen.value = false; });
+provide("openTradePrintPreview", () => { if (document.canOutput.value) previewOpen.value = true; });
+watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; });
 </script>
 
 <style scoped>

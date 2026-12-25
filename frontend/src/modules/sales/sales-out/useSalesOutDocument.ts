@@ -164,7 +164,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     clearPendingDocumentActions();
   }, { flush: "sync" });
 
-  let expectedVersion: string | undefined;
+  const canOutput = computed(() => Boolean(canRead.value && hasPersistedDraft.value && form.billNo.trim()
+    && (form.status === "DRAFT" || form.status === "AUDITED")));
   const isDraft = computed(() => form.status === "DRAFT");
   const canEdit = computed(() => !receipt.writing.value && isDraft.value && canCreate.value);
   const canSave = computed(() => canEdit.value);
@@ -212,7 +213,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       String(today.getMonth() + 1).padStart(2, "0"),
       String(today.getDate()).padStart(2, "0")
     ].join("-");
-    expectedVersion = undefined;
+    form.version = undefined;
     form.billNo = "";
     form.sourceOrderNo = "";
     form.partyId = undefined;
@@ -238,7 +239,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   function fillFromDetail(detail: DocumentDetail) {
     invalidateLineTargets();
     const document = detail.document;
-    expectedVersion = document.version == null ? undefined : String(document.version);
+    form.version = document.version == null ? undefined : String(document.version);
     form.billNo = document.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = document.redReverseBillNo || undefined;
@@ -329,7 +330,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     accessEpoch += 1;
     clearPendingDocumentActions();
     invalidateLineTargets();
-    expectedVersion = undefined;
+    form.version = undefined;
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = undefined;
@@ -541,7 +542,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     try {
       const submitted = JSON.stringify(form);
       const result = await saveDocumentDraft("salesOut", {
-        version: expectedVersion,
+        version: form.version,
         billNo: form.billNo,
         sourceOrderNo: form.sourceOrderNo,
         partyCode: form.partyCode,
@@ -565,7 +566,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       }
       const changed = submitted !== JSON.stringify(form);
       form.billNo = billNo;
-      expectedVersion = saved?.version == null ? expectedVersion : String(saved.version);
+      form.version = saved?.version == null ? form.version : String(saved.version);
       form.status = "DRAFT";
       hasPersistedDraft.value = true;
       receipt.retry.value = null;
@@ -595,9 +596,22 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       message.value = result.ok ? "审核成功" : result.message;
       if (result.ok) {
         form.status = "AUDITED";
-        clearDocumentDirty();
+        const version = (result.data as {version?:unknown} | undefined)?.version;
+        if (version != null) form.version = String(version);
+        else await refreshVersion(requestEpoch);
+        if (accessStillCurrent(requestEpoch)) clearDocumentDirty();
       }
     });
+  }
+
+  async function refreshVersion(epoch:number) {
+    const bill = form.billNo;
+    form.version = undefined;
+    const detail = await fetchDocumentDetail("salesOut",bill);
+    if (!accessStillCurrent(epoch) || form.billNo !== bill) return;
+    const version = detail.data?.document.version;
+    if (version != null) form.version = String(version);
+    else message.value = "操作已完成，请重新打开单据核对版本。";
   }
 
   async function deleteCurrent() {
@@ -639,7 +653,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         receipt.retry.value = null;
         accessEpoch += 1;
         invalidateLineTargets();
-        Object.assign(form, initialSalesOutForm, { billNo: "", lines: [] });
+        Object.assign(form, initialSalesOutForm, { billNo: "", version: undefined, lines: [] });
         hasPersistedDraft.value = false;
       }
       if (!accessStillCurrent(clearedEpoch)) return;
@@ -742,6 +756,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
       if (result.ok) {
         applyLifecycleLocal(action, lineNo, form);
+        const version = (result.data as {version?:unknown} | undefined)?.version;
+        if (version != null) form.version = String(version);
+        else await refreshVersion(requestEpoch);
+        if (!accessStillCurrent(requestEpoch)) return;
         cancelLifecycleAction();
         clearDocumentDirty();
       }
@@ -768,6 +786,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
           if (detail.ok && detail.data) {
             fillFromDetail(detail.data);
           } else {
+            form.version = undefined;
+            hasPersistedDraft.value = false;
             form.billNo = generatedBillNo;
             form.status = "DRAFT";
           }
@@ -801,7 +821,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function printCurrent() {
-    if (!canRead.value) return;
+    if (!canOutput.value) return;
     const requestEpoch = accessEpoch;
     const result = await printDocument("salesOut", form.billNo, form.outputMode);
     if (!accessStillCurrent(requestEpoch)) return;
@@ -1401,7 +1421,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   return {
-    canRead,
+    canRead, canOutput,
     canCreate,
     canEdit,
     canSave,

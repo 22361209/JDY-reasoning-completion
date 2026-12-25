@@ -10,7 +10,7 @@ import { validRate, allocateFx, tradeAmounts } from "../app/tradeMath";
 import { confirmCurrency, changeCurrency, lookup, sourceLocked } from "../app/trade";
 const props=defineProps<{form:OrderForm; canOutput?:boolean; editable:boolean}>();
 const emit=defineEmits<{dirty:[]; mode:[DisplayMode]}>();
-const preview = inject<() => void>("openTradePrintPreview");
+const preview = inject<(() => void) | undefined>("openTradePrintPreview", undefined);
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!));
 const mode=ref<DisplayMode>("OWN");

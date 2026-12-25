@@ -18,7 +18,7 @@
     :is-draft="document.isDraft.value"
     :can-create="document.canCreate.value"
     :can-edit="document.canEdit.value"
-    :can-output="document.canRead.value && Boolean(document.form.billNo)"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="document.canRedReverse.value"
@@ -82,7 +82,7 @@
     @source-select="openSourceSelector"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="previewOpen = true"
+    @print-document="previewOpen = document.canOutput.value"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"
@@ -194,8 +194,8 @@
     @cancel-pending-entry-paste="document.cancelPendingEntryPaste"
     @confirm-pending-entry-paste="document.confirmPendingEntryPaste"
   />
-  <DocumentPrintPreviewDialog v-if="previewOpen && document.canRead.value && document.form.billNo"
-    type="sales-out" :bill-no="document.form.billNo" :version="document.form.version"
+  <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
+    type="sales-out" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
     :initial-mode="document.form.outputMode" @close="previewOpen=false" />
 </template>
 
@@ -406,6 +406,6 @@ defineExpose({
   applyPushDownDraft,
   applyDetail
 });
-provide("openTradePrintPreview", () => { previewOpen.value = true; });
-watchEffect(() => { if (!document.canRead.value || !document.form.billNo) previewOpen.value = false; });
+provide("openTradePrintPreview", () => { if (document.canOutput.value) previewOpen.value = true; });
+watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; });
 </script>

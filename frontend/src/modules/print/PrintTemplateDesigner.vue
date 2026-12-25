@@ -1,6 +1,7 @@
 <template>
   <div class="pt-designer">
-    <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited">
+    <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
+      @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
       <p v-if="form.isBuiltin">系统内置模板只读，点击右上角『基于当前克隆副本』即可开始自定义</p>
       <details open>
         <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
@@ -74,8 +75,10 @@
         <button v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
           V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
         </button>
-        <span v-if="!history.length">尚无发布修订</span>
+        <span v-if="historyLoading">正在加载修订…</span>
+        <span v-else-if="!history.length && !historyError">尚无发布修订</span>
       </div>
+      <p v-if="!data">预演数据不可用，请关闭历史并切回脱敏样例。</p>
       <p v-if="historyError">{{ historyError }}</p>
       <PrintRenderer v-if="historical && data" :layout="historical" :data="{...data,displayMode:historical.codeMode}" :zoom=".75" />
     </div>
@@ -86,22 +89,33 @@
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { modes } from "../../app/displayMode";
-import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintData, type PrintRevision, type PrintTemplateConfig, type PrintLayout } from "../../services/documentApi";
+import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintCapability, type PrintData, type PrintRevision, type PrintTemplateConfig, type PrintLayout } from "../../services/documentApi";
 import { paperBox, normalizeColumnWidths, validateDraftLayoutLocally } from "./printPagination";
 import PrintRenderer from "./PrintRenderer.vue";
 import "./printControls.css";
 
 const session = useSessionStore();
-const props = defineProps<{form:PrintTemplateConfig; busy:boolean; dirty:boolean; canRead:boolean; trade:boolean}>();
+const props = defineProps<{form:PrintTemplateConfig; capability?:PrintCapability; busy:boolean; dirty:boolean; canRead:boolean; trade:boolean}>();
 const emit = defineEmits<{edit:[]}>();
-const edited = () => emit("edit");
+const editable = () => !props.busy && !props.form.isBuiltin && !!props.form.editLayout;
+function guardEdit(event:Event) {
+  if (!editable() && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||
+      event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+function edited() {
+  if (!editable()) return;
+  emit("edit");
+}
 const bill = ref("");
 const zoom = ref(0);
 const data = ref<PrintData>();
 const error = ref("");
 const layout = computed(() => props.form.editLayout ?? data.value?.layout);
 const box = computed(() => layout.value && paperBox(layout.value.page));
-const validation = computed(() => layout.value && validateDraftLayoutLocally(layout.value));
+const validation = computed(() => layout.value && validateDraftLayoutLocally(layout.value,props.capability));
 const total = computed(() => layout.value?.table.columns.reduce((s,c) => s+(c.visible ? Number(c.widthPct) : 0),0) ?? 0);
 const preview = computed(() => {
   if (!data.value || !layout.value) return;
@@ -110,10 +124,12 @@ const preview = computed(() => {
   return {...data.value,layout:{...l,header},displayMode:l.codeMode};
 });
 function move<T>(fields:T[],i:number,step:number) {
+  if (!editable()) return;
   fields.splice(i+step,0,...fields.splice(i,1));
   edited();
 }
 function switchMode() {
+  if (!editable()) return;
   const {codeMode,table} = layout.value!;
   for (const c of table.columns) {
     if (c.key.startsWith("partner")) c.visible = codeMode!=="OWN";
@@ -123,7 +139,9 @@ function switchMode() {
   balance();
 }
 function balance() {
+  if (!editable()) return;
   const table = layout.value!.table;
+  if (table.columns.filter(c=>c.visible).length<2) return;
   table.columns = normalizeColumnWidths(table.columns);
   edited();
 }
@@ -146,12 +164,14 @@ async function load(no:string) {
   if (result.ok && result.data?.layout) data.value = result.data;
   else error.value = result.message || "无法加载预演，请检查权限或单号。";
 }
+const historyLoading = ref(false);
 const history = ref<PrintRevision[]>();
 const historical = ref<PrintLayout>();
 const historyError = ref("");
 let revisionRequest:AbortController | undefined;
 function closeHistory() {
   revisionRequest?.abort();
+  historyLoading.value = false;
   history.value = historical.value = undefined;
   historyError.value = "";
 }
@@ -161,8 +181,10 @@ async function compare(no?:number) {
   const {signal} = revisionRequest;
   historical.value = undefined;
   historyError.value = "";
+  historyLoading.value = true;
   const result = await printRevisions(props.form.documentType,props.form.templateCode,no,signal);
   if (signal.aborted) return;
+  historyLoading.value = false;
   if (!result.ok) historyError.value = result.message;
   else if (no) historical.value = result.data?.find(r => r.revisionNo===no)?.layout;
   else history.value = result.data?.filter(r => r.status==="PUBLISHED");

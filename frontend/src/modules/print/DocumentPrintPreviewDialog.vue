@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <section class="pt-overlay" role="dialog" aria-modal="true" aria-label="单据打印预览" @keydown.esc="emit('close')">
+    <section class="pt-overlay" role="dialog" aria-modal="true" aria-label="单据打印预览">
       <div class="pt-bar">
         <strong>打印预览 · {{ billNo }}</strong>
         <select v-model="code" aria-label="打印模板" :disabled="printing" @change="load(null)">
@@ -14,7 +14,7 @@
         <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
         <button class="pt-primary" :disabled="!renderer?.model || printing" @click="print">打印 / 另存为 PDF</button>
         <button :disabled="!data || downloading" @click="pdf">下载传统 PDF</button>
-        <button @click="emit('close')">关闭</button>
+        <button @click="close">关闭</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
@@ -56,11 +56,14 @@ function reset() {
 }
 function close() { reset(); emit("close"); }
 watch(() => [props.billNo,props.type,props.version,session.masterDataSessionKey.value,
-  session.accountSetId.value,session.userRoleCode.value,session.permissionCodes.value.join(",")],close,{flush:"sync"});
+  session.accountSetId.value,session.accountSetCode.value,session.userRoleCode.value,session.permissionCodes.value.join(",")],close,{flush:"sync"});
 onDeactivated(close);
-onBeforeUnmount(reset);
+function escape(event:KeyboardEvent) { if (event.key==="Escape") close(); }
+window.addEventListener("keydown",escape);
+onBeforeUnmount(() => { window.removeEventListener("keydown",escape); reset(); });
 async function load(requested: DisplayMode | null) {
   reset();
+  if (props.type==="material-issue") requested="OWN";
   request = new AbortController();
   const {signal} = request;
   if (!templates.value.length) {
@@ -111,5 +114,5 @@ async function pdf() {
     if (!signal.aborted) downloading.value = false;
   }
 }
-void load(props.initialMode ?? null);
+void load(props.type==="material-issue" ? "OWN" : props.initialMode ?? null);
 </script>

@@ -22,7 +22,7 @@
 @page erpA5L { size: A5 landscape; margin: 0; }
 @media print {
   body { padding: 0; margin: 0; }
-  .erp-paper { margin: 0; box-shadow: none; break-after: page; print-color-adjust: exact; }
+  .erp-paper { margin: 0; box-shadow: none; overflow: hidden; break-after: page; print-color-adjust: exact; }
   .erp-paper:last-child { break-after: auto; }
   .erp-sheet { outline: none; }
   .A4-PORTRAIT { page: erpA4P; }

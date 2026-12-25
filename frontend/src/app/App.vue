@@ -400,14 +400,14 @@
               </label>
               <label>
                 模板名称
-                <input v-model="printTemplateForm.templateName" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
+                <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
               </label>
               <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
           </section>
           <p v-if="printTemplateMessage" class="form-message" data-testid="print-template-message">{{ printTemplateMessage }}</p>
           <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
             :key="JSON.stringify([printTemplateForm.documentType,printTemplateForm.templateCode,printTemplateForm.version,printTemplateForm.hasDraft])"
-            :form="printTemplateForm" :busy="printBusy" :dirty="printTemplateEdited"
+            :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
             :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
             :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
             @edit="printTemplateEdited=true" />
@@ -2675,7 +2675,12 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
   if (printTemplateEdited.value && ["publish","default","restore"].includes(action)) return;
   if (action === "draft") {
     if (!template.editLayout) return;
-    const error = validateDraftLayoutLocally(template.editLayout);
+    if (!template.templateName.trim() || template.templateName.length>120) {
+      printTemplateMessage.value = "请填写不超过 120 字的模板名称。";
+      return;
+    }
+    if (!printCapability.value) { printTemplateMessage.value = "字段字典加载失败，请重新打开。"; return; }
+    const error = validateDraftLayoutLocally(template.editLayout,printCapability.value);
     if (error) { printTemplateMessage.value = error; return; }
   }
   if (action === "clone" && printTemplateEdited.value && printTemplateForm.editLayout) {

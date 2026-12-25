@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 
 const read = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
@@ -182,14 +182,50 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.match(dialog,/t.enabled/);
   assert.match(dialog,/session.permissionCodes/);
   assert.match(designer,/no && props.canRead/);
-  assert.doesNotMatch(designer+dialog+read("modules/print/PrintRenderer.vue")+read("modules/print/printBridge.ts"),/v-html|document\.write|innerHTML/);
+  const folder = new URL("../../frontend/src/modules/print/",import.meta.url);
+  for (const file of readdirSync(folder,{recursive:true,withFileTypes:true})) if (file.isFile())
+    assert.doesNotMatch(readFileSync(file.parentPath+"/"+file.name,"utf8"),
+      /v-html|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc/,file.name);
+  const bridge = read("modules/print/printBridge.ts").replace(/^const stylesheet = .*$/m,'const stylesheet="local";').replace("export function","function");
+  for (const scenario of ["afterprint","timeout","pagehide","unmount","fonts","waiting","style","throw"]) {
+    const host={querySelectorAll:()=>[]};
+    const link=new EventTarget(), target=new EventTarget(), win=new EventTarget();
+    let timer,removed=0,focused=0,printed=0;
+    const results=[];
+    win.setTimeout=fn=>{timer=fn;return 1;};
+    win.clearTimeout=()=>{timer=null;};
+    target.document={head:{append(){}},createElement:()=>link,fonts:{get ready(){
+      if(scenario==="fonts") return Promise.reject(Error());
+      if(scenario==="waiting") return new Promise(()=>{});
+      return Promise.resolve();
+    }}};
+    target.focus=()=>focused++;
+    target.print=()=>{printed++;if(scenario==="throw")throw Error();};
+    const frame={style:{},contentWindow:target,remove(){removed++;}};
+    const print=execute(bridge+"\nreturn printSheets;",{window:win,document:{body:{append(){}},createElement:()=>frame}});
+    const cancel=print(host,x=>results.push(x));
+    print(host,()=>assert.fail("duplicate"));
+    link.dispatchEvent(new Event(scenario==="style"?"error":"load"));
+    await new Promise(resolve=>setImmediate(resolve));
+    if(scenario==="afterprint")target.dispatchEvent(new Event("afterprint"));
+    if(scenario==="pagehide")win.dispatchEvent(new Event("pagehide"));
+    if(scenario==="unmount")cancel();
+    if(["timeout","waiting"].includes(scenario))timer();
+    assert.equal(timer,null);
+    assert.equal(removed,1);
+    assert.deepEqual(results,[scenario!=="afterprint"]);
+    assert.equal(printed,["fonts","waiting","style"].includes(scenario)?0:1);
+    assert.equal(focused,printed);
+    cancel();
+    assert.equal(removed,1);
+  }
   const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function");
   const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
     execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{});
   const layout = {
     page:{size:"A4",orientation:"PORTRAIT",marginMm:[10,10,10,10],copies:1},
     header:{fields:[]},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},
-    signatures:{visible:true,slots:[{label:"审核",visible:true}],showSeal:true},
+    signatures:{visible:true,slots:[{key:"auditor",label:"审核",visible:true}],showSeal:true},
     table:{repeatHead:true,columns:["spec","qty"].map(key=>({key,label:key,widthPct:50,visible:true}))}
   };
   const data={template:{documentTitle:"采购订单"},displayMode:"OWN",summary:{amount:"1.2300"},
@@ -227,6 +263,48 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   layout.table.repeatHead=false;
   const noRepeat=paginate(layout,data);
   assert.ok(noRepeat.pages.every(p=>p.repeat===(p.no===1)));
+  const edge=structuredClone(layout);
+  edge.page.copies=1;
+  edge.table.repeatHead=true;
+  edge.table.columns.forEach(c=>c.widthPct=50);
+  edge.signatures.visible=edge.signatures.showSeal=edge.summary.visible=false;
+  const blank={...data,lines:[]};
+  const first=paginate(edge,blank).pages;
+  assert.equal(first.length,1);
+  assert.equal(first[0].end,false);
+  const full={...blank,lines:Array(Math.floor(first[0].remaining/6)).fill({qty:"1"})};
+  assert.equal(paginate(edge,full).pages.length,1);
+  edge.signatures.visible=true;
+  const tail=paginate(edge,full).pages;
+  assert.equal(tail.length,2);
+  assert.ok(tail.at(-1).end && tail.at(-1).rows.length);
+  for (const change of [{copies:0},{copies:6},{orientation:"bad"},{size:"bad"},
+    {marginMm:[50,1,50,1]},{marginMm:[NaN,1,1,1]}])
+    assert.throws(()=>paginate({...edge,page:{...edge.page,...change}},blank));
+  edge.page.marginMm=[44.01,1,43.99,1];
+  assert.equal(paperBox(edge.page).innerHeight,60);
+  assert.equal(validate(edge),"");
+  assert.throws(()=>paginate(edge,{...blank,lines:Array(5001).fill({})}),/5000/);
+  assert.throws(()=>paginate(edge,{...blank,lines:[{spec:"长".repeat(8193)}]}),/单格/);
+  assert.throws(()=>paginate(edge,{...blank,lines:Array(5000).fill({spec:"长".repeat(1600)})}),/总页数|总折行/);
+  const defs={lineColumns:edge.table.columns,headerFields:[],summaryFields:edge.summary.fields};
+  assert.equal(validate(edge,defs),"");
+  for(const key of ["unknown","qty"]) {
+    const bad=structuredClone(edge);
+    bad.table.columns[0].key=key;
+    assert.match(validate(bad,defs),/未知或重复/);
+  }
+  const widths=normalizeColumnWidths([1,80,80,80,23].map((widthPct,i)=>({widthPct,visible:i!==4})));
+  assert.equal(widths[0].widthPct,3);
+  assert.equal(widths[4].widthPct,23);
+  assert.equal(widths.slice(0,4).reduce((s,c)=>s+Math.round(c.widthPct*100),0),10000);
+  edge.table.columns[0].key="ownCode";
+  edge.table.columns.push({key:"partnerCode",label:"对方",visible:false,widthPct:50});
+  for(const displayMode of ["OWN","PARTNER","BOTH"]) {
+    const keys=paginate(edge,{...blank,displayMode}).columns.map(c=>c.key);
+    assert.equal(keys.includes("ownCode"),displayMode!=="PARTNER");
+    assert.equal(keys.includes("partnerCode"),displayMode!=="OWN");
+  }
   layout.table.columns.forEach(c=>c.visible=false);
   assert.match(validate(layout),/至少/);
   for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);

@@ -1,4 +1,4 @@
-import type { PrintData, PrintLayout } from "../../services/documentApi";
+import type { PrintCapability, PrintData, PrintLayout } from "../../services/documentApi";
 
 type Column = PrintLayout["table"]["columns"][number];
 type Line = PrintData["lines"][number];
@@ -9,7 +9,8 @@ export function paperBox(page: PrintLayout["page"]) {
   const dimensions = page.size === "A4" ? [210,297] : [148,210];
   const [width,height] = page.orientation === "LANDSCAPE" ? dimensions.reverse() : dimensions;
   const [top,right,bottom,left] = page.marginMm.map(Number);
-  return { width,height, innerWidth: width-left-right, innerHeight: height-top-bottom };
+  const mm = (n:number) => Math.round(n*100);
+  return { width,height, innerWidth:(mm(width)-mm(left)-mm(right))/100, innerHeight:(mm(height)-mm(top)-mm(bottom))/100 };
 }
 
 // Allocate hundredths of a percent, freezing columns that hit either bound.
@@ -26,25 +27,37 @@ export function normalizeColumnWidths(columns: Column[]) {
     if (weights.reduce((sum,w) => sum+bounded(w*scale),0) > 10000) hi = scale;
     else lo = scale;
   }
-  const units = weights.map(w => Math.floor(bounded(w*lo)));
-  let rest = 10000-units.reduce((a,b) => a+b,0);
-  active.forEach((c,i) => {
-    const extra = rest>0 && units[i]<8000 ? 1 : 0;
-    rest -= extra;
-    c.widthPct = (units[i]+extra)/100;
-  });
+  const exact = weights.map(w => bounded(w*lo));
+  const units = exact.map(Math.floor);
+  const rest = 10000-units.reduce((a,b) => a+b,0);
+  const order = active.map((_,i)=>i).sort((a,b)=>(exact[b]-units[b])-(exact[a]-units[a]));
+  for (const i of order.slice(0,rest)) units[i]++;
+  active.forEach((c,i) => { c.widthPct = units[i]/100; });
   return result;
 }
 
-export function validateDraftLayoutLocally(layout: PrintLayout) {
+export function validateDraftLayoutLocally(layout: PrintLayout, capability?:PrintCapability) {
+  if (!["A4","A5"].includes(layout.page.size) || !["PORTRAIT","LANDSCAPE"].includes(layout.page.orientation))
+    return "无效纸张或方向";
+  if (layout.page.marginMm.length!==4) return "请填写四边边距";
   const {innerWidth,innerHeight} = paperBox(layout.page);
   const {copies,marginMm} = layout.page;
   if (!Number.isInteger(copies) || copies<1 || copies>5) return "联次须为 1 至 5 的整数";
   if (marginMm.some(n => !Number.isFinite(n) || n<0 || n>50 || Number(n.toFixed(2))!==n)
-      || Math.min(innerWidth,innerHeight)<60) return "边距须为 0 至 50 mm，最多两位小数，版心至少 60 mm";
+      || Math.round(Math.min(innerWidth,innerHeight)*100)<6000) return "边距须为 0 至 50 mm，最多两位小数，版心至少 60 mm";
   const columns = layout.table.columns;
+  function invalid(fields:{key:string}[], defs?:{key:string}[]) {
+    const keys = fields.map(f=>f.key);
+    const allowed = new Set(defs?.map(f=>f.key));
+    return new Set(keys).size!==keys.length || (defs && keys.some(k=>!allowed.has(k)));
+  }
+  if (invalid(columns,capability?.lineColumns) || invalid(layout.header.fields,capability?.headerFields)
+      || invalid(layout.summary.fields,capability?.summaryFields)
+      || invalid(layout.signatures.slots,["maker","auditor","finance","warehouse","receiver"].map(key=>({key}))))
+    return "版式含未知或重复字段";
   const visible = columns.filter(c => c.visible);
   if (!visible.length) return "至少显示一列";
+  if (visible.length===1) return "至少显示两列才能配平至 100%";
   if (columns.some(c => !Number.isFinite(c.widthPct) || c.widthPct<(c.visible ? 3 : 0) || c.widthPct>80))
     return "可见列宽须为 3 至 80%，隐藏列宽须为 0 至 80%";
   if (Math.abs(visible.reduce((s,c) => s+c.widthPct,0)-100)>0.010000001) return "可见列宽合计须为 100%";
@@ -69,6 +82,8 @@ function displayColumns(layout: PrintLayout, mode: PrintData["displayMode"]) {
 
 // One full-width glyph per em. Pre-wrap cells so continuation pages use the same breaks as preview.
 function wrap(text: string, mm: number, font = 2.6) {
+  if (text.length>16384 || Array.from(text).length>8192) throw new Error("单格超过 8192 字符");
+  if (!Number.isFinite(mm) || !Number.isFinite(font) || font<=0 || mm<=0) throw new Error("列宽不足");
   const count = Math.max(1,Math.floor(mm/font));
   return text.split(/\r?\n/).flatMap(part => {
     const chars = Array.from(part);
@@ -77,6 +92,9 @@ function wrap(text: string, mm: number, font = 2.6) {
 }
 
 export function paginate(layout: PrintLayout, data: PrintData) {
+  const error = validateDraftLayoutLocally(layout);
+  if (error) throw new Error(error);
+  if (data.lines.length>5000) throw new Error("超过 5000 行打印上限");
   const box = paperBox(layout.page);
   const {innerWidth:w,innerHeight:h} = box;
   const columns = displayColumns(layout,data.displayMode);
@@ -95,18 +113,27 @@ export function paginate(layout: PrintLayout, data: PrintData) {
     .map(f => f.label+"："+(data.summary[f.key] ?? "")).join("　") : "";
   const slots = layout.signatures.visible ? layout.signatures.slots.filter(s => s.visible) : [];
   const signatures = slots.map(s => s.label+"：________").join("　");
-  const endHeight = 5+(summary ? wrap(summary,w).length*4 : 0)
+  const hasEnd = !!(summary || signatures || layout.signatures.showSeal);
+  const endHeight = !hasEnd ? 0 : 5+(summary ? wrap(summary,w).length*4 : 0)
     + (signatures ? wrap(signatures,w).length*5+4 : 0)+(layout.signatures.showSeal ? 13 : 0);
   const widths = columns.map(c => w*c.widthPct/100-1.3);
   const font = Math.min(2.6,...widths);
-  const cells = (line?: Line) => columns.map((c,i) => wrap(line ? line[c.key] ?? "" : c.label,widths[i],font));
+  let wrapped = 0;
+  const cells = (line?: Line) => columns.map((c,i) => {
+    const text = line ? line[c.key] ?? "" : c.label;
+    const lines = wrap(text,widths[i],font);
+    wrapped += lines.length;
+    if (wrapped>200000) throw new Error("总折行数超限");
+    return lines;
+  });
   const labels = cells();
   const headHeight = 2+4*Math.max(...labels.map(cell => cell.length));
   const available = h-headerHeight-footer;
-  if (!columns.length || font<1 || available-headHeight<6 || available-(layout.table.repeatHead ? headHeight : 0)<endHeight)
+  if (!columns.length || font<1 || available-headHeight<6 || available-(layout.table.repeatHead ? headHeight : 0)<endHeight+(data.lines.length ? 6 : 0))
     throw new Error("版心不足，请减少列数、缩短文字或调整纸张方向及边距。");
   const sheets: Sheet[] = [];
   function next() {
+    if ((sheets.length+1)*layout.page.copies>1000) throw new Error("总页数超过 1000 页");
     const repeat = !sheets.length || layout.table.repeatHead;
     const sheet: Sheet = {rows:[],repeat,remaining:available-(repeat ? headHeight : 0),end:false};
     sheets.push(sheet);
@@ -131,7 +158,7 @@ export function paginate(layout: PrintLayout, data: PrintData) {
     }
   });
   if (page.remaining<endHeight) page = next();
-  page.end = true;
+  page.end = hasEnd;
   const pages = Array.from({length:layout.page.copies},(_,copy) =>
     sheets.map((sheet,i) => ({...sheet,copy:copy+1,no:i+1,count:sheets.length}))).flat();
   return {box,columns,title,grid,labels:labels.map(cell => cell.join("\n")),headHeight,font,summary,signatures,pages};

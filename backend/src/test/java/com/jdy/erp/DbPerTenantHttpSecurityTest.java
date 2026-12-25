@@ -153,6 +153,10 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         var first=(com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0");
         for (String value:List.of("&amp;lt;script&amp;gt;","jav&#x61;script:","&#60;b&#62;","java\nscript:",
                 "h t t p :x","https:x","vbscript:x","data:x","file:x","www.example","http&colon;x",
+                "ftps:x","data:text/html","blob:x","about:blank","ws:x","wss:x","view-source:x","jar:x",
+                "file:/etc","https:example.com","//example","liveScript:x","V b S c R i P t:x","H t T p S:x",
+                "F t P S:x","m A i L t O:x","D a T a:x","B l O b:x","a B o U t:x","W s:x","W s S:x",
+                "v I e W - S o U r C e:x","J a R:x","F i L e:x","L i V e S c R i P t:x","/ /example",
                 "JaVaScRiPt:alert(1)","ftp:x","mailto:x","F T P+X.1-Y:x","&#xZZ;","&#;","&#12bad;",
                 "&#1114112;","&#xD800;","&#9999999999999999999;","&unknown;","&"+"amp;".repeat(6)+"quot;")) {
             first.put("label",value);
@@ -170,7 +174,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .add(new java.math.BigDecimal("1.111")).add(10).add(10).add(10);
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
             .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",precise)))).andExpect(status().isBadRequest());
-        String safeNote="A &amp; B · IATF 16949:2016 · ISO 9001:2015 · Tel: 0574-88888888 · OE: 31126852991 · AM 09:00";
+        String safeNote="A &amp; B · IATF 16949:2016 · ISO 9001:2015 · Tel: 0574-88888888 · OE: 31126852991 · AM 09:00 · Screws: M8 · Rows: 10 · Profile: A · Metadata: B · Fax: 0574 · Email: a@b";
         var header=(com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header");
         header.put("headerNote",safeNote);
         header.put("titleOverride","R&D / A & B / &quot; &apos; &nbsp; &#65; &#x42;");

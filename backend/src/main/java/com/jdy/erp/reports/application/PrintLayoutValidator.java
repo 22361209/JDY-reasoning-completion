@@ -23,7 +23,7 @@ final class PrintLayoutValidator {
     private static final ObjectMapper JSON = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final Pattern UNSAFE = Pattern.compile(
-        "[<>]|(?:java|vb|live)script:|(?:data|https?|ftps?(?:[+][a-z0-9+.-]+)?|file|mailto|blob|about|wss?|view-source|jar):|//|www\\.",Pattern.CASE_INSENSITIVE);
+        "[<>]|(?:java|vb|live)script:|(?<![a-z])(?:data|https?|ftps?(?:[+][a-z0-9+.-]+)?|file|mailto|blob|about|wss?|view-source|jar):|//|www\\.",Pattern.CASE_INSENSITIVE);
     private static final Pattern CONTROL = Pattern.compile("[\\p{Cc}&&[^\\n]]|\\p{Cf}|\\p{Cs}");
     // Match complete tokens first so a malformed numeric suffix cannot be ignored.
     private static final Pattern ENTITY = Pattern.compile("&[^;\\s&]+;|&#(?:[xX][0-9a-fA-F]+|[0-9]+)");
