@@ -53,6 +53,7 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "backend/src/main/java/com/bld/erp/masterdata/costing/": "F107",
     "frontend/src/modules/print/": "F009",
     "frontend/src/modules/master-data/import/": "F008",
     "backend/src/main/java/com/bld/erp/config/": "infra.dbpt",
@@ -212,6 +213,13 @@ EXCEPTIONS = {
     "frontend/src/stores/session.ts": "infra.security",
 }
 TABLE_OWNER = {
+    "md_cost_audit": "F107",
+    "md_cost_card": "F107",
+    "md_cost_grade": "F107",
+    "md_cost_operation": "F107",
+    "md_cost_revision": "F107",
+    "md_cost_rule": "F107",
+
     "cash_transfer": "F087",
     "cash_transfer_fact": "F087",
     "delivery_notice": "F022",

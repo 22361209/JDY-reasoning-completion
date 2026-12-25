@@ -768,4 +768,9 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             assertThat(tenant.queryForObject("SELECT count(*) FROM doc_edit_lock",Integer.class)).isZero();
         } finally { TenantContext.clear(); }
     }
+
+    @Test void costRequiresAccount() throws Exception {
+        mvc.perform(get("/api/master-data/tube-sheet-costing/cards").session(session))
+            .andExpect(status().isConflict());
+    }
 }

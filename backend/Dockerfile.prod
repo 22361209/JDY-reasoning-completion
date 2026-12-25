@@ -17,7 +17,7 @@ ARG APT_MIRROR
 ENV PATH="/usr/lib/postgresql/16/bin:${PATH}"
 RUN set -eu; \
     if [ -n "$APT_MIRROR" ]; then \
-      sed -Ei "s|https?://(archive.ubuntu.com|security.ubuntu.com|ports.ubuntu.com)/(ubuntu-ports|ubuntu)/?|${APT_MIRROR%/}/|g" /etc/apt/sources.list.d/ubuntu.sources; \
+      sed -Ei "s#https?://(archive[.]ubuntu[.]com|security[.]ubuntu[.]com|ports[.]ubuntu[.]com)/(ubuntu-ports|ubuntu)/?#${APT_MIRROR%/}/#g" /etc/apt/sources.list.d/ubuntu.sources; \
     fi; \
     apt-get update; apt-get install -y --no-install-recommends ca-certificates curl postgresql-client-16; \
     rm -rf /var/lib/apt/lists/*; \

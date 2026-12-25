@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("8","1","2","4","5","6","3")) {
+        for (String version:List.of("11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -86,12 +86,13 @@ class ImportHttpTest extends HttpSecurityFixture {
                         unnest(array['PURCHASE_IN','PRODUCTION_COMPLETION']) kind
                     """);
             }
-            // The historical tenant fixture predates the V8 reset function and V9 revision table.
-            raw.execute(grants.lines().filter(line -> !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
+            // Apply only grants supported by this historical tenant.
+            raw.execute(grants.lines().filter(line -> !line.contains("md_cost_") &&
+                (version.equals("11") || !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision")))
                 .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
-            if (version.equals("8")) {
-                platform.update("UPDATE sys_account_set SET migration_version='8' WHERE code='BOMUP'");
+            if (version.equals("8") || version.equals("11")) {
+                platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
@@ -148,7 +149,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("11");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("12");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {
@@ -185,9 +186,14 @@ class ImportHttpTest extends HttpSecurityFixture {
             INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{}' FROM sys_print_template LIMIT 1
             """)).isOne();
+        raw.update("""
+            INSERT INTO md_cost_grade(code,name,density,updated_by) VALUES ('X','钢',7.85,gen_random_uuid())
+            """);
         mvc.perform(post("/api/system/account-sets/current/initialize").session(other).header(HEADER,targetId)
             .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("expectedAccountSetId",targetId,"clearBusinessData",true)))).andExpect(status().isOk());
+        mvc.perform(get("/api/master-data/tube-sheet-costing/grades/basic").session(other).header(HEADER,targetId))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("X"));
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
         assertThat(raw.queryForObject("select count(*) from sys_print_template_revision",Integer.class)).isZero();
         assertThat(raw.queryForObject("select count(*) from sys_print_template",Integer.class)).isZero();

@@ -41,8 +41,10 @@ def restore(backups):
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
 
-            assert len(s.tables(name)) == (17 if name == "erp_platform" else 94)
+            assert len(s.tables(name)) == (17 if name == "erp_platform" else 100)
             if name != "erp_platform":
+                s.check_cost_fixture(name)
+                s.query(name,"DELETE FROM md_cost_audit",s.ADMIN,"Cost audit is immutable")
                 assert s.query(name,"SELECT count(*) FROM sys_print_template_revision WHERE status='PUBLISHED'") == "1"
                 s.query(name,"DELETE FROM sys_print_template_revision",s.ADMIN,"Published revision is immutable")
                 assert s.query(name,"""SELECT count(*) FROM pg_constraint WHERE contype='f'
@@ -148,6 +150,7 @@ def verify(work):
             WHERE code='CP-001'""",s.MAINT)
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
+        s.cost_fixture(tenant,s.MAINT)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

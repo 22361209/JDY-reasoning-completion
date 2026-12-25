@@ -76,7 +76,7 @@ class FilterTest(unittest.TestCase):
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
         """)
         security = reporting | names("""
-            AccountSetModernizationTest FixturePasswordHashTest ImportDrainRaceTest
+            AccountSetModernizationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
@@ -86,6 +86,8 @@ class FilterTest(unittest.TestCase):
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
+            "costing": reporting - names("ArchitectureTest") | names(
+                "AccountSetModernizationTest CostHttpTest masterdata.costing.CostMathTest"),
             "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),
             "pricing": security, "purchase": security, "posting": security,
             "dbpt": security, "security": security, "migration": security,

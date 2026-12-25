@@ -1995,6 +1995,26 @@
         "label": "有限试用",
         "notice": "从已审核的委外产品入库单办理报废。审核会扣减母件库存，与委外退货共用可处理数量。沿用委外权限，库存不足及报废页面仍待专项复核。"
       }
+    },
+    {
+      "id": "F107",
+      "state": "unverified",
+      "level": null,
+      "exposure": "hidden",
+      "surface": "none",
+      "catalogEntryIds": [],
+      "evidence": [],
+      "knownGaps": [
+        "C1 提供后端算重核价与分权接口，C2 工作台和真屏验收待完成。"
+      ],
+      "capabilityChecks": {
+        "entry": "not_applicable",
+        "backend": "unverified",
+        "permission": "unverified",
+        "auditLog": "unverified",
+        "automation": "unverified",
+        "browser": "not_applicable"
+      }
     }
   ]
 }

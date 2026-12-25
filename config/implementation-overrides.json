@@ -152,6 +152,18 @@
       "priority": "P2",
       "targetVersion": "第二版",
       "note": "用户确认独立列项。沿用委外入库 F074 和委外退货 F075 的优先级与目标版本。"
+    },
+    {
+      "id": "F107",
+      "module": "基础资料",
+      "feature": "管板算重与目标核价",
+      "description": "管板算重、手填兜底、行情加价、工序目标价与供应商现价只读比较",
+      "approval": "要",
+      "approvedOn": "2026-12-25",
+      "decision": "build",
+      "priority": "P1",
+      "targetVersion": "第一版",
+      "note": "打印模板 V2 后、检验前，不写历史交易或财务成本"
     }
   ]
 }
