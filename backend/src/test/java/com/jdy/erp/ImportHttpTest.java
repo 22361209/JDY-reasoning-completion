@@ -77,8 +77,8 @@ class ImportHttpTest extends HttpSecurityFixture {
                         unnest(array['PURCHASE_IN','PRODUCTION_COMPLETION']) kind
                     """);
             }
-            // The historical tenant fixture predates the scoped V8 reset function.
-            raw.execute(grants.lines().filter(line -> !line.contains("reset_opening_postings"))
+            // The historical tenant fixture predates the V8 reset function and V9 revision table.
+            raw.execute(grants.lines().filter(line -> !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
                 .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
             if (version.equals("3") || version.equals("4") || version.equals("5") || version.equals("6")) {
@@ -130,7 +130,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("8");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("9");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {
@@ -163,10 +163,16 @@ class ImportHttpTest extends HttpSecurityFixture {
         var other=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn where trace_quality='TEST'",Integer.class)).isEqualTo(2);
+        assertThat(raw.update("""
+            INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
+            SELECT id,1,1,'PUBLISHED','{}' FROM sys_print_template LIMIT 1
+            """)).isOne();
         mvc.perform(post("/api/system/account-sets/current/initialize").session(other).header(HEADER,targetId)
             .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("expectedAccountSetId",targetId,"clearBusinessData",true)))).andExpect(status().isOk());
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
+        assertThat(raw.queryForObject("select count(*) from sys_print_template_revision",Integer.class)).isZero();
+        assertThat(raw.queryForObject("select count(*) from sys_print_template",Integer.class)).isZero();
         assertThat(raw.queryForList("""
             SELECT conrelid::regclass::text FROM pg_constraint
             WHERE confrelid='md_product'::regclass AND confdeltype='c'

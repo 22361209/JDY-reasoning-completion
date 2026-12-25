@@ -17,6 +17,8 @@ SELECT :'db' <> 'erp_platform' AS tenant
 \gset
 \if :tenant
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
+GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+REVOKE DELETE ON sys_print_template_revision FROM :"runtime";
 GRANT TRUNCATE ON TABLE
     doc_edit_lock, sys_list_filter_preset, md_import_batch,
     inv_stock_balance, inv_stock_opening,

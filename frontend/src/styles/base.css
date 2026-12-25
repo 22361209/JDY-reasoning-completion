@@ -151,6 +151,9 @@ textarea:focus-visible {
 
 .print-template-head__actions {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  white-space: nowrap;
   gap: 8px;
   align-items: center;
 }
@@ -168,6 +171,11 @@ textarea:focus-visible {
   opacity: 0.45;
   background: #eef3f8;
   color: #7a8795;
+}
+
+.print-template-head__actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
 .print-template-head__actions .primary-action {

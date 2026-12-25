@@ -24,14 +24,14 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
-# PG16 catalog.sql records and normalized seed rows, platform V3 and tenant V8.
+# PG16 catalog.sql records and normalized seed rows, platform V3 and tenant V9.
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): '386914c28f51e734410f729ba5dbd072bdabe40c24ccaee4b16774bf76845686',
+    ('tenant', 'catalog'): '8d3231e840f26cc5a1492111ba00e31c68422604a40f828271f68b841ebebb13',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
-    ('tenant', 'seeds'): '8ccdfbb850cc7e9517c0d45edf7547780b669f31a9768859f7b65c796e57a741',
+    ('tenant', 'seeds'): 'b3df4fa73afdf4fcc2c76bcb2bb133b5bfea38bb96fb8e1f9ca43d6b075e34fb',
 }
 
 
@@ -81,11 +81,11 @@ def seeds(db):
 def check(kind, db):
     platform = kind == 'platform'
     names = tables(db)
-    assert len(names) == (17 if platform else 93)
+    assert len(names) == (17 if platform else 94)
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
-        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t'))
+        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t\n9|SQL|V9__print_template_governance.sql|t'))
     sequences = {f'md_{name}_system_no_seq' for name in
                  'customer employee financial_account product production_department supplier warehouse'.split()}
     assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
@@ -94,7 +94,7 @@ def check(kind, db):
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          trg_sys_user_secure_password=1) if platform else
-                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11))
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
@@ -200,6 +200,13 @@ def provision(db, upgrade=False, reset_fixture=False):
         snapshot = "SELECT to_jsonb(t) FROM inv_stock_txn t WHERE txn_type='S1' ORDER BY id"
         original = query(db, snapshot)
         assert len(original.splitlines()) == 9
+        run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','8',PGPASSWORD=KEYS[MAINT])
+        v8 = sorted(query(db,catalog).splitlines())
+        assert hashlib.sha256('\n'.join(v8).encode()).hexdigest() == '386914c28f51e734410f729ba5dbd072bdabe40c24ccaee4b16774bf76845686'
+        query(db,"""UPDATE sys_print_template SET company_name='Existing',margin_left_mm=19
+                    WHERE document_type='sales-order' AND template_code='STANDARD';
+                    INSERT INTO sys_print_template(document_type,template_code,template_name,company_name,role_code)
+                    VALUES ('sales-order','ROLE_CUSTOM','Existing','Existing','WAREHOUSE')""",MAINT)
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     ops('grant', db)
     if reset_fixture:
@@ -211,6 +218,16 @@ def provision(db, upgrade=False, reset_fixture=False):
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='0'
         print('Guarded TEST reset, rollback and runtime privileges verified')
     if upgrade:
+        assert query(db,"""SELECT template_code,margin_left_mm,coalesce(role_code,'')
+            FROM sys_print_template WHERE company_name='Existing' AND version=1 AND published_revision_no IS NULL
+            AND draft_revision_no IS NULL ORDER BY template_code""",role) == 'ROLE_CUSTOM|12.00|WAREHOUSE\nSTANDARD|19.00|'
+        query(db,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
+            SELECT id,1,1,'DRAFT','{}' FROM sys_print_template WHERE template_code='ROLE_CUSTOM';
+            UPDATE sys_print_template_revision SET status='PUBLISHED';""",role)
+        query(db,"UPDATE sys_print_template_revision SET layout_json='{}'",role,"Published revision is immutable")
+        query(db,"DELETE FROM sys_print_template_revision",MAINT,"Published revision is immutable")
+        query(db,"BEGIN; TRUNCATE sys_print_template_revision,sys_print_template; ROLLBACK",role)
+        print('V8 to V9 templates, runtime grants, published guards and reset rollback verified')
         assert query(db, "SELECT count(*) FROM production_completion_line WHERE qty=-1 AND scrap_qty=0") == "1"
         assert query(db, snapshot) == original
         query(db, "UPDATE production_completion_line SET rework_pending_qty=1 WHERE qty=-1", role,
@@ -266,7 +283,7 @@ def provision(db, upgrade=False, reset_fixture=False):
             assert query(restored, snapshot) == original
             run('java', '-cp', classpath, OPS / 'VerifyPurchaseRestore.java', restored, role,
                 PGPASSWORD=KEYS[role])
-            print('V8 restored retired=0 and active=3 verified')
+            print('V9 restored retired=0 and active=3 verified')
         finally:
             query(ADMIN, f'DROP DATABASE {restored}')
     return role
@@ -342,7 +359,7 @@ def verify():
     assert query(ADMIN, """SELECT NOT rolsuper AND rolcreatedb AND rolcreaterole
         FROM pg_roles WHERE rolname=current_user""", MAINT) == 't'
     assert set(DB.rglob('migration/*.sql')) == {
-        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
+        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V9__print_template_governance.sql', DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
     roles = {db: provision(db, upgrade=db == b, reset_fixture=db == temp) for db in (platform, a, b, temp)}

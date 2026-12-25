@@ -82,6 +82,9 @@ public final class MaintenanceChannel {
         var db = tenant(name);
         db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON md_product_vehicle, md_vehicle_model, md_product_oe, md_product_partner_code, md_product_partner_price, md_partner_price_audit TO "+role);
         db.execute("REVOKE TRUNCATE ON inv_stock_txn FROM "+role);
+        db.execute("GRANT SELECT, INSERT, UPDATE, TRUNCATE ON sys_print_template_revision TO "+role);
+        db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
+        db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))

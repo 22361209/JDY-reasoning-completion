@@ -98,6 +98,86 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         }
     }
 
+    private void printGovernance(String sales) throws Exception {
+        String root="/api/documents/sales-order/print-templates/";
+        String sample="/api/documents/sales-order/print-sample-data";
+        String draft=root+"S42/draft";
+        String history=root+"S42/revisions";
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        for (String path:List.of(sample,history,"/api/documents/print-templates","/api/documents/sales-order/print-template")) {
+            mvc.perform(get(path).session(session)).andExpect(status().isConflict());
+            for (String wrong:List.of(" ",UUID.randomUUID().toString()))
+                mvc.perform(get(path).session(session).header(HEADER,wrong)).andExpect(status().isConflict());
+        }
+        mvc.perform(post(root+"clone").session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"templateCode\":\"S42\",\"roleCode\":\"NOT_REAL\"}")).andExpect(status().isBadRequest());
+        for (int expected:List.of(200,409))
+            mvc.perform(post(root+"clone").session(session).header(HEADER,id).contentType("application/json")
+                .content("{\"templateCode\":\"S42\"}")).andExpect(status().is(expected));
+        mvc.perform(put(root+"BUILTIN_STANDARD/draft").session(session).header(HEADER,id).contentType("application/json")
+            .content("{}")).andExpect(status().isBadRequest());
+        var nonTrade=mvc.perform(get("/api/documents/stock-transfer/print-sample-data").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        var wrongMode=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(nonTrade).get("layout");
+        String transfer="/api/documents/stock-transfer/print-templates/";
+        mvc.perform(post(transfer+"clone").session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"templateCode\":\"S42\"}")).andExpect(status().isOk());
+        mvc.perform(put(transfer+"S42/draft").session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",wrongMode.put("codeMode","PARTNER")))))
+            .andExpect(status().isBadRequest());
+        var response=mvc.perform(get(sample).param("templateCode","S42").param("stage","draft")
+            .session(session).header(HEADER,id)).andExpect(status().isOk()).andExpect(jsonPath("$.layout.schemaVersion").value(1))
+            .andReturn().getResponse().getContentAsByteArray();
+        var layout=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(response).get("layout");
+        for (String field:List.of("unknown","width","key","html","margin","nested","duplicate","url","control")) {
+            var bad=layout.deepCopy();
+            var col=(com.fasterxml.jackson.databind.node.ObjectNode)bad.at("/table/columns/0");
+            switch (field) {
+                case "unknown" -> bad.put("unexpected",true);
+                case "width" -> col.put("widthPct",81);
+                case "key" -> col.put("key","redSourceBillNo");
+                case "duplicate" -> col.put("key",bad.at("/table/columns/1/key").asText());
+                case "html" -> col.put("label","<script>test</script>");
+                case "url" -> col.put("label","https://invalid.example");
+                case "control" -> col.put("label","A\tB");
+                case "margin" -> ((com.fasterxml.jackson.databind.node.ObjectNode)bad.get("page"))
+                    .put("size","A5").putArray("marginMm").add(50).add(50).add(50).add(50);
+                default -> col.put("unexpected",true);
+            }
+            mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+                .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",bad))))
+                .andExpect(status().isBadRequest()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("script>"))));
+        }
+        ((com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0")).put("label","定制列");
+        ((com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header")).put("companyName","修订抬头");
+        mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",layout))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+        concurrentTransfer(root+"S42/publish","{\"expectedVersion\":2,\"setAsDefault\":true}",200);
+        mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.layout.header.companyName").value("修订抬头"));
+        mvc.perform(put("/api/documents/sales-order/print-template").session(session).header(HEADER,id)
+            .contentType("application/json").content("{\"templateCode\":\"S42\",\"companyName\":\"新抬头\"}")).andExpect(status().isOk());
+        mvc.perform(get(history).param("revisionNo","2").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].layout.table.columns[0].label").value("定制列"))
+            .andExpect(jsonPath("$[0].layout.header.companyName").value("新抬头"));
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var gate=new java.util.concurrent.CyclicBarrier(2);
+            var calls=new ArrayList<java.util.concurrent.Callable<Integer>>();
+            for (String code:List.of("STANDARD","S42")) calls.add(()->{
+                gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                return mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
+                    .content(json.writeValueAsString(Map.of("templateCode",code)))).andReturn().getResponse().getStatus();
+            });
+            for (var result:pool.invokeAll(calls,30,java.util.concurrent.TimeUnit.SECONDS)) assertThat(result.get()).isEqualTo(200);
+        }
+        mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
+            .content("{\"templateCode\":\"BUILTIN_STANDARD\"}")).andExpect(status().isOk());
+        mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.template.templateCode").value("BUILTIN_STANDARD"));
+        mvc.perform(get(history).session(session).header(HEADER,id)).andExpect(jsonPath("$.length()").value(2));
+    }
+
     @Test void printRoleScope() throws Exception {
         String list="/api/documents/print-templates";
         String config="/api/documents/sales-order/print-template";
@@ -132,6 +212,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(header().string("X-Account-Conflict","true"));
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.header.billNo").value("PRINT-S"));
+        printGovernance(sales);
         mvc.perform(get(sales).param("displayMode","INVALID").session(session).header(HEADER,id))
             .andExpect(status().isBadRequest());
         for (String type:List.of("cash-transfer","purchase-plan"))
@@ -178,9 +259,14 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         try {
             platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,?,true from sys_role where code='PRINT_QA'",permission);
             platform.update(grant,"PRINT_QA",id);
+            mvc.perform(get("/api/documents/sales-order/print-sample-data").session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("PRINT-S"))));
+            mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(post("/api/documents/sales-order/print-templates/clone").session(session).header(HEADER,id)
+                .contentType("application/json").content("{\"templateCode\":\"PRIVATE_DRAFT\"}")).andExpect(status().isOk());
             platform.update("insert into sys_role(code,name,enabled) values ('PRINT_DISABLED','停用',false)");
             for (String endpoint:List.of(roles,list)) {
-                mvc.perform(get(endpoint).session(session)).andExpect(status().isOk());
+                mvc.perform(get(endpoint).session(session)).andExpect(status().is(endpoint.equals(list) ? 409 : 200));
                 mvc.perform(get(endpoint).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
             }
             mvc.perform(get(roles).session(session).header(HEADER,id))
@@ -197,6 +283,8 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QAADMIN")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QASALES")));
             platform.update(grant,"SALES",id);
+            mvc.perform(get("/api/documents/sales-order/print-templates/S42/revisions").session(session).header(HEADER,id))
+                .andExpect(status().isForbidden());
             mvc.perform(get(capabilities).session(session).header(HEADER,id)).andExpect(jsonPath("$[0].canRead").value(false))
                 .andExpect(jsonPath("$[0].canManage").value(false));
             mvc.perform(get(config).session(session).header(HEADER,id)).andExpect(status().isForbidden());
@@ -208,6 +296,11 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QAADMIN"))));
             mvc.perform(get(config).session(session).header(HEADER,id)).andExpect(jsonPath("$.templateCode").value("QASALES"));
+            mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(jsonPath("$.template.templateCode").value("QASALES"));
+            mvc.perform(get(sales).param("stage","draft").session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(config).param("roleCode","ADMIN").session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(content().string(
+                org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("PRIVATE_DRAFT"))));
             platform.update(grant,"ADMIN",id);
             platform.update(toggle,false,permission);
             mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());

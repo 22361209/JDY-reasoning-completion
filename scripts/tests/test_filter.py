@@ -125,7 +125,12 @@ class FilterTest(unittest.TestCase):
     def test_contract_indexes(self):
         graph = filters.read(filters.ROOT, "test-edges")
         self.assertEqual(graph["ownership"][filters.JAVA + "reports/application/PrintRegistry.java"], "F009")
-        for route in ("/api/documents/print-capabilities", "/api/documents/{}/{}/print-data"):
+        self.assertEqual(graph["tables"]["sys_print_template_revision"], "F009")
+        self.assertEqual(graph["ownership"][filters.JAVA + "reports/application/PrintLayoutValidator.java"], "F009")
+        for route in ("/api/documents/print-capabilities", "/api/documents/{}/{}/print-data",
+                      "/api/documents/{}/print-sample-data", "/api/documents/{}/print-templates/clone",
+                      "/api/documents/{}/print-templates/{}/draft", "/api/documents/{}/print-templates/{}/publish",
+                      "/api/documents/{}/print-templates/default", "/api/documents/{}/print-templates/{}/revisions"):
             self.assertEqual(graph["routes"][route], ["F009"])
         self.assertEqual(graph["tables"]["prod_bom_line"], "F011")
         self.assertTrue(all(caps == ["F011"] for route, caps in graph["routes"].items()
@@ -160,7 +165,7 @@ class FilterTest(unittest.TestCase):
         self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
-        self.assertEqual(len(names), 69)
+        self.assertEqual(len(names), 71)
         self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
 
     def test_lexical_extensions(self):

@@ -35,10 +35,17 @@ def drill(work):
 
 def restore(backups):
     cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
-    with dbpt_runtime.service("pg", secrets.token_hex(16), secrets.token_hex(32)) as (target, _, _):
+    with dbpt_runtime.service("pg", secrets.token_hex(16), s.KEYS[s.ADMIN]) as (target, _, _):
+        s.cid = target
         for name, folder in backups:
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
+
+            assert len(s.tables(name)) == (17 if name == "erp_platform" else 94)
+            if name != "erp_platform":
+                assert s.query(name,"SELECT count(*) FROM sys_print_template_revision WHERE status='PUBLISHED'") == "1"
+                s.query(name,"DELETE FROM sys_print_template_revision",s.ADMIN,"Published revision is immutable")
+                print("V9 restored published revision guard verified")
 
 
 def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
@@ -132,6 +139,8 @@ def verify(work):
         s.query(tenant,"""UPDATE md_product SET drawing_file_name='check.txt',
             drawing_file_data='[{"name":"check.txt","type":"text/plain","size":3,"data":"data:text/plain;base64,YWJj"}]'
             WHERE code='CP-001'""",s.MAINT)
+        s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
+            SELECT id,1,1,'PUBLISHED','{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(JDY_MAINTENANCE_DB_USERNAME=s.MAINT, JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

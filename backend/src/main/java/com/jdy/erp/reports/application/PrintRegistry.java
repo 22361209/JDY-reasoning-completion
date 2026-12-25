@@ -3,6 +3,10 @@ package com.jdy.erp.reports.application;
 import com.jdy.erp.production.application.ProductionSnapshotSql;
 
 import java.io.ByteArrayOutputStream;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.shared.application.OperationLogCommand;
+import static com.jdy.erp.reports.application.PrintLayoutValidator.*;
 import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,6 +31,7 @@ import org.springframework.http.HttpStatus;
 
 @org.springframework.stereotype.Service
 public class PrintRegistry {
+    private final OperationLogService logs;
     private final CurrentSessionService session;
     private final CurrentPermissionService permissionService;
 
@@ -37,8 +42,9 @@ public class PrintRegistry {
         TenantJdbc jdbcTemplate,
         DocumentPermissionPolicy documentPermissionPolicy,
         CurrentSessionService session,
-        CurrentPermissionService permissionService
+        CurrentPermissionService permissionService, OperationLogService logs
     ) {
+        this.logs = logs;
         this.permissionService = permissionService;
         this.session = session;
         this.jdbcTemplate = jdbcTemplate;
@@ -188,41 +194,8 @@ public class PrintRegistry {
 
     @TenantTransactional(readOnly = true)
     public List<Map<String, Object>> printTemplates() {
-        var role = session.currentRoleCode();
-        boolean manage = canManage();
-        var documentTypes = supportedDocumentTypes().stream().filter(type -> manage || canRead(type)).toList();
-        var rows = jdbcTemplate.queryForList("""
-            SELECT document_type AS "documentType",
-                   template_code AS "templateCode",
-                   template_name AS "templateName",
-                   role_code AS "roleCode",
-                   company_name AS "companyName",
-                   header_note AS "headerNote",
-                   footer_note AS "footerNote",
-                   show_signature AS "showSignature",
-                   show_seal AS "showSeal",
-                   is_default AS "isDefault",
-                   paper_size AS "paperSize",
-                   page_orientation AS "pageOrientation",
-                   margin_top_mm AS "marginTopMm",
-                   margin_right_mm AS "marginRightMm",
-                   margin_bottom_mm AS "marginBottomMm",
-                   margin_left_mm AS "marginLeftMm",
-                   copy_count AS "copyCount",
-                   enabled
-            FROM sys_print_template
-            WHERE enabled = TRUE
-              AND (? OR role_code IS NULL OR role_code = ?)
-            ORDER BY document_type,
-                     CASE WHEN role_code = ? AND is_default THEN 0
-                          WHEN role_code IS NULL AND is_default THEN 1
-                          WHEN role_code = ? THEN 2
-                          WHEN role_code IS NULL THEN 3 ELSE 4 END,
-                     updated_at DESC, template_code
-            """, manage, role, role, role);
-        return rows.stream()
-            .filter(row -> documentTypes.contains(String.valueOf(row.get("documentType"))))
-            .map(row -> templateResponse(String.valueOf(row.get("documentType")), templateFromRow(row)))
+        return templates(null,null).stream()
+            .filter(row -> Boolean.TRUE.equals(row.get("enabled")) && !Boolean.TRUE.equals(row.get("isBuiltin")))
             .toList();
     }
 
@@ -249,15 +222,12 @@ public class PrintRegistry {
         var marginBottomMm = clampDecimal(request.marginBottomMm, 0, 50, BigDecimal.valueOf(12));
         var marginLeftMm = clampDecimal(request.marginLeftMm, 0, 50, BigDecimal.valueOf(12));
         var copyCount = clampInt(request.copyCount, 1, 5, 1);
-        if (isDefault) {
-            jdbcTemplate.update("""
-                UPDATE sys_print_template
-                SET is_default = FALSE,
-                    updated_at = now()
-                WHERE document_type = ?
-                  AND role_code IS NOT DISTINCT FROM ?
-                """, documentType, roleCode);
-        }
+        lock(documentType);
+        require(!BUILTIN.equalsIgnoreCase(templateCode));
+        clean(templateCode,80);
+        clean(templateName,120);
+        role(roleCode);
+        if (isDefault) clearDefaults(documentType,roleCode,templateCode);
         jdbcTemplate.update("""
             INSERT INTO sys_print_template (
                 document_type, template_code, template_name, role_code, company_name, header_note, footer_note,
@@ -283,9 +253,27 @@ public class PrintRegistry {
                 copy_count = EXCLUDED.copy_count,
                 enabled = TRUE,
                 updated_at = now()
+            WHERE NOT sys_print_template.builtin_pointer
             """, documentType, templateCode, templateName, roleCode, companyName, headerNote, footerNote, showSignature, showSeal, isDefault,
             paperSize, pageOrientation, marginTopMm, marginRightMm, marginBottomMm, marginLeftMm, copyCount);
-        return templateResponse(documentType, findPrintTemplate(documentType, templateCode));
+        var row = find(documentType,templateCode,true);
+        var meta = metadata(documentType,true,true);
+        var previous = row.get("published") == null ? null : stored((String)row.get("published"));
+        var next = validate(meta,merge(meta,templateResponse(documentType,templateFromRow(row)),previous));
+        int no = revision(row.get("id"),next,true);
+        // The compatibility endpoint publishes immediately. Keep any pending layout separate
+        // and ahead of the new publication so a later publish cannot move history backwards.
+        if (row.get("draftRevisionNo") != null) {
+            conflict(jdbcTemplate.update("""
+                UPDATE sys_print_template_revision SET revision_no=? WHERE template_id=? AND revision_no=? AND status='DRAFT'
+                """,no+1,row.get("id"),row.get("draftRevisionNo")) == 1);
+        }
+        jdbcTemplate.update("""
+            UPDATE sys_print_template SET published_revision_no=?,version=version+1,updated_by=?,
+                draft_revision_no=CASE WHEN draft_revision_no IS NOT NULL THEN ? END WHERE id=?
+            """,no,session.currentUsername(),no+1,row.get("id"));
+        audit("PRINT_LEGACY",documentType,templateCode,roleCode);
+        return describe(documentType,find(documentType,templateCode,true),true,isDefault);
     }
 
     @TenantTransactional(readOnly = true)
@@ -316,7 +304,7 @@ public class PrintRegistry {
             List<PrintFieldDef> summaryFields, boolean canRead, boolean canManage) {}
 
     public record PrintDocumentPayload(String documentType, DisplayMode displayMode, Map<String,String> header,
-            List<Map<String,String>> lines, Map<String,String> summary, Map<String,Object> template) {}
+            List<Map<String,String>> lines, Map<String,String> summary, Map<String,Object> template, ObjectNode layout) {}
 
     private boolean canManage() {
         return permissionService.hasPermission("system.print_template.manage");
@@ -387,11 +375,7 @@ public class PrintRegistry {
         for (var field : fields) {
             String key = field.key();
             if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && key.startsWith("own")) continue;
-            if ("UNPRICED".equals(row.get("priceSource")) && switch (key) {
-                case "originalUnitPrice", "unitPrice", "taxInclusiveUnitPrice", "amount", "taxAmount",
-                     "priceTaxTotal", "baseAmount", "taxIncluded", "taxRate" -> true;
-                default -> false;
-            }) {
+            if (unpriced(row,key)) {
                 result.put(key, "");
                 continue;
             }
@@ -405,20 +389,50 @@ public class PrintRegistry {
 
     @TenantTransactional(readOnly = true)
     public PrintDocumentPayload printData(String documentType, String billNo, DisplayMode mode) {
-        if (!supportedDocumentTypes().contains(documentType))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "暂不支持该单据输出");
-        if (!canRead(documentType)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权读取此单据");
-        var meta = metadata(documentType, true, canManage());
-        if (!meta.supportsDisplayMode().contains(mode))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "该单据不支持此编码模式");
-        TenantContext.requireTenant();
-        var data = entry(documentType).loader().load(billNo, mode, true);
+        return preview(documentType,billNo,mode,null,"published",null);
+    }
+
+    private Map<String,String> sample(List<PrintFieldDef> fields,DisplayMode mode) {
+        var row = new LinkedHashMap<String,Object>();
+        for (var field : fields) row.put(field.key(),switch (field.type()) {
+            case "decimal" -> "12.00";
+            case "date" -> "2026-01-01";
+            default -> "示例" + field.label();
+        });
+        return values(row,fields,mode);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public PrintDocumentPayload preview(String type,String billNo,DisplayMode mode,String code,String stage,String requestedRole) {
+        require(supportedDocumentTypes().contains(type));
+        boolean sample = billNo == null;
+        if (sample || "draft".equals(stage)) manage();
+        if (!sample && !canRead(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"当前角色无权读取此单据");
+        require("published".equals(stage) || "draft".equals(stage));
+        var meta = metadata(type,!sample,canManage());
+        var role = viewRole(requestedRole);
+        var active = selected(rows(type,role,false),role);
+        if ("draft".equals(stage) && code == null && active != null) code = (String)active.get("templateCode");
+        var row = code == null ? active : BUILTIN.equals(code) ? null : find(type,code,canManage());
+        var layout = layout(type,row,"draft".equals(stage));
+        var display = mode == null ? DisplayMode.valueOf(layout.get("codeMode").asText()) : mode;
+        require(meta.supportsDisplayMode().contains(display));
+        var template = describe(type,row,false,row == null ? active == null :
+            active != null && row.get("id").equals(active.get("id")));
+        String name = layout.at("/header/companyName").asText();
+        if (!sample && name.isBlank()) {
+            var account = session.currentAccountSet();
+            name = account == null ? "" : java.util.Objects.toString(account.get("name"),"").trim();
+        }
+        template.put("companyName",name);
+        if (sample) return new PrintDocumentPayload(type,display,sample(meta.headerFields(),display),
+            List.of(sample(meta.lineColumns(),display)),sample(meta.summaryFields(),display),template,layout);
+        var data = entry(type).loader().load(billNo,display,true);
         if (!meta.allowedStatuses().contains(data.header().get("status")))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前单据状态不允许打印");
-        return new PrintDocumentPayload(documentType, mode, values(data.header(), meta.headerFields(), mode),
-            data.lines().stream().map(row -> values(row, meta.lineColumns(), mode)).toList(),
-            values(data.header(), meta.summaryFields(), mode),
-            java.util.Collections.unmodifiableMap(templateResponse(documentType, effectiveTemplate(documentType))));
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
+        return new PrintDocumentPayload(type,display,values(data.header(),meta.headerFields(),display),
+            data.lines().stream().map(line -> values(line,meta.lineColumns(),display)).toList(),
+            values(data.header(),meta.summaryFields(),display),template,layout);
     }
 
     @FunctionalInterface
@@ -741,93 +755,322 @@ public class PrintRegistry {
             t.marginRightMm(), t.marginBottomMm(), t.marginLeftMm(), t.copyCount(), t.enabled());
     }
 
-    private PrintTemplate printTemplate(String documentType) {
-        var role = session.currentRoleCode();
-        var rows = jdbcTemplate.queryForList("""
-            SELECT template_code AS "templateCode",
-                   template_name AS "templateName",
-                   role_code AS "roleCode",
-                   company_name AS "companyName",
-                   header_note AS "headerNote",
-                   footer_note AS "footerNote",
-                   show_signature AS "showSignature",
-                   show_seal AS "showSeal",
-                   is_default AS "isDefault",
-                   paper_size AS "paperSize",
-                   page_orientation AS "pageOrientation",
-                   margin_top_mm AS "marginTopMm",
-                   margin_right_mm AS "marginRightMm",
-                   margin_bottom_mm AS "marginBottomMm",
-                   margin_left_mm AS "marginLeftMm",
-                   copy_count AS "copyCount",
-                   enabled
-            FROM sys_print_template
-            WHERE document_type = ?
-              AND enabled = TRUE
-              AND (role_code IS NULL OR role_code = ?)
-            ORDER BY
-              CASE
-                WHEN role_code = ? AND is_default THEN 0
-                WHEN role_code IS NULL AND is_default THEN 1
-                WHEN role_code = ? THEN 2
-                ELSE 3
-              END,
-              updated_at DESC, template_code
-            LIMIT 1
-            """, documentType, role, role, role);
-        if (rows.isEmpty()) {
-            return new PrintTemplate(
-                "STANDARD",
-                "标准套打模板",
-                null,
-                "",
-                "",
-                "本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
-                true,
-                true,
-                true,
-                "A4",
-                "PORTRAIT",
-                "12.00",
-                "12.00",
-                "12.00",
-                "12.00",
-                1,
-                true
-            );
-        }
-        return templateFromRow(rows.get(0));
+    private static final String BUILTIN = "BUILTIN_STANDARD";
+
+    // A tenant membership has a single role_id. Never use the platform administrator role.
+    private String viewRole(String requested) {
+        var actual = session.currentRoleCode();
+        if (requested == null || requested.equals(actual)) return actual;
+        manage();
+        return role(requested);
     }
 
-    private PrintTemplate findPrintTemplate(String documentType, String templateCode) {
-        var rows = jdbcTemplate.queryForList("""
-            SELECT template_code AS "templateCode",
-                   template_name AS "templateName",
-                   role_code AS "roleCode",
-                   company_name AS "companyName",
-                   header_note AS "headerNote",
-                   footer_note AS "footerNote",
-                   show_signature AS "showSignature",
-                   show_seal AS "showSeal",
-                   is_default AS "isDefault",
-                   paper_size AS "paperSize",
-                   page_orientation AS "pageOrientation",
-                   margin_top_mm AS "marginTopMm",
-                   margin_right_mm AS "marginRightMm",
-                   margin_bottom_mm AS "marginBottomMm",
-                   margin_left_mm AS "marginLeftMm",
-                   copy_count AS "copyCount",
-                   enabled
-            FROM sys_print_template
-            WHERE document_type = ?
-              AND template_code = ?
-              AND enabled = TRUE
-            LIMIT 1
-            """, documentType, templateCode);
-        if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "打印模板不存在");
+    private String role(String code) {
+        if (code == null || code.isBlank()) return null;
+        require(session.enabledRole(code.trim()));
+        return code.trim();
+    }
+
+    private void manage() {
+        if (!canManage()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"无权维护打印模板");
+    }
+
+    private void lock(String type) {
+        manage();
+        require(supportedDocumentTypes().contains(type));
+        // Role changes may touch two scopes. Acquire one transaction lock before reading either.
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(9271,hashtext(?))",type);
+    }
+
+    private static void conflict(boolean ok) {
+        if (!ok) throw new ResponseStatusException(HttpStatus.CONFLICT,"模板已变更或状态冲突，请刷新后重试");
+    }
+
+    private void audit(String action, String type, String code, String scope) {
+        logs.logCurrent(OperationLogCommand.success("SYSTEM",action,"PRINT_TEMPLATE",null,type+"/"+code,Map.of(),
+            OperationLogCommand.state(OperationLogCommand.StateField.ROLE_CODE,scope == null ? "*" : scope)));
+    }
+
+    private List<Map<String,Object>> rows(String type, String role, boolean all) {
+        return jdbcTemplate.queryForList("""
+            SELECT t.id, t.template_code AS "templateCode", t.template_name AS "templateName",
+                   t.role_code AS "roleCode", company_name AS "companyName", header_note AS "headerNote",
+                   footer_note AS "footerNote", show_signature AS "showSignature", show_seal AS "showSeal",
+                   is_default AS "isDefault", paper_size AS "paperSize", page_orientation AS "pageOrientation",
+                   margin_top_mm AS "marginTopMm", margin_right_mm AS "marginRightMm",
+                   margin_bottom_mm AS "marginBottomMm", margin_left_mm AS "marginLeftMm",
+                   copy_count AS "copyCount", enabled, builtin_pointer, version,
+                   published_revision_no AS "publishedRevisionNo", draft_revision_no AS "draftRevisionNo",
+                   p.layout_json::text AS published, d.layout_json::text AS draft
+            FROM sys_print_template t
+            LEFT JOIN sys_print_template_revision p ON p.template_id=t.id AND p.revision_no=t.published_revision_no AND p.status='PUBLISHED'
+            LEFT JOIN sys_print_template_revision d ON ? AND d.template_id=t.id AND d.revision_no=t.draft_revision_no AND d.status='DRAFT'
+            WHERE document_type=? AND (? OR (enabled AND (role_code IS NULL OR role_code=?)))
+            ORDER BY CASE WHEN role_code=? AND is_default THEN 0 WHEN role_code IS NULL AND is_default THEN 1
+                          WHEN role_code=? THEN 2 ELSE 3 END, t.updated_at DESC,t.template_code
+            """,all,type,all,role,role,role);
+    }
+
+    private Map<String,Object> selected(List<Map<String,Object>> rows, String role) {
+        for (var row : rows) {
+            if (!Boolean.TRUE.equals(row.get("enabled"))) continue;
+            if (row.get("roleCode") != null && !row.get("roleCode").equals(role)) continue;
+            if (Boolean.TRUE.equals(row.get("builtin_pointer"))) {
+                if (Boolean.TRUE.equals(row.get("isDefault"))) return null;
+                continue;
+            }
+            // Enabled rows without an explicit default retain the old deterministic fallback.
+            return row;
         }
-        return templateFromRow(rows.get(0));
+        return null;
+    }
+
+    private Map<String,Object> find(String type, String code, boolean all) {
+        return rows(type,session.currentRoleCode(),all).stream().filter(r -> code.equals(r.get("templateCode"))
+            && !Boolean.TRUE.equals(r.get("builtin_pointer"))).findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"打印模板不存在"));
+    }
+
+    private PrintTemplate printTemplate(String type) {
+        String role = session.currentRoleCode();
+        var row = selected(rows(type,role,false),role);
+        return row == null ? builtin("STANDARD") : templateFromRow(row);
+    }
+
+    private PrintTemplate builtin(String code) {
+        return new PrintTemplate(code,"标准套打模板",null,"","","本单据由 JDY 推理补完 ERP 生成，请按公司制度完成签字、盖章与归档。",
+            true,true,true,"A4","PORTRAIT","12.00","12.00","12.00","12.00",1,true);
+    }
+
+    private Map<String,Object> describe(String type, Map<String,Object> row, boolean manager, boolean current) {
+        var result = templateResponse(type,row == null ? builtin(BUILTIN) : templateFromRow(row));
+        result.put("isBuiltin",row == null);
+        if (row == null) result.put("isDefault",current);
+        result.put("effective",current);
+        if (row != null) {
+            result.put("publishedRevisionNo",row.get("publishedRevisionNo"));
+            if (manager) {
+                result.put("version",row.get("version"));
+                result.put("draftRevisionNo",row.get("draftRevisionNo"));
+                result.put("hasDraft",row.get("draftRevisionNo") != null);
+                var json = row.get("draft") != null ? row.get("draft") : row.get("published");
+                result.put("editLayout",json == null ? merge(metadata(type,true,true),result,null) : stored(json.toString()));
+            }
+        }
+        return result;
+    }
+
+    @TenantTransactional(readOnly=true)
+    public List<Map<String,Object>> templates(String type, String requestedRole) {
+        if (type != null) require(supportedDocumentTypes().contains(type));
+        var result = new ArrayList<Map<String,Object>>();
+        boolean manager = canManage();
+        var role = viewRole(requestedRole);
+        for (var key : supportedDocumentTypes()) {
+            if (type != null && !type.equals(key) || !manager && !canRead(key)) continue;
+            var list = rows(key,role,manager);
+            var active = selected(list,role);
+            result.add(describe(key,null,manager,active == null));
+            for (var row : list) {
+                if (!Boolean.TRUE.equals(row.get("builtin_pointer"))) result.add(describe(key,row,manager,row == active));
+            }
+        }
+        return result;
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Map<String,Object> config(String type, String requestedRole) {
+        require(supportedDocumentTypes().contains(type));
+        if (!canManage() && !canRead(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        var role = viewRole(requestedRole);
+        return describe(type,selected(rows(type,role,false),role),false,true);
+    }
+
+    private ObjectNode layout(String type, Map<String,Object> row, boolean draft) {
+        if (draft) {
+            manage();
+            conflict(row != null && row.get("draft") != null);
+            return stored((String)row.get("draft"));
+        }
+        if (row != null) {
+            conflict(Boolean.TRUE.equals(row.get("enabled")));
+            if (row.get("publishedRevisionNo") != null) {
+                conflict(row.get("published") != null);
+                return stored((String)row.get("published"));
+            }
+        }
+        return merge(metadata(type,true,true),describe(type,row,false,false),null);
+    }
+
+    private void clearDefaults(String type, String role, String exceptCode) {
+        jdbcTemplate.update("""
+            UPDATE sys_print_template SET is_default=false,version=version+1,updated_by=?,updated_at=now()
+            WHERE document_type=? AND role_code IS NOT DISTINCT FROM ? AND is_default AND template_code<>?
+            """,session.currentUsername(),type,role,exceptCode);
+    }
+
+    private int revision(Object id, ObjectNode layout, boolean published) {
+        return jdbcTemplate.queryForObject("""
+            INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json,
+                created_by,published_by,published_at)
+            SELECT ?,coalesce(max(revision_no),0)+1,1,?,?::jsonb,?,?,CASE WHEN ? THEN now() END
+            FROM sys_print_template_revision WHERE template_id=? RETURNING revision_no
+            """,Integer.class,id,published ? "PUBLISHED" : "DRAFT",layout.toString(),session.currentUsername(),
+            published ? session.currentUsername() : null,published,id);
+    }
+
+    private static void version(ObjectNode body, Map<String,Object> row) {
+        require(body.path("expectedVersion").isInt());
+        conflict(row.get("version").equals(body.get("expectedVersion").intValue()));
+    }
+
+    private static String optional(ObjectNode body, String key, String fallback, int max) {
+        if (key.equals("roleCode") && body.path(key).isNull()) return null;
+        return body.has(key) ? text(body,key,max) : fallback;
+    }
+
+    @TenantTransactional
+    public Map<String,Object> cloneTemplate(String type, String raw) {
+        lock(type);
+        var body = parse(raw);
+        keys(body,"templateCode","templateName","roleCode","sourceTemplateCode");
+        var code = text(body,"templateCode",64);
+        require(code.matches("[A-Za-z0-9_-]{2,64}") && !BUILTIN.equalsIgnoreCase(code));
+        var source = optional(body,"sourceTemplateCode",BUILTIN,80);
+        var row = BUILTIN.equals(source) ? null : find(type,source,true);
+        var scope = role(optional(body,"roleCode",row == null ? null : (String)row.get("roleCode"),80));
+        var name = optional(body,"templateName","标准模板副本",120);
+        require(!name.isBlank());
+        var copy = validate(metadata(type,true,true),layout(type,row,row != null && row.get("draft") != null));
+        int n = jdbcTemplate.update("""
+            INSERT INTO sys_print_template(document_type,template_code,template_name,role_code,company_name,
+                enabled,is_default,updated_by,draft_revision_no) VALUES (?,?,?,?,'',false,false,?,1)
+            ON CONFLICT (document_type,template_code) DO NOTHING
+            """,type,code,name,scope,session.currentUsername());
+        conflict(n == 1);
+        var created = find(type,code,true);
+        revision(created.get("id"),copy,false);
+        created.put("draft",copy.toString());
+        audit("PRINT_CLONE",type,code,scope);
+        return describe(type,created,true,false);
+    }
+
+    @TenantTransactional
+    public Map<String,Object> saveDraft(String type,String code,String raw) {
+        lock(type);
+        require(!BUILTIN.equals(code));
+        var body = parse(raw);
+        keys(body,"expectedVersion","layout","templateName","roleCode");
+        var row = find(type,code,true);
+        version(body,row);
+        var next = validate(metadata(type,true,true),body.path("layout"));
+        var name = optional(body,"templateName",(String)row.get("templateName"),120);
+        var scope = role(optional(body,"roleCode",(String)row.get("roleCode"),80));
+        require(!name.isBlank());
+        if (Boolean.TRUE.equals(row.get("enabled"))) {
+            require(name.equals(row.get("templateName")) && java.util.Objects.equals(scope,row.get("roleCode")));
+        }
+        var id = row.get("id");
+        var no = row.get("draftRevisionNo");
+        if (no == null) no = revision(id,next,false);
+        else conflict(jdbcTemplate.update("""
+            UPDATE sys_print_template_revision SET layout_json=?::jsonb
+            WHERE template_id=? AND revision_no=? AND status='DRAFT'
+            """,next.toString(),id,no) == 1);
+        jdbcTemplate.update("""
+            UPDATE sys_print_template SET version=version+1,draft_revision_no=?,updated_by=?,template_name=?,role_code=? WHERE id=?
+            """,no,session.currentUsername(),name,scope,id);
+        audit("PRINT_DRAFT",type,code,scope);
+        return describe(type,find(type,code,true),true,false);
+    }
+
+    @TenantTransactional
+    public Map<String,Object> publish(String type,String code,String raw) {
+        lock(type);
+        require(!BUILTIN.equals(code));
+        var body = parse(raw);
+        keys(body,"expectedVersion","changeSummary","setAsDefault");
+        var row = find(type,code,true);
+        version(body,row);
+        require(!body.has("setAsDefault") || body.get("setAsDefault").isBoolean());
+        var summary = optional(body,"changeSummary","",240).replace("\n"," ").strip();
+        var next = validate(metadata(type,true,true),layout(type,row,true));
+        var page = next.get("page");
+        var margins = page.get("marginMm");
+        var header = next.get("header");
+        var signatures = next.get("signatures");
+        var role = role((String)row.get("roleCode"));
+        var user = session.currentUsername();
+        boolean makeDefault = body.path("setAsDefault").asBoolean() || Boolean.TRUE.equals(row.get("isDefault"));
+        if (makeDefault && !Boolean.TRUE.equals(row.get("isDefault"))) clearDefaults(type,role,code);
+        conflict(jdbcTemplate.update("""
+            UPDATE sys_print_template_revision SET status='PUBLISHED',published_at=now(),published_by=?,change_summary=?
+            WHERE template_id=? AND revision_no=? AND status='DRAFT'
+            """,user,summary,row.get("id"),row.get("draftRevisionNo")) == 1);
+        jdbcTemplate.update("""
+            UPDATE sys_print_template SET enabled=true,is_default=?,published_revision_no=draft_revision_no,
+                draft_revision_no=null,version=version+1,updated_by=?,updated_at=now(),company_name=?,header_note=?,
+                footer_note=?,show_signature=?,show_seal=?,paper_size=?,page_orientation=?,copy_count=?,
+                margin_top_mm=?,margin_right_mm=?,margin_bottom_mm=?,margin_left_mm=? WHERE id=?
+            """,makeDefault,user,header.get("companyName").asText(),header.get("headerNote").asText(),
+            next.at("/footer/footerNote").asText(),signatures.get("visible").asBoolean(),signatures.get("showSeal").asBoolean(),
+            page.get("size").asText(),page.get("orientation").asText(),page.get("copies").asInt(),
+            margins.get(0).decimalValue(),margins.get(1).decimalValue(),margins.get(2).decimalValue(),
+            margins.get(3).decimalValue(),row.get("id"));
+        audit("PRINT_PUBLISH",type,code,role);
+        return describe(type,find(type,code,true),true,makeDefault);
+    }
+
+    @TenantTransactional
+    public Map<String,Object> setDefault(String type,String raw) {
+        lock(type);
+        var body = parse(raw);
+        keys(body,"templateCode","roleCode","expectedVersion");
+        var role = role(optional(body,"roleCode",null,80));
+        var code = text(body,"templateCode",80);
+        var row = BUILTIN.equals(code) ? null : find(type,code,true);
+        if (row != null) {
+            if (body.has("expectedVersion")) version(body,row);
+            require(java.util.Objects.equals(role,row.get("roleCode")));
+            conflict(Boolean.TRUE.equals(row.get("enabled")));
+        }
+        clearDefaults(type,role,code);
+        if (row == null) {
+            // A marker distinguishes explicit restore from a legacy scope with no default.
+            int n = jdbcTemplate.update("""
+                UPDATE sys_print_template SET is_default=true,updated_by=?,updated_at=now()
+                WHERE builtin_pointer AND document_type=? AND role_code IS NOT DISTINCT FROM ?
+                """,session.currentUsername(),type,role);
+            if (n == 0) jdbcTemplate.update("""
+                INSERT INTO sys_print_template(document_type,template_code,template_name,role_code,company_name,builtin_pointer,updated_by)
+                VALUES (?,'@'||gen_random_uuid(),'系统内置',?,'',true,?)
+                """,type,role,session.currentUsername());
+        } else {
+            jdbcTemplate.update("""
+                UPDATE sys_print_template SET is_default=true,version=version+1,updated_at=now(),updated_by=? WHERE id=?
+                """,session.currentUsername(),row.get("id"));
+        }
+        audit("PRINT_DEFAULT",type,code,role);
+        return describe(type,row == null ? null : find(type,code,true),true,true);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public List<Map<String,Object>> revisions(String type,String code,Integer no) {
+        manage();
+        require(supportedDocumentTypes().contains(type) && !BUILTIN.equals(code));
+        var row = find(type,code,true);
+        var history = jdbcTemplate.queryForList("""
+            SELECT revision_no AS "revisionNo",schema_version AS "schemaVersion",status,change_summary AS "changeSummary",
+                   created_by AS "createdBy",published_by AS "publishedBy",created_at AS "createdAt",published_at AS "publishedAt",
+                   CASE WHEN revision_no=? THEN layout_json::text END AS layout
+            FROM sys_print_template_revision WHERE template_id=? AND (?::integer IS NULL OR revision_no=?)
+            ORDER BY revision_no DESC
+            """,no,row.get("id"),no,no);
+        if (no != null) {
+            if (history.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"修订不存在");
+            history.forEach(item -> item.put("layout",stored((String)item.get("layout"))));
+        }
+        return history;
     }
 
     private PrintTemplate templateFromRow(Map<String, Object> row) {
@@ -1057,10 +1300,19 @@ public class PrintRegistry {
         output.writeBytes(value.getBytes(StandardCharsets.ISO_8859_1));
     }
 
+    private static boolean unpriced(Map<String,Object> row,String key) {
+        return "UNPRICED".equals(row.get("priceSource")) && switch (key) {
+                case "originalUnitPrice", "unitPrice", "taxInclusiveUnitPrice", "amount", "taxAmount",
+                     "priceTaxTotal", "baseAmount", "taxIncluded", "taxRate" -> true;
+                default -> false;
+            };
+    }
+
     private record Column(String key, String title, boolean numeric) {
         Column(String key, String title) { this(key,title,false); }
 
         String value(Map<String,Object> line) {
+            if (unpriced(line,key)) return "";
             var value = line.get(key);
             if (value == null && numeric) return "历史未留存";
             return value instanceof BigDecimal number ? number.toPlainString() : java.util.Objects.toString(value,"");

@@ -42,3 +42,6 @@ REVOKE INSERT, DELETE, UPDATE ON tenant_runtime_state FROM :"runtime";
 GRANT UPDATE (initialized, initialized_at, inventory_opening_locked, inventory_opening_locked_at,
               inventory_opening_lock_reason, first_formal_stock_at, updated_at, version)
     ON tenant_runtime_state TO :"runtime";
+
+GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+REVOKE DELETE ON sys_print_template_revision FROM :"runtime";

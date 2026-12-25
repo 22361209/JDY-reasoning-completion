@@ -144,6 +144,24 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.equal(callsSeen[0].init.signal,signal);
   assert.equal((await getData("sales-order","S")).data.header.billNo,"S");
   assert.doesNotMatch((await getData("sales-order","S")).message,/convert|java/);
+  const actions = api.slice(api.indexOf("async function templateRequest"),api.indexOf("export interface PrintTemplateConfig"))
+    .replaceAll("export function", "function");
+  const governance = execute(actions + client + "\nreturn {clonePrintTemplate,savePrintDraft,publishPrintTemplate,setPrintDefault,printRevisions,getPrintSampleData};", {
+    useSessionStore:()=>({accountSetId:{value:"ACCOUNT"}}),
+    fetch:async (url,init)=>{callsSeen.push({url,init});return Response.json({});}
+  });
+  await governance.clonePrintTemplate("sales-order",{templateCode:"COPY"},signal);
+  await governance.savePrintDraft("sales-order","COPY",{expectedVersion:1,layout:{}},signal);
+  await governance.publishPrintTemplate("sales-order","COPY",{expectedVersion:2},signal);
+  await governance.setPrintDefault("sales-order",{templateCode:"BUILTIN_STANDARD"},signal);
+  await governance.printRevisions("sales-order","COPY",1,signal);
+  await governance.getPrintSampleData("sales-order",{stage:"draft",templateCode:"COPY"},signal);
+  assert.deepEqual(callsSeen.slice(-6).map(r=>r.init.method),["POST","PUT","POST","POST","GET","GET"]);
+  for (const {init} of callsSeen.slice(-6)) {
+    assert.equal(init.signal,signal);
+    assert.equal(init.headers["X-Account-Set-Id"],"ACCOUNT");
+    if (init.body) assert.equal(init.headers["Content-Type"],"application/json");
+  }
   const saves = app.slice(app.indexOf("let printSaveEpoch ="), app.indexOf("function upsertPrintTemplate("));
   assert.doesNotMatch(saves, /querySelector|syncPrintTemplateTextInputs/);
   const controls = [...app.matchAll(/<(?:input|select|textarea) v-model(?:[.]number)?="printTemplateForm[.](\w+)"[^>]*>/g)]
@@ -166,7 +184,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     let change, finish;
     const pending = new Promise(resolve => { finish = resolve; });
     const bindings = {
-      ref, accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
+      ref, computed:fn=>({get value(){return fn();}}), accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
       printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "" },
       printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
       fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
@@ -179,7 +197,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
       }
     };
     let resolveSave, calls=0;
-    bindings.savePrintTemplate = () => { calls++; return new Promise(resolve=>{ resolveSave=resolve; }); };
+    bindings.clonePrintTemplate = () => { calls++; return new Promise(resolve=>{ resolveSave=resolve; }); };
     bindings.applyPrintTemplateToForm = data => Object.assign(bindings.printTemplateForm,data);
     bindings.upsertPrintTemplate = data => { bindings.printTemplates.value=[data]; };
     const {load,save,copy,begin,saving} = execute(watchSource + loader + saves +

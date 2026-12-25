@@ -71,6 +71,7 @@ public class AccountSetInitializationService {
             route.accountSetId(),route.databaseId());
         jdbcTemplate.execute("""
             TRUNCATE TABLE
+                sys_print_template_revision, sys_print_template,
                 doc_edit_lock,
                 sys_list_filter_preset,
                 md_import_batch,

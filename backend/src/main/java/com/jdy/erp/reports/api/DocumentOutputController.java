@@ -8,6 +8,8 @@ import java.util.Map;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,22 +34,26 @@ public class DocumentOutputController {
 
     @GetMapping("/{documentType}/{billNo}/print-data")
     public PrintRegistry.PrintDocumentPayload printDataHttp(@PathVariable String documentType, @PathVariable String billNo,
-            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") String displayMode,
-            @org.springframework.web.bind.annotation.RequestHeader(value = "X-Account-Set-Id", required = false) String expected,
-            jakarta.servlet.http.HttpServletResponse response) {
-        if (!com.jdy.erp.system.tenant.TenantContext.requireTenant().accountSetId().equals(expected)) {
-            response.setHeader("X-Account-Conflict", "true");
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
-                "账套已切换，请刷新后重试");
-        }
-        DisplayMode mode;
+            @RequestParam(required=false) String displayMode, @RequestParam(required=false) String templateCode,
+            @RequestParam(defaultValue="published") String stage, @RequestParam(required=false) String roleCode) {
+        return registry.preview(documentType,billNo,mode(displayMode),templateCode,stage,roleCode);
+    }
+
+    private PrintRegistry.DisplayMode mode(String mode) {
         try {
-            mode = DisplayMode.valueOf(displayMode);
+            return mode == null ? null : PrintRegistry.DisplayMode.valueOf(mode);
         } catch (IllegalArgumentException invalid) {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
                 "不支持的编码模式");
         }
-        return printData(documentType, billNo, mode);
+    }
+
+    @GetMapping("/{documentType}/print-sample-data")
+    @RequirePermission("system.print_template.manage")
+    public PrintRegistry.PrintDocumentPayload sample(@PathVariable String documentType,
+            @RequestParam(required=false) String displayMode, @RequestParam(required=false) String templateCode,
+            @RequestParam(defaultValue="published") String stage, @RequestParam(required=false) String roleCode) {
+        return registry.preview(documentType,null,mode(displayMode),templateCode,stage,roleCode);
     }
 
     public PrintRegistry.PrintDocumentPayload printData(String documentType, String billNo, DisplayMode displayMode) {
@@ -75,11 +81,20 @@ public class DocumentOutputController {
     }
 
     @GetMapping("/{documentType}/print-template")
+    public Map<String,Object> config(@PathVariable String documentType,@RequestParam(required=false) String roleCode) {
+        return registry.config(documentType,roleCode);
+    }
+
     public Map<String, Object> printTemplateConfig(@PathVariable String documentType) {
         return registry.printTemplateConfig(documentType);
     }
 
     @GetMapping("/print-templates")
+    public List<Map<String,Object>> templates(@RequestParam(required=false) String documentType,
+            @RequestParam(required=false) String roleCode) {
+        return registry.templates(documentType,roleCode);
+    }
+
     public List<Map<String, Object>> printTemplates() {
         return registry.printTemplates();
     }
@@ -98,5 +113,35 @@ public class DocumentOutputController {
     public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
         return registry.printPdf(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
+    }
+
+    @PostMapping("/{documentType}/print-templates/clone")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> cloneTemplate(@PathVariable String documentType, @RequestBody String body) {
+        return registry.cloneTemplate(documentType,body);
+    }
+
+    @PutMapping("/{documentType}/print-templates/{templateCode}/draft")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> saveDraft(@PathVariable String documentType, @PathVariable String templateCode, @RequestBody String body) {
+        return registry.saveDraft(documentType,templateCode,body);
+    }
+
+    @PostMapping("/{documentType}/print-templates/{templateCode}/publish")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> publish(@PathVariable String documentType, @PathVariable String templateCode, @RequestBody String body) {
+        return registry.publish(documentType,templateCode,body);
+    }
+
+    @PostMapping("/{documentType}/print-templates/default")
+    @RequirePermission("system.print_template.manage")
+    public Map<String,Object> setDefault(@PathVariable String documentType, @RequestBody String body) {
+        return registry.setDefault(documentType,body);
+    }
+
+    @GetMapping("/{documentType}/print-templates/{templateCode}/revisions")
+    @RequirePermission("system.print_template.manage")
+    public List<Map<String,Object>> revisions(@PathVariable String documentType, @PathVariable String templateCode, @RequestParam(required=false) Integer revisionNo) {
+        return registry.revisions(documentType,templateCode,revisionNo);
     }
 }

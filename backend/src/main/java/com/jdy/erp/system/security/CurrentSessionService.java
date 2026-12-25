@@ -206,6 +206,11 @@ public class CurrentSessionService {
             """, String.class, roleCode);
     }
 
+    public boolean enabledRole(String code) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM sys_role WHERE code=? AND enabled)",Boolean.class,code));
+    }
+
     public String currentRoleCode() {
         return String.valueOf(currentUser().get("roleCode"));
     }
