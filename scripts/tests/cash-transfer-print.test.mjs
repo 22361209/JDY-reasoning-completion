@@ -124,7 +124,27 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const app = read("app/App.vue");
   const types = read("app/documentModel.ts").split("export const printTemplateDocumentTypes = [")[1].split("];")[0];
   assert.deepEqual([...types.matchAll(/documentType: "([^"]+)"/g)].map(m => m[1]).sort(),
-    "sales-quote sales-order delivery-notice sales-out sales-return purchase-requisition purchase-order purchase-in purchase-return other-stock-in other-stock-out stock-transfer stock-count-loss material-issue material-return product-in".split(" ").sort());
+    "sales-quote sales-order delivery-notice sales-out sales-return purchase-requisition purchase-order purchase-in purchase-return other-stock-in other-stock-out stock-transfer stock-count-loss material-issue material-return product-in production-plan production-task material-scrap outsourcing-work-order outsourcing-material-issue outsourcing-receipt outsourcing-return outsourcing-scrap".split(" ").sort());
+  const registry = read("../../backend/src/main/java/com/jdy/erp/reports/application/PrintRegistry.java").split("private final List<Entry> entries = List.of(")[1].split("\n    );")[0];
+  assert.deepEqual([...types.matchAll(/documentType: "([^"]+)", documentTitle: "([^"]+)"/g)].map(m=>m.slice(1)),
+    [...registry.matchAll(/(?:trade|trace|new Entry)\("([^"]+)", "([^"]+)"/g)].map(m=>m.slice(1)));
+  assert.equal(JSON.parse(read("../../config/feature-delivery-status.json")).features.find(f=>f.id==="F103").exposure,"published");
+  const standard = read("components/StandardDocument.vue");
+  assert.match(standard, /DocumentPrintPreviewDialog v-if="previewOpen && printTarget && canOutput && showPrint"/);
+  assert.match(read("components/DocumentForm.vue"), /:print-target="printType/);
+  for (const dir of ["sales","purchase","inventory","production","outsourcing"]) {
+    const base = "modules/"+dir+"/";
+    const files = readdirSync(new URL("../../frontend/src/"+base,import.meta.url),{recursive:true});
+    const forms = files.filter(file=>file.endsWith("Form.vue")).map(file=>read(base+file)).join("\n");
+    for (const [,type] of types.matchAll(/documentType: "([^"]+)"/g)) {
+      const category = type.startsWith("outsourcing-") ? "outsourcing" : type.startsWith("purchase-") ? "purchase"
+        : /^(sales-|delivery-)/.test(type) ? "sales" : /^(other-|stock-)/.test(type) ? "inventory" : "production";
+      if (category!==dir || ["purchase-order","sales-out","material-issue"].includes(type)) continue;
+      assert.ok(forms.includes('print-type="'+type+'"') || forms.includes("type:'"+type+"'")
+        || (dir==="outsourcing" && forms.includes("type:printTypes[kind]") && forms.includes('"'+type+'"'))
+        || (type==="stock-count-loss" && forms.includes("variant === 'loss' ? 'stock-count-loss' : undefined")), type);
+    }
+  }
   assert.match(read("modules/inventory/stock-count/StockCountForm.vue"), /variant === 'loss' && document.canOutput/);
   const api = read("services/documentApi.ts");
   const client = api.slice(api.indexOf("function queryString("),api.indexOf("async function templateRequest")) + api.slice(api.indexOf("async function getDocumentPrintData("),api.indexOf("export async function fetchPrintTemplates("))
@@ -178,6 +198,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     assert.match(source,/signal.aborted/);
     assert.match(source,/<PrintRenderer /);
   }
+  assert.match(dialog,/capability[.]supportsDisplayMode/);
+  assert.match(dialog,/if \(!trade.value\) requested="OWN"/);
   assert.match(dialog,/stage:"published"/);
   assert.match(dialog,/t.enabled/);
   assert.match(dialog,/session.permissionCodes/);
@@ -248,16 +270,16 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     cancel();
     assert.equal(removed,1);
   }
-  const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function");
+  const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function").replace("export const widthWarning","const widthWarning");
   const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
     execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{});
   const layout = {
     page:{size:"A4",orientation:"PORTRAIT",marginMm:[10,10,10,10],copies:1},
-    header:{fields:[]},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},
+    header:{fields:[],headerNote:"",companyName:"",titleOverride:""},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},
     signatures:{visible:true,slots:[{key:"auditor",label:"审核",visible:true}],showSeal:true},
     table:{repeatHead:true,columns:["spec","qty"].map(key=>({key,label:key,widthPct:50,visible:true}))}
   };
-  const data={template:{documentTitle:"采购订单"},displayMode:"OWN",summary:{amount:"1.2300"},
+  const data={header:{},template:{documentTitle:"采购订单"},displayMode:"OWN",summary:{amount:"1.2300"},
     lines:[{spec:"中文规格".repeat(700),qty:"1.2300"}]};
   for (const [size,w,h] of [["A4",210,297],["A5",148,210]]) for (const orientation of ["PORTRAIT","LANDSCAPE"]) {
     Object.assign(layout.page,{size,orientation});
@@ -275,6 +297,9 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
       assert.equal(last.flatMap(p=>p.rows.map(r=>r.cells[0])).join("").replaceAll("\n",""),data.lines[0].spec);
     }
   }
+  assert.throws(()=>paginate({...layout,page:null},data),/版式/);
+  assert.throws(()=>paginate({...layout,table:{}},data),/版式/);
+  assert.throws(()=>paginate(layout,{...data,lines:null}),/数据/);
   assert.equal(validate(layout),"");
   layout.page.marginMm=[50,10,50,10];
   assert.match(validate(layout),/版心/);
@@ -283,6 +308,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.equal(validate(layout),"");
   layout.table.columns[0].widthPct=50.02;
   assert.match(validate(layout),/100%/);
+  assert.throws(()=>paginate(layout,data),/100%/);
+  assert.ok(paginate(layout,data,true).pages.length);
   layout.table.columns=normalizeColumnWidths(layout.table.columns);
   assert.equal(validate(layout),"");
   layout.table.columns[0].widthPct=1;

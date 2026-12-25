@@ -36,7 +36,13 @@ export function normalizeColumnWidths(columns: Column[]) {
   return result;
 }
 
+export const widthWarning = "可见列宽合计须为 100%";
 export function validateDraftLayoutLocally(layout: PrintLayout, capability?:PrintCapability) {
+  const lists = [layout?.header?.fields,layout?.table?.columns,layout?.summary?.fields,layout?.signatures?.slots];
+  if (!Array.isArray(layout?.page?.marginMm) || typeof layout?.footer?.footerNote!=="string"
+      || lists.some(list=>!Array.isArray(list) || !list.every(f=>typeof f?.key==="string" && typeof f.label==="string" && typeof f.visible==="boolean"))
+      || [layout.header.headerNote,layout.header.companyName,layout.header.titleOverride].some(t=>typeof t!=="string"))
+    return "打印版式结构不完整";
   if (!["A4","A5"].includes(layout.page.size) || !["PORTRAIT","LANDSCAPE"].includes(layout.page.orientation))
     return "无效纸张或方向";
   if (layout.page.marginMm.length!==4) return "请填写四边边距";
@@ -60,7 +66,7 @@ export function validateDraftLayoutLocally(layout: PrintLayout, capability?:Prin
   if (visible.length===1) return "至少显示两列才能配平至 100%";
   if (columns.some(c => !Number.isFinite(c.widthPct) || c.widthPct<(c.visible ? 3 : 0) || c.widthPct>80))
     return "可见列宽须为 3 至 80%，隐藏列宽须为 0 至 80%";
-  if (Math.abs(visible.reduce((s,c) => s+c.widthPct,0)-100)>0.010000001) return "可见列宽合计须为 100%";
+  if (Math.abs(visible.reduce((s,c) => s+c.widthPct,0)-100)>0.010000001) return widthWarning;
   return "";
 }
 
@@ -91,10 +97,16 @@ function wrap(text: string, mm: number, font = 2.6) {
   });
 }
 
-export function paginate(layout: PrintLayout, data: PrintData) {
+export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWidths=false) {
   const error = validateDraftLayoutLocally(layout);
-  if (error) throw new Error(error);
+  if (error && !(allowUnbalancedWidths && error===widthWarning)) throw new Error(error);
+  const validRow = (row:unknown) => row && typeof row==="object" && !Array.isArray(row)
+    && Object.values(row).every(v=>typeof v==="string");
+  if (!Array.isArray(data?.lines) || !validRow(data.header) || !validRow(data.summary)
+      || typeof data.template?.documentTitle!=="string" || !["OWN","PARTNER","BOTH"].includes(data.displayMode))
+    throw new Error("打印数据结构不完整");
   if (data.lines.length>5000) throw new Error("超过 5000 行打印上限");
+  if (!data.lines.every(validRow)) throw new Error("打印明细格式错误");
   const box = paperBox(layout.page);
   const {innerWidth:w,innerHeight:h} = box;
   const columns = displayColumns(layout,data.displayMode);
@@ -118,6 +130,7 @@ export function paginate(layout: PrintLayout, data: PrintData) {
     + (signatures ? wrap(signatures,w).length*5+4 : 0)+(layout.signatures.showSeal ? 13 : 0);
   const widths = columns.map(c => w*c.widthPct/100-1.3);
   const font = Math.min(2.6,...widths);
+  if (!columns.length || font<1) throw new Error("列宽不足");
   let wrapped = 0;
   const cells = (line?: Line) => columns.map((c,i) => {
     const text = line ? line[c.key] ?? "" : c.label;
@@ -129,7 +142,7 @@ export function paginate(layout: PrintLayout, data: PrintData) {
   const labels = cells();
   const headHeight = 2+4*Math.max(...labels.map(cell => cell.length));
   const available = h-headerHeight-footer;
-  if (!columns.length || font<1 || available-headHeight<6 || available-(layout.table.repeatHead ? headHeight : 0)<endHeight+(data.lines.length ? 6 : 0))
+  if (available-headHeight<6 || available-(layout.table.repeatHead ? headHeight : 0)<endHeight+(data.lines.length ? 6 : 0))
     throw new Error("版心不足，请减少列数、缩短文字或调整纸张方向及边距。");
   const sheets: Sheet[] = [];
   function next() {

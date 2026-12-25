@@ -171,7 +171,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   function hasAction(action: DocumentPermissionAction) {
     return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
   }
-  watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+  watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, [...new Set(session.permissionCodes.value)].sort().join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], (next, previous) => {
+    // Returning from the print frame refreshes the session even when access is unchanged.
+    if (previous && next.every((value,index) => value === previous[index])) return;
     retryBillNo.value = "";
     resetProductionInteraction(versionConflict,message,() => setMaterialScrapSharedDirty(shared,false));
     shared.epoch.value += 1;

@@ -1,6 +1,12 @@
 {
   "source": "Manual implementation interpretation after architecture review",
   "overrides": {
+    "F103": {
+      "decision": "build",
+      "targetVersion": "第一版",
+      "approval": "要（用户确认阶段四）",
+      "note": "通过打印模板设置提供受控区块和列设计、分页预览与浏览器打印。"
+    },
     "F020": {
       "decision": "build",
       "targetVersion": "第一版",

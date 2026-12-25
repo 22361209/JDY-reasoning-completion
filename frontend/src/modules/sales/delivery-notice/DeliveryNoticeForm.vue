@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    print-type="delivery-notice"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -20,7 +21,6 @@
     :can-edit="document.canEdit.value"
     :can-output="document.canOutput.value"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"

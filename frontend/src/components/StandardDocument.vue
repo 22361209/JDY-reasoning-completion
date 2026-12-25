@@ -32,10 +32,15 @@
       </div>
     </div>
   </div>
+  <DocumentPrintPreviewDialog v-if="previewOpen && printTarget && canOutput && showPrint"
+    :type="printTarget.type" :bill-no="printTarget.billNo" :version="printTarget.version"
+    :initial-mode="printTarget.mode" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import DocumentPrintPreviewDialog from "../modules/print/DocumentPrintPreviewDialog.vue";
+import type { DisplayMode } from "../app/displayMode";
+import { provide, computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions } from "./actions/documentActionRules";
@@ -65,6 +70,7 @@ const props = withDefaults(defineProps<{
   canUnfreeze?: boolean;
   canDelete: boolean;
   canOutput: boolean;
+  printTarget?: {type:string; billNo:string; version:string; mode?:DisplayMode};
   showCreate?: boolean;
   showSave?: boolean;
   showAudit?: boolean;
@@ -149,6 +155,15 @@ const emit = defineEmits<{
 }>();
 
 const session = useSessionStore();
+const previewOpen = ref(false);
+function openPrint() {
+  if (!props.printTarget) return emit("printDocument");
+  if (props.showPrint && props.canOutput && props.printTarget.billNo.trim()) previewOpen.value = true;
+}
+if (props.printTarget) provide("openTradePrintPreview",openPrint);
+watch(() => props.canOutput && props.showPrint, allowed => {
+  if (!allowed) previewOpen.value = false;
+}, {flush:"sync"});
 const pendingCreateConfirm = ref(false);
 let disposed = false;
 function clearCreateConfirmation() { pendingCreateConfirm.value = false; }
@@ -185,7 +200,7 @@ function handleAction(key: string) {
     extra: () => emit("extraAction"),
     delete: () => emit("deleteDocument"),
     export: () => emit("exportDocument"),
-    print: () => emit("printDocument")
+    print: openPrint
   };
   handlers[key]?.();
 }

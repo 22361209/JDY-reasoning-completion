@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    :print-type="variant === 'loss' ? 'stock-count-loss' : undefined"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -75,7 +76,6 @@
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
     @delete-document="noop"
     @export-document="variant === 'loss' && document.exportCurrent()"
-    @print-document="variant === 'loss' && document.printCurrent()"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"

@@ -23,7 +23,13 @@ final class PrintLayoutValidator {
     private static final ObjectMapper JSON = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final Pattern UNSAFE = Pattern.compile(
-        "[<>]|(?:java|vb|live)script:|(?<![a-z])(?:data|https?|ftps?(?:[+][a-z0-9+.-]+)?|file|mailto|blob|about|wss?|view-source|jar):|//|www\\.",Pattern.CASE_INSENSITIVE);
+        "[<>]|(?:java|vb|live)script:|//|www\\.",Pattern.CASE_INSENSITIVE);
+    private static final String GAP = "[\\s\\p{Z}]*";
+    private static final Pattern EXTERNAL = Pattern.compile("(?<![a-z])(?:"
+        + java.util.stream.Stream.of("data","http","https","ftp","ftps","file","mailto","blob","about","ws","wss","view-source","jar")
+            .map(word -> String.join(GAP,word.split(""))).collect(java.util.stream.Collectors.joining("|"))
+        + "|" + String.join(GAP,"ftp".split("")) + GAP + "s?" + GAP + "[+](?:[a-z0-9+.-]" + GAP + ")+"
+        + ")" + GAP + ":", Pattern.CASE_INSENSITIVE);
     private static final Pattern CONTROL = Pattern.compile("[\\p{Cc}&&[^\\n]]|\\p{Cf}|\\p{Cs}");
     // Match complete tokens first so a malformed numeric suffix cannot be ignored.
     private static final Pattern ENTITY = Pattern.compile("&[^;\\s&]+;|&#(?:[xX][0-9a-fA-F]+|[0-9]+)");
@@ -96,7 +102,7 @@ final class PrintLayoutValidator {
             check = entities.replaceAll(match -> java.util.regex.Matcher.quoteReplacement(decodeEntity(match.group())));
         }
         require(!ENTITY.matcher(check).find());
-        require(!CONTROL.matcher(check).find() && !UNSAFE.matcher(check.replaceAll("[\\s\\p{Z}]","")).find());
+        require(!CONTROL.matcher(check).find() && !EXTERNAL.matcher(check).find() && !UNSAFE.matcher(check.replaceAll("[\\s\\p{Z}]","")).find());
         return s;
     }
 

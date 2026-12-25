@@ -16,7 +16,8 @@
     :can-reverse="canReverse && !submitting"
     :can-void="false"
     :can-delete="false"
-    :can-output="false"
+    :can-output="canRead && !!form.billNo && ['草稿','已审核'].includes(statusLabel)"
+    :print-target="{type:printTypes[kind],billNo:form.billNo,version:String(version ?? '')+':'+statusLabel}"
     :show-reverse="hasAction('reverse')"
     :show-audit="hasAction('audit')"
     :show-save="canCreate"
@@ -29,7 +30,7 @@
     :show-unfreeze="false"
     :show-delete="false"
     :show-export="false"
-    :show-print="false"
+    :show-print="true"
     :show-source-select="canCreate && kind !== 'workOrder'"
     :can-source-select="canSourceSelect && !submitting"
     source-select-label="选源单"
@@ -312,6 +313,8 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || s
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); closeSourcePicker(); });
 
+const printTypes = { workOrder:"outsourcing-work-order", issue:"outsourcing-material-issue",
+  receipt:"outsourcing-receipt", return:"outsourcing-return", scrap:"outsourcing-scrap" };
 const statusLabel = ref("草稿");
 const message = ref("");
 type Consumption = {

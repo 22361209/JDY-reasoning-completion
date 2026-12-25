@@ -80,7 +80,8 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             || pattern.startsWith("/api/master-data/supplier-material-prices");
         boolean production = pattern.startsWith("/api/production/") || request.getRequestURI().matches(
             "/api/(?:lists|list-presets|documents|document-lifecycle|document-locks)/(?:bom-list|production|material-issue|material-return|material-scrap|materialIssue|materialReturn|materialScrap|product-in|productIn|task-track|kit-analysis).*");
-        boolean print = pattern.startsWith("/api/documents/") && (pattern.contains("/print-template")
+        boolean print = pattern.startsWith("/api/documents/") && (request.getRequestURI().startsWith("/api/documents/outsourcing-")
+            || pattern.contains("/print-template")
             || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
         if ((expected != null || print || production || partner || BOM_QUERY_PATHS.contains(pattern)
                 || pattern.startsWith("/api/lists/purchase-order-tracking")

@@ -153,6 +153,8 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         var first=(com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0");
         for (String value:List.of("&amp;lt;script&amp;gt;","jav&#x61;script:","&#60;b&#62;","java\nscript:",
                 "h t t p :x","https:x","vbscript:x","data:x","file:x","www.example","http&colon;x",
+                "foo data:text/html,1","Note\ndata:text/html,1","a d a t a : 1","a file:/etc/passwd",
+                "a https:example.com","a mailto:a@b","a ftp:x","a w s s :x","a b l o b:x",
                 "ftps:x","data:text/html","blob:x","about:blank","ws:x","wss:x","view-source:x","jar:x",
                 "file:/etc","https:example.com","//example","liveScript:x","V b S c R i P t:x","H t T p S:x",
                 "F t P S:x","m A i L t O:x","D a T a:x","B l O b:x","a B o U t:x","W s:x","W s S:x",
@@ -174,7 +176,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             .add(new java.math.BigDecimal("1.111")).add(10).add(10).add(10);
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
             .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",precise)))).andExpect(status().isBadRequest());
-        String safeNote="A &amp; B · IATF 16949:2016 · ISO 9001:2015 · Tel: 0574-88888888 · OE: 31126852991 · AM 09:00 · Screws: M8 · Rows: 10 · Profile: A · Metadata: B · Fax: 0574 · Email: a@b";
+        String safeNote="A &amp; B · IATF 16949:2016 · ISO 9001:2015 · Tel: 0574-88888888 · OE: 31126852991 · AM 09:00 · Screws: M8 · Rows: 10 · Profile: A · Metadata: B · Tel: 0574-8888 · Fax: 0574 · Email: a@b";
         var header=(com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header");
         header.put("headerNote",safeNote);
         header.put("titleOverride","R&D / A & B / &quot; &apos; &nbsp; &#65; &#x42;");
@@ -249,6 +251,79 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get(history).session(session).header(HEADER,id)).andExpect(jsonPath("$.length()").value(3));
     }
 
+    private void tracePrinting(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
+        raw.execute("""
+            insert into md_unit(code,name) values ('S44','试件');
+            insert into md_product_category(code,name) values ('S44','试验类别');
+            insert into md_product(code,name,unit,unit_id,product_category_id)
+             select 'S44','主档已改名',u.name,u.id,c.id from md_unit u,md_product_category c where u.code='S44' and c.code='S44';
+            insert into md_supplier(code,name) values ('S44','当前供应商');
+            insert into md_warehouse(code,name) values ('S44','当前仓库');
+            insert into md_production_department(code,name) values ('S44','车间');
+            insert into prod_bom(code,product_id) select 'S44',id from md_product where code='S44';
+            insert into production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,product_name_snapshot)
+             select 'P44',b.id,b.product_id,w.id,2.125,'历史物料' from prod_bom b,md_warehouse w where b.code='S44' and w.code='S44';
+            insert into production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no,planned_qty)
+             select id,1,bom_id,product_id,warehouse_id,'044','历史物料','B44',1,planned_qty from production_plan where bill_no='P44';
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,product_name_snapshot)
+             select 'T44',bom_id,product_id,warehouse_id,planned_qty,'历史物料' from production_plan where bill_no='P44';
+            insert into production_material_issue(bill_no,task_id) select 'I44',id from production_task where bill_no='T44';
+            insert into production_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty,heat_lot_no)
+             select i.id,1,t.product_id,t.warehouse_id,2,'000145' from production_material_issue i join production_task t on t.id=i.task_id where i.bill_no='I44';
+            insert into production_completion(bill_no,task_id,qty,mold_no) select 'C44',id,1,'000246' from production_task where bill_no='T44';
+            insert into production_completion_line(completion_id,line_no,product_id,warehouse_id,qty)
+             select c.id,1,t.product_id,t.warehouse_id,1 from production_completion c join production_task t on t.id=c.task_id where c.bill_no='C44';
+            insert into production_material_scrap(bill_no,bill_date,source_issue_id,workshop_id,workshop_code_snapshot,workshop_name_snapshot)
+             select 'S44',current_date,i.id,d.id,d.code,d.name from production_material_issue i,md_production_department d where i.bill_no='I44' and d.code='S44';
+            insert into production_material_scrap_line(scrap_id,line_no,source_issue_line_id,product_id,product_code_snapshot,product_name_snapshot,product_unit_snapshot,source_warehouse_id,source_warehouse_code_snapshot,issue_qty_snapshot,available_scrap_qty_snapshot,scrap_qty)
+             select b.id,1,l.id,l.product_id,'044','历史物料','件',l.warehouse_id,'S44',2,2,1 from production_material_scrap b join production_material_issue_line l on l.issue_id=b.source_issue_id where b.bill_no='S44';
+            insert into outsourcing_work_order(bill_no,supplier_id,supplier_name_snapshot) select 'W44',id,'旧供应商' from md_supplier where code='S44';
+            insert into outsourcing_work_order_line(work_order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,warehouse_id)
+             select b.id,1,t.product_id,'044','历史物料',2.125,t.warehouse_id from outsourcing_work_order b,production_task t where b.bill_no='W44' and t.bill_no='T44';
+            insert into outsourcing_material_issue(bill_no,supplier_id,supplier_name_snapshot,source_work_order_id,source_work_order_no)
+             select 'M44',supplier_id,supplier_name_snapshot,id,bill_no from outsourcing_work_order where bill_no='W44';
+            insert into outsourcing_material_issue_line(issue_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,warehouse_id)
+             select b.id,1,t.product_id,'044','历史物料',2.125,t.warehouse_id from outsourcing_material_issue b,production_task t where b.bill_no='M44' and t.bill_no='T44';
+            insert into outsourcing_receipt(bill_no,supplier_id,supplier_name_snapshot,source_work_order_id,source_work_order_no)
+             select 'R44',supplier_id,supplier_name_snapshot,id,bill_no from outsourcing_work_order where bill_no='W44';
+            insert into outsourcing_receipt_line(receipt_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,warehouse_id)
+             select b.id,1,t.product_id,'044','历史物料',2.125,t.warehouse_id from outsourcing_receipt b,production_task t where b.bill_no='R44' and t.bill_no='T44';
+            insert into outsourcing_return(bill_no,supplier_id,supplier_name_snapshot,source_receipt_id,source_receipt_no)
+             select 'B44',supplier_id,supplier_name_snapshot,id,bill_no from outsourcing_receipt where bill_no='R44';
+            insert into outsourcing_return_line(return_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,warehouse_id)
+             select b.id,1,t.product_id,'044','历史物料',2.125,t.warehouse_id from outsourcing_return b,production_task t where b.bill_no='B44' and t.bill_no='T44';
+            insert into outsourcing_scrap(bill_no,supplier_id,supplier_name_snapshot,source_receipt_id,source_receipt_no)
+             select 'D44',supplier_id,supplier_name_snapshot,id,bill_no from outsourcing_receipt where bill_no='R44';
+            insert into outsourcing_scrap_line(scrap_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,warehouse_id)
+             select b.id,1,t.product_id,'044','历史物料',2.125,t.warehouse_id from outsourcing_scrap b,production_task t where b.bill_no='D44' and t.bill_no='T44';
+            """);
+        for (var item : Map.of("production-plan","P44","production-task","T44","material-scrap","S44",
+                "outsourcing-work-order","W44","outsourcing-material-issue","M44","outsourcing-receipt","R44",
+                "outsourcing-return","B44","outsourcing-scrap","D44").entrySet()) {
+            String path="/api/documents/"+item.getKey()+"/"+item.getValue()+"/";
+            mvc.perform(get(path+"print-data").session(session)).andExpect(status().isConflict());
+            mvc.perform(get(path+"print-data").session(session).header(HEADER,id).param("displayMode","PARTNER"))
+                .andExpect(status().isBadRequest());
+            mvc.perform(get(path+"print-data").session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.header.billNo").value(item.getValue()))
+                .andExpect(jsonPath("$.lines[0].productName").value("历史物料"))
+                .andExpect(jsonPath("$.lines[0].spec").value("历史未留存"))
+                .andExpect(jsonPath("$.lines[0].qty").value(item.getKey().equals("material-scrap") ? "1.0000" : "2.1250"))
+                .andExpect(jsonPath("$.template.templateCode").value("BUILTIN_STANDARD"));
+        }
+        String issue="/api/documents/material-issue/I44/";
+        String completion="/api/documents/product-in/C44/";
+        mvc.perform(get(issue+"print-data").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.lines[0].heatLotNo").value("000145"));
+        mvc.perform(get(completion+"print-data").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.header.moldNo").value("000246"));
+        raw.update("update production_material_issue_line set heat_lot_no='=145' where heat_lot_no='000145'");
+        raw.update("update production_completion set mold_no='=246' where bill_no='C44'");
+        for (String path : List.of(issue,completion))
+            mvc.perform(get(path+"export.csv").session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(path.equals(issue) ? "'=145" : "'=246")));
+    }
+
     @Test void printRoleScope() throws Exception {
         String list="/api/documents/print-templates";
         String config="/api/documents/sales-order/print-template";
@@ -259,16 +334,17 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get(capabilities)).andExpect(status().isUnauthorized());
         var raw=openProbe("PRINTROLE");
         mvc.perform(get(capabilities).session(session).header(HEADER,id)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(16))
+            .andExpect(jsonPath("$.length()").value(24))
             .andExpect(jsonPath("$[*].documentType").value(org.hamcrest.Matchers.containsInAnyOrder(
                 "sales-quote","sales-order","delivery-notice","sales-out","sales-return",
                 "purchase-requisition","purchase-order","purchase-in","purchase-return",
                 "other-stock-in","other-stock-out","stock-transfer","stock-count-loss",
-                "material-issue","material-return","product-in")))
+                "material-issue","material-return","product-in","production-plan","production-task","material-scrap",
+                "outsourcing-work-order","outsourcing-material-issue","outsourcing-receipt","outsourcing-return","outsourcing-scrap")))
             .andExpect(jsonPath("$[0].headerFields").isNotEmpty()).andExpect(jsonPath("$[0].lineColumns").isNotEmpty())
             .andExpect(jsonPath("$[0].summaryFields").isNotEmpty())
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("purchase-plan"))));
-        for (String type:List.of("stock-count","stock-count-gain")) {
+        for (String type:List.of("stock-count","stock-count-gain","bom")) {
             mvc.perform(get("/api/documents/"+type+"/print-template").session(session).header(HEADER,id)).andExpect(status().isBadRequest());
             mvc.perform(get("/api/documents/"+type+"/X/print-data").session(session).header(HEADER,id)).andExpect(status().isBadRequest());
         }
@@ -283,6 +359,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(header().string("X-Account-Conflict","true"));
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.header.billNo").value("PRINT-S"));
+        tracePrinting(raw);
         printGovernance(sales,raw);
         mvc.perform(get(sales).param("displayMode","INVALID").session(session).header(HEADER,id))
             .andExpect(status().isBadRequest());
@@ -330,6 +407,10 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         try {
             platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,?,true from sys_role where code='PRINT_QA'",permission);
             platform.update(grant,"PRINT_QA",id);
+            for (String type : List.of("production-plan","production-task","material-scrap","outsourcing-work-order",
+                    "outsourcing-material-issue","outsourcing-receipt","outsourcing-return","outsourcing-scrap"))
+                mvc.perform(get("/api/documents/"+type+"/X/print-data").session(session).header(HEADER,id))
+                    .andExpect(status().isForbidden());
             mvc.perform(get("/api/documents/sales-order/print-sample-data").session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("PRINT-S"))));
             mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isForbidden());

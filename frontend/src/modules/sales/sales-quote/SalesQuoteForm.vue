@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    print-type="sales-quote"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -78,7 +79,6 @@
     @extra-action="toggleEnabled"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @update:batch-warehouse-code="document.batchWarehouseCode.value = $event"

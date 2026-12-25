@@ -66,7 +66,7 @@
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
       <p v-if="error || validation" role="alert">{{ error || validation }}</p>
-      <PrintRenderer v-if="preview && layout && (!validation || validation.includes('100%'))" :layout="preview.layout" :data="preview" :zoom="zoom"
+      <PrintRenderer v-if="preview && layout && (!validation || validation===widthWarning)" :allow-unbalanced-widths="true" :layout="preview.layout" :data="preview" :zoom="zoom"
         :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
     </section>
     <div v-if="history" class="pt-overlay" role="dialog" aria-label="修订历史">
@@ -90,7 +90,7 @@ import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { modes } from "../../app/displayMode";
 import { getPrintSampleData, getDocumentPrintData, printRevisions, type PrintCapability, type PrintData, type PrintRevision, type PrintTemplateConfig, type PrintLayout } from "../../services/documentApi";
-import { paperBox, normalizeColumnWidths, validateDraftLayoutLocally } from "./printPagination";
+import { widthWarning, paperBox, normalizeColumnWidths, validateDraftLayoutLocally } from "./printPagination";
 import PrintRenderer from "./PrintRenderer.vue";
 import "./printControls.css";
 

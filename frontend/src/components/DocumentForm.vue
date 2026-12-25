@@ -1,5 +1,6 @@
 <template>
   <StandardDocument
+    :print-target="printType ? {type:printType,billNo:form.billNo,version:String(form.version ?? '')+':'+form.status,mode:form.outputMode} : undefined"
     :confirmation-context="() => form.billNo"
     :title="title"
     :subtitle="subtitle"
@@ -264,6 +265,8 @@ const retryDraft = inject(retryDraftKey, null);
 import type { OrderForm } from "../app/documentModel";
 interface DocumentFormState {
   tradeType?: string;
+  version?:string;
+  outputMode?: OrderForm["outputMode"];
   billNo: string;
   sourceOrderNo?: string;
   redReverseBillNo?: string;
@@ -304,6 +307,7 @@ const props = withDefaults(defineProps<{
   dirty: boolean;
   message: string;
   form: DocumentFormState;
+  printType?:string;
   testPrefix: string;
   partyLabel: string;
   partyType: string;

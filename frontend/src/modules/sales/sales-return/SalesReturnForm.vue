@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    print-type="sales-return"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -23,7 +24,7 @@
     :is-draft="document.isDraft.value"
     :can-create="document.canCreate.value"
     :can-edit="document.canEdit.value"
-    :can-output="Boolean(document.form.billNo)"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value && Boolean(document.form.billNo)"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -71,7 +72,6 @@
     @source-select="openSourceSelector"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @mark-dirty="document.markDirty"

@@ -8,7 +8,7 @@
             {{ row.isBuiltin ? "系统内置" : row.templateName }}{{ row.effective ? " · 当前默认" : "" }}
           </option>
         </select>
-        <select v-if="type!=='material-issue'" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
+        <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
           <option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option>
         </select>
         <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option></select>
@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
-import { getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
+import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
 import { modes, type DisplayMode } from "../../app/displayMode";
 import PrintRenderer from "./PrintRenderer.vue";
 import { printSheets } from "./printBridge";
@@ -37,7 +37,8 @@ const emit = defineEmits<{close:[]}>();
 const session = useSessionStore();
 const templates = ref<PrintTemplateConfig[]>([]);
 const code = ref("");
-const mode = ref<DisplayMode>(props.type==="material-issue" ? "OWN" : props.initialMode ?? "OWN");
+const trade = ref(false);
+const mode = ref<DisplayMode>("OWN");
 const zoom = ref(0);
 const error = ref("");
 const data = ref<PrintData>();
@@ -64,18 +65,21 @@ window.addEventListener("keydown",escape);
 onBeforeUnmount(() => { window.removeEventListener("keydown",escape); reset(); });
 async function load(requested: DisplayMode | null) {
   reset();
-  if (props.type==="material-issue") requested="OWN";
   request = new AbortController();
   const {signal} = request;
   if (!templates.value.length) {
-    const list = await fetchPrintTemplates(signal,props.type);
+    const [list, capabilities] = await Promise.all([fetchPrintTemplates(signal,props.type),getPrintCapabilities(signal)]);
     if (signal.aborted) return;
+    const capability = capabilities?.find(item => item.documentType===props.type);
+    if (!capability?.canRead) { error.value = "无法读取单据打印能力，请核对权限后重试。"; return; }
+    trade.value = capability.supportsDisplayMode?.includes("PARTNER") === true;
     templates.value = list.data.filter(t => t.documentType===props.type && t.enabled &&
       (!t.roleCode || t.roleCode===session.userRoleCode.value)).map(t => ({
         ...t,editLayout:undefined,hasDraft:undefined,draftRevisionNo:undefined
       }));
     if (!templates.value.length) { error.value = list.message || "暂无可用模板"; return; }
   }
+  if (!trade.value) requested="OWN";
   const result = await getDocumentPrintData(props.type,props.billNo,requested,signal,
     {stage:"published",templateCode:code.value || undefined});
   if (signal.aborted) return;
@@ -89,6 +93,7 @@ async function load(requested: DisplayMode | null) {
 }
 function print() {
   if (!renderer.value?.host || printing.value) return;
+  error.value = "";
   printing.value = true;
   dispose = printSheets(renderer.value.host, failed => {
     printing.value = false;
@@ -115,5 +120,5 @@ async function pdf() {
     if (!signal.aborted) downloading.value = false;
   }
 }
-void load(props.type==="material-issue" ? "OWN" : props.initialMode ?? null);
+void load(props.initialMode ?? null);
 </script>

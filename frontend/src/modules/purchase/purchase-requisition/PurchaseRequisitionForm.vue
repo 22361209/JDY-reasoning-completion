@@ -17,7 +17,7 @@
     :can-void="false"
     :can-delete="false"
     :can-output="canOutput"
-    @print-document="tradeOutput(tradeForm,'print.pdf',canOutput)"
+    :print-target="{type:'purchase-requisition',billNo:form.billNo,version:form.version+':'+status,mode:tradeForm.outputMode}"
     @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
     :show-create="false"
     :show-audit="true"
@@ -236,7 +236,7 @@ const form = reactive({
 import { tradeOutput } from "../../../services/tradeOutput";
 import { invalidate, sourceFx, snapshot, pricePayload, lookup, canLookup, clearPrice, checkTrade } from "../../../app/trade";
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
-const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty);
+const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty && ["DRAFT","AUDITED"].includes(status.value));
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 

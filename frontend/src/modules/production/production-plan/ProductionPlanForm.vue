@@ -18,7 +18,8 @@
     :can-reverse="canReverse"
     :can-void="false"
     :can-delete="false"
-    :can-output="false"
+    :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(status)"
+    :print-target="{type:'production-plan',billNo:form.billNo,version:String(expectedVersion ?? '')+':'+status}"
     :show-audit="true"
     :show-reverse="true"
     :show-red-reverse="false"
@@ -29,7 +30,7 @@
     :show-unfreeze="false"
     :show-delete="false"
     :show-export="false"
-    :show-print="false"
+    :show-print="true"
     :show-push-down="canPushDown"
     :can-push-down="canPushDown"
     push-down-label="下推"
@@ -235,7 +236,9 @@ function invalidateCommand() {
   resetProductionDraft("productionPlan");
 }
 let sourceEpoch=0;
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort().join("\0")], (next, previous) => {
+  // Returning from the print frame refreshes the session even when access is unchanged.
+  if (previous && next.every((value,index) => value === previous[index])) return;
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   invalidateCommand();
   accessEpoch += 1;

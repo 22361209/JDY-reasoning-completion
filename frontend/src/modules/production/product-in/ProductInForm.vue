@@ -1,5 +1,6 @@
 <template>
   <DocumentForm
+    print-type="product-in"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -82,7 +83,6 @@
     @source-select="openSourceSelector"
     @delete-document="noop"
     @export-document="document.exportCurrent"
-    @print-document="document.printCurrent"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
     @open-red-reverse-bill="document.openRedReverseBill"

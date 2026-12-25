@@ -876,11 +876,11 @@ export const featureScope: FeatureScopeItem[] = [
     "module": "系统设置",
     "feature": "打印模板设计器",
     "description": "可视化设计打印模板",
-    "approval": "后面再说",
-    "decision": "later",
+    "approval": "要（用户确认阶段四）",
+    "decision": "build",
     "priority": "P3",
-    "targetVersion": "后续",
-    "note": "固定模板先够用"
+    "targetVersion": "第一版",
+    "note": "通过打印模板设置提供受控区块和列设计、分页预览与浏览器打印。"
   },
   {
     "id": "F104",

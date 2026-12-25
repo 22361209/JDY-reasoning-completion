@@ -22,7 +22,8 @@
     :can-freeze="canFreeze"
     :can-unfreeze="canUnfreeze"
     :can-delete="false"
-    :can-output="false"
+    :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(form.status)"
+    :print-target="{type:'production-task',billNo:form.billNo,version:String(expectedVersion ?? '')+':'+form.status}"
     :show-audit="true"
     :show-reverse="true"
     :show-red-reverse="false"
@@ -33,7 +34,7 @@
     :show-unfreeze="true"
     :show-delete="false"
     :show-export="false"
-    :show-print="false"
+    :show-print="true"
     :show-push-down="true"
     :can-push-down="canPushDown"
     push-down-label="下推生产领料单"
@@ -440,7 +441,9 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
-watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort().join("\0")], (next, previous) => {
+  // Returning from the print frame refreshes the session even when access is unchanged.
+  if (previous && next.every((value,index) => value === previous[index])) return;
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   selectedPlan.value="";
   retryPreview.value = false;

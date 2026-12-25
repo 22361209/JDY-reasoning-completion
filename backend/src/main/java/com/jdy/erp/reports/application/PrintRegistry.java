@@ -67,6 +67,7 @@ public class PrintRegistry {
             csv.append("制单,").append(escapeCsv(String.valueOf(payload.header().get("createdByName")))).append('\n');
             csv.append("审核,").append(escapeCsv(String.valueOf(payload.header().get("auditorName")))).append('\n');
         }
+        for (var c : payload.extras()) csv.append(c.title()).append(',').append(c.csv(payload.header())).append('\n');
         csv.append("往来单位,").append(escapeCsv(counterparty(payload))).append('\n');
         csv.append("业务日期,").append(escapeCsv(String.valueOf(payload.header().get("billDate")))).append('\n');
         if (payload.header().containsKey("currency"))
@@ -140,6 +141,8 @@ public class PrintRegistry {
             .append("<div>往来单位：").append(escapeHtml(counterparty(payload))).append("</div>")
             .append("<div>业务日期：").append(escapeHtml(String.valueOf(payload.header().get("billDate")))).append("</div>")
             .append("<div>状态：").append(escapeHtml(String.valueOf(payload.header().get("status")))).append("</div>");
+        for (var c : payload.extras()) html.append("<div>").append(c.title()).append("：")
+            .append(escapeHtml(c.value(payload.header()))).append("</div>");
         var redSourceBillNo = String.valueOf(payload.header().getOrDefault("redSourceBillNo", ""));
         if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
             html.append("<div>来源原单：").append(escapeHtml(redSourceBillNo)).append("</div>");
@@ -314,6 +317,7 @@ public class PrintRegistry {
     }
 
     private boolean canRead(String type) {
+        if (entry(type).category().equals("委外")) return permissionService.hasPermission("production.document.read");
         return documentPermissionPolicy.hasPermission(permissionDocumentType(type), DocumentAction.READ);
     }
 
@@ -329,12 +333,12 @@ public class PrintRegistry {
         boolean decimal = column.numeric() && !key.equals("lineNo");
         Integer precision = decimal ? switch (key) {
             case "exchangeRate", "originalUnitPrice", "unitPrice", "taxInclusiveUnitPrice" -> 6;
-            case "qty", "taxRate" -> 4;
+            case "qty", "issueQty", "availableQty", "completedQty", "totalQty", "taxRate" -> 4;
             default -> 2;
         } : null;
         String unit = switch (key) {
             case "taxRate" -> "%";
-            case "qty" -> "unit";
+            case "qty", "issueQty", "availableQty", "completedQty", "totalQty" -> "unit";
             case "grossWeight", "netWeight" -> "kg";
             case "exchangeRate" -> "";
             case "baseAmount" -> "本位币";
@@ -343,7 +347,7 @@ public class PrintRegistry {
         String missing = switch (key) {
             case "partnerCode", "partnerName" -> "未维护";
             case "ownCode", "ownName", "productCode", "productName", "spec", "unit", "warehouse",
-                 "counterparty", "currency", "taxIncluded" -> "历史未留存";
+                 "supplierCode", "bomCode", "sourceWarehouse", "counterparty", "currency", "taxIncluded" -> "历史未留存";
             default -> decimal ? "历史未留存" : "";
         };
         return new PrintFieldDef(key, column.title(), level, decimal ? "decimal" : key.equals("billDate") ? "date" : "text",
@@ -358,6 +362,7 @@ public class PrintRegistry {
             new Column("status","状态"), new Column("counterparty","往来单位"), new Column("createdByName","制单")));
         if (production) header.addAll(List.of(new Column("auditorName","审核"), new Column("currentWorkshopName","车间现名参考"),
             new Column("redSourceBillNo","红冲原单号")));
+        if (type.equals("product-in")) header.add(new Column("moldNo","模具号"));
         if (trade) header.add(new Column("currency","币种"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
@@ -365,10 +370,18 @@ public class PrintRegistry {
         if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
         columns.add(new Column("netWeight","净重",true));
         columns.add(new Column("grossWeight","毛重",true));
-        String permission = documentPermissionPolicy.permissionCode(permissionDocumentType(type), DocumentAction.READ);
+        if (type.equals("material-issue")) columns.add(new Column("heatLotNo","炉批号"));
+        boolean trace = entry(type).traceable();
+        if (trace) {
+            header = traceHeader(type);
+            columns = traceColumns(type);
+            summary.clear();
+            summary.add(new Column("totalQty","合计数量",true));
+        }
+        String permission = category.equals("委外") ? "production.document.read" : documentPermissionPolicy.permissionCode(permissionDocumentType(type), DocumentAction.READ);
         return new PrintDocumentMeta(type, title(type), category, permission.substring(0, permission.lastIndexOf('.')),
-            type.equals("stock-count-loss") ? List.of("DRAFT","AUDITED") : List.of("DRAFT","AUDITED","REVERSED"),
-            trade ? List.of(DisplayMode.values()) : List.of(DisplayMode.OWN), true, trade,
+            trace || type.equals("stock-count-loss") ? List.of("DRAFT","AUDITED") : List.of("DRAFT","AUDITED","REVERSED"),
+            trade ? List.of(DisplayMode.values()) : List.of(DisplayMode.OWN), !trace, trade,
             header.stream().map(c -> field("header",c)).toList(), columns.stream().map(c -> field("line",c)).toList(),
             summary.stream().map(c -> field("summary",c)).toList(), read, manage);
     }
@@ -444,7 +457,16 @@ public class PrintRegistry {
         DocumentPayload load(String billNo, DisplayMode mode, boolean historical);
     }
 
-    private record Entry(String type, String label, String category, String permissionKey, Loader loader) {}
+    private record Entry(String type, String label, String category, String permissionKey, Loader loader, boolean traceable) {
+        Entry(String type,String label,String category,String key,Loader loader) {
+            this(type,label,category,key,loader,false);
+        }
+    }
+
+    private Entry trace(String type,String label,String key,String sql) {
+        return new Entry(type,label,type.startsWith("outsourcing-") ? "委外" : "生产",key,
+            (bill,mode,historical) -> tracePayload(type,bill,mode,sql),true);
+    }
 
     private Entry trade(String type, String label, String category, String key) {
         // Only these internal constants can become SQL identifiers.
@@ -475,7 +497,133 @@ public class PrintRegistry {
         new Entry("material-return", "生产退料单", "生产", "materialReturn",
             (billNo, mode, historical) -> materialReturnPayload(billNo)),
         new Entry("product-in", "产品入库单", "生产", "productIn",
-            (billNo, mode, historical) -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo))
+            (billNo, mode, historical) -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo)),
+        trace("production-plan", "生产计划单", "productionPlan", """
+            SELECT b.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
+                   b.department_name_snapshot AS counterparty, b.plan_reason AS remark,
+                   b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
+                   coalesce(l.line_no,1) AS "lineNo",
+                   CASE WHEN l.id IS NULL THEN b.product_code_snapshot ELSE l.product_code_snapshot END AS "productCode",
+                   CASE WHEN l.id IS NULL THEN b.product_name_snapshot ELSE l.product_name_snapshot END AS "productName",
+                   CASE WHEN l.id IS NULL THEN b.product_spec_snapshot ELSE l.product_spec_snapshot END AS "spec",
+                   CASE WHEN l.id IS NULL THEN b.product_unit_snapshot ELSE l.product_unit_snapshot END AS "unit",
+                   CASE WHEN l.id IS NULL THEN b.bom_code_snapshot ELSE l.bom_code_snapshot END AS "bomCode",
+                   CASE WHEN l.id IS NULL THEN b.warehouse_name_snapshot ELSE l.warehouse_name_snapshot END AS warehouse,
+                   CASE WHEN l.id IS NULL THEN b.planned_qty ELSE l.planned_qty END AS qty,
+                   l.line_remark AS "lineRemark", l.source_sales_order_no AS "sourceOrderNo"
+            FROM production_plan b
+            LEFT JOIN production_plan_line l ON l.plan_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("production-task", "生产任务单", "productionTask", """
+            SELECT b.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
+                   b.workshop_name_snapshot AS counterparty, p.bill_no AS "sourceBillNo",
+                   b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
+                   1 AS "lineNo",
+                   b.product_code_snapshot AS "productCode",
+                   b.product_name_snapshot AS "productName",
+                   b.product_spec_snapshot AS "spec",
+                   b.product_unit_snapshot AS "unit",
+                   b.bom_code_snapshot AS "bomCode",
+                   b.warehouse_name_snapshot AS warehouse,
+                   b.qty AS qty,
+                   b.completed_qty AS "completedQty", b.product_line_remark_snapshot AS "lineRemark"
+            FROM production_task b LEFT JOIN production_plan p ON p.id=b.plan_id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("material-scrap", "材料报废单", "materialScrap", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.workshop_name_snapshot AS counterparty, i.bill_no AS "sourceBillNo", b.remark,
+                   b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.source_warehouse_name_snapshot AS "sourceWarehouse", l.source_warehouse_code_snapshot AS "sourceWarehouseCode",
+                   l.is_stock_in AS "stockIn", l.target_warehouse_name_snapshot AS "targetWarehouse", l.target_warehouse_code_snapshot AS "targetWarehouseCode",
+                   l.issue_qty_snapshot AS "issueQty", l.available_scrap_qty_snapshot AS "availableQty",
+                   l.scrap_qty AS qty, l.scrap_reason AS "lineRemark"
+            FROM production_material_scrap b JOIN production_material_issue i ON i.id=b.source_issue_id
+            LEFT JOIN production_material_scrap_line l ON l.scrap_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("outsourcing-work-order", "委外加工单", "outsourcing", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
+                   b.source_bill_no AS "sourceBillNo", b.remark,
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.bom_code_snapshot AS "bomCode",
+                   l.warehouse_code_snapshot AS warehouse,
+                   l.qty AS qty
+            FROM outsourcing_work_order b
+            LEFT JOIN outsourcing_work_order_line l ON l.work_order_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("outsourcing-material-issue", "委外发料单", "outsourcing", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
+                   b.source_work_order_no AS "sourceBillNo", b.remark,
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.warehouse_code_snapshot AS warehouse,
+                   l.qty AS qty
+            FROM outsourcing_material_issue b
+            LEFT JOIN outsourcing_material_issue_line l ON l.issue_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("outsourcing-receipt", "委外入库单", "outsourcing", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
+                   b.source_work_order_no AS "sourceBillNo", b.remark,
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.warehouse_code_snapshot AS warehouse,
+                   l.qty AS qty
+            FROM outsourcing_receipt b
+            LEFT JOIN outsourcing_receipt_line l ON l.receipt_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("outsourcing-return", "委外退回单", "outsourcing", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
+                   b.source_receipt_no AS "sourceBillNo",
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.warehouse_code_snapshot AS warehouse,
+                   l.qty AS qty
+            FROM outsourcing_return b
+            LEFT JOIN outsourcing_return_line l ON l.return_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """),
+        trace("outsourcing-scrap", "委外报废单", "outsourcing", """
+            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+                   b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
+                   b.source_receipt_no AS "sourceBillNo",
+                   l.line_no AS "lineNo",
+                   l.product_code_snapshot AS "productCode",
+                   l.product_name_snapshot AS "productName",
+                   l.product_spec_snapshot AS "spec",
+                   l.product_unit_snapshot AS "unit",
+                   l.warehouse_code_snapshot AS warehouse,
+                   l.qty AS qty
+            FROM outsourcing_scrap b
+            LEFT JOIN outsourcing_scrap_line l ON l.scrap_id=b.id
+            WHERE b.bill_no=? ORDER BY "lineNo"
+            """)
     );
 
     private Entry entry(String type) {
@@ -667,6 +815,76 @@ public class PrintRegistry {
         return new DocumentPayload(header.get(0), lines);
     }
 
+    private static ArrayList<Column> traceHeader(String type) {
+        var fields = new ArrayList<>(List.of(new Column("billNo","单据编号"), new Column("billDate","业务日期"),
+            new Column("status","状态")));
+        boolean vendor = type.startsWith("outsourcing-");
+        if (vendor) fields.add(new Column("supplierCode","供应商编码"));
+        else fields.addAll(List.of(new Column("createdByName","制单"),new Column("auditorName","审核")));
+        fields.add(new Column("counterparty",vendor ? "供应商" : type.equals("production-plan") ? "部门" : "车间"));
+        if (!type.equals("production-plan")) fields.add(new Column("sourceBillNo","来源单号"));
+        if (!List.of("production-task","outsourcing-return","outsourcing-scrap").contains(type))
+            fields.add(new Column("remark","备注"));
+        return fields;
+    }
+
+    private static ArrayList<Column> traceColumns(String type) {
+        var fields = new ArrayList<>(List.of(new Column("lineNo","行号",true), new Column("productCode","物料编码"),
+            new Column("productName","物料名称"),new Column("spec","规格型号"),new Column("unit","单位")));
+        if (List.of("production-plan","production-task","outsourcing-work-order").contains(type))
+            fields.add(new Column("bomCode","BOM 编码"));
+        if (type.equals("material-scrap")) {
+            fields.addAll(List.of(new Column("sourceWarehouseCode","来源仓编码"), new Column("sourceWarehouse","来源仓"),
+                new Column("targetWarehouseCode","目标仓编码"), new Column("targetWarehouse","目标仓"),
+                new Column("issueQty","领料量",true),new Column("availableQty","可报废量",true),
+                new Column("qty","报废量",true), new Column("lineRemark","报废原因")));
+        } else {
+            fields.add(new Column("warehouse",type.startsWith("outsourcing-") ? "仓库编码" : "仓库"));
+            fields.add(new Column("qty",type.startsWith("production-") ? "计划量" : "数量",true));
+            if (type.equals("production-task")) fields.add(new Column("completedQty","完工量",true));
+            if (type.equals("production-plan")) fields.add(new Column("sourceOrderNo","来源订单"));
+            if (type.startsWith("production-")) fields.add(new Column("lineRemark","行备注"));
+        }
+        return fields;
+    }
+
+    private DocumentPayload tracePayload(String type,String bill,DisplayMode mode,String sql) {
+        require(mode == null || mode == DisplayMode.OWN);
+        var rows = jdbcTemplate.queryForList(sql,bill);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据不存在");
+        var header = new LinkedHashMap<String,Object>();
+        for (var c : traceHeader(type)) header.put(c.key(),rows.get(0).get(c.key()));
+        if (!List.of("DRAFT","AUDITED").contains(header.get("status")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
+        var fields = traceColumns(type);
+        for (var c : traceHeader(type)) {
+            if (java.util.Objects.toString(header.get(c.key()),"").isBlank())
+                header.put(c.key(),switch (c.key()) {
+                    case "createdByName" -> "历史未留存";
+                    case "auditorName" -> "AUDITED".equals(header.get("status")) ? "历史未留存" : "";
+                    case "sourceBillNo" -> type.startsWith("outsourcing-") && !type.equals("outsourcing-work-order")
+                        ? "历史未留存" : "";
+                    default -> field("header",c).missingPolicy();
+                });
+        }
+        var lines = new ArrayList<Map<String,Object>>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (var row : rows) {
+            if (row.get("lineNo") == null) continue;
+            var line = new LinkedHashMap<String,Object>();
+            for (var c : fields) {
+                line.put(c.key(),row.get(c.key()));
+                if (java.util.Objects.toString(line.get(c.key()),"").isBlank())
+                    line.put(c.key(),c.key().startsWith("targetWarehouse") && Boolean.TRUE.equals(row.get("stockIn"))
+                        ? "历史未留存" : field("line",c).missingPolicy());
+            }
+            total = total.add((BigDecimal)row.get("qty"));
+            lines.add(line);
+        }
+        header.put("totalQty",total);
+        return new DocumentPayload(header,lines,null,fields);
+    }
+
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
@@ -675,7 +893,7 @@ public class PrintRegistry {
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
                    COALESCE(SUM(l.amount), 0) AS "totalAmount",
-                   original.bill_no AS "redSourceBillNo"
+                   original.bill_no AS "redSourceBillNo", to_jsonb(b)->>'mold_no' AS "moldNo"
             FROM %s b
             JOIN production_task t ON t.id = b.task_id
             LEFT JOIN %s original ON original.id = b.red_source_bill_id
@@ -687,7 +905,7 @@ public class PrintRegistry {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
         }
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.line_no AS "lineNo", to_jsonb(l)->>'heat_lot_no' AS "heatLotNo",
                    '' AS "sourceOrderNo",
                    {display:l.product_code_snapshot} AS "productCode",
                    {display:l.product_name_snapshot} AS "productName",
@@ -708,6 +926,11 @@ public class PrintRegistry {
             WHERE b.bill_no = ?
             ORDER BY l.line_no
             """).formatted(lineTable, table, billColumn), billNo);
+        if (table.equals("production_material_issue")) {
+            var fields = new ArrayList<>(columns(true,null));
+            fields.add(new Column("heatLotNo","炉批号"));
+            return new DocumentPayload(header.get(0),lines,null,fields);
+        }
         return new DocumentPayload(header.get(0), lines);
     }
 
@@ -1140,7 +1363,8 @@ public class PrintRegistry {
         if (payload.header().containsKey("currency")) baseLines.add("币种：" + payload.header().get("currency"));
         if (payload.mode()!=null) baseLines.add("汇率：" + payload.summary("exchangeRate")
             + "    本位币含税合计：" + payload.summary("baseAmount"));
-        baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().get("totalAmount"));
+        for (var c : payload.extras()) baseLines.add(c.title()+"："+c.value(payload.header()));
+        baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().getOrDefault("totalAmount",payload.header().get("totalQty")));
         var columns = payload.columns();
         for (var line : payload.lines()) {
             for (int i=0; i<columns.size(); i+=3) {
@@ -1346,7 +1570,15 @@ public class PrintRegistry {
         }
     }
 
-    private record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode) {
+    private record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode, List<Column> custom) {
+        DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines,DisplayMode mode) { this(header,lines,mode,null); }
+
+        List<Column> extras() {
+            return List.of(new Column("moldNo","模具号"),new Column("supplierCode","供应商编码"),
+                new Column("sourceBillNo","来源单号"),new Column("remark","备注")).stream()
+                .filter(c -> header.get(c.key()) != null).toList();
+        }
+
         DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines) { this(header,lines,null); }
 
         String summary(String key) {
@@ -1354,6 +1586,7 @@ public class PrintRegistry {
         }
 
         List<Column> columns() {
+            if (custom != null) return custom;
             return PrintRegistry.columns(header.containsKey("auditorName"), mode);
         }
     }

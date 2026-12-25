@@ -224,7 +224,15 @@ export const printTemplateDocumentTypes = [
   { documentType: "stock-count-loss", documentTitle: "盘亏单" },
   { documentType: "material-issue", documentTitle: "生产领料单" },
   { documentType: "material-return", documentTitle: "生产退料单" },
-  { documentType: "product-in", documentTitle: "产品入库单" }
+  { documentType: "product-in", documentTitle: "产品入库单" },
+  { documentType: "production-plan", documentTitle: "生产计划单" },
+  { documentType: "production-task", documentTitle: "生产任务单" },
+  { documentType: "material-scrap", documentTitle: "材料报废单" },
+  { documentType: "outsourcing-work-order", documentTitle: "委外加工单" },
+  { documentType: "outsourcing-material-issue", documentTitle: "委外发料单" },
+  { documentType: "outsourcing-receipt", documentTitle: "委外入库单" },
+  { documentType: "outsourcing-return", documentTitle: "委外退回单" },
+  { documentType: "outsourcing-scrap", documentTitle: "委外报废单" }
 ];
 
 export const defaultPrintTemplateForm: PrintTemplateConfig = {
