@@ -20,7 +20,10 @@ services:
       BLD_DB_PASSWORD: ${BLD_DB_PASSWORD:?Set BLD_DB_PASSWORD}
       BLD_MAINTENANCE_DB_PASSWORD: ${BLD_MAINTENANCE_DB_PASSWORD:?Set BLD_MAINTENANCE_DB_PASSWORD}
     volumes:
-      - ${BLD_PGDATA_DIR:-/data/erp/pgdata}:/var/lib/postgresql/data
+      - type: bind
+        source: ${BLD_PGDATA_DIR:-/data/erp/pgdata}
+        target: /var/lib/postgresql/data
+        bind: {create_host_path: false}
       - ../scripts/dbpt:/docker-entrypoint-initdb.d/dbpt:ro
       - ../scripts/dbpt/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
     healthcheck:
@@ -32,6 +35,7 @@ services:
   redis:
     <<: *runtime
     image: redis:7
+    command: ["redis-server", "--maxmemory", "1536mb", "--maxmemory-policy", "noeviction", "--save", "", "--appendonly", "no"]
     cpus: 1
     mem_limit: 2g
     networks: [data]
@@ -60,8 +64,8 @@ services:
     environment:
       TZ: Asia/Shanghai
       SPRING_PROFILES_ACTIVE: prod
-      SERVER_FORWARD_HEADERS_STRATEGY: native
-      BLD_COOKIE_SECURE: ${BLD_COOKIE_SECURE:-false}
+      SERVER_FORWARD_HEADERS_STRATEGY: ${SERVER_FORWARD_HEADERS_STRATEGY:-native}
+      BLD_COOKIE_SECURE: ${BLD_COOKIE_SECURE:-true}
       BLD_PUBLIC_BASE_URL: ${BLD_PUBLIC_BASE_URL:-}
       BLD_DB_URL: jdbc:postgresql://postgres:5432/erp_platform
       BLD_DB_USERNAME: erp_platform_runtime
@@ -100,7 +104,7 @@ services:
       TZ: Asia/Shanghai
     networks: [edge]
     ports:
-      - "${BLD_HTTP_BIND:-0.0.0.0:80}:80"
+      - "${BLD_HTTP_BIND:-127.0.0.1:8088}:80"
     depends_on:
       backend: {condition: service_healthy}
     healthcheck:
@@ -111,7 +115,7 @@ services:
 
 networks:
   edge:
-    name: ${COMPOSE_PROJECT_NAME}-edge
+    name: ${COMPOSE_PROJECT_NAME:-bld-erp}-edge
   data:
-    name: ${COMPOSE_PROJECT_NAME}-data
+    name: ${COMPOSE_PROJECT_NAME:-bld-erp}-data
     internal: true

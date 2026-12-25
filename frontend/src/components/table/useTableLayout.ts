@@ -8,7 +8,7 @@ type Setting = Pick<TableCoreColumn, "key" | "width" | "fixed" | "visible">;
 export type LayoutColumn = TableCoreColumn & { visible: boolean };
 
 function previousKey(scope: string) {
-  return columnScope(scope.replace(/^bld:/, "jdy:"));
+  return columnScope(scope.replace(/(^|\/)bld:/, "$1jdy:"));
 }
 
 function readSettings(key: string, previous: string): Setting[] {

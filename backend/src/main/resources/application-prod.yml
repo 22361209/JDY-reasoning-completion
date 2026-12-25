@@ -5,7 +5,13 @@ server:
       cookie:
         http-only: true
         same-site: lax
-        secure: ${BLD_COOKIE_SECURE:false}
+        secure: ${BLD_COOKIE_SECURE:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 bld:
   security:

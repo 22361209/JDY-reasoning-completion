@@ -2157,7 +2157,9 @@ function applyOperationLogPreset(preset: ListFilterPreset, message = "") {
 }
 
 function persistOperationLogPresets() {
-  localStorage.setItem(operationLogPresetKey(), JSON.stringify(operationLogPresets.value));
+  try {
+    localStorage.setItem(operationLogPresetKey(), JSON.stringify(operationLogPresets.value));
+  } catch { /* Keep presets available for this session. */ }
 }
 
 function operationLogPresetKey() {

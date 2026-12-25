@@ -162,7 +162,7 @@ prod_compose exec -T postgres psql -X -U postgres -d erp_platform -c "SELECT cod
 
 确认四个服务健康、默认账号查询返回零行、脚本退出码为 0、FIRST 为 READY 且具名管理员能登录。任一失败保持入口关闭，检查服务日志，禁止为重试删除数据目录。初始化 SQL 只在空盘运行。确认后从 `.env.prod` 移除两项 `BLD_BOOTSTRAP_*`，执行 `prod_compose up -d --force-recreate --wait backend frontend`。登录 FIRST 做一次备份并核对备份列表。另行将备份和平台数据安全复制到独立介质，同盘备份无法防止整盘故障。
 
-只开放宿主机 TLS 反代。示例将前端绑定在 `127.0.0.1:8088`，宿主机 Nginx 的 HTTPS 虚拟主机应限定域名，覆盖转发头并保留原始 Host。容器入口会信任上游协议头，不能让外部绕过宿主机代理。若省略绑定变量，Compose 会使用 `0.0.0.0:80`。内部 API、PostgreSQL 和 Redis 都不映射主机端口。
+只开放宿主机 TLS 反代。示例将前端绑定在 `127.0.0.1:8088`，宿主机 Nginx 的 HTTPS 虚拟主机应限定域名，覆盖转发头并保留原始 Host。容器入口会信任上游协议头，不能让外部绕过宿主机代理。省略绑定变量时仍监听回环地址。HTTPS 默认使用 `BLD_COOKIE_SECURE=true` 和 `SERVER_FORWARD_HEADERS_STRATEGY=native`。临时直接用 IP 调试 HTTP 时，限制来源 IP，并同时设置 `BLD_COOKIE_SECURE=false` 和 `SERVER_FORWARD_HEADERS_STRATEGY=none`。内部 API、PostgreSQL 和 Redis 都不映射主机端口。
 
 ```nginx
 location / {

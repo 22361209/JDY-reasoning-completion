@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const migrationDir = path.join(root, "backend/src/main/resources/db");
-const javaRoot = path.join(root, "backend/src/main/java/com/jdy/erp");
+const javaRoot = path.join(root, "backend/src/main/java/com/bld/erp");
 const outPath = path.resolve(process.argv[2] || "verification/runs/dbpt/inventory/current.json");
 
 function walk(dir, predicate = () => true) {

@@ -155,23 +155,38 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
     stripTypeScriptTypes(layoutSource.replace(/^import .*$/gm,"").replace(/^export /gm,""))+"return useTableLayout")(
     fn=>({get value(){return fn();}}), value=>({value}), (key,cb)=>cb(key.value), key=>key, ()=>({}),
     {getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)});
-  const createLayout = () => makeLayout(()=>"new",()=>[
+  const salesKey = "form:sales-order/bld:entry-columns:sales-order:codes-v3";
+  const legacyKey = "form:sales-order/bld:entry-columns:sales-order:PARTNER";
+  const createLayout = () => makeLayout(()=>salesKey,()=>[
     {key:"productCode",title:"我方编码",visible:true},{key:"partnerMaterialCode",title:"对方编码",visible:false}
-  ],()=>"old:PARTNER");
-  const seeded = () => makeLayout(()=>"bld:bom-entry-columns:v1",()=>[{key:"part",title:"配件"},{key:"qty",title:"数量"}]);
-  storage.set("jdy:bom-entry-columns:v1",'[{"key":"part","visible":false}]');
+  ],()=>legacyKey);
+  const bomKey = "form:bom/bld:bom-entry-columns:v1";
+  const oldBomKey = "form:bom/jdy:bom-entry-columns:v1";
+  const seeded = () => makeLayout(()=>bomKey,()=>[{key:"part",title:"配件"},{key:"qty",title:"数量"}]);
+  storage.set(oldBomKey,'[{"key":"part","visible":false}]');
   assert.equal(seeded().columns.value[0].visible,false);
-  storage.set("jdy:bom-entry-columns:v1","[]");
+  assert(!storage.has(oldBomKey) && storage.has(bomKey));
+  storage.set(oldBomKey,"[]");
   assert.equal(seeded().columns.value[0].visible,false);
   seeded().reset();
-  assert(!storage.has("jdy:bom-entry-columns:v1"));
+  assert(!storage.has(oldBomKey) && !storage.has(bomKey));
   assert.equal(seeded().columns.value[0].visible,true);
+  const priorSales = "form:sales-order/jdy:entry-columns:sales-order:PARTNER";
+  storage.set(priorSales,'[{"key":"partnerMaterialCode","visible":true,"width":213}]');
   const layout = createLayout();
-  assert.deepEqual(layout.columns.value.map(c=>c.visible),[false,true]);
+  assert(!storage.has(priorSales) && storage.has(salesKey));
+  assert.equal(layout.columns.value.find(c=>c.key==="partnerMaterialCode").width,213);
+  const codeVisibility = table => ["productCode","partnerMaterialCode"].map(key=>table.columns.value.find(c=>c.key===key).visible);
+  assert.deepEqual(codeVisibility(layout),[false,true]);
   layout.persist(layout.columns.value.map(c=>({...c,visible:false})));
-  assert.deepEqual(layout.columns.value.map(c=>c.visible),[true,false]);
+  assert.deepEqual(codeVisibility(layout),[true,false]);
+  storage.set(priorSales,storage.get(legacyKey));
+  const oldSalesKey = salesKey.replace("/bld:", "/jdy:");
+  storage.set(oldSalesKey,storage.get(salesKey));
   layout.reset();
-  assert.deepEqual(createLayout().columns.value.map(c=>c.visible),[true,false]);
+  for (const key of [priorSales,legacyKey,oldSalesKey]) assert(!storage.has(key));
+  assert.equal(storage.get(salesKey),"[]");
+  assert.deepEqual(codeVisibility(createLayout()),[true,false]);
   for(const [file,slot] of [[shell,"shell-topbar-collab-slot"],[css,"doc-collab-action-slot"],[host,"collaboration-banner"]])
     assert(file.replaceAll(/\s/g,"").replaceAll(";}","}").includes('[data-slot="'+slot+'"]:empty{display:none}'));
   const {stockWarnings,stockKey,pendingIssue}=await load("workspace/lineHints");
