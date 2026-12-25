@@ -151,10 +151,29 @@ export interface PrintRevision {
   createdBy: string; createdAt: string; publishedBy?: string; publishedAt?: string; layout?: PrintLayout;
 }
 type PreviewOptions = { templateCode?: string; stage?: "published" | "draft"; roleCode?: string };
+function queryString(params: Record<string,string | undefined>, prefix = "?") {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value !== undefined) query.set(key, value);
+  return query.size ? prefix + query.toString() : "";
+}
+function printObject(value: unknown): value is Record<string,unknown> {
+  return !!value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).length > 0;
+}
+function validTemplate(value: unknown) {
+  if (!printObject(value) || typeof value.documentType !== "string" || typeof value.templateCode !== "string") return false;
+  const layout = value.editLayout;
+  return layout === undefined || (printObject(layout) && printObject(layout.header) && printObject(layout.footer)
+    && printObject(layout.signatures) && printObject(layout.page) && Array.isArray(layout.page.marginMm)
+    && layout.page.marginMm.length === 4);
+}
 async function templateRequest<T>(type: string, path: string, method: string, body?: unknown, signal?: AbortSignal) {
   const url = "/api/documents/" + encodeURIComponent(type) + "/" + path;
   const result = await callDocument(url, method, body, signal, useSessionStore().accountSetId.value);
-  return { ...result, data: result.ok ? result.data as T : undefined };
+  const data = result.data;
+  const valid = path.split("?")[0].endsWith("/revisions") ? Array.isArray(data) && data.every(printObject)
+    : path.startsWith("print-sample-data") ? printObject(data) : validTemplate(data);
+  if (result.ok && !valid) return { ...result, ok: false, message: "打印模板响应格式异常。", data: undefined };
+  return { ...result, data: result.ok ? data as T : undefined };
 }
 export function clonePrintTemplate(type: string, body: { templateCode: string; sourceTemplateCode: string; templateName: string; roleCode?: string }, signal?: AbortSignal) {
   return templateRequest<PrintTemplateConfig>(type, "print-templates/clone", "POST", body, signal);
@@ -170,10 +189,10 @@ export function setPrintDefault(type: string, body: { templateCode: string; role
 }
 export function printRevisions(type: string, code: string, revisionNo?: number, signal?: AbortSignal) {
   return templateRequest<PrintRevision[]>(type, "print-templates/" + encodeURIComponent(code) + "/revisions" +
-    (revisionNo === undefined ? "" : "?revisionNo=" + revisionNo), "GET", undefined, signal);
+    (revisionNo === undefined ? "" : "?revisionNo=" + encodeURIComponent(String(revisionNo))), "GET", undefined, signal);
 }
 export function getPrintSampleData(type: string, options: PreviewOptions & { displayMode?: DisplayMode }, signal?: AbortSignal) {
-  return templateRequest<PrintData>(type, "print-sample-data?" + new URLSearchParams(options), "GET", undefined, signal);
+  return templateRequest<PrintData>(type, "print-sample-data" + queryString(options), "GET", undefined, signal);
 }
 
 export interface PrintTemplateConfig {
@@ -603,8 +622,8 @@ export async function printDocument(type: OutputDocumentType, billNo: string, di
   return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf${displayMode ? "?displayMode="+displayMode : ""}`);
 }
 
-export async function fetchPrintTemplateRoles(): Promise<string[]> {
-  const result = await callDocument("/api/system/print-template-roles", "GET");
+export async function fetchPrintTemplateRoles(signal?: AbortSignal): Promise<string[]> {
+  const result = await callDocument("/api/system/print-template-roles", "GET", undefined, signal, useSessionStore().accountSetId.value);
   return result.ok && Array.isArray(result.data)
     ? result.data.filter((code): code is string => typeof code === "string" && !!code.trim())
     : [];
@@ -624,15 +643,17 @@ export interface PrintData {
   documentType: string; displayMode: DisplayMode; header: Record<string, string>;
   lines: Partial<Record<string, string>>[]; summary: Record<string, string>; template: PrintTemplateConfig; layout: PrintLayout;
 }
-export async function getPrintCapabilities(): Promise<PrintCapability[] | null> {
-  const result = await callDocument("/api/documents/print-capabilities", "GET");
-  return result.ok && Array.isArray(result.data) ? result.data as PrintCapability[] : null;
+export async function getPrintCapabilities(signal?: AbortSignal): Promise<PrintCapability[] | null> {
+  const result = await callDocument("/api/documents/print-capabilities", "GET", undefined, signal, useSessionStore().accountSetId.value);
+  return result.ok && Array.isArray(result.data) && result.data.every(item =>
+    printObject(item) && typeof item.documentType === "string" && typeof item.label === "string")
+    ? result.data as PrintCapability[] : null;
 }
 
 export async function getDocumentPrintData(type: string, billNo: string, displayMode: DisplayMode = "OWN", signal?: AbortSignal, options?: PreviewOptions) {
   const account = useSessionStore().accountSetId.value;
   const url = `/api/documents/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/print-data?displayMode=${encodeURIComponent(displayMode)}`
-    + (options ? "&" + new URLSearchParams(options) : "");
+    + queryString(options ?? {}, "&");
   const result = await callDocument(url, "GET", undefined, signal, account);
   const data = result.data;
   if (result.ok && (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length)) {
@@ -643,7 +664,7 @@ export async function getDocumentPrintData(type: string, billNo: string, display
 
 export async function fetchPrintTemplates(signal?: AbortSignal, documentType?: string): Promise<{ ok: boolean; message: string; data: PrintTemplateConfig[] }> {
   const result = await callDocument("/api/documents/print-templates" + (documentType ? "?documentType=" + encodeURIComponent(documentType) : ""), "GET", undefined, signal, useSessionStore().accountSetId.value);
-  if (!result.ok || !Array.isArray(result.data)) {
+  if (!result.ok || !Array.isArray(result.data) || !result.data.every(validTemplate)) {
     return { ok: false, message: result.message || "打印模板加载失败。", data: [] };
   }
   return { ok: true, message: "", data: result.data as PrintTemplateConfig[] };
@@ -651,7 +672,7 @@ export async function fetchPrintTemplates(signal?: AbortSignal, documentType?: s
 
 export async function savePrintTemplate(documentType: string, payload: Omit<PrintTemplateConfig, "documentType" | "documentTitle" | "enabled">): Promise<{ ok: boolean; message: string; data?: PrintTemplateConfig }> {
   const result = await callDocument(`/api/documents/${encodeURIComponent(documentType)}/print-template`, "PUT", payload, undefined, useSessionStore().accountSetId.value);
-  if (!result.ok || !result.data) {
+  if (!result.ok || !validTemplate(result.data)) {
     return { ok: false, message: result.message || "打印模板保存失败。" };
   }
   return { ok: true, message: "", data: result.data as PrintTemplateConfig };
@@ -693,7 +714,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   return { ...base, supplierCode: payload.partyCode };
 }
 
-async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal, account?: string): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean }> {
+async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal, account?: string): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean; accountConflict: boolean }> {
   try {
     const attempt = method==="POST" && url.startsWith("/api/production/") && body
       ? await productionAttempt(url,body as Record<string,unknown>) : undefined;
@@ -708,16 +729,16 @@ async function callDocument(url: string, method: string, body?: unknown, signal?
     if (url.startsWith("/api/production/") || /^\/api\/document-lifecycle\/(productionPlan|productionTask|materialIssue|materialReturn|materialScrap|productIn)\//.test(url)) {
       const result = await productionResponse(response,url);
       if (result.ok || (result.status >= 400 && result.status < 500)) attempt?.settle();
-      return result;
+      return { ...result, accountConflict: response.headers.get("X-Account-Conflict") === "true" };
     }
     if (!response.ok) {
       if (response.status < 500) attempt?.settle();
-      return { ok: false, status: response.status, ...await documentError(response) };
+      return { ok: false, status: response.status, accountConflict: response.headers.get("X-Account-Conflict") === "true", ...await documentError(response) };
     }
     const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json();
-    return { ok:true,status:response.status,versionConflict:false,message:"",data };
+    return { ok:true,status:response.status,versionConflict:false,accountConflict:false,message:"",data };
   } catch {
-    return { ok: false, status: 0, versionConflict: false, message: "网络异常，单据操作失败。" };
+    return { ok: false, status: 0, versionConflict: false, accountConflict:false, message: "网络异常，单据操作失败。" };
   }
 }
 

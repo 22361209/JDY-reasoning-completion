@@ -224,7 +224,10 @@ public class PrintRegistry {
         var copyCount = clampInt(request.copyCount, 1, 5, 1);
         lock(documentType);
         require(!BUILTIN.equalsIgnoreCase(templateCode));
-        clean(templateCode,80);
+        require(templateCode.matches("[A-Za-z0-9_-]{2,64}"));
+        clean(companyName,200);
+        clean(headerNote,240);
+        clean(footerNote,240);
         clean(templateName,120);
         role(roleCode);
         if (isDefault) clearDefaults(documentType,roleCode,templateCode);
@@ -425,6 +428,7 @@ public class PrintRegistry {
             name = account == null ? "" : java.util.Objects.toString(account.get("name"),"").trim();
         }
         template.put("companyName",name);
+        ((ObjectNode)layout.get("header")).put("companyName",name);
         if (sample) return new PrintDocumentPayload(type,display,sample(meta.headerFields(),display),
             List.of(sample(meta.lineColumns(),display)),sample(meta.summaryFields(),display),template,layout);
         var data = entry(type).loader().load(billNo,display,true);
@@ -920,7 +924,7 @@ public class PrintRegistry {
     }
 
     private static void version(ObjectNode body, Map<String,Object> row) {
-        require(body.path("expectedVersion").isInt());
+        conflict(body.path("expectedVersion").isInt());
         conflict(row.get("version").equals(body.get("expectedVersion").intValue()));
     }
 
@@ -944,12 +948,14 @@ public class PrintRegistry {
         var copy = validate(metadata(type,true,true),layout(type,row,row != null && row.get("draft") != null));
         int n = jdbcTemplate.update("""
             INSERT INTO sys_print_template(document_type,template_code,template_name,role_code,company_name,
-                enabled,is_default,updated_by,draft_revision_no) VALUES (?,?,?,?,'',false,false,?,1)
+                enabled,is_default,updated_by) VALUES (?,?,?,?,'',false,false,?)
             ON CONFLICT (document_type,template_code) DO NOTHING
             """,type,code,name,scope,session.currentUsername());
         conflict(n == 1);
         var created = find(type,code,true);
-        revision(created.get("id"),copy,false);
+        int no = revision(created.get("id"),copy,false);
+        jdbcTemplate.update("UPDATE sys_print_template SET draft_revision_no=? WHERE id=?",no,created.get("id"));
+        created.put("draftRevisionNo",no);
         created.put("draft",copy.toString());
         audit("PRINT_CLONE",type,code,scope);
         return describe(type,created,true,false);
@@ -981,7 +987,9 @@ public class PrintRegistry {
             UPDATE sys_print_template SET version=version+1,draft_revision_no=?,updated_by=?,template_name=?,role_code=? WHERE id=?
             """,no,session.currentUsername(),name,scope,id);
         audit("PRINT_DRAFT",type,code,scope);
-        return describe(type,find(type,code,true),true,false);
+        var currentRole = session.currentRoleCode();
+        var active = selected(rows(type,currentRole,false),currentRole);
+        return describe(type,find(type,code,true),true,active != null && id.equals(active.get("id")));
     }
 
     @TenantTransactional
@@ -1030,11 +1038,25 @@ public class PrintRegistry {
         var code = text(body,"templateCode",80);
         var row = BUILTIN.equals(code) ? null : find(type,code,true);
         if (row != null) {
-            if (body.has("expectedVersion")) version(body,row);
+            version(body,row);
             require(java.util.Objects.equals(role,row.get("roleCode")));
             conflict(Boolean.TRUE.equals(row.get("enabled")));
+        } else {
+            var current = jdbcTemplate.queryForList("""
+                SELECT id,version FROM sys_print_template WHERE document_type=? AND role_code IS NOT DISTINCT FROM ?
+                AND enabled AND is_default AND NOT builtin_pointer FOR UPDATE
+                """,type,role);
+            if (current.isEmpty()) conflict(!body.has("expectedVersion"));
+            else {
+                var target = current.get(0);
+                version(body,target);
+                conflict(jdbcTemplate.update("""
+                    UPDATE sys_print_template SET is_default=false,version=version+1,updated_by=?,updated_at=now()
+                    WHERE id=? AND version=? AND is_default
+                    """,session.currentUsername(),target.get("id"),target.get("version")) == 1);
+            }
         }
-        clearDefaults(type,role,code);
+        if (row != null) clearDefaults(type,role,code);
         if (row == null) {
             // A marker distinguishes explicit restore from a legacy scope with no default.
             int n = jdbcTemplate.update("""
@@ -1046,9 +1068,9 @@ public class PrintRegistry {
                 VALUES (?,'@'||gen_random_uuid(),'系统内置',?,'',true,?)
                 """,type,role,session.currentUsername());
         } else {
-            jdbcTemplate.update("""
-                UPDATE sys_print_template SET is_default=true,version=version+1,updated_at=now(),updated_by=? WHERE id=?
-                """,session.currentUsername(),row.get("id"));
+            conflict(jdbcTemplate.update("""
+                UPDATE sys_print_template SET is_default=true,version=version+1,updated_at=now(),updated_by=? WHERE id=? AND version=?
+                """,session.currentUsername(),row.get("id"),row.get("version")) == 1);
         }
         audit("PRINT_DEFAULT",type,code,role);
         return describe(type,row == null ? null : find(type,code,true),true,true);

@@ -45,7 +45,12 @@ def restore(backups):
             if name != "erp_platform":
                 assert s.query(name,"SELECT count(*) FROM sys_print_template_revision WHERE status='PUBLISHED'") == "1"
                 s.query(name,"DELETE FROM sys_print_template_revision",s.ADMIN,"Published revision is immutable")
-                print("V9 restored published revision guard verified")
+                assert s.query(name,"""SELECT count(*) FROM pg_constraint WHERE contype='f'
+                    AND conrelid='sys_print_template'::regclass AND confrelid='sys_print_template_revision'::regclass
+                    AND cardinality(conkey)=2 AND convalidated""") == "2"
+                assert s.query(name,"""SELECT indisunique AND indisvalid AND indpred IS NOT NULL FROM pg_index
+                    WHERE indexrelid='uq_sys_print_template_builtin_pointer'::regclass""") == "t"
+                print("V9 restored published revision guard, both composite keys and pointer index verified")
 
 
 def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
@@ -139,8 +144,8 @@ def verify(work):
         s.query(tenant,"""UPDATE md_product SET drawing_file_name='check.txt',
             drawing_file_data='[{"name":"check.txt","type":"text/plain","size":3,"data":"data:text/plain;base64,YWJj"}]'
             WHERE code='CP-001'""",s.MAINT)
-        s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
-            SELECT id,1,1,'PUBLISHED','{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
+        s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
+            SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(JDY_MAINTENANCE_DB_USERNAME=s.MAINT, JDY_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

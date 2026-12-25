@@ -53,7 +53,16 @@ class ImportHttpTest extends HttpSecurityFixture {
         var grants=new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",runtime).replace(":\"db\"",name);
-        for (String version:List.of("1","2","4","5","6","3")) {
+        String catalog="""
+            SELECT 'table:'||tablename FROM pg_tables WHERE schemaname='public'
+            UNION ALL SELECT 'index:'||indexdef FROM pg_indexes WHERE schemaname='public'
+            UNION ALL SELECT 'trigger:'||pg_get_triggerdef(oid) FROM pg_trigger WHERE NOT tgisinternal
+            UNION ALL SELECT 'grant:'||table_name||':'||privilege_type FROM information_schema.role_table_grants
+                WHERE table_schema='public' AND grantee=?
+            ORDER BY 1
+            """;
+        var fresh=raw.queryForList(catalog,String.class,runtime);
+        for (String version:List.of("8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -81,6 +90,15 @@ class ImportHttpTest extends HttpSecurityFixture {
             raw.execute(grants.lines().filter(line -> !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
                 .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
+            if (version.equals("8")) {
+                platform.update("UPDATE sys_account_set SET migration_version='8' WHERE code='BOMUP'");
+                mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
+                    .andExpect(status().isOk());
+                assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
+                    .andExpect(status().isOk());
+                continue;
+            }
             if (version.equals("3") || version.equals("4") || version.equals("5") || version.equals("6")) {
                 raw.update("DELETE FROM md_product_oe WHERE product_id=(SELECT id FROM md_product WHERE code='CP-001')");
                 raw.update("UPDATE md_product SET oe_no='００ab-12 / 3.4' WHERE code='CP-001'");
@@ -164,8 +182,8 @@ class ImportHttpTest extends HttpSecurityFixture {
             .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn where trace_quality='TEST'",Integer.class)).isEqualTo(2);
         assertThat(raw.update("""
-            INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
-            SELECT id,1,1,'PUBLISHED','{}' FROM sys_print_template LIMIT 1
+            INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
+            SELECT id,1,1,'PUBLISHED','fixture',now(),'{}' FROM sys_print_template LIMIT 1
             """)).isOne();
         mvc.perform(post("/api/system/account-sets/current/initialize").session(other).header(HEADER,targetId)
             .contentType("application/json").content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(

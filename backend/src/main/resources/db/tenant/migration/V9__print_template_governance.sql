@@ -17,6 +17,8 @@ CREATE TABLE sys_print_template_revision (
     published_by varchar(120),
     created_at timestamptz NOT NULL DEFAULT now(),
     published_at timestamptz,
+    CHECK ((status='PUBLISHED' AND published_by IS NOT NULL AND btrim(published_by)<>'' AND published_at IS NOT NULL)
+        OR (status='DRAFT' AND published_by IS NULL AND published_at IS NULL)),
     UNIQUE (template_id, revision_no)
 );
 CREATE INDEX print_revision_status ON sys_print_template_revision(template_id,status);
@@ -32,3 +34,12 @@ END
 $$;
 CREATE TRIGGER print_revision_guard BEFORE UPDATE OR DELETE ON sys_print_template_revision
     FOR EACH ROW EXECUTE FUNCTION protect_print_revision();
+
+ALTER TABLE sys_print_template
+    ADD CHECK (published_revision_no IS NULL OR published_revision_no >= 1),
+    ADD CHECK (draft_revision_no IS NULL OR draft_revision_no >= 1),
+    ADD FOREIGN KEY (id,published_revision_no) REFERENCES sys_print_template_revision(template_id,revision_no),
+    ADD FOREIGN KEY (id,draft_revision_no) REFERENCES sys_print_template_revision(template_id,revision_no) ON UPDATE CASCADE;
+
+CREATE UNIQUE INDEX uq_sys_print_template_builtin_pointer ON sys_print_template
+    (document_type, COALESCE(role_code,'*')) WHERE builtin_pointer;

@@ -4914,3 +4914,11 @@ th {
 .master-batch-state--fail { color: #b13d3d; }
 .master-batch-state--unknown { color: #9a5d00; font-weight: 600; }
 .master-batch-state--running { color: #2468a1; }
+
+.print-template-form input:disabled,
+.print-template-form select:disabled,
+.print-template-form textarea:disabled {
+  background: #f2f5f8;
+  color: #687789;
+  cursor: not-allowed;
+}

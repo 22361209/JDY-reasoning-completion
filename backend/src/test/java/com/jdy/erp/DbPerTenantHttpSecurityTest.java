@@ -98,7 +98,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         }
     }
 
-    private void printGovernance(String sales) throws Exception {
+    private void printGovernance(String sales,org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
         String root="/api/documents/sales-order/print-templates/";
         String sample="/api/documents/sales-order/print-sample-data";
         String draft=root+"S42/draft";
@@ -150,32 +150,87 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         }
         ((com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0")).put("label","定制列");
         ((com.fasterxml.jackson.databind.node.ObjectNode)layout.get("header")).put("companyName","修订抬头");
+        var first=(com.fasterxml.jackson.databind.node.ObjectNode)layout.at("/table/columns/0");
+        for (String value:List.of("&amp;lt;script&amp;gt;","jav&#x61;script:","&#60;b&#62;","java\nscript:",
+                "h t t p :x","https:x","vbscript:x","data:x","file:x","www.example","http&colon;x")) {
+            first.put("label",value);
+            mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+                .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",layout)))).andExpect(status().isBadRequest());
+        }
+        first.put("label","定制列");
+        var width=first.get("widthPct").decimalValue();
+        first.put("widthPct",width.add(new java.math.BigDecimal("0.011")));
         mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
-            .content(json.writeValueAsString(Map.of("expectedVersion",1,"layout",layout))))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+            .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",layout)))).andExpect(status().isBadRequest());
+        first.put("widthPct",width.add(new java.math.BigDecimal("0.01")));
+        var precise=layout.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode)precise.get("page")).putArray("marginMm")
+            .add(new java.math.BigDecimal("1.111")).add(10).add(10).add(10);
+        mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("expectedVersion",1,"layout",precise)))).andExpect(status().isBadRequest());
+        String valid="{\"expectedVersion\":1,\"layout\":"+layout+"}";
+        String exact=valid+" ".repeat(65536-valid.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+        for (String bad:List.of(exact+" ",valid.replace("\"layout\":","\"expectedVersion\":1,\"layout\":"),
+                valid.replace("\"copies\":1","\"copies\":NaN"),valid.replace("\"copies\":1","\"copies\":Infinity"),
+                valid.replace("\"marginMm\":[","\"marginMm\":[1.111,"))) {
+            mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+                .content(bad)).andExpect(status().isBadRequest());
+        }
+        for (String bad:List.of("{}","{\"expectedVersion\":0}")) {
+            mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json").content(bad))
+                .andExpect(status().isConflict());
+            mvc.perform(post(root+"S42/publish").session(session).header(HEADER,id).contentType("application/json").content(bad))
+                .andExpect(status().isConflict());
+        }
+        mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+            .content(exact)).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
         concurrentTransfer(root+"S42/publish","{\"expectedVersion\":2,\"setAsDefault\":true}",200);
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.layout.header.companyName").value("修订抬头"));
+        String scope=" FROM sys_print_template WHERE document_type='sales-order' AND role_code IS NULL";
+        String activeVersion="SELECT version"+scope+" AND enabled AND is_default";
+        assertThat(raw.queryForObject(activeVersion,Integer.class)).isEqualTo(3);
+        assertThat(raw.queryForObject("SELECT count(*)"+scope+" AND enabled AND is_default",Integer.class)).isOne();
+        assertThat(raw.queryForObject("""
+            SELECT count(*)||':'||count(*) FILTER (WHERE status='PUBLISHED') FROM sys_print_template_revision
+            WHERE template_id=(SELECT id FROM sys_print_template WHERE document_type='sales-order' AND template_code='S42')
+            """,String.class)).isEqualTo("1:1");
+        first.put("label","保留草稿");
+        mvc.perform(put(draft).session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("expectedVersion",3,"layout",layout))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.effective").value(true));
+        mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(jsonPath("$.layout.table.columns[0].label").value("定制列"));
+        for (String code:List.of("BAD/CODE","A".repeat(65)))
+            mvc.perform(put("/api/documents/sales-order/print-template").session(session).header(HEADER,id)
+                .contentType("application/json").content(json.writeValueAsBytes(Map.of("templateCode",code))))
+                .andExpect(status().isBadRequest());
         mvc.perform(put("/api/documents/sales-order/print-template").session(session).header(HEADER,id)
-            .contentType("application/json").content("{\"templateCode\":\"S42\",\"companyName\":\"新抬头\"}")).andExpect(status().isOk());
-        mvc.perform(get(history).param("revisionNo","2").session(session).header(HEADER,id))
+            .contentType("application/json").content("{\"templateCode\":\"S42\",\"companyName\":\"新抬头\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.publishedRevisionNo").value(3)).andExpect(jsonPath("$.draftRevisionNo").value(4));
+        mvc.perform(get(history).param("revisionNo","3").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].layout.table.columns[0].label").value("定制列"))
             .andExpect(jsonPath("$[0].layout.header.companyName").value("新抬头"));
-        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            var gate=new java.util.concurrent.CyclicBarrier(2);
-            var calls=new ArrayList<java.util.concurrent.Callable<Integer>>();
-            for (String code:List.of("STANDARD","S42")) calls.add(()->{
-                gate.await(10,java.util.concurrent.TimeUnit.SECONDS);
-                return mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
-                    .content(json.writeValueAsString(Map.of("templateCode",code)))).andReturn().getResponse().getStatus();
-            });
-            for (var result:pool.invokeAll(calls,30,java.util.concurrent.TimeUnit.SECONDS)) assertThat(result.get()).isEqualTo(200);
+        mvc.perform(get(history).param("revisionNo","4").session(session).header(HEADER,id))
+            .andExpect(jsonPath("$[0].layout.table.columns[0].label").value("保留草稿"));
+        for (String code:List.of("S42","BUILTIN_STANDARD")) {
+            for (String suffix:List.of("",",\"expectedVersion\":0"))
+                mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
+                    .content("{\"templateCode\":\""+code+"\""+suffix+"}")).andExpect(status().isConflict());
         }
-        mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
-            .content("{\"templateCode\":\"BUILTIN_STANDARD\"}")).andExpect(status().isOk());
+        int version=raw.queryForObject(activeVersion,Integer.class);
+        concurrentTransfer(root+"default",json.writeValueAsString(Map.of("templateCode","S42","expectedVersion",version)),200);
+        String restore=json.writeValueAsString(Map.of("templateCode","BUILTIN_STANDARD","expectedVersion",version+1));
+        for (int expected:List.of(200,409))
+            mvc.perform(post(root+"default").session(session).header(HEADER,id).contentType("application/json")
+                .content(restore)).andExpect(status().is(expected));
+        assertThat(raw.queryForObject("SELECT count(*)"+scope+" AND builtin_pointer AND is_default",Integer.class)).isOne();
+        assertThat(raw.queryForObject("SELECT count(*)"+scope+" AND enabled AND is_default",Integer.class)).isOne();
+        mvc.perform(get("/api/documents/print-templates").session(session).header(HEADER,id))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("\"templateCode\":\"@"))));
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.template.templateCode").value("BUILTIN_STANDARD"));
-        mvc.perform(get(history).session(session).header(HEADER,id)).andExpect(jsonPath("$.length()").value(2));
+            .andExpect(jsonPath("$.template.templateCode").value("BUILTIN_STANDARD"))
+            .andExpect(jsonPath("$.layout.header.companyName").isNotEmpty());
+        mvc.perform(get(history).session(session).header(HEADER,id)).andExpect(jsonPath("$.length()").value(3));
     }
 
     @Test void printRoleScope() throws Exception {
@@ -212,7 +267,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(header().string("X-Account-Conflict","true"));
         mvc.perform(get(sales).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.header.billNo").value("PRINT-S"));
-        printGovernance(sales);
+        printGovernance(sales,raw);
         mvc.perform(get(sales).param("displayMode","INVALID").session(session).header(HEADER,id))
             .andExpect(status().isBadRequest());
         for (String type:List.of("cash-transfer","purchase-plan"))

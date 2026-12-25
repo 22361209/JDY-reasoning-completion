@@ -88,6 +88,9 @@ public final class MaintenanceChannel {
         grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))
+                AND (SELECT bool_and(has_table_privilege(?, 'sys_print_template_revision',priv))
+                    FROM unnest(array['SELECT','INSERT','UPDATE','TRUNCATE']) priv)
+                AND NOT has_table_privilege(?, 'sys_print_template_revision','DELETE')
                 AND NOT bool_or(has_table_privilege(?, t, 'REFERENCES,TRIGGER'))
                 AND NOT bool_or(has_table_privilege(?, t, 'TRUNCATE'))
                     FILTER (WHERE t LIKE 'md_%' OR t IN ('sys_operation_log','inv_stock_txn'))
@@ -101,7 +104,7 @@ public final class MaintenanceChannel {
                 'production_material_scrap','production_material_scrap_line','production_completion','production_completion_line',
                 'purchase_return','purchase_return_line','inv_stock_txn','sys_operation_log']) t
             CROSS JOIN unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
-            """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("租户表权限异常");
+            """, Boolean.class,role,role,role,role,role,role,role))) throw new IllegalStateException("租户表权限异常");
     }
 
     long create(String name) {

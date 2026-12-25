@@ -28,7 +28,7 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): '8d3231e840f26cc5a1492111ba00e31c68422604a40f828271f68b841ebebb13',
+    ('tenant', 'catalog'): '4f5a547af9b28f5981dd47ccfec2f1c921fadba464e6352145122c18e24a9f90',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
     ('tenant', 'seeds'): 'b3df4fa73afdf4fcc2c76bcb2bb133b5bfea38bb96fb8e1f9ca43d6b075e34fb',
@@ -223,8 +223,18 @@ def provision(db, upgrade=False, reset_fixture=False):
             AND draft_revision_no IS NULL ORDER BY template_code""",role) == 'ROLE_CUSTOM|12.00|WAREHOUSE\nSTANDARD|19.00|'
         query(db,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
             SELECT id,1,1,'DRAFT','{}' FROM sys_print_template WHERE template_code='ROLE_CUSTOM';
-            UPDATE sys_print_template_revision SET status='PUBLISHED';""",role)
+            UPDATE sys_print_template_revision SET status='PUBLISHED',published_by='fixture',published_at=now();""",role)
         query(db,"UPDATE sys_print_template_revision SET layout_json='{}'",role,"Published revision is immutable")
+        assert query(db,"""SELECT bool_and(has_table_privilege('sys_print_template_revision',priv))
+            FROM unnest(array['SELECT','INSERT','UPDATE','TRUNCATE']) priv""",role)=='t'
+        query(db,"DELETE FROM sys_print_template_revision",role,"permission denied")
+        query(db,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,layout_json)
+            SELECT id,2,1,'PUBLISHED','{}' FROM sys_print_template WHERE template_code='ROLE_CUSTOM'""",role,"check constraint")
+        query(db,"UPDATE sys_print_template SET published_revision_no=1 WHERE template_code='ROLE_CUSTOM'",role)
+        query(db,"UPDATE sys_print_template SET published_revision_no=1 WHERE company_name='Existing' AND template_code='STANDARD'",
+              role,"foreign key")
+        query(db,"UPDATE sys_print_template SET draft_revision_no=2 WHERE template_code='ROLE_CUSTOM'",role,"foreign key")
+        query(db,"UPDATE sys_print_template SET published_revision_no=0 WHERE template_code='ROLE_CUSTOM'",role,"check constraint")
         query(db,"DELETE FROM sys_print_template_revision",MAINT,"Published revision is immutable")
         query(db,"BEGIN; TRUNCATE sys_print_template_revision,sys_print_template; ROLLBACK",role)
         print('V8 to V9 templates, runtime grants, published guards and reset rollback verified')

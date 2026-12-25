@@ -23,7 +23,25 @@ final class PrintLayoutValidator {
     private static final ObjectMapper JSON = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final Pattern UNSAFE = Pattern.compile(
-        "[\\p{Cc}&&[^\\n]]|\\p{Cf}|\\p{Cs}|[<>]|javascript\\s*:|(?:[a-z][a-z0-9+.-]*:)?//|www\\.", Pattern.CASE_INSENSITIVE);
+        "[<>]|(?:java|vb)script:|(?:data|https?|file):|//|www\\.",Pattern.CASE_INSENSITIVE);
+    private static final Pattern CONTROL = Pattern.compile("[\\p{Cc}&&[^\\n]]|\\p{Cf}|\\p{Cs}");
+    private static final Pattern ENTITY = Pattern.compile("&#(x[0-9a-f]+|[0-9]+);?",Pattern.CASE_INSENSITIVE);
+
+    private static String decode(String value) {
+        String numeric = ENTITY.matcher(value).replaceAll(match -> {
+            String digits = match.group(1);
+            boolean hex = !Character.isDigit(digits.charAt(0));
+            try {
+                int point = Integer.parseInt(hex ? digits.substring(1) : digits,hex ? 16 : 10);
+                return java.util.regex.Matcher.quoteReplacement(Character.toString(point));
+            } catch (IllegalArgumentException invalid) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"打印模板字符不合法");
+            }
+        });
+        return org.springframework.web.util.HtmlUtils.htmlUnescape(numeric
+            .replace("&colon;",":").replace("&Tab;","\t").replace("&NewLine;","\n")
+            .replace("&sol;","/").replace("&period;",".").replace("&LT;","<").replace("&GT;",">").replace("&AMP;","&"));
+    }
 
     static void require(boolean ok) {
         if (!ok) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "打印模板参数或版式不合法");
@@ -52,7 +70,15 @@ final class PrintLayoutValidator {
     }
 
     static String clean(String s, int length) {
-        require(s != null && s.length() <= length && !UNSAFE.matcher(s).find());
+        require(s != null && s.length() <= length);
+        String check = s;
+        for (int i=0; i<6; i++) {
+            String next = decode(check);
+            if (next.equals(check)) break;
+            require(i < 5);
+            check = next;
+        }
+        require(!CONTROL.matcher(check).find() && !UNSAFE.matcher(check.replaceAll("[\\s\\p{Z}]","")).find());
         return s;
     }
 
@@ -106,6 +132,7 @@ final class PrintLayoutValidator {
         require(page.path("copies").isInt() && page.get("copies").intValue() >= 1 && page.get("copies").intValue() <= 5);
         var margins = page.path("marginMm");
         require(margins.isArray() && margins.size() == 4);
+        for (var margin : margins) require(number(margin,0,50).stripTrailingZeros().scale() <= 2);
         for (int i=0; i<2; i++) {
             boolean longer = (i == 0) == orientation.equals("PORTRAIT");
             int length = size.equals("A4") ? (longer ? 297 : 210) : (longer ? 210 : 148);

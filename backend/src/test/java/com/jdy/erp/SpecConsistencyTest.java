@@ -484,6 +484,11 @@ class SpecConsistencyTest {
         assertThat(str("select unit_price from purchase_requisition_line")).isNull();
         assertThat(output.printData("purchase-requisition","REQ",DisplayMode.OWN).lines().getFirst())
             .containsEntry("unitPrice","").containsEntry("taxInclusiveUnitPrice","").containsEntry("amount","");
+        assertThat(output.printHtml("purchase-requisition","REQ").getBody())
+            .contains("<td class=\"amount\"></td><td class=\"amount\"></td>");
+        assertThat(output.exportCsv("purchase-requisition","REQ").getBody()).contains("\"\",\"\",\"\",\"\"");
+        var unpricedPdf=new String(output.printPdf("purchase-requisition","REQ").getBody(),StandardCharsets.ISO_8859_1);
+        assertThat(unpricedPdf).contains(HexFormat.of().withUpperCase().formatHex("金额：    含税单价：".getBytes(StandardCharsets.UTF_16BE)));
         line.put("supplierCode","S");
         line.put("unitPrice","1.234567");
         req.put("version",1);
