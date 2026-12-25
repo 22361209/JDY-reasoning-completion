@@ -43,9 +43,7 @@
           :data-testid="`bom-line-material-${rowIndex + 1}`"
           @focus="openMaterialLookup(rowIndex)"
           @input="handleMaterialInput(line, rowIndex)"
-          @keydown.down.prevent="moveMaterialLookup(1)"
-          @keydown.up.prevent="moveMaterialLookup(-1)"
-          @keydown.enter.prevent="confirmMaterialLookup(line, rowIndex)"
+          @keydown="materialKey($event,line,rowIndex)"
           @blur="closeMaterialLookupLater"
         />
         <button
@@ -107,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import { masterSearch } from "../modules/entry/useMasterTypeahead";
 import { lossUsage, unitQuantity } from "../modules/production/bom/bomDecimal";
 import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
 import { computed, ref } from "vue";
@@ -240,7 +239,8 @@ async function searchMaterialOptions(index: number) {
   const seq = ++materialLookupSeq;
   materialLookupOptions.value = [];
   materialLookupMessage.value = "正在查询物料…";
-  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory");
+  const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory",signal));
+  if(!result) return;
   if (seq !== materialLookupSeq || activeMaterialLookupIndex.value !== index
     || keyword !== props.lines[index]?.materialCode) return;
   materialLookupMessage.value = result.ok && result.data
@@ -269,6 +269,15 @@ function handleMaterialInput(line: BomEntryLine, index: number) {
 
 function filteredMaterialOptions(_keyword: string) {
   return materialLookupOptions.value;
+}
+
+function materialKey(event:KeyboardEvent,line:BomEntryLine,index:number) {
+  if(event.isComposing || activeMaterialLookupIndex.value!==index) return;
+  if(event.key==="Escape") {activeMaterialLookupIndex.value=null;return;}
+  if(!materialLookupOptions.value.length || !["ArrowDown","ArrowUp","Enter"].includes(event.key)) return;
+  event.preventDefault();
+  if(event.key==="Enter") confirmMaterialLookup(line,index);
+  else moveMaterialLookup(event.key==="ArrowDown"?1:-1);
 }
 
 function moveMaterialLookup(delta: number) {

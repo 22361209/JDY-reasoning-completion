@@ -438,7 +438,7 @@ async function searchSupplierOptions(keyword: string, index: number) {
   supplierLookupCursor.value = 0;
   const requestSeq = supplierLookupRequestSeq + 1;
   supplierLookupRequestSeq = requestSeq;
-  const result = await fetchListRows("supplier-master-selector", {
+  const result = await masterSearch(entryLines,signal=>fetchListRows("supplier-master-selector", {
     keyword,
     status: "启用",
     page: 1,
@@ -446,8 +446,8 @@ async function searchSupplierOptions(keyword: string, index: number) {
     columnFilters: {
       auditStatus: { operator: "等于", value: "已审核" }
     }
-  });
-  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
+  },{signal}));
+  if (!result || !accessStillCurrent(requestEpoch, "create") || requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
     return;
   }
   supplierLookupOptions.value = result.ok && result.data
@@ -669,6 +669,22 @@ function text(value: unknown) {
 
 
 defineExpose({ startNew, loadDocument });
+
+import { masterSearch } from "../../entry/useMasterTypeahead";
+import { useEntryGrid } from "../../entry/useEntryPaste";
+useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
+  paste:index=>({documentType:"purchaseRequisition",apply(items){
+    if(!manual.value || items.some((_,i)=>entryLines.value[index+i]?.id)){
+      if(items.some((item,i)=>entryLines.value[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
+      items.forEach((item,i)=>entryLines.value[index+i].qty=String(item.qty));
+    } else {
+      entryLines.value.splice(index,items.length,...items.map((item,i)=>({localId:crypto.randomUUID(),id:"",lineNo:index+i+1,
+        productId:item.productId??"",productCode:item.productCode,productName:item.productName??"",spec:item.spec??"",unit:item.unit??"",
+        qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:"",supplierName:"",
+        unitPrice:item.unitPrice==null?null:String(item.unitPrice),taxRate:"13"})));
+    }
+    markDirty();
+  }})});
 </script>
 
 <style scoped>

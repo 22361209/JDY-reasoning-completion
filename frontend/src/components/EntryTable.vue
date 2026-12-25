@@ -30,6 +30,8 @@
         data-testid="entry-add-line"
         @click="appendLine"
       >新增行</button>
+      <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && focusedLine && !focusedLine.sourceOrderNo && !focusedLine.sourceDeliveryNoticeNo && !priceLocked(focusedLine) && lines.includes(focusedLine)"
+        type="button" data-testid="entry-copy-line" @click="emit('copyLine',lines.indexOf(focusedLine))">复制本行</button>
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
@@ -631,6 +633,10 @@ const {
   columnCellTestId
 } = createEntryTableTestIds(() => props.testPrefix);
 
+import { useEntryGrid } from "../modules/entry/useEntryPaste";
+const beginUndo=useEntryGrid({rows:()=>props.lines,editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>display.value,
+  add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
+const focusedLine=ref<EntryLine>();
 const table = ref<InstanceType<typeof TableCore> | null>(null);
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
 const bulkFillLeft = ref(0);
@@ -820,6 +826,7 @@ function entryRowKey(line: EntryLine) {
 function entryRowAttrs(line: EntryLine, lineIndex: number) {
   return {
     "data-testid": `${props.testPrefix}-entry-row`,
+    onFocusin:()=>{focusedLine.value=line;},
     "data-line-no": lineLineNo(line, lineIndex)
   };
 }
@@ -894,11 +901,13 @@ function applyBulkWarehouse() {
     return;
   }
   emit("update:batchWarehouseCode", value);
+  const finish=beginUndo();
   indexes.forEach((index) => {
     props.lines[index].warehouseCode = value;
   });
   emit("markDirty");
   emit("applyBatchWarehouse", indexes);
+  finish?.();
   closeFloatingPanels();
 }
 
@@ -913,11 +922,13 @@ function applyBulkDate() {
   }
   bulkDateValue.value = normalized;
   emit("update:batchPlanDeliveryDate", normalized);
+  const finish=beginUndo();
   indexes.forEach((index) => {
     props.lines[index].planDeliveryDate = normalized;
   });
   emit("markDirty");
   emit("applyBatchPlanDeliveryDate", indexes);
+  finish?.();
   closeFloatingPanels();
 }
 
@@ -931,10 +942,12 @@ function applyBulkQty() {
   if (!indexes.length) {
     return;
   }
+  const finish=beginUndo();
   indexes.forEach((index) => {
     props.lines[index].qty = value;
   });
   emit("markDirty");
+  finish?.();
   closeFloatingPanels();
 }
 
@@ -988,6 +1001,7 @@ async function applyBulkPrice() {
     bulkPriceMessage.value = "价格来源查询失败";
     return;
   }
+  const finish=beginUndo();
   let applied = 0;
   let stale = 0;
   // Only the intersection of original and still-visible rows can receive an async result.
@@ -1020,6 +1034,7 @@ async function applyBulkPrice() {
     bulkPriceMessage.value = stale > 0 ? "目标行已变化，本次批量取价未覆盖" : "选中商品没有可用价格来源";
     return;
   }
+  finish?.();
   emit("markDirtyPreservingPaste");
   bulkPriceMessage.value = stale > 0 ? `已填充 ${applied} 行，忽略 ${stale} 行已变化目标` : `已填充 ${applied} 行`;
   closeFloatingPanels();
@@ -1234,4 +1249,5 @@ function handleLineDateKeydown(event: KeyboardEvent, line: EntryLine, lineIndex:
   }
   handleLineCellKeydown(event, lineIndex);
 }
+
 </script>

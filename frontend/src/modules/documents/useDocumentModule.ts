@@ -1,3 +1,5 @@
+import { requestPaste } from "../entry/useEntryPaste";
+import { masterSearch } from "../entry/useMasterTypeahead";
 import { tabSessions, useTabStore } from "../../stores/tabs";
 import { resetProductionInteraction } from "../production/productionInteraction";
 import { resetProductionDraft } from "../../services/productionRetry";
@@ -6,7 +8,7 @@ import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourc
 import { tradeAmounts, sumMoney } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
-import { isStructuredEntryClipboard, masterRowToOption, parseEntryClipboard } from "../../app/entryPaste";
+import { isStructuredEntryClipboard, masterRowToOption } from "../../app/entryPaste";
 import {
   documentLifecycleStatusLabel,
   lifecyclePolicyFor
@@ -26,7 +28,7 @@ import {
   type RiskyDocumentAction,
   type ZeroEntryWarning
 } from "../../app/documentModel";
-import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, loadEntryPasteCandidates, productSelectionForDocument } from "../../services/masterCandidateApi";
+import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, productSelectionForDocument } from "../../services/masterCandidateApi";
 import type { EntryPasteTargets } from "../../components/entry-table/entryPasteTargets";
 import { focusAfterEntrySelector } from "../../components/entry-table/entryFocus";
 import { useSessionStore } from "../../stores/session";
@@ -1507,39 +1509,18 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
     const isCurrent = captureStockCountRequest("create", false);
-    const candidates = await loadEntryPasteCandidates(text, productSelection);
-    if (!isCurrent() || requestSeq !== entryPasteRequestSeq || !canEdit.value) {
-      return;
-    }
-    if (!candidates.ok) {
-      message.value = candidates.message;
-      return;
-    }
-    let pasteResult;
-    try { pasteResult = parseEntryClipboard(text, candidates.refs, {
-      fallbackWarehouseCode: batchWarehouseCode.value.trim() || "CK-001",
-      defaultUnitPrice: config.defaultUnitPrice
+    requestPaste(event, {
+      documentType:config.documentType, partnerId:form.partyId,
+      fallback:batchWarehouseCode.value.trim() || "CK-001",
+      apply(lines) {
+        if (!isCurrent() || requestSeq!==entryPasteRequestSeq || !canEdit.value || form.lines[startIndex]!==targetLine) return "分录已变化，请重新粘贴";
+        const targets=resolveTargets(form.lines,lines.length);
+        if (!targets.ok) return targets.message;
+        if (targets.indexes.some(i=>form.lines[i] && sourceLocked(form.lines[i]))) return "来源行禁止覆盖";
+        if (!form.tradeType) for (const line of lines) line.unitPrice ??= config.defaultUnitPrice;
+        applyPastedEntryLines(targets.indexes,lines);
+      }
     });
-    } catch (e) { message.value = (e as Error).message; return; }
-    if (pasteResult.lines.length === 0) {
-      message.value = "未识别到可粘贴的分录。";
-      return;
-    }
-    if (!form.tradeType) {
-      for (const line of pasteResult.lines) line.unitPrice ??= config.defaultUnitPrice;
-    }
-    const targets = resolveTargets(form.lines, pasteResult.lines.length);
-    if (!targets.ok) {
-      message.value = targets.message;
-      return;
-    }
-    if (pasteResult.conflicts.length > 0) {
-      activeSelector.value = "";
-      pendingEntryPaste.value = { startIndex, targetLine, lines: pasteResult.lines, conflicts: pasteResult.conflicts, resolveTargets };
-      message.value = `有 ${pasteResult.conflicts.length} 行商品需要选择。`;
-      return;
-    }
-    applyPastedEntryLines(targets.indexes, pasteResult.lines);
   }
 
   function applyPastedEntryLines(indexes: number[], pastedLines: OrderLineForm[]) {
@@ -1617,7 +1598,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       pageSize: 20
     };
     const isCurrent = captureStockCountRequest("create", false);
-    const result = type === "product" ? await fetchProductCandidates(query, productSelection) : await fetchMasterCandidates(listKey, query);
+    const result = await masterSearch(form, signal=>type==="product" ? fetchProductCandidates(query,productSelection,signal)
+      : fetchMasterCandidates(masterSelectorListKey(type),query,signal));
+    if (!result) return;
     if (!isCurrent() || !canEdit.value) return;
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;

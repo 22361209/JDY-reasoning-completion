@@ -12,10 +12,11 @@
       {{ tab.loadingDetail ? "正在加载单据…" : tab.externallyDeleted ? "该单据已在其他页面被删除，当前未保存内容已保留只读，请另存新单或手动关闭。" : tab.loadFailed ? "单据加载失败，请重新加载。" : "该单据已在其他页面变更，请重新加载最新数据后再操作" }}
       <button v-if="!tab.loadingDetail && !tab.externallyDeleted" type="button" @click="emit('reload')">{{ tab.loadFailed ? "重新加载" : "刷新最新单据" }}</button>
     </div>
-    <div style="display:contents" :inert="tab.loadingDetail || tab.loadFailed || tab.externalConflict"><slot /></div>
+    <div style="display:contents" :inert="tab.loadingDetail || tab.loadFailed || tab.externalConflict"><EntryTools :tab="tab"><slot /></EntryTools></div>
   </div>
 </template>
 <script setup lang="ts">
+import EntryTools from "../entry/EntryTools.vue";
 import { ref, onBeforeUnmount, onMounted, nextTick, provide, watch } from "vue";
 import { tabSessions, type WorkTab } from "../../stores/tabs";
 const props = defineProps<{tab:WorkTab}>();

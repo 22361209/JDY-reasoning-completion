@@ -946,6 +946,14 @@ function selectMaterialSelectorRow(option: MasterOption) {
 
 rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>form.id, writing);
 defineExpose({ startNew, loadBom, copyFromBom });
+
+import { useEntryGrid } from "../../entry/useEntryPaste";
+useEntryGrid({rows:()=>form.lines,editable:()=>!isAudited.value && !writing.value,dirty:markDirty,
+  add:()=>insertLineAfter(form.lines.length-1),paste:index=>({documentType:"bom",apply(items){
+    form.lines.splice(index,items.length,...items.map(item=>({...blankLine(),materialCode:item.productCode,
+      materialQty:String(item.qty),unitQty:String(item.qty),issueWarehouseCode:item.warehouseCode})));
+    markDirty();
+  }})});
 </script>
 
 <style scoped>

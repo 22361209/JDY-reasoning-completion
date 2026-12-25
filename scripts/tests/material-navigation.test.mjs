@@ -680,6 +680,8 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   retry.dirty=true;
   await generic.load({activeTabId:{value:"a"},activeTab:{value:retry}})(retry);
   assert(retry.loadFailed && retry.dirty);
+  assert.doesNotMatch(app.slice(app.indexOf("async function applyDocumentLock("),app.indexOf("function applyLockStateToTab(")),/tab\.dirty\s*=\s*false/);
+  assert.match(read("modules/purchase/purchase-return/usePurchaseReturnDocument.ts"),/return document\.applyDetail\(detail, loadedMessage, sourceLineNo\)/);
   assert.equal(retry.pendingWrites,2);
   for (const [path,name] of [["production-plan/ProductionPlanForm.vue","loadPlan"],["bom/BomForm.vue","loadBom"]]) {
     const src=read("modules/production/"+path);

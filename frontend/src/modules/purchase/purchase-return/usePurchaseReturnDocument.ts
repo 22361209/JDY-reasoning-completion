@@ -202,7 +202,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     documentLoading.value = false;
     documentSession.value = sessionContext.value;
     contextRevision.value += 1;
-    document.applyDetail(detail, loadedMessage, sourceLineNo);
+    return document.applyDetail(detail, loadedMessage, sourceLineNo);
   }
 
   function startNew() {

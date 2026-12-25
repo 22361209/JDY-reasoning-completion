@@ -24,27 +24,59 @@ export function mergeMasterOptions(primary: MasterOption[], fallback: MasterOpti
   return Array.from(byCode.values());
 }
 
-export function isStructuredEntryClipboard(text: string) {
-  const rows = text
-    .split(/\r?\n/)
-    .map((row) => row.trim())
-    .filter(Boolean);
-  if (rows.length > 1 || text.includes("\t")) {
-    return true;
+export function clipboardRows(text:string) {
+  const outside=text.replace(/"(?:[^"]|"")*"/g,"");
+  const delimiter=outside.includes("\t") ? "\t" : outside.includes(";") ? ";" : ",";
+  const rows:string[][]=[];
+  let row:string[]=[], cell="", quoted=false;
+  for (let i=0;i<=text.length;i++) {
+    const c=text[i] ?? "\n";
+    if (c==='"') {
+      if (quoted && text[i+1]==='"') { cell+='"'; i++; }
+      else quoted=!quoted;
+    } else if (!quoted && (c===delimiter || c==="\n" || c==="\r")) {
+      row.push(cell.trim());
+      cell="";
+      if (c!==delimiter) {
+        if (row.some(Boolean)) rows.push(row);
+        row=[];
+      }
+    } else cell+=c;
   }
-  return /[;,]/.test(text);
+  if (quoted) throw Error("引号未闭合");
+  return rows;
 }
 
-export function entryClipboardLookupTerms(text: string) {
-  const rows = text.split(/\r?\n/).map(row => row.trim()).filter(Boolean)
-    .map(row => row.split(/\t|,|;/).map(cell => cell.trim())).filter(cells => cells.some(Boolean));
+export function pasteDecimal(raw:string, unit="") {
+  const token=unit && raw.endsWith(unit) ? raw.slice(0,-unit.length).trim() : raw.trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/.test(token)) return "";
+  const value=token.replaceAll(",","");
+  return value.split(".")[0].length<=12 ? value : "";
+}
+
+export function pasteColumns(text:string) {
+  const rows=clipboardRows(text);
+  const header=rows.length ? detectEntryPasteHeader(rows[0]) : null;
+  return (header ? rows.slice(1) : rows).map((cells,rowIndex)=>{
+    const get=(key:string,index:number)=>cellByHeader(cells,header,key,header ? -1 : index);
+    return {rowIndex,rawCode:get("productCode",0),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
+      quantity:get("qty",cells.length===2?1:2),price:get("unitPrice",3)};
+  });
+}
+
+export function isStructuredEntryClipboard(text:string) {
+  return /[\t;,]/.test(text) || text.split(/\r?\n/).filter(row=>/\S/.test(row)).length>1;
+}
+
+export function entryClipboardLookupTerms(text:string) {
+  const rows=clipboardRows(text);
   if (!rows.length) return [];
   const header = detectEntryPasteHeader(rows[0]);
   return (header ? rows.slice(1) : rows).map(cells => ({
     productCode: cellByHeader(cells, header, "productCode", header ? -1 : 0),
     productName: cellByHeader(cells, header, "productName", header ? -1 : 0),
     spec: cellByHeader(cells, header, "spec", -1),
-    warehouseCode: cellByHeader(cells, header, "warehouseCode", header ? -1 : 1),
+    warehouseCode: cellByHeader(cells, header, "warehouseCode", header || cells.length===2 ? -1 : 1),
     warehouseName: cellByHeader(cells, header, "warehouseName", -1)
   }));
 }
@@ -54,12 +86,7 @@ export function parseEntryClipboard(
   refs: EntryPasteRefs,
   options: { fallbackWarehouseCode: string; defaultUnitPrice?: number | null }
 ): { lines: OrderLineForm[]; conflicts: EntryPasteConflict[] } {
-  const rows = text
-    .split(/\r?\n/)
-    .map((row) => row.trim())
-    .filter(Boolean)
-    .map((row) => row.split(/\t|,|;/).map((cell) => cell.trim()))
-    .filter((cells) => cells.some(Boolean));
+  const rows=clipboardRows(text);
   if (rows.length === 0) {
     return { lines: [], conflicts: [] };
   }
@@ -89,16 +116,18 @@ function parseEntryPasteRow(
   const productToken = cellByHeader(cells, header, "productCode", header ? -1 : 0);
   const productName = cellByHeader(cells, header, "productName", header ? -1 : 0);
   const productSpec = cellByHeader(cells, header, "spec", -1);
-  const warehouseToken = cellByHeader(cells, header, "warehouseCode", header ? -1 : 1);
+  const warehouseToken = cellByHeader(cells, header, "warehouseCode", header || cells.length===2 ? -1 : 1);
   const warehouseName = cellByHeader(cells, header, "warehouseName", -1);
-  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2) ?? "";
+  const quantity = cellByHeader(cells, header, "qty", header ? -1 : cells.length===2 ? 1 : 2) ?? "";
+  const qtyText=pasteDecimal(quantity,refs.products.find(p=>p.code===productToken)?.unit);
   if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qtyText)) throw new Error("第"+(lineIndex+1)+"行数量无效，请输入非负数，最多六位小数");
-  const priceText = cellByHeader(cells, header, "unitPrice", header ? -1 : 3);
+  const rawPrice = cellByHeader(cells, header, "unitPrice", header ? -1 : 3);
+  const priceText=pasteDecimal(rawPrice);
   const productMatch = matchProduct(productToken, productName, productSpec, refs.products);
   if (!productMatch.product && !productToken && productMatch.candidates.length === 0) {
     return null;
   }
-  if (priceText && !/^\d{1,12}(?:\.\d{1,6})?$/.test(priceText)) throw new Error(`第${lineIndex+1}行单价无效，请输入非负数，最多六位小数`);
+  if (rawPrice && !/^\d{1,12}(?:\.\d{1,6})?$/.test(priceText)) throw new Error(`第${lineIndex+1}行单价无效，请输入非负数，最多六位小数`);
   const matchedWarehouse = matchMasterOption(warehouseToken || warehouseName, refs.warehouses);
   const line: OrderLineForm = {
     productId: productMatch.product?.id ?? "",

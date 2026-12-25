@@ -191,6 +191,8 @@
 </template>
 
 <script setup lang="ts">
+import { fetchMasterCandidates } from "../../services/masterCandidateApi";
+import { masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
@@ -943,12 +945,8 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
   selectorCursorIndex.value = 0;
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
-  const result = await fetchListRows(type === "warehouse" ? "warehouse-master-selector" : "product-master-list", {
-    keyword,
-    status: "",
-    page: 1,
-    pageSize: 20
-  });
+  const result=await masterSearch(form,signal=>fetchMasterCandidates(type==="warehouse"?"warehouse-master-selector":"product-master-list",{keyword,page:1,pageSize:20},signal));
+  if(!result) return;
   if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
     return;
   }
@@ -1153,6 +1151,18 @@ function backendStatusLabel(status: string) {
 onMounted(()=>{ if (batch.value && canRead.value && !warehouses.value.length) void loadWarehouses(); });
 rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
+
+import { useEntryGrid } from "../entry/useEntryPaste";
+useEntryGrid({rows:()=>lines,editable:()=>canEdit.value,dirty:markDirty,
+  paste:index=>({documentType:documentType.value,apply(items){
+    if(props.kind==="workOrder"){
+      if(items.length!==1) return "加工单只允许一个母件";
+      const item=items[0];
+      selectLineProduct({code:item.productCode,name:item.productName??"",unit:item.unit,spec:item.spec});
+    } else if(items.some((item,i)=>lines[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
+    items.forEach((item,i)=>lines[index+i].qty=String(item.qty));
+    markDirty();
+  }})});
 </script>
 
 <style scoped>

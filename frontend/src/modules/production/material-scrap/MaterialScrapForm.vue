@@ -344,6 +344,14 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail, operationInFlight: document.mutationInFlight });
+
+import { useEntryGrid } from "../../entry/useEntryPaste";
+useEntryGrid({rows:()=>document.state.lines,editable:()=>document.editable.value,dirty:document.markDirty,
+  paste:index=>({documentType:"materialScrap",apply(items){
+    if(items.some((item,i)=>document.state.lines[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
+    items.forEach((item,i)=>document.state.lines[index+i].scrapQty=String(item.qty));
+    document.markDirty();
+  }})});
 </script>
 
 <style scoped>

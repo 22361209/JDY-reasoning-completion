@@ -119,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+import { masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
 import { rememberForm } from "../../workspace/tabState";
 
@@ -608,7 +609,8 @@ async function searchProductOptions(keyword: string, index: number) {
   productLookupCursor.value = 0;
   const requestSeq = productLookupRequestSeq + 1;
   productLookupRequestSeq = requestSeq;
-  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce");
+  const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce",signal));
+  if(!result) return;
   if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
     return;
   }
@@ -919,6 +921,25 @@ onMounted(() => {
 });
 
 defineExpose({ startNew, loadPlan });
+
+import { useEntryGrid } from "../../entry/useEntryPaste";
+useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,add:appendLine,
+  paste:index=>({documentType:"productionPlan",async apply(items){
+    if(form.sourceType==="SALES") return "销售来源行请通过选单调整";
+    const epoch=accessEpoch;
+    const pending=[];
+    for(const item of items){
+      const result=await resolveCurrentBom(item.productCode);
+      if(!accessStillCurrent(epoch,"create") || !canEdit.value) return "单据已变化";
+      if(!result.ok || !result.bom) return item.productCode+" 没有可用的当前 BOM";
+      const b=result.bom;
+      pending.push({...blankLine(),productCode:item.productCode,productName:item.productName??"",productId:item.productId??"",
+        spec:item.spec??"",unit:item.unit??"",warehouseCode:item.warehouseCode,qty:String(item.qty),
+        bomCode:String(b.code??""),bomId:String(b.bomId??""),bomVersionNo:String(b.versionNo??""),bomRevision:String(b.revision??"")});
+    }
+    entryLines.value.splice(index,pending.length,...pending);
+    markDirty();
+  }})});
 </script>
 
 <style scoped>

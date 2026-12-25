@@ -2684,8 +2684,6 @@ async function applyDocumentLock(tabId: string, type: OpenableDocumentType, bill
     return false;
   }
   tab.lockedObjectId = writable || lock.data?.readOnly ? billNo : undefined;
-  // SalesOrderForm clears dirty only after accepting a detail. A prefetched revision may be stale.
-  if (type !== "salesOrder") tab.dirty = false;
   if (!lock.ok || !lock.data) {
     tab.lockReadOnly = true;
     tab.lockMessage = lock.message || "单据锁状态异常，已转只读";

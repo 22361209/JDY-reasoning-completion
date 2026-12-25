@@ -1,6 +1,4 @@
 import { fetchListRows, type ListFetchResult, type ListQuery } from "./listApi";
-import { entryClipboardLookupTerms, masterRowToOption } from "../app/entryPaste";
-import type { EntryPasteRefs, MasterOption } from "../app/documentModel";
 
 export type ProductSelection = "all" | "sale" | "purchase" | "inventory" | "produce"
   | "sale-inventory" | "purchase-inventory" | "produce-inventory";
@@ -44,11 +42,11 @@ function candidateFailure(message: string): ListFetchResult {
   return { ok: false, status: 409, forbidden: false, message, data: null };
 }
 
-export async function fetchProductCandidates(query: ListQuery, selection: ProductSelection = "all"): Promise<ListFetchResult> {
+export async function fetchProductCandidates(query: ListQuery, selection: ProductSelection = "all", signal?:AbortSignal): Promise<ListFetchResult> {
   if (!Object.prototype.hasOwnProperty.call(capabilityFields, selection)) return candidateFailure("未定义物料选择用途，请关闭后重试。");
   const result = await fetchListRows("product-master-list", {
     ...query, status: "启用", columnFilters: buildProductCandidateFilters(selection, query.columnFilters)
-  });
+  },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核"
     || capabilityFields[selection].some(field => row[field] !== "是"))) {
     return candidateFailure("物料候选状态与当前用途不一致，请重新查询。");
@@ -56,9 +54,9 @@ export async function fetchProductCandidates(query: ListQuery, selection: Produc
   return result;
 }
 
-export async function fetchMasterCandidates(listKey: string, query: ListQuery): Promise<ListFetchResult> {
-  if (listKey === "product-master-list") return fetchProductCandidates(query);
-  const result = await fetchListRows(listKey, { ...query, status: "启用", columnFilters: buildApprovedEnabledFilters(query.columnFilters) });
+export async function fetchMasterCandidates(listKey: string, query: ListQuery, signal?:AbortSignal): Promise<ListFetchResult> {
+  if (listKey === "product-master-list") return fetchProductCandidates(query,"all",signal);
+  const result = await fetchListRows(listKey, { ...query, status: "启用", columnFilters: buildApprovedEnabledFilters(query.columnFilters) },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核")) {
     return candidateFailure("可选资料状态已变化，请重新查询。");
   }
@@ -108,11 +106,6 @@ async function collectCandidateRows(listKey: string, columnFilters: ColumnFilter
 }
 
 /** Exact lookup remains the fast path, even when the eligible domain exceeds 500 rows. */
-async function exactCandidates(listKey: string, field: "code" | "name", value: string, selection: ProductSelection, spec = "") {
-  return (await collectCandidateRows(listKey, exactLookupFilters(listKey, { field, value, spec }), selection)).map(masterRowToOption);
-}
-
-/** Call only after all original-case exact lookups miss; a partial page never proves uniqueness. */
 export async function fetchCasefoldCandidateRows(listKey: string, lookups: CandidateLookup[], selection: ProductSelection = "all") {
   const terms = lookups.filter(lookup => lookup.value.trim());
   const hasCase = (value: string) => value.toLowerCase() !== value.toUpperCase();
@@ -137,40 +130,4 @@ export async function fetchCasefoldCandidateRows(listKey: string, lookups: Candi
     return verified;
   }
   return [];
-}
-
-export async function loadEntryPasteCandidates(text: string, selection: ProductSelection): Promise<{ ok: true; refs: EntryPasteRefs } | { ok: false; message: string }> {
-  const products = new Map<string, MasterOption>();
-  const warehouses = new Map<string, MasterOption>();
-  const pending = new Map<string, Promise<MasterOption[]>>();
-  const exact = (listKey: string, field: "code" | "name", value: string, spec = "") => {
-    const key = JSON.stringify([listKey, field, value, spec]);
-    if (!pending.has(key)) pending.set(key, exactCandidates(listKey, field, value, selection, spec));
-    return pending.get(key)!;
-  };
-  try {
-    for (const [index, lookup] of entryClipboardLookupTerms(text).entries()) {
-      let matchedProducts = lookup.productCode ? await exact("product-master-list", "code", lookup.productCode) : [];
-      const name = lookup.productName || lookup.productCode;
-      if (!matchedProducts.length && name) matchedProducts = await exact("product-master-list", "name", name, lookup.spec);
-      if (!matchedProducts.length) matchedProducts = (await fetchCasefoldCandidateRows("product-master-list", [
-        { field: "code", value: lookup.productCode }, { field: "name", value: name, spec: lookup.spec }
-      ], selection)).map(masterRowToOption);
-      if (!matchedProducts.length) return { ok: false, message: `第 ${index + 1} 行物料“${lookup.productCode || lookup.productName}”不存在、未审核、已禁用或不适用于当前业务，请重新选择。` };
-      for (const option of matchedProducts) products.set(option.code, option);
-      const warehouse = lookup.warehouseCode || lookup.warehouseName;
-      if (warehouse) {
-        let matchedWarehouses = await exact("warehouse-master-selector", "code", warehouse);
-        if (!matchedWarehouses.length) matchedWarehouses = await exact("warehouse-master-selector", "name", warehouse);
-        if (!matchedWarehouses.length) matchedWarehouses = (await fetchCasefoldCandidateRows("warehouse-master-selector", [
-          { field: "code", value: warehouse }, { field: "name", value: warehouse }
-        ])).map(masterRowToOption);
-        if (matchedWarehouses.length !== 1) return { ok: false, message: `第 ${index + 1} 行仓库“${warehouse}”不可用或不唯一，请使用已审核启用的仓库编码。` };
-        warehouses.set(matchedWarehouses[0].code, matchedWarehouses[0]);
-      }
-    }
-    return { ok: true, refs: { products: [...products.values()], warehouses: [...warehouses.values()] } };
-  } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "粘贴引用资料查询失败，请重试。" };
-  }
 }

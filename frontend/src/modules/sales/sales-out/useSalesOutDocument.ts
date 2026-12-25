@@ -1,3 +1,5 @@
+import { requestPaste } from "../../entry/useEntryPaste";
+import { masterSearch } from "../../entry/useMasterTypeahead";
 import { rememberForm } from "../../workspace/tabState";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../../app/trade";
 import { tradeAmounts, sumMoney } from "../../../app/tradeMath";
@@ -8,13 +10,10 @@ import {
   normalizeDocumentCurrency,
   zeroReasonOptions,
   type DownstreamTraceState,
-  type EntryPasteConflict,
-  type EntryPasteRefs,
   type LifecycleDocumentAction,
   type MasterOption,
   type OrderForm,
   type OrderLineForm,
-  type PendingEntryPaste,
   type PendingPushLine,
   type PendingZeroEntrySave,
   type RiskyDocumentAction,
@@ -25,7 +24,7 @@ import {
   lifecyclePolicyFor
 } from "../../../app/documentLifecyclePolicy";
 import { isStructuredEntryClipboard } from "../../../app/entryPaste";
-import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, loadEntryPasteCandidates } from "../../../services/masterCandidateApi";
+import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates } from "../../../services/masterCandidateApi";
 import {
   auditDocument,
   deleteDocument,
@@ -145,7 +144,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const pendingZeroEntrySave = ref<PendingZeroEntrySave | null>(null);
   const downstreamTrace = ref<DownstreamTraceState | null>(null);
   const pendingRiskyDocumentAction = ref<RiskyDocumentAction | null>(null);
-  const pendingEntryPaste = ref<(PendingEntryPaste & { resolveTargets: EntryPasteTargets }) | null>(null);
   const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
   const pendingLifecycleLineNo = ref<number | null>(null);
   const pendingDeleteDocument = ref(false);
@@ -201,7 +199,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 	  const riskyActionImpact = computed(() => pendingRiskyDocumentAction.value === "redReverse"
 	    ? "红冲将生成负数销售出库草稿，在原单关联红字单；审核红字单后才回退销售订单已出库数量、重算出库状态。"
     : "反审核将冲销销售出库库存流水，回退销售订单已出库数量，并重算出库状态。");
-  const entryPasteConflictsResolved = computed(() => Boolean(pendingEntryPaste.value?.conflicts.every((conflict) => conflict.selectedCode)));
 
   async function startNew() {
     if (!canCreate.value) return;
@@ -1000,36 +997,19 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (!targetLine) {
       return;
     }
-    pendingEntryPaste.value = null;
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
-    const candidates = await loadEntryPasteCandidates(text, productSelection);
-    if (requestSeq !== entryPasteRequestSeq || !canEdit.value) {
-      return;
-    }
-    if (!candidates.ok) {
-      message.value = candidates.message;
-      return;
-    }
-    let pasteResult;
-    try { pasteResult = parseEntryClipboard(text, candidates.refs);
-    } catch (e) { message.value = (e as Error).message; return; }
-    if (pasteResult.lines.length === 0) {
-      message.value = "未识别到可粘贴的分录。";
-      return;
-    }
-    const targets = resolveTargets(form.lines, pasteResult.lines.length);
-    if (!targets.ok) {
-      message.value = targets.message;
-      return;
-    }
-    if (pasteResult.conflicts.length > 0) {
-      activeSelector.value = "";
-      pendingEntryPaste.value = { startIndex, targetLine, lines: pasteResult.lines, conflicts: pasteResult.conflicts, resolveTargets };
-      message.value = `有 ${pasteResult.conflicts.length} 行商品需要选择。`;
-      return;
-    }
-    applyPastedEntryLines(targets.indexes, pasteResult.lines);
+    requestPaste(event, {
+      documentType:"salesOut", partnerId:form.partyId,
+      fallback:batchWarehouseCode.value.trim() || "CK-001",
+      apply(lines) {
+        if (requestSeq!==entryPasteRequestSeq || !canEdit.value || form.lines[startIndex]!==targetLine) return "分录已变化，请重新粘贴";
+        const targets=resolveTargets(form.lines,lines.length);
+        if (!targets.ok) return targets.message;
+        if (targets.indexes.some(i=>form.lines[i] && sourceLocked(form.lines[i]))) return "来源行禁止覆盖";
+        applyPastedEntryLines(targets.indexes,lines);
+      }
+    });
   }
 
   function applyPastedEntryLines(indexes: number[], pastedLines: OrderLineForm[]) {
@@ -1055,27 +1035,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     void focusLineCell(indexes[indexes.length - 1], "qty");
   }
 
-  function cancelPendingEntryPaste() {
-    pendingEntryPaste.value = null;
-    message.value = "已取消本次粘贴。";
-  }
-
-  function confirmPendingEntryPaste() {
-    if (!canEdit.value) return;
-    const pending = pendingEntryPaste.value;
-    if (!pending || !entryPasteConflictsResolved.value) {
-      return;
-    }
-    const targets = pending.resolveTargets(form.lines, pending.lines.length);
-    if (!targets.ok) {
-      pendingEntryPaste.value = null;
-      message.value = targets.message;
-      return;
-    }
-    applyPastedEntryLines(targets.indexes, pending.lines);
-    pendingEntryPaste.value = null;
-  }
-
   function clearPendingDocumentActions() {
     pendingZeroEntrySave.value = null;
     pendingRiskyDocumentAction.value = null;
@@ -1090,7 +1049,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     selectorOptions.value = [];
     selectorCursorIndex.value = 0;
     masterSelectorDialogOpen.value = false;
-    pendingEntryPaste.value = null;
     selectorRequestSeq += 1;
     entryPasteRequestSeq += 1;
   }
@@ -1110,86 +1068,12 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function invalidateEntryPasteForEdit() {
-    if (pendingEntryPaste.value) {
-      pendingEntryPaste.value = null;
-      message.value = "已取消较早的粘贴，保留最新编辑。";
-    }
     entryPasteRequestSeq += 1;
   }
 
   function markDirtyPreservingPaste() {
     if (!canEdit.value) return;
     markDocumentDirty();
-  }
-
-  function selectEntryPasteCandidate(lineIndex: number, code: string) {
-    if (!canEdit.value) return;
-    const pending = pendingEntryPaste.value;
-    const conflict = pending?.conflicts.find((item) => item.lineIndex === lineIndex);
-    const candidate = conflict?.candidates.find((item) => item.code === code);
-    const line = pending?.lines[lineIndex];
-    if (!conflict || !candidate || !line) {
-      return;
-    }
-    conflict.selectedCode = code;
-    conflict.activeIndex = Math.max(0, conflict.candidates.findIndex((item) => item.code === code));
-    line.productCode = candidate.code;
-    line.productId = candidate.id;
-    line.productName = candidate.name;
-    line.spec = candidate.spec ?? "";
-    line.unit = candidate.unit ?? "";
-    line.netWeight = candidate.netWeight ?? "";
-    line.grossWeight = candidate.grossWeight ?? "";
-  }
-
-  function isEntryPasteCandidateActive(conflict: EntryPasteConflict, candidateIndex: number) {
-    return (conflict.activeIndex ?? 0) === candidateIndex;
-  }
-
-  function handleEntryPasteConflictKeydown(event: KeyboardEvent) {
-    if (!canEdit.value) return;
-    if (!pendingEntryPaste.value) {
-      return;
-    }
-    if (event.key === "Escape") {
-      event.preventDefault();
-      cancelPendingEntryPaste();
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      moveEntryPasteCandidate(event.key === "ArrowDown" ? 1 : -1);
-      return;
-    }
-    if (event.key === "Enter") {
-      event.preventDefault();
-      chooseActiveEntryPasteCandidate();
-    }
-  }
-
-  function moveEntryPasteCandidate(delta: number) {
-    if (!canEdit.value) return;
-    const conflict = activeEntryPasteConflict(pendingEntryPaste.value);
-    if (!conflict || conflict.candidates.length === 0) {
-      return;
-    }
-    moveEntryPasteCandidateForConflict(conflict, delta);
-  }
-
-  function chooseActiveEntryPasteCandidate() {
-    if (!canEdit.value) return;
-    const conflict = activeEntryPasteConflict(pendingEntryPaste.value);
-    if (!conflict || conflict.candidates.length === 0) {
-      return;
-    }
-    const candidate = conflict.candidates[Math.min(Math.max(conflict.activeIndex ?? 0, 0), conflict.candidates.length - 1)];
-    if (!candidate) {
-      return;
-    }
-    selectEntryPasteCandidate(conflict.lineIndex, candidate.code);
-    if (entryPasteConflictsResolved.value) {
-      confirmPendingEntryPaste();
-    }
   }
 
   function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, cell: "product" | "warehouse" | "qty" | "price", selectorId = "") {
@@ -1236,8 +1120,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     const requestSeq = selectorRequestSeq + 1;
     selectorRequestSeq = requestSeq;
     const query = { keyword: keywordValue, page: 1, pageSize: 20 };
-    const result = type === "product" ? await fetchProductCandidates(query, productSelection)
-      : await fetchMasterCandidates(masterSelectorListKey(type), query);
+    const result = await masterSearch(form, signal=>type==="product" ? fetchProductCandidates(query,productSelection,signal)
+      : fetchMasterCandidates(masterSelectorListKey(type),query,signal));
+    if (!result) return;
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
     }
@@ -1429,7 +1314,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     pendingZeroEntrySave,
     downstreamTrace,
     pendingRiskyDocumentAction,
-    pendingEntryPaste,
     pendingLifecycleAction,
     pendingLifecycleLineNo,
     pendingDeleteDocument,
@@ -1463,7 +1347,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     riskyActionSummary,
     riskyActionImpact,
     riskyActionVerb,
-    entryPasteConflictsResolved,
     startNew,
     loadByBillNo,
     applyDetail,
@@ -1500,11 +1383,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     applyBatchWarehouse,
     applyBatchPlanDeliveryDate,
     handleEntryPaste,
-    cancelPendingEntryPaste,
-    confirmPendingEntryPaste,
-    selectEntryPasteCandidate,
-    isEntryPasteCandidateActive,
-    handleEntryPasteConflictKeydown,
     handleLineCellKeydown,
     searchMasterOptions,
     handleMasterInput,
@@ -1525,7 +1403,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     downstreamReverseImpact,
     downstreamRedReverseImpact,
     downstreamDocTestId,
-    entryPasteCandidateTestId,
     zeroReasonTestId,
     markDirty,
     invalidateEntryPaste: invalidateEntryPasteForEdit,
@@ -1812,167 +1689,6 @@ function masterRowToOption(row: Record<string, unknown>): MasterOption {
   };
 }
 
-function parseEntryClipboard(text: string, refs: EntryPasteRefs): { lines: OrderLineForm[]; conflicts: EntryPasteConflict[] } {
-  const rows = text.split(/\r?\n/).map((row) => row.trim()).filter(Boolean).map((row) => row.split(/\t|,|;/).map((cell) => cell.trim())).filter((cells) => cells.some(Boolean));
-  if (rows.length === 0) {
-    return { lines: [], conflicts: [] };
-  }
-  const header = detectEntryPasteHeader(rows[0]);
-  const dataRows = header ? rows.slice(1) : rows;
-  const lines: OrderLineForm[] = [];
-  const conflicts: EntryPasteConflict[] = [];
-  dataRows.forEach((cells) => {
-    const parsed = parseEntryPasteRow(cells, refs, header, lines.length);
-    if (parsed) {
-      lines.push(parsed.line);
-      if (parsed.conflict) {
-        conflicts.push(parsed.conflict);
-      }
-    }
-  });
-  return { lines, conflicts };
-}
-
-function parseEntryPasteRow(cells: string[], refs: EntryPasteRefs, header: Record<string, number> | null, lineIndex: number): { line: OrderLineForm; conflict?: EntryPasteConflict } | null {
-  const productToken = cellByHeader(cells, header, "productCode", header ? -1 : 0);
-  const productName = cellByHeader(cells, header, "productName", header ? -1 : 0);
-  const productSpec = cellByHeader(cells, header, "spec", -1);
-  const warehouseToken = cellByHeader(cells, header, "warehouseCode", header ? -1 : 1);
-  const warehouseName = cellByHeader(cells, header, "warehouseName", -1);
-  const qtyText = cellByHeader(cells, header, "qty", header ? -1 : 2) ?? "";
-  if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qtyText)) throw new Error("第"+(lineIndex+1)+"行数量无效，请输入非负数，最多六位小数");
-  const priceText = cellByHeader(cells, header, "unitPrice", header ? -1 : 3);
-  const productMatch = matchProduct(productToken, productName, productSpec, refs.products);
-  if (!productMatch.product && !productToken && productMatch.candidates.length === 0) {
-    return null;
-  }
-  if (priceText && !/^\d{1,12}(?:\.\d{1,6})?$/.test(priceText)) throw new Error(`第${lineIndex+1}行单价无效，请输入非负数，最多六位小数`);
-  const matchedWarehouse = matchMasterOption(warehouseToken || warehouseName, refs.warehouses);
-  const line: OrderLineForm = {
-    productCode: productMatch.product?.code ?? productToken,
-    productId: productMatch.product?.id ?? "",
-    productName: productMatch.product?.name,
-    spec: productMatch.product?.spec ?? productSpec,
-    unit: productMatch.product?.unit ?? "",
-    netWeight: productMatch.product?.netWeight ?? "",
-    grossWeight: productMatch.product?.grossWeight ?? "",
-    warehouseCode: matchedWarehouse?.code ?? (warehouseToken || "CK-001"),
-    qty: qtyText,
-    unitPrice: priceText || null,
-    priceSource: priceText ? "MANUAL" : "UNPRICED",
-    lineRemark: ""
-  };
-  if (productMatch.candidates.length > 0) {
-    return { line, conflict: { lineIndex, productText: [productName || productToken, productSpec].filter(Boolean).join(" / "), candidates: productMatch.candidates, activeIndex: 0 } };
-  }
-  return { line };
-}
-
-function detectEntryPasteHeader(cells: string[]) {
-  const header: Record<string, number> = {};
-  cells.forEach((cell, index) => {
-    const field = headerFieldName(cell);
-    if (field && header[field] === undefined) {
-      header[field] = index;
-    }
-  });
-  return Object.keys(header).length >= 2 && (header.productCode !== undefined || header.productName !== undefined) ? header : null;
-}
-
-function headerFieldName(cell: string) {
-  const key = normalizePasteText(cell);
-  const aliases: Record<string, string> = {
-    productcode: "productCode",
-    productno: "productCode",
-    product: "productCode",
-    code: "productCode",
-    商品编码: "productCode",
-    商品代码: "productCode",
-    商品编号: "productCode",
-    物料编码: "productCode",
-    编码: "productCode",
-    商品名称: "productName",
-    商品名: "productName",
-    名称: "productName",
-    物料名称: "productName",
-    规格型号: "spec",
-    规格: "spec",
-    型号: "spec",
-    spec: "spec",
-    仓库编码: "warehouseCode",
-    仓库代码: "warehouseCode",
-    仓库编号: "warehouseCode",
-    warehousecode: "warehouseCode",
-    仓库: "warehouseName",
-    仓库名称: "warehouseName",
-    数量: "qty",
-    qty: "qty",
-    quantity: "qty",
-    单价: "unitPrice",
-    价格: "unitPrice",
-    unitprice: "unitPrice",
-    price: "unitPrice"
-  };
-  return aliases[key] ?? "";
-}
-
-function cellByHeader(cells: string[], header: Record<string, number> | null, field: string, fallbackIndex: number) {
-  if (header && header[field] !== undefined) {
-    return cells[header[field]]?.trim() ?? "";
-  }
-  return fallbackIndex >= 0 ? cells[fallbackIndex]?.trim() ?? "" : "";
-}
-
-function matchProduct(productToken: string, productName: string, productSpec: string, products: MasterOption[]): { product?: MasterOption; candidates: MasterOption[] } {
-  const code = productToken.trim();
-  const name = (productName || productToken).trim();
-  const spec = productSpec.trim();
-  const exactCodes = code ? products.filter(option => option.code.trim() === code) : [];
-  const exactNames = name ? products.filter(option => option.name.trim() === name
-    && (!spec || (option.spec ?? "").trim() === spec)) : [];
-  const foldedCodes = code ? products.filter(option => option.code.trim().toLowerCase() === code.toLowerCase()) : [];
-  const foldedNames = name ? products.filter(option => option.name.trim().toLowerCase() === name.toLowerCase()
-    && (!spec || (option.spec ?? "").trim().toLowerCase() === spec.toLowerCase())) : [];
-  for (const matches of [exactCodes, exactNames, foldedCodes, foldedNames]) {
-    if (matches.length === 1) return { product: matches[0], candidates: [] };
-    if (matches.length > 1) return { candidates: matches };
-  }
-  return { candidates: [] };
-}
-
-function matchMasterOption(token: string, options: MasterOption[]) {
-  const value = token.trim();
-  if (!value) return undefined;
-  for (const matches of [
-    options.filter(option => option.code.trim() === value),
-    options.filter(option => option.name.trim() === value),
-    options.filter(option => option.code.trim().toLowerCase() === value.toLowerCase()),
-    options.filter(option => option.name.trim().toLowerCase() === value.toLowerCase())
-  ]) {
-    if (matches.length === 1) return matches[0];
-    if (matches.length > 1) throw new Error(`仓库“${token}”不唯一，请使用准确大小写的唯一编码。`);
-  }
-  return undefined;
-}
-
-function normalizePasteText(value: string | undefined) {
-  return String(value ?? "").replace(/原材料/g, "原料").replace(/\s+/g, "").replace(/[（）()【】[\]]/g, "").replace(/[/_.-]/g, "").toLowerCase();
-}
-
-
-function activeEntryPasteConflict(pending: PendingEntryPaste | null) {
-  if (!pending) {
-    return undefined;
-  }
-  return pending.conflicts.find((conflict) => !conflict.selectedCode) ?? pending.conflicts[0];
-}
-
-function moveEntryPasteCandidateForConflict(conflict: EntryPasteConflict, delta: number) {
-  const maxIndex = conflict.candidates.length - 1;
-  const currentIndex = Math.min(Math.max(conflict.activeIndex ?? 0, 0), maxIndex);
-  conflict.activeIndex = Math.min(Math.max(currentIndex + delta, 0), maxIndex);
-}
-
 function mergeLineRemark(current: string | undefined, addition: string) {
   const trimmed = String(current ?? "").trim();
   if (!trimmed) {
@@ -2049,10 +1765,6 @@ async function scrollHighlightedSourceLineIntoView(sourceLineNo: number) {
 
 function downstreamDocTestId(index: number) {
   return index === 0 ? "downstream-doc-open" : `downstream-doc-open-${index + 1}`;
-}
-
-function entryPasteCandidateTestId(lineIndex: number, code: string) {
-  return `entry-paste-candidate-${lineIndex + 1}-${code}`;
 }
 
 function defaultLifecycleReason(action: LifecycleDocumentAction, lineNo?: number) {

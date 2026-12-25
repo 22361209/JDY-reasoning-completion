@@ -1,0 +1,257 @@
+<template>
+  <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
+    @click.capture="beforeAction" @keydown.capture="reverse" @keydown="move" @input="clearError">
+    <button v-if="undoable && grid.grid?.editable()" type="button" class="step" data-testid="entry-undo" @click="undo">撤回上一步表格改动</button>
+    <input v-if="grid.grid?.paste && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
+      data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
+    <slot/>
+    <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
+      <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
+        <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>
+        <button type="button" :disabled="busy" @click="close">取消</button>
+        <button type="button" data-testid="apply-paste" :disabled="busy || !ready.length" @click="apply">确认粘贴 {{ ready.length }} 行</button>
+      </header>
+      <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
+      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
+        <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
+          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td>{{ row.rawWarehouse }}</td>
+          <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
+            <option :value="undefined">请选择</option>
+            <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
+          </select><span v-else>{{ row.item?.name }}</span></td>
+          <td>{{ row.error || '就绪' }}</td>
+        </tr></tbody></table></div>
+    </dialog>
+  </div>
+</template>
+<script setup lang="ts">
+import {computed,nextTick,onBeforeUnmount,onMounted,provide,ref,shallowReactive,watch} from "vue";
+import {useTabStore,type WorkTab} from "../../stores/tabs";
+import {useSessionStore} from "../../stores/session";
+import {onDocumentMutated} from "../workspace/workspaceEvents";
+import {pasteColumns,isStructuredEntryClipboard} from "../../app/entryPaste";
+import {resolvePasteItems,type PasteCandidate,type PasteRow} from "../../services/workspaceApi";
+import {cancelSearch} from "./useMasterTypeahead";
+import {gridMove,shortcut,canSubmit,fieldError,type EntryError} from "./useEntryKeyboard";
+import {oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
+const props=defineProps<{tab:WorkTab}>();
+const tabs=useTabStore(), session=useSessionStore();
+const grid=shallowReactive<GridScope>({capture});
+provide("entry-grid",grid);
+const root=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>();
+const active=()=>tabs.activeTab.value.id===props.tab.id && !props.tab.externalConflict && !props.tab.loadingDetail && !props.tab.loadFailed && !props.tab.lockReadOnly;
+const undoable=ref(false), history=oneStep();
+let revision=0;
+function clear(){revision++;history.clear();undoable.value=false;}
+function capture(){
+  const g=grid.grid;
+  if (!active() || !g?.editable()) return;
+  const started=revision;
+  const before=JSON.stringify(g.rows());
+  return ()=>{
+    if (started!==revision || !active() || grid.grid!==g || before===JSON.stringify(g.rows())) return;
+    revision++;
+    history.record(()=>{
+      const lines=g.rows();
+      lines.splice(0,lines.length,...JSON.parse(before));
+      g.dirty();
+    });
+    undoable.value=true;
+  };
+}
+function undo(){
+  if (!active() || !grid.grid?.editable() || props.tab.pendingWrites || props.tab.settling) return;
+  history.undo();clear();
+}
+const off=onDocumentMutated(event=>{
+  if(event.accountSetId===session.accountSetId.value && event.documentType===props.tab.documentType && event.billNo===props.tab.billNo) clear();
+});
+watch(()=>props.tab.billNo,clear);
+let controller:AbortController|undefined, options:PasteOptions|undefined;
+const inputs=ref<ReturnType<typeof pasteColumns>>([]), results=ref<PasteRow[]>([]);
+const choices=ref<Record<number,PasteCandidate>>({});
+const notice=ref(""),busy=ref(false),onlyErrors=ref(false);
+const rows=computed(()=>results.value.map(result=>{
+  const input=inputs.value[result.rowIndex];
+  return {...input,result,...previewRow(input,result,choices.value[result.rowIndex])};
+}));
+const visible=computed(()=>rows.value.filter(row=>!onlyErrors.value || exceptional(row)));
+const ready=computed(()=>rows.value.filter(row=>!row.error));
+function close(){
+  controller?.abort();controller=undefined;options=undefined;
+  dialog.value?.close();inputs.value=[];results.value=[];choices.value={};onlyErrors.value=false;busy.value=false;
+}
+function specialPaste(event:ClipboardEvent){
+  const input=event.target as HTMLElement;
+  if ((!input.closest("tbody") && input.dataset.testid!=="paste-start") || !grid.grid?.paste || !grid.grid.editable() || !active()) return;
+  const text=event.clipboardData?.getData("text/plain") || "";
+  if(!isStructuredEntryClipboard(text)) return;
+  const row=input.closest("tr");
+  const number=row?.dataset.testid?.match(/-row-(\d+)$/)?.[1];
+  const index=number ? parseInt(number,10)-1 : row?.sectionRowIndex ?? 0;
+  const config=grid.grid.paste(index);
+  if(!config) return;
+  event.preventDefault();
+  void preview(text,config);
+}
+function open(e:Event){const {text,options}= (e as CustomEvent).detail;void preview(text,options);}
+async function preview(text:string,config:PasteOptions){
+  if(!active()) return;
+  close();
+  controller=new AbortController();
+  const {signal}=controller;
+  options=config;
+  dialog.value?.showModal();
+  notice.value="正在核对编码…";
+  try {
+    inputs.value=pasteColumns(text);
+    if(!inputs.value.length || inputs.value.length>200){notice.value="请一次粘贴 1 至 200 行";return;}
+    if(config.documentType==="bom" || config.local){
+      results.value=inputs.value.map(({rowIndex,rawCode,rawWarehouse})=>({rowIndex,status:"UNIQUE",warehouseCode:rawWarehouse,
+        candidates:[{productId:"",code:rawCode,name:"本地编码",spec:"",unit:"",matchKind:"OWN"}]}));
+    } else {
+      const mode=grid.grid?.mode?.() ?? "BOTH";
+      if(mode==="PARTNER" && !config.partnerId){notice.value="请先选择往来方";return;}
+      const valid=inputs.value.filter(row=>row.rawCode && row.rawCode.length<=256 && row.rawWarehouse.length<=256);
+      if(!valid.length){
+        results.value=inputs.value.map(({rowIndex})=>({rowIndex,status:"NOT_FOUND",candidates:[]}));
+        notice.value="";return;
+      }
+      const response=await resolvePasteItems({documentType:config.documentType,partnerId:config.partnerId||undefined,codeMode:mode,
+        items:valid.map(({rowIndex,rawCode,rawWarehouse})=>({rowIndex,rawCode,rawWarehouse:rawWarehouse||undefined}))},
+        {accountSetId:session.accountSetId.value,signal});
+      if(signal.aborted) return;
+      if(!response.ok || response.data.items.some((r,i)=>r.rowIndex!==valid[i].rowIndex)){notice.value="解析失败，请核对编码、往来方与权限后重试";return;}
+      results.value=inputs.value.map(({rowIndex})=>response.data.items.find(r=>r.rowIndex===rowIndex) ??
+        {rowIndex,status:"NOT_FOUND",candidates:[]});
+    }
+    notice.value="";
+  } catch {if(!signal.aborted) notice.value="请检查粘贴格式及引号。";}
+}
+async function apply(){
+  const op=options;
+  if(!op || busy.value || !ready.value.length || !active() || !grid.grid?.editable()) return;
+  busy.value=true;
+  const done=capture();
+  try {
+    const error=await op.apply(ready.value.map(({result,item,qty,price})=>({
+      productId:item!.productId,productCode:item!.code,productName:item!.name,spec:item!.spec,unit:item!.unit,
+      warehouseCode:result.warehouseCode || op.fallback || "",qty,unitPrice:price||null,priceSource:price?"MANUAL":"UNPRICED",taxRate:13,lineRemark:""
+    })));
+    if(op!==options) return;
+    if(error) notice.value=error;
+    else {done?.();close();}
+  } catch {notice.value="分录未能写入，请检查后重试。";}
+  finally {busy.value=false;}
+}
+const controls="input:not([disabled]):not([readonly]):not([type=hidden]):not([type=checkbox]),select:not([disabled]),textarea:not([disabled]):not([readonly])";
+const fields=(el:Element)=>Array.from(el.querySelectorAll<HTMLElement>(controls)).filter(x=>x.getClientRects().length);
+function focus(el?:HTMLElement){
+  if(!el) return;
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
+  if(el instanceof HTMLInputElement && el.type==="text") el.select();
+}
+function reverse(e:KeyboardEvent){
+  if(e.key!=="Enter" || e.isComposing || menu(e.target as HTMLElement)) return;
+  if(e.shiftKey) {move(e); if(e.defaultPrevented) e.stopPropagation();}
+  else if((e.target as HTMLElement).closest('[data-testid="entry-table-core"] tbody')){
+    const count=grid.grid?.rows().length;
+    const done=capture();
+     requestAnimationFrame(()=>{if(count!==grid.grid?.rows().length) done?.();});
+  }
+}
+const menu=(el:HTMLElement)=>!!el.closest(".master-selector")?.querySelector(".master-selector__menu button");
+function move(e:KeyboardEvent){
+  const el=e.target as HTMLInputElement;
+  if(!props.tab.documentType || !active() || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !el.matches(controls) ||
+     el.closest("dialog,.modal-mask,thead") || el.tagName==="TEXTAREA") return;
+  const table=el.closest("tbody");
+  if(!table && e.key!=="Enter") return;
+  const getRows=()=>table ? Array.from(table.rows).map(fields).filter(r=>r.length) : [fields(root.value!)];
+  const current=getRows(),r=current.findIndex(row=>row.includes(el));
+  if(r<0) return;
+  const target=gridMove(e.key,e.shiftKey,current.map(row=>row.length),r,current[r].indexOf(el),
+    el.selectionStart===0 && el.selectionEnd===0,el.selectionStart===el.value.length && el.selectionEnd===el.value.length,menu(el));
+  if(!target) return;
+  e.preventDefault();
+  if(target.insert && table && grid.grid?.editable() && grid.grid.add){
+    const done=capture();grid.grid.add();void nextTick(()=>{done?.();focus(getRows()[target.row]?.[0]);});
+  } else focus(current[target.row]?.[target.col]);
+}
+let marked:HTMLElement|undefined;
+function clearError(){marked?.removeAttribute("aria-invalid");marked=undefined;}
+function locate(error:EntryError){
+  const page=root.value;
+  if(!page || !active()) return;
+  const rows=Array.from(page.querySelectorAll("tbody tr"));
+  const region=error.rowKey ? rows.find(row=>row.getAttribute("data-line-no")===error.rowKey)
+    ?? rows[parseInt(error.rowKey,10)-1] : page;
+  const candidates=Array.from((region??page).querySelectorAll<HTMLElement>(controls));
+  const matching=candidates.filter(x=>(x.dataset.testid??"").toLowerCase().includes(error.field));
+  const match=matching.find(x=>!(x as HTMLInputElement).value) ?? matching[0];
+  const el=match ?? candidates.find(x=>x.getAttribute("aria-invalid")==="true") ?? candidates[0];
+  if(!el) return;
+  clearError();
+  el.closest("details")?.setAttribute("open","");
+  el.setAttribute("aria-invalid","true");marked=el;
+  focus(el);
+}
+function firstInvalid(){
+  const page=root.value;
+  if(!page) return;
+  const invalid=page.querySelector<HTMLElement>('input[aria-invalid=true]:not(:disabled)');
+  if(invalid){focus(invalid);return;}
+  const msg=page.querySelector<HTMLElement>(".form-message,.document-message")?.innerText;
+  if(msg && /第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
+}
+function beforeAction(event:MouseEvent){
+  const button=(event.target as HTMLElement).closest("button");
+  if(!button || !props.tab.documentType || !active()) return;
+  const id=button.dataset.testid??"";
+  if(/^(save|audit)-/.test(id)){
+    clearError();
+    requestAnimationFrame(firstInvalid);
+  } else if(/insert|delete-line|remove|copy-line|add-line|line-copy|line-delete/.test(id) ||
+      /插入|删除本行|删除行|移除|复制本行|新增行|批量填充/.test(button.title+button.innerText)){
+    const done=capture();requestAnimationFrame(()=>done?.());
+  }
+}
+function hotkey(e:KeyboardEvent){
+  if(e.isComposing || tabs.activeTab.value.id!==props.tab.id) return;
+  const typing=(e.target as HTMLElement)?.matches?.("input,textarea,select,[contenteditable=true]");
+  const action=shortcut(e.altKey?e.code:e.key,e.ctrlKey||e.metaKey,e.shiftKey,e.altKey,typing);
+  if(!action) return;
+  if(action==="save") e.preventDefault();
+  if(document.querySelector("dialog[open],.modal-mask,[role=dialog]:not([hidden])") || !active()) return;
+  if(action==="previous" || action==="next"){
+    e.preventDefault();
+    const list=tabs.tabs.value,index=list.findIndex(t=>t.id===props.tab.id);
+    tabs.activeTabId.value=list[(index+(action==="next"?1:-1)+list.length)%list.length].id;
+  } else if(action==="undo" && undoable.value){e.preventDefault();undo();}
+  else if(action==="save" && props.tab.documentType && canSubmit(active(),!!props.tab.pendingWrites,!!props.tab.settling,e.repeat)){
+    const save=root.value?.querySelector<HTMLButtonElement>('[data-testid="save-sales-order"],[data-testid="save-document"]');
+    if(save?.disabled && grid.grid?.editable()) firstInvalid();
+    else save?.click();
+  }
+}
+onMounted(()=>window.addEventListener("keydown",hotkey,true));
+onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
+</script>
+<style scoped>
+.paste-start{height:30px;max-width:228px;border:1px solid #bccbdd;padding-inline:10px}
+.step{align-self:flex-end;height:26px;color:#195bad;background:white;border:1px solid #b7cdeb;border-radius:4px}
+.paste{width:min(780px,90vw);border:0;border-radius:8px;padding:18px;color:#203552}
+.paste::backdrop{background:#14203966}
+header{display:flex;align-items:center;gap:16px}header strong{margin-right:auto}
+.paste button{padding:5px 12px;border-radius:4px;border:1px solid #ced6df}
+.paste button:last-child{background:#135fc8;color:white}
+.paste button:disabled{opacity:.5}
+.preview-scroll{max-height:55vh;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px;border-bottom:1px solid #e6ebf0}
+.good td:last-child{color:#087344}.bad td:last-child{color:#b42318}.choose td:last-child{color:#935700}
+:deep([aria-invalid=true]){outline:2px solid #ce3030!important;outline-offset:-2px}
+:deep(.entry-table tbody tr[data-testid$="-entry-row"] td),
+:deep(.entry-table tbody tr[data-entry-kind="bom"] td){padding-block:0!important;height:32px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;line-height:16px}
+:deep(.entry-table tbody td > *){vertical-align:middle}
+</style>

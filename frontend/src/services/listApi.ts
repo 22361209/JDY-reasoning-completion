@@ -70,6 +70,7 @@ export interface ListFetchResult {
 
 export interface ListFetchOptions {
   editingBillNo?: string;
+  signal?: AbortSignal;
   parseResponse?: (text: string) => ListResponse;
 }
 
@@ -140,7 +141,7 @@ export async function fetchListRows(listKey: string, query: ListQuery, options: 
   const search = buildListSearch(query);
   if (options.editingBillNo) search.set("editingBillNo",options.editingBillNo);
   try {
-    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}?${search.toString()}`);
+    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}?${search.toString()}`, options.signal ? {signal:options.signal} : undefined);
     if (!response.ok) {
       const kitReason = listKey === "kit-analysis-list" && response.status === 409
         ? await kitConflictMessage(response) : "";

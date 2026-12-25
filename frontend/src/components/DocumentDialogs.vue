@@ -162,9 +162,9 @@
           :test-id="`paste-candidates-${conflict.lineIndex}`" layout-key="paste-candidates"
           frame-class="entry-paste-candidates" :columns="candidateColumns" :rows="conflict.candidates"
           :row-key="row => row.code"
-          :row-class="(row, index) => ({ selected: conflict.selectedCode === row.code, active: isEntryPasteCandidateActive(conflict, index) })"
+          :row-class="(row, index) => ({ selected: conflict.selectedCode === row.code, active: !!isEntryPasteCandidateActive?.(conflict, index) })"
           :row-attrs="candidate => ({
-            'data-testid': entryPasteCandidateTestId(conflict.lineIndex, candidate.code),
+            'data-testid': entryPasteCandidateTestId?.(conflict.lineIndex, candidate.code),
             tabindex: 0, onClick: () => emit('selectEntryPasteCandidate', conflict.lineIndex, candidate.code)
           })">
           <template #cell="{ row, column }">{{ row[column.key] || "—" }}</template>
@@ -199,7 +199,7 @@ const props = defineProps<{
   correctionMessage?: string;
   pendingDeleteDocument?: boolean;
   deleteDocumentTitle?: string;
-  pendingEntryPaste: PendingEntryPaste | null;
+  pendingEntryPaste?: PendingEntryPaste | null;
   currentBillNo: string;
   currentOrderStatusLabel: string;
   redReverseBillNo: string;
@@ -210,7 +210,7 @@ const props = defineProps<{
   lifecycleReason: string;
   voidUsername: string;
   voidPassword: string;
-  entryPasteConflictsResolved: boolean;
+  entryPasteConflictsResolved?: boolean;
   formatQty: (value: number | string | undefined) => string;
   formatAmount: (value: number | string | undefined) => string;
   zeroReasonTestId: (lineNo: number) => string;
@@ -219,8 +219,8 @@ const props = defineProps<{
   downstreamReverseImpact: (doc: DownstreamDocumentRef) => string;
   downstreamRedReverseImpact: (doc: DownstreamDocumentRef) => string;
   downstreamDocTestId: (index: number) => string;
-  entryPasteCandidateTestId: (lineIndex: number, code: string) => string;
-  isEntryPasteCandidateActive: (conflict: EntryPasteConflict, candidateIndex: number) => boolean;
+  entryPasteCandidateTestId?: (lineIndex: number, code: string) => string;
+  isEntryPasteCandidateActive?: (conflict: EntryPasteConflict, candidateIndex: number) => boolean;
 }>();
 
 const emit = defineEmits<{
