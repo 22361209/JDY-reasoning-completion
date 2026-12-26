@@ -21,7 +21,7 @@ public class RelayKanbanController {
         return relay.stations(taskNo,null,warehouseId);
     }
 
-    public record Threshold(UUID taskId,UUID warehouseId,long expectedVersion,Long threshold) {}
+    public record Threshold(UUID taskId,UUID warehouseId,Long expectedVersion,Long threshold) {}
     @PostMapping("/threshold")
     @RequirePermission({"production.task.audit","production.relayKanban.read"})
     public void threshold(@RequestBody Threshold input) {

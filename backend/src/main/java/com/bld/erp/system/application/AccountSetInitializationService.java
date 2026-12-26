@@ -67,6 +67,14 @@ public class AccountSetInitializationService {
 
     private void clearBusinessTables() {
         var route=com.bld.erp.system.tenant.TenantContext.requireTenant();
+        // V19 clears transfer drafts, tickets and receipts under this same account lock.
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM inv_transfer_dispatch_line WHERE state='DISPATCHED_IN_TRANSIT')
+                OR EXISTS(SELECT FROM inv_transfer_variance_case WHERE closed_at IS NULL)
+            """, Boolean.class))) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "存在未签收或差异未结的在途调拨，不能重置账套");
+        }
         jdbcTemplate.queryForList("SELECT public.reset_opening_postings(?::uuid,?::uuid)",
             route.accountSetId(),route.databaseId());
         jdbcTemplate.execute("""

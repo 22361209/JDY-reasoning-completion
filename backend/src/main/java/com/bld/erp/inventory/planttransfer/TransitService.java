@@ -34,9 +34,12 @@ public class TransitService {
     private final ObjectMapper json;
     private final TransferEvents events;
     private final RelayKanban relay;
+    private final OperationLogService audit;
     private final SecureRandom random=new SecureRandom();
 
-    public TransitService(TenantJdbc db,PostingPipeline pipeline,ObjectMapper json,TransferEvents events,RelayKanban relay) {
+    public TransitService(TenantJdbc db,PostingPipeline pipeline,ObjectMapper json,TransferEvents events,RelayKanban relay,
+                          OperationLogService audit) {
+        this.audit=audit;
         this.db=db; this.pipeline=pipeline; this.json=json; this.events=events; this.relay=relay;
     }
 
@@ -52,6 +55,8 @@ public class TransitService {
         UUID actor=transferActor(permission);
         valid(request!=null);
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,230))",request.toString());
+        // Production and opening/reset also acquire the account fence before document and stock locks.
+        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
         var payload=json.valueToTree(body).toString();
         var prior=db.queryForList("""
             SELECT actor=? AND action=? AND subject=? AND payload=?::jsonb matches,result::text receipt
@@ -67,8 +72,6 @@ public class TransitService {
             try { return json.readTree((String)prior.getFirst().get("receipt")); }
             catch(java.io.IOException e) { throw new IllegalStateException(e); }
         }
-        // Production and opening/reset also acquire the account fence before document and stock locks.
-        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
         JsonNode result;
         try { result=json.valueToTree(change.get()); }
         catch(IllegalArgumentException e) { throw new ResponseStatusException(BAD_REQUEST,"调拨行数量、仓库或来源无效",e); }
@@ -222,9 +225,7 @@ public class TransitService {
                 WHERE id=? AND version=0 AND state='DRAFT'
                 """,f.product,f.source,f.id)==1);
             post(f,false,f.qty.negate(),"TRANSFER_DISPATCH",f.id);
-            byte[] bytes=new byte[32];
-            random.nextBytes(bytes);
-            String token="BLD-PT:1:"+Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+            String token=newToken();
             db.update("""
                 INSERT INTO inv_transfer_scan_ticket(line_id,account_id,target_id,version,ticket_token,expires_at)
                 VALUES(?,?,?,1,?,clock_timestamp()+interval '7 days')
@@ -232,6 +233,37 @@ public class TransitService {
             tickets.add(Map.of("lineId",f.id,"ticket",token,"version",1,"dispatchQty",f.qty.toPlainString()));
         }
         return Map.of("dispatchId",header,"billNo",lines.getFirst().number,"lines",tickets);
+    }
+
+    private String newToken() {
+        byte[] bytes=new byte[32];
+        random.nextBytes(bytes);
+        return "BLD-PT:1:"+Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    public JsonNode reissue(UUID id,Send input) {
+        return execute(input.requestId,SEND,"REISSUE",id,input,()->{
+            lockHeader(load(id,false).header);
+            var f=load(id,true);
+            f.flying(input.expectedVersion);
+            var token=newToken();
+            current(db.update("""
+                UPDATE inv_transfer_scan_ticket SET ticket_token=?,version=version+1,
+                  expires_at=clock_timestamp()+interval '7 days'
+                WHERE line_id=? AND account_id=? AND target_id=? AND version=?
+                  AND consumed_at IS NULL AND expires_at<=clock_timestamp()
+                """,token,id,account(),f.target,f.version)==1);
+            current(db.update("""
+                UPDATE inv_transfer_dispatch_line SET version=version+1
+                WHERE id=? AND version=? AND state='DISPATCHED_IN_TRANSIT'
+                """,id,f.version)==1);
+            audit.logCurrent(OperationLogCommand.success("INVENTORY","REISSUE_TRANSFER_TICKET",
+                "inv_transfer_dispatch_line",id,f.number,
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION,f.version),
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION,f.version+1,
+                    OperationLogCommand.StateField.REQUEST_ID,input.requestId)));
+            return Map.of("lineId",id,"ticket",token,"version",f.version+1,"dispatchQty",f.qty.toPlainString());
+        });
     }
 
     private void post(Flight f,boolean target,BigDecimal qty,String type,UUID fact) {
@@ -252,15 +284,18 @@ public class TransitService {
     public List<Map<String,Object>> pending(String token) {
         transferActor(RECEIVE);
         return db.queryForList("""
-            SELECT l.id AS "lineId",l.version::text version,h.bill_no AS "billNo",k.ticket_token ticket,
+            SELECT l.id AS "lineId",l.version::text version,h.bill_no AS "billNo",
+                   k.expires_at AS "expiresAt",k.expires_at<=statement_timestamp() AS expired,
+                   CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token END ticket,
                    s.name source,t.name destination,p.code material,p.unit,l.qty::text AS "dispatchQty"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
             JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.target_id=l.target_id AND k.version=l.version
-            WHERE l.state='DISPATCHED_IN_TRANSIT' AND k.account_id=? AND k.expires_at>clock_timestamp() AND k.consumed_at IS NULL
+            WHERE l.state='DISPATCHED_IN_TRANSIT' AND k.account_id=? AND k.consumed_at IS NULL
+              AND (?::text IS NULL OR k.expires_at>statement_timestamp())
               AND k.ticket_token=coalesce(?,k.ticket_token) AND p.enabled AND p.audit_status='AUDITED'
               AND s.enabled AND s.audit_status='AUDITED' AND ?=(%s) ORDER BY h.created_at,l.id
-            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),token,transferEmployee());
+            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),token,token,transferEmployee());
     }
 
     @TenantTransactional(readOnly=true)

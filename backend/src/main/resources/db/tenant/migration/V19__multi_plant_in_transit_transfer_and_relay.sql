@@ -21,6 +21,8 @@ CREATE TABLE inv_transfer_dispatch_line (
 CREATE INDEX transfer_manifest ON inv_transfer_dispatch_line(dispatch_id,id);
 CREATE INDEX transfer_arrivals ON inv_transfer_dispatch_line(target_id,product_id) WHERE state='DISPATCHED_IN_TRANSIT';
 
+CREATE INDEX transfer_sources ON inv_transfer_dispatch_line(target_id,product_id,source_id) WHERE state<>'CANCELLED';
+
 CREATE TABLE inv_transfer_scan_ticket (
  line_id uuid PRIMARY KEY REFERENCES inv_transfer_dispatch_line, account_id uuid NOT NULL, target_id uuid NOT NULL,
  version bigint NOT NULL, ticket_token text NOT NULL UNIQUE CHECK(ticket_token ~ '^BLD-PT:1:[A-Za-z0-9_-]{43}$'),
@@ -47,6 +49,7 @@ CREATE TABLE inv_transfer_journal (
 -- A production task has one workshop. Each issue warehouse is a separate station.
 CREATE TABLE production_relay_station (
  task_id uuid NOT NULL, warehouse_id uuid NOT NULL, threshold bigint CHECK(threshold>0),
+ version bigint NOT NULL DEFAULT 0 CHECK(version>=0),
  PRIMARY KEY(task_id,warehouse_id)
 );
 CREATE TABLE production_relay_alert_edge (
@@ -55,3 +58,28 @@ CREATE TABLE production_relay_alert_edge (
  created_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(task_id,operation,warehouse_id,revision,threshold,event_id)
 );
+
+-- Retain the opening fence and existing grants. All purges roll back together.
+CREATE OR REPLACE FUNCTION public.reset_opening_postings(account uuid, dbid uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+    PERFORM 1 FROM public.tenant_runtime_state WHERE singleton_key AND account_set_id=account
+        AND database_id=dbid AND NOT inventory_opening_locked AND first_formal_stock_at IS NULL FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Opening locked' USING ERRCODE='23514'; END IF;
+    PERFORM pg_advisory_xact_lock(hashtextextended(current_database(),220));
+    LOCK TABLE public.inv_stock_txn IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT FROM public.inv_stock_txn WHERE trace_quality IS DISTINCT FROM 'TEST'
+        AND (txn_type IS DISTINCT FROM 'OPENING_STOCK' OR source_bill_type IS DISTINCT FROM 'OPENING_STOCK')) THEN
+        RAISE EXCEPTION 'Formal postings exist' USING ERRCODE='23514';
+    END IF;
+    IF EXISTS (SELECT FROM public.inv_transfer_dispatch_line WHERE state='DISPATCHED_IN_TRANSIT')
+       OR EXISTS (SELECT FROM public.inv_transfer_variance_case WHERE closed_at IS NULL) THEN
+        RAISE EXCEPTION 'Unsettled transfers exist' USING ERRCODE='23514';
+    END IF;
+    TRUNCATE TABLE public.inv_transfer_journal, public.inv_transfer_scan_ticket,
+        public.inv_transfer_variance_action, public.inv_transfer_variance_case,
+        public.inv_transfer_dispatch_line, public.inv_transfer_dispatch,
+        public.production_relay_station, public.production_relay_alert_edge;
+    TRUNCATE TABLE public.inv_stock_txn;
+    TRUNCATE TABLE public.collab_event, public.urgent_watch, public.collab_task;
+END $$;

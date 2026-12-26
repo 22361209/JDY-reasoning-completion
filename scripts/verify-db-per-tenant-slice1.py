@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '0eff90c71808cd3b02ac81b66ec5ee6511628e0861bc80a545e3f4ba89a1dd6e',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): 'adf27966300279c4949fb0ca2c16527bda51a6f4d10994d67d706c356ecaa899',
+    ('tenant', 'catalog'): '8b299a591a1e0628147365dafe49956099acbde5c5331bd5383731b4e478662c',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
@@ -334,10 +334,16 @@ def provision(db, upgrade=False, reset_fixture=False):
             for command in ('DELETE FROM', 'TRUNCATE'):
                 query(db, f'{command} {table}', role, 'permission denied')
         query(db,'TRUNCATE inv_stock_txn',role,'permission denied')
+        query(db, """INSERT INTO inv_transfer_dispatch(actor) VALUES(gen_random_uuid());
+            INSERT INTO inv_transfer_journal(request_id,actor,action,subject,payload,result)
+            SELECT gen_random_uuid(),actor,'DRAFT',id,'{}','{}' FROM inv_transfer_dispatch;""",role)
         query(db,'BEGIN; SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state; ROLLBACK;',role)
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'
+        counts='SELECT (SELECT count(*) FROM inv_transfer_dispatch),(SELECT count(*) FROM inv_transfer_journal)'
+        assert query(db,counts,role)=='1|1'
         query(db,'SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state',role)
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='0'
+        assert query(db,counts,role)=='0|0'
         check_cost_fixture(db)
         print('Guarded TEST reset, rollback and runtime privileges verified')
     if not platform:

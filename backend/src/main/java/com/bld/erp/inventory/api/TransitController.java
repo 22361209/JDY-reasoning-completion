@@ -33,6 +33,13 @@ public class TransitController {
         return transfers.dispatch(id,input);
     }
 
+    @PostMapping("/{id}/reissue")
+    @RequirePermission(SEND)
+    public Object reissue(@PathVariable UUID id,@RequestBody Send input) {
+        session.prepareTransfer(SEND);
+        return transfers.reissue(id,input);
+    }
+
     @PostMapping("/{id}/void")
     @RequirePermission(SEND)
     public Object voidDraft(@PathVariable UUID id,@RequestBody Send input) {

@@ -145,6 +145,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         call(url,body,403);
         platform.update("UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='FINANCE') WHERE user_id=? AND account_set_id=?::uuid",me,id);
         call(verify,scan,403);
+        call(path(ticket)+"/reissue",Map.of("requestId",UUID.randomUUID(),"expectedVersion",1),403);
         call(url,body,403);
         mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isForbidden());
         assertThat(stock(target)).isZero();
@@ -221,9 +222,11 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         return task;
     }
 
-    private JsonNode board() throws Exception {
+    private JsonNode board() throws Exception { return station().get("board"); }
+
+    private JsonNode station() throws Exception {
         var res=mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
-        return json.readTree(res.getContentAsByteArray()).get(0).get("board");
+        return json.readTree(res.getContentAsByteArray()).get(0);
     }
 
     @Test void relayCrossingOnlyAfterCommit() throws Exception {
@@ -263,13 +266,137 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(n("SELECT count(*) FROM production_relay_alert_edge WHERE threshold=1")).isOne();
     }
 
-    @Test void directRollbackAndDownstream() throws Exception {
+    @Test void expiredTicketReissue() throws Exception {
+        var old=ship(3);
+        var url=path(old)+"/reissue";
+        var reissue=Map.of("requestId",UUID.randomUUID(),"expectedVersion",1);
+        call(url,reissue,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET expires_at=now()-interval '1 hour'");
+        var res=mvc.perform(get(API+"pending").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        var pending=json.readTree(res.getContentAsByteArray()).get(0);
+        assertThat(pending.get("expired").asBoolean()).isTrue();
+        assertThat(pending.get("ticket").isNull()).isTrue();
+        assertThat(pending.get("lineId")).isEqualTo(old.get("lineId"));
+        var scan=Map.of("ticket",old.get("ticket").asText());
+        call(API+"tickets/verify",scan,409);
+        call(url,Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET account_id=gen_random_uuid()");
+        call(url,reissue,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET account_id=?::uuid",id);
+        var fresh=call(url,reissue,200);
+        assertThat(call(url,reissue,200)).isEqualTo(fresh);
+        assertThat(fresh.get("version").asInt()).isEqualTo(2);
+        assertThat(fresh.get("ticket")).isNotEqualTo(old.get("ticket"));
+        assertThat(n("""
+            SELECT count(*) FROM sys_operation_log WHERE action_code='REISSUE_TRANSFER_TICKET'
+            AND target_id=?::uuid AND account_set_id=?::uuid AND success AND after_state->>'version'='2'
+            AND after_state::text NOT LIKE '%BLD-PT%'
+            """,old.get("lineId").asText(),id)).isOne();
+        call(API+"tickets/verify",scan,409);
+        var input=receipt(old,3);
+        input.put("version",2);
+        call(path(old)+"/receive",input,409);
+        input.put("ticket",fresh.get("ticket").asText());
+        call(API+"tickets/verify",Map.of("ticket",input.get("ticket")),200);
+        call(path(old)+"/receive",input,200);
+        call(url,Map.of("requestId",UUID.randomUUID(),"expectedVersion",3),409);
+        assertThat(stock(target)).isEqualTo(3);
+    }
+
+    @Test void resetDiscardsDraftAndReceipt() throws Exception {
+        var input=Map.of("requestId",UUID.randomUUID(),"lines",List.of(leg(10)));
+        var old=call(API+"draft",input,200).get("dispatchId").asText();
+        var reset="/api/system/account-sets/current/initialize";
+        var clear=Map.of("clearBusinessData",true,"expectedAccountSetId",id);
+        call(reset,clear,200);
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal")).isZero();
+        raw.update("INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available) VALUES(?,?,20,20)",product,source);
+        call(API+old+"/dispatch",Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),409);
+        assertThat(stock(source)).isEqualTo(20);
+        assertThat(call(API+"draft",input,200).get("dispatchId").asText()).isNotEqualTo(old);
+        var ticket=ship(1);
+        call(reset,clear,409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket")).isOne();
+        call(path(ticket)+"/receive",receipt(ticket,1),200);
+    }
+
+    @Test void lossAffectsGapAndLight() throws Exception {
         var task=task(10);
+        issue(task);
+        raw.update("""
+            INSERT INTO production_material_scrap(bill_no,bill_date,source_issue_id,workshop_id,workshop_code_snapshot,workshop_name_snapshot,status)
+            SELECT 'LOSS',current_date,i.id,d.id,d.code,d.name,'AUDITED' FROM production_material_issue i,md_production_department d
+            WHERE i.bill_no='I230' AND d.code='W230'
+            """);
+        raw.update("""
+            INSERT INTO production_material_scrap_line(scrap_id,line_no,source_issue_line_id,product_id,product_code_snapshot,
+                product_name_snapshot,product_unit_snapshot,source_warehouse_id,source_warehouse_code_snapshot,
+                issue_qty_snapshot,available_scrap_qty_snapshot,scrap_qty,scrap_reason)
+            SELECT h.id,1,l.id,l.product_id,'CP-001','子件',l.product_unit_snapshot,l.warehouse_id,'DST',10,10,1,'损失'
+            FROM production_material_scrap h JOIN production_material_issue_line l ON l.issue_id=h.source_issue_id
+            """);
+        var board=board();
+        assertThat(board.get("readySets").asInt()).isEqualTo(9);
+        assertThat(board.at("/rows/0/gapQty").asInt()).isOne();
+        assertThat(board.at("/rows/0/projectedGapQty").asInt()).isOne();
+        assertThat(board.at("/rows/0/light").asText()).isEqualTo("SHORT");
+        assertThat(board.at("/bottlenecks/0").asText()).isEqualTo("CP-001");
+        var ticket=ship(1);
+        assertThat(board().at("/rows/0/light").asText()).isEqualTo("IN_TRANSIT");
+        call(path(ticket)+"/receive",receipt(ticket,1),200);
+        assertThat(board().at("/rows/0/light").asText()).isEqualTo("READY");
+        assertThat(board().get("readySets").asInt()).isEqualTo(10);
+    }
+
+    @Test void sourceSurvivesLastReceipt() throws Exception {
+        task(0);
+        var staged="/rows/0/component/sourceWarehouseQty";
+        assertThat(board().at(staged).isNull()).isTrue();
+        for(int i=0;i<2;i++) {
+            var ticket=ship(200);
+            call(path(ticket)+"/receive",receipt(ticket,200),200);
+        }
+        assertThat(board().at(staged).asInt()).isEqualTo(100);
+        var last=ship(100);
+        call(path(last)+"/receive",receipt(last,100),200);
+        assertThat(board().at(staged).isNumber()).isTrue();
+        assertThat(board().at(staged).asInt()).isZero();
+    }
+
+    @Test void thresholdCompareAndSet() throws Exception {
+        var task=task(0);
+        raw.update("UPDATE production_task SET version=8 WHERE id=?",task);
+        var url=BOARD+"/threshold";
+        for(int version:List.of(0,1)) {
+            var gate=new CyclicBarrier(2);
+            var a=Map.of("taskId",task,"warehouseId",target,"expectedVersion",version,"threshold",version+1);
+            var b=Map.of("taskId",task,"warehouseId",target,"expectedVersion",version,"threshold",version+5);
+            try(var pool=Executors.newFixedThreadPool(2)) {
+                var left=pool.submit(()->attempt(url,a,gate));
+                var right=pool.submit(()->attempt(url,b,gate));
+                int first=left.get(30,TimeUnit.SECONDS);
+                assertThat(List.of(first,right.get(30,TimeUnit.SECONDS))).containsExactlyInAnyOrder(200,409);
+                var current=station();
+                assertThat(current.get("revision").asInt()).isEqualTo(8);
+                assertThat(current.get("version").asInt()).isEqualTo(version+1);
+                assertThat(current.get("threshold").asInt()).isEqualTo(first==200?version+1:version+5);
+            }
+        }
+    }
+
+    private void issue(UUID task) {
         var issue=raw.queryForObject("INSERT INTO production_material_issue(bill_no,task_id,status) VALUES('I230',?,'AUDITED') RETURNING id",UUID.class,task);
         raw.update("""
             INSERT INTO production_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty,product_unit_snapshot)
             SELECT ?,1,product_id,issue_warehouse_id,issued_qty,product_unit_snapshot FROM production_task_material_snapshot WHERE task_id=?
             """,issue,task);
+    }
+
+    @Test void directRollbackAndDownstream() throws Exception {
+        var task=task(10);
+        issue(task);
         var head=raw.queryForObject("INSERT INTO production_completion(bill_no,task_id,qty) VALUES('C230',?,10) RETURNING id",UUID.class,task);
         var line=raw.queryForObject("""
             INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
