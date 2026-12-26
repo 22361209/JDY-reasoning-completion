@@ -41,22 +41,13 @@ ALTER TABLE outsourcing_return_line ALTER net_weight_snapshot TYPE numeric(24,8)
 ALTER TABLE outsourcing_scrap_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
 ALTER TABLE outsourcing_work_order_component ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
 ALTER TABLE outsourcing_work_order_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-DROP TRIGGER trg_fill_product_material_snapshot_attrs ON production_completion_line;
+-- Keep V8 product_id-only triggers so restoring frozen NULL weights never refills them.
 ALTER TABLE production_completion_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.production_completion_line FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
-DROP TRIGGER trg_fill_product_material_snapshot_attrs ON production_material_issue_line;
 ALTER TABLE production_material_issue_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.production_material_issue_line FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
-DROP TRIGGER trg_fill_product_material_snapshot_attrs ON production_plan;
 ALTER TABLE production_plan ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.production_plan FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
 ALTER TABLE production_plan_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-DROP TRIGGER trg_fill_product_material_snapshot_attrs ON production_task;
 ALTER TABLE production_task ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.production_task FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
-DROP TRIGGER trg_fill_product_material_snapshot_attrs ON production_task_material_snapshot;
 ALTER TABLE production_task_material_snapshot ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
-CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.production_task_material_snapshot FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
 DROP TRIGGER trg_fill_product_material_snapshot_attrs ON purchase_in_line;
 ALTER TABLE purchase_in_line ALTER net_weight_snapshot TYPE numeric(24,8), ALTER gross_weight_snapshot TYPE numeric(24,8);
 CREATE TRIGGER trg_fill_product_material_snapshot_attrs BEFORE INSERT OR UPDATE OF product_id, product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot ON public.purchase_in_line FOR EACH ROW EXECUTE FUNCTION public.fill_product_material_snapshot_attrs();
@@ -130,7 +121,7 @@ CREATE TABLE sales_inquiry_record (
  mode text NOT NULL CHECK(mode IN ('UNPRICED','TAX_INCLUDED','TAX_EXCLUDED','USD')),
  exchange_rate numeric(18,8), tax_rate numeric(8,4) NOT NULL DEFAULT 0.1 CHECK(tax_rate=0.1),
  CHECK((mode='USD')=(exchange_rate IS NOT NULL) AND exchange_rate>0 AND exchange_rate<'NaN'),
- request_id uuid, preview_token text, UNIQUE(created_by,request_id),
+ request_id uuid NOT NULL, preview_token text, UNIQUE(created_by,request_id),
  summary jsonb NOT NULL, snapshot jsonb NOT NULL, created_by uuid NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now()
 );

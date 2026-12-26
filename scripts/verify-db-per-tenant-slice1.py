@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '6d462e891a8d674200eabbf3ea616a841049952e6a78c607c1921998baafbe3a',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): '99c111f083348eaeca4f9981a06d43b2a3bb68adf312bd6047ef1802178c92f7',
+    ('tenant', 'catalog'): '60ca5e8a55c70ef950a6af4cf163269c4e32ecb54dc49b9f3619ab57ee926169',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
@@ -273,6 +273,12 @@ def provision(db, upgrade=False, reset_fixture=False):
         assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','v14']
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     if upgrade and not platform:
+        assert set(query(db, """SELECT tgrelid::regclass::text FROM pg_trigger
+            WHERE tgname='trg_fill_product_material_snapshot_attrs' AND tgenabled='O'
+            AND pg_get_triggerdef(oid) LIKE '% BEFORE INSERT OR UPDATE OF product_id ON %'
+            AND tgfoid='fill_product_material_snapshot_attrs()'::regprocedure""").splitlines()) == {
+                'production_plan', 'production_task', 'production_task_material_snapshot',
+                'production_material_issue_line', 'production_completion_line'}
         assert query(db,"""SELECT count(*) FROM sys_list_filter_preset WHERE list_key='upgrade14' AND
             ((name='owned' AND owner_user_id=created_by) OR (name IN ('unknown','shared') AND owner_user_id IS NULL))""",MAINT)=='3'
         query(db,"DELETE FROM sys_list_filter_preset WHERE list_key='upgrade14'",MAINT)

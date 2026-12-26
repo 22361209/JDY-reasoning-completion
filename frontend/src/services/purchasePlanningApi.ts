@@ -41,8 +41,8 @@ export interface PurchaseRequisitionLine {
   productName: string;
   spec: string;
   unit: string;
-  netWeight?: number | string;
-  grossWeight?: number | string;
+  netWeight?: string | null;
+  grossWeight?: string | null;
   warehouseId?: string;
   warehouseCode: string;
   supplierId?: string;
@@ -103,8 +103,8 @@ export interface PurchasePlanLine {
   productName: string;
   spec: string;
   unit: string;
-  netWeight?: number | string;
-  grossWeight?: number | string;
+  netWeight?: string | null;
+  grossWeight?: string | null;
   warehouseId?: string;
   warehouseCode: string;
   qty: number | string;

@@ -109,9 +109,11 @@ public class MasterDataPatchService {
             ProductAttachmentValidator.validateChanges(changes, current);
         }
 
-        if ("customer".equals(type) && (changes.containsKey("name") || changes.containsKey("shortName")))
-            MasterDataCreateService.rejectProspect(jdbcTemplate,changes.get("name")!=null?changes.get("name").asText(null):null,
-                changes.get("shortName")!=null?changes.get("shortName").asText(null):null,null);
+        if ("customer".equals(type) && !Collections.disjoint(changes.keySet(),Set.of("name","shortName","contact","phone"))) {
+            java.util.function.Function<String,String> changed=key -> changes.get(key)==null?null:changes.get(key).asText(null);
+            MasterDataCreateService.rejectProspect(jdbcTemplate,changed.apply("name"),changed.apply("shortName"),
+                changed.apply("contact"),changed.apply("phone"),null);
+        }
         if ("product".equals(type) && (changes.containsKey("netWeight") || changes.containsKey("grossWeight")))
             MasterDataFields.validateWeights(weight(changes,current,"netWeight","net_weight_kg"),
                 weight(changes,current,"grossWeight","gross_weight_kg"));

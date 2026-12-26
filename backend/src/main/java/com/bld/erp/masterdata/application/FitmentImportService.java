@@ -52,9 +52,14 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
         var byCode=products.stream().collect(Collectors.groupingBy(p->p.get("k")));
         var ids=products.stream().map(p->p.get("id")).toArray(UUID[]::new);
         var previous=new HashMap<UUID,List<Item>>();
+        var brands=new HashMap<UUID,Set<String>>();
         String sql=vehicle ? "SELECT *,'' oe_no,'' oe_no_norm FROM md_product_vehicle" :
             "SELECT *,null::uuid model_id,'' name_zh,'' name_en,'' zh_key,'' en_key FROM md_product_oe";
-        db.query(sql+" WHERE product_id=ANY(?::uuid[])"+(vehicle?"":" AND number_kind='OE'")+" ORDER BY sort_no,id",r->{
+        db.query(sql+" WHERE product_id=ANY(?::uuid[]) ORDER BY sort_no,id",r->{
+            if (!vehicle && "BRAND".equals(r.getString("number_kind"))) {
+                brands.computeIfAbsent(r.getObject("product_id",UUID.class),k->new HashSet<>()).add(r.getString("oe_no_norm"));
+                return;
+            }
             previous.computeIfAbsent(r.getObject("product_id",UUID.class),k->new ArrayList<>()).add(
                 new Item(r.getObject("id",UUID.class),r.getObject("model_id",UUID.class),
                     Objects.toString(r.getString("name_zh"),""),Objects.toString(r.getString("name_en"),""),
@@ -129,6 +134,10 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
                 } else {
                     if (key.isEmpty()) {
                         rows.set(i,fail(row,"oeNo","请输入有效 OE 号"));
+                        continue;
+                    }
+                    if (brands.getOrDefault(id,Set.of()).contains(key)) {
+                        rows.set(i,fail(row,"oeNo","该号码已是本物料的品牌号，不能重复导入为 OE 号"));
                         continue;
                     }
                     sources.computeIfAbsent(key,k->new TreeSet<>()).add(code);

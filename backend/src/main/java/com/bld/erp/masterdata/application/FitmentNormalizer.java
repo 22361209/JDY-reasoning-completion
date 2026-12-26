@@ -12,6 +12,20 @@ public record FitmentNormalizer(TenantJdbc db) {
         return db.queryForObject("SELECT vehicle_key_v1(?)",String.class,value);
     }
 
+    /** Caller holds the tenant fitment lock for writes, including prospect promotion. */
+    public boolean activeProspectContact(UUID excluded,String contact,String phone) {
+        if (contact==null && phone==null) return false;
+        return Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (
+                SELECT FROM sales_prospect WHERE status='ACTIVE' AND id IS DISTINCT FROM ?::uuid
+                AND replace(vehicle_key_v1(contact_info),' ','') IN (
+                    nullif(replace(vehicle_key_v1(?),' ',''),''),
+                    nullif(replace(vehicle_key_v1(?),' ',''),'')
+                )
+            )
+            """,Boolean.class,excluded,contact,phone));
+    }
+
     public String oe(String value) {
         String key=db.queryForObject("SELECT oe_key_v1(?)",String.class,value);
         require(!key.isEmpty() && value.length()<=120,"请填写有效 OE 号（最多 120 字符）");

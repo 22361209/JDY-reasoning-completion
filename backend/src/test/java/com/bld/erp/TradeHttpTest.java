@@ -1049,6 +1049,13 @@ class TradeHttpTest extends HttpSecurityFixture {
                 product_id,product_code_snapshot,product_name_snapshot,qty,ordered_qty)
             select p.id,1,r.id,'REQ',1,r.product_id,'P','P',2,1 from purchase_plan p,purchase_requisition_line r
             """);
+        String weight="9999999999999999.12345678";
+        for (var table:List.of("purchase_plan_line","purchase_requisition_line"))
+            raw.update("UPDATE "+table+" SET net_weight_snapshot=?::numeric,gross_weight_snapshot=?::numeric",weight,weight);
+        for (var url:List.of("/api/purchase-plans/PLAN","/api/purchase-requisitions/REQ"))
+            mvc.perform(get(url).session(user).header(HEADER,account)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[0].netWeight").value(weight))
+                .andExpect(jsonPath("$.lines[0].grossWeight").value(weight));
         raw.update("""
             update purchase_order_line set source_purchase_plan_id=p.plan_id,source_purchase_plan_line_id=p.id,
             source_purchase_plan_line_no=1 from purchase_plan_line p where order_id=(select id from purchase_order where bill_no='AUD')

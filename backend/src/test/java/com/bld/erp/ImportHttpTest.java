@@ -426,6 +426,25 @@ class ImportHttpTest extends HttpSecurityFixture {
             mvc.perform(multipart(api+"jobs/productOe/preview").file(h.book(oe,lines)).param("mode","REPLACE")
                 .session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
         raw.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) SELECT id,'RK-777','BRAND' FROM md_product WHERE code=?",a);
+        // Exercise the controller advice with a real constraint violation in this disposable tenant.
+        raw.execute("ALTER TABLE md_import_batch ADD CONSTRAINT reject_oe_fixture CHECK (import_type <> 'productOe') NOT VALID");
+        try {
+            mvc.perform(multipart(api+"jobs/productOe/preview").file(h.book(oe,a+"|RK-NEW"))
+                .session(other).header(HEADER,targetId)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("导入数据与现有资料冲突，请核对后重新预检"));
+        } finally {
+            raw.execute("ALTER TABLE md_import_batch DROP CONSTRAINT reject_oe_fixture");
+        }
+        var brand=h.preview(oe,"MERGE",false,a+"|rk 777");
+        mvc.perform(get(brand).session(other).header(HEADER,targetId))
+            .andExpect(jsonPath("$.rows[0].errors[0].field").value("oeNo"))
+            .andExpect(jsonPath("$.rows[0].errors[0].message").value(org.hamcrest.Matchers.containsString("品牌号")));
+        mvc.perform(post(brand+"/confirm").param("collisionsConfirmed","true").session(other).header(HEADER,targetId))
+            .andExpect(status().isConflict());
+        var late=h.preview(oe,"ADD",true,a+"|RK-888");
+        raw.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) SELECT id,'RK888','BRAND' FROM md_product WHERE code=?",a);
+        mvc.perform(post(late+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE number_kind='OE' AND oe_no_norm IN ('RK777','RK888')",Integer.class)).isZero();
         var replace=h.preview(oe,"REPLACE",true,a+"|000B");
         mvc.perform(post(replace+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
         mvc.perform(post(replace+"/confirm").param("replaceConfirmed","true").session(other).header(HEADER,targetId)).andExpect(status().isOk());

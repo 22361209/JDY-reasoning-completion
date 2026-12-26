@@ -5,8 +5,15 @@ export const packagingLabels = {
 export type Packaging = Record<keyof typeof packagingLabels, string>
 export type Mode = "UNPRICED" | "TAX_INCLUDED" | "TAX_EXCLUDED" | "USD"
 
-const fold = (value: string) => value.normalize("NFKC").trim().toUpperCase()
-export const numberKey = (value: string) => fold(value).replace(/[\s.-]/g, "")
+// Match CatalogMatchEngine.normalize, including PSA dotted references and numeric Excel cells.
+export function numberKey(value: string) {
+  const start = Math.max(value.lastIndexOf(":"), value.lastIndexOf("：")) + 1
+  let text = value.slice(start).trim().toUpperCase()
+  if (text.length > 256) return ""
+  if (/^\d+\.0+$/.test(text) && !/^352[01]\.00$/.test(text)) text = text.split(".")[0]
+  return text.replace(/[АВЕКМНОРСТУХІ]/g, c => "ABEKMHOPCTYXI"["АВЕКМНОРСТУХІ".indexOf(c)])
+    .replace(/[^A-Z0-9]/g, "")
+}
 export function numbers(raw: string) {
   const unique = new Map<string, string>()
   for (const value of raw.split(/[\r\n,，;；/／]+/)) {

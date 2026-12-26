@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 import com.bld.erp.masterdata.application.MasterDataCreateService;
 import com.bld.erp.masterdata.application.FitmentWriteLock;
+import com.bld.erp.masterdata.application.FitmentNormalizer;
 import static com.bld.erp.sales.catalog.CatalogAccess.*;
 
 @Service
@@ -50,13 +51,11 @@ public class ProspectService {
 
     private void rejectDuplicate(UUID id,String name,String contact) {
         rejectExistingCustomer(name);
-        if (Boolean.TRUE.equals(db.queryForObject("""
-            WITH input AS (SELECT replace(vehicle_key_v1(?),' ','') AS value)
-            SELECT EXISTS (SELECT FROM sales_prospect,input WHERE status='ACTIVE' AND id IS DISTINCT FROM ?::uuid
-                 AND replace(vehicle_key_v1(contact_info),' ','')=input.value)
-              OR EXISTS (SELECT FROM md_customer,input WHERE input.value IN
-                 (replace(vehicle_key_v1(contact),' ',''),replace(vehicle_key_v1(phone),' ','')))
-            """,Boolean.class,contact,id)))
+        if (new FitmentNormalizer(db).activeProspectContact(id,contact,null) ||
+            Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS (SELECT FROM md_customer WHERE replace(vehicle_key_v1(?),' ','') IN
+                    (replace(vehicle_key_v1(contact),' ',''),replace(vehicle_key_v1(phone),' ','')))
+                """,Boolean.class,contact)))
             throw new ResponseStatusException(CONFLICT,"该联系方式已用于其他潜客或正式客户，请核对");
     }
 

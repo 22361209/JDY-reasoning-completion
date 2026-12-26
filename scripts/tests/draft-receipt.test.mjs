@@ -870,8 +870,18 @@ test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>
   assert.deepEqual(events,["close"]);
 });
 
-test("请购接口隐藏非 JSON 和权限、服务端错误，标记版本冲突",async()=>{
+test("采购规划接口保留重量精度、隐藏非 JSON 和权限、服务端错误，标记版本冲突",async()=>{
   const source=read("services/purchasePlanningApi.ts");
+  const weight="9999999999999999.12345678";
+  const requestDetail=run(read("services/tradeJson.ts")+"\n"+source.replace(/^import .*$/gm,"")+
+    "\n[fetchPurchasePlanDetail,fetchPurchaseRequisitionDetail]",{
+    fetch:async()=>new Response(`{"lines":[{"netWeight":"${weight}","grossWeight":${weight}}]}`)
+  });
+  for (const detail of requestDetail) {
+    const result=await detail("P1");
+    assert.equal(result.data.lines[0].netWeight,weight);
+    assert.equal(result.data.lines[0].grossWeight,weight);
+  }
   for(const [status,raw] of [[401,'{"message":"private"}'],[403,'{"detail":"private"}'],[502,'{"reason":"private"}'],
     [400,"<html>private"],[200,"private"],[409,'{"code":"PURCHASE_VERSION_CONFLICT"}']]){
     const request=run(source.slice(source.indexOf("async function requestJson"))+"\nrequestJson",{

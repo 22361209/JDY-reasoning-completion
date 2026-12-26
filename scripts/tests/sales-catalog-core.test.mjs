@@ -55,6 +55,11 @@ test("only material maintainers can submit packaging and every write carries the
 })
 
 test("packaging compares all eight fractional digits even at the maximum integer width", () => {
+  const {productMasterFields}=compile(read("../../master-data/product/fields.ts"),{
+    "../fieldContract":compile(read("../../master-data/fieldContract.ts"))
+  })
+  for (const name of ["netWeight","grossWeight"])
+    assert.equal(productMasterFields.find(field=>field.name===name).step,"0.00000001")
   const netKg = "9999999999.00000002"
   const grossKg = "9999999999.00000001"
   assert.match(model.packagingError({ ...packaging,netKg,grossKg }),/毛重/)
@@ -225,7 +230,15 @@ test("SalesDialog defers Escape while busy and releases its modal layer after cl
   escape()
   view.dispose()
   assert.deepEqual(actions,["open","close","dismiss","restore"])
-  assert.match(read("InquiryWorkbenchPage.vue"),/:busy="busy \|\| poolBusy"/)
+  const page=read("InquiryWorkbenchPage.vue")
+  assert.match(page,/:busy="busy \|\| poolBusy"/)
+  assert.ok(page.includes(':disabled="busy || poolBusy" @click="!(busy || poolBusy) && close()">关闭'))
+  const parent=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+  parent.state.dialog.value="潜在客户池"
+  parent.state.poolBusy.value=true
+  parent.state.choose("PROSPECT","one","客户")
+  assert.equal(parent.state.dialog.value,undefined)
+  parent.dispose()
 })
 
 test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
@@ -245,19 +258,22 @@ test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
   assert.match(read("../../../styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\], \[data-kind="create"\]\):hover/)
 })
 
-test("workbench switches from blank cover and binds manual prices to the selected product",async t=>{
+test("workbench lists sheets before parsing a cover and binds manual prices to the selected product",async t=>{
   const replies=[]
-  t.mock.method(globalThis,"fetch",async(_,init)=>{
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
     const meta=JSON.parse(await init.body.get("request").text())
+    if (url.endsWith("/preview?sheetsOnly=true")) return Response.json({sheets:["封面","数据"]})
+    if (meta.sheet!=="数据") throw new Error("封面 A1 过长")
     replies.push(meta)
     return Response.json({sheets:["封面","数据"],sheet:meta.sheet||"封面",rows:meta.sheet?[{input:{row:1,warnings:[]},productId:"A",status:"MATCHED"}]:[],column:1})
   })
   const view=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
   const w=view.state
   w.source.value="file"
-  w.file.value=new File(["book"],"test.xlsx")
-  await w.preview()
+  await w.selectFile(new File(["book"],"test.xlsx"))
   assert.deepEqual(w.sheets.value,["封面","数据"])
+  assert.equal(w.sheet.value,"封面")
+  assert.equal(replies.length,0)
   w.sheet.value="数据"
   await w.preview()
   w.revise(w.rows.value[0],"0.00125")
@@ -280,8 +296,24 @@ test("assessment marks actual edited number and lets remaining numbers be select
   w.choices.value=[{id:"one",name:"工程"}]
   w.selected.value="one"
   await w.confirmChoice()
+  assert.deepEqual(model.numbers("123.0/1230/123/123.00/BRAND：1230"),["123.0","1230"])
+  assert.deepEqual(model.numbers("3520.00/3520/А-12/A12"),["3520.00","3520","А-12"])
   assert.equal(body.number,"B")
   assert.deepEqual(w.pendingNumbers(w.current.value).filter(n=>!w.issued.has(model.numberKey(n))),["A","C"])
+  w.choose("CUSTOMER","one","甲")
+  assert.equal(w.issued.size,0)
+  w.issued.add("B")
+  w.choose("CUSTOMER","two","乙")
+  assert.equal(w.issued.size,0)
+  w.text.value="B"
+  w.issued.add("B")
+  w.text.value=""
+  assert.equal(w.issued.size,0)
+  w.source.value="file"
+  w.file.value=new File(["first"],"book.xlsx")
+  w.issued.add("B")
+  w.file.value=new File(["next"],"book.xlsx")
+  assert.equal(w.issued.size,0)
   view.dispose()
 })
 

@@ -102,7 +102,9 @@ public class InquiryController {
     private Object process(HttpServletRequest http,HttpServletResponse response,boolean verify,boolean zip) {
         var scope=rights();
         try (var workbook=new InquiryWorkbook()) {
-            workbook.read(http,mapper);
+            boolean sheetsOnly=!verify && "true".equals(http.getParameter("sheetsOnly"));
+            workbook.read(http,mapper,sheetsOnly);
+            if (sheetsOnly) return Map.of("sheets",workbook.source.sheets());
             if (workbook.source.rows().isEmpty()) {
                 check(!verify,"请选择包含询价号码的工作表与列");
                 return new InquiryService.Preview("",workbook.source.sheets(),workbook.source.sheet(),

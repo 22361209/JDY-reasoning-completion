@@ -29,10 +29,11 @@ final class InquiryWorkbook implements AutoCloseable {
     Request request;
     Source source;
 
-    void read(HttpServletRequest http,ObjectMapper mapper) throws IOException,XMLStreamException {
+    void read(HttpServletRequest http,ObjectMapper mapper,boolean sheetsOnly) throws IOException,XMLStreamException {
         if (http.getContentLengthLong()>256L*1024*1024) throw new ResponseStatusException(PAYLOAD_TOO_LARGE,"文件超过 256 MiB");
         String type=Objects.toString(http.getContentType(),"").split(";")[0].strip();
         if ("application/json".equals(type)) {
+            check(!sheetsOnly,"请选择 xlsx 文件");
             request=metadata(http.getInputStream(),mapper);
             String text=required(request.text());
             var rows=new ArrayList<Input>();
@@ -49,13 +50,13 @@ final class InquiryWorkbook implements AutoCloseable {
                     required(multi.getParameter("request")).getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
                     request=metadata(in,mapper);
                 }
-                receive(file.getInputStream());
+                receive(file.getInputStream(),sheetsOnly);
             } else {
                 check("application/octet-stream".equals(type) ||
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(type),"仅支持 xlsx");
                 byte[] metadata=Base64.getUrlDecoder().decode(required(http.getHeader("X-Inquiry-Request")));
                 request=metadata(new ByteArrayInputStream(metadata),mapper);
-                receive(http.getInputStream());
+                receive(http.getInputStream(),sheetsOnly);
             }
         }
         check((upload!=null || !source.rows().isEmpty()) && source.rows().size()<=20000,"请提供 1 至 20000 行有效数据");
@@ -70,7 +71,7 @@ final class InquiryWorkbook implements AutoCloseable {
         return value;
     }
 
-    private void receive(InputStream input) throws IOException,XMLStreamException {
+    private void receive(InputStream input,boolean sheetsOnly) throws IOException,XMLStreamException {
         MessageDigest digest;
         try { digest=MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
@@ -89,6 +90,10 @@ final class InquiryWorkbook implements AutoCloseable {
         }
         var names=excel.sheets(upload);
         check(!names.isEmpty(),"没有工作表");
+        if (sheetsOnly) {
+            source=new Source("",names,names.getFirst(),1,List.of());
+            return;
+        }
         String name=Objects.requireNonNullElse(request.sheet(),names.getFirst());
         check(names.contains(name),"工作表不存在");
         var sheet=excel.read(upload,name);

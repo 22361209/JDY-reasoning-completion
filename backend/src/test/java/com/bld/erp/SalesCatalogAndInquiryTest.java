@@ -95,6 +95,7 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         String pid=prospect.required("id").asText();
         send(put(P+"/"+pid),clash,409);
         var meta=preview(json.createObjectNode().put("text","CP-001").put("customerType","PROSPECT").put("prospectId",pid));
+        meta.put("requestId",UUID.randomUUID().toString());
         call(post(I+"/export-receipt").contentType("application/json").content(meta.toString()),200);
         db.update("INSERT INTO md_customer(code,name,short_name) VALUES('LATE','New customer',' OTHER ')");
         send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),409);
@@ -153,6 +154,15 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         var cover=json.readTree(upload("/preview",bytes.toByteArray(),meta,200));
         assertThat(cover.required("rows").size()).isZero();
         assertThat(cover.at("/sheets/1").asText()).isEqualTo("零件");
+        try (var book=new XSSFWorkbook(new ByteArrayInputStream(bytes.toByteArray()))) {
+            book.getSheetAt(0).createRow(0).createCell(0).setCellValue("长".repeat(513));
+            bytes.reset();
+            book.write(bytes);
+        }
+        upload("/preview",bytes.toByteArray(),meta,400);
+        var names=json.readTree(upload("/preview?sheetsOnly=true",bytes.toByteArray(),meta,200));
+        assertThat(names.required("sheets")).isEqualTo(cover.required("sheets"));
+        assertThat(names.has("rows")).isFalse();
         var data=json.readTree(upload("/preview",bytes.toByteArray(),meta.put("sheet","零件"),200));
         assertThat(data.at("/rows/0/productId").asText()).isEqualTo(product.toString());
         call(post(I+"/preview").contentType("application/octet-stream").with(request->{
@@ -194,9 +204,15 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         send(post(I+"/check_preview"),req.deepCopy().put("publicTaxNote","乙"),409);
         var expired=req.deepCopy().put("previewToken","1000000000"+req.get("previewToken").asText().substring(10));
         assertThat(send(post(I+"/check_preview"),expired,409).path("message").asText()).contains("过期");
+        var missing=req.deepCopy();
+        missing.remove("requestId");
+        assertThat(send(post(I+"/export-receipt"),missing,400).path("message").asText()).contains("请求号");
+        assertThat(db.queryForObject("SELECT count(*) FROM sales_inquiry_record",Integer.class)).isZero();
         race(I+"/export-receipt",req.toString());
         call(post(I+"/export-receipt").contentType("application/json").content(req.toString()),200);
         assertThat(db.queryForObject("SELECT count(*) FROM sales_inquiry_record",Integer.class)).isOne();
+        var different=preview(req.deepCopy().put("publicTaxNote","乙"));
+        send(post(I+"/export-receipt"),different,409);
         var prospect=send(post(P),Map.of("shortName","Race","countryRegion","FR","contactInfo","Alice"),200);
         race(P+"/"+prospect.get("id").asText()+"/promote","{\"expectedVersion\":0}");
         assertThat(db.queryForObject("SELECT count(*) FROM md_customer WHERE name='Race'",Integer.class)).isOne();
@@ -205,14 +221,21 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
     private void race(String path,String body) throws Exception {
         var start=new java.util.concurrent.CyclicBarrier(2);
         try (var threads=java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Integer> call=()->{
+            java.util.concurrent.Callable<org.springframework.mock.web.MockHttpServletResponse> call=()->{
                 start.await(10,java.util.concurrent.TimeUnit.SECONDS);
                 return mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json").content(body))
-                    .andReturn().getResponse().getStatus();
+                    .andReturn().getResponse();
             };
             var a=threads.submit(call);
             var b=threads.submit(call);
-            assertThat(List.of(a.get(),b.get())).contains(200).allMatch(status->status==200 || status==409);
+            var results=List.of(a.get(),b.get());
+            if (path.equals(I+"/export-receipt")) {
+                assertThat(results).extracting(r->r.getStatus()).containsExactly(200,200);
+                var saved=db.queryForObject("SELECT id::text FROM sales_inquiry_record",String.class);
+                assertThat(results).extracting(r->r.getHeader("X-Inquiry-Id")).containsExactly(saved,saved);
+            } else {
+                assertThat(results).extracting(r->r.getStatus()).contains(200).allMatch(status->status==200 || status==409);
+            }
         }
     }
 
@@ -319,13 +342,25 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         send(post(P),Map.of("shortName","Other","countryRegion","FR","contactInfo"," P I E R R E "),409);
         send(post(P),Map.of("shortName","x".repeat(121),"countryRegion","FR","contactInfo","Jean"),400);
         send(post("/api/master-data/customer"),Map.of("code","C-DUP","name","newco"),409);
+        String customers="/api/master-data/customer";
+        send(post(customers),Map.of("name","Unrelated","code","C-OK","phone","1234"),201);
+        for (String field:List.of("contact","phone")) {
+            String same="Ｐ i e r r e";
+            assertThat(send(post(customers),Map.of("name","Different","code","C-X",field,same),409)
+                .path("message").asText()).contains("联系方式");
+            assertThat(send(patch(customers+"/C-OK"),Map.of("version",0,"changes",Map.of(field,same)),409)
+                .path("message").asText()).contains("联系方式");
+        }
+        assertThat(db.queryForObject("SELECT phone FROM md_customer WHERE code='C-OK'",String.class)).isEqualTo("1234");
         db.update("UPDATE sales_prospect SET owner_user_id=gen_random_uuid() WHERE id=?::uuid",pid);
         assertThat(send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),400).path("message").asText()).contains("负责人");
         db.update("UPDATE sales_prospect SET owner_user_id=? WHERE id=?::uuid",actor,pid);
         var body=json.createObjectNode().put("text","CP-001").put("customerType","PROSPECT").put("prospectId",pid);
         preview(body);
-        for (int i=0;i<2;i++)
+        for (int i=0;i<2;i++) {
+            body.put("requestId",UUID.randomUUID().toString());
             call(post(I+"/export-receipt").contentType("application/json").content(body.toString()),200);
+        }
         var promoted=send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),200);
         assertThat(send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),200)).isEqualTo(promoted);
         assertThat(db.queryForObject("""
@@ -361,7 +396,7 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         send(put(C+"/"+product+"/price"),Map.of("expectedVersion",0,"standardCatalogPrice","110.00"),200);
         var req=json.createObjectNode().put("mode","USD").put("exchangeRate",5).put("publicTaxNote","人民币机密");
         for (String mode:List.of("USD","TAX_EXCLUDED","UNPRICED")) {
-            req.put("mode",mode);
+            req.put("mode",mode).put("requestId",UUID.randomUUID().toString());
             if (!mode.equals("USD")) req.remove("exchangeRate");
             var result=json.readTree(upload("/preview",excel,req,200));
             assertThat(result.at("/rows/0/input/warnings/0").asText()).contains("EXTERNAL_IMAGE_LINK");

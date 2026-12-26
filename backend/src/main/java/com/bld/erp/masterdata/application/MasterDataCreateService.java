@@ -71,8 +71,10 @@ public class MasterDataCreateService {
         return prepare(type,payload,options,lockReferences,null);
     }
 
-    static void rejectProspect(TenantJdbc db,String name,String shortName,java.util.UUID promoting) {
+    static void rejectProspect(TenantJdbc db,String name,String shortName,String contact,String phone,java.util.UUID promoting) {
         var keys = new FitmentNormalizer(db);
+        if (keys.activeProspectContact(promoting,contact,phone))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已有相同联系方式的活跃潜客，请从潜在客户池转正");
         String fullKey = name == null ? null : keys.name(name);
         String shortKey = shortName == null ? null : keys.name(shortName);
         if (Boolean.TRUE.equals(db.queryForObject("""
@@ -136,7 +138,8 @@ public class MasterDataCreateService {
             ProductAttachmentValidator.validateCreate(effectivePayload);
             ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, lockReferences);
         }
-        if ("customer".equals(type)) rejectProspect(jdbcTemplate,name,effectivePayload.get("shortName"),promoting);
+        if ("customer".equals(type)) rejectProspect(jdbcTemplate,name,effectivePayload.get("shortName"),
+            effectivePayload.get("contact"),effectivePayload.get("phone"),promoting);
         assertCreateUnique(type, code, name);
         var normalizedPayload = immutablePayload(effectivePayload);
         return new PreparedCreate(

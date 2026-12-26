@@ -7,6 +7,11 @@ import com.bld.erp.sales.catalogcore.*;
 import java.util.*;
 import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 import static com.bld.erp.sales.catalog.CatalogAccess.*;
@@ -29,14 +34,23 @@ public class InquiryService {
     private final OperationLogService logs;
     private final ObjectMapper mapper;
     private final SecretKey key;
+    private final TransactionTemplate receiptWrite;
+    private final TransactionTemplate receiptRead;
 
     InquiryService(TenantJdbc db,CatalogService catalog,OperationLogService logs,ObjectMapper mapper,
+            @Qualifier("tenantTransactionManager") PlatformTransactionManager transactions,
             @org.springframework.beans.factory.annotation.Value("${bld.inquiry-preview-key:}") String configured)
             throws GeneralSecurityException {
         this.db=db;
         this.catalog=catalog;
         this.logs=logs;
         this.mapper=mapper;
+        receiptWrite=new TransactionTemplate(transactions);
+        receiptWrite.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        receiptWrite.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        receiptRead=new TransactionTemplate(transactions);
+        receiptRead.setReadOnly(true);
+        receiptRead.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         if (configured.isBlank()) this.key=KeyGenerator.getInstance("HmacSHA256").generateKey();
         else {
             byte[] bytes=Base64.getDecoder().decode(configured);
@@ -249,28 +263,35 @@ public class InquiryService {
         } catch (GeneralSecurityException e) { throw new IllegalStateException(e); }
     }
 
-    @TenantTransactional(isolation=REPEATABLE_READ)
     public UUID record(Request r,Source source,Rights rights) {
+        check(r.requestId!=null,"缺少回执请求号");
+        try {
+            return receiptWrite.execute(tx -> insertReceipt(r,source,rights));
+        } catch (DuplicateKeyException duplicate) {
+            // The losing insert has rolled back. Only replay the same actor, key and signed preview.
+            return receiptRead.execute(tx -> {
+                var previous=db.queryForList("""
+                    SELECT id FROM sales_inquiry_record WHERE created_by=? AND request_id=? AND preview_token=?
+                    """,UUID.class,rights.actor,r.requestId,r.previewToken);
+                if (previous.isEmpty()) throw duplicate;
+                return previous.getFirst();
+            });
+        }
+    }
+
+    private UUID insertReceipt(Request r,Source source,Rights rights) {
         Preview checked=compute(r,source,rights,true,issuedAt(r.previewToken));
         checked.validate(r,true);
         var summary=Map.of("rows",checked.rows.size(),"matched",checked.rows.stream().filter(l->l.productId!=null).count(),
             "differentPrices",checked.differentPrices);
         // Persist what was sent, never internal costing references or supplier details.
         var snapshot=checked.rows.stream().map(l->new Line(l.input,l.status,List.of(),l.productId,l.bld,l.quote,l.unmatchedNumbers)).toList();
-        var inserted=db.queryForList("""
+        UUID id=db.queryForObject("""
             INSERT INTO sales_inquiry_record(customer_type,customer_id,prospect_id,temp_customer_note,mode,exchange_rate,
                 summary,snapshot,created_by,request_id,preview_token) VALUES(?,?,?,?,?,?,?::jsonb,?::jsonb,?,?,?)
-            ON CONFLICT(created_by,request_id) DO NOTHING RETURNING id
+            RETURNING id
             """,UUID.class,r.customerType,r.customerId,r.prospectId,r.tempCustomerNote,r.mode.name(),r.exchangeRate,
             json(summary),json(snapshot),rights.actor,r.requestId,r.previewToken);
-        if (inserted.isEmpty()) {
-            var previous=db.queryForList("""
-                SELECT id FROM sales_inquiry_record WHERE created_by=? AND request_id=? AND preview_token=?
-                """,UUID.class,rights.actor,r.requestId,r.previewToken);
-            current(!previous.isEmpty());
-            return previous.getFirst();
-        }
-        UUID id=inserted.getFirst();
         audit(logs,"INQUIRY_EXPORT","sales_inquiry_record",id);
         return id;
     }

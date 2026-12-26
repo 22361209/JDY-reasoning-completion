@@ -72,6 +72,13 @@ function metadata() {
   }
 }
 function upload() { return source.value==="file"?file.value:undefined }
+async function selectFile(selectedFile?:File) {
+  file.value=selectedFile
+  if (!selectedFile) return
+  const listing=await api<{sheets:string[]}>(path+"/preview?sheetsOnly=true",{},"POST",selectedFile)
+  sheets.value=listing.sheets
+  sheet.value=listing.sheets[0]
+}
 async function preview() {
   changed.value=true
   const p=await api<Preview>(path+"/preview",metadata(),"POST",upload())
@@ -107,6 +114,7 @@ function contracts(r:Line) {current.value=r;dialog.value="合同明细"}
 const lookup=ref(""), selected=ref(""),number=ref(""),kind=ref("OE"),remark=ref("")
 const choices=ref<{id:string,name:string,code:string,version?:number}[]>([])
 const issued=reactive(new Set<string>())
+watch([()=>party.customerType,()=>party.id,()=>party.note,source,file,text,sheet],()=>issued.clear(),{flush:"sync"})
 let requestId=""
 async function search() {
   selected.value=""
@@ -198,7 +206,7 @@ async function records() {
       <button class="uc-btn" :aria-pressed="source==='file'" :disabled="busy" @click="source='file'">上传 Excel</button>
       <textarea v-if="source==='text'" v-model="text" :disabled="busy" placeholder="粘贴 BLD、OE 或品牌号，每行一个" />
       <template v-else>
-        <input type="file" :disabled="busy" accept=".xlsx" @change="file=($event.target as HTMLInputElement).files?.[0]">
+        <input type="file" :disabled="busy" accept=".xlsx" @change="run(() => selectFile(($event.target as HTMLInputElement).files?.[0]))">
         <small v-if="!sheets.length">.xlsx · 最大 256 MiB</small>
         <label v-else>工作表<select v-model="sheet" :disabled="busy" @change="column=undefined;clearPreview();run(preview)">
           <option v-for="s in sheets" :key="s">{{ s }}</option></select></label>
@@ -301,7 +309,7 @@ async function records() {
         </label>
       </div>
       <template #actions>
-        <button class="uc-btn" :disabled="busy" @click="close">关闭</button>
+        <button class="uc-btn" :disabled="busy || poolBusy" @click="!(busy || poolBusy) && close()">关闭</button>
         <button v-if="dialog==='确认报价'" class="uc-btn" data-kind="primary" :disabled="busy || blocked || result?.differentPrices && !confirmed" @click="run(receipt)">确认报价</button>
         <button v-else-if="['选择正式客户','追加号码','新品评估'].includes(dialog)" class="uc-btn" data-kind="primary" :disabled="busy || !selected" @click="run(confirmChoice)">{{ dialog==='新品评估'?'发送协同任务':dialog==='追加号码'?'确认追加':'选择' }}</button>
       </template>

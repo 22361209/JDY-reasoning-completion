@@ -127,7 +127,8 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var original=new com.bld.erp.sales.catalog.InquiryService.Rights(UUID.randomUUID(),false,false,null);
         var other=new com.bld.erp.sales.catalog.InquiryService.Rights(UUID.randomUUID(),false,false,null);
         var preview=inquiries.preview(request,source,original,false);
-        var replay=json.convertValue(Map.of("previewToken",preview.previewToken()),com.bld.erp.sales.catalog.InquiryService.Request.class);
+        var replay=json.convertValue(Map.of("previewToken",preview.previewToken(),"requestId",UUID.randomUUID()),
+            com.bld.erp.sales.catalog.InquiryService.Request.class);
         conflict(()->inquiries.record(replay,source,other));
         tenant();
         conflict(()->inquiries.record(replay,source,original));
