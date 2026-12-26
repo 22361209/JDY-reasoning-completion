@@ -237,7 +237,7 @@ const planningColumns = computed(() => defaultColumns(props.mode).filter(c => pr
 
 function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] {
   const common: TableCoreColumn[] = [
-    { key: "rowNo", title: "序号", width: 96, minWidth: 96, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
+    { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
     ...(currentMode === "plan"
       ? [{ key: "sourceRequisitionLineNo", title: "来源申请行", width: 112, minWidth: 96, align: "right" as const, visible: true }]
       : [

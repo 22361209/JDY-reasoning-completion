@@ -498,9 +498,7 @@
   height: 100%;
   display: flex;
   align-items: stretch;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #c0ceda transparent;
+  overflow: hidden;
   border-bottom: var(--shell-line);
   padding: 0 calc(var(--shell-pad) - 8px);
   gap: 9px;
@@ -509,6 +507,13 @@
   color: var(--erp-color-text-secondary);
 }
 
+.home-tab { flex-shrink: 0; border-right: var(--shell-line); padding-right: 10px; }
+.business-tabs {
+  display: flex; flex: 1 1 auto; min-width: 0; gap: 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.business-tabs::-webkit-scrollbar { display: none; }
+.global-bar > :not(.work-tabs) { flex-shrink: 0; }
 .work-tab {
   flex: none;
   position: relative;
@@ -517,7 +522,7 @@
   padding-inline: 8px 4px;
   gap: 5px;
   min-height: 36px;
-  max-width: 230px;
+  max-width: min(230px, 100%);
 }
 
 .erp-shell .work-tabs button.tab-open {
@@ -745,10 +750,14 @@
 .erp-shell .primary-nav .brand-toggle button:hover { background: #e8eef6; }
 .erp-shell .primary-nav .brand-toggle button:focus-visible { outline-offset: 1px; }
 #shell-topbar-collab-slot:empty { display: none; }
-.global-bar .home-feature-search { margin-left: auto; flex: 0 1 240px; min-width: 100px; }
+.global-bar .home-feature-search { margin-left: auto; flex: 0 0 240px; min-width: 100px; }
 .global-bar { gap: 6px; padding-inline: 6px; }
 .global-bar .work-tabs { padding: 0; gap: 2px; border: 0; }
 .global-bar .tenant-switcher strong { display: block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1180px) {
+  .global-bar .home-feature-search { flex-basis: 172px; }
+  .global-bar .tenant-switcher strong { max-width: 8em; }
+}
 @media (max-width: 780px) {
   .global-bar .home-feature-search { flex-basis: 120px; min-width: 72px; }
   .global-bar .tenant-switcher summary strong { display: none; }

@@ -6,11 +6,12 @@
       status-class="draft"
     >
       <template #actions>
+        <button type="button" popovertarget="NotificationProviderSettingsPage-help">说明</button>
+        <div popover id="NotificationProviderSettingsPage-help" class="inline-help">本地通知只写发件箱与审计。模拟 HTTP 和 SMTP 只保存参数，不向外部发送。</div>
         <ActionBar :actions="notificationActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
     <section>
-      <p>本地通知只写发件箱与审计。模拟 HTTP 和 SMTP 只保存参数，不向外部发送。</p>
       <form class="user-management-form" @submit.prevent="page.saveNotificationProviderSettingsAction">
         <div class="role-permission-summary" data-testid="notification-provider-summary">
           <strong>{{ page.notificationProviderSettings.value?.providerLabel || notificationProviderLabel(page.notificationProviderForm.providerCode) }}</strong>

@@ -1462,25 +1462,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     markDocumentDirty();
   }
 
-  function copyLine(index: number) {
-    if (!canEdit.value || config.sourceLockedLines || isFixedStockCountSource.value) {
-      return;
-    }
-    const source = form.lines[index];
-    if (!source) {
-      return;
-    }
-    invalidateLineTargets();
-    form.lines.splice(index + 1, 0, {
-      ...source,
-      ...(usesStockCountProtocol ? { lineId: undefined } : {}),
-      ...(config.newLineDefaults?.(form) ?? {}),
-      lineNo: undefined
-    });
-    markDocumentDirty();
-    void focusLineCell(index + 1, "product", config.testPrefix);
-  }
-
   function removeLine(index: number) {
     if (!canEdit.value || isFixedStockCountSource.value) {
       return;
@@ -2248,7 +2229,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateSalesLinePrice,
     addLine,
     insertLineAfter,
-    copyLine,
     removeLine,
     handleLineDragStart,
     handleLineDragOver,

@@ -282,7 +282,7 @@ void load(1);
       </select>
       <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
       <button class="primary" :disabled="saving" @click="load(1)">查询</button>
-      <button v-if="manage" class="create" :disabled="saving" @click="create">+ 新建对照</button>
+      <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
@@ -377,7 +377,6 @@ button { cursor:pointer; color:#1569b4 }
 nav button { border: 0; border-radius: 0; background: transparent; }
 nav button[aria-pressed=true] { box-shadow: inset 0 -2px var(--uc-primary); color: #084f9e; }
 aside button[aria-pressed=true] { color: #084f9e; background: var(--uc-selected); border-color: transparent; }
-button.create { background:var(--uc-create); color:var(--uc-create-text); border-color:var(--uc-create); }
 button:disabled { background:#eff2f6; color:var(--uc-muted); cursor:default }
 .grid :is(td,th) { font-size:var(--uc-font); height:var(--uc-row); padding:0 7px; border-right:1px solid var(--uc-border); }
 .grid tbody tr:is(:hover,:focus-within,:has(input:checked)) { background:var(--uc-selected); }

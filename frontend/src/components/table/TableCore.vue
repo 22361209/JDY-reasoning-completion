@@ -55,7 +55,7 @@
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
-            <tbody>
+            <tbody ref="dataBody">
               <tr
                 v-for="(row, rowIndex) in rows"
                 :data-grid-index="rowIndex"
@@ -89,6 +89,11 @@
                 </td>
               </tr>
               <slot name="body-extra" :columns="rendered" />
+            </tbody>
+            <tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>
+              <tr v-for="n in blankRows" :key="n">
+                <td v-for="column in rendered" :key="column.key" :style="cellStyle(column)" />
+              </tr>
             </tbody>
           </table>
         </div>
@@ -222,6 +227,23 @@ watch(footer, (element, _, cleanup) => {
   if (!element || typeof ResizeObserver === "undefined") return;
   const observer = new ResizeObserver(() => { footerHeight.value = element.offsetHeight; });
   observer.observe(element);
+  cleanup(() => observer.disconnect());
+});
+
+// Use the body colgroup for the empty canvas too. Measure real content only,
+// so extra rows never feed back into the next measurement.
+const dataBody = ref<HTMLTableSectionElement>();
+const blankRows = ref(0);
+watch([viewport, dataBody, footer], ([root, body, totals], _, cleanup) => {
+  if (!root || !body || typeof ResizeObserver === "undefined") return;
+  const head = root.querySelector(".table-core-header-wrapper");
+  const observer = new ResizeObserver(() => {
+    const rowHeight = parseFloat(getComputedStyle(body).getPropertyValue("--table-core-row-height"));
+    const free = root.clientHeight - (head?.getBoundingClientRect().height ?? 0)
+      - body.getBoundingClientRect().height - (totals?.offsetHeight ?? 0);
+    blankRows.value = rowHeight > 0 ? Math.max(0, Math.floor(free / rowHeight)) : 0;
+  });
+  for (const element of [root, head, body, totals]) if (element) observer.observe(element);
   cleanup(() => observer.disconnect());
 });
 

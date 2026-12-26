@@ -1,8 +1,9 @@
 export type ActionVariant = "default" | "primary" | "danger" | "create" | "source";
 
-export function actionVariant(key: string): ActionVariant {
-  if (key === "create") return "create";
+export function actionVariant(key: string, documentMode = false): ActionVariant {
+  if (key === "create") return documentMode ? "default" : "create";
   if (key === "sourceSelect") return "source";
+  if (documentMode) return key === "save" ? "primary" : "default";
   return ["save", "query", "confirm", "submit"].includes(key) ? "primary" : "default";
 }
 
@@ -70,13 +71,13 @@ export function defineAction(key: string, overrides: Partial<ActionBarItem> = {}
   };
 }
 
-export function normalizeActions(actions: ActionBarItem[]): ActionBarItem[] {
+export function normalizeActions(actions: ActionBarItem[], documentMode = false): ActionBarItem[] {
   return actions
     .filter((action) => action.visible !== false)
     .map((action) => ({
       ...action,
       enabled: action.enabled !== false,
-      variant: actionVariant(action.key)
+      variant: actionVariant(action.key, documentMode)
     }))
     .sort((left, right) => left.order - right.order);
 }

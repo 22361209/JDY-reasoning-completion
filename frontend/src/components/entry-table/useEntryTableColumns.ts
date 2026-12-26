@@ -34,7 +34,7 @@ export const bulkPriceSourceOptions = [
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const columns: EntryColumn[] = [
-    { key: "rowNo", title: "序号", width: 76, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
+    { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
     { key: "productCode", title: "物料编码", width: 128, visible: true },
     { key: "productName", title: "物料名称", width: 150, visible: true },
     { key: "spec", title: "规格型号", width: 128, visible: true },

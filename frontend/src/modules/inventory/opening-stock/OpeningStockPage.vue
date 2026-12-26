@@ -149,7 +149,7 @@ const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
 const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
 const openingStockColumns: TableCoreColumn[] = [
-  { key: "rowNo", title: "序号", width: 96, fixed: "left", auxiliary: true, align: "center" },
+  { key: "rowNo", title: "序号", width: 48, fixed: "left", auxiliary: true, align: "center" },
   { key: "productCode", title: "物料编码", width: 150, minWidth: 96 },
   { key: "productName", title: "物料名称", width: 150, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 130, minWidth: 96 },
@@ -328,6 +328,7 @@ async function saveRows() {
 
 <style scoped>
 .opening-stock-page {
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 .opening-stock-activation { color: #234569; background: var(--uc-source); }

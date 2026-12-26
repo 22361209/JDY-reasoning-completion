@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import './constitution.css'
+import { actionVariant } from '../../components/actions/actionRegistry'
 
 interface Action {
   key: string
@@ -13,14 +14,15 @@ interface Action {
 }
 const props = defineProps<{ actions: readonly Action[]; selectedCount?: number }>()
 defineEmits<{ action: [key: string] }>()
-const variants = new Map([
-  ['save', 'primary'], ['query', 'primary'], ['confirm', 'primary'], ['submit', 'primary'],
-  ['create', 'create'], ['sourceSelect', 'source']
-])
 const icons = new Map([['audit','✓'], ['reverse','↶'], ['delete','−'], ['print','⎙'], ['pushDown','↓'], ['more','⋯']])
 const order = ['primary', 'create', 'source', 'default']
+const documentMode = computed(() => props.actions.some(a => a.key === 'save'))
+function kind(key: string) {
+  if (props.selectedCount != null) return 'default'
+  return actionVariant(key, documentMode.value)
+}
 const actions = computed(() => props.actions.filter(a => a.visible !== false)
-  .map(a => ({ ...a, variant: props.selectedCount == null ? variants.get(a.key) ?? 'default' : 'default' }))
+  .map(a => ({ ...a, variant: kind(a.key) }))
   .sort((a, b) => order.indexOf(a.variant) - order.indexOf(b.variant)))
 </script>
 
@@ -30,7 +32,7 @@ const actions = computed(() => props.actions.filter(a => a.visible !== false)
     <button v-for="a in actions" :key="a.key" type="button" class="uc-btn" :data-kind="a.variant"
       :disabled="!a.enabled" :title="a.title" :data-testid="a.testId" :data-action="a.key" @click="$emit('action', a.key)">
       <span v-if="selectedCount != null" class="uc-icon" aria-hidden="true">{{ a.icon ?? icons.get(a.key) ?? '◇' }}</span>
-      {{ a.variant === 'create' ? '+ 新增' : a.label }}
+      {{ a.key === 'create' ? '+ 新增' : a.label }}
     </button>
     <slot />
   </div>

@@ -125,7 +125,6 @@
     @line-drag-end="document.draggingLineIndex.value = null"
     @insert-line-after="document.insertLineAfter"
     @remove-line="document.removeLine"
-    @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >

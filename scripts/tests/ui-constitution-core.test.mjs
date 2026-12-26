@@ -274,7 +274,8 @@ test('solid action labels have at least 4.5:1 contrast', () => {
       return sum + [0.2126,0.7152,0.0722][i] * (c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
     },0)
   }
-  assert.ok((luminance('create')+.05)/(luminance('create-text')+.05) >= 4.5)
+  assert.ok(css.includes('--uc-create: var(--uc-primary);'))
+  assert.ok(css.includes('--uc-create-text: #fff;'))
   assert.ok(1.05/(luminance('primary')+.05) >= 4.5)
 })
 
@@ -299,7 +300,7 @@ test('row controls work in operation grids, legends and native table rows', () =
   assert.match(css, /button\[data-action="add"\]::after \{\s*width: 2px;\s*height: 8px;/)
 })
 
-test('every entry row control explicitly identifies add and remove, independent of copy order', () => {
+test('every entry row control explicitly identifies add and remove, without copy', () => {
   const found = new Set()
   for (const file of readdirSync(frontendRoot, { recursive: true })) {
     if (!file.endsWith('.vue')) continue
@@ -311,7 +312,6 @@ test('every entry row control explicitly identifies add and remove, independent 
       found.add(file)
       const actions = []
       for (const [, attrs, label] of body.matchAll(/<button\b([\s\S]*?)>([^<]*)<\/button>/g)) {
-        if (attrs.includes('class="row-copy"')) continue
         const key = label.trim() === '+' ? 'add' : 'remove'
         assert.match(label.trim(), /^[+−-]$/, file)
         assert.ok(attrs.includes('data-action="' + key + '"'), file + ' needs ' + key)
@@ -602,4 +602,50 @@ test('inline product attachments carry names and encoded payload, reject invalid
   for (const path of ['modules/master-data/MasterDataFormDialog.vue','modules/master-data/product/ProductMasterForm.vue','components/MaterialCreate.vue'])
     assert.match(sourceText(path),/@file-input=/)
   assert.match(sourceText('components/MaterialCreate.vue'),/form\[field.fileDataName\] = data[\s\S]+reading.value \|\| saving.value/)
+})
+
+test('iPad settings use the shared 15px stroke gear in a separate 34px column', () => {
+  const frame = sourceText('components/table/TableCoreFrame.vue')
+  for (const attr of ['width="15"', 'height="15"', 'stroke-width="1.6"', 'stroke="currentColor"', 'fill="none"', 'stroke-linecap="round"', 'stroke-linejoin="round"'])
+    assert.ok(frame.includes(attr))
+  assert.match(sourceText('modules/purchase/OrderTracking.vue'), /<TableCoreFrame [^>]*:settings="configure"/)
+  assert.match(sourceText('styles/workspace.css'), /\.table-viewport\.with-settings[^}]*34px/)
+  assert.equal(checkConstitution('Page.vue','<button>⚙️</button>')[0].rule, 'native-gear')
+})
+
+test('document save has exclusive priority in all states and create paint is never green', () => {
+  for (const enabled of [true,false]) {
+    const actions = ['save','create','sourceSelect','print','export','audit','query','submit','confirm'].map((key,order)=>({key,order,enabled}))
+    assert.deepEqual(normalizeActions(actions,true).map(a=>a.variant), ['primary','default','source',...Array(6).fill('default')])
+    assert.equal(normalizeActions(actions)[1].variant,'create')
+  }
+  for (const color of ['#28b473','#36c281','#1f9d63','#16a34a','#10b981','rgb(0 173 80)','var(--uc-success)'])
+    assert.equal(checkConstitution('buttons.css', '.btn-create { background: '+color+' }')[0]?.rule,'green-button',color)
+  assert.deepEqual(checkConstitution('status.css','.ok { color: #16a34a }'),[])
+  assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]:disabled[^{}]*\{[^}]*background: var\(--uc-primary\)/)
+})
+
+test('pinned home precedes a bounded business strip and active tab is revealed after resize', () => {
+  const app = sourceText('app/App.vue')
+  assert.match(app,/class="work-tab home-tab"[\s\S]*class="business-tabs"[\s\S]*class="tab-close"[\s\S]*<HomeFeatureSearch/)
+  assert.match(app,/scrollIntoView\(\{ block: "nearest", inline: "nearest" \}\)[\s\S]*ResizeObserver\(revealActiveTab\)/)
+  assert.match(sourceText('styles/shell.css'), /\.business-tabs \{[^}]*min-width: 0[^}]*overflow-x: auto[^}]*overflow-y: hidden[^}]*scrollbar-width: none/)
+  assert.equal(checkConstitution('shell.css','.home-tab { flex-shrink: 1; }')[0].rule,'tab-collision')
+})
+
+test('list scope chips clear the parent context from the leading filter slot', () => {
+  assert.match(sourceText('components/DataListPage.vue'), /#leading>[\s\S]*context-chip[\s\S]*clearPendingTodo[\s\S]*clearStockAlertProduct[\s\S]*#trailing/)
+  assert.match(sourceText('app/App.vue'), /@clear-pending-todo="delete pendingTodosByList\[tabs.activeTabId.value\]"/)
+  assert.equal(checkConstitution('List.vue','<p v-if="activePendingTodo">说明</p>')[0].rule,'list-banner')
+})
+
+test('empty rows use the data colgroup and sticky offsets, never a synthetic fixed pitch', () => {
+  assert.match(sourceText('components/table/TableCore.vue'), /<tbody ref="dataBody">[\s\S]*?<tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>\s*<tr v-for="n in blankRows"[^>]*>\s*<td v-for="column in rendered"[^>]*cellStyle\(column\)/)
+  assert.equal(checkConstitution('grid.css','background:repeating-linear-gradient(90deg,white 0 109px,gray 110px)')[0].rule,'fake-columns')
+})
+
+test('row copy cannot reappear through labels, events or an action button', () => {
+  for (const snippet of ['复制本行','@copy-line="copy"','data-action="duplicate"','class="row-copy"'])
+    assert.equal(checkConstitution('Page.vue',snippet)[0].rule,'copy-row')
+  assert.match(sourceText('components/entry-table/useEntryTableColumns.ts'),/key: "rowNo", title: "序号", width: 48/)
 })

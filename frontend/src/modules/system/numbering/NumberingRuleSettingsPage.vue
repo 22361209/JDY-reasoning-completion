@@ -53,6 +53,8 @@
           <h3>{{ selectedRule.label }}</h3>
           <p>系统类型：<code>{{ selectedRule.typeCode }}</code> · 版本 v{{ selectedRule.version }}</p>
         </div>
+        <button type="button" popovertarget="numbering-help">取号说明</button>
+        <div popover id="numbering-help" class="inline-help">当前流水只能上调。取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。</div>
         <ActionBar :actions="numberingEditorHeadActions" @action="handleAction" />
       </div>
       <div class="settings-form-grid">
@@ -99,9 +101,6 @@
           启用该规则
         </label>
       </div>
-      <p class="settings-hint">
-        当前流水只能上调；取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。
-      </p>
 
     </section>
     <p v-if="message" class="form-message settings-message" data-testid="numbering-message" role="status">{{ message }}</p>

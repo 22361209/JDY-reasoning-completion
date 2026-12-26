@@ -232,7 +232,6 @@
         @line-drag-end="emit('lineDragEnd')"
         @insert-line-after="emit('insertLineAfter', $event)"
         @remove-line="emit('removeLine', $event)"
-        @copy-line="emit('copyLine', $event)"
         @line-lifecycle="(lineNo, action) => emit('lineLifecycle', lineNo, action)"
         @add-line="emit('addLine')"
       />
@@ -518,7 +517,6 @@ const emit = defineEmits<{
   lineDragEnd: [];
   insertLineAfter: [lineIndex: number];
   removeLine: [lineIndex: number];
-  copyLine: [lineIndex: number];
   lineLifecycle: [lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze"];
   addLine: [];
   refreshStock: [];

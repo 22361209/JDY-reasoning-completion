@@ -1,8 +1,12 @@
 <template>
   <button type="button" @click="open">历史采购清理</button>
   <dialog ref="panel" aria-label="历史采购清理" @close="dispose" @cancel="(e) => busy && e.preventDefault()">
-    <header><h2>历史采购清理 · {{ account }}</h2><button type="button" :disabled="busy" @click="panel?.close()">关闭</button></header>
-    <p>先处理没有收货记录的旧订单，再退役无活动订单的计划。作废后保留来源记录。</p>
+    <header>
+      <h2>历史采购清理 · {{ account }}</h2>
+      <button type="button" popovertarget="LegacyPurchaseCleanup-help">说明</button>
+      <div popover id="LegacyPurchaseCleanup-help" class="inline-help">先处理没有收货记录的旧订单，再退役无活动订单的计划。作废后保留来源记录。</div>
+      <button type="button" :disabled="busy" @click="panel?.close()">关闭</button>
+    </header>
     <button type="button" :disabled="busy" @click="load(page)">刷新预览</button>
     <p role="status">{{ message }}</p>
     <template v-if="!target">

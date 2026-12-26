@@ -63,8 +63,6 @@
                   data-action="add" title="在下方新增行"
                   @click.stop="insertLineAfter(lineIndex)"
                 >+</button>
-                <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line) && lines.includes(line)"
-                  type="button" class="row-copy" title="复制本行" aria-label="复制本行" data-testid="entry-copy-line" @click.stop="emit('copyLine',lineIndex)">⧉</button>
                 <button
                   type="button"
                   :disabled="!isDraft || sourceFixedQuantities"
@@ -325,7 +323,7 @@
           :style="cellStyle(column)"
           :data-testid="column.key === totalAmountColumnKey ? 'document-total-amount' : undefined"
         >
-          <template v-if="column.key === 'rowNo'">全单合计</template>
+          <template v-if="column.key === 'rowNo'"><span title="全单合计">合计</span></template>
           <template v-else-if="column.key === 'qty'">{{ totalQty }}</template>
           <template v-else-if="column.key === 'amount'">{{ formatAmount(totalNetAmount) }}</template>
           <template v-else-if="column.key === 'taxAmount'">{{ formatAmount(totalTaxAmount) }}</template>
@@ -592,7 +590,6 @@ const emit = defineEmits<{
   lineDragEnd: [];
   insertLineAfter: [lineIndex: number];
   removeLine: [lineIndex: number];
-  copyLine: [lineIndex: number];
   lineLifecycle: [lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze"];
   addLine: [];
 

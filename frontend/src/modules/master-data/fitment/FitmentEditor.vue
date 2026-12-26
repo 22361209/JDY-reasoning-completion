@@ -186,7 +186,7 @@ table { width: 100%; min-width: 740px; table-layout: fixed; border-collapse: col
 td, th { padding: 7px; border-bottom: 1px solid #e2eaf3; text-align: left; }
 th { background: #f3f7fc; }
 .short { width: 52px; }
-.sequence { width: 100px; }
+.sequence { width: 58px; }
 input:not([type=radio]) { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid #cddaea; padding: 5px; }
 button { margin-right: 6px; padding: 6px 10px; }
 [role=alert] { color: #b73726; }

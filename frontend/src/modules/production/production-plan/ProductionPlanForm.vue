@@ -1001,7 +1001,7 @@ useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDir
 .sources{position:fixed;top:18%;z-index:2000;width:min(680px,90vw);max-height:65vh;overflow:auto;border:1px solid #ccd5df;box-shadow:0 8px 32px #17375a33}
 .source-row{display:block;padding:10px;width:100%;text-align:left}
 .production-plan-form {
-  min-width: 1180px;
+  min-width: 0;
 }
 
 .production-plan-fields {

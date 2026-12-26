@@ -134,37 +134,43 @@
     </div>
     <main class="workbench">
       <header class="global-bar">
-        <nav ref="workTabs" class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
-          <div
-            v-for="tab in tabs.tabs.value"
-            :key="tab.id"
-            class="work-tab"
-            :class="{ active: tabs.activeTabId.value === tab.id, dirty: tab.dirty }"
-          >
-            <button
-              class="tab-open"
-              type="button"
-              :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
-              :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
-              :data-testid="`tab-${tab.id}`"
-              @click="selectWorkTab(tab.id)"
-            >
-              <ShellIcon v-if="tab.kind === 'home'" name="工作台" :size="14" />
-              <span>{{ tab.title }}</span>
-              <b v-if="tab.dirty" aria-label="未保存">*</b>
+        <nav class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
+          <div class="work-tab home-tab" :class="{ active: tabs.activeTabId.value === 'home' }">
+            <button class="tab-open" type="button" data-testid="tab-home" title="首页工作台"
+              :aria-current="tabs.activeTabId.value === 'home' ? 'page' : undefined" @click="selectWorkTab('home')">
+              <ShellIcon name="工作台" :size="14" /><span>首页工作台</span>
             </button>
-            <button
-              v-if="tab.id !== 'home'"
-              class="tab-close"
-              type="button"
-              :aria-label="`关闭${tab.title}`"
-              :aria-disabled="tab.id === masterDataImportTabId && masterDataImportCommitting"
-              :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : `关闭${tab.title}`"
-              :data-testid="`close-${tab.id}`"
-              @click.stop="requestTabClose(tab.id)"
+          </div>
+          <div ref="workTabs" class="business-tabs">
+            <div
+              v-for="tab in tabs.tabs.value.filter(item => item.kind !== 'home')"
+              :key="tab.id"
+              class="work-tab"
+              :class="{ active: tabs.activeTabId.value === tab.id, dirty: tab.dirty }"
             >
-              <ShellIcon name="关闭" :size="14" />
-            </button>
+              <button
+                class="tab-open"
+                type="button"
+                :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
+                :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
+                :data-testid="`tab-${tab.id}`"
+                @click="selectWorkTab(tab.id)"
+              >
+                <span>{{ tab.title }}</span>
+                <b v-if="tab.dirty" aria-label="未保存">*</b>
+              </button>
+              <button
+                class="tab-close"
+                type="button"
+                :aria-label="`关闭${tab.title}`"
+                :aria-disabled="tab.id === masterDataImportTabId && masterDataImportCommitting"
+                :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : `关闭${tab.title}`"
+                :data-testid="`close-${tab.id}`"
+                @click.stop="requestTabClose(tab.id)"
+              >
+                <ShellIcon name="关闭" :size="14" />
+              </button>
+            </div>
           </div>
         </nav>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
@@ -337,7 +343,6 @@
         </div>
         <div v-else-if="tabs.activeTab.value.kind === 'panel'" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
-          <p>模块功能面板在统一工作容器内打开，左侧和顶部全局区保持稳定。</p>
           <div class="empty-shell">请选择功能名称、查询小按钮或直达新增入口继续。</div>
         </div>
         <div v-else-if="tabs.activeTab.value.kind === 'shell' && !implementedShellEntryIds.has(activeEntryId)" class="panel-page">
@@ -426,6 +431,8 @@
           @product-filters="savedProductFilters = $event"
           @open-dictionary="openMaterialDictionary"
           :pending-todo="activePendingTodo"
+          @clear-pending-todo="delete pendingTodosByList[tabs.activeTabId.value]"
+          @clear-stock-alert-product="stockAlertProductContext = null"
           :stock-alert-product="stockAlertProductContext"
           :master-context-switching="accountSetSwitching"
           :locked="false"
@@ -1322,8 +1329,17 @@ watch(tabs.activeTabId, id => {
     activeModuleName.value = tabs.activeTab.value.module;
     recentIds.value = [id, ...recentIds.value.filter(other => other !== id)].slice(0, 3);
   }
-  workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }, { flush: "post" });
+function revealActiveTab() {
+  workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+watch([tabs.activeTabId, () => tabs.tabs.value.map(tab => [tab.id, tab.title, tab.dirty])], revealActiveTab, { flush: "post" });
+watch(workTabs, (strip, _, cleanup) => {
+  if (!strip || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(revealActiveTab);
+  observer.observe(strip);
+  cleanup(() => observer.disconnect());
+});
 const suppressNavigationUntil = ref(0);
 const formMessage = ref("");
 const highlightedSourceBillNo = ref("");

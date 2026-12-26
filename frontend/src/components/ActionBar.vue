@@ -93,11 +93,11 @@ const overflow = computed(() => {
   for (const { key } of normalizedActions.value) {
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
       ? !fixedOrder.includes(key)
-      : !["refresh", "batchAudit"].includes(key)))) keys.add(key);
+      : !["create", "save", "refresh", "batchAudit"].includes(key)))) keys.add(key);
   }
   return keys;
 });
-const normalizedActions = computed(() => normalizeActions(props.actions));
+const normalizedActions = computed(() => normalizeActions(props.actions, props.documentMode));
 const mainActions = computed(() => {
   const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
   if (!props.documentMode) return actions;

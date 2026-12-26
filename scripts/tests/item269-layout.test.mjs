@@ -22,10 +22,11 @@ test("H1 create follows query, review retains first-record fallback in toolbar",
   assert.match(list, /#trailing>[\s\S]*createAction[\s\S]*list-toolbar"[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\]/);
 });
 
-test("H2 copy targets the row, settings and tools do not depend on cell focus", () => {
+test("H2 row actions only add and remove, settings and tools do not depend on cell focus", () => {
   const entry = component("EntryTable");
   assert.doesNotMatch(entry, /focusedLine|#tools/);
-  assert.match(entry, /table-label="物料明细"[\s\S]*quick-actions[\s\S]*!sourceLocked\(line\)[\s\S]*emit\('copyLine',lineIndex\)/);
+  assert.match(entry, /table-label="物料明细"[\s\S]*quick-actions[\s\S]*data-action="add"[\s\S]*data-action="remove"/);
+  assert.doesNotMatch(entry, /copyLine|row-copy|复制本行/);
   assert.match(component("table/TableCore"), /showTools && \$slots.tools\) \|\| activeCount/);
   assert.match(component("DocumentForm"), /refresh-entry-stock/);
 });
@@ -52,7 +53,7 @@ test("H4 action availability does not change color semantics, danger stays last"
       state.compactActions.value=compact;
       const [main,more]=state.layout();
       assert.deepEqual(main.map(a=>a.key),["save","create","sourceSelect","audit","pushDown"]);
-      assert.deepEqual(main.map(a=>a.variant),["primary","create","source","default","default"]);
+      assert.deepEqual(main.map(a=>a.variant),["primary","default","source","default","default"]);
       assert.equal(more.at(-1).key,"delete");
     }
   }

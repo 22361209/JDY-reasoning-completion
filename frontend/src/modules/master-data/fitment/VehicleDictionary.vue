@@ -1,7 +1,7 @@
 <template>
   <div class="controls">
     <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
-    <AppButton v-if="manage" :disabled="busy || !!draft || !!source" @click="edit()">新建车型</AppButton>
+    <AppButton v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
     <AppButton :disabled="busy" @click="reload">刷新</AppButton>
   </div>
   <form v-if="draft && manage" class="controls" @submit.prevent="save">

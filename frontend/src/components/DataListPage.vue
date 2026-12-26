@@ -13,14 +13,6 @@
       :account="session.accountSetId.value" :no="reviewNo" :can-audit="hasListDocumentAction('audit')"
       :busy="documentBatchBusy" @busy="documentBatchBusy=$event" :numbers="reviewNumbers" :drafts="draftNumbers"
       @select="reviewNo=$event" />
-    <p v-if="activeStockAlertProduct && canReadCurrentList && !masterContextSwitching" class="form-message" data-testid="stock-alert-product-context">
-      当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
-    </p>
-
-    <p v-if="activePendingTodo" class="form-message" data-testid="list-pending-todo-context">
-      {{ activePendingTodo.label }}：仅已审核、未关闭、未冻结且有有效剩余的单据；按整单计数。重置保留此待办范围，查看全部请从功能导航打开列表。
-    </p>
-
     </template>
     <template #filters>
     <ListQueryBar
@@ -39,6 +31,15 @@
       @toggle-expanded="filtersExpanded = !filtersExpanded"
     >
       <template #leading>
+        <button v-if="activePendingTodo" type="button" class="applied-chip context-chip" data-testid="list-pending-todo-context"
+          title="已审核、未关闭、未冻结且有有效剩余，按整单计数。点击查看全部" @click="emit('clearPendingTodo')">
+          待办视图：{{ activePendingTodo.label }} ×
+        </button>
+        <button v-if="activeStockAlertProduct && canReadCurrentList && !masterContextSwitching" type="button"
+          class="applied-chip context-chip" data-testid="stock-alert-product-context" @click="emit('clearStockAlertProduct')"
+          :title="activeStockAlertProduct.productName + ' · 预警按仓库设置，无记录不代表未设置阈值。点击查看全部'">
+          <span>{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}</span> ×
+        </button>
         <section v-if="listKey === 'task-track-report'" aria-label="任务跟踪筛选">
           <button v-for="(title,key) in trackingModes" :key="key" type="button"
             :aria-pressed="trackingMode === key" @click="applyProductionFilter(key)">{{ title }}</button>
@@ -157,13 +158,11 @@
         <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
       </div>
       <div class="list-toolbar-utilities">
+        <span v-if="pageFilterLabels" role="status" data-testid="list-page-filter-note"
+          :title="pageFilterLabels + '仅筛选本页。引出按服务端条件包含所有页。'">本页筛选不影响引出</span>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
     </div>
-
-    <p v-if="pageFilterLabels" class="form-message" role="status" data-testid="list-page-filter-note">
-      {{ pageFilterLabels }}仅筛选本页。引出按服务端条件包含所有页，不应用这些列筛选。
-    </p>
 
     <MasterDataBatchResult
       v-if="isMasterList && masterMaintenance.receipt.value"
@@ -625,6 +624,8 @@ const props = defineProps<{
   masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
+  clearPendingTodo: [];
+  clearStockAlertProduct: [];
   queryBom: [row: Record<string, unknown>];
   openDictionary: [id: MaterialDictionary];
   productFilters: [filters: ProductFilters];

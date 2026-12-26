@@ -137,7 +137,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <small v-if="market">{{market.grade.density}} g/cm³</small>
 <AppButton v-if="rights.geometry" menu-label="牌号管理">牌号管理
   <template #menu>
-    <button @click="gradeDialog='new'">新增牌号</button>
+    <button class="uc-btn" data-kind="create" @click="gradeDialog='new'">+ 新增牌号</button>
     <button v-if="market" @click="gradeDialog='edit'">维护密度</button>
   </template>
 </AppButton></div>

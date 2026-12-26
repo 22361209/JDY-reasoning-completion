@@ -313,7 +313,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <span v-if="message" class="qw-ok" role="status">{{ message }}</span>
       <span v-if="busy" class="qw-muted">处理中…</span>
       <div class="qw-actions">
-        <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" @click="run(start)">新建检验</button>
+        <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
         <button v-if="!engineering && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <button v-if="!engineering && !mobile && mode==='start'" :disabled="busy" @click="emit('mobile')">手机模式</button>
         <template v-if="mobile">

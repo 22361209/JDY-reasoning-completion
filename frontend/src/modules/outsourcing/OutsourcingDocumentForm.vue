@@ -405,7 +405,7 @@ function removeIssueLine(index: number) {
   markDirty();
 }
 const lineColumns = computed<TableCoreColumn[]>(() => [
-  { key: "rowNo", title: "序号", width: 74, fixed: "left", auxiliary: true, align: "center" },
+  { key: "rowNo", title: "序号", width: 48, fixed: "left", auxiliary: true, align: "center" },
   { key: "productCode", title: "物料编码", width: 155 },
   { key: "productName", title: "物料名称", width: 165 },
   { key: "spec", title: "规格型号", width: 135 },
@@ -1236,7 +1236,7 @@ function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>it
 
 <style scoped>
 .outsourcing-document-form {
-  min-width: 1120px;
+  min-width: 0;
   overflow: auto;
 }
 

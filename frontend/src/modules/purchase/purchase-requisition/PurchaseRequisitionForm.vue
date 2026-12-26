@@ -19,7 +19,7 @@
     :can-output="canOutput"
     :print-target="{type:'purchase-requisition',billNo:form.billNo,version:form.version+':'+status,mode:tradeForm.outputMode}"
     @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
-    :show-create="false"
+    :show-create="canCreate" @create="startNew"
     :show-audit="true"
     :show-reverse="true"
     :show-red-reverse="false"
@@ -703,7 +703,7 @@ useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.va
 
 <style scoped>
 .purchase-requisition-form {
-  min-width: 1180px;
+  min-width: 0;
 }
 
 .purchase-requisition-fields {

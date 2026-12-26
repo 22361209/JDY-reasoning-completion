@@ -71,6 +71,8 @@ defineExpose({ beforeLeave });
   <form class="business-params" @submit.prevent="submit">
     <DocumentCommandHeader title="业务参数" :status-label="!canManage ? '只读' : dirty ? '未保存' : '当前账套'">
       <template #actions>
+        <button type="button" popovertarget="BusinessParamsView-help">说明</button>
+        <div popover id="BusinessParamsView-help" class="inline-help">仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</div>
         <span>版本 {{ draft.version }}</span>
         <button type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
           {{ stale ? '载入最新版本' : '重置' }}
@@ -78,7 +80,6 @@ defineExpose({ beforeLeave });
         <button type="submit" class="primary" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
       </template>
     </DocumentCommandHeader>
-    <p>仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</p>
     <p v-if="stale" role="alert">参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
 

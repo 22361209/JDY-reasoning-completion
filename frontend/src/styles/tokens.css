@@ -8,7 +8,7 @@
   --erp-font-size-lg: 16px;
   --erp-font-size-xl: 20px;
 
-  --erp-color-primary: #2563eb;
+  --erp-color-primary: var(--uc-primary);
   --erp-color-primary-hover: #1d4ed8;
   --erp-color-primary-active: #1e40af;
   --erp-accent-soft: #eff6ff;

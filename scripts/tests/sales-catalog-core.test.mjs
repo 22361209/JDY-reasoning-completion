@@ -252,7 +252,11 @@ test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
     const rule=css.split('button.uc-btn[data-kind="'+kind+'"]:is(:enabled,:hover,:focus,:disabled) {')[1].split("}")[0]
     assert.ok(rule.includes("background:var(--uc-"+kind+")") && rule.includes("opacity:1"))
     assert.ok(rule.includes(kind==="primary"?"color:white":"color:var(--uc-create-text)"))
-    const [a,b]=[luminance(color(kind)),luminance(kind==="primary"?"#ffffff":color("create-text"))].sort((a,b)=>a-b)
+    if (kind==="create") {
+      assert.ok(vars.includes("--uc-create: var(--uc-primary);"))
+      assert.ok(vars.includes("--uc-create-text: #fff;"))
+    }
+    const [a,b]=[luminance(color("primary")),luminance("#ffffff")].sort((a,b)=>a-b)
     assert.ok((b+.05)/(a+.05)>=4.5)
   }
   assert.match(read("../../../styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\], \[data-kind="create"\]\):hover/)

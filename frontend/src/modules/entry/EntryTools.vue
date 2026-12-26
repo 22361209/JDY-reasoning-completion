@@ -271,7 +271,7 @@ function clearError(){marked?.removeAttribute("aria-invalid");marked=undefined;}
 function locate(error:EntryError){
   const page=root.value;
   if(!page || !active()) return;
-  const rows=Array.from(page.querySelectorAll(".entry-table tbody tr"));
+  const rows=Array.from(page.querySelectorAll(".entry-table tbody:not([aria-hidden]) tr"));
   const region=error.rowKey ? rows.find(row=>row.getAttribute("data-line-no")===error.rowKey)
     ?? rows[parseInt(error.rowKey,10)-1] : page;
   const candidates=Array.from((region??page).querySelectorAll<HTMLElement>(controls));
@@ -311,7 +311,7 @@ function beforeAction(event:MouseEvent){
     clearError();
     requestAnimationFrame(() => firstInvalid());
   } else if(/insert|delete-line|remove|copy-line|add-line|line-copy|line-delete/.test(id) ||
-      /插入|删除本行|删除行|移除|复制本行|新增行|批量填充/.test(button.title+button.innerText)){
+      /插入|删除本行|删除行|移除|新增行|批量填充/.test(button.title+button.innerText)){
     const done=capture();requestAnimationFrame(()=>done?.());
   }
 }

@@ -1,7 +1,5 @@
 <template>
   <StandardDocument
-    class="bom-form"
-    data-testid="bom-form"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -41,7 +39,7 @@
     @extra-action="toggleStatus"
     @delete-document="remove"
   >
-    <div class="master-record-body" :inert="writing" :aria-busy="writing">
+    <div class="master-record-body bom-form" data-testid="bom-form" :inert="writing" :aria-busy="writing">
       <section class="master-record-section">
         <h3>基本信息</h3>
         <div class="form-head-fields bom-fields">
@@ -996,16 +994,13 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
 </script>
 
 <style scoped>
-.bom-form {
-  min-width: 1120px;
-}
-
-.bom-form .master-record-body {
+.bom-form.master-record-body {
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .bom-form .master-record-section {
@@ -1013,7 +1008,7 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
 }
 
 .bom-form .bom-entry-section {
-  min-height: 0;
+  min-height: 126px;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;

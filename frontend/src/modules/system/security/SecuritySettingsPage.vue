@@ -6,11 +6,12 @@
       status-class="draft"
     >
       <template #actions>
+        <button type="button" popovertarget="SecuritySettingsPage-help">说明</button>
+        <div popover id="SecuritySettingsPage-help" class="inline-help">后登录踢下线只保留一个活动会话。允许多端时，改密仍会使旧会话全部失效。</div>
         <ActionBar :actions="securityActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
     <section>
-      <p>后登录踢下线只保留一个活动会话。允许多端时，改密仍会使旧会话全部失效。</p>
       <form class="user-management-form" @submit.prevent="page.saveSecuritySettingsAction">
         <div class="role-permission-summary" data-testid="security-settings-summary">
           <strong>{{ securityPolicyLabel(page.securitySettingsForm.repeatedLoginPolicy) }}</strong>

@@ -42,7 +42,7 @@ function switchTab(next:boolean) {
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
   <fieldset class="layout" v-else-if="directory" :disabled="busy">
     <aside>
-      <div class="row"><b>公司部门</b><button v-if="directory.platformAdmin" @click="editDepartment()">新建部门</button></div>
+      <div class="row"><b>公司部门</b><button v-if="directory.platformAdmin" class="uc-btn" data-kind="create" @click="editDepartment()">+ 新建部门</button></div>
       <div class="tree">
         <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
         <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
@@ -52,7 +52,7 @@ function switchTab(next:boolean) {
         </div>
       </div>
       <section>
-        <div class="row"><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button><button @click="choose()">新增账户</button></div>
+        <div class="row"><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button><button class="uc-btn" data-kind="create" @click="choose()">+ 新增账户</button></div>
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
           <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in roles" :key="g.id" :value="g.id">{{g.name}}</option></select>

@@ -6,8 +6,8 @@
   --uc-border: #dce4ee;
   --uc-ink: #24364d;
   --uc-primary: #095dbd;
-  --uc-create: #36c281;
-  --uc-create-text: #07341f;
+  --uc-create: var(--uc-primary);
+  --uc-create-text: #fff;
   --uc-source: #e7f3ff;
   --uc-default: #fff;
   --uc-selected: #e4f1ff;
@@ -51,8 +51,7 @@
 }
 .uc-grid {
   font-size: var(--uc-font); color: var(--uc-ink); overflow: auto; min-height: 0;
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--uc-row) - 1px), var(--uc-border) 0 var(--uc-row)),
-    repeating-linear-gradient(to right, white 0 109px, var(--uc-border) 109px 110px);
+  background: white;
 }
 .uc-row {
   display: grid; grid-template-columns: var(--uc-columns); min-width: var(--uc-min, 100%); height: var(--uc-row);

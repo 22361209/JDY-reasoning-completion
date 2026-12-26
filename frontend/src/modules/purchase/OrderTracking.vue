@@ -174,7 +174,6 @@ onMounted(search);
   <section class="tracking" data-testid="list-page-purchase-order-tracking">
     <header><h2>采购订单执行跟踪</h2>
       <button :disabled="busy" :title="busy?'正在处理，请稍候':'导出按已查询条件读取最新数据，有变动请刷新核对。'" @click="download">导出全部 CSV</button>
-      <div class="gear-anchor"><button type="button" aria-label="列设置" aria-haspopup="dialog" title="列设置" @click="($event.currentTarget as HTMLButtonElement).focus(); configure()">⚙</button></div>
     </header>
     <form @submit.prevent="search">
       <input v-for="(title,key) in textFields" :key v-show="expanded || basic.has(key)" v-model.trim="filters[key]" :placeholder="title" :aria-label="title">
@@ -194,7 +193,7 @@ onMounted(search);
       <button type="button" @click="selected=undefined">取消</button>
       <button :class="{ 'danger-action': selected.lineCloseStatus !== 'CLOSED' }" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
     </form>
-    <TableCoreFrame class="tracking-frame">
+    <TableCoreFrame class="tracking-frame" :settings="configure">
     <div class="grid table-core-inner">
       <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
         <tbody><tr v-for="r in rows" :key="r.orderLineId">

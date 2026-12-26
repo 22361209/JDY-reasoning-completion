@@ -31,6 +31,8 @@ export function checkConstitution(path, source, changedLines) {
     if (/(?:打印|导出|引出|(?:data-action|@click|aria-label|title)\s*=\s*["'](?:print|export)\b|>\s*(?:print|export)\b)/i.test(m[0]) &&
         /(?:variant|data-kind|class)\s*=\s*(?:"[^"]*\bprimary\b[^"]*"|'[^']*\bprimary\b[^']*')/i.test(m[0]))
       report('primary-output', m)
+    if (/(?:Document|Form)\.vue$/.test(path) && /(?:data-action=["']create["']|[+＋]\s*新增)/.test(m[0]) &&
+        /(?:variant|class|data-kind)=["'][^"']*\bprimary\b/.test(m[0])) report('primary-document-create', m)
     if (/(?:⚙|齿轮|列设置|gear)/i.test(m[0]) && /(?:position\s*:\s*(absolute|fixed)|floating-gear|gear-anchor)/i.test(m[0]))
       report('floating-gear', m)
   }
@@ -40,5 +42,34 @@ export function checkConstitution(path, source, changedLines) {
   for (const m of clean.matchAll(/\b(?:crypto\s*(?:\??\.\s*(?:randomUUID\s*(?:\?\.)?\s*\(|subtle\b)|\[\s*['"](?:randomUUID|subtle)['"]\s*\])|navigator\s*(?:\??\.\s*locks\b|\[\s*['"]locks['"]\s*\]))/g)) {
     report('secure-context-api', m)
   }
+  for (const m of clean.matchAll(/⚙|&#(?:9881|x2699);|\\(?:u2699|2699\b)/gi)) report('native-gear', m)
+  for (const m of clean.matchAll(/(?:复制本?行|entry-copy-line|row-copy|duplicate(?:Row|Line)\(|\bcopyLine\b|@copy-line\b|data-action=["'](?:duplicate|copy)["'])/g))
+    report('copy-row', m)
+  for (const m of clean.matchAll(/<p\b[^>]*(?:activePendingTodo|activeStockAlertProduct|pageFilterLabels|list-\w+-context)[^>]*>|<p>\s*\{\{\s*definition\.description\s*\}\}|查看全部请从功能导航/g))
+    report('list-banner', m)
+  for (const m of clean.matchAll(/repeating-linear-gradient\(\s*(?:90deg|to right)[^;{}]*?\d+px\s*\)/gi))
+    report('fake-columns', m)
+  for (const m of clean.matchAll(/\.(?:work-tab|home-tab|business-tabs)\s*\{[^{}]*\}/g)) {
+    if (/flex-shrink:\s*1|overflow-x:\s*(hidden|clip)|flex-wrap:\s*wrap/.test(m[0])) report('tab-collision', m)
+  }
+  for (const m of clean.matchAll(/(?:\bbackground(?:-color)?|--[\w-]*(?:create|button|btn|primary)[\w-]*)\s*:\s*[^;{}"']+/gi)) {
+    if (greenFill(m[0])) report('green-button', m)
+  }
   return findings
+}
+
+// Resolve literal paint values and semantic button tokens. Status text is allowed.
+function greenFill(declaration) {
+  const value = declaration.slice(declaration.indexOf(':') + 1)
+  if (/\b(?:green|limegreen|seagreen|mediumseagreen|forestgreen)\b|var\(\s*--[\w-]*(?:success|green)\b/i.test(value)) return true
+  for (const m of value.matchAll(/hsla?\(\s*([\d.]+)(?:deg)?[,\s]+([\d.]+)%[,\s]+([\d.]+)%/gi)) {
+    if (+m[1] >= 85 && +m[1] <= 165 && +m[2] >= 30 && +m[3] < 90) return true
+  }
+  for (const m of value.matchAll(/#([\da-f]{3,8})\b|rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/gi)) {
+    const hex = m[1]
+    const [r, g, b] = hex ? (hex.length < 5 ? [...hex].map(c => parseInt(c+c,16))
+      : hex.match(/../g).map(c => parseInt(c,16))) : m.slice(2).map(Number)
+    if (g > r && g > b && g - r > 35 && g - b >= 12) return true
+  }
+  return false
 }

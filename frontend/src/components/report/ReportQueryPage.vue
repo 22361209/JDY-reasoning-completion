@@ -3,8 +3,7 @@
     <header class="report-query-header">
       <div>
         <span class="panel-kicker">{{ definition.module }} / 报表</span>
-        <h2>{{ definition.title }}</h2>
-        <p>{{ definition.description }}</p>
+        <h2 :title="definition.description">{{ definition.title }}</h2>
       </div>
       <div class="report-query-tools">
         <button type="button" :aria-expanded="filtersExpanded" class="link-button" data-testid="report-filter-toggle" @click="filtersExpanded = !filtersExpanded">

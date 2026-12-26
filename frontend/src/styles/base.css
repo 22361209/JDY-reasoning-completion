@@ -185,7 +185,7 @@ textarea:focus-visible {
 }
 
 .role-permission-page {
-  min-width: 980px;
+  min-width: 0;
   background: #fff;
   border: 1px solid var(--erp-color-border-subtle);
 }
@@ -2796,7 +2796,7 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
   opacity: 1;
   pointer-events: auto;
   grid-auto-flow: column;
-  grid-auto-columns: 14px;
+  grid-auto-columns: 18px;
   align-items: center;
   justify-content: center;
   gap: 3px;
@@ -2806,8 +2806,8 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
 .entry-row-no__quick-actions > button {
   margin: 0;
   min-height: 0;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -2846,7 +2846,9 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
 }
 
 .entry-row-no__quick-actions button:disabled {
-  opacity: 0.38;
+  opacity: 1;
+  outline: 1px dashed white;
+  outline-offset: -2px;
 }
 
 tr .entry-row-no__quick-actions {
