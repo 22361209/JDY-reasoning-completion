@@ -72,10 +72,13 @@ public class MasterDataCreateService {
     }
 
     static void rejectProspect(TenantJdbc db,String name,String shortName,java.util.UUID promoting) {
+        var keys = new FitmentNormalizer(db);
+        String fullKey = name == null ? null : keys.name(name);
+        String shortKey = shortName == null ? null : keys.name(shortName);
         if (Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS (SELECT FROM sales_prospect WHERE status='ACTIVE' AND id IS DISTINCT FROM ?::uuid
-                AND name_key IN (vehicle_key_v1(?),vehicle_key_v1(?)))
-            """,Boolean.class,promoting,name,shortName)))
+                AND name_key IN (?,?))
+            """,Boolean.class,promoting,fullKey,shortKey)))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名活跃潜客，请从潜在客户池转正");
     }
 
