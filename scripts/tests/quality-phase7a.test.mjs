@@ -1,8 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { appendReading, interval, judge, summarize } from "../../frontend/src/modules/quality/tolerance.ts"
-import { normalizedToViewport, viewportToNormalized, hitTest } from "../../frontend/src/modules/quality/drawingCanvas.ts"
-import { draftStore } from "../../frontend/src/modules/quality/mobileDraftStore.ts"
+import { drawingGesture, normalizedToViewport, viewportToNormalized, hitTest } from "../../frontend/src/modules/quality/drawingCanvas.ts"
+import { draftStore, recoverPhotos } from "../../frontend/src/modules/quality/mobileDraftStore.ts"
 import { dimensions, compressPhoto, byteLimit } from "../../frontend/src/modules/quality/photoCompressor.ts"
 
 const bore = { id: "B", kind: "QUANTITATIVE", nominal: "42.00", upper: "+0.025", lower: "+0.005" }
@@ -87,12 +87,16 @@ for (const [rotation,x,y] of [[0,.2,.7],[90,.3,.2],[180,.8,.3],[270,.7,.8]]) {
         close(back.ny,ny)
       }
       assert.equal(viewportToNormalized(-28,14,view),null)
-      assert.ok(viewportToNormalized(-28,14,view,true))
+      for (const [nx,ny,cx,cy] of [[-1,2,0,1],[2,-1,1,0],[-1,-1,0,0],[2,2,1,1]]) {
+        const outside = normalizedToViewport(nx,ny,view)
+        assert.deepEqual(viewportToNormalized(outside.x,outside.y,view,true),{nx:cx,ny:cy})
+        assert.equal(viewportToNormalized(outside.x,outside.y,view),null)
+      }
     }
   })
 }
 
-test("草稿隔离、恢复、清理取消延迟写、配额异常可重试", async () => {
+test("草稿隔离、恢复、清理不留业务数据、配额异常可重试", async () => {
   const map = new Map()
   let warning, full = false
   const open = (a,k) => draftStore(a,k,text => warning = text,{
@@ -103,21 +107,22 @@ test("草稿隔离、恢复、清理取消延迟写、配额异常可重试", as
   const data = { inputs:{x:"0."}, readings:[{round:0,value:"0"},{round:1,value:"1"}], photos:[{name:"a",bytes:42}] }
   const store = open("a:b","c")
   store.save(data)
-  store.flush()
+  await store.flush()
   assert.deepEqual(open("a:b","c").load(),data)
   assert.equal(open("a","b:c").load(),undefined)
   full = true
   store.save({ ...data, inputs:{} })
-  store.flush()
+  await store.flush()
   assert.match(warning,/保存失败/)
   assert.deepEqual(store.load(),data)
   full = false
-  store.flush()
+  await store.flush()
   assert.equal(warning,"")
-  store.save(data)
-  store.clear()
+  const submitted = await store.flush()
+  await store.clear(submitted)
   await new Promise(resolve => setTimeout(resolve,300))
-  assert.equal(map.size,0)
+  assert.equal(store.load(),undefined)
+  assert.equal(JSON.parse([...map.values()][0]).data,null)
 })
 
 test("横竖照片等比缩小，不放大小图", () => {
@@ -155,4 +160,103 @@ test("三轮复测仍超差，拒绝第四轮和空读数", () => {
   for (let i=0; i<=3; i++) history = appendReading(history,surface,reading(i,"FAIL"))
   assert.equal(summarize([surface],["S"],1,history).status,"FAIL")
   assert.throws(() => appendReading(history,surface,reading(4,"PASS")))
+})
+
+test("同版本并发保存仅一方成功，慢提交不能清除重开后的草稿", async t => {
+  let queue = Promise.resolve()
+  let held = false
+  globalThis.window = { navigator: { locks: {
+    request(key, work) {
+      assert.match(key,/^quality:/)
+      queue = queue.then(() => {
+        held = true
+        try { return work() } finally { held = false }
+      })
+      return queue
+    }
+  } } }
+  t.after(() => { delete globalThis.window })
+  let raw = null
+  const messages = []
+  const port = { getItem: () => raw, setItem: (_,value) => { assert.ok(held); raw = value } }
+  const open = () => draftStore("A","inspection",text => messages.push(text),port)
+  const a = open(), b = open()
+  assert.equal(a.load(),undefined)
+  assert.equal(b.load(),undefined)
+  a.save({value:"10"})
+  b.save({value:"20"})
+  const [old,conflict] = await Promise.all([a.flush(),b.flush()])
+  assert.equal(old,1)
+  assert.equal(conflict,undefined)
+  assert.match(messages.at(-1),/其他页面/)
+  assert.deepEqual(open().load(),{value:"10"})
+  const reopened = open()
+  reopened.load()
+  reopened.save({value:"11"})
+  const current = await reopened.flush()
+  assert.equal(current,2)
+  assert.equal(await a.clear(old),undefined)
+  assert.match(messages.at(-1),/新版草稿/)
+  assert.deepEqual(open().load(),{value:"11"})
+  assert.equal(await reopened.clear(current),3)
+  const fresh = open()
+  assert.equal(fresh.load(),undefined)
+  fresh.save({value:"12"})
+  assert.equal(await fresh.flush(),4)
+  assert.equal(await a.clear(old),undefined)
+  assert.deepEqual(open().load(),{value:"12"})
+  assert.equal(await b.flush(),undefined)
+  assert.equal(JSON.parse(raw).revision,4)
+})
+
+test("提交后本页产生新输入也不能误删", async () => {
+  let raw = null
+  const store = draftStore("A","local",()=>{}, {getItem:()=>raw,setItem:(_,v)=>{raw=v}})
+  store.save({value:"old"})
+  const submitted = await store.flush()
+  store.save({value:"new"})
+  assert.equal(await store.clear(submitted),undefined)
+  await new Promise(resolve => setTimeout(resolve,300))
+  assert.equal(JSON.parse(raw).revision,2)
+  assert.equal(await store.clear(submitted),undefined)
+  assert.deepEqual(store.load(),{value:"new"})
+})
+
+test("旧草稿照片损坏时保留读数和合法照片，迁移后版本递增", async () => {
+  const readings = [{ id:"B", sample:1, round:0, value:"42.010" }]
+  const good = {name:"part.jpg",bytes:400000}
+  for (const photos of [[null],[null,{},good,{name:"x"},{bytes:2},{name:"a",bytes:400001}]]) {
+    let raw = JSON.stringify({version:1,data:{readings,photos}})
+    const store = draftStore("A","photo",()=>{}, {getItem:()=>raw,setItem:(_,v)=>{raw=v}})
+    const data = store.load()
+    const recovered = recoverPhotos(data.photos,6,byteLimit)
+    assert.equal(recovered.discarded,true)
+    assert.deepEqual(recovered.photos,photos.length === 1 ? [] : [good])
+    data.photos = recovered.photos
+    store.save(data)
+    assert.equal(await store.flush(),2)
+    assert.deepEqual(store.load().readings,readings)
+  }
+})
+
+test("矩阵切换取消打点和拖动，双指结束后旧指针不能继续编辑", () => {
+  const g = drawingGesture()
+  const start = {x:20,y:10}, point = {x:50,y:10}
+  const marker = {id:"B",nx:.2,ny:.4}
+  g.begin(1,start)
+  g.cancel()
+  assert.equal(g.end(1),undefined)
+  g.begin(2,start,marker)
+  assert.deepEqual(g.drag(2,point).target,marker)
+  g.cancel()
+  assert.equal(g.drag(2,point),undefined)
+  assert.equal(g.end(2),undefined)
+  g.begin(3,start,marker)
+  g.begin(4,point)
+  assert.equal(g.drag(3,point),undefined)
+  assert.equal(g.end(4),undefined)
+  assert.equal(g.drag(3,point),undefined)
+  assert.equal(g.end(3),undefined)
+  g.begin(5,start)
+  assert.deepEqual(g.end(5).start,start)
 })

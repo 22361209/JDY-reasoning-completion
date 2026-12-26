@@ -17,8 +17,8 @@ export interface InspectionRepository {
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits } from "./tolerance"
-import { draftStore } from "./mobileDraftStore"
-import { compressPhoto, photoLimit } from "./photoCompressor"
+import { draftStore, recoverPhotos } from "./mobileDraftStore"
+import { byteLimit, compressPhoto, photoLimit } from "./photoCompressor"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
 import "./quality.css"
 
@@ -74,11 +74,13 @@ onMounted(() => {
     const saved = store.load()
     if (saved) {
       summary(saved)
-      if (!saved.fields || !saved.inputs || !Array.isArray(saved.photos) || saved.photos.length > photoLimit)
-        throw new Error()
+      if (!saved.fields || !saved.inputs) throw new Error()
+      const { photos, discarded } = recoverPhotos(saved.photos, photoLimit, byteLimit)
+      saved.photos = photos
       files.length = saved.photos.length
       draft.value = saved
-      message.value = "已恢复本机草稿，请核对后提交"
+      void store.flush()
+      message.value = discarded ? "已恢复测量记录，部分照片信息损坏，请核对并补拍" : "已恢复本机草稿，请核对后提交"
     }
   } catch {
     blocked.value = true
@@ -163,11 +165,14 @@ function removePhoto(index: number) {
 async function submit() {
   if (!canSubmit.value) return
   busy.value = true
-  store.flush()
   try {
-    await props.repository.submit(accountSetId,inspectionKey,JSON.parse(JSON.stringify(draft.value)),files.slice() as Blob[])
+    const snapshot: InspectionDraft = JSON.parse(JSON.stringify(draft.value))
+    const photos = files.slice() as Blob[]
+    const submitted = await store.flush()
+    if (submitted === undefined || blocked.value) return
+    await props.repository.submit(accountSetId,inspectionKey,snapshot,photos)
     done.value = true
-    store.clear()
+    await store.clear(submitted)
     message.value = "检验单已提交"
     emit("submitted")
   } catch { message.value = "提交未确认，请核对网络和单据状态后重试" }

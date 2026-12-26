@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref, watch } from "vue"
-import { matrix, hitTest, normalizedToViewport, viewportToNormalized,
+import { drawingGesture, matrix, hitTest, normalizedToViewport, viewportToNormalized,
   type Page, type Balloon, type Point, type Rotation, type ViewState } from "./drawingCanvas"
 import "./quality.css"
 
@@ -9,7 +9,10 @@ const emit = defineEmits<{ select: [id: string]; add: [p: Point]; move: [p: Ball
 const svg = ref<SVGSVGElement>()
 const view = reactive<ViewState>({ ...props.page, scale: 1, offsetX: 0, offsetY: 0 })
 let fitScale = 1
+const interaction = drawingGesture()
+const { pointers } = interaction
 function fit() {
+  interaction.cancel()
   if (!svg.value) return
   const { clientWidth: w, clientHeight: h } = svg.value
   if (Math.min(w,h) <= 40) return
@@ -20,11 +23,13 @@ function fit() {
   view.offsetY = (h-height*view.scale)/2
 }
 function rotate() {
+  interaction.cancel()
   view.rotation = ((view.rotation + 90) % 360) as Rotation
   fit()
   if (props.editable) emit("rotate", view.rotation)
 }
 function center(id: string) {
+  interaction.cancel()
   const marker = props.markers.find(m => m.id === id)
   if (!marker || !svg.value) return
   const p = normalizedToViewport(marker.nx, marker.ny, view)
@@ -33,16 +38,16 @@ function center(id: string) {
 }
 defineExpose({ center })
 type XY = { x: number; y: number }
-function zoom(factor: number, from = { x: svg.value!.clientWidth/2, y: svg.value!.clientHeight/2 }, to = from) {
+function zoom(factor: number) {
+  interaction.cancel()
+  transform(factor)
+}
+function transform(factor: number, from = { x: svg.value!.clientWidth/2, y: svg.value!.clientHeight/2 }, to = from) {
   const scale = Math.min(fitScale*64, Math.max(fitScale/2, view.scale*factor))
   view.offsetX = to.x + (view.offsetX-from.x)*scale/view.scale
   view.offsetY = to.y + (view.offsetY-from.y)*scale/view.scale
   view.scale = scale
 }
-const pointers = new Map<number, XY>()
-let start: XY
-let target: Balloon | undefined
-let moved = false
 function local(e: PointerEvent) {
   const rect = svg.value!.getBoundingClientRect()
   return { x: e.clientX-rect.left, y: e.clientY-rect.top }
@@ -50,11 +55,8 @@ function local(e: PointerEvent) {
 function down(e: PointerEvent) {
   if (e.button !== 0 || pointers.size >= 2) return
   svg.value!.setPointerCapture(e.pointerId)
-  start = local(e)
-  pointers.set(e.pointerId, start)
-  moved = pointers.size > 1
-  const hit = moved ? undefined : hitTest(start.x, start.y, props.markers, view)
-  target = hit && { ...hit }
+  const start = local(e)
+  interaction.begin(e.pointerId, start, hitTest(start.x, start.y, props.markers, view))
 }
 function gesture() {
   const [a,b] = pointers.values()
@@ -68,20 +70,22 @@ function move(e: PointerEvent) {
     const before = gesture()
     pointers.set(e.pointerId,p)
     const after = gesture()
-    zoom(after.span/before.span, before.midpoint, after.midpoint)
+    transform(after.span/before.span, before.midpoint, after.midpoint)
     return
   }
-  if (!moved && Math.hypot(start.x-p.x,start.y-p.y) < 4) return
-  moved = true
-  pointers.set(e.pointerId,p)
+  const drag = interaction.drag(e.pointerId,p)
+  if (!drag) return
+  const { target, start } = drag
   if (props.editable && target) {
     const origin = normalizedToViewport(target.nx,target.ny,view)
     const point = viewportToNormalized(origin.x+p.x-start.x,origin.y+p.y-start.y,view,true)
     if (point) emit("move", { id: target.id, ...point })
-  } else zoom(1,old,p)
+  } else transform(1,old,p)
 }
 function up(e: PointerEvent) {
-  if (!pointers.delete(e.pointerId) || moved) return
+  const tap = interaction.end(e.pointerId)
+  if (!tap) return
+  const { target, start } = tap
   if (target) emit("select",target.id)
   else if (props.editable) {
     const point = viewportToNormalized(start.x,start.y,view)
@@ -90,6 +94,7 @@ function up(e: PointerEvent) {
 }
 let observer: ResizeObserver
 onMounted(() => {
+  window.addEventListener("resize", interaction.cancel)
   observer = new ResizeObserver(() => {
     fit()
     if (props.selected && svg.value?.clientWidth) center(props.selected)
@@ -97,9 +102,12 @@ onMounted(() => {
   observer.observe(svg.value!)
   fit()
 })
-onUnmounted(() => observer.disconnect())
+onUnmounted(() => {
+  window.removeEventListener("resize", interaction.cancel)
+  observer.disconnect()
+})
 watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.page.naturalWidth], () => {
-  pointers.clear()
+  interaction.cancel()
   Object.assign(view, props.page)
   fit()
 })
@@ -108,7 +116,7 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
 <template>
   <div class="quality-canvas">
     <svg ref="svg" aria-label="检验图纸" @pointerdown="down" @pointermove="move" @pointerup="up"
-      @lostpointercapture="pointers.delete($event.pointerId)" @pointercancel="pointers.delete($event.pointerId)">
+      @lostpointercapture="interaction.end($event.pointerId)" @pointercancel="interaction.end($event.pointerId)">
       <g :transform="'matrix(' + matrix(view).join(' ') + ')'">
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"

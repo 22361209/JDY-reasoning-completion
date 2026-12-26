@@ -44,3 +44,34 @@ export function hitTest(x: number, y: number, markers: Balloon[], view: ViewStat
   }
   return hit
 }
+
+// A pinch owns both pointers. Once either ends, a new down is required to edit.
+export function drawingGesture() {
+  type XY = { x: number; y: number }
+  const pointers = new Map<number, XY>()
+  let edit: { start: XY; target?: Balloon; moved: boolean } | undefined
+  function cancel() {
+    pointers.clear()
+    edit = undefined
+  }
+  return {
+    pointers, cancel,
+    begin(id: number, start: XY, target?: Balloon) {
+      pointers.set(id, start)
+      edit = pointers.size === 1 ? { start, target: target && { ...target }, moved: false } : undefined
+    },
+    drag(id: number, point: XY) {
+      if (!edit || !pointers.has(id)) return
+      if (!edit.moved && Math.hypot(edit.start.x-point.x, edit.start.y-point.y) < 4) return
+      edit.moved = true
+      pointers.set(id, point)
+      return edit
+    },
+    end(id: number) {
+      if (!pointers.has(id)) return
+      const tap = edit?.moved ? undefined : edit
+      cancel()
+      return tap
+    }
+  }
+}
