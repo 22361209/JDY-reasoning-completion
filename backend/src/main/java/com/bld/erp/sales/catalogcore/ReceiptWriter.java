@@ -72,7 +72,7 @@ final class ReceiptWriter {
                             row = number == null ? row+1 : Integer.parseInt(number);
                         }
                         open(r,w,drawing);
-                        if (!drawing && offset == 1 && tag.equals("f") && parent.equals("c")) {
+                        if (!drawing && offset == 1 && formulaElement(r)) {
                             w.writeCharacters(WorksheetFormula.shift(text(r,null),layout.sheet().name()));
                             w.writeEndElement();
                             continue;

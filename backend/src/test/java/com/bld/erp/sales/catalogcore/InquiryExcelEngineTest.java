@@ -24,10 +24,14 @@ class InquiryExcelEngineTest {
     private static final ResultColumns RESULT = new ResultColumns(List.of("报价"),Map.of(1,List.of("12")));
 
     private Path small(String first, String second, String drawing) throws IOException {
+        return small(first,second,drawing,"");
+    }
+
+    private Path small(String first, String second, String drawing, String definedNames) throws IOException {
         Path path = dir.resolve("small.xlsx");
         var parts = new LinkedHashMap<String,String>();
         parts.put("xl/workbook.xml","<workbook><sheets><sheet name=\"客户\" id=\"a\"/>"
-                +"<sheet name=\"其他表\" id=\"b\"/></sheets></workbook>");
+                +"<sheet name=\"其他表\" id=\"b\"/></sheets>"+definedNames+"</workbook>");
         parts.put("xl/_rels/workbook.xml.rels","<Relationships>"
                 +"<Relationship Id=\"a\" Target=\"worksheets/sheet1.xml\"/>"
                 +"<Relationship Id=\"b\" Target=\"worksheets/sheet2.xml\"/></Relationships>");
@@ -120,6 +124,59 @@ class InquiryExcelEngineTest {
             assertTrue(error.getMessage().contains("跨表"));
             assertEquals(0,out.size());
         }
+    }
+
+    @Test void insertHeaderShiftsWholeRowsOnlyOnTheTargetSheet() throws Exception {
+        Path file = small("""
+                <sheetData><row r="1"><c r="A1"><v>2</v></c></row>
+                <row r="5"><c r="A5"><f>SUM(1:1)+SUM($1:$3)+SUM('客户'!1:$2)+SUM(其他表!1:3)+LEN("1:1")</f></c></row>
+                </sheetData>
+                <conditionalFormatting sqref="A5"><cfRule type="expression" priority="1">
+                  <formula>SUM(1:1)>0</formula></cfRule></conditionalFormatting>
+                <dataValidations count="1"><dataValidation type="custom" sqref="A5">
+                  <formula1>SUM($1:$3)>0</formula1></dataValidation></dataValidations>
+                ""","1",null);
+        Path output = dir.resolve("whole-rows.xlsx");
+        try (var out = Files.newOutputStream(output)) { engine.append(file,"客户",RESULT,out); }
+        preserved(file,output,SHEET);
+        try (var zip = new ZipFile(output.toFile())) {
+            String xml = new String(zip.getInputStream(zip.getEntry(SHEET)).readAllBytes(),UTF_8);
+            assertTrue(xml.contains("SUM(2:2)+SUM($2:$4)+SUM('客户'!2:$3)+SUM(其他表!1:3)+LEN(\"1:1\")"),xml);
+            assertTrue(xml.contains("<formula>SUM(2:2)"));
+            assertTrue(xml.contains("<formula1>SUM($2:$4)"));
+        }
+        assertEquals("SUM($2 : 4)",WorksheetFormula.shift("SUM($1 : 3)","客户"));
+        assertThrows(IllegalArgumentException.class,() -> WorksheetFormula.shift("SUM(1:1048576)","客户"));
+    }
+
+    @Test void rejectTargetDefinedNamesBeforeWritingOnlyWhenInsertingHeader() throws Exception {
+        String data = "<sheetData><row r=\"1\"><c><v>2</v></c></row></sheetData>";
+        for (String definition : List.of(
+                "<definedName name=\"Price\">'客户'!$A$1:$A$8</definedName>",
+                "<definedName name=\"Rows\">SUM(客户!1:3)</definedName>",
+                "<definedName name=\"Local\" localSheetId=\"0\">$A$1</definedName>",
+                "<definedName name=\"OtherScope\" localSheetId=\"1\">客户!$B$2</definedName>")) {
+            Path input = small(data,"1",null,"<definedNames>"+definition+"</definedNames>");
+            var out = new ByteArrayOutputStream();
+            var error = assertThrows(IOException.class,() -> engine.append(input,"客户",RESULT,out),definition);
+            assertTrue(error.getMessage().contains("名称定义"),error::getMessage);
+            assertEquals(0,out.size());
+        }
+        String unrelated = """
+                <definedNames><definedName name="Elsewhere">其他表!$B$1</definedName>
+                <definedName name="Text">"客户!A1"</definedName><definedName name="Local" localSheetId="1">1:3</definedName>
+                </definedNames>
+                """;
+        Path output = dir.resolve("names.xlsx");
+        Path input = small(data,"1",null,unrelated);
+        try (var out = Files.newOutputStream(output)) { engine.append(input,"客户",RESULT,out); }
+        preserved(input,output,SHEET);
+        input = small(data.replace("<v>2</v>","<v>OE</v>"),"1",null,
+                "<definedNames><definedName name=\"Price\">客户!A1</definedName></definedNames>");
+        try (var out = Files.newOutputStream(output)) {
+            engine.append(input,"客户",new ResultColumns(List.of("报价"),Map.of()),out);
+        }
+        preserved(input,output,SHEET);
     }
 
     @Test void qualifiedRangesAndQuotedIdentifiersDoNotSuppressLocalShifts() throws Exception {

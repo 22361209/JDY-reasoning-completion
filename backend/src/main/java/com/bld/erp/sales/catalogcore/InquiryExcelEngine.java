@@ -18,6 +18,7 @@ public final class InquiryExcelEngine {
     public record Sheet(String name, int headerRow, int lastColumn, List<Row> rows) {}
     public record ResultColumns(List<String> headers, Map<Integer,List<String>> byOriginalRow) {}
     record Layout(Sheet sheet, int maxRow, List<String> drawings, ColumnWidths widths) {}
+    private record Workbook(Map<String,String> sheets, boolean targetNamed) {}
     private record Value(String type, int style, String raw, String formula) {}
     private static final Pattern LINK = Pattern.compile("(?i)^\\s*(?:https?://|(?:_xlfn\\.)?IMAGE\\s*\\()");
     private static final Pattern HEADER = Pattern.compile(
@@ -37,13 +38,13 @@ public final class InquiryExcelEngine {
 
     public List<String> sheets(Path file) throws IOException, XMLStreamException {
         try (WorkbookInput zip = new WorkbookInput(file,limits)) {
-            return List.copyOf(workbook(zip).keySet());
+            return List.copyOf(workbook(zip,null).sheets().keySet());
         }
     }
 
     public Sheet read(Path file, String name) throws IOException, XMLStreamException {
         try (WorkbookInput zip = new WorkbookInput(file,limits)) {
-            return scan(zip, name, sheetPath(workbook(zip),name)).sheet();
+            return scan(zip, name, sheetPath(workbook(zip,null).sheets(),name)).sheet();
         }
     }
 
@@ -51,8 +52,8 @@ public final class InquiryExcelEngine {
     public void append(Path file, String name, ResultColumns results, OutputStream out)
             throws IOException, XMLStreamException {
         try (WorkbookInput zip = new WorkbookInput(file,limits)) {
-            Map<String,String> sheets = workbook(zip);
-            String path = sheetPath(sheets, name);
+            Workbook book = workbook(zip,name);
+            String path = sheetPath(book.sheets(), name);
             Layout layout = scan(zip, name, path);
             Sheet sheet = layout.sheet();
             int width = results.headers().size();
@@ -64,11 +65,13 @@ public final class InquiryExcelEngine {
             }
             if (!remaining.isEmpty()) throw new IllegalArgumentException("结果行与原表不一致");
             if (sheet.headerRow() == 0) {
-                for (String other : sheets.values()) {
+                if (book.targetNamed())
+                    throw new IOException("工作簿名称定义可能引用目标表，无法安全插入表头");
+                for (String other : book.sheets().values()) {
                     if (other.equals(path)) continue;
                     parse(zip,other,r -> {
                         zip.countElement(r);
-                        if (start(r,"f") || start(r,"formula") || start(r,"formula1") || start(r,"formula2"))
+                        if (formulaElement(r))
                             WorksheetFormula.checkIncoming(text(r,null),name);
                     });
                 }
@@ -183,18 +186,33 @@ public final class InquiryExcelEngine {
         return path;
     }
 
-    private static Map<String,String> workbook(WorkbookInput zip) throws IOException, XMLStreamException {
+    private static Workbook workbook(WorkbookInput zip, String target) throws IOException, XMLStreamException {
         String path = "xl/workbook.xml";
         Map<String,String> links = relations(zip, path);
         Map<String,String> sheets = new LinkedHashMap<>();
-        parse(zip,path,r -> {
-            if (start(r,"sheet")) {
-                String target = links.get(attr(r,"id"));
-                if (target != null && target.startsWith("xl/worksheets/") && target.endsWith(".xml"))
-                    sheets.put(attr(r,"name"), target);
+        class Index implements Visitor {
+            int sheetCount, targetIndex = -1;
+            boolean targetNamed;
+
+            public void accept(XMLStreamReader r) throws XMLStreamException, IOException {
+                if (start(r,"sheet")) {
+                    String name = attr(r,"name");
+                    String part = links.get(attr(r,"id"));
+                    // localSheetId is zero-based and includes chart sheets.
+                    if (name.equals(target)) targetIndex = sheetCount;
+                    sheetCount++;
+                    if (part != null && part.startsWith("xl/worksheets/") && part.endsWith(".xml"))
+                        sheets.put(name,part);
+                } else if (target != null && !targetNamed && start(r,"definedName")) {
+                    int scope = number(attr(r,"localSheetId"),-1);
+                    boolean localOrGlobal = scope < 0 || scope == targetIndex || scope >= sheetCount;
+                    targetNamed = WorksheetFormula.nameMayReferTo(text(r,null),target,localOrGlobal);
+                }
             }
-        });
-        return sheets;
+        }
+        Index index = new Index();
+        parse(zip,path,index);
+        return new Workbook(sheets,index.targetNamed);
     }
 
     private static Map<String,String> relations(WorkbookInput zip, String path) throws IOException, XMLStreamException {
@@ -240,6 +258,14 @@ public final class InquiryExcelEngine {
 
     private static boolean start(XMLStreamReader r, String name) {
         return r.isStartElement() && r.getLocalName().equals(name);
+    }
+
+    // Cells, conditional formatting and validation rules can all refer to entire rows.
+    static boolean formulaElement(XMLStreamReader r) {
+        if (start(r,"f") || start(r,"formula")) return true;
+        if (!start(r,"formula1") && !start(r,"formula2")) return false;
+        // In x14 validation, formula1/2 wrap an xm:f child instead of holding text.
+        return !"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main".equals(r.getNamespaceURI());
     }
 
     private static String attr(XMLStreamReader r, String name) {
