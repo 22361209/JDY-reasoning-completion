@@ -36,10 +36,27 @@ class CollaborationTest extends HttpSecurityFixture {
         return json.readTree(result.getContentAsByteArray());
     }
     private void drain() {
+        consume();
+        assertThat(count("collab_event WHERE error_code='RETRY'")).isZero();
+    }
+    private void consume() {
         TenantContext.setTenant(account);
         try { context.getBean(EventPump.class).drain(); }
         finally { TenantContext.clear(); }
-        assertThat(count("collab_event WHERE error_code='RETRY'")).isZero();
+    }
+    private void deferHead() {
+        assertThat(raw.update("""
+            UPDATE collab_event SET attempts=1,error_code='RETRY',next_retry_at=now()+interval '1 hour'
+            WHERE processed_at IS NULL
+            """)).isOne();
+    }
+    private void assertBlockedAndResume() {
+        consume();
+        assertThat(count("collab_event WHERE processed_at IS NULL")).isEqualTo(2);
+        assertThat(count("collab_event WHERE processed_at IS NULL AND attempts=0")).isOne();
+        assertThat(raw.update("UPDATE collab_event SET next_retry_at=now() WHERE error_code='RETRY'")).isOne();
+        drain();
+        assertThat(count("collab_event WHERE processed_at IS NULL")).isZero();
     }
     private int count(String what) { return raw.queryForObject("SELECT count(*) FROM "+what,Integer.class); }
     private String task(String intent) throws Exception {
@@ -95,10 +112,21 @@ class CollaborationTest extends HttpSecurityFixture {
             """)).isOne();
         raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
         drain();
-        assertThat(raw.update("UPDATE collab_event SET next_retry_at=now() WHERE processed_at IS NULL")).isOne();
+        assertThat(count("collab_event WHERE processed_at IS NULL")).isEqualTo(2);
+        assertThat(raw.update("UPDATE collab_event SET next_retry_at=now() WHERE processed_at IS NULL AND attempts=1")).isOne();
         drain();
         assertThat(call(get(API+"tasks/"+second),null,200).path("status").asText()).isEqualTo("OPEN");
         assertThat(count("collab_event WHERE processed_at IS NULL")).isZero();
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        drain();
+        raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
+        deferHead();
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        assertBlockedAndResume();
+        assertThat(count("collab_task WHERE id='"+second+"' AND status='DONE' AND source_version=(SELECT version FROM purchase_order)")).isOne();
+        raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
+        drain();
+        assertThat(call(get(API+"tasks/"+second),null,200).path("status").asText()).isEqualTo("OPEN");
         raw.update("UPDATE purchase_order SET status='VOID',version=version+1");
         drain();
         assertThat(count("collab_task WHERE doc_type='purchaseOrder' AND status='OPEN'")).isZero();
@@ -347,6 +375,13 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(count("urgent_watch WHERE epoch=5 AND watch_state='READY'")).isOne();
         assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(5);
         assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
+        balance(0);
+        deferHead();
+        balance(10);
+        assertBlockedAndResume();
+        assertThat(count("urgent_watch WHERE active AND epoch=6 AND watch_state='READY'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(6);
         raw.update("UPDATE md_warehouse SET enabled=false WHERE code='CK-001'");
 
         context.getBean(EventPump.class).recover();

@@ -78,6 +78,8 @@ public class EventPump implements TransactionExecutionListener {
             for(var route:registry.readyAccounts()) schedule(route.get("id").toString());
         } catch(RuntimeException ex) { LOG.warn("Collaboration recovery deferred ({})",ex.getClass().getSimpleName()); }
     }
+    private static final int MAX_ATTEMPTS=5;
+
     public void drain() {
         var account=TenantContext.requireTenant().accountSetId();
         if(db.queryForList("""
@@ -90,10 +92,24 @@ public class EventPump implements TransactionExecutionListener {
             transaction.executeWithoutResult(t->{
                 db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
                 // Replay transitions before projecting the final balances, even across a large backlog.
+                // Claim only the contiguous due prefix. A skipped row invalidates the whole
+                // claim: projecting later balances before that transition would lose a cycle.
                 var ids=db.queryForList("""
-                    SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=statement_timestamp()
-                    ORDER BY seq FOR UPDATE SKIP LOCKED
-                    """,UUID.class);
+                    WITH pending AS MATERIALIZED (
+                        SELECT id,seq,next_retry_at,error_code FROM collab_event
+                        WHERE processed_at IS NULL AND attempts<?
+                    ), eligible AS MATERIALIZED (
+                        SELECT id FROM pending WHERE next_retry_at<=statement_timestamp()
+                          AND seq < coalesce((SELECT min(seq) FROM pending
+                              WHERE error_code IS DISTINCT FROM 'UNASSIGNED'
+                                AND (next_retry_at IS NULL OR next_retry_at>statement_timestamp())),9223372036854775807)
+                    ), locked AS MATERIALIZED (
+                        SELECT e.id,e.seq FROM collab_event e JOIN eligible a ON a.id=e.id
+                        ORDER BY e.seq FOR UPDATE OF e SKIP LOCKED
+                    )
+                    SELECT id FROM locked WHERE (SELECT count(*) FROM locked)=(SELECT count(*) FROM eligible)
+                    ORDER BY seq
+                    """,UUID.class,MAX_ATTEMPTS);
                 if(ids.isEmpty()) return;
                 for(var id:ids) {
                     selected.set(id);
@@ -127,19 +143,21 @@ public class EventPump implements TransactionExecutionListener {
         } catch(RuntimeException e) {
             if(selected.get()==null) throw e;
             LOG.warn("Collaboration event deferred ({})",e.getClass().getSimpleName());
-            transaction.executeWithoutResult(t->failed(selected.get(),"RETRY"));
+            var delay=transaction.execute(t->failed(selected.get()));
             if(retrying.add(account)) executor.schedule(()->{
                 retrying.remove(account);
                 schedule(account);
-            },1,TimeUnit.SECONDS);
+            },delay==null?1:delay,TimeUnit.SECONDS);
         }
     }
-    private void failed(UUID id,String code) {
-        db.update("""
-            UPDATE collab_event SET attempts=attempts+1,error_code=?,version=version+1,
-              next_retry_at=CASE WHEN attempts<4 THEN clock_timestamp()+(1<<attempts)*interval '1 second' END
+    private Integer failed(UUID id) {
+        var delays=db.queryForList("""
+            UPDATE collab_event SET attempts=attempts+1,error_code='RETRY',version=version+1,
+              next_retry_at=CASE WHEN attempts+1<? THEN clock_timestamp()+(1<<attempts)*interval '1 second' END
             WHERE id=? AND processed_at IS NULL
-            """,code,id);
+            RETURNING 1<<(attempts-1)
+            """,Integer.class,MAX_ATTEMPTS,id);
+        return delays.isEmpty()?null:delays.getFirst();
     }
     private void audit(UUID id,Map<UUID,CollaborationAccess.Person> users) {
         Set<UUID> notify=new HashSet<>();

@@ -53,6 +53,8 @@ public class WatchService {
         valid(body.enabled!=null && body.expectedVersion!=null);
         var me=scope.me();
         if(body.enabled && (!me.allowed(Document.productionPlan,false) || !me.rights().contains("production.task.create"))) throw missing();
+        // Same order as opening reset: tenant fence before watch or plan relations.
+        db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
         if(!body.enabled && !db.queryForObject("""
             SELECT EXISTS(SELECT FROM urgent_watch WHERE plan_id=? AND plan_line_id=? AND watcher_user_id=? AND active)
             """,Boolean.class,plan,line,me.id())) throw missing();
@@ -62,7 +64,6 @@ public class WatchService {
             WHERE p.id=? AND l.id=? FOR UPDATE OF p,l
             """.formatted(OPEN,NORMAL,REMAINING),plan,line);
         if(rows.isEmpty()) throw missing();
-        db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
         var change=db.queryForList("""
             SELECT id FROM urgent_watch WHERE active AND plan_line_id=? AND watcher_user_id=?
             """,line,me.id());
