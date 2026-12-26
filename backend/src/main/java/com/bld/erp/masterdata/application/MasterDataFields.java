@@ -4,11 +4,22 @@ import static com.bld.erp.masterdata.application.MasterDataImportDefinitionRegis
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
+import java.math.BigDecimal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Ordered write contracts. Only fields with a column participate in workbook import. */
 public final class MasterDataFields {
+    public static void validateWeights(BigDecimal net,BigDecimal gross) {
+        for (var n:Arrays.asList(net,gross))
+            if (n!=null && (n.signum()<0 || n.scale()>8 || (long)n.precision()-n.scale()>16))
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,"重量须为非负数，最多 16 位整数、8 位小数");
+        if (net!=null && gross!=null && net.compareTo(gross)>0)
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,"毛重不能小于净重");
+    }
+
     private MasterDataFields() {}
 
     static final String ENABLED = "启用";

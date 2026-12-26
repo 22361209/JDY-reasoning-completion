@@ -48,11 +48,24 @@ public class ProspectService {
             throw new ResponseStatusException(CONFLICT,"正式客户已存在同名或同简称记录，请核对客户资料");
     }
 
+    private void rejectDuplicate(UUID id,String name,String contact) {
+        rejectExistingCustomer(name);
+        if (Boolean.TRUE.equals(db.queryForObject("""
+            WITH input AS (SELECT replace(vehicle_key_v1(?),' ','') AS value)
+            SELECT EXISTS (SELECT FROM sales_prospect,input WHERE status='ACTIVE' AND id IS DISTINCT FROM ?::uuid
+                 AND replace(vehicle_key_v1(contact_info),' ','')=input.value)
+              OR EXISTS (SELECT FROM md_customer,input WHERE input.value IN
+                 (replace(vehicle_key_v1(contact),' ',''),replace(vehicle_key_v1(phone),' ','')))
+            """,Boolean.class,contact,id)))
+            throw new ResponseStatusException(CONFLICT,"该联系方式已用于其他潜客或正式客户，请核对");
+    }
+
     @TenantTransactional
     public Object save(UUID id,Edit edit,UUID owner) {
         String name=required(edit.shortName),country=required(edit.countryRegion),contact=required(edit.contactInfo);
         FitmentWriteLock.acquire(db);
-        rejectExistingCustomer(name);
+        check(name.length()<=120 && country.length()<=160 && contact.length()<=120,"简称、国家地区或联系方式过长");
+        rejectDuplicate(id,name,contact);
         if (id==null) {
             var row=db.queryForMap("""
                 INSERT INTO sales_prospect(short_name,country_region,contact_info,owner_user_id)
@@ -72,6 +85,12 @@ public class ProspectService {
     @TenantTransactional
     public Object status(UUID id,Change change) {
         check(change.enabled!=null,"请选择状态");
+        if (change.enabled) {
+            FitmentWriteLock.acquire(db);
+            var rows=db.queryForList("SELECT short_name,contact_info FROM sales_prospect WHERE id=? FOR UPDATE",id);
+            current(!rows.isEmpty());
+            rejectDuplicate(id,(String)rows.getFirst().get("short_name"),(String)rows.getFirst().get("contact_info"));
+        }
         current(db.update("""
             UPDATE sales_prospect SET status=?,version=version+1,updated_at=now()
             WHERE id=? AND version=? AND status<>'PROMOTED'
@@ -89,10 +108,12 @@ public class ProspectService {
         if (row.get("promoted_customer_id")!=null) return Map.of("customerId",row.get("promoted_customer_id"));
         current("ACTIVE".equals(row.get("status")) && Objects.equals(row.get("version"),change.expectedVersion));
         String name=(String)row.get("short_name");
-        rejectExistingCustomer(name);
-        var customer=master.create("customer",Map.of("code","CUS-"+row.get("code"),"name",name,"shortName",name,
+        rejectDuplicate(id,name,(String)row.get("contact_info"));
+        var owner=owners.get(row.get("owner_user_id"));
+        check(owner!=null && !owner.isBlank(),"原负责人已停用或不在本账套，请先编辑潜客并更换负责人");
+        var customer=master.promoteCustomer(id,Map.of("code","CUS-"+row.get("code"),"name",name,"shortName",name,
             "region",(String)row.get("country_region"),"contact",(String)row.get("contact_info"),
-            "ownerName",required(owners.get(row.get("owner_user_id")))));
+            "ownerName",owner));
         UUID customerId=UUID.fromString(customer.get("id").toString());
         db.update("""
             UPDATE sales_prospect SET status='PROMOTED',promoted_customer_id=?,version=version+1,updated_at=now() WHERE id=?

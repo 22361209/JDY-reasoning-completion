@@ -15,6 +15,9 @@ import static org.springframework.transaction.annotation.Isolation.REPEATABLE_RE
 import java.util.function.Function;
 import java.security.*;
 import javax.crypto.*;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
@@ -27,18 +30,26 @@ public class InquiryService {
     private final ObjectMapper mapper;
     private final SecretKey key;
 
-    InquiryService(TenantJdbc db,CatalogService catalog,OperationLogService logs,ObjectMapper mapper)
+    InquiryService(TenantJdbc db,CatalogService catalog,OperationLogService logs,ObjectMapper mapper,
+            @org.springframework.beans.factory.annotation.Value("${bld.inquiry-preview-key:}") String configured)
             throws GeneralSecurityException {
         this.db=db;
         this.catalog=catalog;
         this.logs=logs;
         this.mapper=mapper;
-        this.key=KeyGenerator.getInstance("HmacSHA256").generateKey();
+        if (configured.isBlank()) this.key=KeyGenerator.getInstance("HmacSHA256").generateKey();
+        else {
+            byte[] bytes=Base64.getDecoder().decode(configured);
+            if (bytes.length<32) throw new IllegalArgumentException("询价签名密钥至少 32 字节");
+            this.key=new javax.crypto.spec.SecretKeySpec(bytes,"HmacSHA256");
+        }
     }
 
     public record Rights(UUID actor,boolean prices,boolean history,Function<List<String>,Map<UUID,BigDecimal>> targets) {}
     public record Request(String text,String sheet,Integer column,String customerType,UUID customerId,UUID prospectId,
-                         String tempCustomerNote,Mode mode,BigDecimal exchangeRate,Map<Integer,UUID> selections,
+                         String tempCustomerNote,Mode mode,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal exchangeRate,
+                         Map<Integer,UUID> selections,Map<Integer,UUID> priceProducts,UUID requestId,
+                         @JsonDeserialize(contentUsing=DecimalLiteral.class)
                          Map<Integer,BigDecimal> includedPrices,String publicTaxNote,String previewToken,
                          boolean confirmDifferentPrices) {
         public Request {
@@ -46,13 +57,14 @@ public class InquiryService {
             if (mode==null) mode=Mode.UNPRICED;
             if (selections==null) selections=Map.of();
             if (includedPrices==null) includedPrices=Map.of();
+            if (priceProducts==null) priceProducts=Map.of();
         }
     }
     public record Input(int row,String number,List<String> warnings) {}
     public record Source(String digest,List<String> sheets,String sheet,int column,List<Input> rows) {}
     public record Candidate(UUID productId,CatalogMatchEngine.Rule rule,int score) {}
     public record Line(Input input,String status,List<Candidate> candidates,UUID productId,String bld,
-                       Quote quote) {}
+                       Quote quote,List<String> unmatchedNumbers) {}
     public record Preview(String previewToken,List<String> sheets,String sheet,int column,List<Line> rows,
                           Map<UUID,Map<String,Object>> materialRefs,boolean differentPrices) {
         Set<UUID> products() {
@@ -62,7 +74,7 @@ public class InquiryService {
         }
 
         void validate(Request r,boolean receipt) {
-            current(previewToken.equals(r.previewToken));
+            current(r.previewToken!=null && MessageDigest.isEqual(previewToken.getBytes(UTF_8),r.previewToken.getBytes(UTF_8)));
             for (var row:rows) {
                 current(!"CONFLICT".equals(row.status) && !"DISABLED_BLOCKED".equals(row.status));
                 if (receipt && row.productId!=null && r.mode!=Mode.UNPRICED)
@@ -101,20 +113,22 @@ public class InquiryService {
         return n!=null && n.signum()>=0 && n.scale()<=scale && (long)n.precision()-n.scale()<=digits;
     }
 
-    private record Hit(Input input,String status,Map<UUID,CatalogMatchEngine.Match> matches,UUID selected) {}
+    private record Hit(Input input,String status,Map<UUID,CatalogMatchEngine.Match> matches,UUID selected,List<String> unmatched) {}
 
     private Hit match(CatalogMatchEngine engine,Input input,UUID selection) {
         var matches=new LinkedHashMap<UUID,CatalogMatchEngine.Match>();
+        var unmatched=new ArrayList<String>();
         boolean disabled=false;
         for (var match:engine.matchCell(input.number)) {
+            if (match.status()==CatalogMatchEngine.Status.UNMATCHED) unmatched.add(match.input());
             if (match.status()==CatalogMatchEngine.Status.DISABLED_BLOCKED) disabled=true;
             for (var candidate:match.candidates()) matches.putIfAbsent(UUID.fromString(candidate.id()),match);
         }
         if (selection!=null) current(!disabled && matches.containsKey(selection));
-        if (disabled) return new Hit(input,"DISABLED_BLOCKED",matches,null);
-        if (matches.isEmpty()) return new Hit(input,"UNMATCHED",matches,null);
+        if (disabled) return new Hit(input,"DISABLED_BLOCKED",matches,null,unmatched);
+        if (matches.isEmpty()) return new Hit(input,"UNMATCHED",matches,null,unmatched);
         if (matches.size()==1) selection=matches.keySet().iterator().next();
-        return new Hit(input,selection==null?"CONFLICT":"MATCHED",matches,selection);
+        return new Hit(input,selection==null?"CONFLICT":"MATCHED",matches,selection,unmatched);
     }
 
     private void references(Map<UUID,Map<String,Object>> items,Request r,Rights rights) {
@@ -151,11 +165,21 @@ public class InquiryService {
     }
 
     @TenantTransactional(readOnly=true,isolation=REPEATABLE_READ)
-    public Preview preview(Request r,Source source,Rights rights) {
-        return compute(r,source,rights,false);
+    public Preview preview(Request r,Source source,Rights rights,boolean verify) {
+        return compute(r,source,rights,false,issuedAt(verify?r.previewToken:null));
     }
 
-    private Preview compute(Request r,Source source,Rights rights,boolean lock) {
+    private static long issuedAt(String token) {
+        long now=java.time.Instant.now().getEpochSecond();
+        if (token==null) return now;
+        current(token.matches("[0-9]{10}[.][0-9a-f]{64}"));
+        long issued=Long.parseLong(token.substring(0,10));
+        if (issued>now || now-issued>=1800)
+            throw new ResponseStatusException(CONFLICT,"预览已过期，请重新预览");
+        return issued;
+    }
+
+    private Preview compute(Request r,Source source,Rights rights,boolean lock,long issued) {
         long customerVersion=validate(r,lock);
         var materials=catalog.materials(rights.prices);
         var engine=engine(materials);
@@ -179,6 +203,12 @@ public class InquiryService {
             for (var id:hit.matches.keySet()) items.put(id,byId.get(id));
         }
         current(selectedRows.containsAll(r.selections.keySet()) && selectedRows.containsAll(r.includedPrices.keySet()));
+        check(r.priceProducts.keySet().equals(r.includedPrices.keySet()),"请按物料重新核价");
+        for (Hit hit:hits) if (r.includedPrices.containsKey(hit.input.row)) {
+            check(validNumber(r.includedPrices.get(hit.input.row),6,12),"含税报价无效");
+            if (!Objects.equals(hit.selected,r.priceProducts.get(hit.input.row)))
+                throw new ResponseStatusException(CONFLICT,"匹配物料已变化，请清空旧价后重新核价");
+        }
         references(items,r,rights);
         var lines=new ArrayList<Line>();
         var prices=new HashMap<UUID,BigDecimal>();
@@ -198,9 +228,9 @@ public class InquiryService {
                     quote=quote(r.mode,n,r.exchangeRate,r.publicTaxNote);
                 }
             }
-            lines.add(new Line(hit.input,hit.status,candidates,hit.selected,item==null?null:(String)item.get("code"),quote));
+            lines.add(new Line(hit.input,hit.status,candidates,hit.selected,item==null?null:(String)item.get("code"),quote,hit.unmatched));
         }
-        String token=sign(Arrays.asList(TenantContext.requireTenant().accountSetId(),rights.actor,source.digest,
+        String token=issued+"."+sign(Arrays.asList(issued,r.publicTaxNote,new TreeMap<>(r.priceProducts),TenantContext.requireTenant().accountSetId(),rights.actor,source.digest,
             source.sheet,source.column,r.customerType,r.customerId,r.prospectId,r.tempCustomerNote,customerVersion,
             r.mode,r.exchangeRate,new TreeMap<>(r.selections),new TreeMap<>(r.includedPrices),lines,items));
         return new Preview(token,source.sheets,source.sheet,source.column,lines,items,different);
@@ -221,17 +251,26 @@ public class InquiryService {
 
     @TenantTransactional(isolation=REPEATABLE_READ)
     public UUID record(Request r,Source source,Rights rights) {
-        Preview checked=compute(r,source,rights,true);
+        Preview checked=compute(r,source,rights,true,issuedAt(r.previewToken));
         checked.validate(r,true);
         var summary=Map.of("rows",checked.rows.size(),"matched",checked.rows.stream().filter(l->l.productId!=null).count(),
             "differentPrices",checked.differentPrices);
         // Persist what was sent, never internal costing references or supplier details.
-        var snapshot=checked.rows.stream().map(l->new Line(l.input,l.status,List.of(),l.productId,l.bld,l.quote)).toList();
-        UUID id=db.queryForObject("""
+        var snapshot=checked.rows.stream().map(l->new Line(l.input,l.status,List.of(),l.productId,l.bld,l.quote,l.unmatchedNumbers)).toList();
+        var inserted=db.queryForList("""
             INSERT INTO sales_inquiry_record(customer_type,customer_id,prospect_id,temp_customer_note,mode,exchange_rate,
-                summary,snapshot,created_by) VALUES(?,?,?,?,?,?,?::jsonb,?::jsonb,?) RETURNING id
+                summary,snapshot,created_by,request_id,preview_token) VALUES(?,?,?,?,?,?,?::jsonb,?::jsonb,?,?,?)
+            ON CONFLICT(created_by,request_id) DO NOTHING RETURNING id
             """,UUID.class,r.customerType,r.customerId,r.prospectId,r.tempCustomerNote,r.mode.name(),r.exchangeRate,
-            json(summary),json(snapshot),rights.actor);
+            json(summary),json(snapshot),rights.actor,r.requestId,r.previewToken);
+        if (inserted.isEmpty()) {
+            var previous=db.queryForList("""
+                SELECT id FROM sales_inquiry_record WHERE created_by=? AND request_id=? AND preview_token=?
+                """,UUID.class,rights.actor,r.requestId,r.previewToken);
+            current(!previous.isEmpty());
+            return previous.getFirst();
+        }
+        UUID id=inserted.getFirst();
         audit(logs,"INQUIRY_EXPORT","sales_inquiry_record",id);
         return id;
     }

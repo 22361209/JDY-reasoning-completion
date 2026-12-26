@@ -92,6 +92,48 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             "SELECT qty+reship_qty-shipped_qty-closed_short_qty FROM sales_order_line")-picking-packed);
     }
 
+    @Autowired com.bld.erp.system.application.list.StubListSeedRowsProvider lists;
+    @Autowired com.bld.erp.sales.catalog.InquiryService inquiries;
+
+    @Test
+    void exactWeightsAcrossSalesDocumentsAndLists() {
+        var net="0.00125";
+        var gross="9999999999999999.12345678";
+        db.update("UPDATE md_product SET net_weight_kg=0.00125000,gross_weight_kg=9999999999999999.12345678 WHERE code='P'");
+        var o=order(2);
+        var n=notice(source(o,2,1));
+        packing.report(n,all(1));
+        var bill=out(line(o,n,1,2,1,false,null));
+        outs.audit(bill,0L);
+        var refund=refund(bill,false);
+        db.update("UPDATE md_product SET net_weight_kg=1,gross_weight_kg=2 WHERE code='P'");
+        for (var doc:List.of(orders.detail(o),notices.detail(n),outs.detail(bill),returns.detail(refund))) {
+            var row=json.valueToTree(doc).at("/lines/0");
+            assertThat(row.path("netWeight").asText()).isEqualTo(net);
+            assertThat(row.path("grossWeight").asText()).isEqualTo(gross);
+        }
+        for (var key:List.of("sales-order","delivery-notice","sales-out","sales-return")) {
+            var row=lists.seedRows(key+"-form-list","detail",10).getFirst();
+            assertThat(row.get("netWeight")).as(key).isEqualTo(net);
+            assertThat(row.get("grossWeight")).as(key).isEqualTo(gross);
+        }
+    }
+
+    @Test
+    void previewCannotCrossActorOrTenant() throws Exception {
+        var request=json.readValue("{}",com.bld.erp.sales.catalog.InquiryService.Request.class);
+        var source=new com.bld.erp.sales.catalog.InquiryService.Source("digest",List.of(),"",1,
+            List.of(new com.bld.erp.sales.catalog.InquiryService.Input(1,"NO-SUCH-PART",List.of())));
+        var original=new com.bld.erp.sales.catalog.InquiryService.Rights(UUID.randomUUID(),false,false,null);
+        var other=new com.bld.erp.sales.catalog.InquiryService.Rights(UUID.randomUUID(),false,false,null);
+        var preview=inquiries.preview(request,source,original,false);
+        var replay=json.convertValue(Map.of("previewToken",preview.previewToken()),com.bld.erp.sales.catalog.InquiryService.Request.class);
+        conflict(()->inquiries.record(replay,source,other));
+        tenant();
+        conflict(()->inquiries.record(replay,source,original));
+        assertThat(num("SELECT count(*) FROM sales_inquiry_record")).isZero();
+    }
+
     @Test
     void shortageReplayCloseAndDefaultReturn() {
         db.update("UPDATE inv_stock_balance SET qty_available=100,qty_on_hand=100");
@@ -548,6 +590,11 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var product=raw.queryForObject("SELECT id FROM md_product WHERE code='P'",UUID.class);
         var old=org.flywaydb.core.Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration")
             .cleanDisabled(false).target("15").load();
+        // Drain READY snapshots before dropping the fixture schema. Keep the tenant
+        // unavailable to subsequent sweeps until migrations and grants are complete.
+        assertThat(raw.queryForObject("SELECT account_set_id::text FROM tenant_runtime_state",String.class))
+            .isEqualTo(firstTenant.get("id").toString());
+        SweepBarrier.drain(() -> setFixtureEnabled(name,false));
         old.clean();
         assertThat(old.migrate().migrationsExecuted).isEqualTo(15);
         raw.update("""
@@ -562,6 +609,14 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             FROM jsonb_array_elements(?::jsonb) obj
             """.formatted(table),rows));
         return raw;
+    }
+
+    private void setFixtureEnabled(String name,boolean enabled) {
+        assertThat(registry.update("""
+            UPDATE sys_account_set SET enabled=?,status=?
+             WHERE id=?::uuid AND database_name=? AND code<>'FIRST' AND enabled=? AND status=?
+            """,enabled,enabled?"READY":"DISABLED",firstTenant.get("id"),name,!enabled,enabled?"DISABLED":"READY"))
+            .isOne();
     }
 
     private org.flywaydb.core.Flyway upgradeTarget(org.springframework.jdbc.core.JdbcTemplate raw) {
@@ -579,6 +634,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         raw.execute(new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",name+"_rt").replace(":\"db\"",name));
+        setFixtureEnabled(name,true);
     }
 
     @Test

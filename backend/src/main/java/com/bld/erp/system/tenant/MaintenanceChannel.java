@@ -90,6 +90,7 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
+            GRANT USAGE, SELECT ON SEQUENCE sales_prospect_no TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM %1$s;
             GRANT SELECT, INSERT ON sales_inquiry_record TO %1$s;
@@ -106,6 +107,10 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE ON md_cost_audit FROM %1$s;
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT has_sequence_privilege(?, 'sales_prospect_no','USAGE')
+               AND has_sequence_privilege(?, 'sales_prospect_no','SELECT')
+            """,Boolean.class,role,role))) throw new IllegalStateException("潜客编号序列授权不完整");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, 'SELECT') AND
                 has_table_privilege(?, t, 'INSERT') = (t <> 'md_cost_revision') AND

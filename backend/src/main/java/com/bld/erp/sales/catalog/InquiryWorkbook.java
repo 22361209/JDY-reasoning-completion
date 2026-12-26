@@ -30,6 +30,7 @@ final class InquiryWorkbook implements AutoCloseable {
     Source source;
 
     void read(HttpServletRequest http,ObjectMapper mapper) throws IOException,XMLStreamException {
+        if (http.getContentLengthLong()>256L*1024*1024) throw new ResponseStatusException(PAYLOAD_TOO_LARGE,"文件超过 256 MiB");
         String type=Objects.toString(http.getContentType(),"").split(";")[0].strip();
         if ("application/json".equals(type)) {
             request=metadata(http.getInputStream(),mapper);
@@ -57,7 +58,7 @@ final class InquiryWorkbook implements AutoCloseable {
                 receive(http.getInputStream());
             }
         }
-        check(!source.rows().isEmpty() && source.rows().size()<=20000,"请提供 1 至 20000 行有效数据");
+        check((upload!=null || !source.rows().isEmpty()) && source.rows().size()<=20000,"请提供 1 至 20000 行有效数据");
         for (var row:source.rows()) check(row.number().length()<=512,"询价号码过长");
     }
 
@@ -95,7 +96,7 @@ final class InquiryWorkbook implements AutoCloseable {
             .filter(row->row.number()==sheet.headerRow()).flatMap(row->row.cells().stream())
             .filter(cell->InquiryExcelEngine.isNumberHeader(cell.text()))
             .mapToInt(InquiryExcelEngine.Cell::column).findFirst().orElse(1);
-        check(column>0 && column<=sheet.lastColumn(),"号码列无效");
+        check(column>0 && column<=16384,"号码列无效");
         var rows=new ArrayList<Input>();
         for (var row:sheet.rows()) {
             if (row.number()<=sheet.headerRow()) continue;

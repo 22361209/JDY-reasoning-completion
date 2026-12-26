@@ -25,7 +25,7 @@ public final class InquiryExcelEngine {
             "OE(M)?(NO|NUMBER|REF|REFERENCE|号|号码|编号|编码)?[12]?|BLD(NO|号|编码)?|PART(NO|NUMBER)|品牌号|物料编码|原厂号|零件号|产品编码|询价号码|品号|匹配结果");
     private static final Set<String> ERRORS = Set.of("#N/A","#REF!","#DIV/0!","#VALUE!","#NAME?","#NULL!","#NUM!");
     private static final int MAX_COLUMNS = 16384;
-    private static final int MAX_ROWS = 1048576;
+    static final int MAX_ROWS = 1048576;
 
     record Limits(long xmlBytes, int entries, int strings, int characters, int rows, int cells) {}
     private final Limits limits;

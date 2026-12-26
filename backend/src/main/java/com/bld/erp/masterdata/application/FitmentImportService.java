@@ -54,7 +54,7 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
         var previous=new HashMap<UUID,List<Item>>();
         String sql=vehicle ? "SELECT *,'' oe_no,'' oe_no_norm FROM md_product_vehicle" :
             "SELECT *,null::uuid model_id,'' name_zh,'' name_en,'' zh_key,'' en_key FROM md_product_oe";
-        db.query(sql+" WHERE product_id=ANY(?::uuid[]) ORDER BY sort_no,id",r->{
+        db.query(sql+" WHERE product_id=ANY(?::uuid[])"+(vehicle?"":" AND number_kind='OE'")+" ORDER BY sort_no,id",r->{
             previous.computeIfAbsent(r.getObject("product_id",UUID.class),k->new ArrayList<>()).add(
                 new Item(r.getObject("id",UUID.class),r.getObject("model_id",UUID.class),
                     Objects.toString(r.getString("name_zh"),""),Objects.toString(r.getString("name_en"),""),
@@ -183,7 +183,7 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
         String table=vehicle?"md_product_vehicle":"md_product_oe";
         for (Group g:plan.groups) {
             if (g.before.equals(g.after)) continue;
-            if (plan.summary.mode.equals("REPLACE")) db.update("DELETE FROM "+table+" WHERE product_id=?",g.id);
+            if (plan.summary.mode.equals("REPLACE")) db.update("DELETE FROM "+table+" WHERE product_id=?"+(vehicle?"":" AND number_kind='OE'"),g.id);
             for (Item r:g.after) {
                 if (r.id!=null && g.before.contains(r)) continue;
                 if (r.id!=null) {
@@ -198,7 +198,7 @@ public record FitmentImportService(TenantJdbc db, FitmentNormalizer normalizer) 
             }
             FitmentNormalizer.check(db.update("""
                 UPDATE md_product SET version=version+1,updated_by=?,updated_at=now(),
-                oe_no=(SELECT oe_no FROM md_product_oe WHERE product_id=? AND is_primary)
+                oe_no=(SELECT oe_no FROM md_product_oe WHERE product_id=? AND number_kind='OE' AND is_primary)
                 WHERE id=? AND version=?
                 """,actor,g.id,g.id,g.version)==1,"物料已更新");
         }

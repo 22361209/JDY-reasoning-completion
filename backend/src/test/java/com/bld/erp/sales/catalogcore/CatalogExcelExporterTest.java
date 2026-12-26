@@ -20,10 +20,11 @@ class CatalogExcelExporterTest {
     @Test void embedsRealImageAndLiteralCells() throws Exception {
         var data = new ByteArrayOutputStream();
         new CatalogExcelExporter().write(List.of(
-                new CatalogExcelExporter.Product("B1","","","","","",null),
+                new CatalogExcelExporter.Product("B1","","","甲".repeat(32766)+"🚗","","",null),
                 new CatalogExcelExporter.Product("=1+2","品牌","=CMD()","车型","0012","",photo())),data);
         try (var wb = new XSSFWorkbook(new ByteArrayInputStream(data.toByteArray()))) {
             var sheet = wb.getSheetAt(0);
+            assertEquals(32766,sheet.getRow(1).getCell(3).getStringCellValue().length());
             assertEquals(CellType.STRING,sheet.getRow(2).getCell(0).getCellType());
             assertEquals("=CMD()",sheet.getRow(2).getCell(2).getStringCellValue());
             var pic = wb.getAllPictures().getFirst();

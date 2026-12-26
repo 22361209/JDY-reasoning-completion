@@ -125,6 +125,34 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         }
     }
 
+    @Test void exactWeightsOnCreatePatchAndImport() throws Exception {
+        presets();
+        var payload=new java.util.HashMap<>(Map.of("code","WEIGHT","name","球销","category","球销","unit","PCS",
+            "netWeight","0.00125","grossWeight","0.001"));
+        rejects(400,()->master.create("product",payload));
+        payload.put("grossWeight","9999999999999999.12345678");
+        for (String bad:List.of("1e99999999","0.123456789","10000000000000000")) {
+            payload.put("netWeight",bad);
+            rejects(400,()->master.create("product",payload));
+        }
+        payload.put("netWeight","0.00125");
+        master.create("product",payload);
+        for (String bad:List.of("1e99999999","0.123456789","0.001"))
+            rejects(400,()->master.patch("product","WEIGHT",mapper.valueToTree(Map.of("version",0,"changes",Map.of("grossWeight",bad)))));
+        master.patch("product","WEIGHT",mapper.readTree("{\"version\":0,\"changes\":{\"netWeight\":\"0.00000001\"}}"));
+        assertThat(str("SELECT net_weight_kg::text FROM md_product WHERE code='WEIGHT'")).isEqualTo("0.00000001");
+        try (var in=getClass().getResourceAsStream("/master-data-import/product.xlsx");
+             var book=new XSSFWorkbook(in); var out=new ByteArrayOutputStream()) {
+            var row=book.getSheet("导入数据").createRow(2);
+            String[] fields={"INVALID","球销","CAT","","PCS","0.00125","0.001"};
+            for (int i=0;i<fields.length;i++) row.createCell(i).setCellValue(fields[i]);
+            book.write(out);
+            var job=imports.preview("product","weight.xlsx",out.size(),new ByteArrayInputStream(out.toByteArray()),1,20);
+            assertThat(job.errorRows()).isOne();
+            assertThat(job.rows().toString()).contains("毛重不能小于净重");
+        }
+    }
+
     @Test void previewCannotRebindToAnotherCategoryWithTheSameText() throws Exception {
         master.create("productName", Map.of("code", "N", "name", "球销"));
         master.audit("productName", "N", 0L);

@@ -10,7 +10,7 @@ export interface Candidate { productId:string, score:number, rule:string }
 export const states={MATCHED:"已匹配",CONFLICT:"多候选",UNMATCHED:"未命中",DISABLED_BLOCKED:"物料停用"}
 export interface Line {
   input:{row:number,number:string,warnings:string[]}, status:keyof typeof states, productId?:string,
-  candidates:Candidate[], bld?:string, quote?:{amount:string}
+  unmatchedNumbers:string[], candidates:Candidate[], bld?:string, quote?:{amount:string}
 }
 export interface Preview {
   rows:Line[], materialRefs:Record<string,Material>, sheets:string[], sheet:string, column:number,
@@ -39,8 +39,17 @@ export function warning(tags:string[]) {
 export function priceText(price?:Price) {
   return price ? [price.currency,decimal(price.price),price.taxIncluded==null?"":price.taxIncluded?"含税":"未税"].join(" ").trim() : "—"
 }
-export function overrides(prices:Record<number,string>) {
-  return Object.fromEntries(Object.entries(prices).filter(([,v])=>{checkPrice(v);return !!v}))
+export type ManualPrice={value:string,productId:string}
+export function overrides(prices:Record<number,ManualPrice>) {
+  const includedPrices:Record<string,string>={},priceProducts:Record<string,string>={}
+  for(const [row,{productId,value}] of Object.entries(prices)) {
+    if (!value) continue
+    checkPrice(value)
+    if (!productId) throw new Error("请选择物料后重新核价")
+    includedPrices[row]=value
+    priceProducts[row]=productId
+  }
+  return {includedPrices,priceProducts}
 }
 export function verification(p:Preview,confirmed:boolean) {
   if (p.rows.some(r=>r.status==="CONFLICT" || r.status==="DISABLED_BLOCKED")) throw new Error("请先处理冲突或停用行")

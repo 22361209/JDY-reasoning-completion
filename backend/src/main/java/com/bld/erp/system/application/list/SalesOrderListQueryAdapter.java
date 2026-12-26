@@ -156,8 +156,8 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    COALESCE(l.product_name_snapshot, p.name) AS "productName",
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
-                   trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00')) AS "netWeight",
-                   trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
+                   trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
+                   trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
                    COALESCE(w.name, '') AS warehouse,
                    %s AS qty,
                    %s AS "shippedQty",
@@ -346,8 +346,8 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("lineRemark", "COALESCE(l.line_remark, '')");
         expressions.put("warehouse", "COALESCE(w.name, '')");
         expressions.put("unit", "COALESCE(l.product_unit_snapshot, p.unit, '')");
-        expressions.put("netWeight", "trim(to_char(COALESCE(l.net_weight_snapshot, p.net_weight), 'FM9999999990.00'))");
-        expressions.put("grossWeight", "trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00'))");
+        expressions.put("netWeight", "trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text");
+        expressions.put("grossWeight", "trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text");
         expressions.put("qty", DETAIL_QTY_TEXT);
         expressions.put("shippedQty", DETAIL_SHIPPED_QTY_TEXT);
         expressions.put("remainingQty", DETAIL_REMAINING_QTY_TEXT);

@@ -15,6 +15,18 @@ import org.springframework.web.server.ResponseStatusException;
 public final class PartnerPriceWriter {
     // Validate the JSON token before BigDecimal can erase an exponent or leading sign.
     public static final class DecimalLiteral extends JsonDeserializer<BigDecimal> {
+        public static boolean ordinary(String value) {
+            return value!=null && value.length()<=64 && value.matches("[0-9]+([.][0-9]+)?");
+        }
+
+        // Weight, volume and FX have different precision from a unit price.
+        public static final class Measurement extends JsonDeserializer<BigDecimal> {
+            @Override public BigDecimal deserialize(JsonParser parser, DeserializationContext context) throws java.io.IOException {
+                if (!ordinary(parser.getText())) throw JsonMappingException.from(parser,"请输入普通非负十进制数");
+                return new BigDecimal(parser.getText());
+            }
+        }
+
         @Override public BigDecimal deserialize(JsonParser parser, DeserializationContext context) throws java.io.IOException {
             String value=parser.getText();
             boolean valid = "taxRate".equals(parser.currentName())

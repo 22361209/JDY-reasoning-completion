@@ -98,10 +98,15 @@ class ImportHttpTest extends HttpSecurityFixture {
                 .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
             if (baseline>=8) {
+                raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM "+runtime);
                 platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                assertThat(raw.queryForObject("""
+                    SELECT has_sequence_privilege(?,'sales_prospect_no','USAGE') AND
+                           has_sequence_privilege(?,'sales_prospect_no','SELECT')
+                    """,Boolean.class,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
                     String.class)).isEqualTo("17");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
@@ -208,12 +213,14 @@ class ImportHttpTest extends HttpSecurityFixture {
         assertThat(raw.queryForList("""
             SELECT conrelid::regclass::text FROM pg_constraint
             WHERE confrelid='md_product'::regclass AND confdeltype='c'
-            """,String.class)).containsExactlyInAnyOrder("md_product_vehicle","md_product_oe");
+            """,String.class)).containsExactlyInAnyOrder("md_product_vehicle","md_product_oe","sales_catalog_profile");
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isOne();
+        raw.update("INSERT INTO sales_catalog_profile(product_id) SELECT id FROM md_product WHERE code='FIT-OLD'");
         String legacy="/api/master-data/product/FIT-OLD";
         mvc.perform(post(legacy+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         mvc.perform(delete(legacy).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isZero();
+        assertThat(raw.queryForObject("SELECT count(*) FROM sales_catalog_profile",Integer.class)).isZero();
         String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
         mvc.perform(get(fit)).andExpect(status().isUnauthorized());
         mvc.perform(get(fit).session(other)).andExpect(status().isConflict()).andExpect(header().string("X-Account-Conflict","true"));
@@ -418,9 +425,11 @@ class ImportHttpTest extends HttpSecurityFixture {
         for (var lines:List.of(new String[0],new String[]{a+"|#formula"}))
             mvc.perform(multipart(api+"jobs/productOe/preview").file(h.book(oe,lines)).param("mode","REPLACE")
                 .session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
+        raw.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) SELECT id,'RK-777','BRAND' FROM md_product WHERE code=?",a);
         var replace=h.preview(oe,"REPLACE",true,a+"|000B");
         mvc.perform(post(replace+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
         mvc.perform(post(replace+"/confirm").param("replaceConfirmed","true").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE number_kind='BRAND' AND oe_no='RK-777' AND NOT is_primary",Integer.class)).isOne();
         var oeMerge=h.preview(oe,"MERGE",true,a+"|000b|||补录",a+"|NEW");
         mvc.perform(post(oeMerge+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT remark FROM md_product_oe WHERE oe_no='000B' AND is_primary",String.class)).isEqualTo("补录");

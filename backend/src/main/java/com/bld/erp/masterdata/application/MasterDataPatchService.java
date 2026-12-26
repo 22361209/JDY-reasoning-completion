@@ -70,12 +70,13 @@ public class MasterDataPatchService {
         var attachmentColumns = attachmentChange
             ? ", drawing_file_name, drawing_file_data, image_file_names, image_file_data"
             : "";
+        var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg":"";
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, version, audit_status, enabled%s
             FROM %s
             WHERE code = ?
             FOR UPDATE
-            """.formatted(financialColumns + attachmentColumns, definition.table()), normalizedCode);
+            """.formatted(financialColumns + attachmentColumns + measurements, definition.table()), normalizedCode);
         if (currentRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "主数据不存在");
         }
@@ -108,6 +109,12 @@ public class MasterDataPatchService {
             ProductAttachmentValidator.validateChanges(changes, current);
         }
 
+        if ("customer".equals(type) && (changes.containsKey("name") || changes.containsKey("shortName")))
+            MasterDataCreateService.rejectProspect(jdbcTemplate,changes.get("name")!=null?changes.get("name").asText(null):null,
+                changes.get("shortName")!=null?changes.get("shortName").asText(null):null,null);
+        if ("product".equals(type) && (changes.containsKey("netWeight") || changes.containsKey("grossWeight")))
+            MasterDataFields.validateWeights(weight(changes,current,"netWeight","net_weight_kg"),
+                weight(changes,current,"grossWeight","gross_weight_kg"));
         var assignments = new ArrayList<Assignment>();
         if ("product".equals(type) && !Collections.disjoint(changes.keySet(), CATEGORY_FIELDS)) {
             var fields = new LinkedHashMap<String, String>();
@@ -489,7 +496,8 @@ public class MasterDataPatchService {
         return switch (spec.type()) {
             case TEXT -> normalizedText(node, spec, true);
             case RAW_TEXT -> normalizedText(node, spec, false);
-            case DECIMAL -> decimalValue(node, spec.label());
+            case DECIMAL -> ("net_weight_kg".equals(spec.column()) || "gross_weight_kg".equals(spec.column()))
+                ? weightValue(node) : decimalValue(node, spec.label());
             case REFERENCE_PRICE -> {
                 if (node.isTextual()) {
                     yield ProductReferencePrice.parse(node.textValue(), spec.label());
@@ -550,6 +558,18 @@ public class MasterDataPatchService {
             throw badRequest(spec.label() + "长度不能超过 " + spec.maxLength());
         }
         return value;
+    }
+
+    private BigDecimal weight(Map<String,JsonNode> changes,Map<String,Object> current,String field,String column) {
+        if (!changes.containsKey(field)) return (BigDecimal)current.get(column);
+        var node=changes.get(field);
+        return node==null || node.isNull()?null:weightValue(node);
+    }
+
+    private BigDecimal weightValue(JsonNode node) {
+        if (!node.isTextual()) return decimalValue(node,"重量");
+        if (!PartnerPriceWriter.DecimalLiteral.ordinary(node.textValue())) throw badRequest("重量必须为普通非负十进制数");
+        return new BigDecimal(node.textValue());
     }
 
     private BigDecimal decimalValue(JsonNode node, String label) {

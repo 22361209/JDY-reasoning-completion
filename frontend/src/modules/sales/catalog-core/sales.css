@@ -44,3 +44,13 @@
 .sales-pane .table-core-frame td:has(img) {padding:0}
 .sales-pane .table-core-frame td button:has(img) {display:block;margin:auto;padding:0;height:27px}
 .sales-pane .table-core-frame .table-core-body-wrapper td {padding-block:0;height:31px}
+
+:is(.sales-pane,.sales-dialog) button.uc-btn[data-kind="primary"]:is(:enabled,:hover,:focus,:disabled) {
+  color:white; background:var(--uc-primary); opacity:1;
+}
+:is(.sales-pane,.sales-dialog) button.uc-btn[data-kind="create"]:is(:enabled,:hover,:focus,:disabled) {
+  color:var(--uc-create-text); background:var(--uc-create); opacity:1;
+}
+:is(.sales-pane,.sales-dialog) button.uc-btn:is([data-kind="primary"],[data-kind="create"]):disabled {
+  cursor:not-allowed; border-style:dashed;
+}

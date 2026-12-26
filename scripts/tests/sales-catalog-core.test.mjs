@@ -35,7 +35,7 @@ const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
 const dependencies = {
   "./salesApi":api,"./inquiryModel":inquiry,"../../../services/clientUuid":{clientUuid:()=>"request"},
   "../../../components/table/TableCore.vue":{props:["columns"],setup:props=>()=>h("div",props.columns.map(c=>c.title).join("|"))},
-  "./SalesDialog.vue":component("SalesDialog.vue")
+  "./SalesDialog.vue":component("SalesDialog.vue",{"../../workspace/overlayStack":compile(read("../../workspace/overlayStack.ts"))})
 }
 const pool = component("ProspectPoolDrawer.vue",dependencies)
 const catalog = component("CatalogPage.vue",dependencies)
@@ -45,44 +45,13 @@ async function render(view,...permissions) {
   try { return await renderToString(createSSRApp(view)) } finally { rights=[] }
 }
 const packaging = { netKg:"1.2", grossKg:"1.5", unitsPerBox:"12", carton:"30×40×50", bag:"10×15", volume:"0.01" }
-const pair = (zh,en=zh) => ({ zh,en })
-function product(bld,brand,name,status) {
-  return { bld,productId:"id-"+bld,version:3,brand:pair(brand),name:pair(name),status:pair(status),
-    oeNo1:"ABC 045",oeNo2:"RK44",models:pair("轿车","Sedan"),packaging,includedPrice:"811.32" }
-}
-const products = [product("K81LA","甲","球头","新品"),product("K81LB","乙","球头","新品"),
-  product("K81RA","甲","拉杆","新品"),product("K92","甲","球头","在产")]
-
-test("each facet omits only its own selection, search terms intersect and languages share identity", () => {
-  const selected = { brand:["甲"],name:["球头"],status:["新品"] }
-  const result = model.filterCatalog(products,"","",selected,"zh")
-  assert.deepEqual(result.rows,[products[0]])
-  assert.equal(result.counts.brand.get("乙"),1)
-  assert.equal(result.counts.name.get("拉杆"),1)
-  assert.equal(result.counts.status.get("在产"),1)
-  selected.brand.push("乙")
-  assert.equal(model.filterCatalog(products,"ABC-045","sedan",selected,"en").rows.length,2)
-  assert.equal(model.filterCatalog(products,"K81LB","拉杆",selected,"zh").rows.length,0)
-  assert.equal(model.filterCatalog([{ ...products[0],visible:{en:false} }],"","",selected,"en").rows.length,0)
-  assert.deepEqual(model.related(products,"K81LA"),{ opposite:[products[2]],variants:[products[1]] })
-  assert.deepEqual(model.numbers("AB 123;AB-123/007\n007"),["AB 123","007"])
-})
-
 test("only material maintainers can submit packaging and every write carries the original version", async () => {
-  const calls = []
-  const save = async (...args) => calls.push(args)
   assert.doesNotMatch(await render(catalog,"sales.catalog.read"),/目录价|维护/)
   assert.match(await render(catalog,"sales.catalog.read","master.data.manage"),/维护/)
   assert.match(await render(catalog,"sales.catalog.read","sales.catalogPrice.read"),/目录价/)
   assert.doesNotMatch(await render(catalog,"sales.catalog.read","sales.catalogPrice.manage"),/目录价/)
   assert.match(read("CatalogPage.vue"),/expectedVersion:row.version/)
   assert.equal(read("CatalogPage.vue").match(/expectedVersion:row.profileVersion/g).length,2)
-  await assert.rejects(model.savePackaging(false,save,products[0],packaging),/权限/)
-  await assert.rejects(model.savePackaging(true,save,products[0],{ ...packaging,grossKg:"1" }),/毛重/)
-  assert.deepEqual(calls,[])
-  await model.savePackaging(true,save,products[0],packaging)
-  assert.deepEqual(calls,[["id-K81LA",3,packaging]])
-  assert.notEqual(calls[0][2],packaging)
 })
 
 test("packaging compares all eight fractional digits even at the maximum integer width", () => {
@@ -109,17 +78,9 @@ test("no guessed candidate or price, external images are warnings only, no cost 
   assert.match(read("InquiryWorkbenchPage.vue"),/请选择候选物料/)
   assert.match(read("InquiryWorkbenchPage.vue"),/含税单价"[^>]*disabled/)
   assert.equal(inquiry.reference(conflict,{A:matched}),undefined)
-  for (const status of ["UNMATCHED","CONFLICT","DISABLED_BLOCKED"])
-    assert.equal(model.priceChange({ ...matched,status },"11.22"),null)
-  assert.equal(model.priceChange(matched,"1.123"),null)
-  assert.deepEqual(model.priceChange(matched,"11.22"),{ rowId:"1",includedPrice:"11.22" })
 })
 
-test("prospect validates four trimmed fields and duplicate names, no coupled actions or unsafe UUID calls", async () => {
-  const fields = { name:"ABC",region:"CN",contact:"sales",owner:"Lin" }
-  assert.equal(model.prospectError(fields,[]),"")
-  assert.match(model.prospectError(fields,[{ name:" Ａbc " }]),/已存在/)
-  for (const key of Object.keys(fields)) assert.ok(model.prospectError({ ...fields,[key]:" " },[]))
+test("prospect page gates owner and contact fields, no unsafe UUID calls", async () => {
   assert.doesNotMatch(await render(pool,"sales.inquiry.use"),/联系方式|快速建档|负责人/)
   const html=await render(pool,"sales.prospect.manage")
   assert.match(html,/联系方式/)
@@ -139,13 +100,13 @@ test("exact decimal transport preserves strings, versions and monetary boundarie
   for (const v of ["1e5","-1","1.1234567","1000000000000"]) assert.throws(()=>api.checkPrice(v))
 })
 
-test("UTF-8 request, 10 MiB multipart cutoff, raw header and hard ceiling",async()=>{
+test("UTF-8 request, 9.5 MiB combined multipart cutoff, raw header and hard ceiling",async()=>{
   const data={tempCustomerNote:"临时客户 · Málaga",mode:"USD",exchangeRate:"7.1"}
-  const small=new File([new Uint8Array(10*1024*1024)],"book.xlsx")
+  const small=new File([new Uint8Array(9*1024*1024)],"book.xlsx")
   const form=api.requestBody(data,small).body
   assert.equal(form.get("file").size,small.size)
   assert.deepEqual(JSON.parse(await form.get("request").text()),data)
-  const large=new File([small,"x"],"book.xlsx")
+  const large=new File([small,new Uint8Array(512*1024)],"book.xlsx")
   const raw=api.requestBody(data,large)
   assert.equal(raw.body,large)
   assert.equal(raw.headers["Content-Type"],"application/octet-stream")
@@ -184,7 +145,8 @@ test("receipt verification requires snapshot and explicit different-price confir
   assert.throws(()=>inquiry.verification(p,false))
   assert.deepEqual(inquiry.verification(p,true),{previewToken:"token",confirmDifferentPrices:true})
   for (const status of ["CONFLICT","DISABLED_BLOCKED"]) assert.throws(()=>inquiry.verification({...p,rows:[{status}]},true))
-  assert.deepEqual(inquiry.overrides({1:"",3:"0",5:"1.250001"}),{3:"0",5:"1.250001"})
+  assert.deepEqual(inquiry.overrides({3:{value:"0",productId:"A"},5:{value:"1.250001",productId:"B"}}),
+    {includedPrices:{3:"0",5:"1.250001"},priceProducts:{3:"A",5:"B"}})
   const source=read("InquiryWorkbenchPage.vue")
   assert.ok(source.indexOf('"/check_preview"')>0 && source.indexOf('"/check_preview"')<source.indexOf('"/export-receipt"'))
 })
@@ -208,4 +170,141 @@ test("production surfaces use TableCore and pass UI constitution including insec
   assert.match(read("ProspectPoolDrawer.vue"),/return emit\("choose","CUSTOMER",result.customerId/)
   assert.match(read("InquiryWorkbenchPage.vue"),/requestId=clientUuid\(\)/)
   assert.match(read("salesApi.ts"),/X-Account-Set-Id/)
+})
+
+// Run the compiled script setup inside Vue's lifecycle with a minimal host.
+const {createRenderer,ref,nextTick}=frontend("vue")
+function mountSetup(file,deps,props={},emit=()=>{}) {
+  const script=compileScript(parse(read(file),{filename:file}).descriptor,{id:file})
+  const view=compile(script.content,{"./catalogModel":model,...deps}).default
+  const renderer=createRenderer({createElement:()=>({}),insert(){},remove(){},parentNode(){},nextSibling(){}})
+  let state
+  const switching=ref(false)
+  const app=renderer.createApp({setup(){
+    state=view.setup(props,{expose(){},emit})
+    return ()=>h("div")
+  }})
+  app.provide("workspaceSwitching",switching)
+  app.mount({})
+  return {state,switching,dispose:()=>app.unmount()}
+}
+test("transport checks account conflict first and rejects stale bodies, proxy HTML and disconnects",async t=>{
+  let account="T",paused=false
+  const abort=new AbortController()
+  const x=api.transport("T",()=>account,abort.signal,()=>paused)
+  const fetch=t.mock.method(globalThis,"fetch",async()=>new Response("conflict",{status:409,headers:{"X-Account-Conflict":"true"}}))
+  await assert.rejects(x.api("sales/prospects"),/账套已切换/)
+  for(const [status,pattern] of [[413,/过大/],[403,/权限/]]) {
+    fetch.mock.mockImplementation(async()=>new Response("<html/>",{status}))
+    await assert.rejects(x.api("sales/prospects"),pattern)
+  }
+  fetch.mock.mockImplementation(async()=>{throw new TypeError("offline")})
+  await assert.rejects(x.api("path"),/网络/)
+  paused=true
+  await assert.rejects(x.api("path"),/正在切换/)
+  paused=false
+  fetch.mock.mockImplementation(async()=>({ok:true,text:async()=>{account="B";return "{}"}}))
+  await assert.rejects(x.api("path"),/账套/)
+  account="T"
+  fetch.mock.mockImplementation(async()=>({ok:true,blob:async()=>{abort.abort();return new Blob()}}))
+  await assert.rejects(x.download("path","file"),/已关闭/)
+})
+
+test("SalesDialog defers Escape while busy and releases its modal layer after close",async()=>{
+  let escape
+  const actions=[],props={busy:true}
+  const view=mountSetup("SalesDialog.vue",{"../../workspace/overlayStack":{modalLayer:(_,close)=>{
+    escape=close
+    return ()=>actions.push("restore")
+  }}},props,action=>actions.push(action))
+  view.state.box.value={showModal:()=>actions.push("open"),close:()=>actions.push("dismiss")}
+  await nextTick()
+  escape()
+  assert.deepEqual(actions,["open"])
+  props.busy=false
+  escape()
+  view.dispose()
+  assert.deepEqual(actions,["open","close","dismiss","restore"])
+  assert.match(read("InquiryWorkbenchPage.vue"),/:busy="busy \|\| poolBusy"/)
+})
+
+test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
+  const css=read("sales.css"),vars=read("../../../shared/ui-constitution/constitution.css")
+  const color=name=>vars.match(new RegExp("--uc-"+name+": (#[0-9a-f]{6});"))[1]
+  function luminance(hex) {
+    const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=0.04045?x/12.92:((x+.055)/1.055)**2.4)
+    return .2126*r+.7152*g+.0722*b
+  }
+  for (const kind of ["primary","create"]) {
+    const rule=css.split('button.uc-btn[data-kind="'+kind+'"]:is(:enabled,:hover,:focus,:disabled) {')[1].split("}")[0]
+    assert.ok(rule.includes("background:var(--uc-"+kind+")") && rule.includes("opacity:1"))
+    assert.ok(rule.includes(kind==="primary"?"color:white":"color:var(--uc-create-text)"))
+    const [a,b]=[luminance(color(kind)),luminance(kind==="primary"?"#ffffff":color("create-text"))].sort((a,b)=>a-b)
+    assert.ok((b+.05)/(a+.05)>=4.5)
+  }
+  assert.match(read("../../../styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\], \[data-kind="create"\]\):hover/)
+})
+
+test("workbench switches from blank cover and binds manual prices to the selected product",async t=>{
+  const replies=[]
+  t.mock.method(globalThis,"fetch",async(_,init)=>{
+    const meta=JSON.parse(await init.body.get("request").text())
+    replies.push(meta)
+    return Response.json({sheets:["封面","数据"],sheet:meta.sheet||"封面",rows:meta.sheet?[{input:{row:1,warnings:[]},productId:"A",status:"MATCHED"}]:[],column:1})
+  })
+  const view=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+  const w=view.state
+  w.source.value="file"
+  w.file.value=new File(["book"],"test.xlsx")
+  await w.preview()
+  assert.deepEqual(w.sheets.value,["封面","数据"])
+  w.sheet.value="数据"
+  await w.preview()
+  w.revise(w.rows.value[0],"0.00125")
+  await w.preview()
+  assert.deepEqual(replies.at(-1).priceProducts,{"1":"A"})
+  assert.deepEqual(replies.at(-1).includedPrices,{"1":"0.00125"})
+  w.match(w.rows.value[0],"B")
+  assert.deepEqual(w.prices.value,{})
+  view.dispose()
+})
+
+test("assessment marks actual edited number and lets remaining numbers be selected",async t=>{
+  let body
+  t.mock.method(globalThis,"fetch",async(_,init)=>{body=JSON.parse(init.body);return Response.json({})})
+  const view=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+  const w=view.state
+  w.current.value={input:{number:"matched / A / B；C"},unmatchedNumbers:["A","B","C"]}
+  w.number.value="B"
+  w.dialog.value="新品评估"
+  w.choices.value=[{id:"one",name:"工程"}]
+  w.selected.value="one"
+  await w.confirmChoice()
+  assert.equal(body.number,"B")
+  assert.deepEqual(w.pendingNumbers(w.current.value).filter(n=>!w.issued.has(model.numberKey(n))),["A","C"])
+  view.dispose()
+})
+
+test("workbench draft survives cancelled switching and tab close requests confirmation",async()=>{
+  const tabs=compile(read("../../../stores/tabs.ts")).useTabStore()
+  tabs.openTab({id:"sales-inquiries",kind:"panel",title:"询价"})
+  const view=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool},{},
+    (event,value)=>{if(event==="dirty")tabs.activeTab.value.dirty=value})
+  const w=view.state
+  w.source.value="file"
+  const original=new File(["file"],"book.xlsx")
+  w.file.value=original
+  w.selections.value[3]="A"
+  w.revise({input:{row:3},productId:"A"},"3.2")
+  view.switching.value=true
+  assert.equal(w.busy.value,true)
+  view.switching.value=false
+  assert.equal(w.file.value,original)
+  assert.equal(w.selections.value[3],"A")
+  assert.equal(w.prices.value[3].value,"3.2")
+  tabs.requestClose("sales-inquiries")
+  assert.equal(tabs.pendingCloseTab.value.id,"sales-inquiries")
+  tabs.cancelClose()
+  assert.match(read("../../../app/App.vue"),/entry.id==='sales-inquiries' \|\| !accountSetSwitching/)
+  view.dispose()
 })

@@ -108,7 +108,7 @@ public class ProductFitmentQueryService {
                 (r,i)->new Row(r.getObject("id",UUID.class),r.getObject("model_id",UUID.class),
                 r.getString("name_zh"),r.getString("name_en"),null,r.getBoolean("is_primary"),
                 r.getInt("sort_no"),r.getString("remark"),false),id),
-            db.query("SELECT * FROM md_product_oe WHERE product_id=? ORDER BY sort_no,id",
+            db.query("SELECT * FROM md_product_oe WHERE product_id=? AND number_kind='OE' ORDER BY sort_no,id",
                 (r,i)->new Row(r.getObject("id",UUID.class),null,null,null,r.getString("oe_no"),
                 r.getBoolean("is_primary"),r.getInt("sort_no"),r.getString("remark"),false),id));
     }

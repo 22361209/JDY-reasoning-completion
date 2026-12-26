@@ -49,6 +49,11 @@ public class ResponseStatusExceptionHandler {
         return ResponseEntity.status(409).body(Map.of("status",409,"message","资料正在被其他操作占用，请稍后重试"));
     }
 
+    @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)
+    public ResponseEntity<?> concurrentWrite() {
+        return ResponseEntity.status(409).body(Map.of("status",409,"message","并发更新冲突，请刷新后重试"));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> unexpected(Exception failure) {
         if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())

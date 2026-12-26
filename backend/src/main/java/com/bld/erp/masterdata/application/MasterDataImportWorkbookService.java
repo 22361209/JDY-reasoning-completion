@@ -1210,7 +1210,7 @@ public final class MasterDataImportWorkbookService {
                     if (!definition.partner() && numericColumn(index) && raw.length() <= 128) {
                         try {
                             var exact = new BigDecimal(raw).stripTrailingZeros();
-                            if (exact.scale() >= -14 && exact.scale() <= 4) raw = exact.toPlainString();
+                            if (exact.scale() >= -16 && exact.scale() <= Math.max(4,field.scale())) raw = exact.toPlainString();
                         } catch (NumberFormatException ignored) { /* field validation below */ }
                     }
                     if (raw.isBlank() || !original.equals(raw)) payload.put("_raw."+field.key(),original);
@@ -1355,7 +1355,7 @@ public final class MasterDataImportWorkbookService {
                 errors.add(new RowError(rowNo, field.key(), "OUT_OF_RANGE", field.header() + "不能为负数", value));
                 return value;
             }
-            if (!ORDINARY_DECIMAL.matcher(value).matches()) {
+            if (!PartnerPriceWriter.DecimalLiteral.ordinary(value) || !ORDINARY_DECIMAL.matcher(value).matches()) {
                 errors.add(new RowError(rowNo, field.key(), "TYPE_ERROR", field.header() + "必须为普通非负十进制数", value));
                 return value;
             }

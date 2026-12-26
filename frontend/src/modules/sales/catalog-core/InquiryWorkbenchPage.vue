@@ -6,7 +6,11 @@ import SalesDialog from "./SalesDialog.vue"
 import ProspectPoolDrawer from "./ProspectPoolDrawer.vue"
 import { col, decimal, modes, terms, useSales, type Party } from "./salesApi"
 import { inquiryColumns, overrides, priceText, reference, states, verification, warning, type Line, type Preview } from "./inquiryModel"
-import type { Mode } from "./catalogModel"
+import { numbers, numberKey, type Mode } from "./catalogModel"
+import type { ManualPrice } from "./inquiryModel"
+const emit=defineEmits<{dirty:[value:boolean]}>()
+const poolBusy=ref(false)
+let receiptId=""
 
 const {can,busy,error,notice,api,run,download}=useSales()
 const path="sales/inquiries"
@@ -27,7 +31,9 @@ const counts=computed(()=>{
 })
 const columns=computed(()=>inquiryColumns(can,party.customerType==="CUSTOMER",mode.value))
 const layout=computed(()=>"sales-inquiry-"+columns.value.map(c=>c.key).join("-"))
-const selections=ref<Record<number,string>>({}),prices=ref<Record<number,string>>({})
+const selections=ref<Record<number,string>>({}),prices=ref<Record<number,ManualPrice>>({})
+watch(()=>!!file.value || !!text.value.trim() || !!Object.keys(selections.value).length || !!Object.keys(prices.value).length,
+  value=>emit("dirty",value),{immediate:true,flush:"sync"})
 const changed=ref(false), confirmed=ref(false)
 const blocked=computed(()=>!result.value || !!counts.value.CONFLICT || !!counts.value.DISABLED_BLOCKED || !counts.value.MATCHED || changed.value)
 const dialog=ref<"潜在客户池"|"选择正式客户"|"追加号码"|"新品评估"|"确认报价"|"询价历史"|"合同明细">()
@@ -62,17 +68,19 @@ function metadata() {
   return {
     ...terms(party,mode.value,exchange.value,taxNote.value),
     ...(source.value==="file"?{sheet:sheet.value||undefined,column:column.value || undefined}:{text:text.value}),
-    selections:selections.value,includedPrices:overrides(prices.value)
+    selections:selections.value,...overrides(prices.value)
   }
 }
 function upload() { return source.value==="file"?file.value:undefined }
 async function preview() {
   changed.value=true
   const p=await api<Preview>(path+"/preview",metadata(),"POST",upload())
+  receiptId=clientUuid()
   result.value=p
   sheets.value=p.sheets
   sheet.value=p.sheet
   column.value=p.column
+  if (!p.rows.length) notice.value="当前列无询价号码，请切换工作表或号码列"
   changed.value=false
   confirmed.value=false
 }
@@ -84,7 +92,7 @@ function match(r:Line,id:string) {
 }
 function revise(r:Line,v:string) {
   const value=v.trim()
-  if (value) prices.value[r.input.row]=value
+  if (value && r.productId) prices.value[r.input.row]={value,productId:r.productId}
   else delete prices.value[r.input.row]
   changed.value=true
 }
@@ -108,12 +116,18 @@ async function search() {
     choices.value=people.map(u=>({id:u.userId,name:u.displayName,code:u.departmentName || ""}))
   } else choices.value=await api(path+(dialog.value==="追加号码"?"/products":"/customers")+qs)
 }
+function pendingNumbers(line:Line) {
+  return numbers(line.unmatchedNumbers.join("/"))
+}
+function allIssued(line:Line) {
+  return pendingNumbers(line).every(n=>issued.has(numberKey(n)))
+}
 function pick(action:"选择正式客户"|"追加号码"|"新品评估",r?:Line) {
   dialog.value=action
   current.value=r
   lookup.value=remark.value=""
   choices.value=[]
-  number.value=r?.input.number || ""
+  number.value=r ? pendingNumbers(r).find(n=>!issued.has(numberKey(n))) || pendingNumbers(r)[0] || "" : ""
   kind.value="OE"
   requestId=clientUuid()
   void run(search)
@@ -124,8 +138,10 @@ async function confirmChoice() {
   if (dialog.value==="选择正式客户") return choose("CUSTOMER",item.id,item.name)
   if (!number.value) throw new Error("请输入一个号码")
   if (dialog.value==="新品评估") {
-    await api(path+"/tasks",{requestId,number:number.value,assigneeId:item.id,note:remark.value})
-    issued.add(current.value!.input.number)
+    const submitted=number.value.trim()
+    if (numbers(submitted).length!==1 || issued.has(numberKey(submitted))) throw new Error("请选择一个未发送的号码")
+    await api(path+"/tasks",{requestId,number:submitted,assigneeId:item.id,note:remark.value})
+    issued.add(numberKey(submitted))
     close()
     notice.value="已发送新品评估任务给 "+item.name
   } else if (dialog.value==="追加号码" && can("sales.catalog.manage")) {
@@ -140,7 +156,7 @@ async function receipt() {
   const p=result.value!
   const missing=p.rows.find(r=>r.productId && mode.value!=="UNPRICED" && r.quote?.amount==null)
   if (missing) throw new Error("第 "+missing.input.row+" 行缺少报价，请填写含税单价并重新预览")
-  const data={...metadata(),...verification(p,confirmed.value)}
+  const data={...metadata(),requestId:receiptId,...verification(p,confirmed.value)}
   await api(path+"/check_preview",data,"POST",upload())
   record.value=await download(path+"/export-receipt","询价回执.xlsx",data,upload()) || ""
   close()
@@ -232,20 +248,20 @@ async function records() {
           <button v-if="material(r)?.customerContracts?.length" class="uc-link" @click="contracts(r)">{{ priceText(material(r)?.customerContracts?.[0]) }} ▾</button>
           <span v-else>—</span>
         </template>
-        <input v-else-if="key==='price'" aria-label="含税单价" :disabled="busy || r.status!=='MATCHED'" :value="prices[r.input.row] ?? decimal(material(r)?.standardCatalogPrice)"
+        <input v-else-if="key==='price'" aria-label="含税单价" :disabled="busy || r.status!=='MATCHED'" :value="prices[r.input.row]?.value ?? decimal(material(r)?.standardCatalogPrice)"
           @input="revise(r,($event.target as HTMLInputElement).value)" @keydown.enter="run(preview)">
         <span v-else-if="key==='quote'" class="sales-result">{{ changed?'待预览':decimal(r.quote?.amount) || '—' }}</span>
         <span v-else-if="key==='action'">
           <mark v-if="r.input.warnings.length" :title="warning(r.input.warnings)">{{ r.status==="UNMATCHED" && r.input.number?"⚠":warning(r.input.warnings) }}</mark>
-          <template v-if="r.status==='UNMATCHED' && r.input.number">
+          <template v-if="r.unmatchedNumbers.length">
             <button v-if="can('sales.catalog.manage')" class="uc-link" :disabled="busy" @click="pick('追加号码',r)">追加号码</button>
-            <button class="uc-link" :disabled="busy||issued.has(r.input.number)" @click="pick('新品评估',r)">{{ issued.has(r.input.number)?'已发评估':'新品评估' }}</button>
+            <button class="uc-link" :disabled="busy||allIssued(r)" @click="pick('新品评估',r)">{{ allIssued(r)?'已发评估':'新品评估' }}</button>
           </template>
         </span>
       </template>
     </TableCore>
-    <SalesDialog v-if="dialog" :title="dialog" :busy="busy" :error="error" :wide="dialog==='潜在客户池'||dialog==='询价历史'" @close="close">
-      <ProspectPoolDrawer v-if="dialog==='潜在客户池'" picker :quick="quick" :selected="party.id" @choose="choose" @invalid="id=>{if(id===party.id) choose('PROSPECT')}" />
+    <SalesDialog v-if="dialog" :title="dialog" :busy="busy || poolBusy" :error="error" :wide="dialog==='潜在客户池'||dialog==='询价历史'" @close="close">
+      <ProspectPoolDrawer v-if="dialog==='潜在客户池'" @busy="poolBusy=$event" picker :quick="quick" :selected="party.id" @choose="choose" @invalid="id=>{if(id===party.id) choose('PROSPECT')}" />
       <template v-else-if="dialog==='询价历史'">
         <p>{{ party.name || '全部客户' }} · 最近 100 条记录</p>
         <div class="sales-grid"><TableCore test-id="sales-history" layout-key="sales-history" :columns="historyCols" :rows="history" :row-key="r=>r.id">
@@ -266,7 +282,14 @@ async function records() {
         <label v-if="result?.differentPrices"><input type="checkbox" v-model="confirmed"><mark>同品异价，已逐行核对并确认</mark></label>
       </template>
       <div v-else class="sales-form">
-        <label v-if="current">客户号码<input v-model.trim="number" maxlength="120"></label>
+        <label v-if="current && dialog==='新品评估' && pendingNumbers(current).length>1">逐号评估
+          <select v-model="number" :disabled="busy">
+            <option v-for="n in pendingNumbers(current)" :key="n" :value="n" :disabled="issued.has(numberKey(n))">
+              {{ n }} {{ issued.has(numberKey(n))?'已发评估':'' }}
+            </option>
+          </select>
+        </label>
+        <label v-if="current">客户号码<input :disabled="busy" v-model.trim="number" maxlength="120"></label>
         <label v-if="dialog==='追加号码'">号码类型<select v-model="kind"><option value="OE">OE 号</option><option value="BRAND">品牌号</option></select></label>
         <label v-if="dialog==='新品评估'">评估说明<input v-model.trim="remark" maxlength="300"></label>
         <form class="uc-bar span" @submit.prevent="run(search)">

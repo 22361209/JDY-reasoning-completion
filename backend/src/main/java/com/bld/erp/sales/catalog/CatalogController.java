@@ -59,8 +59,10 @@ public class CatalogController {
     public void export(@ModelAttribute CatalogService.Filter filter,@RequestParam(defaultValue="false") boolean english,
                        HttpServletResponse response) throws IOException {
         var products=service.export(filter,english);
+        var buffer=new java.io.ByteArrayOutputStream();
+        new CatalogExcelExporter().write(products,buffer);
         download(response,"catalog.xlsx");
-        new CatalogExcelExporter().write(products,response.getOutputStream());
+        buffer.writeTo(response.getOutputStream());
     }
 
     static void download(HttpServletResponse response,String file) {

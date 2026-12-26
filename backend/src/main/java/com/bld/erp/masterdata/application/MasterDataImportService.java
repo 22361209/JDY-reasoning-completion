@@ -1050,6 +1050,8 @@ public final class MasterDataImportService {
     private String errorField(String type, String reason) {
         if ("productName".equals(type)) return "name";
         var text = reason == null ? "" : reason;
+        if (text.contains("毛重")) return "grossWeight";
+        if (text.contains("净重")) return "netWeight";
         if (text.contains("物料类别")) return "category";
         if (text.contains("计量单位")) return "unit";
         if (text.contains("默认仓库")) return "defaultWarehouseCode";

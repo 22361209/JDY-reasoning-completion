@@ -41,7 +41,12 @@ public final class CatalogExcelExporter {
     }
 
     private static void cells(Row row, String... values) {
-        for (int i=0; i<values.length; i++) row.createCell(i,CellType.STRING).setCellValue(values[i]);
+        for (int i=0; i<values.length; i++) {
+            String text=values[i];
+            if (text!=null && text.length()>32767)
+                text=text.substring(0,Character.isHighSurrogate(text.charAt(32766))?32766:32767);
+            row.createCell(i,CellType.STRING).setCellValue(text);
+        }
     }
 
     private static byte[] thumbnail(byte[] bytes) throws IOException {

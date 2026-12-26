@@ -87,7 +87,7 @@ public final class CatalogMatchEngine {
                 .map(String::strip).filter(s -> !s.isEmpty()).toList();
     }
 
-    private static String stripBrand(String raw) {
+    public static String stripBrand(String raw) {
         return raw.substring(Math.max(raw.lastIndexOf(':'), raw.lastIndexOf('：')) + 1).strip();
     }
 

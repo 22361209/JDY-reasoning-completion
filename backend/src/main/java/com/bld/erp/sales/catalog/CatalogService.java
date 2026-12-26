@@ -13,6 +13,9 @@ import com.bld.erp.masterdata.application.FitmentWriteLock;
 import com.bld.erp.masterdata.application.ProductAttachmentValidator;
 import static com.bld.erp.sales.catalog.CatalogAccess.*;
 import java.io.*;
+import com.bld.erp.masterdata.application.MasterDataFields;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 @Service
 public class CatalogService {
@@ -25,9 +28,9 @@ public class CatalogService {
     public record Profile(Long expectedVersion,String brandSeries,String brandSeriesEn,String itemNameZh,
                           String itemNameEn,String productState,String productStateEn,
                           boolean catalogVisibleZh,boolean catalogVisibleEn) {}
-    public record Packaging(Long expectedVersion,BigDecimal netWeightKg,BigDecimal grossWeightKg,Integer packQty,
-                            String outerBoxSpec,String innerBagSpec,BigDecimal unitVolumeCbm) {}
-    public record Price(Long expectedVersion,BigDecimal standardCatalogPrice) {}
+    public record Packaging(Long expectedVersion,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal netWeightKg,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal grossWeightKg,Integer packQty,
+                            String outerBoxSpec,String innerBagSpec,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal unitVolumeCbm) {}
+    public record Price(Long expectedVersion,@JsonDeserialize(using=DecimalLiteral.class) BigDecimal standardCatalogPrice) {}
     public record Feedback(UUID productId,Long expectedVersion,String number,String kind) {}
 
     private static final String BASE="""
@@ -81,6 +84,7 @@ public class CatalogService {
                 f.visibleZh,f.visibleEn,size,(page-1)*size);
     }
 
+    private static boolean cleanLength(String s,int max) { return s==null || s.length()<=max; }
     private static String clean(String s) { return Objects.toString(s,"").strip(); }
 
     public byte[] picture(UUID product) {
@@ -127,6 +131,9 @@ public class CatalogService {
 
     @TenantTransactional
     public long profile(UUID id,Profile p) {
+        check(cleanLength(p.brandSeries,120) && cleanLength(p.brandSeriesEn,120)
+            && cleanLength(p.itemNameZh,200) && cleanLength(p.itemNameEn,200)
+            && cleanLength(p.productState,80) && cleanLength(p.productStateEn,80),"品牌、品名或状态过长");
         lock(id,p.expectedVersion);
         int count=db.update("""
             INSERT INTO sales_catalog_profile(product_id,brand_series,brand_series_en,item_name_zh,item_name_en,
@@ -161,12 +168,11 @@ public class CatalogService {
 
     @TenantTransactional
     public long packaging(UUID id,Packaging p,UUID actor) {
-        for (var n:Arrays.asList(p.netWeightKg,p.grossWeightKg))
-            check(n==null || n.signum()>=0 && n.scale()<=8 && (long)n.precision()-n.scale()<=16,"重量或体积无效");
+        MasterDataFields.validateWeights(p.netWeightKg,p.grossWeightKg);
+        check(cleanLength(p.outerBoxSpec,60) && cleanLength(p.innerBagSpec,60),"包装规格不能超过 60 字符");
         var volume=p.unitVolumeCbm;
         check(volume==null || volume.signum()>=0 && volume.scale()<=8 && (long)volume.precision()-volume.scale()<=10,"体积无效");
         check(p.expectedVersion!=null && (p.packQty==null || p.packQty>0),"版本或装箱数无效");
-        check(p.netWeightKg==null || p.grossWeightKg==null || p.grossWeightKg.compareTo(p.netWeightKg)>=0,"毛重不能小于净重");
         current(db.update("""
             UPDATE md_product SET net_weight_kg=?,gross_weight_kg=?,pack_qty=?,outer_box_spec=?,inner_bag_spec=?,
               unit_volume_cbm=?,updated_by=?,updated_at=now(),version=version+1 WHERE id=? AND version=?
@@ -182,17 +188,18 @@ public class CatalogService {
         String number=required(f.number);
         check(number.length()<=120 && CatalogMatchEngine.split(number).size()==1 && ("BRAND".equals(f.kind)||"OE".equals(f.kind)),
             "请选择单个 OE 或品牌号");
+        if ("BRAND".equals(f.kind)) number=CatalogMatchEngine.stripBrand(number).strip();
         var engine=InquiryService.engine(materials(false));
         check(!CatalogMatchEngine.normalize(number).isBlank(),"号码无效");
         current(engine.match(number).status()==CatalogMatchEngine.Status.UNMATCHED);
         current(db.queryForList("SELECT id FROM md_product_oe WHERE oe_no_norm=oe_key_v1(?) LIMIT 1",number).isEmpty());
         var product=db.queryForList("SELECT oe_no IS NULL FROM md_product WHERE id=? AND enabled",Boolean.class,f.productId);
         current(!product.isEmpty());
-        boolean primary=product.getFirst();
+        boolean primary="OE".equals(f.kind) && product.getFirst();
         current(db.update("""
             UPDATE md_product SET version=version+1,updated_at=now(),updated_by=?,oe_no=coalesce(oe_no,?)
             WHERE id=? AND version=?
-            """,actor,number,f.productId,f.expectedVersion)==1);
+            """,actor,primary?number:null,f.productId,f.expectedVersion)==1);
         db.update("""
             INSERT INTO md_product_oe(product_id,oe_no,number_kind,created_by,updated_by,is_primary)
             VALUES(?,?,?,?,?,?)

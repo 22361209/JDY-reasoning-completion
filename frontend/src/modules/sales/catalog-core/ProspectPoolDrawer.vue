@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue"
+import { onMounted, onBeforeUnmount, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
 import { col, useSales } from "./salesApi"
 
 const props=defineProps<{picker?:boolean, quick?:boolean, selected?:string}>()
-const emit=defineEmits<{choose:[type:"CUSTOMER"|"PROSPECT",id:string,name:string], invalid:[id:string]}>()
+const emit=defineEmits<{choose:[type:"CUSTOMER"|"PROSPECT",id:string,name:string], invalid:[id:string], busy:[value:boolean]}>()
 const {can,busy,error,notice,api,run}=useSales()
+watch(busy,value=>emit("busy",value),{flush:"sync"})
+onBeforeUnmount(()=>emit("busy",false))
 const manage=can("sales.prospect.manage")
 const path="sales/prospects"
 const states={ACTIVE:"启用",DISABLED:"停用",PROMOTED:"已转正"}

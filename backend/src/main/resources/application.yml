@@ -50,6 +50,7 @@ management:
         enabled: true
 
 bld:
+  inquiry-preview-key: ${BLD_INQUIRY_PREVIEW_KEY:}
   production-preview-key: ${BLD_PRODUCTION_PREVIEW_KEY:${JDY_PRODUCTION_PREVIEW_KEY:}}
   dev:
     build-fingerprint: ${BLD_DEV_BUILD_FINGERPRINT:${JDY_DEV_BUILD_FINGERPRINT:}}

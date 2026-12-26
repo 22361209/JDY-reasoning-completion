@@ -221,7 +221,8 @@
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">
-          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
+            @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             :is="salesPages.get(entry.id)" v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value, entry.id])" />
         </template>
@@ -1389,7 +1390,7 @@ watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isA
     for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
   },{flush:"sync"});
 watch(session.permissionCodes,()=>{
-  for(const e of qualityEntries){
+  for(const e of [...qualityEntries,...salesEntries]){
     const tab=partnerTab(e.id);
     if(tab && !canOpenEntry(e)){tab.dirty=false;tabs.closeNow(e.id);}
   }
@@ -3847,6 +3848,10 @@ function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string,
     } catch (error) {
       return { value: null, error: `${field.label}${error instanceof Error ? error.message : "格式不正确。"}` };
     }
+  }
+  if (masterType === "product" && ["netWeight","grossWeight"].includes(field.name)) {
+    return /^\d{1,16}(\.\d{1,8})?$/.test(value)
+      ? { value, error: "" } : { value:null, error:field.label+"须为非负数，最多 16 位整数、8 位小数。" };
   }
   if (field.type === "number") {
     const number = Number(value);

@@ -103,7 +103,12 @@ public class InquiryController {
         var scope=rights();
         try (var workbook=new InquiryWorkbook()) {
             workbook.read(http,mapper);
-            var preview=inquiries.preview(workbook.request,workbook.source,scope);
+            if (workbook.source.rows().isEmpty()) {
+                check(!verify,"请选择包含询价号码的工作表与列");
+                return new InquiryService.Preview("",workbook.source.sheets(),workbook.source.sheet(),
+                    workbook.source.column(),List.of(),Map.of(),false);
+            }
+            var preview=inquiries.preview(workbook.request,workbook.source,scope,verify);
             if (verify) preview.validate(workbook.request,!zip);
             if (response==null) return preview;
             var result=workbook.output();

@@ -68,6 +68,25 @@ public class MasterDataCreateService {
         CreateOptions options,
         boolean lockReferences
     ) {
+        return prepare(type,payload,options,lockReferences,null);
+    }
+
+    static void rejectProspect(TenantJdbc db,String name,String shortName,java.util.UUID promoting) {
+        if (Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (SELECT FROM sales_prospect WHERE status='ACTIVE' AND id IS DISTINCT FROM ?::uuid
+                AND name_key IN (vehicle_key_v1(?),vehicle_key_v1(?)))
+            """,Boolean.class,promoting,name,shortName)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名活跃潜客，请从潜在客户池转正");
+    }
+
+    @TenantTransactional
+    public Map<String,Object> promoteCustomer(java.util.UUID prospect,Map<String,String> payload) {
+        FitmentWriteLock.acquire(jdbcTemplate);
+        return insert(prepare("customer",payload,CreateOptions.manual(),true,prospect));
+    }
+
+    private PreparedCreate prepare(String type,Map<String,String> payload,CreateOptions options,
+                                   boolean lockReferences,java.util.UUID promoting) {
         if (!MasterDataFields.DEFINITIONS.containsKey(type)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
@@ -110,9 +129,11 @@ public class MasterDataCreateService {
             name = String.valueOf(values.get("name"));
         }
         if ("product".equals(type)) {
+            MasterDataFields.validateWeights((BigDecimal)values.get("netWeight"),(BigDecimal)values.get("grossWeight"));
             ProductAttachmentValidator.validateCreate(effectivePayload);
             ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, lockReferences);
         }
+        if ("customer".equals(type)) rejectProspect(jdbcTemplate,name,effectivePayload.get("shortName"),promoting);
         assertCreateUnique(type, code, name);
         var normalizedPayload = immutablePayload(effectivePayload);
         return new PreparedCreate(
@@ -731,6 +752,7 @@ public class MasterDataCreateService {
 
     private BigDecimal parseNonNegativeDecimal(String value, String label) {
         try {
+            if (!PartnerPriceWriter.DecimalLiteral.ordinary(value)) throw new NumberFormatException();
             var decimal = new BigDecimal(value);
             if (decimal.compareTo(BigDecimal.ZERO) < 0) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能小于 0");

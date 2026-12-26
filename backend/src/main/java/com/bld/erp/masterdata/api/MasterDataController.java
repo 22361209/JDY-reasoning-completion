@@ -41,7 +41,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/master-data")
 public class MasterDataController {
-    // Local to this create boundary; never changes the application's Jackson mapper.
+    // Local to master data writes; never changes the application's Jackson mapper.
     private static final ObjectMapper CREATE_REQUEST_MAPPER = new ObjectMapper()
         .setNodeFactory(JsonNodeFactory.withExactBigDecimals(true));
     private static final Set<String> PRODUCT_REFERENCE_PRICES = Set.of("purchasePrice", "costPrice", "minSalePrice");
@@ -144,7 +144,28 @@ public class MasterDataController {
     @PatchMapping("/{type}/{code}")
     @RequirePermission("master.data.manage")
     @TenantTransactional
-    public Map<String, Object> patch(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
+    public Map<String, Object> patchHttp(@PathVariable String type, @PathVariable String code, @RequestBody String raw) {
+        try {
+            var body=CREATE_REQUEST_MAPPER.reader().with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw);
+            if ("product".equals(type)) {
+                // Read the original tokens before Jackson canonicalizes numeric exponents.
+                try (var parser=CREATE_REQUEST_MAPPER.createParser(raw)) {
+                    while (parser.nextToken()!=null)
+                        if (parser.currentToken().isNumeric() && ("netWeight".equals(parser.currentName()) || "grossWeight".equals(parser.currentName()))
+                            && !com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral.ordinary(parser.getText()))
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"重量必须为普通非负十进制数");
+                }
+            }
+            return patch(type,code,body);
+        } catch (java.io.IOException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请求参数格式无效");
+        }
+    }
+
+    @RequirePermission("master.data.manage")
+    @TenantTransactional
+    public Map<String,Object> patch(String type,String code,JsonNode requestBody) {
         var request = patchRequest(requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes(),
             requestBody.path("fitmentConfirmation").textValue());
@@ -447,7 +468,7 @@ public class MasterDataController {
              AND parent_attribute.attnum = parent_key.attnum
             WHERE constraint_row.contype = 'f'
               AND (constraint_row.confdeltype <> 'c' OR parent.relname <> 'md_product'
-                   OR child.relname NOT IN ('md_product_vehicle', 'md_product_oe'))
+                   OR child.relname NOT IN ('md_product_vehicle', 'md_product_oe', 'sales_catalog_profile'))
               AND child_namespace.nspname = current_schema()
               AND parent_namespace.nspname = current_schema()
               AND parent.relname = ?

@@ -5,7 +5,7 @@ import SalesDialog from "./SalesDialog.vue"
 import { checkPrice, col, decimal, useSales } from "./salesApi"
 import { packagingError, packagingLabels, type Packaging } from "./catalogModel"
 
-const { api, send, run, can, busy, error, notice, download }=useSales()
+const { api, picture, run, can, busy, error, notice, download }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.data.manage") && can("sales.catalog.read")
 const path="sales/catalog"
@@ -53,7 +53,7 @@ async function images(list:Item[], current:number) {
     while (current===epoch && queue.length) {
       const row=queue.shift()!
       try {
-        const blob=await (await send(path+"/"+row.productId+"/image")).blob()
+        const blob=await picture(path+"/"+row.productId+"/image")
         if (current===epoch) pictures.set(row.productId,URL.createObjectURL(blob))
       } catch { if (current===epoch) notice.value="部分首图不可用，请核对物料附件" }
     }

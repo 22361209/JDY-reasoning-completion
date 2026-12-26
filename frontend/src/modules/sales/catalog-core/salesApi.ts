@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from "vue"
+import { computed, inject, onBeforeUnmount, ref } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { useSessionStore } from "../../../stores/session"
 import type { TableCoreColumn } from "../../../components/table/TableCore.vue"
@@ -40,7 +40,7 @@ export function requestBody(data:object, file?:File):RequestInit {
   if (bytes.length>2000000) throw new Error("询价参数过长，请分批处理")
   if (!file) return {headers:{"Content-Type":"application/json"}, body:json}
   if (!/\.xlsx$/i.test(file.name) || !file.size || file.size>256*1024*1024) throw new Error("请选择不超过 256 MiB 的 .xlsx 文件")
-  if (file.size<=10*1024*1024) {
+  if (file.size+bytes.length<=9.5*1024*1024) {
     const form = new FormData()
     form.append("request", new Blob([json],{type:"application/json"}), "request.json")
     form.append("file",file)
@@ -51,40 +51,53 @@ export function requestBody(data:object, file?:File):RequestInit {
   return {headers:{"Content-Type":"application/octet-stream","X-Inquiry-Request":header},body:file}
 }
 
-export function useSales() {
-  const session=useSessionStore()
-  const account=session.accountSetId.value
-  const controller=new AbortController()
-  const busy=ref(false), error=ref(""), notice=ref("")
-  onBeforeUnmount(()=>controller.abort())
-  async function run(action:()=>Promise<void>) {
-    if (busy.value) return
-    busy.value=true
-    notice.value=error.value=""
-    try { await action() }
-    catch(e) { if (!controller.signal.aborted) error.value=e instanceof Error ? e.message : "请求失败，请重试" }
-    finally { busy.value=false }
+export function transport(account:string, current:()=>string, signal:AbortSignal, paused:()=>boolean) {
+  function guard() {
+    if (signal.aborted) throw new Error("页面已关闭")
+    if (!account || account!==current()) throw new Error("账套已切换，请重新打开")
+    if (paused()) throw new Error("正在切换账套，请稍后重试")
+  }
+  async function receive<T>(pending:Promise<T>) {
+    try {
+      const value=await pending
+      guard()
+      return value
+    } catch (e) {
+      guard()
+      if (e instanceof TypeError) throw new Error("网络连接中断，请检查网络并重试")
+      throw e
+    }
   }
   async function send(path:string, data?:object, method=data?"POST":"GET", file?:File) {
-    if (!account || account!==session.accountSetId.value) throw new Error("账套已切换，请重新打开")
+    guard()
     const init=data?requestBody(data,file):{}
     const headers=new Headers(init.headers)
     headers.set("X-Account-Set-Id",account)
-    const response=await fetch("/api/"+path,{...init,headers,method,signal:controller.signal,cache:"no-store"})
+    const response=await receive(fetch("/api/"+path,{...init,headers,method,signal,cache:"no-store"}))
     if (!response.ok) {
-      const detail=await response.json().catch(()=>null)
-      const duplicate=path.startsWith("sales/prospects") && response.status===409
-      throw new Error(duplicate ? "请核对正式客户、潜客是否重名或记录已变更（409）。"+(detail?.message || "") :
-        detail?.message || (response.status===409 ? "资料或账套已变化，请重新查询确认" : "请求失败（"+response.status+"）"))
+      if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
+        throw new Error("账套已切换，请刷新页面后重新打开")
+      if (response.status===413) throw new Error("文件或请求过大，请分批处理")
+      if (response.status===403) throw new Error("没有操作权限或请求来源不符，请刷新后重试")
+      const text=await receive(response.text())
+      let message=""
+      try { message=JSON.parse(text)?.message } catch { /* proxy HTML */ }
+      throw new Error(message || (response.status===409 ? "资料已变化，请重新查询确认" : "请求失败（"+response.status+"）"))
     }
     return response
   }
   async function api<T>(path:string, data?:object, method?:string,file?:File) {
-    return parseSales<T>(await (await send(path,data,method,file)).text())
+    const res=await send(path,data,method,file)
+    return parseSales<T>(await receive(res.text()))
+  }
+  async function picture(path:string) {
+    return receive((await send(path)).blob())
   }
   async function download(path:string,name:string,data?:object,file?:File) {
     const res=await send(path,data,undefined,file)
-    const url=URL.createObjectURL(await res.blob())
+    const blob=await receive(res.blob())
+    guard()
+    const url=URL.createObjectURL(blob)
     const link=document.createElement("a")
     link.download=name
     link.href=url
@@ -92,5 +105,24 @@ export function useSales() {
     setTimeout(()=>URL.revokeObjectURL(url),30000)
     return res.headers.get("X-Inquiry-Id")
   }
-  return {can:session.hasPermission, busy, error, notice, run, send, api, download}
+  return {api,picture,download}
+}
+
+export function useSales() {
+  const session=useSessionStore()
+  const switching=inject("workspaceSwitching",ref(false))
+  const controller=new AbortController()
+  const pending=ref(false), error=ref(""), notice=ref("")
+  const busy=computed(()=>pending.value || switching.value)
+  const requests=transport(session.accountSetId.value,()=>session.accountSetId.value,controller.signal,()=>switching.value)
+  onBeforeUnmount(()=>controller.abort())
+  async function run(action:()=>Promise<void>) {
+    if (busy.value) return
+    pending.value=true
+    notice.value=error.value=""
+    try { await action() }
+    catch(e) { if (!controller.signal.aborted) error.value=e instanceof Error ? e.message : "请求失败，请重试" }
+    finally { pending.value=false }
+  }
+  return {can:session.hasPermission, busy, error, notice, run, ...requests}
 }

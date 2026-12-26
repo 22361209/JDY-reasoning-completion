@@ -92,6 +92,39 @@ class InquiryExcelEngineTest {
         }
     }
 
+    @Test void headerInsertionRebuildsCalculationChainAndBoundsRanges() throws Exception {
+        String rows="<sheetData><row><c><v>1</v></c></row></sheetData>";
+        for (String invalid:List.of("<autoFilter ref=\"A2:A1048576\"/>","<mergeCell ref=\"A1:A1048577\"/>",
+                "<conditionalFormatting sqref=\"A2 A3:A1048576\"/>","<tableParts count=\"1\"/>")) {
+            Path file=small(rows+invalid,"1",null);
+            assertThrowsAnyRangeError(file);
+        }
+        Path file=small(rows+"<conditionalFormatting sqref=\"1:10 $B$1:A1048575\"/>","1",null);
+        String rel="xl/_rels/workbook.xml.rels",types="[Content_Types].xml";
+        try (var fs=FileSystems.newFileSystem(file)) {
+            Files.writeString(fs.getPath("/xl/calcChain.xml"),"<calcChain/>");
+            Files.writeString(fs.getPath("/"+types),"<Types><Override PartName=\"/xl/calcChain.xml\"/></Types>");
+            var path=fs.getPath("/"+rel);
+            Files.writeString(path,Files.readString(path).replace("</Relationships>",
+                "<Relationship Id=\"calc\" Type=\"x/calcChain\" Target=\"calcChain.xml\"/></Relationships>"));
+        }
+        Path output=dir.resolve("shifted.xlsx");
+        try (var out=Files.newOutputStream(output)) { engine.append(file,"客户",RESULT,out); }
+        try (var zip=new ZipFile(output.toFile())) {
+            assertNull(zip.getEntry("xl/calcChain.xml"));
+            for (String name:List.of(rel,types))
+                assertFalse(new String(zip.getInputStream(zip.getEntry(name)).readAllBytes(),UTF_8).contains("calcChain"));
+            assertTrue(new String(zip.getInputStream(zip.getEntry(SHEET)).readAllBytes(),UTF_8).contains("2:11 $B$2:A1048576"));
+        }
+        assertEquals(2,engine.sheets(output).size());
+    }
+
+    private void assertThrowsAnyRangeError(Path file) {
+        var ex=assertThrows(Exception.class,()->engine.append(file,"客户",RESULT,OutputStream.nullOutputStream()));
+        assertTrue(ex instanceof IOException || ex instanceof IllegalArgumentException);
+        assertTrue(ex.getMessage().contains("超界") || ex.getMessage().contains("表格"));
+    }
+
     @Test void mixedReferencesAndImageFunctions() throws Exception {
         Path file = small("""
                 <sheetData><row r="1">
