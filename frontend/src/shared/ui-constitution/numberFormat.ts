@@ -1,0 +1,44 @@
+export type Decimal = string | bigint | null | undefined
+export type NumberKind = 'quantity' | 'unitPrice' | 'amount' | 'taxRate' | 'lossRate'
+
+// Display only. Preserve malformed source text for diagnosis, never silently coerce it to zero.
+function parse(value: Decimal) {
+  const raw = String(value ?? '').trim()
+  if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/.test(raw)) return
+  const [integer, fraction = ''] = raw.replace(/^[+-]|,/g, '').split('.')
+  let end = fraction.length
+  while (end && fraction[end - 1] === '0') end--
+  const whole = integer.replace(/^0+/, '') || '0'
+  return { whole, fraction: fraction.slice(0, end), negative: raw.startsWith('-') && (whole !== '0' || end > 0) }
+}
+
+export function formatNumber(value: Decimal, kind: NumberKind = 'quantity', group = true): string {
+  const parts = parse(value)
+  if (!parts) return String(value ?? '').trim()
+  let { whole, fraction, negative } = parts
+  if (kind === 'amount' || kind === 'unitPrice') fraction = fraction.padEnd(2, '0')
+  if (group && whole.length > 3) {
+    const start = whole.length % 3 || 3
+    whole = whole.slice(0, start) + whole.slice(start).replace(/\d{3}/g, ',$&')
+  }
+  return (negative ? '-' : '') + whole + (fraction ? '.' + fraction : '')
+}
+
+export function isPositive(value: Decimal) {
+  const parts = parse(value)
+  return !!parts && !parts.negative && (parts.whole !== '0' || !!parts.fraction)
+}
+
+export function sumDecimals(values: readonly Decimal[]): string {
+  const parts = values.map(parse)
+  const scale = parts.reduce((max, part) => Math.max(max, part?.fraction.length ?? 0), 0)
+  let total = 0n
+  for (const part of parts) {
+    if (!part) throw new TypeError('合计含无效数值')
+    const units = BigInt(part.whole + part.fraction.padEnd(scale, '0'))
+    total += part.negative ? -units : units
+  }
+  const digits = (total < 0n ? -total : total).toString().padStart(scale + 1, '0')
+  const result = scale ? digits.slice(0, -scale) + '.' + digits.slice(-scale) : digits
+  return formatNumber((total < 0n ? '-' : '') + result, 'quantity', false)
+}

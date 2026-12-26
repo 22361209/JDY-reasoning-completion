@@ -1,0 +1,65 @@
+export interface Permission {
+  moduleName: string
+  permissionCode: string
+  permissionName: string
+  objectName?: string
+}
+export const columns = ['读取', '录单', '审核', '反审红冲', '删除', '其他'] as const
+type Column = typeof columns[number]
+const actions = new Map<string, Column>([
+  ['read', '读取'], ['view', '读取'], ['create', '录单'], ['write', '录单'], ['update', '录单'],
+  ['audit', '审核'], ['reverse', '反审红冲'], ['redReverse', '反审红冲'], ['red_reverse', '反审红冲'], ['delete', '删除']
+])
+export type Mode = 'all' | 'read' | 'none' | 'toggle'
+export interface Scope { module?: string; object?: string; code?: string }
+
+export function matrix(catalog: readonly Permission[], assignable: readonly string[]) {
+  const allowed = new Set(assignable)
+  const seen = new Set<string>()
+  const duplicates = new Set<string>()
+  for (const { permissionCode: code } of catalog) {
+    if (seen.has(code)) duplicates.add(code)
+    seen.add(code)
+  }
+  type Cell = Permission & { editable: boolean; column: Column }
+  type Row = { object: string; label: string; cells: Cell[] }
+  const modules = new Map<string, Map<string, Row>>()
+  for (const item of catalog) {
+    const { moduleName, permissionCode: code, permissionName } = item
+    const split = code.lastIndexOf('.')
+    const object = split > 0 ? code.slice(0, split) : code
+    const column = split > 0 ? actions.get(code.slice(split + 1)) ?? '其他' : '其他'
+    const rows = modules.get(moduleName) ?? new Map<string, Row>()
+    modules.set(moduleName, rows)
+    const label = item.objectName || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')
+      .replace(/[\s·-]*(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)$/, '') || permissionName
+    const row = rows.get(object) ?? { object, label, cells: [] }
+    const editable = !!code.trim() && !duplicates.has(code) && allowed.has(code)
+    row.cells.push({ ...item, editable, column })
+    rows.set(object, row)
+  }
+  return Array.from(modules, ([name, rows]) => ({ name, rows: [...rows.values()] }))
+}
+
+// Only mutate the intersection of catalog, server-supplied grant scope and UI scope.
+// Keep non-editable existing grants intact. Never infer or add a missing read permission.
+export function selectPermissions(catalog: readonly Permission[], assignable: readonly string[],
+  selected: readonly string[], mode: Mode, scope: Scope = {}) {
+  const result = new Set(selected)
+  if (mode === 'toggle' && !scope.code) return [...result]
+  for (const group of matrix(catalog, assignable)) {
+    if (scope.module !== undefined && scope.module !== group.name) continue
+    for (const row of group.rows) {
+      if (scope.object !== undefined && scope.object !== row.object) continue
+      for (const cell of row.cells) {
+        const code = cell.permissionCode
+        if (!cell.editable || (scope.code !== undefined && scope.code !== code)) continue
+        const add = mode === 'all' || (mode === 'read' && cell.column === '读取') ||
+          (mode === 'toggle' && !result.has(code))
+        if (add) result.add(code)
+        else result.delete(code)
+      }
+    }
+  }
+  return [...result]
+}
