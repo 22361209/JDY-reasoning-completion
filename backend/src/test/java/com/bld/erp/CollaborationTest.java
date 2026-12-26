@@ -149,7 +149,7 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(created.get("employeeCode").asText()).startsWith("YG");
         assertThat(call(get(links+"/candidates"),null,200).toString()).doesNotContain(created.get("employeeCode").asText());
         var user=Map.of("username","Linked268","displayName","员工268","roleCode","MEMBER",
-            "password",System.getenv("BLD_BOOTSTRAP_PASSWORD"),"departmentId",child,
+            "password","Aa1!"+UUID.randomUUID(),"departmentId",child,
             "accountSetCodes",List.of(account.get("code")),"accountSetRoleIds",Map.of(account.get("code"),group));
         var save=links+"/save-user";
         call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","NO268"),404);
