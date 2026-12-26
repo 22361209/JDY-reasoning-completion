@@ -41,9 +41,14 @@ def restore(backups):
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
 
-            assert len(s.tables(name)) == (17 if name == "erp_platform" else 100)
+            assert len(s.tables(name)) == (17 if name == "erp_platform" else 103)
             if name != "erp_platform":
                 s.check_cost_fixture(name)
+                assert s.query(name,"""SELECT count(*) FROM urgent_watch w JOIN collab_task t ON w.id=t.watch_id
+                    JOIN collab_event e ON e.event_key=t.dedup_key
+                    WHERE w.epoch=2 AND w.active AND w.watch_state='READY' AND w.watcher_user_id=t.assignee_user_id
+                    AND t.status='OPEN' AND e.processed_at IS NULL AND e.attempts=0""") == "1"
+                print("V13 watch, task and pending event restored")
                 s.query(name,"UPDATE md_cost_audit SET reason=reason",s.ADMIN,"Cost audit is immutable")
                 s.query(name,"TRUNCATE md_cost_audit",s.ADMIN,"Cost audit is immutable")
                 s.query(name,"DELETE FROM md_cost_audit",s.ADMIN,"Cost audit is immutable")
@@ -153,6 +158,13 @@ def verify(work):
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         s.cost_fixture(tenant,s.MAINT)
+        s.query(tenant,"""
+            INSERT INTO urgent_watch(plan_id,plan_line_id,watcher_user_id,watcher_display_name,watch_state,epoch)
+                VALUES(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'fixture','READY',2);
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,watch_id,dedup_key)
+                SELECT watcher_user_id,'fixture','TODO','READY','READY',id,'fixture' FROM urgent_watch;
+            INSERT INTO collab_event(kind,source_type,event_key) VALUES ('WATCH','production_plan_line','fixture')
+            """,s.MAINT)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

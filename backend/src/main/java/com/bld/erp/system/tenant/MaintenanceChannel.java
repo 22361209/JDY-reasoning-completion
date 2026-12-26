@@ -86,6 +86,8 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO %1$s;
+            REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM %1$s;
             GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO %1$s;
             GRANT SELECT, INSERT, UPDATE, DELETE ON md_cost_operation TO %1$s;
             GRANT SELECT, UPDATE ON md_cost_revision TO %1$s;
@@ -101,8 +103,8 @@ public final class MaintenanceChannel {
                 has_table_privilege(?, t, 'UPDATE') = (t <> 'md_cost_audit') AND
                 has_table_privilege(?, t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
-            """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价表权限异常");
+            FROM unnest(array['collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
+            """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-26",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -141,14 +141,14 @@
     },
     {
       "id": "F005",
-      "state": "deferred",
+      "state": "unverified",
       "level": null,
-      "exposure": "deferred",
+      "exposure": "hidden",
       "surface": "none",
       "catalogEntryIds": [],
       "evidence": [],
       "knownGaps": [
-        "有效范围为 后置，当前批次不计入交付。"
+        "S1 仅站内协同后端，前端入口与真屏验收待 S2。"
       ],
       "capabilityChecks": {
         "entry": "not_applicable",
@@ -1340,7 +1340,8 @@
         "docs/验收报告/验收报告-A218-任务净未领需求与缺料视图-20261005.md"
       ],
       "knownGaps": [
-        "单任务按当前可用现货模拟，计划按单估算。不分配或预留库存，不包含在途或跨批供料承诺。"
+        "单任务按当前可用现货模拟，计划按单估算。不分配或预留库存，不包含在途或跨批供料承诺。",
+        "行级盯料操作入口待 S2。"
       ],
       "capabilityChecks": {
         "entry": "verified",

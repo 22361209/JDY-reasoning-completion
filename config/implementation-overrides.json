@@ -126,6 +126,18 @@
       "targetVersion": "不实施",
       "approval": "不做（M1 方案 A）",
       "note": "M1 独立资金保留，进销存退出应收应付。"
+    },
+    "F005": {
+      "decision": "build",
+      "targetVersion": "第一版",
+      "approval": "要（用户确认阶段六）",
+      "note": "仅站内任务、知会及按需急产盯料，不含审批流和外部消息。"
+    },
+    "F066": {
+      "decision": "build",
+      "targetVersion": "第一版",
+      "approval": "要（用户确认阶段六）",
+      "note": "计划模式按真实计划产品行盯料，保留原齐套汇总与导出。"
     }
   },
   "additions": [

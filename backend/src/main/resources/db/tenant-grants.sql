@@ -44,6 +44,8 @@ GRANT UPDATE (initialized, initialized_at, inventory_opening_locked, inventory_o
     ON tenant_runtime_state TO :"runtime";
 
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO :"runtime";
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM :"runtime";
 GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON md_cost_operation TO :"runtime";
 GRANT SELECT, UPDATE ON md_cost_revision TO :"runtime";

@@ -1,0 +1,192 @@
+package com.bld.erp.collaboration;
+
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
+import com.bld.erp.system.tenant.*;
+import java.time.LocalDate;
+import java.util.*;
+import org.springframework.stereotype.Service;
+import static com.bld.erp.collaboration.CollaborationAccess.*;
+
+@Service
+public class TaskService {
+    record Create(UUID requestId,List<UUID> recipients,String taskType,String intent,Document docType,UUID docId,
+                  LocalDate dueDate,String remark) {}
+    record Change(Long expectedVersion) {}
+    private final TenantJdbc db;
+    private final RefreshSignals signals;
+    private final OperationLogService log;
+    TaskService(TenantJdbc db,RefreshSignals signals,OperationLogService log) {
+        this.db=db; this.signals=signals; this.log=log;
+    }
+
+    static int offset(int page,int size) {
+        valid(page>0 && page<=100000 && size>=1 && size<=100);
+        return (page-1)*size;
+    }
+    Object recipients(Scope scope,String q,int page,int size,Document doc,String intent) {
+        valid(q.length()<=100 && (!"AUDIT".equals(intent) || doc!=null));
+        if(!scope.me().allowed(doc,false)) throw missing();
+        return scope.users().values().stream().filter(u->u.allowed(doc,"AUDIT".equals(intent))
+            && u.name().toLowerCase(Locale.ROOT).contains(q.strip().toLowerCase(Locale.ROOT)))
+            .skip(offset(page,size)).limit(size).map(u->Map.of("userId",u.id(),"displayName",u.name())).toList();
+    }
+
+    private Map<String,Object> source(Document doc,UUID id,boolean lock) {
+        var rows=db.queryForList("SELECT bill_no,status,version FROM "+doc.table+" WHERE id=?"+(lock?" FOR UPDATE":""),id);
+        if(rows.isEmpty() || "VOID".equals(rows.getFirst().get("status"))) throw missing();
+        return rows.getFirst();
+    }
+
+    @TenantTransactional
+    public List<UUID> create(Scope scope,Create c) {
+        valid(c.requestId!=null && c.recipients!=null && !c.recipients.isEmpty() && c.recipients.size()<=50
+            && c.recipients.stream().noneMatch(Objects::isNull) && new HashSet<>(c.recipients).size()==c.recipients.size()
+            && (c.docType==null)==(c.docId==null) && (c.remark==null || c.remark.length()<=1000)
+            && ("TODO".equals(c.taskType) && ("HANDLE".equals(c.intent) || "AUDIT".equals(c.intent) && c.docId!=null)
+                || "NOTICE".equals(c.taskType) && "ACK".equals(c.intent)));
+        var me=scope.me();
+        scope.require(me.id(),c.docType,false);
+        var users=c.recipients.stream().sorted().map(id->scope.require(id,c.docType,"AUDIT".equals(c.intent))).toList();
+        String prefix=me.id()+"/"+c.requestId+"/";
+        db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",prefix);
+        var prior=db.queryForList("""
+            SELECT id,assignee_user_id,task_type,intent,doc_type,doc_id,due_date,remark FROM collab_task
+            WHERE issuer_user_id=? AND dedup_key LIKE ? ORDER BY assignee_user_id
+            """,me.id(),prefix+"%");
+        var source=c.docId==null?Map.of():source(c.docType,c.docId,true);
+        if(!prior.isEmpty()) {
+            current(prior.size()==users.size() && prior.stream().allMatch(r->c.recipients.contains(r.get("assignee_user_id"))
+                && c.taskType.equals(r.get("task_type")) && c.intent.equals(r.get("intent"))
+                && Objects.equals(Objects.toString(c.docType,null),r.get("doc_type")) && Objects.equals(c.docId,r.get("doc_id"))
+                && Objects.equals(Objects.toString(c.dueDate,null),Objects.toString(r.get("due_date"),null))
+                && Objects.equals(c.remark,r.get("remark"))));
+            return prior.stream().map(r->(UUID)r.get("id")).toList();
+        }
+        if("AUDIT".equals(c.intent)) current("DRAFT".equals(source.get("status")));
+        var ids=new ArrayList<UUID>();
+        for(var u:users) {
+            var id=db.queryForObject("""
+                INSERT INTO collab_task(issuer_user_id,issuer_display_name,assignee_user_id,assignee_display_name,
+                  task_type,intent,doc_type,doc_id,doc_no,summary_code,due_date,remark,source_version,dedup_key)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
+                """,UUID.class,me.id(),me.name(),u.id(),u.name(),c.taskType,c.intent,Objects.toString(c.docType,null),
+                c.docId,source.get("bill_no"),c.intent,c.dueDate,c.remark,source.get("version"),prefix+u.id());
+            ids.add(id);
+            audit("CREATE",id);
+        }
+        var targets=new HashSet<>(c.recipients); targets.add(me.id());
+        signals.notifyAfterCommit(targets);
+        return ids;
+    }
+    private void audit(String action,UUID id) {
+        log.logCurrent(OperationLogCommand.success("COLLAB","TASK_"+action,"collab_task",id,null,Map.of(),Map.of()));
+    }
+
+    private boolean visible(Scope scope,Map<String,Object> r) {
+        if(r.get("doc_type")==null) return true;
+        var d=Document.valueOf((String)r.get("doc_type"));
+        var user=scope.users().get(r.get("assignee_user_id"));
+        var issuer=scope.users().get(r.get("issuer_user_id"));
+        return user!=null && user.allowed(d,Set.of("AUDIT","ARRIVAL").contains(r.get("intent")))
+            && (r.get("issuer_user_id")==null || issuer!=null && issuer.allowed(d,false));
+    }
+
+    // Read authorization follows the current source and manager, including after reassignment or deletion.
+    private static final String LIVE=" AND (t.doc_type IS NULL OR "+
+        String.join(" OR ",Arrays.stream(Document.values()).map(d->
+            "(t.doc_type='"+d.name()+"' AND EXISTS(SELECT FROM "+d.table+" h WHERE h.id=t.doc_id AND h.status<>'VOID'))").toList())
+        +") AND (t.intent<>'ARRIVAL' OR (t.doc_type='purchaseIn' AND "+WatchService.matchesManager(Document.purchaseIn)
+        +") OR (t.doc_type='outsourcingIn' AND "+WatchService.matchesManager(Document.outsourcingIn)+")) ";
+
+    private static final String COLUMNS="""
+        SELECT t.id,t.issuer_user_id,t.assignee_user_id,t.issuer_display_name AS "issuerDisplayName",
+          t.assignee_display_name AS "assigneeDisplayName",t.task_type AS "taskType",t.intent,t.doc_type,
+          t.doc_id AS "docId",t.doc_no AS "docNo",t.summary_code AS "summaryCode",t.due_date AS "dueDate",
+          CASE WHEN t.doc_id IS NULL OR t.issuer_user_id=? THEN t.remark END remark,
+          t.status,t.read_at AS "readAt",t.completed_at AS "completedAt",t.completion_reason AS "completionReason",
+          t.version,t.created_at AS "createdAt",w.plan_line_id AS "planLineId",w.shared_material_warning AS "sharedMaterialWarning"
+        FROM collab_task t LEFT JOIN urgent_watch w ON w.id=t.watch_id
+        """;
+    private Map<String,Object> view(Map<String,Object> r) {
+        r.remove("issuer_user_id"); r.remove("assignee_user_id");
+        r.put("docType",r.remove("doc_type"));
+        r.put("summaryParams",Map.of());
+        String summary=switch(r.get("intent").toString()) {
+            case "READY" -> "【急产型号已齐套 · 可排产】";
+            case "ARRIVAL" -> "计划急等，已到厂待入库";
+            case "ACK" -> "请确认知会";
+            case "AUDIT" -> "请审核单据";
+            default -> "请处理待办";
+        };
+        if("INVALIDATED".equals(r.get("completionReason"))) summary="提醒已失效";
+        else if(Boolean.TRUE.equals(r.get("sharedMaterialWarning"))) summary+=" 共料，排产前复核";
+        r.put("summary",summary);
+        return r;
+    }
+    private String allowed(Scope scope) {
+        return String.join(",",Arrays.stream(Document.values()).filter(d->scope.me().allowed(d,false)).map(Enum::name).toList());
+    }
+    List<Map<String,Object>> list(Scope s,String box,String status,Document doc,UUID docId,int page,int size) {
+        valid(Set.of("inbox","notices","sent").contains(box) && (status==null || Set.of("OPEN","DONE","CANCELLED").contains(status)));
+        var me=s.me().id();
+        var result=new ArrayList<Map<String,Object>>();
+        int skip=offset(page,size);
+        for(int start=0;result.size()<size;start+=100) {
+            var rows=db.queryForList(COLUMNS+"""
+                WHERE ((?='sent' AND t.issuer_user_id=?) OR (?<>'sent' AND t.assignee_user_id=? AND t.task_type=?))
+                  AND (t.doc_type IS NULL OR t.doc_type=ANY(string_to_array(?,',')))
+                  AND t.status=coalesce(?,t.status) AND (?::text IS NULL OR t.doc_type=?)
+                  AND (?::uuid IS NULL OR t.doc_id=?)
+                """+LIVE+" ORDER BY t.created_at DESC,t.id LIMIT 100 OFFSET ?",me,box,me,box,me,box.equals("notices")?"NOTICE":"TODO",allowed(s),status,
+                Objects.toString(doc,null),Objects.toString(doc,null),docId,docId,s.me().employee(),s.me().employee(),start);
+            for(var r:rows) if(visible(s,r) && skip--<=0 && result.size()<size) result.add(view(r));
+            if(rows.size()<100) break;
+        }
+        return result;
+    }
+
+    Object summary(Scope s) {
+        int unread=0,todo=0,urgent=0;
+        for(var r:db.queryForList("""
+            SELECT issuer_user_id,assignee_user_id,doc_type,intent,read_at FROM collab_task t
+            WHERE assignee_user_id=? AND status='OPEN'
+            """+LIVE,s.me().id(),s.me().employee(),s.me().employee())) if(visible(s,r)) {
+            if(r.get("read_at")==null) unread++;
+            if(!"ACK".equals(r.get("intent"))) todo++;
+            if(Set.of("READY","ARRIVAL").contains(r.get("intent"))) urgent++;
+        }
+        return Map.of("unread",unread,"todo",todo,"urgent",urgent);
+    }
+
+    Map<String,Object> detail(Scope s,UUID id) {
+        var me=s.me().id();
+        var r=db.queryForList(COLUMNS+" WHERE t.id=? AND (t.assignee_user_id=? OR t.issuer_user_id=?)"+LIVE,me,id,me,me,s.me().employee(),s.me().employee());
+        if(r.isEmpty() || !visible(s,r.getFirst())) throw missing();
+        var row=r.getFirst();
+        if(row.get("doc_type")!=null) source(Document.valueOf(row.get("doc_type").toString()),(UUID)row.get("docId"),false);
+        return view(row);
+    }
+
+    @TenantTransactional
+    public Object change(Scope s,UUID id,Change change,String action) {
+        var me=s.me().id();
+        var rows=db.queryForList(COLUMNS+" WHERE t.id=? AND (t.assignee_user_id=? OR t.issuer_user_id=?)"+LIVE+" FOR UPDATE OF t",me,id,me,me,s.me().employee(),s.me().employee());
+        if(rows.isEmpty() || !visible(s,rows.getFirst())) throw missing();
+        var r=rows.getFirst();
+        boolean cancel=action.equals("CANCEL"), read=action.equals("READ");
+        if(!me.equals(r.get(cancel?"issuer_user_id":"assignee_user_id"))) throw missing();
+        current(Objects.equals(change.expectedVersion,r.get("version")) && "OPEN".equals(r.get("status"))
+            && (cancel || read || !"AUDIT".equals(r.get("intent"))));
+        db.update("""
+            UPDATE collab_task SET status=?,read_at=CASE WHEN ? THEN read_at ELSE coalesce(read_at,now()) END,
+                completed_at=CASE WHEN ? THEN NULL ELSE now() END, completion_reason=?,version=version+1,updated_at=now()
+            WHERE id=? AND version=?
+            """,read?"OPEN":cancel?"CANCELLED":"DONE",cancel,read,read?null:action,id,change.expectedVersion);
+        audit(action,id);
+        var targets=new HashSet<UUID>();
+        targets.add((UUID)r.get("assignee_user_id"));targets.add((UUID)r.get("issuer_user_id"));
+        signals.notifyAfterCommit(targets);
+        return detail(s,id);
+    }
+}

@@ -206,6 +206,19 @@ public class CurrentSessionService {
             """, String.class, roleCode);
     }
 
+    /** Account grants only. Never fall back to the platform role for business recipients. */
+    public List<Map<String,Object>> accountRecipients(String accountId) {
+        return jdbcTemplate.queryForList("""
+            SELECT u.id,u.display_name,g.employee_code,coalesce(string_agg(c.permission_code,','),'') AS rights
+            FROM sys_user_account_set g JOIN sys_user u ON u.id=g.user_id AND u.enabled
+            JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
+            JOIN sys_role r ON r.id=g.role_id AND r.enabled
+            LEFT JOIN sys_permission p ON p.role_id=r.id AND p.enabled
+            LEFT JOIN sys_permission_catalog c ON c.permission_code=p.permission_code AND c.enabled
+            WHERE g.enabled AND a.id=?::uuid GROUP BY u.id,u.display_name,g.employee_code ORDER BY u.display_name,u.id
+            """,accountId);
+    }
+
     public boolean enabledRole(String code) {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM sys_role WHERE code=? AND enabled)",Boolean.class,code));

@@ -18,6 +18,8 @@ SELECT :'db' <> 'erp_platform' AS tenant
 \if :tenant
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO :"runtime";
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM :"runtime";
 GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON md_cost_operation TO :"runtime";
 GRANT SELECT, UPDATE ON md_cost_revision TO :"runtime";

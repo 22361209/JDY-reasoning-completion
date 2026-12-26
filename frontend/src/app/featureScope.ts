@@ -62,11 +62,11 @@ export const featureScope: FeatureScopeItem[] = [
     "module": "首页工作台",
     "feature": "消息/待办中心",
     "description": "审批、预警、系统消息",
-    "approval": "后面再说",
-    "decision": "later",
+    "approval": "要（用户确认阶段六）",
+    "decision": "build",
     "priority": "P2",
-    "targetVersion": "第二版",
-    "note": "跟工作流一起完善"
+    "targetVersion": "第一版",
+    "note": "仅站内任务、知会及按需急产盯料，不含审批流和外部消息。"
   },
   {
     "id": "F006",
@@ -601,11 +601,11 @@ export const featureScope: FeatureScopeItem[] = [
     "module": "生产管理",
     "feature": "齐套分析",
     "description": "判断材料是否够生产",
-    "approval": "要",
+    "approval": "要（用户确认阶段六）",
     "decision": "build",
     "priority": "P1",
     "targetVersion": "第一版",
-    "note": "工厂实用性强"
+    "note": "计划模式按真实计划产品行盯料，保留原齐套汇总与导出。"
   },
   {
     "id": "F067",

@@ -53,6 +53,7 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "backend/src/main/java/com/bld/erp/collaboration/": "F005",
     "frontend/src/modules/master-data/costing/": "F107",
     "backend/src/main/java/com/bld/erp/masterdata/costing/": "F107",
     "frontend/src/modules/print/": "F009",
@@ -215,6 +216,9 @@ EXCEPTIONS = {
     "frontend/src/stores/session.ts": "infra.security",
 }
 TABLE_OWNER = {
+    "collab_task": "F005",
+    "urgent_watch": "F005",
+    "collab_event": "F005",
     "md_cost_audit": "F107",
     "md_cost_card": "F107",
     "md_cost_grade": "F107",

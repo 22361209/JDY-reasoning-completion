@@ -251,7 +251,7 @@ public final class ProductionKitQuery {
             """).formatted(ProductionMaterialQuantityService.materialJoin(),ProductionMaterialQuantityService.outputJoin("t"));
     }
 
-    private static final String STOCK = """
+    static final String STOCK = """
         SELECT balance.product_id,balance.warehouse_id,
             greatest(balance.qty_available-coalesce((
                 SELECT sum(l.qty) FROM outsourcing_material_issue h
