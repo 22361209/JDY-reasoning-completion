@@ -73,7 +73,7 @@ class FilterTest(unittest.TestCase):
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest
-            ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
+            ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest
         """)
         security = reporting | names("""
             AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
@@ -82,16 +82,20 @@ class FilterTest(unittest.TestCase):
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
             system.tenant.BackupFileTest
         """)
+        sales_rules = names("""
+            sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
+            sales.lean3doc.ShortShipAndReturnPolicyTest
+        """)
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "collaboration": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "costing": reporting - names("ArchitectureTest") | names(
-                "AccountSetModernizationTest CostHttpTest masterdata.costing.CostMathTest"),
-            "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),
-            "pricing": security, "purchase": security, "posting": security,
-            "dbpt": security, "security": security, "migration": security,
+                "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
+            "reporting": reporting, "bom": security | sales_rules | names("BomQuantityPolicyTest"),
+            "pricing": security | sales_rules, "purchase": security | sales_rules, "posting": security | sales_rules,
+            "dbpt": security | sales_rules, "security": security | sales_rules, "migration": security | sales_rules,
         })
         # Both closures reach global security advice, including indirect producers.
         self.assertEqual(suites["pricing"], suites["purchase"])
