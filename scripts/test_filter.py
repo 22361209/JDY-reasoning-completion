@@ -335,6 +335,8 @@ TABLE_OWNER = {
     "sys_setting": "infra.security",
     "sys_user": "infra.security",
     "sys_user_account_set": "infra.security",
+    "sys_department": "infra.security",
+    "sys_username_reservation": "infra.security",
     "sys_user_role": "infra.security",
     "tenant_runtime_state": "infra.dbpt",
 }

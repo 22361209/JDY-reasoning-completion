@@ -880,3 +880,12 @@ function parseApiErrorMessage(text: string, fallback: string) {
     return text;
   }
 }
+
+export async function organizationRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch("/api/system/" + path, {
+    method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "操作失败，请刷新后重试");
+  return result;
+}

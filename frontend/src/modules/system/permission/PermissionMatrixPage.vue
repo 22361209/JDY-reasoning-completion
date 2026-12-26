@@ -1,126 +1,104 @@
-<template>
-  <div class="role-permission-page">
-    <DocumentCommandHeader
-      title="权限矩阵"
-      status-label="设置"
-      status-class="draft"
-    >
-      <template #actions>
-        <ActionBar :actions="permissionActions" @action="handleAction" />
-      </template>
-    </DocumentCommandHeader>
-    <section class="role-permission-body">
-      <aside class="role-permission-list" aria-label="角色">
-        <button
-          v-for="role in page.rolePermissionMatrix.value?.roles ?? []"
-          :key="role.code"
-          type="button"
-          :class="{ active: role.code === page.selectedRoleCode.value }"
-          :data-testid="`role-permission-role-${role.code}`"
-          @click="page.selectRolePermissionRole(role.code)"
-        >
-          <strong>{{ role.name }}</strong>
-          <span>{{ role.code }} / {{ role.enabled ? "启用" : "禁用" }}</span>
-        </button>
-      </aside>
-      <div class="role-permission-matrix">
-        <div class="role-permission-summary" data-testid="role-permission-summary">
-          <strong>{{ page.roleManagementMode.value === "create" ? "新增角色" : page.selectedRole.value?.name || "未选择角色" }}</strong>
-          <span>{{ page.roleManagementMode.value === "create" ? "CREATE" : page.selectedRole.value?.code || "" }}</span>
-          <em>已勾选 {{ page.selectedRolePermissionCount.value }} 项权限</em>
-        </div>
-        <section v-if="page.roleManagementMode.value === 'create'" class="role-create-fields" data-testid="role-create-fields">
-          <label>
-            <span>角色编码</span>
-            <input ref="roleCodeInput" v-model="page.newRoleCode.value" data-testid="role-create-code" placeholder="如：PURCHASE_VIEWER" />
-          </label>
-          <label>
-            <span>角色名称</span>
-            <input v-model="page.newRoleName.value" data-testid="role-create-name" placeholder="如：采购只读" />
-          </label>
-        </section>
-        <div v-for="group in page.permissionGroups.value" :key="group.moduleName" class="permission-group">
-          <h3>{{ group.moduleName }}</h3>
-          <div class="permission-grid">
-            <label v-for="permission in group.permissions" :key="permission.permissionCode" :data-testid="`permission-cell-${permission.permissionCode}`">
-              <input
-                type="checkbox"
-                :checked="page.rolePermissionChecked(permission.permissionCode)"
-                :data-testid="`permission-check-${permission.permissionCode}`"
-                @change="page.toggleRolePermission(permission.permissionCode, ($event.target as HTMLInputElement).checked)"
-              />
-              <span>{{ permission.permissionName }}</span>
-              <small>{{ permission.permissionCode }}</small>
-            </label>
-          </div>
-        </div>
-        <p class="form-message" data-testid="permission-read-dependency">
-          录单、审核、反审核和删除都需要对应的读取权限。各动作独立勾选，审核权限不会附带其他写权限。
-          <span v-if="page.missingReadPermissions.value.length">当前缺少：{{ page.missingReadPermissions.value.join('、') }}</span>
-        </p>
-        <p v-if="page.rolePermissionMessage.value" class="form-message" data-testid="role-permission-message">{{ page.rolePermissionMessage.value }}</p>
-      </div>
-    </section>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
-import ActionBar from "../../../components/ActionBar.vue";
-import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
-import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
-import { usePermissionMatrixPage } from "./usePermissionMatrixPage";
-
-const props = defineProps<{
-  canManage: boolean;
-}>();
-
-const page = usePermissionMatrixPage({
-  canManage: () => props.canManage
+import { computed, ref } from "vue";
+import type { Group } from "../user/useUserManagementPage";
+import { organizationRequest as api, type PermissionCatalogItem } from "../../../services/systemApi";
+import { missingReads, moduleSelection } from "./usePermissionMatrixPage";
+const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<void>}>();
+const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:false,memberCount:0,permissionCodes:[]});
+const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
+const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
+const original=computed(()=>props.roles.find(g=>g.id===group.value.id));
+const modules=computed(()=>{
+  const sections=new Map<string,PermissionCatalogItem[]>();
+  for(const p of props.permissions) {
+    if(!sections.has(p.moduleName)) sections.set(p.moduleName,[]);
+    sections.get(p.moduleName)!.push(p);
+  }
+  return [...sections];
 });
-const roleCodeInput = ref<HTMLInputElement | null>(null);
-
-const permissionActions = computed<ActionBarItem[]>(() => [
-  defineAction("refresh", { enabled: !page.loading.value && !page.saving.value, testId: "role-permission-refresh" }),
-  defineAction("create", { enabled: props.canManage && !page.loading.value && !page.saving.value, testId: "role-permission-new" }),
-  defineAction("save", { enabled: props.canManage && !page.loading.value && !page.saving.value, testId: "role-permission-save" })
-]);
-
-function handleAction(key: string) {
-  const handlers: Record<string, () => void> = {
-    refresh: () => { void page.loadRolePermissions(); },
-    create: () => { void startCreateRole(); },
-    save: () => { void page.saveSelectedRolePermissions(); }
-  };
-  handlers[key]?.();
+const missing=computed(()=>missingReads(props.permissions,group.value.permissionCodes));
+function mayLeave() {
+  return !busy.value && (!snapshot.value || snapshot.value===JSON.stringify(group.value) || window.confirm("放弃尚未保存的用户组更改？"));
 }
-
-async function startCreateRole() {
-  page.startCreateRole();
-  await nextTick();
-  roleCodeInput.value?.scrollIntoView({ block: "nearest" });
-  roleCodeInput.value?.focus();
+defineExpose({mayLeave});
+function select(item=fresh(),force=false) {
+  if(!force && !mayLeave()) return;
+  group.value={...item,permissionCodes:[...item.permissionCodes]};
+  snapshot.value=JSON.stringify(group.value);
+  error.value="";
+}
+select(props.roles[0]);
+async function execute(work:()=>Promise<void>) {
+  if(busy.value) return;
+  busy.value=true;
+  error.value="";
+  try { await work(); }
+  catch(e) { error.value=e instanceof Error?e.message:"操作失败"; }
+  finally { busy.value=false; }
+}
+function showMembers(n:number) {
+  void execute(async()=>{
+    members.value=await api("roles/"+group.value.code+"/members?page="+n);
+    page.value=n;
+  });
+}
+function save(remove=false) {
+  const g=group.value;
+  if(remove && !window.confirm("删除用户组 "+g.name+"？")) return;
+  void execute(async()=>{
+    const path="roles/"+g.code;
+    if(remove) await api(path+"?expectedVersion="+g.version,"DELETE");
+    else if(!g.id) await api("roles","POST",{name:g.name,code:g.code,permissionCodes:g.permissionCodes});
+    else {
+      if(g.name!==original.value?.name || g.enabled!==original.value.enabled) {
+        await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version});
+        g.version++;
+      }
+      if(JSON.stringify(g.permissionCodes)!==JSON.stringify(original.value?.permissionCodes))
+        await api(path+"/permissions","PUT",{permissionCodes:g.permissionCodes,expectedVersion:g.version});
+    }
+    await props.reload();
+    select(props.roles.find(r=>r.code===g.code.toUpperCase())||props.roles[0],true);
+    error.value=remove?"已删除":"已保存";
+  });
 }
 </script>
-
-<style scoped>
-.role-create-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 320px));
-  gap: 12px;
-}
-
-.role-create-fields label {
-  display: grid;
-  gap: 6px;
-  color: #405366;
-  font-size: 12px;
-}
-
-.role-create-fields input {
-  height: 32px;
-  border: 1px solid #c7d4e2;
-  border-radius: 4px;
-  padding: 0 9px;
-}
-</style>
+<template>
+  <div class="layout">
+    <aside>
+      <div class="row"><button @click="select()">新建用户组</button><button :disabled="!group.id" @click="select({...fresh(),permissionCodes:group.permissionCodes})">复制当前组</button></div>
+      <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
+        <span>{{g.name}} <small>{{g.code}}</small></span><small>{{g.builtIn?'内置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
+      </button>
+    </aside>
+    <main>
+      <fieldset :disabled="busy">
+        <div class="row">
+          <input v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称">
+          <input v-model.trim="group.code" :disabled="!!group.id" maxlength="80" placeholder="用户组编码" aria-label="用户组编码">
+          <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || ['ADMIN','MEMBER'].includes(group.code)">启用</label>
+          <button v-if="group.id" @click="showMembers(1)">查看成员</button>
+          <button v-if="group.id && !group.builtIn" @click="save(true)">删除空组</button>
+          <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="save()">保存用户组</button>
+        </div>
+        <p role="status" v-if="error || missing.length">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
+        <section v-for="[title,items] in modules" :key="title">
+          <div class="row"><b>{{title}}</b>
+            <button v-for="mode in (['all','read','none'] as const)" :key="mode" :disabled="group.code==='MEMBER'"
+              @click="group.permissionCodes=moduleSelection(group.permissionCodes,items,mode)">{{ {all:'全选',read:'只读',none:'清空'}[mode] }}</button>
+          </div>
+          <div class="checks"><label v-for="p in items" :key="p.permissionCode">
+            <input type="checkbox" :disabled="group.code==='MEMBER'" v-model="group.permissionCodes" :value="p.permissionCode">{{p.permissionName}}
+          </label></div>
+        </section>
+      </fieldset>
+    </main>
+    <div class="shade" v-if="members" @click.self="members=undefined">
+      <article role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="members=undefined">关闭</button></div>
+        <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
+        <p v-if="!members.length">本页暂无成员</p>
+        <button :disabled="page===1" @click="showMembers(page-1)">上一页</button> {{page}} <button :disabled="members.length<100" @click="showMembers(page+1)">下一页</button>
+      </article>
+    </div>
+  </div>
+</template>

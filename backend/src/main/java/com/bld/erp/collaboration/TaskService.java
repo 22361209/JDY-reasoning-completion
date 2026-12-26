@@ -24,12 +24,20 @@ public class TaskService {
         valid(page>0 && page<=200 && size>=1 && size<=100);
         return (page-1)*size;
     }
-    Object recipients(Scope scope,String q,int page,int size,Document doc,String intent) {
+    Object recipients(Scope scope,String q,int page,int size,Document doc,String intent,UUID departmentId,UUID roleId,String roleCode) {
         valid((intent==null || Set.of("HANDLE","ACK","AUDIT").contains(intent)) && q.length()<=100 && (!"AUDIT".equals(intent) || doc!=null));
         if(!scope.me().allowed(doc,false)) throw missing();
         return scope.users().values().stream().filter(u->u.allowed(doc,"AUDIT".equals(intent))
+            && (departmentId==null || departmentId.equals(u.department()))
+            && (roleId==null || roleId.equals(u.role())) && (roleCode==null || roleCode.equals(u.roleCode()))
             && u.name().toLowerCase(Locale.ROOT).contains(q.strip().toLowerCase(Locale.ROOT)))
-            .skip(offset(page,size)).limit(size).map(u->Map.of("userId",u.id(),"displayName",u.name())).toList();
+            .skip(offset(page,size)).limit(size).map(u->{
+                var row=new LinkedHashMap<String,Object>();
+                row.put("userId",u.id()); row.put("displayName",u.name());
+                row.put("departmentId",u.department()); row.put("departmentName",u.departmentName());
+                row.put("roleId",u.role()); row.put("roleCode",u.roleCode()); row.put("roleName",u.roleName());
+                return row;
+            }).toList();
     }
 
     private Map<String,Object> source(Document doc,UUID id,boolean lock) {

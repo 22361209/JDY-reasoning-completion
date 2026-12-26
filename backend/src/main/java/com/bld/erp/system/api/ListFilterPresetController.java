@@ -58,13 +58,13 @@ public class ListFilterPresetController {
             FROM sys_list_filter_preset
             WHERE list_key = ?
               AND (
-                  (user_name = ? AND role_code IS NOT DISTINCT FROM ?)
+                  (owner_user_id = ?::uuid AND role_code IS NOT DISTINCT FROM ?)
                   OR (user_name IS NULL AND role_code = ?)
                   OR (user_name IS NULL AND role_code IS NULL)
               )
             ORDER BY
               CASE
-                WHEN user_name = ? AND role_code IS NOT DISTINCT FROM ? THEN 0
+                WHEN owner_user_id = ?::uuid AND role_code IS NOT DISTINCT FROM ? THEN 0
                 WHEN user_name IS NULL AND role_code = ? THEN 1
                 ELSE 2
               END,
@@ -103,7 +103,7 @@ public class ListFilterPresetController {
             WHERE list_key = ?
               AND name = ?
               AND role_code IS NOT DISTINCT FROM ?
-              AND user_name IS NOT DISTINCT FROM ?
+              AND owner_user_id IS NOT DISTINCT FROM ?::uuid AND (user_name IS NULL OR owner_user_id IS NOT NULL)
               AND read_only = TRUE
             """, listKey, name, scope.roleCode(), scope.userName());
         if (!readOnlyRows.isEmpty()) {
@@ -119,7 +119,7 @@ public class ListFilterPresetController {
                     updated_at = now()
                 WHERE list_key = ?
                   AND role_code IS NOT DISTINCT FROM ?
-                  AND user_name IS NOT DISTINCT FROM ?
+                  AND owner_user_id IS NOT DISTINCT FROM ?::uuid AND (user_name IS NULL OR owner_user_id IS NOT NULL)
                 """, listKey, scope.roleCode(), scope.userName());
         }
         var existingRows = jdbcTemplate.queryForList("""
@@ -128,7 +128,7 @@ public class ListFilterPresetController {
             WHERE list_key = ?
               AND name = ?
               AND role_code IS NOT DISTINCT FROM ?
-              AND user_name IS NOT DISTINCT FROM ?
+              AND owner_user_id IS NOT DISTINCT FROM ?::uuid AND (user_name IS NULL OR owner_user_id IS NOT NULL)
             """, listKey, name, scope.roleCode(), scope.userName());
         if (!existingRows.isEmpty()) {
             jdbcTemplate.update("""
@@ -145,11 +145,11 @@ public class ListFilterPresetController {
             var creatorUserId = currentSessionService.currentUserId();
             jdbcTemplate.update("""
                 INSERT INTO sys_list_filter_preset (
-                    list_key, name, role_code, user_name, query, column_filters,
+                    list_key, name, role_code, user_name, owner_user_id, query, column_filters,
                     shared, is_default, read_only, created_by, created_by_name, updated_at
                 )
-                VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, FALSE, ?::uuid, ?, now())
-                """, listKey, name, scope.roleCode(), scope.userName(), query, columnFilters,
+                VALUES (?, ?, ?, ?, ?::uuid, ?::jsonb, ?::jsonb, ?, ?, FALSE, ?::uuid, ?, now())
+                """, listKey, name, scope.roleCode(), scope.userName()==null?null:currentSessionService.currentUsername(), scope.userName(), query, columnFilters,
                 request.shared == null || request.shared, isDefault, creatorUserId, currentSessionService.currentDisplayName());
         }
         var rows = jdbcTemplate.query("""
@@ -159,7 +159,7 @@ public class ListFilterPresetController {
             WHERE list_key = ?
               AND name = ?
               AND role_code IS NOT DISTINCT FROM ?
-              AND user_name IS NOT DISTINCT FROM ?
+              AND owner_user_id IS NOT DISTINCT FROM ?::uuid AND (user_name IS NULL OR owner_user_id IS NOT NULL)
             """, (rs, rowNum) -> Map.<String, Object>ofEntries(
                 Map.entry("id", rs.getString("id")),
                 Map.entry("listKey", rs.getString("list_key")),
@@ -184,7 +184,7 @@ public class ListFilterPresetController {
     public Map<String, Object> delete(@PathVariable String listKey, @PathVariable String id) {
         var targetRows = jdbcTemplate.queryForList("""
             SELECT role_code AS "roleCode",
-                   user_name AS "userName",
+                   CASE WHEN user_name IS NOT NULL THEN coalesce(owner_user_id::text,'unknown') END AS "userName",
                    read_only AS "readOnly"
             FROM sys_list_filter_preset
             WHERE list_key = ?
@@ -206,7 +206,7 @@ public class ListFilterPresetController {
               AND id = ?::uuid
               AND read_only = FALSE
               AND role_code IS NOT DISTINCT FROM ?
-              AND user_name IS NOT DISTINCT FROM ?
+              AND owner_user_id IS NOT DISTINCT FROM ?::uuid AND (user_name IS NULL OR owner_user_id IS NOT NULL)
             """, listKey, id, roleCode, userName);
         return Map.of("deleted", deleted);
     }

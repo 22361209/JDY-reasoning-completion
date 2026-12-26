@@ -49,6 +49,7 @@ public record OperationLogCommand(
         LINE_FROZEN_STATUS("lineFrozenStatus"),
         ENABLED("enabled"),
         INITIALIZED("initialized"),
+        USERNAME("username"),
         ROLE_CODE("roleCode"),
         PERMISSION_CODES("permissionCodes"),
         ACCOUNT_SET_CODES("accountSetCodes"),

@@ -19,7 +19,7 @@ class CollaborationAccess {
         Document(String table,String permission) { this.table=table; this.permission=permission; }
     }
 
-    record Person(UUID id,String name,String employee,Set<String> rights) {
+    record Person(UUID id,String name,String employee,UUID department,String departmentName,UUID role,String roleCode,String roleName,Set<String> rights) {
         boolean allowed(Document doc,boolean audit) {
             return doc==null || rights.contains(doc.permission+".read") && (!audit || rights.contains(doc.permission+".audit"));
         }
@@ -45,6 +45,8 @@ class CollaborationAccess {
         for(var row:sessions.accountRecipients(TenantContext.requireTenant().accountSetId())) {
             var id=(UUID)row.get("id");
             users.put(id,new Person(id,(String)row.get("display_name"),(String)row.get("employee_code"),
+                (UUID)row.get("department_id"),(String)row.get("department_name"),(UUID)row.get("role_id"),
+                (String)row.get("role_code"),(String)row.get("role_name"),
                 new HashSet<>(Arrays.asList(row.get("rights").toString().split(",")))));
         }
         return users;

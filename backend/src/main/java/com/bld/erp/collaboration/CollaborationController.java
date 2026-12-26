@@ -22,8 +22,9 @@ public class CollaborationController {
     @GetMapping("/collaboration/recipients")
     public Object recipients(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page,
             @RequestParam(defaultValue="30") int size,@RequestParam(required=false) Document docType,
-            @RequestParam(required=false) String intent) {
-        return tasks.recipients(access.scope(),q,page,size,docType,intent);
+            @RequestParam(required=false) String intent,@RequestParam(required=false) UUID departmentId,
+            @RequestParam(required=false) UUID roleId,@RequestParam(required=false) String roleCode) {
+        return tasks.recipients(access.scope(),q,page,size,docType,intent,departmentId,roleId,roleCode);
     }
     @GetMapping("/collaboration/tasks")
     public Object tasks(@RequestParam(defaultValue="inbox") String box,@RequestParam(required=false) String status,

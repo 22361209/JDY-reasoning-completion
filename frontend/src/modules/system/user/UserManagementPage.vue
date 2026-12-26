@@ -1,347 +1,171 @@
-<template>
-  <div class="role-permission-page">
-    <DocumentCommandHeader title="用户角色">
-      <template #actions>
-        <ActionBar :actions="userActions" @action="handleAction" />
-      </template>
-    </DocumentCommandHeader>
-    <section class="role-permission-body">
-      <aside class="role-permission-list" aria-label="用户">
-        <button
-          v-for="user in page.managedUsers.value"
-          :key="user.username"
-          type="button"
-          :class="{ active: user.username === page.selectedManagedUsername.value }"
-          :data-testid="`managed-user-${user.username}`"
-          @click="page.selectManagedUser(user.username)"
-        >
-          <strong>{{ user.displayName }}</strong>
-          <span>{{ user.username }} / {{ user.roleName }} / {{ page.managedUserStateLabel(user) }}</span>
-        </button>
-      </aside>
-      <div class="user-management-form">
-        <div class="role-permission-summary" data-testid="user-management-summary">
-          <strong>{{ page.userManagementMode.value === "create" ? "新增用户" : page.selectedManagedUser.value?.displayName || "未选择用户" }}</strong>
-          <span>{{ page.userManagementMode.value === "create" ? "CREATE" : page.selectedManagedUser.value?.username || "" }}</span>
-          <em>{{ page.selectedManagedUser.value ? page.managedUserStateLabel(page.selectedManagedUser.value) : "选择角色后保存" }}</em>
-        </div>
-        <section class="user-management-core" data-testid="user-management-core-fields">
-          <label>
-            <span>用户名</span>
-            <input ref="managedUsernameInput" v-model="page.managedUserForm.username" :readonly="page.userManagementMode.value === 'edit'" data-testid="managed-user-username" />
-          </label>
-          <label>
-            <span>姓名</span>
-            <input v-model="page.managedUserForm.displayName" data-testid="managed-user-display-name" />
-          </label>
-          <label>
-            <span>平台角色</span>
-            <select v-model="page.managedUserForm.roleCode" data-testid="managed-user-role">
-              <option v-for="role in page.managedRoles.value" :key="role.code" :value="role.code">{{ role.name }} / {{ role.code }}</option>
-            </select>
-          </label>
-          <label class="user-management-check">
-            <input v-model="page.managedUserForm.enabled" type="checkbox" data-testid="managed-user-enabled" />
-            <span>启用</span>
-          </label>
-          <section class="account-set-grant-panel user-management-core__wide" data-testid="managed-user-account-sets">
-            <div class="password-reset-admin-panel__head">
-              <strong>账套授权</strong>
-              <span>{{ page.managedUserForm.accountSetCodes.length }} 个</span>
-            </div>
-            <div class="account-set-grant-grid">
-              <div
-                v-for="accountSet in page.managedAccountSets.value"
-                :key="accountSet.code"
-                class="account-set-grant-row"
-              >
-                <input
-                  type="checkbox"
-                  :aria-label="accountSet.name"
-                  :checked="page.managedUserForm.accountSetCodes.includes(accountSet.code)"
-                  :data-testid="`managed-user-account-set-${accountSet.code}`"
-                  @change="page.toggleAccountSetGrant(accountSet.code, ($event.target as HTMLInputElement).checked)"
-                />
-                <span>{{ accountSet.name }}</span>
-                <em>{{ accountSet.code }}</em>
-                <select v-if="page.managedUserForm.accountSetCodes.includes(accountSet.code)"
-                  v-model="page.managedUserForm.accountSetRoleIds[accountSet.code]"
-                  :aria-label="accountSet.code + ' 账套角色'">
-                  <option v-if="page.managedUserForm.accountSetRoleIds[accountSet.code] && !page.managedRoles.value.some(role => role.id === page.managedUserForm.accountSetRoleIds[accountSet.code])"
-                    :value="page.managedUserForm.accountSetRoleIds[accountSet.code]" disabled>
-                    {{ page.selectedManagedUser.value?.accountSetRoles?.find(row => row.accountSetCode === accountSet.code)?.roleName }}（已停用，请重选）
-                  </option>
-                  <option :value="undefined" disabled>默认使用平台角色</option>
-                  <option v-for="role in page.managedRoles.value" :key="role.id" :value="role.id">{{ role.name }} / {{ role.code }}</option>
-                </select>
-              </div>
-            </div>
-            <label>
-              <span>默认账套</span>
-              <select v-model="page.managedUserForm.defaultAccountSetCode" data-testid="managed-user-default-account-set">
-                <option v-for="accountSetCode in page.managedUserForm.accountSetCodes" :key="accountSetCode" :value="accountSetCode">{{ accountSetCode }}</option>
-              </select>
-            </label>
-          </section>
-          <label>
-            <span>{{ page.userManagementMode.value === "create" ? "初始密码" : "重置密码" }}</span>
-            <input v-model="page.managedUserPassword.value" type="password" data-testid="managed-user-password" />
-          </label>
-          <ActionBar class="user-management-core__wide" bar-class="settings-inline-actions" :actions="managedUserActions" @action="handleAction" />
-        </section>
-        <dl v-if="page.selectedManagedUser.value && page.userManagementMode.value === 'edit'" class="user-security-summary" data-testid="user-security-summary">
-          <div>
-            <dt>失败次数</dt>
-            <dd data-testid="managed-user-failed-count">{{ page.selectedManagedUser.value.failedLoginCount ?? 0 }}</dd>
-          </div>
-          <div>
-            <dt>锁定状态</dt>
-            <dd data-testid="managed-user-lock-state">{{ page.selectedManagedUser.value.locked ? `已锁定至 ${page.selectedManagedUser.value.lockedUntil}` : "未锁定" }}</dd>
-          </div>
-          <div>
-            <dt>最近登录</dt>
-            <dd>{{ page.selectedManagedUser.value.lastLoginAt || "-" }}</dd>
-          </div>
-          <div>
-            <dt>当前会话</dt>
-            <dd data-testid="managed-user-active-session">{{ page.selectedManagedUser.value.activeSession ? `在线：${page.selectedManagedUser.value.activeSessionStartedAt || "-"}` : "无活动会话" }}</dd>
-          </div>
-          <div>
-            <dt>上次替换</dt>
-            <dd data-testid="managed-user-session-replaced">{{ page.selectedManagedUser.value.lastSessionReplacedAt || "-" }}</dd>
-          </div>
-        </dl>
-        <section
-          v-if="page.selectedManagedUser.value && page.userManagementMode.value === 'edit'"
-          class="account-set-grant-panel"
-          data-testid="current-account-employee-link"
-        >
-          <div class="password-reset-admin-panel__head">
-            <strong>当前账套员工关联</strong>
-            <span data-testid="managed-user-employee-state">{{ page.employeeLinkStateLabel(page.selectedManagedUser.value) }}</span>
-          </div>
-          <div v-if="page.selectedManagedUser.value.employeeCode" class="account-set-grant-row">
-            <strong data-testid="managed-user-employee-name">{{ page.selectedManagedUser.value.employeeName || "员工主档不可用" }}</strong>
-            <em data-testid="managed-user-employee-code">{{ page.selectedManagedUser.value.employeeCode }}</em>
-          </div>
-          <p v-else class="form-message" data-testid="managed-user-employee-empty">当前账套尚未关联员工。</p>
-          <div v-if="page.employeeCandidateCode.value" class="account-set-grant-row" data-testid="managed-user-employee-candidate">
-            <strong>待关联：{{ page.employeeCandidateName.value || page.employeeCandidateCode.value }}</strong>
-            <em>{{ page.employeeCandidateCode.value }}</em>
-          </div>
-          <ActionBar bar-class="settings-inline-actions" :actions="employeeLinkActions" @action="handleAction" />
-        </section>
-        <section v-if="page.pendingPasswordResetRequests.value.length" class="password-reset-admin-panel" data-testid="password-reset-admin-panel">
-          <div class="password-reset-admin-panel__head">
-            <strong>待处理找回申请</strong>
-            <span>{{ page.pendingPasswordResetRequests.value.length }} 条</span>
-          </div>
-          <button
-            v-for="request in page.pendingPasswordResetRequests.value"
-            :key="request.id"
-            type="button"
-            class="password-reset-request-row"
-            :class="{ active: request.id === page.selectedPasswordResetRequestId.value }"
-            :data-testid="`password-reset-request-${request.username}`"
-            @click="page.selectPasswordResetRequest(request.id)"
-          >
-            <strong>{{ request.displayName || request.username }}</strong>
-            <span>{{ request.username }} / {{ request.requestedAt }}</span>
-            <em>{{ request.contactNote || "无联系方式说明" }}</em>
-          </button>
-        </section>
-        <section v-if="page.selectedPasswordResetRequest.value" class="password-reset-admin-panel password-reset-admin-panel--selected" data-testid="password-reset-selected">
-          <div class="password-reset-admin-panel__head">
-            <strong>{{ page.selectedPasswordResetRequest.value.username }} 的找回申请</strong>
-            <span>{{ page.selectedPasswordResetRequest.value.requestedAt }}</span>
-          </div>
-          <p>{{ page.selectedPasswordResetRequest.value.contactNote || "未填写联系方式说明。" }}</p>
-          <label>
-            <span>处理备注</span>
-            <input v-model="page.passwordResetHandleNote.value" data-testid="password-reset-handle-note" placeholder="如：已电话核验身份" />
-          </label>
-          <ActionBar bar-class="settings-inline-actions" :actions="passwordResetActions" @action="handleAction" />
-        </section>
-        <NotificationOutboxPanel ref="notificationOutboxPanelRef" :can-manage="canManage" :set-message="page.setUserManagementMessage" />
-        <p v-if="page.userManagementMessage.value" class="form-message" data-testid="user-management-message">{{ page.userManagementMessage.value }}</p>
-      </div>
-    </section>
-    <MasterSelectorDialog
-      :open="page.employeeSelectorOpen.value"
-      type="employee"
-      title="选择员工"
-      label="员工"
-      :keyword="page.employeeCandidateCode.value"
-      @close="page.closeEmployeeSelector"
-      @select="page.selectEmployeeCandidate($event.code, $event.name)"
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
-import ActionBar from "../../../components/ActionBar.vue";
-import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
-import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
-import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
-import NotificationOutboxPanel from "../notification/NotificationOutboxPanel.vue";
+import { ref } from "vue";
 import { useUserManagementPage } from "./useUserManagementPage";
-
-const props = defineProps<{
-  canManage: boolean;
-  currentAccountSetCode: string;
-}>();
-
-const notificationOutboxPanelRef = ref<InstanceType<typeof NotificationOutboxPanel> | null>(null);
-const managedUsernameInput = ref<HTMLInputElement | null>(null);
-
-const page = useUserManagementPage({
-  canManage: () => props.canManage,
-  currentAccountSetCode: () => props.currentAccountSetCode,
-  onNotificationsChanged: () => notificationOutboxPanelRef.value?.reload()
-});
-
-const userActions = computed<ActionBarItem[]>(() => [
-  defineAction("refresh", { enabled: true, testId: "user-management-refresh" }),
-  defineAction("create", { enabled: props.canManage, testId: "user-management-new" }),
-  defineAction("save", { enabled: props.canManage, testId: "user-management-save" })
-]);
-const passwordResetActions = computed<ActionBarItem[]>(() => [
-  defineAction("selectPasswordResetUser", {
-    label: "选中该用户",
-    order: 40,
-    enabled: Boolean(page.selectedPasswordResetRequest.value),
-    testId: "password-reset-select-user"
-  }),
-  defineAction("rejectPasswordReset", {
-    label: "驳回申请",
-    order: 45,
-    enabled: Boolean(page.selectedPasswordResetRequest.value),
-    testId: "password-reset-reject"
-  })
-]);
-const managedUserActions = computed<ActionBarItem[]>(() => [
-  defineAction("resetPassword", {
-    label: "重置密码",
-    order: 40,
-    enabled: page.userManagementMode.value !== "create" && props.canManage,
-    testId: "managed-user-reset-password"
-  }),
-  defineAction("unlockUser", {
-    label: "解除锁定",
-    order: 45,
-    enabled: page.userManagementMode.value !== "create" && Boolean(page.selectedManagedUser.value?.locked) && props.canManage,
-    testId: "managed-user-unlock"
-  })
-]);
-const employeeLinkActions = computed<ActionBarItem[]>(() => [
-  defineAction("selectEmployee", {
-    label: "选择员工",
-    order: 40,
-    enabled: props.canManage && page.hasCurrentAccountGrantVersion(),
-    testId: "managed-user-employee-select"
-  }),
-  defineAction("linkEmployee", {
-    label: "关联",
-    order: 45,
-    enabled: props.canManage && page.hasCurrentAccountGrantVersion() && Boolean(page.employeeCandidateCode.value),
-    testId: "managed-user-employee-link"
-  }),
-  defineAction("unlinkEmployee", {
-    label: "解除关联",
-    order: 50,
-    enabled: props.canManage && page.hasCurrentAccountGrantVersion() && Boolean(page.selectedManagedUser.value?.employeeCode),
-    testId: "managed-user-employee-unlink"
-  })
-]);
-
-function handleAction(actionKey: string) {
-  if (actionKey === "refresh") {
-    void page.loadManagedUsers();
-    return;
-  }
-  if (actionKey === "create") {
-    void startCreateManagedUser();
-    return;
-  }
-  if (actionKey === "save") {
-    void page.saveManagedUser();
-    return;
-  }
-  if (actionKey === "selectPasswordResetUser" && page.selectedPasswordResetRequest.value) {
-    page.selectManagedUser(page.selectedPasswordResetRequest.value.username);
-    return;
-  }
-  if (actionKey === "rejectPasswordReset") {
-    void page.rejectPasswordResetRequestAction();
-    return;
-  }
-  if (actionKey === "resetPassword") {
-    void page.resetManagedUserPasswordAction();
-    return;
-  }
-  if (actionKey === "unlockUser") {
-    void page.unlockManagedUserAction();
-    return;
-  }
-  if (actionKey === "selectEmployee") {
-    page.openEmployeeSelector();
-    return;
-  }
-  if (actionKey === "linkEmployee") {
-    void page.linkSelectedEmployee();
-    return;
-  }
-  if (actionKey === "unlinkEmployee") {
-    void page.unlinkSelectedEmployee();
-  }
-}
-
-async function startCreateManagedUser() {
-  page.startCreateManagedUser();
-  await nextTick();
-  managedUsernameInput.value?.scrollIntoView({ block: "nearest" });
-  managedUsernameInput.value?.focus();
+import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
+const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
+const emit=defineEmits<{signOut:[username:string]}>();
+const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
+const {links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+  keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
+  editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
+function switchTab(next:boolean) {
+  if(next===groups.value || busy.value || !(groups.value?matrix.value?.mayLeave():mayLeave())) return;
+  if(next) choose(original.value,true);
+  groups.value=next;
+  message.value="";
 }
 </script>
-
-<style scoped>
-.account-set-grant-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.account-set-grant-grid .account-set-grant-row { display: grid; grid-template-columns: 18px 1fr auto; }
-.account-set-grant-row select { grid-column: 2 / -1; width: 100%; min-height: 34px; }
-
-.role-permission-page {
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.role-permission-body {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.role-permission-list,
-.user-management-form {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.user-management-form {
-  background: #fff;
-}
-
-.user-management-core {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 420px));
-  align-items: start;
-  gap: 12px;
-}
-
-.user-management-core__wide {
-  grid-column: 1 / -1;
-}
+<template>
+<div v-if="canManage" class="organization" @keydown.esc="modal=''">
+  <div class="row">
+    <button :class="{chosen:!groups}" @click="switchTab(false)">用户账户</button>
+    <button :class="{chosen:groups}" @click="switchTab(true)">权限用户组</button>
+    <span role="status" v-if="!modal">{{busy?'处理中…':message}}</span>
+    <button v-if="!groups && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</button>
+    <button v-if="!directory && !busy" @click="browse(1)">重试</button>
+  </div>
+  <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
+  <fieldset class="layout" v-else-if="directory" :disabled="busy">
+    <aside>
+      <div class="row"><b>公司部门</b><button @click="editDepartment()">新建部门</button></div>
+      <div class="tree">
+        <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
+        <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
+        <div class="row" v-for="d in tree" :key="d.id">
+          <button class="item" :class="{chosen:selected===d.id}" @click="selectDepartment(d.id)">{{d.label}} <small>{{d.memberCount}}</small></button>
+          <button @click="editDepartment(d)">编辑</button>
+        </div>
+      </div>
+      <section>
+        <div class="row"><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button><button @click="choose()">新增账户</button></div>
+        <div class="row">
+          <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
+          <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in roles" :key="g.id" :value="g.id">{{g.name}}</option></select>
+        </div>
+        <button class="item" v-for="u in filtered" :key="u.id" :class="{chosen:u.id===draft.id}" @click="choose(u)">
+          <span>{{u.displayName}} <small>{{u.username}}</small></span><small>{{u.departmentName||'未分配'}} · {{u.enabled?'启用':'停用'}}</small>
+        </button>
+        <p v-if="!filtered.length">本页无匹配账户</p>
+        <div class="row" v-if="page>1 || directory.users.length===100"><button :disabled="page===1" @click="browse(page-1)">上一页</button>{{page}}<button :disabled="directory.users.length<100" @click="browse(page+1)">下一页</button></div>
+      </section>
+    </aside>
+    <main>
+      <div class="row"><b>{{draft.id?original?.displayName:'新增账户'}}</b>
+        <button v-if="draft.id" @click="password='';modal='账户安全'">账户安全</button>
+        <button class="primary" :disabled="!draft.displayName || !draft.username || (!draft.id && !draft.password)" @click="save">保存账户</button>
+      </div>
+      <section>
+        <div class="row">
+          <label>显示姓名<input maxlength="80" v-model.trim="draft.displayName"></label>
+          <label>所属部门<select v-model="draft.departmentId"><option :value="null">未分配部门</option>
+            <option v-for="d in tree" :key="d.id" :value="d.id" :disabled="!d.enabled">{{d.label}}</option></select></label>
+          <label><input type="checkbox" v-model="draft.enabled">启用账户</label>
+        </div>
+        <div class="row">
+          <label>登录名<input maxlength="64" autocomplete="off" v-model.trim="draft.username" :readonly="!!draft.id"></label>
+          <button v-if="draft.id && directory.platformAdmin" @click="login='';modal='修改登录名'">修改登录名</button>
+          <label v-if="!draft.id">初始密码<input v-model="draft.password" type="password" autocomplete="new-password"></label>
+          <label v-if="directory.platformAdmin"><input type="checkbox" v-model="draft.admin">系统超级管理员</label>
+        </div>
+      </section>
+      <section v-if="links.length && draft.accountSetCodes.includes(currentAccountSetCode)">
+        <div class="row"><b>当前账套员工</b>
+          <span>{{draft.employee===null?'待解除':draft.employee?.name || link?.employeeName || '未关联'}}</span>
+          <button @click="findEmployee()">关联已有员工</button>
+          <button v-if="link?.employeeCode || draft.employee" @click="pick(null)">解除关联</button>
+          <label v-else><input type="checkbox" v-model="draft.createEmployee">同步在当前账套建员工档案</label>
+        </div>
+      </section>
+      <section>
+        <div class="row"><b>账套与权限用户组</b>
+          <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in directory.roles" :key="g.id" :value="g.id">{{g.name}}</option></select>
+          <button :disabled="!batch" @click="applyGroup">套用到已勾账套</button>
+        </div>
+        <div class="grant" v-for="a in directory.accountSets" :key="a.code">
+          <label><input type="checkbox" v-model="draft.accountSetCodes" :value="a.code">{{a.name}}</label>
+          <select :aria-label="a.name+'权限组'" :disabled="!draft.accountSetCodes.includes(a.code)" v-model="draft.grants[a.code]">
+            <option :value="undefined">请选择权限组</option>
+            <option v-for="g in roles" :key="g.id" :value="g.id" :disabled="!g.enabled">{{g.name}}{{g.enabled?'':'（停用）'}}</option>
+          </select>
+          <label><input type="radio" v-model="draft.defaultAccountSetCode" :disabled="!draft.accountSetCodes.includes(a.code)" :value="a.code">默认账套</label>
+        </div>
+      </section>
+    </main>
+    <div v-if="modal" class="shade" @click.self="modal=''">
+      <article role="dialog" :aria-label="modal">
+        <div class="row"><b>{{modal}}</b><button @click="modal=''">关闭</button></div>
+        <p role="status" v-if="message">{{message}}</p>
+        <template v-if="modal==='修改登录名'">
+          <p>{{draft.displayName}} · {{draft.username}}</p>
+          <label>新登录名<input v-model.trim="login" maxlength="64" placeholder="字母开头，4–64 位"></label>
+          <button class="primary" :disabled="!login" @click="rename">确认修改</button>
+        </template>
+        <template v-if="modal==='部门设置'">
+          <label>部门名称<input v-model.trim="dept.name" maxlength="80"></label>
+          <label>上级部门<select v-model="dept.parentId"><option :value="null">公司直属</option>
+            <option v-for="d in tree" :key="d.id" :value="d.id" :disabled="d.id===dept.id">{{d.label}}</option>
+          </select></label>
+          <label>排序<input type="number" v-model.number="dept.sortOrder"></label>
+          <label><input type="checkbox" v-model="dept.enabled">启用部门</label>
+          <button v-if="dept.id" @click="storeDepartment(true)">删除</button>
+          <button class="primary" @click="storeDepartment()">保存部门</button>
+        </template>
+        <template v-if="modal==='关联已有员工'">
+          <input v-model="keyword" maxlength="100" placeholder="姓名或员工编码" @keyup.enter="findEmployee()"><button @click="findEmployee()">搜索</button>
+          <button class="item" v-for="e in candidates" :key="e.code" @click="pick(e)">{{e.name}} <small>{{e.code}}</small></button>
+          <p v-if="!candidates.length">暂无可关联员工</p>
+          <button :disabled="employeePage===1" @click="findEmployee(employeePage-1)">上一页</button> {{employeePage}} <button :disabled="candidates.length<100" @click="findEmployee(employeePage+1)">下一页</button>
+        </template>
+        <template v-if="modal==='账户安全'">
+          <p>{{draft.displayName}} · {{draft.username}}</p>
+          <button :disabled="!original?.locked" @click="secure('unlock')">解除锁定</button>
+          <button :disabled="!original?.activeSession" @click="secure('disconnect')">结束会话</button>
+          <label>新密码<input type="password" autocomplete="new-password" v-model="password"></label>
+          <button :disabled="!password" @click="secure('password')">重置密码</button>
+        </template>
+        <template v-if="modal==='核验重置'">
+          <p>正在重置 {{pending.find(p=>p.userId===resetTarget)?.username}} 的密码</p>
+          <label>新密码<input type="password" autocomplete="new-password" v-model="password"></label>
+          <button class="primary" :disabled="!password" @click="secure('password',resetTarget)">重置密码</button>
+        </template>
+        <template v-if="modal==='找回密码'">
+          <label>驳回说明<input v-model="note" maxlength="240"></label>
+          <section v-for="p in pending" :key="p.id">{{p.displayName}} · {{p.username}}<p>{{p.contactNote}}</p>
+            <button @click="secure('',p.userId,p.id)">驳回</button>
+            <button @click="chooseRequest(p.userId)">核验后重置</button>
+          </section>
+        </template>
+      </article>
+    </div>
+  </fieldset>
+</div>
+</template>
+<style>
+.organization{background:#f3f5f9;padding:12px;height:100%;min-height:0;overflow:auto;color:#20304a;font-size:14px;box-sizing:border-box}
+.organization :is(fieldset,article,aside,main){min-width:0;min-height:0;border:none;margin:0;padding:0}
+.organization .layout{display:grid;grid-template-columns:clamp(350px,28%,470px) minmax(480px,1fr);gap:12px;height:calc(100% - 46px);margin-top:10px}
+.organization :is(aside,main,article){background:white;padding:16px;border-radius:10px;overflow:auto;border:1px solid #e4e9f1}
+.organization .row,.organization label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.organization .row+.row{margin-top:8px}
+.organization .row b,.organization .row span[role=status]{margin-right:auto}
+.organization :is(button,input:not([type=checkbox],[type=radio]),select){height:32px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;color:#263953;background:white;padding:0 10px;font:inherit;min-width:0}
+.organization input[type=search]{flex:1;width:100px}
+.organization :is(input,select){accent-color:#2563eb;max-width:100%}
+.organization :is(input[type=checkbox],input[type=radio]){width:16px;height:16px;margin:0}
+.organization button{cursor:pointer}
+.organization button:hover:enabled,.organization button.chosen{color:#174dbd;background:#eaf1ff;border-color:#b8d0ff}
+.organization button.primary{background:#2563eb;color:white;border-color:#2563eb}
+.organization button.primary:hover:enabled{background:#1d4ed8;color:white}
+.organization :disabled{opacity:.62;cursor:default}
+.organization .item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:36px;overflow-wrap:anywhere;gap:8px}
+.organization small{color:#526681;font-size:12px}
+.organization section{border-top:1px solid #e7ecf4;margin-top:14px;padding-top:14px}
+.organization .tree{max-height:24vh;overflow:auto;margin-top:8px}
+.organization .grant{display:grid;gap:12px;grid-template-columns:1fr 1fr 112px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f6}
+.organization .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.organization .shade{position:fixed;inset:0;z-index:1200;background:#12203955;display:grid;place-items:center}
+.organization article{width:min(480px,90vw);max-height:76vh;padding:22px;box-shadow:0 12px 50px #19314a22}
+.organization article label{margin:14px 0}
+.organization article button{margin:4px}
+.organization [role=status]{color:#8e470a}
 </style>

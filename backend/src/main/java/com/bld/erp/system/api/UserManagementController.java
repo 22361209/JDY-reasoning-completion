@@ -96,18 +96,70 @@ public class UserManagementController {
         );
     }
 
+    @RequirePermission("system.role_permission.manage")
+    public Map<String, Object> managedUsers() { return managedUsers(1,"",null,false,null,null); }
+
     @GetMapping("/managed-users")
     @RequirePermission("system.role_permission.manage")
-    public Map<String, Object> managedUsers() {
+    public Map<String,Object> managedUsers(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="") String q,
+        @RequestParam(required=false) UUID departmentId,@RequestParam(defaultValue="false") boolean unassigned,
+        @RequestParam(required=false) Boolean enabled,@RequestParam(required=false) UUID roleId) {
+        if(page<1 || page>10000 || q.length()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"查询条件无效");
         var accounts = accountSetRows();
         var visible = accounts.stream().map(row -> row.get("code")).collect(java.util.stream.Collectors.toSet());
         return Map.of(
-            "users", userRows(visible),
+            "users", userRows(visible,page,q.strip(),departmentId,unassigned,enabled,roleId),
+            "platformAdmin","ADMIN".equals(currentSessionService.platformRoleCode()),
+            "currentUserId",currentSessionService.currentUserId(),
             "roles", roleRows(),
             "accountSets", accounts,
             "passwordResetRequests", passwordResetRequestRows(),
             "notificationOutbox", notificationRows("")
         );
+    }
+
+    @GetMapping("/current-account-employee-links/candidates")
+    @RequirePermission("system.role_permission.manage")
+    public Object employeeCandidates(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page) {
+        return employeeAccountLinkService.candidates(q,page);
+    }
+    public record EmployeeCreate(Long version,String scopeToken) {}
+    public record LinkedUser(UUID userId,UserRequest user,String scopeToken,Long grantVersion,
+                             boolean createEmployee,String employeeCode) {}
+
+    @PostMapping("/current-account-employee-links/save-user") @PlatformTransactional
+    @RequirePermission("system.role_permission.manage")
+    public Object saveLinkedUser(@RequestBody LinkedUser input) {
+        accountRoles.lockAdministration();
+        if(!currentSessionService.permissionCodes(currentSessionService.platformRoleCode()).contains("system.role_permission.manage"))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"无平台用户管理权限");
+        String account=currentSessionService.currentAccountSetId();
+        UUID target=input.userId();
+        if(input.user()==null) throw conflict("请填写用户资料");
+        if(target!=null) {
+            accountRoles.checkTarget(target.toString());
+            var versions=jdbcTemplate.queryForList("""
+                SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
+                """,Long.class,target,account);
+            if(!java.util.Objects.equals(versions.isEmpty()?null:versions.getFirst(),input.grantVersion()))
+                throw conflict("员工授权已变化，请刷新");
+            updateUser(target.toString(),input.user(),false);
+        } else target=UUID.fromString(createUser(input.user()).get("createdUserId").toString());
+        var grants=jdbcTemplate.queryForList("""
+            SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
+            """,Long.class,target,account);
+        if(grants.isEmpty()) throw conflict("关联员工须授权当前账套");
+        if(input.createEmployee()) employeeAccountLinkService.createAndBind(target,grants.getFirst(),input.scopeToken());
+        else employeeAccountLinkService.saveCurrentAccountLink(target.toString(),input.employeeCode(),grants.getFirst(),input.scopeToken());
+        if(input.userId()!=null) accountRoles.invalidate(target.toString());
+        return Map.of("createdUserId",target);
+    }
+
+    @PostMapping("/current-account-employee-links/{userId}/create")
+    @RequirePermission("system.role_permission.manage")
+    public Object createEmployee(@PathVariable UUID userId,@RequestBody EmployeeCreate body) {
+        if(body.version()==null) throw conflict("请刷新授权版本");
+        return Map.of("employeeLinks",employeeAccountLinkService.createAndBind(userId,body.version(),body.scopeToken()));
     }
 
     @GetMapping("/current-account-employee-links")
@@ -285,11 +337,65 @@ public class UserManagementController {
         return PASSWORD_RESET_REQUEST_RESPONSE;
     }
 
+    private static ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT,message);
+    }
+    private static String loginName(String value) {
+        if(value==null || !value.matches("[A-Za-z][A-Za-z0-9_-]{3,63}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"登录名须以字母开头，4 至 64 位，仅限字母、数字、下划线和短横线");
+        return value;
+    }
+    private void checkDepartment(UUID id) {
+        if(id!=null && jdbcTemplate.queryForList("SELECT id FROM sys_department WHERE id=? AND enabled FOR SHARE",id).isEmpty())
+            throw conflict("部门不存在或已停用");
+    }
+    private String resolveLogin(String key) {
+        var rows=jdbcTemplate.queryForList("""
+            SELECT username FROM sys_user WHERE CASE WHEN ? THEN id::text=? ELSE username=? END FOR UPDATE
+            """,String.class,key.matches("[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}"),key,key);
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户不存在");
+        return rows.getFirst();
+    }
+    public record Rename(String newUsername,Long expectedVersion) {}
+    @PutMapping("/managed-users/{userId}/username") @PlatformTransactional
+    @RequirePermission("system.role_permission.manage")
+    public Object rename(@PathVariable UUID userId,@RequestBody Rename body) {
+        if(!"ADMIN".equals(currentSessionService.platformRoleCode()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仅平台系统管理员可修改登录名");
+        var actor=currentSessionService.currentUserId();
+        String next=loginName(body.newUsername());
+        var old=resolveLogin(userId.toString());
+        if(old.equalsIgnoreCase(next)) throw conflict("新登录名与原名相同");
+        if(!jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM sys_account_set WHERE enabled AND status='READY')",Boolean.class))
+            throw conflict("首次建账完成前不可修改登录名");
+        logSuccess("SYSTEM","RENAME_LOGIN","sys_user",userId.toString(),old,
+            OperationLogCommand.state(OperationLogCommand.StateField.USERNAME,old),
+            OperationLogCommand.state(OperationLogCommand.StateField.USERNAME,next),null);
+        try {
+            if(jdbcTemplate.update("""
+                UPDATE sys_user SET username=?,active_session_token=NULL,active_session_started_at=NULL,
+                    updated_at=now(),version=version+1 WHERE id=? AND version=?
+                """,next,userId,body.expectedVersion())!=1) throw conflict("用户版本已变化，请刷新");
+        } catch(DuplicateKeyException ex) { throw conflict("该登录名已被占用或保留"); }
+        accountRoles.invalidate(userId.toString());
+        return Map.of("selfRenamed",actor.equals(userId.toString()),"username",next);
+    }
+    @PutMapping("/managed-users/{userId}/disconnect") @PlatformTransactional
+    @RequirePermission("system.role_permission.manage")
+    public Object disconnect(@PathVariable UUID userId) {
+        accountRoles.checkTarget(userId.toString());
+        logSuccess("SYSTEM","DISCONNECT_USER","sys_user",userId.toString(),null,Map.of(),Map.of(),null);
+        accountRoles.invalidate(userId.toString());
+        return Map.of("ok",true);
+    }
+
     @PostMapping("/managed-users")
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> createUser(@RequestBody UserRequest request) {
-        var username = required(request.username(), "用户名");
+        accountRoles.lockAdministration();
+        var username = loginName(request.username());
+        checkDepartment(request.departmentId());
         var displayName = required(request.displayName(), "姓名");
         var roleCode = required(request.roleCode(), "角色");
         var password = passwordHashService.requireInput(request.password());
@@ -299,10 +405,10 @@ public class UserManagementController {
         String userId;
         try {
             var user = jdbcTemplate.queryForMap("""
-                INSERT INTO sys_user (username, display_name, password_hash, enabled)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO sys_user (username, display_name, password_hash, enabled,department_id)
+                VALUES (?, ?, ?, ?,?)
                 RETURNING id::text AS id
-                """, username, displayName, passwordHashService.encode(password), request.enabled() == null || request.enabled());
+                """, username, displayName, passwordHashService.encode(password), request.enabled() == null || request.enabled(),request.departmentId());
             jdbcTemplate.update("""
                 INSERT INTO sys_user_role (user_id, role_id)
                 VALUES (?::uuid, ?::uuid)
@@ -313,29 +419,39 @@ public class UserManagementController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "用户名已存在");
         }
         logUserChange("CREATE_USER", userId, username, Map.of(), userAuditState(userId));
-        return managedUsers();
+        var response=new java.util.LinkedHashMap<>(managedUsers());
+        response.put("createdUserId",userId);
+        return response;
     }
 
     @PutMapping("/managed-users/{username}")
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> updateUser(@PathVariable String username, @RequestBody UserRequest request) {
-        var normalizedUsername = required(username, "用户名");
+        return updateUser(username,request,true);
+    }
+
+    private Map<String,Object> updateUser(String username,UserRequest request,boolean disconnect) {
+        accountRoles.lockAdministration();
+        var normalizedUsername = resolveLogin(username);
         var displayName = required(request.displayName(), "姓名");
         var roleCode = required(request.roleCode(), "角色");
         var userId = userId(normalizedUsername);
         accountRoles.checkTarget(userId);
+        checkDepartment(request.departmentId());
+        if(request.expectedVersion()!=null && !request.expectedVersion().equals(jdbcTemplate.queryForObject(
+            "SELECT version FROM sys_user WHERE id=?::uuid",Long.class,userId))) throw conflict("用户已变化，请刷新");
         var beforeState = userAuditState(userId);
         var roleId = roleId(roleCode);
         accountRoles.checkRole(roleCode,currentSessionService.permissionCodes(roleCode));
         jdbcTemplate.update("""
             UPDATE sys_user
-            SET display_name = ?,
+            SET display_name = ?,department_id=?,
                 enabled = ?,
                 updated_at = now(),
                 version = version + 1
             WHERE id = ?::uuid
-            """, displayName, request.enabled() == null || request.enabled(), userId);
+            """, displayName,request.departmentId(), request.enabled() == null || request.enabled(), userId);
         jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?::uuid", userId);
         jdbcTemplate.update("""
             INSERT INTO sys_user_role (user_id, role_id)
@@ -344,9 +460,10 @@ public class UserManagementController {
         if (request.accountSetCodes() != null || request.defaultAccountSetCode() != null || request.accountSetRoleIds() != null) {
             saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
         }
+        accountRoles.requireAdministrator();
         logUserChange("UPDATE_USER", userId, normalizedUsername, beforeState, userAuditState(userId));
         var response = managedUsers();
-        accountRoles.invalidate(userId);
+        if(disconnect) accountRoles.invalidate(userId);
         return response;
     }
 
@@ -354,7 +471,8 @@ public class UserManagementController {
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> saveUserAccountSets(@PathVariable String username, @RequestBody AccountSetGrantRequest request) {
-        var normalizedUsername = required(username, "用户名");
+        accountRoles.lockAdministration();
+        var normalizedUsername = resolveLogin(username);
         var userId = userId(normalizedUsername);
         accountRoles.checkTarget(userId);
         var beforeState = userAuditState(userId);
@@ -364,6 +482,7 @@ public class UserManagementController {
             beforeState, userAuditState(userId), null
         );
         var response = managedUsers();
+        accountRoles.requireAdministrator();
         if (changed) accountRoles.invalidate(userId);
         return response;
     }
@@ -372,7 +491,7 @@ public class UserManagementController {
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> resetPassword(@PathVariable String username, @RequestBody PasswordRequest request) {
-        var normalizedUsername = required(username, "用户名");
+        var normalizedUsername = resolveLogin(username);
         var password = passwordHashService.requireInput(request.password());
         passwordPolicy.validate(password);
         var userId = userId(normalizedUsername);
@@ -451,6 +570,10 @@ public class UserManagementController {
     @PlatformTransactional
     public Map<String, Object> handlePasswordResetRequest(@PathVariable String requestId, @RequestBody PasswordResetHandleRequest request) {
         var normalizedRequestId = required(requestId, "申请ID");
+        if(request.userId()==null) throw conflict("请核对申请用户");
+        accountRoles.checkTarget(request.userId().toString());
+        if(!jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM sys_password_reset_request WHERE id=?::uuid AND requested_user_id=?)",
+            Boolean.class,normalizedRequestId,request.userId())) throw conflict("找回申请与目标用户不匹配");
         var status = required(request.status(), "处理状态").toUpperCase();
         if (!List.of("DONE", "REJECTED").contains(status)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "处理状态只能是 DONE 或 REJECTED");
@@ -506,10 +629,11 @@ public class UserManagementController {
         return managedUsers();
     }
 
+    @PlatformTransactional
     @PutMapping("/managed-users/{username}/unlock")
     @RequirePermission("system.role_permission.manage")
     public Map<String, Object> unlockUser(@PathVariable String username) {
-        var normalizedUsername = required(username, "用户名");
+        var normalizedUsername = resolveLogin(username);
         var userId = userId(normalizedUsername);
         accountRoles.checkTarget(userId);
         var wasLocked = jdbcTemplate.queryForObject(
@@ -555,10 +679,12 @@ public class UserManagementController {
         return Map.of("ok", true);
     }
 
-    private List<Map<String, Object>> userRows(java.util.Set<Object> visible) {
+    private List<Map<String, Object>> userRows(java.util.Set<Object> visible,int page,String q,
+        UUID departmentId,boolean unassigned,Boolean enabled,UUID roleId) {
         var users = jdbcTemplate.queryForList("""
             SELECT u.id::text AS id,
-                   u.username,
+                   u.username,u.version,u.department_id AS "departmentId",
+                   (SELECT d.name FROM sys_department d WHERE d.id=u.department_id) AS "departmentName",
                    u.display_name AS "displayName",
                    r.code AS "roleCode",
                    r.name AS "roleName",
@@ -584,19 +710,27 @@ public class UserManagementController {
             LEFT JOIN sys_account_set default_account_set ON default_account_set.id = u.default_account_set_id
             LEFT JOIN sys_user_account_set uas ON uas.user_id = u.id AND uas.enabled = TRUE
             LEFT JOIN sys_account_set account_set ON account_set.id = uas.account_set_id AND account_set.enabled = TRUE AND account_set.status='READY'
+            WHERE (strpos(lower(u.username),lower(?))>0 OR strpos(lower(u.display_name),lower(?))>0)
+              AND (?::uuid IS NULL OR u.department_id=?) AND (NOT ? OR u.department_id IS NULL)
+              AND (?::boolean IS NULL OR u.enabled=?)
+              AND (?::uuid IS NULL OR EXISTS(SELECT FROM sys_user_account_set membership
+                  WHERE membership.user_id=u.id AND membership.enabled AND membership.account_set_id=?::uuid
+                    AND membership.role_id=?))
+              AND (? OR EXISTS(SELECT FROM sys_user_account_set ga JOIN sys_account_set ac ON ac.id=ga.account_set_id
+                WHERE ga.user_id=u.id AND ga.enabled AND ac.code=ANY(?::text[])))
             GROUP BY u.id, u.username, u.display_name, r.code, r.name, u.enabled, u.failed_login_count,
                      u.locked_until, u.last_login_at, u.active_session_token, u.active_session_started_at,
                      u.last_session_replaced_at, default_account_set.code
-            ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username
-            """);
+            ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username LIMIT 100 OFFSET ?
+            """,q,q,departmentId,departmentId,unassigned,enabled,enabled,roleId,currentSessionService.currentAccountSetId(),roleId,"ADMIN".equals(currentSessionService.platformRoleCode()),visible.toArray(String[]::new),(page-1)*100);
         var grants = jdbcTemplate.queryForList("""
             SELECT g.user_id::text AS "userId", a.code AS "accountSetCode",
                    r.id::text AS "roleId", r.code AS "roleCode", r.name AS "roleName"
             FROM sys_user_account_set g
             JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
             JOIN sys_role r ON r.id=g.role_id
-            WHERE g.enabled ORDER BY a.code
-            """).stream().collect(java.util.stream.Collectors.groupingBy(row -> row.get("userId")));
+            WHERE g.enabled AND g.user_id::text=ANY(?::text[]) ORDER BY a.code
+            """,(Object)users.stream().map(u->u.get("id").toString()).toArray(String[]::new)).stream().collect(java.util.stream.Collectors.groupingBy(row -> row.get("userId")));
         for (var user : users) {
             if (!visible.contains(user.get("defaultAccountSetCode"))) user.put("defaultAccountSetCode","");
             user.put("accountSetCodes",java.util.Arrays.stream(user.get("accountSetCodes").toString().split(","))
@@ -610,7 +744,7 @@ public class UserManagementController {
     private List<Map<String, Object>> passwordResetRequestRows() {
         return jdbcTemplate.queryForList("""
             SELECT pr.id::text AS id,
-                   pr.username,
+                   pr.username,pr.requested_user_id::text AS "userId",
                    COALESCE(u.display_name, '') AS "displayName",
                    COALESCE(pr.contact_note, '') AS "contactNote",
                    pr.status,
@@ -1004,8 +1138,12 @@ public class UserManagementController {
         String password,
         Boolean enabled,
         List<String> accountSetCodes,
-        String defaultAccountSetCode, Map<String, String> accountSetRoleIds
+        String defaultAccountSetCode, Map<String, String> accountSetRoleIds, UUID departmentId, Long expectedVersion
     ) {
+        public UserRequest(String username,String displayName,String roleCode,String password,Boolean enabled,
+            List<String> codes,String defaultCode,Map<String,String> roles) {
+            this(username,displayName,roleCode,password,enabled,codes,defaultCode,roles,null,null);
+        }
     }
 
     public record AccountSetGrantRequest(List<String> accountSetCodes, String defaultAccountSetCode, Map<String, String> accountSetRoleIds) {
@@ -1020,7 +1158,7 @@ public class UserManagementController {
     public record PasswordResetRequest(String username, String contactNote) {
     }
 
-    public record PasswordResetHandleRequest(String status, String note) {
+    public record PasswordResetHandleRequest(String status, String note,UUID userId) {
     }
 
     public record NotificationReceiptRequest(String providerReceiptStatus, String providerMessageId, String failureReason) {

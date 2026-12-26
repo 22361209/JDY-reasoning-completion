@@ -57,7 +57,7 @@ public class EmployeeAccountLinkService {
     private List<Map<String, Object>> currentAccountLinks(TenantContext.Snapshot tenant, String scopeToken) {
         var grants = platformJdbcTemplate.queryForList("""
             SELECT uas.id::text AS "grantId",
-                   u.username,
+                   u.username,u.id AS "userId",
                    COALESCE(uas.employee_code, '') AS "employeeCode",
                    uas.version AS "grantVersion"
             FROM sys_user_account_set uas
@@ -78,6 +78,7 @@ public class EmployeeAccountLinkService {
             var employee = employees.get(employeeCode);
             var row = new LinkedHashMap<String, Object>();
             row.put("grantId", grant.get("grantId"));
+            row.put("userId",grant.get("userId"));
             row.put("username", grant.get("username"));
             row.put("grantVersion", grant.get("grantVersion"));
             row.put("scopeToken", scopeToken);
@@ -88,6 +89,52 @@ public class EmployeeAccountLinkService {
             result.add(row);
         }
         return List.copyOf(result);
+    }
+
+    public List<Map<String,Object>> candidates(String q,int page) {
+        var route=requireCurrentSessionTenant();
+        if(q.length()>100 || page<1 || page>10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"查询条件无效");
+        var used=platformJdbcTemplate.queryForList("""
+            SELECT employee_code FROM sys_user_account_set WHERE account_set_id=?::uuid
+              AND enabled AND employee_code IS NOT NULL
+            """,String.class,route.accountSetId());
+        return tenantJdbcTemplate.queryForList("""
+            SELECT code,name FROM md_employee WHERE enabled AND audit_status='AUDITED'
+              AND NOT (code=ANY(?::text[])) AND strpos(lower(code||' '||name),lower(?))>0
+            ORDER BY name,code LIMIT 100 OFFSET ?
+            """,used.toArray(String[]::new),q,(page-1)*100);
+    }
+
+    public Object createAndBind(UUID userId,long version,String scopeToken) {
+        var route=requireCurrentSessionTenant();
+        var session=requireCurrentSession();
+        return platformTransactions.execute(tx->{
+            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
+            if(!currentScopeToken(route,session,true).equals(scopeToken))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"账套已变化");
+            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).checkTarget(userId.toString());
+            var users=platformJdbcTemplate.queryForList("""
+                SELECT u.display_name FROM sys_user u JOIN sys_user_account_set g ON g.user_id=u.id
+                WHERE u.id=? AND g.account_set_id=?::uuid AND g.enabled AND g.version=?
+                AND nullif(g.employee_code,'') IS NULL FOR UPDATE OF g
+                """,String.class,userId,route.accountSetId(),version);
+            if(users.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"授权已变化或已关联员工");
+            var name=users.getFirst();
+            platformJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
+            if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
+            var id=UUID.randomUUID();
+            var code="YG"+id.toString().replace("-","").substring(0,16).toUpperCase(java.util.Locale.ROOT);
+            tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    public void afterCompletion(int status) {
+                        if(status==STATUS_ROLLED_BACK)
+                            tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
+                    }
+                });
+            return saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
+        });
     }
 
     public List<Map<String, Object>> saveCurrentAccountLink(
@@ -104,6 +151,7 @@ public class EmployeeAccountLinkService {
         var session = requireCurrentSession();
         var normalizedScopeToken = required(scopeToken, "账套作用域令牌", 80);
         return platformTransactions.execute(ignored -> {
+            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
             var currentScopeToken = currentScopeToken(tenant, session, true);
             if (!currentScopeToken.equals(normalizedScopeToken)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "当前会话账套已变化，请刷新后重试");
@@ -127,20 +175,21 @@ public class EmployeeAccountLinkService {
     ) {
         var normalizedEmployeeCode = normalizedEmployeeCode(employeeCode);
         var grants = platformJdbcTemplate.queryForList("""
-            SELECT uas.id::text AS id,
+            SELECT uas.id::text AS id,uas.user_id::text AS target,
                    COALESCE(uas.employee_code, '') AS "employeeCode",
                    uas.version
             FROM sys_user_account_set uas
             JOIN sys_user u ON u.id = uas.user_id
-            WHERE u.username = ?
+            WHERE CASE WHEN ? THEN u.id::text=? ELSE u.username=? END
               AND uas.account_set_id = ?::uuid
               AND uas.enabled = TRUE
             FOR UPDATE OF uas
-            """, normalizedUsername, tenant.accountSetId());
+            """,normalizedUsername.matches("[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}"),normalizedUsername,normalizedUsername,tenant.accountSetId());
         if (grants.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "目标用户没有当前账套授权");
         }
         var grant = grants.getFirst();
+        new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).checkTarget(grant.get("target").toString());
         var currentVersion = Number.class.cast(grant.get("version")).longValue();
         if (currentVersion != version) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "账套授权版本已变化，请刷新后重试");

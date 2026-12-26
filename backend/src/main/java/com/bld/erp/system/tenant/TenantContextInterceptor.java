@@ -38,6 +38,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         "/api/system/managed-users",
         "/api/system/role-permissions",
         "/api/system/roles",
+        "/api/system/departments",
         "/api/system/security-settings",
         "/api/system/notification-provider-settings",
         "/api/system/notification-outbox",

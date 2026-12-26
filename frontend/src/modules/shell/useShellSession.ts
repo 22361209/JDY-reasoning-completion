@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import {
   fetchAccountSets,
   fetchPublicAccountSetChoices,
@@ -358,6 +358,11 @@ export function useShellSession(handles: {
     loginPageMessage,
     handleLoginSuccess,
     logoutCurrentUser,
+    async accountChanged(username:string) {
+      clearLocalSession("账户信息已变更，请重新登录。", "logout");
+      await nextTick();
+      handles.loginPageRef.value?.setUsername(username);
+    },
     handlePasswordChanged
   };
 }

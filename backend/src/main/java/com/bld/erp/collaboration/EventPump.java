@@ -92,7 +92,7 @@ public class EventPump implements TransactionExecutionListener {
             transaction.executeWithoutResult(t->{
                 db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
                 // Replay transitions before projecting the final balances, even across a large backlog.
-                // Claim only the contiguous due prefix. A skipped row invalidates the whole
+                // Wait for every retry before projecting stock. A skipped row invalidates the whole
                 // claim: projecting later balances before that transition would lose a cycle.
                 var ids=db.queryForList("""
                     WITH pending AS MATERIALIZED (
@@ -100,9 +100,9 @@ public class EventPump implements TransactionExecutionListener {
                         WHERE processed_at IS NULL AND attempts<?
                     ), eligible AS MATERIALIZED (
                         SELECT id FROM pending WHERE next_retry_at<=statement_timestamp()
-                          AND seq < coalesce((SELECT min(seq) FROM pending
+                          AND NOT EXISTS (SELECT FROM pending
                               WHERE error_code IS DISTINCT FROM 'UNASSIGNED'
-                                AND (next_retry_at IS NULL OR next_retry_at>statement_timestamp())),9223372036854775807)
+                                AND (next_retry_at IS NULL OR next_retry_at>statement_timestamp()))
                     ), locked AS MATERIALIZED (
                         SELECT e.id,e.seq FROM collab_event e JOIN eligible a ON a.id=e.id
                         ORDER BY e.seq FOR UPDATE OF e SKIP LOCKED

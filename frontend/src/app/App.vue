@@ -342,13 +342,12 @@
           :can-manage="canManageNotificationProviderSettings"
         />
         <UserManagementPage
-          v-else-if="activeEntryId === 'user-role-list'"
+          v-else-if="['user-role-list','user-management','permission-matrix','role-permission-settings'].includes(activeEntryId)"
+          :key="session.accountSetId.value + activeEntryId"
+          :initial-groups="['permission-matrix','role-permission-settings'].includes(activeEntryId)"
+          @sign-out="shellSession.accountChanged"
           :can-manage="canManageRolePermissions"
           :current-account-set-code="session.accountSetCode.value"
-        />
-        <PermissionMatrixPage
-          v-else-if="activeEntryId === 'role-permission-settings'"
-          :can-manage="canManageRolePermissions"
         />
         <PrintSettingsView v-else-if="activeEntryId === 'print-template-settings' && canManagePrintTemplates"
           :templates="printTemplates" :types="printDocumentOptions" :roles="printRoleOptions" :busy="printBusy"
@@ -998,7 +997,6 @@ import NotificationProviderSettingsPage from "../modules/system/notification/Not
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
-import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
@@ -2398,7 +2396,7 @@ function documentTypeByFormTabId(tabId: string): OpenableDocumentType | "" {
   return formMap[tabId] ?? "";
 }
 function canShowEntry(entry: ShellEntry) {
-  return showInNavigation(entry.id) && canOpenEntry(entry);
+  return entry.id !== "role-permission-settings" && showInNavigation(entry.id) && canOpenEntry(entry);
 }
 const bomSeed = ref({ productCode: "", bomId: "" });
 function openBomQuery(row: Record<string, unknown>) {

@@ -66,11 +66,132 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(call(post(API+"tasks"),body,200)).isEqualTo(result);
         return result.path("ids").get(0).asText();
     }
+    private static final String SYSTEM="/api/system/", USERS=SYSTEM+"managed-users/", GROUPS=SYSTEM+"roles/";
+    private Map<String,Object> renameBody(UUID user,String name) {
+        return Map.of("newUsername",name,"expectedVersion",platform.queryForObject(
+            "SELECT version FROM sys_user WHERE id=?",Long.class,user));
+    }
+    private int compete(UUID user,String name) throws Exception {
+        return mvc.perform(put(USERS+user+"/username").session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsBytes(renameBody(user,name)))).andReturn().getResponse().getStatus();
+    }
+    private void signIn(String name) throws Exception {
+        var body=Map.of("username",name,"password",System.getenv("BLD_BOOTSTRAP_PASSWORD"),"accountSetCode",account.get("code"));
+        var login=mvc.perform(post(SYSTEM+"login").contentType("application/json").content(json.writeValueAsBytes(body))).andReturn();
+        assertThat(login.getResponse().getStatus()).isEqualTo(200);
+        session=(org.springframework.mock.web.MockHttpSession)login.getRequest().getSession(false);
+    }
+    private void organization() throws Exception {
+        var admin=session;
+        var departments=SYSTEM+"departments";
+        String root=call(post(departments),Map.of("name","事业部"),200).get("id").asText();
+        String child=call(post(departments),Map.of("name","库房","parentId",root),200).get("id").asText();
+        call(put(departments+"/"+root),Map.of("name","事业部","parentId",child,"expectedVersion",0),409);
+        call(delete(departments+"/"+root+"?expectedVersion=0"),null,409);
+        call(delete(GROUPS+"ADMIN?expectedVersion=0"),null,409);
+        call(patch(GROUPS+"ADMIN"),Map.of("enabled",false,"expectedVersion",0),409);
+        var otherAdmins=platform.queryForList("""
+            SELECT u.id FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id JOIN sys_role r ON ur.role_id=r.id
+            WHERE u.enabled AND r.code='ADMIN' AND u.id<>?
+            """,UUID.class,me);
+        try {
+            otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=false WHERE id=?",user));
+            call(put(USERS+me),Map.of("displayName","管理员","roleCode","ADMIN","enabled",false),409);
+        } finally {
+            otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=true WHERE id=?",user));
+        }
+        var rights=List.of("system.role_permission.manage");
+        for(var code:List.of("ORG268","COPY268"))
+            call(post(SYSTEM+"roles"),Map.of("code",code,"name",code,"permissionCodes",rights),201);
+        call(delete(GROUPS+"COPY268?expectedVersion=0"),null,200);
+        var group=platform.queryForObject("SELECT id FROM sys_role WHERE code='ORG268'",UUID.class);
+        var first=UUID.randomUUID();
+        var second=UUID.randomUUID();
+        for(var person:List.of(first,second)) {
+            var role=person.equals(first)?"ORG268":"ADMIN";
+            platform.update("""
+                INSERT INTO sys_user(id,username,display_name,password_hash,department_id)
+                SELECT ?,?,?,password_hash,?::uuid FROM sys_user WHERE username=?
+                """,person,"U"+person,"员工"+person.toString().substring(0,5),child,owner);
+            platform.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE code=?",person,role);
+            platform.update("""
+                INSERT INTO sys_user_account_set(user_id,account_set_id,role_id,role_code,is_default)
+                SELECT ?,?::uuid,id,?,true FROM sys_role WHERE code=?
+                """,person,id,role.equals("ADMIN")?"ADMIN":"MEMBER",role);
+        }
+        call(delete(departments+"/"+child+"?expectedVersion=0"),null,409);
+        var resetId=platform.queryForObject("""
+            INSERT INTO sys_password_reset_request(username,contact_note,requested_user_id) VALUES (?,'',?) RETURNING id
+            """,UUID.class,"U"+first,first);
+        call(put(SYSTEM+"password-reset-requests/"+resetId),Map.of("userId",second,"status","REJECTED"),409);
+        call(put(SYSTEM+"password-reset-requests/"+resetId),Map.of("userId",first,"status","REJECTED"),200);
+        assertThat(call(get(SYSTEM+"managed-users?departmentId="+child+"&roleId="+group+"&enabled=true"),null,200)
+            .get("users").toString()).contains(first.toString()).doesNotContain(second.toString());
+        call(delete(GROUPS+"ORG268?expectedVersion=0"),null,409);
+        var people=API+"recipients?departmentId="+child;
+        assertThat(call(get(people+"&roleId="+group),null,200).toString()).contains(first.toString(),"ORG268","库房").doesNotContain(second.toString());
+        assertThat(call(get(people+"&docType=purchaseOrder&intent=AUDIT"),null,200).toString()).contains(second.toString()).doesNotContain(first.toString());
+        signIn("U"+first);
+        call(put(USERS+first+"/username"),renameBody(first,"Other268"),403);
+        var sub=session;
+        session=admin;
+        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
+        session=sub;
+        call(get(API+"recipients"),null,401);
+        session=admin;
+        call(patch(GROUPS+"ORG268"),Map.of("name","库管","enabled",false,"expectedVersion",1),200);
+        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2),200);
+        String links=SYSTEM+"current-account-employee-links";
+        var row=call(get(links),null,200).get("employeeLinks").findParents("userId").stream()
+            .filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
+        var bound=call(post(links+"/"+first+"/create"),Map.of("version",row.get("grantVersion"),"scopeToken",row.get("scopeToken")),200);
+        var created=bound.get("employeeLinks").findParents("userId").stream().filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
+        assertThat(created.get("employeeCode").asText()).startsWith("YG");
+        assertThat(call(get(links+"/candidates"),null,200).toString()).doesNotContain(created.get("employeeCode").asText());
+        var user=Map.of("username","Linked268","displayName","员工268","roleCode","MEMBER",
+            "password",System.getenv("BLD_BOOTSTRAP_PASSWORD"),"departmentId",child,
+            "accountSetCodes",List.of(account.get("code")),"accountSetRoleIds",Map.of(account.get("code"),group));
+        var save=links+"/save-user";
+        call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","NO268"),404);
+        assertThat(platform.queryForObject("SELECT count(*) FROM sys_user WHERE username='Linked268'",Integer.class)).isZero();
+        raw.update("INSERT INTO md_employee(code,name,enabled,audit_status) VALUES('YG268','员工268',true,'AUDITED')");
+        var linked=call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","YG268"),200);
+        assertThat(call(get(links),null,200).toString()).contains(linked.get("createdUserId").asText(),"YG268");
+        assertThat(call(get(GROUPS+"ORG268/members"),null,200).toString()).contains("员工268");
+        call(put(departments+"/"+child),Map.of("name","库房二","expectedVersion",0),200);
+        call(put(departments+"/"+child),Map.of("name","库房三","expectedVersion",0),409);
+        call(delete(departments+"/"+root+"?expectedVersion=0"),null,200);
+        String preset="/api/list-presets/production-plan-list",jobs="/api/master-data/import/jobs/";
+        signIn("U"+second);
+        call(post(preset),Map.of("scope","PERSONAL","name","我的筛选268"),200);
+        var bytes=BomHardeningTest.workbook(sheet -> BomHardeningTest.importLine(sheet,2,"CP-001","PJ-014","1",""));
+        var file=new org.springframework.mock.web.MockMultipartFile("file","test.xlsx","application/octet-stream",bytes);
+        var preview=mvc.perform(multipart(jobs+"bom/preview").file(file).session(session).header(HEADER,id)).andReturn().getResponse();
+        assertThat(preview.getStatus()).isEqualTo(201);
+        var job=jobs+json.readTree(preview.getContentAsByteArray()).get("id").asText();
+        var rename=USERS+second+"/username";
+        assertThat(call(put(rename),renameBody(second,"Renamed268"),200).path("selfRenamed").asBoolean()).isTrue();
+        call(get(API+"recipients"),null,401);
+        signIn("Renamed268");
+        assertThat(call(get(preset),null,200).toString()).contains("我的筛选268");
+        call(get(job),null,200);
+        session=admin;
+        assertThat(call(get(preset),null,200).toString()).doesNotContain("我的筛选268");
+        call(get(job),null,404);
+        call(put(USERS+first+"/username"),renameBody(first,"u"+second),409);
+        call(put(rename),renameBody(second,"U"+second),200);
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var one=pool.submit(()->compete(first,"Racer268"));
+            var two=pool.submit(()->compete(second,"racer268"));
+            assertThat(List.of(one.get(),two.get())).containsExactlyInAnyOrder(200,409);
+        }
+    }
     @Test void personalAndAudit() throws Exception {
         open();
         checkStreamAndAccess();
+        organization();
         var recipients=call(get(API+"recipients?docType=purchaseOrder&intent=AUDIT"),null,200);
-        assertThat(recipients.toString()).contains(me.toString()).doesNotContain("username","role","email");
+        assertThat(recipients.toString()).contains(me.toString()).doesNotContain("username","rights","email");
         String audit=task("AUDIT"),cancelled=task("AUDIT"),notice=task("ACK"),handle=task("HANDLE");
         var version=Map.of("expectedVersion",0);
         call(post(API+"tasks/"+audit+"/complete"),version,409);
@@ -370,7 +491,15 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(count("urgent_watch WHERE active AND watch_state='SHORT'")).isOne();
         raw.update("UPDATE production_plan_line SET priority=priority+1 WHERE line_no=1");
         balance(0);
+        assertThat(raw.update("""
+            UPDATE collab_event SET attempts=1,error_code='RETRY',next_retry_at=now()+interval '1 hour'
+            WHERE processed_at IS NULL AND source_type='inv_stock_balance'
+            """)).isOne();
         balance(10);
+        consume();
+        assertThat(count("collab_event WHERE processed_at IS NULL")).isEqualTo(3);
+        assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(4);
+        raw.update("UPDATE collab_event SET next_retry_at=now() WHERE error_code='RETRY'");
         drain();
         assertThat(count("urgent_watch WHERE epoch=5 AND watch_state='READY'")).isOne();
         assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(5);

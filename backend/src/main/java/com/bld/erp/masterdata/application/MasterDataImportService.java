@@ -253,7 +253,7 @@ public final class MasterDataImportService {
         var page = positivePage(requestedPage);
         var pageSize = boundedPageSize(requestedPageSize, DEFAULT_JOB_PAGE_SIZE, MAX_JOB_PAGE_SIZE);
         var scope = currentScope();
-        args.addAll(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId(),scope.username()));
+        args.addAll(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId()));
         if (type!=null) args.add(type);
         expireOwned(scope,null,type);
         var total = jdbcTemplate.queryForObject("""
@@ -262,7 +262,6 @@ public final class MasterDataImportService {
             WHERE account_set_id = ?::uuid
               AND account_set_code = ?
               AND created_by = ?::uuid
-              AND created_by_username = ?
             """+filter, Long.class,args.toArray());
         args.add(pageSize);
         args.add(pageOffset(page,pageSize));
@@ -287,7 +286,6 @@ public final class MasterDataImportService {
             WHERE account_set_id = ?::uuid
               AND account_set_code = ?
               AND created_by = ?::uuid
-              AND created_by_username = ?
             """+filter+" ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",args.toArray()
         ).stream().map(row -> view(row, List.of(), 1, 0, 0)).toList();
         return new JobPage(page, pageSize, total == null ? 0 : total, jobs);
@@ -834,11 +832,10 @@ public final class MasterDataImportService {
               AND account_set_id = ?::uuid
               AND account_set_code = ?
               AND created_by = ?::uuid
-              AND created_by_username = ?
             %s
             """.formatted(forUpdate ? "FOR UPDATE" : ""),
             id.toString(), scope.accountSetId().toString(), scope.accountSetCode(),
-            scope.userId().toString(), scope.username()
+            scope.userId().toString()
         );
         if (rows.isEmpty()) {
             if (Boolean.TRUE.equals(jdbcTemplate.queryForObject(
@@ -870,7 +867,7 @@ public final class MasterDataImportService {
     }
 
     private void expireOwned(Scope scope, UUID id,String type) {
-        var args=new ArrayList<Object>(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId(),scope.username()));
+        var args=new ArrayList<Object>(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId()));
         String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL":" AND import_type=?";
         if (type!=null) args.add(type);
         if (id!=null) {
@@ -891,7 +888,6 @@ public final class MasterDataImportService {
             WHERE account_set_id = ?::uuid
               AND account_set_code = ?
               AND created_by = ?::uuid
-              AND created_by_username = ?
               AND status IN ('VALIDATED', 'INVALID', 'STALE', 'FAILED')
               AND expires_at <= now()
             """ + filter;

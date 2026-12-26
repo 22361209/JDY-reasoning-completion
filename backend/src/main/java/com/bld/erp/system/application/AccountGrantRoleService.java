@@ -55,8 +55,22 @@ public final class AccountGrantRoleService {
         }
     }
 
+    public void lockAdministration() {
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(268)");
+    }
+
+    public void requireAdministrator() {
+        if(!jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id
+              JOIN sys_role r ON r.id=ur.role_id AND r.enabled AND r.code='ADMIN'
+              JOIN sys_user_account_set g ON g.user_id=u.id AND g.enabled JOIN sys_role ar ON ar.id=g.role_id AND ar.enabled
+              JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
+              WHERE u.enabled)
+            """,Boolean.class)) throw new ResponseStatusException(HttpStatus.CONFLICT,"至少保留一名可登录的系统管理员");
+    }
+
     public void invalidate(String userId) {
-        jdbcTemplate.update("UPDATE sys_user SET session_generation=session_generation+1 WHERE id=?::uuid",userId);
+        jdbcTemplate.update("UPDATE sys_user SET active_session_token=NULL,active_session_started_at=NULL,session_generation=session_generation+1 WHERE id=?::uuid",userId);
         jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id=?::uuid",userId);
         sessions.disconnectUserStreams(userId);
     }

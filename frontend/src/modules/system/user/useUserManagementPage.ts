@@ -1,401 +1,183 @@
-import { computed, onMounted, reactive, ref } from "vue";
-import {
-  createManagedUser,
-  fetchCurrentAccountEmployeeLinks,
-  fetchManagedUsers,
-  handlePasswordResetRequest,
-  resetManagedUserPassword,
-  setCurrentAccountEmployeeLink,
-  unlockManagedUser,
-  updateManagedUser,
-  type ManagedRole,
-  type ManagedUser,
-  type CurrentAccountEmployeeLink,
-  type PasswordResetRequestItem,
-  type SystemAccountSet
-} from "../../../services/systemApi";
+import { computed, onMounted, ref } from "vue";
+import { organizationRequest as api, type ManagedUser, type ManagedUsersPayload, type CurrentAccountEmployeeLink,
+  type PasswordResetRequestItem, type RolePermissionRole, type PermissionCatalogItem } from "../../../services/systemApi";
 
-export function useUserManagementPage(options: {
-  canManage: () => boolean;
-  currentAccountSetCode: () => string;
-  onNotificationsChanged: () => void;
-}) {
-  const managedUsers = ref<ManagedUser[]>([]);
-  const managedRoles = ref<ManagedRole[]>([]);
-  const managedAccountSets = ref<SystemAccountSet[]>([]);
-  const employeeLinks = ref<CurrentAccountEmployeeLink[]>([]);
-  const employeeSelectorOpen = ref(false);
-  const employeeCandidateCode = ref("");
-  const employeeCandidateName = ref("");
-  const passwordResetRequests = ref<PasswordResetRequestItem[]>([]);
-  const selectedPasswordResetRequestId = ref("");
-  const passwordResetHandleNote = ref("");
-  const selectedManagedUsername = ref("");
-  const userManagementMode = ref<"edit" | "create">("edit");
-  const userManagementMessage = ref("");
-  const managedUserPassword = ref("");
-  const managedUserForm = reactive({
-    username: "",
-    displayName: "",
-    roleCode: "WAREHOUSE",
-    enabled: true,
-    accountSetCodes: [] as string[],
-    accountSetRoleIds: {} as Record<string, string>,
-    defaultAccountSetCode: ""
+type User = ManagedUser & { version:number; departmentId:string|null; departmentName:string|null };
+type Directory = Omit<ManagedUsersPayload,"users"|"passwordResetRequests"> & {
+  platformAdmin:boolean; currentUserId:string; users:User[];
+  passwordResetRequests:(PasswordResetRequestItem & {userId:string})[];
+};
+type Department = { id:string; parentId:string|null; name:string; enabled:boolean; sortOrder:number; version:number; memberCount:number };
+export type Group = RolePermissionRole & { version:number; builtIn:boolean; memberCount:number };
+type Employee = { name:string; code:string };
+type Link = CurrentAccountEmployeeLink & { userId:string };
+const linksPath = "current-account-employee-links";
+const blankDepartment = ():Department => ({id:"",parentId:null,name:"",enabled:true,sortOrder:0,version:0,memberCount:0});
+
+export function useUserManagementPage(props:{currentAccountSetCode:string;initialGroups:boolean;canManage:boolean}, signOut:(username:string)=>void) {
+  const groups=ref(props.initialGroups), busy=ref(false), message=ref(""), modal=ref("");
+  const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<Group[]>([]), permissions=ref<PermissionCatalogItem[]>([]);
+  const links=ref<Link[]>([]), dept=ref(blankDepartment()), selected=ref(""), search=ref(""), page=ref(1), status=ref(""), role=ref("");
+  const batch=ref(""), candidates=ref<Employee[]>([]), keyword=ref(""), employeePage=ref(1);
+  const login=ref(""), password=ref(""), note=ref("");
+  const profile=(u?:User)=>({
+    id:u?.id||"", username:u?.username||"", displayName:u?.displayName||"", enabled:u?.enabled??true,
+    admin:u?.roleCode==="ADMIN", departmentId:u ? u.departmentId : selected.value||null,
+    password:"", expectedVersion:u?.version, defaultAccountSetCode:u?.defaultAccountSetCode||props.currentAccountSetCode,
+    accountSetCodes:u ? u.accountSetRoles?.map(g=>g.accountSetCode)??[] : [props.currentAccountSetCode],
+    grants:Object.fromEntries((u?.accountSetRoles||[]).map(g=>[g.accountSetCode,g.roleId])) as Record<string,string>,
+    employee:undefined as Employee|null|undefined, createEmployee:false
   });
-  const selectedManagedUser = computed(() => managedUsers.value.find((user) => user.username === selectedManagedUsername.value) ?? null);
-  const pendingPasswordResetRequests = computed(() => passwordResetRequests.value.filter((request) => request.status === "PENDING"));
-  const selectedPasswordResetRequest = computed(() => passwordResetRequests.value.find((request) => request.id === selectedPasswordResetRequestId.value && request.status === "PENDING") ?? null);
-
-  onMounted(loadManagedUsers);
-
-  async function loadManagedUsers() {
-    const [result, linkResult] = await Promise.all([
-      fetchManagedUsers(),
-      fetchCurrentAccountEmployeeLinks()
+  const draft=ref(profile()), snapshot=ref(""), original=ref<User>();
+  const link=computed(()=>links.value.find(l=>l.userId===draft.value.id));
+  const pending=computed(()=>directory.value?.passwordResetRequests.filter(p=>p.status==="PENDING")||[]);
+  const tree=computed(()=>{
+    const rows:(Department & {label:string})[]=[];
+    function visit(parent:string|null,indent:string) {
+      for(const d of departments.value.filter(d=>d.parentId===parent)){
+        rows.push({...d,label:indent+d.name+(d.enabled?"":"（停用）")});
+        visit(d.id,indent+"　");
+      }
+    }
+    visit(null,"");
+    return rows;
+  });
+  const filtered=computed(()=>directory.value?.users.filter(u=>
+    (!selected.value || (u.departmentId||"-")===selected.value) &&
+    (!role.value || u.accountSetRoles?.some(g=>g.accountSetCode===props.currentAccountSetCode && g.roleId===role.value)) &&
+    (!status.value || String(u.enabled)===status.value))||[]);
+  function mayLeave() {
+    return !snapshot.value || snapshot.value===JSON.stringify(draft.value) || window.confirm("更改尚未保存，确认放弃？");
+  }
+  function choose(u?:User,force=false) {
+    if(!force && !mayLeave()) return;
+    original.value=u;
+    draft.value=profile(u);
+    if(!u && selected.value==="-") draft.value.departmentId=null;
+    snapshot.value=JSON.stringify(draft.value);
+    modal.value=message.value=password.value=note.value="";
+  }
+  async function run(work:()=>Promise<void>) {
+    if(busy.value) return;
+    busy.value=true;
+    message.value="";
+    try { await work(); }
+    catch(error) { message.value=error instanceof Error?error.message:"请求失败，请重试"; }
+    finally { busy.value=false; }
+  }
+  async function load(id=draft.value.id) {
+    const params=new URLSearchParams({page:String(page.value),q:search.value});
+    if(selected.value==="-") params.set("unassigned","true");
+    else if(selected.value) params.set("departmentId",selected.value);
+    if(role.value) params.set("roleId",role.value);
+    if(status.value) params.set("enabled",status.value);
+    const [users,org,rights,employees]=await Promise.all([
+      api<Directory>("managed-users?"+params),
+      api<Department[]>("departments"),api<{roles:Group[];permissions:PermissionCatalogItem[]}>("role-permissions"),
+      api<{employeeLinks:Link[]}>(linksPath).catch(error=>{
+        if(error instanceof Error && error.message.includes("无权")) return {employeeLinks:[]};
+        throw error;
+      })
     ]);
-    if (!result.ok || !result.data) {
-      userManagementMessage.value = result.message;
-      return;
-    }
-    employeeLinks.value = linkResult.ok ? linkResult.data : [];
-    managedUsers.value = mergeEmployeeLinks(result.data.users);
-    managedRoles.value = result.data.roles;
-    managedAccountSets.value = result.data.accountSets ?? [];
-    passwordResetRequests.value = result.data.passwordResetRequests ?? [];
-    if (!pendingPasswordResetRequests.value.some((request) => request.id === selectedPasswordResetRequestId.value)) {
-      selectedPasswordResetRequestId.value = pendingPasswordResetRequests.value[0]?.id ?? "";
-    }
-    if (userManagementMode.value !== "create" && !managedUsers.value.some((user) => user.username === selectedManagedUsername.value)) {
-      selectedManagedUsername.value = managedUsers.value[0]?.username ?? "";
-    }
-    if (selectedManagedUsername.value) {
-      applySelectedManagedUser();
-    }
-    userManagementMessage.value = linkResult.ok ? "" : linkResult.message;
+    directory.value=users;
+    departments.value=org;
+    roles.value=rights.roles;
+    permissions.value=rights.permissions;
+    links.value=employees.employeeLinks;
+    choose(users.users.find(u=>u.id===id)||filtered.value[0],true);
   }
-
-  function selectManagedUser(username: string) {
-    selectedManagedUsername.value = username;
-    userManagementMode.value = "edit";
-    employeeSelectorOpen.value = false;
-    employeeCandidateCode.value = "";
-    employeeCandidateName.value = "";
-    applySelectedManagedUser();
-    userManagementMessage.value = "";
-    const pendingRequest = pendingPasswordResetRequests.value.find((request) => request.username === username);
-    if (pendingRequest) {
-      selectedPasswordResetRequestId.value = pendingRequest.id;
-    }
+  function browse(n:number) {
+    if(!mayLeave()) return;
+    page.value=n;
+    void run(()=>load(""));
   }
-
-  function selectPasswordResetRequest(requestId: string) {
-    selectedPasswordResetRequestId.value = requestId;
-    const request = selectedPasswordResetRequest.value;
-    if (request && managedUsers.value.some((user) => user.username === request.username)) {
-      selectedManagedUsername.value = request.username;
-      userManagementMode.value = "edit";
-      applySelectedManagedUser();
-    }
-    passwordResetHandleNote.value = "";
-    userManagementMessage.value = "";
+  function selectDepartment(id:string) {
+    if(!mayLeave()) return;
+    selected.value=id;
+    page.value=1;
+    void run(()=>load(""));
   }
-
-  function applySelectedManagedUser() {
-    const user = selectedManagedUser.value;
-    if (!user) {
-      return;
-    }
-    managedUserForm.username = user.username;
-    managedUserForm.displayName = user.displayName;
-    managedUserForm.roleCode = user.roleCode;
-    managedUserForm.enabled = user.enabled;
-    managedUserForm.accountSetRoleIds = Object.fromEntries((user.accountSetRoles ?? []).map(row => [row.accountSetCode, row.roleId]));
-    managedUserForm.accountSetCodes = splitAccountSetCodes(user.accountSetCodes);
-    managedUserForm.defaultAccountSetCode = user.defaultAccountSetCode || managedUserForm.accountSetCodes[0] || managedAccountSets.value[0]?.code || "";
-    managedUserPassword.value = "";
+  function editDepartment(row?:Department) {
+    dept.value=row?{...row}:{...blankDepartment(),parentId:selected.value && selected.value!=="-"?selected.value:null};
+    modal.value="部门设置";
   }
-
-  function managedUserStateLabel(user: ManagedUser) {
-    if (!user.enabled) {
-      return "禁用";
-    }
-    if (user.locked) {
-      return "已锁定";
-    }
-    return "启用";
-  }
-
-  function employeeLinkStateLabel(user: ManagedUser) {
-    if (!user.employeeCode) {
-      return hasGrantVersion(user) ? "未关联" : "当前账套未授权";
-    }
-    if (!user.employeeName) {
-      return "主档不可用（关联保留）";
-    }
-    if (user.employeeEnabled === false) {
-      return "已禁用（关联保留）";
-    }
-    if (user.employeeAuditStatus !== "AUDITED" && user.employeeAuditStatus !== "已审核") {
-      return "草稿（关联保留）";
-    }
-    return "已审核 / 启用";
-  }
-
-  function startCreateManagedUser() {
-    userManagementMode.value = "create";
-    selectedManagedUsername.value = "";
-    managedUserForm.username = "";
-    managedUserForm.displayName = "";
-    managedUserForm.roleCode = managedRoles.value.find((role) => role.code === "WAREHOUSE")?.code ?? managedRoles.value[0]?.code ?? "";
-    managedUserForm.enabled = true;
-    const currentAccountSetCode = options.currentAccountSetCode().trim();
-    const defaultAccountSetCode = currentAccountSetCode
-      || managedAccountSets.value[0]?.code
-      || "";
-    managedUserForm.accountSetRoleIds = {};
-    managedUserForm.accountSetCodes = defaultAccountSetCode ? [defaultAccountSetCode] : [];
-    managedUserForm.defaultAccountSetCode = managedUserForm.accountSetCodes[0] ?? "";
-    managedUserPassword.value = "";
-    employeeSelectorOpen.value = false;
-    employeeCandidateCode.value = "";
-    employeeCandidateName.value = "";
-    userManagementMessage.value = "";
-  }
-
-  async function saveManagedUser() {
-    if (!managedUserForm.accountSetCodes.length) {
-      userManagementMessage.value = "请至少授权一个账套";
-      return;
-    }
-    if (!options.canManage()) {
-      userManagementMessage.value = "当前角色无权维护用户。";
-      return;
-    }
-    const result = userManagementMode.value === "create"
-      ? await createManagedUser({ ...managedUserForm, password: managedUserPassword.value })
-      : await updateManagedUser(managedUserForm.username, {
-        displayName: managedUserForm.displayName,
-        roleCode: managedUserForm.roleCode,
-        enabled: managedUserForm.enabled,
-        accountSetRoleIds: managedUserForm.accountSetRoleIds,
-        accountSetCodes: managedUserForm.accountSetCodes,
-        defaultAccountSetCode: managedUserForm.defaultAccountSetCode
-      });
-    if (!result.ok || !result.data) {
-      userManagementMessage.value = result.message || "用户保存失败。";
-      return;
-    }
-    selectedManagedUsername.value = managedUserForm.username;
-    userManagementMode.value = "edit";
-    await loadManagedUsers();
-    userManagementMessage.value = "用户已保存";
-  }
-
-  async function resetManagedUserPasswordAction() {
-    if (!options.canManage() || userManagementMode.value === "create") {
-      return;
-    }
-    const result = await resetManagedUserPassword(managedUserForm.username, managedUserPassword.value);
-    if (!result.ok) {
-      userManagementMessage.value = result.message || "密码重置失败。";
-      return;
-    }
-    managedUserPassword.value = "";
-    await loadManagedUsers();
-    options.onNotificationsChanged();
-    userManagementMessage.value = "密码已重置，待处理找回申请已标记完成";
-  }
-
-  async function rejectPasswordResetRequestAction() {
-    if (!options.canManage() || !selectedPasswordResetRequest.value) {
-      return;
-    }
-    const result = await handlePasswordResetRequest(selectedPasswordResetRequest.value.id, "REJECTED", passwordResetHandleNote.value || "身份核验未通过");
-    if (!result.ok || !result.data) {
-      userManagementMessage.value = result.message || "找回申请处理失败。";
-      return;
-    }
-    managedUsers.value = mergeEmployeeLinks(result.data.users);
-    managedRoles.value = result.data.roles;
-    passwordResetRequests.value = result.data.passwordResetRequests ?? [];
-    selectedPasswordResetRequestId.value = pendingPasswordResetRequests.value[0]?.id ?? "";
-    passwordResetHandleNote.value = "";
-    options.onNotificationsChanged();
-    userManagementMessage.value = "找回申请已驳回";
-  }
-
-  async function unlockManagedUserAction() {
-    if (!options.canManage() || userManagementMode.value === "create" || !selectedManagedUser.value?.locked) {
-      return;
-    }
-    const result = await unlockManagedUser(managedUserForm.username);
-    if (!result.ok || !result.data) {
-      userManagementMessage.value = result.message || "解除锁定失败。";
-      return;
-    }
-    managedUsers.value = mergeEmployeeLinks(result.data.users);
-    managedRoles.value = result.data.roles;
-    passwordResetRequests.value = result.data.passwordResetRequests ?? passwordResetRequests.value;
-    selectedManagedUsername.value = managedUserForm.username;
-    applySelectedManagedUser();
-    userManagementMessage.value = "账号锁定已解除";
-  }
-
-  function setUserManagementMessage(message: string) {
-    userManagementMessage.value = message;
-  }
-
-  function mergeEmployeeLinks(users: ManagedUser[]) {
-    const linksByUsername = new Map(employeeLinks.value.map((link) => [link.username, link]));
-    return users.map((user) => {
-      const link = linksByUsername.get(user.username);
-      return {
-        ...user,
-        grantId: link?.grantId,
-        grantVersion: link?.grantVersion,
-        employeeLinkScopeToken: link?.scopeToken,
-        employeeCode: link?.employeeCode ?? "",
-        employeeName: link?.employeeName ?? "",
-        employeeEnabled: link?.employeeEnabled,
-        employeeAuditStatus: link?.employeeAuditStatus ?? ""
-      };
+  function storeDepartment(remove=false) {
+    if(!mayLeave() || (remove && !window.confirm("确认删除此部门？"))) return;
+    void run(async()=>{
+      const d=dept.value;
+      const path="departments"+(d.id?"/"+d.id:"");
+      if(remove) { await api(path+"?expectedVersion="+d.version,"DELETE"); selected.value=""; }
+      else await api(path,d.id?"PUT":"POST",{name:d.name,sortOrder:d.sortOrder,parentId:d.parentId,enabled:d.enabled,expectedVersion:d.version});
+      await load();
     });
   }
-
-  function openEmployeeSelector() {
-    if (!options.canManage() || userManagementMode.value !== "edit") {
-      return;
-    }
-    if (!hasCurrentAccountGrantVersion()) {
-      userManagementMessage.value = "该用户未获得当前账套授权，不能关联员工。";
-      return;
-    }
-    employeeSelectorOpen.value = true;
-    userManagementMessage.value = "";
+  function findEmployee(n=1) {
+    void run(async()=>{
+      candidates.value=await api<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value));
+      employeePage.value=n;
+      modal.value="关联已有员工";
+    });
   }
-
-  function closeEmployeeSelector() {
-    employeeSelectorOpen.value = false;
+  function pick(employee:Employee|null) {
+    draft.value.employee=employee;
+    draft.value.createEmployee=false;
+    if(employee) draft.value.displayName=employee.name;
+    modal.value="";
   }
-
-  function selectEmployeeCandidate(code: string, name: string) {
-    employeeCandidateCode.value = code.trim();
-    employeeCandidateName.value = name.trim();
-    employeeSelectorOpen.value = false;
-    userManagementMessage.value = "";
+  function applyGroup() {
+    if(batch.value) for(const code of draft.value.accountSetCodes) draft.value.grants[code]=batch.value;
   }
-
-  async function linkSelectedEmployee() {
-    if (!employeeCandidateCode.value) {
-      userManagementMessage.value = "请先选择要关联的员工。";
-      return;
-    }
-    await updateEmployeeLink(employeeCandidateCode.value);
+  function save() {
+    void run(async()=>{
+      const d=draft.value;
+      if(!d.accountSetCodes.includes(d.defaultAccountSetCode)) throw Error("请指定一个已授权的默认账套");
+      if(d.accountSetCodes.some(code=>!d.grants[code])) throw Error("请为每个已勾账套选择权限用户组");
+      const user={username:d.username,displayName:d.displayName,password:d.password,departmentId:d.departmentId,
+        enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN"?original.value.roleCode:"MEMBER",
+        accountSetCodes:d.accountSetCodes,defaultAccountSetCode:d.defaultAccountSetCode,
+        accountSetRoleIds:Object.fromEntries(d.accountSetCodes.map(code=>[code,d.grants[code]]))};
+      const result=d.createEmployee || d.employee!==undefined
+        ? await api<{createdUserId:string}>(linksPath+"/save-user","POST",{userId:d.id||null,user,
+          scopeToken:links.value[0]?.scopeToken,grantVersion:link.value?.grantVersion,
+          createEmployee:d.createEmployee,employeeCode:d.employee?.code??null})
+        : await api<{createdUserId?:string}>(d.id?"managed-users/"+d.id:"managed-users",d.id?"PUT":"POST",user);
+      if(d.id===directory.value?.currentUserId) return signOut(d.username);
+      if(!d.id) { search.value=d.username; page.value=1; selected.value=role.value=status.value=""; }
+      await load(result.createdUserId||d.id);
+      message.value="账户已保存";
+    });
   }
-
-  async function unlinkSelectedEmployee() {
-    if (!selectedManagedUser.value?.employeeCode) {
-      return;
-    }
-    await updateEmployeeLink(null);
+  function rename() {
+    const d=draft.value;
+    if(!mayLeave() || !window.confirm("将 "+d.username+" 改为 "+login.value+" 并结束此用户会话？")) return;
+    void run(async()=>{
+      const result=await api<{selfRenamed:boolean;username:string}>("managed-users/"+d.id+"/username","PUT",
+        {newUsername:login.value,expectedVersion:d.expectedVersion});
+      if(result.selfRenamed) return signOut(result.username);
+      search.value=result.username;
+      page.value=1;
+      await load();
+      message.value="登录名已修改";
+    });
   }
-
-  async function updateEmployeeLink(employeeCode: string | null) {
-    const user = selectedManagedUser.value;
-    if (!options.canManage() || userManagementMode.value !== "edit" || !user) {
-      return;
-    }
-    const version = Number(user.grantVersion);
-    if (!Number.isInteger(version) || version < 0) {
-      userManagementMessage.value = "当前账套授权版本缺失，请刷新后重试。";
-      return;
-    }
-    const scopeToken = String(user.employeeLinkScopeToken ?? "").trim();
-    if (!scopeToken) {
-      userManagementMessage.value = "当前账套作用域已失效，请刷新后重试。";
-      return;
-    }
-    const result = await setCurrentAccountEmployeeLink(user.username, { employeeCode, version, scopeToken });
-    if (!result.ok) {
-      userManagementMessage.value = result.message;
-      return;
-    }
-    employeeLinks.value = result.data;
-    managedUsers.value = mergeEmployeeLinks(managedUsers.value);
-    employeeCandidateCode.value = "";
-    employeeCandidateName.value = "";
-    userManagementMessage.value = employeeCode ? "当前账套员工关联已更新" : "当前账套员工关联已解除";
+  const resetTarget=ref("");
+  function chooseRequest(userId:string) {
+    resetTarget.value=userId;
+    password.value="";
+    modal.value="核验重置";
   }
-
-  function hasCurrentAccountGrantVersion() {
-    return hasGrantVersion(selectedManagedUser.value);
+  function secure(action:string,target=draft.value.id,request="") {
+    if(!mayLeave() || !target || !window.confirm("确认对所选账户执行此操作？")) return;
+    void run(async()=>{
+      if(request) await api("password-reset-requests/"+request,"PUT",{userId:target,status:"REJECTED",note:note.value});
+      else await api("managed-users/"+target+"/"+action,"PUT",action==="password"?{password:password.value}:{});
+      if(target===directory.value?.currentUserId && ["password","disconnect"].includes(action)) return signOut(directory.value.users.find(u=>u.id===target)?.username||"");
+      await load();
+      message.value="已处理";
+    });
   }
-
-  function hasGrantVersion(user: ManagedUser | null) {
-    const version = Number(user?.grantVersion);
-    return Number.isInteger(version) && version >= 0;
-  }
-
-  function splitAccountSetCodes(accountSetCodes?: string) {
-    if (!accountSetCodes) {
-      return [] as string[];
-    }
-    return accountSetCodes.split(",").map((code) => code.trim()).filter(Boolean);
-  }
-
-  function toggleAccountSetGrant(accountSetCode: string, checked: boolean) {
-    const next = new Set(managedUserForm.accountSetCodes);
-    if (checked) {
-      next.add(accountSetCode);
-      managedUserForm.accountSetRoleIds[accountSetCode] =
-        managedRoles.value.find(role => role.code === managedUserForm.roleCode)?.id ?? "";
-    } else {
-      next.delete(accountSetCode);
-      delete managedUserForm.accountSetRoleIds[accountSetCode];
-    }
-    managedUserForm.accountSetCodes = Array.from(next);
-    if (!managedUserForm.accountSetCodes.includes(managedUserForm.defaultAccountSetCode)) {
-      managedUserForm.defaultAccountSetCode = managedUserForm.accountSetCodes[0] ?? "";
-    }
-  }
-
-  return {
-    managedUsers,
-    managedRoles,
-    managedAccountSets,
-    employeeLinks,
-    employeeSelectorOpen,
-    employeeCandidateCode,
-    employeeCandidateName,
-    passwordResetRequests,
-    selectedPasswordResetRequestId,
-    passwordResetHandleNote,
-    selectedManagedUsername,
-    userManagementMode,
-    userManagementMessage,
-    managedUserPassword,
-    managedUserForm,
-    selectedManagedUser,
-    pendingPasswordResetRequests,
-    selectedPasswordResetRequest,
-    loadManagedUsers,
-    selectManagedUser,
-    selectPasswordResetRequest,
-    managedUserStateLabel,
-    employeeLinkStateLabel,
-    startCreateManagedUser,
-    saveManagedUser,
-    resetManagedUserPasswordAction,
-    rejectPasswordResetRequestAction,
-    unlockManagedUserAction,
-    openEmployeeSelector,
-    closeEmployeeSelector,
-    selectEmployeeCandidate,
-    linkSelectedEmployee,
-    unlinkSelectedEmployee,
-    hasCurrentAccountGrantVersion,
-    setUserManagementMessage,
-    toggleAccountSetGrant
-  };
+  onMounted(()=>{ if(props.canManage) void run(()=>load()); });
+  return {links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+    keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,run,load,browse,selectDepartment,
+    editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure};
 }
