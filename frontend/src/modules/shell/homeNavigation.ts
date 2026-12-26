@@ -22,11 +22,11 @@ export interface HomeNavigationModule {
 // These shell-mode entries have dedicated rendered pages in App.vue.
 // The visible quick-application placeholders deliberately are not included.
 export const implementedShellEntryIds = new Set([
-  "sales-catalog", "sales-inquiries", "sales-prospects",
   "bom-query", "steel-costing", "product-fitment", "customer-material-price", "supplier-material-price", "outsourcing-vendor-pool", "outsourcing-material-return-list",
   "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "notification-provider-settings",
-  "quality-drawing", "quality-daily"
+  "quality-drawing", "quality-daily",
+  "sales-catalog", "sales-inquiries", "sales-prospects"
 ]);
 
 // purchase-order-tracking is discovered through the list definition only.
