@@ -855,8 +855,6 @@ function cancelGroup(){
   watchGeneration++;
   if(co)co.candidates.value=[];
 }
-watch([kitAnalysisMode,()=>props.listKey,displayedRows],cancelGroup,{flush:"sync"});
-onBeforeUnmount(cancelGroup);
 function watchGroup(id:string){
   const generation=watchGeneration;
   void co?.group(id,()=>generation===watchGeneration && isKitAnalysisList.value && kitAnalysisMode.value==="PLAN");
@@ -872,18 +870,6 @@ const priorityLists:Record<string,string>={
   "purchase-in-list":"purchase-in","purchase-in-form-list":"purchase-in",
   "outsourcing-work-order-list":"outsourcing-work-order","outsourcing-receipt-list":"outsourcing-receipt"
 };
-if(co)watch([displayedRows,()=>props.listKey,co.revision,co.scope],async([page,list],_,cleanup)=>{
-  priorities.value={};
-  const type=priorityLists[list];
-  if(!type)return;
-  const ids=[...new Set(page.map(priorityId).filter(id=>/^[0-9a-f-]{36}$/i.test(id)))];
-  let stale=false;
-  cleanup(()=>{stale=true;});
-  for(let i=0;!stale && i<ids.length;i+=100){
-    const results=await co.request<Priority[]>("collaboration/priority",{type,ids:ids.slice(i,i+100)}).catch(()=>[]);
-    if(!stale)for(const p of results)priorities.value[p.id]=p;
-  }
-},{immediate:true});
 const {
   selectedRows,
   allDisplayedRowsSelected,
@@ -1470,6 +1456,22 @@ const listContext = computed(() => JSON.stringify([
   session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
   props.listKey, activeStockAlertProduct.value?.productCode, activeStockAlertProduct.value?.productName, activePendingTodo.value?.revision
 ]));
+// Both watchers read displayedRows during registration, including the initial list filters.
+watch([kitAnalysisMode,()=>props.listKey,displayedRows],cancelGroup,{flush:"sync"});
+onBeforeUnmount(cancelGroup);
+if(co)watch([displayedRows,()=>props.listKey,co.revision,co.scope],async([page,list],_,cleanup)=>{
+  priorities.value={};
+  const type=priorityLists[list];
+  if(!type)return;
+  const ids=[...new Set(page.map(priorityId).filter(id=>/^[0-9a-f-]{36}$/i.test(id)))];
+  let stale=false;
+  cleanup(()=>{stale=true;});
+  for(let i=0;!stale && i<ids.length;i+=100){
+    const results=await co.request<Priority[]>("collaboration/priority",{type,ids:ids.slice(i,i+100)}).catch(()=>[]);
+    if(!stale)for(const p of results)priorities.value[p.id]=p;
+  }
+},{immediate:true});
+
 let productContext = "";
 let pendingProductRestore: symbol | undefined;
 watch(() => isProductMasterList.value ? [query.keyword, query.status, selectedProductCategory.value, selectedProductName.value, activeFacet.value, snapshotColumnFilters()] : null, () => {

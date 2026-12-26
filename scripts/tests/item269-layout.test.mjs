@@ -10,6 +10,12 @@ const styles = read("styles/workspace.css");
 
 test("H1 create follows query, review retains first-record fallback in toolbar", () => {
   const list = component("DataListPage");
+  for (const watch of ["watch([kitAnalysisMode,()=>props.listKey,displayedRows]", "watch([displayedRows,()=>props.listKey"]) {
+    for (const dependency of ["listFilters", "isProductMasterList", "isBomList", "isDetailView"]) {
+      const declaration = list.indexOf("const " + dependency + " =");
+      assert.ok(declaration >= 0 && declaration < list.indexOf(watch), dependency + " must initialize before " + watch);
+    }
+  }
   assert.doesNotMatch(list,/business-head list-head/);
   assert.match(component("list/ListQueryBar"), /list-query"[\s\S]*slot name="trailing"/);
   assert.match(list, /#trailing>[\s\S]*createAction[\s\S]*list-toolbar"[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\]/);
