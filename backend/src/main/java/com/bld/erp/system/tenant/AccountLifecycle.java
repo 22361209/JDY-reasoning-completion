@@ -344,7 +344,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                     provision(r,actor,argument);
                 }
                 case "ARCHIVE" -> {
-                    registry.evictAndClose(account.toString());
+                    disableRoute(account);
                     verifiedBackup(account,backup(r,actor,job).toString());
                     check(db.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",account)==1);
                 }

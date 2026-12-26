@@ -133,12 +133,38 @@ public class UserManagementController {
         if(input.user()==null) throw conflict("请填写用户资料");
         return employeeAccountLinkService.withEmployee(input.scopeToken(),input.createEmployee()?()->{
             requireUserManagement();
-            if(input.userId()!=null) accountRoles.checkTarget(input.userId().toString());
+            var request=input.user();
+            checkDepartment(request.departmentId());
+            var role=platformIdentity(request.roleCode());
+            roleId(role);
+            accountRoles.checkRole(role,currentSessionService.permissionCodes(role));
+            if(input.userId()==null) {
+                var login=loginName(request.username());
+                passwordPolicy.validate(passwordHashService.requireInput(request.password()));
+                if(jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM sys_user WHERE lower(username)=lower(?))",Boolean.class,login))
+                    throw conflict("登录名已被使用");
+            } else {
+                checkLinkTarget(input,currentSessionService.currentAccountSetId());
+                if(request.expectedVersion()!=null && !request.expectedVersion().equals(jdbcTemplate.queryForObject(
+                    "SELECT version FROM sys_user WHERE id=?",Long.class,input.userId()))) throw conflict("用户已变化，请刷新");
+            }
             if(input.user().accountSetCodes()==null ||
                 !input.user().accountSetCodes().contains(currentSessionService.currentAccountSetCode()))
                 throw conflict("关联员工须授权当前账套");
             return required(input.user().displayName(),"姓名");
         }:null,code->saveLinkedUser(input,code));
+    }
+    private void checkLinkTarget(LinkedUser input,String account) {
+        var target=input.userId();
+        accountRoles.checkTarget(target.toString());
+        var versions=jdbcTemplate.queryForList("""
+            SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
+            """,Long.class,target,account);
+        if(!java.util.Objects.equals(versions.isEmpty()?null:versions.getFirst(),input.grantVersion()))
+            throw conflict("员工授权已变化，请刷新");
+        if(input.createEmployee() && jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND nullif(employee_code,'') IS NOT NULL)",
+            Boolean.class,target,account)) throw conflict("已关联员工");
     }
     private void requireUserManagement() {
         if(!currentSessionService.permissionCodes(currentSessionService.platformRoleCode()).contains("system.role_permission.manage"))
@@ -151,21 +177,13 @@ public class UserManagementController {
         UUID target=input.userId();
         if(input.user()==null) throw conflict("请填写用户资料");
         if(target!=null) {
-            accountRoles.checkTarget(target.toString());
-            var versions=jdbcTemplate.queryForList("""
-                SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
-                """,Long.class,target,account);
-            if(!java.util.Objects.equals(versions.isEmpty()?null:versions.getFirst(),input.grantVersion()))
-                throw conflict("员工授权已变化，请刷新");
+            checkLinkTarget(input,account);
             updateUser(target.toString(),input.user(),false);
         } else target=UUID.fromString(createUser(input.user()).get("createdUserId").toString());
         var grants=jdbcTemplate.queryForList("""
             SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
             """,Long.class,target,account);
         if(grants.isEmpty()) throw conflict("关联员工须授权当前账套");
-        if(input.createEmployee() && jdbcTemplate.queryForObject(
-            "SELECT EXISTS(SELECT FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND nullif(employee_code,'') IS NOT NULL)",
-            Boolean.class,target,account)) throw conflict("已关联员工");
         employeeAccountLinkService.saveCurrentAccountLink(target.toString(),input.createEmployee()?code:input.employeeCode(),grants.getFirst(),input.scopeToken());
         if(input.userId()!=null) accountRoles.invalidate(target.toString());
         return Map.of("createdUserId",target);

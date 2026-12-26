@@ -148,17 +148,62 @@ public class EmployeeAccountLinkService {
                 """,id,code,route.accountSetId(),route.databaseId());
             return display;
         });
-        tenantTransactions.executeWithoutResult(tx->{
-            tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
-            if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
-            tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
-        });
-        return platformTransactions.execute(tx->{
-            fence.run();
-            if(platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id)!=1)
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
-            return finish.apply(code);
+        try {
+            tenantTransactions.executeWithoutResult(tx->{
+                tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
+                platformTransactions.executeWithoutResult(check->{
+                    lockIntent(id);
+                    if(!pending(route,id,code))
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
+                });
+                tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
+                if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
+                tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
+            });
+            return platformTransactions.execute(tx->{
+                fence.run();
+                if(platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id)!=1)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
+                return finish.apply(code);
+            });
+        } catch(RuntimeException failure) {
+            try { compensate(route,id,code,false); }
+            catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
+    }
+
+    private void lockIntent(UUID id) {
+        // Fence the interval between the tenant cleanup commit and the platform intent deletion.
+        platformJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
+    }
+
+    private boolean pending(TenantContext.Snapshot route,UUID id,String code) {
+        return platformJdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
+              AND account_set_id=?::uuid AND database_id=?::uuid)
+            """,Boolean.class,id,code,route.accountSetId(),route.databaseId());
+    }
+
+    public void compensate(TenantContext.Snapshot route,UUID id,String code,boolean retry) {
+        platformTransactions.executeWithoutResult(tx->{
+            if(retry) {
+                if(!platformJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return;
+                if(!pending(route,id,code)) return;
+            } else new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
+            lockIntent(id);
+            // Never wait for a writer holding the tenant lock while we own the platform fence.
+            boolean cleaned=Boolean.TRUE.equals(tenantTransactions.execute(local->{
+                if(!tenantJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(hashtextextended(?,269))",
+                    Boolean.class,id.toString())) return false;
+                if(!platformJdbcTemplate.queryForObject("""
+                    SELECT EXISTS(SELECT FROM sys_user_account_set WHERE account_set_id=?::uuid AND employee_code=?)
+                    """,Boolean.class,route.accountSetId(),code))
+                    tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
+                return true;
+            }));
+            if(cleaned) platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id);
         });
     }
 

@@ -80,8 +80,8 @@ public class WatchService {
             UUID id;
             if(body.enabled) {
                 id=db.queryForObject("""
-                    INSERT INTO urgent_watch(plan_id,plan_line_id,watcher_user_id,watcher_display_name)
-                    VALUES(?,?,?,?) RETURNING id
+                    INSERT INTO urgent_watch(plan_id,plan_line_id,watcher_user_id,watcher_display_name,baseline_seq)
+                    VALUES(?,?,?,?,nextval(pg_get_serial_sequence('collab_event','seq'))) RETURNING id
                     """,UUID.class,plan,line,me.id(),me.name());
             } else {
                 id=(UUID)change.getFirst().get("id");
@@ -203,8 +203,8 @@ public class WatchService {
             if(!"SHORT".equals(k.state())) return;
             for(var id:db.queryForList("""
                 UPDATE urgent_watch SET watch_state='SHORT',version=version+1,updated_at=now()
-                WHERE active AND watch_state='READY' AND plan_line_id=? AND created_at<=
-                  (SELECT created_at FROM collab_event WHERE id=?) RETURNING id
+                WHERE active AND watch_state='READY' AND plan_line_id=? AND baseline_seq <
+                  (SELECT drop_seq FROM collab_event WHERE id=?) RETURNING id
                 """,UUID.class,line,event))
                 changed.addAll(db.queryForList(INVALIDATE+" AND watch_id=? AND intent='READY' RETURNING assignee_user_id",UUID.class,id));
         });

@@ -1,4 +1,5 @@
 CREATE TABLE urgent_watch (
+ baseline_seq bigint NOT NULL DEFAULT 0,
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), plan_id uuid NOT NULL, plan_line_id uuid NOT NULL,
  watcher_user_id uuid NOT NULL, watcher_display_name text NOT NULL,
  active boolean NOT NULL DEFAULT true, suspended boolean NOT NULL DEFAULT false,
@@ -27,7 +28,7 @@ CREATE INDEX task_sent ON collab_task(issuer_user_id,created_at);
 CREATE INDEX task_document ON collab_task(doc_type,doc_id,intent,status);
 CREATE INDEX task_watch ON collab_task(watch_id,status);
 CREATE TABLE collab_event (
- seq bigint GENERATED ALWAYS AS IDENTITY, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), kind text NOT NULL, source_type text NOT NULL,
+ drop_seq bigint NOT NULL DEFAULT 0, seq bigint GENERATED ALWAYS AS IDENTITY, id uuid PRIMARY KEY DEFAULT gen_random_uuid(), kind text NOT NULL, source_type text NOT NULL,
  source_id uuid, source_version bigint, event_key text NOT NULL UNIQUE, affected_keys jsonb NOT NULL DEFAULT '{}',
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(), processed_at timestamptz, attempts int NOT NULL DEFAULT 0 CHECK(attempts>=0),
  next_retry_at timestamptz DEFAULT now(), error_code text, version bigint NOT NULL DEFAULT 0 CHECK(version>=0)
@@ -131,9 +132,12 @@ BEGIN
      k:=k||jsonb_build_object('status/'||doc||'/'||subject||'/'||NEW.status||'/'||OLD.version,greatest(OLD.version::bigint+1,NEW.version));
    END IF;
  END IF;
- INSERT INTO collab_event(kind,source_type,source_id,event_key,affected_keys)
- VALUES('CHANGE',TG_TABLE_NAME,subject,receipt,k)
- ON CONFLICT(event_key) DO UPDATE SET affected_keys=collab_event.affected_keys||
+ INSERT INTO collab_event(kind,source_type,source_id,event_key,affected_keys,drop_seq)
+ VALUES('CHANGE',TG_TABLE_NAME,subject,receipt,k,
+   CASE WHEN EXISTS(SELECT FROM jsonb_object_keys(k) key WHERE key LIKE 'drop/%')
+        THEN nextval(pg_get_serial_sequence('collab_event','seq')) ELSE 0 END)
+ ON CONFLICT(event_key) DO UPDATE SET drop_seq=greatest(collab_event.drop_seq,excluded.drop_seq),
+   affected_keys=collab_event.affected_keys||
    coalesce((SELECT jsonb_object_agg(x.key,CASE WHEN x.key LIKE 'drop/%' AND collab_event.affected_keys ? x.key
        THEN to_jsonb(least((collab_event.affected_keys->>x.key)::numeric,x.value::numeric)) ELSE x.value END)
        FROM jsonb_each(excluded.affected_keys) x),'{}'::jsonb),version=collab_event.version+1;

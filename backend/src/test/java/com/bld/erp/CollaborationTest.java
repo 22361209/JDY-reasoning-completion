@@ -104,6 +104,24 @@ class CollaborationTest extends HttpSecurityFixture {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=false WHERE id=?",user));
             var others=platform.queryForList("UPDATE sys_user_account_set SET enabled=false WHERE user_id=? AND enabled AND account_set_id<>?::uuid RETURNING id",UUID.class,me,id);
             try {
+                var queued=platform.queryForObject("""
+                    INSERT INTO sys_account_set_job(request_id,account_set_id,job_type,phase)
+                    VALUES (?,?::uuid,'ARCHIVE','PENDING') RETURNING id
+                    """,UUID.class,UUID.randomUUID().toString(),id);
+                try {
+                    var guard=new com.bld.erp.system.application.AccountGrantRoleService(platform,
+                        context.getBean(com.bld.erp.system.security.CurrentSessionService.class));
+                    var remaining=platform.queryForObject("SELECT id FROM sys_account_set WHERE code='FIRST'",UUID.class);
+                    assertThat(platform.update("UPDATE sys_user_account_set SET enabled=true WHERE user_id=? AND account_set_id=?",me,remaining)).isOne();
+                    guard.requireAdministrator();
+                    assertThatThrownBy(()->lifecycle.disableRoute(remaining))
+                        .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                            ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
+                    platform.update("UPDATE sys_user_account_set SET enabled=false WHERE user_id=? AND account_set_id=?",me,remaining);
+                    assertThatThrownBy(guard::requireAdministrator)
+                        .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                            ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
+                } finally { platform.update("DELETE FROM sys_account_set_job WHERE id=?",queued); }
                 assertThatThrownBy(()->lifecycle.disableRoute(UUID.fromString(id)))
                     .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
                         ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
@@ -197,6 +215,14 @@ class CollaborationTest extends HttpSecurityFixture {
                 """,employee,code,id);
         }
         var replay=context.getBean(com.bld.erp.system.tenant.TenantReconciliation.class);
+        var slow=new org.springframework.transaction.support.TransactionTemplate(
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource()));
+        slow.executeWithoutResult(tx->{
+            raw.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(id::text,269)) FROM md_employee WHERE code='PENDING268'");
+            replay.retry();
+            assertThat(count("md_employee WHERE code='PENDING268'")).isOne();
+            assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE employee_code='PENDING268'",Integer.class)).isOne();
+        });
         replay.retry();
         replay.retry();
         assertThat(count("md_employee WHERE code='PENDING268'")).isZero();
@@ -208,9 +234,16 @@ class CollaborationTest extends HttpSecurityFixture {
             "password","Aa1!"+UUID.randomUUID(),"departmentId",child,
             "accountSetCodes",List.of(account.get("code")),"accountSetRoleIds",Map.of(account.get("code"),group));
         var save=links+"/save-user";
+        var invalid=new HashMap<String,Object>(user);
+        invalid.put("accountSetRoleIds",Map.of(account.get("code"),UUID.randomUUID()));
+        call(post(save),Map.of("user",invalid,"scopeToken",row.get("scopeToken"),"createEmployee",true),400);
+        assertThat(count("md_employee WHERE name='员工268'")).isZero();
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","NO268"),404);
         assertThat(platform.queryForObject("SELECT count(*) FROM sys_user WHERE username='Linked268'",Integer.class)).isZero();
         raw.update("INSERT INTO md_employee(code,name,enabled,audit_status) VALUES('YG268','员工268',true,'AUDITED')");
+        call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"createEmployee",true),409);
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         var linked=call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","YG268"),200);
         assertThat(call(get(links),null,200).toString()).contains(linked.get("createdUserId").asText(),"YG268");
         assertThat(call(get(GROUPS+"ORG268/members"),null,200).toString()).contains("员工268");
@@ -537,8 +570,12 @@ class CollaborationTest extends HttpSecurityFixture {
             new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource()));
         low.executeWithoutResult(tx->{
             balance(2);
+            var firstDrop=raw.queryForObject("SELECT max(drop_seq) FROM collab_event",Long.class);
             balance(9);
+            assertThat(raw.queryForObject("SELECT max(drop_seq) FROM collab_event",Long.class)).isEqualTo(firstDrop);
             balance(7);
+            assertThat(raw.queryForObject("SELECT max(drop_seq) FROM collab_event",Long.class)).isGreaterThan(firstDrop);
+            assertThat(count("collab_event WHERE processed_at IS NULL AND drop_seq>0")).isOne();
             assertThat(raw.queryForObject("""
                 SELECT min(value::numeric) FROM collab_event CROSS JOIN LATERAL jsonb_each(affected_keys)
                 WHERE processed_at IS NULL AND key LIKE 'drop/%'

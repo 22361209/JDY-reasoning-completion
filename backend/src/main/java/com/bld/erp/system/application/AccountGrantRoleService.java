@@ -66,7 +66,8 @@ public final class AccountGrantRoleService {
               JOIN sys_role r ON r.id=ur.role_id AND r.enabled AND r.code='ADMIN'
               JOIN sys_user_account_set g ON g.user_id=u.id AND g.enabled JOIN sys_role ar ON ar.id=g.role_id AND ar.enabled
               JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
-              WHERE u.enabled)
+              WHERE u.enabled AND NOT EXISTS (SELECT FROM sys_account_set_job j
+                WHERE j.account_set_id=a.id AND j.job_type='ARCHIVE' AND j.status IN ('PENDING','RUNNING','RETRYING')))
             """,Boolean.class)) throw new ResponseStatusException(HttpStatus.CONFLICT,"至少保留一名可登录的系统管理员");
     }
 
