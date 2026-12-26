@@ -339,7 +339,7 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
         balance(5);
         drain();
-        assertThat(count("urgent_watch WHERE watch_state='SHORT'")).isOne();
+        assertThat(count("urgent_watch WHERE active AND watch_state='SHORT'")).isOne();
         raw.update("UPDATE production_plan_line SET priority=priority+1 WHERE line_no=1");
         balance(0);
         balance(10);
