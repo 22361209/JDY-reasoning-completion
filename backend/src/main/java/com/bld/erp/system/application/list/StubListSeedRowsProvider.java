@@ -1558,7 +1558,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source deliveryNoticeRows() {
         return source("""
             SELECT dn.id::text AS id, dn.version,progress."packingStatus",progress."totalCartons",
-                   progress."pickingQty",progress."packedQty",
+                   progress."pickingQty",progress."packedQty",extra."releasedQty",extra."cartonCount",extra."shippingMark",
                    dn.bill_no AS "billNo",
                    dn.currency AS "currencyCode", dn.exchange_rate AS "exchangeRate", dn.fx_status AS "fxStatus",
                    dn.base_amount AS "baseAmount", dn.base_net_amount AS "baseNetAmount", dn.base_tax_amount AS "baseTaxAmount",
@@ -1591,6 +1591,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) src ON src.bill_id = dn.id
             LEFT JOIN (
                 SELECT bill_id,
+                       SUM(released_qty) AS "releasedQty", SUM(carton_count) AS "cartonCount",
+                       string_agg(DISTINCT NULLIF(shipping_mark,''), '、') AS "shippingMark",
                        MIN(plan_delivery_date) AS plan_delivery_date,
                        SUM(amount) AS amount
                 FROM delivery_notice_line

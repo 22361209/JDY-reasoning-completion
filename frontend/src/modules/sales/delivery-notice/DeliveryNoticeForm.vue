@@ -116,9 +116,27 @@
     @add-line="document.addLine"
     @refresh-stock="document.refreshStock"
   >
+    <template #productionFields>
+      <FulfillmentRows v-if="document.form.status === 'AUDITED'" :form="document.form">
+        <template #header>
+          <b>{{ document.form.packingStatus }}</b>　共 {{ document.form.totalCartons }} 箱
+          <button v-if="canPack" type="button" @click="openPacking()">全部按数包齐</button>
+        </template>
+        <template #default="{ line }">
+          <button v-if="canPack && Number(line.pickingQty) > 0" type="button" @click="openPacking(line)">分批打包</button>
+          <button v-if="!locked && line.lineNo && (line.lineClosed ? line.shortCloseMode === 'MANUAL' : Number(line.remainingQty) > 0)
+            && document.lifecycleActionAllowed(line.lineClosed ? 'unclose' : 'close', line.lineNo)"
+            type="button" @click="document.openLifecycleAction(line.lineClosed ? 'unclose' : 'close', line.lineNo)">
+            {{ line.lineClosed ? '反关闭' : '关闭余量' }}
+          </button>
+        </template>
+      </FulfillmentRows>
+    </template>
     <template #sourceActions>
     </template>
   </DocumentForm>
+  <PackingReportDialog :open="!!packing" :notice-line-id="packing?.noticeLineId" :picking="packing?.picking ?? '0'"
+    :recipients="recipients" :busy="sending" @close="packing = undefined" @confirm="sendPacking" />
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="delivery-notice"
@@ -145,6 +163,13 @@
 </template>
 
 <script setup lang="ts">
+import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
+import { ref, watch } from "vue";
+import { useSessionStore } from "../../../stores/session";
+import { clientUuid } from "../../../services/clientUuid";
+import { packingRecipients, reportPacking } from "../../../services/documentApi";
+import PackingReportDialog from "../lean3doc-core/PackingReportDialog.vue";
+import { packingRequests, type PackInput, type Recipient } from "../lean3doc-core/lean3docModel";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
@@ -182,6 +207,7 @@ const emit = defineEmits<{
 const document = useDeliveryNoticeDocument({
   userName: () => props.userName,
   hasPermission: props.hasPermission,
+  isDirty: () => props.dirty,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
@@ -339,6 +365,7 @@ function selectableLineToFormLine(line: SelectableSalesOrderLine): OrderLineForm
     netWeight: line.netWeight ?? "",
     grossWeight: line.grossWeight ?? "",
     warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    sourceOrderId: line.sourceOrderId, sourceOrderLineId: line.sourceOrderLineId, sourceVersion: line.sourceVersion,
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: String(line.remainingQty ?? ""),
@@ -451,4 +478,40 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 }
 
 defineExpose({ loadByBillNo, startNew, applyPushDownDraft, applyDetail });
+
+const session = useSessionStore();
+const recipients = ref<Recipient[]>([]);
+const packing = ref<{ noticeLineId?: string; picking: string }>();
+const sending = ref(false);
+const canPack = computed(() => !props.locked && !props.dirty && document.canClose.value
+  && !!document.form.version && Number(document.form.pickingQty) > 0);
+const packingScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value,
+  document.form.billNo, document.form.version, props.locked, document.canRead.value]));
+let makeRequest = packingRequests(clientUuid);
+watch(packingScope, () => {
+  packing.value = undefined;
+  recipients.value = [];
+  makeRequest = packingRequests(clientUuid);
+}, { flush: "sync" });
+
+async function openPacking(line?: OrderLineForm) {
+  if (!canPack.value || (line && !line.noticeLineId)) return;
+  const scope = packingScope.value;
+  packing.value = { noticeLineId: line?.noticeLineId, picking: String(line?.pickingQty ?? document.form.pickingQty) };
+  const people = await packingRecipients(session.accountSetId.value);
+  if (scope === packingScope.value && canPack.value) recipients.value = people;
+}
+
+async function sendPacking(input: PackInput) {
+  const { billNo, version } = document.form;
+  if (!version || !packing.value || !canPack.value || sending.value || input.noticeLineId !== packing.value.noticeLineId) return;
+  const request = makeRequest(packingScope.value, billNo, version, input);
+  sending.value = true;
+  try {
+    await document.submitPacking(() => reportPacking(billNo, request, session.accountSetId.value));
+  } finally {
+    sending.value = false;
+    packing.value = undefined;
+  }
+}
 </script>

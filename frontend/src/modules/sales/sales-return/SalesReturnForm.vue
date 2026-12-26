@@ -78,6 +78,16 @@
     @trace-source-order="document.traceSourceOrder"
     @remove-line="removeSourceLine"
   >
+    <template #productionFields>
+      <FulfillmentRows :form="document.form">
+        <template #header>默认只退货入库、冲减金额。仅勾选需补发的行增加待排欠发，已关余订单不可补发。</template>
+        <template #default="{ line }">
+          <span>原出库 {{ line.sourceOrderNo }} · 第 {{ line.sourceLineNo }} 行</span>
+          <label><input v-model="line.reshipRequired" type="checkbox" :disabled="locked || !document.canEdit.value"
+            @change="document.markDirty()" />需补发</label>
+        </template>
+      </FulfillmentRows>
+    </template>
     <template #sourceActions>
     </template>
   </DocumentForm>
@@ -111,6 +121,8 @@
 </template>
 
 <script setup lang="ts">
+import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
+
 import { unitText } from "../../../app/tradeMath";
 import { currencies } from "../../../services/partnerMaterialPriceApi";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
@@ -147,6 +159,7 @@ const emit = defineEmits<{
 const document = useSalesReturnDocument({
   userName: () => props.userName,
   hasPermission: props.hasPermission,
+  isDirty: () => props.dirty,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)

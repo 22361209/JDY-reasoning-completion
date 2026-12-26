@@ -101,7 +101,7 @@
     </div>
   </div>
 
-  <div v-if="pendingLifecycleAction" class="modal-mask" data-testid="lifecycle-action-dialog">
+  <div v-if="pendingLifecycleAction" class="modal-mask" data-testid="lifecycle-action-dialog" ref="lifecycleDialog" role="dialog" aria-modal="true" :aria-label="lifecycleActionTitle">
     <div class="dialog risky-action-dialog" :class="{ 'void-danger-dialog': pendingLifecycleAction === 'void' }">
       <h3>{{ lifecycleActionTitle }}</h3>
       <p>{{ lifecycleActionSummary }}</p>
@@ -184,6 +184,7 @@ function hasReason(value: string) {
   return Boolean(value.replace(/[\s\u001c-\u001f\u200b-\u200d]/gu, ""));
 }
 import { computed, nextTick, ref, watch } from "vue";
+import { modalLayer } from "../modules/workspace/overlayStack";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../services/documentApi";
 import type { DownstreamTraceState, EntryPasteConflict, LifecycleDocumentAction, PendingEntryPaste, PendingZeroEntrySave, RiskyDocumentAction, ZeroEntryWarning } from "../app/documentModel";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
@@ -222,6 +223,13 @@ const props = defineProps<{
   entryPasteCandidateTestId?: (lineIndex: number, code: string) => string;
   isEntryPasteCandidateActive?: (conflict: EntryPasteConflict, candidateIndex: number) => boolean;
 }>();
+
+const lifecycleDialog = ref<HTMLElement>();
+watch(lifecycleDialog, (element, _, cleanup) => {
+  if (!element) return;
+  cleanup(modalLayer(element, () => emit("cancelLifecycleAction")));
+  element.querySelector("textarea")?.focus();
+}, { flush: "post" });
 
 const emit = defineEmits<{
   cancelZeroEntrySave: [];

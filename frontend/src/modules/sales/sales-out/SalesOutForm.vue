@@ -70,7 +70,8 @@
     @update:batch-warehouse-code="document.batchWarehouseCode.value = $event"
     @update:batch-plan-delivery-date="document.batchPlanDeliveryDate.value = $event"
     @create="document.startNew"
-    @save="document.save()"
+    @save="saveDispatch"
+    :source-locked-lines="true"
     @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
     @red-reverse="document.openRiskyAction('redReverse')"
@@ -116,9 +117,22 @@
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >
+    <template #productionFields>
+      <FulfillmentRows v-if="document.showDeliveryNoticeSource.value" :form="document.form">
+        <template #default="{ line }">
+          <span>实发 {{ line.qty }}</span>
+          <span v-if="line.urgentDirectShip">急单直发 {{ line.urgentDirectQty || '' }}</span>
+          <span v-if="line.shortResolution">{{ line.shortResolution === 'EXPORT_HOLD_CONTAINER' ? '外贸留柜' : '缺货释占' }}</span>
+          <button v-if="!locked && document.canEdit.value" type="button" @click="decide(line)">短发 / 急单直发</button>
+        </template>
+      </FulfillmentRows>
+    </template>
     <template #sourceActions>
     </template>
   </DocumentForm>
+  <ShortShipForkDialog :open="!!pending" :notice-line-id="pending?.sourceNoticeLineId ?? ''"
+    :preview="pending ? preview(pending) : { picking: '0', packed: '0', actual: '0' }"
+    @close="pending = undefined" @confirm="confirmDecision" />
 
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
@@ -192,6 +206,11 @@
 </template>
 
 <script setup lang="ts">
+import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
+import { watch } from "vue";
+import type { OrderLineForm } from "../../../app/documentModel";
+import ShortShipForkDialog from "../lean3doc-core/ShortShipForkDialog.vue";
+import { shortShipView, type ShortShipFork } from "../lean3doc-core/lean3docModel";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import { sourceFx, snapshot } from "../../../app/trade";
 import { unitText } from "../../../app/tradeMath";
@@ -229,6 +248,7 @@ const emit = defineEmits<{
 const document = useSalesOutDocument({
   userName: () => props.userName,
   hasPermission: props.hasPermission,
+  isDirty: () => props.dirty,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
@@ -249,6 +269,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "netWeight", title: "净重", width: 90, visible: true },
   { key: "grossWeight", title: "毛重", width: 90, visible: true },
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
+  { key: "pickingQty", title: "待拣", width: 90, visible: true },
+  { key: "packedQty", title: "已包待发", width: 100, visible: true },
   { key: "sourceQty", title: "通知数量", width: 100, visible: true },
   { key: "shippedQty", title: "已出库", width: 100, visible: true },
   { key: "remainingQty", title: "剩余可出", width: 110, visible: true },
@@ -297,6 +319,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     netWeight: formatOptionalAmount(line.netWeight),
     grossWeight: formatOptionalAmount(line.grossWeight),
     warehouseCode: String(line.warehouseCode ?? ""),
+    pickingQty: document.formatQty(line.pickingQty), packedQty: document.formatQty(line.packedQty),
     sourceQty: document.formatQty(line.sourceQty),
     shippedQty: document.formatQty(line.shippedQty),
     remainingQty: document.formatQty(line.remainingQty),
@@ -400,4 +423,49 @@ defineExpose({
 });
 provide("openTradePrintPreview", () => { if (document.canOutput.value) previewOpen.value = true; });
 watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; });
+
+const pending = ref<OrderLineForm>();
+let continueSave = false;
+function preview(line: OrderLineForm) {
+  return { picking: String(line.pickingQty ?? ""), packed: String(line.packedQty ?? ""),
+    actual: String(line.qty), urgent: line.urgentDirectShip };
+}
+watch(() => [document.canEdit.value, props.locked, document.form.lines], () => { pending.value = undefined; });
+// A decision applies only to the quantity reviewed by the operator.
+watch(() => document.form.lines.map(line => ({ line, qty: line.qty })), (rows, previous) => {
+  const quantities = new Map(previous.map(row => [row.line, row.qty]));
+  for (const { line, qty } of rows) {
+    if (quantities.has(line) && quantities.get(line) !== qty) {
+      line.shortResolution = undefined;
+      line.urgentDirectShip = false;
+    }
+  }
+}, { flush: "sync" });
+
+function decide(line: OrderLineForm, save = false) {
+  if (props.locked || !document.canEdit.value || !line.sourceNoticeLineId) return;
+  continueSave = save;
+  pending.value = line;
+}
+function saveDispatch() {
+  if (props.locked || !document.canSave.value || pending.value) return;
+  for (const line of document.form.lines) {
+    if (!line.sourceNoticeLineId || !line.sourceNoticeId || line.sourceVersion == null) {
+      document.message.value = "请重新选择有效发货通知行。";
+      return;
+    }
+    if (!shortShipView(preview(line), line.shortResolution).canConfirm) return decide(line, true);
+  }
+  return document.save();
+}
+function confirmDecision(decision: { noticeLineId: string; urgent: boolean; fork?: ShortShipFork }) {
+  const line = pending.value;
+  if (!line || props.locked || !document.canEdit.value || line.sourceNoticeLineId !== decision.noticeLineId
+    || !document.form.lines.includes(line) || !shortShipView({ ...preview(line), urgent: decision.urgent }, decision.fork).canConfirm) return;
+  line.urgentDirectShip = decision.urgent;
+  line.shortResolution = decision.fork;
+  document.markDirty();
+  pending.value = undefined;
+  if (continueSave) void saveDispatch();
+}
 </script>

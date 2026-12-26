@@ -124,6 +124,17 @@
     @add-line="document.addLine"
     @refresh-stock="document.refreshStock"
   >
+    <template #productionFields>
+      <FulfillmentRows v-if="document.form.status === 'AUDITED' || differences.some(v => v !== undefined)" :form="document.form">
+        <template #default="{ line, index }">
+          <span v-if="differences[index] !== undefined">最近成交价 − 目标核价（同单位同税口径，仅供参考） {{ differences[index] }}</span>
+          <button v-if="!locked && line.lineNo && document.lifecycleActionAllowed(line.lineClosed ? 'unclose' : 'close', line.lineNo)"
+            type="button" @click="document.openLifecycleAction(line.lineClosed ? 'unclose' : 'close', line.lineNo)">
+            {{ line.lineClosed ? '反关闭' : '关闭余量' }}
+          </button>
+        </template>
+      </FulfillmentRows>
+    </template>
     <template #sourceActions>
     </template>
   </DocumentForm>
@@ -153,6 +164,11 @@
 </template>
 
 <script setup lang="ts">
+import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
+import { watch } from "vue";
+import { useSessionStore } from "../../../stores/session";
+import { bucket, canReadHistory, historyPrices } from "../../../app/historyPrice";
+import { priceDifference } from "../lean3doc-core/lean3docModel";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
@@ -201,6 +217,7 @@ const emit = defineEmits<{
 const document = useSalesOrderDocument({
   userName: () => props.userName,
   hasPermission: props.hasPermission,
+  isDirty: () => props.dirty,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
@@ -457,4 +474,27 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
+
+const session = useSessionStore();
+const differences = ref<(string | undefined)[]>([]);
+watch(() => {
+  const { partyCode, currency, lines } = document.form;
+  const allowed = document.canRead.value && (props.hasPermission("master.supplierMaterialPrice.read")
+    || props.hasPermission("master.supplierMaterialPrice.manage"));
+  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partyCode, currency,
+    allowed, lines.map(line => [line.productId, bucket(line), canReadHistory(line)])]);
+}, (_, __, cleanup) => {
+  differences.value = [];
+  const { partyCode, currency, lines } = document.form;
+  if (!partyCode || !currency || !document.canRead.value || !(props.hasPermission("master.supplierMaterialPrice.read")
+    || props.hasPermission("master.supplierMaterialPrice.manage"))) return;
+  const candidates = lines.filter(line => line.productCode && line.unit && canReadHistory(line));
+  if (!candidates.length) return;
+  const controller = new AbortController();
+  const timer = setTimeout(async () => {
+    const prices = await historyPrices(partyCode, currency, candidates, controller.signal).catch(() => undefined);
+    if (!controller.signal.aborted && prices) differences.value = lines.map(line => priceDifference(prices.get(line)));
+  }, 250);
+  cleanup(() => { clearTimeout(timer); controller.abort(); });
+}, { immediate: true, flush: "sync" });
 </script>

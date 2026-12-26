@@ -27,7 +27,7 @@ interface DocumentDraftPayload extends ProductionFields {
   ownerName: string;
   remark?: string;
   validUntil?: string;
-  lines: Array<{
+  lines: Array<import("../app/documentModel").SalesBinding & {
     lineId?: string;
     lineNo?: number;
     productId?: string;
@@ -255,6 +255,10 @@ export interface DownstreamDocumentRef {
 export interface DocumentDetail {
   action?: string;
   document: ProductionFields & {
+    packingStatus?: string;
+    totalCartons?: number;
+    pickingQty?: string | number;
+    packedQty?: string | number;
     id?: string;
     billNo: string;
     version?: string | number;
@@ -303,7 +307,7 @@ export interface DocumentDetail {
     bomCode?: string;
     bomVersionNo?: number | string;
   };
-  lines: Array<{
+  lines: Array<import("../app/documentModel").SalesBinding & {
     lineId?: string;
     baselineStatus?: StockCountBaselineStatus;
     baselineCapturedAt?: string | null;
@@ -398,6 +402,7 @@ export interface SalesUnitPriceSource {
 }
 
 export interface SalesUnitPriceSourcesByProduct {
+  targetPriceDifference?: string | number;
   productCode: string;
   defaultPrice?: SalesUnitPriceSource;
   quotePrice?: SalesUnitPriceSource;
@@ -726,6 +731,15 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     return { ...base, customerCode: payload.partyCode };
   }
   return { ...base, supplierCode: payload.partyCode };
+}
+
+export async function packingRecipients(account: string) {
+  const result = await callDocument("/api/delivery-notices/packing/recipients", "GET", undefined, undefined, account);
+  return result.ok && Array.isArray(result.data) ? result.data : [];
+}
+
+export function reportPacking(billNo: string, body: object, account: string) {
+  return callDocument(`/api/delivery-notices/${encodeURIComponent(billNo)}/packing-reports`, "POST", body, undefined, account);
 }
 
 async function callDocument(url: string, method: string, body?: unknown, signal?: AbortSignal, account?: string): Promise<{ ok: boolean; message: string; data?: unknown; status: number; versionConflict: boolean; accountConflict: boolean }> {

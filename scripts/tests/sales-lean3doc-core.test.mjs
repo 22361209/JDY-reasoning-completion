@@ -91,7 +91,7 @@ test("短发弹窗未选禁用，切行后不沿用旧分叉，提交中拒绝�
   state.choice.value = hold;
   assert.equal(state.disabled.value, false);
   state.confirm();
-  assert.deepEqual(events, [["confirm", { noticeLineId: "L1", fork: hold }]]);
+  assert.deepEqual(events, [["confirm", { noticeLineId: "L1", urgent: false, fork: hold }]]);
   props.noticeLineId = "L2";
   await vue.nextTick();
   assert.ok(state.disabled.value);
@@ -114,8 +114,12 @@ test("打包弹窗校验箱数、待拣量与指定接收人，关闭重开清�
   state.confirm();
   assert.equal(events.length, 0);
   state.draft.recipientId = "S";
+  await vue.nextTick();
   state.confirm();
-  assert.deepEqual(events, [["confirm", { noticeLineId: "L1", quantity: "10.125", boxes: 2, mark: "A", remindUserId: "S" }]]);
+  assert.equal(events.length, 0);
+  state.resolution.value = "KEEP_PICKING";
+  state.confirm();
+  assert.deepEqual(events, [["confirm", { noticeLineId: "L1", shortResolution: "KEEP_PICKING", quantity: "10.125", boxes: 2, mark: "A", remindUserId: "S" }]]);
   props.open = false;
   await vue.nextTick();
   props.open = true;
@@ -126,5 +130,57 @@ test("打包弹窗校验箱数、待拣量与指定接收人，关闭重开清�
 test("明文 HTTP 下不依赖原生随机 UUID 方法", () => {
   for (const file of ["lean3docModel.ts", "PackingReportDialog.vue", "ShortShipForkDialog.vue"]) {
     assert.doesNotMatch(read(file), /crypto\s*(?:\?\.|\.)\s*randomUUID\s*\(/);
+  }
+});
+
+test("回报幂等键绑定账套、单号、版本与内容，整单不带行字段", () => {
+  let next = 0;
+  const make = model.packingRequests(() => String(++next));
+  const draft = { boxes: 12, quantity: "100", mark: "箱唛", remindUserId: "S" };
+  const all = make("A", "N", "7", draft);
+  assert.deepEqual(all, { requestId: "1", packAll: true, expectedVersion: "7", cartonCount: 12, shippingMark: "箱唛", remindUserId: "S" });
+  const partial = make("A", "N", "7", { ...draft, quantity: "60.0001", noticeLineId: "L", shortResolution: release });
+  assert.deepEqual(partial, { ...all, requestId: "2", packAll: false, noticeLineId: "L", packedQty: "60.0001", shortResolution: release });
+  assert.deepEqual(make("A", "N", "7", draft), all);
+  assert.equal(new Set([all, partial, make("B", "N", "7", draft), make("A", "M", "7", draft),
+    make("A", "N", "8", draft), make("A", "N", "7", { ...draft, boxes: 13 })].map(x => x.requestId)).size, 6);
+});
+
+test("急单全发要求显式勾选，待拣短发不能留柜", async t => {
+  const { state, props, events } = dialog("ShortShipForkDialog.vue", { preview: { picking: "20", packed: "80", actual: "100" } }, t);
+  state.confirm();
+  assert.equal(events.length, 0);
+  state.urgent.value = true;
+  state.confirm();
+  assert.deepEqual(events, [["confirm", { noticeLineId: "L1", urgent: true, fork: undefined }]]);
+  props.preview.actual = "90";
+  await vue.nextTick();
+  assert.equal(state.urgent.value, false);
+  state.urgent.value = true;
+  state.choice.value = hold;
+  state.confirm();
+  assert.equal(events.length, 1);
+});
+
+test("目标差额缺省不推断，原值为零仍展示，退货严格按勾选传递", () => {
+  for (const source of [undefined, {}, { costPrice: 8, recentPrice: 10 }, { targetPriceDifference: null }]) {
+    assert.equal(model.priceDifference(source), undefined);
+  }
+  assert.equal(model.priceDifference({ targetPriceDifference: 0 }), "0");
+  assert.equal(model.priceDifference({ targetPriceDifference: "-1.250000" }), "-1.250000");
+  assert.match(read("../../../services/salesReturnApi.ts"), /reshipRequired: line.reshipRequired === true/);
+  assert.match(read("../sales-order/SalesOrderForm.vue"), /differences\[index\] !== undefined/);
+});
+
+test("出库复用单据写入流程，跟踪默认逾期置顶且执行列同屏", () => {
+  const adapter = read("../sales-out/useSalesOutDocument.ts");
+  assert.match(adapter, /useDocumentModule\(\{/);
+  assert.doesNotMatch(adapter, /useDraftReceipt|saveDocumentDraft|auditDocument|reverseDocument/);
+  const spec = read("../../reports/salesReports.ts").split('entryId: "sales-order-tracking"')[1];
+  assert.match(spec, /defaultSortField: "overdue",\s+defaultSortOrder: "desc"/);
+  const visible = spec.split("{ visible: false")[0];
+  for (const key of ["customerOrderNo", "customerMaterialCode", "positionName", "orderQty", "availableQty",
+    "pickingQty", "packedQty", "inProductionQty", "backlogQty", "shippedQty", "closedShortQty", "reshipQty", "actions"]) {
+    assert.ok(visible.includes('key: "' + key + '"'), key);
   }
 });

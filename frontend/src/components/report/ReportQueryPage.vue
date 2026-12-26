@@ -87,6 +87,7 @@
           kind="list"
           test-id="report-result-table"
           table-class="report-result-table"
+          :class="{ 'tracking-grid': tracking }"
           body-wrapper-class="report-result-table__body"
           :footer-wrapper-attrs="totalFooterAttrs"
           ref="reportGrid"
@@ -98,6 +99,7 @@
           filter-scope="本页 · "
           :rows="rows"
           :row-key="reportRowKey"
+          :row-class="trackingClass"
           :cell-title="cellTitle"
         >
           <template #overlay>
@@ -114,8 +116,13 @@
             </button>
           </template>
           <template #cell="{ row, column }">
+            <div v-if="tracking && column.key === 'actions' && trustedSource(row)" class="tracking-links">
+              <button v-if="canNotify" :disabled="!canSchedule(row)" @click="emit('notifyOrder', row)">发货通知</button>
+              <button v-if="canPlan" :disabled="!canSchedule(row)" @click="emit('planOrder', row)">生产计划</button>
+              <button v-if="canClose" :disabled="!closable(row)" @click="openClose(row)">关闭余量</button>
+            </div>
             <button
-              v-if="isSourceBillColumn(column.key) && trustedSource(row)"
+              v-else-if="isSourceBillColumn(column.key) && trustedSource(row)"
               type="button"
               class="report-source-link"
               :data-testid="`report-source-${reportRowIdentity(row)}`"
@@ -172,13 +179,27 @@
         <button type="button" :disabled="loading || page >= totalPages" data-testid="report-next-page" @click="goToPage(page + 1)">下一页</button>
       </footer>
     </section>
-
+    <dialog ref="closeDialog" class="dialog tracking-close" aria-label="关闭订单行余量" @cancel.prevent="cancelClose">
+      <h3>关闭订单行余量</h3>
+      <p>{{ closing?.sourceBillNo }} · 第 {{ closing?.lineNo }} 行　待排欠发 {{ closing?.backlogQty }}</p>
+      <form @submit.prevent="confirmClose">
+        <label>关闭原因<input v-model.trim="reason" required autofocus maxlength="500" :disabled="posting" /></label>
+        <p v-if="closeError" role="alert">{{ closeError }}</p>
+        <div class="dialog-actions">
+          <button type="button" :disabled="posting" @click="cancelClose">取消</button>
+          <button class="primary-action" :disabled="posting || !reason || !canClose">确认关闭</button>
+        </div>
+      </form>
+    </dialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../table/TableCore.vue";
+import { hasDocumentPermission } from "../../app/documentPermissions";
+import { useSessionStore } from "../../stores/session";
+import { lifecycleLine } from "../../services/documentApi";
 import { useReportQuery } from "./useReportQuery";
 import type {
   ReportDefinition,
@@ -194,6 +215,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  notifyOrder: [row: ReportRow];
+  planOrder: [row: ReportRow];
   openDocument: [payload: ReportSourceOpenRequest];
 }>();
 
@@ -238,7 +261,50 @@ const filtersExpanded = ref(true);
 const reportGrid = ref<InstanceType<typeof TableCore>>();
 const totalsPage = ref(1);
 const reportTableWrap = ref<HTMLElement | null>(null);
-const tableColumns = computed<TableCoreColumn[]>(() => props.definition.columns.map(column => ({
+const session = useSessionStore();
+const tracking = computed(() => props.definition.reportKey === "sales-order-tracking" && session.hasPermission("sales.order.read"));
+const canNotify = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "deliveryNotice", "create"));
+const canPlan = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "productionPlan", "create"));
+const canClose = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "salesOrder", "audit"));
+const trackingClass = (row: ReportRow) => tracking.value && Number(row.overdue) === 1 ? "overdue" : "";
+const canSchedule = (row: ReportRow) => !!row.sourceOrderLineId && !row.lineClosed && Number(row.backlogQty) > 0;
+const closable = (row: ReportRow) => canSchedule(row) && Number(row.pickingQty) === 0 && Number(row.packedQty) === 0;
+const closing = ref<ReportRow>();
+const closeDialog = ref<HTMLDialogElement>();
+const posting = ref(false);
+const reason = ref("");
+const closeError = ref("");
+function openClose(row: ReportRow) {
+  if (!canClose.value || !closable(row) || !trustedSource(row)) return;
+  closing.value = row;
+  reason.value = closeError.value = "";
+  closeDialog.value?.showModal();
+}
+function cancelClose() {
+  if (posting.value) return;
+  closeDialog.value?.close();
+  closing.value = undefined;
+}
+watch([canClose, () => props.accountSetKey], () => {
+  closeDialog.value?.close();
+  closing.value = undefined;
+}, { flush: "sync" });
+async function confirmClose() {
+  const row = closing.value;
+  if (!row || posting.value || !reason.value || !canClose.value || !closable(row) || !trustedSource(row)) return;
+  posting.value = true;
+  const result = await lifecycleLine("salesOrder", String(row.sourceBillNo), Number(row.lineNo), "close",
+    reason.value, { expectedVersion: String(row.version) });
+  posting.value = false;
+  if (row !== closing.value || !canClose.value) return;
+  if (!result.ok) { closeError.value = result.message; return; }
+  cancelClose();
+  await refresh();
+}
+
+const tableColumns = computed<TableCoreColumn[]>(() => props.definition.columns
+  .filter(column => column.key !== "actions" || canNotify.value || canPlan.value || canClose.value)
+  .map(column => ({
   ...column,
   visibilityLocked: column.configurable === false || props.definition.totals.groupKeys.includes(column.key),
   resizeTestId: `report-resize-${column.key}`
@@ -427,3 +493,15 @@ function filterSummaryValue(parameter: string, value: ReportScalar) {
   return option?.label ?? displayText(value);
 }
 </script>
+
+<style scoped>
+.tracking-grid :deep(.column-header-cell) { font-size: 12px; padding-inline: 4px; gap: 2px; }
+.tracking-grid :deep(.column-header-actions) { gap: 0; }
+:deep(tr.overdue td) { background: #fff5e7 !important; }
+:deep(tr.overdue td:first-child) { box-shadow: inset 3px 0 #cf6013; }
+.tracking-links { display: flex; justify-content: space-evenly; gap: 5px; }
+.tracking-links button { border: none; background: none; color: #095eaf; font-size: 12px; cursor: pointer; padding: 0; }
+.tracking-links button:disabled { color: #8090a1; cursor: default; }
+.tracking-close { margin: auto; width: 420px; padding: 20px; border: 0; border-radius: 8px; }
+.tracking-close input { width: 100%; margin: 8px 0; }
+</style>

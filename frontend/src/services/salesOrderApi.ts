@@ -1,3 +1,4 @@
+import type { SalesBinding } from "../app/documentModel";
 import { parseTradeJson } from "./tradeJson";
 import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFilters } from "./sourceSelectorListApi";
 
@@ -8,6 +9,8 @@ export interface SalesOrderDraftPayload {
   department: string;
   ownerName: string;
   lines: Array<{
+    sourceOrderId?: string;
+    sourceOrderLineId?: string;
     lineNo?: number | string;
     productId?: string;
     productCode: string;
@@ -27,6 +30,7 @@ export interface SalesOrderDraftPayload {
 
 export interface SalesOrderDetail {
   order: {
+    version?: string | number;
     billNo: string;
     customerCode: string;
     customer?: string;
@@ -41,6 +45,8 @@ export interface SalesOrderDetail {
     frozenStatus?: string;
   };
   lines: Array<{
+    sourceOrderId?: string;
+    sourceOrderLineId?: string;
     lineNo?: number | string;
     productId?: string;
     productCode: string;
@@ -69,7 +75,8 @@ export interface SalesOrderDetail {
   }>;
 }
 
-export interface SelectableSalesOrderLine {
+export interface SelectableSalesOrderLine extends SalesBinding {
+  sourceVersion?: string | number;
   billNo: string;
   customerCode: string;
   customer?: string;

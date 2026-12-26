@@ -103,3 +103,36 @@ export function packingError(draft: PackingDraft, picking: string, recipients: r
   }
   return "";
 }
+
+export interface PackInput {
+  noticeLineId?: string;
+  quantity: string;
+  boxes: number;
+  mark: string;
+  remindUserId?: string;
+  shortResolution?: "KEEP_PICKING" | "SHORT_RELEASE_TO_ORDER";
+}
+
+export function packingRequests(uuid: () => string) {
+  const attempts = new Map<string, string>();
+  return (scope: string, billNo: string, expectedVersion: string, input: PackInput) => {
+    const body = { expectedVersion, packAll: !input.noticeLineId, cartonCount: input.boxes,
+      shippingMark: input.mark, remindUserId: input.remindUserId,
+      ...(input.noticeLineId ? { noticeLineId: input.noticeLineId, packedQty: input.quantity,
+        shortResolution: input.shortResolution } : {}) };
+    const key = JSON.stringify([scope, billNo, body]);
+    const requestId = attempts.get(key) ?? uuid();
+    attempts.set(key, requestId);
+    return { requestId, ...body };
+  };
+}
+
+export function isPartial(quantity: string, picking: string) {
+  return validQuantity(quantity) && validQuantity(picking) && units(quantity) < units(picking);
+}
+
+export function priceDifference(source?: { targetPriceDifference?: unknown }) {
+  const value = source?.targetPriceDifference;
+  return (typeof value === "number" || typeof value === "string") && /^-?\d+(?:\.\d+)?$/.test(String(value))
+    ? String(value) : undefined;
+}

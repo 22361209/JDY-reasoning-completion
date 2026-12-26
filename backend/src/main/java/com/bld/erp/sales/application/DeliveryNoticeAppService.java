@@ -358,7 +358,7 @@ public class DeliveryNoticeAppService {
 
     private List<Map<String, Object>> detailLines(String billNo) {
         var lines = jdbcTemplate.queryForList("""
-            SELECT dn.id::text AS "sourceBillId",
+            SELECT o.version AS "sourceVersion", dn.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",
                    dn.bill_date AS "sourceBillDate",
                    l.line_no AS "lineNo",
@@ -401,6 +401,7 @@ public class DeliveryNoticeAppService {
                    COALESCE(b.qty_available, 0) AS "stockAvailable",
                    COALESCE(it.qty, 0) AS "stockInTransit"
             FROM delivery_notice_line l
+            LEFT JOIN sales_order o ON o.id = l.source_order_id
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN delivery_notice dn ON dn.id = l.bill_id

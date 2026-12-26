@@ -49,6 +49,12 @@ public class DeliveryNoticeController {
         return result;
     }
 
+    @GetMapping("/packing/recipients")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.AUDIT)
+    public java.util.List<PackingService.Recipient> recipients() {
+        return packing.recipients();
+    }
+
     @PostMapping("/{billNo}/packing-reports")
     @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.AUDIT)
     public Map<String,Object> pack(@PathVariable String billNo, @RequestBody PackingService.Request request) {

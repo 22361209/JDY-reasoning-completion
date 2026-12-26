@@ -194,8 +194,9 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.match(read("modules/documents/useDocumentModule.ts"), /receipt\.fail\(preparedLines.message\)/);
   assert.match(read("components/EntryTable.vue"), /reset && table.value\?\.activeCount.*clearFilters/);
   assert.match(read("modules/production/production-plan/ProductionPlanForm.vue"), /filtered\(\)\) return;\s*entryLines.value.push/);
-  const reload = read("modules/sales/sales-out/useSalesOutDocument.ts").split("async function loadByBillNo")[1].split("function applyDetail")[0];
-  assert(!reload.includes("form.lines = []") && reload.includes("receipt.refresh") && reload.includes("needsDetail.value = true"));
+  const reload = read("modules/documents/useDocumentModule.ts").split("async function loadByBillNo")[1].split("async function refreshStock")[0];
+  assert.match(reload, /!tracksFulfillment.*form.lines = \[\]/);
+  assert(reload.includes("receipt.refresh") && reload.includes("needsDetail.value = true"));
   assert.match(host,/provide\("entry-validation"[\s\S]*nextTick\(\(\) => firstInvalid\(message\)\)/);
   const reveal=Function("nextTick","focus","active",stripTypeScriptTypes(host.slice(host.indexOf("function reveal("),host.indexOf("function firstInvalid(")))+"return reveal");
   const sequence=[];

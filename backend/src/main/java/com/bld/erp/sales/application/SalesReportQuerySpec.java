@@ -508,6 +508,7 @@ public class SalesReportQuerySpec {
             .csvColumn("车间在产","inProductionQty",false)
             .csvColumn("待排欠发","backlogQty",false)
             .csvColumn("行关闭余量","closedShortQty",false)
+            .csvColumn("退货补发","reshipQty",false)
             .csvColumn("订单数量", "orderQty", false)
             .csvColumn("发货通知数量(N)", "noticeQty", false)
             .csvColumn("直接出库数量(D)", "directOutQty", false)

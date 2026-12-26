@@ -139,7 +139,8 @@ public class SalesOutAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售出库单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.source_notice_id AS "sourceNoticeId",l.source_notice_line_id AS "sourceNoticeLineId",
+            SELECT dn.version AS "sourceVersion", d.picking_qty AS "pickingQty", d.packed_qty AS "packedQty",
+                   l.source_notice_id AS "sourceNoticeId",l.source_notice_line_id AS "sourceNoticeLineId",
                    l.urgent_direct_ship AS "urgentDirectShip",l.urgent_direct_qty AS "urgentDirectQty",
                    l.short_resolution AS "shortResolution",l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
@@ -173,6 +174,8 @@ public class SalesOutAppService {
                    COALESCE(l.line_remark, '') AS "lineRemark",
                    to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate"
             FROM sales_out_line l
+            LEFT JOIN delivery_notice_line d ON d.id = l.source_notice_line_id
+            LEFT JOIN delivery_notice dn ON dn.id = d.bill_id
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN sales_out so ON so.id = l.bill_id

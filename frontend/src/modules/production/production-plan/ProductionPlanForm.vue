@@ -931,7 +931,33 @@ onMounted(() => {
   }
 });
 
-defineExpose({ startNew, loadPlan });
+async function fromSalesOrder(billNo: string, lineId: string, backlog: string) {
+  if (!canEdit.value || !canSales.value || form.billNo || requestedLines.value.length || form.planReason.trim()) return;
+  form.sourceType = "SALES";
+  sourceKeyword.value = billNo;
+  sourceLocalId.value = entryLines.value[0]?.localId ?? null;
+  if (sourceIndex.value === null) return;
+  markDirty();
+  await nextTick();
+  sourceDialog.value?.showModal();
+  await searchSources(1);
+  while (sourceIndex.value !== null && canSales.value && canEdit.value && sourceKeyword.value === billNo) {
+    const row = sourceRows.value.find(item => item.sourceSalesOrderLineId === lineId);
+    if (row) {
+      await pickSource(row);
+      const line = entryLines.value[0];
+      if (line?.sourceSalesOrderLineId === lineId && Number(backlog) > 0 && Number(backlog) < Number(line.qty)) line.qty = backlog;
+      return;
+    }
+    if (!hasNext.value || !sourceRows.value.length || picking.value) break;
+    const page = sourcePage.value;
+    await searchSources(page + 1);
+    if (sourcePage.value === page) return;
+  }
+  if (sourceIndex.value !== null) sourceNotice.value = "该订单行暂无可分配数量，请重新核对。";
+}
+
+defineExpose({ startNew, loadPlan, fromSalesOrder });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
 useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,add:appendLine,

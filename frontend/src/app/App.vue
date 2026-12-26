@@ -404,6 +404,8 @@
           :definition="activeReportDefinition"
           :account-set-key="session.accountSetId.value || session.accountSetCode.value"
           @open-document="openReportSourceDocument"
+          @notify-order="openDeliveryNoticeFromSalesOrder"
+          @plan-order="planOrderLine"
         />
         <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
@@ -2921,6 +2923,18 @@ async function overrideActiveDocumentLock() {
     if (isMaterialScrap) materialScrapOverrideInFlight.value = false;
   }
 }
+async function planOrderLine(row: Record<string, unknown>) {
+  const source = captureDocumentAccess("salesOrder");
+  const target = captureDocumentAccess("productionPlan", "create", "productionPlan");
+  if (!source() || !target() || !row.sourceOrderLineId || !row.sourceBillNo || accountSetSwitching.value) return;
+  const opened = openForm(productionPlanTabId, "生产计划", "生产管理");
+  if (!opened?.created) return;
+  await nextTick();
+  if (source() && target() && tabs.activeTabId.value === opened.tab.id) {
+    await productionPlanFormRef.value?.fromSalesOrder(String(row.sourceBillNo), String(row.sourceOrderLineId), String(row.backlogQty));
+  }
+}
+
 async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
   const sourceCurrent = captureDocumentAccess("salesOrder");
   const targetCurrent = captureDocumentAccess("deliveryNotice", "create", "deliveryNotice");
@@ -2951,8 +2965,9 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
     return;
   }
   const lines = result.data.lines
-    .filter((line) => line.lineFrozenStatus !== "FROZEN")
-    .map((line) => ({ ...toPendingPushLine({ ...line, remainingQty: line.availableNoticeQty ?? line.remainingQty }, "shippedQty"), sourceOrderNo: sourceBillNo }))
+    .filter(line => line.lineFrozenStatus !== "FROZEN" && (!row.sourceOrderLineId || row.sourceOrderLineId === line.sourceOrderLineId))
+    .map(line => ({ ...toPendingPushLine({ ...line, remainingQty: line.availableNoticeQty ?? line.remainingQty }, "shippedQty"),
+      unit: line.unit, sourceOrderId: line.sourceOrderId, sourceOrderLineId: line.sourceOrderLineId, sourceVersion: result.data!.order.version, sourceOrderNo: sourceBillNo }))
     .filter((line) => line.remainingQty > 0);
   if (lines.length === 0) {
     formMessage.value = `销售订单 ${sourceBillNo} 已无剩余可通知数量`;
@@ -3015,6 +3030,9 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
       sourceOrderNo: String(line.sourceOrderNo ?? ""),
       sourceLineNo: Number(line.sourceLineNo ?? line.lineNo ?? 0),
+      unit: line.unit, customerMaterialCode: line.customerMaterialCode, customerOrderNo: line.customerOrderNo,
+      sourceNoticeId: result.data!.document.id, sourceNoticeLineId: line.noticeLineId,
+      sourceVersion: result.data!.document.version, pickingQty: line.pickingQty, packedQty: line.packedQty,
       sourceDeliveryNoticeNo: sourceBillNo,
       sourceDeliveryLineNo: Number(line.lineNo ?? 0),
       sourceQty: Number(line.qty ?? 0),

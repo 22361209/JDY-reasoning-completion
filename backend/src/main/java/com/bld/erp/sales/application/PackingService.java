@@ -27,6 +27,15 @@ public class PackingService {
         this.json=json;
     }
 
+    public record Recipient(UUID id, String name) {}
+
+    public List<Recipient> recipients() {
+        return user.accountRecipients(TenantContext.requireTenant().accountSetId()).stream()
+            .filter(r -> Arrays.asList(r.get("rights").toString().split(",")).contains("sales.out.read"))
+            .map(r -> new Recipient((UUID) r.get("id"), String.valueOf(r.get("display_name"))))
+            .toList();
+    }
+
     public enum ShortPack { SHORT_RELEASE_TO_ORDER, KEEP_PICKING }
     public record Request(UUID requestId,Long expectedVersion,UUID noticeLineId,boolean packAll,
                           BigDecimal packedQty,int cartonCount,String shippingMark,ShortPack shortResolution,UUID remindUserId) {}
@@ -112,8 +121,7 @@ public class PackingService {
         if ((shortPack || "已包齐·可约物流".equals(result.get("packingStatus"))) && first.get("created_by")!=null)
             recipients.add(id(first,"created_by"));
         if (request.remindUserId()!=null) {
-            if (user.accountRecipients(TenantContext.requireTenant().accountSetId()).stream().noneMatch(r->
-                request.remindUserId().equals(r.get("id")) && Arrays.asList(r.get("rights").toString().split(",")).contains("sales.out.read")))
+            if (recipients().stream().noneMatch(r -> request.remindUserId().equals(r.id())))
                 throw conflict("提醒接收人无本账套发货通知权限");
             recipients.add(request.remindUserId());
         }

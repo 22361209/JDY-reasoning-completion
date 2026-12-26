@@ -313,6 +313,13 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
       { field: "billNo", title: "单据编号", width: 150, fixed: "left", visible: true },
+      { field: "packingStatus", title: "打包进度", width: 160, visible: true },
+      { field: "totalCartons", title: "总箱数", width: 84, visible: true },
+      { field: "pickingQty", title: "待拣打包中", width: 106, visible: true },
+      { field: "packedQty", title: "已打包待发", width: 106, visible: true },
+      { field: "releasedQty", title: "已释放", width: 88, visible: true },
+      { field: "cartonCount", title: "行箱数合计", width: 106, visible: true },
+      { field: "shippingMark", title: "唛头", width: 150, visible: true },
       { field: "customerCode", title: "客户编码", width: 120, visible: true },
       { field: "customer", title: "客户名称", width: 200, visible: true },
       { field: "billDate", title: "单据日期", width: 130, visible: true },

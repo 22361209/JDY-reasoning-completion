@@ -1065,7 +1065,8 @@
     "backend/src/main/resources/db/tenant/migration/V16__sales_lean_three_doc_and_hardening.sql": "infra.dbpt",
     "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue": "F022",
     "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue": "F022",
-    "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts": "F022"
+    "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts": "F022",
+    "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue": "F022"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": ["backend/src/main/java/com/bld/erp/collaboration/CollaborationAccess.java", "backend/src/main/java/com/bld/erp/collaboration/CollaborationController.java", "backend/src/main/java/com/bld/erp/config/SecurityConfig.java", "backend/src/main/java/com/bld/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java", "backend/src/main/java/com/bld/erp/inventory/application/OpeningStockService.java", "backend/src/main/java/com/bld/erp/inventory/application/StockCountBaselineService.java", "backend/src/main/java/com/bld/erp/masterdata/application/CustomerMaterialPriceService.java", "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java", "backend/src/main/java/com/bld/erp/masterdata/application/PartnerMappingRepository.java", "backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentService.java", "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java", "backend/src/main/java/com/bld/erp/masterdata/application/VehicleModelService.java", "backend/src/main/java/com/bld/erp/masterdata/costing/CostLedger.java", "backend/src/main/java/com/bld/erp/masterdata/costing/CostService.java", "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java", "backend/src/main/java/com/bld/erp/production/application/BomImportService.java", "backend/src/main/java/com/bld/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/bld/erp/production/application/ProductionPreviewService.java", "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java", "backend/src/main/java/com/bld/erp/purchase/application/LegacyPurchaseCleanupService.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseInAppService.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReturnAppService.java", "backend/src/main/java/com/bld/erp/quality/QualityController.java", "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java", "backend/src/main/java/com/bld/erp/reports/application/ReportExportCleanupManager.java", "backend/src/main/java/com/bld/erp/reports/application/ReportQueryService.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java", "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java", "backend/src/main/java/com/bld/erp/shared/application/DocumentLockService.java", "backend/src/main/java/com/bld/erp/shared/application/OperationActorProvider.java", "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java", "backend/src/main/java/com/bld/erp/system/api/ListFilterPresetController.java", "backend/src/main/java/com/bld/erp/system/api/NotificationProviderSettingsController.java", "backend/src/main/java/com/bld/erp/system/api/RegressionFixtureController.java", "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java", "backend/src/main/java/com/bld/erp/system/api/SecuritySettingsController.java", "backend/src/main/java/com/bld/erp/system/api/SystemShellController.java", "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java", "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java", "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/bld/erp/system/application/BackupLocationService.java", "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/bld/erp/system/application/ListFilterPresetAccessPolicy.java", "backend/src/main/java/com/bld/erp/system/application/NotificationProviderService.java", "backend/src/main/java/com/bld/erp/system/application/PasswordResetRequestService.java", "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java", "backend/src/main/java/com/bld/erp/system/security/PasswordPolicy.java", "backend/src/main/java/com/bld/erp/system/security/RegressionSharedAdminLoginGuard.java", "backend/src/main/java/com/bld/erp/system/security/SessionAuthInterceptor.java", "backend/src/main/java/com/bld/erp/system/security/SessionAuthenticationAuthorizationManager.java", "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/bld/erp/system/tenant/TenantContextInterceptor.java"],
@@ -1381,14 +1382,14 @@
     "backend/src/main/java/com/bld/erp/system/tenant/TenantRoutingDataSource.java": [
       "backend/src/main/java/com/bld/erp/system/tenant/TenantDataSourceConfig.java"
     ],
-    "frontend/src/services/clientUuid.ts": ["frontend/src/app/App.vue", "frontend/src/app/requisition.ts", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/costing/GradeDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/quality/MobileInspectionSheet.vue", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/quality/qualityApi.ts", "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "frontend/src/services/documentApi.ts", "frontend/src/services/outsourcingApi.ts", "frontend/src/services/productionRetry.ts"],
+    "frontend/src/services/clientUuid.ts": ["frontend/src/app/App.vue", "frontend/src/app/requisition.ts", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/costing/GradeDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/quality/MobileInspectionSheet.vue", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/quality/qualityApi.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "frontend/src/services/documentApi.ts", "frontend/src/services/outsourcingApi.ts", "frontend/src/services/productionRetry.ts"],
     "frontend/src/app/trade.ts": ["frontend/src/app/App.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/PartnerCandidateModal.vue", "frontend/src/components/TradeBar.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue"],
     "frontend/src/styles/shell.css": [
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/shell/ShellBrand.vue": ["frontend/src/app/App.vue", "frontend/src/modules/system/auth/LoginPage.vue"],
     "frontend/src/modules/shell/ShellIcon.vue": ["frontend/src/app/App.vue", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/system/auth/LoginPage.vue"],
-    "frontend/src/app/documentModel.ts": ["frontend/src/app/App.vue", "frontend/src/app/entryPaste.ts", "frontend/src/app/historyPrice.ts", "frontend/src/app/trade.ts", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/PartnerCandidateModal.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/components/TradeBar.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/useEntryPaste.ts", "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts", "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts", "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts", "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts", "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts", "frontend/src/modules/production/product-in/useProductInDocument.ts", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesReturnApi.ts", "frontend/src/services/tradeOutput.ts"],
+    "frontend/src/app/documentModel.ts": ["frontend/src/app/App.vue", "frontend/src/app/entryPaste.ts", "frontend/src/app/historyPrice.ts", "frontend/src/app/trade.ts", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/PartnerCandidateModal.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/components/TradeBar.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/useEntryPaste.ts", "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts", "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts", "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts", "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts", "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts", "frontend/src/modules/production/product-in/useProductInDocument.ts", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/documentApi.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesReturnApi.ts", "frontend/src/services/tradeOutput.ts"],
     "frontend/src/components/CapabilityBoundaryNotice.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -1403,7 +1404,7 @@
     ],
     "frontend/src/modules/master-data/materialNavigation.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/ProductPresetSidebar.vue", "frontend/src/components/useProductCategoryFacet.ts", "frontend/src/modules/master-data/MasterDataRecordPage.vue"],
     "frontend/src/services/workspaceApi.ts": ["frontend/src/app/App.vue", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/entry/useEntryPaste.ts", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/quickLookup.ts", "frontend/src/modules/workspace/LinePanel.vue"],
-    "frontend/src/services/documentApi.ts": ["frontend/src/app/App.vue", "frontend/src/app/documentLifecyclePolicy.ts", "frontend/src/app/documentModel.ts", "frontend/src/app/historyPrice.ts", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/documents/useDraftReceipt.ts", "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue", "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintMillimeterRenderer.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintSettingsView.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/PrintTemplateList.vue", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printMillimeters.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
+    "frontend/src/services/documentApi.ts": ["frontend/src/app/App.vue", "frontend/src/app/documentLifecyclePolicy.ts", "frontend/src/app/documentModel.ts", "frontend/src/app/historyPrice.ts", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/documents/useDraftReceipt.ts", "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue", "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintMillimeterRenderer.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintSettingsView.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/print/PrintTemplateList.vue", "frontend/src/modules/print/printLayout.ts", "frontend/src/modules/print/printMillimeters.ts", "frontend/src/modules/print/printPagination.ts", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
     "frontend/src/components/DataListPage.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -1560,7 +1561,7 @@
     "frontend/src/modules/system/user/UserManagementPage.vue": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/modules/documents/useDocumentModule.ts": ["frontend/src/app/App.vue", "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts", "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts", "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts", "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts", "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts", "frontend/src/modules/production/product-in/useProductInDocument.ts", "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts", "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts"],
+    "frontend/src/modules/documents/useDocumentModule.ts": ["frontend/src/app/App.vue", "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts", "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts", "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts", "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts", "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts", "frontend/src/modules/production/product-in/useProductInDocument.ts", "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts", "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts"],
     "frontend/src/modules/print/PrintSettingsView.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -1570,7 +1571,7 @@
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/print/printPagination.ts": ["frontend/src/app/App.vue", "frontend/src/modules/print/PrintRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue"],
-    "frontend/src/app/documentPermissions.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/app/documentPermissions.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
     "frontend/src/services/listApi.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/finance/CashTransferForm.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/master-data/useMasterDataMaintenance.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/shell/homePendingTodos.ts", "frontend/src/modules/shell/useHomePendingTodos.ts", "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue", "frontend/src/services/masterCandidateApi.ts", "frontend/src/services/productionApi.ts", "frontend/src/services/sourceSelectorListApi.ts"],
     "frontend/src/services/salesOrderApi.ts": ["frontend/src/app/App.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
     "frontend/src/services/productionApi.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue"],
@@ -1578,9 +1579,9 @@
     "frontend/src/stores/preferences.ts": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/stores/session.ts": ["frontend/src/app/App.vue", "frontend/src/app/historyPrice.ts", "frontend/src/app/sourceSelectorLifecycle.ts", "frontend/src/app/trade.ts", "frontend/src/components/BomEntryTable.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/components/report/useReportQuery.ts", "frontend/src/components/table/columnScope.ts", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/finance/CashTransferForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/master-data/costing/costApi.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/outsourcing/VendorPool.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintMillimeterRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/OrderTracking.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/QuickHelp.vue", "frontend/src/modules/shell/useShellSession.ts", "frontend/src/modules/workspace/LinePanel.vue", "frontend/src/services/documentApi.ts", "frontend/src/services/tradeOutput.ts"],
+    "frontend/src/stores/session.ts": ["frontend/src/app/App.vue", "frontend/src/app/historyPrice.ts", "frontend/src/app/sourceSelectorLifecycle.ts", "frontend/src/app/trade.ts", "frontend/src/components/BomEntryTable.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/components/report/useReportQuery.ts", "frontend/src/components/table/columnScope.ts", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/finance/CashTransferForm.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/master-data/costing/costApi.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/outsourcing/VendorPool.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintMillimeterRenderer.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/OrderTracking.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/QuickHelp.vue", "frontend/src/modules/shell/useShellSession.ts", "frontend/src/modules/workspace/LinePanel.vue", "frontend/src/services/documentApi.ts", "frontend/src/services/tradeOutput.ts"],
     "frontend/src/services/productionRetry.ts": ["frontend/src/app/App.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/production/productionInteraction.ts", "frontend/src/services/documentApi.ts", "frontend/src/services/productionApi.ts"],
-    "frontend/src/modules/workspace/overlayStack.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/components/table/ColumnSettingsDialog.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/master-data/costing/CostDialog.vue", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/QuickHelp.vue", "frontend/src/modules/system/permission/PermissionMatrixPage.vue", "frontend/src/modules/system/user/UserManagementPage.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
+    "frontend/src/modules/workspace/overlayStack.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/components/table/ColumnSettingsDialog.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/master-data/costing/CostDialog.vue", "frontend/src/modules/quality/QualityWorkbench.vue", "frontend/src/modules/shell/HomeFeatureSearch.vue", "frontend/src/modules/shell/QuickHelp.vue", "frontend/src/modules/system/permission/PermissionMatrixPage.vue", "frontend/src/modules/system/user/UserManagementPage.vue", "frontend/src/modules/workspace/ReviewDrawer.vue"],
     "frontend/src/modules/collaboration/Bell.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -1591,16 +1592,16 @@
     "frontend/src/app/displayMode.ts": ["frontend/src/app/documentModel.ts", "frontend/src/components/EntryTable.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/components/TradeOutputMenu.vue", "frontend/src/modules/print/DocumentPrintPreviewDialog.vue", "frontend/src/modules/print/PrintLayoutEditor.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/purchase/OrderTracking.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/services/documentApi.ts"],
     "frontend/src/services/tradeJson.ts": ["frontend/src/app/historyPrice.ts", "frontend/src/components/DataListPage.vue", "frontend/src/services/documentApi.ts", "frontend/src/services/purchasePlanningApi.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesReturnApi.ts", "frontend/src/services/sourceSelectorListApi.ts"],
     "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java": ["frontend/src/app/historyPrice.ts", "frontend/src/services/documentApi.ts"],
-    "frontend/src/app/tradeMath.ts": ["frontend/src/app/requisition.ts", "frontend/src/app/trade.ts", "frontend/src/components/EntryTable.vue", "frontend/src/components/TradeBar.vue", "frontend/src/components/entry-table/useEntryTableCalculations.ts", "frontend/src/components/list/useDataListSummary.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue"],
+    "frontend/src/app/tradeMath.ts": ["frontend/src/app/requisition.ts", "frontend/src/app/trade.ts", "frontend/src/components/EntryTable.vue", "frontend/src/components/TradeBar.vue", "frontend/src/components/entry-table/useEntryTableCalculations.ts", "frontend/src/components/list/useDataListSummary.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue"],
     "frontend/src/components/SourceSelectorDialog.vue": ["frontend/src/app/sourceSelectorLifecycle.ts", "frontend/src/components/MasterSelectorDialog.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/services/salesReturnApi.ts"],
     "frontend/src/app/partnerCandidates.ts": ["frontend/src/app/trade.ts", "frontend/src/components/PartnerCandidateModal.vue"],
-    "frontend/src/app/historyPrice.ts": ["frontend/src/app/trade.ts", "frontend/src/components/EntryTable.vue"],
-    "frontend/src/services/masterCandidateApi.ts": ["frontend/src/app/trade.ts", "frontend/src/components/BomEntryTable.vue", "frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/MasterSelectorDialog.vue", "frontend/src/components/useProductCategoryFacet.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/app/historyPrice.ts": ["frontend/src/app/trade.ts", "frontend/src/components/EntryTable.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"],
+    "frontend/src/services/masterCandidateApi.ts": ["frontend/src/app/trade.ts", "frontend/src/components/BomEntryTable.vue", "frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/MasterSelectorDialog.vue", "frontend/src/components/useProductCategoryFacet.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue"],
     "frontend/src/components/ui/AppButton.vue": ["frontend/src/components/ActionBar.vue", "frontend/src/components/BillNumberCopy.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/list/ListQueryBar.vue", "frontend/src/main.ts", "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue", "frontend/src/modules/master-data/fitment/VehicleDictionary.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/bom/BomQueryPage.vue", "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue"],
     "frontend/src/components/actions/actionRegistry.ts": ["frontend/src/components/ActionBar.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/actions/documentActionRules.ts", "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue", "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue", "frontend/src/modules/system/security/SecuritySettingsPage.vue"],
-    "frontend/src/modules/entry/useMasterTypeahead.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/modules/entry/useMasterTypeahead.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"],
     "frontend/src/modules/production/bom/bomDecimal.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/modules/production/bom/BomForm.vue"],
-    "frontend/src/components/entry-table/entryFocus.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/components/entry-table/entryFocus.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue"],
     "frontend/src/components/entry-table/useEntryTableColumns.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue"],
     "frontend/src/components/entry-table/useEntryTableTestIds.ts": ["frontend/src/components/BomEntryTable.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue"],
     "frontend/src/components/table/TableCore.vue": ["frontend/src/components/BomEntryTable.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/DocumentDialogs.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/components/SourceSelectorDialog.vue", "frontend/src/components/entry-table/entryFocus.ts", "frontend/src/components/entry-table/useEntryTableColumns.ts", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/components/table/useTableLayout.ts", "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/master-data/MasterDataBatchResult.vue", "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue", "frontend/src/modules/master-data/fitment/VehicleDictionary.vue", "frontend/src/modules/master-data/import/MasterDataImportPage.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/bom/BomQueryPage.vue", "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue", "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue"],
@@ -1620,7 +1621,7 @@
       "frontend/src/components/DataListPage.vue"
     ],
     "frontend/src/components/table/useColumnReorder.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/components/table/useTableLayout.ts"],
-    "frontend/src/app/documentLifecyclePolicy.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/app/documentLifecyclePolicy.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts"],
     "frontend/src/modules/purchase/OrderTracking.vue": [
       "frontend/src/components/DataListPage.vue"
     ],
@@ -1655,10 +1656,10 @@
     ],
     "frontend/src/modules/master-data/costing/costApi.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/master-data/costing/CostCardEditor.vue", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/costing/GradeDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue", "frontend/src/modules/production/bom/BomWeightReference.vue", "frontend/src/modules/workspace/LinePanel.vue"],
     "frontend/src/modules/master-data/costing/model.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/master-data/costing/CostCardEditor.vue", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/costing/GradeDialog.vue", "frontend/src/modules/master-data/costing/costApi.ts", "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/bom/BomWeightReference.vue", "frontend/src/modules/workspace/LinePanel.vue"],
-    "frontend/src/components/entry-table/entryPasteTargets.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/components/entry-table/entryPasteTargets.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts"],
     "frontend/src/components/EntryTable.vue": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/MasterSelectorDialog.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue"],
     "frontend/src/components/entry-table/types.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/ProductionPlanEntryTable.vue", "frontend/src/components/entry-table/entryPasteTargets.ts", "frontend/src/components/entry-table/useEntryTableCalculations.ts", "frontend/src/components/entry-table/useEntryTableColumns.ts", "frontend/src/components/entry-table/useEntryTableTestIds.ts", "frontend/src/modules/inventory/stock-count/StockCountForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"],
-    "frontend/src/modules/documents/useDraftReceipt.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/modules/documents/useDraftReceipt.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/modules/documents/useDocumentModule.ts"],
     "frontend/src/components/TradeBar.vue": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"],
     "frontend/src/components/fields/FieldRenderer.vue": ["frontend/src/components/DocumentForm.vue", "frontend/src/modules/master-data/MasterDataFormDialog.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue"],
     "frontend/src/components/fields/types.ts": ["frontend/src/components/DocumentForm.vue", "frontend/src/components/fields/FieldRenderer.vue", "frontend/src/components/fields/fieldOptions.ts", "frontend/src/modules/master-data/types.ts"],
@@ -1668,7 +1669,7 @@
     "frontend/src/components/entry-table/useEntryTableCalculations.ts": [
       "frontend/src/components/EntryTable.vue"
     ],
-    "frontend/src/modules/entry/useEntryPaste.ts": ["frontend/src/components/EntryTable.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/modules/entry/useEntryPaste.ts": ["frontend/src/components/EntryTable.vue", "frontend/src/components/MaterialScrapEntryTable.vue", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"],
     "frontend/src/components/ProductCategorySidebar.vue": [
       "frontend/src/components/MasterSelectorDialog.vue"
     ],
@@ -1710,14 +1711,14 @@
     ],
     "backend/src/main/java/com/bld/erp/collaboration/CollaborationController.java": ["frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/shell/useShellSession.ts"],
     "frontend/src/modules/production/productionInteraction.ts": ["frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/production/material-issue/MaterialIssueForm.vue", "frontend/src/modules/production/material-return/MaterialReturnForm.vue", "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/product-in/ProductInForm.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue"],
-    "frontend/src/app/entryPaste.ts": ["frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/entry/useEntryPaste.ts", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/app/entryPaste.ts": ["frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/entry/useEntryPaste.ts"],
     "frontend/src/modules/workspace/LinePanel.vue": [
       "frontend/src/modules/entry/EntryTools.vue"
     ],
     "frontend/src/modules/entry/useEntryKeyboard.ts": [
       "frontend/src/modules/entry/EntryTools.vue"
     ],
-    "frontend/src/modules/workspace/tabState.ts": ["frontend/src/modules/finance/CashTransferForm.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+    "frontend/src/modules/workspace/tabState.ts": ["frontend/src/modules/finance/CashTransferForm.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomForm.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/production/production-task/ProductionTaskForm.vue"],
     "backend/src/main/java/com/bld/erp/finance/api/CashTransferController.java": [
       "frontend/src/modules/finance/CashTransferForm.vue"
     ],
@@ -1937,7 +1938,7 @@
     "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts": [
       "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue"
     ],
-    "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts": ["frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue"],
+    "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts": ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue"],
     "frontend/src/services/salesQuoteApi.ts": ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue"],
     "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts": [
       "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"
@@ -2087,9 +2088,23 @@
     "backend/src/main/java/com/bld/erp/system/application/NotificationRetryService.java": [
       "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java"
     ],
-    "backend/src/main/java/com/bld/erp/system/tenant/TenantReconciliation.java": ["backend/src/main/java/com/bld/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/bld/erp/shared/application/NumberingService.java", "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java", "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java", "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/bld/erp/system/application/list/OperationLogListQueryAdapter.java", "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java", "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/bld/erp/system/tenant/TenantDataSourceRegistry.java"]
+    "backend/src/main/java/com/bld/erp/system/tenant/TenantReconciliation.java": ["backend/src/main/java/com/bld/erp/production/application/ProductionAudit.java", "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java", "backend/src/main/java/com/bld/erp/shared/application/NumberingService.java", "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java", "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java", "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java", "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java", "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java", "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java", "backend/src/main/java/com/bld/erp/system/application/list/OperationLogListQueryAdapter.java", "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java", "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java", "backend/src/main/java/com/bld/erp/system/tenant/TenantDataSourceRegistry.java"],
+    "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue": ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue"],
+    "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue": [
+      "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue"
+    ],
+    "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue": [
+      "frontend/src/modules/sales/sales-out/SalesOutForm.vue"
+    ]
   },
   "tables": {
+    "quality_drawing": "F005",
+    "quality_spec": "F005",
+    "quality_inspection": "F005",
+    "quality_file": "F005",
+    "quality_measurement": "F005",
+    "quality_receipt": "F005",
+    "sales_packing_report": "F022",
     "collab_task": "F005",
     "urgent_watch": "F005",
     "collab_event": "F005",
@@ -2212,14 +2227,7 @@
     "sys_department": "infra.security",
     "sys_username_reservation": "infra.security",
     "sys_user_role": "infra.security",
-    "tenant_runtime_state": "infra.dbpt",
-    "quality_drawing": "F005",
-    "quality_spec": "F005",
-    "quality_inspection": "F005",
-    "quality_file": "F005",
-    "quality_measurement": "F005",
-    "quality_receipt": "F005",
-    "sales_packing_report": "F022"
+    "tenant_runtime_state": "infra.dbpt"
   },
   "routes": {
     "/api": ["F005", "F056", "infra.security"],
@@ -2277,6 +2285,9 @@
     "/api/delivery-notices/draft": [
       "F022"
     ],
+    "/api/delivery-notices/packing/recipients": [
+      "F022"
+    ],
     "/api/delivery-notices/selectable-lines": [
       "F022"
     ],
@@ -2284,6 +2295,9 @@
       "F022"
     ],
     "/api/delivery-notices/{}/audit": [
+      "F022"
+    ],
+    "/api/delivery-notices/{}/packing-reports": [
       "F022"
     ],
     "/api/delivery-notices/{}/reverse": [
@@ -3108,6 +3122,42 @@
     "/api/purchase-returns/{}/void": [
       "F035"
     ],
+    "/api/quality": [
+      "F005"
+    ],
+    "/api/quality/drawings": [
+      "F005"
+    ],
+    "/api/quality/drawings/{}": [
+      "F005"
+    ],
+    "/api/quality/drawings/{}/files/{}": [
+      "F005"
+    ],
+    "/api/quality/inspections": [
+      "F005"
+    ],
+    "/api/quality/inspections/{}": [
+      "F005"
+    ],
+    "/api/quality/inspections/{}/photos/{}": [
+      "F005"
+    ],
+    "/api/quality/inspections/{}/{}": [
+      "F005"
+    ],
+    "/api/quality/products": [
+      "F005"
+    ],
+    "/api/quality/products/{}": [
+      "F005"
+    ],
+    "/api/quality/products/{}/archive": [
+      "F005"
+    ],
+    "/api/quality/specs": [
+      "F005"
+    ],
     "/api/reports": [
       "F029"
     ],
@@ -3455,45 +3505,6 @@
     ],
     "/api/workspace/quick-search": [
       "F098"
-    ],
-    "/api/quality": [
-      "F005"
-    ],
-    "/api/quality/drawings": [
-      "F005"
-    ],
-    "/api/quality/drawings/{}": [
-      "F005"
-    ],
-    "/api/quality/drawings/{}/files/{}": [
-      "F005"
-    ],
-    "/api/quality/inspections": [
-      "F005"
-    ],
-    "/api/quality/inspections/{}": [
-      "F005"
-    ],
-    "/api/quality/inspections/{}/photos/{}": [
-      "F005"
-    ],
-    "/api/quality/inspections/{}/{}": [
-      "F005"
-    ],
-    "/api/quality/products/{}": [
-      "F005"
-    ],
-    "/api/quality/specs": [
-      "F005"
-    ],
-    "/api/quality/products": [
-      "F005"
-    ],
-    "/api/quality/products/{}/archive": [
-      "F005"
-    ],
-    "/api/delivery-notices/{}/packing-reports": [
-      "F022"
     ]
   },
   "testSources": {
@@ -4343,6 +4354,7 @@
         ["frontend/src/components/DataListPage.vue", "ts:../modules/master-data/import/importRegistry"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -4461,17 +4473,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -4557,6 +4569,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/documents/print-templates"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -6116,6 +6129,7 @@
         ["frontend/src/components/useProductCategoryFacet.ts", "ts:../modules/master-data/materialNavigation"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -6316,17 +6330,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -7229,6 +7243,7 @@
         ["frontend/src/app/App.vue", "ts:../modules/production/bom/BomQueryPage.vue"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -7316,17 +7331,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -8047,6 +8062,7 @@
         ["frontend/src/modules/documents/useDocumentModule.ts", "ts:../../services/partnerMaterialPriceApi"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -8152,17 +8168,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -8870,6 +8886,8 @@
         ["frontend/src/app/historyPrice.ts", "api:/api/sales-prices/unit-price-sources"],
         ["frontend/src/modules/metadata/registry.ts", "ts:./bills/sales"],
         ["frontend/src/services/documentApi.ts", "api:/api/delivery-notices"],
+        ["frontend/src/services/documentApi.ts", "api:/api/delivery-notices/${encodeURIComponent(billNo)}/packing-reports"],
+        ["frontend/src/services/documentApi.ts", "api:/api/delivery-notices/packing/recipients"],
         ["frontend/src/services/documentApi.ts", "api:/api/sales-orders"],
         ["frontend/src/services/documentApi.ts", "api:/api/sales-outs"],
         ["frontend/src/services/documentApi.ts", "api:/api/sales-prices/unit-price"],
@@ -8878,6 +8896,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/sales-returns"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -9048,17 +9067,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -10018,6 +10037,7 @@
         ["frontend/src/app/App.vue", "ts:../modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -10132,17 +10152,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -11014,6 +11034,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/purchase-orders"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -11128,17 +11149,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -11628,6 +11649,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/purchase-ins"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -11728,17 +11750,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -12195,6 +12217,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/purchase-returns"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -12294,17 +12317,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -12326,7 +12349,7 @@
       "edgeId": "f041-to-f022",
       "producer": "F041",
       "consumer": "F022",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "flow:posting-tax-number-reversal"],
         ["backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "flow:posting-tax-number-reversal"],
@@ -12357,6 +12380,7 @@
         ["frontend/src/modules/metadata/bills/sales.ts", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "flow:posting-tax-number-reversal"],
+        ["frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "flow:posting-tax-number-reversal"],
@@ -13345,6 +13369,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/stock-transfers"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -13488,17 +13513,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -14186,6 +14211,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/production/tasks"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -14371,17 +14397,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -14945,6 +14971,7 @@
         ["frontend/src/app/App.vue", "ts:../modules/outsourcing/VendorPool.vue"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -15089,17 +15116,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -15433,6 +15460,7 @@
         ["frontend/src/app/App.vue", "ts:../modules/finance/CashTransferForm.vue"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -15520,17 +15548,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -15546,7 +15574,7 @@
       "edgeId": "f093-to-f022",
       "producer": "F093",
       "consumer": "F022",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "flow:posting-tax-number-reversal"],
         ["backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "flow:posting-tax-number-reversal"],
@@ -15577,6 +15605,7 @@
         ["frontend/src/modules/metadata/bills/sales.ts", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "flow:posting-tax-number-reversal"],
+        ["frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "flow:posting-tax-number-reversal"],
@@ -16204,6 +16233,7 @@
         ["frontend/src/app/App.vue", "ts:../modules/system/numbering/NumberingRuleSettingsPage.vue"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -16287,17 +16317,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -16313,7 +16343,7 @@
       "edgeId": "f098-to-f022",
       "producer": "F098",
       "consumer": "F022",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/api/package-info.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/sales/application/package-info.java", "backend/src/main/java/com/bld/erp/sales/controller/package-info.java", "backend/src/main/java/com/bld/erp/sales/domain/package-info.java", "backend/src/main/java/com/bld/erp/sales/infrastructure/package-info.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/AllocationStageCalculator.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ConsolidationPolicy.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/Quantity.java", "backend/src/main/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicy.java", "backend/src/main/java/com/bld/erp/sales/package-info.java", "backend/src/main/java/com/bld/erp/sales/repository/package-info.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "flow:posting-tax-number-reversal"],
         ["backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "flow:posting-tax-number-reversal"],
@@ -16344,6 +16374,7 @@
         ["frontend/src/modules/metadata/bills/sales.ts", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "flow:posting-tax-number-reversal"],
+        ["frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue", "flow:posting-tax-number-reversal"],
         ["frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "flow:posting-tax-number-reversal"],
@@ -16767,7 +16798,7 @@
       "edgeId": "f098-to-reader.f022",
       "producer": "F098",
       "consumer": "reader.F022",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/metadata/bills/sales.ts", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts", "frontend/src/modules/sales/sales-out/SalesOutForm.vue", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts", "frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "frontend/src/services/salesOrderApi.ts", "frontend/src/services/salesQuoteApi.ts", "frontend/src/services/salesReturnApi.ts"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "java:com.bld.erp.shared.application.BillLifecycleService.VersionRequest"],
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "java:com.bld.erp.shared.application.DocumentAction"],
@@ -16859,12 +16890,16 @@
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../components/DocumentDialogs.vue"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../components/DocumentForm.vue"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../components/SourceSelectorDialog.vue"],
+        ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../services/clientUuid"],
         ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../services/documentApi"],
         ["frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "ts:../../../app/documentModel"],
         ["frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts", "ts:../../documents/useDocumentModule"],
+        ["frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "ts:../../../app/documentModel"],
+        ["frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue", "ts:../../../app/tradeMath"],
         ["frontend/src/modules/sales/lean3doc-core/lean3docModel.ts", "ts:../../../app/tradeMath.ts"],
         ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/documentModel"],
         ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/documentPermissions"],
+        ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/historyPrice"],
         ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/sourceSelectorLifecycle"],
         ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/trade"],
         ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../app/tradeMath"],
@@ -16883,20 +16918,10 @@
         ["frontend/src/modules/sales/sales-out/SalesOutForm.vue", "ts:../../../components/DocumentForm.vue"],
         ["frontend/src/modules/sales/sales-out/SalesOutForm.vue", "ts:../../../components/SourceSelectorDialog.vue"],
         ["frontend/src/modules/sales/sales-out/SalesOutForm.vue", "ts:../../../services/documentApi"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/documentLifecyclePolicy"],
         ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/documentModel"],
         ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/documentPermissions"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/entryPaste"],
         ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/trade"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../app/tradeMath"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../components/entry-table/entryFocus"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../components/entry-table/entryPasteTargets"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../services/documentApi"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../services/masterCandidateApi"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../documents/useDraftReceipt"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../entry/useEntryPaste"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../entry/useMasterTypeahead"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../workspace/tabState"],
+        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../documents/useDocumentModule"],
         ["frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "ts:../../../components/DocumentDialogs.vue"],
         ["frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "ts:../../../components/DocumentForm.vue"],
         ["frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue", "ts:../../../services/documentApi"],
@@ -16913,6 +16938,7 @@
         ["frontend/src/modules/sales/sales-return/SalesReturnForm.vue", "ts:../../../services/documentApi"],
         ["frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "ts:../../../app/documentModel"],
         ["frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts", "ts:../../documents/useDocumentModule"],
+        ["frontend/src/services/salesOrderApi.ts", "ts:../app/documentModel"],
         ["frontend/src/services/salesOrderApi.ts", "ts:./sourceSelectorListApi"],
         ["frontend/src/services/salesOrderApi.ts", "ts:./tradeJson"],
         ["frontend/src/services/salesQuoteApi.ts", "ts:./sourceSelectorListApi"],
@@ -16947,6 +16973,8 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "dynamic:4f1758a74f2cd655784c81eb643acf1976ae51660ccf0b2cdf938bcbdfee1c59"],
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "dynamic:5b58cd01142cd6f2da0b399b6751b84fa2570558f7b96a3d45c2c4396da9b2be"],
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "dynamic:c208034214e3d5e79737c6127bc9257e8cdb52901de0abd4e23a589f9f6c82b3"],
+        ["frontend/src/components/report/ReportQueryPage.vue", "ts:../../app/documentPermissions"],
+        ["frontend/src/components/report/ReportQueryPage.vue", "ts:../../services/documentApi"],
         ["frontend/src/components/report/ReportQueryPage.vue", "ts:../table/TableCore.vue"]
       ],
       "upstreamTestIds": ["BomPurchaseFlowTest.commandReplayAndLogInsertFailureAreAtomic", "ErpTestRebuildTest.staleDraftAndConcurrentAudit", "ErpTestRebuildTest.versionRace", "WeldLossTest.identifierLimitCountsCodePoints"],
@@ -17587,17 +17615,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -19745,6 +19773,7 @@
         ["backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java", "sql-after-write:md_warehouse:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -20138,17 +20167,17 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:229608c046564ae1fc8a323258539d5d3b97da3c460d72bf61cc9ce4f9a5b4eb"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:2f2e93bcc83f0b5e959b781dd660a7fb769edcd8e47eb4fc7c37e04fd8cf5ba5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:3436ae37dd2eff176075e1fcf6bda27a7b82c82756106ea86b09b76fa4d195bf"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:69a5fbc30ed6873d5a7a7f70e00ff994083e7e82bf4b5e0ffca33346c51bc41b"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:873e3b77535766c0cf4c441357d5f189f18abdec3c61adb5a7647d8a1ce99d85"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:8bffeefcf664bdef7080b425adb4e07cf288661869d8f5ccdd9256b61fbd47a5"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:987ce61fcceb443cca0762d883d93babed77d3976c292bf4f44c8a50f9c3342f"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a132e6c6b87d52909267332a10935f482f243d00a75a7a7fa4599e783994577b"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:b07e30048a956cfaab44820fa50334579e362bde99eb4d7dbf2928b0ce33eb95"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc45cb77cbb7026fe1f338e115b4ed5bb5b3e3da4751361eb8a36a78e26e5a75"],
+        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:c154901f05f239538f9baafdd402a42ecb77230a6dd2bb4e8fd3d7f7d9654227"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cad691ae3f3f3bccd6afcdb8af07c9f4d3fcb062e055231854a316ee72de837f"],
-        ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:cee8cd7d52c60cbb1f57908a3029a71c95d8b1b6945a2f9bfe7a602a530c42fe"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d089bf93ef232f62b23b55ee2dbc8014b8cf3e8ade404d1bb61195bc23008e7d"],
         ["backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java", "dynamic:d97d4779db8841db6e649b2d17b3c8741d49dea014a86b5afbb83da27105329b"],
@@ -20828,7 +20857,7 @@
       "edgeId": "infra.security-to-reader.f022",
       "producer": "infra.security",
       "consumer": "reader.F022",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOrderController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesOutController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesPriceController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesQuoteController.java", "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java", "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java", "backend/src/main/java/com/bld/erp/sales/application/PackingService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java", "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "java:com.bld.erp.shared.application.DocumentLockService"],
         ["backend/src/main/java/com/bld/erp/sales/api/DeliveryNoticeController.java", "java:com.bld.erp.system.security.RequireDocumentPermission"],
@@ -20951,7 +20980,8 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "java:com.bld.erp.system.application.list.PendingTodoQuery"],
         ["backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "sql-after-write:sales_order:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"],
         ["backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java", "sql-after-write:sales_order_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"],
-        ["frontend/src/modules/sales/sales-out/useSalesOutDocument.ts", "ts:../../../stores/session"]
+        ["frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue", "ts:../../../stores/session"],
+        ["frontend/src/modules/sales/sales-order/SalesOrderForm.vue", "ts:../../../stores/session"]
       ],
       "upstreamTestIds": ["AccountTargetTest.exactTargetIsRequired", "DbPerTenantHttpSecurityTest.backupRequiresExplicitTarget", "DbPerTenantHttpSecurityTest.catalogAndLifecycleLogs", "DbPerTenantHttpSecurityTest.disableEnableClearsLocksAndConflicts", "DbPerTenantHttpSecurityTest.legacyFxHttpGuards", "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup", "DbPerTenantHttpSecurityTest.platformAuthorization", "DbPerTenantHttpSecurityTest.preciseHistory", "DbPerTenantHttpSecurityTest.renameContract", "DbPerTenantHttpSecurityTest.renameTargetGuards", "DbPerTenantHttpSecurityTest.sanitizedErrors", "DbPerTenantHttpSecurityTest.trackingCsvSafety", "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount", "FixturePasswordHashTest.cachedOnceAndRestricted", "FixturePasswordHashTest.realEncodesRemainSalted", "RegressionOwnedRuntimeContextTest.acceptsExecutableAliasesOnlyThroughTheSameRealFileAndSecondPrecisionStart", "RegressionOwnedRuntimeContextTest.ordinaryPathsAreNotCandidatesButBrokenOwnedPathsStayCandidates", "RegressionOwnedRuntimeContextTest.provesOneOwnedRuntimeFromItsFilesAndLiveAncestorChain", "RegressionOwnedRuntimeContextTest.rechecksRegisteredDirectoriesAndRequiresTheExactListenerPort", "RegressionOwnedRuntimeContextTest.rechecksTheOwnerSupervisorArgumentsAndSourceBeforeEachUse", "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson", "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities", "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles", "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"],
       "downstreamTestIds": ["ArapCutTest.controllerRoutes", "ArapCutTest.noRetiredPermissionsOrTables", "ArapCutTest.permissionsAndLists", "ArapCutTest.reportAndExportGoneBeforeServiceAccess", "BomPurchaseFlowTest.commandReplayAndLogInsertFailureAreAtomic", "BomPurchaseFlowTest.competingOrdersConsumeLastUnitOnce", "BomPurchaseFlowTest.completePlanIdentityMustMatchItsRealLine", "BomPurchaseFlowTest.concurrentIssuanceAndPrefixCollision", "BomPurchaseFlowTest.concurrentReceiptRedAndReturnFollowOrderBeforeNumbering", "BomPurchaseFlowTest.exclusiveFlowsAndSalesVersion", "BomPurchaseFlowTest.genericVoidLocksOriginalPurchaseSources", "BomPurchaseFlowTest.incompletePlanSourceCannotBeSavedRemovedOrVoided", "BomPurchaseFlowTest.orderLocksRejectBadSourcesBeforeCleanupButAllowRelease", "BomPurchaseFlowTest.ordinaryOrderPricesUnpricedSourceAndReversesHistoricalOrder", "BomPurchaseFlowTest.previewGroupsWholeExchangeRateWithoutExponent", "BomPurchaseFlowTest.previewRejectsLegacyFxAndPlansAndAuditRejectsChangedSupplier", "BomPurchaseFlowTest.receiptLineReplacementKeepsEveryPostedField", "BomPurchaseFlowTest.requisitionLegacyAndTenantBoundaries", "BomPurchaseFlowTest.returnVoidChecksSerializedUtf8BeforeAnyWrite", "BomPurchaseFlowTest.sameVersionAcrossTwoPurchaseConnections", "BomPurchaseFlowTest.separatePurchaseTargetsAndDeleteReplay", "BomPurchaseFlowTest.swapRequisitionAndAuditCompeteOnSameOrder", "DbPerTenantHttpSecurityTest.backupRequiresExplicitTarget", "DbPerTenantHttpSecurityTest.catalogAndLifecycleLogs", "DbPerTenantHttpSecurityTest.costRequiresAccount", "DbPerTenantHttpSecurityTest.disableEnableClearsLocksAndConflicts", "DbPerTenantHttpSecurityTest.legacyFxHttpGuards", "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup", "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking", "DbPerTenantHttpSecurityTest.platformAuthorization", "DbPerTenantHttpSecurityTest.preciseHistory", "DbPerTenantHttpSecurityTest.printRoleScope", "DbPerTenantHttpSecurityTest.purchaseLegacyIsolationAndCleanup", "DbPerTenantHttpSecurityTest.redCreator", "DbPerTenantHttpSecurityTest.renameContract", "DbPerTenantHttpSecurityTest.renameTargetGuards", "DbPerTenantHttpSecurityTest.requisitionConversion", "DbPerTenantHttpSecurityTest.sanitizedErrors", "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation", "DbPerTenantHttpSecurityTest.transferEditLock", "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount", "DbPerTenantIsolationTest.isolation", "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext", "ErpTestRebuildTest.historicalChainAndForeignId", "ErpTestRebuildTest.purchase", "ErpTestRebuildTest.purchaseQuotaAndShortage", "ErpTestRebuildTest.repeatedSkuAndHistoricalPayable", "ErpTestRebuildTest.sales", "ErpTestRebuildTest.salesOrderLifecycleChecksWindowVersionAndAllowsLegacyListCalls", "ErpTestRebuildTest.salesOrderRejectsStaleWritesAcrossAuditAndReverse", "ErpTestRebuildTest.salesOrderSaveAndAuditSerializeHeaderAndLines", "ErpTestRebuildTest.staleDraftAndConcurrentAudit", "ErpTestRebuildTest.versionRace", "ErpTestRebuildTest.versionedSalesAuditAndDraftSaveHaveOnlyOneWinner", "ErpTestRebuildTest.zeroReceivablesReturn", "ProductionPreviewTest.deploymentKey", "ProductionPreviewTest.exactSingleTaskStock", "ProductionPreviewTest.mixedRecipeReleasesAndConsumesOnlyMain", "ProductionPreviewTest.onlyStandardPlansAndValidDatesAreAccepted", "ProductionPreviewTest.salesQueueAndConfirmation", "ProductionPreviewTest.weldHttp", "ReportConsistencyTest.signedSalesAndAggregateFilters", "SalesLeanThreeDocTest.closeReleasesBothStagesAndShortPackReleasesOnlyRemainder", "SalesLeanThreeDocTest.consolidationKeepsPricesAndRejectsWrongBucket", "SalesLeanThreeDocTest.firstNoticeWaitsForOpeningBeforeTakingBalance", "SalesLeanThreeDocTest.fullyShippedNoticeRemainsReversible", "SalesLeanThreeDocTest.historicalDirectSalesNeverConsumeNoticeReservations", "SalesLeanThreeDocTest.mixedPartyCurrencyRateAndDuplicateSourceRejected", "SalesLeanThreeDocTest.nextContainerReshipAndConsumedCredit", "SalesLeanThreeDocTest.restoreChecksAllNoticesAgainstOneOrderLine", "SalesLeanThreeDocTest.separateSalesCostAndTargetPermissions", "SalesLeanThreeDocTest.shortageReplayCloseAndDefaultReturn", "SalesLeanThreeDocTest.trackingCountsOnlyOpenRootOutputNetOfScrap", "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece", "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger", "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade", "SpecConsistencyTest.csvPrefixesAndMultiPagePdf", "SpecConsistencyTest.mappingPriceFreezesBeforeQuantityChanges", "SpecConsistencyTest.negativeCountDifferenceAndText", "SpecConsistencyTest.orderComponentsCountOnce", "SpecConsistencyTest.partnerTemplatesExposeCurrencyAndRemainImportable", "SpecConsistencyTest.productionPlanSourceInRequisitionOutputs", "SpecConsistencyTest.purchaseFxChain", "SpecConsistencyTest.purchaseToReceiptAndPrint", "SpecConsistencyTest.rateValidationAndDefaultCurrencies", "SpecConsistencyTest.redReceiptCopiesSixDecimals", "SpecConsistencyTest.redSalesExcludedFromHistory", "SpecConsistencyTest.requisitionGroupsBySupplierAndFrozenRate", "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock", "SpecConsistencyTest.salesFxChain", "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs", "SpecConsistencyTest.snapshotFallbackFiltersAndExports"]
@@ -20960,7 +20990,7 @@
       "edgeId": "infra.security-to-reader.f029",
       "producer": "infra.security",
       "consumer": "reader.F029",
-      "sourcePaths": ["backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java", "backend/src/main/java/com/bld/erp/production/application/MaterialScrapReportQuerySpec.java", "backend/src/main/java/com/bld/erp/reports/api/ReportQueryController.java", "backend/src/main/java/com/bld/erp/reports/application/ReportCsvWriter.java", "backend/src/main/java/com/bld/erp/reports/application/ReportExportCleanupManager.java", "backend/src/main/java/com/bld/erp/reports/application/ReportQueryService.java", "backend/src/main/java/com/bld/erp/reports/application/SqlReportQueryExecutor.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java", "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "frontend/src/components/report/useReportQuery.ts", "frontend/src/services/reportApi.ts"],
+      "sourcePaths": ["backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java", "backend/src/main/java/com/bld/erp/production/application/MaterialScrapReportQuerySpec.java", "backend/src/main/java/com/bld/erp/reports/api/ReportQueryController.java", "backend/src/main/java/com/bld/erp/reports/application/ReportCsvWriter.java", "backend/src/main/java/com/bld/erp/reports/application/ReportExportCleanupManager.java", "backend/src/main/java/com/bld/erp/reports/application/ReportQueryService.java", "backend/src/main/java/com/bld/erp/reports/application/SqlReportQueryExecutor.java", "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java", "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/components/report/useReportQuery.ts", "frontend/src/services/reportApi.ts"],
       "contractFields": [
         ["backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java", "sql-after-write:other_stock_in:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"],
         ["backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java", "sql-after-write:other_stock_in_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"],
@@ -21033,6 +21063,7 @@
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "java:com.bld.erp.system.application.list.ListQueryResult"],
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "java:com.bld.erp.system.application.list.ListQuerySupport"],
         ["backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java", "java:com.bld.erp.system.application.list.ListSqlQuery"],
+        ["frontend/src/components/report/ReportQueryPage.vue", "ts:../../stores/session"],
         ["frontend/src/components/report/useReportQuery.ts", "ts:../../stores/session"],
         ["frontend/src/services/reportApi.ts", "dynamic:6a91b29d50c6abfd6dc3d7ea8d5736ee0fd6ff9e5be2c159c4b166c0826d10ca"],
         ["frontend/src/services/reportApi.ts", "dynamic:a63eba457acb1a5ae47b4e51d0c73d8e977b836a477908019aa3ef57c03c18ea"],
@@ -21946,6 +21977,7 @@
         ["frontend/src/services/documentApi.ts", "api:/api/system/print-template-roles"],
         ["frontend/src/services/documentApi.ts", "dynamic:07e7252029dc1aafbf77319d3ae85b114b5d001c572d1875edbe74ea318cca25"],
         ["frontend/src/services/documentApi.ts", "dynamic:19a0211eb3900225a3803c5a3c20ff3e1ce9d8d50849775efb8c82183223b6d0"],
+        ["frontend/src/services/documentApi.ts", "dynamic:2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf"],
         ["frontend/src/services/documentApi.ts", "dynamic:3fba10e25f55f0e5e3994a1370c32077d321cc5b3166c52b2c908972f4fe6da5"],
         ["frontend/src/services/documentApi.ts", "dynamic:4914bd41072890534c259656f64e81458c82554259fee18d6c259e5123d1f286"],
         ["frontend/src/services/documentApi.ts", "dynamic:59460033802613178bc77783385a52d1ab21c02cc9e31d8f2f86d6472ae5ac44"],
@@ -27178,8 +27210,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "expression": "JOIN (%s) progress ON progress.id=dn.id JOIN md_customer c ON c.id = dn.customer_id LEFT JOIN delivery_notice_line l ON l.bill_id = dn.id AND l.line_no = 1 LEFT JOIN ( SELECT bill_id, string_agg(DISTINCT source_order_no, '、' ORDER BY source_order_no) AS source_bill_no FROM delivery_notice_line WHERE source_order_no IS NOT NULL AND source_order_no <> '' GROUP BY bill_id ) src ON src.bill_id = dn.id LEFT JOIN ( SELECT bill_id, MIN(plan_delivery_date) AS plan_delivery_date, SUM(amount) AS amount FROM delivery_notice_line GROUP BY bill_id ) extra ON extra.bill_id = dn.id LEFT JOIN md_warehouse w ON w.id = l.warehouse_id ORDER BY dn.updated_at DESC \"\"\".formatted(com.bld.erp.sales.application.PackingService.PROGRESS_SQL))",
-      "sha256": "cb7ea705922ac5bbfcc4205af869f9b1f89ac6f7982b6e372ebaad83aa7efd5e",
+      "expression": "JOIN (%s) progress ON progress.id=dn.id JOIN md_customer c ON c.id = dn.customer_id LEFT JOIN delivery_notice_line l ON l.bill_id = dn.id AND l.line_no = 1 LEFT JOIN ( SELECT bill_id, string_agg(DISTINCT source_order_no, '、' ORDER BY source_order_no) AS source_bill_no FROM delivery_notice_line WHERE source_order_no IS NOT NULL AND source_order_no <> '' GROUP BY bill_id ) src ON src.bill_id = dn.id LEFT JOIN ( SELECT bill_id, SUM(released_qty) AS \"releasedQty\", SUM(carton_count) AS \"cartonCount\", string_agg(DISTINCT NULLIF(shipping_mark,''), '、') AS \"shippingMark\", MIN(plan_delivery_date) AS plan_delivery_date, SUM(amount) AS amount FROM delivery_notice_line GROUP BY bill_id ) extra ON extra.bill_id = dn.id LEFT JOIN md_warehouse w ON w.id = l.warehouse_id ORDER BY dn.updated_at DESC \"\"\".formatted(com.bld.erp.sales.application.PackingService.PROGRESS_SQL))",
+      "sha256": "a41eaad18dbdbbc48834b06af7b24b0f0133e656533424d840bd12e9197280fd",
       "occurrence": 1,
       "producers": ["F008", "F010", "F011", "F020", "F022", "F031", "F033", "F034", "F035", "F041", "F056", "F071", "F087", "F093", "F098", "infra.dbpt"],
       "consumers": [
@@ -27190,7 +27222,7 @@
     {
       "path": "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "expression": ".formatted(com.bld.erp.sales.application.PackingService.PROGRESS_SQL))",
-      "sha256": "4814dc920454c63287a7f117af3d4095f4864bab0024b1ed4bf8876410655b8b",
+      "sha256": "bc8585dc0b91ebadbd03941a33e7ac8eb00fcc0e154fdcd97b3256c1be867b97",
       "occurrence": 1,
       "producers": ["F008", "F010", "F011", "F020", "F022", "F031", "F033", "F034", "F035", "F041", "F056", "F071", "F087", "F093", "F098", "infra.dbpt"],
       "consumers": [
@@ -27755,6 +27787,17 @@
       "path": "frontend/src/services/documentApi.ts",
       "expression": "/api/documents/${encodeURIComponent(documentType)}/print-template`, \"PUT\", payload, undefined, useSessionStore().accountSetId.value)",
       "sha256": "5bf91fef6584f47dc37184c9fd90f67227fb9f9c7701fdd30176c50f363977a9",
+      "occurrence": 1,
+      "producers": ["F008", "F009", "F010", "F011", "F020", "F022", "F031", "F033", "F034", "F035", "F041", "F056", "F071", "F087", "F093", "infra.dbpt", "infra.security"],
+      "consumers": [
+        "reader.F098"
+      ],
+      "edges": ["f008-to-reader.f098", "f009-to-reader.f098", "f010-to-reader.f098", "f011-to-reader.f098", "f020-to-reader.f098", "f022-to-reader.f098", "f031-to-reader.f098", "f033-to-reader.f098", "f034-to-reader.f098", "f035-to-reader.f098", "f041-to-reader.f098", "f056-to-reader.f098", "f071-to-reader.f098", "f087-to-reader.f098", "f093-to-reader.f098", "infra.dbpt-to-reader.f098", "infra.security-to-reader.f098"]
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "expression": "/api/delivery-notices/${encodeURIComponent(billNo)}/packing-reports`, \"POST\", body, undefined, account)",
+      "sha256": "2c7eae448e4c054d3c4fcf943bd5a92f147933b48a32bacb3058f67db876ffdf",
       "occurrence": 1,
       "producers": ["F008", "F009", "F010", "F011", "F020", "F022", "F031", "F033", "F034", "F035", "F041", "F056", "F071", "F087", "F093", "infra.dbpt", "infra.security"],
       "consumers": [

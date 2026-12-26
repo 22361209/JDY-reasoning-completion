@@ -732,7 +732,9 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
   let destroy;
   const state=compile(read("modules/workspace/tabState.ts"),{"../../stores/tabs":stores,
     vue:{...vue,onBeforeUnmount:fn=>{destroy=fn;},watch:()=>{}}});
-  for (const path of ["sales/sales-out/useSalesOutDocument.ts","outsourcing/OutsourcingDocumentForm.vue",
+  assert.match(read("modules/sales/sales-out/useSalesOutDocument.ts"), /useDocumentModule\(\{/);
+  assert.match(read("modules/documents/useDocumentModule.ts"), /documentModuleSnapshots\.set/);
+  for (const path of ["outsourcing/OutsourcingDocumentForm.vue",
     "finance/CashTransferForm.vue","production/production-plan/ProductionPlanForm.vue",
     "production/production-task/ProductionTaskForm.vue","production/bom/BomForm.vue"]) {
     const fields=read("modules/"+path).match(/rememberForm\(\{([^}]+)\}/)[1].split(",");

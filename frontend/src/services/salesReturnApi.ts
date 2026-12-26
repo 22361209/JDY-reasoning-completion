@@ -54,7 +54,7 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
   if (billNo && !version) {
     return { ok: false, message: "当前草稿缺少有效版本，请从列表重新打开后再保存。" };
   }
-  const requestLines: Array<{ sourceOutNo: string; sourceLineNo: number; qty: string; lineRemark: string }> = [];
+  const requestLines: Array<{ sourceOutNo: string; reshipRequired: boolean; sourceLineNo: number; qty: string; lineRemark: string }> = [];
   for (const [index, line] of lines.entries()) {
     const sourceOutNo = String(line.sourceOrderNo ?? "").trim();
     const sourceLineNo = Number(line.sourceLineNo);
@@ -67,6 +67,7 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
     }
     requestLines.push({
       sourceOutNo,
+      reshipRequired: line.reshipRequired === true,
       sourceLineNo,
       qty,
       lineRemark: String(line.lineRemark ?? "").trim()

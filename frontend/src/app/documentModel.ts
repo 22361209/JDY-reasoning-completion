@@ -26,7 +26,27 @@ export interface EntryPasteConflict {
   activeIndex?: number;
 }
 
-export interface OrderLineForm {
+export interface SalesBinding {
+  sourceOrderId?: string;
+  sourceOrderLineId?: string;
+  sourceNoticeId?: string;
+  sourceNoticeLineId?: string;
+  noticeLineId?: string;
+  pickingQty?: string | number;
+  packedQty?: string | number;
+  releasedQty?: string | number;
+  cartonCount?: number;
+  shippingMark?: string;
+  shortCloseMode?: string;
+  shortResolution?: "SHORT_RELEASE_TO_ORDER" | "EXPORT_HOLD_CONTAINER";
+  urgentDirectShip?: boolean;
+  urgentDirectQty?: string | number;
+  reshipRequired?: boolean;
+  availableNoticeQty?: string | number;
+  closedShortQty?: string | number;
+  lineClosed?: boolean;
+}
+export interface OrderLineForm extends SalesBinding {
   heatLotNo?: string;
   scrapQty?: string;
   scrapReason?: string;
@@ -144,6 +164,10 @@ export interface DownstreamTraceState {
 }
 
 export interface OrderForm {
+  packingStatus?: string;
+  totalCartons?: number;
+  pickingQty?: string | number;
+  packedQty?: string | number;
   issueType?: "MANUAL" | "SUPPLEMENT";
   supplementReason?: string;
   approvedSupplementLimit?: string;

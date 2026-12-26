@@ -63,7 +63,8 @@ function draft(type) {
     ref, shallowRef:ref, provide:noop, retryDraftKey:Symbol(), message:ref(""),canSave:ref(true),
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
-    usesSalesVersion:["salesOrder","salesQuote","deliveryNotice","stockTransfer"].includes(type),
+    tracksFulfillment:["salesOrder","salesOut","deliveryNotice"].includes(type),
+    usesSalesVersion:["salesOrder","salesOut","salesQuote","deliveryNotice","stockTransfer"].includes(type),
     clientUuid, snapshotInfo:ref(""), manufacturing:false, versioned:type.startsWith("purchase"), purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
@@ -77,7 +78,7 @@ function draft(type) {
       return {ok:true,json:async()=>({billNo:"A1",status:"DRAFT",version:0})};
     }
   };
-  const source = type==="salesOut" ? read("modules/sales/sales-out/useSalesOutDocument.ts") : shared;
+  const source = shared;
   run([
     read("modules/documents/useDraftReceipt.ts").split("export function useDraftReceipt")[1].replace(/^/,"function useDraftReceipt"),
     "globalThis.receipt=useDraftReceipt(message); let expectedVersion;",
@@ -108,14 +109,16 @@ for (const type of ["salesOrder","salesOut"]) {
     await s.save();
     assert.deepEqual(s.posts.map(x=>x.billNo),["","A1"]);
     assert.equal(s.posts[1].expectedVersion,"0");
-    if(type==="salesOrder") assert.equal(s.form.version,"0");
+    assert.equal(s.form.version,"0");
     s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1",version:0}}});
     assert.ok(await s.receipt.retry.value());
     assert.ok(s.filled);
     if (type === "salesOut") {
       Object.assign(s, {canRead:ref(true), clearPendingDocumentActions:noop, filled:false,
         fetchDocumentDetail:async()=>({ok:false,message:"加载中断"})});
-      run(section(read("modules/sales/sales-out/useSalesOutDocument.ts"),"async function loadByBillNo","function applyDetail"),s);
+      Object.assign(s, {clearConflict:noop, invalidateStockCountContext:noop, protectsResponseContext:false, hasUnsavedChanges:ref(false),
+        recoveryKey:()=>"key", validSalesDetail:d=>!!d.document.version});
+      run(section(shared,"async function loadByBillNo","async function refreshStock"),s);
       const oldLines=s.form.lines;
       assert.equal(await s.loadByBillNo("A1"),false);
       assert.equal(s.form.lines,oldLines);
@@ -263,8 +266,7 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
 for (const type of ["salesOrder","salesOut"]) {
   test(type + " 保存、详情刷新与审核双向互斥，异常释放，已审核不会回退草稿", async () => {
     const s = draft(type);
-    const out = type==="salesOut";
-    const src = out ? read("modules/sales/sales-out/useSalesOutDocument.ts") : shared;
+    const src = shared;
     Object.assign(s,{
       computed, canCreate:ref(true), hasAction:()=>true, locallyDirty:ref(false),
       documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),lifecycleMutation:noop,
@@ -275,9 +277,9 @@ for (const type of ["salesOrder","salesOut"]) {
     Object.assign(s.form,{billNo:"A1",status:"DRAFT"});
     s.hasPersistedDraft.value = true;
     run([
-      section(src,"const canEdit =",out?"const lifecyclePolicy =":"const hasAction ="),
-      section(src,"const lifecyclePolicy =",out?"const canTraceSourceOrder =":"const canOutput ="),
-      section(src,"async function audit()",out?"async function deleteCurrent()":"function openRiskyAction("),
+      section(src,"const canEdit =","const hasAction ="),
+      section(src,"const lifecyclePolicy =","const canOutput ="),
+      section(src,"async function audit()","function openRiskyAction("),
       "globalThis.buttons={canEdit,canSave,canAudit,canDelete,canReverse,canRedReverse,canVoid,canClose,canUnclose,canFreeze,canUnfreeze};"
     ].join("\n"),s);
     const allDisabled = () => {
@@ -308,7 +310,7 @@ for (const type of ["salesOrder","salesOut"]) {
     await s.audit();
     assert.equal(audits,1);
     assert.equal(s.posts.length,1);
-    if (!out) {
+    {
       s.fetchDocumentDetail = async()=>({ok:true,data:{document:{billNo:"A1",status:"AUDITED",version:3},lines:[{}]}});
       s.fillFromDetail = detail => Object.assign(s.form,{status:detail.document.status,version:String(detail.document.version)});
     }
@@ -929,7 +931,7 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   assert.equal(rows()[0].freezeAction,"");
   const calls=[];
   const state={
-    versioned:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
+    tracksFulfillment:false,versioned:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
     receipt:{blocked:false,runLifecycle:fn=>fn()}, canUnfreeze:ref(true),canClose:ref(false),canUnclose:ref(false),canFreeze:ref(false),canVoid:ref(false), lifecyclePolicy:ref({lineCloseFreezeAllowed:true}),hasAction:verb=>verb==="audit",
     pendingLifecycleAction:ref("unfreeze"),pendingLifecycleLineNo:ref(null),lifecycleReason:ref("核对"),
     captureStockCountRequest:()=>()=>true,
@@ -945,8 +947,8 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   await state.confirmLifecycleAction();
   assert.equal(calls[0].at(-1).expectedVersion,3);
   assert.equal(calls[1],"PO");
-  Object.assign(state,{versioned:false,usesSalesVersion:true,config:{saveType:"deliveryNotice",documentType:"deliveryNotice"},
-    loadByBillNo:()=>{state.form.version=4;}});
+  Object.assign(state,{tracksFulfillment:true,versioned:false,usesSalesVersion:true,config:{saveType:"deliveryNotice",documentType:"deliveryNotice"},
+    refreshSalesOrder:()=>{state.form.version=4;}});
   await state.confirmLifecycleAction();
   assert.equal(state.form.version,4);
   const quote={document:{form:{billNo:"Q",enabled:true,version:1},message:ref("")},

@@ -213,7 +213,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const purchase = config.saveType?.startsWith("purchase");
   let purchaseRetry: PurchaseDraftRetry | undefined = purchase ? {} : undefined;
   const manufacturing = ["materialIssue","materialReturn","productIn"].includes(config.saveType ?? "");
-  const usesSalesVersion = ["salesOrder", "salesQuote", "deliveryNotice", "stockTransfer"].includes(config.saveType ?? "");
+  const tracksFulfillment = ["salesOrder", "salesOut", "deliveryNotice"].includes(config.saveType ?? "");
+  const usesSalesVersion = ["salesOrder", "salesOut", "salesQuote", "deliveryNotice", "stockTransfer"].includes(config.saveType ?? "");
   const versioned = purchase || manufacturing;
   const snapshotInfo = ref("");
   function syncPurchaseReceipt(data: unknown) {
@@ -283,7 +284,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const isDraft = computed(() => form.status === "DRAFT");
   const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
   const canCreate = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "create"));
-  const canEdit = computed(() => !(config.documentType === "purchaseIn" && form.redSourceBillNo) && !receipt.blocked && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
+  const canEdit = computed(() => !(["purchaseIn", "salesOut"].includes(config.documentType) && form.redSourceBillNo) && !receipt.blocked && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
   const canSave = computed(() => Boolean(config.saveType) && canEdit.value && !form.redSourceBillNo);
   const hasAction = (action: DocumentPermissionAction) => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, action)
     && (action === "read" || documentSessionKey.value === stockCountSessionKey.value);
@@ -332,7 +333,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const showTargetWarehouseColumn = computed(() => Boolean(config.showTargetWarehouseColumn));
   const showTaxColumns = computed(() => Boolean(config.showTaxColumns));
   const showSupplierMaterialCodeColumn = computed(() => Boolean(config.showSupplierMaterialCodeColumn));
-  const showPlanDeliveryDateColumn = computed(() => config.documentType === "salesOrder" || config.documentType === "deliveryNotice" || config.documentType === "purchaseOrder");
+  const showPlanDeliveryDateColumn = computed(() => config.documentType === "salesOrder" || config.documentType === "salesOut" || config.documentType === "deliveryNotice" || config.documentType === "purchaseOrder");
   const executionColumnCount = computed(() => showExecutionColumns.value ? (config.showExecutedQtyColumn === false ? 1 : 2) : 0);
   const stockColumnCount = computed(() => config.showStockColumns ? (config.stockColumnMode === "availableOnly" ? 1 : 4) : 0);
   const priceAmountColumnCount = computed(() => config.showPriceAmountColumns === false ? 0 : 2);
@@ -489,6 +490,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const previousBillNo = form.billNo;
     form.billNo = document.billNo;
     form.version = normalizeDocumentVersion(document.version);
+    if (config.saveType === "deliveryNotice") {
+      form.packingStatus = document.packingStatus;
+      form.totalCartons = document.totalCartons;
+      form.pickingQty = document.pickingQty;
+      form.packedQty = document.packedQty;
+    }
     if (purchase && previousBillNo !== form.billNo) purchaseRetry = {};
     if (versioned) form.documentId = document.id;
     if (usesStockCountProtocol) {
@@ -596,7 +603,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           issueQty: line.issueQty
         } : {}),
         availableNoticeQty: documentLineAvailableNoticeQty(line),
-        lineCloseStatus: line.lineCloseStatus ?? "OPEN",
+        lineClosed: line.lineClosed, closedShortQty: line.closedShortQty,
+        noticeLineId: line.noticeLineId, pickingQty: line.pickingQty, packedQty: line.packedQty,
+        releasedQty: line.releasedQty, cartonCount: line.cartonCount, shippingMark: line.shippingMark,
+        shortCloseMode: line.shortCloseMode, urgentDirectQty: line.urgentDirectQty,
+        reshipRequired: line.reshipRequired, ...salesBinding(line),
+        lineCloseStatus: line.lineClosed ? "CLOSED" : line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
         ...snapshot(line),
         openSourcePrice: form.tradeType==="purchaseOrder" && Boolean(line.sourceOrderNo || line.sourcePurchasePlanId) && snapshot(line).priceSource!=="SOURCE",
@@ -634,8 +646,22 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
-    if (!protectsResponseContext && config.saveType !== "salesOrder" && !receipt.needsDetail.value) form.lines = [];
+    if (!protectsResponseContext && !tracksFulfillment && !receipt.needsDetail.value) form.lines = [];
     const isCurrent = captureStockCountRequest();
+    if (tracksFulfillment && !hasUnsavedChanges.value && form.billNo === billNo && !salesRecoveries.has(recoveryKey(billNo))) {
+      receipt.needsDetail.value = true;
+      return receipt.refresh(billNo, isCurrent, () => JSON.stringify(form), async () => {
+        const detail = await fetchDocumentDetail(config.documentType, billNo);
+        if (detail.ok && (!detail.data || !validSalesDetail(detail.data, { retryOnly: false }))) {
+          return { ok: false, message: "单据详情不完整或已过期。" };
+        }
+        return detail;
+      }, detail => {
+        fillFromDetail(detail);
+        clearDocumentDirty();
+        receipt.needsDetail.value = false;
+      }, loadedMessage || "已重新加载单据");
+    }
     const revision = stockCountContextRevision.value;
     if (usesStockCountProtocol) stockCountBusy.value = true;
     let result;
@@ -692,7 +718,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function isOlderSalesDetail(detail: DocumentDetail) {
-    if (config.saveType !== "salesOrder" || !form.billNo || detail.document.billNo !== form.billNo ||
+    if (!tracksFulfillment || !form.billNo || detail.document.billNo !== form.billNo ||
         documentSessionKey.value !== stockCountSessionKey.value) return false;
     const applied = normalizeDocumentVersion(form.version);
     const incoming = normalizeDocumentVersion(detail.document.version);
@@ -702,7 +728,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   // List navigation can also deliver a GET started before the lifecycle POST settled.
   function acceptOpenedDetail(detail: DocumentDetail) {
     const key = recoveryKey(detail.document.billNo);
-    const state = config.saveType === "salesOrder" ? salesRecoveries.get(key) : undefined;
+    const state = tracksFulfillment ? salesRecoveries.get(key) : undefined;
     if (state && !validSalesDetail(detail, state)) {
       if (form.billNo !== detail.document.billNo) {
         resetToEmptyDocument();
@@ -758,6 +784,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     documentSessionKey.value = stockCountSessionKey.value;
     invalidateLineTargets();
     if (purchase) purchaseRetry = {};
+    form.version = undefined;
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
     form.redReverseBillNo = undefined;
@@ -781,7 +808,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       netWeight: String(line.netWeight ?? ""),
       grossWeight: String(line.grossWeight ?? ""),
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
-	      sourceOrderNo: draft.sourceOrderNo,
+      sourceOrderNo: line.sourceOrderNo || draft.sourceOrderNo,
+      ...salesBinding(line), pickingQty: line.pickingQty, packedQty: line.packedQty,
       sourceIssueLineId: line.sourceIssueLineId,
       sourceVersion: line.sourceVersion,
       sourceLineNo: line.sourceLineNo,
@@ -907,7 +935,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         async () => {
           const result = await fetchDocumentDetail(config.documentType, billNo);
           if (result.data && isOlderSalesDetail(result.data)) {
-            return { ok: false, message: "销售订单详情版本已过期。" };
+            return { ok: false, message: "单据详情版本已过期。" };
           }
           if (usesStockCountProtocol && result.data && result.data.document.expectedAccountSetId !== session.accountSetId.value) {
             return { ok: false, message: "单据响应的账套与当前账套不一致。" };
@@ -947,7 +975,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       message.value = result.ok ? "审核成功" : mutationError(result);
       if (result.ok) {
-        if (saveType === "salesOrder") {
+        if (tracksFulfillment) {
           await refreshSalesOrder(message.value);
           return;
         }
@@ -971,7 +999,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function trackLifecycle(request: Promise<LifecycleResult>) {
-    if (config.saveType !== "salesOrder") return request;
+    if (!tracksFulfillment) return request;
     const key = recoveryKey();
     const current = captureStockCountRequest("read", false);
     const state: SalesRecovery = { retryOnly: false };
@@ -1007,7 +1035,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const current = captureStockCountRequest("read", false);
     receipt.needsDetail.value = true;
     if (state.pending) {
-      message.value = "正在等待销售订单操作完成。";
+      message.value = "正在等待单据操作完成。";
       // A lost response after unmount is not proof that the server rolled back.
       await state.pending.catch(() => undefined);
       if (!current()) return;
@@ -1015,10 +1043,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (salesRecoveries.get(key) !== state) return;
     await receipt.refresh(billNo, () => current() && salesRecoveries.get(key) === state, () => JSON.stringify(form),
       async () => {
-        const result = await fetchDocumentDetail("salesOrder", billNo);
+        const result = await fetchDocumentDetail(config.documentType, billNo);
         if (!result.ok || !result.data) return result;
         if (!validSalesDetail(result.data, state)) {
-          return { ok: false, message: "销售订单详情不完整或版本已过期。" };
+          return { ok: false, message: "单据详情不完整或版本已过期。" };
         }
         return result;
       },
@@ -1032,11 +1060,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function resumeSalesOrder() {
-    if (config.saveType !== "salesOrder" || !form.billNo) return;
+    if (!tracksFulfillment || !form.billNo) return;
     const state = salesRecoveries.get(recoveryKey());
     if (!state) return;
     receipt.needsDetail.value = true;
-    const reload = () => refreshSalesOrder("已重新加载销售订单");
+    const reload = () => refreshSalesOrder("已重新加载单据");
     if (!state.retryOnly) {
       void reload();
       return;
@@ -1094,7 +1122,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = result.ok ? successMessage : mutationError(result);
       if (versioned && result.ok) pendingRiskyDocumentAction.value = null;
       if (result.ok) {
-        if (saveType === "salesOrder") {
+        if (tracksFulfillment) {
           await refreshSalesOrder(message.value);
           return;
         }
@@ -1163,6 +1191,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!hasAction("audit") || form.status !== "AUDITED" || !lifecyclePolicy.value?.lineCloseFreezeAllowed) return false;
     const line = form.lines.find((item, index) => Number(item.lineNo ?? index + 1) === lineNo);
     if (!line) return false;
+    if (tracksFulfillment && form.frozenStatus === "FROZEN" && (action === "close" || action === "unclose")) return false;
+    if (config.saveType === "salesOrder" && action === "close"
+      && (!line.availableNoticeQty || line.remainingQty !== line.availableNoticeQty)) return false;
     if (config.documentType === "purchaseOrder" && (!line.lineId || line.lineNo !== lineNo ||
         form.closeStatus === "CLOSED" || form.frozenStatus === "FROZEN")) return false;
     switch (action) {
@@ -1221,7 +1252,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       if (!isCurrent()) return;
       message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : mutationError(result);
       if (result.ok) {
-        if (saveType === "salesOrder") {
+        if (tracksFulfillment) {
           cancelLifecycleAction();
           await refreshSalesOrder(lifecycleSuccessMessage(action, lineNo));
           return;
@@ -2049,6 +2080,17 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   return {
     form,
+    lifecycleActionAllowed,
+    async submitPacking(send: () => Promise<LifecycleResult>) {
+      if (config.saveType !== "deliveryNotice" || !canClose.value || hasUnsavedChanges.value) return;
+      const current = captureStockCountRequest("audit");
+      await receipt.runLifecycle(async () => {
+        const result = await trackLifecycle(send());
+        if (!current()) return;
+        if (result.ok) await refreshSalesOrder("打包回报成功");
+        else message.value = mutationError(result);
+      });
+    },
     stockCountBusy: computed(() => stockCountBusy.value || receipt.blocked),
     stockCountContextRevision,
     message, versionConflict, snapshotInfo,
@@ -2290,11 +2332,23 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     highlightedSourceLineNo.value = snapshot.highlightedSourceLineNo;
   }
 
+  function salesBinding(line: DocumentDetail["lines"][number] | OrderLineForm) {
+    if (config.saveType === "deliveryNotice") return {
+      sourceOrderId: line.sourceOrderId, sourceOrderLineId: line.sourceOrderLineId
+    };
+    if (config.saveType === "salesOut") return {
+      sourceDeliveryNoticeNo: line.sourceDeliveryNoticeNo, sourceDeliveryLineNo: normalizedOptionalInt(line.sourceDeliveryLineNo),
+      sourceNoticeId: line.sourceNoticeId, sourceNoticeLineId: line.sourceNoticeLineId,
+      urgentDirectShip: line.urgentDirectShip === true, shortResolution: line.shortResolution ?? undefined
+    };
+    return {};
+  }
+
   function prepareEntryLinesForSave(lines: OrderLineForm[]): { ok: true } & PreparedEntryLines | { ok: false; message: string } {
     const nonBlankLines = lines
       .map((line, index) => ({ line, index }))
       .filter(({ line }) => !isBlankEntryLine(line));
-    const sourceLabel = config.documentType === "materialReturn" ? "领料来源" : "销售出库源单";
+    const sourceLabel = config.documentType === "salesOut" ? "发货通知单" : config.documentType === "materialReturn" ? "领料来源" : "销售出库源单";
     if (nonBlankLines.length === 0) {
       return { ok: false, message: config.sourceLockedLines ? `请先选择至少一行${sourceLabel}。` : "至少保留一行有效分录。" };
     }
@@ -2348,6 +2402,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         sourceLineNo: line.sourceLineNo,
         sourceRequisitionLineId: line.sourceRequisitionLineId,
         sourceVersion: line.sourceVersion,
+        ...(config.saveType === "salesOut" || config.saveType === "deliveryNotice" ? salesBinding(line) : {}),
         sourceOrderNo: line.sourceOrderNo,
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
@@ -2391,7 +2446,7 @@ function defaultSalesQuoteValidUntil() {
 }
 
 function supportsPlanDeliveryDate(documentType: string) {
-  return documentType === "salesOrder" || documentType === "deliveryNotice" || documentType === "purchaseOrder";
+  return documentType === "salesOrder" || documentType === "salesOut" || documentType === "deliveryNotice" || documentType === "purchaseOrder";
 }
 
 function normalizedQty(value: number | string | undefined) {
