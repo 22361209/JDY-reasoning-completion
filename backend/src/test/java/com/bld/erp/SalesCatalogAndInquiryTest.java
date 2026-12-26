@@ -1,0 +1,258 @@
+package com.bld.erp;
+
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
+    static final String C="/api/sales/catalog", P="/api/sales/prospects", I="/api/sales/inquiries";
+    final ObjectMapper json=new ObjectMapper();
+    JdbcTemplate db;
+    UUID product,actor;
+    byte[] png;
+    String databaseId;
+
+    @BeforeEach void open() throws Exception {
+        String code="CAT"+UUID.randomUUID().toString().substring(0,8);
+        var account=NativeFixture.create(lifecycle,platform,owner,code);
+        id=account.get("id").toString();
+        databaseId=account.get("databaseId").toString();
+        db=new JdbcTemplate(new DriverManagerDataSource(NativeFixture.tenantUrl(account.get("databaseName").toString()),
+            System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
+        db.update("UPDATE tenant_runtime_state SET initialized=true");
+        platform.update("UPDATE sys_account_set SET initialized=true WHERE id=?::uuid",id);
+        session=loginAccount(code);
+        actor=platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner);
+        product=db.queryForObject("SELECT id FROM md_product WHERE code='CP-001'",UUID.class);
+        var image=new ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(32,16,1),"png",image);
+        png=image.toByteArray();
+    }
+
+    private byte[] call(MockHttpServletRequestBuilder req,int expected) throws Exception {
+        var res=mvc.perform(req.header(HEADER,id).session(session)).andReturn().getResponse();
+        if (res.getStatus()!=expected) fail("HTTP "+res.getStatus()+" expected "+expected+" "+res.getContentAsString());
+        return res.getContentAsByteArray();
+    }
+    private JsonNode send(MockHttpServletRequestBuilder req,Object payload,int expected) throws Exception {
+        return json.readTree(call(req.contentType("application/json").content(json.writeValueAsBytes(payload)),expected));
+    }
+    private void permission(String key,boolean enabled) {
+        platform.update("""
+            UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN')
+            AND permission_code LIKE ?
+            """,enabled,key);
+    }
+    private ObjectNode preview(ObjectNode body) throws Exception {
+        var result=send(post(I+"/preview"),body,200);
+        return body.put("previewToken",result.required("previewToken").asText());
+    }
+
+    @Test void catalogAndFeedback() throws Exception {
+        for (String path:List.of(C,C+"/export",C+"/"+product+"/image",P,I))
+            mvc.perform(get(path).session(session)).andExpect(status().isConflict())
+                .andExpect(header().string("X-Account-Conflict","true"));
+        db.update("INSERT INTO md_product_vehicle(product_id,name_zh,name_en) VALUES(?,'样车','Example')",product);
+        db.update("INSERT INTO md_product_oe(product_id,oe_no) VALUES(?,'97123456')",product);
+        var file=Map.of("name","a.png","type","image/png","size",png.length,
+            "data","data:image/png;base64,"+Base64.getEncoder().encodeToString(png));
+        db.update("UPDATE md_product SET image_file_names='a.png',image_file_data=? WHERE id=?",
+            json.writeValueAsString(List.of(file)),product);
+        assertThat(call(get(C+"/"+product+"/image"),200)).isEqualTo(png);
+        var profile=Map.of("expectedVersion",0,"brandSeries","TEST","itemNameEn","arm",
+            "catalogVisibleZh",true,"catalogVisibleEn",true);
+        send(put(C+"/"+product),profile,200);
+        send(put(C+"/"+product),profile,409);
+        var path=C+"/"+product+"/packaging";
+        var box=json.createObjectNode().put("expectedVersion",0).put("packQty",12)
+            .put("netWeightKg","9999999999.00000002").put("grossWeightKg","9999999999.00000001");
+        send(put(path),box,400);
+        send(put(path),box.put("grossWeightKg","9999999999.00000003"),200);
+        send(put(path),box,409);
+        assertThat(db.queryForObject("SELECT net_weight_kg::text FROM md_product WHERE id=? AND pack_qty=12",String.class,product))
+            .isEqualTo("9999999999.00000002");
+        var add=Map.of("productId",product,"expectedVersion",1,"number","RK-789012","kind","BRAND");
+        send(post(I+"/feedback"),add,200);
+        send(post(I+"/feedback"),add,409);
+        var row=json.readTree(call(get(C).param("item","ARM").param("model","example"),200)).required(0);
+        assertThat(row.required("oeNo1").asText()).contains("97123456");
+        assertThat(row.required("oeNo2").asText()).contains("RK-789012");
+        try (var wb=new XSSFWorkbook(new ByteArrayInputStream(call(get(C+"/export").param("model","Example"),200)))) {
+            assertThat(wb.getAllPictures()).hasSize(1);
+        }
+        send(post(I+"/feedback"),Map.of("productId",product,"expectedVersion",2,"kind","OE","number","A-9155599"),200);
+        send(post(I+"/feedback"),Map.of("productId",product,"expectedVersion",3,"kind","OE","number","a9155599"),409);
+        db.update("INSERT INTO md_product_oe(product_id,oe_no) SELECT id,'A9155599' FROM md_product WHERE code='PJ-014'");
+        var match=send(post(I+"/preview"),Map.of("text","A9155599"),200);
+        assertThat(match.at("/rows/0/status").asText()).isEqualTo("CONFLICT");
+        db.update("UPDATE md_product SET enabled=false WHERE code='PJ-014'");
+        assertThat(send(post(I+"/preview"),Map.of("text","PJ-014"),200).at("/rows/0/status").asText())
+            .isEqualTo("DISABLED_BLOCKED");
+        var todo=Map.of("number","NEW-00789","requestId",UUID.randomUUID(),"assigneeId",actor);
+        var issued=send(post(I+"/tasks"),todo,200);
+        assertThat(send(post(I+"/tasks"),todo,200)).isEqualTo(issued);
+        assertThat(db.queryForObject("SELECT count(*) FROM collab_task WHERE remark LIKE '%NEW-00789%'",Integer.class)).isOne();
+        assertThat(db.queryForObject("SELECT count(*) FROM sys_operation_log WHERE target_type='md_product'",Integer.class))
+            .isGreaterThanOrEqualTo(2);
+    }
+
+    @Test void promoteAndInherit() throws Exception {
+        var prospect=Map.of("shortName","NewCo","countryRegion","FR","contactInfo","Pierre");
+        var created=send(post(P),prospect,200);
+        assertThat(created.get("code").asText()).isEqualTo("POT-0001");
+        send(post(P),Map.of("shortName"," newco  ","countryRegion","DE","contactInfo","A"),409);
+        assertThat(db.queryForObject("SELECT count(*) FROM md_customer WHERE name='NewCo'",Integer.class)).isZero();
+        var pid=created.get("id").asText();
+        var body=json.createObjectNode().put("text","CP-001").put("customerType","PROSPECT").put("prospectId",pid);
+        preview(body);
+        for (int i=0;i<2;i++)
+            call(post(I+"/export-receipt").contentType("application/json").content(body.toString()),200);
+        var promoted=send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),200);
+        assertThat(send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),200)).isEqualTo(promoted);
+        assertThat(db.queryForObject("""
+            SELECT count(*) FROM sales_inquiry_record i JOIN sales_prospect p ON p.promoted_customer_id=i.customer_id
+            WHERE p.status='PROMOTED' AND i.customer_type='CUSTOMER' AND i.prospect_id IS NULL AND i.customer_id=?::uuid
+            """,Integer.class,promoted.get("customerId").asText())).isEqualTo(2);
+        send(post(I+"/export-receipt"),body,409);
+        assertThat(db.queryForObject("SELECT count(*) FROM md_customer WHERE name='NewCo'",Integer.class)).isOne();
+    }
+
+    private byte[] upload(String route,byte[] excel,ObjectNode meta,int status) throws Exception {
+        return call(post(I+route).contentType("application/octet-stream").header("X-Inquiry-Request",
+            Base64.getUrlEncoder().encodeToString(json.writeValueAsBytes(meta))).content(excel),status);
+    }
+
+    @Test void preservedWorkbookAndSnapshot() throws Exception {
+        var bytes=new ByteArrayOutputStream();
+        try (var book=new XSSFWorkbook()) {
+            var sheet=book.createSheet("customer");
+            sheet.createRow(0).createCell(0).setCellValue("OE");
+            var row=sheet.createRow(1);
+            row.createCell(0).setCellValue("CP-001");
+            row.createCell(1).setCellFormula("_xlfn.IMAGE(A2)");
+            var anchor=book.getCreationHelper().createClientAnchor();
+            anchor.setCol1(2);
+            anchor.setCol2(4);
+            anchor.setRow1(1);
+            anchor.setRow2(2);
+            sheet.createDrawingPatriarch().createPicture(anchor,book.addPicture(png,6));
+            book.write(bytes);
+        }
+        var excel=bytes.toByteArray();
+        send(put(C+"/"+product+"/price"),Map.of("expectedVersion",0,"standardCatalogPrice","110.00"),200);
+        var req=json.createObjectNode().put("mode","USD").put("exchangeRate",5).put("publicTaxNote","人民币机密");
+        for (String mode:List.of("USD","TAX_EXCLUDED","UNPRICED")) {
+            req.put("mode",mode);
+            if (!mode.equals("USD")) req.remove("exchangeRate");
+            var result=json.readTree(upload("/preview",excel,req,200));
+            assertThat(result.at("/rows/0/input/warnings/0").asText()).contains("EXTERNAL_IMAGE_LINK");
+            req.put("previewToken",result.get("previewToken").asText());
+            upload("/check_preview",excel,req,200);
+            try (var book=new XSSFWorkbook(new ByteArrayInputStream(upload("/export-receipt",excel,req,200)))) {
+                assertThat(book.getAllPictures().getFirst().getData()).isEqualTo(png);
+                var sheet=book.getSheetAt(0);
+                var row=sheet.getRow(1);
+                assertThat(sheet.getDrawingPatriarch().getShapes()).hasSize(1);
+                assertThat(row.toString()).doesNotContain("人民币机密","110.00","targetIncludedPrice");
+                assertThat(row.getCell(row.getLastCellNum()-1).getStringCellValue())
+                    .isEqualTo(mode.equals("USD")?"20.00":mode.equals("TAX_EXCLUDED")?"100":"CP-001");
+            }
+        }
+        send(put(C+"/"+product+"/price"),Map.of("expectedVersion",1,"standardCatalogPrice",120),200);
+        upload("/export-receipt",excel,req,409);
+        var different=json.createObjectNode().put("mode","TAX_INCLUDED").put("text","CP-001\nCP-001");
+        different.putObject("includedPrices").put("1",10).put("2",12);
+        preview(different);
+        send(post(I+"/check_preview"),different,409);
+        send(post(I+"/check_preview"),different.put("confirmDifferentPrices",true),200);
+        assertThat(db.queryForObject("SELECT count(*) FROM sales_inquiry_record",Integer.class)).isEqualTo(3);
+    }
+
+    @Test void permissionsAndDrawings() throws Exception {
+        db.update("""
+            INSERT INTO md_cost_card(product_id,shape,basis,locked_kg,locked_price_kg,target_tax,updated_by)
+            VALUES(?,'MANUAL_FALLBACK','NOMINAL',2,25,10,?)
+            """,product,actor);
+        db.update("""
+            INSERT INTO sales_out(bill_no,customer_id,bill_date,status)
+            SELECT 'CAT',id,current_date,'AUDITED' FROM md_customer WHERE enabled LIMIT 1
+            """);
+        db.update("""
+            INSERT INTO sales_out_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount)
+            SELECT h.id,1,?,w.id,1,92,92 FROM sales_out h,md_warehouse w WHERE h.bill_no='CAT' LIMIT 1
+            """,product);
+        var customer=db.queryForObject("SELECT customer_id::text FROM sales_out WHERE bill_no='CAT'",String.class);
+        send(put(C+"/"+product+"/price"),Map.of("expectedVersion",0,"standardCatalogPrice","80.00"),200);
+        db.update("""
+            WITH mapping AS (
+              INSERT INTO md_product_partner_code(product_id,partner_type,customer_id,partner_product_code)
+              VALUES(?,'CUSTOMER',?::uuid,'C-289') RETURNING id
+            )
+            INSERT INTO md_product_partner_price(mapping_id,currency_code,unit_price,tax_included,tax_rate,created_by,updated_by)
+            SELECT id,'CNY',65,true,10,?,? FROM mapping
+            """,product,customer,actor,actor);
+        var meta=json.createObjectNode().put("text","CP-001").put("customerType","CUSTOMER").put("customerId",customer);
+        var full=send(post(I+"/preview"),meta,200);
+        var row=full.at("/rows/0/candidates/0");
+        assertThat(row.required("targetIncludedPrice").asInt()).isEqualTo(50);
+        assertThat(row.at("/customerContracts/0/price").asInt()).isEqualTo(65);
+        assertThat(row.at("/customerHistory/price").asInt()).isEqualTo(92);
+        assertThat(row.required("standardCatalogPrice").asInt()).isEqualTo(80);
+        assertThat(row.required("available").decimalValue()).isNotNegative();
+        assertThat(row.toString()).doesNotContain("suppliers","lockedPriceKg");
+        // Seed the published artifact independently of the separate upload/render worker.
+        UUID drawing=UUID.randomUUID(), file=UUID.randomUUID();
+        db.update("INSERT INTO quality_drawing(id,product_id,version,status) VALUES(?,?,1,'PUBLISHED')",drawing,product);
+        db.update("""
+            INSERT INTO quality_file(id,version,drawing_id,kind,ordinal,mime,bytes,sha256)
+            VALUES(?,1,?,'ORIGINAL',0,'image/png',?,encode(sha256(?),'hex'))
+            """,file,drawing,png.length,png);
+        var dir=com.bld.erp.system.tenant.PrivateImageRoot.root().resolve(id).resolve(databaseId).resolve(file.toString());
+        Files.createDirectories(dir);
+        try {
+            Files.write(dir.resolve("1"),png,StandardOpenOption.CREATE_NEW);
+            meta.put("previewToken",full.required("previewToken").asText());
+            var zip=call(post(I+"/export-drawings").contentType("application/json").content(meta.toString()),200);
+            try (var in=new ZipInputStream(new ByteArrayInputStream(zip))) {
+                assertThat(in.getNextEntry().getName()).startsWith(product+"/").doesNotContain("..");
+                assertThat(in.readAllBytes()).isEqualTo(png);
+            }
+            Files.write(dir.resolve("1"),new byte[png.length]);
+            send(post(I+"/export-drawings"),meta,400);
+        } finally {
+            Files.deleteIfExists(dir.resolve("1"));
+            Files.delete(dir);
+            Files.delete(dir.getParent());
+            Files.delete(dir.getParent().getParent());
+        }
+        var rights=List.of("master.supplierMaterialPrice.%","master.customerMaterialPrice.read","sales.catalogPrice.read",
+            "quality.drawing.view","sales.catalog.manage","master.data.manage");
+        try {
+            rights.forEach(k->permission(k,false));
+            var limited=send(post(I+"/preview"),meta,200);
+            assertThat(limited.toString()).doesNotContain("targetIncludedPrice","standardCatalogPrice","customerHistory","customerContracts");
+            assertThat(json.readTree(call(get(C),200)).toString()).doesNotContain("standardCatalogPrice");
+            send(post(I+"/export-drawings"),meta,403);
+            send(post(I+"/feedback"),Map.of(),403);
+            send(put(C+"/"+product+"/packaging"),Map.of(),403);
+            permission("sales.inquiry.use",false);
+            send(post(I+"/preview"),meta,403);
+            permission("master.supplierMaterialPrice.%",true);
+            send(post(I+"/preview"),meta,403);
+        } finally {
+            rights.forEach(k->permission(k,true));
+            permission("sales.inquiry.use",true);
+        }
+    }
+}

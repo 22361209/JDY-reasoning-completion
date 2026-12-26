@@ -90,6 +90,11 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
+            GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO %1$s;
+            REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM %1$s;
+            GRANT SELECT, INSERT ON sales_inquiry_record TO %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_inquiry_record FROM %1$s;
+            GRANT UPDATE(customer_type,customer_id,prospect_id) ON sales_inquiry_record TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM %1$s;
             GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO %1$s;
@@ -107,18 +112,19 @@ public final class MaintenanceChannel {
                 has_table_privilege(?, t, 'UPDATE') = (t <> 'md_cost_audit') AND
                 has_table_privilege(?, t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
+            FROM unnest(array['sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT count(DISTINCT t)=7 AND bool_and(
+            SELECT count(DISTINCT t)=8 AND bool_and(
               has_table_privilege(?, t, 'SELECT') AND has_table_privilege(?, t, 'INSERT')
               AND NOT has_table_privilege(?, t, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
               AND NOT has_column_privilege(?,t,attname,'REFERENCES')
               AND has_column_privilege(?,t,attname,'UPDATE')=
-                ((t='quality_drawing' AND attname='status') OR
+                ((t='sales_inquiry_record' AND attname IN ('customer_type','customer_id','prospect_id')) OR
+                 (t='quality_drawing' AND attname='status') OR
                  (t='quality_inspection' AND attname IN ('status','revision'))))
             FROM unnest(array['quality_drawing','quality_spec','quality_inspection','quality_file',
-                              'quality_measurement','quality_receipt','sales_packing_report']) t
+                              'quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record']) t
             JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("质检或打包回报权限异常");
         grantOpeningReset(db,role);

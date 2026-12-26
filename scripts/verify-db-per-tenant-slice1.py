@@ -24,18 +24,18 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
-# PG16 catalog.sql records and normalized seed rows, platform V5 and tenant V16.
+# PG16 catalog.sql records and normalized seed rows, platform V6 and tenant V17.
 EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
-    ('platform', 'seeds'): '99e15b9fee78feecf0f61ddee722cc30e5e75d318538fe186aa052f32358c9f1',
+    ('platform', 'seeds'): '6d462e891a8d674200eabbf3ea616a841049952e6a78c607c1921998baafbe3a',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): '70d56b9020219c319954d4594e2b9dfcd2a15f8994e935a2042bb2d50f92e830',
+    ('tenant', 'catalog'): 'eef7e9f5a61ba4a848bdf6b5f0255b23d7aa0fc1c6091b7fa8913afebefbe629',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
-    ('tenant', 'seeds'): '18e619080d979e5cbe1781324aa98ca29335fcd73a3e8c41126a6e504a94ad52',
+    ('tenant', 'seeds'): '1fd6eef5e0e844eab6f1de932ee0950d9bc6e05962348869b4668ec3b900031c',
 }
 
 
@@ -87,15 +87,15 @@ def seeds(db):
 def check(kind, db):
     platform = kind == 'platform'
     names = tables(db)
-    assert len(names) == (20 if platform else 110)
+    assert len(names) == (20 if platform else 113)
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
-        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t\n4|SQL|V4__org_departments_and_username_registry.sql|t\n5|SQL|V5__quality_permissions.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t\n9|SQL|V9__print_template_governance.sql|t\n10|SQL|V10__workspace_product_code_prefix_index.sql|t\n11|SQL|V11__print_layout_v2.sql|t\n12|SQL|V12__tube_sheet_costing.sql|t\n13|SQL|V13__collaboration_tasks_and_urgent_watch.sql|t\n14|SQL|V14__filter_preset_owner_uuid.sql|t\n15|SQL|V15__quality_drawing_balloon_and_daily_inspection.sql|t\n16|SQL|V16__sales_lean_three_doc_and_hardening.sql|t'))
+        f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t\n4|SQL|V4__org_departments_and_username_registry.sql|t\n5|SQL|V5__quality_permissions.sql|t\n6|SQL|V6__sales_catalog_and_inquiry_permissions.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t\n9|SQL|V9__print_template_governance.sql|t\n10|SQL|V10__workspace_product_code_prefix_index.sql|t\n11|SQL|V11__print_layout_v2.sql|t\n12|SQL|V12__tube_sheet_costing.sql|t\n13|SQL|V13__collaboration_tasks_and_urgent_watch.sql|t\n14|SQL|V14__filter_preset_owner_uuid.sql|t\n15|SQL|V15__quality_drawing_balloon_and_daily_inspection.sql|t\n16|SQL|V16__sales_lean_three_doc_and_hardening.sql|t\n17|SQL|V17__sales_catalog_prospect_and_inquiry.sql|t'))
     sequences = {f'md_{name}_system_no_seq' for name in
                  'customer employee financial_account product production_department supplier warehouse'.split()}
     if not platform:
-        sequences.add("collab_event_seq_seq")
+        sequences.update(("collab_event_seq_seq","sales_prospect_no"))
     assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
     triggers = query(db, """SELECT tgname FROM pg_trigger WHERE NOT tgisinternal
         AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace)
@@ -276,7 +276,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         assert query(db,"""SELECT count(*) FROM sys_list_filter_preset WHERE list_key='upgrade14' AND
             ((name='owned' AND owner_user_id=created_by) OR (name IN ('unknown','shared') AND owner_user_id IS NULL))""",MAINT)=='3'
         query(db,"DELETE FROM sys_list_filter_preset WHERE list_key='upgrade14'",MAINT)
-        print('V12 -> V13 -> V14 -> V15 -> V16 owner snapshots verified')
+        print('V12 -> V13 -> V14 -> V15 -> V16 -> V17 owner snapshots verified')
     ops('grant', db)
     if not platform:
         assert query(db, """SELECT bool_and(has_table_privilege(t, 'SELECT') AND
@@ -284,10 +284,10 @@ def provision(db, upgrade=False, reset_fixture=False):
                 has_table_privilege(t, 'UPDATE') = (t <> 'md_cost_audit') AND
                 has_table_privilege(t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t""", role)=='t'
-        for table in ('quality_drawing','quality_inspection','quality_spec','quality_file','quality_measurement','quality_receipt','sales_packing_report'):
+            FROM unnest(array['sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t""", role)=='t'
+        for table in ('quality_drawing','quality_inspection','quality_spec','quality_file','quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record'):
             assert query(db,f"SELECT has_table_privilege('{table}','SELECT') AND has_table_privilege('{table}','INSERT') AND NOT has_table_privilege('{table}','UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')",role)=='t'
-            expected = {'quality_drawing': ['status'], 'quality_inspection': ['revision','status']}.get(table, [])
+            expected = {'sales_inquiry_record':['customer_id','customer_type','prospect_id'], 'quality_drawing': ['status'], 'quality_inspection': ['revision','status']}.get(table, [])
             assert query(db,f"""SELECT attname FROM pg_attribute WHERE attrelid='{table}'::regclass
                     AND attnum>0 AND NOT attisdropped AND has_column_privilege('{table}',attname,'UPDATE')
                     ORDER BY attname""",role).splitlines() == expected
@@ -489,7 +489,7 @@ def verify():
     assert query(ADMIN, """SELECT NOT rolsuper AND rolcreatedb AND rolcreaterole
         FROM pg_roles WHERE rolname=current_user""", MAINT) == 't'
     assert set(DB.rglob('migration/*.sql')) == {
-        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V16__sales_lean_three_doc_and_hardening.sql'} | {DB / 'platform/migration/V5__quality_permissions.sql'} | {DB / 'tenant/migration/V15__quality_drawing_balloon_and_daily_inspection.sql'} | {DB / 'platform/migration/V4__org_departments_and_username_registry.sql', DB / 'tenant/migration/V14__filter_preset_owner_uuid.sql', DB / 'tenant/migration/V13__collaboration_tasks_and_urgent_watch.sql', DB / 'tenant/migration/V12__tube_sheet_costing.sql', DB / 'tenant/migration/V11__print_layout_v2.sql', DB / 'tenant/migration/V10__workspace_product_code_prefix_index.sql', DB / 'tenant/migration/V9__print_template_governance.sql', DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
+        DB / kind / 'migration' / f'V1__{kind}_baseline.sql' for kind in ('platform', 'tenant')} | {DB / 'tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql', DB / 'platform/migration/V6__sales_catalog_and_inquiry_permissions.sql'} | {DB / 'tenant/migration/V16__sales_lean_three_doc_and_hardening.sql'} | {DB / 'platform/migration/V5__quality_permissions.sql'} | {DB / 'tenant/migration/V15__quality_drawing_balloon_and_daily_inspection.sql'} | {DB / 'platform/migration/V4__org_departments_and_username_registry.sql', DB / 'tenant/migration/V14__filter_preset_owner_uuid.sql', DB / 'tenant/migration/V13__collaboration_tasks_and_urgent_watch.sql', DB / 'tenant/migration/V12__tube_sheet_costing.sql', DB / 'tenant/migration/V11__print_layout_v2.sql', DB / 'tenant/migration/V10__workspace_product_code_prefix_index.sql', DB / 'tenant/migration/V9__print_template_governance.sql', DB / 'tenant/migration/V8__production_modernization.sql', DB / 'tenant/migration/V7__purchase_modernization.sql', DB / 'tenant/migration/V2__bom_import.sql', DB / 'tenant/migration/V6__partner_material_import.sql', DB / 'tenant/migration/V5__partner_material_price.sql', DB / 'tenant/migration/V4__product_fitment_import.sql', DB / 'tenant/migration/V3__product_vehicle_oe.sql', DB / 'platform/migration/V3__partner_material_permission.sql', DB / 'platform/migration/V2__fitment_permission.sql'}
     platform = 'erp_platform'
     a, b, temp = ['erp_t_' + c * 32 for c in 'abc']
     roles = {db: provision(db, upgrade=db == b, reset_fixture=db == temp) for db in (platform, a, b, temp)}

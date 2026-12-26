@@ -73,7 +73,7 @@ class FilterTest(unittest.TestCase):
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest
-            ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest
+            ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
         """)
         security = reporting | names("""
             AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
@@ -85,6 +85,8 @@ class FilterTest(unittest.TestCase):
         sales_rules = names("""
             sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
             sales.lean3doc.ShortShipAndReturnPolicyTest
+            sales.catalogcore.CatalogExcelExporterTest sales.catalogcore.CatalogMatchEngineTest
+            sales.catalogcore.InquiryExcelEngineTest
         """)
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
@@ -172,7 +174,7 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(graph["ownership"]["frontend/src/modules/master-data/import/importRegistry.ts"], "F008")
         fields = [(p, c) for edge in graph["edges"] for p, c in edge["contractFields"]]
         hooks = {c for _, c in fields if c.startswith("mvc:")}
-        self.assertEqual(len(hooks), 11)
+        self.assertEqual(len(hooks), 12)
         self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))

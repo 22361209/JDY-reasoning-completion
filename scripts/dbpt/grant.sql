@@ -22,6 +22,11 @@ GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quali
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM :"runtime";
 GRANT UPDATE(status) ON quality_drawing TO :"runtime";
 GRANT UPDATE(status,revision) ON quality_inspection TO :"runtime";
+GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO :"runtime";
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM :"runtime";
+GRANT SELECT, INSERT ON sales_inquiry_record TO :"runtime";
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_inquiry_record FROM :"runtime";
+GRANT UPDATE(customer_type,customer_id,prospect_id) ON sales_inquiry_record TO :"runtime";
 GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO :"runtime";
 REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM :"runtime";
 GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO :"runtime";

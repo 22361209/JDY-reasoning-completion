@@ -267,7 +267,7 @@ public class MasterDataCreateService {
         var defaultWorkshop = reference(values, "defaultWorkshop");
         var created = jdbcTemplate.queryForMap("""
             INSERT INTO md_product (
-                code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight, gross_weight,
+                code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight_kg, gross_weight_kg,
                 oe_no, position_name, surface_treatment,
                 is_purchase, is_sale, is_inventory, is_produce, is_subcontract,
                 default_warehouse_code, default_warehouse_id, default_workshop, default_workshop_id, sale_unit, purchase_unit, bom_unit,

@@ -36,6 +36,10 @@ public final class InquiryExcelEngine {
 
     InquiryExcelEngine(Limits limits) { this.limits = limits; }
 
+    public static boolean isNumberHeader(String text) {
+        return HEADER.matcher(text.toUpperCase(Locale.ROOT).replaceAll("[\\s.#_-]","")).matches();
+    }
+
     public List<String> sheets(Path file) throws IOException, XMLStreamException {
         try (WorkbookInput zip = new WorkbookInput(file,limits)) {
             return List.copyOf(workbook(zip,null).sheets().keySet());
@@ -356,7 +360,7 @@ public final class InquiryExcelEngine {
                     if (cell != null) cells.add(cell);
                 } else if (r.isEndElement() && r.getLocalName().equals("row") && !cells.isEmpty()) {
                     if (header == 0 && data.size() < 20 && cells.stream().anyMatch(c ->
-                            HEADER.matcher(c.text().toUpperCase(Locale.ROOT).replaceAll("[\\s.#_-]","")).matches()))
+                            isNumberHeader(c.text())))
                         header = row;
                     data.add(new Row(row,List.copyOf(cells)));
                 } else if (start(r,"mergeCell")) {

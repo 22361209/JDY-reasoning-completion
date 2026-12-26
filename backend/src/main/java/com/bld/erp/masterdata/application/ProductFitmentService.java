@@ -137,7 +137,7 @@ public class ProductFitmentService {
     private void replace(UUID id,List<Row> rows,boolean vehicle,UUID actor) {
         String table=vehicle?"md_product_vehicle":"md_product_oe";
         var original=new HashMap<UUID,Map<String,Object>>();
-        db.queryForList("DELETE FROM "+table+" WHERE product_id=? RETURNING id,created_at,created_by,version",id)
+        db.queryForList("DELETE FROM "+table+" WHERE product_id=? RETURNING id,created_at,created_by,version"+(vehicle?"":",number_kind"),id)
             .forEach(r->original.put((UUID)r.get("id"),r));
         for (Row r:rows) {
             var meta=original.getOrDefault(r.id(),Map.of());
@@ -145,9 +145,9 @@ public class ProductFitmentService {
             var args=new ArrayList<Object>(Arrays.asList(id,r.id()==null?UUID.randomUUID():r.id(),meta.get("created_at"),
                 meta.getOrDefault("created_by",actor),actor,((Number)meta.getOrDefault("version",-1)).longValue()+1,
                 r.primary(),r.sortNo(),r.remark()));
-            sql+=(vehicle?"model_id,name_zh,name_en":"oe_no")+") VALUES (?,?,coalesce(?,now()),?,?,?,?,?,?,"+(vehicle?"?,?,?":"?")+")";
+            sql+=(vehicle?"model_id,name_zh,name_en":"oe_no,number_kind")+") VALUES (?,?,coalesce(?,now()),?,?,?,?,?,?,"+(vehicle?"?,?,?":"?,?")+")";
             if (vehicle) Collections.addAll(args,r.modelId(),r.nameZh(),r.nameEn());
-            else args.add(r.oeNo());
+            else Collections.addAll(args,r.oeNo(),meta.getOrDefault("number_kind","OE"));
             db.update(sql,args.toArray());
         }
     }

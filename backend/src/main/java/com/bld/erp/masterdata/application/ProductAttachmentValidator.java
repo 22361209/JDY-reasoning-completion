@@ -39,6 +39,13 @@ public final class ProductAttachmentValidator {
 
     private ProductAttachmentValidator() {}
 
+    public static byte[] catalogImage(String names, String data) {
+        var files = readableGroup(names, data, false);
+        if (files.isEmpty()) return null;
+        String uri = files.getFirst().data();
+        return Base64.getDecoder().decode(uri.substring(uri.indexOf(',') + 1));
+    }
+
     static boolean modifiesAttachments(Set<String> fields) {
         return fields.stream().anyMatch(FIELDS::contains);
     }
