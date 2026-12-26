@@ -50,6 +50,6 @@
 .print-template-page.designing { display:flex; flex-direction:column; height:100%; min-height:0 }
 .print-template-page.designing > :is(header,.print-template-head,p) { flex:none; flex-wrap:wrap }
 .pt-sidebar { overflow:auto; padding:0 10px }
-.pt-sidebar > details :is(input,select) { flex:1 }
+.pt-sidebar > details :is(input:not([type=checkbox]),select) { flex:1 }
 .pt-view { overflow:auto }
 @media (max-width: 850px) { .pt-designer { grid-template-columns: 300px minmax(350px,1fr) } }

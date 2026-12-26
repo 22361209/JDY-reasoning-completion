@@ -65,6 +65,7 @@ test("H5 source remains accessible in compact mode", () => {
 
 test("M7 audit is direct for readers and in a top-layer menu for managers", () => {
   const page=read("modules/master-data/partner-price/PartnerPricePage.vue");
+  assert.doesNotMatch(read("modules/master-data/partner-price/PartnerPriceGrid.vue"), /\.price-actions[^{]*\{[^}]*\bwidth\s*:\s*1%/);
   assert.match(page, /<template #menu>[\s\S]*audit\(row\)[\s\S]*<hr>[\s\S]*enabled: !row.enabled[\s\S]*<button v-else[^>]*audit\(row\)/);
   assert.match(component("ui/AppButton"),/popover="auto"/);
 });
