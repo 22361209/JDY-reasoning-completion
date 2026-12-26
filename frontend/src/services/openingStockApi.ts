@@ -15,6 +15,24 @@ export interface OpeningStockRow {
   updatedAt?: string;
 }
 
+export function isOpeningStockLine(row: OpeningStockRow) {
+  return Boolean(row.productCode.trim() && row.warehouseCode.trim());
+}
+
+// Number inputs can emit scientific notation. Keep decimal text all the way to BigDecimal.
+export function openingDecimal(value: OpeningStockRow["qty"]) {
+  const raw = String(value).trim();
+  const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(raw);
+  if (!match || !(match[2] || match[3])) return raw;
+  const digits = match[2] + (match[3] ?? "");
+  const exponent = parseInt(match[4] ?? "0", 10);
+  if (Math.abs(exponent) > 1000) return raw;
+  const point = match[2].length + exponent;
+  const decimal = point <= 0 ? "0." + "0".repeat(-point) + digits
+    : point >= digits.length ? digits.padEnd(point, "0") : digits.slice(0, point) + "." + digits.slice(point);
+  return match[1] + decimal;
+}
+
 export interface OpeningStockResult {
   ok: boolean;
   status: number;
@@ -48,12 +66,12 @@ export async function saveOpeningStockRows(rows: OpeningStockRow[], expectedAcco
       body: JSON.stringify({
         expectedAccountSetId,
         lines: rows
-          .filter((row) => row.productCode && row.warehouseCode)
+          .filter(isOpeningStockLine)
           .map((row) => ({
             productCode: row.productCode,
             warehouseCode: row.warehouseCode,
-            qty: Number(row.qty || 0),
-            unitCost: row.unitCost === "" || row.unitCost == null ? null : Number(row.unitCost),
+            qty: openingDecimal(row.qty || 0),
+            unitCost: row.unitCost === "" || row.unitCost == null ? null : openingDecimal(row.unitCost),
             remark: row.remark || ""
           }))
       })

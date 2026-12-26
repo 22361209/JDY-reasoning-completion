@@ -24,14 +24,14 @@
             type="button"
             :disabled="!isDraft"
             :data-testid="`bom-line-insert-${rowIndex + 1}`"
-            title="在下方新增子件"
+            data-action="add" title="在下方新增子件"
             @click.stop="insertLineAfter(rowIndex)"
           >+</button>
           <button
             type="button"
             :disabled="!isDraft || lines.length <= 1"
             :data-testid="`bom-line-delete-${rowIndex + 1}`"
-            title="删除本行"
+            data-action="remove" title="删除本行"
             @click.stop="emit('removeLine', rowIndex)"
           >-</button>
         </span>

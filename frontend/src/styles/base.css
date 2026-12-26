@@ -2782,18 +2782,30 @@ thead .entry-frozen-cell {
   text-align: center;
 }
 
-.entry-row-no > * { grid-area: 1 / 1; }
+/* Fieldsets and operation grids have no row to hover. Keep their controls inline. */
+.entry-row-actions {
+  display: inline-grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+tr .entry-row-no > * { grid-area: 1 / 1; }
 .entry-row-no__quick-actions {
   display: grid;
-  opacity: 0;
-  pointer-events: none;
-  grid-template-columns: 14px 14px;
+  opacity: 1;
+  pointer-events: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
   align-items: center;
   justify-content: center;
   gap: 3px;
 }
 
-.entry-row-no__quick-actions button {
+.entry-row-no .entry-row-no__quick-actions > button[data-action],
+.entry-row-no__quick-actions > button {
+  margin: 0;
+  min-height: 0;
   width: 14px;
   height: 14px;
   position: relative;
@@ -2825,11 +2837,11 @@ thead .entry-frozen-cell {
   height: 8px;
 }
 
-.entry-row-no__quick-actions button[data-action="add"] {
+.entry-row-no .entry-row-no__quick-actions button[data-action="add"] {
   background: var(--erp-color-primary);
 }
 
-.entry-row-no__quick-actions button[data-action="remove"] {
+.entry-row-no .entry-row-no__quick-actions button[data-action="remove"] {
   background: #ba202b;
 }
 
@@ -2837,16 +2849,23 @@ thead .entry-frozen-cell {
   opacity: 0.38;
 }
 
-.table-core-frame tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__value {
+tr .entry-row-no__quick-actions {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  tr .entry-row-no__quick-actions { transition: opacity 100ms ease-out; }
+}
+tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__value {
   visibility: hidden;
 }
-.table-core-frame tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__quick-actions {
+tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__quick-actions {
   opacity: 1;
   pointer-events: auto;
 }
 @media (any-pointer: coarse) {
-  .entry-row-no:has(button:enabled) .entry-row-no__value { visibility: hidden; }
-  .entry-row-no:has(button:enabled) .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
+  tr .entry-row-no:has(button:enabled) .entry-row-no__value { visibility: hidden; }
+  tr .entry-row-no:has(button:enabled) .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
 }
 
 .entry-cell-text,
@@ -3137,11 +3156,6 @@ tr.is-source-target td {
 
 .drag-handle:active {
   cursor: grabbing;
-}
-
-.entry-row-actions {
-  display: flex;
-  justify-content: center;
 }
 
 .line-lifecycle-state {

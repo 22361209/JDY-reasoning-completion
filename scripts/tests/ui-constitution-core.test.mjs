@@ -276,3 +276,136 @@ test('solid action labels have at least 4.5:1 contrast', () => {
   assert.ok((luminance('create')+.05)/(luminance('create-text')+.05) >= 4.5)
   assert.ok(1.05/(luminance('primary')+.05) >= 4.5)
 })
+
+import { multiplyMoney, sumExact } from '../../frontend/src/app/tradeMath.ts'
+import { isOpeningStockLine, openingDecimal, saveOpeningStockRows } from '../../frontend/src/services/openingStockApi.ts'
+
+const frontendRoot = new URL('../../frontend/src/', import.meta.url)
+const sourceText = path => readFileSync(new URL(path, frontendRoot), 'utf8')
+
+test('row controls work in operation grids, legends and native table rows', () => {
+  const css = sourceText('styles/base.css')
+  assert.match(sourceText('components/EntryRowActions.vue'), /class="[^"]*entry-row-no entry-row-actions"/)
+  for (const [file, host] of [
+    ['costing/CostCardEditor', /<div [^>]*class="op">\s*<EntryRowActions/],
+    ['partner-price/PartnerPricePage', /<legend>初始价格\s*<EntryRowActions/],
+    ['fitment/FitmentEditor', /<tr>\s*<td><EntryRowActions/]
+  ]) assert.match(sourceText('modules/master-data/' + file + '.vue'), host)
+  assert.match(css, /^\.entry-row-no__quick-actions\s*\{[^}]*opacity: 1;[^}]*pointer-events: auto;/m)
+  assert.match(css, /^tr \.entry-row-no__quick-actions\s*\{[^}]*opacity: 0;[^}]*pointer-events: none;/m)
+  assert.match(css, /^tr:is\(:hover, :focus-within\) [^{]+\.entry-row-no__quick-actions \{[^}]*opacity: 1;[^}]*pointer-events: auto;/m)
+  assert.match(css, /@media \(any-pointer: coarse\)[^@]*\.entry-row-no__quick-actions \{ opacity: 1; pointer-events: auto;/)
+  assert.match(css, /button\[data-action="add"\]::after \{\s*width: 2px;\s*height: 8px;/)
+})
+
+test('every entry row control explicitly identifies add and remove, independent of copy order', () => {
+  const found = new Set()
+  for (const file of readdirSync(frontendRoot, { recursive: true })) {
+    if (!file.endsWith('.vue')) continue
+    const source = sourceText(file).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '')
+    const controls = [...source.matchAll(/<([\w-]+)\b[^>]*class\s*=\s*["'][^"']*entry-row-no__quick-actions[^"']*["'][^>]*>([\s\S]*?)<\/\1>/g)]
+    // Fail closed if a new wrapper or binding escapes the scan.
+    assert.equal(controls.length, source.match(/\bentry-row-no__quick-actions\b/g)?.length ?? 0, file)
+    for (const [, , body] of controls) {
+      found.add(file)
+      const actions = []
+      for (const [, attrs, label] of body.matchAll(/<button\b([\s\S]*?)>([^<]*)<\/button>/g)) {
+        if (attrs.includes('class="row-copy"')) continue
+        const key = label.trim() === '+' ? 'add' : 'remove'
+        assert.match(label.trim(), /^[+−-]$/, file)
+        assert.ok(attrs.includes('data-action="' + key + '"'), file + ' needs ' + key)
+        actions.push(key)
+      }
+      assert.deepEqual(actions.sort(), ['add', 'remove'], file)
+    }
+  }
+  for (const name of ['EntryRowActions', 'EntryTable', 'BomEntryTable', 'ProductionPlanEntryTable'])
+    assert.ok(found.has('components/' + name + '.vue'), name)
+})
+
+const stock = sourceText('modules/inventory/opening-stock/OpeningStockPage.vue')
+function stockFunction(start, end, scope) {
+  const code = stock.slice(stock.indexOf(start), stock.indexOf(end, stock.indexOf(start)))
+  return Function(...Object.keys(scope), stripTypeScriptTypes(code) + '\nreturn ' + start.split(' ').at(-1))(...Object.values(scope))
+}
+const updateAmount = stockFunction('function updateAmount', 'async function saveRows', { openingDecimal, multiplyMoney })
+const totalsFor = stockFunction('function openingTotals', 'const totals =', {
+  isOpeningStockLine, sumExact, formatQty: value => formatNumber(value), formatAmount: value => formatNumber(value, 'amount')
+})
+
+test('opening amounts round the exact product HALF_UP and preserve missing costs', () => {
+  const row = { qty: '1' }
+  for (const [cost, expected] of [['1.005', '1.01'], ['1.00499999', '1.00'], ['.005', '0.01'],
+    ['1e-6', '0.00'], ['9007199254740993.005', '9007199254740993.01'], ['0', '0.00'], ['', '']]) {
+    updateAmount(row, 'unitCost', cost)
+    assert.equal(row.amount, expected)
+  }
+  updateAmount(row, 'unitCost', '2.01')
+  updateAmount(row, 'qty', '0.5')
+  assert.equal(row.amount, '1.01')
+  assert.doesNotMatch(stock, /v-model="row\.(qty|unitCost)"|\.toFixed\(/)
+})
+
+test('opening totals group rounded lines by confirmed unit and use the same complete rows as save', async t => {
+  const row = { productCode: 'A', warehouseCode: 'W', qty: '1', unit: '件' }
+  const input = [{ ...row }, { ...row, warehouseCode: 'W2' }, { ...row, productCode: 'B', unit: 'kg', qty: '2.5' },
+    { ...row, productCode: '' }, { ...row, warehouseCode: ' ' }, { ...row, warehouseCode: '' }]
+  for (const line of input) updateAmount(line, 'unitCost', '1.005')
+  assert.deepEqual(totalsFor(input), [
+    { unit: '件', qty: '2', amount: '2.02' }, { unit: 'kg', qty: '2.5', amount: '2.51' }
+  ])
+  assert.deepEqual(totalsFor([{ ...row, unit: '' }]), [])
+  assert.equal(totalsFor([row])[0].amount, '—')
+  let payload
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    payload = JSON.parse(options.body)
+    return { ok: true, status: 200, json: async () => ({ rows: [] }) }
+  })
+  assert.equal((await saveOpeningStockRows(input, 'book')).ok, true)
+  assert.deepEqual(payload.lines.map(line => [line.productCode, line.warehouseCode, line.qty, line.unitCost]), [
+    ['A', 'W', '1', '1.005'], ['A', 'W2', '1', '1.005'], ['B', 'W', '2.5', '1.005']
+  ])
+  assert.equal(payload.expectedAccountSetId, 'book')
+})
+
+test('changing opening product clears stale metadata immediately and rejects late or cross-account units', async () => {
+  assert.match(stock, /v-model\.trim="row.productCode"\s+@input="resolveProduct\(row\)"/)
+  const pending = []
+  const row = { productCode: 'A', productName: '旧物料', unit: '件', spec: '旧规格', warehouseCode: 'W', qty: '1' }
+  const rows = { value: [row] }
+  const session = { accountSetId: { value: 'book' } }
+  const resolveProduct = stockFunction('async function resolveProduct', 'async function loadRows', {
+    rows, session, canEdit: { value: true }, rowsAccountSetId: { value: 'book' }, productRequests: new Map(),
+    fetchProductCandidates(query, use, signal) {
+      assert.equal(use, 'inventory')
+      assert.deepEqual(query.columnFilters.code, { operator: '等于', value: row.productCode })
+      return new Promise(resolve => pending.push({ signal, answer: (code, unit) =>
+        resolve({ ok: true, data: { total: 1, rows: [{ code, unit, name: code, spec: code }] } }) }))
+    }
+  })
+  const old = resolveProduct(row)
+  assert.deepEqual([row.unit, row.productName, row.spec], ['', '', ''])
+  row.productCode = 'B'
+  const current = resolveProduct(row)
+  assert.equal(pending[0].signal.aborted, true)
+  pending[1].answer('B', 'kg')
+  await current
+  pending[0].answer('A', '件')
+  await old
+  assert.equal(totalsFor([row])[0].unit, 'kg')
+  const mismatch = resolveProduct(row)
+  pending[2].answer('OTHER', '箱')
+  await mismatch
+  assert.equal(row.unit, '')
+  const deleted = resolveProduct(row)
+  rows.value = []
+  pending[3].answer('B', '米')
+  await deleted
+  assert.equal(row.unit, '')
+  rows.value = [row]
+  const switched = resolveProduct(row)
+  session.accountSetId.value = 'other'
+  pending[4].answer('B', '米')
+  await switched
+  assert.equal(row.unit, '')
+})

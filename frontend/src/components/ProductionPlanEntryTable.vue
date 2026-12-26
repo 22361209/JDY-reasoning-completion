@@ -24,14 +24,14 @@
             type="button"
             :disabled="!isDraft"
             :data-testid="`production-plan-insert-line-${rowIndex + 1}`"
-            title="在下方新增型号"
+            data-action="add" title="在下方新增型号"
             @click.stop="insertLineAfter(rowIndex)"
           >+</button>
           <button
             type="button"
             :disabled="!isDraft"
             :data-testid="`production-plan-remove-line-${rowIndex + 1}`"
-            title="删除本行"
+            data-action="remove" title="删除本行"
             @click.stop="emit('removeLine', rowIndex)"
           >-</button>
         </span>

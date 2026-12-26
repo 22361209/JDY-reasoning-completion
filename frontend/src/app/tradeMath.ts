@@ -15,6 +15,16 @@ function fixed(n: bigint, places = 2): string {
   const digits = (n < 0n ? -n : n).toString().padStart(places + 1, "0");
   return (n < 0n ? "-" : "") + digits.slice(0,-places) + "." + digits.slice(-places);
 }
+// Multiply unrounded decimal operands first, then round once to cents (HALF_UP).
+export function multiplyMoney(qty: Decimal, price: Decimal) {
+  const parts = [qty, price].map(value => /^([+-]?\d+)(?:\.(\d+))?$/.exec(String(value)));
+  const [a, b] = parts;
+  if (!a || !b) return "";
+  const left = a[2] ?? "", right = b[2] ?? "";
+  const product = BigInt(a[1] + left) * BigInt(b[1] + right);
+  return fixed(round(product * 100n, 10n ** BigInt(left.length + right.length)));
+}
+
 export const unitText = (n: Decimal) => n == null || n === "" ? "—" : fixed(scaled(n,6),6);
 export const money = (n: Decimal) => fixed(scaled(n,2));
 export const sumMoney = (values: Decimal[]) => fixed(values.reduce<bigint>((s,v) => s + scaled(v,2),0n));

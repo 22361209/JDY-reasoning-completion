@@ -36,6 +36,7 @@
           <input
             v-else-if="column.key === 'productCode'"
             v-model.trim="row.productCode"
+            @input="resolveProduct(row)"
             :disabled="!canEdit"
             :data-testid="`opening-product-code-${rowIndex + 1}`"
           />
@@ -52,23 +53,23 @@
           />
           <input
             v-else-if="column.key === 'qty'"
-            v-model="row.qty"
+            :value="row.qty"
             :disabled="!canEdit"
             type="number"
             min="0"
             step="0.0001"
             :data-testid="`opening-qty-${rowIndex + 1}`"
-            @input="updateAmount(row)"
+            @input="updateAmount(row, 'qty', ($event.target as HTMLInputElement).value)"
           />
           <input
             v-else-if="column.key === 'unitCost'"
-            v-model="row.unitCost"
+            :value="row.unitCost"
             :disabled="!canEdit"
             type="number"
             min="0"
             step="0.000001"
             :data-testid="`opening-unit-cost-${rowIndex + 1}`"
-            @input="updateAmount(row)"
+            @input="updateAmount(row, 'unitCost', ($event.target as HTMLInputElement).value)"
           />
           <input
             v-else-if="column.key === 'remark'"
@@ -103,24 +104,27 @@
 
 <script setup lang="ts">
 import EntryRowActions from "../../../components/EntryRowActions.vue";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import { fetchOpeningStockRows, saveOpeningStockRows, type OpeningStockRow } from "../../../services/openingStockApi";
+import { fetchProductCandidates } from "../../../services/masterCandidateApi";
+import { useSessionStore } from "../../../stores/session";
+import { fetchOpeningStockRows, saveOpeningStockRows, isOpeningStockLine, openingDecimal, type OpeningStockRow } from "../../../services/openingStockApi";
 import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
 
 import { displayField, formatQty, formatAmount } from "../../shell/formatters";
-import { sumExact } from "../../../app/tradeMath";
+import { multiplyMoney, sumExact } from "../../../app/tradeMath";
 
 const table = ref<InstanceType<typeof TableCore> | null>(null);
 const rows = ref<OpeningStockRow[]>([]);
-// Totals cover all rows saved, including filtered rows. Never add unlike units.
-const totals = computed(() => {
+// Include filtered-out rows, but never assign a guessed unit to a draft.
+function openingTotals(input: OpeningStockRow[]) {
   const groups = new Map<string, OpeningStockRow[]>();
-  for (const row of rows.value) {
-    const unit = row.unit || "未设单位";
+  for (const row of input) {
+    const unit = row.unit?.trim();
+    if (!isOpeningStockLine(row) || !unit) continue;
     if (!groups.has(unit)) groups.set(unit, []);
     groups.get(unit)!.push(row);
   }
@@ -129,7 +133,9 @@ const totals = computed(() => {
     amount: lines.some(line => line.amount == null || line.amount === "") ? "—"
       : formatAmount(sumExact(lines.map(line => line.amount), 2))
   }));
-});
+}
+const totals = computed(() => openingTotals(rows.value));
+const session = useSessionStore();
 const message = ref("");
 const activation = ref<SystemInventoryActivation | null>(null);
 const loading = ref(false);
@@ -164,9 +170,43 @@ onMounted(() => {
   void loadRows();
 });
 
+const productRequests = new Map<OpeningStockRow, AbortController>();
+function cancelProductRequests() {
+  for (const controller of productRequests.values()) controller.abort();
+  productRequests.clear();
+}
+watch([rows, session.accountSetId, session.masterDataSessionKey], cancelProductRequests, { flush: "sync" });
+
 onBeforeUnmount(() => {
   requestVersion += 1;
+  cancelProductRequests();
 });
+
+async function resolveProduct(row: OpeningStockRow) {
+  productRequests.get(row)?.abort();
+  productRequests.delete(row);
+  row.unit = row.productName = row.spec = "";
+  const code = row.productCode;
+  const account = rowsAccountSetId.value;
+  if (!code || !canEdit.value || account !== session.accountSetId.value) return;
+
+  const controller = new AbortController();
+  productRequests.set(row, controller);
+  try {
+    const result = await fetchProductCandidates({
+      keyword: "", page: 1, pageSize: 20, columnFilters: { code: { operator: "等于", value: code } }
+    }, "inventory", controller.signal);
+    if (controller.signal.aborted || row.productCode !== code || !rows.value.includes(row)
+        || rowsAccountSetId.value !== account || session.accountSetId.value !== account) return;
+    const match = result.ok && result.data?.total === 1 ? result.data.rows[0] : undefined;
+    if (match?.code !== code) return;
+    row.productName = String(match.name ?? "");
+    row.spec = String(match.spec ?? "");
+    row.unit = String(match.unit ?? "").trim();
+  } finally {
+    if (productRequests.get(row) === controller) productRequests.delete(row);
+  }
+}
 
 async function loadRows() {
   if (loading.value || saving.value) return;
@@ -220,6 +260,7 @@ function openingStockCellTitle(row: OpeningStockRow, column: TableCoreColumn) {
 }
 
 function openingStockCellValue(row: OpeningStockRow, key: string) {
+  if (key === "unit" && row.productCode && !row.unit?.trim()) return "待确认，暂不合计";
   const value = row[key as keyof OpeningStockRow];
   return displayField(key, value);
 }
@@ -246,10 +287,9 @@ function removeRow(row: OpeningStockRow) {
   if (index >= 0) rows.value.splice(index, 1);
 }
 
-function updateAmount(row: OpeningStockRow) {
-  const qty = Number(row.qty || 0);
-  const unitCost = row.unitCost === "" || row.unitCost == null ? NaN : Number(row.unitCost);
-  row.amount = Number.isFinite(unitCost) ? (qty * unitCost).toFixed(2) : "";
+function updateAmount(row: OpeningStockRow, field: "qty" | "unitCost", value: string) {
+  row[field] = openingDecimal(value);
+  row.amount = multiplyMoney(row.qty || 0, row.unitCost);
 }
 
 async function saveRows() {
