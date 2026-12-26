@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import {modalLayer} from "../../workspace/overlayStack";
+import { ref,watch } from "vue";
 import { useUserManagementPage } from "./useUserManagementPage";
 import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
-const emit=defineEmits<{signOut:[username:string]}>();
+const emit=defineEmits<{signOut:[username:string];"dirty-change":[value:boolean]}>();
 const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
-const {availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+const {dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
   editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
+const dialog=ref<HTMLElement>();
+function closeModal(){if(!busy.value)modal.value="";}
+watch(dialog,(el,_,cleanup)=>{if(el)cleanup(modalLayer(el,closeModal));},{flush:"post"});
+watch(()=>groups.value?!!matrix.value?.dirty:dirty.value,value=>emit("dirty-change",value),{immediate:true,flush:"sync"});
+function unavailable(code:string){
+  const id=draft.value.grants[code];
+  if(!id || availableGroups.value.some(g=>g.id===id))return "";
+  return (roles.value.find(g=>g.id===id)?.name||original.value?.accountSetRoles?.find(g=>g.roleId===id)?.roleName||"原权限组")+"（已停用/不可选）";
+}
 function switchTab(next:boolean) {
   if(next===groups.value || busy.value || !(groups.value?matrix.value?.mayLeave():mayLeave())) return;
   if(next) choose(original.value,true);
@@ -16,7 +26,7 @@ function switchTab(next:boolean) {
 }
 </script>
 <template>
-<div v-if="canManage" class="organization" @keydown.esc="modal=''">
+<div v-if="canManage" class="organization">
   <div class="row">
     <button :class="{chosen:!groups}" @click="switchTab(false)">用户账户</button>
     <button :class="{chosen:groups}" @click="switchTab(true)">权限用户组</button>
@@ -27,13 +37,13 @@ function switchTab(next:boolean) {
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
   <fieldset class="layout" v-else-if="directory" :disabled="busy">
     <aside>
-      <div class="row"><b>公司部门</b><button @click="editDepartment()">新建部门</button></div>
+      <div class="row"><b>公司部门</b><button v-if="directory.platformAdmin" @click="editDepartment()">新建部门</button></div>
       <div class="tree">
         <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
         <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
         <div class="row" v-for="d in tree" :key="d.id">
           <button class="item" :class="{chosen:selected===d.id}" @click="selectDepartment(d.id)">{{d.label}} <small>{{d.memberCount}}</small></button>
-          <button @click="editDepartment(d)">编辑</button>
+          <button v-if="directory.platformAdmin" @click="editDepartment(d)">编辑</button>
         </div>
       </div>
       <section>
@@ -85,15 +95,16 @@ function switchTab(next:boolean) {
           <label><input type="checkbox" v-model="draft.accountSetCodes" :value="a.code">{{a.name}}</label>
           <select :aria-label="a.name+'权限组'" :disabled="!draft.accountSetCodes.includes(a.code)" v-model="draft.grants[a.code]">
             <option :value="undefined">请选择权限组</option>
+            <option v-if="unavailable(a.code)" disabled :value="draft.grants[a.code]">{{unavailable(a.code)}}</option>
             <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{g.name}}</option>
           </select>
           <label><input type="radio" v-model="draft.defaultAccountSetCode" :disabled="!draft.accountSetCodes.includes(a.code)" :value="a.code">默认账套</label>
         </div>
       </section>
     </main>
-    <div v-if="modal" class="shade" @click.self="modal=''">
-      <article role="dialog" :aria-label="modal">
-        <div class="row"><b>{{modal}}</b><button @click="modal=''">关闭</button></div>
+    <div v-if="modal" class="shade" @click.self="closeModal">
+      <article ref="dialog" role="dialog" :aria-label="modal">
+        <div class="row"><b>{{modal}}</b><button @click="closeModal">关闭</button></div>
         <p role="status" v-if="message">{{message}}</p>
         <template v-if="modal==='修改登录名'">
           <p>{{draft.displayName}} · {{draft.username}}</p>
@@ -156,7 +167,8 @@ function switchTab(next:boolean) {
 .organization button:hover:enabled,.organization button.chosen{color:#174dbd;background:#eaf1ff;border-color:#b8d0ff}
 .organization button.primary{background:#2563eb;color:white;border-color:#2563eb}
 .organization button.primary:hover:enabled{background:#1d4ed8;color:white}
-.organization :disabled{opacity:.62;cursor:default}
+.organization :disabled{opacity:1;cursor:default}
+.organization button:disabled,.organization button.primary:disabled{background:#e2e8f0;color:#334155;border-color:#cbd5e1;opacity:1}
 .organization .item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:36px;overflow-wrap:anywhere;gap:8px}
 .organization small{color:#526681;font-size:12px}
 .organization section{border-top:1px solid #e7ecf4;margin-top:14px;padding-top:14px}

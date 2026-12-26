@@ -104,6 +104,11 @@ public final class TenantDataSourceRegistry {
     }
 
     public void evictAndClose(String accountSetId) {
+        beginDrain(accountSetId);
+        finishDrain(accountSetId);
+    }
+
+    void beginDrain(String accountSetId) {
         var id = java.util.UUID.fromString(accountSetId).toString();
         if (lock(id).getReadHoldCount() > 0) throw new IllegalStateException("不能驱逐当前租约");
         if (platform.queryForObject("""
@@ -114,6 +119,10 @@ public final class TenantDataSourceRegistry {
               DELETE FROM sys_session_account_scope WHERE account_set_id IN (SELECT id FROM draining)
             ) SELECT count(*) FROM draining
             """, Integer.class,id) != 1) throw new IllegalStateException("无法排空账套");
+    }
+
+    void finishDrain(String accountSetId) {
+        var id=java.util.UUID.fromString(accountSetId).toString();
         lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Revoked(id,null,null));
         var write = lock(id).writeLock();
         write.lock();

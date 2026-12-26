@@ -228,7 +228,7 @@ public class RolePermissionController {
         if(rows.isEmpty()) throw conflict("用户组不存在");
         var role=rows.getFirst();
         checkVersion(role,version);
-        grants.checkRole(code,sessions.permissionCodes(code));
+        grants.checkRole(code,jdbcTemplate.queryForList("SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,role.get("id")));
         return role;
     }
     private List<String> membersOf(Object id) {
@@ -302,20 +302,27 @@ public class RolePermissionController {
         return jdbcTemplate.queryForList("""
             SELECT d.id,d.name,d.parent_id AS "parentId",d.sort_order AS "sortOrder",d.enabled,d.version,
                    count(u.id) AS "memberCount" FROM sys_department d
-            LEFT JOIN sys_user u ON u.department_id=d.id AND u.enabled
+            LEFT JOIN sys_user u ON u.department_id=d.id AND u.enabled AND (? OR EXISTS (
+              SELECT FROM sys_user_account_set g JOIN sys_account_set a ON a.id=g.account_set_id AND a.status='READY' AND a.enabled
+              JOIN sys_user_account_set mine ON mine.account_set_id=a.id AND mine.enabled
+              JOIN sys_role r ON r.id=mine.role_id AND r.enabled
+              JOIN sys_permission p ON p.role_id=r.id AND p.permission_code='system.account_set.manage' AND p.enabled
+              JOIN sys_permission_catalog c ON c.permission_code=p.permission_code AND c.enabled
+              WHERE g.user_id=u.id AND g.enabled AND mine.user_id=?::uuid))
             GROUP BY d.id ORDER BY d.sort_order,d.name,d.id LIMIT 500
-            """);
+            ""","ADMIN".equals(sessions.platformRoleCode()),sessions.currentUserId());
     }
     @PostMapping("/departments") @PlatformTransactional @RequirePermission("system.role_permission.manage")
     public Object createDepartment(@RequestBody Department body) { return storeDepartment(null,body); }
     @PutMapping("/departments/{id}") @PlatformTransactional @RequirePermission("system.role_permission.manage")
     public Object updateDepartment(@PathVariable UUID id,@RequestBody Department body) { return storeDepartment(id,body); }
     private void lockTree() {
+        if(!"ADMIN".equals(sessions.platformRoleCode())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         jdbcTemplate.execute("LOCK TABLE sys_department IN SHARE ROW EXCLUSIVE MODE");
     }
     private Object storeDepartment(UUID id,Department body) {
         lockTree();
-        var rows=jdbcTemplate.queryForList("SELECT id,parent_id,version FROM sys_department ORDER BY id FOR UPDATE");
+        var rows=jdbcTemplate.queryForList("SELECT id,parent_id,version,enabled FROM sys_department ORDER BY id FOR UPDATE");
         if(id==null && rows.size()>=500) throw conflict("部门最多 500 个");
         if(id!=null) checkVersion(rows.stream().filter(x->id.equals(x.get("id"))).findFirst()
             .orElseThrow(()->conflict("部门不存在")),body.expectedVersion());
@@ -327,6 +334,16 @@ public class RolePermissionController {
             int depth=0;
             for(var cursor=node;cursor!=null;cursor=parents.get(cursor))
                 if(!parents.containsKey(cursor) || ++depth>10) throw conflict("上级无效、存在循环或超过十级");
+        }
+        if(Boolean.FALSE.equals(body.enabled())) {
+            if(rows.stream().anyMatch(x->key.equals(x.get("parent_id")) && Boolean.TRUE.equals(x.get("enabled")))
+                || !jdbcTemplate.queryForList("SELECT id FROM sys_user WHERE department_id=? LIMIT 1",key).isEmpty())
+                throw conflict("请先转移用户或停用子部门");
+        } else {
+            var disabled=new java.util.HashSet<Object>();
+            for(var row:rows) if(Boolean.FALSE.equals(row.get("enabled"))) disabled.add(row.get("id"));
+            for(var parent=body.parentId();parent!=null;parent=parents.get(parent))
+                if(disabled.contains(parent)) throw conflict("上级部门已停用");
         }
         var name=required(body.name(),"部门名称",80);
         try {

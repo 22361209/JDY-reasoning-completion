@@ -31,19 +31,21 @@ public class EmployeeAccountLinkService {
     private final TenantJdbc tenantJdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService operationLogService;
-    private final TransactionTemplate platformTransactions;
+    private final TransactionTemplate platformTransactions,tenantTransactions;
 
     public EmployeeAccountLinkService(
         @Qualifier("platformJdbcTemplate") PlatformJdbc platformJdbcTemplate,
         TenantJdbc tenantJdbcTemplate,
         CurrentSessionService currentSessionService,
         OperationLogService operationLogService,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager tenantManager,
         @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactionManager
     ) {
         this.platformJdbcTemplate = platformJdbcTemplate;
         this.tenantJdbcTemplate = tenantJdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.operationLogService = operationLogService;
+        this.tenantTransactions=new TransactionTemplate(tenantManager);
         this.platformTransactions = new TransactionTemplate(platformTransactionManager);
     }
 
@@ -105,37 +107,58 @@ public class EmployeeAccountLinkService {
             """,used.toArray(String[]::new),q,(page-1)*100);
     }
 
+    private String unboundName(UUID userId,long version,TenantContext.Snapshot route) {
+        new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).checkTarget(userId.toString());
+        var users=platformJdbcTemplate.queryForList("""
+            SELECT u.display_name FROM sys_user u JOIN sys_user_account_set g ON g.user_id=u.id
+            WHERE u.id=? AND g.account_set_id=?::uuid AND g.enabled AND g.version=?
+            AND nullif(g.employee_code,'') IS NULL FOR UPDATE OF g
+            """,String.class,userId,route.accountSetId(),version);
+        if(users.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"授权已变化或已关联员工");
+        return users.getFirst();
+    }
+
     public Object createAndBind(UUID userId,long version,String scopeToken) {
         var route=requireCurrentSessionTenant();
+        return withEmployee(scopeToken,()->unboundName(userId,version,route),code->{
+            unboundName(userId,version,route);
+            return saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
+        });
+    }
+
+    // Both entry points finish user changes and binding in the same final platform transaction.
+    public Object withEmployee(String scopeToken,java.util.function.Supplier<String> prepare,
+                               java.util.function.Function<String,Object> finish) {
+        if(prepare==null) return platformTransactions.execute(tx->finish.apply(null));
+        var route=requireCurrentSessionTenant();
         var session=requireCurrentSession();
-        return platformTransactions.execute(tx->{
+        var id=UUID.randomUUID();
+        var code="YG"+id.toString().replace("-","").substring(0,16).toUpperCase(java.util.Locale.ROOT);
+        Runnable fence=()->{
             new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
             if(!currentScopeToken(route,session,true).equals(scopeToken))
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"账套已变化");
-            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).checkTarget(userId.toString());
-            var users=platformJdbcTemplate.queryForList("""
-                SELECT u.display_name FROM sys_user u JOIN sys_user_account_set g ON g.user_id=u.id
-                WHERE u.id=? AND g.account_set_id=?::uuid AND g.enabled AND g.version=?
-                AND nullif(g.employee_code,'') IS NULL FOR UPDATE OF g
-                """,String.class,userId,route.accountSetId(),version);
-            if(users.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"授权已变化或已关联员工");
-            var name=users.getFirst();
-            platformJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
-            if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
-            var id=UUID.randomUUID();
-            var code="YG"+id.toString().replace("-","").substring(0,16).toUpperCase(java.util.Locale.ROOT);
-            // Commit intent independently before the tenant write. Lock 268 fences the reconciler.
-            var intent=new TransactionTemplate(platformTransactions.getTransactionManager());
-            intent.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-            intent.executeWithoutResult(ignored->platformJdbcTemplate.update("""
+        };
+        var name=platformTransactions.execute(tx->{
+            fence.run();
+            var display=prepare.get();
+            platformJdbcTemplate.update("""
                 INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id)
                 VALUES(?,?,?::uuid,?::uuid)
-                """,id,code,route.accountSetId(),route.databaseId()));
+                """,id,code,route.accountSetId(),route.databaseId());
+            return display;
+        });
+        tenantTransactions.executeWithoutResult(tx->{
+            tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
+            if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
             tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
-            var result=saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
-            platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id);
-            return result;
+        });
+        return platformTransactions.execute(tx->{
+            fence.run();
+            if(platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id)!=1)
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
+            return finish.apply(code);
         });
     }
 

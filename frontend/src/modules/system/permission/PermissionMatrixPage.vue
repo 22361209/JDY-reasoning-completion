@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { onBeforeUnmount,watch,computed, ref } from "vue";
+import {modalLayer} from "../../workspace/overlayStack";
 import type { Group } from "../user/useUserManagementPage";
-import { organizationRequest as api, type PermissionCatalogItem } from "../../../services/systemApi";
+import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
 import { missingReads, moduleSelection } from "./usePermissionMatrixPage";
 const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<void>}>();
+const controller=new AbortController();
+const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
+onBeforeUnmount(()=>controller.abort());
 const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:false,memberCount:0,permissionCodes:[]});
 const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
 const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
@@ -17,14 +21,19 @@ const modules=computed(()=>{
   return [...sections];
 });
 const missing=computed(()=>missingReads(props.permissions,group.value.permissionCodes));
+const dialog=ref<HTMLElement>();
+function closeMembers(){if(!busy.value)members.value=undefined;}
+watch(dialog,(el,_,cleanup)=>{if(el)cleanup(modalLayer(el,closeMembers));},{flush:"post"});
+const signature=(g:Group)=>JSON.stringify({...g,permissionCodes:[...g.permissionCodes].sort()});
+const dirty=computed(()=>!!snapshot.value && snapshot.value!==signature(group.value));
 function mayLeave() {
-  return !busy.value && (!snapshot.value || snapshot.value===JSON.stringify(group.value) || window.confirm("放弃尚未保存的用户组更改？"));
+  return !busy.value && (!snapshot.value || snapshot.value===signature(group.value) || window.confirm("放弃尚未保存的用户组更改？"));
 }
-defineExpose({mayLeave});
+defineExpose({mayLeave,dirty});
 function select(item=fresh(),force=false) {
   if(!force && !mayLeave()) return;
   group.value={...item,permissionCodes:[...item.permissionCodes]};
-  snapshot.value=JSON.stringify(group.value);
+  snapshot.value=signature(group.value);
   error.value="";
 }
 select(props.roles[0]);
@@ -33,7 +42,7 @@ async function execute(work:()=>Promise<void>) {
   busy.value=true;
   error.value="";
   try { await work(); }
-  catch(e) { error.value=e instanceof Error?e.message:"操作失败"; }
+  catch(e) { if(controller.signal.aborted)return; error.value=e instanceof Error?e.message:"操作失败"; }
   finally { busy.value=false; }
 }
 function showMembers(n:number) {
@@ -50,7 +59,7 @@ function save(remove=false) {
     if(remove) await api(path+"?expectedVersion="+g.version,"DELETE");
     else if(!g.id) await api("roles","POST",{name:g.name,code:g.code,permissionCodes:g.permissionCodes});
     else {
-      const changed=JSON.stringify(g.permissionCodes)!==JSON.stringify(original.value?.permissionCodes);
+      const changed=JSON.stringify([...g.permissionCodes].sort())!==JSON.stringify([...(original.value?.permissionCodes??[])].sort());
       await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,
         permissionCodes:changed?g.permissionCodes:undefined});
     }
@@ -90,8 +99,8 @@ function save(remove=false) {
         </section>
       </fieldset>
     </main>
-    <div class="shade" v-if="members" @click.self="members=undefined">
-      <article role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="members=undefined">关闭</button></div>
+    <div class="shade" v-if="members" @click.self="closeMembers">
+      <article ref="dialog" role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="closeMembers">关闭</button></div>
         <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
         <p v-if="!members.length">本页暂无成员</p>
         <button :disabled="page===1" @click="showMembers(page-1)">上一页</button> {{page}} <button :disabled="members.length<100" @click="showMembers(page+1)">下一页</button>

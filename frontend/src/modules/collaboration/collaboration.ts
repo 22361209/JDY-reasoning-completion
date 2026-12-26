@@ -15,7 +15,7 @@ type Flag={urgentPriority:boolean;verifyWarehouse:boolean};
 export type Priority=Flag & {id:string;lines:(Flag & {lineNo:number})[]};
 export const flag=(x?:Flag)=>x?.urgentPriority?"🔥 计划急等":x?.verifyWarehouse?"计划急等 · 仓库待核":"";
 export const stateName=(line:Line)=>line.watching?((line.suspended?"暂停":({SHORT:"缺料盯防",ARRIVED:"已到厂待入库",READY:"已齐套·可排产"} as Record<string,string>)[line.watchState]||"待核")+(line.sharedMaterialWarning?" · 共料":"")):"急产盯料";
-export function createCollaboration(allowed:(type:string)=>boolean) {
+export function createCollaboration(allowed:(type:string)=>boolean,switching:()=>boolean) {
   const session=useSessionStore(), tabs=useTabStore(), tab=tabs.activeTab;
   const revision=ref(0), drawer=ref(false), compose=ref(false), link=ref<Link>(), doc=ref<Link>(), urgent=ref<Priority>();
   const lines=ref<Line[]>([]), candidates=ref<Line[]>([]), pending=ref(false), message=ref(""), dismissed=ref("");
@@ -45,6 +45,7 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
         const res=await fetch("/api/collaboration/stream",{headers:{"X-Account-Set-Id":id,Accept:"text/event-stream"},signal});
         if(!res.ok||!res.body) throw Error();
         const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+        try {
         let buf="";
         while(!signal.aborted){
           const {done,value}=await reader.read();
@@ -54,8 +55,13 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
           buf=events.pop()!;
           if(events.some(e=>/^event: *refresh$/m.test(e))) { delay=1000;refresh(); }
         }
+        } finally {reader.releaseLock();}
       } catch { if(signal.aborted) return; }
-      if(!signal.aborted) await new Promise(resolve=>setTimeout(resolve,delay));
+      if(!signal.aborted) await new Promise<void>(resolve=>{
+        function wake(){clearTimeout(timer);signal.removeEventListener("abort",wake);resolve();}
+        const timer=setTimeout(wake,delay);
+        signal.addEventListener("abort",wake,{once:true});
+      });
       delay=Math.min(30000,delay*2);
     }
   }
@@ -64,9 +70,9 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
     count.value=0;drawer.value=compose.value=pending.value=false;
     doc.value=link.value=urgent.value=undefined;lines.value=[];candidates.value=[];message.value=dismissed.value="";
   }
-  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,restored],([id,,name],_,cleanup)=>{
+  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,restored,switching],([id,,name],_,cleanup)=>{
     reset();
-    if(!id||!name)return;
+    if(!id||!name||switching())return;
     account=id;controller=new AbortController();
     const signal=controller.signal;
     refresh();
@@ -93,7 +99,7 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
     const result=await previewDocument(type,no,controller.signal,account).catch(()=>undefined);
     if(stale)return;
     const id=String(result?.head.id||"");
-    if(!id) {doc.value=urgent.value=undefined;lines.value=[];return;}
+    if(!id || result?.head.status==="VOID") {doc.value=urgent.value=undefined;lines.value=[];return;}
     doc.value={docType:type,docId:id,docNo:no,draft:result?.head.status==="DRAFT"};
     if(type==="productionPlan"){
       const data=await request<Line[]>("collaboration/plan-lines?planId="+id).catch(()=>[]);
@@ -117,13 +123,22 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
     } catch(e){fail(e);candidates.value=[];}
     finally {if(owner===scope.value){pending.value=false;refresh();}}
   }
-  async function group(id:string){
+  async function group(id:string,current:()=>boolean){
+    if(pending.value || !current())return;
+    const owner=scope.value, original=tab.value;
+    const valid=()=>owner===scope.value && current() && tab.value===original;
+    pending.value=true;
     try{
       const data=await request<Line[]>("collaboration/plan-lines?groupId="+encodeURIComponent(id));
-      if(data.length===1 && (data[0].eligible||data[0].watching)) return toggle(data[0]);
+      if(!valid())return;
+      if(data.length===1 && (data[0].eligible||data[0].watching)){
+        pending.value=false;
+        return await toggle(data[0]);
+      }
       if(!data.length)message.value="暂无可盯料的计划行";
       candidates.value=data;
-    } catch(e){fail(e);}
+    } catch(e){if(valid())fail(e);}
+    finally {if(owner===scope.value)pending.value=false;}
   }
   const focused=computed(()=>tab.value.collaborationContext ? tab.value.sourceLineNo : undefined);
   return {focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,begin,toggle,group,fail,

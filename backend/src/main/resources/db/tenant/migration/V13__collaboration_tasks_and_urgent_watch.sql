@@ -5,7 +5,7 @@ CREATE TABLE urgent_watch (
  watch_state text NOT NULL DEFAULT 'UNAVAILABLE' CHECK(watch_state IN ('SHORT','ARRIVED','READY','UNAVAILABLE')),
  epoch bigint NOT NULL DEFAULT 0 CHECK(epoch>=0), shared_material_warning boolean NOT NULL DEFAULT false,
  ended_reason text, version bigint NOT NULL DEFAULT 0 CHECK(version>=0),
- created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(), updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE UNIQUE INDEX watch_active ON urgent_watch(plan_line_id,watcher_user_id) WHERE active;
 CREATE TABLE collab_task (
@@ -89,9 +89,15 @@ BEGIN
      product:=OLD.product_id; warehouse:=OLD.warehouse_id;
    END IF;
  ELSIF TG_TABLE_NAME='outsourcing_material_issue_line' AND TG_OP<>'DELETE' THEN
-   product:=NEW.product_id; warehouse:=NEW.warehouse_id;
+   IF (TG_OP='INSERT' OR NEW.qty>OLD.qty OR (NEW.product_id,NEW.warehouse_id,NEW.issue_id) IS DISTINCT FROM (OLD.product_id,OLD.warehouse_id,OLD.issue_id))
+      AND EXISTS(SELECT FROM outsourcing_material_issue WHERE id=NEW.issue_id AND status='DRAFT' AND NOT pool_posted) THEN
+     product:=NEW.product_id; warehouse:=NEW.warehouse_id;
+   END IF;
  ELSIF TG_TABLE_NAME='outsourcing_receipt_consumption' AND TG_OP<>'DELETE' THEN
-   product:=NEW.material_id; warehouse:=NEW.warehouse_id;
+   IF (TG_OP='INSERT' OR NEW.actual_qty>OLD.actual_qty OR (NEW.material_id,NEW.warehouse_id,NEW.receipt_id) IS DISTINCT FROM (OLD.material_id,OLD.warehouse_id,OLD.receipt_id))
+      AND EXISTS(SELECT FROM outsourcing_receipt WHERE id=NEW.receipt_id AND status='DRAFT' AND NOT consumption_posted AND supply_mode='BACKFLUSH_WAREHOUSE') THEN
+     product:=NEW.material_id; warehouse:=NEW.warehouse_id;
+   END IF;
  END IF;
  -- Returning a header to draft can reserve stock without touching a line.
  FOR affected IN
@@ -127,7 +133,10 @@ BEGIN
  END IF;
  INSERT INTO collab_event(kind,source_type,source_id,event_key,affected_keys)
  VALUES('CHANGE',TG_TABLE_NAME,subject,receipt,k)
- ON CONFLICT(event_key) DO UPDATE SET affected_keys=collab_event.affected_keys||excluded.affected_keys,version=collab_event.version+1;
+ ON CONFLICT(event_key) DO UPDATE SET affected_keys=collab_event.affected_keys||
+   coalesce((SELECT jsonb_object_agg(x.key,CASE WHEN x.key LIKE 'drop/%' AND collab_event.affected_keys ? x.key
+       THEN to_jsonb(least((collab_event.affected_keys->>x.key)::numeric,x.value::numeric)) ELSE x.value END)
+       FROM jsonb_each(excluded.affected_keys) x),'{}'::jsonb),version=collab_event.version+1;
  PERFORM set_config('erp.collaboration','pending',true);
  RETURN NULL;
 END $$;

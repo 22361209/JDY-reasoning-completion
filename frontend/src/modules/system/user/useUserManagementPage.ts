@@ -1,5 +1,5 @@
-import { computed, onMounted, ref } from "vue";
-import { organizationRequest as api, type ManagedUser, type ManagedUsersPayload, type CurrentAccountEmployeeLink,
+import { onBeforeUnmount,watch,computed, onMounted, ref } from "vue";
+import { organizationRequest, type ManagedUser, type ManagedUsersPayload, type CurrentAccountEmployeeLink,
   type PasswordResetRequestItem, type RolePermissionRole, type PermissionCatalogItem } from "../../../services/systemApi";
 
 type User = ManagedUser & { version:number; departmentId:string|null; departmentName:string|null };
@@ -16,7 +16,10 @@ const blankDepartment = ():Department => ({id:"",parentId:null,name:"",enabled:t
 
 export function useUserManagementPage(props:{currentAccountSetCode:string;initialGroups:boolean;canManage:boolean}, signOut:(username:string)=>void) {
   const groups=ref(props.initialGroups), busy=ref(false), message=ref(""), modal=ref("");
-  const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<Group[]>([]), permissions=ref<PermissionCatalogItem[]>([]);
+  const controller=new AbortController();
+const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
+onBeforeUnmount(()=>controller.abort());
+const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<Group[]>([]), permissions=ref<PermissionCatalogItem[]>([]);
   const availableGroups=computed(()=>roles.value.filter(g=>g.enabled && !g.identityOnly));
   const links=ref<Link[]>([]), dept=ref(blankDepartment()), selected=ref(""), search=ref(""), page=ref(1), status=ref(""), role=ref("");
   const batch=ref(""), candidates=ref<Employee[]>([]), keyword=ref(""), employeePage=ref(1);
@@ -47,6 +50,10 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     (!selected.value || (u.departmentId||"-")===selected.value) &&
     (!role.value || u.accountSetRoles?.some(g=>g.accountSetCode===props.currentAccountSetCode && g.roleId===role.value)) &&
     (!status.value || String(u.enabled)===status.value))||[]);
+  const dirty=computed(()=>!!snapshot.value && snapshot.value!==JSON.stringify(draft.value));
+  watch(()=>draft.value.accountSetCodes.includes(props.currentAccountSetCode),included=>{
+    if(!included){draft.value.employee=undefined;draft.value.createEmployee=false;}
+  },{flush:"sync"});
   function mayLeave() {
     return !snapshot.value || snapshot.value===JSON.stringify(draft.value) || window.confirm("更改尚未保存，确认放弃？");
   }
@@ -63,7 +70,7 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     busy.value=true;
     message.value="";
     try { await work(); }
-    catch(error) { message.value=error instanceof Error?error.message:"请求失败，请重试"; }
+    catch(error) { if(controller.signal.aborted)return; message.value=error instanceof Error?error.message:"请求失败，请重试"; }
     finally { busy.value=false; }
   }
   async function load(id=draft.value.id) {
@@ -148,7 +155,7 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
         enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN" && roles.value.some(g=>g.enabled && g.code===original.value?.roleCode)?original.value.roleCode:identity.code,
         accountSetCodes:d.accountSetCodes,defaultAccountSetCode:d.defaultAccountSetCode,
         accountSetRoleIds:Object.fromEntries(d.accountSetCodes.map(code=>[code,d.grants[code]]))};
-      const result=d.createEmployee || d.employee!==undefined
+      const result=d.accountSetCodes.includes(props.currentAccountSetCode) && (d.createEmployee || d.employee!==undefined)
         ? await api<{createdUserId:string}>(linksPath+"/save-user","POST",{userId:d.id||null,user,
           scopeToken:links.value[0]?.scopeToken,grantVersion:link.value?.grantVersion,
           createEmployee:d.createEmployee,employeeCode:d.employee?.code??null})
@@ -189,7 +196,7 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     });
   }
   onMounted(()=>{ if(props.canManage) void run(()=>load()); });
-  return {availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+  return {dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
     keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,run,load,browse,selectDepartment,
     editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure};
 }

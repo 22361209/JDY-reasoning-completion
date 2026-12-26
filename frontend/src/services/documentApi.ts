@@ -492,7 +492,7 @@ export async function saveDocumentDraft(type: DocumentType, payload: DocumentDra
 }
 
 // LAN HTTP origins may expose getRandomValues but not randomUUID.
-function purchaseRequestId() {
+export function purchaseRequestId() {
   const { randomUUID } = crypto;
   if (randomUUID) return randomUUID.call(crypto);
   const bytes = crypto.getRandomValues(new Uint8Array(16));

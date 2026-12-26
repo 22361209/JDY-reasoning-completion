@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
 import {collaborationKey,stateName,type Task} from "./collaboration";
-import {pushOverlay} from "../workspace/overlayStack";
+import {purchaseRequestId} from "../../services/documentApi";
+import {modalLayer} from "../workspace/overlayStack";
 const emit=defineEmits<{jump:[task:Task,line?:number]}>();
 const c=inject(collaborationKey)!;
 const {count,drawer,compose,link,message,candidates,pending}=c;
@@ -19,9 +20,10 @@ function close(){
   else if(candidates.value.length)candidates.value=[];
   else drawer.value=false;
 }
-const modal=ref<HTMLElement>();
+const modal=ref<HTMLElement>(), inbox=ref<HTMLElement>(), picker=ref<HTMLElement>();
 const layer=computed(()=>compose.value?"compose":candidates.value.length?"watch":drawer.value?"drawer":"");
-watch(layer,(value,_,cleanup)=>{if(value)cleanup(pushOverlay(close,modal.value));},{flush:"post"});
+watch(layer,(value,_,cleanup)=>{const el=value==="compose"?modal.value:value==="drawer"?inbox.value:picker.value;
+  if(value && el)cleanup(modalLayer(el,close));},{flush:"post"});
 watch(message,(m,_,cleanup)=>{if(m){const t=setTimeout(()=>message.value="",4200);cleanup(()=>clearTimeout(t));}});
 function show(){drawer.value=true;}
 watch(drawer,open=>{if(open)c.refresh();});
@@ -38,7 +40,7 @@ watch([box,status,page],()=>{tasks.value=[];},{flush:"sync"});
 watch(compose,open=>{
   people.value=[];selected.value=[];dept.value=role.value=search.value=remark.value=due.value="";
   departments.value.clear();groups.value.clear();p.value=1;
-  if(open){intent.value=link.value?.draft?"AUDIT":"HANDLE";key=crypto.randomUUID();}
+  if(open){intent.value=link.value?.draft?"AUDIT":"HANDLE";key=purchaseRequestId();}
 },{flush:"sync"});
 watch(intent,()=>{selected.value=[];dept.value=role.value="";departments.value.clear();groups.value.clear();});
 watch([dept,role,search,intent],()=>{p.value=1;});
@@ -101,7 +103,7 @@ function jump(t:Task){
 </button>
 <Teleport to="body">
 <div v-if="layer" class="co-layer" @click.self="close">
-  <aside v-if="drawer" class="co-panel co-drawer" :inert="compose" role="dialog" aria-label="协同待办">
+  <aside ref="inbox" v-if="drawer" class="co-panel co-drawer" :inert="compose" role="dialog" aria-label="协同待办">
     <header><strong>协同待办</strong><button class="blue" :disabled="busy" @click="c.begin()">发起任务 / 知会</button><button @click="close">关闭</button></header>
     <nav><button v-for="(title,k) in boxes" :key="k" :class="{on:k===box}" @click="box=k">{{title}}</button>
       <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
@@ -136,7 +138,7 @@ function jump(t:Task){
     <textarea v-model.trim="remark" maxlength="1000" :placeholder="link?'个人备注（仅自己可见）':'事项内容'"></textarea>
     <footer><button class="blue" :disabled="busy||!selected.length||selected.length>50||(!link&&!remark)">发送</button></footer>
   </form>
-  <div v-if="candidates.length && !compose" class="co-panel co-form" role="dialog" aria-label="选择计划行">
+  <div ref="picker" v-if="candidates.length && !compose" class="co-panel co-form" role="dialog" aria-label="选择计划行">
     <header><strong>选择计划产品行</strong><button @click="close">关闭</button></header>
     <article v-for="l in candidates" :key="l.planLineId">{{l.planNo}} · 第 {{l.lineNo}} 行 · {{l.productCode}} {{l.productName}}
       <button :disabled="pending||(!l.eligible&&!l.watching)" @click="c.toggle(l)">{{stateName(l)}}{{l.watching?' · 取消':''}}</button></article>
@@ -155,11 +157,12 @@ function jump(t:Task){
 .co-panel strong{font-size:18px;margin-right:auto}
 .co-panel nav{margin:16px 0}
 .co-panel footer{margin-top:10px;justify-content:flex-end}
-.co-panel :is(input:not([type=checkbox]),button,select,textarea){box-sizing:border-box;height:32px;padding:0 10px;border:1px solid #d4dfea;background:white;color:#203653;border-radius:6px;max-width:100%;font:inherit}
+.co-panel :is(input:not([type=checkbox]),button,select){height:32px;padding:0 10px}
+.co-panel :is(input:not([type=checkbox]),button,select,textarea){box-sizing:border-box;border:1px solid #d4dfea;background:white;color:#203653;border-radius:6px;max-width:100%;font:inherit}
 .co-panel button{cursor:pointer}
 .co-panel .on,.co-panel button:hover:enabled{background:#edf4ff;color:#164abe;border-color:#c3d6ff}
 .co-panel button.blue{background:#2563eb;color:white;border-color:#2563eb}
-.co-panel button:disabled{opacity:.5;cursor:default}
+.co-panel button:disabled,.co-panel button.blue:disabled{opacity:1;background:#e2e8f0;color:#334155;border-color:#cbd5e1;cursor:default}
 .co-panel textarea{height:76px;width:100%;margin-top:14px;padding:8px}
 .co-drawer{position:absolute;right:0;top:0;height:100%;width:min(460px,100%);background:#f3f5f9;border-radius:12px 0 0 12px}
 .co-panel article{background:white;border:1px solid #e0e7f2;border-radius:9px;margin:10px 0;padding:14px}

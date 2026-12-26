@@ -28,7 +28,8 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '8c0aec6e1ceba19f29f8807305131b546b1d20fbddbdea9b3e5357b619523455',
-    ('tenant', 'catalog'): '312ddccee1d205e8e7a840d0f8a851723c920d5ad774a785bab8ad1c3e7a747f',
+    ('tenant', 'catalog'): '7882d7233b34530caf96dfb60d3c6299f7fe0950409668450e142d8d8428cbab',
+    ('tenant', 'v13'): 'a9c085d504477468ec37d4bcbc7b26446e1a294b54982038d71730f198bc3352',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
@@ -257,7 +258,19 @@ def provision(db, upgrade=False, reset_fixture=False):
         run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','12',PGPASSWORD=KEYS[MAINT])
         assert len(tables(db)) == 100 and query(db,"SELECT to_regclass('collab_task') IS NULL")=='t'
         assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','v12']
+        run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','13',PGPASSWORD=KEYS[MAINT])
+        digest13=hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest()
+        assert digest13==EXPECTED['tenant','v13'], digest13
+        query(db,"""INSERT INTO sys_list_filter_preset(list_key,name,user_name,created_by,shared) VALUES
+            ('upgrade14','owned','old',gen_random_uuid(),false),
+            ('upgrade14','unknown','old',NULL,false),
+            ('upgrade14','shared',NULL,gen_random_uuid(),true)""",MAINT)
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
+    if upgrade and not platform:
+        assert query(db,"""SELECT count(*) FROM sys_list_filter_preset WHERE list_key='upgrade14' AND
+            ((name='owned' AND owner_user_id=created_by) OR (name IN ('unknown','shared') AND owner_user_id IS NULL))""",MAINT)=='3'
+        query(db,"DELETE FROM sys_list_filter_preset WHERE list_key='upgrade14'",MAINT)
+        print('V12 -> V13 -> V14 owner snapshots verified')
     ops('grant', db)
     if not platform:
         assert query(db, """SELECT bool_and(has_table_privilege(t, 'SELECT') AND
@@ -386,6 +399,9 @@ def smoke(db, role):
     query(db, """INSERT INTO future VALUES(nextval('future_seq'));
         UPDATE future SET id=2; SELECT * FROM future; DELETE FROM future;""", role)
     if db == 'erp_platform':
+        assert query(db,"""SELECT bool_and(NOT has_table_privilege('sys_username_reservation',p)
+            AND has_table_privilege('employee_creation_pending',p)=(p IN ('SELECT','INSERT','DELETE')))
+            FROM unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p""",role)=='t'
         query(db, 'DELETE FROM sys_username_reservation',role,'permission denied')
         query(db, 'BEGIN; UPDATE sys_role SET enabled=false; ROLLBACK;', role)
         query(db, (ROOT / 'scripts/check-default-accounts.sql').read_text(), role)

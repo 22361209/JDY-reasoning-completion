@@ -881,11 +881,12 @@ function parseApiErrorMessage(text: string, fallback: string) {
   }
 }
 
-export async function organizationRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+export async function organizationRequest<T>(path: string, method = "GET", body?: unknown,signal?:AbortSignal): Promise<T> {
   const response = await fetch("/api/system/" + path, {
-    method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    signal,method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.message || "操作失败，请刷新后重试");
+  const result = await response.json().catch(()=>null);
+  signal?.throwIfAborted();
+  if (!response.ok || !result) throw new Error(result?.message || "操作失败，请刷新后重试");
   return result;
 }

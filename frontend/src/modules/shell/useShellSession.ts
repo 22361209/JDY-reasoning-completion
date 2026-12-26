@@ -123,6 +123,7 @@ export function useShellSession(handles: {
     const username = remoteSession.user.username || "";
     if (newLogin || username !== session.authenticatedUsername.value) {
       advanceSessionRequestContext();
+      session.accountSetId.value = "";
       session.loginEpoch.value += 1;
     }
     session.authenticatedUsername.value = username;
@@ -172,8 +173,9 @@ export function useShellSession(handles: {
     sessionTransitionPending = true;
     // Stop any old master-data queue before the server changes this session.
     endingSession.value = true;
-    session.loginEpoch.value += 1;
+    session.accountSetId.value = "";
     session.authenticatedUsername.value = "";
+    session.loginEpoch.value += 1;
     await logoutSystemUser();
     if (!isCurrentSessionRequest(context)) return;
     clearLocalSession("已退出登录。", "logout");
@@ -184,8 +186,9 @@ export function useShellSession(handles: {
     const context = advanceSessionRequestContext();
     sessionTransitionPending = true;
     endingSession.value = true;
-    session.loginEpoch.value += 1;
+    session.accountSetId.value = "";
     session.authenticatedUsername.value = "";
+    session.loginEpoch.value += 1;
     await logoutSystemUser();
     if (!isCurrentSessionRequest(context)) return;
     clearLocalSession("密码已修改，请使用新密码重新登录。", "password-changed");
@@ -201,8 +204,9 @@ export function useShellSession(handles: {
     sessionTransitionPending = false;
     endingSession.value = false;
     isAuthenticated.value = false;
-    session.loginEpoch.value += 1;
+    session.accountSetId.value = "";
     session.authenticatedUsername.value = "";
+    session.loginEpoch.value += 1;
     session.userName.value = "";
     session.userRole.value = "";
     session.userRoleCode.value = "";
@@ -242,6 +246,8 @@ export function useShellSession(handles: {
 
   function reloadAccount() {
     advanceSessionRequestContext();
+    session.accountSetId.value = "";
+    session.authenticatedUsername.value = "";
     session.loginEpoch.value++;
     resetWorkspace();
     window.location.reload();

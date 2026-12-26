@@ -29,6 +29,7 @@ CREATE TABLE employee_creation_pending (
     account_set_id uuid NOT NULL, database_id uuid NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON public.employee_creation_pending FROM erp_platform_runtime;
 GRANT SELECT,INSERT,DELETE ON employee_creation_pending TO erp_platform_runtime;
 
 LOCK TABLE sys_user IN SHARE ROW EXCLUSIVE MODE;

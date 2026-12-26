@@ -235,10 +235,33 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             """,id,code,label,environment,database,name(database),"account-sets/"+id,"tenant:"+id,accounting,business));
     }
 
+    public void disableRoute(UUID id) {
+        transaction.executeWithoutResult(tx->{
+            guardRemainingAdmin(id);
+            registry.beginDrain(id.toString());
+        });
+        // Never wait for existing tenant leases while holding a platform transaction.
+        registry.finishDrain(id.toString());
+    }
+
+    private void guardRemainingAdmin(UUID excluded) {
+        db.queryForList("SELECT pg_advisory_xact_lock(268)");
+        if(!db.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id
+              JOIN sys_role r ON r.id=ur.role_id AND r.enabled AND r.code='ADMIN'
+              JOIN sys_user_account_set g ON g.user_id=u.id AND g.enabled JOIN sys_role ar ON ar.id=g.role_id AND ar.enabled
+              JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
+              WHERE u.enabled AND a.id<>? AND NOT EXISTS(SELECT FROM sys_account_set_job j
+                WHERE j.account_set_id=a.id AND j.job_type='ARCHIVE' AND j.status IN ('PENDING','RUNNING','RETRYING')))
+            """,Boolean.class,excluded))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"至少保留一名可登录的系统管理员");
+    }
+
     public Map<String,Object> maintain(UUID actor,String request,UUID id,String type,String argument) {
         authorize(actor,id);
         check(Set.of("BACKUP","RESTORE","ARCHIVE","DELETE").contains(type));
         return submit(actor,request,id,type,argument,() -> {
+            if("ARCHIVE".equals(type)) guardRemainingAdmin(id);
             var r=route(id);
             check(("DELETE".equals(type) ? "ARCHIVED" : "READY").equals(r.status()));
             if (type.equals("DELETE") || type.equals("ARCHIVE")) check(r.code().equals(argument));

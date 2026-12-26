@@ -249,7 +249,7 @@
         <UserManagementPage
           v-for="orgId in organizationTabs" v-show="activeEntryId === orgId"
           :key="session.accountSetId.value + orgId"
-          :initial-groups="['permission-matrix','role-permission-settings'].includes(orgId)"
+          @dirty-change="orgDirty(orgId,$event)" :initial-groups="['permission-matrix','role-permission-settings'].includes(orgId)"
           @sign-out="shellSession.accountChanged"
           :can-manage="canManageRolePermissions"
           :current-account-set-code="session.accountSetCode.value"
@@ -1515,6 +1515,8 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
   const allowed = new Set(session.permissionCodes.value);
   const lost = before.split("|").filter(code=>!allowed.has(code));
   if (!lost.length) return;
+  if(lost.includes("system.role_permission.manage"))
+    for(const tab of [...tabs.tabs.value]) if(isOrganization(tab.id)) tabs.closeNow(tab.id);
   if (!allowed.has("sales.order.read")) {
     for (const tab of tabs.tabs.value.filter(t=>t.documentType==="productionPlan")) {
       const slot=tabSessions.slot(tab.id);
@@ -1558,7 +1560,13 @@ function documentPermissionTypeByTabId(tabId: string): string {
   };
   return special[tabId] || "";
 }
+function isOrganization(id:string){return ["user-role-list","user-management","permission-matrix","role-permission-settings"].includes(id);}
+function orgDirty(id:string,dirty:boolean){
+  const tab=tabs.tabs.value.find(t=>t.id===id);
+  if(tab)tab.dirty=dirty;
+}
 const activeDocumentReadAllowed = computed(() => {
+  if(isOrganization(activeEntryId.value) && !canManageRolePermissions.value)return false;
   const id = activeEntryId.value;
   if (id === "bom-query") return typedModuleCatalog.some(m => m.groups.some(g => g.entries.some(e => e.id === id && canOpenEntry(e))));
   if (["bom-form", "bom-list"].includes(id) && !session.hasPermission("master.data.manage")) return false;
@@ -2080,6 +2088,8 @@ function applyAccountSetSummary(accountSet: SystemAccountSet) {
 
 function reloadAfterAccountSetSwitch() {
   tabs.resetTabsSilently();
+  session.accountSetId.value="";
+  session.authenticatedUsername.value="";
   session.loginEpoch.value++;
   try { sessionStorage.removeItem("erp.account.job"); } catch { /* storage unavailable */ }
   tabs.activeTabId.value = "home";
@@ -3804,7 +3814,7 @@ function markNumberingRuleSettingsDirty(dirty: boolean) {
 }
 import Bell from "../modules/collaboration/Bell.vue";
 import {createCollaboration,collaborationKey,type Task as CollabTask} from "../modules/collaboration/collaboration";
-const collab=createCollaboration(type=>captureDocumentAccess(type)());
+const collab=createCollaboration(type=>captureDocumentAccess(type)(),()=>accountSetSwitching.value);
 provide(collaborationKey,collab);
 async function jumpCollab(task:CollabTask,line?:number) {
   const {docType:type,docNo:billNo}=task;

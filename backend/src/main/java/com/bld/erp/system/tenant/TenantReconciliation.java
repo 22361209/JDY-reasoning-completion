@@ -13,7 +13,7 @@ public record TenantReconciliation(PlatformJdbc platform, TenantJdbc tenant, Ten
             if(!platform.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return;
             for(var row:platform.queryForList("""
                 SELECT employee_id,employee_code FROM employee_creation_pending
-                WHERE account_set_id=?::uuid AND database_id=?::uuid ORDER BY created_at LIMIT 100 FOR UPDATE
+                WHERE account_set_id=?::uuid AND database_id=?::uuid AND created_at < now()-interval '30 seconds' ORDER BY created_at LIMIT 100
                 """,route.accountSetId(),route.databaseId())) {
                 var code=row.get("employee_code");
                 var id=row.get("employee_id");

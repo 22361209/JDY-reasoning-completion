@@ -57,6 +57,7 @@ GRANT TRUNCATE ON TABLE
     TO :"runtime";
 \else
 REVOKE DELETE, UPDATE, TRUNCATE ON public.retired_route FROM :"runtime";
+REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON public.employee_creation_pending FROM  :"runtime";
 REVOKE ALL ON public.sys_username_reservation FROM :"runtime";
 \endif
 GRANT CONNECT ON DATABASE :"db" TO :"runtime";

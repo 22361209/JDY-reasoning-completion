@@ -86,6 +86,12 @@ class CollaborationTest extends HttpSecurityFixture {
         var departments=SYSTEM+"departments";
         String root=call(post(departments),Map.of("name","事业部"),200).get("id").asText();
         String child=call(post(departments),Map.of("name","库房","parentId",root),200).get("id").asText();
+        call(put(departments+"/"+root),Map.of("name","事业部","enabled",false,"expectedVersion",0),409);
+        var inactive=call(post(departments),Map.of("name","停用部门","enabled",false),200).path("id").asText();
+        call(post(departments),Map.of("name","无效挂接","parentId",inactive),409);
+        call(delete(departments+"/"+inactive+"?expectedVersion=0"),null,200);
+        call(put(USERS+me+"/username"),renameBody(me,"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),400);
+        call(put(USERS+UUID.randomUUID()),Map.of("displayName","不存在","roleCode","ADMIN"),404);
         call(put(departments+"/"+root),Map.of("name","事业部","parentId",child,"expectedVersion",0),409);
         call(delete(departments+"/"+root+"?expectedVersion=0"),null,409);
         call(delete(GROUPS+"ADMIN?expectedVersion=0"),null,409);
@@ -96,6 +102,14 @@ class CollaborationTest extends HttpSecurityFixture {
             """,UUID.class,me);
         try {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=false WHERE id=?",user));
+            var others=platform.queryForList("UPDATE sys_user_account_set SET enabled=false WHERE user_id=? AND enabled AND account_set_id<>?::uuid RETURNING id",UUID.class,me,id);
+            try {
+                assertThatThrownBy(()->lifecycle.disableRoute(UUID.fromString(id)))
+                    .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                        ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
+            } finally {
+                others.forEach(grant->platform.update("UPDATE sys_user_account_set SET enabled=true WHERE id=?",grant));
+            }
             call(put(USERS+me),Map.of("displayName","管理员","roleCode","ADMIN","enabled",false),409);
         } finally {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=true WHERE id=?",user));
@@ -139,10 +153,20 @@ class CollaborationTest extends HttpSecurityFixture {
         var people=API+"recipients?departmentId="+child;
         assertThat(call(get(people+"&roleId="+group),null,200).toString()).contains(first.toString(),"ORG268","库房").doesNotContain(second.toString());
         assertThat(call(get(people+"&docType=purchaseOrder&intent=AUDIT"),null,200).toString()).contains(second.toString()).doesNotContain(first.toString());
+        call(put(departments+"/"+child),Map.of("name","库房","enabled",false,"expectedVersion",0),409);
+        call(post(SYSTEM+"roles"),Map.of("code","HIGH268","name","高权限","permissionCodes",List.of("purchase.order.read")),201);
+        call(patch(GROUPS+"HIGH268"),Map.of("enabled",false,"expectedVersion",0),200);
         signIn("U"+first);
+        call(post(departments),Map.of("name","禁止创建"),403);
+        call(put(departments+"/"+child),Map.of("name","禁止改名","expectedVersion",0),403);
+        call(delete(departments+"/"+child+"?expectedVersion=0"),null,403);
+        assertThat(call(get(departments),null,200).findValuesAsText("memberCount")).containsOnly("0");
+        call(patch(GROUPS+"HIGH268"),Map.of("enabled",true,"expectedVersion",1),403);
+        call(delete(GROUPS+"HIGH268?expectedVersion=1"),null,403);
         call(put(USERS+first+"/username"),renameBody(first,"Other268"),403);
         var sub=session;
         session=admin;
+        call(delete(GROUPS+"HIGH268?expectedVersion=1"),null,200);
         call(put(GROUPS+"ORG268/permissions"),Map.of("expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
         session=sub;
         call(get(API+"recipients"),null,401);
@@ -168,8 +192,8 @@ class CollaborationTest extends HttpSecurityFixture {
         for(var code:List.of("PENDING268","EDIT268",created.get("employeeCode").asText())) {
             var employee=raw.queryForObject("SELECT id FROM md_employee WHERE code=?",UUID.class,code);
             platform.update("""
-                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id)
-                SELECT ?,?,id,database_id FROM sys_account_set WHERE id=?::uuid
+                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id,created_at)
+                SELECT ?,?,id,database_id,now()-interval '1 minute' FROM sys_account_set WHERE id=?::uuid
                 """,employee,code,id);
         }
         var replay=context.getBean(com.bld.erp.system.tenant.TenantReconciliation.class);
@@ -509,6 +533,18 @@ class CollaborationTest extends HttpSecurityFixture {
         balance(0);
         balance(10);
         drain();
+        var low=new org.springframework.transaction.support.TransactionTemplate(
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource()));
+        low.executeWithoutResult(tx->{
+            balance(2);
+            balance(9);
+            balance(7);
+            assertThat(raw.queryForObject("""
+                SELECT min(value::numeric) FROM collab_event CROSS JOIN LATERAL jsonb_each(affected_keys)
+                WHERE processed_at IS NULL AND key LIKE 'drop/%'
+                """,Integer.class)).isEqualTo(2);
+            tx.setRollbackOnly();
+        });
         assertThat(count("urgent_watch WHERE epoch=3 AND watch_state='READY'")).isOne();
         assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
         assertThat(count("collab_task WHERE intent='READY' AND status='CANCELLED'")).isEqualTo(2);

@@ -46,7 +46,7 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   assert.match(source("modules/shell/useShellSession.ts"),/accountChanged[\s\S]*clearLocalSession[\s\S]*setUsername\(username\)/);
 });
 
-test("协同只按账套接收刷新信号，审核任务跟随审核，聚合需求逐行选择",()=>{
+test("协同只按账套接收刷新信号，审核任务跟随审核，聚合需求逐行选择",async()=>{
   const co=source("modules/collaboration/collaboration.ts"),bell=source("modules/collaboration/Bell.vue");
   assert.match(co,/"X-Account-Set-Id":id,Accept:"text\/event-stream"/);
   assert.match(co,/controller.abort\(\);account=""/);
@@ -62,4 +62,31 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(bell,/requestId:key/);
   assert.match(bell,/q.set\("roleId"/);
   assert.match(bell,/q.set\("departmentId"/);
+  const uuid=Function("crypto",source("services/documentApi.ts").split("export function purchaseRequestId() {")[1].split("\n}")[0]);
+  assert.equal(uuid({getRandomValues:bytes=>bytes.fill(7)}),"07070707-0707-4707-8707-070707070707");
+  assert.ok(bell.includes("purchaseRequestId()")&&!bell.includes("crypto.randomUUID"));
+  assert.ok(co.includes('result?.head.status==="VOID"'));
+  assert.ok(co.includes("!id||!name||switching()"));
+  assert.match(co,/finally \{reader.releaseLock\(\);\}/);
+  assert.match(co,/function wake\(\)\{clearTimeout/);
+  const app=source("app/App.vue");
+  assert.match(app,/createCollaboration\(.*accountSetSwitching.value/);
+  assert.ok(app.includes('@dirty-change="orgDirty(orgId,$event)"'));
+  const matrix=source("modules/system/permission/PermissionMatrixPage.vue");
+  assert.match(matrix,/signature=.*permissionCodes:\[\.\.\.g.permissionCodes\].sort\(\)/);
+  assert.match(matrix,/modalLayer\(el,closeMembers\)/);
+  assert.match(source("components/DataListPage.vue"),/generation===watchGeneration .*kitAnalysisMode.value==="PLAN"/);
+  const body=co.split("async function group(id:string,current:()=>boolean){")[1].split("\n  }")[0].replace("request<Line[]>","request");
+  let resolve,queries=0,writes=0,plan=true;
+  const pending={value:false};
+  const group=Function("pending","scope","tab","request","toggle","return async(id,current)=>{"+body+"}")(
+    pending,{value:1},{value:"plan"},()=>new Promise(done=>{queries++;resolve=done;}),()=>writes++);
+  const first=group(id,()=>plan);
+  await group(id,()=>plan);
+  assert.equal(queries,1);
+  plan=false;
+  resolve([{eligible:true}]);
+  await first;
+  assert.equal(writes,0);
+  assert.equal(pending.value,false);
 });

@@ -135,7 +135,7 @@ public class AccountSetManagementService {
         lifecycle.authorize(UUID.fromString(currentSessionService.currentUserId()),UUID.fromString(accountSet.get("id").toString()));
         if (Boolean.TRUE.equals(accountSet.get("busy")) || !(enabled ? "DISABLED" : "READY").equals(accountSet.get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "账套有活动任务或状态不允许切换");
-        if (!enabled) registry.evictAndClose(accountSet.get("id").toString());
+        if (!enabled) lifecycle.disableRoute(UUID.fromString(accountSet.get("id").toString()));
         lifecycle.prepareDisabledAccount(UUID.fromString(accountSet.get("id").toString()),enabled);
         int changed = platformJdbcTemplate.update("""
             UPDATE sys_account_set

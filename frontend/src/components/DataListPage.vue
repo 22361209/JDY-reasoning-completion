@@ -264,7 +264,7 @@
           <template #cell="{ row, column }">
             <span v-if="column.key==='billNo' && flag(priorities[priorityId(row)])" class="urgent-flag">{{flag(priorities[priorityId(row)])}}</span>
             <button v-if="isKitAnalysisList && kitAnalysisMode==='PLAN' && column.key==='planNo' && co?.canWatch.value"
-              type="button" class="watch-chip" :disabled="co.pending.value" @click.stop="co.group(String(row.id))">急产盯料</button>
+              type="button" class="watch-chip" :disabled="co.pending.value" @click.stop="watchGroup(String(row.id))">急产盯料</button>
             <button v-if="column.key === '__fitment'" type="button" @click.stop="emit('openFitment',row)">
               {{ [row.vehicleSummary,row.oeSummary].filter(Boolean).join(' · ') || '查看适配' }}
             </button>
@@ -845,6 +845,17 @@ const displayedRows = computed(() => {
     filters.every(([field, filter]) => matchesColumnFilter(String(cellValue(row, listColumnByKey(field))), filter))
   ) : rows.value;
 });
+let watchGeneration=0;
+function cancelGroup(){
+  watchGeneration++;
+  if(co)co.candidates.value=[];
+}
+watch([kitAnalysisMode,()=>props.listKey,displayedRows],cancelGroup,{flush:"sync"});
+onBeforeUnmount(cancelGroup);
+function watchGroup(id:string){
+  const generation=watchGeneration;
+  void co?.group(id,()=>generation===watchGeneration && isKitAnalysisList.value && kitAnalysisMode.value==="PLAN");
+}
 const priorities=ref<Record<string,Priority>>({});
 // 委外入库明细行使用 “单据 UUID-行号”，采购明细单独返回 documentId。
 function priorityId(row:Record<string,unknown>){

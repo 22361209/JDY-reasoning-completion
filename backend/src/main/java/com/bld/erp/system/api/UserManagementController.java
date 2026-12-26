@@ -127,12 +127,26 @@ public class UserManagementController {
     public record LinkedUser(UUID userId,UserRequest user,String scopeToken,Long grantVersion,
                              boolean createEmployee,String employeeCode) {}
 
-    @PostMapping("/current-account-employee-links/save-user") @PlatformTransactional
+    @PostMapping("/current-account-employee-links/save-user")
     @RequirePermission("system.role_permission.manage")
     public Object saveLinkedUser(@RequestBody LinkedUser input) {
-        accountRoles.lockAdministration();
+        if(input.user()==null) throw conflict("请填写用户资料");
+        return employeeAccountLinkService.withEmployee(input.scopeToken(),input.createEmployee()?()->{
+            requireUserManagement();
+            if(input.userId()!=null) accountRoles.checkTarget(input.userId().toString());
+            if(input.user().accountSetCodes()==null ||
+                !input.user().accountSetCodes().contains(currentSessionService.currentAccountSetCode()))
+                throw conflict("关联员工须授权当前账套");
+            return required(input.user().displayName(),"姓名");
+        }:null,code->saveLinkedUser(input,code));
+    }
+    private void requireUserManagement() {
         if(!currentSessionService.permissionCodes(currentSessionService.platformRoleCode()).contains("system.role_permission.manage"))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"无平台用户管理权限");
+    }
+    private Object saveLinkedUser(LinkedUser input,String code) {
+        accountRoles.lockAdministration();
+        requireUserManagement();
         String account=currentSessionService.currentAccountSetId();
         UUID target=input.userId();
         if(input.user()==null) throw conflict("请填写用户资料");
@@ -149,8 +163,10 @@ public class UserManagementController {
             SELECT version FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND enabled FOR UPDATE
             """,Long.class,target,account);
         if(grants.isEmpty()) throw conflict("关联员工须授权当前账套");
-        if(input.createEmployee()) employeeAccountLinkService.createAndBind(target,grants.getFirst(),input.scopeToken());
-        else employeeAccountLinkService.saveCurrentAccountLink(target.toString(),input.employeeCode(),grants.getFirst(),input.scopeToken());
+        if(input.createEmployee() && jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT FROM sys_user_account_set WHERE user_id=? AND account_set_id=?::uuid AND nullif(employee_code,'') IS NOT NULL)",
+            Boolean.class,target,account)) throw conflict("已关联员工");
+        employeeAccountLinkService.saveCurrentAccountLink(target.toString(),input.createEmployee()?code:input.employeeCode(),grants.getFirst(),input.scopeToken());
         if(input.userId()!=null) accountRoles.invalidate(target.toString());
         return Map.of("createdUserId",target);
     }
@@ -341,7 +357,7 @@ public class UserManagementController {
         return new ResponseStatusException(HttpStatus.CONFLICT,message);
     }
     private static String loginName(String value) {
-        if(value==null || !value.matches("[A-Za-z][A-Za-z0-9_-]{3,63}"))
+        if(value==null || value.matches("^[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}$") || !value.matches("[A-Za-z][A-Za-z0-9_-]{3,63}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"登录名须以字母开头，4 至 64 位，仅限字母、数字、下划线和短横线");
         return value;
     }

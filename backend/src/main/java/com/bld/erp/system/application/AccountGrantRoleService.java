@@ -27,7 +27,8 @@ public final class AccountGrantRoleService {
     }
 
     public void checkTarget(String userId) {
-        jdbcTemplate.queryForObject("SELECT id::text FROM sys_user WHERE id=?::uuid FOR UPDATE", String.class, userId);
+        if(jdbcTemplate.queryForList("SELECT id FROM sys_user WHERE id=?::uuid FOR UPDATE",userId).isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户不存在");
         if ("ADMIN".equals(sessions.platformRoleCode())) return;
         require(!sessions.currentUserId().equals(userId));
         for (String code : jdbcTemplate.queryForList("""
