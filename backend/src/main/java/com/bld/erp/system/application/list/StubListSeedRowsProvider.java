@@ -3,7 +3,7 @@ package com.bld.erp.system.application.list;
 import com.bld.erp.production.application.ProductionSnapshotSql;
 import com.bld.erp.masterdata.application.FitmentReads;
 
-import com.bld.erp.purchase.application.PurchaseReceiptQuantityQuery;
+import com.bld.erp.purchase.application.PurchaseOrderExecutionQuery;
 
 import java.util.List;
 import java.util.Map;
@@ -422,6 +422,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim_scale(q.effective_received_qty)::text AS "receivedQty",
                        trim_scale(q.remaining_qty)::text AS "remainingQty",
+                       trim_scale(q.over_received_qty)::text AS "overReceivedQty",
+                       trim_scale(q.receivable_with_tolerance)::text AS "receivableWithTolerance",
                        trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
                    trim_scale(q.total_returned_qty)::text AS "returnedQty",
                    trim_scale(q.net_received_qty)::text AS "netReceivedQty",
@@ -445,7 +447,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
                 JOIN (%s) q ON q.order_line_id = l.id
                 ORDER BY po.updated_at DESC, l.line_no
-                """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_LINE), PurchaseReceiptQuantityQuery.sql()));
+                """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_LINE), PurchaseOrderExecutionQuery.receiptSources()));
             case "sales-out-list", "sales-out-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id, so.version,
                        so.bill_no AS "billNo",
@@ -856,6 +858,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    product_type AS "productType",
                    unit,
                    trim_scale(net_weight)::text AS "netWeight",
+                   trim_scale(purchase_over_receipt_pct_override)::text AS "purchaseOverReceiptPctOverride",
+                   trim_scale(production_over_completion_pct_override)::text AS "productionOverCompletionPctOverride",
                    trim_scale(gross_weight)::text AS "grossWeight",
                    COALESCE(oe_no, '') AS "oeNo",
                    COALESCE(position_name, '') AS "positionName",
@@ -1029,7 +1033,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(manager, '') AS manager,
                    COALESCE(phone, '') AS phone,
                    COALESCE(address, '') AS address,
-                   CASE WHEN allow_negative_stock THEN '允许负库存' ELSE '不允许负库存' END AS stockPolicy,
                    COALESCE(remark, '') AS remark,
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
@@ -1236,7 +1239,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    po.frozen_status AS "frozenStatus",
                    trim(to_char(COALESCE(extra.qty, 0), 'FM9999999990.####')) AS qty,
                    trim_scale(COALESCE(extra.received_qty, 0))::text AS "receivedQty",
-                   trim_scale(COALESCE(extra.remaining_qty, 0))::text AS "remainingQty",
+                   COALESCE(extra.excess,'0') AS "overReceivedQty",
+                   COALESCE(extra.capacity,'0') AS "receivableWithTolerance",
+                   COALESCE(extra.remaining_qty,'0') AS "remainingQty",
                    trim_scale(COALESCE(extra.gross_received_qty, 0))::text AS "grossReceivedQty",
                    trim_scale(COALESCE(extra.total_returned_qty, 0))::text AS "returnedQty",
                    trim_scale(COALESCE(extra.net_received_qty, 0))::text AS "netReceivedQty",
@@ -1247,11 +1252,23 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM purchase_order po
             JOIN md_supplier s ON s.id = po.supplier_id
             LEFT JOIN (
-                SELECT pol.order_id,
+                SELECT order_id, SUM(qty) AS qty, BOOL_OR(pending_receipt) AS pending_receipt,
+                       SUM(received_qty) AS received_qty, SUM(gross_received_qty) AS gross_received_qty,
+                       SUM(total_returned_qty) AS total_returned_qty, SUM(net_received_qty) AS net_received_qty,
+                       SUM(pending_review_qty) AS pending_review_qty, SUM(amount) AS amount,
+                       CASE WHEN count(*)=1 THEN trim_scale(max(remaining_qty))::text
+                            ELSE string_agg(trim_scale(remaining_qty)||' '||unit,'、' ORDER BY unit) END AS remaining_qty,
+                       CASE WHEN count(*)=1 THEN trim_scale(max(excess))::text
+                            ELSE string_agg(trim_scale(excess)||' '||unit,'、' ORDER BY unit) END AS excess,
+                       CASE WHEN count(*)=1 THEN trim_scale(max(capacity))::text
+                            ELSE string_agg(trim_scale(capacity)||' '||unit,'、' ORDER BY unit) END AS capacity
+                FROM (
+                SELECT pol.order_id, coalesce(nullif(trim(pol.product_unit_snapshot),''),'未知单位') AS unit,
                        SUM(pol.qty) AS qty,
                        BOOL_OR(%s) AS pending_receipt,
                        SUM(q.effective_received_qty) AS received_qty,
-                       SUM(q.remaining_qty) AS remaining_qty,
+                       SUM(q.remaining_qty) AS remaining_qty, SUM(q.over_received_qty) AS excess,
+                       SUM(q.receivable_with_tolerance) AS capacity,
                        SUM(q.gross_received_qty) AS gross_received_qty,
                        SUM(q.total_returned_qty) AS total_returned_qty,
                        SUM(q.net_received_qty) AS net_received_qty,
@@ -1259,11 +1276,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        SUM(pol.amount) AS amount
                 FROM purchase_order_line pol
                 JOIN (%s) q ON q.order_line_id = pol.id
-                GROUP BY pol.order_id
+                GROUP BY pol.order_id, 2
+                ) by_unit GROUP BY order_id
             ) extra ON extra.order_id = po.id
             ORDER BY po.updated_at DESC
             """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_HEADER),
-                PendingTodoQuery.PURCHASE_LINE, PurchaseReceiptQuantityQuery.sql()));
+                PendingTodoQuery.PURCHASE_LINE, PurchaseOrderExecutionQuery.receiptSources()));
     }
 
     private ListSqlQuery.Source salesQuoteRows() {
@@ -1406,6 +1424,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ), facts AS (
                 SELECT po.supplier_id, l.product_id, po.currency, NULLIF(trim(l.product_unit_snapshot),'') AS source_unit,
                        l.qty AS ordered, q."remainingQty" AS remaining_qty,
+                       q."overReceivedQty" AS excess, q."receivableWithTolerance" AS capacity,
                        q."pendingReviewQty" AS pending_review_qty, l.amount AS ordered_amount, 0 AS received, 0 AS received_amount,
                        0 AS returned, 0 AS returned_amount, 0 AS net,
                        q."baseAmount" AS base_order,
@@ -1419,7 +1438,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE po.status = 'AUDITED'
                 UNION ALL
                 SELECT pi.supplier_id, l.product_id, pi.currency, NULLIF(trim(l.product_unit_snapshot),''),
-                       0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
+                       0, 0, 0, 0, 0, 0, l.qty, l.amount, 0, 0, l.price_tax_total, NULL,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.base_amount END,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
                        CASE WHEN pi.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
@@ -1429,7 +1448,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE pi.status = 'AUDITED'
                 UNION ALL
                 SELECT pr.supplier_id, l.product_id, COALESCE(pr.currency_code, legacy.currency, '来源币种缺失'), NULLIF(trim(l.product_unit_snapshot),''),
-                       0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
+                       0, 0, 0, 0, 0, 0, 0, 0, l.qty, l.amount, -l.price_tax_total, NULL,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN -l.base_amount END,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN 0 ELSE 1 END,
                        CASE WHEN pr.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.exchange_rate>0 AND l.base_amount IS NOT NULL THEN l.exchange_rate END, l.partner_material_code, l.partner_material_name,
@@ -1451,7 +1470,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    string_agg(DISTINCT COALESCE(NULLIF(f.partner_name,''),'未维护'), '、' ORDER BY COALESCE(NULLIF(f.partner_name,''),'未维护')) AS "partnerMaterialName",
                    trim_scale(p.net_weight)::text AS "netWeight", trim_scale(p.gross_weight)::text AS "grossWeight",
                    SUM(ordered) AS "orderQty", SUM(received) AS "inQty", SUM(returned) AS "returnQty",
-                   SUM(remaining_qty) AS "remainingQty", SUM(pending_review_qty) AS "pendingReviewQty",
+                   SUM(remaining_qty) AS "remainingQty", SUM(excess) AS "overReceivedQty",
+                   SUM(capacity) AS "receivableWithTolerance", SUM(pending_review_qty) AS "pendingReviewQty",
                    SUM(ordered_amount) AS "orderAmount", SUM(received_amount) AS "inAmount",
                    SUM(returned_amount) AS "returnAmount", SUM(net) AS "netPurchaseAmount",
                    SUM(base_net) AS "knownBaseAmount", SUM(base_order) AS "knownBaseOrderAmount", SUM(base_net) AS "knownBaseNetPurchaseAmount",

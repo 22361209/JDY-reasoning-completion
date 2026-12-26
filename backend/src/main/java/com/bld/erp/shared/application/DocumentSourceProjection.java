@@ -35,7 +35,7 @@ public final class DocumentSourceProjection {
         Map.entry("purchase-order-source-selector", lineFields(
             "version",
             "supplierCode", "supplier", "billDate", "currency", "department", "planDeliveryDate", "supplierMaterialCode",
-            "sourceQty", "receivedQty", "remainingQty", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty")),
+            "sourceQty", "receivedQty", "remainingQty", "overReceivedQty", "receivableWithTolerance", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty")),
         Map.entry("purchase-requisition-source-selector", lineFields(
             "version", "sourceRequisitionLineId", "requisitionLineId", "requisitionVersion",
             "supplierId","warehouseId","unpriced","inFlightDraftQty",

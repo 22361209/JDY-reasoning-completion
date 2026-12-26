@@ -32,6 +32,7 @@ public final class PurchaseOrderExecutionQuery {
             q.credited_return_qty AS "creditedQty", q.pending_review_qty AS "pendingReviewQty",
             q.net_received_qty AS "netReceivedQty", q.effective_received_qty AS "effectiveQty",
             l.qty-q.effective_received_qty AS "differenceQty", q.remaining_qty AS available,
+            q.over_received_qty AS "overReceivedQty", q.receivable_with_tolerance AS capacity,
             po.close_status AS "closeStatus", l.line_close_status AS "lineCloseStatus",
             po.frozen_status AS "frozenStatus", l.line_frozen_status AS "lineFrozenStatus",
             CASE WHEN bool_and(l.line_close_status='CLOSED') OVER (PARTITION BY po.id) THEN '是' ELSE '否' END AS "allClosed",
@@ -66,7 +67,8 @@ public final class PurchaseOrderExecutionQuery {
           CROSS JOIN LATERAL (SELECT coalesce(po.fx_status='KNOWN' AND l.fx_status='KNOWN'
              AND l.exchange_rate>0 AND l.base_amount IS NOT NULL,false) AS known) fx
         ), execution AS (
-          SELECT *, CASE WHEN warning='' THEN available ELSE 0 END AS "remainingQty",
+          SELECT *, CASE WHEN warning='' THEN capacity ELSE 0 END AS "receivableWithTolerance",
+            CASE WHEN warning='' THEN available ELSE 0 END AS "remainingQty",
             CASE WHEN "documentStatus"='VOID' THEN '作废' WHEN "documentStatus"='DRAFT' THEN '草稿'
               WHEN "closeStatus"='CLOSED' THEN '订单关闭' WHEN "lineCloseStatus"='CLOSED' THEN '行关闭'
               WHEN "frozenStatus"='FROZEN' OR "lineFrozenStatus"='FROZEN' THEN '冻结'
@@ -77,6 +79,17 @@ public final class PurchaseOrderExecutionQuery {
         """;
 
     public static String tracking() { return EXECUTION; }
+
+    /** Use the same warnings for draft allocation, selectors and audit as for tracking. */
+    public static String receiptSources() {
+        return EXECUTION + """
+            SELECT q.order_id, q.order_line_id, q.gross_received_qty, q.total_returned_qty,
+                   q.credited_return_qty, q.pending_review_qty, q.net_received_qty, q.effective_received_qty,
+                   q.invalid_basis, q.source_executable, q.over_received_qty, q.policy_version, q.current_limit,
+                   e.warning, e."remainingQty" AS remaining_qty, e."receivableWithTolerance" AS receivable_with_tolerance
+            FROM quantities q JOIN execution e ON e."orderLineId"=q.order_line_id
+            """;
+    }
 
     public static String supply() {
         return EXECUTION + """

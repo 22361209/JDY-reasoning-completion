@@ -16,6 +16,8 @@ final class ReportListSql {
                CASE WHEN grouping(unit)=0 THEN SUM("inQty") END AS "inQty",
                CASE WHEN grouping(unit)=0 THEN SUM("returnQty") END AS "returnQty",
                CASE WHEN grouping(unit)=0 THEN SUM("remainingQty") END AS "remainingQty",
+               CASE WHEN grouping(unit)=0 THEN SUM("overReceivedQty") END AS "overReceivedQty",
+               CASE WHEN grouping(unit)=0 THEN SUM("receivableWithTolerance") END AS "receivableWithTolerance",
                CASE WHEN grouping(unit)=0 THEN SUM("pendingReviewQty") END AS "pendingReviewQty",
                CASE WHEN grouping(currency)=0 THEN SUM("orderAmount") END AS "orderAmount",
                CASE WHEN grouping(currency)=0 THEN SUM("inAmount") END AS "inAmount",
@@ -137,7 +139,7 @@ final class ReportListSql {
     }
 
     private static boolean summaryField(String field) {
-        return field.equals("missingFxCount") || field.equals("currency") || field.equals("unit") || field.endsWith("Qty") || field.endsWith("Amount");
+        return field.equals("receivableWithTolerance") || field.equals("missingFxCount") || field.equals("currency") || field.equals("unit") || field.endsWith("Qty") || field.endsWith("Amount");
     }
 
     private static ResponseStatusException invalid() {

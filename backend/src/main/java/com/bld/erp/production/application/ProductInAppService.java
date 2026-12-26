@@ -302,17 +302,17 @@ public class ProductInAppService {
                 Capability.PRODUCE, Capability.INVENTORY);
 	        var qty = (BigDecimal) completion.get("qty");
 	        validateCompletionLinesMatchTask(String.valueOf(completion.get("id")), String.valueOf(completion.get("taskId")), qty);
-	        validateCompletionQtyWithinTask(String.valueOf(completion.get("taskId")), qty.add(discarded(completion.get("id"))));
+	        var decision=quantities.assertCompletionDelta(completion.get("taskId"), qty.add(discarded(completion.get("id"))));
         quantities.reconcile(completion,false);
         postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE", PostingAction.AUDIT);
         var taskRows = jdbcTemplate.queryForList("""
             UPDATE production_task
             SET version=version+1, completed_qty = completed_qty + ?,
-                updated_at = now()
+                completion_policy_version=?, completion_limit=?, updated_at = now()
             WHERE id = ?::uuid
-              AND completed_qty + ? <= qty
+              AND completed_qty + ? <= ?
             RETURNING id::text AS id, bill_no AS "billNo", completed_qty AS "completedQty"
-            """, qty, completion.get("taskId"), qty);
+            """, qty, decision.version(),decision.limit(),completion.get("taskId"), qty, decision.limit());
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "完工数量不能超过任务数量");
         }
@@ -382,7 +382,7 @@ public class ProductInAppService {
         var current = currentRows.getFirst();
         quantities.lockExecutableTask(current.get("taskId"));
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
-        quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).add(discarded(current.get("id"))).negate());
+        var decision=quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).add(discarded(current.get("id"))).negate());
         quantities.reconcile(current,true);
         if (!isRedBill(current)) {
             blockIfOutsourcingDownstream(String.valueOf(currentRows.get(0).get("id")), billNo, "反审核");
@@ -400,11 +400,11 @@ public class ProductInAppService {
 	        );
 	        if (isRedBill(row)) {
 	            postCompletionLines(billNo, BigDecimal.ONE.negate(), "PRODUCTION_COMPLETE_RED_REVERSE", PostingAction.RED_REVERSE);
-	            decrementTaskCompletedQty(String.valueOf(row.get("taskId")), (BigDecimal) row.get("qty"));
+	            decrementTaskCompletedQty(String.valueOf(row.get("taskId")), (BigDecimal) row.get("qty"),decision);
 	            return row;
 	        }
 	        postCompletionLines(billNo, BigDecimal.ONE.negate(), "PRODUCTION_COMPLETE_REVERSE", PostingAction.REVERSE);
-	        decrementTaskCompletedQty(String.valueOf(row.get("taskId")), (BigDecimal) row.get("qty"));
+	        decrementTaskCompletedQty(String.valueOf(row.get("taskId")), (BigDecimal) row.get("qty"),decision);
 	        return row;
     }
 
@@ -921,13 +921,15 @@ public class ProductInAppService {
 	        }
 	    }
 
-	    private void decrementTaskCompletedQty(String taskId, BigDecimal qty) {
+	    private void decrementTaskCompletedQty(String taskId, BigDecimal qty, ProductionMaterialQuantityService.Decision decision) {
         var updated = jdbcTemplate.update("""
             UPDATE production_task
-            SET version=version+1, completed_qty = completed_qty - ?,
-                updated_at = now()
-            WHERE id = ?::uuid AND completed_qty - ? >= 0 AND completed_qty - ? <= qty
-            """, qty, taskId, qty, qty);
+            SET version=version+1, completed_qty = completed_qty - ?, updated_at=now(),
+                completion_policy_version=CASE WHEN ? THEN ? ELSE completion_policy_version END,
+                completion_limit=CASE WHEN ? THEN ? ELSE completion_limit END
+            WHERE id = ?::uuid AND completed_qty - ? >= 0 AND (? OR completed_qty - ? <= ?)
+            """, qty, qty.signum()<0,decision.version(),qty.signum()<0,decision.limit(),
+            taskId, qty,qty.signum()>=0,qty,decision.limit());
         if (updated != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务完工数量状态已变化");
     }
 

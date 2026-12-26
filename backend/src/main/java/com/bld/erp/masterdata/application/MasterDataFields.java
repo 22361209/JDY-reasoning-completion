@@ -28,8 +28,10 @@ public final class MasterDataFields {
         "contact", "", "phone", "", "region", ""
     );
 
+    public static final Set<String> OVERRIDES = Set.of("purchaseOverReceiptPctOverride","productionOverCompletionPctOverride");
     static final Set<String> CATEGORY_FIELDS = Set.of("category", "categoryId", "categoryCode");
     static final Set<String> AUDITED_PRODUCT_MAINTENANCE_FIELDS = Set.of(
+        "purchaseOverReceiptPctOverride", "productionOverCompletionPctOverride",
         "defaultSalePrice", "costPrice", "minSalePrice", "purchasePrice", "maxPurchasePrice",
         "subcontractPrice", "wholesalePrice", "retailPrice",
         "defaultWarehouseCode", "defaultSupplierCode",
@@ -62,6 +64,8 @@ public final class MasterDataFields {
             field("defaultWorkshop", optionalReference("default_workshop", "default_workshop_id", "md_production_department", "默认生产车间", ReferenceDisplay.NAME), textColumn("默认生产车间编码", true)),
             field("defaultWarehouseCode", optionalReference("default_warehouse_code", "default_warehouse_id", "md_warehouse", "默认仓库", ReferenceDisplay.CODE), textColumn("默认仓库编码", true)),
             field("defaultSupplierCode", optionalReference("default_supplier_code", "default_supplier_id", "md_supplier", "默认供应商", ReferenceDisplay.CODE), textColumn("默认供应商编码", true)),
+            field("purchaseOverReceiptPctOverride", optionalDecimal("purchase_over_receipt_pct_override","采购超收比例")),
+            field("productionOverCompletionPctOverride", optionalDecimal("production_over_completion_pct_override","生产超产比例")),
             field("shortName", optionalText("short_name", "物料简称", 120)),
             field("barcode", optionalText("barcode", "条码", 120)),
             field("brand", optionalText("brand", "品牌", 120)),
@@ -123,7 +127,6 @@ public final class MasterDataFields {
             Map.entry("manager", optionalText("manager", "仓管员", 120)),
             Map.entry("phone", optionalText("phone", "电话", 80)),
             Map.entry("address", optionalText("address", "地址", 300)),
-            Map.entry("stockPolicy", stockPolicy("allow_negative_stock", "负库存策略")),
             Map.entry("remark", optionalText("remark", "备注", 0))
         )),
         "productName", master("md_product_name",
@@ -325,10 +328,6 @@ public final class MasterDataFields {
         return new FieldSpec(column, label, ValueType.BOOLEAN, false, 0, null);
     }
 
-    private static FieldSpec stockPolicy(String column, String label) {
-        return new FieldSpec(column, label, ValueType.STOCK_POLICY, false, 0, null);
-    }
-
     private static FieldSpec accountType(String column, String label) {
         return new FieldSpec(column, label, ValueType.ACCOUNT_TYPE, false, 0, null);
     }
@@ -407,7 +406,6 @@ public final class MasterDataFields {
         REFERENCE_PRICE,
         INTEGER,
         BOOLEAN,
-        STOCK_POLICY,
         ACCOUNT_TYPE,
         CURRENCY,
         REFERENCE

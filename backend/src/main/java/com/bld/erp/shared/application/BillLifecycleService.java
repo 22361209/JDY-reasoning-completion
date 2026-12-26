@@ -785,14 +785,14 @@ public class BillLifecycleService {
     /** Purchase callers lock the complete source graph before checking a draft's net demand. */
     private void guardPurchaseReceiptQuantity(SourceLineQuantityGuard guard, SourceLineQuantityDemand demand) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT q.remaining_qty, q.invalid_basis
+            SELECT q.receivable_with_tolerance AS remaining_qty, q.invalid_basis
             FROM purchase_order h
             JOIN purchase_order_line l ON l.order_id = h.id
             JOIN (%s) q ON q.order_line_id = l.id
             WHERE h.bill_no = ? AND l.line_no = ?
               AND h.status = 'AUDITED' AND h.close_status = 'OPEN' AND h.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN' AND l.line_frozen_status = 'NORMAL'
-            """.formatted(com.bld.erp.purchase.application.PurchaseReceiptQuantityQuery.sql()),
+            """.formatted(com.bld.erp.purchase.application.PurchaseOrderExecutionQuery.receiptSources()),
             demand.sourceBillNo(), demand.sourceLineNo());
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, guard.sourceNotExecutableMessage());

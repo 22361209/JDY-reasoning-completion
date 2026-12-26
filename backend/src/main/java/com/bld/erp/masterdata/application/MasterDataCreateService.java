@@ -1,6 +1,8 @@
 package com.bld.erp.masterdata.application;
 
 import java.math.BigDecimal;
+import com.bld.erp.system.security.CurrentPermissionService;
+import com.bld.erp.system.application.BusinessParamsService;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,8 +29,10 @@ public class MasterDataCreateService {
     private final TenantJdbc jdbcTemplate;
 
     private final ProductFitmentService fitment;
+    private final CurrentPermissionService permissions;
 
-    public MasterDataCreateService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
+    public MasterDataCreateService(TenantJdbc jdbcTemplate, ProductFitmentService fitment, CurrentPermissionService permissions) {
+        this.permissions = permissions;
         this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -96,6 +100,11 @@ public class MasterDataCreateService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var effectivePayload = effectivePayload(payload, options);
+        if ("warehouse".equals(type) && (effectivePayload.containsKey("stockPolicy") || effectivePayload.containsKey("allowNegativeStock")
+                || effectivePayload.containsKey("allow_negative_stock")))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"仓库不支持负库存策略");
+        if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(effectivePayload::containsKey))
+            permissions.requireTenantAdmin("master.data.manage");
         if ("customer".equals(type) || "supplier".equals(type)) {
             effectivePayload.put("defaultCurrencyCode", com.bld.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
@@ -116,7 +125,7 @@ public class MasterDataCreateService {
             case "product" -> productValues(effectivePayload, options.referenceMode(), lockReferences);
             case "customer" -> customerValues(effectivePayload);
             case "supplier" -> supplierValues(effectivePayload);
-            case "warehouse" -> warehouseValues(effectivePayload);
+            case "warehouse" -> Map.<String,Object>of();
             case "productName" -> Map.<String, Object>of();
             case "productCategory" -> productCategoryValues(effectivePayload);
             case "unit" -> unitValues(effectivePayload);
@@ -186,6 +195,10 @@ public class MasterDataCreateService {
         values.put("defaultSupplier", defaultSupplier);
         values.put("defaultWorkshop", defaultWorkshop);
         MasterDataFields.DEFINITIONS.get("product").createFields().forEach((key, spec) -> {
+            if (MasterDataFields.OVERRIDES.contains(key)) {
+                values.put(key, payload.get(key)==null ? null : BusinessParamsService.percent(payload.get(key)));
+                return;
+            }
             switch (spec.type()) {
                 case BOOLEAN -> values.put(key, checked(payload, key));
                 case DECIMAL -> values.put(key, spec.nullable()
@@ -207,13 +220,6 @@ public class MasterDataCreateService {
 
     private Map<String, Object> supplierValues(Map<String, String> payload) {
         return Map.of();
-    }
-
-    private Map<String, Object> warehouseValues(Map<String, String> payload) {
-        return Map.of(
-            "allowNegative",
-            "允许负库存".equals(valueOrDefault(payload, "stockPolicy", "不允许负库存"))
-        );
     }
 
     private Map<String, Object> productCategoryValues(Map<String, String> payload) {
@@ -295,17 +301,19 @@ public class MasterDataCreateService {
         var created = jdbcTemplate.queryForMap("""
             INSERT INTO md_product (
                 code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight_kg, gross_weight_kg,
-                oe_no, position_name, surface_treatment,
+                purchase_over_receipt_pct_override, production_over_completion_pct_override, oe_no, position_name, surface_treatment,
                 is_purchase, is_sale, is_inventory, is_produce, is_subcontract,
                 default_warehouse_code, default_warehouse_id, default_workshop, default_workshop_id, sale_unit, purchase_unit, bom_unit,
                 default_supplier_code, default_supplier_id, issue_warehouse_code, issue_method,
                 tax_rate, default_sale_price, cost_price, min_sale_price, purchase_price, max_purchase_price, subcontract_price, wholesale_price, retail_price,
                 min_stock_qty, safety_stock_qty, max_stock_qty, remark, drawing_file_name, drawing_file_data, image_file_names, image_file_data, enabled
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, system_no::text AS "systemNo", code, name,
                       product_category_id::text AS "categoryId", category,
                       purchase_price::text AS "purchasePrice", cost_price::text AS "costPrice",
+                      trim_scale(purchase_over_receipt_pct_override)::text AS "purchaseOverReceiptPctOverride",
+                      trim_scale(production_over_completion_pct_override)::text AS "productionOverCompletionPctOverride",
                       min_sale_price::text AS "minSalePrice"
             """,
             validated.code(),
@@ -321,6 +329,8 @@ public class MasterDataCreateService {
             unit.id(),
             values.get("netWeight"),
             values.get("grossWeight"),
+            values.get("purchaseOverReceiptPctOverride"),
+            values.get("productionOverCompletionPctOverride"),
             null,
             optional(payload, "positionName"),
             optional(payload, "surfaceTreatment"),
@@ -435,8 +445,8 @@ public class MasterDataCreateService {
     private Map<String, Object> insertWarehouse(ValidatedCreate validated, Map<String, Object> values) {
         var payload = validated.normalizedPayload();
         return jdbcTemplate.queryForMap("""
-            INSERT INTO md_warehouse (code, name, warehouse_type, manager, phone, address, allow_negative_stock, remark, enabled)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO md_warehouse (code, name, warehouse_type, manager, phone, address, remark, enabled)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, system_no::text AS "systemNo", code, name
             """,
             validated.code(),
@@ -445,7 +455,6 @@ public class MasterDataCreateService {
             optional(payload, "manager"),
             optional(payload, "phone"),
             optional(payload, "address"),
-            values.get("allowNegative"),
             optional(payload, "remark"),
             validated.enabled()
         );

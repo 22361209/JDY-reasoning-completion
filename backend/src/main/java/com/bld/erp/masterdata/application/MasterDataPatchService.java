@@ -3,6 +3,8 @@ package com.bld.erp.masterdata.application;
 import static com.bld.erp.masterdata.application.MasterDataFields.*;
 
 import java.math.BigDecimal;
+import com.bld.erp.system.security.CurrentPermissionService;
+import com.bld.erp.system.application.BusinessParamsService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -24,8 +26,10 @@ public class MasterDataPatchService {
     private final TenantJdbc jdbcTemplate;
 
     private final ProductFitmentService fitment;
+    private final CurrentPermissionService permissions;
 
-    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
+    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment, CurrentPermissionService permissions) {
+        this.permissions = permissions;
         this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -60,6 +64,8 @@ public class MasterDataPatchService {
         if (changes.containsKey("defaultCurrencyCode")) {
             com.bld.erp.shared.application.DocumentFxCalculator.currency(changes.get("defaultCurrencyCode")==null ? "" : changes.get("defaultCurrencyCode").asText());
         }
+        if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(changes::containsKey))
+            permissions.requireTenantAdmin("master.data.manage");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
         if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
@@ -281,6 +287,8 @@ public class MasterDataPatchService {
                        product_type AS "productType",
                        unit,
                        trim_scale(net_weight_kg)::text AS "netWeight",
+                       trim_scale(purchase_over_receipt_pct_override)::text AS "purchaseOverReceiptPctOverride",
+                       trim_scale(production_over_completion_pct_override)::text AS "productionOverCompletionPctOverride",
                        trim_scale(gross_weight_kg)::text AS "grossWeight",
                        COALESCE(oe_no, '') AS "oeNo",
                        COALESCE(position_name, '') AS "positionName",
@@ -376,7 +384,6 @@ public class MasterDataPatchService {
                        COALESCE(manager, '') AS manager,
                        COALESCE(phone, '') AS phone,
                        COALESCE(address, '') AS address,
-                       CASE WHEN allow_negative_stock THEN '允许负库存' ELSE '不允许负库存' END AS "stockPolicy",
                        COALESCE(remark, '') AS remark,
                        version,
                        CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
@@ -495,6 +502,7 @@ public class MasterDataPatchService {
             }
             return null;
         }
+        if (spec.column().endsWith("_pct_override")) return BusinessParamsService.percent(node.asText());
         return switch (spec.type()) {
             case TEXT -> normalizedText(node, spec, true);
             case RAW_TEXT -> normalizedText(node, spec, false);
@@ -517,16 +525,6 @@ public class MasterDataPatchService {
                     throw badRequest(spec.label() + "必须为布尔值");
                 }
                 yield node.booleanValue();
-            }
-            case STOCK_POLICY -> {
-                if (!node.isTextual()) {
-                    throw badRequest(spec.label() + "必须为字符串");
-                }
-                yield switch (node.textValue()) {
-                    case "允许负库存" -> true;
-                    case "不允许负库存" -> false;
-                    default -> throw badRequest(spec.label() + "只允许“允许负库存”或“不允许负库存”");
-                };
             }
             case ACCOUNT_TYPE -> enumValue(node, spec, Set.of("CASH", "BANK", "DEPOSIT"));
             case CURRENCY -> enumValue(node, spec, Set.of("CNY", "USD"));

@@ -29,7 +29,18 @@ public class CurrentPermissionService {
     }
 
     public boolean hasPermission(String permissionCode) {
-        return hasPermission(currentRoleCode(), permissionCode);
+        return hasPermission(currentRoleCode(), permissionCode)
+            || (permissionCode.equals("system.businessParams.manage") || permissionCode.equals("system.businessParams.read"))
+               && platformAdmin() && hasPermission("ADMIN", permissionCode);
+    }
+
+    public void requireTenantAdmin(String permissionCode) {
+        var target = com.bld.erp.system.tenant.TenantContext.requireTenant().accountSetId();
+        if (!target.equals(currentSessionService.currentAccountSetId()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"账套已切换，请刷新后重试");
+        requirePermission(permissionCode);
+        if (!"ADMIN".equals(currentRoleCode()) && !platformAdmin())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仅管理员可以维护账套业务规则");
     }
 
     public void requirePlatformPermission(String permissionCode) {

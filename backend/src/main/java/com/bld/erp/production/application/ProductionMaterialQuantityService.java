@@ -103,16 +103,24 @@ public class ProductionMaterialQuantityService {
             throw conflict(closing?"请逐行核清领料、耗用及材料损失后关单":"独立材料损失超过未核销净领料");
     }
 
-    public void assertCompletionDelta(Object taskId, BigDecimal delta) {
+    public record Decision(long version, BigDecimal limit) {}
+
+    public Decision assertCompletionDelta(Object taskId, BigDecimal delta) {
+        com.bld.erp.shared.application.QuantityTolerance.lockPolicy(jdbc);
+        jdbc.queryForList("""
+            SELECT p.id FROM md_product p JOIN production_task t ON t.product_id=p.id
+            WHERE t.id=?::uuid FOR SHARE OF p
+            """,taskId);
         var state = state(taskId);
         var candidate = state.completed().add(delta);
-        if (candidate.signum() < 0 || candidate.compareTo(state.qty()) > 0)
-            throw conflict("完工数量不能小于0或超过任务数量");
+        if (candidate.signum() < 0 || delta.signum()>0 && candidate.compareTo(state.decision().limit()) > 0)
+            throw conflict("完工数量不能小于0或超过任务允许数量");
         for (var material : state.materials().values()) {
             // Cross multiplication is exact; task.issued_qty is only a rounded display aggregate.
             if (material.issued().subtract(material.loss()).multiply(state.qty()).compareTo(material.required().multiply(candidate)) < 0)
                 throw conflict("完工套数不能超过净已领材料可支持的套数，请先审核生产领料单");
         }
+        return new Decision(state.decision().version(),supportedLimit(state));
     }
 
     record KitLine(BigDecimal required, BigDecimal issued) {}
@@ -139,14 +147,18 @@ public class ProductionMaterialQuantityService {
 
     public BigDecimal remainingCompletableQty(Object taskId) {
         var state = state(taskId);
-        var available = state.qty();
+        return supportedLimit(state).subtract(state.completed()).max(BigDecimal.ZERO).setScale(4,RoundingMode.FLOOR);
+    }
+
+    private static BigDecimal supportedLimit(TaskState state) {
+        var available = state.decision().limit();
         for (var material : state.materials().values()) {
             if (material.required().signum() > 0)
                 // Count complete ten-thousandths of a set, then restore the execution scale.
                 available = available.min(new BigDecimal(BomQuantityPolicy.supported(
                     material.issued().subtract(material.loss()), state.qty().movePointRight(4), material.required()), 4));
         }
-        return available.subtract(state.completed()).max(BigDecimal.ZERO).setScale(4, RoundingMode.FLOOR);
+        return available;
     }
 
     public void assertMaterialDeltas(Object taskId, List<MaterialDelta> deltas) {
@@ -293,12 +305,18 @@ public class ProductionMaterialQuantityService {
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
 
     private TaskState state(Object taskId) {
-        var tasks = jdbc.queryForList("SELECT t.qty,t.completed_qty+"+scrapSql("t")+" AS completed_qty FROM production_task t WHERE t.id=?::uuid", taskId);
+        var tasks = jdbc.queryForList("""
+            SELECT t.qty,t.completed_qty+%s AS completed_qty, bp.version, %s AS current_limit,
+                   CASE WHEN t.completion_policy_version IS NOT NULL THEN t.completion_limit END AS previous_limit
+            FROM production_task t JOIN md_product product ON product.id=t.product_id
+            CROSS JOIN sys_business_params bp WHERE t.id=?::uuid
+            """.formatted(scrapSql("t"),com.bld.erp.shared.application.QuantityTolerance.PRODUCTION),taskId);
         if (tasks.isEmpty()) throw conflict("生产任务不存在");
         var task = tasks.getFirst();
         var qty = (BigDecimal) task.get("qty");
         var completed = (BigDecimal) task.get("completed_qty");
-        if (qty == null || qty.signum() <= 0 || completed == null || completed.signum() < 0 || completed.compareTo(qty) > 0)
+        if (qty == null || qty.signum() <= 0 || completed == null || completed.signum() < 0 || completed.compareTo(qty) > 0
+                && (task.get("previous_limit")==null || completed.compareTo((BigDecimal)task.get("previous_limit"))>0))
             throw conflict("生产任务数量状态不合法，不能调整用料或完工");
         var materials = new LinkedHashMap<Integer, Material>();
         for (var row : jdbc.queryForList("""
@@ -341,14 +359,15 @@ public class ProductionMaterialQuantityService {
                 new Material(String.valueOf(row.get("product_id")), required, issued,cap,reconciled,loss,row.get("id"),
                     java.util.Objects.toString(row.get("issue_warehouse_id"),""),java.util.Objects.toString(row.get("product_unit_snapshot"),"")));
         }
-        if (materials.isEmpty()) throw conflict("生产任务无主料或缺少冻结用料快照");
-        return new TaskState(qty, completed, materials);
+        if (materials.values().stream().noneMatch(m -> m.required().signum()>0)) throw conflict("生产任务无主料或缺少冻结用料快照");
+        return new TaskState(qty, completed, materials,
+            new Decision((Long)task.get("version"),(BigDecimal)task.get("current_limit")));
     }
 
     public record MaterialDelta(int lineNo, String productId, BigDecimal qty) { }
     private record Material(String productId, BigDecimal required, BigDecimal issued, BigDecimal cap,
                             BigDecimal reconciled, BigDecimal loss,Object id,String warehouse,String unit) { }
-    private record TaskState(BigDecimal qty, BigDecimal completed, Map<Integer, Material> materials) { }
+    private record TaskState(BigDecimal qty, BigDecimal completed, Map<Integer, Material> materials, Decision decision) { }
     private static ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
     }

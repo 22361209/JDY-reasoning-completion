@@ -112,7 +112,8 @@ public class PurchaseOrderAppService {
                    w.code AS "warehouseCode",
                    l.qty,
                    q.effective_received_qty AS "receivedQty",
-                   q.remaining_qty AS "remainingQty",
+                   q.remaining_qty AS "remainingQty", q.over_received_qty AS "overReceivedQty",
+                   q.receivable_with_tolerance AS "receivableWithTolerance",
                    trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
                    trim_scale(q.total_returned_qty)::text AS "returnedQty",
                    trim_scale(q.net_received_qty)::text AS "netReceivedQty",
@@ -147,7 +148,7 @@ public class PurchaseOrderAppService {
             JOIN (%s) q ON q.order_line_id = l.id
             WHERE po.bill_no = ?
             ORDER BY l.line_no
-            """.formatted(PurchaseReceiptQuantityQuery.sql()), billNo);
+            """.formatted(PurchaseOrderExecutionQuery.receiptSources()), billNo);
         var sourceOrderId = String.valueOf(orderRows.get(0).get("id"));
         var enrichedLines = lines.stream().map(line -> {
             var copy = new HashMap<String, Object>(line);
@@ -209,7 +210,8 @@ public class PurchaseOrderAppService {
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
                    q.effective_received_qty AS "receivedQty",
-                   q.remaining_qty AS "remainingQty",
+                   q.remaining_qty AS "remainingQty", q.over_received_qty AS "overReceivedQty",
+                   q.receivable_with_tolerance AS "receivableWithTolerance",
                    trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
                    trim_scale(q.total_returned_qty)::text AS "returnedQty",
                    trim_scale(q.net_received_qty)::text AS "netReceivedQty",
@@ -241,9 +243,9 @@ public class PurchaseOrderAppService {
               AND po.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND q.remaining_qty > 0 AND NOT q.invalid_basis
+              AND q.receivable_with_tolerance > 0 AND NOT q.invalid_basis
             ORDER BY po.bill_date DESC, po.bill_no DESC, l.line_no
-            """.formatted(PurchaseReceiptQuantityQuery.sql()), supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
+            """.formatted(PurchaseOrderExecutionQuery.receiptSources()), supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
         return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(),
             "lines", DocumentSourceProjection.projectRows("purchase-order-source-selector", rows));
     }

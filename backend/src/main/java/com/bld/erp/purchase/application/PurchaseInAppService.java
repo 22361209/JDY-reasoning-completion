@@ -255,6 +255,10 @@ public class PurchaseInAppService {
         TenantContext.requireTenant();
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
+        if (!isRedBill(context.header()) && !com.bld.erp.shared.application.QuantityTolerance.lockPolicy(jdbcTemplate)
+                && (context.lines().isEmpty() || context.lines().stream().anyMatch(line ->
+                    line.get("source_line_no")==null || java.util.Objects.toString(line.get("source_order_no"),"").isBlank())))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"当前账套要求每行关联有效采购订单");
         var deltas = receiptQuantities.receiptDeltas(context, false);
         receiptQuantities.guardReceiptDeltas(context, deltas);
         if (isRedBill(context.header())) {

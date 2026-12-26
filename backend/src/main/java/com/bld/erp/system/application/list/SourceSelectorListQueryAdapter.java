@@ -2,7 +2,7 @@ package com.bld.erp.system.application.list;
 
 import com.bld.erp.production.application.ProductionSnapshotSql;
 
-import com.bld.erp.purchase.application.PurchaseReceiptQuantityQuery;
+import com.bld.erp.purchase.application.PurchaseOrderExecutionQuery;
 import com.bld.erp.shared.application.DocumentSourceProjection;
 
 import java.util.ArrayList;
@@ -608,7 +608,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
                    q.effective_received_qty AS "receivedQty",
-                   q.remaining_qty AS "remainingQty",
+                   q.remaining_qty AS "remainingQty", q.over_received_qty AS "overReceivedQty",
+                   q.receivable_with_tolerance AS "receivableWithTolerance",
                    trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
                    trim_scale(q.total_returned_qty)::text AS "returnedQty",
                    trim_scale(q.net_received_qty)::text AS "netReceivedQty",
@@ -639,11 +640,11 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND po.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND q.remaining_qty > 0 AND NOT q.invalid_basis
-            """.formatted(PurchaseReceiptQuantityQuery.sql()), List.of(), sourceFields(
+              AND q.receivable_with_tolerance > 0 AND NOT q.invalid_basis
+            """.formatted(PurchaseOrderExecutionQuery.receiptSources()), List.of(), sourceFields(
                 "billNo", "version", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
-                "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty", "lineCloseStatus",
+                "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "overReceivedQty", "receivableWithTolerance", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty", "lineCloseStatus",
                 "lineFrozenStatus", "supplierMaterialCode", "unitPrice", "taxInclusiveUnitPrice", "taxRate", "taxAmount",
                 "priceTaxTotal", "lineRemark", "planDeliveryDate"
             ));
@@ -768,21 +769,21 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    t.completed_qty AS "completedQty",
                    COALESCE(progress.issued_sets, 0) AS "issuedSets",
                    GREATEST(t.qty - t.completed_qty - discarded.qty, 0) AS "remainingProductQty",
-                   TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) AS "completableQty",
+                   TRUNC(GREATEST(LEAST(policy.maximum, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) AS "completableQty",
                    COALESCE(progress.required_qty, 0) AS "requiredQty",
                    COALESCE(progress.issued_qty, 0) AS "issuedQty"
             FROM production_task t CROSS JOIN LATERAL (SELECT %s AS qty) discarded
             LEFT JOIN production_plan plan ON plan.id = t.plan_id
             JOIN md_product product ON product.id = t.product_id
             JOIN md_warehouse warehouse ON warehouse.id = t.warehouse_id
+            CROSS JOIN sys_business_params bp CROSS JOIN LATERAL (SELECT %3$s AS maximum) policy
             LEFT JOIN LATERAL (
                 SELECT LEAST(
-                           t.qty,
+                           policy.maximum,
                            COALESCE(MIN(
                                CASE
                                    WHEN snapshot.required_qty > 0
                                    THEN DIV((snapshot.issued_qty-%s) * t.qty * 10000, snapshot.required_qty) * 0.0001
-                                   ELSE t.qty
                                END
                            ), 0)
                        ) AS issued_sets,
@@ -794,8 +795,9 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
-              AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) > 0
-            """.formatted(com.bld.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.bld.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"))), List.of(), sourceFields(
+              AND TRUNC(GREATEST(LEAST(policy.maximum, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) > 0
+            """.formatted(com.bld.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.bld.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"),
+                com.bld.erp.shared.application.QuantityTolerance.PRODUCTION)), List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
                 "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
                 "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty",

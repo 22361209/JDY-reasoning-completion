@@ -44,6 +44,8 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
             count(*) AS matched,count(DISTINCT "orderId") AS orders,
             count(*) FILTER (WHERE "exchangeRate" IS NULL) AS "missingFxCount",
             count(DISTINCT "orderId") FILTER (WHERE "exchangeRate" IS NULL) AS "missingFxOrders",
+            CASE WHEN grouping(unit)=0 THEN sum("overReceivedQty") END AS "overReceivedQty",
+            CASE WHEN grouping(unit)=0 THEN sum("receivableWithTolerance") END AS "receivableWithTolerance",
             CASE WHEN grouping(unit)=0 THEN sum("remainingQty") END AS "remainingQty",
             CASE WHEN grouping(unit)=0 THEN sum("orderQty") END AS "orderQty",
             CASE WHEN grouping(unit)=0 THEN sum("grossReceivedQty") END AS "grossReceivedQty",
@@ -131,6 +133,7 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
 
     private static Map<String,?> display(Map<String,Object> row, boolean page) {
         row.remove("available");
+        row.remove("capacity");
         if (row.containsKey("orderId")) {
             row.putIfAbsent("planDeliveryDate","未约定");
             row.putIfAbsent("exchangeRate","缺汇率，未折算");

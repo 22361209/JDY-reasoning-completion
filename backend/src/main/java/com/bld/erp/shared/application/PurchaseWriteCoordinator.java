@@ -29,7 +29,10 @@ public class PurchaseWriteCoordinator {
 
     public static void enter(TenantJdbc db) {
         TenantContext.requireTenant();
-        if (!PurchaseAudit.graphLocked()) FitmentWriteLock.acquire(db);
+        if (!PurchaseAudit.graphLocked()) {
+            FitmentWriteLock.acquire(db);
+            QuantityTolerance.lockPolicy(db);
+        }
     }
 
     public static ResponseStatusException conflict(String message) {

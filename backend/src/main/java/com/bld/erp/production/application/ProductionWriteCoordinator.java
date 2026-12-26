@@ -184,6 +184,9 @@ public class ProductionWriteCoordinator {
             }
         }
         BomIntegrity.beginReference(db);
+        // Like purchase, take the shared master-data mutex before the policy and document graph.
+        if (type.equals("productIn") || action.equals("COMPLETE") || action.equals("PUSH_PRODUCT_IN"))
+            com.bld.erp.shared.application.QuantityTolerance.lockPolicy(db);
         if (request!=null) db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+request);
         var cmd=audit.command(table,action,request,number,body,reason);
         var prior=audit.replay(cmd);

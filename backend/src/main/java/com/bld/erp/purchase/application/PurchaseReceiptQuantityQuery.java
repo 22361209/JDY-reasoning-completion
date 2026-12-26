@@ -88,7 +88,8 @@ public final class PurchaseReceiptQuantityQuery {
                 FROM return_facts WHERE status = 'AUDITED' AND order_line_id IS NOT NULL
                 GROUP BY order_line_id
             ), quantities AS (
-                SELECT ol.order_id, ol.id AS order_line_id, ol.qty AS order_qty,
+                SELECT ol.order_id, ol.id AS order_line_id, ol.qty AS order_qty, bp.version AS policy_version,
+                       ol.receipt_policy_version, ol.receipt_limit, %s AS current_limit,
                        (po.status='AUDITED' AND po.close_status='OPEN' AND po.frozen_status='NORMAL'
                          AND ol.line_close_status='OPEN' AND ol.line_frozen_status='NORMAL') AS source_executable,
                        COALESCE(r.gross_received_qty, 0) AS gross_received_qty,
@@ -99,15 +100,23 @@ public final class PurchaseReceiptQuantityQuery {
                        GREATEST(ol.received_qty, COALESCE(r.gross_received_qty, 0) - COALESCE(t.credited_return_qty, 0)) AS effective_received_qty,
                        COALESCE(t.invalid_basis, FALSE) AS invalid_basis
                 FROM purchase_order_line ol JOIN purchase_order po ON po.id=ol.order_id
+                JOIN md_product product ON product.id=ol.product_id CROSS JOIN sys_business_params bp
                 LEFT JOIN receipts r ON r.order_line_id = ol.id
                 LEFT JOIN return_totals t ON t.order_line_id = ol.id
+            ), checked AS (
+                SELECT *, (invalid_basis OR net_received_qty < 0 OR (effective_received_qty > order_qty AND
+                     (receipt_policy_version IS NULL OR receipt_limit IS NULL OR effective_received_qty > receipt_limit
+                       OR effective_received_qty <> gross_received_qty-credited_return_qty))) AS invalid
+                FROM quantities
             )
             SELECT order_id, order_line_id, gross_received_qty, total_returned_qty, credited_return_qty,
                    pending_review_qty, net_received_qty, effective_received_qty,
                    CASE WHEN source_executable THEN GREATEST(0, order_qty - effective_received_qty) ELSE 0 END AS remaining_qty,
-                   source_executable,
-                   (invalid_basis OR net_received_qty < 0 OR effective_received_qty > order_qty) AS invalid_basis
-            FROM quantities
-            """;
+                   greatest(0,effective_received_qty-order_qty) AS over_received_qty,
+                   CASE WHEN source_executable AND NOT invalid THEN greatest(0,current_limit-effective_received_qty)
+                        ELSE 0 END AS receivable_with_tolerance,
+                   source_executable, invalid AS invalid_basis, policy_version, current_limit, order_qty
+            FROM checked
+            """.formatted(com.bld.erp.shared.application.QuantityTolerance.PURCHASE);
     }
 }

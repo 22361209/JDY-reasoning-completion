@@ -150,7 +150,11 @@ public class PurchaseReceiptQuantityService {
         var receipts = new TreeSet<String>();
         // An explicit draft number must still exist. Never reinsert a concurrently deleted draft.
         if (billNo != null) receipts.add(billNo);
-        lockReceiptGraph(receipts, requested);
+        var orderLines=lockReceiptGraph(receipts, requested);
+        boolean direct=com.bld.erp.shared.application.QuantityTolerance.lockPolicy(jdbc);
+        if (!direct && (expectedProducts.isEmpty() || expectedProducts.size()!=request.lines().size()))
+            throw conflict("当前账套要求每行关联有效采购订单");
+        var demands=new TreeMap<String,BigDecimal>();
         // Match each retained frozen allocation once, independent of renumbering after a deletion.
         var retained = new LinkedHashMap<OrderSource, TreeMap<BigDecimal, Integer>>();
         if (billNo != null) {
@@ -165,7 +169,8 @@ public class PurchaseReceiptQuantityService {
         }
         for (var entry : expectedProducts.entrySet()) {
             var source = resolveOrderSource(entry.getValue());
-            if (Boolean.TRUE.equals(source.get("closed"))) throw conflict("采购订单或来源行已关闭，不能收货");
+            demands.merge(text(source.get("id")),request.lines().get(entry.getKey()).qty(),BigDecimal::add);
+            if (Boolean.TRUE.equals(source.get("closed")) || !direct && Boolean.TRUE.equals(source.get("frozen"))) throw conflict("采购订单或来源行已关闭，不能收货");
             if (Boolean.TRUE.equals(source.get("frozen"))) {
                 var available = retained.get(entry.getValue());
                 var match = available == null ? null : available.ceilingKey(request.lines().get(entry.getKey()).qty());
@@ -177,6 +182,7 @@ public class PurchaseReceiptQuantityService {
                 throw conflict("采购入库必须引用同供应商和物料的采购订单行");
             }
         }
+        guardDeltas(orderLines, demands, "采购入库数量不能超过采购订单剩余可入数量");
         return receipts.isEmpty() ? null : snapshot("purchase_in", "purchase_in_line", billNo).get("id");
     }
 
@@ -224,8 +230,8 @@ public class PurchaseReceiptQuantityService {
         var result = new TreeMap<String, Map<String, Object>>();
         for (var id : orderIds) {
             for (var row : jdbc.queryForList("SELECT ol.id::text AS id, ol.order_id::text AS \"orderId\", ol.line_no AS \"lineNo\","
-                + " ol.qty, ol.received_qty AS \"storedQty\", q.effective_received_qty AS \"effectiveQty\", q.invalid_basis AS \"invalidBasis\""
-                + " FROM purchase_order_line ol JOIN (" + PurchaseReceiptQuantityQuery.sql() + ") q ON q.order_line_id=ol.id"
+                + " q.current_limit, q.policy_version, q.warning, ol.received_qty AS \"storedQty\", q.effective_received_qty AS \"effectiveQty\", q.invalid_basis AS \"invalidBasis\""
+                + " FROM purchase_order_line ol JOIN (" + PurchaseOrderExecutionQuery.receiptSources() + ") q ON q.order_line_id=ol.id"
                 + " WHERE ol.order_id=?::uuid ORDER BY ol.id", id)) {
                 result.put(text(row.get("id")), row);
             }
@@ -269,20 +275,22 @@ public class PurchaseReceiptQuantityService {
     }
 
     public void guardDeltas(LockedContext context, Map<String, BigDecimal> deltas) {
-        guardDeltas(context, deltas, "原采购订单可入库额度不足；已补货时请先反审核补货入库单");
+        guardDeltas(context.orderLines(), deltas, "原采购订单可入库额度不足；已补货时请先反审核补货入库单");
     }
 
     public void guardReceiptDeltas(LockedContext context, Map<String, BigDecimal> deltas) {
-        guardDeltas(context, deltas, "采购入库数量不能超过采购订单剩余可入数量");
+        guardDeltas(context.orderLines(), deltas, "采购入库数量不能超过采购订单剩余可入数量");
     }
 
-    private void guardDeltas(LockedContext context, Map<String, BigDecimal> deltas, String quantityConflict) {
+    private void guardDeltas(Map<String, Map<String,Object>> orderLines, Map<String, BigDecimal> deltas, String quantityConflict) {
         for (var entry : deltas.entrySet()) {
-            var source = context.orderLines().get(entry.getKey());
+            var source = orderLines.get(entry.getKey());
             if (source == null) throw conflict("采购来源行身份已变化，请重新选源");
             if (Boolean.TRUE.equals(source.get("invalidBasis"))) throw conflict("采购来源历史数量或恢复依据异常，需先复核");
+            if (entry.getValue().signum()>0 && !text(source.get("warning")).isBlank())
+                throw conflict("采购订单执行依据异常，请核对后再收货");
             var next = decimal(source.get("effectiveQty")).add(entry.getValue());
-            if (next.signum() < 0 || next.compareTo(decimal(source.get("qty"))) > 0) {
+            if (next.signum() < 0 || entry.getValue().signum()>0 && next.compareTo(decimal(source.get("current_limit"))) > 0) {
                 throw conflict(quantityConflict);
             }
         }
@@ -298,8 +306,14 @@ public class PurchaseReceiptQuantityService {
         for (var entry : deltas.entrySet()) {
             var source = context.orderLines().get(entry.getKey());
             var next = decimal(source.get("effectiveQty")).add(entry.getValue());
-            var changed = jdbc.update("UPDATE purchase_order_line SET received_qty=? WHERE id=?::uuid AND received_qty=?",
-                next, entry.getKey(), source.get("storedQty"));
+            boolean increase=entry.getValue().signum()>0;
+            var changed = jdbc.update("""
+                UPDATE purchase_order_line SET received_qty=?,
+                    receipt_policy_version=CASE WHEN ? THEN ? ELSE receipt_policy_version END,
+                    receipt_limit=CASE WHEN ? THEN ? ELSE receipt_limit END
+                WHERE id=?::uuid AND received_qty=?
+                """, next,increase,source.get("policy_version"),increase,source.get("current_limit"),
+                entry.getKey(), source.get("storedQty"));
             if (changed != 1) throw conflict("采购订单累计数量已变化，请重试");
         }
         for (var order : orders) {
@@ -393,10 +407,11 @@ public class PurchaseReceiptQuantityService {
             line.put("creditQty", sourceValid && orderLineId != null ? plain(fact.get("qty")) : "0");
             BigDecimal before = BigDecimal.ZERO, after = BigDecimal.ZERO;
             if (orderLineId != null) {
-                var values = jdbc.queryForMap("SELECT remaining_qty, effective_received_qty, invalid_basis, source_executable FROM ("
+                var values = jdbc.queryForMap("SELECT order_qty, remaining_qty, effective_received_qty, invalid_basis, source_executable FROM ("
                     + PurchaseReceiptQuantityQuery.sql() + ") q WHERE order_line_id=?::uuid", orderLineId);
                 before = decimal(values.get("remaining_qty"));
-                after = confirm && Boolean.TRUE.equals(values.get("source_executable")) ? before.add(totals.get(text(orderLineId))) : before;
+                after = confirm && Boolean.TRUE.equals(values.get("source_executable")) ? decimal(values.get("order_qty"))
+                    .subtract(decimal(values.get("effective_received_qty"))).add(totals.get(text(orderLineId))).max(BigDecimal.ZERO) : before;
                 snapshotQuantities.put(text(orderLineId), values);
 
                 if (Boolean.TRUE.equals(values.get("invalid_basis"))) { confirm = false; status = "INVALID"; }

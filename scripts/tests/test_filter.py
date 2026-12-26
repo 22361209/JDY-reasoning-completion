@@ -72,7 +72,7 @@ class FilterTest(unittest.TestCase):
             DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
-            ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest
+            ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest BusinessParamsTest
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
         """)
         security = reporting | names("""
@@ -93,7 +93,7 @@ class FilterTest(unittest.TestCase):
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "collaboration": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
-            "costing": reporting - names("ArchitectureTest") | names(
+            "costing": reporting - names("ArchitectureTest BusinessParamsTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
             "reporting": reporting, "bom": security | sales_rules | names("BomQuantityPolicyTest"),
             "pricing": security | sales_rules, "purchase": security | sales_rules, "posting": security | sales_rules,

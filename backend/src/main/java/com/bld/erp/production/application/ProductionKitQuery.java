@@ -161,10 +161,11 @@ public final class ProductionKitQuery {
                    CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
                         THEN 'MISSING' ELSE 'QUANTITY' END AS reason
             FROM executable t
-            WHERE NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
+            WHERE NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE' AND s.required_qty>0)
                OR t.qty IS NULL OR t.qty <= 0 OR t.qty::text IN ('NaN', 'Infinity', '-Infinity')
-               OR t.completed_qty IS NULL OR t.completed_qty < 0 OR t.completed_qty > t.qty
-               OR t.completed_qty+%s>t.qty
+               OR t.completed_qty IS NULL OR t.completed_qty < 0
+               OR t.completed_qty+%s>CASE WHEN t.completion_policy_version IS NOT NULL
+                    THEN greatest(t.qty,t.completion_limit) ELSE t.qty END
                OR t.completed_qty::text IN ('NaN', 'Infinity', '-Infinity')
                OR EXISTS (
                    SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'

@@ -16,6 +16,8 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
 SELECT :'db' <> 'erp_platform' AS tenant
 \gset
 \if :tenant
+GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
+REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
 GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report TO :"runtime";

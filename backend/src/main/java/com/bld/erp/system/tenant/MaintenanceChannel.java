@@ -90,6 +90,8 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
+            GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
+            REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE sales_prospect_no TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM %1$s;
@@ -113,11 +115,11 @@ public final class MaintenanceChannel {
             """,Boolean.class,role,role))) throw new IllegalStateException("潜客编号序列授权不完整");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, 'SELECT') AND
-                has_table_privilege(?, t, 'INSERT') = (t <> 'md_cost_revision') AND
+                has_table_privilege(?, t, 'INSERT') = (t NOT IN ('md_cost_revision','sys_business_params')) AND
                 has_table_privilege(?, t, 'UPDATE') = (t <> 'md_cost_audit') AND
                 has_table_privilege(?, t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
+            FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT count(DISTINCT t)=8 AND bool_and(
