@@ -53,6 +53,9 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "backend/src/main/java/com/bld/erp/quality/": "F005",
+    "frontend/src/modules/quality/": "F005",
+    "backend/src/main/resources/quality-render.py": "F005",
     "backend/src/main/java/com/bld/erp/collaboration/": "F005",
     "frontend/src/modules/master-data/costing/": "F107",
     "backend/src/main/java/com/bld/erp/masterdata/costing/": "F107",
@@ -217,6 +220,12 @@ EXCEPTIONS = {
     "frontend/src/stores/session.ts": "infra.security",
 }
 TABLE_OWNER = {
+    "quality_drawing": "F005",
+    "quality_spec": "F005",
+    "quality_inspection": "F005",
+    "quality_file": "F005",
+    "quality_measurement": "F005",
+    "quality_receipt": "F005",
     "collab_task": "F005",
     "urgent_watch": "F005",
     "collab_event": "F005",

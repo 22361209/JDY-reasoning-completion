@@ -1,0 +1,87 @@
+package com.bld.erp.quality;
+
+import com.bld.erp.system.security.*;
+import com.bld.erp.system.tenant.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import org.springframework.web.bind.annotation.*;
+import static com.bld.erp.quality.QualityService.*;
+
+@RestController
+@RequestMapping("/api/quality")
+public class QualityController {
+    private final QualityService quality;
+    private final CurrentSessionService session;
+    private final TenantJdbc db;
+
+    QualityController(QualityService quality,CurrentSessionService session,TenantJdbc db) {
+        this.quality=quality; this.session=session; this.db=db;
+    }
+    private ObjectNode command(String action,UUID owner,ObjectNode body) {
+        var result=quality.write(action,owner,body,UUID.fromString(session.currentUserId()));
+        if("FAILED".equals(result.path("status").asText()) && action.equals("drawing")) throw bad();
+        return result;
+    }
+    @PostMapping("/drawings") @RequirePermission("quality.drawing.manage")
+    public ObjectNode publish(@RequestBody ObjectNode body) { return command("drawing",null,body); }
+
+    @PostMapping("/specs") @RequirePermission("quality.spec.manage")
+    public ObjectNode spec(@RequestBody ObjectNode body) { return command("spec",null,body); }
+
+    @PostMapping("/inspections") @RequirePermission("quality.inspection.record")
+    public ObjectNode open(@RequestBody ObjectNode body) { return command("open",null,body); }
+
+    @PostMapping("/inspections/{id}/{action}") @RequirePermission("quality.inspection.record")
+    public ObjectNode record(@PathVariable UUID id,@PathVariable String action,@RequestBody ObjectNode body) {
+        check(Set.of("measure","photo","submit").contains(action));
+        return command(action,id,body);
+    }
+
+    @GetMapping("/inspections/{id}") @RequirePermission("quality.inspection.view")
+    public ObjectNode inspection(@PathVariable UUID id) { return quality.inspection(id); }
+
+    @GetMapping("/drawings/{id}") @RequirePermission("quality.drawing.view")
+    public ObjectNode drawing(@PathVariable UUID id) { return quality.drawing(id); }
+
+    @GetMapping("/products/{id}") @RequirePermission(value={"quality.inspection.view","quality.spec.manage","quality.drawing.view"},anyOf=true)
+    public ObjectNode versions(@PathVariable UUID id) {
+        return quality.one("""
+            SELECT jsonb_build_object('drawingId',d.id,'version',d.version,'spec',s.definition)::text
+            FROM quality_drawing d LEFT JOIN LATERAL (SELECT definition FROM quality_spec
+              WHERE product_id=d.product_id AND stage='DAILY' ORDER BY version DESC LIMIT 1) s ON true
+            WHERE d.product_id=? AND d.status='PUBLISHED' ORDER BY d.version DESC LIMIT 1
+            """,id);
+    }
+
+    @GetMapping("/drawings/{owner}/files/{id}") @RequirePermission("quality.drawing.view")
+    public void file(@PathVariable UUID owner,@PathVariable UUID id,jakarta.servlet.http.HttpServletResponse response) throws IOException {
+        stream(owner,id,false,response);
+    }
+    @GetMapping("/inspections/{owner}/photos/{id}") @RequirePermission("quality.inspection.view")
+    public void photo(@PathVariable UUID owner,@PathVariable UUID id,jakarta.servlet.http.HttpServletResponse response) throws IOException {
+        stream(owner,id,true,response);
+    }
+    private void stream(UUID owner,UUID id,boolean photo,jakarta.servlet.http.HttpServletResponse response) throws IOException {
+        var t=TenantContext.requireTenant();
+        var files=db.queryForList("""
+            SELECT f.* FROM quality_file f CROSS JOIN tenant_runtime_state r
+            WHERE r.account_set_id=?::uuid AND r.database_id=?::uuid AND f.id=? AND
+              ((? AND inspection_id=?) OR (NOT ? AND drawing_id=? AND EXISTS
+                (SELECT FROM quality_drawing WHERE id=f.drawing_id AND status='PUBLISHED')))
+            """,t.accountSetId(),t.databaseId(),id,photo,owner,photo,owner);
+        found(!files.isEmpty());
+        var f=files.getFirst();
+        Path path=PrivateImages.file(id,(int)f.get("version"),false);
+        found(Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS) && Files.size(path)==(int)f.get("bytes"));
+        try(var input=Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS)) {
+            response.setHeader("Cache-Control","no-store");
+            response.setHeader("X-Content-Type-Options","nosniff");
+            response.setHeader("Content-Disposition","ORIGINAL".equals(f.get("kind"))?"attachment":"inline");
+            response.setContentType((String)f.get("mime"));
+            response.setContentLength((int)f.get("bytes"));
+            input.transferTo(response.getOutputStream());
+        }
+    }
+}

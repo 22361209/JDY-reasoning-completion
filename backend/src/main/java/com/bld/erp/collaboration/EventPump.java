@@ -121,6 +121,7 @@ public class EventPump implements TransactionExecutionListener {
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
                     watches.invalidateDrops(id);
+                    quality(id,users);
                     audit(id,users);
                     db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,
@@ -159,6 +160,24 @@ public class EventPump implements TransactionExecutionListener {
             """,Integer.class,MAX_ATTEMPTS,id);
         return delays.isEmpty()?null:delays.getFirst();
     }
+    private void quality(UUID event,Map<UUID,CollaborationAccess.Person> users) {
+        var ids=db.queryForList("SELECT source_id FROM collab_event WHERE id=? AND kind='QUALITY_FAILED'",UUID.class,event);
+        if(ids.isEmpty()) return;
+        var inspection=ids.getFirst();
+        var recipients=new HashSet<UUID>();
+        for(var user:users.values()) {
+            if(!user.rights().contains("quality.inspection.view")) continue;
+            db.update("""
+                INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,summary_params,dedup_key)
+                VALUES(?,?,'TODO','HANDLE','QUALITY_FAILED',jsonb_build_object('link',?::text),?)
+                ON CONFLICT(dedup_key) DO NOTHING
+                """,user.id(),user.name(),"/api/quality/inspections/"+inspection,"quality/"+inspection+"/"+user.id());
+            recipients.add(user.id());
+        }
+        if(recipients.isEmpty()) throw new IllegalStateException("无可接收质检待办人员");
+        signals.notifyAfterCommit(recipients);
+    }
+
     private void audit(UUID id,Map<UUID,CollaborationAccess.Person> users) {
         Set<UUID> notify=new HashSet<>();
         for(var e:db.queryForList("""

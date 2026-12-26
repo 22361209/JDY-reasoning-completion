@@ -426,7 +426,7 @@ def python_result(result):
 
 
 PY_TESTS = tuple("scripts/tests/test_" + n + ".py" for n in
-                 ("catalog", "dbpt_runtime", "filter", "edge_mutations", "project_gates"))
+                 ("catalog", "erp_backup", "dbpt_runtime", "filter", "edge_mutations", "project_gates"))
 CHROME_STEPS = ("setup", "launch", "login", "draft", "reload", "lock", "audit", "stale",
                 "reverse", "permission", "browser-errors")
 

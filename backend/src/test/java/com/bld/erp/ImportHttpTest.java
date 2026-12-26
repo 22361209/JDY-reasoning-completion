@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -89,6 +89,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
             raw.execute(grants.lines()
+                .filter(line -> baseline>=15 || !line.contains("quality_"))
                 .filter(line -> baseline>=13 || !line.contains("collab_task") && !line.contains("urgent_watch") && !line.contains("collab_event"))
                 .filter(line -> baseline>=12 || !line.contains("md_cost_"))
                 .filter(line -> baseline>=11 || !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
@@ -100,7 +101,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("14");
+                    String.class)).isEqualTo("15");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -154,7 +155,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("14");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("15");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

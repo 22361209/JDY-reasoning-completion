@@ -331,6 +331,57 @@ def attachment_rows(query, catalog):
                     raise BackupError('Invalid stored attachment; repair the source before backup') from error
 
 
+def private_refs(query, catalog):
+    if catalog['mode'] != 'tenant':
+        return []
+    account, = catalog['accountSets']
+    rows = json.loads(query("""SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'fileUuid',id,'version',version,'mime',mime,'size',bytes,'sha256',sha256)
+        ORDER BY id),'[]') FROM public.quality_file;"""))
+    for row in rows:
+        row.update(accountSetId=account['id'], databaseId=account['database_id'])
+    return rows
+
+
+def private_path(root, item):
+    parts = [item[key] for key in ('accountSetId', 'databaseId', 'fileUuid')]
+    require(all(str(uuid.UUID(key)) == key for key in parts) and type(item['version']) is int
+            and item['version'] > 0, 'Invalid private image identity')
+    path = root.joinpath(*parts, str(item['version']))
+    for parent in (path, *path.parents):
+        require(not parent.is_symlink(), 'Private image symlink')
+    return path
+
+
+def copy_images(source, target, rows):
+    private_directory(source)
+    target.mkdir(mode=0o700)
+    for item in rows:
+        path = private_path(source, item)
+        require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size == item['size']
+                and 0 < item['size'] <= 10485760, 'Missing or invalid private image')
+        data = path.read_bytes()
+        require(sha(data) == item['sha256'], 'Private image checksum mismatch')
+        dest = private_path(target, item)
+        private_parents(dest.parent, target)
+        write_private(dest, data)
+        require(file_sha(dest) == item['sha256'], 'Copied image checksum mismatch')
+
+
+def check_images(directory, manifest):
+    paths = set()
+    for row in manifest.get('privateImages', []):
+        account, = manifest['inventory']['accountSets']
+        require(manifest['inventory']['mode'] == 'tenant' and
+                (row['accountSetId'], row['databaseId']) == (account['id'], account['database_id']),
+                'Private image database mismatch')
+        key = private_path(directory / 'images', row).relative_to(directory).as_posix()
+        require(key not in paths and manifest['files'].get(key) ==
+                {'size': row['size'], 'sha256': row['sha256']}, 'Invalid image manifest')
+        paths.add(key)
+    require(paths == {k for k in manifest['files'] if k.startswith('images/')}, 'Unexpected private image')
+
+
 def backup(pg, destination):
     start = time.monotonic()
     private_directory(destination)
@@ -349,6 +400,9 @@ def backup(pg, destination):
             catalog = inventory(query)
             require((pg.database == 'erp_platform' if catalog['mode'] == 'platform'
                      else re.fullmatch(r'erp_t_[0-9a-f]{32}', pg.database)), 'Database mode/name mismatch')
+            images = private_refs(query, catalog)
+            if images:
+                copy_images(Path(os.environ.get('BLD_PRIVATE_ROOT', '')), staging / 'images', images)
             attachments = []
             for item, data in attachment_rows(query, catalog):
                 filename = 'attachments/' + item['sha256']
@@ -363,7 +417,7 @@ def backup(pg, destination):
                 output.flush()
                 os.fsync(output.fileno())
         write_private(staging / 'attachments.json', canonical(attachments))
-        manifest = {'format': FORMAT, 'source': identity, 'snapshotAt': snapshot_time,
+        manifest = {'format': FORMAT, 'privateImages': images, 'source': identity, 'snapshotAt': snapshot_time,
                     'applicationFingerprint': fingerprint, 'application': application, 'inventory': catalog,
                     'scope': catalog['mode'] + ' database including embedded attachments, excluding Redis and cluster roles',
                     'backupSeconds': round(time.monotonic() - start, 3), 'files': {}}
@@ -410,8 +464,9 @@ def verify(directory, require_current=True):
     if require_current:
         check_migrations(manifest['inventory']['migrations'], manifest['inventory']['mode'])
     require(set(manifest['files']) == actual - {'manifest.json', 'COMPLETE'}, 'Missing or unexpected backup files')
+    check_images(directory, manifest)
     for name, item in manifest['files'].items():
-        require(name in ('database.dump', 'attachments.json') or re.fullmatch('attachments/[0-9a-f]{64}', name)
+        require(name.startswith('images/') or name in ('database.dump', 'attachments.json') or re.fullmatch('attachments/[0-9a-f]{64}', name)
                 or (manifest['format'] == FORMAT and name.startswith('application/')
                     and application_path_allowed(name.removeprefix('application/'))),
                 'Invalid archive file path')
@@ -427,7 +482,7 @@ def verify(directory, require_current=True):
     return manifest
 
 
-def restore(pg, directory, database):
+def restore(pg, directory, database, private_root=None):
     start = time.monotonic()
     manifest = verify(directory)  # All input validation precedes any database mutation.
     require(database == manifest['source']['database'], 'Restore must preserve the source database name for account routing')
@@ -452,6 +507,14 @@ def restore(pg, directory, database):
             require(actual == manifest['inventory'], 'Restored table contents, account sets or migrations differ')
             attachments = [item for item, _ in attachment_rows(query, actual)]
             require(attachments == json.loads((directory / 'attachments.json').read_bytes()), 'Restored attachments differ')
+            images = private_refs(query, actual)
+            require(images == manifest.get('privateImages', []), 'Restored private image references differ')
+        if images:
+            require(private_root is not None and not private_root.exists() and not private_root.is_symlink()
+                    and '..' not in private_root.parts and not private_root.resolve().is_relative_to(directory.resolve()),
+                    'New isolated private root required')
+            private_directory(private_root.parent)
+            copy_images(directory / 'images', private_root, images)
         # Rename is atomic and refuses a concurrently-created target. No --clean/overwrite path exists.
         pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
         created = False
@@ -531,6 +594,7 @@ def main():
     parser.add_argument('--container', help='Explicit PostgreSQL 16 Docker container; no implicit production default')
     parser.add_argument('--database', help='Source DB for backup; maintenance DB for restore')
     parser.add_argument('--user', help='PostgreSQL operator account (Docker-local connection)')
+    parser.add_argument('--target-private-root', type=Path, help='New isolated image root for restore')
     parser.add_argument('--target-database', help='New database on a different instance (restore only)')
     parser.add_argument('--application-directory', type=Path, help='New private source directory (materialize-application only)')
     args = parser.parse_args()
@@ -553,7 +617,7 @@ def main():
                 result = backup(pg, backup_destination(pg, args.directory))
             else:
                 require(bool(args.target_database), 'Explicit new target database required')
-                result = restore(pg, args.directory, args.target_database)
+                result = restore(pg, args.directory, args.target_database, args.target_private_root)
         print(json.dumps(result, ensure_ascii=False))
         if args.action == 'policy-status' and not result['ok']:
             return 1

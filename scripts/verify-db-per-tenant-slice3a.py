@@ -41,7 +41,7 @@ def restore(backups):
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 103)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 109)
             if name != "erp_platform":
                 s.check_cost_fixture(name)
                 assert s.query(name,"""SELECT count(*) FROM urgent_watch w JOIN collab_task t ON w.id=t.watch_id
@@ -141,6 +141,10 @@ def verify(work):
     env = dict(os.environ, BLD_DB_URL=os.environ["BLD_DB_URL"],
                BLD_DB_USERNAME="erp_platform_runtime",
                BLD_TENANT_CREDENTIAL_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    # Always keep test media inside this disposable workspace.
+    private = work / 'quality-images'
+    private.mkdir(mode=0o700)
+    env['BLD_PRIVATE_ROOT'] = str(private)
     env["BLD_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
     for letter in "ab":
         env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]

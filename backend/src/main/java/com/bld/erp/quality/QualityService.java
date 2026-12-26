@@ -1,0 +1,244 @@
+package com.bld.erp.quality;
+
+import com.bld.erp.system.tenant.*;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigDecimal;
+import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class QualityService {
+    private final TenantJdbc db;
+    private final PrivateImages images;
+    private static final ObjectMapper JSON=new ObjectMapper();
+
+    QualityService(TenantJdbc db,PrivateImages images) { this.db=db; this.images=images; }
+
+    static ResponseStatusException bad() { return new ResponseStatusException(HttpStatus.BAD_REQUEST,"请检查检验参数与文件"); }
+    static void check(boolean ok) { if(!ok) throw bad(); }
+    static void current(boolean ok) {
+        if(!ok) throw new ResponseStatusException(HttpStatus.CONFLICT,"版本或状态已变更");
+    }
+    static void found(boolean ok) { if(!ok) throw new ResponseStatusException(HttpStatus.NOT_FOUND); }
+    static String text(JsonNode n,String key) {
+        check(n.path(key).isTextual() && !n.get(key).asText().isBlank());
+        return n.get(key).asText();
+    }
+    static UUID uuid(JsonNode n,String key) {
+        try { return UUID.fromString(text(n,key)); } catch(IllegalArgumentException e) { throw bad(); }
+    }
+    static int number(JsonNode n,String key,int low,int high) {
+        check(n.path(key).isInt());
+        int value=n.get(key).intValue();
+        check(value>=low && value<=high);
+        return value;
+    }
+    static ObjectNode parse(String json) {
+        try { return (ObjectNode)JSON.readTree(json); }
+        catch(java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+    private void lock(String key) {
+        db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,232))",key);
+    }
+
+    @TenantTransactional
+    public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor) {
+        UUID key=uuid(input,"requestId");
+        int revision=number(input,"expectedRevision",0,Integer.MAX_VALUE);
+        String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        lock(actor+"/"+key);
+        var prior=db.queryForList("""
+            SELECT payload->>'hash' hash,result::text result FROM quality_receipt WHERE actor=? AND request_id=?
+            """,actor,key);
+        if(!prior.isEmpty()) {
+            current(hash.equals(prior.getFirst().get("hash")));
+            return parse((String)prior.getFirst().get("result"));
+        }
+        ObjectNode result=switch(action) {
+            case "drawing","spec","open" -> publish(action,input,revision);
+            case "measure","photo","submit" -> record(action,owner,input,revision);
+            default -> throw bad();
+        };
+        db.update("""
+            INSERT INTO quality_receipt(actor,request_id,payload,result) VALUES(?,?,jsonb_build_object('hash',?::text),?::jsonb)
+            """,actor,key,hash,result.toString());
+        return result;
+    }
+
+    private ObjectNode publish(String action,ObjectNode in,int revision) {
+        UUID product=uuid(in,"productId"), id=UUID.randomUUID();
+        lock("quality/"+product);
+        found(!db.queryForList("SELECT id FROM md_product WHERE id=?",product).isEmpty());
+        var drawings=db.queryForList("""
+            SELECT id,version FROM quality_drawing WHERE product_id=? AND status='PUBLISHED'
+            ORDER BY version DESC LIMIT 1 FOR UPDATE
+            """,product);
+        ObjectNode out=JSON.createObjectNode().put("id",id.toString());
+        if(action.equals("drawing")) {
+            current(revision==(drawings.isEmpty()?0:(int)drawings.getFirst().get("version")));
+            int version=db.queryForObject("""
+                INSERT INTO quality_drawing(id,product_id,version)
+                SELECT ?,?,coalesce(max(version),0)+1 FROM quality_drawing WHERE product_id=? RETURNING version
+                """,Integer.class,id,product,product);
+            db.update("UPDATE quality_drawing SET status='RENDERING' WHERE id=?",id);
+            var original=upload(in,false);
+            List<PrivateImages.Image> pages;
+            try { pages=PrivateImages.render(original); }
+            catch(ResponseStatusException | java.io.UncheckedIOException failure) {
+                db.update("UPDATE quality_drawing SET status='FAILED' WHERE id=?",id);
+                return out.put("status","FAILED").put("version",version);
+            }
+            out.put("original",images.save(id,version,"ORIGINAL",0,original).toString());
+            int index=0;
+            for(var page:pages) images.save(id,version,"PAGE",++index,page);
+            db.update("UPDATE quality_drawing SET status='PUBLISHED' WHERE id=?",id);
+            return drawing(id);
+        }
+        check("DAILY".equals(text(in,"stage")));
+        UUID drawing=uuid(in,"drawingId");
+        current(!drawings.isEmpty() && drawing.equals(drawings.getFirst().get("id")));
+        var specs=db.queryForList("""
+            SELECT id,version,drawing_id,definition::text definition FROM quality_spec
+            WHERE product_id=? AND stage='DAILY' AND status='PUBLISHED' ORDER BY version DESC LIMIT 1 FOR UPDATE
+            """,product);
+        current(revision==(specs.isEmpty()?0:(int)specs.getFirst().get("version")));
+        if(action.equals("spec")) {
+            var definition=drawing(drawing);
+            validate(in,definition.path("pages").size());
+            definition.set("items",in.get("items"));
+            definition.put("stage","DAILY").put("specId",id.toString()).put("specVersion",revision+1);
+            db.update("""
+                INSERT INTO quality_spec(id,product_id,drawing_id,stage,version,definition) VALUES(?,?,?,'DAILY',?,?::jsonb)
+                """,id,product,drawing,revision+1,definition.toString());
+            return definition;
+        }
+        UUID spec=uuid(in,"specId");
+        current(!specs.isEmpty() && specs.getFirst().get("id").equals(spec) && specs.getFirst().get("drawing_id").equals(drawing));
+        db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,specs.getFirst().get("definition"));
+        return inspection(id);
+    }
+
+    private static PrivateImages.Image upload(JsonNode in,boolean photo) {
+        return PrivateImages.upload(text(in,"name"),text(in,"mime"),text(in,"data"),photo);
+    }
+    static BigDecimal decimal(String value) {
+        check(value.length()<=100 && value.matches("[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)"));
+        return new BigDecimal(value);
+    }
+    static boolean passed(JsonNode item,String value) {
+        if(text(item,"kind").equals("QUALITATIVE")) {
+            check(value.equals("PASS") || value.equals("FAIL"));
+            return value.equals("PASS");
+        }
+        check(text(item,"kind").equals("QUANTITATIVE"));
+        BigDecimal low=null,high=null;
+        if(item.has("nominal")) {
+            check(!item.has("minVal") && !item.has("maxVal"));
+            var center=decimal(text(item,"nominal"));
+            low=center.add(decimal(text(item,"lower")));
+            high=center.add(decimal(text(item,"upper")));
+        } else {
+            if(item.hasNonNull("minVal")) low=decimal(text(item,"minVal"));
+            if(item.hasNonNull("maxVal")) high=decimal(text(item,"maxVal"));
+            check(low!=null || high!=null);
+        }
+        check(low==null || high==null || low.compareTo(high)<=0);
+        var actual=decimal(value);
+        return (low==null || actual.compareTo(low)>=0) && (high==null || actual.compareTo(high)<=0);
+    }
+    static void validate(JsonNode in,int pages) {
+        var items=in.path("items");
+        check(items.isArray() && !items.isEmpty() && items.size()<=100);
+        var ids=new HashSet<String>();
+        var bubbles=new HashSet<Integer>();
+        for(var i:items) {
+            check(text(i,"id").length()<=100 && ids.add(text(i,"id")) && bubbles.add(number(i,"bubble",1,100)));
+            text(i,"name");
+            number(i,"samples",1,10);
+            number(i,"page",1,pages);
+            check(number(i,"rotation",0,270)%90==0);
+            for(String key:List.of("x","y")) {
+                var v=i.path(key);
+                check(v.isNumber() && v.doubleValue()>=0 && v.doubleValue()<=1);
+            }
+            passed(i,text(i,"kind").equals("QUALITATIVE")?"PASS":"0");
+        }
+    }
+
+    private ObjectNode record(String action,UUID id,ObjectNode in,int revision) {
+        var heads=db.queryForList("""
+            SELECT snapshot::text snapshot,revision,status FROM quality_inspection WHERE id=? FOR UPDATE
+            """,id);
+        found(!heads.isEmpty());
+        var head=heads.getFirst();
+        current("DRAFT".equals(head.get("status")) && revision==(long)head.get("revision"));
+        var items=parse((String)head.get("snapshot")).get("items");
+        if(action.equals("photo")) {
+            int index=db.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id)+1;
+            check(index<=6);
+            var original=upload(in,true);
+            var page=PrivateImages.render(original).getFirst();
+            check(Math.max(page.width(),page.height())<=1600);
+            images.save(id,1,"PHOTO",index,new PrivateImages.Image(original.data(),original.mime(),page.width(),page.height()));
+        } else if(action.equals("measure")) {
+            String key=text(in,"id"),value=text(in,"value");
+            JsonNode item=null;
+            for(var candidate:items) if(key.equals(text(candidate,"id"))) item=candidate;
+            check(item!=null);
+            int sample=number(in,"sample",1,item.get("samples").intValue()),round=number(in,"round",0,3);
+            var history=db.queryForList("""
+                SELECT passed FROM quality_measurement WHERE inspection_id=? AND item_id=? AND sample_no=? ORDER BY round_no
+                """,Boolean.class,id,key,sample);
+            current(history.size()==round && (round==0 || !history.getLast()));
+            db.update("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?)",id,key,sample,round,value,passed(item,value));
+        } else {
+            int required=0;
+            for(var item:items) required+=item.path("samples").intValue();
+            var results=db.queryForList("""
+                SELECT DISTINCT ON(item_id,sample_no) passed FROM quality_measurement WHERE inspection_id=?
+                ORDER BY item_id,sample_no,round_no DESC
+                """,Boolean.class,id);
+            check(required==results.size());
+            db.update("UPDATE quality_inspection SET status='SUBMITTED',revision=revision+1 WHERE id=?",id);
+            boolean failed=results.contains(false);
+            db.update("UPDATE quality_inspection SET status=?,revision=revision+1 WHERE id=?",failed?"FAILED":"PASSED",id);
+            if(failed) {
+                db.update("""
+                    INSERT INTO collab_event(kind,source_type,source_id,event_key)
+                    VALUES('QUALITY_FAILED','qualityInspection',?,?)
+                    """,id,"quality/"+id);
+                db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
+            }
+            return inspection(id);
+        }
+        db.update("UPDATE quality_inspection SET revision=revision+1 WHERE id=?",id);
+        return inspection(id);
+    }
+
+    ObjectNode one(String sql,UUID id) {
+        var rows=db.queryForList(sql,String.class,id);
+        found(!rows.isEmpty());
+        return parse(rows.getFirst());
+    }
+    ObjectNode drawing(UUID id) {
+        return one("""
+            SELECT jsonb_build_object('drawingId',d.id,'productId',product_id,'version',d.version,'status',status,
+              'original',(SELECT id FROM quality_file WHERE drawing_id=d.id AND kind='ORIGINAL'),
+              'pages',(SELECT jsonb_agg(jsonb_build_object('id',id,'width',width,'height',height) ORDER BY ordinal)
+                       FROM quality_file WHERE drawing_id=d.id AND kind='PAGE'))::text
+            FROM quality_drawing d WHERE id=? AND status='PUBLISHED'
+            """,id);
+    }
+    ObjectNode inspection(UUID id) {
+        return one("""
+            SELECT (to_jsonb(h)||jsonb_build_object('readings',coalesce((SELECT jsonb_agg(jsonb_build_object(
+              'id',item_id,'sample',sample_no,'round',round_no,'value',reading,'passed',passed)
+              ORDER BY item_id,sample_no,round_no) FROM quality_measurement WHERE inspection_id=h.id),'[]'),
+              'photos',coalesce((SELECT jsonb_agg(id ORDER BY ordinal) FROM quality_file WHERE inspection_id=h.id),'[]')))::text
+            FROM quality_inspection h WHERE id=?
+            """,id);
+    }
+}

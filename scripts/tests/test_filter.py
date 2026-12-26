@@ -76,7 +76,7 @@ class FilterTest(unittest.TestCase):
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest
         """)
         security = reporting | names("""
-            AccountSetModernizationTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
+            AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest

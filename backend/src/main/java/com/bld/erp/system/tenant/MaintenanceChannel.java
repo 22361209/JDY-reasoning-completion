@@ -86,6 +86,10 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt TO %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM %1$s;
+            GRANT UPDATE(status) ON quality_drawing, quality_spec TO %1$s;
+            GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM %1$s;
             GRANT SELECT, INSERT, UPDATE ON md_cost_grade, md_cost_rule, md_cost_card TO %1$s;

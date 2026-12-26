@@ -92,6 +92,7 @@ public class TaskService {
     }
 
     private boolean visible(Scope scope,Map<String,Object> r) {
+        if("QUALITY_FAILED".equals(r.get("summaryCode")) && !scope.me().rights().contains("quality.inspection.view")) return false;
         if(r.get("doc_type")==null) return true;
         var d=Document.valueOf((String)r.get("doc_type"));
         var user=scope.users().get(r.get("assignee_user_id"));
@@ -110,7 +111,7 @@ public class TaskService {
     private static final String COLUMNS="""
         SELECT t.id,t.issuer_user_id,t.assignee_user_id,t.issuer_display_name AS "issuerDisplayName",
           t.assignee_display_name AS "assigneeDisplayName",t.task_type AS "taskType",t.intent,t.doc_type,
-          t.doc_id AS "docId",t.doc_no AS "docNo",t.summary_code AS "summaryCode",t.due_date AS "dueDate",
+          t.doc_id AS "docId",t.doc_no AS "docNo",t.summary_code AS "summaryCode",t.summary_params->>'link' AS "deepLink",t.due_date AS "dueDate",
           CASE WHEN t.doc_id IS NULL OR t.issuer_user_id=? THEN t.remark END remark,
           t.status,t.read_at AS "readAt",t.completed_at AS "completedAt",t.completion_reason AS "completionReason",
           t.version,t.created_at AS "createdAt",w.plan_line_id AS "planLineId",w.shared_material_warning AS "sharedMaterialWarning"
@@ -127,6 +128,7 @@ public class TaskService {
             case "AUDIT" -> "请审核单据";
             default -> "请处理待办";
         };
+        if("QUALITY_FAILED".equals(r.get("summaryCode"))) summary="日常检验不合格，请复核";
         if("INVALIDATED".equals(r.get("completionReason"))) summary="提醒已失效";
         else if(Boolean.TRUE.equals(r.get("sharedMaterialWarning"))) summary+=" 共料，排产前复核";
         r.put("summary",summary);
@@ -136,7 +138,7 @@ public class TaskService {
     private String permitted(Scope scope,List<Object> args) {
         args.add(scope.me().employee());
         args.add(scope.me().employee());
-        var sql=new StringBuilder(LIVE+" AND (t.doc_type IS NULL");
+        var sql=new StringBuilder(LIVE).append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
         for(var doc:Document.values()) if(scope.me().allowed(doc,false)) {
             sql.append(" OR (t.doc_type=? AND (t.issuer_user_id IS NULL OR t.issuer_user_id=ANY(?::uuid[]))")
                .append(" AND t.assignee_user_id=ANY(?::uuid[]) AND (t.intent NOT IN ('AUDIT','ARRIVAL') OR t.assignee_user_id=ANY(?::uuid[])))");
