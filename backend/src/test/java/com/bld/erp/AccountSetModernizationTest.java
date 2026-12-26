@@ -230,7 +230,13 @@ class AccountSetModernizationTest {
             var keep=java.nio.file.Files.createTempFile(root,"neighbor-",".jpg");
             java.nio.file.Files.createSymbolicLink(nested.resolve("link"),keep);
             java.nio.file.Files.writeString(nested.resolve("photo"),"fixture");
-            NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"ARCHIVE",code),actor,"SUCCEEDED");
+            SweepBarrier.drain(() -> {
+                NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"ARCHIVE",code),actor,"SUCCEEDED");
+                // Archive must release its own pool. Only then drain any stale
+                // test routes opened by other cached contexts before archive.
+                assertThat(LocalPools.summaries(routes)).noneMatch(pool -> pool.startsWith(id + "/"));
+                OwnedTenantCleanup.closeAll(platform,id.toString(),new HashSet<>(Set.of(next.get("databaseName").toString())));
+            });
             // An already archived database is not migrated on startup. Simulate its pre-V15 catalog.
             maintenance(next.get("databaseName").toString()).execute("ALTER TABLE quality_file RENAME TO legacy_fixture_file");
             NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"SUCCEEDED");

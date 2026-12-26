@@ -3716,7 +3716,7 @@
     ]
   },
   "testSources": {
-    "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "2e4298e293862de3e937c232be5c92038b9a5d381907fbdb362fd2beff1a78d8",
+    "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "c2a82af98db42bd4cb727e6ed16ffb45f4c74d666992300f7f96318bbf1be52b",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
     "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "ba6a1f848a19933b75d1269f0fdb856c3b3f288812ff352da2bd2dd9753a73db",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
