@@ -38,6 +38,8 @@ const server = http.createServer((req, res) => {
       if (!res.headersSent) res.writeHead(502);
       res.end();
     });
+    // A streaming response can outlive its browser tab. Close that upstream with the client.
+    res.once("close", () => upstream.destroy());
     req.pipe(upstream);
     return;
   }

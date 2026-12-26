@@ -74,6 +74,7 @@ DIRECTORIES = {
     "backend/src/main/resources/master-data-import/": "F008",
     "frontend/src/app/": "F098",
     "frontend/src/components/": "F098",
+    "frontend/src/modules/collaboration/": "F005",
     "frontend/src/modules/documents/": "F098",
     "frontend/src/modules/finance/": "F087",
     "frontend/src/modules/inventory/": "F041",

@@ -52,6 +52,11 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(co,/controller.abort\(\);account=""/);
   assert.match(co,/signal.throwIfAborted/);
   assert.match(co,/data.length===1 &&/);
+  const expr=source("components/DataListPage.vue").split("function priorityId(row:Record<string,unknown>){")[1].split("\n}")[0];
+  const id="fedcba98-7654-3210-9876-abcdef123456";
+  const documentId=Function("props","row",expr);
+  assert.equal(documentId({listKey:"outsourcing-receipt-list"},{id:id+"-23"}),id);
+  assert.equal(documentId({listKey:"purchase-in-list"},{id:"row",documentId:id}),id);
   assert.ok(!co.includes("purchaseRequisition"));
   assert.ok(bell.includes(`v-if="t.intent!=='AUDIT'"`));
   assert.match(bell,/requestId:key/);

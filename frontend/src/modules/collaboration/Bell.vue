@@ -14,6 +14,7 @@ const busy=ref(false),remark=ref(""),due=ref(""),intent=ref("HANDLE");
 let key="", alive=true;
 onBeforeUnmount(()=>{alive=false;});
 function close(){
+  if(busy.value)return;
   if(compose.value)compose.value=false;
   else if(candidates.value.length)candidates.value=[];
   else drawer.value=false;
@@ -101,7 +102,7 @@ function jump(t:Task){
 <Teleport to="body">
 <div v-if="layer" class="co-layer" @click.self="close">
   <aside v-if="drawer" class="co-panel co-drawer" :inert="compose" role="dialog" aria-label="协同待办">
-    <header><strong>协同待办</strong><button class="blue" @click="c.begin()">发起任务 / 知会</button><button @click="close">关闭</button></header>
+    <header><strong>协同待办</strong><button class="blue" :disabled="busy" @click="c.begin()">发起任务 / 知会</button><button @click="close">关闭</button></header>
     <nav><button v-for="(title,k) in boxes" :key="k" :class="{on:k===box}" @click="box=k">{{title}}</button>
       <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
     </nav>

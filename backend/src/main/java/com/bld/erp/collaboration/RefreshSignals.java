@@ -54,7 +54,9 @@ class RefreshSignals {
     private void send(SseEmitter channel) {
         synchronized(streams) { if(!streams.containsKey(channel)) return; }
         try { channel.send(SseEmitter.event().name("refresh").data("refresh")); }
-        catch(Exception ignored) { remove(channel); complete(channel); }
+        // The container owns completion after a failed socket write.
+        catch(java.io.IOException disconnected) { remove(channel); }
+        catch(RuntimeException ignored) { remove(channel); complete(channel); }
     }
     private void disconnect(Predicate<Key> match) {
         var closed=new ArrayList<SseEmitter>();

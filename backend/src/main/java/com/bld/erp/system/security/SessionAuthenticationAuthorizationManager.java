@@ -27,13 +27,25 @@ public final class SessionAuthenticationAuthorizationManager
         Supplier<Authentication> authentication,
         RequestAuthorizationContext context
     ) {
+        // Only finish the previously authenticated emitter. Revalidating its old
+        // account snapshot during a scope rotation would invalidate the new session.
+        var request=context.getRequest();
+        boolean stream="GET".equals(request.getMethod()) && "/api/collaboration/stream".equals(request.getRequestURI());
+        String marker=SessionAuthenticationAuthorizationManager.class.getName()+".authenticatedStream";
+        if(stream && request.getDispatcherType()==jakarta.servlet.DispatcherType.ASYNC
+                && Boolean.TRUE.equals(request.getAttribute(marker))
+                && org.springframework.web.context.request.async.WebAsyncUtils.getAsyncManager(request).hasConcurrentResult())
+            return new AuthorizationDecision(true);
         // Security runs before DispatcherServlet. Do not rely on RequestContextFilter
         // being installed, or accidentally validate an outer/unwrapped request.
         var previous = RequestContextHolder.getRequestAttributes();
         var attributes = new ServletRequestAttributes(context.getRequest());
         RequestContextHolder.setRequestAttributes(attributes);
         try {
-            return new AuthorizationDecision(currentSessionService.isAuthenticated());
+            boolean authenticated=currentSessionService.isAuthenticated();
+            if(authenticated && stream && request.getDispatcherType()==jakarta.servlet.DispatcherType.REQUEST)
+                request.setAttribute(marker,Boolean.TRUE);
+            return new AuthorizationDecision(authenticated);
         } finally {
             RequestContextHolder.setRequestAttributes(previous);
         }

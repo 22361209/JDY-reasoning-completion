@@ -44,6 +44,10 @@ public class CollaborationController {
     public Object complete(@PathVariable UUID id,@RequestBody TaskService.Change body) { return tasks.change(access.scope(),id,body,"COMPLETE"); }
     @PostMapping("/collaboration/tasks/{id}/cancel") @WriteAccess(CANCEL_TASK)
     public Object cancel(@PathVariable UUID id,@RequestBody TaskService.Change body) { return tasks.change(access.scope(),id,body,"CANCEL"); }
+    // A dropped SSE socket cannot accept a JSON error response.
+    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
+    public void disconnected() {}
+
     @GetMapping(value="/collaboration/stream",produces="text/event-stream")
     public SseEmitter stream(jakarta.servlet.http.HttpServletRequest request) {
         var token=request.getSession(false).getAttribute(com.bld.erp.system.security.CurrentSessionService.SESSION_TOKEN);

@@ -19,7 +19,7 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
   const session=useSessionStore(), tabs=useTabStore(), tab=tabs.activeTab;
   const revision=ref(0), drawer=ref(false), compose=ref(false), link=ref<Link>(), doc=ref<Link>(), urgent=ref<Priority>();
   const lines=ref<Line[]>([]), candidates=ref<Line[]>([]), pending=ref(false), message=ref(""), dismissed=ref("");
-  const count=ref(0), scope=ref(0);
+  const count=ref(0), scope=ref(0), restored=ref(0);
   let controller=new AbortController(), account="", serial=0;
   async function request<T>(path:string,body?:unknown,method=body?"POST":"GET"):Promise<T>{
     const {signal}=controller;
@@ -64,7 +64,7 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
     count.value=0;drawer.value=compose.value=pending.value=false;
     doc.value=link.value=urgent.value=undefined;lines.value=[];candidates.value=[];message.value=dismissed.value="";
   }
-  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes],([id,,name],_,cleanup)=>{
+  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,restored],([id,,name],_,cleanup)=>{
     reset();
     if(!id||!name)return;
     account=id;controller=new AbortController();
@@ -74,9 +74,11 @@ export function createCollaboration(allowed:(type:string)=>boolean) {
     cleanup(()=>{clearTimeout(timer);controller.abort();});
   },{immediate:true,flush:"sync"});
   const off=onDocumentMutated(e=>{if(e.accountSetId===account)refresh();});
+  function restore(e:PageTransitionEvent){if(e.persisted)restored.value++;}
+  window.addEventListener("pageshow",restore);
   window.addEventListener("focus",refresh);
   window.addEventListener("pagehide",reset);
-  onBeforeUnmount(()=>{off();reset();window.removeEventListener("focus",refresh);window.removeEventListener("pagehide",reset);});
+  onBeforeUnmount(()=>{off();reset();window.removeEventListener("pageshow",restore);window.removeEventListener("focus",refresh);window.removeEventListener("pagehide",reset);});
   const active=computed(()=>{
     const t=tab.value,type=t.documentType;
     return type && supported.has(type) && t.billNo && !t.loadFailed && !t.loadingDetail && !t.externalConflict && allowed(type)

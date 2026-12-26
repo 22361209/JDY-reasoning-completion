@@ -846,7 +846,11 @@ const displayedRows = computed(() => {
   ) : rows.value;
 });
 const priorities=ref<Record<string,Priority>>({});
-const priorityId=(row:Record<string,unknown>)=>String(row.documentId??row.billId??row.orderId??row.id);
+// 委外入库明细行使用 “单据 UUID-行号”，采购明细单独返回 documentId。
+function priorityId(row:Record<string,unknown>){
+  const id=String(row.documentId??row.id);
+  return props.listKey==="outsourcing-receipt-list" ? id.replace(/^([a-f0-9-]{36})-\d+$/i,"$1") : id;
+}
 const priorityLists:Record<string,string>={
   "purchase-order-form-list":"purchase-order","purchase-order-list":"purchase-order",
   "purchase-in-list":"purchase-in","purchase-in-form-list":"purchase-in",

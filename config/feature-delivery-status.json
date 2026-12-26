@@ -156,7 +156,7 @@
         "permission": "verified",
         "auditLog": "verified",
         "automation": "verified",
-        "browser": "unverified"
+        "browser": "verified"
       }
     },
     {
