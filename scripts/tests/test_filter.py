@@ -168,7 +168,7 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(graph["ownership"]["frontend/src/modules/master-data/import/importRegistry.ts"], "F008")
         fields = [(p, c) for edge in graph["edges"] for p, c in edge["contractFields"]]
         hooks = {c for _, c in fields if c.startswith("mvc:")}
-        self.assertEqual(len(hooks), 10)
+        self.assertEqual(len(hooks), 11)
         self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
