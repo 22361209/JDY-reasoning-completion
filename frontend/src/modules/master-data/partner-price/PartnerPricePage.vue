@@ -291,10 +291,16 @@ void load(1);
       <template v-if="manage">
         <button :disabled="saving" @click="edit(row)">编辑</button>
         <button :disabled="saving || !row.enabled" @click="price(row)">调价</button>
-        <button :disabled="saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</button>
-        <button :disabled="saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</button>
+        <AppButton>
+          <template #menu>
+            <button :disabled="saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</button>
+            <button :disabled="saving" @click="audit(row)">审计</button>
+            <hr>
+            <button :disabled="saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</button>
+          </template>
+        </AppButton>
       </template>
-      <button :disabled="saving" @click="audit(row)">审计</button>
+      <button v-else :disabled="saving" @click="audit(row)">审计</button>
     </PartnerPriceGrid>
     <footer><button :disabled="saving || page === 1" @click="load(page - 1)">上一页</button> 第 {{ page }} 页
       <button :disabled="saving || rows.length < 50" @click="load(page + 1)">下一页</button></footer>

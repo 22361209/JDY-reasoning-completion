@@ -102,9 +102,7 @@
       <p class="settings-hint">
         当前流水只能上调；取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。
       </p>
-      <div class="settings-actions">
-        <ActionBar :actions="numberingEditorActions" @action="handleAction" />
-      </div>
+
     </section>
     <p v-if="message" class="form-message settings-message" data-testid="numbering-message" role="status">{{ message }}</p>
 
@@ -189,10 +187,9 @@ const numberingEditorHeadActions = computed<ActionBarItem[]>(() => [
     order: 60,
     enabled: !saving.value,
     testId: "numbering-close-editor"
-  })
-]);
-const numberingEditorActions = computed<ActionBarItem[]>(() => [
+  }),
   defineAction("save", {
+    order: 70,
     label: saving.value ? "保存中…" : "保存该单据规则",
     enabled: props.canManage && dirty.value && !saving.value,
     testId: "numbering-save-selected"

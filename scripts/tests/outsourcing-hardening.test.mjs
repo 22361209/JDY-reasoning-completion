@@ -615,7 +615,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   const bar = frontendSource("components/ActionBar.vue");
   const disabled = {value:false};
   const state = {
-    defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
+    compactActions:disabled, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
     props:{}, session:{}, selectedRows:{value:[]}, query:{}, listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},

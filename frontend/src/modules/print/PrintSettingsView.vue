@@ -1,5 +1,5 @@
 <template>
-  <div class="print-template-page">
+  <div class="print-template-page" :class="{ designing }">
     <section class="print-template-head">
       <div>
         <h2>{{ designing?title+' · 版式设计':'打印模板' }}</h2>

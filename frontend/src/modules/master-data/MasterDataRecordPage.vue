@@ -1149,8 +1149,10 @@ watch(
 </style>
 
 <style scoped>
+.master-record-page:has(> .cost.editor) { display:flex; flex-direction:column; height:100%; min-height:0 }
+.master-record-page > .cost.editor { flex:1 }
 .fitment-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
-.fitment-tabs button { background: transparent; padding: 12px 6px; border: 0; border-bottom: 2px solid transparent; }
+.fitment-tabs button { background: transparent; padding: 6px; border: 0; border-bottom: 2px solid transparent; }
 .fitment-tabs .selected { color: #1762ba; border-color: currentColor; font-weight: 600; }
 .fitment-tabs span { color: #99510b; }
 </style>

@@ -354,14 +354,24 @@
           :message="printTemplateMessage" :designing="printDesigning" :dirty="printTemplateEdited" :title="printTemplateForm.documentTitle"
           @action="templateAction" @back="printDesigning=false;printTemplateEdited=false;printTemplateMessage=''">
           <template #actions>
-              <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
               <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
               <button type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.hasDraft || printTemplateEdited" data-testid="print-template-publish" @click="persistPrintTemplate('publish')">发布生效</button>
-              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.enabled || printTemplateEdited" data-testid="print-template-default" @click="persistPrintTemplate('default')">设为当前范围默认</button>
-              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateEdited" data-testid="print-template-restore" @click="persistPrintTemplate('restore')">恢复为系统内置默认</button>
-              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin" @click="persistPrintTemplate('history')">修订历史</button>
+              <AppButton>
+                <template #menu>
+                  <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
+                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.enabled || printTemplateEdited" data-testid="print-template-default" @click="persistPrintTemplate('default')">设为当前范围默认</button>
+                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateEdited" data-testid="print-template-restore" @click="persistPrintTemplate('restore')">恢复为系统内置默认</button>
+                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin" @click="persistPrintTemplate('history')">修订历史</button>
+                </template>
+              </AppButton>
           </template>
-          <section class="pt-bar">
+          <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
+            :key="JSON.stringify([printTemplateForm.documentType,printTemplateForm.templateCode,printTemplateForm.version,printTemplateForm.hasDraft])"
+            :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
+            :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
+            :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
+            @edit="printTemplateEdited=true">
+            <template #metadata>
               <label>
                 作用范围
                 <select v-model="printTemplateForm.roleCode" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" @change="printTemplateEdited = true" data-testid="print-template-role-code">
@@ -374,13 +384,8 @@
                 <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
               </label>
               <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
-          </section>
-          <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
-            :key="JSON.stringify([printTemplateForm.documentType,printTemplateForm.templateCode,printTemplateForm.version,printTemplateForm.hasDraft])"
-            :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
-            :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
-            :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
-            @edit="printTemplateEdited=true" />
+            </template>
+          </PrintTemplateDesigner>
         </PrintSettingsView>
         <BomQueryPage v-else-if="tabs.activeTabId.value === 'bom-query'"
           :key="session.masterDataSessionKey.value" :seed="bomSeed" :manage="session.hasPermission('master.data.manage')" />

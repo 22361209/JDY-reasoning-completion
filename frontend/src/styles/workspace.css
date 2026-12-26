@@ -404,7 +404,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   .source-selector-dialog .source-selector-content.has-sidebar { grid-template-columns: 150px minmax(0, 1fr); }
 }
 
-.table-core-frame > .grid-tools ~ .list-state-panel { top: calc(var(--erp-table-row-header) + 43px); }
+.table-core-frame > .grid-tools ~ .list-state-panel { top: calc(var(--erp-table-row-header) + var(--tools-height, 42px)); }
 .settings-table:has(> .table-core-frame) { display: flex; }
 .settings-table > .table-core-frame { flex: 1; min-height: 0; }
 .table-core-frame td input[type=checkbox] { min-width: 0; width: 15px; height: 15px; margin: auto; }
@@ -523,10 +523,15 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .doc-toast button { margin-left: 12px; background: transparent; color: inherit; border: 0; }
 .feedback-leave-active { transition: opacity .25s; }
 .feedback-leave-to { opacity: 0; }
-.table-core-frame:has(> .gear-anchor) { padding-right: 34px; }
-.gear-anchor { height: 0; flex: none; position: relative; z-index: 8; }
-.erp-shell .gear-anchor button {
-  position: absolute; top: 1px; right: -33px; width: 32px; height: 32px; padding: 0;
+.gear-anchor { flex: none; margin-left: auto; }
+.header-dock { position:absolute; inset:1px 18px auto auto; z-index:8; }
+.header-dock + .table-core-inner { scroll-padding-right:54px; }
+.header-dock + .table-core-inner th.col--right:last-child .column-header-actions { margin-right: 46px; }
+.header-dock + .table-core-inner .table-core-header-wrapper::after {
+  content:""; position:absolute; left:100%; top:0; width:54px; height:1px;
+}
+.gear-anchor > button[aria-haspopup="dialog"] {
+  display: block; width: 32px; height: 32px; padding: 0;
   background: var(--erp-grid-head); color: #326075; font: 21px/1 system-ui; border: 0; cursor: pointer;
 }
 .erp-shell .gear-anchor button:hover { color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); }
@@ -541,7 +546,15 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .form-head-fields .source-order-field:empty { display: none; }
 
 /* Put the business fields before optional history and keep notes aligned. */
-.document-page .form-head-fields > .source-order-field { order: 5; grid-column: 1 / -1 !important; }
+.document-page .form-head-fields > .source-order-field { order: 0; display:flex; flex-wrap:wrap; align-items:center; }
+.document-page .form-head-fields > .source-order-field:empty { display:none; }
+.document-page .form-head-fields > .source-order-field:not(:empty) { order:-2; }
+.document-page .form-head-fields:has(> .source-order-field:not(:empty)) [data-field="billNo"] { order:-3; }
+.document-page .form-head-fields > .source-order-field:is(.multiple:not(:has(button)),:has(button ~ button, > section, > div, > :nth-child(2):not(.red-reverse-link))) { order:5; grid-column:1 / -1; }
+.document-page .source-order-field button { height:auto; white-space:normal; overflow-wrap:anywhere; }
+@media (max-width: 840px) {
+  .document-page .form-head-fields > .source-order-field { grid-column:1 / -1; }
+}
 .document-page .form-head-fields [data-field="department"] { order: 1; }
 .document-page .form-head-fields [data-field="ownerName"] { order: 1; }
 .document-page .form-head-fields .trade-rate { order: 1; }
@@ -577,3 +590,16 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 }
 
 .fx-total:not(:has(td > *)) { display: none; }
+
+.list-filter .query-create { margin-left:auto; flex:0 0 auto }
+.document-page .detail-retry { align-self:flex-start; width:fit-content; flex:none }
+.document-page .action-bar .joint-issue { border:1px solid #2563eb; background:white; color:#174bb7 }
+.entry-row-no__quick-actions:has(.row-copy) { grid-template-columns: repeat(3,14px) }
+.entry-row-no__quick-actions button.row-copy { font:14px/1 system-ui; color:#174bb7; background:white }
+.entry-row-no__quick-actions .row-copy::before { display:none }
+.source-selector-footer > .dialog-actions { margin:0 0 0 auto; padding:0; flex:none }
+.source-selector-footer .source-selector-pagination { flex-wrap:wrap; max-width:100% }
+
+.role-permission-page.policy-form { min-width:0 }
+.policy-form > section { padding:12px 16px }
+.kit-analysis-controls form, .kit-analysis-controls form label { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap }

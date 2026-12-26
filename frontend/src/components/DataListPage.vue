@@ -10,37 +10,6 @@
       :busy="documentBatchBusy" @busy="documentBatchBusy=$event" :numbers="reviewNumbers" :drafts="draftNumbers"
       @select="reviewNo=$event" />
     <h2 class="semantic-title">{{ definition.title }}</h2>
-    <div class="business-head list-head">
-      <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
-        @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
-      <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
-      <ActionBar size="compact" v-if="createAction?.visible" bar-class="list-toolbar-actions" :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
-    </div>
-
-    <section v-if="listKey === 'task-track-report'" aria-label="任务跟踪筛选">
-      <button v-for="(title,key) in trackingModes" :key="key" type="button"
-        :aria-pressed="trackingMode === key" @click="applyProductionFilter(key)">{{ title }}</button>
-    </section>
-    <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
-      <div class="kit-analysis-mode-buttons" role="group" aria-label="分析口径">
-        <button type="button" :aria-pressed="kitAnalysisMode === 'TASK'" data-testid="kit-mode-task" @click="switchKitAnalysisMode('TASK')">任务净未领</button>
-        <button type="button" :aria-pressed="kitAnalysisMode === 'PLAN'" data-testid="kit-mode-plan" @click="switchKitAnalysisMode('PLAN')">计划总需求估算</button>
-      </div>
-      <form v-if="kitAnalysisMode === 'TASK'" @submit.prevent="applyProductionFilter('all')">
-        <label>任务单号 <input v-model.trim="kitInput" maxlength="128" placeholder="留空查看全部" /></label>
-        <button type="submit">现货模拟</button>
-        <button type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</button>
-      </form>
-      <label class="kit-shortage-filter">
-        <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
-        {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
-      </label>
-      <p data-testid="kit-analysis-scope">
-        <template v-if="kitAnalysisMode === 'TASK'"><strong v-if="kitTask">仅按本单当前可用现货模拟，不代表跨批锁料；多批交期排队试算请前往生产计划净缺口试算。</strong>仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
-        <template v-else>用于投产前查看每张计划的总需求。不同计划分别估算，不代表同时可领；执行中的未领数量请查看“任务净未领”。</template>
-      </p>
-    </section>
-
     <p v-if="activeStockAlertProduct && canReadCurrentList && !masterContextSwitching" class="form-message" data-testid="stock-alert-product-context">
       当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
     </p>
@@ -63,6 +32,30 @@
       @reset="resetQuery()"
       @toggle-expanded="filtersExpanded = !filtersExpanded"
     >
+      <template #leading>
+        <section v-if="listKey === 'task-track-report'" aria-label="任务跟踪筛选">
+          <button v-for="(title,key) in trackingModes" :key="key" type="button"
+            :aria-pressed="trackingMode === key" @click="applyProductionFilter(key)">{{ title }}</button>
+        </section>
+        <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
+          <div class="kit-analysis-mode-buttons" role="group" aria-label="分析口径">
+            <button type="button" :aria-pressed="kitAnalysisMode === 'TASK'" data-testid="kit-mode-task" @click="switchKitAnalysisMode('TASK')">任务净未领</button>
+            <button type="button" :aria-pressed="kitAnalysisMode === 'PLAN'" data-testid="kit-mode-plan" @click="switchKitAnalysisMode('PLAN')">计划总需求估算</button>
+          </div>
+          <form v-if="kitAnalysisMode === 'TASK'" @submit.prevent="applyProductionFilter('all')">
+            <label>任务单号 <input v-model.trim="kitInput" maxlength="128" placeholder="留空查看全部" /></label>
+            <button type="submit">现货模拟</button>
+            <button type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</button>
+          </form>
+          <details data-testid="kit-analysis-scope"><summary>{{ kitAnalysisMode === "TASK" ? "模拟不锁料" : "分计划估算" }}</summary>
+            <template v-if="kitAnalysisMode === 'TASK'"><strong v-if="kitTask">仅按本单当前可用现货模拟，不代表跨批锁料；多批交期排队试算请前往生产计划净缺口试算。</strong>仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
+            <template v-else>用于投产前查看每张计划的总需求。不同计划分别估算，不代表同时可领；执行中的未领数量请查看“任务净未领”。</template>
+          </details>
+        </section>
+      </template>
+      <template v-if="createAction?.visible" #trailing>
+        <ActionBar size="compact" class="query-create" bar-class="list-toolbar-actions" :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
+      </template>
       <template #expanded-fields="{ expanded }">
         <label v-if="expanded && isOperationLogList">
           查看范围
@@ -137,6 +130,13 @@
       <span v-if="selectedRows.length" class="selected-count">
         已选 {{ selectedRows.length }} 行<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
       </span>
+      <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
+        @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
+      <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
+      <label v-if="isKitAnalysisList" class="kit-shortage-filter">
+        <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
+        {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
+      </label>
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
@@ -151,6 +151,7 @@
         </button>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
+      <div class="gear-anchor"><button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog" data-testid="column-settings" @click="($event.currentTarget as HTMLButtonElement).focus(); openColumnSettings()">⚙</button></div>
     </div>
 
     <p v-if="pageFilterLabels" class="form-message" role="status" data-testid="list-page-filter-note">
@@ -187,7 +188,7 @@
       />
 
       <div class="data-list-main" :inert="documentBatchBusy">
-        <TableCore :external-settings="openColumnSettings" settings-id="column-settings"
+        <TableCore
           :key="columnPreferenceKey()"
           kind="list"
           test-id="vxe-list-table"
@@ -3040,12 +3041,12 @@ function normalizeListRow(row: Record<string, unknown>) {
 </script>
 
 <style scoped>
-.kit-analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; padding: 0 0 14px; }
+.kit-analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .kit-analysis-mode-buttons { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid #d8e1eb; border-radius: 6px; background: #f5f7fa; }
 .kit-analysis-mode-buttons button { padding: 7px 14px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #526277; font: inherit; cursor: pointer; }
 .kit-analysis-mode-buttons button[aria-pressed="true"] { border-color: #bed6f1; background: #fff; color: #1767b6; font-weight: 600; }
 .kit-analysis-mode-buttons button:focus-visible { outline: 2px solid #1767b6; outline-offset: 2px; }
 .kit-shortage-filter { display: inline-flex; align-items: center; gap: 7px; color: #34465d; font-size: 13px; }
 .kit-shortage-filter input { width: 15px; height: 15px; margin: 0; }
-.kit-analysis-controls p { flex-basis: 100%; margin: 0; color: #64748b; font-size: 12px; line-height: 1.65; }
+.kit-analysis-controls details { cursor: pointer; margin: 0; color: #64748b; font-size: 12px; line-height: 1.65; }
 </style>

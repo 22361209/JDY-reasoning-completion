@@ -31,7 +31,9 @@
     @audit="audit"
     @reverse="reverse"
   >
-    <button v-if="retryMessage" type="button" :disabled="busy" @click="loadByBillNo(form.billNo, retryMessage)">重试加载详情</button>
+    <template #retry>
+      <button class="detail-retry" v-if="retryMessage" type="button" :disabled="busy" @click="loadByBillNo(form.billNo, retryMessage)">重试加载详情</button>
+    </template>
     <section class="cash-transfer-form" data-testid="cash-transfer-form">
       <p v-if="accountsLoading" class="cash-transfer-account-state" data-testid="cash-transfer-account-loading">正在加载可用资金账户…</p>
       <p v-else-if="accountsLoadError" class="cash-transfer-account-state is-error" data-testid="cash-transfer-account-error">

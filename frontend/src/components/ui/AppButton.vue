@@ -1,5 +1,12 @@
 <template>
-  <button
+  <template v-if="$slots.menu">
+    <button ref="trigger" class="app-button app-button--compact menu-trigger" type="button" :popovertarget="id" :aria-label="menuLabel" :disabled="disabled || loading"><slot>更多</slot></button>
+    <div :id="id" ref="panel" popover="auto" class="more-panel" role="group" :aria-label="menuLabel"
+      @toggle="position" @click.capture="choose" @focusout="leave">
+      <slot name="menu" />
+    </div>
+  </template>
+  <button v-else
     class="app-button"
     :class="[`app-button--${variant}`, `app-button--${size}`, { 'is-loading': loading }]"
     :type="type"
@@ -12,13 +19,42 @@
 </template>
 
 <script setup lang="ts">
+import { ref, useId } from "vue";
+const id = useId();
+const trigger = ref<HTMLButtonElement>();
+const panel = ref<HTMLElement>();
+
+// Native popovers stay in the top layer even inside sticky, scrolling cells.
+function position() {
+  const menu = panel.value;
+  const rect = trigger.value?.getBoundingClientRect();
+  if (!rect || !menu?.matches(":popover-open")) return;
+  const view = menu.ownerDocument.documentElement;
+  menu.style.left = Math.max(6, Math.min(rect.right - menu.offsetWidth, view.clientWidth - menu.offsetWidth - 6)) + "px";
+  const top = rect.bottom + menu.offsetHeight + 10 <= view.clientHeight
+    ? rect.bottom + 4 : rect.top - menu.offsetHeight - 4;
+  menu.style.top = Math.max(6, Math.min(top, view.clientHeight - menu.offsetHeight - 6)) + "px";
+  menu.querySelector<HTMLButtonElement>("button:enabled")?.focus({ preventScroll: true });
+}
+function choose(event: MouseEvent) {
+  if (!(event.target as Element).closest("button:enabled")) return;
+  panel.value?.hidePopover();
+  trigger.value?.focus({ preventScroll: true });
+}
+function leave(event: FocusEvent) {
+  if (event.relatedTarget && !panel.value?.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.value)
+    panel.value?.hidePopover();
+}
+
 withDefaults(defineProps<{
+  menuLabel?: string;
   variant?: "default" | "primary" | "danger";
   size?: "compact" | "regular";
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
   loading?: boolean;
 }>(), {
+  menuLabel: "更多操作",
   variant: "default",
   size: "regular",
   type: "button",
@@ -126,4 +162,16 @@ withDefaults(defineProps<{
     animation: none;
   }
 }
+</style>
+
+<style>
+.more-panel[popover] {
+  line-height:normal; height:auto;
+  position: fixed; inset: auto; margin: 0; padding: 6px; min-width: 112px; max-width: 90vw;
+  max-height: min(70vh, 420px); overflow: auto; border: 1px solid #d5dfed; border-radius: 8px;
+  background: white; color: #233550; box-shadow: 0 5px 20px #16275125;
+}
+.more-panel:popover-open { display: grid; gap: 4px; }
+.more-panel hr { width: 100%; margin: 3px 0; border: none; border-top: 1px solid #d5dfed; }
+.more-panel hr ~ button:enabled { color: #b42318; }
 </style>

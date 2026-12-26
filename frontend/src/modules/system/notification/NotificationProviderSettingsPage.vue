@@ -1,5 +1,5 @@
 <template>
-  <div class="role-permission-page">
+  <div class="role-permission-page policy-form">
     <DocumentCommandHeader
       title="通知供应商"
       status-label="设置"
@@ -9,36 +9,8 @@
         <ActionBar :actions="notificationActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
-    <section class="role-permission-body">
-      <aside class="role-permission-list" aria-label="通知供应商">
-        <button
-          type="button"
-          :class="{ active: page.notificationProviderForm.providerCode === 'LOCAL' }"
-          data-testid="notification-provider-local"
-          @click="page.notificationProviderForm.providerCode = 'LOCAL'"
-        >
-          <strong>本地通知</strong>
-          <span>只写 outbox 与审计，不请求外部网络</span>
-        </button>
-        <button
-          type="button"
-          :class="{ active: page.notificationProviderForm.providerCode === 'SIMULATED_HTTP' }"
-          data-testid="notification-provider-simulated-http"
-          @click="page.notificationProviderForm.providerCode = 'SIMULATED_HTTP'"
-        >
-          <strong>模拟 HTTP</strong>
-          <span>保存接口地址与密钥，发送仍走本地 dry-run</span>
-        </button>
-        <button
-          type="button"
-          :class="{ active: page.notificationProviderForm.providerCode === 'SIMULATED_SMTP' }"
-          data-testid="notification-provider-simulated-smtp"
-          @click="page.notificationProviderForm.providerCode = 'SIMULATED_SMTP'"
-        >
-          <strong>模拟 SMTP</strong>
-          <span>为邮件供应商预留参数，不暴露真实密钥</span>
-        </button>
-      </aside>
+    <section>
+      <p>本地通知只写发件箱与审计。模拟 HTTP 和 SMTP 只保存参数，不向外部发送。</p>
       <form class="user-management-form" @submit.prevent="page.saveNotificationProviderSettingsAction">
         <div class="role-permission-summary" data-testid="notification-provider-summary">
           <strong>{{ page.notificationProviderSettings.value?.providerLabel || notificationProviderLabel(page.notificationProviderForm.providerCode) }}</strong>

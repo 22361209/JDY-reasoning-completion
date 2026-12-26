@@ -1,17 +1,15 @@
 <template>
   <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId"
     :settings="managed && showTools ? openSettings : externalSettings" :settings-id="settingsId || testId + '-settings'">
-    <template #tools>
-      <div v-if="managed && ((showTools && $slots.tools) || activeCount)" class="grid-tools">
+    <template v-if="managed && ((showTools && $slots.tools) || activeCount)" #tools>
         <slot name="tools" />
         <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
         <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
-      </div>
     </template>
     <div class="table-core-inner" :class="innerClass">
       <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
-          <table :style="tableStyle">
+          <table :aria-label="tableLabel" :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
@@ -53,7 +51,7 @@
           </table>
         </div>
         <div class="table-core-body-wrapper" :class="bodyWrapperClass">
-          <table :style="tableStyle">
+          <table :aria-label="tableLabel" :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
@@ -166,6 +164,7 @@ type Row = any;
 const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId: string;
+  tableLabel?: string;
   showTools?: boolean;
   externalSettings?: () => void;
   settingsId?: string;

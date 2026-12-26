@@ -21,20 +21,27 @@
           <thead><tr><th>账套名称</th><th>用途</th><th>访问状态</th><th>期初状态</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="row in rows" :key="row.code" :class="{ active: row === current }">
-              <td><strong>{{ row.name }}</strong> · {{ row.code }} <small v-if="row === current">当前</small></td>
+              <td><strong>{{ row.name }}</strong> · {{ row.code }}</td>
               <td>{{ row.environment }}</td>
               <td>{{ labels[row.status || ""] || "待确认" }}</td>
               <td>{{ state(row) }}</td>
               <td><div class="line">
-                <AppButton v-if="isAdmin && canMaintain && (row.status === 'READY' || row.status === 'DISABLED')"
-                  size="compact" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
-                <AppButton size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
+                <small v-if="row === current">当前账套</small>
+                <AppButton v-else size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
                   @click="switchTo(row.code)">切换进入</AppButton>
-                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="compact" :disabled="busy || !canManage || row === current"
-                  @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
-                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="compact"
-                  :disabled="busy || !canManage || row === current" @click="maintain(row)">
-                  {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
+                <AppButton v-if="isAdmin && ['READY','DISABLED','ARCHIVED'].includes(row.status || '')">
+                  <template #menu>
+                    <AppButton v-if="isAdmin && canMaintain && (row.status === 'READY' || row.status === 'DISABLED')"
+                    size="compact" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
+                    <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="compact" :disabled="busy || !canManage || row === current"
+                    @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
+                    <hr v-if="row.status === 'READY' || row.status === 'ARCHIVED'">
+                    <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="compact"
+                    :disabled="busy || !canManage || row === current" @click="maintain(row)">
+                    {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
+                    </AppButton>
+                    <small v-if="row === current">当前账套不能停用或归档</small>
+                  </template>
                 </AppButton>
               </div></td>
             </tr>

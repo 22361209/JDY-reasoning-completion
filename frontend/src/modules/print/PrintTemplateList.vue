@@ -13,8 +13,8 @@
     <form v-if="target" class="pt-bar pt-name" @submit.prevent="submit">
       <span v-if="creating">适用角色 · {{ role==="*"||!role?"通用":role }}</span>
       <label>{{ creating?'新模板名称':'重命名模板' }}<input ref="nameInput" v-model="name" maxlength="120" required /></label>
-      <button class="primary-action" :disabled="busy || !name.trim()">确定</button>
       <button type="button" @click="target=undefined">取消</button>
+      <button class="primary-action" :disabled="busy || !name.trim()">确定</button>
     </form>
     <table>
       <colgroup><col style="width:20%" /><col style="width:15%" /><col style="width:12%" /><col style="width:17%" /><col /></colgroup>
@@ -27,12 +27,15 @@
           <td><div class="pt-bar">
             <button :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看版式':'进入设计' }}</button>
             <button :disabled="busy" @click="emit('action','clone',row)">复制</button>
-            <template v-if="!row.isBuiltin">
-              <button :disabled="busy" @click="startName(row,false)">重命名</button>
-              <button :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</button>
-              <button :disabled="busy" @click="emit('action','history',row)">查看历史</button>
-              <button :disabled="busy" @click="emit('action','archive',row)">删除</button>
-            </template>
+            <AppButton v-if="!row.isBuiltin">
+              <template #menu>
+                <button :disabled="busy" @click="startName(row,false)">重命名</button>
+                <button :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</button>
+                <button :disabled="busy" @click="emit('action','history',row)">查看历史</button>
+                <hr>
+                <button :disabled="busy" @click="emit('action','archive',row)">删除</button>
+              </template>
+            </AppButton>
             <button v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</button>
           </div></td>
         </tr>

@@ -1,5 +1,6 @@
 <template>
   <section class="list-filter" :class="{ expanded }">
+    <slot name="leading" />
     <label>
       关键字
       <AppInput
@@ -47,6 +48,7 @@
         {{ expanded ? "收起过滤" : "展开过滤" }}
       </AppButton>
     </div>
+    <slot name="trailing" />
     <slot name="preset-row" :expanded="expanded" />
   </section>
 </template>

@@ -14,8 +14,8 @@
     :can-save="canSave"
     :can-audit="canAudit"
     :can-reverse="canReverse"
-    :can-void="false"
-    :can-delete="false"
+    :can-void="canRetire"
+    :can-delete="canRetire && manual"
     :can-output="canOutput"
     :print-target="{type:'purchase-requisition',billNo:form.billNo,version:form.version+':'+status,mode:tradeForm.outputMode}"
     @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
@@ -23,12 +23,13 @@
     :show-audit="true"
     :show-reverse="true"
     :show-red-reverse="false"
-    :show-void="false"
+    :show-void="canRetire" @void-document="retire(true)"
     :show-close="false"
     :show-unclose="false"
     :show-freeze="false"
     :show-unfreeze="false"
-    :show-delete="false"
+    :show-delete="canRetire && manual" @delete-document="retire(false)"
+    :show-push-down="canConvert" :can-push-down="canConvert" push-down-label="生成采购订单" @push-down="converting=true"
     :show-export="true"
     :show-print="true"
     data-testid="purchase-requisition-form"
@@ -59,15 +60,12 @@
         <label class="requisition-remark">备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
-      <div>
+      <div v-if="(manual && canEdit) || quantityError || generated.length">
         <button v-if="manual && canEdit" @click="selectReplacement(-1)">添加物料</button>
         <span role="alert" v-if="quantityError">{{ quantityError }}</span>
-        <span v-if="generated.length">本次生成
+        <details v-if="generated.length"><summary>本次生成 {{ generated.length }} 张订单</summary>
           <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
-        </span>
-        <button v-if="canConvert" @click="converting=true">生成采购订单</button>
-        <button v-if="canRetire" @click="retire(true)">作废</button>
-        <button v-if="canRetire && manual" @click="retire(false)">删除</button>
+        </details>
       </div>
       <PurchasePlanningEntryTable
         mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"

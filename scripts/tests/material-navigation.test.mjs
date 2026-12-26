@@ -326,6 +326,8 @@ test("a delayed create cannot replace an opened record or duplicate its tab ID",
 test("switching tabs preserves same-text AND filters; each chip and all button clears its own dimension", async () => {
   const { parse, compileScript } = requireFrontend("@vue/compiler-sfc");
   const { descriptor } = parse(read("components/ProductPresetSidebar.vue"));
+  const buttonDescriptor = parse(read("components/ui/AppButton.vue")).descriptor;
+  const AppButton = compile(compileScript(buttonDescriptor, { id: "button", inlineTemplate: true }).content, { vue });
   const component = compile(compileScript(descriptor, { id: "preset", inlineTemplate: true }).content, { vue }).default;
   const selectedProductCategory = vue.ref("");
   const selectedProductName = vue.ref("");
@@ -360,6 +362,7 @@ test("switching tabs preserves same-text AND filters; each chip and all button c
     category: selectedProductCategory.value, name: selectedProductName.value, loading: false, message: "",
     onSelect: selectProductPreset, onManage: key => opened.push(key)
   }) });
+  mounted.component("AppButton", AppButton.default);
   mounted.mount(root);
   const flatten = el => [el, ...el.children.flatMap(flatten)];
   const label = el => flatten(el).map(n => n.text).join("").trim();

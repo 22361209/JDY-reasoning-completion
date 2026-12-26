@@ -41,6 +41,8 @@ function reset() {
   settings.value = false;
   try { localStorage.removeItem(columnsKey); } catch { /* session only */ }
 }
+const expanded = ref(false), applied = ref(0);
+const basic = new Set(["supplier","material","billNo","status"]);
 const textFields = {supplier:"供应商",material:"物料或对方料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
 const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
 const labels:Row = {OPEN:"开放",CLOSED:"关闭",NORMAL:"正常",FROZEN:"冻结"};
@@ -63,6 +65,7 @@ function remember() {
   try { localStorage.setItem(columnsKey,JSON.stringify(current.value.filter(c=>!c.visible).map(c=>c.field))); } catch { /* private browsing */ }
 }
 function clear() {
+  applied.value=0;
   rows.value=[]; totals.value=[]; total.value=0; history.value=""; selected.value=undefined; reason.value="";
   query={columnFilters:"{}",sortField:"billNo",sortOrder:"asc"}; page.value=1;
   for (const key in filters) delete filters[key];
@@ -111,6 +114,7 @@ async function load(index:number,next=query) {
   const data=await result.json();
   if (controller.signal.aborted) return;
   rows.value=data.rows; totals.value=data.totals; total.value=data.total; page.value=index; query=next;
+  applied.value=Object.entries(JSON.parse(next.columnFilters)).filter(([key,value])=>!basic.has(key) && value).length;
 }
 function search() {
   if (filters.currency) filters.currency=filters.currency.toUpperCase();
@@ -168,25 +172,27 @@ onMounted(search);
   <section class="tracking" data-testid="list-page-purchase-order-tracking">
     <header><h2>采购订单执行跟踪</h2>
       <button :disabled="busy" :title="busy?'正在处理，请稍候':'导出按已查询条件读取最新数据，有变动请刷新核对。'" @click="download">导出全部 CSV</button>
+      <div class="gear-anchor"><button type="button" aria-label="列设置" aria-haspopup="dialog" title="列设置" @click="($event.currentTarget as HTMLButtonElement).focus(); configure()">⚙</button></div>
     </header>
     <form @submit.prevent="search">
-      <input v-for="(title,key) in textFields" :key v-model.trim="filters[key]" :placeholder="title" :aria-label="title">
-      <select v-for="(items,key) in choices" :key v-model="filters[key]" :aria-label="items[0]">
+      <input v-for="(title,key) in textFields" :key v-show="expanded || basic.has(key)" v-model.trim="filters[key]" :placeholder="title" :aria-label="title">
+      <select v-for="(items,key) in choices" :key v-show="expanded || key === 'status'" v-model="filters[key]" :aria-label="items[0]">
         <option :value="undefined">{{ items[0] }}</option>
         <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
       </select>
-      <label v-for="(title,key) in dates" :key>{{ title }} <input v-model="filters[key]" type="date"></label>
+      <label v-for="(title,key) in dates" :key v-show="expanded">{{ title }} <input v-model="filters[key]" type="date"></label>
       <button :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
       <button type="button" :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="clear();search()">重置</button>
+      <button type="button" :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded ? "收起" : "展开" }}更多筛选（已生效 {{ applied }}）</button>
     </form>
     <strong v-if="message" role="alert">{{ message }}</strong>
     <form v-if="selected" @submit.prevent="changeLine(selected)">
       {{ selected.billNo }} 第 {{ selected.lineNo }} 行
       <input v-model="reason" placeholder="操作原因" required>
-      <button :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
       <button type="button" @click="selected=undefined">取消</button>
+      <button :class="{ 'danger-action': selected.lineCloseStatus !== 'CLOSED' }" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
     </form>
-    <TableCoreFrame :settings="configure" class="tracking-frame">
+    <TableCoreFrame class="tracking-frame">
     <div class="grid table-core-inner">
       <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
         <tbody><tr v-for="r in rows" :key="r.orderLineId">
@@ -235,6 +241,7 @@ h2{font-size:18px;margin:0 12px 0 0}
 input,select,button{border:1px solid #cdd8e3;border-radius:4px;padding:5px 8px;background:white;color:inherit}
 input{width:136px}
 button,th{cursor:pointer;color:#1168a6}
+button.danger-action{color:#b42318}
 button:disabled{opacity:.45;cursor:default}
 .tracking-frame{flex:1;min-height:190px}
 .grid{overflow:auto;scroll-padding-left:160px;flex:1;min-height:140px}

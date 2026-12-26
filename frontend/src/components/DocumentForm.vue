@@ -63,7 +63,10 @@
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
   >
-    <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
+    <template #collaboration>
+      <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
+      <slot name="collaboration" />
+    </template>
     <div v-if="isDocumentForm" class="form-layout">
       <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
         <button v-if="retryDraft" type="button" @click="retryDraft()">重试加载详情</button>
@@ -72,9 +75,8 @@
         </button>
         <div
           v-if="$slots.sourceActions || form.redReverseBillNo || form.redSourceBillNo"
-          v-show="!fieldsCollapsed"
           class="source-order-field"
-          :style="sourceActionsWide ? { gridColumn: 'span 3' } : undefined"
+          :class="{ multiple: sourceActionsWide }"
         >
           <slot name="sourceActions" />
           <button v-if="form.redReverseBillNo" class="red-reverse-link" type="button" data-testid="open-red-reverse-bill" @click="emit('openRedReverseBill')">红字单 {{ form.redReverseBillNo }}</button>
@@ -232,7 +234,6 @@
         @copy-line="emit('copyLine', $event)"
         @line-lifecycle="(lineNo, action) => emit('lineLifecycle', lineNo, action)"
         @add-line="emit('addLine')"
-        @refresh-stock="emit('refreshStock')"
       />
       <MasterSelectorDialog
         :open="masterSelectorDialogOpen"

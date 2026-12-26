@@ -94,11 +94,12 @@ function added(x:Grade){grades.value.push(x);g.value.gradeId=x.id;adding.value=f
 </script>
 <template>
 <div class="cost editor">
-<div class="cost-bar"><strong>{{code}}　{{name}}</strong><span class="muted">{{spec}}</span>
-<span v-if="repair" class="error">算重参数异常，请修复</span><span v-if="error" class="error">{{error}}</span>
+<div class="cost-bar pinned">
+<details class="cost-identity"><summary>{{code}} · {{name}} · {{spec}}</summary><strong>{{name}}</strong> {{spec}}</details>
 <span class="end">{{dirty?"未保存":version<0?"未建卡":"已保存"}}</span>
 <button :disabled="busy" @click="(!dirty || windowConfirm()) && load()">刷新</button>
 <button v-if="rights.geometry || canEditPricing" class="primary primary-action" :disabled="!ready || busy || !dirty" @click="save">{{rights.manage?'保存核价卡':'保存算重'}}</button></div>
+<div v-if="repair || error" role="alert"><span v-if="repair" class="error">算重参数异常，请修复</span><span v-if="error" class="error">{{error}}</span></div>
 <div v-if="ready" :inert="busy">
 <div class="cost-box">
   <div class="cost-bar"><strong>参数算重</strong><small>mm · kg/件</small>

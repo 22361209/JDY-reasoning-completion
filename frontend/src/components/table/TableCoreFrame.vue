@@ -1,15 +1,29 @@
 <template>
   <div class="table-core-frame" :class="kindClass" :data-testid="testId">
-    <slot name="tools" />
-    <div v-if="settings" class="gear-anchor">
-      <button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog"
-        :data-testid="settingsId" @click="settings">⚙</button>
+    <div v-if="$slots.tools || settings" ref="toolbar" :class="$slots.tools ? 'grid-tools' : 'header-dock'">
+      <slot name="tools" />
+      <div v-if="settings" class="gear-anchor">
+        <button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog"
+          :data-testid="settingsId" @click="($event.currentTarget as HTMLButtonElement).focus(); settings()">⚙</button>
+      </div>
     </div>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from "vue";
+
+const toolbar = ref<HTMLElement>();
+watch(toolbar, (element, _, cleanup) => {
+  if (!element || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => {
+    element.parentElement?.style.setProperty("--tools-height", element.offsetHeight + "px");
+  });
+  observer.observe(element);
+  cleanup(() => observer.disconnect());
+});
+
 const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId?: string;

@@ -1,21 +1,21 @@
 <template>
   <aside class="product-category-sidebar" aria-label="物料筛选">
-    <div class="preset-controls preset-actions">
-      <strong v-if="!controls.collapsed">物料筛选</strong>
-      <button v-if="controls.manage && !controls.collapsed" type="button"
-        @click="emit('manage', active === 'category' ? 'product-category-list' : 'product-name-list')">
-        {{ active === "category" ? "管理类别" : "管理名称" }}
-      </button>
-      <button type="button" :aria-expanded="!controls.collapsed" @click="emit('toggle')">
-        {{ controls.collapsed ? "展开" : "收起" }}
-      </button>
-    </div>
-    <template v-if="!controls.collapsed">
+    <button v-if="controls.collapsed" type="button" aria-expanded="false" @click="emit('toggle')">展开</button>
+    <template v-else>
       <div class="preset-controls preset-switch" role="group" aria-label="筛选维度">
         <button v-for="tab in tabs" :key="tab.key" type="button" :aria-pressed="active === tab.key"
           @click="emit('update:active', tab.key)">
           {{ tab.label }}<span v-if="active !== tab.key && props[tab.key]" aria-label="已筛选">●</span>
         </button>
+        <AppButton v-if="controls.manage" menu-label="筛选管理">⋯
+          <template #menu>
+            <button type="button"
+              @click="emit('manage', active === 'category' ? 'product-category-list' : 'product-name-list')">
+              {{ active === "category" ? "管理类别" : "管理名称" }}
+            </button>
+          </template>
+        </AppButton>
+        <button type="button" aria-label="收起物料筛选" aria-expanded="true" @click="emit('toggle')">‹</button>
       </div>
       <button v-if="category" class="preset-chip" type="button" :title="`类别：${category}`"
         @click="emit('select', 'category', '')">
@@ -90,18 +90,12 @@ aside {
   font-size: var(--erp-font-size-sm);
 }
 aside > * { flex-shrink: 0; }
-.preset-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--erp-space-2);
-}
-.preset-actions strong { margin-right: auto; font-weight: 600; }
+.preset-switch > button { min-width:0; padding-inline:4px }
 .preset-controls button:focus-visible,
 .preset-chip:focus-visible { box-shadow: 0 0 0 4px var(--erp-color-focus-ring); }
 .preset-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr auto auto;
   gap: var(--erp-space-1);
   padding: var(--erp-space-1);
   border: 1px solid var(--erp-color-border-subtle);

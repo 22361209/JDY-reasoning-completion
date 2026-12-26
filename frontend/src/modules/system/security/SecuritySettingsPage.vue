@@ -1,5 +1,5 @@
 <template>
-  <div class="role-permission-page">
+  <div class="role-permission-page policy-form">
     <DocumentCommandHeader
       title="安全设置"
       status-label="设置"
@@ -9,27 +9,8 @@
         <ActionBar :actions="securityActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
-    <section class="role-permission-body">
-      <aside class="role-permission-list" aria-label="安全策略">
-        <button
-          type="button"
-          :class="{ active: page.securitySettingsForm.repeatedLoginPolicy === 'SINGLE_ACTIVE' }"
-          data-testid="security-policy-single-active"
-          @click="page.securitySettingsForm.repeatedLoginPolicy = 'SINGLE_ACTIVE'"
-        >
-          <strong>后登录踢下线</strong>
-          <span>同账号只保留一个活动会话</span>
-        </button>
-        <button
-          type="button"
-          :class="{ active: page.securitySettingsForm.repeatedLoginPolicy === 'ALLOW_CONCURRENT' }"
-          data-testid="security-policy-allow-concurrent"
-          @click="page.securitySettingsForm.repeatedLoginPolicy = 'ALLOW_CONCURRENT'"
-        >
-          <strong>允许多端同时在线</strong>
-          <span>重复登录不踢旧会话，改密仍全部失效</span>
-        </button>
-      </aside>
+    <section>
+      <p>后登录踢下线只保留一个活动会话。允许多端时，改密仍会使旧会话全部失效。</p>
       <form class="user-management-form" @submit.prevent="page.saveSecuritySettingsAction">
         <div class="role-permission-summary" data-testid="security-settings-summary">
           <strong>{{ securityPolicyLabel(page.securitySettingsForm.repeatedLoginPolicy) }}</strong>

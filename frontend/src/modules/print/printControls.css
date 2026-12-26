@@ -1,4 +1,4 @@
-.pt-designer { display: grid; grid-template-columns: minmax(385px, 34%) minmax(0, 1fr); height: max(520px, calc(100vh - 292px)); border-top: 1px solid #d8e1ec; }
+.pt-designer { display: grid; grid-template-columns: minmax(385px, 34%) minmax(0, 1fr); flex: 1; min-height: 360px; grid-template-rows: minmax(0, 1fr); border-top: 1px solid #d8e1ec; }
 .pt-designer fieldset { min-width: 0; margin: 0; padding: 12px; border: 0; overflow: auto; }
 .pt-designer summary { font-weight: 600; color: #244c72; cursor: pointer; padding: 10px 0; }
 .pt-designer details { border-bottom: 1px solid #dae3ee; padding-bottom: 8px; }
@@ -14,7 +14,7 @@
 .pt-bar > *, .pt-bar label, .pt-bar :is(input,select,button), .pt-row button { flex-shrink: 0; white-space: nowrap; }
 .pt-bar select { max-width: 360px; }
 .pt-bar button, .print-template-page .pt-bar button, .pt-row button { height: 32px; padding: 0 9px; border-radius: 4px; background: white; border: 1px solid #bbcbd9; cursor: pointer; }
-.pt-bar button.pt-primary, .print-template-page .pt-bar button.primary-action { background: #1965ae; color: white; }
+.pt-bar button.pt-primary, .print-template-page .pt-bar button.primary-action { background: #2563eb; color: white; }
 .pt-bar :disabled, .pt-designer fieldset :disabled { opacity: .65; cursor: not-allowed; background: #f2f5f8; }
 .pt-view, .pt-overlay { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: white; }
 .pt-view .print-renderer, .pt-overlay .print-renderer { flex: 1; }
@@ -46,3 +46,10 @@
 .pt-overlay.clean .erp-sheet { outline: none; }
 .pt-overlay.clean .pt-bar { position: absolute; top: 0; z-index: 1; opacity: 0; background: white; }
 .pt-overlay.clean .pt-bar:is(:hover,:focus-within) { opacity: 1; }
+
+.print-template-page.designing { display:flex; flex-direction:column; height:100%; min-height:0 }
+.print-template-page.designing > :is(header,.print-template-head,p) { flex:none; flex-wrap:wrap }
+.pt-sidebar { overflow:auto; padding:0 10px }
+.pt-sidebar > details :is(input,select) { flex:1 }
+.pt-view { overflow:auto }
+@media (max-width: 850px) { .pt-designer { grid-template-columns: 300px minmax(350px,1fr) } }

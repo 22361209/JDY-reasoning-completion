@@ -24,8 +24,11 @@
     :show-create="canCreate"
     :show-red-reverse="false"
     :show-void="false"
-    :show-close="false"
-    :show-unclose="false"
+    settlement
+    :show-close="kind === 'workOrder' && hasAction('audit') && rawStatus === 'AUDITED' && !form.closed"
+    :show-unclose="kind === 'workOrder' && hasAction('audit') && rawStatus === 'AUDITED' && form.closed"
+    :can-close="!submitting" :can-unclose="!submitting"
+    @close-document="orderAction('close')" @unclose-document="orderAction('reopen')"
     :show-freeze="false"
     :show-unfreeze="false"
     :show-delete="false"
@@ -52,6 +55,12 @@
     @push-down="primaryPush"
     @extra-action="secondaryPush"
   >
+    <template #retry>
+      <button class="detail-retry" v-if="intent?.billNo" :disabled="submitting" @click="retryDetail">重试加载详情 {{ intent.billNo }}</button>
+    </template>
+    <template v-if="kind === 'workOrder'" #joint>
+        <button class="joint-issue" type="button" :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
+    </template>
     <div class="form-layout outsourcing-document-form" :inert="submitting" :aria-busy="submitting">
       <section class="form-head-fields outsourcing-head-fields">
         <label>
@@ -83,13 +92,10 @@
           <textarea v-model.trim="form.remark" :disabled="!canEdit || (kind !== 'workOrder' && !batchEditable)" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
         </label>
       </section>
-      <div v-if="kind === 'workOrder'" class="pool-actions">
+      <div v-if="kind === 'workOrder' && (form.closed || rawStatus === 'AUDITED')" class="pool-actions">
         <strong v-if="form.closed">已结案</strong>
         <span v-if="rawStatus === 'AUDITED'">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
-        <button :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
-        <button :disabled="submitting" v-if="hasAction('audit') && rawStatus === 'AUDITED'" @click="orderAction(form.closed ? 'reopen' : 'close')">{{ form.closed ? '反结案' : '手动结案' }}</button>
       </div>
-      <button v-if="intent?.billNo" :disabled="submitting" @click="retryDetail">重试加载详情 {{ intent.billNo }}</button>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
       <strong v-if="message.includes('在制余额')" role="alert" style="color:#bb291d">{{ message }}</strong>
       <section v-if="kind === 'receipt' && (rawStatus === 'AUDITED' || (rawStatus === 'DRAFT' && form.mode !== 'VENDOR_SUPPLIED' && form.consumptions.length))">

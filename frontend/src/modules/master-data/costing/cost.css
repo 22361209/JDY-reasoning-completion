@@ -30,3 +30,11 @@
 .cost .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
 .cost .op{display:grid;grid-template-columns:1fr 94px 1fr 32px;gap:6px;margin-bottom:5px}
 @media(max-width:1150px){.cost .split{display:block}}
+
+.cost .pinned { position:sticky; top:0; left:0; z-index:2; padding:6px; background:white }
+.cost-identity { flex:1; min-width:100px; overflow-wrap:anywhere }
+.cost-identity summary { cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.cost .impact { max-height:52vh }
+.cost .impact th { top:44px }
+.cost-panel .cost.editor { overflow:visible }
+.cost.editor [role=alert] { overflow-wrap:anywhere; margin-bottom:8px }

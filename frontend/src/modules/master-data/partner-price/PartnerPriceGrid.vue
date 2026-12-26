@@ -38,7 +38,7 @@ async function copy(value: string) {
           <td style="min-width:96px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.tax_rate }}%</div></td>
           <td style="min-width:150px;text-align:right"><div v-for="p in row.prices" :key="p.currency_code">
             <button title="复制单价" @click="copy(p.unit_price)">{{ p.unit_price }}</button></div>{{ row.prices.length ? "" : "未定价" }}</td>
-          <td>{{ row.enabled ? "启用" : "停用" }}</td><td><slot :row="row" /></td>
+          <td>{{ row.enabled ? "启用" : "停用" }}</td><td class="price-actions"><slot :row="row" /></td>
         </tr>
         <tr v-if="!rows.length"><td :colspan="manage ? 13 : 12">{{ loading ? "加载中…" : "暂无对照" }}</td></tr>
       </tbody>
@@ -50,5 +50,6 @@ async function copy(value: string) {
 .price-grid td .benchmark { height:auto; display:grid; line-height:18px; color:#325488; font-size:12px }
 
 td div { height:36px; line-height:36px; font-variant-numeric:tabular-nums }
+.price-grid .price-actions { width:1%; white-space:nowrap; padding-inline:6px }
 td:last-child,th:last-child { position:sticky; right:0; background:white; box-shadow:-3px 0 6px #1231 }
 </style>

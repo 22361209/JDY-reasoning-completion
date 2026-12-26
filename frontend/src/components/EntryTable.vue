@@ -1,7 +1,7 @@
 <template>
   <TableCore
     ref="table"
-    kind="entry"
+    kind="entry" table-label="物料明细"
     test-id="entry-table-core"
     frame-class="entry-table"
     table-class="entry-native-table"
@@ -22,13 +22,6 @@
     @row-drop="handleEntryRowDrop"
     @row-dragend="handleEntryRowDragend"
   >
-    <template #tools>
-      <strong>物料明细</strong>
-
-      <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && focusedLine && !focusedLine.sourceOrderNo && !focusedLine.sourceDeliveryNoticeNo && !priceLocked(focusedLine) && lines.includes(focusedLine)"
-        type="button" data-testid="entry-copy-line" @click="emit('copyLine',lines.indexOf(focusedLine))">复制本行</button>
-      <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
-    </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
       <span v-if="column.key==='productName' && urgentLine(line.lineNo??lineIndex+1)" class="urgent-flag">{{urgentLine(line.lineNo??lineIndex+1)}}</span>
             <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
@@ -98,6 +91,8 @@
                   title="在下方新增行"
                   @click.stop="insertLineAfter(lineIndex)"
                 >+</button>
+                <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !line.sourceOrderNo && !line.sourceDeliveryNoticeNo && !priceLocked(line) && lines.includes(line)"
+                  type="button" class="row-copy" title="复制本行" aria-label="复制本行" data-testid="entry-copy-line" @click.stop="emit('copyLine',lineIndex)">⧉</button>
                 <button
                   type="button"
                   :disabled="!isDraft || sourceFixedQuantities"
@@ -609,7 +604,7 @@ const emit = defineEmits<{
   copyLine: [lineIndex: number];
   lineLifecycle: [lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze"];
   addLine: [];
-  refreshStock: [];
+
 }>();
 
 const entryRowKeys = new WeakMap<EntryLine, number>();
@@ -678,7 +673,6 @@ const businessMode=computed<DisplayMode>(() => {
 });
 const beginUndo=useEntryGrid({rows:()=>props.lines,party:()=>props.tradeForm ?? {},editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
-const focusedLine=ref<EntryLine>();
 const table = ref<InstanceType<typeof TableCore> | null>(null);
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
 const bulkFillLeft = ref(0);
@@ -905,7 +899,6 @@ function entryRowKey(line: EntryLine) {
 function entryRowAttrs(line: EntryLine, lineIndex: number) {
   return {
     "data-testid": `${props.testPrefix}-entry-row`,
-    onFocusin:()=>{focusedLine.value=line;},
     "data-line-no": lineLineNo(line, lineIndex)
   };
 }

@@ -11,12 +11,13 @@
         <span v-if="dirty" class="dirty-tip">未保存</span>
         <TradeOutputMenu v-if="tradeForm" :form="tradeForm" :allowed="canOutput" />
         <ActionBar document-mode :actions="documentActions" @action="handleAction">
+          <template #joint><slot name="joint" /></template>
           <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
         </ActionBar>
       </template>
     </DocumentCommandHeader>
 
-    <div v-if="persistent" data-testid="form-message" class="form-message document-message" role="alert">{{ message }}</div>
+    <div v-if="persistent" data-testid="form-message" class="form-message document-message" role="alert">{{ message }} <slot name="retry" /></div>
     <Transition name="feedback">
       <div v-if="visible && message && !persistent" class="doc-toast" data-testid="form-message" role="status">
         {{ message }} <button type="button" aria-label="关闭提示" @click="visible=false">×</button>
@@ -27,6 +28,7 @@
       <button v-if="canOverrideLock" type="button" data-testid="override-document-lock" @click="$emit('overrideLock')">踢走并编辑</button>
     </div>
 
+    <slot v-if="!persistent" name="retry" />
     <slot />
 
     <div v-if="pendingCreateConfirm" class="modal-mask" data-testid="new-document-unsaved-dialog">
@@ -88,6 +90,7 @@ const props = withDefaults(defineProps<{
   showReverse?: boolean;
   showRedReverse?: boolean;
   showVoid?: boolean;
+  settlement?: boolean;
   showClose?: boolean;
   showUnclose?: boolean;
   showFreeze?: boolean;
@@ -186,7 +189,11 @@ watch(() => JSON.stringify([
   props.confirmationContext?.()
 ]), clearCreateConfirmation, { flush: "sync" });
 onBeforeUnmount(() => { disposed = true; clearCreateConfirmation(); });
-const documentActions = computed(() => buildDocumentActions(props));
+const documentActions = computed(() => buildDocumentActions(props).map(action => {
+  if (props.settlement && action.key === "close") return { ...action, label: "手动结案" };
+  if (props.settlement && action.key === "unclose") return { ...action, label: "反结案" };
+  return action;
+}));
 watch(() => [props.locked, props.canCreate, props.showCreate], () => {
   if (props.locked || !props.canCreate || !props.showCreate) pendingCreateConfirm.value = false;
 }, { flush: "sync" });

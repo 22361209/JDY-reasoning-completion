@@ -135,7 +135,12 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <div class="cost-bar"><strong>牌号基价</strong>
 <select v-model="gradeId" aria-label="牌号" @change="run(rates)"><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}} · {{g.name}}</option></select>
 <small v-if="market">{{market.grade.density}} g/cm³</small>
-<template v-if="rights.geometry"><button class="end" @click="gradeDialog='new'">＋ 牌号</button><button v-if="market" @click="gradeDialog='edit'">维护密度</button></template></div>
+<AppButton v-if="rights.geometry" menu-label="牌号管理">牌号管理
+  <template #menu>
+    <button @click="gradeDialog='new'">新增牌号</button>
+    <button v-if="market" @click="gradeDialog='edit'">维护密度</button>
+  </template>
+</AppButton></div>
 <div class="fields" v-if="market">
 <label>含税元/吨<input v-model.trim="ton" :disabled="!rights.manage || !!rule" @input="kilo=convert(($event.target as HTMLInputElement).value.trim(),true)"></label>
 <label>含税元/kg<input v-model.trim="kilo" :disabled="!rights.manage || !!rule" @input="ton=convert(($event.target as HTMLInputElement).value.trim(),false)"></label>
@@ -151,8 +156,8 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <input v-model.trim="rule.extraKg" size="8" placeholder="加价"><span><input type="checkbox" v-model="rule.enabled"> 启用</span><button @click="rule=undefined">返回基价</button></div>
 <table v-else><tbody><tr v-for="r in market?.rates.rules" :key="r.id"><td>{{shapes[r.shape]}}</td><td>{{r.stateCode}}</td><td>{{axes[r.axis]}} {{r.axis==='STATE'?'':'('+r.lo+', '+(r.hi??'∞')+']'}}</td><td>＋{{r.extraKg}}</td><td>{{r.enabled?'启用':'停用'}}</td><td v-if="rights.manage"><button @click="edit(r)">调整</button></td></tr></tbody></table>
 </div></div>
-<div v-if="preview" class="cost-box scroll">
-<div class="cost-bar"><strong>调价影响 · {{preview.impacts.length}} 项</strong><button class="primary primary-action end" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
+<div v-if="preview" class="cost-box scroll impact">
+<div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><button class="primary primary-action end" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
 <table><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>原含税目标</th><th>新含税目标</th><th>涨跌率</th></tr></thead>
 <tbody><tr v-for="i in preview.impacts" :key="i.productId"><td>{{i.code}}</td><td>{{i.name}}</td><td>{{i.spec}}</td><td>{{i.before.includedPrice??state(i.before)}}</td><td>{{i.after.includedPrice??state(i.after)}}</td><td :class="{over:high(i.percent)}">{{i.locked?'已锁价':i.percent==null?'—':i.percent+'%'}}</td></tr></tbody></table>
 </div></div>

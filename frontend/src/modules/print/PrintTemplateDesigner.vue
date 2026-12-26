@@ -1,5 +1,7 @@
 <template>
   <div class="pt-designer">
+    <div class="pt-sidebar">
+      <details open><summary>模板信息</summary><slot name="metadata" /></details>
     <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
       <div v-if="editable()" class="pt-row"><button @click="upgrade">升级为 V2 毫米版式</button></div>
@@ -58,6 +60,7 @@
     </fieldset>
     <PrintLayoutEditor v-else-if="v2" :layout="v2" :busy="!editable()" :trade="trade" @edit="edited" />
     <div v-else>正在加载版式</div>
+    </div>
     <section class="pt-view">
       <div class="pt-bar">
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />

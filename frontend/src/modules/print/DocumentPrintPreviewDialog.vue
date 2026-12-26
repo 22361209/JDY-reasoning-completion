@@ -18,8 +18,7 @@
           <label class="pt-chip" v-for="(label,i) in layout.page.copyLabels" :key="i"><input type="checkbox" v-model="selected" :value="i" :disabled="printing" />{{ label }}</label>
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
-        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">打印</button>
-        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">导出 PDF</button>
+        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">打印 / 另存 PDF</button>
         <button v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
         <button @click="close">关闭</button>
       </div>

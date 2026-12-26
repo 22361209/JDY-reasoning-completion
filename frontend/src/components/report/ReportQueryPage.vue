@@ -7,6 +7,9 @@
         <p>{{ definition.description }}</p>
       </div>
       <div class="report-query-tools">
+        <button type="button" :aria-expanded="filtersExpanded" class="link-button" data-testid="report-filter-toggle" @click="filtersExpanded = !filtersExpanded">
+          {{ filtersExpanded ? "收起" : "展开" }}筛选（已生效 {{ summaryItems.length }}）
+        </button>
         <button type="button" :disabled="loading" data-testid="report-refresh" @click="refresh">刷新</button>
         <button type="button" :disabled="loading || exporting || !hasLoaded" data-testid="report-export" @click="exportCsv">
           {{ exporting ? "正在引出…" : "引出 CSV" }}
@@ -15,12 +18,6 @@
     </header>
 
     <form class="report-filter-card" data-testid="report-filter-form" @submit.prevent="query">
-      <div class="report-filter-heading">
-        <strong>筛选条件</strong>
-        <button type="button" class="link-button" data-testid="report-filter-toggle" @click="filtersExpanded = !filtersExpanded">
-          {{ filtersExpanded ? "收起" : "展开" }}
-        </button>
-      </div>
       <div v-if="filtersExpanded" class="report-filter-grid">
         <label>
           <span>开始日期</span>

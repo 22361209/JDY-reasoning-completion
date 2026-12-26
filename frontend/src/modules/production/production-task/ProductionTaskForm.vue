@@ -51,6 +51,9 @@
     @unfreeze-document="openLifecycleAction('unfreeze')"
     @push-down="pushDownMaterialIssue"
   >
+    <template #retry>
+      <button class="detail-retry" v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
+    </template>
     <p v-if="form.billNo">良品 {{ taskHead.goodQty }}　终废 {{ taskHead.scrapQty }}　已处理 {{ taskHead.processedQty }}　可报剩余 {{ taskHead.reportableRemaining }}　终废待补 {{ taskHead.pendingReplenishQty }}
       <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
         @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
@@ -63,7 +66,6 @@
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
     <div class="form-layout production-task-form">
-      <button v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
       <section class="form-head-fields production-task-head-fields">
         <label>
           <span>任务单号</span>
@@ -178,15 +180,13 @@
         kind="entry"
         test-id="production-task-material-table-core"
         frame-class="entry-table production-task-material-table"
+        table-label="子件/材料信息"
         table-class="entry-native-table"
         :columns="materialColumns"
         :rows="materialLines"
         :filter-value="materialCellText"
         :row-attrs="materialRowAttrs"
       >
-        <template #tools>
-          <h3 class="production-task-material-heading">子件/材料信息</h3>
-        </template>
         <template #cell="{ row: line, column, rowIndex }">
           <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
           <span

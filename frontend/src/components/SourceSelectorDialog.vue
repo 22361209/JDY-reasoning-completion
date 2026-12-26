@@ -85,6 +85,7 @@
           </TableCore>
         </div>
       </div>
+      <p v-if="message" class="form-error" :data-testid="`${testPrefix}-source-selector-message`">{{ message }}</p>
       <div class="source-selector-footer">
         <div class="source-selector-summary" :data-testid="`${testPrefix}-source-selector-summary`">
           <span v-if="loading" class="strong">明细加载中...</span>
@@ -108,11 +109,10 @@
           <span>{{ loading ? "分页加载中..." : `第 ${effectivePagination.page} / ${effectivePageCount} 页` }}</span>
           <button type="button" :disabled="loading || !canPageNext" @click="goPage(effectivePagination.page + 1)">下一页</button>
         </div>
-      </div>
-      <p v-if="message" class="form-error" :data-testid="`${testPrefix}-source-selector-message`">{{ message }}</p>
-      <div class="dialog-actions">
-        <button type="button" :data-testid="`${testPrefix}-source-selector-cancel`" @click="emit('close')">取消</button>
-        <button class="primary-action" type="button" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</button>
+        <div class="dialog-actions">
+          <button type="button" :data-testid="`${testPrefix}-source-selector-cancel`" @click="emit('close')">取消</button>
+          <button class="primary-action" type="button" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</button>
+        </div>
       </div>
     </div>
   </div>
