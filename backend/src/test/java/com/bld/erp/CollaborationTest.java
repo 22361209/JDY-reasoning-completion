@@ -215,7 +215,7 @@ class CollaborationTest extends HttpSecurityFixture {
             assertThat(result.toString()).doesNotContain(name,"打印模板","筛选预设");
             assertThat(result.path("message")).isEqualTo(denied.path("message"));
         } finally { remote.update("DELETE FROM sys_print_template WHERE id=?",template); }
-        for(String status:List.of("DISABLED","READY","MIGRATION_FAILED")) {
+        for(String status:List.of("DISABLED","READY","MIGRATION_FAILED","FAILED")) {
             boolean enabled=status.equals("MIGRATION_FAILED");
             assertThat(platform.update("UPDATE sys_account_set SET status=?,enabled=? WHERE id=?::uuid AND status='READY' AND enabled",
                 status,enabled,other.get("id"))).isOne();

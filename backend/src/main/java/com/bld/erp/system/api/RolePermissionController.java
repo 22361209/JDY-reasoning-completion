@@ -299,7 +299,7 @@ public class RolePermissionController {
     private List<Map<String,Object>> readyRoutes() {
         if(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_account_set
-                WHERE status NOT IN ('ARCHIVED','DELETED','FAILED') AND (status<>'READY' OR NOT enabled))
+                WHERE status NOT IN ('ARCHIVED','DELETED') AND (status<>'READY' OR NOT enabled))
             """,Boolean.class)) throw unverifiedReferences();
         return jdbcTemplate.queryForList(AccountSetView.SELECT +
             " FROM sys_account_set a WHERE a.status='READY' AND a.enabled ORDER BY a.id");
