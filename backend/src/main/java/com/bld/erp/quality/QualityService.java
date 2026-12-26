@@ -89,6 +89,10 @@ public class QualityService {
         var original=upload(input,photo);
         try(var batch=new PrivateImages.Batch()) {
             try { PrivateImages.render(batch,original,photo); }
+            catch(PrivateImages.RenderBusy busy) {
+                // Do not race an in-flight request to a terminal receipt for this key.
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
+            }
             catch(ResponseStatusException | java.io.UncheckedIOException failure) {
                 if(photo) throw failure;
                 // Never publish a partial batch. Allocate a FAILED attempt under the same product lock.

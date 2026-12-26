@@ -35,6 +35,14 @@ class PrivateImageTest(unittest.TestCase):
         stdout.write(b'dump')
 
     def sql(self, sql):
+        if sql.startswith('SELECT oid::text FROM pg_database'):
+            self.staging = sql.split("'")[1]
+            self.assertTrue(self.staging.startswith('jdy_restore_'))
+            return '16392'
+        if sql.startswith("SELECT json_build_object('system'"):
+            self.assertIn('FROM pg_database WHERE oid=16392', sql)
+            self.assertIn("datname='" + self.database + "'", sql)
+            return json.dumps(dict(system=self.instance, name=self.staging, target=None))
         return '0'
 
     def other(self, database):
@@ -88,11 +96,13 @@ class PrivateImageTest(unittest.TestCase):
             self.assertEqual(list(root.glob('*.staging-*')), [])
             archived_second.write_bytes(b'abc')
 
+            real_sql = self.sql
+
             def rename_error(sql):
                 if sql.startswith('ALTER DATABASE'):
                     self.assertEqual(backup.private_path(target, second).read_bytes(), b'abc')
                     raise backup.BackupError('rename refused')
-                return '0'
+                return real_sql(sql)
 
             with patch.object(self, 'sql', side_effect=rename_error), self.assertRaisesRegex(
                     backup.BackupError, 'rename refused'):
@@ -102,6 +112,47 @@ class PrivateImageTest(unittest.TestCase):
             backup.restore(self, directory, self.database, target)
             self.assertEqual(backup.private_path(target, second).read_bytes(), b'abc')
             self.assertEqual(backup.private_path(target, item).read_bytes(), b'abc')
+            # A transport error after COMMIT must return success. Unreachable, incomplete or
+            # contradictory catalog evidence must retain the published files for reconciliation.
+            for outcome in ('committed', 'unreachable', 'unknown', 'other_cluster', 'missing'):
+                with self.subTest(rename=outcome):
+                    root_out = root / outcome
+                    calls = []
+
+                    def lost_response(sql):
+                        calls.append(sql)
+                        if sql.startswith('ALTER DATABASE'):
+                            self.assertTrue(root_out.is_dir())
+                            raise backup.BackupError('psql failed')
+                        if sql.startswith("SELECT json_build_object('system'"):
+                            self.assertIn('FROM pg_database WHERE oid=16392', sql)
+                            if outcome == 'unreachable':
+                                raise OSError('database disconnected')
+                            if outcome == 'unknown':
+                                return ''
+                            if outcome == 'other_cluster':
+                                return json.dumps(dict(system='different', name=self.staging, target=None))
+                            if outcome == 'missing':
+                                return json.dumps(dict(system=self.instance, name=None, target='54123'))
+                            return json.dumps(dict(system=self.instance, name=self.database, target='16392'))
+                        return real_sql(sql)
+
+                    with patch.object(self, 'sql', side_effect=lost_response):
+                        if outcome == 'committed':
+                            self.assertTrue(backup.restore(self, directory, self.database, root_out)['ok'])
+                        elif outcome == 'missing':
+                            with self.assertRaisesRegex(backup.BackupError, 'psql failed'):
+                                backup.restore(self, directory, self.database, root_out)
+                        else:
+                            with self.assertRaisesRegex(backup.BackupError, 'OID 16392.*Manual reconciliation required'):
+                                backup.restore(self, directory, self.database, root_out)
+                    self.assertFalse(any(sql.startswith('DROP DATABASE') for sql in calls))
+                    self.assertEqual(list(root.glob('*.staging-*')), [])
+                    if outcome == 'missing':
+                        self.assertFalse(root_out.exists())
+                    else:
+                        for image in (item, second):
+                            self.assertEqual(backup.private_path(root_out, image).read_bytes(), b'abc')
             account['database_id'] = str(uuid.uuid4())
             with self.assertRaisesRegex(backup.BackupError, 'account sets'):
                 backup.restore(self, directory, self.database, root / 'wrong')

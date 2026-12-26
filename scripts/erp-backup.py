@@ -483,6 +483,34 @@ def verify(directory, require_current=True):
     return manifest
 
 
+def reconcile_rename(pg, system_id, oid, staging, database):
+    """Resolve a lost psql acknowledgement using one snapshot on the same cluster."""
+    warning = (f'Database rename uncertain for OID {oid}. Preserve the database and any published private images. '
+               'Manual reconciliation required before retrying restore.')
+    try:
+        state = json.loads(pg.sql(
+            "SELECT json_build_object('system',system_identifier::text,"
+            "'name',(SELECT datname FROM pg_database WHERE oid=" + oid + "),"
+            "'target',(SELECT oid::text FROM pg_database WHERE datname=" + literal(database) + ")) "
+            "FROM pg_control_system();"))
+        require(state['system'] == system_id, warning)
+        name, target = state['name'], state['target']
+        if name == database and target == oid:
+            return True
+        require(target is None or (isinstance(target, str) and re.fullmatch(r'[1-9][0-9]*', target)
+                                   and target != oid), warning)
+        if name == staging:
+            # Fence a still-running ALTER before allowing image removal. A lost DROP acknowledgement
+            # must also leave the images intact. Never drop a database by its target name.
+            pg.sql('DROP DATABASE ' + identifier(staging) + ' WITH (FORCE);')
+        else:
+            require(name is None, warning)
+        return False
+    except Exception:
+        # Never relay SQL output, credentials, or an unverified cleanup recommendation.
+        raise BackupError(warning) from None
+
+
 def restore(pg, directory, database, private_root=None):
     start = time.monotonic()
     manifest = verify(directory)  # All input validation precedes any database mutation.
@@ -511,6 +539,8 @@ def restore(pg, directory, database, private_root=None):
             require(attachments == json.loads((directory / 'attachments.json').read_bytes()), 'Restored attachments differ')
             images = private_refs(query, actual)
             require(images == manifest.get('privateImages', []), 'Restored private image references differ')
+        oid = pg.sql('SELECT oid::text FROM pg_database WHERE datname=' + literal(staging) + ';')
+        require(re.fullmatch(r'[1-9][0-9]*', oid), 'Cannot identify staging database')
         if images:
             require(private_root is not None and not private_root.exists() and not private_root.is_symlink()
                     and '..' not in private_root.parts and not private_root.resolve().is_relative_to(directory.resolve()),
@@ -525,10 +555,16 @@ def restore(pg, directory, database, private_root=None):
             require(not os.path.lexists(private_root), 'Private root already exists')
             os.rename(scratch, private_root)
             owned_images = private_root
-        # Rename is atomic and refuses a concurrently-created target. No --clean/overwrite path exists.
-        pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
+        # From this point loss of the command response does not imply rollback. Disarm both
+        # cleanup paths until the original database identity proves removal is safe.
         created = False
-        owned_images = None
+        published_images, owned_images = owned_images, None
+        try:
+            pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
+        except Exception:
+            if not reconcile_rename(pg, identity['systemIdentifier'], oid, staging, database):
+                owned_images = published_images
+                raise
         return {'ok': True, 'database': database, 'restoreSeconds': round(time.monotonic() - start, 3),
                 'tables': len(actual['tables']), 'attachments': len(attachments), 'snapshotAt': manifest['snapshotAt'],
                 'databaseRestoredAt': datetime.now(timezone.utc).isoformat(),

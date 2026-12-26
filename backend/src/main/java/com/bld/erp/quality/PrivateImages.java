@@ -120,7 +120,10 @@ class PrivateImages {
 
     private static final ReentrantLock RENDER=new ReentrantLock(true);
 
-    private static FileLock claim(FileChannel channel,long until) throws IOException,InterruptedException {
+    // No rendering result exists when admission fails. Keep this separate from decoder errors.
+    static final class RenderBusy extends Exception {}
+
+    private static FileLock claim(FileChannel channel,long until) throws IOException,InterruptedException,RenderBusy {
         while(System.nanoTime()<until) {
             try {
                 var lock=channel.tryLock();
@@ -128,18 +131,18 @@ class PrivateImages {
             } catch(OverlappingFileLockException busy) { /* another context in the same JVM */ }
             Thread.sleep(50);
         }
-        throw QualityService.bad();
+        throw new RenderBusy();
     }
 
     // One bounded queue across JVMs on the shared private root. Neither lock needs a DB lease.
-    static void render(Batch batch,Image original,boolean photo) {
+    static void render(Batch batch,Image original,boolean photo) throws RenderBusy {
         if(TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("Cannot render inside a transaction");
         Path work=batch.work;
         try {
             batch.stage("source",original);
             long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
-            check(RENDER.tryLock(10,TimeUnit.SECONDS));
+            if(!RENDER.tryLock(10,TimeUnit.SECONDS)) throw new RenderBusy();
             try(var channel=FileChannel.open(root().resolve(".render.lock"),
                     StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
                 var lock=claim(channel,until); var script=PrivateImages.class.getResourceAsStream("/quality-render.py")) {
@@ -168,6 +171,6 @@ class PrivateImages {
                 }
             } finally { RENDER.unlock(); }
         } catch(IOException e) { throw new UncheckedIOException(e); }
-        catch(InterruptedException e) { Thread.currentThread().interrupt(); throw QualityService.bad(); }
+        catch(InterruptedException e) { Thread.currentThread().interrupt(); throw new RenderBusy(); }
     }
 }

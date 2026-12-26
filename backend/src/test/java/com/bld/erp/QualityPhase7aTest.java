@@ -64,6 +64,50 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             return entries.filter(Files::isDirectory).filter(p->p.getFileName().toString().startsWith(".render-")).count();
         }
     }
+    JsonNode busyReplay(ObjectNode upload) throws Exception {
+        var root=Path.of(System.getenv("BLD_PRIVATE_ROOT"));
+        // A lock held outside the process queue must also time out without consuming this key.
+        try(var channel=java.nio.channels.FileChannel.open(root.resolve(".render.lock"),
+                StandardOpenOption.CREATE,StandardOpenOption.WRITE);
+            var lock=channel.lock()) {
+            send("drawings",upload,503);
+            assertThat(staging(root)).isZero();
+        }
+        var admitted=new CountDownLatch(1);
+        var resume=new CountDownLatch(1);
+        try(var pool=Executors.newVirtualThreadPerTaskExecutor()) {
+            var original=pool.submit(()->{
+                // Pause only the first thread after it has acquired both real locks. The duplicate
+                // uses the normal lock deadline and the original runs the real decoder on release.
+                var images=Class.forName("com.bld.erp.quality.PrivateImages");
+                try(var barrier=org.mockito.Mockito.mockStatic(images,call->{
+                    var result=call.callRealMethod();
+                    if(result instanceof java.nio.channels.FileLock) {
+                        admitted.countDown();
+                        assertThat(resume.await(30,TimeUnit.SECONDS)).isTrue();
+                    }
+                    return result;
+                })) {
+                    return send("drawings",upload,200);
+                }
+            });
+            try {
+                assertThat(admitted.await(10,TimeUnit.SECONDS)).isTrue();
+                send("drawings",upload,503);
+                assertThat(original.isDone()).isFalse();
+                assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing",Integer.class)).isZero();
+                assertThat(raw.queryForObject("SELECT count(*) FROM quality_receipt WHERE request_id=?::uuid",
+                    Integer.class,upload.get("requestId").asText())).isZero();
+                assertThat(staging(root)).isOne();
+            } finally { resume.countDown(); }
+            var published=original.get(20,TimeUnit.SECONDS);
+            assertThat(send("drawings",upload,200)).isEqualTo(published);
+            assertThat(published.get("version").asInt()).isOne();
+            assertThat(staging(root)).isZero();
+            return published;
+        }
+    }
+
     void blockedRender(ObjectNode upload,JsonNode drawing) throws Exception {
         var root=Path.of(System.getenv("BLD_PRIVATE_ROOT"));
         assertThat(staging(root)).isZero();
@@ -120,8 +164,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         for(String bad:List.of("<svg></svg>","<html></html>"))
             send("drawings",upload.deepCopy().put("data",Base64.getEncoder().encodeToString(bad.getBytes())),400);
         upload.put("requestId",UUID.randomUUID().toString());
-        var drawing=send("drawings",upload,200);
-        assertThat(send("drawings",upload,200)).isEqualTo(drawing);
+        var drawing=busyReplay(upload);
         assertThat(read("products/"+product).get("activeInspection").isNull()).isTrue();
         String did=drawing.path("drawingId").asText();
         var spec=cmd(0).put("productId",product).put("stage","DAILY").put("drawingId",did);
