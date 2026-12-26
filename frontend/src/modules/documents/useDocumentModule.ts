@@ -235,7 +235,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       expectedAccountSetId: form.expectedAccountSetId ?? ""
     };
   }
-  const form = reactive<OrderForm>({
+  // 客户输入会覆盖 partyCode 并清空 partyId，通知来源客户随草稿单独保留。
+  const form = reactive<OrderForm & { confirmedCustomerCode?: string }>({
     ...config.initialForm,
     ...(usesStockCountProtocol ? { expectedAccountSetId: session.accountSetId.value } : {}),
     lines: config.initialForm.lines.map((line) => ({ ...line }))
@@ -464,6 +465,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.redReverseBillNo = undefined;
     form.redSourceBillNo = undefined;
     form.partyCode = "";
+    if (config.saveType === "salesOut") form.confirmedCustomerCode = undefined;
     form.partyName = "";
     applyConfiguredParty();
     form.department = config.defaultDepartment;
@@ -520,6 +522,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.partyName = config.partyKind === "supplier" ? document.supplier || "" : document.customer || "";
     }
     form.billDate = document.billDate;
+    if (config.saveType === "salesOut") form.confirmedCustomerCode = form.partyCode;
     form.partyId = undefined;
     if (form.tradeType) {
       Object.assign(form,sourceFx(document));
@@ -792,6 +795,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.redReverseBillNo = undefined;
     form.redSourceBillNo = undefined;
     form.partyCode = draft.partyCode;
+    if (config.saveType === "salesOut") form.confirmedCustomerCode = draft.partyCode;
     form.partyName = draft.partyName || "";
     form.billDate = draft.billDate;
     Object.assign(form,sourceFx(draft),{partyId:undefined});
@@ -1387,6 +1391,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   function markDirty() {
     if (!canEdit.value) return;
+    if (config.saveType === "salesOut" && form.lines[0]?.sourceNoticeLineId) form.confirmedCustomerCode ??= form.partyCode;
     invalidateEntryPasteForEdit();
     markDocumentDirty();
   }
@@ -1739,7 +1744,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ? config.partyOptions?.()[0] ?? option
       : option;
     const defaultCurrency = selectedOption.defaultCurrencyCode ?? "CNY";
-    if (config.saveType === "salesOut" && form.partyCode !== selectedOption.code) {
+    if (config.saveType === "salesOut" && form.confirmedCustomerCode !== selectedOption.code) {
       form.lines = [];
       form.sourceOrderNo = "";
       form.partyId = undefined;
@@ -1747,6 +1752,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
     if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
     form.partyCode = selectedOption.code;
+    if (config.saveType === "salesOut") form.confirmedCustomerCode = selectedOption.code;
     form.partyName = selectedOption.name;
     activeSelector.value = "";
     markDirty();

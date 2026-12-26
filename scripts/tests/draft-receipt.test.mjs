@@ -712,7 +712,7 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
 
 test("采购连续回执更新版本，跳号明细按实际行号定位", () => {
   const state = { form: { lines: [{lineNo: 7, lineId: "L7"}, {lineNo: 1, lineId: "L1"}] }, versioned: true };
-  run(section(shared, "function syncPurchaseReceipt", "const form = reactive<OrderForm>") +
+  run(section(shared, "function syncPurchaseReceipt", "const form = reactive<") +
     section(shared, "function normalizeDocumentVersion", "function normalizeDownstreamDocs"), state);
   for (const version of [0, 1, "2", "9007199254740993"]) {
     state.syncPurchaseReceipt({id: "P1", version});
@@ -1260,15 +1260,34 @@ test("采购未知结果保留至确定拒绝，新建、切单、推单、切�
   assert.equal(new Set(s.posts.map(p=>p.requestId)).size,6);
 });
 
-test("出库草稿同客户保留来源，切换客户同步清空通知和急发短发决定", () => {
-  const form = {billNo:"OUT",tradeType:"salesOut",partyCode:"A",sourceOrderNo:"OLD",
-    lines:[{sourceNoticeLineId:"L",urgentDirectShip:true,shortResolution:"SHORT_RELEASE_TO_ORDER"}]};
+test("出库草稿手输后重选同客户保留来源，切换客户同步清空通知和急发短发决定", () => {
+  const form = {billNo:"OUT",tradeType:"salesOut",partyCode:"",lines:[]};
   const state = {form,config:{saveType:"salesOut",partyKind:"customer"},canEdit:ref(true),
-    activeSelector:ref(""),lookup:noop,markDirty:noop,focusNextAfterSelector:noop};
-  run(section(shared,"function selectPartyOption(","function masterOptionsForType(")+"globalThis.select=selectPartyOption",state);
-  state.select({code:"A",id:"1"},"party");
-  assert.equal(form.lines.length,1);
-  state.select({code:"B",id:"2"},"party");
+    props:{form,partyType:"customer"},partySelectorId:ref("party"),canEditDocumentHead:()=>true,
+    emit:(event,...args)=>state[event](...args),searchMasterOptions:noop,
+    activeSelector:ref(""),invalidateEntryPasteForEdit:noop,markDocumentDirty:noop,focusNextAfterSelector:noop};
+  run([tradeDependencies,
+    section(read("components/DocumentForm.vue"),"function inputDocumentHeadLookup(","function keydownDocumentHeadLookup("),
+    section(shared,"function markDirty()","function invalidateEntryPasteForEdit()"),
+    section(shared,"function handleMasterInput(","async function searchMasterOptions("),
+    section(shared,"function selectPartyOption(","function masterOptionsForType(")
+  ].join("\n"),state);
+  const selectA = () => state.selectPartyOption({code:"A",id:"1"},"party");
+  selectA();
+  form.sourceOrderNo = "OLD";
+  const line = {sourceDeliveryNoticeNo:"N",sourceNoticeLineId:"L",urgentDirectShip:true,shortResolution:"SHORT_RELEASE_TO_ORDER"};
+  form.lines = [{...line}];
+  selectA();
+  assert.deepEqual(form.lines,[line]);
+  state.inputDocumentHeadLookup({name:"partyCode"},"A");
+  selectA();
+  assert.deepEqual(form.lines,[line]);
+  assert.equal(form.sourceOrderNo,"OLD");
+  state.inputDocumentHeadLookup({name:"partyCode"},"B");
+  assert.equal(form.partyCode,"B");
+  assert.equal(form.partyId,undefined);
+  assert.deepEqual(form.lines,[line]);
+  state.selectPartyOption({code:"B",id:"2"},"party");
   assert.equal(form.lines.length,0);
   assert.equal(form.sourceOrderNo,"");
   assert.equal(form.partyId,"2");
