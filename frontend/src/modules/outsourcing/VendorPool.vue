@@ -15,6 +15,7 @@
       <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
     </form>
     <p v-if="error" role="alert">{{ error }}</p>
+    <div class="pool-grid">
     <table>
       <thead><tr>
         <th v-if="view !== 'summary'">单号 / 日期</th>
@@ -26,7 +27,7 @@
         <th>操作</th>
       </tr></thead>
       <tbody><tr v-for="(row,i) in rows" :key="i">
-        <td v-if="view !== 'summary'">{{ row.billNo }}<br>{{ row.billDate }}</td>
+        <td v-if="view !== 'summary'">{{ row.billNo }} · {{ row.billDate }}</td>
         <td>{{ row.supplierName }}</td><td>{{ row.materialCode }}</td><td>{{ row.materialName }}</td><td>{{ row.spec }}</td><td>{{ row.unit }}</td>
         <template v-if="view === 'summary'">
           <td>{{ row.totalOpeningQty }}</td><td>{{ row.totalIssuedQty }}</td><td>{{ row.totalReturnedQty }}</td><td>{{ row.totalConsumedQty }}</td>
@@ -49,6 +50,7 @@
         </template>
       </tr></tbody>
     </table>
+    </div>
     <p v-if="!rows.length">未查到符合条件的记录</p>
     <footer><button :disabled="page===1" @click="refresh(page-1)">上一页</button>第 {{ page }} 页 · 共 {{ total }} 条
       <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
@@ -83,7 +85,7 @@
             </select></label>
             <label v-else>报废原因 <input required v-model.trim="line.reason" /></label>
           </div>
-          <label>备注 <input v-model="doc.remark" /></label>
+          <label data-field="remark">单据备注 <textarea rows="1" v-model="doc.remark" /></label>
         </fieldset>
         <p role="alert">{{ error }}</p>
         <button type="button" :disabled="busy" @click="closeDetail">关闭</button>
@@ -240,16 +242,19 @@ header,form,footer { display:flex; gap:12px; align-items:center; margin-bottom:1
 h2,h3 { margin:0 auto 0 0; font-size:17px; }
 input,button,select { border:1px solid #d2dbe7; background:white; border-radius:5px; padding:6px 10px; }
 button,a { color:#1666ae; cursor:pointer; }
-button:disabled { opacity:.5; }
+button:disabled { opacity:1; color:#576778; background:#f5f7f9; cursor:not-allowed; }
 .primary { color:white; background:#1166bc; }
-table { width:100%; white-space:nowrap; border-collapse:collapse; margin-bottom:16px; }
-td,th { padding:9px; text-align:left; border-bottom:1px solid #edf0f5; }
+.pool-grid { overflow-x:auto; }
+table { width:100%; min-width:100%; table-layout:auto; white-space:nowrap; border-collapse:separate; border-spacing:0; margin-bottom:16px; }
+td button { height:26px; min-height:0; padding:0 8px; }
+td,th { height:var(--erp-table-row-entry); padding:0 9px; text-align:left; border-bottom:1px solid #edf0f5; }
 th { background:#f3f7fc; }
 aside,.shade { position:fixed; inset:0; z-index:500; }
 aside { left:auto; width:min(900px,85vw); overflow:auto; padding:24px; background:white; box-shadow:-10px 0 30px #172d4926; }
 .shade { display:grid; place-items:center; background:#102d4944; }
-.sheet { display:block; padding:24px; max-height:85vh; overflow:auto; background:white; border-radius:10px; }
-fieldset { border:0; padding:0; }
+.sheet { display:block; max-width:95vw; padding:24px; max-height:85vh; overflow:auto; background:white; border-radius:10px; }
+fieldset { display:grid; grid-template-columns:minmax(0,1fr); border:0; padding:0; min-width:0; }
+.sheet [data-field="remark"] { display:grid; min-width:0; grid-column:1 / -1; margin-inline:0; }
 label { display:inline-block; margin:6px; }
 [role=alert] { color:#bc3127; }
 </style>

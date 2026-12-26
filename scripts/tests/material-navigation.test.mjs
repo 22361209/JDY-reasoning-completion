@@ -862,7 +862,16 @@ test("material records keep cost controls and independent fitment, entry rows an
   assert.match(opening, /v-if="canEdit && table\?\.activeCount" #tools/);
   const issue = read("modules/outsourcing/OutsourcingDocumentForm.vue");
   assert.match(issue, /kind === 'issue' && batchEditable && lines.length > 1/);
-  assert.doesNotMatch(issue, /:can-add|key: "remove"/);
+  const rowControls = issue.match(/<template v-if="column.key === 'rowNo'">([\s\S]*?)<\/template>\s*<span v-else-if=/)?.[1];
+  assert.ok(rowControls, "the sequence cell must not render a second value block");
+  assert.match(rowControls, /v-if="kind === 'workOrder' && canEdit"[^>]*can-add can-remove/);
+  assert.doesNotMatch(rowControls.slice(rowControls.indexOf("v-else")), /can-add/);
+  assert.doesNotMatch(issue, /key: "remove"/);
+  assert.match(issue, /productInput\?\.focus\(\)/);
+  assert.match(issue, /function clearParentLine\(\)[^]*?lines\.splice\(0, lines\.length, emptyLine\(\)\)/);
+  assert.match(issue, /'data-testid':testPrefix\+'-entry-row'/);
+  assert.match(issue, /'outsourcing-component-entry-row'/);
+  assert.match(issue, /tr\[data-entry-kind\] td\)\s*\{\s*padding-block: 0;/);
   for (const path of ["purchase/purchase-requisition/PurchasePlanningEntryTable", "master-data/fitment/FitmentEditor",
     "master-data/costing/CostCardEditor", "master-data/partner-price/PartnerPricePage"]) {
     assert.match(read("modules/"+path+".vue"), /<EntryRowActions[^]*?@add=[^]*?@remove=/);

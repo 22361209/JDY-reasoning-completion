@@ -57,7 +57,7 @@
           <input v-model="form.department" data-testid="purchase-requisition-department" readonly />
         </label>
         <TradeBar :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
-        <label class="requisition-remark">备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
+        <label data-field="remark">单据备注 <textarea rows="1" v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
       <div v-if="quantityError || generated.length">

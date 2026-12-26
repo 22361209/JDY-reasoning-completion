@@ -66,7 +66,7 @@
           统一生产部门
           <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
         </label>
-        <label v-if="form.sourceType==='SELF'">计划原因<input v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
+        <label v-if="form.sourceType==='SELF'" data-field="remark">单据备注（计划原因）<textarea rows="1" v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
         <span v-if="legacySales">历史销售计划未关联订单行</span>
       </section>
       <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId"

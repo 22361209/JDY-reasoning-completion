@@ -55,6 +55,12 @@ export function checkConstitution(path, source, changedLines) {
   for (const m of clean.matchAll(/(?:\bbackground(?:-color)?|--[\w-]*(?:create|button|btn|primary)[\w-]*)\s*:\s*[^;{}"']+/gi)) {
     if (greenFill(m[0])) report('green-button', m)
   }
+  for (const m of clean.matchAll(/<input\b[^>]*\bv-model(?:\.trim)?\s*=\s*["'](?:form|doc)\.(?:remark|planReason)["'][^>]*>/gi))
+    report('single-line-document-remark', m)
+  for (const m of clean.matchAll(/[^{}]*\[data-field=["']remark["']\][^{}]*\{[^{}]*\}/g)) {
+    if (/grid-column\s*:\s*(?!\s*1\s*\/\s*-1\s*[;}])[^;}]+|resize\s*:\s*(?:none|vertical|horizontal)/.test(m[0]))
+      report('restricted-document-remark', m)
+  }
   return findings
 }
 

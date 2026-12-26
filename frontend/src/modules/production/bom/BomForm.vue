@@ -56,9 +56,9 @@
             <span>版本号</span>
             <input :value="form.versionNo || '保存后生成'" disabled />
           </label>
-          <label class="wide">
+          <label data-field="remark">
             <span>BOM 备注</span>
-            <textarea v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
+            <textarea rows="1" v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
           </label>
         </div>
       </section>
@@ -1053,13 +1053,6 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
   color: #d1412f;
 }
 
-.bom-fields textarea {
-  resize: vertical;
-}
-
-.bom-fields .wide {
-  grid-column: 1 / -1;
-}
 
 .bom-product-section {
   border-top: 1px solid #e6edf5;

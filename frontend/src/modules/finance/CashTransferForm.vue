@@ -55,7 +55,7 @@
         <label><span>转入账户</span><select v-model="form.targetAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-target-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in targetAccounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
         <label><span>币种</span><input :value="form.currency || '随账户确定'" disabled data-testid="cash-transfer-currency" /></label>
         <label><span>转账金额</span><input v-model="form.amount" type="text" inputmode="decimal" :disabled="!canEdit" data-testid="cash-transfer-amount" @input="markDirty" /></label>
-        <label class="cash-transfer-remark"><span>备注</span><input v-model="form.remark" :disabled="!canEdit" data-testid="cash-transfer-remark" @input="markDirty" /></label>
+        <label data-field="remark"><span>单据备注</span><textarea rows="1" v-model="form.remark" :disabled="!canEdit" data-testid="cash-transfer-remark" @input="markDirty" /></label>
         <details v-if="form.billNo"><summary>单据详情</summary><span data-testid="cash-transfer-status-version">{{ statusLabel }} / v{{ form.version }}</span></details>
       </div>
     </section>
@@ -271,6 +271,5 @@ defineExpose({ startNew, loadByBillNo });
 .cash-transfer-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 14px 18px; }
 .cash-transfer-grid label { display: grid; gap: 6px; color: #425466; font-size: 13px; }
 .cash-transfer-grid input, .cash-transfer-grid select { min-width: 0; min-height: 32px; border: 1px solid #ccd5df; border-radius: 3px; padding: 5px 8px; background: #fff; color: #1d2a38; }
-.cash-transfer-remark { grid-column: span 2; }
 @media (max-width: 760px) { .cash-transfer-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); } }
 </style>

@@ -85,7 +85,7 @@
       v-else-if="field.type === 'textarea'"
       :value="value"
       :placeholder="field.placeholder"
-      rows="3"
+      :rows="variant === 'document' ? 1 : 3"
       :readonly="field.readonly"
       :disabled="disabled"
       :data-testid="field.testId"

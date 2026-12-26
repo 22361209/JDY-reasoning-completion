@@ -88,9 +88,9 @@
             <option value="VENDOR_SUPPLIED">外协自带料</option>
           </select>
         </label>
-        <label class="form-head-field-wide">
+        <label data-field="remark">
           单据备注
-          <textarea v-model.trim="form.remark" :disabled="!canEdit || (kind !== 'workOrder' && !batchEditable)" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
+          <textarea rows="1" v-model.trim="form.remark" :disabled="!canEdit || (kind !== 'workOrder' && !batchEditable)" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
         </label>
       </section>
       <div v-if="kind === 'workOrder' && (form.closed || rawStatus === 'AUDITED')" class="pool-actions">
@@ -118,14 +118,18 @@
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
-        :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
+        :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
-          <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex"
-            :can-remove="kind === 'issue' && batchEditable && lines.length > 1"
-            @remove="removeIssueLine(rowIndex)" />
-      <span v-if="column.key==='productName' && urgentLine(line.lineNo)" class="urgent-flag">{{urgentLine(line.lineNo)}}</span>
-          <span v-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
-            <input v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码"
+          <template v-if="column.key === 'rowNo'">
+            <EntryRowActions v-if="kind === 'workOrder' && canEdit" :index="rowIndex"
+              can-add can-remove add-label="选入母件（加工单仅一个母件）" remove-label="清空本行母件"
+              @add="productInput?.focus()" @remove="clearParentLine" />
+            <EntryRowActions v-else :index="rowIndex"
+              :can-remove="kind === 'issue' && batchEditable && lines.length > 1"
+              @remove="removeIssueLine(rowIndex)" />
+          </template>
+          <span v-else-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
+            <input ref="productInput" v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码" placeholder="输入编码或名称"
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
               @input="handleMasterInput('product', line.productCode, 'parent-product')"
               @blur="invalidateLineTargets" @keydown="handleSelectorKeydown($event, 'parent-product')" />
@@ -144,7 +148,10 @@
             type="text" inputmode="decimal" :data-testid="testPrefix+'-qty-' + line.lineNo" aria-label="数量" @input="recalculate" />
           <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
             :data-testid="testPrefix+'-date-' + line.lineNo" type="date" aria-label="计划交货日期" @input="markDirty" />
-          <span v-else class="entry-cell-value">{{ line[column.key as keyof EntryLine] }}</span>
+          <span v-else class="entry-cell-value">
+            <span v-if="column.key === 'productName' && urgentLine(line.lineNo)" class="urgent-flag">{{ urgentLine(line.lineNo) }}</span>
+            {{ line[column.key as keyof EntryLine] }}
+          </span>
         </template>
       </TableCore>
 
@@ -157,7 +164,7 @@
         <TableCore
           kind="entry"
           test-id="outsourcing-component-demand-table"
-          :row-attrs="()=>({ 'data-entry-kind': 'outsourcing-component' })"
+          :row-attrs="()=>({ 'data-entry-kind': 'outsourcing-component', 'data-testid': 'outsourcing-component-entry-row' })"
           frame-class="entry-table component-demand-table"
           table-class="entry-native-table"
           :columns="componentDemandColumns"
@@ -399,20 +406,29 @@ const sourcePlaceholder = computed(() => {
   }
   return props.kind === "return" || props.kind === "scrap" ? "如 WWRK000001" : "如 WWJG000001";
 });
+// 保存和粘贴共用单母件约束。加号选入母件，移除后保留一行编辑位。
+const productInput = ref<HTMLInputElement>();
+function clearParentLine() {
+  if (props.kind !== "workOrder" || !canEdit.value || submitting.value) return;
+  invalidateLineTargets();
+  lines.splice(0, lines.length, emptyLine());
+  componentLines.splice(0);
+  recalculate();
+}
 function removeIssueLine(index: number) {
   if (props.kind !== "issue" || !batchEditable.value || lines.length <= 1 || !lines[index]) return;
   lines.splice(index, 1);
   markDirty();
 }
 const lineColumns = computed<TableCoreColumn[]>(() => [
-  { key: "rowNo", title: "序号", width: 48, fixed: "left", auxiliary: true, align: "center" },
-  { key: "productCode", title: "物料编码", width: 155 },
-  { key: "productName", title: "物料名称", width: 165 },
-  { key: "spec", title: "规格型号", width: 135 },
-  { key: "unit", title: "单位", width: 80 },
-  { key: "warehouseCode", title: "仓库", width: 108 },
+  { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", auxiliary: true, align: "center", resizable: false, configurable: false, headerClass: "entry-row-no-cell", cellClass: "entry-row-no-cell" },
+  { key: "productCode", title: "物料编码", width: 144, configurable: props.kind !== "workOrder" },
+  { key: "productName", title: "物料名称", width: 150 },
+  { key: "spec", title: "规格型号", width: 120 },
+  { key: "unit", title: "单位", width: 66 },
+  { key: "warehouseCode", title: "仓库", width: 98 },
   ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
-  { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 116 },
+  { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 100, align: "right" },
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
 ]);
 const sourceSelectorColumns: SourceSelectorColumn[] = [
@@ -1244,7 +1260,26 @@ function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>it
   grid-template-columns: repeat(4, minmax(160px, 1fr));
 }
 
+.outsourcing-document-form :deep(.entry-table tbody tr[data-entry-kind] td) {
+  padding-block: 0;
+}
+.outsourcing-document-form :deep(.entry-table tbody tr[data-entry-kind] :is(input, select)) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 0;
+}
+.outsourcing-document-form :deep(.entry-table .master-selector.in-cell) {
+  display: flex;
+  align-items: center;
+}
+.outsourcing-document-form input[inputmode="decimal"] { text-align: right; }
 .component-demand-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 198px;
+  min-width: 0;
   border-top: 1px solid #d9e3ec;
   background: #fff;
 }
@@ -1253,6 +1288,7 @@ function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>it
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: none;
   height: 32px;
   padding: 0 10px;
   border-bottom: 1px solid #d9e3ec;

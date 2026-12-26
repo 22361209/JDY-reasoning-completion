@@ -585,19 +585,10 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .document-page .form-head-fields .trade-currency select { width:100%; min-width:0; }
 .document-page .form-head-fields > strong { order: 4; }
 .document-page .form-head-fields.compact-fields :is(.trade-rate,.trade-currency) { display:none; }
-.document-page .form-head-fields [data-field="remark"],
-.document-page .form-head-fields .requisition-remark { order: 2; grid-column: 1 / -1; }
-.document-page .form-head-fields .form-head-field-wide:has(textarea) { order: 2; grid-column: 1 / -1; }
-.document-page .form-head-fields .wide:has([data-testid="bom-remark"]) { grid-column: 1 / -1; }
-.document-page .form-head-fields.production-plan-fields label:has([maxlength="1000"]) { grid-column: 1 / -1; }
 @media (min-width: 1200px) {
   .document-page .form-head-fields:not(.compact-fields):has(.trade-currency) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .document-page .form-head-fields:not(.compact-fields):has([data-field="validUntil"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .document-page .form-head-fields:has(.trade-rate) [data-field="remark"] { grid-column: 4 / -1; }
-  .document-page .form-head-fields:not(:has(.trade-rate)):has([data-field="partyName"]) [data-field="remark"] { grid-column: 3 / -1; }
   .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]) { grid-template-columns: repeat(5, minmax(0,1fr)); }
-  .document-page .form-head-fields:not(:has(.trade-rate,[data-field="partyName"])) [data-field="remark"] { grid-column: -2 / -1; }
-  .document-page .form-head-fields .requisition-remark { grid-column: 2 / -1; }
 }
 .entry-table .fx-total td, .table-core-frame .fx-total td { padding-inline:12px; color:#385870; background:var(--uc-total); text-align:left; }
 .fx-total td > * { position: sticky; left:12px; }
@@ -606,9 +597,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 
 .document-page .form-head-fields:not(:has([data-field="partyName"])) [data-field="billDate"] { order:-1; }
 .document-page .form-head-fields:not(:has([data-field="partyName"])) [data-field="sourceOrderNo"] { order:-2; }
-@media (min-width: 1200px) {
-  .document-page .form-head-fields:not(.compact-fields):not(:has(.trade-rate,[data-field="partyName"])):has([data-field="remark"]):not(:has([data-field="sourceOrderNo"])) [data-field="remark"] { grid-column: 4 / -1; }
-}
 
 .fx-total:not(:has(td > *)) { display: none; }
 
@@ -671,6 +659,30 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .erp-shell .standard-doc .form-head-fields label { font-size:12px; gap:2px; }
 .erp-shell .standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(input:not([type=checkbox],[type=radio]), select, textarea) {
   border:0; border-bottom:1px solid #bbc8d7; box-shadow:none; border-radius:0; background:transparent; font-size:13px; min-height:25px; height:26px; padding-block:1px;
+}
+.standard-doc :is(.form-head-fields, .cash-transfer-grid) > [data-field="remark"] {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  order: 2;
+}
+.erp-shell .standard-doc :is(.form-head-fields, .cash-transfer-grid) [data-field="remark"] > textarea,
+.sheet [data-field="remark"] > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: min(120px, 100%);
+  height: 30px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid #bbc8d7;
+  border-radius: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  resize: both;
+  overflow: auto;
 }
 .erp-shell .standard-doc .form-head-fields :is(input,select,textarea):focus { outline:2px solid #2966b3; outline-offset:0; }
 .standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(label,[data-field]):has(> .bill-number-copy) { position:relative; }

@@ -140,9 +140,9 @@
             <span>生产剩余数量</span>
             <input :value="productInfo.remainingQty ?? ''" data-testid="production-task-remaining-qty" disabled />
           </label>
-          <label>
+          <label data-field="remark">
             <span>行备注</span>
-            <input
+            <textarea rows="1"
               v-model.trim="productInfo.productLineRemark"
               data-testid="production-task-product-line-remark"
               :disabled="!canEditProductLineRemark"

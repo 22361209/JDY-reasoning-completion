@@ -649,3 +649,18 @@ test('row copy cannot reappear through labels, events or an action button', () =
     assert.equal(checkConstitution('Page.vue',snippet)[0].rule,'copy-row')
   assert.match(sourceText('components/entry-table/useEntryTableColumns.ts'),/key: "rowNo", title: "序号", width: 48/)
 })
+
+test('document remarks span their own row and allow two-axis resizing in every header', () => {
+  const common = sourceText('components/DocumentForm.vue')
+  assert.equal([...common.matchAll(/name: "remark",\s+label: "单据备注",\s+type: "textarea",[^}]*\}.*\s+span: 3/g)].length, 2)
+  for (const file of ['finance/CashTransferForm', 'outsourcing/OutsourcingDocumentForm', 'outsourcing/VendorPool',
+    'production/production-plan/ProductionPlanForm', 'production/production-task/ProductionTaskForm',
+    'production/bom/BomForm', 'purchase/purchase-requisition/PurchaseRequisitionForm']) {
+    assert.match(sourceText('modules/' + file + '.vue'), /<label [^>]*data-field="remark">[^]*?<textarea rows="1"/, file)
+  }
+  const css = sourceText('styles/workspace.css')
+  assert.match(css, /\[data-field="remark"\] \{\s+grid-column: 1 \/ -1;/)
+  assert.match(css, /\[data-field="remark"\] > textarea \{[^}]*max-width: 100%;[^}]*min-height: 30px;[^}]*resize: both;/)
+  assert.equal(checkConstitution('Form.vue', '<input v-model="form.remark">')[0].rule, 'single-line-document-remark')
+  assert.equal(checkConstitution('layout.css', '[data-field="remark"] { grid-column: 4 / -1; }')[0].rule, 'restricted-document-remark')
+})
